@@ -265,6 +265,9 @@ fingerprint and version.
   proposals do not carry their exchange); a change from tool-loop turns replayed from an earlier run's records; a change
   made while the song had no record (read-only or legacy song). Lead decision 2026-12-22 (it replaces the earlier
   "newest unlinked exchange" rule, which could record an origin that was not true).
+- Known limit of "off keeps no text": when a song plan is refused, the plan text taken from the AI's answer is still kept in the song as a
+  local draft, also with transcripts off (`src/orchestration/llm_song_plan.cpp`, `kLocalOnlyDraftField`; MG-624, older than this feature).
+  It isn't the raw answer, and portable archives leave it out.
 - Only composer-session approvals link an accepted score (FR-010); workbench previews and branch promotion are not AI
   exchanges of a session and are out of scope.
 - Covered chains: the composer session and the AI song flow. Out of scope: the Provider Studio's status check (it keeps

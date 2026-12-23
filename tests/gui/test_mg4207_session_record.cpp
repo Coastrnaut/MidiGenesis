@@ -39,6 +39,7 @@
 #include "mainwindow.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/coordinator.h"
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcript_cipher.h"
@@ -46,6 +47,7 @@
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/transcripts.h"
+#include "midigenesis/workspace_qt/project_lock.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
 #include "start_screen.h"
 #include "studio_shell.h"
@@ -112,20 +114,16 @@ public:
         const int n = ++calls;
         if (fail) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Overloaded, "mock.overloaded", "overloaded", 529));
         ai::StructuredResponse out;
-        if (alternate && n % 2 == 0) {
-            out.ok = true;
-            out.providerName = name();
-            out.providerKind = ai::ProviderKind::Claude;
-            out.isMock = true;
-            out.model = r.model;
-            out.text = "this is not a role answer";
-            out.stopReason = ai::StopReason::EndTurn;
-            return out;
-        }
         out.providerName = name();
         out.providerKind = ai::ProviderKind::Claude;
         out.isMock = true;
         out.model = r.model;
+        if (!sessionAnswer.empty()) {  // a composer session: the same answer to every role
+            out.ok = true;
+            out.text = sessionAnswer;
+            out.stopReason = ai::StopReason::EndTurn;
+            return out;
+        }
         NotePatch p;
         p.add = {NoteAdd{"Bass", 40 + (n % 20), 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
         out.ok = true;
@@ -139,7 +137,7 @@ public:
     void cancel() override {}
     std::atomic<int> calls{0};
     std::atomic<bool> fail{false};
-    std::atomic<bool> alternate{false};  // even answers are not JSON (the role falls back to the offline engines)
+    std::string sessionAnswer;  // set only while no session runs
 };
 class Forwarder : public ai::ModelProvider {
 public:
@@ -561,7 +559,7 @@ void TestMg4207SessionRecord::deletingAKeptTranscriptChangesNoMusic() {
     QVERIFY(ws::TranscriptVault(s.store()).configure(true, 30).ok());
     QVERIFY(ws::TranscriptVault(s.store()).save(seq.value(), ws::TranscriptText{"delete request", "delete answer"}, cipher).ok());
     const auto before = s.svc().snapshot("main").value().revision;
-    const auto historyBefore = s.svc().history("main", 100000).value().size();
+    const auto historyBefore = s.svc().history("main", 1000).value().size();
     int rowsShown = -1;
     QVERIFY(inTranscripts(*s.w, [&](TranscriptControlsDialog& d) {
         rowsShown = d.rowCount();
@@ -574,7 +572,7 @@ void TestMg4207SessionRecord::deletingAKeptTranscriptChangesNoMusic() {
     const auto after = s.svc().snapshot("main").value().revision;
     QCOMPARE(after.id.str(), before.id.str());
     QCOMPARE(after.scoreHash, before.scoreHash);
-    QCOMPARE(s.svc().history("main", 100000).value().size(), historyBefore);
+    QCOMPARE(s.svc().history("main", 1000).value().size(), historyBefore);
     QCOMPARE(int(s.rows().size()), 1);
 }
 
@@ -587,7 +585,7 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     auto second = ws::ProviderAuditLog(s.store()).append(plantedRow("earlier session"));
     QVERIFY(first.ok() && second.ok());
     const auto before = s.svc().snapshot("main").value().revision;
-    const auto historyBefore = s.svc().history("main", 100000).value().size();
+    const auto historyBefore = s.svc().history("main", 1000).value().size();
     QString told, asked, done, toldAfter;
     bool offered = false, offeredAfter = true;
     int afterNo = -1;
@@ -622,17 +620,16 @@ void TestMg4207SessionRecord::recordsWithoutTextAreToldAndDeleted() {
     const auto after = s.svc().snapshot("main").value().revision;
     QCOMPARE(after.id.str(), before.id.str());
     QCOMPARE(after.scoreHash, before.scoreHash);
-    QCOMPARE(s.svc().history("main", 100000).value().size(), historyBefore);
+    QCOMPARE(s.svc().history("main", 1000).value().size(), historyBefore);
 }
 
 // Planted fault: today's rule (link the newest unlinked exchange of the session), which links an offline change to a
-// paid exchange it did not come from. The composer session runs with a MOCK Claude whose odd answers are used and whose
-// even answers are not JSON (so those roles fall back to the offline engines): both kinds of change wait together.
+// paid exchange it did not come from. Two composer sessions with a MOCK Claude: the first gets an answer that is no plan, so
+// the plan is the offline one; the second gets a plan that is used.
 void TestMg4207SessionRecord::approvalLinksTheAcceptedScore() {
     Studio s;
     QVERIFY(s.open());
     auto adapter = std::make_shared<AnswerMock>();
-    adapter->alternate = true;
     s.w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
         return std::make_unique<Forwarder>(adapter);
     });
@@ -645,40 +642,42 @@ void TestMg4207SessionRecord::approvalLinksTheAcceptedScore() {
     QVERIFY(m->saveApiKey(kFakeKey));
     auto* panel = s.w->composerSession();
     panel->providerCheck()->setChecked(true);
-    QVERIFY2(panel->startFromBrief(), qPrintable(panel->statusText()));
-    QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
-    QApplication::processEvents();
     ComposerSessionService* svc = panel->service();
-    auto waiting = [&](orch::ProposalAuthorKind kind) {
-        const auto rows = svc->proposalRows();
-        for (int i = 0; i < int(rows.size()); ++i)
-            if (rows[std::size_t(i)].approvable && svc->coordinator()->proposals()[std::size_t(i)].author.kind == kind) return i;
-        return -1;
-    };
-    const int offline = waiting(orch::ProposalAuthorKind::OfflineEngine);
-    const int paid = waiting(orch::ProposalAuthorKind::Provider);
-    QVERIFY2(offline >= 0 && paid >= 0, qPrintable(QStringLiteral("need one offline and one provider change waiting (%1, %2); %3 MOCK requests")
-                                                       .arg(offline).arg(paid).arg(adapter->calls.load())));
-    const std::optional<std::int64_t> own = svc->coordinator()->proposals()[std::size_t(paid)].author.exchange;
-    QVERIFY2(own, "the provider's change does not say which exchange it came from");
     auto linkedRows = [&] {
         int n = 0;
         for (const auto& r : s.rows()) n += r.resultHash ? 1 : 0;
         return n;
     };
-    QVERIFY(s.rows().size() >= 2);
-    QCOMPARE(linkedRows(), 0);
+    // Starts a session and waits for its plan, the first and only change that waits.
+    auto plan = [&](const std::string& answer) -> const orch::SessionProposal* {
+        adapter->sessionAnswer = answer;
+        if (!panel->startFromBrief() || !QTest::qWaitFor([&] { return !panel->isRunning(); }, 60000)) return nullptr;
+        QApplication::processEvents();
+        const auto rows = svc->proposalRows();
+        return rows.size() == 1 && rows[0].approvable ? &svc->coordinator()->proposals()[0] : nullptr;
+    };
 
-    // The offline change: no exchange is linked (planted fault: the newest unlinked exchange gets its score).
-    QVERIFY(svc->approveRow(offline));
+    // The offline plan: an exchange was kept, but none is linked (planted fault: the newest unlinked one gets its score).
+    const auto* offline = plan("this is not a plan");
+    QVERIFY2(offline, qPrintable(panel->statusText()));
+    QVERIFY(offline->author.kind == orch::ProposalAuthorKind::OfflineEngine);
+    QCOMPARE(int(s.rows().size()), 1);
+    QVERIFY2(svc->approveRow(0), qPrintable(panel->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);  // the other roles work after the plan is approved
     QApplication::processEvents();
     QCOMPARE(linkedRows(), 0);
     QVERIFY(s.w->sessionRecordNote().isEmpty());  // an offline change has a known origin: its version names the offline engine (MG-834)
 
-    // The provider's own change: exactly its exchange is linked, with the version the approval made.
-    const int again = waiting(orch::ProposalAuthorKind::Provider);
-    QVERIFY(again >= 0);
-    QVERIFY(svc->approveRow(again));
+    // The AI's own plan: exactly its exchange is linked, with the version the approval made.
+    const auto* paid = plan(R"({"form":[{"type":"verse","weight":2},{"type":"chorus","weight":2}]})");
+    QVERIFY2(paid, qPrintable(panel->statusText()));
+    QVERIFY(paid->author.kind == orch::ProposalAuthorKind::Provider);
+    const std::optional<std::int64_t> own = paid->author.exchange;
+    QVERIFY2(own, "the provider's change does not say which exchange it came from");
+    QVERIFY(s.rows().size() >= 2);
+    QCOMPARE(linkedRows(), 0);
+    QVERIFY2(svc->approveRow(0), qPrintable(panel->statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
     QApplication::processEvents();
     const auto head = s.svc().snapshot("main").value().revision;
     QCOMPARE(linkedRows(), 1);

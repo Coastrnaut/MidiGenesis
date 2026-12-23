@@ -240,7 +240,7 @@ int removingRecordsTakesBothKindsAndNoMusic() {
     auto svc = WorkspaceService::create(store, "remove");
     CHECK(svc.ok());
     const auto head = svc->snapshot("main").value().revision;
-    const auto versions = svc->history("main", 100000).value().size();
+    const auto versions = svc->history("main", 1000).value().size();
     ProviderAuditLog log(store);
     const auto a1 = log.append(row("studio_1"));
     const auto a2 = log.append(row("studio_1"));
@@ -268,7 +268,7 @@ int removingRecordsTakesBothKindsAndNoMusic() {
     CHECK(vault.settings()->enabled);  // the switch is the person's and stays
     const auto after = svc->snapshot("main").value().revision;
     CHECK(after.id == head.id && after.scoreHash == head.scoreHash);
-    CHECK(svc->history("main", 100000).value().size() == versions);
+    CHECK(svc->history("main", 1000).value().size() == versions);
     CHECK(verifyAuditChain(log.entries(100).value()).status == "empty");
 
     ResultLink late;  // the change of the deleted exchange is approved now
