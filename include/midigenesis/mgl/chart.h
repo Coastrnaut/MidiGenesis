@@ -260,6 +260,7 @@ struct ChartDocument {
     Metre metre;
     std::int64_t seed = 1;
     double swing = 50.0;                   // funk header swing
+    bool hitsLouder = false;               // MG-4221: a `HITS louder` line: of drum hits that meet at one place the louder stays
     std::optional<std::vector<int>> scale;  // sorted pitch classes
     std::optional<KeySignature> declaredKey;  // first KEY pitch plus a matching built-in scale, if recognized
     std::vector<std::pair<std::string, std::string>> alias;  // PART name -> lane, insertion order
@@ -288,6 +289,9 @@ struct ReadOptions {
     // MG-4253: read as before that feature: a drum row longer than one bar must have whole bars, else it is an error
     // (chart.count.bar_steps). For joining replies, where such a row may be lost text, and for proving older records again.
     bool wholeDrumRows = false;
+    // MG-4221: read the header line `HITS louder`. False reads it as before that feature, an unknown line (an error), for
+    // proving older records again.
+    bool hitsLine = true;
 };
 
 // Reads MG Chart text (any bytes; invalid UTF-8 replaced as Python's errors="replace"). Never fails: problems are in
@@ -323,6 +327,14 @@ struct NoteTrace {
     int child = -1;          // ordinal among the parent's children in the section (-1 for written notes)
 };
 
+// MG-4221: where a built note is written, before the lane's random shift and loudness spread.
+struct HitPlace {
+    int tick = -1;       // after swing and late=, rounded down, at least 0 (a TAKE note: its start); -1 when unknown
+    int loud = 0;        // the written loudness, after vel= and fade=
+    int line = 0;        // the chart line of its row or N line, or of the TAKE
+    double written = 0;  // the tick of its written step, before swing and late=
+};
+
 struct BuiltNote {  // one sounding note after looseness: what the builder's Part.note stored
     int start = 0;
     int length = 0;   // ticks (before the same-pitch overlap trim of the writer)
@@ -332,6 +344,15 @@ struct BuiltNote {  // one sounding note after looseness: what the builder's Par
     std::string useId;    // the occurrence ("" for derived)
     NoteTrace trace;      // MG-3595
     bool literal = false;
+    HitPlace hit{};       // MG-4221
+};
+// MG-4221: drum hits of one lane and pitch that meet at one place, where a louder one is not in the MIDI.
+struct LouderHitLost {
+    std::string lane;
+    int pitch = 0;
+    std::vector<HitPlace> lost;  // the hits louder than the one that stays, in placing order
+    HitPlace stays;              // the loudest that sounds
+    bool take = false;           // it is a TAKE note
 };
 struct BuiltEvent {  // a controller or bend message of a lane, in the builder's order
     int tick = 0;
@@ -369,6 +390,7 @@ struct BuiltSong {
     bool written = false;  // false: nothing to write (no notes at all), as the builder's NOTHING WRITTEN
     std::string timingRules = kTimingRules;  // the rules that built it (FR-010)
     int ppq = 480;  // MG-3714: the SMF division (the chart's PPQ line)
+    std::vector<LouderHitLost> takeWins;  // MG-4221: with `HITS louder`, louder hits that gave way to a TAKE note
 };
 
 struct ExpandOptions {
@@ -384,6 +406,7 @@ struct ExpandOptions {
     // line applied. Off by default: only the chart exports (midi-export, chart.export_midi) switch it on.
     bool soundPrograms = false;
     bool wholeDrumRows = false;  // MG-4253: ReadOptions::wholeDrumRows, for compileChart's reading
+    bool hitsLine = true;        // MG-4221: ReadOptions::hitsLine, for compileChart's reading
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars
@@ -394,6 +417,9 @@ Result<BuiltSong> expandChart(ChartDocument& doc, const ExpandOptions& options =
 // The builder's Standard MIDI file bytes (kit.Song.save): format 1, PPQ 480, conductor track then one track per lane.
 std::vector<int> wirePitchOrder(const BuiltLane& lane);
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song);
+// MG-4221: every place where a softer drum hit is in the MIDI and a louder one of the same drum is not, by lane and time. The
+// writer starts each hit at its shifted time and cuts it at the next of its pitch, so of two hits at one place the later stays.
+std::vector<LouderHitLost> louderHitsLost(const BuiltSong& song, Dialect dialect);
 
 // MG-3571: the same song as the one editable score (mg::Composition): one track per lane (empty lanes kept), notes
 // after the writer's same-pitch trim, controllers and bends, sections from the markers, tempo and metre map. Notes

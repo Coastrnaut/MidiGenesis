@@ -517,6 +517,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         chart::CheckOptions checkOptions;
         checkOptions.wholeDrumRows = wholeDrumRows;
         checkOptions.marks = o.checkMarks;  // MG-4187
+        checkOptions.hits = o.checkHits;    // MG-4221
         const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
         filledRows = filledRowRemarks(check);
         Json c = Json::object();
@@ -545,6 +546,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
             chart::ExpandOptions eo;
             eo.credit = o.credit.empty() ? "MG Chart" : o.credit;
             eo.wholeDrumRows = wholeDrumRows;
+            eo.hitsLine = check.hits;
             auto built = chart::compileChart(chartText, o.dialect, eo);
             if (!built.ok()) {
                 reasons.push(reason("factory.build.failed", built.error().code + ": " + built.error().message));

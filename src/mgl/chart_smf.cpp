@@ -59,6 +59,7 @@ struct Sounding {  // one note after the writer's same-pitch trim
     int start, length, pitch, vel;
     std::string eventId, useId;
     NoteTrace trace;  // MG-3595
+    const BuiltNote* from = nullptr;  // MG-4221: the lane's note it is
 };
 
 // kit.Song.save's note pass: notes sorted, grouped by pitch in first-appearance order, each ending 4 ticks before the
@@ -92,7 +93,7 @@ std::vector<std::vector<Sounding>> soundingGroups(const BuiltLane& lane) {
                 if (i + 1 < ns.size()) d = std::min(d, ns[i + 1]->start - ns[i]->start - 4);
                 if (d < 5) continue;
             }
-            group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId, ns[i]->trace});
+            group.push_back({ns[i]->start, d, k, ns[i]->vel, ns[i]->eventId, ns[i]->useId, ns[i]->trace, ns[i]});
         }
         out.push_back(std::move(group));
     }
@@ -106,6 +107,37 @@ std::vector<int> wirePitchOrder(const BuiltLane& lane) {
     for (const auto& group:soundingGroups(lane))
         if (!group.empty()) order.push_back(group.front().pitch);
     return order;
+}
+
+std::vector<LouderHitLost> louderHitsLost(const BuiltSong& song, Dialect dialect) {
+    std::vector<LouderHitLost> out;
+    for (const auto& code : dialectInfo(dialect).drumLanes)
+        for (const auto& lane : song.lanes) {
+            if (lane.info.code != code) continue;
+            std::vector<bool> sounds(lane.notes.size(), false);
+            for (const auto& group : soundingGroups(lane))
+                for (const auto& n : group) sounds[static_cast<std::size_t>(n.from - lane.notes.data())] = true;
+            std::map<std::pair<int, int>, std::vector<std::size_t>> places;  // (tick, pitch) -> its notes in placing order
+            for (std::size_t i = 0; i < lane.notes.size(); ++i)
+                if (lane.notes[i].hit.tick >= 0) places[{lane.notes[i].hit.tick, lane.notes[i].pitch}].push_back(i);
+            const std::size_t first = out.size();
+            for (const auto& [at, group] : places) {
+                const BuiltNote* stays = nullptr;  // the loudest that sounds
+                for (const std::size_t i : group)
+                    if (sounds[i] && (!stays || lane.notes[i].hit.loud > stays->hit.loud)) stays = &lane.notes[i];
+                if (!stays) continue;
+                LouderHitLost lost{code, at.second, {}, stays->hit, stays->literal};
+                for (const std::size_t i : group)
+                    if (!sounds[i] && lane.notes[i].hit.loud > stays->hit.loud) lost.lost.push_back(lane.notes[i].hit);
+                if (!lost.lost.empty()) out.push_back(std::move(lost));
+            }
+            for (const auto& t : song.takeWins)
+                if (t.lane == code) out.push_back(t);
+            std::stable_sort(out.begin() + static_cast<std::ptrdiff_t>(first), out.end(), [](const LouderHitLost& a, const LouderHitLost& b) {
+                return std::tie(a.stays.tick, a.pitch) < std::tie(b.stays.tick, b.pitch);
+            });
+        }
+    return out;
 }
 
 std::vector<std::uint8_t> writeSmf(const BuiltSong& song) {
@@ -238,7 +270,7 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
 
 Result<CompileOutput> compileChart(std::string_view text, Dialect dialect, const ExpandOptions& options) {
     CompileOutput out;
-    out.doc = readChart(text, dialect, {options.wholeDrumRows});
+    out.doc = readChart(text, dialect, {options.wholeDrumRows, options.hitsLine});
     auto built = expandChart(out.doc, options);
     if (!built) return built.error();
     out.song = std::move(built).take();

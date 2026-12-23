@@ -161,20 +161,17 @@ std::vector<std::string> bassLanes(Dialect d) {
 
 namespace {
 
-// MG-3599 (design v2 F4): per section and bass lane, the notes on a strong beat (bar start, and the middle of a
-// four-beat bar: the harmony metrics' rule) under a declared chord, and how many are chord tones. Observations only
-// (severity note): never an error, never a gate. A note within half a sixteenth plus the lane's looseness of the beat
-// counts as on it, so the seed does not change the result.
-void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) {
-    constexpr int kStep = 120, kPpq = 480;  // the builder's ticks per sixteenth and per quarter
-    struct Bar {
-        int start = 0, length = 0, num = 4, section = 0, inSection = 0;
-    };
+constexpr int kStep = 120;  // the builder's ticks per sixteenth
+
+struct Bar {
+    int start = 0, length = 0, num = 4, section = 0, inSection = 0;
+};
+// Every bar of the song in order, in the builder's ticks (480 to a quarter).
+std::vector<Bar> barsOf(const ChartDocument& doc) {
     std::vector<Bar> bars;
     int t = 0;
     for (std::size_t si = 0; si < doc.sections.size(); ++si) {
         const auto& s = doc.sections[si];
-        if (!s.chords.empty()) ++out.summary.sectionsWithChords;
         for (int i = 0; i < s.bars; ++i) {
             const Metre& m = s.metres[static_cast<std::size_t>(i)];
             const int len = stepsIn(m) * kStep;
@@ -182,6 +179,18 @@ void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) 
             t += len;
         }
     }
+    return bars;
+}
+
+// MG-3599 (design v2 F4): per section and bass lane, the notes on a strong beat (bar start, and the middle of a
+// four-beat bar: the harmony metrics' rule) under a declared chord, and how many are chord tones. Observations only
+// (severity note): never an error, never a gate. A note within half a sixteenth plus the lane's looseness of the beat
+// counts as on it, so the seed does not change the result.
+void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) {
+    constexpr int kPpq = 480;  // the builder's ticks per quarter
+    for (const auto& s : doc.sections)
+        if (!s.chords.empty()) ++out.summary.sectionsWithChords;
+    const std::vector<Bar> bars = barsOf(doc);
     if (bars.empty()) return;
     for (const auto& code : bassLanes(doc.dialect)) {
         const BuiltLane* lane = nullptr;
@@ -230,14 +239,75 @@ void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) 
     }
 }
 
+// "7", "7 and 8", "7, 8 and 9"
+std::string andList(const std::vector<int>& v) {
+    std::string out;
+    for (std::size_t i = 0; i < v.size(); ++i) out += (i == 0 ? "" : i + 1 == v.size() ? " and " : ", ") + std::to_string(v[i]);
+    return out;
+}
+
+// MG-4221: one note for each drum, louder lost line(s) and staying line, with every step where the softer hit is in the MIDI of
+// the chart's SEED and the louder one is not. Notes only, last in the list; docs/mgl/chart.md names the line that prevents
+// it, this text doesn't (the owner has approved no text that asks for it).
+void louderHitNotes(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) {
+    const std::vector<Bar> bars = barsOf(doc);
+    if (bars.empty() || doc.ppq != 480) return;  // another PPQ holds TAKE notes only, which always stay
+    struct Group {
+        const LouderHitLost* first;
+        std::vector<int> lines;
+        std::string steps;
+        int count = 0, section = -1;
+    };
+    const std::vector<LouderHitLost> all = louderHitsLost(song, doc.dialect);
+    std::vector<Group> groups;
+    for (const auto& l : all) {
+        std::vector<int> lines, loud;
+        for (const auto& h : l.lost) {
+            if (std::find(lines.begin(), lines.end(), h.line) == lines.end()) lines.push_back(h.line);
+            loud.push_back(h.loud);
+        }
+        std::sort(lines.begin(), lines.end());
+        auto g = std::find_if(groups.begin(), groups.end(), [&](const Group& x) {
+            return x.first->lane == l.lane && x.first->pitch == l.pitch && x.first->take == l.take && x.first->stays.line == l.stays.line && x.lines == lines;
+        });
+        if (g == groups.end()) g = groups.insert(groups.end(), Group{&l, lines, {}, 0, -1});
+        const double at = l.lost.front().written;
+        auto it = std::upper_bound(bars.begin(), bars.end(), at, [](double x, const Bar& b) { return x < b.start; });
+        const Bar& b = it == bars.begin() ? bars.front() : *(it - 1);
+        g->steps += g->count++ ? ", " : "";
+        if (g->section != b.section) g->steps += "section \"" + doc.sections[static_cast<std::size_t>(b.section)].name + "\" ";
+        g->section = b.section;
+        g->steps += "bar " + std::to_string(b.inSection + 1) + " step " + py::formatG((at - b.start) / kStep + 1) + " (" + andList(loud) + " lost, " +
+                    std::to_string(l.stays.loud) + " stays)";
+    }
+    for (const auto& g : groups) {
+        const LouderHitLost& l = *g.first;
+        std::string drum = "pitch " + std::to_string(l.pitch);
+        for (const auto& [name, pitch] : dialectInfo(doc.dialect).drums)
+            if (pitch == l.pitch) {
+                drum = name;
+                break;
+            }
+        const bool one = g.lines.size() == 1;
+        std::string msg = "lane " + l.lane + ", " + drum + ": the hit" + (one ? " of line " : "s of lines ") + andList(g.lines) +
+                          (one ? " is" : " are") + " not in the MIDI because the softer " + (l.take ? "TAKE note" : "hit") + " of line " +
+                          std::to_string(l.stays.line) + " at the same place stays, at " + std::to_string(g.count) + " step(s): " + g.steps + ". ";
+        msg += l.take ? "A TAKE note always stays."
+                      : "The small random timing shift of SEED decides which one stays. To keep the louder one, leave the softer one out there.";
+        out.findings.push_back(finding(doc, g.lines.front(), Phase::Check, "chart.note.louder_hit_lost", Severity::Note, msg));
+    }
+}
+
 }  // namespace
 
 const std::vector<CheckRulesVersion>& checkRulesVersions() {
     static const std::vector<CheckRulesVersion> v = {
-        {"mgchart-check/3", 1, false, false},  {"mgchart-check/4", 2, false, false},  {"mgchart-check/6", 3, false, false},
-        {"mgchart-check/7", 1, true, false},   {"mgchart-check/8", 2, true, false},   {"mgchart-check/9", 3, true, false},
-        {kCheckRules, 1, false, true},         {kCheckRulesV2, 2, false, true},       {kCheckRulesV3, 3, false, true},
-        {kCheckRulesFilled, 1, true, true},    {kCheckRulesFilledV2, 2, true, true},  {kCheckRulesFilledV3, 3, true, true}};
+        {"mgchart-check/3", 1, false, false, false}, {"mgchart-check/4", 2, false, false, false}, {"mgchart-check/6", 3, false, false, false},
+        {"mgchart-check/7", 1, true, false, false},  {"mgchart-check/8", 2, true, false, false},  {"mgchart-check/9", 3, true, false, false},
+        {"mgchart-check/10", 1, false, true, false}, {"mgchart-check/11", 2, false, true, false}, {"mgchart-check/12", 3, false, true, false},
+        {"mgchart-check/13", 1, true, true, false},  {"mgchart-check/14", 2, true, true, false},  {"mgchart-check/15", 3, true, true, false},
+        {kCheckRules, 1, false, true, true},         {kCheckRulesV2, 2, false, true, true},       {kCheckRulesV3, 3, false, true, true},
+        {kCheckRulesFilled, 1, true, true, true},    {kCheckRulesFilledV2, 2, true, true, true},  {kCheckRulesFilledV3, 3, true, true, true}};
     return v;
 }
 
@@ -255,14 +325,15 @@ bool rulesFillDrumRows(std::string_view rules) {
 const char* ChartCheck::rules() const {
     const int v = version >= 3 ? 3 : version == 2 ? 2 : 1;
     for (const auto& r : checkRulesVersions())
-        if (r.chartVersion == v && r.fillsDrumRows == newDrumRule && r.marks == marks) return r.id;
-    return kCheckRules;  // not reached: the table has every combination
+        if (r.chartVersion == v && r.fillsDrumRows == newDrumRule && r.marks == marks && r.hits == hits) return r.id;
+    return kCheckRules;  // not reached: checkChart sets hits only with marks, and the table has every other combination
 }
 
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
     ChartCheck out;
     out.dialect = dialect;
-    ChartDocument doc = readChart(text, dialect, {options.wholeDrumRows});
+    out.hits = options.marks && options.hits;  // MG-4221: every version with it has MG-4187's notes too
+    ChartDocument doc = readChart(text, dialect, {options.wholeDrumRows, out.hits});
     out.filledRows = doc.filledRows;
     out.newDrumRule = doc.newDrumRule;
     out.marks = options.marks;
@@ -286,6 +357,7 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
     out.version = doc.version;
     if (song && doc.version >= 2) chordFit(doc, *song, out);
+    if (song && out.hits) louderHitNotes(doc, *song, out);
     for (const auto& f : out.findings) {
         if (f.severity == Severity::Error) ++out.errors;
         else if (f.severity == Severity::Warning) ++out.warnings;
