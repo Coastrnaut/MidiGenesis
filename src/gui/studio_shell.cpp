@@ -990,8 +990,13 @@ void StudioShell::buildShellDocks() {
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea),
-                           // MG-1414: the album panel (studio album commands on the open song workspace).
-                           shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
+                           // MG-1414: the album panel (studio album commands on the open song workspace); MG-3946: it
+                           // plays a selected boundary range through the window's one transport.
+                           shellDock(w_, [this] {
+                               auto* album = new AlbumPanel(w_->document(), QString(), w_);
+                               album->setTransport(w_->transport());
+                               return album;
+                           }(), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
     // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
     if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
@@ -1394,6 +1399,11 @@ void StudioShell::consolidateDocks() {
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
+                        b->setResumeItemsSource([&s](const ws::SessionId& sid) {
+                            auto view = s.sessions.load(sid);
+                            return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
+                        });
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {

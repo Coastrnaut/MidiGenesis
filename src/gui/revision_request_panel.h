@@ -8,6 +8,9 @@
 // with their state, including "sent, outcome unknown" which is never resent without the person's acknowledgement.
 // The host's sender runs on a worker thread; the dispatch is recorded before and finished after on the UI thread
 // (store access stays on the thread that owns the song), and revisionFinished reports the outcome.
+// MG-3945: when the request goes to another profile, model or mock flag than the one that made the candidate, the
+// "Role model change" area above the preview holds the core's MG-2515 line; a send whose line was not on screen when the
+// send was asked for is refused once (nothing saved or sent) and the line is shown.
 #include <functional>
 
 #include <QString>
@@ -54,6 +57,7 @@ public:
     QString lastChild() const { return lastChild_; }
     QStringList requestLines() const;
     QString statusText() const;
+    QString modelChangeText() const;  // MG-3945: the "Role model change" area; empty when nothing changes
 
 signals:
     void revisionFinished(bool stored);
@@ -62,6 +66,8 @@ private:
     orch::RevisionRequestSpec spec() const;
     bool send(const QString& requestId, bool acknowledge);
     void refreshList();
+    QString modelChangeLine(const QString& candidate, const QString& profile, const QString& model, bool mock) const;
+    bool modelChangeGate(const QString& candidate, const QString& profile, const QString& model, bool mock, const QString& shown);
 
     ws::WorkspaceService* song_;
     Sender sender_;
@@ -71,6 +77,7 @@ private:
     ws::TaskId task_;
     bool have_ = false;
     QLabel* parentLabel_ = nullptr;
+    QLabel* modelChange_ = nullptr;
     QLineEdit* text_ = nullptr;
     QSpinBox* fromBar_ = nullptr;
     QSpinBox* toBar_ = nullptr;

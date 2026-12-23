@@ -39,6 +39,7 @@
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
+#include "reasoning_verdict_text.h"
 #include "typed_again.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
@@ -161,6 +162,10 @@ void ProviderStudio::build() {
     lastCheckLabel_ = named(new QLabel(modeBox), "studioLastCheck", tr("Last status check"));
     lastCheckLabel_->setWordWrap(true);
     modeForm->addRow(lastCheckLabel_);
+    // MG-3943: the core's reasoning-setting verdict of the last call, directly under its status line.
+    reasoningVerdict_ = named(new QLabel(noCallYetLine(), modeBox), "providerReasoningVerdict", tr("Reasoning setting verdict"));
+    reasoningVerdict_->setWordWrap(true);
+    modeForm->addRow(reasoningVerdict_);
     root->addWidget(modeBox);
 
     auto* consentBox = new QGroupBox(tr("Consent"), this);
@@ -387,6 +392,8 @@ void ProviderStudio::setLastCheck(const QString& text) {
     lastCheck_ = QDateTime::currentDateTime().toString("HH:mm:ss") + " - " + text;
     refresh();
 }
+
+QString ProviderStudio::reasoningVerdictText() const { return reasoningVerdict_->text(); }
 
 QString ProviderStudio::currentModel() const {
     const auto& p = models_->providerSettings();
@@ -1264,6 +1271,8 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     }
     // MG-547: the request runs on a worker thread while this thread keeps painting (input excluded until it returns).
     const mg::ai::StructuredResponse r = runOffUiThread<mg::ai::StructuredResponse>([&chain, &req] { return chain.send(req); });
+    // MG-3943: this call's own audit record (written by the audit layer, success or failure); no request is made here.
+    if (!chain.audit().records.empty()) reasoningVerdict_->setText(reasoningVerdictLine(chain.audit().records.back()));
     const std::string providerName = chain.name();
     const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();
     usedRequests_ += totals.requestsSent;
