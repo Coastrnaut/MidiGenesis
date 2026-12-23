@@ -9,12 +9,12 @@ old code.
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `evidence.history_title` (`mg_evidence_history_test title "${CMAKE_BINARY_DIR}/evidence/history_title"`) with the same properties as `evidence.history_prov` in tests/evidence/CMakeLists.txt
+- [x] T001 Register `evidence.history_title` (`mg_evidence_history_test title "${CMAKE_BINARY_DIR}/evidence/history_title"`) with the same properties as `evidence.history_prov` in tests/evidence/CMakeLists.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Add `titleAnchors(store, title)` in tools/evidence/history.cpp: read `pointers/<title>.json` (`revision`, `prior`) and `trusted/<title>.json` (`revision`) with `mg::exper::readJson`; skip empty ids; keep the first source of an id named twice ("named by pointers/T.json revision" / "prior", "named by trusted/T.json revision"); list a title file that exists but is not a JSON object
-- [ ] T003 Add the safe-title check in tools/evidence/history.cpp (`historyCommands`, verify and prov lambdas): refuse "empty, over 200 bytes, containing `/`, `\`, `:` or a NUL byte, or `.` or `..`" with `EvidenceError(kExitUsage, "evidence.usage.argument", ...)` before any read (FR-008)
+- [x] T002 Add `titleAnchors(store, title)` in tools/evidence/history.cpp: read `pointers/<title>.json` (`revision`, `prior`) and `trusted/<title>.json` (`revision`) with `mg::exper::readJson`; skip empty ids; keep the first source of an id named twice ("named by pointers/T.json revision" / "prior", "named by trusted/T.json revision"); list a title file that exists but is not a JSON object
+- [x] T003 Add the safe-title check in tools/evidence/history.cpp (`historyCommands`, verify and prov lambdas): refuse "empty, over 200 bytes, containing `/`, `\`, `:` or a NUL byte, or `.` or `..`" with `EvidenceError(kExitUsage, "evidence.usage.argument", ...)` before any read (FR-008)
 
 ## Phase 3: User Story 1 - a broken newest revision fails the title's check (P1)
 
@@ -23,22 +23,22 @@ a record of title 002, (c) pointer names an id with no record, (d) prior has no 
 JSON: each verify run exits 5 and the row named by the id (or `pointers/001.json`) carries `unreadable`+`anchor`,
 `title_mismatch`, `anchor_missing`, `anchor_missing`, `anchor_unreadable`.
 
-- [ ] T004 [US1] In tools/evidence/history.cpp `verifyHistory`, with a title, build the row ids as the records of the title plus the anchor ids, in the map's id order; add the rows and problems of FR-002..FR-005 with the detail texts of the contract; leave intact rows unchanged; counts count every row (FR-010)
-- [ ] T005 [US1] Add mode `title` to tests/evidence/history/test_history.cpp: plant with the product RevisionStore (titles 001 and 002, a selection pointer and trusted file written by the store), then byte edits for cases (a)-(e); check exit 5, outcome failed, the store's bytes unchanged after every run (FR-009), the named row and problem code and the "named by" detail for each; planted fault "the present filter" prints `planted fault (the present filter): caught` when it would say verified in every case
-- [ ] T006 [US1] Case (f) in the same mode: unsafe titles `""`, `../001`, `a/b`, `a:b`, `.` exit 2 with `evidence.usage.argument` for both verify and prov (FR-008)
+- [x] T004 [US1] In tools/evidence/history.cpp `verifyHistory`, with a title, build the row ids as the records of the title plus the anchor ids, in the map's id order; add the rows and problems of FR-002..FR-005 with the detail texts of the contract; leave intact rows unchanged; counts count every row (FR-010)
+- [x] T005 [US1] Add mode `title` to tests/evidence/history/test_history.cpp: plant with the product RevisionStore (titles 001 and 002, a selection pointer and trusted file written by the store), then byte edits for cases (a)-(e); check exit 5, outcome failed, the store's bytes unchanged after every run (FR-009), the named row and problem code and the "named by" detail for each; planted fault "the present filter" prints `planted fault (the present filter): caught` when it would say verified in every case
+- [x] T006 [US1] Case (f) in the same mode: unsafe titles `""`, `../001`, `a/b`, `a:b`, `.` exit 2 with `evidence.usage.argument` for both verify and prov (FR-008)
 
 ## Phase 4: User Story 2 - the export refuses the same cases (P1)
 
-- [ ] T007 [US2] In tests/evidence/history/test_history.cpp mode `title`, run `history prov --title 001 --out <work>/prov-<case>.json` for cases (a)-(e): exit 5, `evidence.validation.history`, the file does not exist; tools/evidence/history.cpp `provDocument` keeps its refusal before reading any row
+- [x] T007 [US2] In tests/evidence/history/test_history.cpp mode `title`, run `history prov --title 001 --out <work>/prov-<case>.json` for cases (a)-(e): exit 5, `evidence.validation.history`, the file does not exist; tools/evidence/history.cpp `provDocument` keeps its refusal before reading any row
 
 ## Phase 5: User Story 3 - whole histories as before (P2)
 
-- [ ] T008 [US3] In mode `title`, for the intact planted store compare verify and prov output with `--title 001` against the same output computed with the anchors ignored (the present filter's rows serialised the same way): byte-identical; the existing `tamper` and `prov` modes pass unchanged
+- [x] T008 [US3] In mode `title`, for the intact planted store compare verify and prov output with `--title 001` against the same output computed with the anchors ignored (the present filter's rows serialised the same way): byte-identical; the existing `tamper` and `prov` modes pass unchanged
 
 ## Phase 6: Polish
 
-- [ ] T009 Update the comment in tools/evidence/history.h (the title anchors and the new problem codes)
-- [ ] T010 Build `mg_evidence mg_evidence_history_test` (-j 5, build token), run `ctest -N` then the regex through the test token; commit
+- [x] T009 Update the comment in tools/evidence/history.h (the title anchors and the new problem codes)
+- [x] T010 Build `mg_evidence mg_evidence_history_test` (-j 5, build token), run `ctest -N` then the regex through the test token; commit
 
 ## Dependencies
 
