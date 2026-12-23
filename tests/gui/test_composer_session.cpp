@@ -10,6 +10,7 @@
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -55,11 +56,9 @@ class MockRemote : public ai::ModelProvider {
 public:
     std::shared_ptr<std::atomic<int>> requests = std::make_shared<std::atomic<int>>(0);
     std::shared_ptr<std::atomic<int>> toldOfLocks = std::make_shared<std::atomic<int>>(0);  // requests that say what is locked
-    // MG-4044: what the person does in the window while the n-th role (from 1) works. A role with tools asks more than once;
-    // `during` runs in its first request, and all its requests say the same about locks.
-    std::function<void(int)> during;
-    std::vector<bool> told;  // by role; read these when the run has ended
-    bool oneRoleToldTwoThings = false;
+    // MG-4044: what the person does in the window while the n-th request (from 1) is under way; `says`: it names locks.
+    std::function<void(int request, bool says)> during;
+    std::vector<bool> told;  // by request; read it when the run has ended
     std::string name() const override { return "mock-remote"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override {
@@ -73,11 +72,8 @@ public:
         ++*requests;
         const bool says = req.system.find("Locked music") != std::string::npos;
         if (says) ++*toldOfLocks;
-        const bool nextRole = told.empty() || req.role != role_;
-        role_ = req.role;
-        if (nextRole) told.push_back(says);
-        else oneRoleToldTwoThings = oneRoleToldTwoThings || told.back() != says;
-        if (during && nextRole) QMetaObject::invokeMethod(qApp, [&] { during(static_cast<int>(told.size())); }, Qt::BlockingQueuedConnection);
+        told.push_back(says);
+        if (during) QMetaObject::invokeMethod(qApp, [&] { during(static_cast<int>(told.size()), says); }, Qt::BlockingQueuedConnection);
         ai::StructuredResponse r;
         r.ok = true;
         r.isMock = true;
@@ -87,9 +83,6 @@ public:
         r.usage.outputTokens = 8;
         return r;
     }
-
-private:
-    std::string role_;
 };
 qt::ConsentRequest consentRequest() {
     qt::ConsentRequest r;
@@ -644,19 +637,24 @@ void TestComposerSession::locksDuringTheRunReachTheNextRole() {
         QVERIFY(doc.loadSong(planSong(), "load").ok());
         const std::string song = toJson(doc.comp()).dump();
         AskingSession s(&doc);
-        bool done = true;
-        s.mock->during = [&](int role) {
-            if (role == 1) done = done && lockFirstTrack(doc, true) && doc.hasPendingEdits() == folder;
-            if (role == 2) done = done && lockFirstTrack(doc, false);
+        bool done = true, removed = false;
+        s.mock->during = [&](int request, bool says) {
+            if (request == 1) done = done && lockFirstTrack(doc, true) && doc.hasPendingEdits() == folder;
+            if (says && !removed) done = (removed = lockFirstTrack(doc, false)) && done;
         };
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
         QVERIFY(done);
         const auto& told = s.mock->told;
-        QVERIFY2(told.size() >= 3, "too few roles asked");
         const QString log = s.panel.logView()->toPlainText();
-        QVERIFY(!s.mock->oneRoleToldTwoThings);
-        for (std::size_t i = 0; i < told.size(); ++i) QVERIFY2(told[i] == (i == 1), qPrintable(QString("role %1\n%2").arg(i + 1).arg(log)));
+        // A role can ask more than once (the harmonic analyst asks two specialists); the log says how often. All its requests
+        // say what was locked when it started: the first role nothing, the second the track, the others nothing again.
+        std::size_t role = 0, asked = 0;
+        static const QRegularExpression calls("provider: (\\d+) provider call");
+        for (auto it = calls.globalMatch(log); it.hasNext(); ++role)
+            for (int left = it.next().captured(1).toInt(); left > 0; --left, ++asked)
+                QVERIFY2(asked < told.size() && told[asked] == (role == 1), qPrintable(QString("role %1, request %2\n%3").arg(role + 1).arg(asked + 1).arg(log)));
+        QVERIFY2(role >= 3 && asked == told.size(), qPrintable(log));
         const auto locked = log.indexOf("locked from here on: track 'LEAD'"), free = log.indexOf("nothing is locked any more");
         QVERIFY2(locked >= 0 && free > locked, qPrintable(log));
         QCOMPARE(toJson(doc.comp()).dump(), song);  // the session changed nothing in the song
@@ -723,9 +721,9 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         other.tracks[1].locked = true;
         AskingSession s(&doc);
         bool done = true;
-        s.mock->during = [&](int role) {
-            if (role == 1) done = done && doc.loadSong(other, "load").ok();
-            if (role == 2) done = done && lockFirstTrack(doc, true);
+        s.mock->during = [&](int request, bool) {
+            if (request == 1) done = done && doc.loadSong(other, "load").ok();
+            if (request == 2) done = done && lockFirstTrack(doc, true);
         };
         QVERIFY2(s.panel.startFromPlan(), qPrintable(s.panel.statusText()));
         WAIT_IDLE(s.panel);
@@ -733,7 +731,10 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         // The run may look at any moment, so the other song must be known as one when changed() tells of it, not only afterwards.
         std::vector<bool> coming;
         connect(&doc, &StudioDocument::changed, this, [&] { coming.push_back(doc.otherSongComing()); });
-        QVERIFY(lockFirstTrack(doc, false));
+        QVERIFY(doc.apply("unlock", [](Composition& c) {  // both locks: a song with one is not replaced (MG-3935)
+            for (Track& t : c.tracks) t.locked = false;
+            return okStatus();
+        }));
         // Not the session's own song loaded again. MG-4044 FR-006: "An approval MUST be refused as out of date only when the open
         // song differs from the version the session was prepared on in more than its locks." With the same music it would not.
         // The third song has no lock, so that nothing but its other music can refuse the change.
