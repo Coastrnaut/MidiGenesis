@@ -6,7 +6,8 @@
 
 ## Summary
 
-Twenty-two texts are corrected where they are written. No behaviour changes. The new wordings are in [contracts/texts.md](contracts/texts.md).
+Twenty-two texts are corrected where they are written. No behaviour changes. What the studio's own AI roles are sent stays
+as it was; one function keeps two old texts for them, and a check compares every role text. The new wordings are in [contracts/texts.md](contracts/texts.md).
 
 ## Technical Context
 
@@ -29,7 +30,8 @@ tool list of a real server in both forms of the protocol, the offscreen window f
 permission and no request text for an AI changes; a tool description has at most 1,024 bytes; `docs/` stays, except the usage block of
 `docs/mgl/README.md`
 
-**Scale/Scope**: 19 source files, 7 changed test files, 3 new test files, registrations, 3 recorded server answers
+**Scale/Scope**: 20 source files, 7 changed test files, 4 new test files, registrations, 3 recorded server answers, 1 new list of role texts, 2
+recorded tool lists made anew by the program after the build
 
 ## Constitution Check
 
@@ -72,13 +74,16 @@ src/mcp/tools/workspace_tools.cpp         texts 13 and 16
 src/mcp/tools/mgl_tools.cpp               text 14
 src/mcp/tools/memory_tools.cpp            text 17
 src/mcp/protocol/server.cpp               texts 18 and 19
+src/mcp/tools/role_tools.cpp              the two old texts for the studio's own roles
 src/ai/factory/factory_run.cpp            text 21
 src/cli/factory_batch_cli.cpp             text 22
 tests/core_standalone/workspace_archive_import_check.cpp, factory_run_check.cpp, tests/cli/factory/test_factory_cli_route.cpp    changed
 tests/cli/exit_codes.cmake, tests/cli/chart_sound_programs.cmake, tests/unit/test_resilience.cpp   changed
 tests/cli/ws_usage_truth.cmake, tests/gui/test_transcripts_message.cpp, tests/core_standalone/mcp_texts_check.cpp    new
 tests/core_standalone/mcp_late_answer_check.cpp   a mode for the answer of edit.apply (the server is already set up there for MG-4285)
+tests/core_standalone/role_tool_texts_check.cpp, tests/fixtures/mcp/role-tool-texts.tsv    new: every role text against main
 tests/fixtures/mcp/interop/*.expected.jsonl       the introduction, 3 files
+tests/fixtures/mcp/interop/tools.catalog.txt, tests/cli/studio/toolsafety/census.golden.json   made anew after the build, not by hand
 ```
 
 **Structure Decision**: each text is changed where it is; no shared table of texts.

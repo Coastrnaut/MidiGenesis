@@ -57,14 +57,15 @@
 - [ ] T021 [P] [US2] Text 9, src/workspace/archive_import.cpp and src/workspace/archive_container.cpp
 - [ ] T022 [P] [US2] Test: fill a session with proposals, read the refusal and follow it, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
 - [ ] T023 [P] [US2] Text 10, src/mcp/workspace.cpp
+- [ ] T036 [P] [US2] Test: the two functions of the archive container that read one entry refuse bzip2 and name stored and DEFLATE entries, tests/core_standalone/workspace_archive_import_check.cpp
 
 ## Phase 6: User Story 4 - The AI client is told what a tool really gives and changes (P1)
 
 **Goal**: texts 11 to 20.
 
-**Independent Test**: `mcp.mg4283.ai_texts`, `cli.mg4283.ws_help`.
+**Independent Test**: `mcp.mg4283.ai_texts`, `mcp.mg4283.role_texts`, `cli.mg4283.ws_help`.
 
-- [ ] T024 [US4] Test: a real server of each kind; the introduction in both forms of the protocol, the descriptions of the ten tools in its list, and the refusal of `song.merge` without the grant, tests/core_standalone/mcp_texts_check.cpp and tests/mcp/CMakeLists.txt
+- [ ] T024 [US4] Test: a real server of each kind; the introduction in both forms of the protocol, the descriptions of the nine tools in its list, and the refusal of `song.merge` without the grant, tests/core_standalone/mcp_texts_check.cpp and tests/mcp/CMakeLists.txt
 - [ ] T025 [US4] Test: the help of `midigenesis_ws_mcp` says that nobody is asked again, tests/cli/ws_usage_truth.cmake
 - [ ] T026 [P] [US4] Texts 11 and 15, src/mcp/tools/song_workspace_tools.cpp
 - [ ] T027 [P] [US4] Text 12, src/mcp/tools/export_tools.cpp and src/mcp/tools/edit_tools.cpp
@@ -72,6 +73,8 @@
 - [ ] T029 [P] [US4] Texts 14 and 17, src/mcp/tools/mgl_tools.cpp and src/mcp/tools/memory_tools.cpp
 - [ ] T030 [US4] Texts 18 and 19 with the three recorded introductions, src/mcp/protocol/server.cpp and tests/fixtures/mcp/interop/
 - [ ] T031 [P] [US4] Text 20, src/cli_ws/mcp_main.cpp
+- [ ] T037 [US4] Test: every tool text that a role of the studio is sent, in both bindings and both content scopes, has the recorded hash, tests/core_standalone/role_tool_texts_check.cpp, tests/fixtures/mcp/role-tool-texts.tsv and tests/mcp/CMakeLists.txt
+- [ ] T038 [US4] A role keeps the old texts of `chart.from_score` and `song.history`, src/mcp/tools/role_tools.cpp
 
 ## Phase 7: User Story 5 - The advice for a song batch works and names its price (P2)
 
@@ -85,13 +88,15 @@
 
 ## Phase 8: Polish
 
-- [ ] T035 Make the recorded tool list anew at the merge (lead), tests/fixtures/mcp/interop/tools.catalog.txt
-- [ ] T016 Planted fault: the old texts as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-old-texts.patch; T002, T003, T007 to T009, T013, T018, T020, T022, T024, T025 and T032 must fail with it
+- [ ] T035 Make both recorded tool lists anew with the built program, not by hand, and check that nine descriptions differ (quickstart.md, step 2), tests/fixtures/mcp/interop/tools.catalog.txt and tests/cli/studio/toolsafety/census.golden.json
+- [ ] T016 Planted fault: the old texts as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-old-texts.patch; T002, T003, T007 to T009, T013, T018, T020, T022, T024, T025, T032 and T036 must fail with it
+- [ ] T039 Planted fault: the new texts in a role's request, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-role-texts-change.patch; T037 must fail with it
 - [ ] T017 Run the tests of quickstart.md, specs/4283-mg-4283-program-texts-tell-the-truth/quickstart.md
 
 ## Dependencies & Execution Order
 
-In each story the tests come before the texts. The stories do not depend on each other. T009 uses the server setup of MG-4285. T016 and T017 come last.
+In each story the tests come before the texts. The stories do not depend on each other. T009 uses the server setup of MG-4285. T037 before T038. T035 comes after the build; T016, T039
+and T017 come last.
 
 ## Parallel Example
 

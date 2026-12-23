@@ -37,7 +37,14 @@ Read on main 8e4407646f. "Run" means tried with a build of commit 62e1f66360, wh
     `tests/fixtures/mcp/interop/resources_2026-07-28.expected.jsonl`.
 - The same claim in documents: `docs/mcp/README.md:854` and `docs/architecture/threat-register.json:55`, with its generated copy
   `tests/resources/generated/engineering/security/threat-model.md:102`.
-- "SOUND writes nothing": `docs/mgl/chart.md:286`. No song sheet or request text holds the sentence. The program's warnings can reach an AI in one
+- "180,000 bytes" without the word that `export.midi` holds the file twice: `docs/mcp/README.md`, table of limits, line "outputs" (on main also
+  :874), and `docs/architecture/threat-register.json:43` with its generated copy `threat-model.md:91`.
+- "`project.mutate` can never be granted", "no built-in tool uses it": on main `docs/mcp/README.md:181`, :337 and :893. Repaired by the joined
+  branch acc3e44409; the page now names the workspace server.
+- Became untrue with this feature, because the joined guides quote the old message of Tools > Transcripts: `docs/guides/ai-composer.md:455` and
+  :1292, `docs/guides/privacy-security.md:245` and :445. The new sentence for all four: "*Tools > Transcripts* answers that a song keeps no AI
+  transcripts and names the Provider studio panel".
+- "SOUND writes nothing": on main `docs/mgl/chart.md:286`, repaired by the same branch. No song sheet or request text holds the sentence. The program's warnings can reach an AI in one
   way: a check of its reply lists the problems of the chart it wrote (`src/ai/verb_reply.cpp:280`, `src/mcp/tools/mgl_tools.cpp:1073`).
 - The search text of the settings page for Tools > Transcripts (`src/shell/settings_catalog.cpp:52`) promises that transcripts can be kept and
   deleted there.
@@ -64,4 +71,18 @@ this branch. Nothing was run.
 - **Decision**: the wordings of the research page, made to fit each text.
 - The recorded introduction in three files under `tests/fixtures/mcp/interop/` is changed with it. The list of tool hashes there
   (`tools.catalog.txt`) is made anew at the merge by `cmake/goldens_update.cmake`, class `mcp`.
+- A second recorded list holds a hash of each description: `tests/cli/studio/toolsafety/census.golden.json`, compared by `cli.r6_toolsafety_audit`
+  and `governance.r6_role_subset_census`. The class `mcp` does not write it. Its command is in [quickstart.md](quickstart.md), step 2. In both
+  lists nine descriptions change: `song.merge`, `song.promote`, `export.midi`, `edit.apply`, `workspace.close_session`, `chart.from_score`,
+  `song.history`, `workspace.list_projects` and `memory.check`.
 - Not changed, for the lead: `song.export` promises 180,000 bytes, but a long plan text can take that room (row L3 of the page).
+
+## R6: the texts that the studio's own roles are sent
+
+- `src/mcp/tools/role_tools.cpp:228` copies the description of a tool into a role's request. Two roles would have got a new text: the lead composer
+  `chart.from_score`, the independent critic `song.history`. Only `studio role run` builds such a request today, with recorded or made-up answers.
+- **Decision** (lead): the requests do not change. The function keeps the two old texts, as it already does for two other tools.
+- **Rationale**: a request to a model changes only on purpose. Text 14 would also be wrong there: a role gets the chart text without comments.
+- **Check**: the list of 94 hashes was made from the sources of main 8e4407646f and from its recorded `census.golden.json`, not from a run of the
+  changed program.
+- **Alternatives considered**: accept the change and say so in FR-008.
