@@ -9,7 +9,7 @@ Songs 922 to 941 count in totals and are never named; two songs of one request a
 ## Answer
 1. **No two songs share a theme.** The most any pair shares is 3 bass bars or 2 lead bars (counted in the song that has fewer). The planned sign of a repeat (4 or more shared bars in bass or lead) occurs in 0 of 135,450 pairs.
 2. **Single bars do come back:** about 1 in 20 bass bars and 1 in 20 lead bars played has a twin in some other song. That is 5 to 10 times more than chance, but mostly one bar in one other song.
-3. **The sheet's example melody, bass, clavinet and scratch-guitar bars are not copied: 0 songs**, also not as near copies. Some of its small **drum** bars are used letter for letter: 76 of 362 songs in 4/4 have at
+3. **The sheet's example bass, clavinet and scratch-guitar bars are not copied: 0 songs**, also not as near copies. Its trumpet and electric piano have one or two notes a bar, too few to test. Some of its small **drum** bars are used letter for letter: 76 of 362 songs in 4/4 have at
    least one (21% [17, 26]). Three of them are among the most common bars of their drum. They are also plain funk figures, so how much is copying cannot be told.
 4. **The request is followed, and it keeps songs apart.** 39% of the songs play a bar of their own pocket seed exactly and 56% their own hook seed; no two requests share a pocket or a hook.
 5. **What repeats comes from the writer or from the genre,** not from the request or the sheet: stock octave basses, common kick and snare bars, common chord runs.
