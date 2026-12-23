@@ -99,7 +99,7 @@ edit, and with and without a later version stored elsewhere.
 ### Edge Cases
 
 - **The newer edit still contains the refused change.** Every edit is made on top of the one before. If the running save was
-  refused because of locked notes and the newer edit leaves that change in place, its own save is refused as well. It's then
+  refused because one note has a pitch that MIDI doesn't have and the newer edit leaves that note as it is, its own save is refused as well. It's then
   the refused edit itself and follows the rule for refused edits (today: taken back with a message; with MG-4259: kept until
   the person decides).
 - **Changed elsewhere, with newer edits.** They can't be saved without overwriting the other version, so they're held. The
