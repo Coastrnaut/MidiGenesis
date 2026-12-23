@@ -4,12 +4,16 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QLabel>
+#include <QLayout>
 #include <QPushButton>
+#include <QCryptographicHash>
 #include <QRadioButton>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
 
+#include "connect_claude_dialog.h"
 #include "consentdialog.h"
 #include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/qt/providersettings.h"
@@ -30,6 +34,42 @@ ConsentRequest sample() {
     r.costNote = "Billed per token by the provider to your account";
     return r;
 }
+
+// The words of the consent window in the order a person reads them.
+QString windowWords(const ConsentRequest& r) {
+    ConsentDialog d(r);
+    QStringList words{d.windowTitle()};
+    for (int i = 0; i < d.layout()->count(); ++i) {
+        QWidget* w = d.layout()->itemAt(i)->widget();
+        if (auto* l = qobject_cast<QLabel*>(w)) words << l->text();
+        if (auto* b = qobject_cast<QAbstractButton*>(w)) words << b->text();
+    }
+    for (const char* name : {"consentDeny", "consentAllow"}) words << d.findChild<QPushButton*>(name)->text();
+    return words.join('\n');
+}
+
+// The request as the studio makes it from the person's settings.
+ConsentRequest requestFor(ProviderChoice provider, const QString& endpoint) {
+    ProviderSettings p;
+    p.provider = provider;
+    if (provider == ProviderChoice::LocalCompatible) p.localEndpoint = endpoint;
+    p.localModel = p.claudeModel = "the-model";
+    p.limits.maxOutputTokens = 2048;
+    p.limits.maxRequestsPerSession = 20;
+    ConsentRequest r = consentRequestFor(p);
+    r.localServerLogNote.clear();  // depends on the server of this computer
+    return r;
+}
+
+const QString kIntro = QStringLiteral(
+    "Allow network use?\n"
+    "MidiGenesis works offline. This action would send data to a model provider over the network. Nothing is sent unless you choose Allow.\n");
+const QString kData = QStringLiteral(
+    "Data sent: Your request text (prompt); A symbolic summary of the composition (sections, chords, notes; no audio); "
+    "Names and schemas of the MidiGenesis tools the model may call");
+const QString kLimits = QStringLiteral("\nLimits: up to 2048 output tokens per request, 20 requests per session\n");
+const QString kChoices = QStringLiteral(
+    "\nAllow for this session only\nAlways allow for this destination and model (you can revoke it later)\nDo not allow\nAllow");
 }  // namespace
 
 class TestConsentDialog : public QObject {
@@ -41,6 +81,9 @@ private slots:
     void denyGrantsNothing();
     void requestConsentRecordsOnlyAffirmativeChoice();
     void accessibleNames();
+    void providerTextsKeepTheirNumbers_data();
+    void providerTextsKeepTheirNumbers();
+    void importedYesCountsForTheFirstText();
 };
 
 void TestConsentDialog::showsEverythingAndDefaultsToDeny() {
@@ -128,6 +171,74 @@ void TestConsentDialog::accessibleNames() {
     auto* summary = d.findChild<QLabel*>("consentSummary");
     QVERIFY(!summary->accessibleDescription().isEmpty());
     QVERIFY(summary->accessibleName().isEmpty() && !summary->text().isEmpty());
+}
+
+// MG-4437: every text whose yes is stored for a provider, beside its number. The test has its own copy of the words.
+void TestConsentDialog::providerTextsKeepTheirNumbers_data() {
+    QTest::addColumn<QString>("shown");
+    QTest::addColumn<int>("number");
+    QTest::addColumn<QString>("known");
+    QTest::addColumn<int>("knownNumber");
+    QTest::addColumn<QString>("constant");
+
+    const auto claude = requestFor(ProviderChoice::Claude, {});
+    QTest::newRow("Claude API") << windowWords(claude) << claude.textVersion
+        << kIntro + "Destination: https://api.anthropic.com:443\nProvider: claude@api.anthropic.com\nModel: the-model\n" + kData + kLimits +
+               "Cost: Billed by the provider per token to your account; MidiGenesis does not estimate the cost" + kChoices
+        << 1 << "kConsentTextVersion";
+
+    const auto remote = requestFor(ProviderChoice::LocalCompatible, "https://llm.example.org/v1");
+    QTest::newRow("approved server on another computer") << windowWords(remote) << remote.textVersion
+        << kIntro + "Destination: https://llm.example.org:443\nProvider: openai-compatible@llm.example.org\nModel: the-model\n" + kData + kLimits +
+               "Cost: Runs on a server you operate; any cost is yours" + kChoices
+        << 1 << "kConsentTextVersion";
+
+    const auto local = requestFor(ProviderChoice::LocalCompatible, "http://127.0.0.1:1234/v1");
+    QTest::newRow("server on this computer") << windowWords(local) << local.textVersion
+        << kIntro + "Destination: http://127.0.0.1:1234\nProvider: openai-compatible@127.0.0.1:1234\nModel: the-model\n" + kData +
+               "; Also: the whole MGL plan as written, with its title, comments and track names (up to 48000 characters), and up to 12 measured "
+               "facts about the song, each time you run \"studio critique s5a\" on the command line; your user and computer name, file paths, "
+               "e-mail addresses and key-like secrets are replaced first (names under 3 characters and general account names such as root or "
+               "user are kept); the command asks for up to 4096 output tokens each time, and the limits set in the studio window do not apply "
+               "to it" + kLimits + "Cost: Runs on a server you operate; any cost is yours" + kChoices
+        << 2 << "kLocalConsentTextVersion";
+
+    QTest::newRow("Connect Claude") << ConnectClaudeDialog::consentStatement() << mg::ws::kConsentTextVersion
+        << QStringLiteral("Connect sends this key to the official Claude API (api.anthropic.com, secure connection) to check it and to list the "
+                          "models it can use; MidiGenesis then picks the newest Opus model, or the model pinned in the settings. After connecting, "
+                          "your prompts and the musical context you choose are sent to Claude only when you ask for AI work. Anthropic bills that "
+                          "use to your account. The key is kept only in Windows Credential Manager, never in settings, projects or logs. Pressing "
+                          "Connect allows this; you can disconnect or revoke consent later.")
+        << 1 << "kConsentTextVersion";
+}
+
+void TestConsentDialog::providerTextsKeepTheirNumbers() {
+    QFETCH(QString, shown);
+    QFETCH(int, number);
+    QFETCH(QString, known);
+    QFETCH(int, knownNumber);
+    QFETCH(QString, constant);
+    const QString what = QStringLiteral("The text of this consent is not the one that number %1 stands for. A change of a consent text is the owner's "
+                                        "decision. Raise %2 (consent_store.h), so that everybody is asked again, and put the new text with its new "
+                                        "number into this table.\nShown:\n%3").arg(knownNumber).arg(constant, shown);
+    QVERIFY2(shown == known && number == knownNumber, qPrintable(what));
+}
+
+// MG-4437: a yes from the settings of a very old version was given for the first text, whatever today's number is.
+void TestConsentDialog::importedYesCountsForTheFirstText() {
+    QTemporaryDir dir;
+    const auto r = requestFor(ProviderChoice::Claude, {});
+    const QString key = consentKey(r);
+    {
+        QSettings s(dir.filePath("c.ini"), QSettings::IniFormat);
+        s.setValue("consent/" + QString::fromLatin1(QCryptographicHash::hash(key.toUtf8(), QCryptographicHash::Sha256).toHex().left(32)), key);
+    }
+    ConsentStore store(dir.filePath("c.ini"));
+    ConsentRequest first = r, second = r;
+    first.textVersion = 1;
+    second.textVersion = 2;
+    QCOMPARE(store.grantFor(first), ConsentScope::Persistent);
+    QCOMPARE(store.grantFor(second), ConsentScope::None);
 }
 
 MG_QTEST_MAIN(test_consent_dialog, TestConsentDialog)

@@ -5,6 +5,8 @@
 #include <chrono>
 #include <cmath>
 #include <fstream>
+#include <iomanip>
+#include <locale>
 #include <map>
 #include <set>
 #include <sstream>
@@ -53,6 +55,16 @@ StructuredRequest requestFor(const Options& o, const std::string& text) {
     return req;
 }
 
+std::string usd(std::int64_t micros) {
+    std::ostringstream s;
+    s.imbue(std::locale::classic());
+    s << std::fixed << std::setprecision(4) << static_cast<double>(micros) / 1e6 << " USD";
+    return s.str();
+}
+
+// MG-4437: the fingerprint of the question for this model, key and cost limit.
+std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
+
 // What the journal books for a failed answer (MG-1079 settle outcomes).
 SettleOutcome settleFor(const ProviderFailure& f) {
     switch (f.kind) {
@@ -92,6 +104,12 @@ Status checkArmsNotPooled(const std::vector<Json>& records) {
     std::string names;
     for (const auto& l : labels) names += (names.empty() ? "" : ", ") + l;
     return bad("gen.arms_mixed", "records from different arms are never read as one set (" + names + ")");
+}
+
+std::string consentText(const Preview& p, const std::string& song) {
+    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + p.keyLabel + "\nCost limit: " + usd(p.capMicros) +
+           "\nWorst case of this request: " + usd(p.worstMicros) +
+           "\n\nEach request is shown before it is sent. Nothing is sent again by itself.";
 }
 
 std::string projectKey(const std::string& projectId) { return sha256Hex(projectId).substr(0, 16); }
@@ -155,7 +173,7 @@ bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
     if (!j.ok() || !j.value().isObject()) return false;
     const Json& c = j.value();
     return c["schema"].asString() == kConsentSchema && c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros &&
-           c["key_label"].asString() == o_.keyLabel;
+           c["key_label"].asString() == o_.keyLabel && c["wording_sha256"].asString() == wordingOf(o_);
 }
 
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
@@ -166,6 +184,7 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["model"] = o_.model;
     c["cap_micros"] = Json(o_.capMicros);
     c["key_label"] = o_.keyLabel;
+    c["wording_sha256"] = wordingOf(o_);
     c["at"] = Json(nowMs());
     return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
 }

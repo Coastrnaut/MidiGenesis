@@ -76,6 +76,22 @@ MG_TEST_MAIN_ARGS(mg2530_consent_rights_check, int argc, char** argv) {
         CHECK(g.ok() && g.value() && g.value()->rights.empty());
         CHECK(!consentCoversMaterial(*g.value(), true) && consentCoversMaterial(*g.value(), false));
     }
+    // MG-4437: a grant without a number was given under text 1. It does not cover text 2, whatever today's number is.
+    {
+        ConsentStoreFile store(work / "no-number.json");
+        std::ofstream(store.path(), std::ios::binary)
+            << R"({"schema":"mg.consent.store/1","grants":[{"kind":"provider","provider":"p","destination":"https://h:443","model":"m1",)"
+            << R"("actor":"studio","recorded_at":"2025-12-22T00:00:00.000Z","source":"recorded"}],"imports":[]})";
+        auto first = store.findProvider("p", "https://h:443", "m1", 1);
+        CHECK(first.ok() && first.value() && first.value()->textVersion == 1);
+        auto second = store.findProvider("p", "https://h:443", "m1", 2);
+        CHECK(second.ok() && !second.value());
+        // Written: number 1 is left out as before, number 2 is named.
+        CHECK(store.recordProvider("p", "https://h:443", "m1", "studio", at, "recorded", {}, 1).ok());
+        CHECK(readAll(store.path()).find("text_version") == std::string::npos);
+        CHECK(store.recordProvider("p", "https://h:443", "m1", "studio", at, "recorded", {}, 2).ok());
+        CHECK(readAll(store.path()).find("\"text_version\": 2") != std::string::npos);
+    }
     // A confirmed grant: round trip, and the stored grant holds only identity, time, source and the statement id.
     {
         ConsentStoreFile store(work / "confirmed.json");

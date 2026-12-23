@@ -486,11 +486,11 @@ private slots:
         QVERIFY(route);
         auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
-        // The panel shows Offline with nothing stored; the person picks that same entry: it is stored and Claude Code refuses.
+        // MG-4436: the panel names no mode with nothing stored; the person picks Offline: it is stored and Claude Code refuses.
         auto* box = w.findChild<QComboBox*>(QStringLiteral("networkMode"));
         QVERIFY(box);
-        QCOMPARE(box->currentData().toInt(), int(NetworkMode::Offline));
-        emit box->activated(box->currentIndex());
+        QCOMPARE(box->currentIndex(), -1);
+        box->setCurrentIndex(box->findData(int(NetworkMode::Offline)));
         QString why;
         QVERIFY2(refusesOffline(*route, &why), qPrintable(why));
     }

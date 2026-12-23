@@ -141,7 +141,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     if (a.route == "cli")
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
             << "% of the week; consent before the first send\n";
-    out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each; nothing is resent\n";
+    out << "worst case: " << b.count << " sends of at most " << a.maxTokens << " output tokens each\n" << fac::kRestartCostText << "\n";
     if (a.allowContinuation) out << kContinuationLine;
     warnContinuation(err, a);
     out << "plan sha256 " << plan.value().planSha256 << "\n";
@@ -243,6 +243,7 @@ int interleaveCommand(std::map<std::string, std::string>& opt, std::ostream& out
     for (const auto& [name, label, sha, cells] : r.plans)
         out << "run " << name << " label " << label << " plan sha256 " << sha << " cells " << cells << "\n";
     if (io.dryRun) {
+        out << fac::kRestartCostText << "\n";
         out << "nothing was sent. Approve each run once: factory consent --run <its folder> --plan-sha256 <its sha256>\n";
         return 0;
     }
@@ -264,7 +265,7 @@ HostRoutes mockOnlyRoutes() {
 int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, std::ostream& err, const HostRoutes& routes,
                       const Detacher& detach, const UsageReaderMaker& usageReader) {
     if (args.empty() || args[0] == "--help" || args[0] == "-h") {
-        (args.empty() ? err : out) << kUsage;
+        (args.empty() ? err : out) << kUsage << fac::kRestartCostText << "\n";
         return args.empty() ? 2 : 0;
     }
     const std::string sub = args[0];
@@ -337,7 +338,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine;
-        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n";
+        out << "consent recorded: this exact plan is approved (any other bytes are refused)\n" << fac::kRestartCostText << "\n";
         if (const std::string dir = fac::consentConfigDir(run); !dir.empty())  // MG-3911: which login, by its path
             out << "Claude Code config folder: " << dir << "\n";
         return 0;
@@ -552,6 +553,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
         if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
+        out << fac::kRestartCostText << "\n";
         if (arm.value().allowContinuation) out << kContinuationLine;
         warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002

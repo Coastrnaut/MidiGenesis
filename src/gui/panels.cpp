@@ -557,19 +557,24 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setObjectName("networkMode");
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
-    // MG-4227: what Offline means, also for work that is already running.
-    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
-                             "computer can still be found when you look for it."), Qt::ToolTipRole);
+    // MG-4227: what Offline means, also for work that is already running. MG-4438: and what neither mode stops.
+    const QString goesOn = QLatin1Char(' ') + tr("A song batch that was started from the command line goes on sending to Anthropic; to stop "
+                                                 "it, run factory stop with its run folder.");
+    mode_->setItemData(0, tr("The studio sends nothing, and work that is already running in it is stopped. A model on this "
+                             "computer can still be found when you look for it.") + goesOn, Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
     // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
     mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
-                             "when it is running, because it sends to Anthropic."), Qt::ToolTipRole);
+                             "when it is running, because it sends to Anthropic.") + goesOn, Qt::ToolTipRole);
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
-    mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
-    connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
-    // MG-4104: picking the entry that is already shown stores it too (with nothing stored the panel shows Offline).
-    connect(mode_, &QComboBox::activated, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
-    // MG-4110: with nothing stored the list shows Offline, but Claude Code still goes online until a mode is chosen.
+    mode_->setPlaceholderText(tr("Not chosen yet"));  // MG-4436: shown while no entry is selected; nobody can pick it
+    showMode();
+    const auto pick = [this](int i) {
+        if (i >= 0) setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt()));
+    };
+    connect(mode_, &QComboBox::currentIndexChanged, this, pick);
+    connect(mode_, &QComboBox::activated, this, pick);  // MG-4104: picking the entry that is already shown stores it too
+    // MG-4110: while no mode is stored, Claude Code still goes online.
     modeUnchosen_ = new QLabel(tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
                                   "list; the other AI providers stay offline."),
                                this);
@@ -587,8 +592,8 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     remove->setObjectName("removeProvider");
     remove->setAccessibleName(tr("Remove the selected allowlist host"));
     connect(remove, &QPushButton::clicked, this, [this] { if (allowlist_->currentRow() >= 0) removeAllowlistEntry(allowlist_->currentRow()); });
-    auto* netNote = new QLabel(tr("Networking is off unless you choose a mode. Remote providers must be HTTPS hosts you add here; "
-                                  "nothing is contacted until you start a request."), this);
+    auto* netNote = new QLabel(tr("Until you choose a mode, no AI provider except Claude Code is contacted. Remote providers must be "
+                                  "HTTPS hosts you add here; nothing is contacted until you start a request."), this);
     netNote->setWordWrap(true);
     lay->addWidget(netNote);
     lay->addWidget(mode_);
@@ -884,9 +889,15 @@ int ModelManager::engineCount() const { return static_cast<int>(gen::GeneratorRe
 void ModelManager::refreshModeNote() {
     if (modeUnchosen_) modeUnchosen_->setVisible(!modeStored_);
 }
+void ModelManager::showMode() {
+    if (!mode_) return;
+    const QSignalBlocker b(mode_);
+    mode_->setCurrentIndex(modeStored_ ? mode_->findData(int(net_.mode)) : -1);
+    mode_->setAccessibleDescription(modeStored_ ? QString() : mode_->placeholderText());  // a list without an entry has no value to read
+}
 void ModelManager::persistNetwork() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
-    // MG-4110: while no mode was chosen, editing hosts or LAN servers stores the lists only, never the Offline shown.
+    // MG-4110: while no mode was chosen, editing hosts or LAN servers stores the lists only, never a mode.
     if (modeStored_) qt::saveNetworkSettings(*st, net_);
     else qt::saveNetworkLists(*st, net_);
     st->sync();
@@ -956,7 +967,8 @@ void ModelManager::setEndpoint(const QString& url) {
         auto v = qt::validateLoopbackUrl(url);
         if (!v) status_->setText(tr("Rejected: %1").arg(QString::fromStdString(v.error().message)));
         else if (net_.mode == qt::NetworkMode::Offline)
-            status_->setText(tr("Endpoint accepted (loopback). Not contacted: networking is off until you choose a network mode."));
+            status_->setText(modeStored_ ? tr("Endpoint accepted (loopback). Not contacted: networking is off until you choose a network mode.")
+                                         : tr("Endpoint accepted (loopback). Not contacted: no network mode was chosen yet."));
         else status_->setText(tr("Endpoint accepted (loopback). Not contacted until you request a plan."));
     }
     refreshLlmGate();
@@ -967,6 +979,7 @@ QString ModelManager::llmGateReason() const {
     if (url.isEmpty()) return tr("no local LLM endpoint configured");
     auto v = qt::validateLoopbackUrl(url);
     if (!v) return QString::fromStdString(v.error().message);
+    if (!modeStored_) return tr("no network mode was chosen yet; choose Local only in the Models panel");  // MG-4436
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline mode); choose Local only in the Models panel");
     return QString();
 }
@@ -1052,10 +1065,7 @@ void ModelManager::showStored(const qt::ProviderSettings& before) {
     if (prov_.localEndpoint != before.localEndpoint || nowLocal || (local && endpoint_->text().isEmpty())) setEndpoint(prov_.localEndpoint);
     if (prov_.localModel != before.localModel || nowLocal || (local && model_->text().isEmpty())) model_->setText(prov_.localModel);
     refreshModeNote();
-    if (mode_) {
-        QSignalBlocker b(mode_);
-        mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
-    }
+    showMode();
     refreshAllowlist();
     refreshLocalProfiles();
     refreshProvider();
@@ -1263,6 +1273,7 @@ QString ModelManager::providerGateReason() const {
         case qt::ProviderChoice::Claude: break;
     }
     if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (!modeStored_) return tr("no network mode was chosen yet; choose a network mode first");  // MG-4436
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
     const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
     const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);

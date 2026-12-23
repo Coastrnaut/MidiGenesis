@@ -129,7 +129,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
@@ -150,7 +150,8 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   **Show refused plan**.
 - **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
-- **Claude Code.** Every answer is kept as a file in your application data folder, not in the song; see the next section.
+- **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
+  in the song; see the next section.
 
 
 ### Claude Code (subscription)
@@ -165,14 +166,17 @@ Claude API or the local server that you set up.
 
 **What is sent.** The instructions and the song text of the action you chose. Before every send a window shows exactly this
 text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows the
-calls left. Nothing goes out until you press **Send**; **Cancel** is the default. When you press **Send**, the program first
-reads your five-hour and weekly usage. If the limits allow it, it sends at once; you are not asked again. To see your usage
-before you decide, type it in from Claude Code. Claude Code sends the text to
-Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
-these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
+calls left and your five-hour and weekly usage. Nothing goes out until you press **Send**; **Cancel** is the default. The
+window asks Claude Code for your usage when it opens. This can take a few minutes, and **Send** waits for it. Before you have
+given your consent for a song, Claude Code is not started: press **Send**, answer the question, look at your usage and press
+**Send** again. If your usage can't be read, the window says why and nothing is sent. You can also type both figures in from
+Claude Code. Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude
+Code. Its own tools are switched off for these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
-**Your consent.** Before the first send for a song you are asked once. The answer holds for this song, this version of
-Claude Code and this model, also after a restart. **Withdraw consent** in AI settings withdraws it for all songs.
+**Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
+and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
+Code and this model, also after a restart. When an update of the studio changes the text of the question, you are asked
+again. **Withdraw consent** in AI settings withdraws it for all songs.
 
 **Limits.** You set them in AI settings.
 
@@ -183,16 +187,20 @@ Claude Code and this model, also after a restart. **Withdraw consent** in AI set
 - **Your call cap** limits the number of calls (0 means no cap). It counts all calls since you first used Claude Code here and
   never starts again at 0. When it is reached, raise the number to go on. **Largest request** limits the size of one request.
 - Sending needs a usage reading that is less than 10 minutes old and was taken after the last send. The studio reads it
-  from Claude Code's own report, or you type it in.
+  from Claude Code's own report, or you type it in. If the one in the window is too old, **Send** shows you a new one first.
 - If an API key for Claude is set in the environment of the computer, nothing is sent (`cli.api_key_source`).
 
 **How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
 place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
 (`net.offline`), and so does **Local only** (`net.local_only`), because Claude Code sends to Anthropic. Both also stop a send that
-is running; it may still be charged. Choose **Approved remote** to use Claude Code. If you never chose a network mode, Claude
-Code is not stopped, although the mode shown is **Offline**; the last window before **Send** says so.
+is running; it may still be charged. Song batches that you start in the studio are stopped too. Choose **Approved remote** to use
+Claude Code. If you never chose a network mode, the list shows **Not chosen yet** and Claude Code is not stopped; a note below
+the list and the last window before **Send** say so.
 
-**What is kept.** The answers are kept in your Windows user account, not in the song. SONG-ID is the internal id of the song:
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder.
+
+**What is kept.** The answers are kept as files in your Windows user account. SONG-ID is the internal id of the song:
 
 ```text
 %APPDATA%\MidiGenesis\MidiGenesis Studio\claude-cli\projects\SONG-ID\provider\claude-cli
@@ -206,24 +214,38 @@ Code is not stopped, although the mode shown is **Offline**; the last window bef
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
-They stay when you delete the song. No setting turns them off, and they have no expiry date. Delete the files yourself when
-you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
-them.
+They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
+they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
+(`.mgarchive`), a backup and a copy of the song folder do not hold these files.
+
+**What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
+
+- When you apply a new song, the song keeps the chart of the answer word for word. When the answer is only a chart, without the
+  lines BEGIN CHART and END CHART, that is the whole answer.
+- When you let the AI write a song from a brief with **Write**, two things are stored at once in a draft of the song: its chart, and
+  the brief it was written from (also when the AI filled it in). Of a brief of 12 KB or more only a fingerprint is stored.
+- A changed section is stored in the song before you apply it. Discarding it takes it off the list of candidates; the song's
+  history keeps it.
+
+These parts are in every archive, backup and copy of the song.
 
 **Imported songs.** When the song came from a MIDI file or a song text, the tab **AI verbs** asks before each send whether you have
 the right to send it. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
 fingerprints, without text. This also holds for the Claude API.
 
 **Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
-plan, not before every send. It keeps the text of each request and each answer in its run folder.
+plan, not before every send. It keeps the text of each request and each answer in its run folder. When you start the batch
+again, only songs that were not tried yet are sent. A rerun of one song sends it again and costs again under the same approval.
+The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
+approve.
 
 ### The tab AI verbs with the Claude API
 
 This tab has its own consent and its own cost limit.
 
 - **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
-  this request. It comes again when you change the model or the limit. It does not come again when you change the account or
-  the key: the question calls every key "studio".
+  this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
+  of the question. It does not come again when you change the account or the key: the question calls every key "studio".
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
@@ -476,7 +498,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
 | The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
-| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |

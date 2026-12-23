@@ -1,7 +1,7 @@
 // MG-3655: the Claude API route for the AI verbs (Create first), beside the MG-3588 Claude Code CLI route.
 //
 // One route session wraps one model provider (the studio's Claude API chain) and one pinned key. Before each send, in
-// this order: the stop state, the busy state, the person's consent for this song (model, cap and key label), a
+// this order: the stop state, the busy state, the person's consent for this song (model, cap, key label and text), a
 // worst-case reservation in an MG-1079 budget journal, and an open (uncertain) call record. Then exactly one provider
 // call with one user turn and no tools, the journal settlement and the closing line of the record. A spend refusal
 // stops the session; nothing is ever resent, and nothing switches to another key, provider, the CLI or offline.
@@ -57,6 +57,9 @@ struct Preview {
     std::int64_t capMicros = 0;
 };
 
+// The question that asks for the consent of one song. The studio shows exactly this text, and a yes counts only for it (MG-4437).
+std::string consentText(const Preview& p, const std::string& song);
+
 struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
@@ -97,7 +100,8 @@ public:
     // route.api.unpriced when the model has no complete price.
     Result<Preview> preview(const std::string& text) const;
 
-    // Per-song consent: covers a send only when model, cap and key label all match.
+    // Per-song consent: covers a send only when model, cap, key label and the text of the question all match. The amount of the
+    // single request and the song's name differ from send to send and are not compared (MG-4437).
     bool consentCovers(const std::string& projectId) const;
     Status grantConsent(const std::string& projectId);
 

@@ -1,0 +1,67 @@
+# MG-4331: the guides name the batches that the studio's Offline and Local only do not stop. The sentence stands once in
+# each guide, in the part that explains the two modes, and no guide says that a mode stops everything on the computer.
+#   cmake -DROOT=<repository> -P command_line_batches.cmake
+# The behaviour that the sentence describes is tested by cli.factory_auto_usage. Offline; reads three files.
+cmake_minimum_required(VERSION 3.25)
+set(_sentence "**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line, it goes on sending to Anthropic. To stop it, run `factory stop` with its run folder.")
+set(_failures 0)
+function(fail text)
+    message("FAIL ${text}")
+    math(EXPR _n "${_failures} + 1")
+    set(_failures ${_n} PARENT_SCOPE)
+endfunction()
+
+# The guide as one line: line breaks become spaces, semicolons become commas (CMake would split the text at them).
+function(read_guide path out)
+    file(READ "${ROOT}/${path}" _text)
+    string(REPLACE ";" "," _text "${_text}")
+    string(REGEX REPLACE "[\r\n]+" " " _text "${_text}")
+    set(${out} "${_text}" PARENT_SCOPE)
+endfunction()
+
+# The sentence stands exactly once in the guide, between the two marks that open and close its place.
+function(check_place path from to)
+    read_guide("${path}" _text)
+    string(FIND "${_text}" "${_sentence}" _at)
+    string(FIND "${_text}" "${_sentence}" _last REVERSE)
+    if(_at EQUAL -1)
+        fail("${path}: the sentence about batches from the command line is missing")
+        set(_failures ${_failures} PARENT_SCOPE)
+        return()
+    endif()
+    if(NOT _at EQUAL _last)
+        fail("${path}: the sentence stands more than once")
+    endif()
+    string(FIND "${_text}" "${from}" _from)
+    string(FIND "${_text}" "${to}" _to)
+    if(_from EQUAL -1 OR _to EQUAL -1 OR _at LESS _from OR _at GREATER _to)
+        fail("${path}: the sentence does not stand between '${from}' and '${to}'")
+    endif()
+    set(_failures ${_failures} PARENT_SCOPE)
+endfunction()
+
+check_place(docs/guides/ai-composer.md "**Local only.** When you choose Local only" "**Start screen.**")
+check_place(docs/guides/privacy-security.md "**How to stop.** **Stop** ends a running send." "**What is kept.** The answers are kept")
+check_place(docs/cli/README.md "`plan` writes `run.json`" "When Claude Code itself ends a reply with a usage limit")
+
+# What must not be said any more, and what must still be said.
+read_guide(docs/guides/ai-composer.md _composer)
+if(_composer MATCHES "Offline in the Models panel, nothing leaves this computer")
+    fail("docs/guides/ai-composer.md: Offline does not stop everything on this computer")
+endif()
+foreach(_kept "the studio sends nothing, and work that is already running in it is stopped" "so Local only refuses it like every other remote provider, and stops it when it is running")
+    string(FIND "${_composer}" "${_kept}" _at)
+    if(_at EQUAL -1)
+        fail("docs/guides/ai-composer.md: '${_kept}' is missing")
+    endif()
+endforeach()
+read_guide(docs/guides/privacy-security.md _privacy)
+string(FIND "${_privacy}" "Song batches that you start in the studio are stopped too" _at)
+if(_at EQUAL -1)
+    fail("docs/guides/privacy-security.md: does not say that batches of the studio are stopped")
+endif()
+
+if(_failures GREATER 0)
+    message(FATAL_ERROR "command_line_batches: ${_failures} failure(s)")
+endif()
+message("command_line_batches: OK (3 guides)")

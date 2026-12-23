@@ -4,8 +4,15 @@
 // chosen but not connected never falls to the API even when the API is chosen and available; with only the API chosen,
 // the API transport is the current one, labelled with the model and key.
 #include "mg_test_main.h"
+#include <QApplication>
+#include <QDirIterator>
+#include <QFile>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QRegularExpression>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 
 #include <fstream>
@@ -15,6 +22,8 @@
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
 #include "midigenesis/ai/api_verb_route.h"
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -122,6 +131,84 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!panel.busy(), 10000);
         QCOMPARE(p->calls(), 0);
         QVERIFY(!panel.preview()->applyEnabled());
+    }
+
+    // MG-4437: the person presses Send and answers the program's own question. A yes counts for the text that was shown.
+    void aYesToAnotherTextAsksAgain() {
+        QTemporaryDir dir;
+        Song s;
+        QStringList questions;
+        bool allow = false;
+        QTimer person;
+        connect(&person, &QTimer::timeout, this, [&] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box) return;
+            questions << box->text();
+            box->button(allow ? QMessageBox::Yes : QMessageBox::No)->click();
+        });
+        person.start(20);
+        // One send by the person in a program that was just started; returns the number of requests that reached the provider.
+        const auto sendOnce = [&] {
+            auto p = provider(fixture("replies/create_valid.txt"));
+            AiVerbPanel panel(*s.svc, "main");
+            panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(p, dir.path())));
+            panel.setVerb(v::Verb::Create);
+            panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+            if (!panel.prepare() || !panel.confirmSend()) return -1;
+            return QTest::qWaitFor([&] { return !panel.busy(); }, 10000) ? p->calls() : -1;
+        };
+        const auto consentFiles = [&] {
+            QStringList files;
+            for (QDirIterator it(dir.path(), {"consent.json"}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) files << it.next();
+            return files;
+        };
+        const auto read = [](const QString& file) {
+            QFile f(file);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const auto write = [](const QString& file, const std::string& bytes) {
+            QFile f(file);
+            return f.open(QIODevice::WriteOnly) && f.write(QByteArray::fromStdString(bytes)) == qint64(bytes.size());
+        };
+
+        QCOMPARE(sendOnce(), 0);  // the person says no
+        QCOMPARE(questions.size(), 1);
+        QVERIFY(consentFiles().isEmpty());
+        // The whole question. The test has its own copy: a change of these words is the owner's decision.
+        const QRegularExpression whole(
+            "^Allow the Claude API for the song \"[^\"]+\"\\?\n\nModel: claude-test-model\nKey: studio\nCost limit: 5\\.0000 USD\n"
+            "Worst case of this request: 0\\.\\d{4} USD\n\nEach request is shown before it is sent\\. Nothing is sent again by itself\\.$");
+        QVERIFY2(whole.match(questions[0]).hasMatch(), qPrintable(questions[0]));
+
+        allow = true;
+        QCOMPARE(sendOnce(), 1);
+        QCOMPARE(questions.size(), 2);
+        QCOMPARE(sendOnce(), 1);  // the same text: no further question
+        QCOMPARE(questions.size(), 2);
+        QCOMPARE(consentFiles().size(), 1);
+        const QString file = consentFiles()[0];
+        const QByteArray today = read(file);
+        auto stored = Json::parse(today.toStdString());
+        QVERIFY(stored.ok());
+
+        Json otherText = stored.value(), noTrace = stored.value();
+        otherText["wording_sha256"] = sha256Hex("the text of another version");
+        noTrace.mutObject().erase("wording_sha256");
+        for (const Json& old : {otherText, noTrace}) {
+            const std::string bytes = old.dump() + "\n";
+            QVERIFY(write(file, bytes));
+            const auto before = questions.size();
+            allow = false;
+            QCOMPARE(sendOnce(), 0);
+            QCOMPARE(questions.size(), before + 1);
+            QCOMPARE(questions.last(), questions[0]);
+            QCOMPARE(read(file), QByteArray::fromStdString(bytes));  // a no stores nothing
+            allow = true;
+            QCOMPARE(sendOnce(), 1);
+            QCOMPARE(questions.size(), before + 2);
+            QCOMPARE(sendOnce(), 1);
+            QCOMPARE(questions.size(), before + 2);
+        }
     }
 
     void chosenCliNeverFallsToApi() {

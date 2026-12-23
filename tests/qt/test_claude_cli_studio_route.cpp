@@ -2,7 +2,7 @@
 // evidence, never a real call): opt-in and announcement, consent per project (version + model), the guard at Send and
 // before the start, the personal cap, the durable proof budget across restarts, the call record (names and hashes only),
 // the raw reply kept in the project's provider folder, refusals that start nothing, cancel after start counts, and no
-// resend or fallback.
+// resend or fallback. MG-4374: a send without the window is refused too when the consent was given to another text.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -304,6 +304,44 @@ private slots:
         QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("stops at 100% of the week") &&
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
+    }
+    // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
+    void consentWordingIsTheApprovedText() {
+        QCOMPARE(CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5"),
+                 QString("Use Claude Code (subscription), version 1.2.3, model claude-opus-5-5, for this project. Each send runs Claude Code "
+                         "on your Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
+                         "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage guard "
+                         "pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is sent without "
+                         "your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads Claude Code's sign-in. "
+                         "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you "
+                         "delete the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them."));
+    }
+    // MG-4374 US3: no way around the question. The entry of a second song, given to today's text, stays valid.
+    void sendRefusesAConsentToAnotherText() {
+        for (const bool missing : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(r.route->recordConsent("proj-2").ok());
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            Json j = readJson(file);
+            QCOMPARE(j["consents"]["proj-1"]["wording_sha256"].asString().size(), std::size_t{64});
+            if (missing) j["consents"]["proj-1"].mutObject().erase("wording_sha256");
+            else j["consents"]["proj-1"]["wording_sha256"] = sha("an earlier consent text");
+            {
+                QFile f(file);
+                QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                f.write(QByteArray::fromStdString(j.dump()));
+            }
+            r.open();  // the next start of the studio
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            QVERIFY(r.route->hasConsent("proj-2"));
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started);
+            QCOMPARE(r.route->programStarts(), 0);
+            QVERIFY(!QFileInfo::exists(r.record()));
+        }
     }
     void allowedSendIsExactAndRecorded() {
         Rig r;

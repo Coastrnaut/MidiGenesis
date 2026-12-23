@@ -1,7 +1,6 @@
 // MG-3588 US2: the Claude Code send preview (see the header).
 #include "cli_send_preview.h"
 
-#include <QDateTime>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
@@ -10,6 +9,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QShowEvent>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -29,6 +29,14 @@ struct CliSendJob {
     ~CliSendJob() {
         if (worker.joinable()) worker.join();
     }
+};
+
+// MG-4439: a usage reading beside the window. `stop` ends it.
+struct CliUsageJob {
+    std::thread worker;
+    std::atomic<bool> stop{false};
+    std::atomic<bool> done{false};
+    Result<ai::UsageReading> out = Error{"cli.usage.reader_failed", "the usage was not read"};
 };
 
 namespace {
@@ -136,6 +144,7 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     connect(send_, &QPushButton::clicked, this, [this] { (void)pressSend(); });
     connect(stop_, &QPushButton::clicked, this, &CliSendPreviewDialog::pressStop);
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
+    connect(this, &QDialog::finished, this, &CliSendPreviewDialog::endReading);
     buttons->addStretch(1);
     buttons->addWidget(send_);
     buttons->addWidget(stop_);
@@ -151,33 +160,127 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
 }
 
 CliSendPreviewDialog::~CliSendPreviewDialog() {
+    endReading();
     if (job_ && !job_->done) route_.cancel();
 }
 
 void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
+    endReading();  // these figures count, not the ones that would still come
+    usageFailure_.clear();
     five_->setValue(fiveHourPercent);
     week_->setValue(weeklyPercent);
-    reading_ = mg::ai::UsageReading{fiveHourPercent, weeklyPercent, QDateTime::currentSecsSinceEpoch(), "entered"};
+    reading_ = mg::ai::UsageReading{fiveHourPercent, weeklyPercent, route_.clockNow(), "entered"};
     refreshReading();
 }
 
 void CliSendPreviewDialog::refreshReading() {
+    if (usageJob_) {
+        reading_label_->setText(tr("Reading your five-hour and weekly usage from Claude Code. This can take a few minutes; Send waits for "
+                                   "it. You can also enter both figures and press \"Use these readings\"."));
+        return;
+    }
+    if (!usageFailure_.isEmpty()) {
+        reading_label_->setText(tr("Your usage could not be read (%1). Nothing is sent without it. Press Send to read it again, or enter "
+                                   "both figures that Claude Code shows and press \"Use these readings\".")
+                                    .arg(usageFailure_));
+        return;
+    }
+    if (!reading_ && !outcome_ && usageDue() && !route_.hasConsent(preview_.projectId)) {
+        reading_label_->setText(tr("Your five-hour and weekly usage is read after you allow Claude Code for this song; Send asks you "
+                                   "first. Nothing is sent before your usage is shown here. You can also enter both figures and press "
+                                   "\"Use these readings\"."));
+        return;
+    }
     if (!reading_) {
         reading_label_->setText(tr("No usage reading yet. Enter the five-hour and weekly usage that Claude Code shows, then "
                                    "press \"Use these readings\". Without a reading nothing is sent."));
         return;
     }
-    const qint64 age = std::max<qint64>(0, QDateTime::currentSecsSinceEpoch() - reading_->readAt);
+    const qint64 age = std::max<qint64>(0, route_.clockNow() - reading_->readAt);
     reading_label_->setText(tr("Five-hour usage %1, weekly usage %2 (source: %3, %4 s old; valid for 10 minutes, not after "
                                "a send). Pause at %5 five-hour, stop at 100% weekly.")
-                                .arg(pct(reading_->fiveHourPercent), pct(reading_->weeklyPercent),
+                                .arg(reading_->fiveHourReported ? pct(reading_->fiveHourPercent) : tr("not reported"),
+                                     reading_->weeklyReported ? pct(reading_->weeklyPercent) : tr("not reported"),
                                      QString::fromStdString(reading_->source))
                                 .arg(age)
                                 .arg(pct(route_.state().settings.pauseLimitPercent)));
 }
 
+void CliSendPreviewDialog::setAutoUsageRead(bool on) {
+    autoRead_ = on;
+    refreshReading();
+}
+
+bool CliSendPreviewDialog::usageDue() const {
+    return autoRead_ && route_.connected() && mg::ai::readingDue(reading_, route_.clockNow());
+}
+
+// MG-4439: the usage is read when the window opens, so that the person sees it before Send. Reading it starts Claude Code, so
+// nothing is read before the person's consent or while the network mode keeps Claude Code from running.
+void CliSendPreviewDialog::showEvent(QShowEvent* event) {
+    QDialog::showEvent(event);
+    if (event->spontaneous() || job_ || usageJob_ || !usageDue()) return;
+    if (!route_.hasConsent(preview_.projectId) || qt::offlineRefusal(route_.offlineCheck())) return;
+    (void)readUsage(false);
+}
+
+QString CliSendPreviewDialog::readUsage(bool pressed) {
+    reading_.reset();
+    usageFailure_.clear();
+    if (synchronous_) {
+        usageCame(route_.readUsage(), pressed);
+        return reading_ ? QStringLiteral("usage.shown") : refusedCode_;
+    }
+    auto job = std::make_shared<CliUsageJob>();
+    usageJob_ = job;
+    send_->setEnabled(false);
+    setStatus(QString());
+    refreshReading();
+    job->worker = std::thread([this, job] {
+        job->out = route_.readUsage(std::nullopt, &job->stop);
+        job->done = true;
+    });
+    auto* poll = new QTimer(this);
+    poll->setInterval(50);
+    connect(poll, &QTimer::timeout, this, [this, poll, job, pressed] {
+        if (usageJob_ == job && !job->done) return;
+        poll->stop();
+        poll->deleteLater();
+        if (usageJob_ != job) return;  // ended by endReading()
+        job->worker.join();
+        usageJob_.reset();
+        usageCame(job->out, pressed);
+    });
+    poll->start();
+    return QStringLiteral("usage.reading");
+}
+
+void CliSendPreviewDialog::usageCame(const Result<mg::ai::UsageReading>& r, bool pressed) {
+    send_->setEnabled(true);
+    if (r) {
+        reading_ = r.value();
+        if (pressed) setStatus(tr("Your usage is shown above. Nothing was sent yet; press Send to send."));
+    } else {
+        usageFailure_ = QString::fromStdString(r.error().code + ": " + r.error().message);
+        if (pressed) {
+            refusedCode_ = QString::fromStdString(r.error().code);
+            setStatus(usageFailure_ + QStringLiteral("; nothing was sent."));
+        }
+    }
+    refreshReading();
+}
+
+void CliSendPreviewDialog::endReading() {
+    if (!usageJob_) return;
+    usageJob_->stop = true;
+    usageJob_->worker.join();
+    usageJob_.reset();
+    send_->setEnabled(true);
+}
+
 QString CliSendPreviewDialog::pressSend() {
-    if (job_) return QStringLiteral("cli.busy");
+    if (job_ || usageJob_) return QStringLiteral("cli.busy");
+    refusedCode_.clear();
     // MG-4104: Offline chosen after this preview: refused first, before the consent question and the usage read (which
     // starts Claude Code); nothing is started or sent.
     if (auto off = qt::offlineRefusal(route_.offlineCheck())) {
@@ -210,19 +313,9 @@ QString CliSendPreviewDialog::pressSend() {
             return QString::fromStdString(c.error().code);
         }
     }
-    // MG-3662: no fresh reading -> Claude Code's own usage report, read now (the person pressed Send). A failure is
-    // shown with its code and nothing is sent; nothing is guessed.
-    if (autoRead_ && route_.connected() && mg::ai::readingDue(reading_, QDateTime::currentSecsSinceEpoch())) {
-        auto r = route_.readUsage();
-        if (!r) {
-            refusedCode_ = QString::fromStdString(r.error().code);
-            setStatus(QString::fromStdString(r.error().code + ": " + r.error().message + "; nothing was sent."));
-            refreshReading();
-            return refusedCode_;
-        }
-        reading_ = r.value();
-        refreshReading();
-    }
+    // MG-3662, MG-4439: no fresh reading -> Claude Code's own usage report. This press only reads and shows it; the next one
+    // sends. A failure is shown with its code; nothing is guessed.
+    if (usageDue()) return readUsage(true);
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
     if (!d.allow) {
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started

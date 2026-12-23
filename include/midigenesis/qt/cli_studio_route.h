@@ -153,9 +153,13 @@ public:
     // program; empty when not chosen.
     QString announcement() const;
 
-    // ---- consent (per project, CLI version + model; FR-003, FR-015) ----
+    // ---- consent (per project, CLI version + model; FR-003, FR-015; MG-4374: a changed wording asks again) ----
+    // MG-4398: the end of consentWording, as the owner approved it on 2026-12-23.
+    static constexpr const char* kAnswersKeptText =
+        "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you delete "
+        "the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them.";
     static QString consentWording(const QString& cliVersion, const QString& model);
-    bool hasConsent(const std::string& projectId) const;  // for the current program version and model
+    bool hasConsent(const std::string& projectId) const;  // for the current program version, model and consentWording
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
     Status withdrawAllConsent();                          // one action in the AI settings; saved
 
@@ -184,7 +188,9 @@ public:
     // is cli.usage.reader_failed with a plain reason, or cli.usage.reader_model_reply_suspected (MG-3908: model-like text,
     // logged with possible_send; never retried). Each attempt appends one line to usageLogFile(); a line that cannot
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
-    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt);
+    // MG-4439: when a person sets `*stop`, the reading ends (a running program within about 250 ms) with cli.usage.read_stopped; it is
+    // logged, and it is no failed reading of the login. One reading at a time per route; a second caller waits for the first.
+    Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt, const std::atomic<bool>* stop = nullptr);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
     void setUsageReadTimeoutMs(int ms) { usageTimeoutMs_ = ms; }  // test seam
     // MG-3773: the factory reader keeps the masked text of a report that cannot be read (exit 0) as
@@ -225,6 +231,7 @@ public:
     std::optional<std::int64_t> lastSendStartedAt() const { return lastSendStartedAt_; }
     // Test seams.
     void setClock(std::function<std::int64_t()> clock) { clock_ = std::move(clock); }
+    std::int64_t clockNow() const { return now(); }  // the time the guard goes by
     int programStarts() const { return programStarts_; }  // starts allowed by the last check (this route object)
     // Lines of the project's refusal log (refusals: code, auth mode, variable names only).
     static QString providerFolder(const QString& projectDir);  // <projectDir>/provider/claude-cli
@@ -266,6 +273,7 @@ private:
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
+    std::timed_mutex usageReads_;        // MG-4439: held while a reading runs
     std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};

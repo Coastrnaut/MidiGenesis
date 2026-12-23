@@ -876,6 +876,10 @@ void TestMg4318SettingsKeepNewer::receiverFollowsTheProvider() {
     QVERIFY2(page->privacyText().contains(kStudioModel), qPrintable(page->privacyText()));
     provider->setCurrentIndex(provider->findData(int(qt::ProviderChoice::Offline)));
     QVERIFY2(page->privacyText().contains("Nothing is sent"), qPrintable(page->privacyText()));
+    // MG-4438: no provider is chosen, but Claude Code and a batch from the command line can still send.
+    QVERIFY2(page->privacyText().contains("This page does not cover Claude Code or a song batch that was started from the command line; both send to "
+                                          "Anthropic."), qPrintable(page->privacyText()));
+    QVERIFY2(!page->privacyText().contains("nothing leaves this computer"), qPrintable(page->privacyText()));
     provider->setCurrentIndex(provider->findData(int(qt::ProviderChoice::LocalCompatible)));
     type(s.w->models(), "providerModel", "local-typed-model");
     QVERIFY2(page->privacyText().contains("local-typed-model"), qPrintable(page->privacyText()));

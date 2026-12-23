@@ -13,18 +13,23 @@ offline right next to it. Nothing is contacted until you accept, consent for a c
 the offline fallback is always announced with its reason. There is no automatic switch from one provider to another,
 and a request whose outcome is uncertain is never resent by itself.
 
-**Offline.** When you choose Offline in the Models panel, nothing leaves this computer, and work that is already running is
+**Offline.** When you choose Offline in the Models panel, the studio sends nothing, and work that is already running in it is
 stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
 still be found when you look for it.
 
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
 remote provider, and stops it when it is running (a request it had already been given is shown as possibly charged and is
-never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, Claude Code works until you do.
+never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, the list
+shows "Not chosen yet": Claude Code works until you choose one, and the other AI providers are not contacted.
 The message that refuses Claude Code has a button, **Open the network mode setting**; it takes you there and changes nothing itself.
 Using a model on this computer while the mode is Offline or was never chosen sets the mode to Local only, and the question says so
 before you accept. If you have turned on Claude Code, the studio asks which one you want: the model on this computer only (a Claude
 Code song that is running then ends and may be charged), or that model and Claude Code (Approved remote).
+
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder. See
+[the command line page](../cli/README.md#song-factory-briefs-mg-3653).
 
 **Start screen.** With no song open, the studio offers **Compose with AI (recommended)**, **Compose offline** and
 **Open recent** (up to 8 songs), with the connection state in words. Compose offline is one key away (Alt+O).
@@ -1370,6 +1375,8 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   check date. **This text on the page is not right for every action:** the tab **AI verbs** sends the whole song with title, track
   names, notes and the comments in its chart text. **AI Regenerate**, **AI Vary** and **AI Revise** send real track names and
   notes. Roles with tools can read notes and the title. No action sends the musical summary that the page describes.
+  The page describes the chosen AI provider only, not Claude Code and not a song batch that was started from the command line; both
+  send to Anthropic.
   The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
 
 **Two windows or programs.** A change here, in the Models panel, in the provider parameters or in the Provider studio stores only the
@@ -1709,7 +1716,8 @@ numbers come from.
 Provider batch campaigns (S3 variants for several briefs with a provider in one budgeted, resumable run) are in the
 core and tested with test providers only; no command or studio action runs them yet. For many songs in one run, use the
 song factory: it makes a plan that you approve once, with a limit on the number of songs, and a run you can continue
-later. See [the command line page](../cli/README.md#song-factory-briefs-mg-3653).
+later. When you continue it, only songs that were not tried yet are sent; a rerun of a song, or the same songs as a new plan,
+sends again and costs again. See [the command line page](../cli/README.md#song-factory-briefs-mg-3653).
 
 The critic's MGL diff request exists in the core, but no command runs it yet. The album bible request has a command,
 `midigenesis_ws studio album bible`, but only for a test answer or a recorded one, not for a real model. Write the bible
