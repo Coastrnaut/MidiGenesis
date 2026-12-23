@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. Met: none in spec.md. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
-- [ ] Requirements are testable and unambiguous. Met: FR-001..FR-005 name the three cases, the code and the attempt count. (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25: until scenario 5 and Clarification 1 are repaired (now repaired); open until a reader has seen them)
+- [x] Requirements are testable and unambiguous. Met: FR-001..FR-005 name the three cases, the code and the attempt count. (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25: until scenario 5 and Clarification 1 are repaired (now repaired); open until a reader has seen them) -> right on second look, reader GG A8 at 1bc7544aff, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md
 - [x] Success criteria are measurable. Met: SC-001..SC-003 count cases and attempts. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
 - [x] Success criteria are technology-agnostic (no implementation details). Met: SC-001..SC-003. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
 - [x] All acceptance scenarios are defined. Met: User Story 1 scenarios 1-5. (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))

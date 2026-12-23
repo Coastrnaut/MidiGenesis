@@ -20,7 +20,7 @@ mean implementation is complete.
 
 ## Requirement Consistency
 
-- [ ] CHK006 Do the studio's rules match the factory host's MG-3915 rules, including the no-effort case? [Consistency, Spec §Clarifications, §FR-004] Met: Clarifications Q1 (no-effort case as MG-3915) and FR-002/FR-004. (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25: Clarification 1 was untrue since MG-4116 (no effort and an unread help gives cli.flags_missing); repaired as the reader wrote; open until a reader has seen it)
+- [x] CHK006 Do the studio's rules match the factory host's MG-3915 rules, including the no-effort case? [Consistency, Spec §Clarifications, §FR-004] Met: Clarifications Q1 (no-effort case as MG-3915) and FR-002/FR-004. (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25: Clarification 1 was untrue since MG-4116 (no effort and an unread help gives cli.flags_missing); repaired as the reader wrote; open until a reader has seen it) -> right on second look, reader GG A8 at 1bc7544aff, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md
 - [x] CHK007 Is "one shared rule, no copy" stated as a requirement, not only a plan choice? [Consistency, Spec §FR-003] Met: FR-003 (one shared rule, no copy). (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 25 (reader EE at c0b9324108))
 
 ## Scenario and Edge Coverage
