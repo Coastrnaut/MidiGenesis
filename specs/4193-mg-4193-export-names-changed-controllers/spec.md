@@ -87,9 +87,11 @@ the gated programs of fb5dd0b012 wrote for the same project.
 
 - **FR-001**: Each value the MIDI writer puts in a file MUST be limited to its MIDI range: controller number and value,
   program, channel and poly pressure 0 to 127; pitch bend -8192 to 8191; note velocity 1 to 127; release velocity 1 to
-  127 (0, not set, is written as 64 as today).
+  127 (0, not set, is written as 64 as today, without a line; a release velocity below 0 is written as 64 and named as
+  not set; above 127 it is written as 127 and named).
 - **FR-002**: For each value it limited, the export MUST give one line with the track number and name, the kind (and the
-  controller number or the note), the tick and the position (bar.beat.tick), the value of the song and the value written.
+  controller number or the note), the tick and the position (bar.beat.tick, with bar and beat counted from 1 and the tick inside the beat from 0), the
+  value of the song and the value written.
 - **FR-003**: The lines MUST reach the person on every export that already prints export lines (the export commands, the
   lane export, the studio's export report) and the export's drop report, as one more kind.
 - **FR-004**: The bytes of a file whose values are all in range MUST stay as they are.
@@ -115,4 +117,8 @@ the gated programs of fb5dd0b012 wrote for the same project.
 - Limiting (not refusing) is chosen: an export of a song from another program should still give a file, and the song
   check already refuses such values where songs are stored.
 - Note keys out of range are not in this item (a project file refuses them on load); they stay an open point.
+- Note velocity and key are checked when a project file is read, so a velocity out of range reaches the writer only from a
+  song in memory (generators, the program interface); the tests cover it in memory.
+- The lines sit in the same export report as agent-spec-2's muted-part note (MG-4195) and beside its lyric events (MG-4123);
+  the two lists are separate fields and separate lines, agreed with that agent on 2026-12-22.
 - No MGL schema or grammar change; no metric or CHART input changes (the export is not a metric input).
