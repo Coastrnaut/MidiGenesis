@@ -41,7 +41,7 @@
 
 **Goal**: same fields and values. **Independent test**: the existing suites and a field check.
 
-- [ ] T009 [US4] Check in both new tests that `consent.json`, `run.json` and the attempts hold no new field without the variable, and run the existing factory and Claude Code tests (FR-006, FR-007, SC-004)
+- [X] T009 [US4] Check in both new tests that `consent.json`, `run.json` and the attempts hold no new field without the variable, and run the existing factory and Claude Code tests (FR-006, FR-007, SC-004) (met: tests/cli/factory/test_factory_config_dir.cpp:126-137 and tests/core_standalone/factory_config_dir_check.cpp:135-137; cli.factory_config_dir, core.factory_config_dir and the other factory and claude_cli tests passed in the gate on 5a4c65af3e, judged by the independent reader 2026-12-23)
 
 ## Phase 7: Polish
 

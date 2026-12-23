@@ -46,7 +46,7 @@
 
 - [X] T013 (met: docs/cli/README.md:749-767, judged by the independent reader 2026-12-23) docs/cli/README.md: the code cli.safety_stop, class safety_stop, factory.safety_stop_unchanged, the old-name note and that the retry line is no continuation
 - [X] T014 (met: C:/GIT/MidiGenesis-tmp/mg4119-logs/planted-ctest.log:8-44, test_claude_cli_stream and core.factory_run failed as named; reverted, both pass again, judged by the independent reader 2026-12-23) Planted faults (one rebuild): the safety rule moved after the unknown-error rule (T002 and T003 fail), the retry line counted as a continuation (T003 fails without allow_continuation); revert after
-- [ ] T015 Targeted tests of cycle-time rule 2 with logs: the feature's tests, the factory, claude_cli and studio suites, governance.interface_index and governance.r6_test_honesty
+- [X] T015 (met: test_claude_cli_stream, core.factory_run, core.factory_interleave, cli.factory_cli_route, cli.factory_from_cell, test_ai_verbs_gui, the other factory, claude_cli and studio tests, governance.interface_index and governance.r6_test_honesty passed in the gate on 5a4c65af3e; log in .autonomy/evidence/MG-1807/20261223T064613Z, judged by the independent reader 2026-12-23) Targeted tests of cycle-time rule 2 with logs: the feature's tests, the factory, claude_cli and studio suites, governance.interface_index and governance.r6_test_honesty
 
 ## Dependencies
 
