@@ -1,0 +1,106 @@
+# Feature Specification: MG-4163 The MIDI checks see overlaps across tracks, notes past the end and tempo changes inside a bar
+
+**Feature Branch**: `fix/midi-faults`
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: User description: "Four of twelve planted files pass the MIDI checks without a word: the same pitch overlapping in two tracks on one channel, a note that rings past the requested end, one file track on two channels split into two parts, a tempo change inside a bar. AC-1 overlaps are remembered per channel across tracks and named with both tracks [planted: memory per track]; AC-2 a note past the requested end gives form.extra_bars with a stated ring-out tolerance [planted: start only]; AC-3 one line says that a track was split by channel (with MG-1606); AC-4 a tempo change inside a bar is a note, not a warning; AC-5 the ten checks that work stay as they are, no value the CHART reads changes, warnings on committed plans are listed before and after."
+
+## Background
+
+Research (RP-221, RP-729, 2026-12-22) planted twelve faulty MIDI files; four passed without a word on 37b6567bed. Re-read on fb5dd0b012 (the base of this branch), none is cured:
+
+1. src/core/validate.cpp:99 makes a new same-pitch memory (`LastEnds`) for every track, so two tracks on one channel that hold the same key at once are never reported. In a MIDI file the first note-off on that channel and key ends both.
+2. src/analysis/findings.cpp:380-385 gives form.extra_bars only for a note that starts at or after the requested end; a note that starts in time and rings for bars after it is not named.
+3. src/midi/smf.cpp:956-972 makes one part per channel of a file track; when one track of a format 1 file uses two channels, two parts appear ("name ch1", "name ch2") with no line that says so.
+4. src/midi/smf.cpp:712-726 keeps every tempo change at its tick; a change inside a bar is kept but not mentioned.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Two tracks that hold one key on one channel are named (Priority: P1)
+
+A person checks a song (`midigenesis validate`) in which two tracks share a MIDI channel and both hold the same key at once. They see one warning per such note naming both tracks, because in a MIDI file the first note-off ends both notes.
+
+**Why this priority**: the file sounds different from the song (a note is cut short) and nothing says so today.
+
+**Independent Test**: a two-track format 1 file on one channel with overlapping C4 notes, checked by the command; and the same song in memory.
+
+**Acceptance Scenarios**:
+
+1. **Given** tracks A and B on channel 1, A holds C4 from beat 1 to beat 4 and B strikes C4 at beat 2, **When** the song is checked, **Then** one warning names the key, the channel and both tracks.
+2. **Given** the same notes on two channels, **When** checked, **Then** no such warning.
+3. **Given** the planted check that remembers notes per track only, **When** it reads the song of scenario 1, **Then** it finds nothing, and the test shows that the real check differs from it.
+
+---
+
+### User Story 2 - A note that rings past the requested end is named (Priority: P1)
+
+A person checks a song against a brief with a length (`midigenesis adherence --findings`). A note that starts in time but rings more than one bar past the requested end gives form.extra_bars at that note. A last note or chord that rings out for up to one bar is a natural ring-out and passes.
+
+**Why this priority**: the song is longer than asked and the check says nothing.
+
+**Independent Test**: a 4-bar brief and songs whose last note ends inside bar 5 (passes) and in bar 7 (named).
+
+**Acceptance Scenarios**:
+
+1. **Given** a brief of 4 bars and a note from bar 4 that ends in bar 7, **When** checked, **Then** form.extra_bars names that note.
+2. **Given** a note from bar 4 that ends inside bar 5, **When** checked, **Then** no form.extra_bars.
+3. **Given** a note that starts after the requested end, **When** checked, **Then** form.extra_bars is as today (that note, today's text).
+4. **Given** the planted check that looks at starts only, **When** it reads scenario 1, **Then** it finds nothing.
+
+---
+
+### User Story 3 - The import says what it did with a track on two channels and with a tempo change inside a bar (Priority: P2)
+
+A person opens a format 1 MIDI file whose one track plays on two channels, or whose tempo changes inside a bar. The import tells them in one note line each: which file track was split into which parts, and where the tempo changes inside a bar. Both are notes, not warnings: nothing was lost.
+
+**Why this priority**: the parts the person sees differ from the file's tracks, and a tempo change off the bar line may surprise a plan written per bar.
+
+**Independent Test**: planted files opened by `midigenesis validate`; the note lines are read.
+
+**Acceptance Scenarios**:
+
+1. **Given** a format 1 file whose track 2 "Keys" plays on channels 1 and 2, **When** opened, **Then** one note line says that track 2 "Keys" was split by channel into "Keys ch1" and "Keys ch2".
+2. **Given** a tempo change at beat 3 of bar 2, **When** opened, **Then** one note line names the bar, the beat and the tempo, and no warning line is printed for it.
+3. **Given** a format 0 file (one track, several channels), **When** opened, **Then** no split line: splitting by channel is how a format 0 file is read.
+
+### Edge Cases
+
+- Overlaps on the percussion channel (channel 10) are not reported across tracks: General MIDI drum sounds ignore note-off.
+- Muted tracks do not sound and are left out of the overlap memory.
+- An overlap inside one track keeps today's check (score.overlap) and is not reported twice.
+- A tempo change at a bar line gives no note; a tempo change at tick 0 gives none.
+- A file track with notes on one channel and only controllers on another is split today too; the line names every part made.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The song check MUST remember, per MIDI channel (other than channel 10), the notes of every sounding track, and MUST give one warning `score.overlap_across_tracks` for each note that starts while a note of the same key from another track on that channel still sounds, naming the key, the channel and both tracks.
+- **FR-002**: That warning MUST be a warning whatever the overlap policy, so that no song that passes today fails.
+- **FR-003**: The brief check MUST give form.extra_bars for a note that ends more than one bar (the length of the bar after the requested end) after the requested end, located at the note that ends last; when a note starts at or after the requested end, the finding is today's.
+- **FR-004**: Opening a format 1 or 2 file MUST add one note line `import.track_split_by_channel` for each file track whose events became more than one part, naming the file track and the parts.
+- **FR-005**: Opening a file MUST add one note line `import.tempo_inside_bar` for each tempo change that is not on a bar line, naming the bar, the beat and the tempo; it MUST be shown as a note, never as a warning.
+- **FR-006**: The song read from a file, its notes, tempos and metrics MUST stay as they are; only report lines are added.
+- **FR-007**: Each test MUST reject its planted fault: the per-track memory (FR-001) and the start-only check (FR-003).
+
+### Key Entities
+
+- **Report line**: a warning or note of the song check, the brief check or the import, with a code, a message and a place.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Each of the four planted cases gives exactly one named line; each of their clean twins gives none.
+- **SC-002**: Both planted checks are rejected by the tests.
+- **SC-003**: All existing tests of the song check, the brief check and the import pass unchanged.
+- **SC-004**: The warnings on the committed plans are listed before and after the change; the only new lines are `score.overlap_across_tracks`.
+
+## Assumptions
+
+- The CHART reads metrics of the song (src/analysis/chart_analysis.cpp reads analysis.h), not the song check, brief findings or import lines; FR-006 keeps every metric's input as it is.
+- The ten checks of research's planted set that work today keep their behaviour (SC-003).
+- MG-1606 (pending) owns the import of a song by a musician; the split line here is the one its notes say comes with MG-4163.
