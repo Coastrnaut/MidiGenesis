@@ -49,6 +49,7 @@ until an independent reader has gone through them.
 - [ ] CHK023 Are the rules for secrets, expiry, deletion and the portable archive named for the encrypted copy? [Privacy, Spec §FR-011]
 - [ ] CHK024 Are keyboard and screen reader requirements given for the new controls? [Accessibility, Spec §FR-015]
 - [ ] CHK025 Is it excluded that any of this sends a request? [Cost, Spec §FR-013]
+- [ ] CHK026 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
 
 ## Notes
 
