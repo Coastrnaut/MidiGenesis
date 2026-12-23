@@ -65,6 +65,9 @@
   words always promising Undo; the save result ignored; the AI's song stored after the question; the journal cleared on Cancel; the
   bundle not asking; the answer used for a changed song; the folder song by `commitEdit`; another window's
   journal deleted; the journal kept after Discard. Done 08:18 to 08:33: 11 of 11 red (10-plants.log, plant-<name>.log)
+- [ ] T019 The empty song of File > New after a saved song is not asked about; after Discard it is (FR-007), in
+  src/gui/mainwindow.h, src/gui/mainwindow.cpp and tests/gui/test_other_song_asks.cpp (found by test_studio, which opens a project
+  after File > New)
 - [ ] T018 Converge table in specs/4349-mg-4349-another-song-asks-first/converge.md
 
 ## Dependencies

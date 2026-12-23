@@ -923,7 +923,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4349: another song asks first when the song in the window is unsaved and in no song folder (offscreen, mock replies).
-    foreach(_mg4349 IN ITEMS "ac01:cancelKeepsTheSong savedSongIsNotAsked escapeKeepsTheSong damagedProjectIsNotAsked cancelledNewSongLeavesNoFolder songChangedMeanwhileIsAskedAbout"
+    foreach(_mg4349 IN ITEMS "ac01:cancelKeepsTheSong savedSongIsNotAsked escapeKeepsTheSong damagedProjectIsNotAsked cancelledNewSongLeavesNoFolder newEmptySongAfterASavedOneIsNotAsked newEmptySongAfterDiscardIsAskedAbout songChangedMeanwhileIsAskedAbout"
                              "ac02:saveStoresTheSongFirst failedSaveStopsTheWay songChangedWhileTheFileIsChosen"
                              "ac03:discardSaysTheTruth importSaysThatUndoBringsItBack anotherWindowsJournalStays damagedFolderAfterDiscardLosesNothing"
                              "ac04:keptAiSongCanBeOpened aiSongThatCannotBeStoredAsksNothing"

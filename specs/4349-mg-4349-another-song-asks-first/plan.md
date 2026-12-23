@@ -66,6 +66,8 @@ After the design: no change, no violation.
 - `askBeforeOtherSong(title, undoBringsItBack)`: today's box with true words, in a loop: when `revisionToken()` differs from the one
   before the box, ask again. Save calls `saveCommand()`; a token that changed during the file dialog stops the way.
   Errors: `doc.open.cancelled`, `doc.open.not_saved`; the message is a whole sentence for the person and is also on the status bar.
+- The empty song that File > New puts in place of a saved song is not asked about: `newSongCommand` keeps its token in
+  `untouchedNewSong_`, and any later change gives another token. After Discard in File > New the token is not kept.
 - `askAboutUnsavedSong(title)` (Import MIDI, song texts) calls it and keeps its code `import.cancelled` and its words.
 - `openLibraryEntry` calls it with `undoBringsItBack = true` for a bundle. `openProject` shows the message of a kept song as it is.
 

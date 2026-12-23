@@ -154,7 +154,9 @@ recent songs and compare it with the reply.
 - **FR-006**: Save MUST be the default button and Escape MUST answer Cancel.
 - **FR-007**: The studio MUST NOT ask when the song has no unsaved changes, when it is in a song folder, or when the project file or
   library entry to open cannot be read. A song folder is asked about before it is touched, so the question can come for a folder that
-  then turns out to be damaged; the song in the window is not lost by that (Edge Cases).
+  then turns out to be damaged; the song in the window is not lost by that (Edge Cases). The empty song that File > New puts in place of
+  a saved song has nothing to save, although it shows the star, and is not asked about. When the song before it was discarded, only Undo
+  still has that song and opening another ends Undo, so the studio asks.
 - **FR-008**: When the song shown changes while the question or the choice of a file is open, the answer MUST NOT be used for the
   other song: the studio asks again, or stops with the reason.
 - **FR-009**: For a song in a song folder (which is never asked about), edits that wait MUST be stored before a project file is added as a new version. If they

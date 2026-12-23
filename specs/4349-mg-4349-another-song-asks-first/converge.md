@@ -5,14 +5,14 @@ they run as `test_other_song_asks` and `backlog.mg_4349.ac01` to `ac05`. Logs: C
 
 | Item | Met by | Test |
 |---|---|---|
-| FR-001 | src/gui/document.cpp:642 (Open, library project, recent file) and :903 (recent folder, New song, both AI ways); src/gui/mainwindow.cpp:2445 (library bundle), :2210 and :2342 (song text, Import MIDI) | cancelKeepsTheSong (ways), importSaysThatUndoBringsItBack |
+| FR-001 | src/gui/document.cpp:642 (Open, library project, recent file) and :903 (recent folder, New song, both AI ways); src/gui/mainwindow.cpp:2446 (library bundle), :2211 and :2343 (song text, Import MIDI) | cancelKeepsTheSong (ways), importSaysThatUndoBringsItBack |
 | FR-002 | document.cpp:631 `askForOtherSong`, called by the only two functions that open a project or a folder; hook set once in mainwindow.cpp:787 | the ways have no question of their own; plants load-without-door and attach-without-door |
-| FR-003 | mainwindow.cpp:2186-2187; the question comes before any change in document.cpp:642 and :903 | cancelKeepsTheSong (song, Undo, Redo, star, path, journal bytes), escapeKeepsTheSong |
-| FR-004 | mainwindow.cpp:2192-2197 | saveStoresTheSongFirst, failedSaveStopsTheWay (ways; unwritable file and no file) |
-| FR-005 | mainwindow.cpp:2169 (`undoBringsItBack`), :787 without Undo, :2163 and :2445 with Undo | discardSaysTheTruth (ways: words compared with what Undo does), importSaysThatUndoBringsItBack |
-| FR-006 | mainwindow.cpp:2183-2184 | escapeKeepsTheSong |
-| FR-007 | document.cpp:632 (nothing unsaved, folder song); :638-639 (file read before the question) | savedSongIsNotAsked (ways), damagedProjectIsNotAsked, damagedFolderAfterDiscardLosesNothing |
-| FR-008 | mainwindow.cpp:2190 (asks again), :2193-2197 (stops) | songChangedMeanwhileIsAskedAbout, songChangedWhileTheFileIsChosen |
+| FR-003 | mainwindow.cpp:2187-2188; the question comes before any change in document.cpp:642 and :903 | cancelKeepsTheSong (song, Undo, Redo, star, path, journal bytes), escapeKeepsTheSong |
+| FR-004 | mainwindow.cpp:2193-2198 | saveStoresTheSongFirst, failedSaveStopsTheWay (ways; unwritable file and no file) |
+| FR-005 | mainwindow.cpp:2169 (`undoBringsItBack`), :787 without Undo, :2163 and :2446 with Undo | discardSaysTheTruth (ways: words compared with what Undo does), importSaysThatUndoBringsItBack |
+| FR-006 | mainwindow.cpp:2184-2185 | escapeKeepsTheSong |
+| FR-007 | document.cpp:632 (nothing unsaved, folder song); :638-639 (file read before the question); mainwindow.cpp:2176 and :3000 (empty song of File > New) | savedSongIsNotAsked (ways), damagedProjectIsNotAsked, damagedFolderAfterDiscardLosesNothing, newEmptySongAfterASavedOneIsNotAsked, newEmptySongAfterDiscardIsAskedAbout |
+| FR-008 | mainwindow.cpp:2191 (asks again), :2194-2198 (stops) | songChangedMeanwhileIsAskedAbout, songChangedWhileTheFileIsChosen |
 | FR-009 | document.cpp:641 through `loadSong`: waiting edits are stored first, then the project; refused with the reason otherwise | folderSongStoresWaitingEditsFirst, folderSongKeepsWaitingEditsWhenTheyCannotBeStored |
 | FR-010 | src/gui/ai_new_song_window.cpp `storeChartSong` (writeSongFolder, then attachWorkspace); src/gui/studio_shell.cpp:2119 `tellSongKept` | keptAiSongCanBeOpened (both AI ways: stored when the question comes, folder named, in the recent songs) |
 | FR-011 | ai_new_song_window.cpp `storeChartSong`: same person, model and import call as before | keptAiSongCanBeOpened (same model as a song opened at once); test_mg4146_ai_authorship newSongWindowNamesModel, factoryOpenNamesModel |

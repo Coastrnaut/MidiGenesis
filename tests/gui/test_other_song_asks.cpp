@@ -447,6 +447,37 @@ private slots:
         QCOMPARE(again->findChild<QLineEdit*>("quickStartTitle")->text(), QString("Morning song"));
         again->cancelWizard();
     }
+    // AC-1: the empty song of File > New has nothing to save when the song before it was saved; an edit in it has.
+    void newEmptySongAfterASavedOneIsNotAsked() {
+        Stage s;
+        QVERIFY(s.ready);
+        QVERIFY(s.w->saveProjectAs(s.d.filePath("mine.mgproj")).ok());
+        Answers answers(QMessageBox::Cancel);
+        s.w->findChild<QAction*>("actionNew")->trigger();
+        QVERIFY(s.doc()->comp().tracks.empty());
+        QCOMPARE(s.go(0), QString());
+        QCOMPARE(answers.asked, 0);
+        QCOMPARE(s.entered(0), QString());
+        s.w->findChild<QAction*>("actionNew")->trigger();
+        s.doc()->setComposition(piece("Typed after New", 2), "Compose");
+        QCOMPARE(s.go(0), QString());
+        QCOMPARE(answers.asked, 1);
+        QCOMPARE(s.doc()->comp().title, std::string("Typed after New"));
+    }
+    // AC-1: after Discard in File > New only Undo still has the song; opening another would end Undo, so it asks.
+    void newEmptySongAfterDiscardIsAskedAbout() {
+        Stage s;
+        QVERIFY(s.ready);
+        Answers answers(QMessageBox::Discard);
+        s.w->findChild<QAction*>("actionNew")->trigger();
+        QCOMPARE(answers.asked, 1);
+        QVERIFY(s.doc()->comp().tracks.empty());
+        answers.answer = QMessageBox::Cancel;
+        QCOMPARE(s.go(0), QString());
+        QCOMPARE(answers.asked, 2);
+        s.doc()->undo();
+        QCOMPARE(s.shown(), s.mine);
+    }
     // AC-1: a Compose job that ends while the question is open: the answer was about another song.
     void songChangedMeanwhileIsAskedAbout() {
         Stage s;

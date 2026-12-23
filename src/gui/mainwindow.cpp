@@ -2173,6 +2173,7 @@ Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBac
     };
     while (doc_->dirty() && !doc_->attached()) {
         const QString asked = doc_->revisionToken();
+        if (asked == untouchedNewSong_) return okStatus();
         QWidget* over = QApplication::activeModalWidget();  // the start screen or the new-song wizard, when it is open
         QMessageBox box(QMessageBox::Question, title, tr("The song has unsaved changes."),
                         QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, over ? over : this);
@@ -2993,7 +2994,10 @@ Status MainWindow::newSongCommand() {
             return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
+    const bool saved = !doc_->attached() && !doc_->dirty();
     if (const Status st = replaceSong(Composition{}, tr("New")); !st.ok()) return st;
+    // MG-4349: after Discard the question stays, because only Undo still has the discarded song and opening another ends Undo.
+    untouchedNewSong_ = saved ? doc_->revisionToken() : QString();
     doc_->detachPath();
     return okStatus();
 }
