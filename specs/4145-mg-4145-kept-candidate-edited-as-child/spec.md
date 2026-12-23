@@ -14,6 +14,18 @@ The candidate flow can keep an edit of a kept candidate as its child (`Candidate
 the candidate store), but nothing a person can reach calls it: the only callers are tests (tests/core/test_mg3012_apply_
 answer.cpp:145). In the studio and on the command line a person can keep, apply or discard a candidate, never refine one.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
+
+- Q: Can the person change locked or out-of-scope notes in the window? → A: The window shows them as the main roll does, and the check runs when Keep as child is pressed (the candidate store's scope and lock check); a refusal keeps nothing and leaves the window's notes as they are so the person can undo.
+- Q: How many edit windows can be open? → A: One at a time. Choosing Edit as child while it is open brings it to the front; for another candidate it says which candidate's window is open and opens nothing, so no edit is lost.
+- Q: Which branch do the tab and the command use? → A: The tab uses the branch it lists; the command uses `--branch` (default `main`).
+- Q: Does the command take the song's lock and the write guard? → A: Yes, as every writing command: refused when the song is open elsewhere (the usual lock refusal) or the write guard finds damage (MG-4050); exit values as for those codes.
+- Q: What happens to the window after a successful keep? → A: It stays open on the kept notes with a line naming the new child, so the person can go on refining; the next Keep as child keeps another child of the same parent.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Refine a kept candidate in the studio (Priority: P1)
@@ -49,6 +61,8 @@ parent; the parent and the song are unchanged.
 - The child of a child: allowed; it names its own parent only.
 - Closing the window without keeping: nothing kept, nothing asked about saving the song.
 - The window never edits the song: its notes are a copy.
+- One edit window at a time; Edit as child for another candidate while it is open opens nothing and names the open one.
+- After a keep the window stays open on its notes and names the new child.
 
 ## Requirements *(mandatory)*
 
@@ -65,6 +79,7 @@ parent; the parent and the song are unchanged.
   usual exit value for the code).
 - **FR-006**: The child MUST be recorded as a person's edit: tool `person.edit`, parameter `surface` = `studio` or
   `command line`, and no other content.
+- **FR-008**: The command MUST take the song's lock and pass the write guard like every writing command; `--branch` defaults to `main`.
 - **FR-007**: Edit as child MUST NOT be offered for damaged (MG-4186) or legacy candidates or on a read-only song.
 
 ### Key Entities
