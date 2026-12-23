@@ -154,7 +154,8 @@ change can be applied, and the remark is shown first.
 - The answer holds an error and a short row: it is refused; both the error and the row are listed, so the person sees all that was found.
 - A question about the song ("Ask") and a plain refusal by the AI ("The AI declined") are shown in full as before. They can be saved. They
   cost money too, so the next Send, Cancel and closing ask while they aren't saved.
-- An answer from a practice stand-in ("mock") costs nothing, so closing doesn't ask.
+- An answer from a practice stand-in ("mock") costs nothing, so the question of FR-009 about a paid answer doesn't come; a stand-in's answer
+  that was not used is still asked about before the next Send and before closing (FR-017).
 - The request was cancelled or failed and no text came back: nothing is shown, saved or asked. If a part of the text came back, it is
   treated as a refused answer. If the Claude Code route kept a file, the panel names it.
 - Streaming is off (the default) and the answer breaks off, stalls, is cancelled, is too large or can't be read: the body as far as it
@@ -191,6 +192,10 @@ change can be applied, and the remark is shown first.
   person reads the up-to-date line first. A request that is already running goes on and is kept in the song that was open when it was prepared.
 - The program crashes or the power fails while an API answer is unsaved: the answer is lost, and no question can come. The panel and the
   guide say so beforehand.
+- Windows logs off or shuts down while an answer is unsaved (lead, 2026-12-23): the person's own edits are kept first (MG-4370), then
+  the answer is tried once more to be stored; only if a paid answer is still held by the window alone does the question stay, and the
+  log-off waits for it. Keeping such an answer by itself, without the question, is MG-4451 (later). This is an exception to MG-345 FR-009
+  (amendment 002 there).
 - The answer holds an e-mail address, a file path or a key: the panel says so above the Save button and in the question. The answer isn't
   changed; a file that the person saves holds these parts too.
 - The person applies a new song, but the song's folder can't be made: the answer counts as not applied again. It is shown, can be saved, and
@@ -240,7 +245,7 @@ change can be applied, and the remark is shown first.
   local draft, also with transcripts off (MG-624). The privacy guide names it.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
   under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
-  and left out of the portable archive. The panel MUST say whether this copy was kept.
+  and left out of the portable archive; a protected archive keeps the transcripts encrypted. The panel MUST say whether this copy was kept.
   If it wasn't, the studio MUST name the reason: a failed write in the status bar, a computer that can't encrypt in Tools > Transcripts.
 - **FR-012**: The Claude Code route MUST store its answers as before, and the panel MUST name the file. An answer that arrived whole before
   the person stopped the request, and whose file can't be written, MUST be shown with that reason, in both parts of the panel.
@@ -364,48 +369,10 @@ gets its folder, both go into the new song. If the person discards the answer, t
 list of calls. This needs a decision on two points: which setting counts for a song that has none yet (proposal: ask once in the window,
 default no), and whether costs of a discarded new song may be missing from every song's record (the budget journal still holds them).
 
-### Tests of MG-3939 and MG-4046 that changed
+### Tests of other features that changed
 
-Approved by the lead on 2026-12-23. One rule stands behind all of them: on the API route nothing is stored by itself, everything is shown,
-and nothing is lost without a question. MG-4131 FR-014 (reply text is stored only with transcripts on) is the stricter promise, so it holds.
-The amendments `001.md` of MG-3939 and MG-4046 say the same. "Only here" stands for the sentence of FR-010.
-
-| Test | Before | Now |
-|---|---|---|
-| `refusedReply`, 3 API rows | the message names a file with the reply; closing asks nothing | no file holds the reply; the message ends with "only here"; closing asks, and "no" keeps the window |
-| `refusedReply`, all rows | the text is hidden until Show | the text is shown at once (FR-007); the button hides and shows it |
-| `failedCallWithText` | the part that arrived is in a file | it is shown, "only here", and in no file |
-| `unreadableReply` | the message names the file | "only here", and in no file |
-| `privatePartsAreOnlyInTheWindow` | a file without the personal data is written; the message says so | nothing is written; the panel says that e-mail addresses, file paths or keys are in the answer before the person saves; the saved file equals the answer; an answer without such data says that none were found |
-| `unsavedReplyIsAskedAboutBeforeTheNextSend` | only when the folder can't be written | always on the API route; the question has the words of the contract |
-| `savedReplyAsksNothing` | API | Claude Code with the same checks, and an API row: after the person's Save the next Send asks nothing, and when that file is gone, closing asks |
-| `newSongThatCannotBeStored` | "The reply could not be saved: ..." | "only here" |
-| `deleteTheReply` | API, with its file | Claude Code with the same checks, and an API row: the question says that the reply is lost; the record of the call stays |
-| `archiveHoldsNoReply` | API: the file lies outside the song | API: no file at all; Claude Code: the file lies outside the song; the archive and the song hold neither |
-| `briefReplyIsNamed`, 2 API rows | file named, folder button | no file, no button; the reply is offered in the brief part |
-| `unsavedBriefReply` | "The reply could not be saved." | "only here" |
-| `replyFileCase`, now `replyIsNotStoredCase` (`api_verb_route_check.cpp`) | each reply is in `replies/`, personal data removed | the whole text is in the answer; no file of the route holds a part of it; no `replies` folder |
-| `everyReplyOfASendIsListed`, `savedReplyThatIsGone` (`test_proof_e_gui.cpp`) | "The reply could not be saved." when the text came but no file holds it | "only here" |
-| `longPathWraps` (`test_proof_e_gui.cpp`) | compares the two widths | the same comparison; the answer box, which exists only without a file, is hidden before both widths are measured |
-
-One test of MG-4048 and MG-4131 changed with FR-023 and FR-024 (lead, 2026-12-23). It runs with the real connection and a stand-in
-for the AI.
-
-| Test | Before | Now |
-|---|---|---|
-| `test_mg4048_verb_reply_refused`, both rows (`cutOffReplyNotUsed`, `chainRefusedReplyKept`) | the panel says "not resent"; nothing is said about the text | the panel says "nothing is resent" and ends with "only here"; the box shows the whole reply, also the refused one with the hidden character |
-| the same, record | the route's records hold none of the words | no call record and no budget journal under the studio's test folder holds them; the code, usage and served model are recorded as before |
-
-With FR-009, FR-018 and FR-027 (lead, 2026-12-23) four more expectations changed:
-
-| Test | Before | Now |
-|---|---|---|
-| `droppingAsksBeforePaidAnswerIsLost`, a paid decline | closing asks nothing | closing asks |
-| `routeFileIsNamed` | any file with the name counts | the file holds the answer |
-| `everyReplyOfASendIsListed` | "Nothing was kept (CODE)" | "The song cannot be applied (CODE)", with the draft line and the archive |
-| `briefReplyIsNamed`, Claude Code row | no answer box | the box is there and hidden; it shows itself when the file is gone and the person goes back |
-
-Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and every Claude Code row except for the text being shown at once.
+The tests of MG-3939, MG-4046, MG-4048 and MG-4131 that changed with this feature, each with what it expected before and now, are
+listed in research.md ("Tests of other features that changed"). The lead approved them on 2026-12-23.
 
 ## Success Criteria *(mandatory)*
 
@@ -431,8 +398,8 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-011**: For each of the changes cap, price, model and connection during a running request: 1 request was sent, its answer is in the
   window. For Offline, Local only, a removed host and a withdrawn consent: 1 request was sent, and it was stopped.
 - **SC-012**: Of an answer whose stream broke, every character that came is in the window, and no file holds one while transcripts are off.
-  Without streaming, the body as far as it came (broken, stalled, too large up to the size limit, not readable) is handed over in full
-  (test_streaming_claude, the four `unstreamed…` cases).
+  Without streaming, the body as far as it came (broken, stalled, too large up to the size limit, not readable) is handed over in full.
+- **SC-013**: Every new control is reached with the keyboard and has a name; both pages say what happens on each route (FR-015).
 
 ### Coverage of the ledger's acceptance
 
@@ -457,7 +424,8 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - Whether answers of the API should be stored by default is a question for the owner, with this consequence: without it, a crash or a power
   cut loses a paid answer. Until then they aren't.
 - "Paid" means every answer of a real AI, also one that a subscription covers.
-- An open song can't be exchanged for another in the same window, so closing the studio is the only way to leave it. A song can be opened
+- An open song folder can't be exchanged for another in the same window, so closing the studio is the only way to leave it; when another
+  song replaces a project song (MG-4349), the panel keeps its answer. A song can be opened
   while the new-song window is there, because that window starts without one.
 - `midi-export` also prints notes about how well a song uses the format. They aren't findings of the chart reader and never refused a song,
   so the preview doesn't list them.
@@ -466,6 +434,6 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - The brief part of the panel (sentence, brief, song) goes on writing the AI's song to a draft line of the open song before the check. This
   feature says it and doesn't change it. The song factory isn't changed.
 - Tests use stand-in answers and made-up songs. No test contacts an AI.
-- `networkSettingsChanged` still ends the composer's chain when only a host was added (older, MG-4071, outside FR-032, which speaks of the
+- A change of the connection settings still ends the composer's chain when only a host was added (older, MG-4071, outside FR-032, which speaks of the
   panel). That is against the lead's general rule that only a forbidding change stops a request; it is a separate item with its own id from
   the lead (reader AA 8), not repaired here.
