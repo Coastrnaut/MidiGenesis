@@ -474,6 +474,7 @@ int cmdRebuild(const std::vector<std::string>& args) {
     auto r = factory::rebuildMidi(o.positional[0], in);
     if (!r) return refusal(r.error());
     for (const auto& row : r.value().filledRows) std::cerr << "warning " << row << "\n";  // MG-4253
+    for (const auto& u : r.value().unplayed) std::cerr << "warning " << u << "\n";        // MG-4188
     std::cout << "rebuild: " << in.midi << " " << (r.value().changed ? "changed" : "unchanged") << " " << r.value().after
               << " event " << r.value().event["seq"].asInt() << "\n";
     return 0;
