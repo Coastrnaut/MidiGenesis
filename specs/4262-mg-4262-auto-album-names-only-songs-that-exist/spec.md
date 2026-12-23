@@ -11,8 +11,25 @@ the run ends with the outcome "satisfied", the album is saved with that song in 
 part that is silent because no engine can write it is not mentioned when a song is added to an album or made automatically.
 
 Words used here: a **song text** is the plan of one song, written in the program's music language (MGL). A text **compiles** when the program
-can turn it into notes. A song is **made** when it has notes that were stored. A **compiler warning** is a message about a text that compiles,
+can turn it into notes. A song is **made** when it was stored as a song of its own. A **compiler warning** is a message about a text that compiles,
 but not as it was written, for example "no engine can write this part; it is silent".
+
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Is the whole run refused for one text with a mistake, or only that track left out? → A: The whole run, because the person can correct the text
+  in a minute and nothing is lost (FR-002).
+- Q: Which outcome does a run have that would be "satisfied" but misses a song? → A: A new one, `tracks_missing`. An outcome that names another
+  reason for stopping stays (FR-006).
+- Q: Does a run with a missing song fail as a command? → A: No. It ended, and the other songs are stored; as with every outcome other than
+  "satisfied" the command succeeds and the outcome and a warning tell what happened (FR-006).
+- Q: Does the reply leave the missing song out of its list of songs? → A: No, its place stays and is empty, because the lists of the reply are read
+  by position (FR-005).
+- Q: Are the warnings those of the text or those of the final song? → A: Those of the final song. A repair can remove a warning or bring a new one
+  (FR-008).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -46,7 +63,7 @@ missing.
 
 **Acceptance Scenarios**:
 
-1. **Given** an album run of two tracks in which the second produces nothing, **When** it ends, **Then** the outcome is not "satisfied", a
+1. **Given** an album run of two tracks in which the second produces nothing, **When** it ends, **Then** the outcome is `tracks_missing`, a
    message names the second track and the reason, and the result gives no song for it.
 2. **Given** the same run, **When** the saved album is read, **Then** the first song is in it as before and the second track has no song.
 
@@ -76,7 +93,7 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 
 - A text that is no music language at all, or is empty: refused like a text with a mistake.
 - Every text has a mistake: all are named.
-- No track of an album produced a song: the outcome is not "satisfied", every track is named, and the album has no songs.
+- No track of an album produced a song: the outcome is `tracks_missing`, every track is named, and the album has no songs.
 - The run stopped for another reason (time, budget, a cancel) and a track is also missing: the reason of the stop stays as the outcome, and the
   missing track is named.
 - The brief named an existing song for a track that then produced nothing: the album does not point to that old song.
@@ -94,7 +111,8 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 - **FR-004**: The check MUST hold for the command and for the album run in the app.
 - **FR-005**: A track that produced no song MUST NOT have a song in the saved album or in the reply. Its place in the reply's list of songs stays,
   empty, so that the other places keep their numbers.
-- **FR-006**: If a track produced no song, the outcome MUST NOT be "satisfied". The reply names the track and the reason, as data and as a warning.
+- **FR-006**: If a track produced no song, the outcome MUST NOT be "satisfied"; where it would have been, it is
+  `tracks_missing`, and any other outcome stays. The command still succeeds. The reply names the track and the reason, as data and as a warning.
 - **FR-007**: The songs of the other tracks MUST stay in the album.
 - **FR-008**: The two commands that add a song to an album, the automatic song run and the automatic album run MUST pass on the compiler's
   warnings about the final song.
@@ -112,7 +130,7 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 
 ### Measurable Outcomes
 
-- **SC-001**: In 100% of the tested album runs, every song named in the reply and in the saved album exists and has notes.
+- **SC-001**: In 100% of the tested album runs, every song named in the reply and in the saved album exists.
 - **SC-002**: A text with a mistake is reported before any song is made, and the workspace has the same bytes before and after.
 - **SC-003**: Each of the four commands reports the silent part of the test text; each of these tests fails on the program of before.
 - **SC-004**: With good texts, the replies and songs compared in the tests are equal to those of before, apart from times and random identifiers.
