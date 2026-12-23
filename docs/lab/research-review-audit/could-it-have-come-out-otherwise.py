@@ -62,10 +62,14 @@ def e02():
     print("theme arm: songs with the same score as full:", sum(score["theme"][u] == score["full"][u] for u in songs))
     diffs = [score["full"][u] - score["flat"][u] for u in songs]
     above = [i for i, d in enumerate(diffs) if d > 0]
-    for keep in (14, 9, 8, 5, 4):
+    # the other 16 p values of the 17 tests that enter the correction (technical-report.md, section 7.2a)
+    rest = [0.0, 1.9e-14, 4.3e-14, 4.3e-5, 0.00014, 0.00057, 0.0416, 0.125] + [1.0] * 8
+    for keep in (14, 8, 7, 5, 4):
         changed = [d if i in above[:keep] else 0.0 for i, d in enumerate(diffs)]
         p = stats.wilcoxon_signed_rank(changed)["p_greater"]
-        print(f"  changed copy: only {keep} songs above 0 -> p {p:.5f}, times 13 (rank 5 of 17) {min(1, 13 * p):.4f}")
+        ranked = sorted([*rest, p])
+        holm = max(min(1.0, (17 - i) * q) for i, q in enumerate(ranked[:ranked.index(p) + 1]))
+        print(f"  changed copy: only {keep} songs above 0 -> p {p:.5f} (its own family), {holm:.5f} (across 17 tests)")
 
 
 def e04():
@@ -80,7 +84,11 @@ def e04():
         clusters = [[0.0 if c["transform"] in missed else 1.0 for c in cases if c["song"] == s] for s in songs]
         mean = sum(sum(v) / len(v) for v in clusters) / len(clusters)
         t = stats.cluster_mean_t(clusters, mu=0.8)
-        print(f"  changed copy: every {missed or 'nothing'} missed -> mean recall {mean:.3f}, p {t['p_greater']}")
+        print(f"  changed copy: missed changes {missed} -> mean recall {mean:.3f}, p {t['p_greater']}")
+    other = [[float(c["development"]["flag"]) for c in cases if c["song"] == s and c.get("development")] for s in songs]
+    print("  the second detector, which finds no inner-voice copy: found", int(sum(map(sum, other))), "of", sum(map(len, other)),
+          "| mean recall", round(sum(sum(v) / len(v) for v in other) / len(other), 3),
+          "| p by the same rule", stats.cluster_mean_t(other, mu=0.8)["p_greater"])
 
 
 def e05():
@@ -158,6 +166,9 @@ def e47():
         diffs = [sum(a[key] - a["baseline"] for a in v) / len(v) for v in songs.values()]
         t = stats.wilcoxon_signed_rank(diffs)
         print(f"  {name} -> mean {sum(diffs) / len(diffs):.3f}, p {t['p_greater']:.6f}")
+    more = [sum(a["mentioned"] for a in v) - sum(a["persisted"] for a in v) for v in songs.values()]
+    print("  songs where more, equal, fewer places are named after the fault than before:",
+          sum(m > 0 for m in more), sum(m == 0 for m in more), sum(m < 0 for m in more))
 
 
 def e10():
@@ -233,13 +244,22 @@ def e11():
     pools = load("E11", "result.json")["secondary"]["by_pool"]
     print("pools:", len(pools), "| all four rankers have the same pass value:",
           sum(len(set(p["top_pass"].values())) == 1 for p in pools))
-    inside = 0
-    for p in pools:  # does the pass value differ at all inside the pool?
-        inside += p["random_expected"] not in (0.0, 1.0)
-    print("pools with 0 < random_expected < 1:", inside)
+    listed = load("E11", "steps.json")["pools"]
+    print("adherence calls per pool:", {len([k for k in p if k == "adherence_call"]) for p in listed},
+          "(one pass value, given to all four rankers: e11.cpp, censusPool)")
 
 
-for step in (e50, e11, e02, e04, e05, e06, e08, e47, e10, e03, e59):
+def e44():
+    print("== E44")
+    runs = group(load("E44", "realisations.json"), "unit", "seed")
+    print("song x seed cells:", len(runs), "| cells where two engine families gave the same notes:",
+          sum(len({r["notes_sha256"] for r in v}) < len(v) for v in runs.values()))
+    songs = group(load("E44", "realisations.json"), "unit")
+    print("songs with fewer than 20 different versions:",
+          {k[0]: len({r["notes_sha256"] for r in v}) for k, v in songs.items() if len({r["notes_sha256"] for r in v}) < 20})
+
+
+for step in (e50, e11, e44, e02, e04, e05, e06, e08, e47, e10, e03, e59):
     try:
         step()
     except Exception as error:  # one entry's layout must not hide the others
