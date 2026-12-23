@@ -8,7 +8,7 @@ Each seeded instance scores the first diagnostic of its seeded code: Q1 register
 offending text, Q4 non-empty hint. Rates are `rate [Wilson 95% low, high] (hits/scored)`; `-` = not scored. Errors only in the
 primary tables; warnings and notes are listed apart.
 
-Instances: 3925 hand-written seed variants, 30 MG-726 invalid-mode cases.
+Instances: 3950 hand-written seed variants, 30 MG-726 invalid-mode cases.
 
 ## All errors
 
@@ -191,6 +191,7 @@ Instances: 3925 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.compile.no_effect` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.no_sections` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | - | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.pickup_empty` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
+| `mgl.compile.setting_silences` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.sound_rules` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.theme_loop` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 0.000 [0.000, 0.133] (0/25) | - | 1.000 [0.867, 1.000] (25/25) |
 | `mgl.compile.unrealized` | compile | 25 | 25 | 1.000 [0.867, 1.000] (25/25) | 1.000 [0.867, 1.000] (25/25) | - | 0.000 [0.000, 0.133] (0/25) |
