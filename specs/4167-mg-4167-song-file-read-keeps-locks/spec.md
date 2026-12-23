@@ -103,7 +103,8 @@ check fails when a new plain open of the live song appears outside the listed pl
 ### Functional Requirements
 
 - **FR-001**: The read-only fallback MUST decide by the helper files' names first (no file opened) and MUST open the song
-  file with a plain file handle only when neither helper file exists.
+  file with a plain file handle only when neither helper file exists. A read-only open that succeeds MUST NOT open the
+  song file with a plain file handle at all (the fallback is decided only after a failed read-only open).
 - **FR-002**: The read-only fallback MUST NOT open the song file with a plain file handle while this program has the same
   song open through the storage engine (any connection that is not closed, writable or read-only, any thread; an
   unchangeable read-only open does not count); in that case the first error of the read-only open stands.
@@ -115,14 +116,18 @@ check fails when a new plain open of the live song appears outside the listed pl
   does not have open (MG-2784 AC-2, the five cases of `workspace.mg2784_fallback_guard`).
 - **FR-006**: The close compaction MUST remove the left-over index helper file while it still has the song to itself (an
   exclusive lock taken after the switch out of write-ahead logging, released before the close), so that no writer can open
-  the song between its close and the removal; with a journal file present nothing is removed.
+  the song between its close and the removal; with a journal file present, or when the exclusive lock cannot be had,
+  nothing is removed and the report says whether both helper files are gone (as in MG-2784).
 - **FR-007**: Every place that opens a song database with plain file functions MUST be listed (section Inventory) with the
-  reason the program cannot have that file open then; a source check MUST fail when the song's first bytes are read with a
-  plain handle anywhere but the one guarded place.
+  reason the program cannot have that file open then; a source check over src/ MUST fail when a database file's first
+  bytes are read with a plain handle anywhere but the two listed places (Inventory #1, the guarded fallback check, and
+  #2, the backup copy check).
 - **FR-008**: The checks MUST use made-up songs in a temporary folder and real separate programs; the lock check is red
   with today's order on Linux and macOS (planted fault) and is skipped on Windows with the stated reason; the checks of the order
   and of the open-songs list run on every system.
 - **FR-009**: `test_fault_disk_access` MUST pass on Linux, Windows and macOS.
+- **FR-010**: On Windows no stored file, message, report or other output MUST change; only the order of the checks inside
+  a read-only open changes.
 
 ### Inventory of plain opens of song databases (FR-007)
 
