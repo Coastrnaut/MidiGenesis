@@ -76,3 +76,10 @@ mg_apply_flags(adherence_baseline_check)
 add_test(NAME backlog.r8_359.ac02 COMMAND mg_core_tests adherence_baseline_check "${PROJECT_SOURCE_DIR}"
                                           "${CMAKE_CURRENT_BINARY_DIR}/adherence_baseline")
 set_tests_properties(backlog.r8_359.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "adherence_baseline_check: OK" TIMEOUT 300)
+
+# MG-1878: brief adherence by constraint load (rows per number of given fields, descriptive rate). Qt-free.
+mg_test_program(mg_core_tests adherence_load_check core_standalone/adherence_load_check.cpp)
+target_link_libraries(adherence_load_check PRIVATE mg_core)
+mg_apply_flags(adherence_load_check)
+add_test(NAME backlog.cap_0352.ac01_show_brief_adherence_constraint_load COMMAND mg_core_tests adherence_load_check)
+set_tests_properties(backlog.cap_0352.ac01_show_brief_adherence_constraint_load PROPERTIES PASS_REGULAR_EXPRESSION "adherence_load_check: OK" TIMEOUT 300)

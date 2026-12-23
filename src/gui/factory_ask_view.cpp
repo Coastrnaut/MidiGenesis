@@ -2,6 +2,7 @@
 #include "factory_ask_view.h"
 
 #include <QCoreApplication>
+#include <ctime>
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
@@ -209,10 +210,11 @@ void FactoryAskView::runStep() {
     if (env_.usage) {  // MG-3662: a fresh reading before every send, kept as the run's usage.json
         ro.usage = [usage = env_.usage, run = run_]() -> std::optional<mg::ai::UsageReading> {
             auto r = usage();
-            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported);  // MG-3770
+            if (r) (void)fac::writeUsage(run, r->fiveHourPercent, r->weeklyPercent, r->readAt, r->fiveHourReported, r->weeklyReported);  // MG-3770
             return r;
         };
     }
+    ro.usageFromReply = env_.usageFromReply;  // MG-3929 FR-014: as the command line's --auto-usage does
     // FR-006: each song's outcome is listed as it arrives (the runner prints one line per finished attempt, after its
     // record; the refresh runs on the GUI thread).
     QPointer<FactoryAskView> self(this);
@@ -275,7 +277,7 @@ void FactoryAskView::refreshSongs() {
     const int current = songs_->currentItem() ? songs_->currentItem()->data(Qt::UserRole).toInt() : 0;
     songs_->clear();
     if (!plan_) return;
-    auto states = fac::cellStates(run_);
+    auto states = fac::cellStates(run_, fac::runnerAlive(run_, static_cast<std::int64_t>(std::time(nullptr))).value_or(false))  /* MG-3914 */;
     for (const auto& c : plan_->cells) {
         std::string st = "pending", code;
         bool open = false;
@@ -298,7 +300,7 @@ void FactoryAskView::refreshSongs() {
 
 bool FactoryAskView::openDelivered(int cell) {
     if (!plan_) return false;
-    auto states = fac::cellStates(run_);
+    auto states = fac::cellStates(run_, fac::runnerAlive(run_, static_cast<std::int64_t>(std::time(nullptr))).value_or(false))  /* MG-3914 */;
     if (!states.ok()) return false;
     int attempt = 0;
     std::string title;
@@ -369,9 +371,10 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
     const std::string chosen = chosenVerbRoute();
     std::shared_ptr<qt::CliStudioRoute> route = wiring->cliRoute();
     if (!route) return std::nullopt;
+    if (chosen == "cli") return cliEnv(route);
     Env env;
     env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
-    if (chosen != "cli") {
+    {
         env.arm = []() -> Result<fac::Arm> {
             return Result<fac::Arm>::fail("factory.route_unavailable",
                                           "a batch runs on Claude Code (subscription) in the studio for now; the Claude API "
@@ -379,7 +382,13 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         };
         return env;
     }
+}
+
+FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> route) {
+    Env env;
+    env.runsFolder = QDir::cleanPath(QDir(QFileInfo(route->settingsFile()).absolutePath()).filePath(QStringLiteral("../factory-runs")));
     env.arm = [route]() -> Result<fac::Arm> {
+        if (auto off = qt::offlineRefusal(route->offlineCheck())) return Result<fac::Arm>::fail(off->code, off->message);  // MG-4104
         if (!route->connected() || !route->program())
             return Result<fac::Arm>::fail("factory.cli_missing", "Claude Code is chosen but not connected; nothing was planned");
         const auto& s = route->state().settings;
@@ -390,6 +399,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
     };
     env.resolve = [route](const fac::Arm& arm, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
         using R = Result<std::unique_ptr<fac::Route>>;
+        if (auto off = qt::offlineRefusal(route->offlineCheck())) return R::fail(off->code, off->message);  // MG-4104: no program starts
         if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
         if (!ai::sameCliVersion(route->program()->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");
@@ -406,6 +416,11 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         auto r = route->readUsage();
         if (!r.ok()) return std::nullopt;  // no fresh reading: the runner's guard holds the send
         return r.value();
+    };
+    env.usageFromReply = [route](const std::string& rawStream) -> std::optional<mg::ai::UsageReading> {
+        auto u = route->shareReplyReading(rawStream);
+        if (u) u->source = u->shared ? "shared-" + u->source : u->source;  // as factory_host.cpp names it
+        return u;
     };
     return env;
 }

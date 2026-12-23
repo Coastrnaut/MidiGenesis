@@ -168,7 +168,7 @@ struct CliLimit {
     std::string resetText;  // the reset time as Claude Code wrote it ("3:45pm"); it names no time zone
     std::int64_t resetsAt = 0;  // seconds since the epoch, only when Claude Code gave them; 0 unknown
 };
-// `pinnedModel` lets a limit of a model family that the page does not list be recognised ("claude-fable-5-2": fable).
+// `pinnedModel` lets a limit of a model family that the page does not list be recognised (a model name with "fable" in it: fable).
 CliLimit cliLimitFromText(std::string_view errorText, std::string_view pinnedModel);
 // True for a throttle of the server that is no usage limit ("not your usage limit", "Request rejected (429)").
 bool cliServerThrottle(std::string_view errorText);

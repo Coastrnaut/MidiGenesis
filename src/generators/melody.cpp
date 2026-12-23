@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
 #include <map>
 #include <numeric>
 
@@ -497,25 +498,124 @@ std::vector<Note> vary(const std::vector<Note>& in, const Context& ctx, const Va
 }
 
 // ---------------- MG-036 ----------------
+namespace {
+// MG-036 positions of a request (MG-2287 shares them with the conflict check).
+struct SearchCell { Tick t = 0; bool strong = false; const ChordEvent* chord = nullptr; };
+std::vector<SearchCell> searchCells(const SearchConstraints& c, const Context& ctx, Tick* step) {
+    *step = ctx.beatTicks(c.startBar) / c.notesPerBeat;
+    Tick t0 = ctx.barTick(c.startBar), t1 = ctx.barTick(c.startBar + c.bars);
+    int positions = static_cast<int>((t1 - t0) / *step);
+    std::vector<SearchCell> cells;
+    for (int k = 0; k < positions; ++k) {
+        Tick t = t0 + k * *step;
+        cells.push_back({t, (t - t0) % ctx.timeMap.ticksPerBar(c.startBar) == 0, ctx.chordAt(t)});
+    }
+    return cells;
+}
+
+Status checkRepeatPattern(const SearchConstraints& c, std::size_t positions) {
+    if (c.repeatOf.size() > positions) return Status::fail("search.bad_spec", "the repeat pattern is longer than the positions");
+    for (std::size_t k = 0; k < c.repeatOf.size(); ++k)
+        if (c.repeatOf[k] < -1 || c.repeatOf[k] >= static_cast<int>(k))
+            return Status::fail("search.bad_spec", "repeat entry " + std::to_string(k) + " must be -1 or an earlier position");
+    return okStatus();
+}
+
+int repeatSource(const SearchConstraints& c, std::size_t k) { return k < c.repeatOf.size() ? c.repeatOf[k] : -1; }
+
+// Active constraints of the exact check; a loosened one is false here.
+struct ActiveSet { bool range = true, maxLeap = true, endPitch = true, chordTones = true, repeat = true; };
+
+// Exact depth-first check. Returns 1 feasible, 0 infeasible, -1 undecided (budget).
+int exactFeasible(const SearchConstraints& c, const Context& ctx, const std::vector<SearchCell>& cells, const ActiveSet& a,
+                  std::size_t* nodes) {
+    const auto cand = a.range ? scalePitchesInRange(ctx, c.low, c.high) : scalePitchesInRange(ctx, 0, 127);
+    const int endPc = c.endPitchClass < 0 ? ctx.key.tonic : pc(c.endPitchClass);
+    const int maxLeap = a.maxLeap ? c.maxLeap : 127;
+    std::vector<std::vector<int>> allowed(cells.size());
+    for (std::size_t k = 0; k < cells.size(); ++k)
+        for (int p : cand) {
+            if (a.chordTones && c.chordTonesOnStrongBeats && cells[k].strong && cells[k].chord && !isChordTone(cells[k].chord, p)) continue;
+            if (a.endPitch && k + 1 == cells.size() && pc(p) != endPc) continue;
+            allowed[k].push_back(p);
+        }
+    std::vector<int> seq;
+    bool budget = false;
+    std::function<bool(std::size_t)> dfs = [&](std::size_t k) -> bool {
+        if (k == cells.size()) return true;
+        const int src = a.repeat ? repeatSource(c, k) : -1;
+        for (int p : allowed[k]) {
+            if (++*nodes > kMelodyConflictNodeBudget) { budget = true; return false; }
+            if (src >= 0 && p != seq[static_cast<std::size_t>(src)]) continue;
+            if (!seq.empty() && std::abs(p - seq.back()) > maxLeap) continue;
+            seq.push_back(p);
+            if (dfs(k + 1)) return true;
+            seq.pop_back();
+            if (budget) return false;
+        }
+        return false;
+    };
+    const bool ok = dfs(0);
+    if (ok) return 1;
+    return budget ? -1 : 0;
+}
+}  // namespace
+
+Result<MelodyConflictReport> explainMelodyConflict(const SearchConstraints& c, const Context& ctx) {
+    using R = Result<MelodyConflictReport>;
+    if (c.bars <= 0 || c.notesPerBeat < 1 || c.beamWidth < 1) return R::fail("search.bad_spec", "invalid search constraints");
+    Tick step = 0;
+    const auto cells = searchCells(c, ctx, &step);
+    if (auto st = checkRepeatPattern(c, cells.size()); !st.ok()) return st.error();
+    MelodyConflictReport rep;
+    ActiveSet a;
+    const int all = exactFeasible(c, ctx, cells, a, &rep.nodes);
+    if (all != 0) {
+        rep.status = all == 1 ? "feasible" : "undecided";
+        return rep;
+    }
+    rep.status = "infeasible";
+    // Deletion filter in the fixed order: loosen one constraint; if the request stays infeasible it is not needed.
+    struct Named { const char* name; bool ActiveSet::*flag; bool present; };
+    const Named order[] = {{"range", &ActiveSet::range, true},
+                           {"max_leap", &ActiveSet::maxLeap, true},
+                           {"end_pitch", &ActiveSet::endPitch, true},
+                           {"chord_tones_strong_beats", &ActiveSet::chordTones, c.chordTonesOnStrongBeats},
+                           {"repeat_pattern", &ActiveSet::repeat, !c.repeatOf.empty()}};
+    for (const auto& n : order) {
+        if (!n.present) { a.*(n.flag) = false; continue; }
+        a.*(n.flag) = false;
+        const int r = exactFeasible(c, ctx, cells, a, &rep.nodes);
+        if (r != 0) {
+            a.*(n.flag) = true;  // needed (a feasible or undecided result keeps it)
+            rep.conflict.push_back(n.name);
+        }
+    }
+    return rep;
+}
+
 Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Context& ctx, RandomStream& rng) {
     using R = Result<std::vector<Note>>;
     if (c.bars <= 0 || c.notesPerBeat < 1 || c.beamWidth < 1) return R::fail("search.bad_spec", "invalid search constraints");
     auto cand = scalePitchesInRange(ctx, c.low, c.high);
     int endPc = c.endPitchClass < 0 ? ctx.key.tonic : pc(c.endPitchClass);
-    Tick step = ctx.beatTicks(c.startBar) / c.notesPerBeat;
-    Tick t0 = ctx.barTick(c.startBar), t1 = ctx.barTick(c.startBar + c.bars);
-    int positions = static_cast<int>((t1 - t0) / step);
+    Tick step = 0;
+    const auto cells = searchCells(c, ctx, &step);
+    if (auto st = checkRepeatPattern(c, cells.size()); !st.ok()) return st.error();
+    const Tick t0 = ctx.barTick(c.startBar);
+    int positions = static_cast<int>(cells.size());
     struct State { std::vector<int> seq; double score; };
     std::vector<State> beam = {{{}, 0.0}};
     for (int k = 0; k < positions; ++k) {
-        Tick t = t0 + k * step;
-        bool strong = (t - t0) % ctx.timeMap.ticksPerBar(c.startBar) == 0;
-        const ChordEvent* ch = ctx.chordAt(t);
+        bool strong = cells[static_cast<std::size_t>(k)].strong;
+        const ChordEvent* ch = cells[static_cast<std::size_t>(k)].chord;
+        const int src = repeatSource(c, static_cast<std::size_t>(k));
         std::vector<State> next;
         for (const auto& st : beam) {
             for (int p : cand) {
                 if (c.chordTonesOnStrongBeats && strong && ch && !isChordTone(ch, p)) continue;
                 if (k == positions - 1 && pc(p) != endPc) continue;
+                if (src >= 0 && p != st.seq[static_cast<std::size_t>(src)]) continue;  // MG-2287 (only when set)
                 double sc = st.score;
                 if (!st.seq.empty()) {
                     int leap = std::abs(p - st.seq.back());
@@ -530,13 +630,34 @@ Result<std::vector<Note>> constrainedMelody(const SearchConstraints& c, const Co
                 next.push_back(std::move(ns));
             }
         }
-        if (next.empty()) return R::fail("search.infeasible", "no melody satisfies the constraints at position " + std::to_string(k));
+        if (next.empty()) {
+            std::string why = "no melody satisfies the constraints at position " + std::to_string(k);
+            auto rep = explainMelodyConflict(c, ctx);
+            if (rep.ok()) {
+                if (rep.value().status == "infeasible") {
+                    std::string names;
+                    for (const auto& n : rep.value().conflict) names += (names.empty() ? "" : ", ") + n;
+                    why += "; minimal conflict: " + names;
+                } else if (rep.value().status == "feasible") {
+                    why += "; a line exists, widen the beam (beamWidth " + std::to_string(c.beamWidth) + ")";
+                } else {
+                    why += "; undecided within the search budget";
+                }
+            }
+            return R::fail("search.infeasible", why);
+        }
         std::stable_sort(next.begin(), next.end(), [](const State& a, const State& b) { return a.score > b.score; });
         if (static_cast<int>(next.size()) > c.beamWidth) next.resize(static_cast<std::size_t>(c.beamWidth));
         beam = std::move(next);
     }
     std::vector<Note> out;
-    for (int k = 0; k < positions; ++k) out.push_back({0, t0 + k * step, step, beam.front().seq[static_cast<std::size_t>(k)], 90});
+    for (int k = 0; k < positions; ++k) {
+        if (c.tieRepeats && !out.empty() && repeatSource(c, static_cast<std::size_t>(k)) == k - 1) {
+            out.back().duration += step;  // MG-2287 tie: the earlier note holds through this position
+            continue;
+        }
+        out.push_back({0, t0 + k * step, step, beam.front().seq[static_cast<std::size_t>(k)], 90});
+    }
     return out;
 }
 
@@ -752,6 +873,45 @@ void applyBoundaryClose(std::vector<Note>& notes, const FormCue& form, const Con
     if (best < 0) return;
     n.pitch = best;
     n.duration = cellEnd - n.start;
+}
+
+// ---------------- MG-2383 Markov set distinctness ----------------
+namespace {
+std::vector<int> intervalsOf(const std::vector<int>& s) {
+    std::vector<int> iv;
+    for (std::size_t i = 1; i < s.size(); ++i) iv.push_back(s[i] - s[i - 1]);
+    return iv;
+}
+}  // namespace
+
+Result<MarkovSetReport> markovSetDistinctness(const std::vector<TrainingSequence>& corpus, const std::vector<std::vector<int>>& walks,
+                                              const std::vector<std::vector<int>>& expectation, int window) {
+    if (window < 2) return Result<MarkovSetReport>::fail("markov.bad_window", "the copy window must be at least 2 pitches");
+    std::vector<std::vector<int>> ci, wi, ei;
+    for (const auto& c : corpus) ci.push_back(intervalsOf(c.pitches));
+    for (const auto& w : walks) wi.push_back(intervalsOf(w));
+    for (const auto& e : expectation) ei.push_back(intervalsOf(e));
+    MarkovSetReport r;
+    for (std::size_t c = 0; c < ci.size(); ++c)
+        for (std::size_t e = 0; e < ei.size(); ++e)
+            if (!ci[c].empty() && ci[c] == ei[e]) r.shared.push_back({c, e});
+    const std::size_t len = static_cast<std::size_t>(window - 1);  // intervals in a window
+    for (std::size_t w = 0; w < wi.size(); ++w) {
+        for (std::size_t c = 0; c < ci.size(); ++c) {
+            if (wi[w].size() < len || ci[c].size() < len) continue;
+            bool found = false;
+            for (std::size_t a = 0; !found && a + len <= wi[w].size(); ++a)
+                for (std::size_t b = 0; !found && b + len <= ci[c].size(); ++b)
+                    if (std::equal(wi[w].begin() + static_cast<std::ptrdiff_t>(a), wi[w].begin() + static_cast<std::ptrdiff_t>(a + len),
+                                   ci[c].begin() + static_cast<std::ptrdiff_t>(b))) {
+                        r.copies.push_back({w, c, a, b});
+                        found = true;
+                    }
+        }
+        for (std::size_t e = 0; e < ei.size(); ++e)
+            if (!wi[w].empty() && wi[w] == ei[e]) r.walkHeld.push_back({w, e});
+    }
+    return r;
 }
 
 }  // namespace mg::gen

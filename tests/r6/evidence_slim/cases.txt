@@ -61,7 +61,7 @@ release-assemble-no-build|release;assemble;--root;{ROOT};--out;{WORK}/{SIDE}-rel
 release-check-empty|release;check;--root;{ROOT};--release;{PL}/empty-release|3|same
 build-check|build-check;record|0|same
 build-check-usage|build-check;nope|2|same
-build-freeze-check-only|build-freeze;--check-only|0|same
+build-freeze-check-only|build-freeze;--check-only;--commit;HEAD|0|same
 build-freeze-usage|build-freeze;--check-only;--rebuild|2|same
 cli-reference|cli-reference;check;--program;none|2|new-only
 evidence-absent|check;--root;{ROOT};--evidence-bin;{WORK}/no-evidence-folder|3|new-only

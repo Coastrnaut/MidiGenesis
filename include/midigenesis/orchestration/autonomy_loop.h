@@ -113,6 +113,9 @@ struct LoopProgress {
     bool providerRepairs = false;          // MG-761: the run still asks the provider for repairs
     std::optional<AutonomyUsage> usage;    // MG-761: the session usage read for this iteration's anytime record
     AutonomyLimits limits;                 // MG-761: the session's limits
+    // MG-1958: the most recent iterations in a row that located the same fault (check id, track, bars) and kept no
+    // candidate (refused or not better); a kept candidate or another fault restarts the count. Read by repeat_fail.
+    int repeatFailures = 0;
 };
 
 // MG-761 (R6-092): the lexicographic objective of a song for patience: more satisfied hard checks, then fewer guard
@@ -193,6 +196,8 @@ public:
     virtual std::optional<std::string> stop(const LoopProgress& p) = 0;
     // MG-761: a reason when the policy's settings are invalid; the loop then refuses with orch.auto.loop.options.
     virtual std::optional<std::string> invalid() const { return std::nullopt; }
+    // MG-1958: the repeat-fail option of the policy (nullopt: off), recorded in the run's counts.
+    virtual std::optional<int> repeatFailOption() const { return std::nullopt; }
 };
 
 // a strictly better than b: more satisfied hard checks, then a smaller failed distance.
@@ -237,6 +242,9 @@ struct LoopOptions {
     std::function<void(mgl::Project&, int iteration)> candidateHook;
     // MG-762: when set, every step is appended to the session's decision log (mg.auto.decision/1) as the run goes.
     DecisionLog* log = nullptr;
+    // MG-1958: the caller's label of the brief this run is for (studio auto run: the SHA-256 of the brief, plan or
+    // mock-script file); recorded in the run's counts and used to sum counts per brief. "" when none.
+    std::string briefId;
 };
 std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
 
@@ -254,6 +262,19 @@ struct LoopStep {
     Json toJson() const;
 };
 
+// MG-1958 (contract specs/1958-mg-1958-mgl-plan-and-diagnostics-system-create-part-1-of-2/contracts/loop-counts.md): the
+// refused and limit-stop counts of one run, derived from its steps when it finishes. Records only: no claim that a
+// stop or a compact plan improves songs.
+struct LoopCounts {
+    std::string briefId;
+    int refused = 0;          // iterations whose repair step or re-check step carries a refusal code (not "not_better")
+    int limitStop = 0;        // 1 when the outcome is max_iterations or a budget rule (budget_requests|seconds|cost|evaluations)
+    int repeatFailStop = 0;   // 1 when the outcome is repeat_fail
+    std::optional<int> repeatFail;  // the run's repeat-fail option (nullopt: off)
+    Json toJson() const;      // {brief, refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)}
+};
+bool isLimitStopOutcome(const std::string& outcome);
+
 struct LoopRun {
     std::string outcome;
     int iterations = 0;  // repair iterations run
@@ -270,9 +291,18 @@ struct LoopRun {
     std::optional<StateCheck> stateCheck;  // MG-761: set when the run completes
     LoopCriteria criteria;
     int logRun = 0;  // MG-762: the run number in the session's decision log (0 without a log)
+    LoopCounts counts;  // MG-1958: set when the run finishes
     std::vector<std::string> sequence() const;  // step kinds in order
     Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
 };
+
+// MG-1958: the counts of many runs summed per brief id, sorted by brief id. Pure.
+struct BriefLoopCounts {
+    std::string briefId;
+    int runs = 0, refused = 0, limitStops = 0, repeatFailStops = 0;
+    Json toJson() const;  // {brief, runs, refused, limit_stops, repeat_fail_stops}
+};
+std::vector<BriefLoopCounts> sumLoopCountsByBrief(const std::vector<LoopRun>& runs);
 
 // Errors: orch.auto.loop.brief (located constraint refused), adherence.* from the instrument.
 Result<LoopEvaluation> evaluateLoopSong(const mgl::Project& project, const analysis::AdherenceTargets& brief,

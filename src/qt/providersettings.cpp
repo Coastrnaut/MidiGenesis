@@ -218,10 +218,12 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
     for (const auto& k : relevant) {
         const QString v = s.value(k).toString();
         if (!secretKeyName(k) && redactSecrets(v) == v) continue;
-        if (store && !v.trimmed().isEmpty() && validateApiKey(v).ok() && !store->read(target).has_value()) {
-            if (store->write(target, v.trimmed()).ok()) {
+        if (store && !v.trimmed().isEmpty() && !store->read(target).has_value()) {
+            if (auto w = writeClaudeKey(*store, target, v); w.ok()) {
                 ++rep.secretsMoved;
                 rep.actions << QString("moved the secret in %1 to the credential store").arg(k);
+            } else {
+                rep.actions << QString("did not move the secret in %1: %2").arg(k, QString::fromStdString(w.error().message));
             }
         }
         s.remove(k);

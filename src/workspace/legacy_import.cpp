@@ -16,6 +16,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/midi/smf.h"
+#include "midigenesis/workspace/blob_store.h"
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/theory/opened_song.h"
 
@@ -77,7 +78,13 @@ Result<LegacyRead> finish(LegacyRead r, Composition score, const std::string& pa
     // MG-829 (R6-253): tracks without a usable id (older files) get ids in stored order; names and locks are kept.
     assignMissingTrackIds(score);
     r.title = score.title.empty() ? stemOf(path) : score.title;
-    r.scoreHash = contentHash(BlobKind::Score, toJson(score).dump());
+    const std::string stored = toJson(score).dump();
+    // MG-2445: a song larger than one stored song may hold is refused here, before any caller creates a target (the
+    // blob store would refuse the same bytes at the save, ws.blob.too_large).
+    if (stored.size() > kMaxBlobBytes)
+        return Result<LegacyRead>::fail("ws.import.too_large", "The song is larger than " + std::to_string(kMaxBlobBytes / (1024u * 1024u)) +
+                                                                   " MiB once stored, the most one song may hold; nothing was imported.");
+    r.scoreHash = contentHash(BlobKind::Score, stored);
     auto env = envelopeFromScore(std::move(score));
     if (!env.ok()) return env.error();
     r.envelope = std::move(env).take();
@@ -177,6 +184,10 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
     switch (format) {
         case LegacyFormat::Project: {
             auto text = readText(path, kMaxProjectFileBytes);
+            if (!text.ok() && text.error().code == "io.too_large")  // MG-2445: name the limit, no path
+                return R::fail("ws.import.too_large", "The project file is larger than " +
+                                                          std::to_string(kMaxProjectFileBytes / (1024u * 1024u)) +
+                                                          " MiB, the most a project file may hold; nothing was imported.");
             if (!text.ok()) return readFail<LegacyRead>(text.error());
             r.sourceSha256 = sha256Hex(text.value());
             auto score = loadProject(path);  // the legacy loader is the oracle

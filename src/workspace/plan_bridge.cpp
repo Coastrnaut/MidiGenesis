@@ -7,6 +7,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -59,6 +60,19 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         v.planText = f.ok() ? *f.text : mgl::dumpCanonical(*e.plan);
     }
     if (e.planState == PlanState::Detached) v.detachReason = e.detachReason;
+    if (e.planState == PlanState::Detached && e.plan) {  // MG-2441: section lengths the song changed after the detach
+        mgl::Document updated = *e.plan;
+        for (auto& s : updated.sections) {
+            const auto song = std::find_if(e.score.sections.begin(), e.score.sections.end(), [&](const mg::Section& x) { return x.label == s.name; });
+            if (song == e.score.sections.end() || song->bars == s.bars) continue;
+            v.sectionLengths.push_back(SectionLength{s.name, s.bars, song->bars});
+            s.bars = song->bars;
+        }
+        if (!v.sectionLengths.empty() && mgl::validateSemantics(updated).ok()) {
+            auto f = mgl::formatText(updated);
+            if (f.ok()) v.updatedPlanText = *f.text;
+        }
+    }
     return v;
 }
 
@@ -111,15 +125,17 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     // locks on that music (kind lock_change, a lock-only change that keeps the plan attached). A plan without lock
     // changes stays one version. When the second step is refused, the first version (a complete, attached compile)
     // stays and the error says that the plan's locks were not stored.
+    std::optional<CompileRecall> recall;  // MG-3053: only on the compiled version, never on the lock-change version
+    if (req.sourceId) recall = CompileRecall{req.source, *req.sourceId};
     const RevisionEnvelope base = bridge.head().envelope;
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
-        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin);
+        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall);
     Composition music = withLocksOf(env.value().score, base.score);
     if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
-        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin);
+        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall);
     auto first = compiledEnvelope(base, st.project->plan, std::move(music));
     if (!first.ok()) return first.error();
-    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin);
+    auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall);
     if (!compiled.ok()) return compiled;
     auto locked = bridge.commitEnvelope(std::move(env).take(), ChangeKind::LockChange, compiled.value().token.str(),
                                         req.label + " (locks declared by the plan)");

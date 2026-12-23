@@ -25,8 +25,8 @@
 ## Phase 4: Polish
 
 - [x] T008 Compile mg_core, the test program and the command-line programs; record it in evidence/build.txt
-- [ ] T009 Run `core.album_links` and `cli.studio_album_links` (run deferred to the final test run)
-- [ ] T010 Regenerate the generated command catalogs (handed to the lead; list in evidence/build.txt)
+- [X] T009 Run `core.album_links` and `cli.studio_album_links` (run deferred to the final test run) (met: both passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
+- [X] T010 Regenerate the generated command catalogs (handed to the lead; list in evidence/build.txt) (met: tests/resources/generated/reference/cli/command-catalog.md:19655, cli-reference.md:1248, parity-report.md:114, scripts/experiments/studio.py:808; governance.r6_cli_reference_complete and governance.r6_studio_client_catalog passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

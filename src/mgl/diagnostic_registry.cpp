@@ -69,6 +69,8 @@ const Row kRows[] = {
     {"mgl.clone.unknown_track", 'e', 'n', "the plan has no track '{x}'", kClone},
     {"mgl.clone.via_phrase", 'e', 'n', "track '{x}' plays theme '{x}' in section '{x}' through phrase '{x}'; give that cell its own phrase first. Nothing was changed", kClone},
     {"mgl.compile.base_controllers_dropped", 'w', 's', "track '{x}' loses {n} controller event(s) of the base song: {x}", kBase},  // MG-3562
+    {"mgl.compile.chord_tone_fit", 'n', 'n', "harmony.chord_tone_ratio {x} is above the upper edge {x} of the GENRE {x} band (advisory only: the band is engine-calibrated, not a quality target)",
+     "raised only when a GENRE plan's compiled song lies above its calibrated chord-tone band (MG-1960), which the census plans do not; chord_tone_fit_check covers it"},  // MG-1960
     {"mgl.compile.clipped", 'w', 's', "{n} engine notes outside their section were dropped or shortened to the section end",
      "defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it"},
     {"mgl.compile.density_strong_beats", 'n', 'a', "", ""},
@@ -214,6 +216,7 @@ const Row kRows[] = {
     {"mgl.parse.unexpected_token", 'e', 'a', "", ""},
     {"mgl.parse.unsupported_version", 'e', 'a', "", ""},
     {"mgl.patch.argument", 'e', 'a', "", ""},
+    {"mgl.patch.beyond_song", 'e', 'a', "", ""},  // MG-1716
     {"mgl.patch.boundary_note", 'w', 'a', "", ""},
     {"mgl.patch.locked_chord", 'e', 's', "a locked chord overlaps the region; notes cannot be removed", kBase},
     {"mgl.patch.locked_note", 'e', 's', "locked note {n} at tick {n} would be removed", kBase},

@@ -129,6 +129,10 @@ public:
     // ("" when it did not start or reported none; never the pinned model). Reset at the start of every send.
     bool lastStarted() const { return lastStarted_; }
     const std::string& lastStreamModel() const { return lastStreamModel_; }
+    // MG-4067: the raw standard output of the last started run, and the text of a complete reply that a Cancel after its
+    // result line left unused ("" otherwise). The studio route saves them in the song's provider folder.
+    const std::string& lastRawStream() const { return lastRawStream_; }
+    const std::string& lastKeptReply() const { return lastKeptReply_; }
     // MG-3930: everything that the last started run wrote, and whether its transcript file could not be stored.
     const std::string& lastOutput() const { return lastOutput_; }
     bool lastTranscriptUnsaved() const { return lastTranscriptUnsaved_; }
@@ -140,6 +144,7 @@ private:
     Json lastRecord_;
     bool lastStarted_ = false;
     std::string lastStreamModel_;
+    std::string lastRawStream_, lastKeptReply_;  // MG-4067
     std::string lastOutput_;
     bool lastTranscriptUnsaved_ = false;
 };

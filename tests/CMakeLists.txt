@@ -134,6 +134,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_import.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_versions.cmake")
 # Studio 2.0 versions and alternatives (MG-382..MG-386): branch switch, version diff, selective merge, conflicts, restore.
 include("${CMAKE_CURRENT_SOURCE_DIR}/workspace_alternatives.cmake")
+# Merge faults of the 2026-12-22 re-check (MG-4155, MG-4156, MG-4120, MG-4109).
+include("${CMAKE_CURRENT_SOURCE_DIR}/merge_faults_r7.cmake")
 # Studio 2.0 candidate decisions (MG-507..MG-511): keep as alternative, selective acceptance, reject and retain, export.
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_decisions.cmake")
 # Studio 2.0 agent contribution visualization (MG-467..MG-481): Qt-free checks in every preset.
@@ -152,6 +154,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/agent_insight.cmake")
 # Studio 2.0 candidate comparison and audition (MG-497..MG-501): candidate browser, note diff, side-by-side roll, A/B
 # playback and loop region audition (Qt-free checks in every preset).
 include("${CMAKE_CURRENT_SOURCE_DIR}/candidate_comparison.cmake")
+
+# MG-2787: the accessibility gate extended to canvas text contrast, panel reading order and tree rules (Qt-free part).
+include("${CMAKE_CURRENT_SOURCE_DIR}/accessibility_gate_ext.cmake")
 
 # Studio 2.0 agent visualization controls (MG-477..MG-481): filters, queue controls, per-role configuration, reviewer
 # dashboard and the visualization integration (Qt-free checks in every preset).
@@ -267,6 +272,7 @@ endif()
 
 # MG-3840: window user flows (gui.window_user_flows, gui.studio_missing_runtime).
 include("${CMAKE_CURRENT_SOURCE_DIR}/gui/window_user_flows.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider_r7.cmake")  # R7-G006 (privacy and provider, local models)
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
 # MG-1035 (refactor group F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so

@@ -2,6 +2,8 @@
 #include "midigenesis/export/production_midi.h"
 
 #include "midigenesis/export/ai_provenance.h"
+#include "midigenesis/midi/plan_marks.h"
+#include "midigenesis/export/daw_warnings.h"
 #include <algorithm>
 #include <cctype>
 #include <chrono>
@@ -441,6 +443,7 @@ Result<ProductionSmf> buildProductionSmf(const Composition& src, const Productio
                 return e.kind() == 0xC0 || (e.kind() == 0xB0 && !e.data.empty() && (e.data[0] == 0 || e.data[0] == 32));
             });
     if (opt.songMarks) midi::addSongMarks(src, out.song);
+    if (opt.planMarks) midi::addPlanMarks(src, out.song);  // MG-2723: the song file only
     out.endTick = 0;
     for (const auto& e : out.song.tracks[0].events) out.endTick = std::max(out.endTick, e.tick);
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
@@ -1140,6 +1143,10 @@ Result<ProductionResult> exportProductionMidi(const Composition& c, const std::s
     res.songSha256 = sha256Hex(songBytes);
     res.midiReport = songFileReport(p, opt);
     res.bendsCentred = p.bendsCentred;  // MG-2112
+    {  // MG-2318: of the song as written (without muted tracks when they are left out)
+        auto written = opt.excludeMuted ? withoutMutedTracks(c) : Result<Composition>(c);
+        for (const auto& w : dawExportWarnings(written ? written.value() : c)) res.dawWarnings.push_back(w.text);
+    }
 
     Json meta = Json::object();
     meta["format"] = "mg.stems";

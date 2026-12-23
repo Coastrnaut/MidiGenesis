@@ -5,6 +5,7 @@
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/ai/resilience.h"
+#include "midigenesis/ai/toolloop.h"  // MG-1954: toolArgumentsFailure
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -342,9 +343,9 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     }
     QNetworkAccessManager nam;
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
-    // MG-1196: a request to this computer goes to the admitted endpoint itself, never through a system or application
-    // proxy (as plainHttpGet). Loopback only: approved remote hosts keep the proxy settings of this computer.
-    if (out.decision.code == QLatin1String("net.ok_loopback")) nam.setProxy(QNetworkProxy::NoProxy);
+    // MG-1196, MG-4072: a request to this computer or to an approved LAN server goes to the admitted endpoint itself, never
+    // through a system or application proxy (as plainHttpGet); approved remote hosts keep the proxy settings of this computer.
+    if (requestGoesDirect(out.decision)) nam.setProxy(QNetworkProxy::NoProxy);
     QNetworkRequest nreq(out.decision.url);
     for (const auto& [name, value] : r.headers) nreq.setRawHeader(name, value);
     nreq.setTransferTimeout(r.timeoutMs);
@@ -655,7 +656,11 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
         const auto tc = v.toObject();
         const auto fn = tc["function"].toObject();
         auto args = Json::parse(fn["arguments"].toString().toStdString());
-        if (!args) return malformed("tool call arguments are not valid JSON");
+        if (!args) {  // MG-1954: the shared rule tells an argument cut off by the output limit from a malformed one
+            const std::string finish = choice["finish_reason"].toString().toStdString();
+            return failedResponse(*this, toolArgumentsFailure(stopReasonFromFinishReason(finish), finish, "response.malformed",
+                                                              "tool call arguments are not valid JSON", fn["name"].toString().toStdString(), status));
+        }
         out.toolCalls.push_back({tc["id"].toString().toStdString(), fn["name"].toString().toStdString(), args.value()});
     }
     if (auto f = validateToolCalls(out.toolCalls)) return failedResponse(*this, *f);

@@ -81,6 +81,18 @@ private:
         while (i_ < s_.size() && (static_cast<unsigned char>(s_[i_]) & 0xC0) == 0x80) advance();
     }
 
+    // MG-2695: source text from `from` for a message, at most `cap` bytes, cut on a code-point boundary, "..." when cut.
+    std::string excerpt(std::size_t from, std::size_t to, std::size_t cap) const {
+        if (to > s_.size()) to = s_.size();
+        if (from > to) from = to;
+        std::size_t end = to;
+        if (end - from > cap) {
+            end = from + cap;
+            while (end > from && (static_cast<unsigned char>(s_[end]) & 0xC0) == 0x80) --end;
+        }
+        return std::string(s_.substr(from, end - from)) + (end < to ? "..." : "");
+    }
+
     LexResult finish() {
         Token eof;
         eof.kind = TokenKind::EndOfInput;
@@ -186,10 +198,20 @@ private:
         if (isDigit(c) || (c == '-' && isDigit(peek(1)))) { numberLiteral(); return; }
         if (isWordStart(c) || (c == '#' && isRomanLetter(peek(1)))) { word(); return; }
         const auto uc = static_cast<unsigned char>(c);
-        if (uc >= 0x80) {
-            sink_.error("mgl.lex.non_ascii", "non-ASCII character outside a string or comment", {}, here(),
-                        "names and keywords are ASCII; put free text in a quoted string");
+        if (uc >= 0x80) {  // MG-2695: the message quotes the character and its code point
+            const SourceLocation at = here();
             advanceCodePoint();
+            const std::string ch(s_.substr(at.offset, i_ - at.offset));
+            std::uint32_t cp = 0;
+            const std::size_t n = ch.size();
+            if (n >= 2 && n <= 4) {
+                cp = static_cast<unsigned char>(ch[0]) & (n == 2 ? 0x1F : n == 3 ? 0x0F : 0x07);
+                for (std::size_t k = 1; k < n; ++k) cp = (cp << 6) | (static_cast<unsigned char>(ch[k]) & 0x3F);
+            }
+            char code[16];
+            std::snprintf(code, sizeof code, "U+%04X", static_cast<unsigned>(cp));
+            sink_.error("mgl.lex.non_ascii", "non-ASCII character '" + ch + "' (" + code + ") outside a string or comment", {}, at,
+                        "names and keywords are ASCII; put free text in a quoted string");
             return;
         }
         std::string hint = "remove it";
@@ -283,7 +305,7 @@ private:
         }
         t.text = std::string(s_.substr(start, i_ - start));
         if (t.text.size() > limits_.maxWordLength) {
-            sink_.error("mgl.lex.word_too_long", "word is " + std::to_string(t.text.size()) + " characters; limit is " +
+            sink_.error("mgl.lex.word_too_long", "word '" + excerpt(start, i_, 256) + "' is " + std::to_string(t.text.size()) + " characters; limit is " +
                                                      std::to_string(limits_.maxWordLength), {}, t.loc);
             return;
         }
@@ -323,13 +345,25 @@ private:
         bool bad = false, tooLongReported = false;
         while (true) {
             if (i_ >= s_.size() || peek() == '\n' || peek() == '\r') {
-                sink_.error("mgl.lex.unterminated_string", "string literal is not closed on this line", {}, t.loc,
+                sink_.error("mgl.lex.unterminated_string", "string literal '" + excerpt(t.loc.offset, i_, 64) + "' is not closed on this line", {}, t.loc,
                             "add the closing \" (strings cannot span lines; use \\n)");
                 return;
             }
             const char c = peek();
             if (c == '"') { advance(); break; }
             const SourceLocation at = here();
+            // MG-2695: the escape as written, from the backslash to its closing brace when that is near on the line
+            const auto escapeText = [&] {
+                std::size_t e = i_;
+                for (std::size_t k = i_; k < s_.size() && k < i_ + 8 && s_[k] != '\n' && s_[k] != '\r' && s_[k] != '"'; ++k)
+                    if (s_[k] == '}') { e = k + 1; break; }
+                return excerpt(at.offset, e, 32);
+            };
+            const auto escapeEnd = [&] {  // one code point after the backslash
+                std::size_t e = i_ < s_.size() && s_[i_] != '\n' && s_[i_] != '\r' ? i_ + 1 : i_;
+                while (e < s_.size() && (static_cast<unsigned char>(s_[e]) & 0xC0) == 0x80) ++e;
+                return e;
+            };
             if (c == '\\') {
                 advance();
                 const char e = peek();
@@ -348,12 +382,12 @@ private:
                         appendUtf8(t.text, cp);
                     } else {
                         bad = true;
-                        sink_.error("mgl.lex.invalid_escape", "invalid unicode escape", {}, at, "use \\u{XXXX} with 1-6 hex digits naming a non-zero scalar value");
+                        sink_.error("mgl.lex.invalid_escape", "invalid unicode escape '" + escapeText() + "'", {}, at, "use \\u{XXXX} with 1-6 hex digits naming a non-zero scalar value");
                         if (peek() == '}') advance();
                     }
                 } else {
                     bad = true;
-                    sink_.error("mgl.lex.invalid_escape", "unknown escape sequence", {}, at, "valid escapes: \\n \\t \\r \\\" \\\\ \\u{XXXX}");
+                    sink_.error("mgl.lex.invalid_escape", "unknown escape sequence '" + excerpt(at.offset, escapeEnd(), 8) + "'", {}, at, "valid escapes: \\n \\t \\r \\\" \\\\ \\u{XXXX}");
                     if (i_ < s_.size() && peek() != '\n' && peek() != '\r') advanceCodePoint();
                 }
             } else if (static_cast<unsigned char>(c) < 0x20 || c == 0x7F) {

@@ -749,14 +749,23 @@ class api:
         return client.call("album add-track", *words, **given(locals()))
 
     @staticmethod
-    def album_arc(client, *words, album: str = None, order_profile: str = None, suggest_order: bool = None,
-                  **host) -> Result:
+    def album_arc(client, *words, album: str = None, deciding_pair: bool = None, order_profile: str = None,
+                  rank: bool = None, suggest_order: bool = None, **host) -> Result:
         return client.call("album arc", *words, **given(locals()))
 
     @staticmethod
     def album_bible(client, *words, approval: str = None, max_tokens: int = None, model: str = None, prompt: str = None,
                     provider: str = None, session: str = None, **host) -> Result:
         return client.call("album bible", *words, **given(locals()))
+
+    @staticmethod
+    def album_bible_check(client, *words, album: str = None, **host) -> Result:
+        return client.call("album bible-check", *words, **given(locals()))
+
+    @staticmethod
+    def album_boundaries(client, *words, album: str = None, around: str = None, out: str = None, select: str = None,
+                         track: str = None, **host) -> Result:
+        return client.call("album boundaries", *words, **given(locals()))
 
     @staticmethod
     def album_check(client, *words, album_revision: str = None, **host) -> Result:
@@ -773,7 +782,7 @@ class api:
         return client.call("album cue-sheet", *words, **given(locals()))
 
     @staticmethod
-    def album_duplicates(client, *words, album: str = None, **host) -> Result:
+    def album_duplicates(client, *words, album: str = None, controls: bool = None, **host) -> Result:
         return client.call("album duplicates", *words, **given(locals()))
 
     @staticmethod
@@ -787,6 +796,10 @@ class api:
         return client.call("album export-lanes", *words, **given(locals()))
 
     @staticmethod
+    def album_findings(client, *words, album: str = None, **host) -> Result:
+        return client.call("album findings", *words, **given(locals()))
+
+    @staticmethod
     def album_lanes(client, *words, album_base: str = None, clear: bool = None, reason: str = None, set: str = None,
                     **host) -> Result:
         return client.call("album lanes", *words, **given(locals()))
@@ -796,7 +809,7 @@ class api:
         return client.call("album links", *words, **given(locals()))
 
     @staticmethod
-    def album_motif_map(client, *words, album: str = None, **host) -> Result:
+    def album_motif_map(client, *words, album: str = None, order_links: bool = None, **host) -> Result:
         return client.call("album motif-map", *words, **given(locals()))
 
     @staticmethod
@@ -817,8 +830,13 @@ class api:
         return client.call("album relations", *words, **given(locals()))
 
     @staticmethod
-    def album_sequence(client, *words, album: str = None, order_profile: str = None, profile_file: str = None,
-                       **host) -> Result:
+    def album_seam_window(client, *words, album: str = None, onset_window: str = None, track: str = None,
+                          **host) -> Result:
+        return client.call("album seam-window", *words, **given(locals()))
+
+    @staticmethod
+    def album_sequence(client, *words, album: str = None, continuity: bool = None, order_profile: str = None,
+                       profile_file: str = None, **host) -> Result:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod

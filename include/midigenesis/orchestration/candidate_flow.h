@@ -8,6 +8,7 @@
 // mg_core: no Qt, no network, no provider calls. Contract: specs/3590-mg-3590-candidate-store-wiring/contracts/candidate-flow.md.
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -57,6 +58,25 @@ struct ParsedFlowCandidate {
 };
 Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j);  // candidate.record
 
+// MG-4186: a kept record of the branch that cannot be read or restored. It stays stored as it is; it is not usable (apply
+// and discard refuse it as candidate.unknown). number = its 1-based place among the branch's kept records in keeping order.
+// code: the store's code (fetch), candidate.record (not a readable record), candidate.altered (names another id or no longer
+// matches its scores) or the restore's own code. reason: fixed words, never the record's bytes.
+struct DamagedCandidate {
+    int number = 0;
+    std::string id;
+    std::string code;
+    std::string reason;
+};
+
+// MG-3012: the proposal screen's question before Apply. When not applicable, `code` is the code Apply would refuse with
+// (the first failing check, in Apply's order) and `reason` its plain words; both are empty when applicable.
+struct ApplyAnswer {
+    bool applicable = false;
+    std::string code;
+    std::string reason;
+};
+
 class CandidateFlow {
 public:
     using Clock = std::function<std::int64_t()>;
@@ -84,13 +104,22 @@ public:
     // candidate.orphan, and those of reserve (candidate.unknown, candidate.altered, candidate.applied, candidate.reserved,
     // candidate.sibling_approved, candidate.stale); a failed commit releases the reservation and returns its error.
     Result<ws::CommitResult> apply(const std::string& id, const ws::Actor& person, const std::string& label);
+    // MG-3012: whether `actor` can apply candidate `id` now, without applying it: Apply's checks in Apply's order
+    // (candidate.person_only, re-read, candidate.unknown, candidate.legacy, candidate.orphan, the chart patch rechecks,
+    // then the store's checks against the head). Nothing is stored or held. An error only when the store cannot be read.
+    Result<ApplyAnswer> applyCheck(const std::string& id, const ws::Actor& actor);
     // candidate.unknown, candidate.approved, candidate.legacy.
     Status discard(const std::string& id);
     // Restores the exact base as a new version and clears the approval: candidate.person_only, candidate.unknown,
     // candidate.stale (not applied, or the song is not at its result), candidate.orphan.
     Result<ws::CommitResult> undo(const std::string& id, const ws::Actor& person);
-    // Re-reads the saved candidates (another window may have applied one).
+    // Re-reads the saved candidates (another window may have applied one). MG-4186: a kept record that cannot be read or
+    // restored is set aside in damaged() and the reading goes on; only a failure of the store as a whole fails it.
     Status reload();
+    // MG-4186: the damaged kept records of the last reading, in number order.
+    const std::vector<DamagedCandidate>& damaged() const { return damaged_; }
+    // MG-4186: the kept record's number (see DamagedCandidate), 0 when the id was not kept on this branch.
+    int keptNumber(const std::string& id) const;
 
     const edit::CandidateStore& store() const { return store_; }
 
@@ -98,6 +127,9 @@ private:
     CandidateFlow(ws::WorkspaceService& service, std::string branch, ws::IdGenerator& ids, Clock clock)
         : service_(&service), branch_(std::move(branch)), ids_(&ids), clock_(std::move(clock)) {}
     Result<std::string> save(const std::string& id, CandidateSource source, std::string note);
+    // MG-3012: Apply's flow-level checks in order (person_only, re-read, unknown, legacy, orphan, chart patch rechecks),
+    // shared by apply() and applyCheck(). The outer error is a store failure; the inner one is the refusal.
+    Result<std::optional<Error>> flowRefusal(const std::string& id, const ws::Actor& actor);
     Status appendEvent(ws::StoreTransaction& tx, const char* kind, const std::string& id, const std::string& extra);
     Result<ws::EventRecord> makeEvent(const char* kind, const std::string& id, const std::string& extra);
     std::optional<std::string> revisionOfToken(const std::string& token);
@@ -109,6 +141,8 @@ private:
     edit::CandidateStore store_;
     std::vector<FlowCandidate> entries_;  // in keep order, mirrors store_ (approval state follows it)
     std::vector<FlowCandidate> legacy_;
+    std::vector<DamagedCandidate> damaged_;    // MG-4186
+    std::map<std::string, int> keptNumbers_;   // MG-4186: id -> number
 };
 
 // The label written with an applied candidate's version: "<label> [candidate <id>]" (FR-014 reads it back).

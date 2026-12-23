@@ -381,6 +381,58 @@ PairDecision decidePair(std::string pairId, OrderVerdict first, OrderVerdict sec
     return d;
 }
 
+namespace {
+std::string pickWords(JudgePick p) {
+    switch (p) {
+        case JudgePick::A: return "A";
+        case JudgePick::B: return "B";
+        case JudgePick::Tie: return "tie";
+        case JudgePick::Invalid: break;
+    }
+    return "an invalid reply";
+}
+std::string orderWords(JudgeOrder o) { return o == JudgeOrder::AFirst ? "A shown first" : "B shown first"; }
+std::string ordersWords(const PairDecision& d) {
+    std::string t;
+    for (const OrderVerdict& v : d.verdicts) {
+        if (!t.empty()) t += "; ";
+        t += orderWords(v.order) + ": " + (v.pick == JudgePick::Tie ? std::string("answered tie") : "picked " + pickWords(v.pick));
+    }
+    return t;
+}
+}  // namespace
+
+std::string judgeDecisionText(const PairDecision* d, std::string_view loadedPair) {
+    if (d == nullptr) return "Judge: no reading loaded for this pair.";
+    if (!loadedPair.empty() && d->pair != loadedPair)
+        return "Judge: the loaded reading is for pair " + d->pair + ", not this one; no verdict shown.";
+    if (d->invalid) {
+        std::string which;
+        for (const OrderVerdict& v : d->verdicts)
+            if (v.pick == JudgePick::Invalid) {
+                if (!which.empty()) which += " and ";
+                which += orderWords(v.order) + (v.invalidCode.empty() ? std::string() : " (" + v.invalidCode + ")");
+            }
+        return "Judge: no verdict. The reply for " + (which.empty() ? std::string("one order") : which) + " was invalid.";
+    }
+    switch (d->outcome) {
+        case PairOutcome::ProviderFailed:
+        case PairOutcome::Uncertain:
+        case PairOutcome::Abandoned: return "Judge: no verdict (" + std::string(pairOutcomeName(d->outcome)) + ").";
+        default: break;
+    }
+    const std::string orders = d->verdicts.empty() ? std::string() : " (" + ordersWords(*d) + ")";
+    if (d->flipped) {
+        const std::string head = d->outcome == PairOutcome::Escalate ? "Judge: tie (sent for a further reading)." : "Judge: tie.";
+        return head + " The two orders disagree" + orders + ".";
+    }
+    switch (d->outcome) {
+        case PairOutcome::WinnerA: return "Judge: A (the original). Both orders agree" + orders + ".";
+        case PairOutcome::WinnerB: return "Judge: B (the candidate). Both orders agree" + orders + ".";
+        default: return "Judge: tie. Both orders agree" + orders + ".";
+    }
+}
+
 // ---------------- statistics ----------------
 
 Json FlipStats::toJson() const {

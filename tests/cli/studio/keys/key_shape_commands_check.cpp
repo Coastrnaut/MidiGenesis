@@ -1,0 +1,119 @@
+// MG-4060: `studio keys add` and `studio keys import` with the 16 values that are not a Claude key. The command runs in
+// this process with a host double: the vault is in memory, takes anything and counts its writes, so only the command's
+// own check can refuse. No key store of the machine is opened. Synthetic values only.
+#include "mg_test_main.h"
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <map>
+#include <memory>
+#include <sstream>
+#include <string>
+
+#include "../../../support/wrong_claude_keys.h"
+#include "midigenesis/ai/key_ring.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/json.h"
+#include "studio_core.h"
+
+namespace fs = std::filesystem;
+using mg::Json;
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    if (!ok) {
+        std::printf("FAIL %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+class CountingVault : public mg::ai::KeyVault {
+public:
+    std::map<std::string, std::string> keys;
+    int writes = 0;
+    mg::Status put(const std::string& label, const std::string& secret) override {
+        ++writes;
+        keys[label] = secret;
+        return mg::okStatus();
+    }
+    mg::Result<bool> remove(const std::string& label) override { return keys.erase(label) > 0; }
+    bool has(const std::string& label) const override { return keys.count(label) > 0; }
+};
+
+std::string bytesOf(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+}
+
+struct Bench {
+    fs::path ledger;
+    std::shared_ptr<CountingVault> vault = std::make_shared<CountingVault>();
+    mg::studio::Host host;
+    explicit Bench(const fs::path& dir) : ledger(dir / "ledger.json") {
+        host.program = "host-double";
+        host.keyRing = [this]() -> mg::Result<mg::studio::KeyRingAccess> {
+            mg::studio::KeyRingAccess a;
+            a.vault = vault;
+            a.defaultLedger = ledger.string();
+            return a;
+        };
+    }
+    struct Run {
+        int exit = -1;
+        std::string text;
+        Json env;
+    };
+    Run run(const std::vector<std::string>& args, const std::string& input = {}) {
+        std::ostringstream out, err;
+        std::istringstream in(input);
+        Run r;
+        r.exit = mg::studio::run(args, host, out, err, in);
+        r.text = out.str() + err.str();
+        if (auto j = Json::parse(out.str()); j.ok()) r.env = j.value();
+        return r;
+    }
+};
+}  // namespace
+
+MG_TEST_MAIN_ARGS(key_shape_commands_check, int argc, char** argv) {
+    if (argc < 2) return 2;
+    const fs::path dir = mg::pathFromUtf8(argv[1]);
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    const std::string working = "sk-ant-api03-fake-working-key-000000", second = "sk-ant-api03-fake-second-key-0000000";
+    Bench b(dir);
+    check(b.run({"studio", "keys", "add", "k1", "--key-from", "stdin", "--json"}, working + "\n").exit == 0 && b.vault->keys["k1"] == working,
+          "a right key is added");
+    const std::string ledger = bytesOf(b.ledger);
+    check(!ledger.empty() && b.vault->writes == 1, "the ledger names k1");
+    for (const auto& w : mgtest::kWrongClaudeKeys) {
+        const std::string at = std::string(w.code) + ": ";
+        const auto a = b.run({"studio", "keys", "add", "k2", "--key-from", "stdin", "--json"}, std::string(w.value) + "\n");
+        check(a.exit == 5 && a.env["error"]["code"].asString() == w.code, at + "keys add exits 5 with this code, got " + a.text);
+        check(!mgtest::holdsPartOf(a.text, w.value), at + "keys add does not repeat the value");
+
+        // An import with one wrong line only, then beside a right one (in a ring of its own).
+        const fs::path file = dir / "import.txt";
+        std::ofstream(file, std::ios::binary) << w.value << "\n";
+        const auto i = b.run({"studio", "keys", "import", "--file", file.string(), "--json"});
+        check(i.env["result"]["imported"].size() == 0 && i.env["result"]["refused"].size() == 1 &&
+                  i.env["result"]["refused"].asArray().at(0)["code"].asString() == w.code && i.env["result"]["refused"].asArray().at(0)["line"].asInt() == 1,
+              at + "keys import names line and code, got " + i.text);
+        check(!mgtest::holdsPartOf(i.text, w.value), at + "keys import does not repeat the value");
+        check(b.vault->writes == 1 && b.vault->keys.size() == 1 && b.vault->keys["k1"] == working, at + "nothing was written");
+        check(bytesOf(b.ledger) == ledger, at + "the ledger is unchanged");
+    }
+    std::ofstream(dir / "mixed.txt", std::ios::binary) << "platform.claude.com/settings/keys\n" << second << "\n";
+    const auto m = b.run({"studio", "keys", "import", "--file", (dir / "mixed.txt").string(), "--json"});
+    check(m.env["result"]["imported"].size() == 1 && m.env["result"]["refused"].size() == 1 && b.vault->writes == 2,
+          "the right line is taken, the wrong one is named: " + m.text);
+    if (failures) {
+        std::printf("key_shape_commands_check: %d failure(s)\n", failures);
+        return 1;
+    }
+    std::printf("key_shape_commands_check: OK\n");
+    return 0;
+}

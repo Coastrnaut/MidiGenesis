@@ -54,6 +54,13 @@ bool privateNote(const Composition& c, StableId track, const Note& n, const std:
 
 }  // namespace
 
+// MG-2531: the builder's own bar count and track references, for the excluded-bar listing (same code, so no drift).
+int contextSongBars(const Composition& c) { return songBars(c); }
+std::map<StableId, std::string> contextTrackRefs(const Composition& c, const PrivacyPolicy& p) {
+    RedactionReport ignored;
+    return trackRefs(c, p, &ignored);
+}
+
 Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScope& scope, const PrivacyPolicy& policy) {
     if (scope.tracks.empty()) return fail("context.empty_selection", "select at least one track to share");
     if (scope.startBar < 0 || scope.bars < 0) return fail("context.bad_range", "the bar range must start at bar 0 or later");

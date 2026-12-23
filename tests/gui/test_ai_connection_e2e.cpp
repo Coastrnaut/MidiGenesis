@@ -437,7 +437,10 @@ void TestAiConnectionE2e::claudeJourney() {
     call.count = 1;
     auto rep = conn->contextReply(call);
     QCOMPARE(adapter->calls(), before + 1);  // one request through the chain (the MOCK refuses it)
-    QVERIFY(!rep.ok());
+    // MG-4048: the reply carries the failure and the real request count instead of an error; nothing was stored or resent.
+    QVERIFY(rep.ok() && rep.value().failure.has_value());
+    QCOMPARE(rep.value().requests, std::int64_t(1));
+    QVERIFY(rep.value().roleResults.empty());
 
     // MG-590 Retry and MG-591 Test key run the MG-587 key check (MOCK models list), never a resend.
     auto checked = conn->claudeChecker()();

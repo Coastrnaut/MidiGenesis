@@ -5,6 +5,7 @@
 // Part of mg_core: no Qt, no network, no key or prompt text.
 #include <cstddef>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "midigenesis/ai/local_server_log.h"
@@ -35,13 +36,20 @@ struct PrivacySummaryInput {
     // MG-1227: the role task's tools run under the statistics-only content scope; the summary then carries the
     // "content_scope" statement (default false: no statement, the summary is unchanged).
     bool statisticsOnlyRoleTools = false;
+    // MG-2356: the song is imported material (MG-3449 sendrights::Material::imported()); the summary then carries the
+    // "send_rights" statement after score_context (default false: no statement, the summary is unchanged).
+    bool importedMaterial = false;
 };
+// Only the AI action transports (MG-3449 sendrights::checkSend) ask for the rights today; the line says no more than that.
+inline constexpr const char* kSendRightsStatement =
+    "Before an AI action sends imported material (from a MIDI file or a song text), it asks you to confirm you may send it. "
+    "Other AI requests do not ask this yet.";
 inline constexpr const char* kStatisticsOnlyStatement =
     "Role tools share statistics only: note events (song.notes), the plan text (song.plan), motifs (song.motifs) and the full score are not "
     "offered to the model.";
 
 struct PrivacyStatement {
-    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_critic (local server on this computer only), local_server_log, retention, transcripts
+    std::string id;    // stable: recipient, score_context, title, track_names, metadata, redaction, caps, raw_media, credential, local_critic (local server on this computer only), local_server_log, retention, retention_control (MG-2355), transcripts
     std::string text;  // one sentence for the person
     bool sent = false; // true when the statement describes something that leaves this program
 };
@@ -58,5 +66,15 @@ struct PrivacySummary {
 PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in);
 // Plain text (one line per statement) for the settings page and its accessible description.
 std::string privacySummaryText(const PrivacySummary& s);
+
+// MG-2356: the ids of the shown notice's lines that differ from the notice rebuilt from the current inputs (text or sent
+// flag differs, line missing or extra), plus "recipient_header" when the recipient or the leaves-this-computer flag
+// differs and "retention_facts" when the retention facts, source or date differ. Empty:
+// the shown notice is current. Reads only.
+std::vector<std::string> noticeStaleIds(const PrivacySummary& shown, const PrivacySummaryInput& current);
+// MG-2356: the parts of the musical summary actually sent (MG-2480 summaryContextFields over the minimalScoreContext text)
+// that the notice does not name: tempo, metre, key, sections, chords and track_summaries by the score_context line, title
+// by the title line saying "Sent". Empty: the notice discloses every sent part.
+std::vector<std::string> noticeDisclosureGaps(const PrivacySummary& notice, std::string_view summaryText);
 
 }  // namespace mg::ai

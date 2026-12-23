@@ -81,6 +81,7 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
     std::string transmittedText() const { return mg::ai::cliTransmittedText(system, user); }  // MG-3719
@@ -93,6 +94,7 @@ struct CliSendOutcome {
     mg::ai::StructuredResponse response;
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
+    QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
 };
 
 class CliStudioRoute {
@@ -123,6 +125,13 @@ public:
     bool ensureProgram();
     const std::optional<CliProgram>& program() const { return program_; }
     bool connected() const { return state_.chosen && program_.has_value(); }
+    // MG-4104: the studio's stored network mode. `offline` answers true while the person's stored mode is Offline; unset
+    // (the command line and tests without a studio) or a studio with no stored mode is not checked: the old route.
+    void setOfflineCheck(std::function<bool()> offline) { offline_ = std::move(offline); }
+    const std::function<bool()>& offlineCheck() const { return offline_; }
+    bool offlineChosen() const { return offline_ && offline_(); }
+    // MG-4110: answers false while the studio has no stored network mode; unset counts as chosen (no note).
+    void setModeChosenCheck(std::function<bool()> chosen) { modeChosen_ = std::move(chosen); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
     // program; empty when not chosen.
     QString announcement() const;
@@ -173,7 +182,14 @@ public:
     // unless set (test seam). A write that still fails after 2 s of retries is logged, and the shared file is removed
     // or marked untrusted (<file>.invalid, honoured for 300 s), so no lane sends on the older reading it holds.
     std::optional<mg::ai::UsageReading> shareReplyReading(const std::string& rawStream);
+    // MG-3929 amendment 001: the login's stored hold, looked at before every studio send whatever the source of the
+    // figures (only the state file is read; no usage read starts): cli.usage.extra_usage for 24 h after extra usage was
+    // reported, or the unreadable-state refusal when the file cannot be read. nullopt: no hold.
+    std::optional<Error> storedUsageHold() const;
     void setUsageShareFolder(const QString& dir) { shareDir_ = dir; }
+    // Test seam (MG-3908 FR-003): the environment whose API-key variable names are checked when no program is found;
+    // default: this process. Names only; no value is read.
+    void setNoProgramEnvironmentSource(std::function<mg::ai::EnvMap()> f) { noProgramEnv_ = std::move(f); }
     void setUsageFailureHoldSeconds(int s) { holdSeconds_ = s; }  // test seam (default kUsageFailureHoldSeconds)
     // MG-3929: takes the login's failed-read number now as this run's start (readUsage() does so at its first look);
     // a run is charged one try for each failed read of the login after it.
@@ -229,10 +245,17 @@ private:
     std::string lastUsageRawFile_;       // MG-3773
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
     std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
+    std::function<mg::ai::EnvMap()> noProgramEnv_;  // test seam, see setNoProgramEnvironmentSource
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
+    std::function<bool()> offline_;  // MG-4104
+    std::function<bool()> modeChosen_;  // MG-4110
 };
+
+// MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how
+// to go online again. Empty when `offline` is unset or answers false.
+std::optional<Error> offlineRefusal(const std::function<bool()>& offline);
 
 // The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,

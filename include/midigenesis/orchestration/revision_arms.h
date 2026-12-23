@@ -3,10 +3,13 @@
 // specs/682-mg-682-located-repair-and-resample-strategies-for-the-l/contracts/revision-arms.md.
 // Two strategies revise a realised song that fails a located constraint, at the same evaluation budget (one round = one
 // realisation plus its checks, refused rounds included): located repair re-realises only the located track in the
-// located bars with a new seed (MGL transaction regenerate_phrase), resample re-realises the whole plan with a new seed.
+// located bars with a new seed (MGL transaction regenerate_phrase), resample re-realises the whole plan with a new seed
+// and takes the located track from it (MG-4158: the rest of the song stays the start's).
 // Every round records the constraint distance, the MG-674 brief re-check and, for located repair, the hash of every
-// note outside the span before and after (a change is refused as a span leak). Offline engines only; part of mg_core:
-// no Qt, no I/O, no threads.
+// note outside the span before and after (a change is refused as a span leak). MG-4158: the arm starts from the song
+// it is given (the person's current version, with its edits, numbers, locks and settings), never from a new realisation
+// of the plan, and a candidate that changes locked music is refused. Offline engines only; part of mg_core: no Qt, no
+// I/O, no threads.
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -46,9 +49,9 @@ Result<std::string> spanHash(const LocatedConstraint& c, const mgl::Document& pl
 
 struct ArmOptions {
     int rounds = kMaxArmRounds;        // the budget: 1..8 evaluations
-    std::uint64_t seedBase = 1000;     // round r uses seedBase + r; the initial realisation uses seed 1
+    std::uint64_t seedBase = 1000;     // round r uses seedBase + r (MG-4158: the start is the given song)
     bool stopOnSatisfied = false;      // comparisons keep it off so both arms spend the full budget
-    std::optional<analysis::AdherenceTargets> brief;  // MG-674 re-check against the initial realisation
+    std::optional<analysis::AdherenceTargets> brief;  // MG-674 re-check against the start
     // Tests only: may alter a candidate after realisation and before the checks (plants a leak or a broken brief).
     std::function<void(Composition&)> candidateHook;
 };
@@ -59,7 +62,7 @@ struct ArmRound {
     std::uint64_t seed = 0;
     int distance = -1;          // -1 when the round was refused before measuring
     bool satisfied = false, accepted = false;
-    std::string refusal;        // "" | tx:<code> | compile:<code> | span_leak | recheck_broken
+    std::string refusal;        // "" | tx:<code> | compile:<code> | span_leak | part_leak | locked | recheck_broken
     Json recheck;               // RecheckResult::toJson() or null without a brief
     std::string hashBefore, hashAfter;  // located repair only
 };
@@ -72,15 +75,20 @@ struct ArmRecord {
     std::string refused;        // arm-level: not_located:<code> (no round run)
     std::vector<ArmRound> rounds;
     std::vector<int> curve;     // best distance after each round
-    // MG-2720: the best accepted project (the initial realisation when no round was accepted); set whenever the arm
-    // realised the plan. Not serialised: json() is unchanged.
+    // MG-2720: the best accepted project (the start when no round was accepted); always set on success. Not serialised:
+    // json() is unchanged.
     std::optional<mgl::Project> best;
     Json json() const;
 };
 
-// Runs one arm. Errors: revision.bad_options, revision.bad_constraint, revision.initial (the plan does not compile at
-// seed 1), revision.timeline.
-Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Document& plan, const LocatedConstraint& c,
+// Runs one arm from `start` (MG-4158): start.plan is the plan, start.score the song the rounds revise; the initial
+// distance and the brief re-check are measured on start.score. Located repair changes only the located bars of the
+// located track; resample takes the whole located track (its unlocked notes) from the plan realised at the round's seed
+// with the start's pad and bass guard (MG-1544), so every other track, the settings and the locks stay the start's
+// (refused as part_leak otherwise). A candidate whose music breaks a lock of the start is refused as locked.
+// Errors: revision.bad_options, revision.bad_constraint, revision.timeline, revision.start_mismatch (the plan has no such
+// track, or its resolution, tempos or metres differ from the start's time map).
+Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::Project& start, const LocatedConstraint& c,
                          const ArmOptions& options = {});
 
 // MG-2720: the JSON form of a located constraint: {"track", "from_bar", "to_bar", "kind", "bound"} for the pitch kinds,

@@ -164,6 +164,7 @@
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/role_run_report.h"  // MG-2826
 #include "midigenesis/orchestration/revision_specialist.h"
+#include "midigenesis/orchestration/stop_finish.h"  // MG-2519
 #include "midigenesis/orchestration/batch_campaign.h"
 #include "midigenesis/orchestration/pairwise_judge.h"
 #include "midigenesis/orchestration/prompt_kit.h"
@@ -1013,6 +1014,17 @@ ReservationCheck reservationCheck(const QString& spendFile, double cap, std::int
     return c;
 }
 
+// MG-2775: the stable name of the request being sent (its checkpoint key) and the run's attempt, on every wire-log
+// line about it, so the lines of one request join across the processes of a resumed run. Neither field is written
+// without a checkpoint (there is no stable key to name).
+extern int g_attempt;
+thread_local std::string t_requestKey;
+void stampRequest(Json& line, const std::string& key) {
+    if (key.empty()) return;
+    line["request_key"] = key;
+    line["attempt"] = g_attempt;
+}
+
 class WireGuard : public ai::ModelProvider {
 public:
     WireGuard(ai::ModelProvider& inner, std::shared_ptr<WireState> s) : inner_(inner), s_(std::move(s)) {}
@@ -1221,6 +1233,7 @@ public:
             d["worst_usd"] = worst;
             d["utc"] = nowUtc();
             if (g_profile) d["budget_profile_sha256"] = g_profile->sha256;  // MG-1079b FR-007 (optional dispatch field)
+            stampRequest(d, t_requestKey);
             recorded = recordLine(s_->wireLog, d) && (s_->provider != "claude" || recordLine(s_->spendFile, d));
         }
         if (recorded && s_->beforeSend) s_->beforeSend(index);
@@ -1290,6 +1303,7 @@ public:
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }
         o["utc"] = nowUtc();
+        stampRequest(o, t_requestKey);  // MG-2775
         recordLine(s_->wireLog, o);
         if (s_->provider == "claude") recordLine(s_->spendFile, o);
         // MG-1134: the bound reserved before the send beside the reported usage
@@ -1613,6 +1627,7 @@ public:
                     n["key"] = key;
                     n["reason"] = want.empty() ? "no_request_hash" : "request_hash_mismatch";
                     n["utc"] = nowUtc();
+                    stampRequest(n, key);  // MG-2775
                     recordLine(wire_->wireLog, n);
                     return ai::failedResponse(
                         *this, ai::makeFailure(ai::FailureKind::InvalidRequest, "real.replay_diverged",
@@ -1622,6 +1637,12 @@ public:
                 }
                 ++cp_->replayed;
                 t_fromCheckpoint = true;
+                Json n = Json::object();  // MG-2775: the served request named in this process's wire log
+                n["event"] = "replayed";
+                n["key"] = key;
+                n["utc"] = nowUtc();
+                stampRequest(n, key);
+                recordLine(wire_->wireLog, n);
                 return responseFromJson(it->second);
             }
             if (cp_->maySent(key)) {
@@ -1632,6 +1653,7 @@ public:
                 n["event"] = "uncertain_not_resent";
                 n["key"] = key;
                 n["utc"] = nowUtc();
+                stampRequest(n, key);  // MG-2775
                 recordLine(wire_->wireLog, n);
                 return ai::failedResponse(*this, shownRefusal("real.uncertain", "an earlier process dispatched " + base +
                                                                                     " without a saved answer; not resent; " + kUncertainNextStep));
@@ -1669,7 +1691,9 @@ public:
             std::this_thread::sleep_for(std::chrono::milliseconds(cp_->killMs));
             killSelf("after a recorded dispatch, before any answer");
         }
+        t_requestKey = key;  // MG-2775: the wire guard below names its lines with this key
         ai::StructuredResponse r = inner_.send(req);
+        t_requestKey.clear();
         std::unique_lock<std::mutex> lk(cp_->m);
         if (r.ok || r.failure.code == "response.truncated") {
             Json a = Json::object();
@@ -2877,6 +2901,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             n["event"] = ev;
             n["key"] = cpKey;
             n["utc"] = nowUtc();
+            stampRequest(n, cpKey);  // MG-2775
             recordLine(wire->wireLog, n);
         };
         if (auto it = cp->loopAnswers.find(cpKey); it != cp->loopAnswers.end()) {
@@ -2967,6 +2992,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
         d["system_chars"] = static_cast<std::int64_t>(req.system.size());
         d["worst_usd"] = 0.0;
         d["utc"] = nowUtc();
+        stampRequest(d, cpKey);  // MG-2775
         if (!recordLine(wire->wireLog, d)) {
             if (cp) {  // known not to have started
                 Json s = Json::object();
@@ -3059,6 +3085,7 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             o["failed_before_sending"] = !out.record.contains("argv");
         }
         o["utc"] = nowUtc();
+        stampRequest(o, cpKey);  // MG-2775
         recordLine(wire->wireLog, o);
         wire->results.push_back(o);
         // a CLI-level failure (start, timeout, model swap, uncertain, error result, a host stop) stops the run; the
@@ -8767,6 +8794,13 @@ int cmdProduction(const Args& a) {
         stopAt = parseStopAt(a.get("stop-at"));
         if (!stopAt) return 2;
     }
+    // MG-2519: the person's explicit choice to finish a stopped run offline (only "yes"; nothing is sent for it).
+    const QString finishOfflineArg = a.get("finish-offline");
+    if (!finishOfflineArg.isEmpty() && finishOfflineArg != "yes") {
+        std::fprintf(stderr, "usage: --finish-offline takes only yes\n");
+        return 2;
+    }
+    const bool finishOfflineChosen = finishOfflineArg == "yes";
     QDir().mkpath(outDir);
 
     auto state = std::make_shared<State>();
@@ -8953,6 +8987,8 @@ int cmdProduction(const Args& a) {
     handler.offline = [state](const orch::CampaignStepContext& c) { return offlineStage(*state, c); };
     orch::CampaignStopHook hook;
     if (stopAt) hook = [stopAt](orch::CampaignPoint p, std::string_view step) { return p == stopAt->first && step == stopAt->second; };
+    // MG-2519: with the finish-offline choice the run stops at its first before-send point, so nothing is sent or resent.
+    if (finishOfflineChosen) hook = [](orch::CampaignPoint p, std::string_view) { return p == orch::CampaignPoint::BeforeSend; };
     const auto before = qt::transportCounters();
     const auto t0 = std::chrono::steady_clock::now();
     auto report = campaign.run(campaignId, lanes, handler, hook);
@@ -9036,39 +9072,39 @@ int cmdProduction(const Args& a) {
     writeFile(QDir(outDir).filePath("stages.json"), stj.dump());
 
     // The song: exported by S8, or finished offline from the last accepted plan when the campaign stopped on the budget
-    // or the brief is held, failed or abandoned (announced, never silent). An interruption is resumed instead.
+    // or the brief is held, failed or abandoned (announced, never silent). An interruption is resumed instead,
+    // or finished offline by the person's explicit --finish-offline yes (MG-2519; offered in song.offer).
     Json songJ = Json::object();
     const bool exportedByCampaign = stageState["S8"] == "decided";
-    if (exportedByCampaign) {
+    std::string planText;
+    if (!exportedByCampaign) {
+        QFile plan(QDir(outDir).filePath("stages/S1.json"));
+        if (plan.open(QIODevice::ReadOnly)) planText = plan.readAll().toStdString();
+    }
+    const orch::StopFinish finish = orch::decideStopFinish(
+        {stop, briefState, !planText.empty() && stageState["S1"] == "decided", exportedByCampaign, finishOfflineChosen});
+    if (finish.source == "campaign") {
         songJ["source"] = "campaign";
         songJ["export"] = readJsonFile(QDir(outDir).filePath("stages/S8.json"));
-    } else if (stop == "budget" || briefState == "held" || briefState == "failed" || briefState == "abandoned") {
-        QFile plan(QDir(outDir).filePath("stages/S1.json"));
-        std::string planText;
-        if (plan.open(QIODevice::ReadOnly)) planText = plan.readAll().toStdString();
-        const std::string why = stop == "budget" ? "the next Claude request would pass the stop line (80% of the run allowance)"
-                                                 : "the brief is " + briefState + " (see held)";
-        if (!planText.empty() && stageState["S1"] == "decided") {
-            Json files = Json::array();
-            auto ex = exportSong(*state, planText, 1, "offline_finish", files);
-            if (ex.ok()) {
-                songJ["source"] = "offline_finish";
-                songJ["files"] = files;
-                songJ["announcement"] = "The campaign stopped because " + why +
-                                        "; the song was finished offline from the accepted plan (S1, seed 1) without critique, revision or selection.";
-            } else {
-                songJ["source"] = "none";
-                songJ["announcement"] = "The campaign stopped because " + why + "; the accepted plan did not compile (" +
-                                     ai::boundedRedacted(ex.error().message, ai::kRecordTextBytes) + ").";
-            }
+    } else if (finish.finishOffline) {
+        Json files = Json::array();
+        auto ex = exportSong(*state, planText, 1, "offline_finish", files);
+        if (ex.ok()) {
+            songJ["source"] = "offline_finish";
+            songJ["files"] = files;
+            songJ["announcement"] = finish.announcement;
         } else {
             songJ["source"] = "none";
-            songJ["announcement"] = "The campaign stopped because " + why + "; no plan was accepted, so no song was made.";
+            songJ["announcement"] = (finish.reason == "run_stopped" ? std::string("The run was stopped and you chose to finish offline")
+                                                                     : "The campaign stopped because " + finish.why) +
+                                    "; the accepted plan did not compile (" +
+                                    ai::boundedRedacted(ex.error().message, ai::kRecordTextBytes) + ").";
         }
     } else {
         songJ["source"] = "none";
-        songJ["announcement"] = stop == "interrupted" ? "interrupted; run the same command again to resume" : "no song yet";
+        songJ["announcement"] = finish.announcement;
     }
+    if (!finish.offer.empty()) songJ["offer"] = finish.offer;
     // One commit of the song into the durable workspace (main); a resume reuses the recorded revision.
     if (songJ["source"].asString() != "none") {
         if (workState["committed_revision"].isString() && workState["committed_source"].asString() == songJ["source"].asString()) {
@@ -9654,7 +9690,7 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
         {"aisong", {"brief", "brief-id", "checkpoint", "cli-bridge-args", "cli-bridge-program", "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "cell-time-cap", "usage-file", "usage-start", "loop-turn-budget", "attempt",  "duration", "effort", "hints", "keep-copy", "key-file", "local-url", "max-calls", "max-tokens",
                     "mock-script", "plan-max-tokens", "repo", "seed", "target", "timeout", "unstated-values", "work"}},
-        {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "key-file", "label",
+        {"production", {"acknowledge-duplicate-charge", "album", "brief", "budget", "choice", "claude-model", "duration", "effort", "finish-offline", "key-file", "label",
                         "local-timeout", "local-url", "mock-claude-limit-usd", "mock-script", "qwen-model", "resolve", "seeds", "stop-at", "target",
                         "timeout", "work"}},
         {"spend-total", {"reconcile-spend"}},

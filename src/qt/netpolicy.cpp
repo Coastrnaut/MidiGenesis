@@ -10,6 +10,8 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QSettings>
+#include <algorithm>
+#include <optional>
 
 namespace mg::qt {
 
@@ -41,9 +43,26 @@ bool isMappedV4(const QHostAddress& a) {
     return mapped;
 }
 
-// Private, carrier-grade NAT, link-local, unique-local, unspecified and multicast literals are never remote providers.
+// MG-4072: the IPv4 address carried by a NAT64 (64:ff9b::/96, RFC 6052: the low 32 bits) or 6to4 (2002::/16, RFC 3056:
+// bits 16-47) address; nullopt for any other address.
+std::optional<QHostAddress> carriedIPv4(const QHostAddress& a) {
+    if (a.protocol() != QAbstractSocket::IPv6Protocol) return std::nullopt;
+    const Q_IPV6ADDR b = a.toIPv6Address();
+    static const quint8 nat64[12] = {0x00, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0};
+    if (std::equal(nat64, nat64 + 12, b.c))
+        return QHostAddress((quint32(b[12]) << 24) | (quint32(b[13]) << 16) | (quint32(b[14]) << 8) | quint32(b[15]));
+    if (b[0] == 0x20 && b[1] == 0x02)
+        return QHostAddress((quint32(b[2]) << 24) | (quint32(b[3]) << 16) | (quint32(b[4]) << 8) | quint32(b[5]));
+    return std::nullopt;
+}
+
+// Private, carrier-grade NAT, link-local, unique-local, unspecified, multicast and other special-purpose literals are never
+// remote providers.
 bool isNonPublicLiteral(const QHostAddress& a) {
     if (a.isNull()) return false;
+    if (const auto v4 = carriedIPv4(a)) return isNonPublicLiteral(*v4) || v4->isLoopback();  // MG-4072: judged by what it carries
+    if (a.protocol() == QAbstractSocket::IPv6Protocol && (a.toIPv6Address()[0] == 0xfe) && ((a.toIPv6Address()[1] & 0xc0) == 0xc0))
+        return true;  // MG-4072: fec0::/10, deprecated site-local (RFC 3879)
     if (a.isLinkLocal() || a.isUniqueLocalUnicast() || a.isMulticast() || a.isPrivateUse()) return true;
     if (a == QHostAddress(QHostAddress::AnyIPv4) || a == QHostAddress(QHostAddress::AnyIPv6)) return true;
     if (a.protocol() == QAbstractSocket::IPv4Protocol) {
@@ -51,7 +70,10 @@ bool isNonPublicLiteral(const QHostAddress& a) {
         if ((v >> 24) == 10 || (v >> 20) == 0xAC1 || (v >> 16) == 0xC0A8) return true;  // 10/8, 172.16/12, 192.168/16
         if ((v >> 22) == (0x64400000u >> 22)) return true;                              // 100.64/10
         if ((v >> 16) == 0xA9FE) return true;                                           // 169.254/16
-        if (v == 0) return true;
+        if ((v >> 24) == 0) return true;                                                // 0/8 "this network" (MG-4072)
+        if ((v >> 8) == (0xC0000000u >> 8)) return true;                                // 192.0.0.0/24 (MG-4072)
+        if ((v >> 17) == (0xC6120000u >> 17)) return true;                              // 198.18/15 benchmarking (MG-4072)
+        if ((v >> 28) == 0xF) return true;                                              // 240/4 and 255.255.255.255 (MG-4072)
     }
     return false;
 }
@@ -153,6 +175,10 @@ HostResolver systemHostResolver() {
     };
 }
 
+bool requestGoesDirect(const PolicyDecision& d) {
+    return d.allowed && (d.code == QLatin1String("net.ok_loopback") || d.code == QLatin1String("net.ok_local_profile"));
+}
+
 PolicyDecision checkResolvedAddresses(const PolicyDecision& d, const QList<QHostAddress>& addresses) {
     if (!d.allowed) return d;
     QHostAddress lit;
@@ -199,6 +225,18 @@ NetworkSettings loadNetworkSettings(QSettings& st) {
         }
     }
     return n;
+}
+
+bool networkModeStored(QSettings& st) { return st.contains("network/mode"); }
+
+void saveNetworkLists(QSettings& st, const NetworkSettings& n) {
+    QJsonArray arr;
+    for (const auto& e : n.allowlist)
+        arr.append(QJsonObject{{"host", normaliseHost(e.host)}, {"port", e.port}, {"label", e.label}, {"known", e.known}});
+    QJsonArray profiles;
+    for (const auto& p : n.localProfiles) profiles.append(QJsonObject{{"host", normaliseHost(p.host)}, {"port", p.port}, {"label", p.label}});
+    st.setValue("network/allowlist", QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
+    st.setValue("network/localProfiles", QString::fromUtf8(QJsonDocument(profiles).toJson(QJsonDocument::Compact)));
 }
 
 void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {

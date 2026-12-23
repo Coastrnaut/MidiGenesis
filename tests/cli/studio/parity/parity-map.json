@@ -938,6 +938,17 @@
         }
       ]
     },
+    "album findings": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_findings.cpp",
+          "calls": [
+            "album::albumFindings("
+          ]
+        }
+      ]
+    },
     "album sequence": {
       "kind": "cli_only",
       "cli": [
@@ -945,6 +956,39 @@
           "file": "src/cli/studio/studio_album_sequence.cpp",
           "calls": [
             "analysis::albumSequence("
+          ]
+        }
+      ]
+    },
+    "album bible-check": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_bible_check.cpp",
+          "calls": [
+            "album::checkBible("
+          ]
+        }
+      ]
+    },
+    "album boundaries": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_boundaries.cpp",
+          "calls": [
+            "analysis::boundaryReport("
+          ]
+        }
+      ]
+    },
+    "album seam-window": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_album_seam_window.cpp",
+          "calls": [
+            "analysis::onsetWindowReading("
           ]
         }
       ]

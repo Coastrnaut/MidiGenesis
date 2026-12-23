@@ -12,6 +12,8 @@
 //   FAKE_CLAUDE_SECOND_REPLY  MG-3912: after a line marked isSynthetic the fake waits 3 s and then appends a line to
 //                        this file before it goes on, so a test can see whether it was ended in time
 //   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
+//   FAKE_CLAUDE_REPLAYED file created once every fixture line has been written and flushed (before a hang or the exit), so
+//                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report.
@@ -373,6 +375,7 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
             }
         }
     }
+    if (const std::string mark = envOr("FAKE_CLAUDE_REPLAYED"); !mark.empty()) std::ofstream(mark, std::ios::binary) << "replayed\n";
     if (mode == "hang") sleepForever();
     return exitCode;
 }

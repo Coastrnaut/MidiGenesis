@@ -227,7 +227,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)
-                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
+                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.nothing_taken", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
                                                   "ws.proposal.context_stale", "ws.proposal.semantic",  // MG-2169
@@ -260,6 +260,7 @@ int exitCodeFor(std::string_view codeView) {
     if (code == "ws.cli.export") return kExitExport;
     if (code == "ws.import.format" || code == "ws.import.none") return kExitUsage;
     if (code == "ws.import.plan" || code == "ws.import.journal") return kExitValidation;
+    if (code == "ws.import.too_large") return kExitValidation;  // MG-2445: a project file or song over its size limit
     if (code == "ws.health.corrupt" || code == "ws.health.integrity_unknown") return kExitValidation;
     if (code == "ws.health.low_space" || code == "ws.health.save_failed" || code == "ws.health.read_only") return kExitRefused;
     return kExitIo;

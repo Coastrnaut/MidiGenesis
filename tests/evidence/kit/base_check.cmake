@@ -1,0 +1,120 @@
+# MG-1873 evidence.kit_base_check: `mg_evidence kit base-check` on synthetic scoped briefs (tests/evidence/kit/base_check/,
+# offline, no copied music). `cmake -P` with -DEXE=<mg_evidence> -DSRC=<tests/evidence/kit> -DWORK=<scratch dir>.
+# Exit status only. The feasible base gives no code; one planted brief per code gives exactly that code; malformed briefs
+# are refused (exit 7) by code; two brief seeds give the same bytes; no output carries a pitch name or plan text; the
+# check writes nothing into its working folder.
+cmake_minimum_required(VERSION 3.25)
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}/run")
+set(failures "")
+file(READ "${SRC}/base_check/feasible.json" GOOD)
+
+function(check name doc)
+    file(WRITE "${WORK}/${name}.json" "${doc}\n")
+    execute_process(COMMAND "${EXE}" kit base-check --brief "${WORK}/${name}.json" --json WORKING_DIRECTORY "${WORK}/run"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    set(${name}_RC "${rc}" PARENT_SCOPE)
+    set(${name}_OUT "${out}${err}" PARENT_SCOPE)
+endfunction()
+
+# want: the codes as a ;-list ("" = feasible)
+function(expect_codes name doc want)
+    check(${name} "${doc}")
+    if(NOT ${name}_RC EQUAL 0)
+        list(APPEND failures "${name}: exit ${${name}_RC}: ${${name}_OUT}")
+        set(failures "${failures}" PARENT_SCOPE)
+        return()
+    endif()
+    string(JSON n LENGTH "${${name}_OUT}" result codes)
+    set(got "")
+    if(n GREATER 0)
+        math(EXPR last "${n} - 1")
+        foreach(i RANGE ${last})
+            string(JSON c GET "${${name}_OUT}" result codes ${i})
+            list(APPEND got "${c}")
+        endforeach()
+    endif()
+    string(JSON feasible GET "${${name}_OUT}" result feasible)
+    string(JSON seed GET "${${name}_OUT}" result seed)
+    if(NOT "${got}" STREQUAL "${want}")
+        list(APPEND failures "${name}: codes [${got}], want [${want}]")
+    endif()
+    if(("${want}" STREQUAL "" AND NOT feasible STREQUAL "ON") OR (NOT "${want}" STREQUAL "" AND NOT feasible STREQUAL "OFF"))
+        list(APPEND failures "${name}: feasible ${feasible} does not match the codes")
+    endif()
+    if(NOT seed EQUAL 0)
+        list(APPEND failures "${name}: seed ${seed}, want 0")
+    endif()
+    if("${${name}_OUT}" MATCHES "[A-G][0-9]|MGL|base_plan|pitch")
+        list(APPEND failures "${name}: the result names notes or plan text")
+    endif()
+    set(${name}_OUT "${${name}_OUT}" PARENT_SCOPE)
+    set(failures "${failures}" PARENT_SCOPE)
+endfunction()
+
+function(expect_refused name doc code)
+    check(${name} "${doc}")
+    if(NOT ${name}_RC EQUAL 7 OR NOT "${${name}_OUT}" MATCHES "${code}")
+        list(APPEND failures "${name}: want exit 7 ${code}, got ${${name}_RC}: ${${name}_OUT}")
+    endif()
+    set(failures "${failures}" PARENT_SCOPE)
+endfunction()
+
+# feasible: 16 locked notes (LOW), 16 scope notes (LINE bars 3-4), notes in every scope bar
+expect_codes(good "${GOOD}" "")
+# seed independence: the brief seed is never used (byte-identical results)
+string(JSON s99 SET "${GOOD}" scoped seed 99)
+expect_codes(seed99 "${s99}" "")
+if(NOT good_OUT STREQUAL seed99_OUT)
+    list(APPEND failures "seed: results differ between brief seeds 7 and 99")
+endif()
+# compile_failed alone
+string(JSON bad SET "${GOOD}" scoped base_plan "\"MGL 1\\nNOT A PLAN\\n\"")
+expect_codes(compile "${bad}" "compile_failed")
+# scope_bar_empty: the line rests through bar 4 (eight R in its motif), scope LINE bars 3-4
+file(READ "${SRC}/base_check/rest_bar.json" FIVE)
+expect_codes(bar_empty "${FIVE}" "scope_bar_empty")
+# scope_notes_below_minimum: PAD bars 1-2 hold 4 notes
+string(JSON few SET "${GOOD}" scoped scope tracks "[\"PAD\"]")
+string(JSON few SET "${few}" scoped scope from_bar 1)
+string(JSON few SET "${few}" scoped scope to_bar 2)
+expect_codes(scope_few "${few}" "scope_notes_below_minimum")
+# locked_notes_below_minimum: PAD locks 8 notes
+string(JSON lockfew SET "${GOOD}" scoped lock_tracks "[\"PAD\"]")
+expect_codes(lock_few "${lockfew}" "locked_notes_below_minimum")
+# lock_check_vacuous: nothing locked, so the planted locked-note edit has nothing to change
+string(JSON nolock SET "${GOOD}" scoped lock_tracks "[]")
+expect_codes(lock_vacuous "${nolock}" "locked_notes_below_minimum;lock_check_vacuous")
+# scope_check_vacuous: the scope is the whole song on every track, so no note lies outside it
+string(JSON whole SET "${GOOD}" scoped scope tracks "[\"LINE\",\"LOW\",\"PAD\"]")
+string(JSON whole SET "${whole}" scoped scope from_bar 1)
+string(JSON whole SET "${whole}" scoped scope to_bar 4)
+expect_codes(scope_vacuous "${whole}" "scope_check_vacuous")
+# the bare scoped object is read the same way
+string(JSON bare GET "${GOOD}" scoped)
+expect_codes(bare "${bare}" "")
+
+# refusals
+string(JSON noplan REMOVE "${GOOD}" scoped base_plan)
+expect_refused(no_plan "${noplan}" "evidence.kit.base_plan_missing")
+string(JSON ghost SET "${GOOD}" scoped lock_tracks "[\"GHOST\"]")
+expect_refused(ghost_lock "${ghost}" "evidence.kit.scope_invalid")
+string(JSON ghost2 SET "${GOOD}" scoped scope tracks "[\"GHOST\"]")
+expect_refused(ghost_scope "${ghost2}" "evidence.kit.scope_invalid")
+string(JSON past SET "${GOOD}" scoped scope to_bar 9)
+expect_refused(past_end "${past}" "evidence.kit.scope_invalid")
+string(JSON order SET "${GOOD}" scoped scope from_bar 4)
+string(JSON order SET "${order}" scoped scope to_bar 3)
+expect_refused(bars_order "${order}" "evidence.kit.scope_invalid")
+
+# nothing written
+file(GLOB written "${WORK}/run/*")
+if(written)
+    list(APPEND failures "the check wrote files: ${written}")
+endif()
+
+if(failures)
+    list(JOIN failures "\n  " msg)
+    message(FATAL_ERROR "kit_base_check failures:\n  ${msg}")
+endif()
+message(STATUS "kit_base_check: OK (feasible base, 6 planted codes, 5 refusals, seed independence)")

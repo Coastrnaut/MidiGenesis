@@ -75,6 +75,7 @@ struct Cell {
     QJsonObject record;    // cells/001/attempt-1/record.json
     QJsonObject cliCell;   // record.send_identity.cell
     QString requestSha;    // run.json cell 1 request_sha256
+    QString planSha;       // the plan's sha256 as `factory plan` printed it
     bool sent = false;
 };
 
@@ -101,6 +102,7 @@ Cell oneCell(const QString& base, const QString& name, const QString& effort, co
     if (!helpMode.isEmpty()) env << "FAKE_CLAUDE_HELP=" + helpMode;
     Out r = run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool.json", "--run", runDir, "--fake-claude", fake}, env);
     Cell c;
+    c.planSha = sha;
     c.code = r.code;
     c.err = r.err + r.out;
     c.sent = QFile::exists(rec) || QDir(runDir + "/cells/001/attempt-1").exists();
@@ -146,12 +148,13 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     check(replied(none), "no effort: the cell is sent");
     check(!none.args.contains("--effort"), "no effort: no --effort");
     check(none.cliCell["effort_control"].toString() == "not_requested", "no effort: effort_control not_requested");
+    check(none.cliCell.contains("effort") && none.cliCell["effort"].toString().isEmpty(), "no effort: the record's effort is empty");
     const QString system = systemOf(none.args);
     // MG-3719: the factory sends the system text on standard input before the request (no --system-prompt), so the
     // stdin hash below covers both the request and the system bytes.
     check(none.args == expectedArgs(system, QString()), "no effort: the exact full argument list");
 
-    QString highArgv, maxArgv;
+    QString highArgv, maxArgv, highPlan;
     for (const QString& level : {QStringLiteral("high"), QStringLiteral("xhigh"), QStringLiteral("max")}) {
         const Cell c = oneCell(base, level, level, QString());
         const std::string L = level.toStdString();
@@ -171,6 +174,7 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
               L + ": the request bytes are unchanged");
         check(systemOf(c.args) == system, L + ": the system bytes are unchanged");
         check(c.requestSha == none.requestSha && !c.requestSha.isEmpty(), L + ": the planned request hash is unchanged");
+        if (level == "high") highPlan = c.planSha;
         // AC-5: the record
         check(c.cliCell["effort_control"].toString() == "passed", L + ": effort_control passed");
         check(c.cliCell["effort"].toString() == level, L + ": the record names the level passed");
@@ -201,6 +205,8 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     // A listed level still runs under a shorter list (no_level lists low, medium, high)
     const Cell shortList = oneCell(base, "planted-no_level-high", "high", "no_level");
     check(replied(shortList) && shortList.args.count("--effort") == 1, "no_level/high: a listed level is sent");
+    // FR-008: the listing never changes the plan: the same high arm plans to the same hash under either listing
+    check(shortList.planSha == highPlan && highPlan.size() == 64, "no_level/high: the plan hash equals the high arm's under the full listing");
     // The studio path keeps not_controlled_by_cli when the flag is missing: an arm without effort is not refused by any help
     // MG-4116 (lead ruling 2026-12-23): an arm without effort whose help cannot be read twice, with no stored help of
     // the program (the stand-in uses none), is refused naming the needed flags (before: it ran unchecked); a help that

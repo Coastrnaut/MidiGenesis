@@ -3,6 +3,7 @@
 #include "midigenesis/mgl/harmony.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <map>
 #include <optional>
@@ -14,6 +15,12 @@ namespace mg::mgl {
 namespace {
 
 constexpr std::size_t kMaxExpandedBars = 65536;
+
+// MG-2695: a stored lowercase word in its text spelling (as `mgl format` writes it), for messages.
+std::string upperWord(std::string v) {
+    for (char& c : v) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    return v;
+}
 
 struct ExpBar {
     std::vector<std::string> chords;
@@ -204,7 +211,7 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
             if (!theory::pitchClassFromName(m.tonic).ok())
                 sink.error("mgl.sem.unknown_pitch_class", "unknown modulation tonic '" + m.tonic + "'", mp + "/key/tonic", h.loc, "use A-G with optional # or b");
             if (!theory::findScale(m.mode).ok())
-                sink.error("mgl.sem.unknown_scale", "unknown scale '" + m.mode + "'", mp + "/key/mode", h.loc,
+                sink.error("mgl.sem.unknown_scale", "unknown scale '" + m.mode + "' in MODULATE " + m.tonic + "_" + upperWord(m.mode), mp + "/key/mode", h.loc,
                            "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor");
         }
         for (std::size_t k = 0; k < h.locks.size(); ++k) {
@@ -246,7 +253,7 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
             if (!theory::parseRoman(last).ok() || !theory::parseRoman(prev).ok()) continue;  // reported above
             const std::string got = theory::cadenceName(theory::classifyCadence(prev, last));
             if (got != g.type)
-                sink.error("mgl.harm.cadence_mismatch", "cadence goal '" + g.type + "' at harmony bar " + std::to_string(bar) + " but " + prev + " -> " + last + " is " +
+                sink.error("mgl.harm.cadence_mismatch", "cadence goal '" + g.type + "' (CADENCE " + upperWord(g.type) + ") at harmony bar " + std::to_string(bar) + " but " + prev + " -> " + last + " is " +
                                                             (got == "none" ? "not a cadence" : "a " + got + " cadence"),
                            cp, h.loc, "change the chords or the CADENCE goal (authentic: V-I, half: x-V, plagal: IV-I, deceptive: V-vi)");
         }

@@ -52,6 +52,16 @@ Result<Json> cmdAlbumArc(Invocation& inv) {
         Json arc = album::arcBaselineToJson(b.value());
         arc.mutObject().erase("outcome");  // the verdict lives in result.outcome
         if (b->orders == 0) arc["percentile"] = Json();  // nothing to rank: unknown, never 0
+        // MG-1419: the album order's rank and ties among the compared orders, only with --rank (the MG-702 result is
+        // unchanged without it).
+        if (inv.params["rank"].isBool() && inv.params["rank"].asBool() && b->orders > 0) {
+            arc["rank"] = static_cast<std::uint64_t>(b->rank);
+            arc["ties"] = static_cast<std::uint64_t>(b->ties);
+            if (b->ties > 0)
+                arc["tie_statement"] = "tie: " + std::to_string(b->ties) + " other " + (b->ties == 1 ? "order reaches" : "orders reach") +
+                                       " the album order's score " + std::to_string(b->observedScore) + " (rank " +
+                                       std::to_string(b->rank) + " of " + std::to_string(b->orders) + " " + b->method + " orders)";
+        }
         j["outcome"] = "scored";
         j["arc"] = arc;
         // MG-2673: an advisory order (never applied) only when asked for and at least one order was compared.
@@ -75,6 +85,13 @@ Result<Json> cmdAlbumArc(Invocation& inv) {
                                           " under " + b->profile + "; the album is not re-ordered";
             j["suggestion"] = sug;
         }
+        // MG-1421: the adjacent pair and the rule that separate the chosen order from the next best one, only with
+        // --deciding-pair (advisory; the album is never re-ordered).
+        if (inv.params["deciding_pair"].isBool() && inv.params["deciding_pair"].asBool() && b->orders > 0) {
+            auto d = album::arcDecidingPair(al, readings.value(), chosen, inv.seed.value_or(album::kArcBaselineSeed));
+            if (!d.ok()) return Result<Json>(d.error());
+            j["deciding_pair"] = album::arcDecidingPairToJson(al, d.value());
+        }
     }
     j["note"] = albumcmd::kAlbumNote;
     return j;
@@ -86,7 +103,9 @@ CatalogInfo arcCatalog() {
         "order_profile": {"type": "string", "minLength": 1, "maxLength": 64,
             "description": "order profile of the frozen catalogue: classic-v1, rise-v1 or arch-v1 (no default)"},
         "album": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album revision token, default the head"},
-        "suggest_order": {"type": "boolean", "description": "MG-2673: also report an advisory order reaching the best score (never applied)"}}})js");
+        "suggest_order": {"type": "boolean", "description": "MG-2673: also report an advisory order reaching the best score (never applied)"},
+        "rank": {"type": "boolean", "description": "MG-1419: also report the album order's rank and ties among the compared orders"},
+        "deciding_pair": {"type": "boolean", "description": "MG-1421: also report the adjacent pair and rule that separate the chosen order from the next best one"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["outcome", "album", "order", "tracks", "arc", "note"], "properties": {
         "outcome": {"type": "string", "enum": ["scored", "no_profile_chosen"]},
         "album": {"type": "object"}, "order": {"type": "array", "items": {"type": "string"}},
@@ -99,11 +118,18 @@ CatalogInfo arcCatalog() {
             "orders": {"type": "integer", "minimum": 0}, "method": {"type": "string", "enum": ["exhaustive", "sampled"]},
             "seed": {"type": "integer", "minimum": 0}, "distribution": {"type": "object"},
             "best_score": {"type": "integer", "minimum": 0},
-            "worst_score": {"type": "integer", "minimum": 0}}},
+            "worst_score": {"type": "integer", "minimum": 0},
+            "rank": {"type": "integer", "minimum": 1, "description": "MG-1419, --rank only: 1 + compared orders with a strictly lower score"},
+            "ties": {"type": "integer", "minimum": 0, "description": "MG-1419: other compared orders with exactly the album order's score"},
+            "tie_statement": {"type": "string", "description": "MG-1419: present when ties > 0"}}},
         "suggestion": {"type": "object", "description": "MG-2673, only with --suggest-order on a scored report with orders compared",
             "required": ["order", "score", "applied", "same_as_album", "statement"], "properties": {
             "order": {"type": "array", "items": {"type": "string"}}, "score": {"type": "integer", "minimum": 0},
             "applied": {"type": "boolean", "enum": [false]}, "same_as_album": {"type": "boolean"}, "statement": {"type": "string"}}},
+        "deciding_pair": {"type": "object", "description": "MG-1421, only with --deciding-pair on a scored report with orders compared; next_order, next_score, rule and pair are null when no order scores above the chosen one",
+            "required": ["chosen_order", "chosen_score", "chosen_is_album", "statement"], "properties": {
+            "chosen_order": {"type": "array", "items": {"type": "string"}}, "chosen_score": {"type": "integer", "minimum": 0},
+            "chosen_is_album": {"type": "boolean"}, "statement": {"type": "string"}}},
         "note": {"type": "string"}}})js");
     c.outcomes = {"scored", "no_profile_chosen"};
     c.sideEffect = "read";
@@ -121,7 +147,7 @@ void addAlbumArcCommand(Registry& r) {
                    "album order score under a named order profile against all other orders (--order-profile NAME; none: no profile chosen)",
                    nullptr, true, {0, 1, 2, 3, 4, 5, 7}, cmdAlbumArc};
     row.catalog = arcCatalog();
-    row.flags = {"suggest-order"};  // MG-2673
+    row.flags = {"suggest-order", "rank", "deciding-pair"};  // MG-2673, MG-1419, MG-1421
     r.add(std::move(row));
 }
 

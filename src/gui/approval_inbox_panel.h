@@ -61,6 +61,8 @@ public:
 signals:
     // A decision of the person was stored (F6: hosts let the studio show a new version at once).
     void decided(bool approved);
+    // MG-2522: a decision of the person was refused; `text` says so, why and what to do next (hosts announce it).
+    void refused(const QString& text);
 
 private:
     const orch::InboxItem* selected() const;

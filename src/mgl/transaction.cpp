@@ -685,7 +685,8 @@ static TxLoadResult loadTransactionJsonImpl(std::string_view text) {
     }
     L.closed(root, {"mgl_patch", "base_revision", "ops", "guard_pad_bass", "one_note_riff"}, "");
     if (!root.contains("mgl_patch") || !root["mgl_patch"].isInt() || root["mgl_patch"].asInt() != kPatchFormatVersion)
-        L.fail("mgl.tx.schema.version", "mgl_patch must be " + std::to_string(kPatchFormatVersion), "/mgl_patch");
+        L.fail("mgl.tx.schema.version", "mgl_patch must be " + std::to_string(kPatchFormatVersion) + "; got " +  // MG-2695
+                   (root.contains("mgl_patch") ? root["mgl_patch"].dump().substr(0, 64) : std::string("missing")), "/mgl_patch");
     Transaction tx;
     if (auto r = L.str(root, "base_revision", "", true)) tx.baseRevision = *r;
     if (root.contains("guard_pad_bass")) {  // MG-1544

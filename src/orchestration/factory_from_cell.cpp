@@ -107,9 +107,10 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (a["joined"].isObject() && !a["joined"]["resolved"].asBool(false))  // MG-3912: with its own code, before the state rule
         return R::fail("factory.joined_unresolved", "the replies of cell " + std::to_string(in.cell) + " could not be joined; read the seam with factory accept-join; nothing was written");
     std::vector<std::string> why;
-    if (a["state"].asString() != "replied") why.push_back("state " + a["state"].asString());
-    if (a["class"].asString() != "ok") why.push_back("class " + a["class"].asString());
-    if (a["bench"]["state"].asString() != "done") why.push_back("bench.state " + a["bench"]["state"].asString());
+    const std::string unfinished = ai::factory::unfinishedAnswer(a);  // MG-4119: "" also for a second try that a person accepted
+    if (!unfinished.empty()) why.push_back(unfinished);
+    // the bench part keeps the state of the moment of the answer: an accepted second try was held then
+    if (a["bench"]["state"].asString() != "done" && !(unfinished.empty() && a["class"].asString() == "safety_retried")) why.push_back("bench.state " + a["bench"]["state"].asString());
     if (!a["bench"]["reached_model"].asBool(false)) why.push_back("the model was not reached");
     if (!a["mock"].isBool() || a["mock"].asBool(true)) why.push_back("a mock attempt");
     if (sid["void"].asBool(false) || nonEmpty(stream["void_rule"])) why.push_back("void (" + stream["void_rule"].dump() + ")");
@@ -302,6 +303,7 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         fc["text"] = t;
         fc["joined_reply"] = true;
     }
+    if (const Json mark = ai::factory::safetyMark(a); !mark.isNull()) fc["safety_stop"] = mark;  // MG-4119
     h["from_cell"] = fc;
     if (auto st = validateHeader(h); !st) return R(st.error());
 

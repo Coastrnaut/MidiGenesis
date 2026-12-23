@@ -50,6 +50,22 @@ std::vector<ConsistencySlice> criticSlices(const Composition& score, const std::
                                            double threshold = kConsistencyThreshold);
 PairComparison compareScores(const Composition& a, const Composition& b);
 
+// MG-2707: a bar whose critic finding was reclassified between two versions although its own measurement did not change
+// (both local values known and within `precision`, flagged state different, the song reference - the typical bar value of
+// the localisation - known in both). Symbolic measurements only.
+struct ReclassifiedBar {
+    std::string metric;
+    int bar = 1;  // 1-based
+    double value = 0.0;
+    double referenceBefore = 0.0, referenceAfter = 0.0;
+    bool flaggedBefore = false, flaggedAfter = false;
+    std::string explanation;  // "local value unchanged; the song reference moved from <before> to <after>" (4 decimals)
+    bool operator==(const ReclassifiedBar&) const = default;
+};
+// Bar slices of the critic's default metrics at kConsistencyThreshold; ordered by metric, then bar.
+std::vector<ReclassifiedBar> reclassifiedBars(const Composition& before, const Composition& after,
+                                              double precision = kConsistencyPrecision);
+
 struct RepeatIdentity {
     bool identical = true;
     std::string firstDifference;  // "" | "finding <i>" | "statement_map"

@@ -29,7 +29,7 @@ reach 110 before BUILD ends.
 ## Phase 4: Checks
 
 - [X] T006 Compile the touched libraries, programs and tests, warnings as errors
-- [ ] T007 Run the tests (run deferred to the one full test run)
+- [X] T007 Run the tests (run deferred to the one full test run) (met: mgl.automation.cc_exported passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

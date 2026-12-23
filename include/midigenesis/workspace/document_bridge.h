@@ -68,8 +68,10 @@ public:
                                         const TransactionHook& alsoInTransaction = {});
     // MG-1236: an MGL compile (kind mgl_compile) prepared against `baseToken`, as the person, recording `planOrigin` (the
     // model label and audit id of the exchange that wrote the plan) with the version when set.
+    // MG-3053: `recall` (optional) records the exact compiled input and its source identity with the version.
     Result<CommitResult> commitCompiled(RevisionEnvelope proposed, std::string_view baseToken, std::string label,
-                                        const std::optional<PlanOrigin>& planOrigin);
+                                        const std::optional<PlanOrigin>& planOrigin,
+                                        const std::optional<CompileRecall>& recall = std::nullopt);
 
     // MG-384: the person's merge commit of a prepared envelope (kind merge; `parents` are the additional parents, the
     // merged-in versions), prepared against `baseToken`, with a merge decision. `origin` is the branch the merge was

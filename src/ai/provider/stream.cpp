@@ -1,6 +1,8 @@
 // MG-175 streaming: bounded SSE decoder and Claude Messages stream accumulator. No Qt, no network.
 #include "midigenesis/ai/stream.h"
 
+#include "midigenesis/ai/toolloop.h"
+
 namespace mg::ai {
 
 // ---------------- SSE decoder ----------------
@@ -211,7 +213,14 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
             tl.maxBytes = lim_.maxToolInputBytes;
             tl.maxDepth = 64;
             auto in = Json::parse(b.json.empty() ? std::string("{}") : b.json, tl);  // parsed only once the block is complete
-            if (!in || !in.value().isObject()) return fail(FailureKind::MalformedResponse, "stream.malformed", "tool input is not a JSON object");
+            // MG-1954: the stop reason arrives later (message_delta), so a tool input that does not parse is decided in
+            // result(); the first such block is kept and wins over any later failure.
+            if (!in || !in.value().isObject()) {
+                if (!cutInput_) cutTool_ = b.name;
+                cutInput_ = true;
+                b.input = Json::object();
+                return true;
+            }
             b.input = in.value();
         }
         return true;
@@ -232,6 +241,12 @@ bool MessageStreamAccumulator::onEvent(const SseEvent& e) {
 
 StructuredResponse MessageStreamAccumulator::result() const {
     StructuredResponse r;
+    if (cutInput_) {  // MG-1954: the shared rule; an incomplete stream keeps the old code
+        const StopReason stop = state_ == State::Complete ? parseStopReason(stopRaw_) : StopReason::None;
+        r.failure = toolArgumentsFailure(stop, stopRaw_, "stream.malformed", "tool input is not a JSON object", cutTool_);
+        if (r.failure.code == "tool.arguments_truncated") r.usage = usage_;  // spent tokens stay visible to the budget
+        return r;
+    }
     if (state_ == State::Failed) {
         r.failure = failure_;
         return r;

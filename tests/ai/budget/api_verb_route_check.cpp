@@ -2,7 +2,8 @@
 // Cases: send (one call, one user turn, no tools, reservation and open record before the call, closed after); consent
 // (missing, other model, other cap); budget over cap; unpriced; key ring refused; no cap; spend refusal stops the route;
 // a 429 does not stop it; cancel; a failed close stays open and is reported; a planted open record is reported and never
-// resent; a re-entrant send is refused busy; CLI and API records never pool. Every refusal reaches the provider 0 times.
+// resent; a re-entrant send is refused busy; CLI and API records never pool; MG-4105: a retired route refuses every later
+// send route.api.retired and a retire during a send cancels it. Every refusal reaches the provider 0 times.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -283,6 +284,41 @@ void busyCase() {
     EXPECT(outer.ok && inner.failureCode == "route.api.busy" && !inner.providerCalled && p->seen.size() == 1);
 }
 
+// MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that
+// still holds it can never send through it again.
+void retireCase() {
+    const fs::path d = freshDir("retire");
+    auto p = std::make_shared<ScriptProvider>();
+    p->script = {okReply("a"), okReply("b")};
+    auto r = make(p, options(d));
+    EXPECT(r->grantConsent(kProject).ok());
+    EXPECT(!r->retired());
+    EXPECT(r->send(kProject, kText).ok && p->seen.size() == 1);
+    r->retire();
+    EXPECT(r->retired());
+    for (int i = 0; i < 2; ++i) {  // every later send, not only the next one (a cancel is cleared at each send)
+        const SendOutcome o = r->send(kProject, kText);
+        EXPECT(!o.ok && o.outcome == "refused" && o.failureCode == "route.api.retired" && !o.providerCalled);
+    }
+    EXPECT(p->seen.size() == 1);
+
+    const fs::path d2 = freshDir("retire_during");
+    auto p2 = std::make_shared<ScriptProvider>();
+    p2->script = {okReply("a"), okReply("b")};
+    auto r2 = make(p2, options(d2));
+    EXPECT(r2->grantConsent(kProject).ok());
+    bool fired = false;
+    p2->during = [&] {
+        if (fired) return;
+        fired = true;
+        r2->retire();
+    };
+    const SendOutcome during = r2->send(kProject, kText);
+    EXPECT(during.cancelled && during.failureCode == "route.api.cancelled" && p2->seen.size() == 1);
+    const SendOutcome after = r2->send(kProject, kText);
+    EXPECT(after.failureCode == "route.api.retired" && !after.providerCalled && p2->seen.size() == 1);
+}
+
 void poolCase() {
     Json api = Json::object();
     api["schema"] = kCallSchema;
@@ -308,6 +344,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         spendCase();
         uncertainCases();
         busyCase();
+        retireCase();
         poolCase();
     } else {
         std::printf("usage: api_verb_route_check all\n");

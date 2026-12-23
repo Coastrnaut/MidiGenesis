@@ -1,6 +1,9 @@
 // MG-276 evaluation visualization panel (presentation only; data from analysis::buildEvaluationView).
 #include "evaluation.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <QFile>
 #include <QFileDialog>
 #include <QHBoxLayout>
@@ -157,8 +160,32 @@ QPoint EvaluationPlot::curvePoint(QSize s, int bar, double v) const {
     const double y = r.bottom() - (r.height() - 1) * std::clamp(v, 0.0, 1.0);
     return QPoint(static_cast<int>(std::lround(x)), static_cast<int>(std::lround(y)));
 }
+PlotColours EvaluationPlot::coloursFor(const QPalette& palette) {
+    PlotColours c;
+    c.background = palette.color(QPalette::Base);
+    c.dark = c.background.lightness() < 128;
+    if (c.dark) {
+        c.frame = palette.color(QPalette::Mid);
+        c.tension = QColor(0xFF, 0x78, 0x78);
+        c.energy = QColor(0x6E, 0xDC, 0x8C);
+        c.ink = QColor(0x96, 0xC8, 0xFF);
+    } else {
+        c.frame = QColor(160, 160, 160);
+        c.tension = tensionColor();
+        c.energy = energyColor();
+        c.ink = SimilarityHeatmapModel::heatColor(1.0);
+    }
+    return c;
+}
+QColor PlotColours::heat(double v) const {
+    if (!dark) return SimilarityHeatmapModel::heatColor(v);
+    v = std::clamp(v, 0.0, 1.0);
+    auto mix = [v](int a, int b) { return static_cast<int>(std::lround(a + (b - a) * v)); };
+    return QColor(mix(background.red(), ink.red()), mix(background.green(), ink.green()), mix(background.blue(), ink.blue()));
+}
 void EvaluationPlot::paintOn(QPainter& p, QSize s) const {
-    p.fillRect(QRect(QPoint(0, 0), s), Qt::white);
+    const PlotColours col = coloursFor(palette());  // MG-2797: the theme's colours, the MG-276 colours on a light theme
+    p.fillRect(QRect(QPoint(0, 0), s), col.background);
     if (!view_) return;
     const auto& m = view_->selfSimilarity;
     const QRect h = heatmapRect(s);
@@ -167,11 +194,11 @@ void EvaluationPlot::paintOn(QPainter& p, QSize s) const {
         for (std::size_t i = 0; i < m.size(); ++i)
             for (std::size_t j = 0; j < m.size(); ++j) {
                 QRectF c(h.left() + j * cell, h.top() + i * cell, cell, cell);
-                p.fillRect(c, SimilarityHeatmapModel::heatColor(m[i][j]));
+                p.fillRect(c, col.heat(m[i][j]));
             }
     }
     const QRect cr = curveRect(s);
-    p.setPen(QColor(160, 160, 160));
+    p.setPen(col.frame);
     p.drawRect(cr.adjusted(0, 0, -1, -1));
     auto drawCurve = [&](const std::vector<analysis::CurvePoint>& c, const QColor& col) {
         p.setPen(QPen(col, 2));
@@ -183,8 +210,8 @@ void EvaluationPlot::paintOn(QPainter& p, QSize s) const {
             prev = q;
         }
     };
-    drawCurve(view_->energy, energyColor());
-    drawCurve(view_->tension, tensionColor());
+    drawCurve(view_->energy, col.energy);
+    drawCurve(view_->tension, col.tension);
 }
 QImage EvaluationPlot::render(QSize size) const {
     QImage img(size, QImage::Format_ARGB32);

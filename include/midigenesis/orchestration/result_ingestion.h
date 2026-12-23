@@ -123,6 +123,7 @@ struct IngestIssue {
     std::string code;     // ingest.*
     std::string path;     // JSON pointer, "tool:<n>", "result:<n>" or "proposal:<rev>"
     std::string message;  // fixed text, never model text
+    std::optional<Tick> at{};  // MG-4131: where in the song, when the path names no single entry (a doubled note)
     bool operator==(const IngestIssue&) const = default;
 };
 

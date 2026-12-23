@@ -1138,9 +1138,9 @@ private slots:
         Rig r;
         r.open("usage_ok.txt");
         r.route->setProgram(std::nullopt);
-        qputenv("ANTHROPIC_API_KEY", "planted-not-a-key");
+        // The planted name goes into the route's environment seam, never into this process's environment.
+        r.route->setNoProgramEnvironmentSource([] { return EnvMap{{"ANTHROPIC_API_KEY", "planted-not-a-key"}}; });
         auto u = r.route->readUsage();
-        qunsetenv("ANTHROPIC_API_KEY");
         QVERIFY(!u.ok());
         const QJsonObject line = QJsonDocument::fromJson(r.logLines().last().toUtf8()).object();
         QCOMPARE(line.value("auth_mode").toString(), QString("api_key_set"));
@@ -1206,6 +1206,131 @@ private slots:
         QCOMPARE(r.starts().size(), 1);
     }
 
+    // MG-3929 amendment 001: studio sends through the planted stand-in with a named share folder. The rig's clock is
+    // set by hand: the first read at kStudioT0, the first send at +10 s, the next look at +30 s. `event` goes into the
+    // reply's stream after its first line ("" = no rate-limit event).
+private:  // helpers, not test slots (moc)
+    static constexpr std::int64_t kStudioT0 = 1797958266;  // 2026-12-22T16:51:06Z
+    static void studioSendRig(Rig& r, const std::string& event) {
+        r.open("usage_ok.txt");
+        r.route->setUsageShareFolder(r.tmp.path());
+        r.t = kStudioT0;
+        QFile in(fixture("success.jsonl"));
+        QVERIFY(in.open(QIODevice::ReadOnly));
+        const QByteArray reply = in.readAll();
+        const qsizetype first = reply.indexOf('\n') + 1;
+        QFile out(r.tmp.filePath("reply.jsonl"));
+        QVERIFY(out.open(QIODevice::WriteOnly));
+        out.write(reply.left(first) + QByteArray::fromStdString(event) + reply.mid(first));
+        out.close();
+        CliProgram p = r.program("usage_ok.txt", "0", "replay");
+        p.extraEnv["FAKE_CLAUDE_FIXTURE"] = r.tmp.filePath("reply.jsonl").toStdString();
+        p.extraEnv["FAKE_CLAUDE_USAGE_FIXTURE"] = fixture("usage_ok.txt").toStdString();
+        r.route->setProgram(p);
+    }
+    static int startsWith(const Rig& r, bool usage) {
+        int n = 0;
+        for (const QString& s : r.starts()) n += s.contains(QStringLiteral("/usage")) == usage ? 1 : 0;
+        return n;
+    }
+    // Dated 16:51:20Z: 4 s after the first send starts (16:51:16Z) and within 60 s of the clock, so it is kept as it is.
+    static std::string studioEvent(const char* extra) {
+        return std::string("{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\"") +
+               extra + ",\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.20,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:20Z\"}\n";
+    }
+
+private slots:
+
+    // FR-002 in the studio: the reply's rate-limit event is the reading for a second send within five minutes, with no
+    // usage read, and that send goes through. (Before: the shared reading from before the send came back and the guard
+    // refused it as older than the send, cli.usage.unknown.)
+    void studioSecondSendUsesTheReplyReading() {
+        Rig r;
+        studioSendRig(r, studioEvent(""));
+        auto u1 = r.route->readUsage();
+        QVERIFY2(u1.ok(), u1.ok() ? "" : u1.error().message.c_str());
+        r.t = kStudioT0 + 10;
+        const auto first = r.route->send(r.prepare(), u1.value());
+        QVERIFY2(first.started, first.decision.code.c_str());
+        QCOMPARE(*r.route->lastSendStartedAt(), kStudioT0 + 10);
+        r.t = kStudioT0 + 30;
+        auto u2 = r.route->readUsage();
+        QVERIFY2(u2.ok(), u2.ok() ? "" : u2.error().message.c_str());
+        QVERIFY(r.route->lastSendStartedAt() && u2.value().readAt > *r.route->lastSendStartedAt());
+        QVERIFY(u2.value().shared && u2.value().weeklyPercent < 20.1);
+        const auto second = r.route->send(r.prepare(), u2.value());
+        QVERIFY2(second.started, second.decision.code.c_str());
+        QCOMPARE(startsWith(r, true), 1);  // one usage read in all
+        QCOMPARE(startsWith(r, false), 2);
+    }
+
+    // A reply without a rate-limit event: the shared reading from before the send counts as none, so a normal read
+    // follows and the second send goes through. (Before: no read, and the send was refused.)
+    void studioReplyWithoutEventReadsAfresh() {
+        Rig r;
+        studioSendRig(r, "");
+        auto u1 = r.route->readUsage();
+        QVERIFY2(u1.ok(), u1.ok() ? "" : u1.error().message.c_str());
+        r.t = kStudioT0 + 10;
+        const auto first = r.route->send(r.prepare(), u1.value());
+        QVERIFY2(first.started, first.decision.code.c_str());
+        QCOMPARE(*r.route->lastSendStartedAt(), kStudioT0 + 10);
+        r.t = kStudioT0 + 30;
+        auto u2 = r.route->readUsage();
+        QVERIFY2(u2.ok(), u2.ok() ? "" : u2.error().message.c_str());
+        QVERIFY(!u2.value().shared && u2.value().readAt > *r.route->lastSendStartedAt());
+        QCOMPARE(startsWith(r, true), 2);
+        const auto second = r.route->send(r.prepare(), u2.value());
+        QVERIFY2(second.started, second.decision.code.c_str());
+        QCOMPARE(startsWith(r, false), 2);
+    }
+
+    // FR-014 in the studio: extra usage reported in a studio reply stops the next single send; nothing starts.
+    void studioExtraUsageInReplyStopsTheNextSend() {
+        Rig r;
+        studioSendRig(r, studioEvent(",\"isUsingOverage\":true"));
+        auto u1 = r.route->readUsage();
+        QVERIFY2(u1.ok(), u1.ok() ? "" : u1.error().message.c_str());
+        r.t = kStudioT0 + 10;
+        const auto first = r.route->send(r.prepare(), u1.value());
+        QVERIFY2(first.started, first.decision.code.c_str());
+        QCOMPARE(*r.route->lastSendStartedAt(), kStudioT0 + 10);
+        r.t = kStudioT0 + 30;
+        auto u2 = r.route->readUsage();
+        QVERIFY2(u2.ok() && u2.value().usingOverage, u2.ok() ? "no extra usage in the reading" : u2.error().message.c_str());
+        const auto second = r.route->send(r.prepare(), u2.value());
+        QVERIFY(!second.started);
+        QCOMPARE(QString::fromStdString(second.decision.code), QString("cli.usage.extra_usage"));
+        QCOMPARE(startsWith(r, false), 1);
+    }
+
+    // Amendment 001: figures typed in by hand never get past the login's stored extra-usage hold; the guard and the
+    // send both refuse it with cli.usage.extra_usage, name the end of the hold, and nothing starts.
+    void studioTypedFiguresDoNotEndTheExtraUsageHold() {
+        Rig r;
+        studioSendRig(r, studioEvent(",\"isUsingOverage\":true"));
+        auto u1 = r.route->readUsage();
+        QVERIFY2(u1.ok(), u1.ok() ? "" : u1.error().message.c_str());
+        r.t = kStudioT0 + 10;
+        const auto first = r.route->send(r.prepare(), u1.value());
+        QVERIFY2(first.started, first.decision.code.c_str());
+        r.t = kStudioT0 + 30;
+        const UsageReading typed{10, 20, r.t, "entered"};
+        const auto d = r.route->check(r.prepare(), typed);
+        QCOMPARE(QString::fromStdString(d.code), QString("cli.usage.extra_usage"));
+        QVERIFY2(QString::fromStdString(d.message).contains("held until") && QString::fromStdString(d.message).contains("typed in"),
+                 d.message.c_str());
+        const auto second = r.route->send(r.prepare(), typed);
+        QVERIFY(!second.started);
+        QCOMPARE(QString::fromStdString(second.decision.code), QString("cli.usage.extra_usage"));
+        QCOMPARE(startsWith(r, false), 1);
+        QCOMPARE(startsWith(r, true), 1);  // only the state file was looked at, no usage read
+        // 24 hours after the report the hold has ended: the typed figures send.
+        r.t = kStudioT0 + 14 + kUsageExtraUsageHoldSeconds + 60;
+        const auto later = r.route->send(r.prepare(), UsageReading{10, 20, r.t, "entered"});
+        QVERIFY2(later.started, later.decision.code.c_str());
+    }
+
     // MG-3929 FR-009/FR-014: an unknown status drops the shared reading (a normal read follows, the run does not end);
     // extra usage (isUsingOverage) stops this lane and, through the shared file, a second lane of the login, and no
     // later percentage clears it.
@@ -1230,6 +1355,20 @@ private slots:
         auto f = r.route->shareReplyReading(five);
         QVERIFY(f && f->fiveHourRejected && !f->weeklyRejected);
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *f).code), QString("cli.usage.five_hour_pause"));
+        // MG-3910 FR-015: with no earlier reading the weekly figure is unknown, here and for the next lane of the login; nothing is sent.
+        Rig bare, next;
+        bare.open("usage_ok.txt");
+        bare.route->setUsageShareFolder(bare.tmp.path());
+        bare.t = r.t;
+        auto alone = bare.route->shareReplyReading(five);
+        QVERIFY(alone && alone->fiveHourRejected && !alone->weeklyReported && !alone->fiveHourReported);
+        next.open("usage_ok.txt");
+        next.route->setUsageShareFolder(bare.tmp.path());
+        next.t = r.t;
+        auto held = next.route->readUsage();
+        QVERIFY(held.ok() && held.value().fiveHourRejected && !held.value().weeklyReported);
+        QCOMPARE(QString::fromStdString(next.route->check(next.prepare(), held.value()).code), QString("cli.usage.five_hour_pause"));
+        QCOMPARE(next.starts().size(), 0);
         // Extra usage in one event of the reply stops this lane.
         auto x = r.route->shareReplyReading(event("0.30", "2026-12-22T16:51:09Z", "allowed", ",\"isUsingOverage\":true"));
         QVERIFY(x && x->usingOverage);
@@ -1365,7 +1504,14 @@ private slots:
         second.t = r.t + 5;
         auto u = second.route->readUsage();  // the marker: the file's 10% is not used; its start record clears the marker
         QVERIFY2(u.ok() && u.value().weeklyPercent != 10.0, "a lost write must never leave the older 10% in use");
+#ifdef Q_OS_WIN
         QCOMPARE(second.starts().size(), 1);
+#else
+        // Only Windows refuses to replace a file another program holds open. Elsewhere the write arrives, so the next
+        // lane uses the newer 80% from the file and needs no read of its own.
+        QVERIFY(u.value().shared && u.value().weeklyPercent > 79.9);
+        QCOMPARE(second.starts().size(), 0);
+#endif
         QVERIFY(!QFileInfo::exists(path + ".invalid"));
         // MG-4108: a marker left behind (a crash) has no age limit; it never blocks the login, because the next read's
         // start record replaces the file and removes it, and until then only the file's reading is set aside.

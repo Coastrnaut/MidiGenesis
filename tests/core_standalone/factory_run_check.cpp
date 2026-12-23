@@ -1134,6 +1134,10 @@ MG_TEST_MAIN(factory_run_check) {
             check(!form.resolved && form.unresolvedNote.find("the same section played a second time") != std::string::npos, "sections that come again are held");
             check(!old.resolved && old.text.empty(), "sections that come again: held also without the setting");
         }
+        // MG-4199: the cut lies inside a section line after a whole one; and a section line under 12 characters is no repeat
+        check(!joined(song + "SECTION \"Ver", pair + "SECTION \"Verse\" bars=4\n1-4 p\nEND OF SONG\n").resolved, "sections come again after an unfinished section line: held");
+        const Join tiny = joined("SONG \"a\"\nPAT p KIT\nkick X...\nSECTION A\n", "SECTION A\n1-4 p\nEND OF SONG\n");
+        check(tiny.resolved && tiny.text == "SONG \"a\"\nPAT p KIT\nkick X...\nSECTION A\nSECTION A\n1-4 p\nEND OF SONG\n", "a very short section line stands there twice; nothing is taken out");
         const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
         check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
         const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);
@@ -1450,6 +1454,23 @@ MG_TEST_MAIN(factory_run_check) {
         bad.planted.sends = 0;
         (void)bad.go(mockArm(root / "seam-arm"), pool(1), o);
         check(bad.planted.sends == 0, "and not sent again");
+
+        // MG-4199 FR-005: a song that starts over, in a run without allow_continuation: the record names the reply that was set aside
+        const std::string opening = "Here is the chart.\n\nSONG \"Seam\"\nTEMPO 100\n\n", again =
+            opening + "PAT kitA KIT\nkick  X... .... ..x. ....\n\nSECTION \"A\" bars=1\n1 kitA\n\nEND OF SONG\n";
+        Runner over;
+        over.run = root / "restart";
+        over.planted.answer = [&](int) {
+            SendOutcome s = ok(again);
+            s.turns = {opening + "PAT kitA", again};
+            return s;
+        };
+        (void)over.go(mockArm(root / "seam-arm"), pool(1), o);
+        const fs::path attempt = over.run / "cells" / "001" / "attempt-1";
+        const Json taken = readJson(attempt / "record.json");
+        check(taken["state"].asString() == "replied" && taken["restart"]["set_aside"].dump() == "[1]" && !taken.contains("joined") && taken["reply_sha256"].asString() == sha256Hex(again) &&
+                  !fs::exists(attempt / "joined.txt"),
+              "a restart without the setting is recorded with the reply set aside: " + taken.dump().substr(0, 600));
     }
 
     // --- MG-4182: a seam inside a line of a continued song; the two readings decide (made-up funk charts only)
@@ -1639,6 +1660,41 @@ END OF SONG
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+
+        // MG-3912 FR-023: a person accepts what the runner joined, also when it added a line break or took a repeat out
+        std::vector<StreamReply> twice = pieces(base, "C2 4 E2 8", 1, false);
+        twice[1].text = base.substr(base.rfind('\n', twice[0].text.size()) + 1);  // the cut line comes again, whole
+        const std::string part = twice[0].text.substr(twice[0].text.rfind('\n') + 1);
+        for (const auto& [name, texts] : std::map<std::string, std::vector<StreamReply>>{{"break", pieces(base, "BAR 1\nM @90", 5, true)}, {"repeat", twice}}) {
+            Runner made;
+            made.run = root / ("accept-" + name);
+            made.planted.answer = [&, texts = texts](int) {
+                SendOutcome out = ok(texts[1].text);
+                out.response.stopReason = StopReason::EndTurn;
+                out.rawStream = line("a", texts[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                                line("b", texts[1].text) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return out;
+            };
+            (void)made.go(carm, pool(1), o);
+            const fs::path at = made.run / "cells" / "001" / "attempt-1";
+            const std::string record = readFile(at / "record.json"), sha = sha256Hex(base);
+            check(readJson(at / "record.json")["joined"]["sha256"].asString() == sha, name + ": the runner joined the whole song: " + readJson(at / "record.json")["joined"].dump());
+            const auto offer = offerJoin(made.run, 1);
+            check(offer.ok() && offer.value().text == base && offer.value().sha256 == sha && offer.value().seams.size() == 1 &&
+                      offer.value().seams[0].note.find("<<SEAM>>") != std::string::npos &&
+                      (name == "break" || offer.value().seams[0].note.find("taken out: " + part) != std::string::npos),
+                  name + ": the person sees the seam: " + (offer.ok() ? offer.value().seams[0].note : offer.error().message));
+            check(!acceptJoin(made.run, 1, std::string(64, 'a'), "Person", 1).ok() && !fs::exists(at / "acceptance.json"), name + ": another sha256 accepts nothing");
+            check(acceptJoin(made.run, 1, sha, "Person", 1).ok() && readFile(at / "joined.txt") == base && readFile(at / "record.json") == record,
+                  name + ": accepted; the text and the record stay");
+            const auto song = songText(at, readJson(at / "record.json"));
+            check(song.ok() && song.value().warnings.size() == 1 && song.value().warnings[0].find("accepted by Person") != std::string::npos &&
+                      (name == "break" || song.value().warnings[0].find(part) != std::string::npos),
+                  name + ": every later step names the person, and the lines that were taken out: " +
+                      (song.ok() && !song.value().warnings.empty() ? song.value().warnings[0] : std::string("no warning")));
+        }
+        fs::resize_file(root / "accept-repeat" / "cells" / "001" / "attempt-1" / "joined.txt", 10);
+        check(!offerJoin(root / "accept-repeat", 1).ok(), "a changed joined.txt is not offered");
     }
 
     // --- join_turns

@@ -413,7 +413,10 @@ R cmdSongCreate(Invocation& inv) {
         rec["schema"] = std::string(kFlowSchema);
         rec["reached"] = Json();
         rec["abandoned"] = Json::array();
+        rec["plan_defaults"] = "marked";  // MG-1965: new flows send unstated tempo and metre as marked defaults
     }
+    // MG-1965 (new songs only): a flow record without the field was made before the marks and keeps its request text.
+    promptOptions.markDefaults = rec["plan_defaults"].isString() && rec["plan_defaults"].asString() == "marked";
     const int reachedBefore = rec["reached"].isString() ? stepIndex(rec["reached"].asString()) : -1;
     if (!accept.empty() && reachedBefore >= 3)
         return fail("studio.usage.accept_plan_value", "the plan of " + draft + " was already adopted with its recorded decisions (see studio song status); "

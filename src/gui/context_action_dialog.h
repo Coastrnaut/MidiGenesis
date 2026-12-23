@@ -47,6 +47,7 @@ signals:
     void approvalsRequested();
 
 private:
+    QString storedStatusText(const orch::ContextActionView& view) const;  // MG-4048
     ws::WorkspaceService* song_;
     QString branch_;
     orch::ContextActionRequest base_;

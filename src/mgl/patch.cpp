@@ -109,6 +109,13 @@ PatchResult applyPatches(Composition& c, const Document& doc, const MusicalTimel
         auto tr = std::find_if(work.tracks.begin(), work.tracks.end(), [&](const Track& t) { return t.name == ps.track; });
         if (tr == work.tracks.end())
             return fail("mgl.patch.unknown_track", "the composition has no track '" + ps.track + "'", p + "/track", ps.loc, "patch an existing track by its name");
+        // MG-1716: a patch that starts after the song's last bar (the composition being patched) is refused.
+        if (const int bars = work.totalBars(); bars > 0 && tl.scoreBar(ps.from) >= bars) {
+            const int last = tl.mglBar(bars - 1), first = tl.mglBar(0);
+            return fail("mgl.patch.beyond_song",
+                        "patch bars " + std::to_string(ps.from) + ".." + std::to_string(ps.to) + " start after the last bar of the song (bar " + std::to_string(last) + ")",
+                        p, ps.loc, "patch bars within " + std::to_string(first) + ".." + std::to_string(last));
+        }
         Track& track = *tr;
         auto rs = tl.barStart(ps.from);
         auto re = tl.barStart(ps.to + 1);

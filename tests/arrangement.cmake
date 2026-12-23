@@ -178,3 +178,17 @@ target_link_libraries(kick_rule_check PRIVATE mg_core)
 mg_apply_flags(kick_rule_check)
 add_test(NAME core.kick_rule_v2 COMMAND mg_core_tests kick_rule_check)
 set_tests_properties(core.kick_rule_v2 PROPERTIES PASS_REGULAR_EXPRESSION "kick_rule_check: OK" TIMEOUT 300)
+
+# MG-2503 (backlog.r8_230.ac01/ac04/ac05/ac06/ac07, extends MG-441, part 1 of 2): section transition report (boundary
+# matching and contradiction mark, section shapes and "average hides", arrival harmony, proxy statement); each _planted
+# test runs the ask's oracle on the MG-441 state and passes only when the oracle rejects it. Qt-free.
+mg_test_program(mg_core_tests mg2503_energy_transitions_check core_standalone/mg2503_energy_transitions_check.cpp)
+target_link_libraries(mg2503_energy_transitions_check PRIVATE mg_core)
+mg_apply_flags(mg2503_energy_transitions_check)
+foreach(_mg2503_ac ac01 ac04 ac05 ac06 ac07)
+    add_test(NAME backlog.r8_230.${_mg2503_ac} COMMAND mg_core_tests mg2503_energy_transitions_check ${_mg2503_ac})
+    set_tests_properties(backlog.r8_230.${_mg2503_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2503_energy_transitions_check ${_mg2503_ac}: OK" TIMEOUT 300)
+    add_test(NAME backlog.r8_230.${_mg2503_ac}_planted COMMAND mg_core_tests mg2503_energy_transitions_check ${_mg2503_ac}-planted)
+    set_tests_properties(backlog.r8_230.${_mg2503_ac}_planted PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg2503_energy_transitions_check ${_mg2503_ac}-planted: OK \\(reverted MG-441 state caught\\)" TIMEOUT 300)
+endforeach()

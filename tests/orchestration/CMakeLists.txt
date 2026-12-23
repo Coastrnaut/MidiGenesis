@@ -64,6 +64,14 @@ mg_apply_flags(pause_resume_check)
 add_test(NAME core.pause_resume COMMAND mg_core_tests pause_resume_check)
 set_tests_properties(core.pause_resume PROPERTIES PASS_REGULAR_EXPRESSION "pause_resume_check: OK")
 
+# MG-2788 (extends MG-370) backlog.r8_515.ac01: resume never resends a single provider request (unknown, incomplete, in
+# flight at a stop) through PauseControl and SessionControls; a planted re-send is caught. Mock sender, no provider, no key.
+mg_test_program(mg_core_tests mg2788_resume_no_resend_check core_standalone/mg2788_resume_no_resend_check.cpp)
+target_link_libraries(mg2788_resume_no_resend_check PRIVATE mg_core)
+mg_apply_flags(mg2788_resume_no_resend_check)
+add_test(NAME backlog.r8_515.ac01 COMMAND mg_core_tests mg2788_resume_no_resend_check)
+set_tests_properties(backlog.r8_515.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2788_resume_no_resend_check: OK" TIMEOUT 300)
+
 # MG-371: Qt-free cancellation check (every preset incl. core-only).
 mg_test_program(mg_core_tests cancellation_check core_standalone/cancellation_check.cpp)
 target_link_libraries(cancellation_check PRIVATE mg_core)

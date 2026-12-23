@@ -7,6 +7,7 @@
 
 #include <QDockWidget>
 #include <functional>
+#include <map>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -42,7 +43,7 @@ QTreeWidgetItem* section(QTreeWidget* tree, const QString& title, int count) {
     return item;
 }
 
-void row(QTreeWidgetItem* parent, const QString& text, const ActivityLink* link) {
+QTreeWidgetItem* row(QTreeWidgetItem* parent, const QString& text, const ActivityLink* link) {
     auto* item = new QTreeWidgetItem(parent, {text});
     item->setToolTip(0, text);
     if (link) {
@@ -50,6 +51,7 @@ void row(QTreeWidgetItem* parent, const QString& text, const ActivityLink* link)
         item->setData(0, kIdRole, QString::fromStdString(link->id));
         item->setData(0, kSessionRole, QString::fromStdString(link->session));
     }
+    return item;
 }
 
 }  // namespace
@@ -91,6 +93,10 @@ AiActivityView::AiActivityView(WorkspaceGetter workspace, QWidget* parent) : QWi
 }
 
 bool AiActivityView::refresh() {
+    std::map<QString, bool> opened;  // MG-4131: a refused answer the person opened or closed stays so (the view refreshes itself)
+    for (int i = 0; i < tree_->topLevelItemCount(); ++i)
+        for (int k = 0; k < tree_->topLevelItem(i)->childCount(); ++k)
+            if (auto* it = tree_->topLevelItem(i)->child(k); it->childCount() > 0) opened[it->data(0, kIdRole).toString()] = it->isExpanded();
     tree_->clear();
     activity_.reset();
     ws::WorkspaceService* svc = workspace_ ? workspace_() : nullptr;
@@ -132,6 +138,21 @@ bool AiActivityView::refresh() {
     auto* actions = section(tree_, tr("Contextual actions needing attention"), int(v.actions.size()));
     if (v.actions.empty()) row(actions, tr("None."), nullptr);
     for (const auto& x : v.actions) row(actions, QString::fromStdString(x.label + " - " + x.stateText), &x.link);
+    // MG-4131: answers that were received but refused; each opens to its notes.
+    auto* refused = section(tree_, tr("Refused AI answers"), int(v.refused.size() + v.earlierRefused));
+    if (v.refused.empty()) row(refused, tr("None."), nullptr);
+    for (std::size_t i = 0; i < v.refused.size(); ++i) {
+        const auto& x = v.refused[i];
+        const QString id = QString::fromStdString(x.id);
+        auto* item = row(refused, QString::fromStdString(x.text()), nullptr);
+        item->setData(0, kIdRole, id);
+        for (const auto& line : x.lines) row(item, QString::fromStdString(line), nullptr);
+        if (x.notes && x.notes->size() > x.lines.size())
+            row(item, tr("%n more note change(s) are kept.", nullptr, int(x.notes->size() - x.lines.size())), nullptr);
+        const auto before = opened.find(id);
+        item->setExpanded(before != opened.end() ? before->second : i == 0);
+    }
+    if (v.earlierRefused) row(refused, tr("%n earlier refused answer(s).", nullptr, int(v.earlierRefused)), nullptr);
     auto* cost = section(tree_, tr("Cost (recorded)"), v.cost ? 1 : 0);
     if (v.cost) row(cost, QString::fromStdString(v.cost->text()), &v.cost->link);
     else row(cost, tr("No provider attempt is recorded."), nullptr);

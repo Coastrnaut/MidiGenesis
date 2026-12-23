@@ -63,6 +63,13 @@ struct GrammarFuzzFinding {
     std::string stage;  // lex | parse | format | schema | preview | semantic | lint | compile | transaction | all | label
     std::size_t caseIndex = 0;
     std::string detail;
+    // MG-1407: the fault's identity, apart from the case number and the seed: code = "mgl.fuzz.<kind>" (from the kind
+    // only); name = the offending item (the diagnostic code for unsanitized and disagreement, the mutation class for
+    // expectation, the variant for stability, the case's production for exception, timeout, unbounded and roundtrip,
+    // "harness" for a whole-run harness exception). Contract:
+    // specs/1407-mg-1407-mgl-plan-and-diagnostics-musician-persist-part-2/contracts/finding-identity.md.
+    std::string code;
+    std::string name;
 };
 
 struct GrammarFuzzCaseRecord {
@@ -110,6 +117,9 @@ struct MutationLabel {
     std::vector<std::string> codes;
 };
 MutationLabel grammarMutationLabel(const std::string& mutationClass);
+
+// MG-1407: the sorted unique "code\tname" pairs of a report's findings (the same fault in two runs gives the same set).
+std::vector<std::string> findingIdentities(const GrammarFuzzReport& report);
 
 // Runs the campaign; never throws (stage exceptions are findings).
 GrammarFuzzReport runGrammarFuzz(const GrammarFuzzOptions& options = {});

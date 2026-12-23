@@ -1564,6 +1564,12 @@
       "value": "export"
     },
     {
+      "command": "export-guided",
+      "coverage": "studio",
+      "program": "midigenesis",
+      "value": "export"
+    },
+    {
       "command": "factory binding-check",
       "coverage": "legacy",
       "program": "midigenesis",
@@ -1607,6 +1613,12 @@
     },
     {
       "command": "factory state",
+      "coverage": "legacy",
+      "program": "midigenesis",
+      "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
+    },
+    {
+      "command": "factory takes",
       "coverage": "legacy",
       "program": "midigenesis",
       "value": "file-based command of the legacy CLI on .mid or .mgproj files outside a song workspace; stays available, not for the experiment runs"
@@ -2021,6 +2033,12 @@
     },
     {
       "command": "backup",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidates",
       "coverage": "legacy",
       "program": "midigenesis_ws",
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
@@ -2772,9 +2790,9 @@
         "studio": 48
       },
       "legacy": {
-        "legacy": 101,
+        "legacy": 103,
         "planned": 5,
-        "studio": 20
+        "studio": 21
       },
       "mcp": {
         "mcp": 79,
@@ -2784,7 +2802,7 @@
     },
     "experiments": 18,
     "ia": 155,
-    "legacy": 126,
+    "legacy": 129,
     "mcp": 102,
     "unmapped": 0,
     "violations": 0
