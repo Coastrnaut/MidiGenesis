@@ -20,6 +20,18 @@ request is sent".
   no such record.
 - So a crash, or a stop that never reaches the end of the run, loses every answer already paid for. The fault is real.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is resuming an interrupted tools-off run part of this feature? → A: No. Reopening lists the stored answers and sends
+  nothing; a new run is started only by the person, and the stored answers stay listed beside it. (A resume of tools-off
+  runs would be a new capability with its own id.)
+- Q: When do answers stored during a run become approvable? → A: When the run has ended or failed, as today (nothing is
+  approvable while a run is in progress); storing early only makes them survive a failure or crash.
+- Q: What does the person see on reopening after a crash? → A: The stored answers listed for approval, and a status line
+  saying the run was interrupted and that nothing was sent again.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Answers already paid for are kept when a later role fails (Priority: P1)
@@ -53,9 +65,8 @@ arrived are there, and the studio sends nothing to any model until the person as
 **Acceptance Scenarios**:
 
 1. **Given** a run stopped after two answers, **When** the song is opened again, **Then** both answers are listed for
-   approval and the stand-in model receives no request (AC-2).
-2. **Given** the reopened song, **When** the person resumes the interrupted run, **Then** the two answered roles are not
-   asked again (no request is sent for them).
+   approval, the status line says the run was interrupted and nothing was sent again, and the stand-in model receives no
+   request (AC-2).
 
 ---
 
@@ -88,12 +99,12 @@ sent or paid for.
 
 - **FR-001**: In a composer run with tools off, each role's answer that brings proposals MUST be stored in the song folder
   before the next request of the run is sent.
-- **FR-002**: Proposals stored during the run MUST be shown for approval after the run ends or fails, exactly once each,
-  with the same author (provider and model) as today.
+- **FR-002**: Proposals stored during the run MUST be shown for approval once the run has ended or failed (not while it
+  runs), exactly once each, with the same author (provider and model) as today.
 - **FR-003**: The run's record MUST name every request sent, including a failed one, and the failure.
 - **FR-004**: After a crash, reopening the song MUST list the stored answers and MUST NOT send any request by itself.
-- **FR-005**: Resuming an interrupted tools-off run, on the person's request, MUST NOT send again a request whose answer
-  is stored.
+- **FR-005**: On reopening after a crash the status line MUST say that the run was interrupted and nothing was sent
+  again. Resuming a tools-off run is out of scope (clarification 1).
 - **FR-006**: When an answer cannot be stored, the run MUST stop before the next request, end as failed and name the
   storage problem in the session's status.
 - **FR-007**: Runs with tools on, offline runs, approvals, locks and stale-revision refusals MUST behave as today.
@@ -110,7 +121,8 @@ sent or paid for.
 
 - **SC-001**: With answers good, good, failure: 2 proposals stored before the third request and 2 shown afterwards; the
   record counts 3 requests.
-- **SC-002**: After a crash after 2 answers: 2 proposals listed on reopening and 0 requests sent by itself.
+- **SC-002**: After a crash after 2 answers: 2 proposals listed on reopening, the interrupted run named in the status, and
+  0 requests sent by itself.
 - **SC-003**: With the second answer not storable: 2 requests sent in total, 1 proposal kept, the status names the reason.
 - **SC-004**: The planted fault (storing at the end only) makes at least one of the tests fail.
 
