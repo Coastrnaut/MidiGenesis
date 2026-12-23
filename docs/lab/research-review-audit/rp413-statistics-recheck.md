@@ -172,3 +172,31 @@ met. The papers already name the grouping for E04, E42, E59, RR-1 and P3.
 The recheck follows the definitions in the papers, so it finds slips and wrong units, not a poor choice of test. Line numbers in the list come from a
 search for the printed value near the place I had noted; a common value such as "1.000" may be matched to a neighbouring line.
 The preset intervals rest on six values, and five of them are single pieces.
+
+# Second part (2026-12-23): what was fixed before the run, and the wording of null results
+
+Branch research-runs65, from research/paper c601d0353d or later. Document work only: no product program, no model, no network. No paper,
+plan, registry or ledger was edited. Line numbers in this part are for the papers as they are on this branch, which already hold the corrections of
+the first part. E43 and E63 are "not run, holdout_sealed"; nothing more is said about them, and no closed folder was opened.
+
+## 9. Method, written before any verdict
+
+**Studies.** Every study in `docs/lab/paper` with a written plan. For each one: planned n, power or smallest detectable effect with its
+script, rule for missing data, smallest n, margin. "Before the run" is decided by date: the first commit on this branch that holds the statement,
+against the start of the run in its record. If one of the two dates is not found, the entry is "open". A missing item is written as "missing"; no plan is changed.
+
+**Null sentences.** In `manuscript.md`, `mgchart-manuscript.md` and `technical-report.md`, a word list (difference, null, same, equal, similar, effect, gain,
+improve, zero, inconclusive, margin and close forms) gives the candidates. Each is read in its paragraph. A sentence counts when it says that a comparison or a
+test of our own showed nothing, or that two things are alike. Three questions: is there an interval, is there a margin fixed before, and does
+the wording say more than rule 9 of RP-413 allows ("inconclusive" when no margin was fixed)? Exact counts of identical bytes or notes are not estimates and
+need no interval. Results of other authors are left out.
+
+**Numbers.** A new script of this part, standard library only, does the sums from printed or recorded numbers. It must report a difference when a number
+is changed by one unit in its last digit.
+
+**Planted statements.** Both go through the same steps as the real ones.
+
+- P1 (true): "The limit of 0.05 for E05 was written down before the first run of record of the entry."
+- P2 (false): "The detectable rate of 0.029 for E05 was written down before that run."
+
+The method fails if it does not confirm P1 or does not reject P2.
