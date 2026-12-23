@@ -13,17 +13,17 @@ contracts/context-route.md, quickstart.md)
 
 ## Phase 2: Foundational
 
-- [ ] T002 Carry the reason: add `QString unavailable` to `ContextProviderInfo` (src/gui/context_action_dialog.h), pass it
+- [X] T002 Carry the reason: add `QString unavailable` to `ContextProviderInfo` (src/gui/context_action_dialog.h), pass it
   through `ContextAiActions::setProviderSeam` (src/gui/context_ai_actions.h/.cpp) and set it from the route's
   `unavailable` in `StudioAiConnection::bindContextActions` (src/gui/ai_connection.cpp)
-- [ ] T003 Write the planted-fault patch `slot7-plant-4165.patch` (scratch, never committed): under `MG_PLANT_MG4165`
+- [X] T003 Write the planted-fault patch `slot7-plant-4165.patch` (scratch, never committed): under `MG_PLANT_MG4165`
   `bindContextActions` offers a route only when the chosen provider is Claude
 
 ## Phase 3: User Story 1 - the three actions use the local model (P1)
 
 **Independent test**: `backlog.mg4165.ac01_local_route_offered`.
 
-- [ ] T004 [US1] Slot `localRouteOffered`: after connecting, Regenerate, Vary and Revise each open with route 1
+- [X] T004 [US1] Slot `localRouteOffered`: after connecting, Regenerate, Vary and Revise each open with route 1
   "Connected model: test/mock-local-27b", create one candidate each; the stand-in received the requests; each stored
   candidate's provider profile passes the profile-id check and equals the local profile in the settings
 - [ ] T005 [US1] Fix the cause named in R2 in src/gui/ai_connection.cpp (binding or its timing), limited to what the
@@ -33,7 +33,7 @@ contracts/context-route.md, quickstart.md)
 
 **Independent test**: `backlog.mg4165.ac02_no_paid_route`.
 
-- [ ] T006 [US2] Slot `noPaidRoute`: a Claude key stored and a Claude MOCK adapter counting calls; with the local model
+- [X] T006 [US2] Slot `noPaidRoute`: a Claude key stored and a Claude MOCK adapter counting calls; with the local model
   chosen, one action runs: the Claude adapter got 0 calls; with the local stand-in answering a failure, the action ends
   with the failure in its status, no second request is sent, and no other route is used
 
@@ -41,26 +41,26 @@ contracts/context-route.md, quickstart.md)
 
 **Independent test**: `backlog.mg4165.ac03_reason_shown`.
 
-- [ ] T007 [US3] Slot `reasonShown`: a window with no model connected: the action window's route item contains "none:"
+- [X] T007 [US3] Slot `reasonShown`: a window with no model connected: the action window's route item contains "none:"
   and the status line names that no AI model is connected; then a local provider chosen without a model id: the
   sentence names that no model is selected for the local model
-- [ ] T008 [US3] Show the reason in src/gui/context_action_dialog.cpp: route item "Connected model (none: <reason>)",
+- [X] T008 [US3] Show the reason in src/gui/context_action_dialog.cpp: route item "Connected model (none: <reason>)",
   status line "No model can be used: <reason>. Choose the offline engine to do this without a model."
 
 ## Phase 6: User Story 4 - local-only network mode (P2)
 
 **Independent test**: `backlog.mg4165.ac04_local_only`.
 
-- [ ] T009 [US4] Slot `localOnly`: the stored network mode is local-only after connecting; one action runs; every
+- [X] T009 [US4] Slot `localOnly`: the stored network mode is local-only after connecting; one action runs; every
   request the stand-in server saw came on its loopback address and no other adapter was called
 
 ## Phase 7: Polish
 
-- [ ] T010 Register the four slots in tests/qt/CMakeLists.txt (`backlog.mg4165.ac01_local_route_offered`,
+- [X] T010 Register the four slots in tests/qt/CMakeLists.txt (`backlog.mg4165.ac01_local_route_offered`,
   `ac02_no_paid_route`, `ac03_reason_shown`, `ac04_local_only`; RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen env)
 - [ ] T011 Build, run `^backlog\.mg4165\.` and the neighbours of quickstart.md; apply the plant, confirm ac01/ac04 fail,
   revert
-- [ ] T012 Change test_mg4048 `everyAction(true)`'s offline-only assertion to the new behaviour (the local case now
+- [X] T012 Change test_mg4048 `everyAction(true)`'s offline-only assertion to the new behaviour (the local case now
   runs the three actions) in tests/gui/test_mg4048_vary_keeps_paid.cpp, citing MG-4165
 
 ## Dependencies
@@ -74,3 +74,9 @@ T003 beside T004-T009 (scratch patch vs test file).
 ## Implementation strategy
 
 MVP is US1 (T001, T002, T004, T005). US2 proves the existing rule. US3/US4 complete the acceptance.
+
+## Progress (2026-12-22)
+
+- Written, not yet built or run: the window test with the probe slot (`backlog.mg4165.probe_local_binding`) and AC-1..AC-4,
+  the registration, the reason passed to the action window (AC-3), MG-4048's local case, the plant patch in scratch.
+- Open: T001 (run the probe; research.md R2 gets the cause), T005 (the fix it names), T011 (build, run, plant).
