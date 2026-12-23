@@ -276,6 +276,14 @@
       "value": "extensions run inside the studio host only"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionFitLyric",
+      "kind": "action",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
+    },
+    {
       "coverage": "none",
       "id": "action:actionFocusEditor",
       "kind": "action",
@@ -874,6 +882,14 @@
       "name": "Keyboard shortcuts",
       "task": "settings",
       "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "studio",
+      "id": "dialog:LyricFitDialog",
+      "kind": "dialog",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
     },
     {
       "coverage": "studio",
@@ -2787,7 +2803,7 @@
       },
       "ia": {
         "none": 107,
-        "studio": 48
+        "studio": 50
       },
       "legacy": {
         "legacy": 103,
@@ -2801,7 +2817,7 @@
       }
     },
     "experiments": 18,
-    "ia": 155,
+    "ia": 157,
     "legacy": 129,
     "mcp": 102,
     "unmapped": 0,

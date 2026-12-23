@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 200
+Catalog version: mg.studio.catalog/1 minor 201
 
-Commands: 200. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 201. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -11048,7 +11048,7 @@ Parameter schema:
       "type": "string"
     },
     "replace": {
-      "description": "replace music that did not come from the current plan (--replace)",
+      "description": "replace music that did not come from the current plan, and drop words fitted to the melody (--replace)",
       "type": "boolean"
     }
   },
@@ -11977,6 +11977,156 @@ Output schema (`result`):
     "sequence",
     "content_hash",
     "score_hash"
+  ],
+  "type": "object"
+}
+```
+
+## studio lyric fit
+
+fit marked words (--lyrics TEXT: syllables split by '-', a stressed one led by ') to the notes of one part (--track ID) and keep them in the song as one version; every note stays as it is; shows the stress share and the left-out syllables (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lyric fit --track 999999 --lyrics 'ev-ery 'night --input {song} --dry-run --json` -> exit 5: a part id the song does not have is refused (studio.validation.lyric); nothing is written
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "lyrics": {
+      "description": "the marked words",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "id of the part",
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track",
+    "lyrics"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "groups": {
+      "items": {
+        "properties": {
+          "bar": {
+            "description": "1-based bar of the first note",
+            "type": "integer"
+          },
+          "notes": {
+            "type": "integer"
+          },
+          "stressed": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tick": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "stressed",
+          "bar",
+          "notes",
+          "tick"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "left_out": {
+      "type": "integer"
+    },
+    "left_out_text": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "name": {
+      "type": "string"
+    },
+    "revision": {
+      "description": "the new version; absent on a dry run, as are the next four",
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "set": {
+      "type": "integer"
+    },
+    "share": {
+      "description": "absent when no set syllable is stressed",
+      "type": "number"
+    },
+    "stress_marks": {
+      "type": "boolean"
+    },
+    "stressed": {
+      "type": "integer"
+    },
+    "stressed_on_strong": {
+      "type": "integer"
+    },
+    "text": {
+      "description": "the report lines",
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    },
+    "track": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "track",
+    "name",
+    "set",
+    "left_out",
+    "left_out_text",
+    "stressed",
+    "stressed_on_strong",
+    "stress_marks",
+    "groups",
+    "text"
   ],
   "type": "object"
 }

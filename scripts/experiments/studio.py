@@ -1285,6 +1285,10 @@ class api:
         return client.call("lock remove", *words, **given(locals()))
 
     @staticmethod
+    def lyric_fit(client, *words, branch: str = None, lyrics: str = None, track: str = None, **host) -> Result:
+        return client.call("lyric fit", *words, **given(locals()))
+
+    @staticmethod
     def melody_expectancy(client, *words, branch: str = None, track: str = None, **host) -> Result:
         return client.call("melody expectancy", *words, **given(locals()))
 

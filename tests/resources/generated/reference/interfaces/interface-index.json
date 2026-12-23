@@ -2,13 +2,13 @@
   "counts": {
     "binding": 1,
     "cli": 129,
-    "ia": 155,
+    "ia": 157,
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
     "schema": 423,
     "sidecar": 1,
-    "studio": 200,
+    "studio": 201,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -1458,6 +1458,15 @@
     },
     {
       "kind": "ia",
+      "name": "action:actionFitLyric",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
       "name": "action:actionFocusEditor",
       "owner": "MG-584",
       "owner_source": "registry",
@@ -2125,6 +2134,15 @@
     {
       "kind": "ia",
       "name": "dialog:KeyboardShortcutsDialog",
+      "owner": "MG-584",
+      "owner_source": "registry",
+      "registry": "audit",
+      "spec_path": "specs/584-mg-584-information-architecture",
+      "support": "supported"
+    },
+    {
+      "kind": "ia",
+      "name": "dialog:LyricFitDialog",
       "owner": "MG-584",
       "owner_source": "registry",
       "registry": "audit",
@@ -8411,10 +8429,10 @@
     {
       "kind": "studio",
       "name": "edit hook",
-      "owner": "MG-689",
-      "owner_source": "source-header",
+      "owner": "MG-4123",
+      "owner_source": "spec",
       "registry": "parity-map",
-      "spec_path": "specs/689-mg-689-edit-op-and-lock-commands",
+      "spec_path": "specs/4123-mg-4123-words-fitted-to-existing-melody",
       "support": "supported"
     },
     {
@@ -8694,6 +8712,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/689-mg-689-edit-op-and-lock-commands",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "lyric fit",
+      "owner": "MG-4123",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/4123-mg-4123-words-fitted-to-existing-melody",
       "support": "supported"
     },
     {
