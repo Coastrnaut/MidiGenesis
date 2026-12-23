@@ -16,7 +16,8 @@
 
 ### Session 2026-12-23
 
-- Q: Which "bar of a proposal" is meant? → A: Our reading (reversible default; the source rows are not in the repository): the proposal bar the studio shows while a proposal waits (the MG-3575 Accept/Discard bar). "Each bar" = each control on it. Keyboard activation = a key for each (Accept: Ctrl+Enter, Discard: Ctrl+Backspace, shown in the buttons' tooltips and the key reference) that works while the roll has focus, plus normal focus and Space/Enter on the buttons.
+- Q: Which "bar of a proposal" is meant? → A: Our reading (reversible default; the source rows are not in the repository): the proposal bar the studio shows while a proposal waits (the MG-3575 Accept/Discard bar). "Each bar" = each control on it. Keyboard activation = a key for each (Accept: Alt+Shift+A, Discard: Alt+Shift+D, shown in the buttons' tooltips and the key reference) that works while the roll has focus, plus normal focus and Space/Enter on the buttons.
+- Q: Why not Ctrl+Enter and Ctrl+Backspace? → A: The roll already uses them: Ctrl+Enter adds a note after the cursor (pianoroll_raster.cpp:1675) and Backspace with any modifier deletes the selection (1643). Alt+Shift+A and Alt+Shift+D are unused in src/gui at 5a4c65af3e; the MG-527 conflict test must still pass with them.
 - Q: Which double-click activates? → A: A plain left double-click on a note of a visible, editable, non-active track. It makes that track active, the mode text names it, the song revision is unchanged, and the next click edits that track. The first click of the double-click must not add or change a note. A double-click on a locked or hidden track's note does nothing but show a status line naming the reason.
 - Q: How is "within one audio buffer" proven? → A: With a test audio sink: the key's sound starts in the first buffer the sink pulls after the press, while a render is pending and while a song plays; the song's buffers keep coming (no stop); after release the next buffer has no key sound. No real speaker claim (owner-pending, as for every audio check).
 
@@ -26,8 +27,8 @@
 
 **Independent Test**: cap_0196.ac01 in the studio test program, on a real proposal through the main window.
 
-1. **Given** a waiting proposal and focus in the roll, **When** the musician presses Ctrl+Enter, **Then** the proposal is accepted exactly as the Accept button does (same status line, same revision step).
-2. **Given** a waiting proposal, **When** Ctrl+Backspace, **Then** it is discarded and the song is unchanged.
+1. **Given** a waiting proposal and focus in the roll, **When** the musician presses Alt+Shift+A, **Then** the proposal is accepted exactly as the Accept button does (same status line, same revision step).
+2. **Given** a waiting proposal, **When** Alt+Shift+D, **Then** it is discarded and the song is unchanged.
 3. **Given** no proposal, **When** either key, **Then** nothing changes and the status line says there is no proposal.
 4. **Given** focus on a button of the bar, **When** Space or Enter, **Then** it acts as a click.
 5. **Given** a planted bar whose key route is removed, **Then** scenario 1 fails.
