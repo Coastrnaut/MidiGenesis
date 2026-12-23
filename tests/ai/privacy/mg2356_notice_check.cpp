@@ -187,12 +187,19 @@ void ac02() {
         in.importedMaterial = true;
         check(!line(describeWhatIsSent(in), "send_rights"), "no rights line when nothing is sent (" + providerKindName(k.provider) + ")");
     }
-    // The rights line promises only what is enforced: AI actions ask (MG-3449), other AI requests do not yet. The wording
-    // before the 2026-12-22 review promised a confirmation on every send and is the planted fault.
+    // The rights line promises only what is enforced. MG-4036: every AI request asks, once per song and run (the provider
+    // chain refuses otherwise). Planted faults: the wording before the 2026-12-22 review (a confirmation on every send) and
+    // the MG-3449 wording that only AI actions ask (no longer true, and it would understate the rule).
     auto honestRightsLine = [](const std::string& t) {
-        return t.find("AI action") != std::string::npos && t.find("do not ask") != std::string::npos &&
-               t.find("is sent only after") == std::string::npos && t.find("each time") == std::string::npos;
+        return t.find("any AI request") != std::string::npos && t.find("once per song") != std::string::npos &&
+               t.find("do not ask") == std::string::npos && t.find("is sent only after") == std::string::npos &&
+               t.find("each time") == std::string::npos;
     };
+    const bool narrowCaught = !honestRightsLine(
+        "Before an AI action sends imported material (from a MIDI file or a song text), it asks you to confirm you may send it. "
+        "Other AI requests do not ask this yet.");
+    check(narrowCaught, "planted MG-3449 rights line (only AI actions ask) is rejected");
+    std::printf("planted fault (rights line says only AI actions ask): %s\n", narrowCaught ? "caught" : "MISSED");
     check(honestRightsLine(kSendRightsStatement), std::string("rights line states only what is enforced: ") + kSendRightsStatement);
     const bool overPromiseCaught = !honestRightsLine(
         "Imported material (from a MIDI file or a song text) is sent only after you confirm you may send it, each time.");
