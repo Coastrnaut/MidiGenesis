@@ -499,6 +499,19 @@ add_test(NAME cli.factory_status_live
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_status_live"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_status_live.cmake")
 set_tests_properties(cli.factory_status_live PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_status_live: OK" TIMEOUT 300)
+# MG-4188: factory post, rebuild and status name the marks that had no effect (specs/4188-*); the planted run uses the twins.
+foreach(_mg4188 0 1)
+    set(_mg4188_name cli.factory_marks)
+    set(_mg4188_pass "cli\\.factory_marks: .*OK")
+    if(_mg4188)
+        set(_mg4188_name cli.factory_marks_planted)
+        set(_mg4188_pass "cli\\.factory_marks planted: .*OK")
+    endif()
+    add_test(NAME ${_mg4188_name}
+             COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>" "-DPLANT=${_mg4188}" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/${_mg4188_name}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_marks.cmake")
+    set_tests_properties(${_mg4188_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4188_pass}" TIMEOUT 300)
+endforeach()
 # MG-3663: per-song listening notes (specs/3663-*).
 add_test(NAME cli.factory_notes
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"

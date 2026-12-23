@@ -31,6 +31,13 @@
       "reason": "MG-4037 byte identity of every chart fixture's export against the table of main 9a930de72b. Fewer than 200 rows or any export whose exit code, MIDI SHA-256 or standard-error SHA-256 differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every row matched, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "factory-marks-mg4188",
+      "programs": [
+        "factory_marks.cmake"
+      ],
+      "reason": "MG-4188 cli.factory_marks and cli.factory_marks_planted through midigenesis factory record init, post, rebuild and status on mock song folders. A failed command, a missing remark or warning line, a wrong post.json entry, a rebuild event without the entry, a status without the song lines or the run total, a remark that changes the exit code or state, or a remarks list for a song without remarks ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss on the twins without the marks or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"
