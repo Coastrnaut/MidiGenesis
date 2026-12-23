@@ -1,0 +1,134 @@
+# Feature Specification: Every reply names the engine that played (MG-4274)
+
+**Feature Branch**: `feat/mg-4274-engine-that-played`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: Ledger row MG-4274. When an engine cannot write a part in a section, for example because the part's range is narrower than an
+octave, the program lets another engine write it, or leaves the section silent, and gives a warning. Many callers read only errors. The
+person then gets a success message with the name of an engine that never played, and in a search a candidate can win under that name.
+
+Words used here: the **asked** engine is the one named by the plan, the request or the edit. The engine that **played** is the one that wrote
+the notes. A **swap** is one part in one section where the two differ, or where nobody could write it and it is silent.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A tool call says which engine played (Priority: P1)
+
+An AI assistant works on a song through the musical tools. It gives the bass to a walking-bass engine in a range of seven semitones. The
+answer says success, and the assistant tells its person that the bass walks. It does not: another engine wrote a fixed pattern.
+
+**Why this priority**: every AI assistant works through these answers, and has no other way to notice.
+
+**Independent Test**: make a song with such a part through the tool calls and read the answers.
+
+**Acceptance Scenarios**:
+
+1. **Given** a plan whose bass asks for a walking bass in a range of seven semitones, **When** it is opened, made into a song or compiled
+   through a tool, **Then** the answer lists one swap for each section, with the part, the section and its bars, the asked engine, the
+   engine that played and the reason.
+2. **Given** an open song, **When** an edit gives a part an engine that cannot write it and writes a section again, **Then** the answer of the
+   preview, of the applied edit and of the stored candidate lists that section's swap, and no swap of a part or section it did not write.
+3. **Given** a range of one single pitch, so that no engine can write the part, **When** the plan is compiled, **Then** the swap says that the
+   section is silent and names no engine as the one that played.
+4. **Given** a part whose engine can write it, **When** the same calls are made, **Then** the answers are byte for byte the ones of before.
+
+---
+
+### User Story 2 - The best of several versions wins under its true name (Priority: P1)
+
+A person lets the program make several versions, by best of n or by a search over engines, and keeps the best one. They want to know
+which engine made it.
+
+**Why this priority**: the result of a comparison is a statement about engines; with a hidden swap it is a wrong statement.
+
+**Independent Test**: run a comparison in which one of the engines cannot write the part, and read the record of each version.
+
+**Acceptance Scenarios**:
+
+1. **Given** a best of n over a plan with a part that is swapped, **When** it ends, **Then** each version's record lists its swaps, and the
+   result lists the swaps of the winner.
+2. **Given** a search between two engines of which one cannot write the part, **When** a version with that engine is listed or kept, **Then**
+   the entry of that part names the engine that played beside the asked one.
+3. **Given** an evolution over a request with a swapped part, **When** the best song is given, **Then** its swaps come with it: those of the
+   sections it took from each parent, and none for a section that was written again since by the named engine.
+4. **Given** the same comparisons without a swap, **When** they run, **Then** records, results and the order of the versions are byte for byte
+   the ones of before.
+
+---
+
+### User Story 3 - The song generator's own report is right (Priority: P2)
+
+A program that makes a song from a request reads the generator's report to see which engine made each track.
+
+**Why this priority**: other parts of the program build on this report; a person sees it only through them.
+
+**Independent Test**: make a song from a request that asks for a bass engine that needs five bars, with sections of four and two bars.
+
+**Acceptance Scenarios**:
+
+1. **Given** that request, **When** the song is made, **Then** the report's engine for the bass is the one that played.
+2. **Given** a track in which the asked engine played some sections and another one played others, **When** the song is made, **Then** the
+   report names both, in the order in which they first play.
+3. **Given** a request without a swap, **When** the song is made, **Then** the report and the song are byte for byte the ones of before.
+
+### Edge Cases
+
+- A part is swapped in some sections only: only these are listed.
+- The same section is written twice in one edit: the last writing counts, so a swap that was repaired is not listed.
+- An edit is refused: it changed nothing, so no swap is listed.
+- Two sections have the same name: the bars tell them apart.
+- An edit writes only a few bars of a section: the swap names the bars that were written.
+- The benchmark arms that already turn the replacement off stay as they are; there an engine that cannot write its part is an error.
+- A search meets the same swap in many versions: each version lists its own.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: One shared list MUST be made from the warnings of the plan compiler and of the song generator. Every place of this feature uses
+  it, and the remaining callers (MG-4278) and the album and auto messages (MG-4262) can use it without changing it.
+- **FR-002**: An entry MUST name the part, the section, its first and last bar (counted from 1), the asked engine, the engine that played, the
+  reason, and one plain sentence that says all this. When nobody could write the section, the entry says it is silent and names no player.
+- **FR-003**: These tools MUST give the list, as `engine_swaps`, in their answer: opening a project from a plan, making, revising and
+  committing a song, creating a candidate, previewing and applying an edit, applying an engine, applying a rhythm, compiling a plan (in a
+  session and as text), and the search.
+- **FR-004**: An answer to an edit MUST list only swaps in the bars and parts that this edit wrote. An answer that makes or compiles a whole
+  song lists all swaps of that song. Committing a song repeats the list of the proposal it commits.
+- **FR-005**: Best of n MUST write each version's swaps in that version's record, and the winner's swaps in the result.
+- **FR-006**: The search MUST name, for each part of each accepted version, the engine that played when it is not the asked one, and MUST give
+  the swaps of every version it keeps. The asked engine stays in the entry, because it is needed to repeat the version.
+- **FR-007**: The batch and the evolution MUST keep the swaps with each song: from both parents of a crossing by section, and without those of a
+  section that a change wrote again with the named engine. The stored result of a campaign gives the swaps of its best song.
+- **FR-008**: The offline benchmark and the lab arm MUST give the swaps of each song they make in that song's result.
+- **FR-009**: The song generator's report MUST name, for each track, the engine or engines that played.
+- **FR-010**: Without a swap, every answer, record, report, song and file MUST be byte for byte the one of before: the new field is absent.
+- **FR-011**: Notes, scores and the order of versions MUST NOT change, with or without a swap.
+- **FR-012**: A stored record or song MUST NOT be rewritten. What a new song stores about the asked engines stays as it is (see Assumptions).
+- **FR-013**: The musical core MUST stay free of the user interface and of the network.
+
+### Key Entities
+
+- **Swap**: part, section, first and last bar, asked engine, engine that played (none when silent), reason code, sentence.
+- **Version**: one candidate of a comparison, with its own list of swaps.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: For every place in FR-003 and FR-005 to FR-009, a test makes a swap in the way a person would and finds the engine that played in
+  the answer; each such test fails without this feature.
+- **SC-002**: With no swap, all answers compared in the tests are equal byte for byte to those of the program before this feature, and no stored
+  test hash changes.
+- **SC-003**: In a comparison where every version is swapped, 100% of the versions listed name the engine that played.
+- **SC-004**: The notes of a swapped song are the same before and after this feature.
+
+## Assumptions
+
+- A saved song keeps the names of the engines that were asked for. Changing this text would change the hash of saved songs with a swap, which
+  needs a ruling of the research session first. This feature leaves it and reports it as open.
+- A swap is not an error. The program goes on, as today.
+- Reopening an already saved song does not find old swaps again: they were told when the song was made.
+- Not in this feature: the callers of MG-4278 and the messages of MG-4262.
