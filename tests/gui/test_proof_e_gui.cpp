@@ -21,6 +21,7 @@
 #include <chrono>
 #include <fstream>
 #include <thread>
+#include <set>
 #include <sstream>
 
 #include "brief_editor.h"
@@ -125,6 +126,27 @@ private:
     std::vector<Answer> answers_;
 };
 using Answers = std::vector<SavingTransport::Answer>;
+
+// MG-4369: the scripted replies, with Claude Code's own repeats named on the calls in `on` (as CliRouteVerbTransport
+// names them from the call record).
+class RepeatingTransport : public VerbTransport {
+public:
+    RepeatingTransport(std::shared_ptr<VerbTransport> inner, std::set<int> on) : inner_(std::move(inner)), on_(std::move(on)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& req) override {
+        VerbSendResult r = inner_->send(req);
+        if (on_.count(++calls) != 0) r.repeatsNote = "Claude Code repeated the request 2 times by itself (call " + std::to_string(calls) + ")";
+        return r;
+    }
+    void cancel() override { inner_->cancel(); }
+    void setProject(const std::string& id, const QString& dir) override { inner_->setProject(id, dir); }
+    int calls = 0;
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+    std::set<int> on_;
+};
 QString savedIn(const QString& file) { return QStringLiteral("The reply is saved in %1.").arg(QDir::toNativeSeparators(file)); }
 const QString kUnsaved = QStringLiteral("The reply could not be saved.");
 
@@ -225,6 +247,35 @@ private slots:
         QVERIFY(!panel.applyButton()->isEnabled());
         QVERIFY(!panel.apply());
         QCOMPARE(s.mainRevision(), main0);
+    }
+
+    // MG-4369 FR-007: on the person's way (Get AI brief, Write with its repair) a call that Claude Code repeated by itself
+    // is said in the panel's status; a send without repeats says nothing of them.
+    void repeatsAreSaidOnTheBriefPanel() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<RepeatingTransport>(
+            scripted({fixture("brief_industrial.json"), fixture("write_industrial_error.txt"), fixture("repair_industrial.txt")}), std::set<int>{1, 3});
+        panel.setTransport(t);
+        panel.setRepairConfirm([](const QString&) { return true; });
+        panel.setSentence(kMetal);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(panel.confirmSend());
+        QVERIFY2(panel.statusText().contains(QStringLiteral("Claude Code repeated the request 2 times by itself (call 1)")), qPrintable(panel.statusText()));
+        QVERIFY(panel.write());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(t->calls, 3);  // the Write and its one repair
+        QVERIFY2(panel.statusText().contains(QStringLiteral("(call 3)")), qPrintable(panel.statusText()));
+        QVERIFY(!panel.statusText().contains(QStringLiteral("(call 1)")));  // said for its own send only
+        QVERIFY(!panel.statusText().contains(QStringLiteral("(call 2)")));
+        // a send without repeats says nothing of them
+        Song s2;
+        ProofEPanel quiet(*s2.svc);
+        quiet.setTransport(scripted({fixture("brief_industrial.json")}));
+        quiet.setSentence(kMetal);
+        QVERIFY(quiet.prepareAiBrief());
+        QVERIFY(quiet.confirmSend());
+        QVERIFY(!quiet.statusText().contains(QStringLiteral("repeated the request")));
     }
 
     void declinedRepairKeepsApplyOff() {
