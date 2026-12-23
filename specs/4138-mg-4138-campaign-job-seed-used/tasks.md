@@ -25,7 +25,7 @@
 
 **Independent test**: cli.campaign_seed parts v2_refuse and v2_resume.
 
-- [ ] T008 [US2] Test parts v2_refuse (shorthand and request.seed: exit 5, "[campaign.seed_ignored]", names evolutionSeed, no campaign.json, checkpoint.json, jobs or campaign_report.json in --dir; planted: an answer with exit 0, no message and a campaign.json must be rejected) and v2_resume (--max-jobs 1, then --resume, both exit 0; the copy has "version": 2 and no "seed") in tests/cli/campaign_seed.cmake
+- [ ] T008 [US2] Test parts v2_refuse (shorthand seed beside evolutionSeed, and request.seed with no evolutionSeed: exit 5, "[campaign.seed_ignored]", names evolutionSeed, no campaign.json, checkpoint.json, jobs or campaign_report.json in --dir; planted: an answer with exit 0, no message and a campaign.json must be rejected) and v2_resume (--max-jobs 1, then --resume, both exit 0; the copy has "version": 2 and no "seed", and no jobs/*/result.json has a request "seed") in tests/cli/campaign_seed.cmake
 - [ ] T009 [US2] In campaignFromJson refuse a version 2 job seed with `campaign.seed_ignored`: "job 'ID': campaign version 2 has no job seed; remove 'seed' (or request.seed): evolutionSeed sets this job's songs" (src/evolution/campaign.cpp)
 - [ ] T010 [US2] In campaignToJson write `version` = cfg.version and, for version 2, drop `seed` from each job's request; in execute() drop `seed` from result.json `request` for version 2 (src/evolution/campaign.cpp)
 
