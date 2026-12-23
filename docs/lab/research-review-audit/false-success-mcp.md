@@ -180,3 +180,11 @@ given), `c-validate` (it says the engine failed). Moved out: matches on a wrong 
   `song.promote`, `song.export`, locked parts, `context_section`, more than one broken input for many tools, and any provider.
 - The role tools inside the program use the same functions by reading; that was not run.
 - A word search in `manuscript.md` was only a quick look; `technical-report.md` was not searched. No contradicted sentence is claimed or excluded.
+
+## Second reading by the research lead (2026-12-23, 02:30 EST)
+
+Faults 1, 2 and 3 were tried again on the same build with a song of my own (G major, 8 bars, BASS with REGISTER D2..A2, seed 11); fault 4 was read in the code. All four are confirmed.
+- **1:** `bass_walking` gave exactly the 24 notes of `tresillo_bass`, from 40 to 62, although the register ends at 45. No word of a replacement. With REGISTER E1..E3 the walking bass was real.
+- **2:** bar 1 changed to iii: `chords_changed: 1`, and every note of the bass stayed.
+- **3:** with `context` the notes went from 43 to 64, against a register of 38 to 45.
+- **4:** `propose` builds its reply from ids only and never compares the parts (`song_workspace_tools.cpp:120-152`).
