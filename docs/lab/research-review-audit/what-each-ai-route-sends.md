@@ -126,3 +126,12 @@ Each is a proposal. The lead decides.
 - Not run: no program, no provider, no test. The cut was repeated with a small script on made-up text only. Whether a real request over the limit fails in practice is **open**.
 - Not read in full: repeats in song batches, every MCP tool, and the developer program `tests/tools/real_validation.cpp`, which is not shipped.
 - How often a real song passes 20,000 bytes is **open**. Of 85 chart-like files on `main`, 6 are over 19,000 bytes, but many are only parts of songs.
+
+## Second reading by the research lead (2026-12-23, 05:22 EST)
+
+Read again in the code of main c5a5429958 and confirmed: the cut without a message at the send (points 1 and 3), the real names in AI Regenerate, Vary and Revise and in **AI verbs** (2), the two switches that only the connection check reads (4), the tools of the roles (6), and the whole score of `song.read` (route 12).
+
+- The switches exist a second time in the window that shows the check's text (`src/gui/payload_inspector.cpp`). That is the same check, so point 4 stands.
+- **A correction of my own:** I had told engineering that nothing reports a cut. The provider window does count cut texts (`send_report.cpp:103-107`), until the program is closed. At the send there is no message, and the stored records say nothing.
+- **Papers:** AI Regenerate, Vary and Revise sent real names at the pin f30c9b8d and in the frozen build 3190b5597e too. The technical report (two places) and the manuscript (one place) now say so.
+- Not read again: the row for song batches, points 5 and 7, and the row by row check of the guide.

@@ -99,3 +99,8 @@ disagreement on either side. The deviation text is approved wording and was not 
 - E44's planted table has 10 columns. The real one is much wider; that is where the run of record hit its time limit.
 - The numbers on development songs are not results about the product.
 - Compared with the plan: E50 made 1,623 calls, not about 1,500, because the product has more error codes now; the work took about 50 minutes, not 30.
+
+## Second reading by the research lead (2026-12-23, 05:22 EST)
+
+- E44 and E51 were calculated again in another folder, old, new and planted, from the kept replies: the same counts (2,303 of 2,303 and 752 of 756) and the same four Wilson limits. The other three cases were read, not run again.
+- The two asks that engineering handed over: the reference material for the constants (MG-1489, AC-2) belongs to RP-362. The method for a melody notation relative to the harmony and for finding phrases (MG-1473, AC-4; OPP-02 and OPP-06) is now RP-783.

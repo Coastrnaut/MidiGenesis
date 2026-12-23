@@ -115,7 +115,7 @@ the step. MG-4246 collects three other cases of the same kind, so these five fit
 |---|---|---|---|---|
 | MG-2181 AC-2 | `classifyCheckpointOrigin` | A checkpoint written by another session is not named when a song is reopened | Studio wording "not changed in this feature" | RP-519, RP-633, RP-746 |
 | MG-3055 | `checkRoleCommitments` | A role that relies on a part written later is not reported | Nothing about a route | RP-507 |
-| MG-2519 | `decideStopFinish` | No offline finish is offered after a stopped run | "a later id" for the comparison | RP-598 |
+| MG-2519 | `decideStopFinish` (called by the research runner, `tests/tools/real_validation.cpp:9081`, by no product path) | No offline finish is offered after a stopped run | "a later id" for the comparison | RP-598 |
 | MG-2922 | `roleRecoveryView` | No list of damaged and never tried roles | "a later id"; none exists | none |
 | MG-1612 | `branchFromFavourite` | No branch from a favourite version | The window shows the branch already; no caller | none |
 
@@ -153,14 +153,14 @@ decision, not work: draft first and encode later (RP-657), criteria added by a m
 
 | Item | Open id | Sentence to add |
 |---|---|---|
-| RP-422 | MG-1836 | Releasing a work slot also refuses when ignored song files are not in the index (see below) |
+| RP-422 | MG-1836 | Removing a worktree also stops when it holds song files that are not in the index (see below) |
 | RP-529 | MG-1374 | The input estimate also counts the reply blocks sent back in a tool loop |
 | RP-421 | MG-1329 AC-3 | A sweep that scanned zero files fails |
 | RP-377 | MG-1140 | The parts that MG-3980 leaves to it: replays, play order and telling versions apart |
 | RP-427 | MG-2148 or MG-2061 | The discovery lab judges a single role against bands of that role |
 | RP-770 | MG-3981 | How many seeds of each strategy land inside the bands |
 
-RP-422 can lose songs. `cmake/agent_slot.cmake:89-97` asks git for new files but not for ignored ones, and songs lie in the ignored
+RP-422 can lose songs, but not at the release of a slot (corrected in the second reading). `cmake/agent_slot.cmake:89-97` asks git for new files but not for ignored ones, and songs lie in the ignored
 folder `out/`. So a slot with songs counts as clean. Inferred from the code; I did not try it.
 
 RP-529 makes the estimate too low: `src/ai/keys/budget.cpp:79-92` adds text, tool calls and tool results, not the reply blocks that
@@ -182,3 +182,16 @@ the tool loop sends back.
 - `unreached.py` follows file includes. A function without a caller in a file that others include is not found by it. So there may be
   more passed features that nobody reaches.
 - RP-575 also asks for the word "dynamics" in the papers; only `manuscript.md` was searched.
+
+## Second reading by the research lead (2026-12-23, 05:22 EST)
+
+**Two corrections.** (1) Releasing a slot deletes nothing: `agent_slot.cmake` only checks out another commit and keeps the folder. Songs are lost when a whole worktree is removed with `git worktree remove`. MG-1836 guards songs that are in the index; songs that are in no index are the gap. (2) `decideStopFinish` has one caller, the research runner. The other four functions have none outside their tests.
+
+**Rulings**
+
+- **Closed:** RP-432, RP-470, RP-516, RP-577 and RP-730, for the reasons above. The code or test was read again for RP-432, RP-470 and RP-730.
+- **RP-469: closed.** Its acceptance asks for a fixture, not for a paid check. The good answer is tested at limits 1 and 4, the refused one at 2. The paid check stays MG-3516.
+- **RP-468: stays open** until the studio part (lost task 2) has an id. The runner meets the words of the acceptance, but a person who uses the studio still loses a cut plan.
+- RP-672 stays open.
+
+The 17 lost tasks, the 6 sentences and the five unreached features went to engineering.

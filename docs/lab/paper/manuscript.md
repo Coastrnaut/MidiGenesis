@@ -360,7 +360,7 @@ The layer is designed for an offline default, recorded consent, a host allowlist
 caps on reserved spend (the money bound is an estimate and an overrun is recorded after the call), no automatic resend
 of an uncertain request by the application (with one exception, at the pin and in the RC1 build: Generate > Compose asks a local model a second time after any failed call, fixed later by MG-2570; at the pin the HTTP library below it could resend on HTTP/1.1, untested; the RC1 build sends the body only once) and no silent
 switch between remote providers. These parts are tested in the repository, with
-gaps at the pin: the studio put no money cap on a song request and saved no spend or audit row, tool results were not redacted, nothing checks that the local server binds to loopback, and the
+gaps at the pin: the studio put no money cap on a song request and saved no spend or audit row, tool results were not redacted, AI Regenerate, Vary and Revise sent real track names although name sharing was off (also in the RC1 build), nothing checks that the local server binds to loopback, and the
 product audit recorded no latency (the validation tool's developer wire log did). There is no traffic capture, so we claim no privacy guarantee. The layer is design
 rationale, not an evaluated result (technical report Sections 3.3 and 2.4).
 

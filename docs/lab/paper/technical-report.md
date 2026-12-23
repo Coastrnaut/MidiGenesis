@@ -612,7 +612,7 @@ duplicate execution.
 
 These boundaries can reduce unnecessary disclosure: fewer requests, fewer content categories in prompt and turn text,
 and fewer destinations. At the pin, tool-using role tasks also sent note content and track names through `song.notes`.
-Of the 20 role tool sets, 11 include that tool. Minimization does not bound what can be inferred from what is sent. After
+Of the 20 role tool sets, 11 include that tool. At the pin and in the RC1 build, AI Regenerate, Vary and Revise sent the real names and notes of the chosen tracks even with name sharing off, and cut a message after 20,000 bytes without telling the person before the send (read in the code). Minimization does not bound what can be inferred from what is sent. After
 consent, the accepted provider receives what is sent under its own retention and training terms. Consent does not
 cover those terms. Consent records the person's agreement to send. It does not record that the person holds the rights
 to the material sent. Where a limit is set, caps, per-role shares and at-most-once dispatch (not kept by Generate > Compose with a local model) bound the request count and each call's declared
@@ -662,7 +662,7 @@ layer was merged after the pin rather than fixed.
 
 | Audit item | Pinned behaviour (described in the paper) | Change on main | Effect on our results |
 |---|---|---|---|
-| 9, 21: tool-result redaction | Tool results were not redacted; withheld track names reached the provider through `song.summary` and `song.notes` (manuscript Section 3.4) | 6a3fe843: `sanitizeRequest` redacts and caps tool results and replaces withheld track names with "<role> <n>" aliases in system text, turns, tool results and earlier tool inputs; the real names are restored in the reply. The loopback-bind check is still absent | None: no experiment used a provider |
+| 9, 21: tool-result redaction | Tool results were not redacted; withheld track names reached the provider through `song.summary` and `song.notes` (manuscript Section 3.4) | 6a3fe843: `sanitizeRequest` redacts and caps tool results and replaces withheld track names with "<role> <n>" aliases in system text, turns, tool results and earlier tool inputs; the real names are restored in the reply. It does not reach AI Regenerate, Vary and Revise, which still send real names (read 2026-12-23). The loopback-bind check is still absent | None: no experiment used a provider |
 | 18 (and 4): per-call records | The product audit held no latency; only the developer wire log recorded wall time and the provider's stop reason (manuscript Section 3.4) | 791e516d: audit format 2 records `latency_ms` and `stop_reason_raw` (no studio path saves these rows yet); the default and opt-in transcript fields are listed in code and in `docs/guides/privacy-security.md`, checked by `docs.audit_fields` | None: no result uses latency |
 | 7, 20: section locks | Section locks guarded only section metadata at commit; a whole-score edit to a locked section's notes passed (manuscript Section 3.6) | 027ec269: a commit that changes notes, controller events or chords inside a locked section's bars on any track is refused (`ws.service.locked`, exit 7) | None: X4 did not test section locks |
 | 23 (in part): written grammar | The MG-149 grammar contract named 32 of 53 lexer keywords (manuscript Section 3.2) | a68a277c: `docs/mgl/grammar.md` documents all 53 keywords, checked by `docs.mgl_grammar_complete`; the generated model reference omitted four until c68c9b4d | None: documentation only |
