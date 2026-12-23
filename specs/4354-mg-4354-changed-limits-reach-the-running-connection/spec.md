@@ -36,14 +36,15 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Does the program ask something when a lowered limit stops running work? → A: No. It refuses the next request, as a limit does today, and says which limit it was.
   What was finished stays.
 - Q: Does changing a setting start the count again? → A: Never. The count belongs to the window and the way (Claude, local model), not to the connection.
-- Q: What is counted together? → A: What is counted together today. Each page keeps its own count (MG-4280). The table says so. One count for the
-  whole studio would be a new rule and is a question for the lead.
+- Q: What is counted together? → A: What is counted together today. Each page keeps its own count (MG-4280). The table says so. Decided by the
+  lead, 2026-12-23: the count stays per window; there is no count for the whole studio.
 - Q: Does the song's cost record begin to refuse? → A: No. It goes on recording. Only the table shows the limits that hold, beside what was booked.
 - Q: Which limits does the table show for an older period of the studio? → A: None, with the words "not recorded". Nobody knows today which limits held then.
 - Q: What happens to an output limit that does not fit a new context length? → A: The change is refused with both numbers when the limit was set by the person, on this
   page or elsewhere; the person lowers it or keeps the context. An automatic limit follows the context as before, and the page says from what to what.
 - Q: And when a model is connected ("Connect AI", "use the local model")? → A: MG-4318 decided that this sets the limits of the model that is connected. That stays. What is missing is
-  the word about it: the message names each limit that changed, from what to what. Whether a lowered limit should outlive a new connection is a question for the lead.
+  the word about it: the message names each limit that changed, from what to what. Decided by the lead, 2026-12-23: a limit that comes
+  with a new connection stays as MG-4318 says, and a changed limit is named.
 - Q: May a raised *output* limit enlarge a song that is being made? → A: No. Before the start the person read an estimate made with the output limit of that moment
   (MG-3538). For the running song the smaller of the two holds; the raised one holds from the next start. A lowered one holds at once.
 - Q: Does a changed limit ask for the consent again? → A: No. The consent is for the recipient and the model, and the limit is the person's own act. The consent sentences stay word for word.
