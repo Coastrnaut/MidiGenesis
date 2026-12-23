@@ -110,8 +110,8 @@ MG_TEST_MAIN(factory_filled_row_check) {
               "a row that ends exactly at the join is held with the words from before: " + there);
         // The line break after the cut row is lost: with a break the text would read, but for the cut row.
         const auto oneReading = ai::factory::joinContinued(twoReplies(cut, "| ..x.\nsnare", 6, true), "funk");
-        const std::string neither = "; neither reading reads as a song (as sent: bar rule 2: the last bar of PAT beat may be missing at the seam before line 12; "
-                                    "with a break: it does not export to MIDI)";  // MG-4250's bar rule 2 speaks first for the first reading
+        const std::string neither = "; neither reading reads as a song (as sent: bar rule 3: the last bar of PAT beat may be missing at the seam before line 12; "
+                                    "with a break: it does not export to MIDI)";  // MG-4250's bar rule speaks first for the first reading
         check(!oneReading.resolved && oneReading.unresolvedNote.rfind("the replies meet inside line 10: ", 0) == 0 && oneReading.unresolvedNote.ends_with(neither),
               "two readings, one with a cut row: held, and the reading with a break is refused for the cut row: " + oneReading.unresolvedNote);
         check(!ai::factory::chartMidi(cut, "funk") && !ai::factory::chartMidi(cut, "industrial") && ai::factory::chartMidi(whole, "funk"),
