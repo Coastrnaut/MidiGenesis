@@ -1876,7 +1876,16 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_mg4443_actions_reach_the_model PRIVATE Qt6::Sql)  # tests/support/studio_accounts.h
     foreach(_ar "backlog.mg4443.ac01_actions_reach_the_model;actionsReachTheModel"
                 "backlog.mg4443.ac02_same_way_without_the_thread;sameWayWithoutTheThread"
-                "backlog.mg4443.ac03_compose_reaches_the_model;composeReachesTheModel")
+                "backlog.mg4443.ac03_compose_reaches_the_model;composeReachesTheModel"
+                "backlog.mg4443.ac04_one_request_per_press;oneRequestPerPress"
+                "backlog.mg4443.ac05_cancel_stops_the_rest;cancelStopsTheRest"
+                "backlog.mg4443.ac06_one_action_asks;oneActionAsks"
+                "backlog.mg4443.ac07_compose_with_ai_keeps_its_request;composeWithAiKeepsItsRequest"
+                "backlog.mg4443.ac08_closing_the_window_asks;closingTheWindowAsks"
+                "backlog.mg4443.ac09_closing_the_studio_asks;closingTheStudioAsks"
+                "backlog.mg4443.ac10_stand_in_closes_without_question;standInClosesWithoutQuestion"
+                "backlog.mg4443.ac11_unstored_answer_keeps_it_open;unstoredAnswerKeepsItOpen"
+                "backlog.mg4443.ac12_no_send_without_consent_or_network;noSendWithoutConsentOrNetwork")
         list(GET _ar 0 _ar_name)
         list(GET _ar 1 _ar_slot)
         add_test(NAME ${_ar_name} COMMAND mg_studio_tests test_mg4443_actions_reach_the_model ${_ar_slot})
