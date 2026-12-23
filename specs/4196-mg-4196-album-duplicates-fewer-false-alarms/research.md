@@ -24,16 +24,15 @@
 - Rationale: in triads and seventh chords the gap between neighbouring chord tones is at most 5 semitones, so the nearest
   chord tone is at most 2 away.
 
-## R-4 Readers
+## R-4 Readers (lead ruling 2026-12-22: `verdict` keeps its meaning; the level is a new field)
 
 | Reader | Today | After |
 |---|---|---|
-| src/composer/album_findings.cpp:129 | findings for `verdict == "flagged"` | the same test: worth-a-look pairs give none (FR-003) |
-| src/analysis/album/album_duplicate_controls.cpp:262 | baseline over `verdict == "clear"` | unchanged (pairs without flags) |
-| album_duplicate_controls.cpp:196, :316 | caught when flags are not empty | unchanged |
-| src/composer/autonomous_album.cpp:254 | embeds the JSON | embeds /2 |
-| scripts/experiments/e32/analysis.py | calls `album duplicates`, reads no verdict word (grep) | unchanged |
-| src/orchestration/autonomy/autonomy_faults.cpp:528 | fault `auto.album.duplicate` for `verdict == "flagged"` | the same test: no fault (and no repair) for worth-a-look pairs |
-| tools/evidence/entries/e31.cpp:301 | `duplicate_flags` counts `verdict == "flagged"` | the same test: a new run counts only flagged pairs; research is told (recorded E31 results stay) |
-| tests/evidence/entries/e32/*.json, m9 help.json | recorded runs | unchanged (recorded results stay) |
-| tests/fixtures/album_duplicates/album-dup-report.txt + checksum | the recorded report of the guard test album | re-recorded (tests/README.md:90) |
+| src/composer/album_findings.cpp:129 | findings for `verdict == "flagged"` | the same findings and count; a worth-a-look pair's statement says "worth a look" |
+| src/analysis/album/album_duplicate_controls.cpp:196, :262, :316 | flags non-empty / `verdict == "clear"` | unchanged |
+| src/orchestration/autonomy/autonomy_faults.cpp:528 | fault for `verdict == "flagged"` | unchanged (a worth-a-look pair is still repaired) |
+| tools/evidence/entries/e31.cpp:301 | `duplicate_flags` counts `verdict == "flagged"` | not touched; same count |
+| src/composer/autonomous_album.cpp:254 | embeds the JSON | embeds it with the new keys where they apply |
+| scripts/experiments/e32/analysis.py | calls `album duplicates`, reads no verdict word | unchanged |
+| tests/evidence/entries/e31, e32, m9 help.json | recorded runs | unchanged |
+| tests/fixtures/album_duplicates/album-dup-report.txt + checksum | the recorded report of the guard test album | unchanged bytes (no contour-only pair there) |

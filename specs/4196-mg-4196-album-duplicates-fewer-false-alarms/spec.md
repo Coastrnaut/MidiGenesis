@@ -16,7 +16,11 @@ of 15 cases: FOLLOW HARMONY moves some theme notes onto chord tones, the motif d
 
 ### Session 2026-12-22
 
-- Q: Which flags make a pair flagged rather than worth a look? → A: an interval flag (whole song or track span) or an
+- Q: Does the stored verdict change? → A: no (lead ruling 2026-12-22: E31 is a registered study and the fault locator and
+  old records read `verdict`). `verdict` stays exactly as stored today (`flagged` with any flag, else `clear`). The finer
+  level is a new field `level`, written only when it is `worth_a_look`, and the album view and messages show it. A
+  report without a worth-a-look pair and without a bent use keeps today's bytes.
+- Q: Which flags make a pair worth a look rather than flagged? → A: an interval flag (whole song or track span) or an
   onset flag (whole song; onset spans never flag, as today). Contour flags alone, whole or span, make it worth a look.
   No new threshold and no combined rule.
 - Q: Which forms of a bible motif can be masked as bent? → A: the prime form only (FOLLOW HARMONY bends a theme as it is
@@ -36,32 +40,35 @@ it.
 
 **Why this priority**: today such pairs are 36 of 45 flags on unrelated songs, so a flag says little.
 
-**Independent Test**: two synthetic songs with the same contour and different intervals and rhythms give the pair verdict
-`worth_a_look`, the album verdict `worth_a_look`, and the same flag values as today.
+**Independent Test**: two synthetic songs with the same contour and different intervals and rhythms give the pair
+`level` `worth_a_look` beside the stored verdict `flagged`, the album `level` `worth_a_look`, and the same flag values as
+today.
 
 **Acceptance Scenarios**:
 
 1. **Given** a pair whose only flags are contour flags (whole song or track span), **When** the album is checked, **Then**
-   the pair's verdict is `worth_a_look` and each contour flag is still listed with its value and threshold.
-2. **Given** a pair with an interval or onset flag (alone or beside contour flags), **Then** its verdict is `flagged` as
-   today.
-3. **Given** an answer that still calls a contour-only pair flagged (planted fault: the present verdict), **Then** the
-   test rejects it.
-4. **Given** the album findings (`near_duplicate`), **Then** only flagged pairs give a finding; a worth-a-look pair gives
-   none.
+   the pair has `level` `worth_a_look`, its `verdict` is `flagged` as today, and each contour flag is still listed with
+   its value and threshold.
+2. **Given** a pair with an interval or onset flag (alone or beside contour flags), **Then** it has no `level` and its
+   verdict is `flagged` as today.
+3. **Given** an answer that shows a contour-only pair without the level, as flagged only (planted fault: the present
+   output), **Then** the test rejects it.
+4. **Given** the album findings, **Then** a worth-a-look pair's finding says "worth a look" and names the contour, not
+   "near-duplicate"; the finding count stays as today.
+5. **Given** the pairs with verdict `flagged` (what E31 and the fault locator count), **Then** their number is the same
+   with and without the level.
 
 ### User Story 2 - A copy in another mode is still shown (Priority: P1)
 
 A song copies another one's melody in another mode (same contour and rhythm, some intervals changed). The pair is still
-in the output with its flags, as `flagged` when an interval or onset flag is raised and as `worth_a_look` when only
-contour flags are.
+in the output with its flags and the verdict `flagged`; its `level` is `worth_a_look` when only contour flags are raised.
 
 **Independent Test**: a synthetic song and its copy moved from major to minor are never `clear`.
 
 **Acceptance Scenarios**:
 
-1. **Given** that pair, **When** the album is checked, **Then** its verdict is `flagged` or `worth_a_look`, never `clear`,
-   and its contour flag is listed.
+1. **Given** that pair, **When** the album is checked, **Then** its verdict is `flagged`, never `clear`, and its contour
+   flag is listed.
 
 ### User Story 3 - A reprise bent by FOLLOW HARMONY counts as declared (Priority: P1)
 
@@ -83,72 +90,76 @@ same pair is not `clear`.
 
 ### User Story 4 - Values unchanged, output versioned (Priority: P2)
 
-**Independent Test**: on an album with no bent reprise, every value of every pair and every flag is the same as today;
-the output names schema `mg.album.duplicates/2`.
+**Independent Test**: on an album with no bent reprise and no contour-only pair, the output is byte for byte today's.
 
 **Acceptance Scenarios**:
 
-1. **Given** the guard's frozen test songs (tests/r6/autonomy/album_duplicates), **Then** every resemblance, containment,
-   span maximum and flag is unchanged; only the schema, the verdict words and the masked kinds are new.
-2. **Given** the recorded results of earlier runs (tests/evidence/entries/e31 and e32), **Then** they are not changed.
-3. **Given** the recorded report of the guard's own test album (tests/fixtures/album_duplicates/album-dup-report.txt and
-   its checksum), **Then** it is recorded again on purpose, and the new one differs from the old one only in the schema,
-   the guard version, the verdict words, the masked kinds and the rule text.
+1. **Given** the recorded report of the guard's own test album (tests/fixtures/album_duplicates/album-dup-report.txt and
+   its Windows checksum in r6_album_duplicates.cmake), **Then** the new program writes the same bytes (that album has no
+   worth-a-look pair; should a bent use be found there, it is reported, not re-recorded silently).
+2. **Given** the recorded results of earlier runs (tests/evidence/entries/e31 and e32), **Then** they are not changed and
+   still read.
+3. **Given** a report with a worth-a-look pair or a bent use, **Then** its detector block names `hints_version`
+   `mg-4196/1`; schema and guard version stay `mg.album.duplicates/1` and `mg-746/1`.
 
 ### Edge Cases
 
-- A pair with contour flags and a reference-screen hit (the near-literal top-line screen, which never votes) stays
-  `worth_a_look`; the hit stays shown beside it.
-- An album with only worth-a-look pairs has the album verdict `worth_a_look`; one flagged pair makes it `flagged`.
-- The guard controls (`--controls`) count a probe as caught when its pair has any flag, as today; the baseline over
-  unrelated pairs keeps counting only pairs without any flag (`clear`), so its numbers stay as today.
+- A pair with contour flags and a reference-screen hit (the near-literal top-line screen, which never votes) keeps
+  `level` `worth_a_look`; the hit stays shown beside it.
+- The album `level` is `worth_a_look` when the album verdict is `flagged` and every flagged pair is worth a look; one
+  pair with an interval or onset flag means no album level.
+- The guard controls (`--controls`), the autonomous album's fault locator and the E31 entry read `verdict` and count as
+  today; a worth-a-look pair is still repaired by the autonomous album (lead ruling; a later id may change that).
 - A bent use is found only from a bible motif's own occurrences in a song (no new search over songs without a declared
-  motif).
+  motif). A bent use does change values (its notes are masked); that is AC-3.
+- A record written before this change has no `level`: it shows no level.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001** (AC-1): A pair whose flags are all contour flags (whole or span) MUST get the verdict `worth_a_look`; a pair
-  with at least one interval flag (whole or span) or onset flag (whole) MUST get `flagged`; a pair without flags `clear`.
-- **FR-002** (AC-1): The album verdict MUST be `flagged` when a pair is flagged, else `worth_a_look` when a pair is worth a
-  look, else `clear` (or `too_few_songs` as today).
-- **FR-003** (AC-1): Album findings MUST give `near_duplicate` findings only for flagged pairs.
+- **FR-001** (AC-1): A pair whose flags are all contour flags (whole or span) MUST get `"level": "worth_a_look"`; any other
+  pair MUST have no `level`. `verdict` MUST stay as today: `flagged` with any flag, else `clear`.
+- **FR-002** (AC-1): The album MUST get `"level": "worth_a_look"` when its verdict is `flagged` and every flagged pair is
+  worth a look; otherwise no album `level`. The album verdict stays as today.
+- **FR-003** (AC-1): The album view and messages MUST show the level: an album finding of a worth-a-look pair keeps its kind
+  and count, and its statement reads "worth a look: contour resembles OTHER (...)" instead of "near-duplicate of OTHER";
+  the documentation of `studio album duplicates` names the level.
 - **FR-004** (AC-2): A worth-a-look pair MUST list every flag with its values, as a flagged pair does.
 - **FR-005** (AC-3): A prime-form use of a declared bible motif MUST be masked as `bent` when, in one voice of one track, every motif
   note is present with the motif's rhythm (onsets and lengths relative to the first note), at least half of the notes are
   at the motif's transposition, and every other note is within 2 semitones of it. The mask takes those notes, from the first
   motif note's onset to the end of the last one, as for a whole use.
-- **FR-006** (AC-4): Every resemblance, containment, span maximum and flag value MUST stay as today for an album without a
-  bent use; the thresholds do not change.
-- **FR-007** (AC-4): The output MUST name schema `mg.album.duplicates/2`; each masked entry names its kind (`whole` or
-  `bent`); the guard version is `mg-4196/1`.
-- **FR-008**: The readers of the verdict MUST keep working: album findings (FR-003), the guard controls and their
-  baseline (counted as today), the autonomous album (embeds the output), the E32 analysis script (reads the output through
-  `album duplicates`), the autonomous album's fault locator (src/orchestration/autonomy/autonomy_faults.cpp:528: a fault
-  `auto.album.duplicate` only for a flagged pair, so a worth-a-look pair is not repaired), the E31 entry
-  (tools/evidence/entries/e31.cpp:301: `duplicate_flags` counts flagged pairs only; new runs count fewer, recorded results
-  stay), and the documentation of the command.
-- **FR-009**: Each acceptance test MUST reject its planted fault: AC-1 the present verdict of a contour-only pair; AC-3 the
-  present mask that leaves a bent reprise.
+- **FR-006** (AC-4): A report without a worth-a-look pair and without a bent use MUST be byte for byte today's; the
+  thresholds do not change.
+- **FR-007** (AC-4): A bent masked entry MUST carry `"kind": "bent"` (whole uses carry no kind, as today); a report with a
+  level or a bent entry MUST name `"hints_version": "mg-4196/1"` in its detector block; schema `mg.album.duplicates/1` and
+  guard version `mg-746/1` stay.
+- **FR-008**: The readers of `verdict` MUST keep working and count as today: album findings (FR-003), the guard controls and
+  their baseline, the autonomous album (embeds the output), its fault locator
+  (src/orchestration/autonomy/autonomy_faults.cpp:528), the E31 entry (tools/evidence/entries/e31.cpp:301,
+  `duplicate_flags`, not touched), the E32 analysis script, and old records without `level`.
+- **FR-009**: Each acceptance test MUST reject its planted fault: AC-1 the present output of a contour-only pair (no
+  level); AC-3 the present mask that leaves a bent reprise; AC-4 a report whose stored verdict was changed to the level.
 - **FR-010**: The tests run the `studio album duplicates` command (in-process studio) and the library on synthetic songs,
   offline.
 
 ### Key Entities
 
-- **Pair verdict**: `flagged`, `worth_a_look` or `clear`.
-- **Masked use**: song, motif, track, voice, bars, notes, kind `whole` or `bent`.
+- **Pair verdict**: `flagged` or `clear`, as today; **pair level**: `worth_a_look` or absent.
+- **Masked use**: song, motif, track, voice, bars, notes; `kind` `bent` only for a bent use.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: A contour-only pair is `worth_a_look` in 1 of 1 synthetic cases and gives 0 findings.
+- **SC-001**: A contour-only pair has level `worth_a_look` in 1 of 1 synthetic cases; its finding says "worth a look"; the
+  number of pairs with verdict `flagged` is the same with and without the level.
 - **SC-002**: A copy in another mode is never `clear` (1 of 1).
 - **SC-003**: A bent reprise is masked and its pair is `clear` (1 of 1); 2 near-misses (a note missing, a note moved by 3)
   are not masked.
-- **SC-004**: On the frozen guard songs 0 values change.
-- **SC-005**: 2 of 2 planted faults are rejected.
+- **SC-004**: The recorded guard report keeps its bytes and checksum.
+- **SC-005**: 3 of 3 planted faults are rejected.
 - **SC-006** (research, after the build): on research's 276 unrelated pairs the flagged count drops by the contour-only
-  pairs (36 expected), and on its 15 declared reprises the flagged count drops below 6. Research measures it; it is not a
+  pairs get the level (36 expected), and on its 15 declared reprises the flagged count drops below 6. Research measures it; it is not a
   test of this branch.
 
 ## Assumptions
