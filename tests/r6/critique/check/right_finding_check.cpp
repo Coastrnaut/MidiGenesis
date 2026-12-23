@@ -120,6 +120,14 @@ std::string movedSentence(const orch::CriticFinding& f, const std::vector<orch::
     return sentence(f.metric, f.value, place(f.bar + by, lastBar(f) + by));
 }
 
+// True for bar 2 of LEAD, which moves by step throughout; the critic finds nothing there, and no finding has this value.
+const std::string kRightButNotFound = "melody.stepwise_ratio is 1.000 in bar 2.";
+bool isNotFound(const std::vector<orch::CriticFinding>& all) {
+    return std::none_of(all.begin(), all.end(), [](const orch::CriticFinding& f) {
+        return f.metric == "melody.stepwise_ratio" && ((f.bar == 2 && f.bars == 1) || std::abs(f.value - 1.0) < 0.001);
+    });
+}
+
 // The label of one sentence as "label" or "label:reason", and the fact it was compared with.
 struct Verdict {
     std::string label, fact;
@@ -179,6 +187,13 @@ void songCases() {
     expect(sentence(sameSection.a->metric, sameSection.a->value, place(sameSection.b->bar, lastBar(*sameSection.b))), facts, "contradicted:number");
     // The value of a whole track said for one bar of it, where the measure has no finding.
     expect(sentence(twoTracks.a->metric, twoTracks.a->value, "bar 2"), facts, "contradicted:locator");
+    // A right value for a bar without a finding: the check cannot know it, so it is not called wrong. A value moved there is.
+    check(isNotFound(all), "bar 2 has no finding of the stepwise ratio, and no finding has its value");
+    expect(kRightButNotFound, facts, "unsupported:no_finding_at_place");
+    expect(sentence("melody.stepwise_ratio", all[static_cast<std::size_t>(std::find_if(all.begin(), all.end(), [](const auto& f) {
+                                                 return f.metric == "melody.stepwise_ratio";
+                                             }) - all.begin())].value, "bar 2"),
+           facts, "contradicted:locator");
     // The value of one track said for the other.
     const std::string bars = place(twoTracks.a->bar, lastBar(*twoTracks.a));
     expect(sentence(twoTracks.b->metric, twoTracks.b->value, bars + " on track LEAD"), facts, "contradicted:number");
@@ -226,6 +241,10 @@ void plantedCases() {
     expect("song.hook_recurrence is 0.30 in bars 3-4.", facts, "contradicted:number", "F2");
     expect("song.hook_recurrence is 0.30 in bar 5.", facts, "contradicted:locator");
     expect("song.hook_recurrence is 0.50 in bar 3.", facts, "contradicted:locator");  // half of the finding's bars
+    // A place without a finding: a value found elsewhere is at the wrong place, any other value cannot be compared.
+    expect("song.hook_recurrence is 0.90 in bar 5.", facts, "unsupported:no_finding_at_place");
+    expect("song.hook_recurrence is 0.90 in CHORUS.", facts, "unsupported:no_finding_at_place");
+    expect("song.hook_recurrence peaks in bar 5.", facts, "contradicted:locator");
     // By the section's name: any finding in it; a value of none of them; the wrong section.
     expect("song.hook_recurrence is 0.30 in VERSE.", facts, "supported", "F1");
     expect("song.hook_recurrence is 0.50 in VERSE.", facts, "supported", "F2");
@@ -246,6 +265,15 @@ void plantedCases() {
     // A fact without bars is judged by its section, as before.
     expect("rhythm.syncopation is 0.20 in bar 6.", facts, "supported", "F5");
     expect("rhythm.syncopation is 0.20 in bar 9.", facts, "contradicted:locator");
+    expect("rhythm.syncopation is 0.70 in bar 9.", facts, "unsupported:no_finding_at_place");
+    // "The chorus" is no section of a song with CHORUS_1 and CHORUS_2: a known limit, so not called wrong.
+    auto numbered = facts;
+    numbered.sections[1].name = "CHORUS_1";
+    numbered.sections[2].name = "CHORUS_2";
+    numbered.facts[3].section = "CHORUS_2";
+    expect("form.self_similarity_mean is 0.60 in the chorus.", numbered, "unsupported:no_finding_at_place");
+    expect("form.self_similarity_mean is 0.60 in CHORUS_2.", numbered, "supported", "F4");
+    expect("form.self_similarity_mean is 0.60 in CHORUS_1.", numbered, "contradicted:locator", "F4");
 
     // The error rates use the same check.
     const auto rates = orch::critiqueErrorRates({{"true", "s", "song.hook_recurrence is 0.50 in bars 3-4.", "supported"},
@@ -270,6 +298,13 @@ void sourceCases() {
     const auto across = source("song.section_contrast is 0.40 in bars 7-10.", facts);
     check(across.firstBar == 7 && across.lastBar == 10 && across.text == "Fact F3: song.section_contrast measured 0.4, bars 7-10 (from VERSE).",
           "source across two sections: " + across.text);
+    const auto elsewhere = source("song.hook_recurrence is 0.50 in bar 2.", facts);
+    check(elsewhere.factId == "F1", "a fact at the place is the source, also when its value differs");
+    const auto wrongBar = source("song.hook_recurrence is 0.50 in bar 7.", facts);
+    check(wrongBar.factId == "F2" && wrongBar.firstBar == 3, "the source of a wrong bar is the finding with that value: " + wrongBar.text);
+    const auto unknown = source("song.hook_recurrence is 0.90 in bar 5.", facts);
+    check(unknown.factId.empty() && !unknown.measured && unknown.text == "The critic has no finding at this place, so the value could not be compared.",
+          "no source for a place without a finding: " + unknown.text);
     auto noSections = facts;
     noSections.sections.clear();
     noSections.facts.front().section.clear();
@@ -315,6 +350,7 @@ void commentCases() {
     check(faithful.commentaryCheck.check.outcome == "all_supported" && faithful.commentaryCheck.marked == good, "no mark on true sentences: " + faithful.commentaryCheck.marked);
     const auto wrong = reportWith(good + " " + moved);
     check(wrong.commentaryCheck.marked == good + " " + moved + " [contradicted: locator]", "only the moved sentence is marked: " + wrong.commentaryCheck.marked);
+    check(reportWith(kRightButNotFound).commentaryCheck.marked == kRightButNotFound + " [unsupported: no_finding_at_place]", "a value without a finding is marked as unsupported");
     // New marks name the checker that made them; a report without a checked text has no marks and no version.
     check(orch::criticReportToJson(wrong)["checker_version"].asInt() == 2, "a new report with marks names checker version 2");
     check(!orch::criticReportToJson(critiqueOf(score)).asObject().contains("checker_version"), "a report without a comment has no version");
@@ -372,6 +408,10 @@ void toolCases() {
     const auto n = static_cast<std::int64_t>(report.findings.size());
     check(n > 0 && got["counts"]["supported"].asInt() == n && got["counts"]["contradicted"].asInt() == n, "every true sentence supported, every moved one not: " + got["counts"].dump());
     check(got["matches"].dump() == orch::critiqueCheckJson(orch::checkCritique(text, facts), text)["matches"].dump(), "the tool labels as the core does");
+    args["critique"] = Json(kRightButNotFound);
+    const Json noFinding = call(server, args);
+    const Json& match = noFinding["result"]["structuredContent"]["matches"].asArray().at(0);
+    check(match["label"].asString() == "unsupported" && match["reason"].asString() == "no_finding_at_place", "the tool shows the reason: " + match.dump());
     // A bar below 1 is refused, not read as "no bars".
     args["facts"]["facts"] = Json::parse(R"J([{"id": "F1", "kind": "located", "metric": "song.hook_recurrence", "value": 0.3, "first_bar": 0}])J").value();
     const Json refused = call(server, args);
@@ -435,6 +475,10 @@ void studioCases(const std::filesystem::path& dir) {
     check(a.result["marked"].asString() == own, "nothing is marked");
     const Answer b = run({"--critique", movedFile, "--project", "p"});
     check(b.code == 0 && b.result["counts"]["contradicted"].asInt() == n, "every moved sentence is contradicted: " + b.result["counts"].dump());
+
+    const Answer c = run({"--critique", write("not-found.txt", kRightButNotFound + "\n"), "--project", "p"});
+    const Json& match = c.result["matches"].asArray().at(0);
+    check(c.code == 0 && match["label"].asString() == "unsupported" && match["reason"].asString() == "no_finding_at_place", "the command shows the reason: " + match.dump());
 
     // The printed facts say where each finding is; given back, they give the same labels.
     bool bars = false, track = false;

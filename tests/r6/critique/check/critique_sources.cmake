@@ -58,11 +58,13 @@ file(WRITE "${WORK}/bars.json" "{\"facts\": [
   {\"id\": \"F1\", \"kind\": \"located\", \"metric\": \"song.hook_recurrence\", \"value\": 0.3, \"section\": \"VERSE\", \"first_bar\": 2, \"last_bar\": 2},
   {\"id\": \"F2\", \"kind\": \"located\", \"metric\": \"song.hook_recurrence\", \"value\": 0.5, \"section\": \"VERSE\", \"first_bar\": 5, \"last_bar\": 6}],
   \"sections\": [{\"id\": \"S1\", \"name\": \"VERSE\", \"start_bar\": 1, \"end_bar\": 8}]}")
-file(WRITE "${WORK}/bars.txt" "song.hook_recurrence is 0.50 in bars 5-6.\nsong.hook_recurrence is 0.50 in bars 6-7.\n")
+file(WRITE "${WORK}/bars.txt" "song.hook_recurrence is 0.50 in bars 5-6.\nsong.hook_recurrence is 0.50 in bars 6-7.\nsong.hook_recurrence is 0.90 in bars 6-7.\n")
 studio(0 _bars critique check --critique "${WORK}/bars.txt" --facts "${WORK}/bars.json" --sources)
 expect("${_bars}" "supported" result matches 0 label)
 expect("${_bars}" "F2" result matches 0 fact_id)
 expect("${_bars}" "locator" result matches 1 reason)
+expect("${_bars}" "unsupported" result matches 2 label)
+expect("${_bars}" "no_finding_at_place" result matches 2 reason)
 expect("${_bars}" "5" result sources entries 0 first_bar)
 expect("${_bars}" "6" result sources entries 0 last_bar)
 
