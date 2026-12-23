@@ -2,7 +2,7 @@
 
 New on 2026-12-23; the version of 22 December proved the rule before amendment 001. Each row was judged by reading the code and the assertion.
 All cases are in `tests/gui/test_verb_reply_kept.cpp` if no other file is named. The verdicts are for revision 5c8867df96, where they ran green
-(results.md). Repairs after it (MG-4260, tasks T050 to T057) aren't built yet; "after" says what they add.
+(the line beside T012 in tasks.md). Repairs after it (MG-4260, tasks T050 to T057) aren't built yet; "after" says what they add.
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
@@ -19,7 +19,7 @@ All cases are in `tests/gui/test_verb_reply_kept.cpp` if no other file is named.
 | SC-002 | as FR-005 | `refusedReply` | met |
 | SC-003 | as FR-004 | `newSongThatCannotBeStored`: asked once for each try to close, No keeps the text | met |
 | SC-004 | as FR-006 | `archiveHoldsNoReply` | met |
-| SC-005 | none, it is about the tests | results.md | partly: see "Owed" there |
+| SC-005 | none, it is about the tests | the line beside T012 | partly: SC-005 in the new code is still owed (amendment 001) |
 | AC-1 | as FR-002, FR-003 | `refusedReply` | met |
 | AC-2 | as FR-004 | `unsavedReplyIsAskedAboutBeforeTheNextSend`, `newSongThatCannotBeStored`, `mainWindowAsksBeforeClosing` | met |
 | AC-3 | as FR-005 | `refusedReply` | met |

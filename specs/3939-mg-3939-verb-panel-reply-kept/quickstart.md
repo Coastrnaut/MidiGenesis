@@ -17,4 +17,4 @@ Planted faults, taken back afterwards:
 2. (Taken out by amendment 001: the API route saves no reply any more, so there is nothing to plant.)
 3. `mayLoseReply()` always says yes: the cases for closing and for the next send fail.
 
-The results go to `evidence/results.md`.
+Each result is one line beside its tick in tasks.md (test name and log); the logs stay outside the repository.
