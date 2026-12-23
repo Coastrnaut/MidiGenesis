@@ -42,3 +42,21 @@ T001, T002 -> T003 -> T004..T007 -> T008, T009 -> T010..T014. T010 and T011 run 
 ## Implementation Strategy
 
 MVP is US1 (T001-T007). US2 adds the status group.
+
+## Phase 6: Convergence
+
+| Requirement | Code | Assertion | Gap |
+|-------------|------|-----------|-----|
+| FR-001, FR-003 | factory_join.cpp joinContinued (two readings, decision) | factory_run_check MG-4182 cases table; planted fault caught | none |
+| FR-002 | chartMidi (CHART line above SONG), read() with barProblem | "a cut between CHART and SONG", grid cases | none |
+| FR-004 | digit check before the readings | "a number cut in two (research's ruling: held)" | none |
+| FR-005 | joinContinued loop, final chartMidi | three-piece tests | none |
+| FR-006, US2 | factory_run.cpp record fields and runStatus joined_inside_line; factory_cells.cpp warning | factory_run_check status count; cli.factory_cli_route header and index marks (6f82bb2ba1) | none |
+| FR-007 | barProblem grid cover | "a grid of 4 bars, then BAR 4" / "BAR 7 at the seam" | none |
+| FR-008, SC-003 | runner keeps reply-N.txt, no resend | runner case "no resend" | none |
+| FR-009, SC-002 | factory_seam_damage_check.cpp | core.factory_seam_damage with kExpected (0fbb6aa255) | none |
+| Ruling: restart (MG-4199) | restartsReply in joinTurns and joinContinued | restart, near miss without END OF SONG, different first line | none |
+| SC-001 | replay (outside the repo) | 86 of 87 taken, 1 held (drop-replay/mg4182-1996e5c352) | none |
+| Bar rule refinements of b1130c696b and 15af362e3c | barProblem: BAR lines judged only at a seam (and the BAR line after a seam BAR); note lines before the first BAR are bar 1; a cut is a seam between CHART and SONG only when the earlier replies hold a CHART line and no SONG line | factory_run_check tests of those commits | not written in spec.md Edge Cases or docs/cli/README.md |
+
+- [ ] T015 Write the bar rule refinements (BAR lines judged only at a seam and the BAR line right after a seam BAR; note lines before the first BAR count as bar 1; a cut between CHART and SONG is a seam only when the earlier replies hold a CHART line and no SONG line, otherwise the last whole song is taken alone) into specs/4182-mg-4182-continued-song-one-reading/spec.md Edge Cases and docs/cli/README.md (the one_reading paragraph) per FR-007 and plan: bar rule (unrequested)
