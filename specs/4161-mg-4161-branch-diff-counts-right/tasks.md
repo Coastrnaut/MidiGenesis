@@ -47,5 +47,5 @@ MVP = US1; then US2, US3; one build with MG-4160's targets.
 ## Phase 6: Convergence
 
 - [X] T010 Amend spec.md FR-003, FR-004, FR-005 and SC-002 to the merged behaviour (settings by the merge's rule; the whole-song merge takes chords and sections, a bar-range merge names those outside it) and note MG-4159 as the owner of the merge side, per SC-002 (contradicts) and FR-003 (partial)
-- [ ] T011 Name the possible overlap with MG-3955 (pending, same file version_diff.cpp, same field name and 0 = 64 rule) in the report to the lead, per FR-002 (partial)
+- [X] T011 Name the possible overlap with MG-3955 (pending, same file version_diff.cpp, same field name and 0 = 64 rule) in the report to the lead, per FR-002 (partial)
 - [ ] T012 Run `^core\.mg4161\.|^core\.r6_studio_branch$|^core\.workspace_(version_diff|selective_merge)|^workspace\.` from a77's q-try drop, then plant the faults of converge.md once each and record them caught, per SC-001..SC-003 (partial: written, not yet built or run)
