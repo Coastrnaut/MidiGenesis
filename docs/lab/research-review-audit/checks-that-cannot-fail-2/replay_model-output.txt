@@ -1,0 +1,14 @@
+failed cells: 304
+same end without any checker: 304 {('C2', True): 86, ('C4', True): 136, ('C1', True): 46, ('C5', True): 3, ('C6', True): 32, ('C7', True): 1}
+why the end is fixed: {'as many tool requests saved as the limit allows': 268, 'the last saved record is the error itself': 36}
+
+The program, from done.jsonl of the first run:
+R: 304 same error 304
+controls: Counter({('ok', 'ok'): 494, ('failed', 'failed'): 112, ('failed', 'ok'): 3})
+
+Planted fault: a checker that accepts everything. Same end as the record:
+failed cells 304 of 304
+controls 494 of 609 (every recorded refusal would come out as ok)
+Planted fault: a checker that refuses everything:
+failed cells 304 of 304
+controls 115 of 609
