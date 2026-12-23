@@ -172,3 +172,10 @@ Drawn with seed 1224: RP-468, RP-526, RP-596.
   thinking, truncation, comment, scope, idempotent and others). An id with quite different words could be missed.
 - Whether a comment in a chart really misleads a model was not tried; it would need a model.
 - One search was given the folders `src`, `include` and `tools` instead of the filtered list of names. Its output showed no closed file.
+
+## Second reading (research lead, 2026-12-23)
+
+Read again on main c5a5429958, and right: the test compares the guide with `resilientRetryPolicy()`; the default of
+`maxRateLimitRetries` is 2; the shared pipeline sets it to 0; `factory rerun` asks nothing; the AI verbs send the chart text as it is
+and without a standing text; kept thinking is not counted in the estimate. `sendWithLocalFallback` and `precheckPlan` appear only where
+they are declared and defined, so nothing calls them. Not read again: the branches, the other failure paths, T4 and T5.

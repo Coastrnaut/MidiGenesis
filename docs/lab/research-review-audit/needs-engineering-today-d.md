@@ -131,3 +131,11 @@ Drawn with seed 1224: RP-364, RP-770, RP-672.
 - The longer "findings" lists were read, but not judged one by one.
 - One search over `src` and `include` ran before three file names with closed words were filtered out. It printed nothing, and I did
   not go back to them. Three listings of code folders were also unfiltered.
+
+## Second reading (research lead, 2026-12-23)
+
+Read again on main c5a5429958, and right: the metric card has no field for gaming or listeners; the list of gameable metrics in
+`range_profile.cpp`; the beat rule in `analysis.cpp`; equal notes of other seeds listed once; the bundle's fixed top-line screen; the
+"fail" for a song without chords (`album_metrics.cpp:748`); no `setlocale` call in `src` or `include`. One correction to RP-611: the
+window does name the mode it used, under the outcome (`src/gui/originality_panel.cpp:52`). It does not say which parts were not searched.
+Not read again: the ten mutations, the evidence manifests and MG-2634's branch.
