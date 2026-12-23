@@ -190,7 +190,8 @@ def planted(case):
             return True
 
     def e17(a, e):
-        if a[0] == "analyze" and "--humanize" in a and e["result"]["seams"]["boundaries"]:
+        # main-04 is outside the scored songs (its notes are off the grid): a change there never reaches the result
+        if a[0] == "analyze" and "--humanize" in a and "main-04" not in a[3] and e["result"]["seams"]["boundaries"]:
             b = e["result"]["seams"]["boundaries"][0]
             b["cadence_subtype"] = None if b.get("cadence_subtype") in ("PAC", "IAC", "HC") else "PAC"
             return True
