@@ -100,7 +100,7 @@ The lead's answer to T020 on 2026-12-23: the four places named there print the r
 - [X] T022 The list of every place that writes MIDI, tests/cli/midi_writers.tsv, and its test `cli.midi_writers_report` with three planted faults in every run, per FR-008 and SC-005 (partial: written)
 - [X] T023 Checks for the recipe, the eight seam files (tests/cli/midi_value_limits.cmake) and the generator browser (tests/gui/test_generator_browser.cpp) per SC-004 (partial: written)
 - [X] T024 Build, run the tests of quickstart.md, then apply planted-4193-more-writers-silent.patch and see `cli.midi_value_limits`, `cli.midi_writers_report` and `test_generator_browser` fail per SC-004 (missing)
-- [ ] T025 Decide about the 14 places the list names as silent (among them `studio song create --out`, `studio snapshot --out`, `studio album transition`, the candidate export and the dragged part clip of the studio, campaigns, archives); a lead decision, outside this feature, per FR-008 (partial)
+- [X] T025 (Closed: carried by MG-4327 (lead decision 2026-12-23); the 14 places stand in tests/cli/midi_writers.tsv.) Decide about the 14 places the list names as silent (among them `studio song create --out`, `studio snapshot --out`, `studio album transition`, the candidate export and the dragged part clip of the studio, campaigns, archives); a lead decision, outside this feature, per FR-008 (partial)
 
 | Item | Code | Assertion |
 |------|------|-----------|
@@ -127,4 +127,4 @@ fault was taken back. The product guards and the full suite are the gate's.
 | T024 | planted-4193-more-writers-silent.patch: `cli.midi_value_limits`, `cli.midi_writers_report` and `test_generator_browser` red. `cli.midi_value_limits` stops at its first failure (the recipe), so the silence of `additive-compare` and `seam-preview` is shown by `cli.midi_writers_report`, which names all four files |
 
 Found by the first run, and fixed: the report of `recipes compose` stood between "wrote" and "manifest" and broke the stated
-output of the recipe tests; it now follows them (src/cli/recipes_cli.cpp). Open: T025, the 14 silent places.
+output of the recipe tests; it now follows them (src/cli/recipes_cli.cpp). T025, the 14 silent places: carried by MG-4327 (lead decision 2026-12-23).
