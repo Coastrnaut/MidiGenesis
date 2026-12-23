@@ -28,6 +28,8 @@
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/theory/voice_details.h"
 #include "midigenesis/theory/checkers.h"
+#include "midigenesis/theory/cadence_audition.h"
+#include "midigenesis/theory/checkers_cadence_v2.h"
 #include "midigenesis/theory/checkers_harmony.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -222,6 +224,19 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
         else if (id.rfind("metric.voice.", 0) == 0) metric.push_back(id);
         else vl.push_back(id);
     }
+    // MG-2710: cadence options; each needs cad.type, and --preprocessing needs --cadence-definitions 2.
+    const Json& defsParam = inv.params["cadence_definitions"];
+    const std::string defs = defsParam.isNull() ? std::string("1") : defsParam.isString() ? defsParam.asString() : std::to_string(defsParam.asInt());
+    const std::string pre = inv.params["preprocessing"].asString("");
+    const std::string sep = inv.params["voice_separation"].asString("none");
+    const bool audition = inv.params["audition"].asBool(false);
+    const bool cadenceOptions = !defsParam.isNull() || !pre.empty() || !inv.params["voice_separation"].isNull() || audition;
+    if (cadenceOptions && !cadence)
+        return Result<Json>::fail("studio.usage.cadence_options", "--cadence-definitions, --preprocessing, --voice-separation and --audition need the cad.type rule");
+    if (defs != "1" && defs != "2") return Result<Json>::fail("studio.usage.cadence_options", "--cadence-definitions takes 1 or 2");
+    if (!pre.empty() && pre != "pre/1") return Result<Json>::fail("studio.usage.cadence_options", "--preprocessing takes pre/1");
+    if (!pre.empty() && defs != "2") return Result<Json>::fail("studio.usage.cadence_options", "--preprocessing needs --cadence-definitions 2");
+    if (sep != "none" && sep != theory::kVoiceSeparationSep1) return Result<Json>::fail("studio.usage.cadence_options", "--voice-separation takes none or sep/1");
 
     Json families = Json::object();
     Json ruleOutcomes = Json::object();
@@ -304,7 +319,26 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
             setRules(one, "not_applicable");
             setFamily("cadence", "not_applicable");
         } else {
-            auto r = theory::checkCadences(c);
+            theory::CadenceOptions base;
+            if (sep == theory::kVoiceSeparationSep1) base.voiceSeparation = theory::VoiceSeparation::Sep1;  // MG-2710 (MG-890)
+            Result<theory::CadenceResult> r = Result<theory::CadenceResult>::fail("studio.theory.cadence", "not run");
+            Json family;
+            if (defs == "2") {  // MG-2710: the MG-877 entry point; an MGL plan is a score, a recorded song is performed
+                theory::CadenceV2Options o2;
+                o2.base = base;
+                o2.input = realisation["source"].asString() == "mgl_plan" ? theory::CheckInput::Score : theory::CheckInput::Performed;
+                o2.preprocessing = pre;
+                auto v2 = theory::checkCadencesDefinitionsV2(c, o2);
+                if (v2.ok()) {
+                    family = theory::toJson(v2.value());
+                    r = Result<theory::CadenceResult>(v2->result);
+                } else {
+                    r = Result<theory::CadenceResult>(v2.error());
+                }
+            } else {
+                r = theory::checkCadences(c, base);
+                if (r.ok()) family = theory::toJson(r.value());
+            }
             if (!r.ok()) {
                 families["cadence"] = errorJson(r.error());
                 setRules(one, "refused");
@@ -313,7 +347,8 @@ Result<Json> cmdTheoryCheck(Invocation& inv) {
                 // A cadence finding is a classification (PAC .. none), not a rule violation: outcome classified.
                 const bool any = !r->realised.findings.empty() || !r->chordMap.findings.empty();
                 const std::string o = any ? "classified" : "not_applicable";
-                families["cadence"] = theory::toJson(r.value());
+                if (audition) family["cadence_audition"] = theory::toJson(theory::auditionCadences(r.value(), c));  // MG-2710
+                families["cadence"] = family;
                 setRules(one, o);
                 setFamily("cadence", o);
             }
@@ -728,11 +763,15 @@ CatalogInfo checkCatalog() {
                   "description": "check a mg.theory.notes/1 note list file instead of a song (declared voices, ranges, key, chords, phrase ends); the vl.* rules run, metric.voice.* and cad.type are not_applicable"},
         "humanize": {"type": "string", "enum": ["off"], "description": "require the unhumanised realisation (an MGL plan input); a recorded input is refused"},
         "details": {"type": "boolean", "description": "adds the details view of a song: lines inside polyphonic parts, intended parallels, part pairs, leading tones by key"},
-        "style": {"type": "string", "enum": ["none", "power_chords"], "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)"}}})json");
+        "style": {"type": "string", "enum": ["none", "power_chords"], "description": "with --details: power_chords lists the parallels between one part's power chords as intended, apart from the findings (default none)"},
+        "cadence_definitions": {"type": "string", "enum": ["1", "2"], "description": "MG-2710, with cad.type: 1 (default) the MG-753 cadence checker, 2 the theory-definitions version 2 entry point (an MGL plan is read as a score, a recorded song as performed)"},
+        "preprocessing": {"type": "string", "enum": ["pre/1"], "description": "MG-2710, with --cadence-definitions 2: snap a performed song's pitched notes with pre/1 first (a performed song without it is refused with theory.preprocessing_missing)"},
+        "voice_separation": {"type": "string", "enum": ["none", "sep/1"], "description": "MG-2710, with cad.type: sep/1 reads each polyphonic part as its monophonic lines (MG-890; default none)"},
+        "audition": {"type": "boolean", "description": "MG-2710, with cad.type: add families.cadence.cadence_audition (mg.theory.cadence_audition/1): per phrase end both modes' subtypes, agreement, the source of a disagreement, the realised spans' coverage and closure"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "families", "family_outcomes", "rule_outcomes", "outcome", "input"], "properties": {
         "schema": {"type": "string", "enum": ["mg.studio.theory_check/1"]},
         "rules": {"type": "array", "items": {"type": "string"}},
-        "families": {"type": "object", "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted"},
+        "families": {"type": "object", "description": "voice (mg.theory.voice_report/1), metric (mg.theory.metric_report/1), cadence (both cadence modes; MG-2710: definitions_version 2 and its fields with --cadence-definitions 2, cadence_audition with --audition); a family is {error: {code, message}} when its checker refuses and {not_applicable: {reason}} when it cannot read the input; families with no selected rule are omitted"},
         "family_outcomes": {"type": "object", "description": "per family: findings | clean | refused | not_applicable | classified (cadence)"},
         "rule_outcomes": {"type": "object", "description": "per selected rule id: findings | clean | refused | not_applicable | classified (cad.type)"},
         "outcome": {"type": "string", "enum": ["findings", "refused", "classified", "clean", "not_applicable"], "description": "findings if any family has findings, else refused if any family refused, else classified, else clean, else not_applicable (every family n/a)"},
@@ -841,8 +880,8 @@ void addTheoryCommands(Registry& r) {
                      {0, 1, 2, 3, 4, 5, 7}, cmdTheoryCheck};
     check.catalog = checkCatalog();
     check.songOptional = true;  // --notes FILE needs no song (red-team B3)
-    check.flags = {"details"};
-    check.valueOptions = {"style"};
+    check.flags = {"details", "audition"};                                                    // MG-2710: --audition
+    check.valueOptions = {"style", "cadence-definitions", "preprocessing", "voice-separation"};  // MG-2710
     r.add(std::move(check));
     CommandRow key{"theory key", "key estimate with a chosen mode, profile and bass weight (MG-736 key module)", nullptr, false,
                    {0, 1, 2, 3, 4, 5, 7}, cmdTheoryKey};

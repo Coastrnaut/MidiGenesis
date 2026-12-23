@@ -513,6 +513,14 @@ foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord
              "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence")
     set_tests_properties(core.${_mg753} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg753}_check: OK" TIMEOUT 300)
 endforeach()
+# MG-2710: the two-mode cadence audition (ac02) and closure with the modulating key lookup (ac03); the program also
+# writes the performed copy of main-01 that the CLI test backlog.r8_437.ac01 reads.
+mg_test_program(mg_core_tests mg2710_audition_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/cadence/mg2710_audition_check.cpp)
+target_link_libraries(mg2710_audition_check PRIVATE mg_core)
+mg_apply_flags(mg2710_audition_check)
+add_test(NAME backlog.r8_437.ac02 COMMAND mg_core_tests mg2710_audition_check ac02)
+add_test(NAME backlog.r8_437.ac03 COMMAND mg_core_tests mg2710_audition_check ac03 "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs/main-01.mgl")
+set_tests_properties(backlog.r8_437.ac02 backlog.r8_437.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "mg2710_audition_check: OK" TIMEOUT 300)
 # MG-877: core.r6_theory_v2_checkers: the located voice-leading checkers and the cadence entry point on theory definitions
 # version 2 (V5-V8, V11, V13): the twelve acceptance fixtures, every version 2 dev passage against the MG-728 reference
 # `check --definitions 2` as a black box (required: without Python the test prints oracle=skipped and fails), performed
