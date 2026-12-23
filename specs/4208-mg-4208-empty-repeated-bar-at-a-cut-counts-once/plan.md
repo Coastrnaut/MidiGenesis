@@ -35,6 +35,11 @@ back as a note. joinContinued adds the note to the reason of the seam it belongs
 
 ## Design
 
+**Amended 2026-12-22 night (one rule with MG-4250)**: the branch is now feat/mg-4208-on-4250 on top of 8e8624e272. Items
+1 and 4 below are MG-4250's code and tests and are not written again; there is one `barProblem`. MG-4208 writes only the
+out-list for the mark (at MG-4250's `twice = bar;`, where `lastLine` is the empty line), item 2, item 3, the damage table
+and the replay.
+
 1. `barProblem(text, seamLines, notes)`: a new optional out-list `std::vector<int>* countedOnce` (the line numbers of
    empty `BAR` lines that were counted once). State per pattern: `emptyBar` (line number of the last `BAR` line while
    nothing but blank or `#` lines follows it, else 0) and `before` (the bar number before that line).

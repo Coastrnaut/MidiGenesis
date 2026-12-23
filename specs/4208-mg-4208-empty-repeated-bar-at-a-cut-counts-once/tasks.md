@@ -14,7 +14,7 @@
 - [ ] T002 [US1] Add made-up cases in tests/core_standalone/factory_run_check.cpp: the seam leaves `BAR 3` alone and the next line is `BAR 3` with notes; taken, and the seam's note names the empty `BAR` line counted once (AC-1)
 - [ ] T003 [US1] Add cases in tests/core_standalone/factory_run_check.cpp: blank lines between the two lines, and a `#` comment under the first; both taken and marked
 - [ ] T004 [US1] Add held cases in tests/core_standalone/factory_run_check.cpp: an overlay line (`SWELL`) under the first; note lines under both ("repeats a bar or goes back", AC-2); `BAR 1` then empty `BAR 3` then `BAR 3` ("a bar may be missing")
-- [ ] T005 [US1] Add a case in tests/core_standalone/factory_run_check.cpp: three `BAR 3` lines in a row, the first two empty; taken, one bar
+- [ ] T005 [US1] Add a case in tests/core_standalone/factory_run_check.cpp: three `BAR 3` lines in a row, the first two empty; held (MG-4250's stricter answer); skip when MG-4250's tests already cover it
 - [ ] T006 [US1] Implement in src/ai/factory/factory_join.cpp barProblem: track the last empty `BAR` line of the pattern (cleared by any other non-blank, non-`#` line and by `PAT`, `SECTION`, `END`); a judged `BAR` with the same number right after it is checked against the bar before the empty line, and the empty line's number goes into an optional counted-once list
 - [ ] T007 [US1] Implement in src/ai/factory/factory_join.cpp joinContinued: the final bar check passes the list; each counted line adds "; an empty BAR line (line N) was written twice at the cut and counted once" to the `note` of the seam with the largest line not above it, and to `reason` for an `inside_line` seam; the reading decision's call passes no list
 - [ ] T008 [US1] Add one sentence on the empty `BAR` line to the bar-rule paragraph of docs/cli/README.md (write `BAR` in backticks)
@@ -31,6 +31,12 @@
 
 - [ ] T012 Replay the 87 continued songs of 2026-12-22 plus w391:001 and w740:001 outside the repository (scratchpad r4182 tool): w2063:001 taken and marked with research's MIDI; no other outcome or MIDI changes except those of MG-4209
 - [ ] T013 Report the replay counts and the damage table to the lead; no song text in any committed file
+
+## Amendment (2026-12-22 night, one rule with MG-4250)
+
+T003, T004 and T006 are MG-4250's (8e8624e272): its tests and its `barProblem` are kept, not written twice. T002 adds only
+the mark's check to a taken case; T007 writes the out-list at MG-4250's `twice = bar;` line. T011's planted fault is run on
+MG-4250's function.
 
 ## Dependencies
 

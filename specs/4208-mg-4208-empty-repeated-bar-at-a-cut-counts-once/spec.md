@@ -13,13 +13,21 @@ the first piece ends with `BAR` and the second begins with `3`, so the joined te
 the same MIDI, byte for byte. It was the only held song of the 87 continued songs of 2026-12-22 that had a reading
 (research's check of build-proto-1996e5c352). The sibling MG-4209 changes the same bar rule.
 
+**One rule with MG-4250 (lead and agent acd7d6cb6add149d6, 2026-12-22 night)**: MG-4250 (feat/mg-4250-complete-joins,
+8e8624e272) already lets the same `BAR` line stand twice at the cut, in the one bar rule of
+specs/4250-mg-4250-complete-joined-songs-are-not-held (its FR-013 and contracts/bar-rule.md). Where the two specs
+differed, the stricter answer was taken, and that rule is the one this feature uses: both lines carry only the number (and
+a comment), only blank and comment lines stand between them, exactly n - 1 bars stand before the first, every later `BAR`
+line of the part passes, and the part has all its bars. What MG-4208 adds on top is the seam's mark (FR-002), the damage
+table compared with MG-4182's (FR-006) and the replay (SC-001, SC-002); FR-001 and FR-003 are met by MG-4250's code.
+
 ## Clarifications
 
 ### Session 2026-12-22
 
 - Q: Against which bar is the second `BAR` line checked once the empty one counts once? → A: Against the bar before the
   empty line, as if the empty line were not there: `BAR 2` ... `BAR 3` (empty) `BAR 3` is taken, while `BAR 1` ...
-  `BAR 3` (empty) `BAR 3` is still held because bar 2 may be missing (FR-001, Edge Cases).
+  `BAR 3` (empty) `BAR 3` is still held, with MG-4250's words "stands twice at the seam, after 1 bar" (FR-001, Edge Cases).
 - Q: Does a song taken this way get a group of its own in `factory status`? → A: No; it stays in the group of its seam's
   kind (for example "joined inside a line"); only the seam's reason names the empty `BAR` line (FR-002).
 - Q: Must the two `BAR` lines be in the same pattern? → A: Yes; a `PAT`, `SECTION` or `END` line between them ends the
@@ -68,9 +76,10 @@ the new rule. Its counts of songs taken with a wrong MIDI stay the same or fall 
 - The first `BAR` line has an overlay line (for example `SWELL` or `CC`) under it but no note line: it is not empty; it
   stays held, because the overlay would be lost or doubled.
 - `BAR 1` ... then at the seam `BAR 3` (empty) and `BAR 3` with notes: bar 2 may be missing, so it stays held with
-  "a bar may be missing at the seam".
+  "BAR 3 of PAT … stands twice at the seam, after 1 bar" (MG-4250).
 - The second line is a different bar (`BAR 3` then `BAR 2`, or `BAR 3` then `BAR 5`): the existing checks apply unchanged.
-- Three `BAR 3` lines in a row, the first two empty: each empty one counts once, so they count as one bar and the song is taken.
+- Three `BAR 3` lines in a row, the first two empty: held ("repeats a bar or goes back"); a line may stand twice, not
+  three times (MG-4250, the stricter answer).
 - An empty `BAR` line followed by `PAT`, `SECTION` or `END`: not a repeat; the existing "last bar may be missing" check applies.
 
 ## Requirements *(mandatory)*
