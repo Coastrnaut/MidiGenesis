@@ -211,7 +211,7 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
 - **SC-004**: 60 lanes of one login start exactly 1 usage read while another login reads in the same share folder.
 - **SC-006**: With an extra-usage note that cannot be read, 0 usage reads start and every pause names the file; after the file
   is removed the login's next run is not held.
-- **SC-007**: With typed figures and extra usage noted an hour ago in the previous program's file, or with that file or the own one
+- **SC-007**: In a studio send or on the Run page, with typed figures and extra usage noted an hour ago in the previous program's file, or with that file or the own one
   damaged or locked, 0 programs start and the refusal has its code; a note older than 24 hours, or for another login, holds nothing.
 - **SC-005**: No state file name contains the settings folder's path or any part of it.
 
