@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Check that MG-3939 is on this branch and `refusedReply` in `tests/gui/test_verb_reply_kept.cpp` passes
+- [x] T001 Check that MG-3939 is on this branch and `refusedReply` in `tests/gui/test_verb_reply_kept.cpp` passes
 
 ## Phase 2: Foundational
 
@@ -34,8 +34,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 Run the tests of quickstart.md; all pass
-- [ ] T011 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `specs/4046-mg-4046-brief-refused-reply-location/evidence/results.md`
+- [x] T010 Run the tests of quickstart.md; all pass
+- [x] T011 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `specs/4046-mg-4046-brief-refused-reply-location/evidence/results.md`
 
 ## Dependencies
 

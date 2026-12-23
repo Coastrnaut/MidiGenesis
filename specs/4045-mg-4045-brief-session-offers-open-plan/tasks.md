@@ -8,7 +8,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Check that MG-3947 is on this branch and `lockedSongRefusesTheStart` in `tests/gui/test_composer_session.cpp` passes
+- [x] T001 Check that MG-3947 is on this branch and `lockedSongRefusesTheStart` in `tests/gui/test_composer_session.cpp` passes
 
 ## Phase 2: Foundational
 
@@ -32,8 +32,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the tests of quickstart.md; all pass
-- [ ] T010 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `specs/4045-mg-4045-brief-session-offers-open-plan/evidence/results.md`
+- [x] T009 Run the tests of quickstart.md; all pass
+- [x] T010 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `specs/4045-mg-4045-brief-session-offers-open-plan/evidence/results.md`
 
 ## Dependencies
 
