@@ -29,7 +29,7 @@ MGChart, a line-oriented chart language. MidiGenesis checks the chart, expands i
 MIDI, and reads the result back as facts a model or agent can use. Around it sits an agent loop: agents propose explicit
 edits to a chart, and CPU-heavy offline tools compile, score and compare every variant against a pinned parent. This
 paper makes two claims, both descriptive. First, translation fidelity: the layer is designed to report what it cannot
-play, and the legacy dialect it replaces measurably did not. In 386 first-reply charts written by one model, a
+play, and the legacy dialect (CHART 1) measurably did not. In 386 first-reply charts written by one model, a
 simulation of the legacy expansion places 1,766 of 3,376 control lines, in 235 charts, outside any scope where they
 could take effect. The legacy checker accepted 382 of 400 first replies. The same reader drops none of 2,184 control
 lines in scripted edits. Second, a metric audit: the symbolic score used to steer the loop, CHART v1, can be raised by
@@ -42,7 +42,7 @@ one had its lead or hook replaced. We also audit the corpus-derived scores built
 validated against listening. We make no claim that the LLM improved the songs, about any LLM other than the one we used,
 or that the guards prevent gaming.
 We also describe a planned paired study (R2) of a revised chart dialect and a no-model conformance companion. Preparing
-the companion showed that the format documents do not define 17 of the 50 directive ids in the generator manifest.
+the companion showed that, as of 2026-12-17, the format documents did not define 17 of the 50 directive ids in the generator manifest.
 <!-- CT-A1 design; CT-A3 legacy loss (src: a-strata.tsv b7a6f025 via research-r/r5codex/answers.md); CT-A2 P-382
 (src: check-400.tsv 8f27494f, research-r8-assessment.md Part E); positive control 2,184 lines (CT-A3 context; src:
 research-r/r5codex/answers.md a-strata table); R7 (CT-B6; settled on scorer copy 57375d3d per brief; src:
@@ -83,7 +83,7 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
 
 1. **Translation fidelity.** The layer is designed to report what it cannot play. The legacy dialect, CHART 1,
    measurably did not: under a simulation of its expansion, 1,766 of 3,376 control lines in 235 of 386 first-reply
-   charts fall outside any scope where they could take effect, and nothing reported them. A claim of no silent loss for
+   charts fall outside any scope where they could take effect, and nothing reported them (today's checker warns about such lines). A claim of no silent loss for
    the current dialect is not made; it needs a per-occurrence directive trace and data on the revised dialect.
    <!-- CT-A1, CT-A3; CT-B/C rows for the open parts: CT-C1, CT-C2; src: research-r7-d-v2.md §1.1 A5 correction -->
 2. **Metric audit.** CHART v1 rewards at least two mechanical edits (velocity pinning and octave moves) under a
@@ -138,13 +138,13 @@ cut-off.
 
 ### 2.1 MGChart
 
-MGChart is a plain-text chart language for multi-track songs. A chart has a header, named pattern definitions, sections
+Unless a build is named, this section describes main at 86b04d6225 (2026-12-22). MGChart is a plain-text chart language for multi-track songs. A chart has a header, named pattern definitions, sections
 that place patterns in bars, and control lines. The header declares tempo, metre, key, swing and the sound set (TEMPO,
 METRE, KEY, SWING, SOUND; an older industrial form uses PART). Lanes are named instrument chairs (27 in the funk
-dialect). A pattern (`PAT`) holds the notes of one lane for a span of bars; it can be copied (`PAT b = a`) and placed with
-options such as skip, late entry or swing, inside nested repeats. Section lines arrange patterns by bar. Control lines
+dialect). A pattern (`PAT`) holds the notes of one lane, or of the whole drum kit, for a span of bars; it can be copied (`PAT b = a`), given its own
+swing or a small timing push, and placed with options such as skip, transpose or fade. Note rows can hold nested repeats. Section lines arrange patterns by bar. Control lines
 (swells, bends, dips and controller changes) shape dynamics and pitch over a range. Later dialect versions add a
-`CHORDS` block (CHART 2) and explicit bar:step control addresses with a stricter checker (CHART 3). A `TAKE` form lets
+`CHORDS` block (CHART 2) and explicit bar:step control addresses with warnings for lines that have no effect (CHART 3). A `TAKE` form lets
 an exact set of notes override a lane in a section.
 <!-- CT-A1 (design); src: research-r8-assessment.md Part B R8-3 (directive families); research-r/r5codex/answers.md
 (CHART n version rule, bar:step address); reframe-mgchart-study2.md §46 (CHART 2 vs CHART 3); §49 end (TAKE in
@@ -161,7 +161,7 @@ The layer turns a chart into MIDI and back, and it is meant to say where the two
 engineering feature with its own id:
 
 - **Reader and checker.** The reader parses a chart into checked statements with line and byte spans (MG-3570). The
-  checker `mgchart-check` reports located diagnostics; its first rule set, mgchart-check/1, is the one used to count the
+  checker (`studio chart check`; its rule sets are named mgchart-check/n) reports diagnostics with their place, where they have one; its first rule set, mgchart-check/1, is the one used to count the
   historical cohort.
 - **Expansion and export.** The expander turns statements into note and controller events (MG-3571, a C++ port of the
   harness builder that made the historical MIDI), and `midi-export` writes standard MIDI files.
@@ -170,16 +170,16 @@ engineering feature with its own id:
 - **Editing.** `chart-extract` and `chart-write` take one lane of one section out as note records and put it back; a
   writer turns integer note records into chart text (MG-3605), and an exact event delta records what an edit changed
   (MG-3595).
-- **Diagnostics for loss.** Fixtures written for the readback work cover control lines outside their pattern or bar,
-  values not carried, ramps past the end, rest-only patterns and short notes (MG-3620, in progress).
+- **Diagnostics for loss.** The program warns about control lines outside their pattern or bar, loudness values
+  that are not carried or stand on a line of rests, ramps past the end (CHART 1 and 2) and ignored short marks (MG-3620).
 
 <!-- CT-A1; src: research-r8-assessment.md Part B R8-3 ("MG-3570, 3571, 3572, 3574, 3595, 3599 and 3605 are pass on
 main"; MG-3620 in_progress, PARTIAL); reframe-mgchart-study2.md §49 (MG-3571/3572 port wording) -->
 
 The design rule is that a directive either takes effect in the export or is reported. We state this as a design
-property, not a guarantee. Two pieces needed to show it per directive do not exist yet. One is a per-occurrence trace
-that links each directive to the notes it produced when a chart is rendered; today the program has one for chart edits only (MG-3649). The other is an independent oracle that decides
-"applied", "reported" or "silently lost" from the exported bytes (section 5.4).
+property, not a guarantee, and today it does not hold everywhere. Known cases without a message: a note moved out of the MIDI range is left out, of two hits on one pitch at almost the same moment one is left out, a bend of more than two half steps is cut to two, a layer is skipped where its lane already plays, and a control in a pattern bar that no placement plays is dropped (`research-review-audit/mgchart-paper-code-statements.md`; read in the code, not counted in songs). Two pieces needed to show the rule per directive are not ready. One is a trace
+for every directive when a chart is rendered: the program can write, for each exported note, the line that placed it (MG-3677), but nothing for control lines or for lines that produced no note. The other is an independent oracle that decides
+"applied", "reported" or "silently lost" from the exported bytes; it is built but not frozen (section 5.4).
 <!-- CT-A1 ("designed to report what it cannot play"); CT-C1 (placed-versus-emitted needs the oracle); src:
 research-r7-d-v2.md §1.1 A5; research-r8-assessment.md Part B R8-2 -->
 
@@ -962,7 +962,7 @@ of its own, the record says "no product report" and nothing is guessed. Onsets m
 expectations are conditional on the chart being delivered.
 
 **Status.** The oracle (an expander, a decoder and an adjudicator, derived only from the format documents) is built and
-passes its self-checks and a synthetic adjudicator sweep. It is not frozen: under decision 230 it waits for MG-3682.
+passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference (MG-3682) on 2026-12-18. It is not frozen.
 No study set has been generated or exported, and no conformance result exists yet.
 <!-- CT-C3 (no-LLM companion needs new experiments); src: reframe-mgchart-study2.md §49 (decision 209, MG-3674 boundary,
 plan, dev set, oracle built; decision 230, R11 answers); research-r8-assessment.md Part B R8-3; research-paper-improvements.md A.3 -->
@@ -986,10 +986,10 @@ its precedence over kick lanes undefined.
 This is a result in its own right. A model is asked to write a format that is only partly specified, and a checker
 cannot judge fidelity on the undefined parts, because "what this directive should do" has no written answer. The
 companion therefore reports undefined directives as "format undefined", never as conformance failures, and its
-denominator is defined ids only, stated in every table. A normative format reference is allocated (MG-3682). Its
-acceptance test is that research can re-derive the oracle from that document alone. The oracle waits for it: research
-re-derives the oracle from MG-3682 first and only then freezes it (owner decision 230). MG-3682 starts after the
-factory chain (decision 226). The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
+denominator is defined ids only, stated in every table. A normative format reference now exists (`docs/mgl/chart.md`, MG-3682). Its
+acceptance test is that research can re-derive the oracle from that document alone. Research did
+so on 2026-12-18; the oracle is still to be frozen (owner decision 230).
+The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
 may adjudicate more ids than the current one.
 <!-- CT-C3; src: reframe §49 (MG-3682 allocated; decision 226; decision 230 in the R11 answers);
 research-paper-improvements.md A.3. Consistency fix: decision 230 replaces the earlier plan (v1 freeze on the documents
@@ -997,7 +997,7 @@ as they stand, MG-3682 re-derivation as a dated amendment). -->
 
 ### 5.6 The fidelity claim, stated once
 
-The layer is designed to take effect or report. The legacy dialect measurably did not: 1,766 of 3,376 control lines in
+The layer is designed to take effect or report; section 2.2 lists known cases where today it does neither. The legacy dialect measurably did not: 1,766 of 3,376 control lines in
 235 of 386 first-reply charts fell outside scope under simulation, unreported, while under the same simulation none of
 the 2,184 lines in scripted edits fell outside scope. As of 2026-12-17 the format documents leave 17 of 50 manifest directive ids undefined. Placed-versus-emitted
 fidelity on the product export, the no-model conformance rate, and the effect of the revised dialect are not measured.
@@ -1060,7 +1060,7 @@ adaptation across cells.
 
 **Prerequisites.** The first gated E1 build, research's scorer parity, the frozen oracle, the per-occurrence trace
 (MG-3649), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan (decision
-201). The oracle itself waits for MG-3682 (decision 230).
+201). The oracle has been derived again from MG-3682 and is still to be frozen (decision 230).
 Smoke runs that test routing and accounting are designated as smoke in every record, never use R2's briefs, and never
 count as study outcomes.
 <!-- CT-C2; src: research-r8-assessment.md addendum "Point 5"; reframe §49 decisions 201, 223 (plan approval) -->
@@ -1090,7 +1090,7 @@ was seen; the score-free selection is post-hoc and labelled.
 **Internal: credit records.** The binding between a strict verdict and the rule hashes, constants and guard runs is
 incomplete. Per-rule hashes cover function source but not module constants in older drops; acceptance ran only on
 lane replacements and note-count changes; and the verdict records of the prototype-4 runs were not kept. A binding record
-is allocated (MG-3652) and the gated replay is planned.
+now exists (MG-3652); the results reported here were credited before it, and the gated replay is planned.
 <!-- CT-B9 (runner and accept.py agreement with rule hashes); src: research-r8-assessment.md Part B R8-2 -->
 
 **Conclusion validity.** All scorer values except R7's are from prototype builds until parity. The attainment result

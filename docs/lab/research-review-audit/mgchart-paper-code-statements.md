@@ -149,3 +149,15 @@ Section 2 would settle this: "Unless a build is named, this section describes ma
 - Not read in full: `chart_writer.cpp`, `chart_text.cpp`, `chart_parity.cpp`, `factory_judge.cpp`, the MCP chart tools and most tests.
 - Not checked: whether two harmony checks disagree (line 1102), and who made V2 and from which tree (3.3, 3.5; not program statements).
 - Sections 4.1, 4.2, 4.5 to 4.8, 6 and 8 were outside this group.
+
+## Second reading and corrections (research lead, 2026-12-23, 02:05 EST)
+
+I read the code for W1 to W8 and for S1, S3 and S5 to S8 again at main 86b04d6225. The eight statements are wrong as stated and were corrected in the paper without adding or
+removing a line. Two proposals were changed:
+
+- W7: the oracle **has** been derived again from the reference (its note of 2026-12-18, step 5b). It is not frozen. The paper now says both.
+- W4: ramps past the end give a warning in CHART 1 and 2 only.
+
+Of the unclear ones, U1 to U4 were made precise; the paper now names five silent cases where it states the design rule. U5 waits for the gated run. U6 to U9 stay open.
+Batch Q (2545c2dbc6) does not change the four chart files, so the silent cases are there too. S1 is MG-4221 and S2 is MG-4222; S3, S5, S6, S7 and S8 went to
+engineering as a new finding.
