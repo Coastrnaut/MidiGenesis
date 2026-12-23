@@ -75,7 +75,9 @@ command, and compare the plan's length with the stated one.
 
 - "8 bars of intro", "a 4 bar fill" or "16 bars each": a number of bars for a part of the song is not the song's length (the word
   rule of the Clarifications).
-- A length outside 1 to 3600 seconds, or more than 2048 bars, is not used; the plan says why and keeps the default.
+- A length of 0, outside 1 to 3600 seconds, or more than 2048 bars is not read as a length: the plan is the one without a length and
+  its section rows say "default".
+- Sections given for the song (the studio's sections option) win over a stated number of bars; no length row in bars is shown then.
 - Two lengths in one text: the first one is used, as for the composer's own reading.
 - The length field of the brief, when set, wins over the text.
 
