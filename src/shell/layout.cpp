@@ -32,6 +32,8 @@ const std::vector<PanelInfo>& panelCatalog() {
         {"dockRegionLocks", "Region locks", PanelArea::Right, true},     // MG-443 panel, MG-596 hosted on Edit
         {"dockArrangementTemplates", "Arrangement templates", PanelArea::Right, true},  // MG-442, MG-596 on Arrange
         {"dockAgentOverlay", "AI work overlay", PanelArea::Bottom, true},               // MG-444, MG-596 on Arrange
+        {"dockBoundaryCadences", "Boundary cadences", PanelArea::Bottom, true},         // MG-3030 on Arrange
+        {"dockPunchJoins", "Punch joins", PanelArea::Right, true},                     // MG-3030 on Edit
     };
     return k;
 }
@@ -65,11 +67,12 @@ std::vector<std::string_view> defaultPanels(Workspace w, Level l) {
             return {"dockComposer", "dockJobs", "dockNotifications"};
         case Workspace::Edit:
             if (!pro) return {"dockTracks"};
-            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockRegionLocks"};
+            return {"dockTracks", "dockTrackManager", "dockChords", "dockSectionEdit", "dockInspector", "dockRegionLocks", "dockPunchJoins"};
         case Workspace::Arrange:
             if (!pro) return {"dockTracks", "instrumentPreviewDock"};
             return {"dockTracks", "dockTrackManager", "dockSectionEdit", "dockInspector", "dockArrangementTemplates", "dockHarmonyLane",
-                    "dockMotifLane", "dockEnergyCurve", "dockAlbum", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock", "dockAgentOverlay"};
+                    "dockMotifLane", "dockEnergyCurve", "dockAlbum", "instrumentPreviewDock", "instrumentBrowserDock", "trackMixerDock", "dockAgentOverlay",
+                    "dockBoundaryCadences"};  // MG-3030
         case Workspace::Analyze:  // the Review hub (MG-600) holds quality, evaluation, variations, compare and findings
             if (!pro) return {};
             return {"dockJobs", "dockNotifications"};

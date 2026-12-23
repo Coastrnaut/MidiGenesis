@@ -1759,6 +1759,10 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `monitorEvidence` | control | Experiment monitor window (`--monitor FOLDER`) | History | Both | Start the studio with --monitor and an experiment folder | 1 | MG-3635 (F26): evidence of a revision |
 | `actionShowAlbum` | action | View > Panels > Album (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-1414: shows, raises and focuses `dockAlbum` |
 | `dockAlbum` | dock | Studio 2.0 shell, bottom (Arrange, Professional level) | Arrange | Professional | View menu > Panels > Album; level switch | 2 | MG-1414 hosts `albumPanel` |
+| `actionShowBoundaryCadences` | action | View > Panels > Boundary cadences (Studio 2.0 shell) | Arrange | Both | View menu > Panels | 2 | MG-3030: shows, raises and focuses `dockBoundaryCadences` |
+| `dockBoundaryCadences` | dock | Studio 2.0 shell, bottom (Arrange, Professional level) | Arrange | Professional | View menu > Panels > Boundary cadences; level switch | 2 | MG-3030 hosts `boundaryCadencePanel`, tabbed with the Harmony lane |
+| `actionShowPunchJoins` | action | View > Panels > Punch joins (Studio 2.0 shell) | Edit | Both | View menu > Panels | 2 | MG-3030: shows, raises and focuses `dockPunchJoins` |
+| `dockPunchJoins` | dock | Studio 2.0 shell, right (Edit, Professional level) | Edit | Professional | View menu > Panels > Punch joins; level switch | 2 | MG-3030 hosts `punchJoinPanel`, tabbed with the Section inspector |
 | `albumPanel` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album panel over the studio album commands |
 | `albumTrackList` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 the album's tracks in order with key, tempo and whether each has music |
 | `albumTitle` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 album title for Create |
@@ -1778,11 +1782,11 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `albumCheck` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 checks the album (as `studio album check`); guards, not quality |
 | `albumExport` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 3 | MG-1414 exports the album bundle (as `studio album export`) |
 | `albumStatus` | control | Studio 2.0 shell, Album dock (MG-1414) | Arrange | Both | View menu > Panels > Album | 2 | MG-1414 result or refusal of the last album command |
-| `boundaryCadencePanel` | control | Not yet placed (boundary cadence panel, MG-1420) | Analyze | Both | Analyze workspace > Boundary cadences once the studio shell hosts it | 2 | MG-1420 section-end cadence labels (closing, open, unknown); not docked yet |
-| `boundaryCadenceList` | control | Not yet placed (boundary cadence panel, MG-1420) | Analyze | Both | Analyze workspace > Boundary cadences once the studio shell hosts it | 2 | MG-1420 section ends with their label; not docked yet |
-| `boundaryCadenceDetail` | control | Not yet placed (boundary cadence panel, MG-1420) | Analyze | Both | Analyze workspace > Boundary cadences once the studio shell hosts it | 2 | MG-1420 details of the selected boundary; not docked yet |
-| `punchJoinPanel` | control | Not yet placed (punch join panel, MG-1420) | Analyze | Both | Analyze workspace > Punch joins once the studio shell hosts it | 2 | MG-1420 pitches and leaps at both joins of the punch scope; not docked yet |
-| `punchJoinText` | control | Not yet placed (punch join panel, MG-1420) | Analyze | Both | Analyze workspace > Punch joins once the studio shell hosts it | 2 | MG-1420 the join report text; not docked yet |
+| `boundaryCadencePanel` | control | Studio 2.0 shell, Boundary cadences dock (MG-3030) | Arrange | Both | View menu > Panels > Boundary cadences | 2 | MG-1420 section-end cadence labels (closing, open, unknown); MG-3030 hosts it in `dockBoundaryCadences` |
+| `boundaryCadenceList` | control | Studio 2.0 shell, Boundary cadences dock (MG-3030) | Arrange | Both | View menu > Panels > Boundary cadences | 2 | MG-1420 section ends with their label |
+| `boundaryCadenceDetail` | control | Studio 2.0 shell, Boundary cadences dock (MG-3030) | Arrange | Both | View menu > Panels > Boundary cadences | 2 | MG-1420 details of the selected boundary |
+| `punchJoinPanel` | control | Studio 2.0 shell, Punch joins dock (MG-3030) | Edit | Both | View menu > Panels > Punch joins | 2 | MG-1420 pitches and leaps at both joins of the punch scope; MG-3030 hosts it in `dockPunchJoins` |
+| `punchJoinText` | control | Studio 2.0 shell, Punch joins dock (MG-3030) | Edit | Both | View menu > Panels > Punch joins | 2 | MG-1420 the join report text |
 | `albumLoopPanel` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 2 | MG-1596 autonomous album loop: runs offline, live view equals `studio auto album-status` |
 | `albumLoopBrief` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 3 | MG-1596 album brief file |
 | `albumLoopRun` | control | Studio 2.0 shell, Roles dock, tab Album loop (MG-1596) | Compose | Both | View > Roles > Album loop | 3 | MG-1596 runs the album loop offline; nothing is sent |

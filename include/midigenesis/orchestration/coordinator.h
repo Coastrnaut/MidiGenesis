@@ -213,6 +213,23 @@ struct SessionUsage {
     Json roleActivity() const;
 };
 
+// MG-3013: whether each role of the run order finished, and why not. reason: "" (finished), "step_budget" (skipped by
+// the step budget), "not_started" (its turn never came in a cancelled or failed session), "answer_cut_off" (its last
+// recorded outcome reports a truncated response). A role that proposed nothing or fell back offline finished.
+struct RoleCompletion {
+    std::string role;
+    bool finished = true;
+    std::string reason;
+};
+std::vector<RoleCompletion> roleCompletions(const std::vector<std::string>& roleOrder, const SessionUsage& usage,
+                                            const std::vector<RoleOutcome>& outcomes, SessionStatus status);
+// "All roles finished." or "Not finished: <role> (<reason in words>), ...."; "" for an empty list.
+std::string roleCompletionText(const std::vector<RoleCompletion>& roles);
+// The reason code in words ("skipped: the step budget ran out", "not started", "answer cut off").
+std::string roleCompletionReasonText(const std::string& reason);
+// A staged change's role cell: the role id, "person" for a milestone without a role, else "role not recorded".
+std::string roleCellText(const std::string& role, bool milestone);
+
 inline constexpr const char* kRoleDispatchSchema = "mg.role.dispatch/1";
 // MG-2172: the reasons a built-in role profile never ran in a session, in precedence order.
 inline constexpr const char* kRoleNeverRunReasons[] = {"dispatcher", "not_runnable", "not_in_session", "step_budget",

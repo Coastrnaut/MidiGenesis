@@ -4,6 +4,8 @@
 #include <utility>
 
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -16,6 +18,11 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "document.h"
+#include "editors.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/orchestration/coordinator.h"  // MG-3013: roleCellText
 
 namespace mg::gui {
 
@@ -87,10 +94,16 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     promote_ = new QPushButton(tr("Promote to a branch (Alt+O)"), this);
     promote_->setObjectName("approvalInboxPromote");
     promote_->setAccessibleName(tr("Put the selected recovered candidate on a new branch for review"));
+    edit_ = new QPushButton(tr("Edit candidate (Alt+I)"), this);  // MG-2468
+    edit_->setObjectName("approvalInboxEdit");
+    edit_->setAccessibleName(tr("Edit the selected candidate before you decide"));
+    discard_ = new QPushButton(tr("Discard edit (Alt+Y)"), this);
+    discard_->setObjectName("approvalInboxDiscard");
+    discard_->setAccessibleName(tr("Discard the selected edit; the role's candidate still waits"));
     refresh_ = new QPushButton(tr("Refresh (Alt+U)"), this);
     refresh_->setObjectName("approvalInboxRefresh");
     refresh_->setAccessibleName(tr("Read the waiting items again"));
-    for (auto* b : {approve_, reject_, compare_, replace_, promote_, refresh_}) buttons->addWidget(b);
+    for (auto* b : {approve_, reject_, compare_, replace_, edit_, discard_, promote_, refresh_}) buttons->addWidget(b);
     buttons->addStretch(1);
     root->addLayout(buttons);
     compareText_ = new QPlainTextEdit(this);
@@ -113,6 +126,8 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
                                                           {compare_, QKeySequence(Qt::ALT | Qt::Key_C)},
                                                           {replace_, QKeySequence(Qt::ALT | Qt::Key_P)},
                                                           {promote_, QKeySequence(Qt::ALT | Qt::Key_O)},
+                                                          {edit_, QKeySequence(Qt::ALT | Qt::Key_I)},
+                                                          {discard_, QKeySequence(Qt::ALT | Qt::Key_Y)},
                                                           {refresh_, QKeySequence(Qt::ALT | Qt::Key_U)}};
     for (const auto& [b, k] : keys) {
         auto* sc = new QShortcut(k, this);
@@ -125,6 +140,8 @@ ApprovalInboxPanel::ApprovalInboxPanel(ws::WorkspaceService& song, orch::Session
     connect(compare_, &QPushButton::clicked, this, [this] { compareSelected(); });
     connect(replace_, &QPushButton::clicked, this, [this] { previewReplacementSelected(); });
     connect(promote_, &QPushButton::clicked, this, [this] { promoteRecoveredSelected(); });
+    connect(edit_, &QPushButton::clicked, this, [this] { editSelected(); });
+    connect(discard_, &QPushButton::clicked, this, [this] { discardEditSelected(); });
     connect(recoveredList_, &QTreeWidget::currentItemChanged, this, [this] { updateButtons(); });
     connect(refresh_, &QPushButton::clicked, this, [this] {
         refusal_.clear();  // F4: the person acted
@@ -150,8 +167,10 @@ void ApprovalInboxPanel::refresh() {
     recovered_ = inbox.value().recovered;
     for (const auto& i : recovered_) {
         const QString source = (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model));
-        auto* row = new QTreeWidgetItem(recoveredList_, {q(i.taskKey), scopeOf(i), q(i.role), source, tr("recovered: not approved")});
-        row->setData(0, Qt::AccessibleTextRole, q(i.text()));
+        const QString roleCell = q(orch::roleCellText(i.role, false));
+        auto* row = new QTreeWidgetItem(recoveredList_, {q(i.taskKey), scopeOf(i), roleCell, source, tr("recovered: not approved")});
+        // MG-3013: a row without a recorded role says so in its spoken text too (the item text names a recorded role)
+        row->setData(0, Qt::AccessibleTextRole, q(i.text()) + (i.role.empty() ? tr(" Role: %1.").arg(roleCell) : QString()));
         row->setToolTip(0, q(i.text()));
     }
     for (const auto& i : items_) {
@@ -159,15 +178,17 @@ void ApprovalInboxPanel::refresh() {
                              ? (i.mock ? tr("scripted test result (mock)") : q(i.providerProfile)) + (i.model.empty() ? QString() : ", " + q(i.model))
                              : tr("person");
         QString state = i.stale ? tr("stale: the song changed") : tr("waiting");
+        if (!i.editedFrom.empty()) state += i.superseded ? tr(", your edit (superseded)") : tr(", your edit");  // MG-2468
+        if (i.analysisFailed) state += tr(", analysis not available");
         if (!i.replacedBy.empty()) state += tr(", replaced by %1").arg(q(i.replacedBy.substr(0, 12)));
         if (!i.replaces.empty()) state += tr(", replaces %1").arg(q(i.replaces.substr(0, 12)));
         if (i.kind == orch::InboxItemKind::Plan && i.lastPlanChoice)
             state += tr(" (last decision: %1)").arg(q(std::string(orch::decisionChoiceName(*i.lastPlanChoice))));
         auto* row = new QTreeWidgetItem(list_, {q(std::string(orch::durableSessionStageName(i.stage))),
                                                 q(std::string(orch::inboxItemKindName(i.kind))) + (i.taskKey.empty() ? QString() : " " + q(i.taskKey)),
-                                                scopeOf(i), q(i.role), source, state});
-        row->setData(0, Qt::AccessibleTextRole, q(i.text()));
-        for (int c = 1; c < 6; ++c) row->setData(c, Qt::AccessibleTextRole, q(i.text()));
+                                                scopeOf(i), q(orch::roleCellText(i.role, i.kind == orch::InboxItemKind::Milestone)), source, state});
+        const QString spoken = q(i.text()) + (i.role.empty() ? tr(" Role: %1.").arg(row->text(3)) : QString());  // MG-3013
+        for (int c = 0; c < 6; ++c) row->setData(c, Qt::AccessibleTextRole, spoken);
     }
     for (int c = 0; c < 6; ++c) list_->resizeColumnToContents(c);
     if (!items_.empty()) list_->setCurrentItem(list_->topLevelItem(0));
@@ -201,7 +222,10 @@ const orch::InboxItem* ApprovalInboxPanel::selected() const {
 
 void ApprovalInboxPanel::updateButtons() {
     const auto* i = selected();
-    approve_->setEnabled(i != nullptr);
+    approve_->setEnabled(i != nullptr && !i->analysisFailed && !i->superseded);  // MG-2468: never approved by default
+    const bool guidedPatch = i && i->kind == orch::InboxItemKind::Patch && i->mode == ws::SessionMode::Guided;
+    edit_->setEnabled(guidedPatch && !i->analysisFailed && !i->stale);
+    discard_->setEnabled(guidedPatch && !i->editedFrom.empty());
     reject_->setEnabled(i != nullptr);
     compare_->setEnabled(i && i->kind == orch::InboxItemKind::Patch);
     replace_->setEnabled(i && i->kind == orch::InboxItemKind::Patch && i->stale);
@@ -221,6 +245,11 @@ bool ApprovalInboxPanel::decide(orch::DecisionChoice choice) {
         return false;
     }
     const orch::InboxItem item = *i;
+    if (choice == orch::DecisionChoice::Approve && (item.analysisFailed || item.superseded)) {  // MG-2468
+        status_->setText(item.analysisFailed ? tr("Not approved: the candidate could not be analysed; you can reject it.")
+                                             : tr("Not approved: a newer edit of this candidate waits; decide that one."));
+        return false;
+    }
     // MG-4132 FR-007: an approval writes the song, so an edit made just before is stored first and judged with it
     if (choice != orch::DecisionChoice::Reject)
         if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
@@ -241,6 +270,97 @@ bool ApprovalInboxPanel::decide(orch::DecisionChoice choice) {
     refresh();
     status_->setText(tr("%1: %2. The decision is saved in the workspace. %3").arg(what, q(item.title()), status_->text()));
     emit decided(choice == orch::DecisionChoice::Approve);
+    return true;
+}
+
+bool ApprovalInboxPanel::editSelected() {
+    const auto* i = selected();
+    if (!i || !edit_->isEnabled()) {
+        status_->setText(tr("Select a waiting candidate of a guided session to edit it."));
+        return false;
+    }
+    auto loaded = orch::loadCandidate(*song_, i->candidate);
+    if (!loaded.ok()) {
+        status_->setText(tr("Not done: the candidate could not be read: %1.").arg(q(loaded.error().message)));
+        return false;
+    }
+    QDialog dialog(this);
+    dialog.setObjectName("approvalInboxEditDialog");
+    dialog.setWindowTitle(tr("Edit candidate"));
+    dialog.setAccessibleName(tr("Edit candidate"));
+    auto* doc = new StudioDocument(&dialog);  // a copy: the studio's open song is never changed here
+    doc->setObjectName("approvalInboxEditDocument");
+    doc->setComposition(loaded.value().envelope.score, tr("candidate"));
+    auto* lay = new QVBoxLayout(&dialog);
+    auto* note = new QLabel(tr("Change the notes of %1's candidate. Save keeps your edit beside the original; nothing changes "
+                               "in the song until you approve it.").arg(q(i->role)), &dialog);
+    note->setWordWrap(true);
+    lay->addWidget(note);
+    auto* roll = new PianoRollWidget(doc, &dialog);
+    roll->setObjectName("approvalInboxEditRoll");
+    roll->setAccessibleName(tr("Piano roll of the candidate copy"));
+    lay->addWidget(roll, 1);
+    auto* box = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, &dialog);
+    box->setObjectName("approvalInboxEditButtons");
+    lay->addWidget(box);
+    connect(box, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(box, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    exposeLabelTextTree(&dialog);
+    const int row = list_->indexOfTopLevelItem(list_->currentItem());
+    const bool save = dialog.exec() == QDialog::Accepted;
+    bool stored = false;
+    if (save) stored = editSelectedWith(doc->comp());
+    else status_->setText(tr("Edit cancelled; nothing was saved."));
+    if (!stored && row >= 0 && row < list_->topLevelItemCount()) list_->setCurrentItem(list_->topLevelItem(row));
+    list_->setFocus(Qt::OtherFocusReason);  // FR-012: focus returns to the inbox row
+    return stored;
+}
+
+bool ApprovalInboxPanel::editSelectedWith(const Composition& edited) {
+    const auto* i = selected();
+    if (!i || i->kind != orch::InboxItemKind::Patch || i->mode != ws::SessionMode::Guided) {
+        status_->setText(tr("Select a waiting candidate of a guided session to edit it."));
+        return false;
+    }
+    refusal_.clear();
+    const std::string original = i->candidate;
+    auto r = orch::storeEditedCandidate(*song_, ws::processIdGenerator(), orch::TaskActor::user(), original, edited, ws::utcNow());
+    if (!r.ok()) {
+        refusal_ = q(r.error().message);
+        refresh();
+        emit refused(tr("Edit not saved: %1.").arg(refusal_));
+        return false;
+    }
+    const std::string saved = r.value().recordHash;
+    refresh();
+    for (int k = 0; k < static_cast<int>(items_.size()); ++k)
+        if (items_[static_cast<std::size_t>(k)].candidate == saved) list_->setCurrentItem(list_->topLevelItem(k));
+    status_->setText(r.value().created ? tr("Your edit is saved beside the role's candidate; approve it to put it in the song. %1").arg(status_->text())
+                                       : tr("The edit changes nothing new; the candidate stays as it was. %1").arg(status_->text()));
+    return r.value().created;
+}
+
+bool ApprovalInboxPanel::discardEditSelected() {
+    const auto* i = selected();
+    if (!i || i->editedFrom.empty()) {
+        status_->setText(tr("Select one of your edits to discard it."));
+        return false;
+    }
+    auto loaded = orch::loadCandidate(*song_, i->candidate);
+    if (!loaded.ok()) {
+        status_->setText(tr("Not done: the edit could not be read: %1.").arg(q(loaded.error().message)));
+        return false;
+    }
+    auto r = orch::rejectCandidate(*song_, ws::processIdGenerator(),
+                                   orch::CandidateSelection{i->candidate, loaded.value().record.candidateHash}, "edit discarded",
+                                   ws::Actor::user(), ws::utcNow());
+    if (!r.ok()) {
+        refusal_ = q(r.error().message);
+        refresh();
+        return false;
+    }
+    refresh();
+    status_->setText(tr("Edit discarded; the role's candidate still waits for your decision. %1").arg(status_->text()));
     return true;
 }
 

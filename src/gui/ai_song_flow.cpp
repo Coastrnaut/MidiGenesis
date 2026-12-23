@@ -612,13 +612,17 @@ void AiSongFlow::composerUpdated() {
     // MG-614: how many proposals each role staged (0 included), so the person and research see which roles contributed.
     QStringList staged;
     QString notRun;  // MG-3517: the specialists that did not work on this song
+    QString roles;   // MG-3013: whether every role finished, as its own sentence (never folded into "finished")
     if (const orch::Coordinator* c = composer_->coordinator()) {
         for (const auto& [role, n] : c->stagedByRole()) staged << QStringLiteral("%1 %2").arg(qs(role)).arg(n);
         notRun = qs(orch::songSpecialistsText(orch::songSpecialists(c->roleOrder(), c->usage().skippedRoles, c->usage().startedRoles)));
+        roles = qs(orch::roleCompletionText(orch::roleCompletions(c->roleOrder(), c->usage(), c->roleOutcomes(), c->status())));
     }
+    const QString session = composer_->statusText();
     setStep(composer::AiFlowStep::Approve);
     setStatus(tr("Step 5 of 5: generation finished; %n change(s) wait for your decision in the Session tab. %1", "", open)
-                  .arg(composer_->statusText()) +
+                  .arg(session) +
+              (roles.isEmpty() || session.contains(roles) ? QString() : QLatin1Char(' ') + roles) +
               (staged.isEmpty() ? QString() : tr(" Staged per role: %1.").arg(staged.join(QStringLiteral(", ")))) +
               (notRun.isEmpty() ? QString() : QLatin1Char(' ') + notRun));
 }

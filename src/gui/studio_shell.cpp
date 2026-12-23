@@ -122,6 +122,8 @@
 #include <QFileInfo>
 #include "motif_lane_panel.h"
 #include "album_panel.h"  // MG-1414
+#include "boundary_cadence_panel.h"  // MG-3030
+#include "punch_join_panel.h"        // MG-3030
 #include "ab_audition_controller.h"
 #include "finding_audition_panel.h"  // MG-3794
 #include "section_edit_panel.h"
@@ -182,6 +184,16 @@ QAction* shellAction(QMenu* menu, const char* name, const QString& text) {
     return a;
 }
 // Named dock of the shell (`mg_repo_check ux-gui-inventory` reads the literal name argument).
+// MG-3030: whether a QMainWindow::saveState() names a dock (QDataStream writes object names as UTF-16, big endian).
+bool stateNamesDock(const QByteArray& state, const QString& name) {
+    QByteArray utf16;
+    for (QChar c : name) {
+        utf16.append(char(c.unicode() >> 8));
+        utf16.append(char(c.unicode() & 0xff));
+    }
+    return state.contains(utf16);
+}
+
 QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, const char* name, Qt::DockWidgetArea area) {
     auto* d = new QDockWidget(title, w);
     d->setObjectName(QString::fromLatin1(name));
@@ -987,6 +999,24 @@ void StudioShell::buildShellDocks() {
     });
     d = shellDock(w_, sectionEdit, tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
     if (chords) w_->splitDockWidget(chords, d, Qt::Vertical);
+    // MG-3030: the punch join view on the Edit page beside the Section inspector, over the shared selection: a range on
+    // one track is its scope; anything else shows the panel's no-range sentence. Read only.
+    {
+        QDockWidget* sectionDock = d;
+        auto* punch = new PunchJoinPanel(w_->document(), w_);
+        d = shellDock(w_, punch, tr("Punch joins"), "dockPunchJoins", Qt::RightDockWidgetArea);
+        w_->tabifyDockWidget(sectionDock, d);
+        sectionDock->raise();
+        QPointer<PunchJoinPanel> view(punch);
+        auto follow = [view](const tl::SharedSelection& s) {
+            if (!view) return;
+            const auto& r = s.range();
+            if (r && r->tracks.size() == 1 && r->end > r->begin) view->setScope(r->tracks.front(), r->begin, r->end);
+            else view->setScope(0, 0, 0);
+        };
+        (void)selection_.subscribe(follow);
+        follow(selection_);
+    }
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea),
@@ -998,6 +1028,15 @@ void StudioShell::buildShellDocks() {
                                return album;
                            }(), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
+    // MG-3030: the boundary cadence list on the Arrange page, tabbed beside the Harmony lane; choosing a boundary moves
+    // the song position to its bar (the panel's bars are 1-based, as goToBar's). Read only.
+    if (auto* harmony = w_->findChild<QDockWidget*>(QStringLiteral("dockHarmonyLane"))) {
+        auto* cadences = new BoundaryCadencePanel(w_->document(), w_);
+        QDockWidget* bd = shellDock(w_, cadences, tr("Boundary cadences"), "dockBoundaryCadences", Qt::BottomDockWidgetArea);
+        w_->tabifyDockWidget(harmony, bd);
+        harmony->raise();
+        connect(cadences, &BoundaryCadencePanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
+    }
     // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
     if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
         connect(motifs, &MotifLanePanel::occurrenceActivated, this, [this](quint64 track, qint64 begin, qint64 end) {
@@ -1069,7 +1108,8 @@ void StudioShell::buildShellDocks() {
     if (quality) w_->tabifyDockWidget(quality, d);
     // (Timeline comparison: its one instance lives in Review > History, created by the MG-600 hub.)
     for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector", "dockFindingAudition",
-                             "dockNotifications", "dockRoles", "dockRegionLocks", "dockArrangementTemplates", "dockAgentOverlay"})
+                             "dockNotifications", "dockRoles", "dockRegionLocks", "dockArrangementTemplates", "dockAgentOverlay",
+                             "dockBoundaryCadences", "dockPunchJoins"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -1596,6 +1636,11 @@ void StudioShell::applyLayout(bool force) {
     if (!saved.isEmpty()) {
         (void)w_->restoreState(saved, shell::kLayoutVersion);
         w_->dropRetiredDockTabBars();  // every tab group was rebuilt; the old strips must not stay on the page
+        // MG-3030 FR-007: a layout saved before these docks existed does not name them; Qt leaves such a dock as the
+        // defaults set it, so it is hidden here until the person shows it (the saved arrangement stays as it was).
+        for (const char* name : {"dockBoundaryCadences", "dockPunchJoins"})
+            if (auto* dock = w_->findChild<QDockWidget*>(QString::fromLatin1(name)); dock && !stateNamesDock(saved, dock->objectName()))
+                dock->hide();
     }
     // MG-399: the consolidated docks are never shown in this shell (a saved arrangement cannot bring them back).
     for (const auto& c : shell::consolidatedDocks())
@@ -1824,6 +1869,10 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
         connect(shellAction(panels, "actionShowAlbum", tr("Al&bum")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockAlbum")); });  // MG-1414
+        connect(shellAction(panels, "actionShowBoundaryCadences", tr("Boundary ca&dences")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockBoundaryCadences")); });  // MG-3030
+        connect(shellAction(panels, "actionShowPunchJoins", tr("P&unch joins")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockPunchJoins")); });  // MG-3030
         connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
         QAction* findingAction = shellAction(panels, "actionShowFindingAudition", tr("Finding &audition"));  // MG-3794

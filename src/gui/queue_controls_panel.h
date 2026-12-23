@@ -4,7 +4,7 @@
 // Move later (Ctrl+Down), Retry (Alt+R), Skip (Alt+K), Refresh (Alt+U); a check box to acknowledge that retrying an
 // uncertain task may send and charge its request again; an optional reason; a preview naming why a control is
 // unavailable (for skip: every unfinished task that needs the selected one). Every change is the person's and is
-// checked against the queue the panel showed; nothing is sent or started. Not docked yet.
+// checked against the queue the panel showed; nothing is sent or started. Shown in the Roles dock (Queue tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

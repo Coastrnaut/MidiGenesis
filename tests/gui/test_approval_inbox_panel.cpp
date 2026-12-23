@@ -4,6 +4,11 @@
 // remaining items are listed; compare shows the patch differences and stores nothing.
 #include "mg_test_main.h"
 #include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QTimer>
+#include <functional>
+#include <optional>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -13,6 +18,10 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "accessible_naming.h"
 #include "approval_inbox_panel.h"
+#include "document.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/orchestration/collaborative_mode.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/state.h"
 
@@ -25,6 +34,59 @@ using namespace mg::orch;
 
 namespace {
 std::size_t events(ws::WorkspaceStore& s) { return s.read().value()->events(100000).value().size(); }
+
+// MG-2468: a guided session whose task bass@s01 waits approval with one scripted mock candidate (pitch 43).
+struct GuidedWorld {
+    ws::MemoryWorkspaceStore store;
+    ws::IdGenerator ids;
+    std::optional<ws::WorkspaceService> song;
+    std::optional<ws::DocumentBridge> person;
+    std::optional<SessionService> sessions;
+    std::optional<GuidedMode> guided;
+    ws::SessionId sid;
+    StoredCandidate cand;
+    bool ok = false;
+    GuidedWorld() {
+        song.emplace(ws::WorkspaceService::create(store, "inbox edit", ids).take());
+        person.emplace(ws::DocumentBridge::attach(*song).take());
+        if (!person->edit(mgtest::modeSong(), "seed").ok()) return;
+        sessions.emplace(store, ids, mgtest::StepClock{});
+        guided.emplace(*song, *sessions, ids, mgtest::StepClock{});
+        sid = mgtest::createModeSession(*sessions, ws::SessionMode::Guided, "main").take();
+        if (!guided->decidePlan(sid, DecisionChoice::Approve, TaskActor::user(), "ok").ok()) return;
+        const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+            auto r = guided->transition(t, from, n, to, a, "check");
+            if (!r.ok()) return r.error();
+            return okStatus();
+        };
+        auto move = [&](const std::string& key, TaskState to, const TaskActor& a) { return mgtest::moveTask(*sessions, sid, key, to, a, gated).ok(); };
+        for (const char* k : {"form@song", "harmony@song", "motif@song"})
+            for (TaskState to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded})
+                if (!move(k, to, TaskActor::systemActor())) return;
+        if (!move("bass@s01", TaskState::Ready, TaskActor::systemActor()) || !move("bass@s01", TaskState::Running, TaskActor::agent("bass_specialist")))
+            return;
+        auto c = mgtest::produceCandidate(*song, *sessions, sid, "bass@s01", "main", 43);
+        if (!c.ok()) return;
+        cand = c.value();
+        ok = move("bass@s01", TaskState::WaitingApproval, TaskActor::agent("bass_specialist"));
+    }
+    TaskState bassState() { return sessions->load(sid).value().task("bass@s01")->state; }
+};
+
+// Runs `step` on the modal dialog as soon as it is shown (inside its exec loop).
+void onModal(const std::function<void(QDialog*)>& step, int tries = 200) {
+    QTimer::singleShot(10, [step, tries] {
+        auto* d = qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (d) step(d);
+        else if (tries > 0) onModal(step, tries - 1);
+    });
+}
+
+int rowOf(const ApprovalInboxPanel& p, const std::string& candidate) {
+    for (std::size_t k = 0; k < p.items().size(); ++k)
+        if (p.items()[k].candidate == candidate) return static_cast<int>(k);
+    return -1;
+}
 }  // namespace
 
 class TestApprovalInboxPanel : public QObject {
@@ -396,6 +458,226 @@ private slots:
         QVERIFY(panel.selectRow(0) && !panel.approveSelected());
         QVERIFY(panel.rejectSelected());
         QVERIFY(panel.lastRefusal().isEmpty() && panel.statusText().contains("Rejected"));
+    }
+
+    // MG-3013 (AC-1, backlog.cap_3013.ac01_inbox_role_cells): a staged change whose role was not recorded and a
+    // collaborative milestone both show a role cell, "role not recorded" and "person", in the row and its spoken text
+    // (planted: an empty role cell fails here).
+    // MG-2468 (AC-2, backlog.r8_195.ac02): in a guided session every candidate row shows its offline analysis after a
+    // refresh, without a click; a collaborative session's rows gain none; a damaged candidate's row says why and cannot be
+    // approved. Planted fault PF-2 (analysis only on request): the row carries no "Analysis:" line and this fails.
+    void autoAnalysis() {
+        GuidedWorld w;
+        QVERIFY(w.ok);
+        // A damaged candidate of the same task: its record names a patch blob that was never stored.
+        {
+            CandidateRecord bad = w.cand.record;
+            bad.patchHash = std::string(64, 'a');
+            bad.resultHash = std::string(64, 'b');
+            const std::string bytes = candidateRecordToJson(bad).dump();
+            Json payload = Json::object();
+            payload["schema"] = Json(kCandidateEventSchema);
+            payload["record"] = Json(ws::contentHash(ws::BlobKind::Candidate, bytes));
+            payload["candidateRevision"] = Json(bad.candidateRevision.str());
+            payload["resultHash"] = Json(bad.resultHash);
+            auto tx = w.store.write().take();
+            QVERIFY(tx->writeBlobs().put(ws::BlobKind::Candidate, bytes).ok());
+            QVERIFY(tx->appendEvent(ws::EventRecord{w.ids.next<ws::IdKind::Event>().take(), kCandidateStoredEvent, bad.task.str(), payload.dump(),
+                                                    ws::UtcTime{1700000200000}}).ok());
+            QVERIFY(tx->commit().ok());
+        }
+        const std::size_t before = events(w.store);
+        ApprovalInboxPanel panel(*w.song, *w.sessions);
+        QCOMPARE(panel.itemCount(), 2);
+        bool good = false, damaged = false;
+        for (int r = 0; r < panel.itemCount(); ++r) {
+            const QString text = panel.rowTexts()[r];
+            if (panel.items()[static_cast<std::size_t>(r)].candidate == w.cand.recordHash) {
+                good = true;
+                QVERIFY2(text.contains("Analysis: 1 added, 0 removed, 0 changed; tracks Bass; locks ok;"), qPrintable(text));
+                QVERIFY2(text.contains("symbolic measures:") || text.contains("measures not available"), qPrintable(text));
+                QVERIFY(panel.selectRow(r));
+                QVERIFY(panel.findChild<QPushButton*>("approvalInboxApprove")->isEnabled());
+            } else {
+                damaged = true;
+                QVERIFY2(text.contains("Analysis not available"), qPrintable(text));
+                QVERIFY(panel.selectRow(r));
+                QVERIFY(!panel.findChild<QPushButton*>("approvalInboxApprove")->isEnabled());
+                QVERIFY(panel.findChild<QPushButton*>("approvalInboxReject")->isEnabled());
+                QVERIFY(!panel.approveSelected());
+            }
+        }
+        QVERIFY(good && damaged);
+        panel.refresh();
+        QCOMPARE(events(w.store), before);  // showing the analysis stores nothing
+        QVERIFY(w.store.read().take()->attemptsForSession(w.sid).take().empty());  // no provider work
+
+        // A collaborative session: its candidate row gets no analysis line from this feature.
+        ws::MemoryWorkspaceStore store2;
+        ws::IdGenerator ids2;
+        auto song2 = ws::WorkspaceService::create(store2, "collab", ids2).take();
+        auto person2 = ws::DocumentBridge::attach(song2).take();
+        QVERIFY(person2.edit(mgtest::modeSong(), "seed").ok());
+        QVERIFY(song2.createBranch("draft-1", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        SessionService sessions2(store2, ids2, mgtest::StepClock{});
+        const auto sid2 = mgtest::createModeSession(sessions2, ws::SessionMode::Collaborative, "draft-1").take();
+        for (TaskState to : {TaskState::Ready, TaskState::Running}) QVERIFY(mgtest::moveTask(sessions2, sid2, "bass@s01", to, TaskActor::systemActor()).ok());
+        QVERIFY(mgtest::produceCandidate(song2, sessions2, sid2, "bass@s01", "draft-1", 43).ok());
+        QVERIFY(mgtest::moveTask(sessions2, sid2, "bass@s01", TaskState::WaitingApproval, TaskActor::agent("bass_specialist")).ok());
+        ApprovalInboxPanel collab(song2, sessions2);
+        bool patchRow = false;
+        for (int r = 0; r < collab.itemCount(); ++r) {
+            if (collab.items()[static_cast<std::size_t>(r)].kind != InboxItemKind::Patch) continue;
+            patchRow = true;
+            QVERIFY2(!collab.rowTexts()[r].contains("Analysis"), qPrintable(collab.rowTexts()[r]));
+        }
+        QVERIFY(patchRow);
+    }
+
+    // MG-2468 (AC-1 studio half, gui.approval_inbox.edit_candidate): Alt+I opens the edit dialog on a copy, Escape
+    // cancels and returns focus to the list, Save stores the edit beside the role's candidate, Alt+Y discards it, and
+    // Alt+A approves an edit into the song. Offline; no provider work.
+    void editCandidate() {
+        GuidedWorld w;
+        QVERIFY(w.ok);
+        const std::string mainBefore = w.song->snapshot("main").value().token.str();
+        ApprovalInboxPanel panel(*w.song, *w.sessions);
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        auto* list = panel.findChild<QTreeWidget*>("approvalInboxList");
+        QCOMPARE(panel.itemCount(), 1);
+        QVERIFY(panel.selectRow(0));
+        auto pressInList = [&](Qt::Key k) {
+            list->setFocus();
+            QTest::keyClick(list, k, Qt::AltModifier);
+        };
+        auto editTo = [](int pitch) {
+            return [pitch](QDialog* d) {
+                auto* doc = d->findChild<StudioDocument*>("approvalInboxEditDocument");
+                if (doc) {
+                    Composition c = doc->comp();
+                    for (auto& n : c.tracks[0].notes)
+                        if (n.start % mgtest::kModeBar != 0) n.pitch = pitch;
+                    doc->setComposition(c, "edit");
+                }
+                auto* box = d->findChild<QDialogButtonBox*>("approvalInboxEditButtons");
+                if (box) box->button(QDialogButtonBox::Save)->click();
+                else d->reject();
+            };
+        };
+
+        // Escape: nothing stored, focus back on the list.
+        bool sawDialog = false;
+        onModal([&](QDialog* d) {
+            sawDialog = d->objectName() == "approvalInboxEditDialog" && d->accessibleName() == "Edit candidate";
+            QTest::keyClick(d, Qt::Key_Escape);
+        });
+        pressInList(Qt::Key_I);
+        QVERIFY(sawDialog);
+        QCOMPARE(panel.itemCount(), 1);
+        QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
+        QVERIFY(panel.statusText().contains("nothing was saved"));
+
+        // Save: the edit waits beside the original and is selected.
+        onModal(editTo(45));
+        pressInList(Qt::Key_I);
+        QCOMPARE(panel.itemCount(), 2);
+        QVERIFY2(panel.statusText().contains("Your edit is saved"), qPrintable(panel.statusText()));
+        const auto* sel = &panel.items()[static_cast<std::size_t>(list->indexOfTopLevelItem(list->currentItem()))];
+        QVERIFY(sel->editedFrom == w.cand.recordHash);
+        QVERIFY2(panel.rowTexts()[list->indexOfTopLevelItem(list->currentItem())].contains("Edited by you from bass_specialist's candidate"),
+                 qPrintable(panel.rowTexts().join(" | ")));
+        QCOMPARE(w.song->snapshot("main").value().token.str(), mainBefore);
+        QCOMPARE(QApplication::focusWidget(), static_cast<QWidget*>(list));
+
+        // Alt+Y: the edit is discarded; the role's candidate still waits.
+        pressInList(Qt::Key_Y);
+        QCOMPARE(panel.itemCount(), 1);
+        QCOMPARE(panel.items().front().candidate, w.cand.recordHash);
+        QCOMPARE(w.bassState(), TaskState::WaitingApproval);
+        QCOMPARE(w.song->snapshot("main").value().token.str(), mainBefore);
+
+        // A new edit, approved with Alt+A: the song gains exactly the edit.
+        QVERIFY(panel.selectRow(0));
+        onModal(editTo(47));
+        pressInList(Qt::Key_I);
+        QCOMPARE(panel.itemCount(), 2);
+        const std::string edit = panel.items()[static_cast<std::size_t>(list->indexOfTopLevelItem(list->currentItem()))].candidate;
+        auto loaded = loadCandidate(*w.song, edit);
+        QVERIFY(loaded.ok() && loaded.value().record.editedFrom);
+        QVERIFY(panel.selectRow(rowOf(panel, edit)));
+        pressInList(Qt::Key_A);
+        QVERIFY2(panel.statusText().contains("Approved"), qPrintable(panel.statusText()));
+        QCOMPARE(w.song->snapshot("main").value().revision.envelopeHash, loaded.value().record.candidateHash);
+        QCOMPARE(w.bassState(), TaskState::Succeeded);
+        QVERIFY(w.store.read().take()->attemptsForSession(w.sid).take().empty());
+    }
+
+    void emptyRoleCell() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        QVERIFY(song.createBranch("collab-draft", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        GuidedMode guided(song, sessions, ids, mgtest::StepClock{});
+        CollaborativeMode collab(song, sessions, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        const auto cid = mgtest::createModeSession(sessions, ws::SessionMode::Collaborative, "collab-draft").take();
+        ApprovalInboxPanel panel(song, sessions);
+        QCOMPARE(panel.itemCount(), 2);
+        QVERIFY(panel.selectRow(0) && panel.approveSelected());  // both plans, as the person would
+        QVERIFY(panel.selectRow(0) && panel.approveSelected());
+        QCOMPARE(panel.itemCount(), 0);
+        const mgtest::Mover gated = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+            auto r = guided.transition(t, from, n, to, a, "check");
+            if (!r.ok()) return r.error();
+            return okStatus();
+        };
+        const mgtest::Mover cg = [&](const ws::TaskId& t, TaskState from, std::uint32_t n, TaskState to, const TaskActor& a) -> Status {
+            auto r = collab.transition(t, from, n, to, a, "check");
+            if (!r.ok()) return r.error();
+            return okStatus();
+        };
+        for (const char* k : {"form@song", "harmony@song", "motif@song"})
+            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded})
+                QVERIFY(mgtest::moveTask(sessions, sid, k, to, TaskActor::systemActor(), gated).ok());
+        QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::Ready, TaskActor::systemActor(), gated).ok());
+        QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::Running, TaskActor::systemActor(), gated).ok());
+        const std::string none;  // planted: the candidate's provenance records no role
+        QVERIFY(mgtest::produceCandidateAs(song, sessions, sid, "bass@s01", "main", 43, &none).ok());
+        QVERIFY(mgtest::moveTask(sessions, sid, "bass@s01", TaskState::WaitingApproval, TaskActor::agent("bass_specialist"), gated).ok());
+        std::vector<Milestone> ms = {{"Foundation", {"form@song", "harmony@song", "motif@song"}}, {"Rest", {}}};
+        for (const auto& t : sessions.load(cid).take().tasks)
+            if (t.key != "form@song" && t.key != "harmony@song" && t.key != "motif@song") ms[1].tasks.push_back(t.key);
+        QVERIFY(collab.defineMilestones(cid, ms, TaskActor::user()).ok());
+        for (const char* k : {"form@song", "harmony@song", "motif@song"})
+            for (auto to : {TaskState::Ready, TaskState::Running, TaskState::Succeeded})
+                QVERIFY(mgtest::moveTask(sessions, cid, k, to, TaskActor::systemActor(), cg).ok());
+        panel.findChild<QPushButton*>("approvalInboxRefresh")->click();
+        QCOMPARE(panel.itemCount(), 2);
+        auto* list = panel.findChild<QTreeWidget*>("approvalInboxList");
+        QStringList cells;
+        bool patch = false, milestone = false;
+        for (int r = 0; r < list->topLevelItemCount(); ++r) {
+            const auto* row = list->topLevelItem(r);
+            cells << row->text(1) + " = " + row->text(3);
+            QVERIFY2(!row->text(3).isEmpty(), qPrintable(cells.join(" | ")));  // never a blank role cell
+            const QString spoken = row->data(3, Qt::AccessibleTextRole).toString();
+            if (row->text(1).startsWith("patch")) {
+                patch = true;
+                QCOMPARE(row->text(3), QString("role not recorded"));
+                QVERIFY2(spoken.contains("Role: role not recorded."), qPrintable(spoken));
+            } else if (row->text(1).startsWith("milestone")) {
+                milestone = true;
+                QCOMPARE(row->text(3), QString("person"));
+                QVERIFY2(spoken.contains("Role: person."), qPrintable(spoken));
+            }
+        }
+        QVERIFY2(patch && milestone, qPrintable(cells.join(" | ")));
     }
 };
 

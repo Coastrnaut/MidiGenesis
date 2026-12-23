@@ -3,7 +3,7 @@
 // (more, less or a target band, with weights), their own recorded choices (with a weight) and variety - and how to
 // place candidates with unknown values. Rank shows each position with the numbers that placed it, unknown criteria
 // named, the known share of weight and the inputs fingerprint. The ranking approves nothing: there is no approve or
-// promote control here, and nothing is written. Not docked yet.
+// promote control here, and nothing is written. Shown in the Compare candidates dock (Ranking tab).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

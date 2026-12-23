@@ -79,6 +79,40 @@ int checkRoundTripAndRefusals() {
     return 0;
 }
 
+// MG-3013 FR-005/FR-006: an unfinished role's reason round-trips; a task without one loads with no reason; a record of
+// a fully finished session keeps its bytes (PF-5). No program of the base build (fb5dd0b012) writes an
+// mg.composer.session/1 record (only the studio's composer session does, through a person's run), so no base literal can
+// be taken from it, and none is taken from this build's own output. The bytes are held instead by what the base
+// serializer wrote for a task: exactly "role" and "status", in that order, so a finished task here must serialize to
+// the same two keys and nothing else.
+
+int checkTaskReasons() {
+    SessionRecord fin;
+    fin.origin = "plan";
+    fin.genre = "pop";
+    fin.status = "completed";
+    fin.providerMode = "offline";
+    fin.tasks = {{"form_architect", "done"}, {"bass_specialist", "done"}};
+    const std::string finished = sessionRecordToJson(fin).dump();
+    CHECK(finished.find("reason") == std::string::npos);
+    CHECK(finished.find(R"("tasks":[{"role":"form_architect","status":"done"},{"role":"bass_specialist","status":"done"}])") !=
+          std::string::npos);
+    SessionRecord r = fin;
+    r.tasks.push_back({"drum_specialist", "skipped", "step_budget"});
+    auto back = sessionRecordFromJson(sessionRecordToJson(r));
+    CHECK(back.ok());
+    CHECK(back->tasks.size() == 3 && back->tasks[2].status == "skipped" && back->tasks[2].reason == "step_budget");
+    CHECK(back->tasks[0].reason.empty());
+    auto old = parseSessionRecord(R"({"schema":"mg.composer.session/1","origin":"plan","tasks":[{"role":"bass_specialist","status":"done"}]})");
+    CHECK(old.ok() && old->tasks.size() == 1 && old->tasks[0].reason.empty());
+    mg::Json longReason = sessionRecordToJson(r);
+    mg::JsonArray t = longReason["tasks"].asArray();
+    t[2]["reason"] = mg::Json(std::string(33, 'x'));
+    longReason["tasks"] = mg::Json(std::move(t));
+    CHECK(CODE(sessionRecordFromJson(longReason), "ws.session.field"));
+    return 0;
+}
+
 int checkInterrupted() {
     SessionRecord r = sample();
     r.status = "running";
@@ -128,6 +162,7 @@ MG_TEST_MAIN(workspace_session_record_core_check) {
     int fails = 0;
     fails += checkRoundTripAndRefusals();
     fails += checkInterrupted();
+    fails += checkTaskReasons();
     fails += checkPendingResult();
     if (fails) {
         std::fprintf(stderr, "workspace_session_record_check: %d group(s) failed\n", fails);

@@ -1119,11 +1119,42 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-3030 (CAP gui-studio, AC-1): Boundary cadences and Punch joins are studio docks on their pages, reached by
+    # keyboard, the Panels tab and the palette; an old layout keeps them hidden; a studio without one fails (offscreen).
+    add_test(NAME backlog.cap_3030.ac01_two_panels_docked COMMAND mg_studio_tests test_studio_docks_mg3030)
+    set_tests_properties(backlog.cap_3030.ac01_two_panels_docked PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3013 (CAP provenance-audit, AC-1): role cells in the three proposal views and the roles line apart from the song
+    # line, in the composer session and the AI song flow (offscreen, offline or scripted mock only).
+    foreach(_mg3013 IN ITEMS "backlog.cap_3013.ac01_role_cells|test_composer_session|roleCells"
+                             "backlog.cap_3013.ac01_inbox_role_cells|test_approval_inbox_panel|emptyRoleCell"
+                             "backlog.cap_3013.ac01_detail_role|test_proposal_detail_panel|emptyRole"
+                             "backlog.cap_3013.ac01_roles_line|test_composer_session|rolesLine"
+                             "backlog.cap_3013.ac01_flow_roles_line|test_ai_song_flow|journey"
+                             "backlog.cap_3013.ac01_cut_off|test_composer_session|cutOffRole")
+        string(REPLACE "|" ";" _mg3013 "${_mg3013}")
+        list(GET _mg3013 0 _n)
+        list(GET _mg3013 1 _t)
+        list(GET _mg3013 2 _s)
+        add_test(NAME ${_n} COMMAND mg_studio_tests ${_t} ${_s})
+        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1454 (CAP-0133 part 4): a stale disjoint candidate gets a replacement preview, an overlapping or locked one is
     # refused with the reason, the original stays in the inbox as stale (offscreen).
     add_test(NAME gui.approval_inbox.replacement_preview COMMAND mg_studio_tests test_approval_inbox_panel replacementPreview)
     set_tests_properties(gui.approval_inbox.replacement_preview PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2468 (guided mode: edit before accepting, analysis without a click; offscreen, offline).
+    foreach(_mg2468 IN ITEMS "backlog.r8_195.ac02|autoAnalysis" "gui.approval_inbox.auto_analysis|autoAnalysis"
+                             "gui.approval_inbox.edit_candidate|editCandidate")
+        string(REPLACE "|" ";" _mg2468 "${_mg2468}")
+        list(GET _mg2468 0 _n)
+        list(GET _mg2468 1 _s)
+        add_test(NAME ${_n} COMMAND mg_studio_tests test_approval_inbox_panel ${_s})
+        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1819: the Keyboard shortcuts dialog lists the piano roll's K, J and Ctrl+Shift+D (offscreen).
     # MG-1434: an armed track finds its same-named MIDI input again after a replug, with the measured input latency (MOCK).
     add_test(NAME gui.midi_input.reconnect_same_name COMMAND mg_studio_tests test_midi_input_reconnect)

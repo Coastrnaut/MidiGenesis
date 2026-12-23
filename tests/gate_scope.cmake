@@ -93,7 +93,7 @@ set(MG_GATE_GOVERNANCE
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     network_census network_census_plant_file network_census_plant_policy
-    offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
+    offline_probe_negative offline_probe_selftest oracle_independence owner_scripts panels_docked panels_docked_selftest
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
     portable_math_calls_selftest provider_privacy provider_privacy_negative send_rights_routes send_rights_routes_selftest qt_forward_decl
     qt_forward_decl_negative qt_free_core qt_free_core_selftest qt_tests_headless quality_gate

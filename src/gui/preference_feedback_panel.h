@@ -3,7 +3,7 @@
 // preference) with an optional reason, sees their recorded choices and a summary (counts and the local estimate with
 // its provisional label - their stated preference, not quality), and can reset the task's choices after a confirmation
 // that names what stays (every candidate and the music) and that earlier choices remain in the song's history.
-// Choices stay on this computer. Not docked yet.
+// Choices stay on this computer. Shown in the Compare candidates dock (Preferences tab).
 #include <functional>
 
 #include <QString>

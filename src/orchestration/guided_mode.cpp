@@ -87,6 +87,7 @@ Json modeDecisionToJson(const ModeDecision& d) {
     j["planDigest"] = Json(d.planDigest);
     if (d.task) j["task"] = Json(d.task->str());
     if (!d.candidate.empty()) j["candidate"] = Json(d.candidate);
+    if (!d.editedFrom.empty()) j["edited_from"] = Json(d.editedFrom);  // MG-2468: only on a decision about an edit
     if (!d.milestone.empty()) j["milestone"] = Json(d.milestone);
     j["baseRevision"] = Json(d.baseRevision.str());
     if (d.resultRevision) j["resultRevision"] = Json(d.resultRevision->str());
@@ -118,6 +119,10 @@ Result<ModeDecision> modeDecisionFromJson(const Json& j, const ws::EventId& even
         d.task = t.value();
     }
     if (j.contains("candidate")) d.candidate = j["candidate"].asString();
+    if (j.contains("edited_from")) {  // MG-2468
+        if (!j["edited_from"].isString() || j["edited_from"].asString().empty()) return bad("edited_from");
+        d.editedFrom = j["edited_from"].asString();
+    }
     if (j.contains("milestone")) d.milestone = j["milestone"].asString();
     if (j.contains("resultRevision")) {
         auto r = ws::RevisionId::parse(j["resultRevision"].asString());
@@ -234,6 +239,7 @@ Result<ModeDecision> decideCandidate(ws::WorkspaceService& song, SessionService&
     d.planDigest = digest;
     d.task = rec.task;
     d.candidate = std::string(candidateRecordHash);
+    if (rec.editedFrom) d.editedFrom = *rec.editedFrom;  // MG-2468: the decision names the role's original as well
     d.baseRevision = rec.baseRevision;
 
     TaskState to = TaskState::Failed;

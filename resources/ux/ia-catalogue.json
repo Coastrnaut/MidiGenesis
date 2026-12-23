@@ -1120,6 +1120,70 @@
    "reachable_today": true
   },
   {
+   "id": "dock:dockBoundaryCadences",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Boundary cadences",
+   "purpose": "Every section end of the song with its cadence (closing, open or unknown) and key.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "arrange",
+   "primary": false,
+   "current": "Shown on the Arrange page (professional level) (MG-3030)",
+   "home": {
+    "type": "contextual",
+    "target": "arrange/lanes"
+   },
+   "panels_group": "arrange_sound",
+   "routes": [
+    "View > Panels > Boundary cadences"
+   ],
+   "keys": "Ctrl+3, then F6",
+   "help": "See how each section ends; choose one to move the song position to its bar. The song is not changed.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowBoundaryCadences"
+   ],
+   "reachable_today": true
+  },
+  {
+   "id": "dock:dockPunchJoins",
+   "kind": "dock",
+   "shells": [
+    "studio2"
+   ],
+   "name": "Punch joins",
+   "purpose": "The pitches and leaps at the in and out joins of a range on one track.",
+   "users": [
+    "composer",
+    "producer"
+   ],
+   "frequency": "rare",
+   "task": "edit",
+   "primary": false,
+   "current": "Shown on the Edit page (professional level) (MG-3030)",
+   "home": {
+    "type": "contextual",
+    "target": "edit/right"
+   },
+   "panels_group": "edit",
+   "routes": [
+    "View > Panels > Punch joins"
+   ],
+   "keys": "Ctrl+2, then F6",
+   "help": "Select a range on one track to see how it joins the notes before and after it. The song is not changed.",
+   "moved_by": "MG-596",
+   "covers": [
+    "action:actionShowPunchJoins"
+   ],
+   "reachable_today": true
+  },
+  {
    "id": "dock:dockInspector",
    "kind": "dock",
    "shells": [

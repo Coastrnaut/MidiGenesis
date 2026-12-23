@@ -3,7 +3,7 @@
 // assignment, region and tracks, provider profile and recorded model (mock and unrecorded models labelled), status with
 // symbol and word, budget (allowed calls, attempts, reservation, reported usage, unknown usage) and last stored result.
 // A role filter shows one role's cards (the MG-467 catalog selection can set it). Reads on open, session change, song
-// change and Refresh; never writes, starts or sends anything. Not docked yet (shell integration seam, as MG-444/467).
+// change and Refresh; never writes, starts or sends anything. Shown in the Roles dock (Task cards tab).
 #include <QString>
 #include <QWidget>
 #include <functional>

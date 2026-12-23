@@ -580,6 +580,45 @@ Json roleOutcomeToJson(const RoleOutcome& o) {
     return j;
 }
 
+std::vector<RoleCompletion> roleCompletions(const std::vector<std::string>& roleOrder, const SessionUsage& usage,
+                                            const std::vector<RoleOutcome>& outcomes, SessionStatus status) {
+    auto has = [](const std::vector<std::string>& v, const std::string& r) { return std::find(v.begin(), v.end(), r) != v.end(); };
+    const bool ended = status == SessionStatus::Cancelled || status == SessionStatus::Failed;
+    std::vector<RoleCompletion> out;
+    for (const auto& role : roleOrder) {
+        RoleCompletion c{role, true, {}};
+        const RoleOutcome* last = nullptr;  // the final recorded outcome decides: a later full answer replaces a cut one
+        for (const auto& o : outcomes)
+            if (o.role == role) last = &o;
+        if (has(usage.skippedRoles, role)) c.reason = "step_budget";
+        else if (ended && !has(usage.startedRoles, role)) c.reason = "not_started";
+        else if (last && last->truncatedResponses > 0) c.reason = "answer_cut_off";
+        c.finished = c.reason.empty();
+        out.push_back(std::move(c));
+    }
+    return out;
+}
+
+std::string roleCompletionReasonText(const std::string& reason) {
+    if (reason == "step_budget") return "skipped: the step budget ran out";
+    if (reason == "not_started") return "not started";
+    if (reason == "answer_cut_off") return "answer cut off";
+    return reason;
+}
+
+std::string roleCompletionText(const std::vector<RoleCompletion>& roles) {
+    if (roles.empty()) return {};
+    std::string list;
+    for (const auto& r : roles)
+        if (!r.finished) list += (list.empty() ? "" : ", ") + r.role + " (" + roleCompletionReasonText(r.reason) + ")";
+    return list.empty() ? "All roles finished." : "Not finished: " + list + ".";
+}
+
+std::string roleCellText(const std::string& role, bool milestone) {
+    if (!role.empty()) return role;
+    return milestone ? "person" : "role not recorded";
+}
+
 void Coordinator::account(const std::string& role, SessionStage stage, const std::vector<Provenance>& provs) {
     int calls = 0;
     std::int64_t out = 0;

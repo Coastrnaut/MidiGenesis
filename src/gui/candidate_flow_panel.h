@@ -3,7 +3,7 @@
 // variants, tool results, autonomy steps) with its id, source, tool, scope and state in words. Apply first shows what the
 // candidate changes (added and removed notes per track) and applies only when the person confirms; Discard drops an open
 // candidate; Undo restores the version before an approved one. Every write is the person's (ws::Actor::user()); the panel
-// never contacts a provider. Not docked yet.
+// never contacts a provider. Shown in the composer tabs (Kept candidates).
 #include <QPointer>
 #include <QString>
 #include <QWidget>

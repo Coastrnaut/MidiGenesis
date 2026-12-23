@@ -140,6 +140,23 @@ main-window shortcuts.
 | Alt+X | Candidate decisions: Export | Candidate decisions |
 | Alt+U | Candidate decisions: Refresh | Candidate decisions |
 
+## Approval inbox (MG-454, MG-2468)
+
+Keys of the approval inbox (the composer's Approvals tab and the review hub). They act only inside the inbox and are not
+main-window shortcuts; none is Alt plus a menu-bar access key. MG-2468 adds Edit candidate (Alt+I, a guided session's
+waiting candidate opens in the "Edit candidate" dialog; Escape cancels and returns to the list) and Discard edit (Alt+Y).
+
+| Key | Command | Window |
+| --- | --- | --- |
+| Alt+A | Approval inbox: Approve | Approval inbox |
+| Alt+R | Approval inbox: Reject | Approval inbox |
+| Alt+C | Approval inbox: Compare | Approval inbox |
+| Alt+P | Approval inbox: Preview replacement | Approval inbox |
+| Alt+I | Approval inbox: Edit candidate | Approval inbox |
+| Alt+Y | Approval inbox: Discard edit | Approval inbox |
+| Alt+O | Approval inbox: Promote to a branch | Approval inbox |
+| Alt+U | Approval inbox: Refresh | Approval inbox |
+
 ## Compare dock (MG-497..506, Studio 2.0)
 
 View > Compare candidates (Alt+V, C) opens the Compare dock (follow-up of MG-511 after the MG-552..557 journeys). Its
@@ -320,6 +337,8 @@ and the header To start button.
 | `actionShowMotifLane` | View > Panels > Motif lane | window | none | Alt+V, P, O |
 | `actionShowEnergyCurve` | View > Panels > Energy curve | window | none | Alt+V, P, Y |
 | `actionShowAlbum` | View > Panels > Album | window | none | Alt+V, P, B |
+| `actionShowBoundaryCadences` | View > Panels > Boundary cadences | window | none | Alt+V, P, D |
+| `actionShowPunchJoins` | View > Panels > Punch joins | window | none | Alt+V, P, U |
 | `actionShowInspector` | View > Panels > Context inspector | window | none | Alt+V, P, X |
 | `actionShowFindingAudition` | View > Panels > Finding audition | window | Ctrl+Alt+F | Ctrl+Alt+F or Alt+V, P, A |
 | `actionShowNotifications` | View > Panels > Notifications | window | none | Alt+V, P, F |
