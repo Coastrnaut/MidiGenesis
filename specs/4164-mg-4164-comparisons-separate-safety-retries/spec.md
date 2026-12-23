@@ -138,7 +138,7 @@ saying so, one that mixes it and says so.
 - A cell refused by Claude's safety check (`cli.safety_stop`, no answer) is a refusal as today and not in the group.
 - A cell that is not run, an attempt that failed before any answer, and a refusal are never read for a stream and never
   `safety_stop_unknown`.
-- Cells of the API route are decided by their record only: they have no Claude Code stream and are never `unknown`.
+- Cells of the API route are decided by their record only: they have no Claude Code stream and are never `safety_stop_unknown`.
 - A cells list with no line of either group gives today's summary bytes.
 - A cells list whose only lines are in the group gives counts without the group of zero, never a division or a missing field.
 - A group mark with any other value in a cells list or a cell record is refused with the existing incomplete-line or field
