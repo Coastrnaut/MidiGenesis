@@ -95,6 +95,40 @@ private slots:
         QCOMPARE(r.unknownEvents, 1);
     }
 
+    // MG-4369: Claude Code's own repeats are counted by error and status in the stream record ("api_retries"); a stream
+    // without such a line says 0, so 0 means "measured, none". They are no unknown events any more.
+    void apiRetriesAreCounted() {
+        const CliStreamRecord two = parseFixture("api_retry_two.jsonl");
+        QVERIFY2(two.response.ok, two.response.failure.code.c_str());
+        const Json j = streamRecordJson(two);
+        QVERIFY2(j["api_retries"].isObject(), j.dump().c_str());
+        QCOMPARE(j["api_retries"]["count"].asInt(-1), std::int64_t(2));
+        const Json& lines = j["api_retries"]["lines"];
+        QVERIFY(lines.isArray() && lines.asArray().size() == 2);
+        QCOMPARE(QString::fromStdString(lines.asArray()[0]["error"].asString()), QString("unknown"));
+        QVERIFY(lines.asArray()[0]["status"].isNull());
+        QCOMPARE(QString::fromStdString(lines.asArray()[1]["error"].asString()), QString("rate_limit"));
+        QCOMPARE(lines.asArray()[1]["status"].asInt(), std::int64_t(429));
+        QCOMPARE(two.unknownEvents, 0);
+        const Json none = streamRecordJson(parseFixture("success.jsonl"));
+        QCOMPARE(none["api_retries"]["count"].asInt(-1), std::int64_t(0));
+    }
+    // MG-4369: a network fault is its own failure, and says what had come back before the break. Whether the request was
+    // processed is not known, so it is never marked for a repeat. 429 and 529 stay refusals of the server.
+    void networkFaultSaysWhatCameBack() {
+        for (const auto& [file, back] : {std::pair{"net_fault_nothing.jsonl", "nothing"}, std::pair{"net_fault_text.jsonl", "text"},
+                                         std::pair{"net_fault_usage.jsonl", "usage"}}) {
+            const CliStreamRecord r = parseFixture(file);
+            QVERIFY2(!r.response.ok, file);
+            QCOMPARE(code(r), QString("cli.network"));
+            QVERIFY(!r.response.failure.retryable);
+            QCOMPARE(QString::fromStdString(streamRecordJson(r)["network"]["came_back"].asString()), QString(back));
+        }
+        QCOMPARE(code(parseFixture("rate_429.jsonl")), QString("cli.rate_limited"));
+        QCOMPARE(code(parseFixture("overloaded.jsonl")), QString("cli.overload"));
+        QVERIFY(streamRecordJson(parseFixture("success.jsonl"))["network"].isNull());
+    }
+
     // ---- US2 ----
     void errorEndings() {
         struct C {

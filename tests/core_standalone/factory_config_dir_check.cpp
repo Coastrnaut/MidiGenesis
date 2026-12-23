@@ -10,6 +10,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/claude_cli.h"
@@ -120,6 +121,16 @@ void environmentList() {
     check(env.count("CLAUDE_CONFIG_DIR") == 1 && env.at("CLAUDE_CONFIG_DIR") == "/logins/b", "the folder reaches the program unchanged");
     check(!env.count("CLAUDE_CODE_OTHER") && !env.count("ANTHROPIC_API_KEY") && !env.count("SOMETHING"), "other variables are still dropped");
     check(!buildCliEnvironment({{"CLAUDE_CONFIG_DIR", ""}}, {}, 1000).count("CLAUDE_CONFIG_DIR"), "an empty value is not passed");
+    // MG-4369: Claude Code repeats nothing by itself; the number is passed on purpose, and a value of the person's own (in the
+    // parent or the extra variables) never replaces it.
+    using Vars = std::map<std::string, std::string>;
+    const Vars none, own = {{"CLAUDE_CODE_MAX_RETRIES", "7"}};
+    const std::pair<Vars, Vars> cases[] = {{none, none}, {own, none}, {none, own}};
+    for (const auto& [p, x] : cases) {
+        const auto e = buildCliEnvironment(p, x, 0);
+        check(e.count("CLAUDE_CODE_MAX_RETRIES") == 1 && e.at("CLAUDE_CODE_MAX_RETRIES") == "0", "CLAUDE_CODE_MAX_RETRIES=0 reaches the program");
+    }
+    check(cliIsolationVariables().count("CLAUDE_CODE_MAX_RETRIES") == 1, "the repeat limit is one of the isolation variables every route passes");
 }
 }  // namespace
 

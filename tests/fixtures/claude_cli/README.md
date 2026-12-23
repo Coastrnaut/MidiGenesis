@@ -36,3 +36,8 @@ is an answer with a mark), `safety_stop_retry_held.jsonl` (the same stream, used
 continuation: held) and `safety_stop_retry_text.jsonl` (song text before the stop, then the retry line and a complete
 answer: held for a person).
 - `weekly_limit_shape.jsonl` (MG-4047 FR-018): made up, in the shape of a real weekly limit of 2026-12-22: a first reply with text, a continuation line, a rejected seven_day rate_limit_event, a `<synthetic>` message with error rate_limit and api_error_status 429, and an error result with Claude Code's words.
+- MG-4369 (made up; Claude Code's words for a network fault without a repeat are not confirmed): `api_retry_two.jsonl`
+  (two `system/api_retry` lines, error "unknown" without a status and "rate_limit" with 429, then a complete answer),
+  `net_fault_nothing.jsonl` (a connection error before anything came back), `net_fault_text.jsonl` (part of the model's
+  text, then the error), `net_fault_usage.jsonl` (only usage figures, then the error), `rate_429.jsonl` (the server
+  refused with 429).
