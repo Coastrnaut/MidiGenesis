@@ -40,8 +40,8 @@ cmd /c mklink /J C:\GIT\MidiGenesis\docs\lab\pdf C:\GIT\MG-doc\pdf
 
 # Generator discovery lab (MG-255)
 
-The discovery lab asks which registered strategy (note-writing engine), parameter values and seed (start number for the random choices)
-produce note material whose measured properties fall inside stated bands (a lowest and a highest value). It asks this in a reproducible and bounded way. It is a research notebook for the
+The discovery lab looks for note material whose measured properties fall inside stated bands (a lowest and a highest value). It asks which registered strategy (note-writing engine),
+parameter values and seed (start number for the random choices) produce it. It asks this in a reproducible and bounded way. It is a research notebook for the
 generator catalog, not a judge of quality. Every number is a measurement of generated note data against a band
 chosen in advance. No listening is performed or implied.
 
@@ -118,9 +118,9 @@ the hypotheses in separate parts, with bands that are properties of a single lin
 
 ## Sources
 
-These sources gave the method only (S numbers are entries of the [source register](engineering/research/source-register.md)): S043 and S051 (generate-and-test loops in algorithmic composition), S044
-(classes of generation systems by function), S063 (report what a system does for creators instead of proxy quality
-claims). Ranking reuses MG-274 (S111); diversity reuses MG-253 (S032). No new sources, no copied music.
+These sources gave the method only. S numbers are entries of the [source register](engineering/research/source-register.md). S043 and S051: generate-and-test loops in algorithmic composition. S044:
+classes of generation systems by function. S063: report what a system does for creators instead of proxy quality
+claims. Ranking reuses MG-274 (S111); diversity reuses MG-253 (S032). No new sources, no copied music.
 
 ## Short forms and terms
 
