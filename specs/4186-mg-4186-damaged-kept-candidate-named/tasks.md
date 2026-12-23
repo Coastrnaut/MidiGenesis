@@ -26,10 +26,15 @@
 ## Phase 5: Polish
 
 - [X] T009 Register backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged and ac02_damaged_not_applied;damagedNotApplied in tests/qt/CMakeLists.txt
-- [ ] T011 [US1] Recheck q-read-saving 2026-12-22: tests/core_standalone/damaged_candidate_check.cpp `fetchAndRestore`: a parent whose blob is corrupted (ws.blob.corrupt) and a record blob never stored (ws.blob.not_found), both "cannot be fetched"; a record under its own id whose content does not match it (the restore refuses, candidate.altered); the child of the damaged parent (keepEdit) is listed; nothing written. Planted behind switches in candidate_flow.cpp: MG_PLANT_4186_FETCH and MG_PLANT_4186_RESTORE (the old stop).
+- [X] T011 [US1] Recheck q-read-saving 2026-12-22: tests/core_standalone/damaged_candidate_check.cpp `fetchAndRestore`: a parent whose blob is corrupted (ws.blob.corrupt) and a record blob never stored (ws.blob.not_found), both "cannot be fetched"; a record under its own id whose content does not match it (the restore refuses, candidate.altered); the child of the damaged parent (keepEdit) is listed; nothing written. Planted behind switches in candidate_flow.cpp: MG_PLANT_4186_FETCH and MG_PLANT_4186_RESTORE (the old stop).
 - [ ] T010 Build only the targets, run `^backlog\.mg_4186\.` and core.candidate_flow / gui candidate flow tests, plant each fault and record the failing test
 
 ## Dependencies
 
 T001 → T002 → T003 → (T004, T005, T007); T005 → T006 → T009; T007 → T008; all → T010.
 MVP: T001-T006.
+
+## Phase 6: Convergence
+
+- [ ] T012 Test `midigenesis_ws candidates DIR --branch B --json` on a song whose damaged record is on a second branch: only that branch's candidates and damaged entries are listed, exit 0, in tests/cli/ws_provider/test_mg4186_candidates_cli.cpp per FR-007 (partial: only the default branch is tested)
+- [ ] T013 Test that a failure to read the store as a whole (not one record) still fails CandidateFlow::open and `midigenesis_ws candidates` with its code and exit value, in tests/core_standalone/damaged_candidate_check.cpp and the command-line test, per FR-008 (missing: no test)

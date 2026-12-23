@@ -32,9 +32,13 @@
 ## Phase 6: Polish
 
 - [X] T012 Register: backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider, backlog.mg_4128.ac02_import_names_provider;importNamesProvider, backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens in tests/qt/CMakeLists.txt; backlog.mg_4128.ac02_command_line_names_provider in tests/cli/CMakeLists.txt; backlog.mg_4128.ac05_no_key_like_text (core.song_provider_notice) in tests/privacy_provider.cmake. AC-3 is asserted inside ac01 and ac02.
-- [ ] T014 [US1] Recheck q-read-privacy 2026-12-22, FR-009 in one window: tests/gui/test_song_provider_notice.cpp slot `oneSongPerWindow`, registered as backlog.mg_4128.fr009_one_song_per_window. Finding on 9eae5685af: a window's document attaches one song folder at most (StudioDocument::attachImpl refuses `doc.ws.attached`, src/gui/document.cpp:1030, and nothing detaches), so projectOpened never follows an open song and the FR-009 case cannot be reached; the test asserts the refusal and that the shown song's notice stays. The resolve in announceSongProvider is defensive and the planted MG_PLANT_4128_KEEP is not caught on the person's way. FR-009 needs a reader's or the lead's decision (keep as defensive, or drop).
+- [X] T014 [US1] Recheck q-read-privacy 2026-12-22, FR-009 in one window: tests/gui/test_song_provider_notice.cpp slot `oneSongPerWindow`, registered as backlog.mg_4128.fr009_one_song_per_window. Finding on 9eae5685af: a window's document attaches one song folder at most (StudioDocument::attachImpl refuses `doc.ws.attached`, src/gui/document.cpp:1030, and nothing detaches), so projectOpened never follows an open song and the FR-009 case cannot be reached; the test asserts the refusal and that the shown song's notice stays. The resolve in announceSongProvider is defensive and the planted MG_PLANT_4128_KEEP is not caught on the person's way. FR-009 needs a reader's or the lead's decision (keep as defensive, or drop).
 - [ ] T013 After the gate: build `--target mg_core_tests mg_studio_tests mg_qt_tests midigenesis_ws`, run `^backlog\.mg_4128\.` and the quickstart regex; plant (a) skip the read in announceSongProvider, (b) the raw kind text, and record the failing tests.
 
 ## Dependencies
 
 T002-T003 before everything; T005/T007 (mainwindow.cpp) in order; T008 independent [P]; tests after their code.
+
+## Phase 7: Convergence
+
+- [ ] T015 Assert 0 outbound connections while the studio opens and imports the song with a recorded provider (a connection counter or refusing network seam in tests/gui/test_song_provider_notice.cpp opensAndNamesProvider and importNamesProvider) per SC-002 (partial: unchanged provider settings and no question are asserted, connections are not)
