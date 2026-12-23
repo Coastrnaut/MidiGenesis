@@ -82,7 +82,8 @@ int perTrackOverlaps(const Composition& c) {
 
 int caseOverlap() {
     const Composition c = overlapSong(0);
-    const auto w = withCode(validateComposition(c), "score.overlap_across_tracks");
+    const auto diags = validateComposition(c);  // kept: withCode points into it
+    const auto w = withCode(diags, "score.overlap_across_tracks");
     CHECK(w.size() == 1 && w[0]->severity == Severity::Warning && w[0]->trackId == c.tracks[1].id && w[0]->tick == 480);
     CHECK(w[0]->message.find("'A' and 'B'") != std::string::npos && w[0]->message.find("C4") != std::string::npos &&
           w[0]->message.find("channel 1") != std::string::npos);
@@ -111,7 +112,8 @@ int caseOverlap() {
     }
     CHECK(withCode(validateComposition(ports), "score.overlap_across_tracks").empty());
     ports.tracks[0].sourcePort = 1;
-    const auto both = withCode(validateComposition(ports), "score.overlap_across_tracks");
+    const auto bothDiags = validateComposition(ports);  // kept: withCode points into it
+    const auto both = withCode(bothDiags, "score.overlap_across_tracks");
     CHECK(both.size() == 1 && both[0]->message.find("channel 1 of port 2") != std::string::npos);
     // A part whose channel was changed from its route is on the first port again.
     ports.tracks[0].sourcePort = 0;
@@ -157,7 +159,8 @@ Composition ringSong(Tick lastEnd) {
 
 int caseRing() {
     const Composition c = ringSong(7 * kBar);  // from bar 4 to the end of bar 7
-    const auto ex = withCode(findings(c), "form.extra_bars");
+    const auto exFindings = findings(c);  // kept: withCode points into it
+    const auto ex = withCode(exFindings, "form.extra_bars");
     CHECK(ex.size() == 1 && ex[0]->severity == analysis::FindingSeverity::Hard && ex[0]->requested == "4 bars" && ex[0]->actual == "7 bars");
     CHECK(ex[0]->location.noteIds.size() == 1 && ex[0]->location.noteIds[0] == c.tracks[0].notes[1].id);
     CHECK(ex[0]->message.find("rings to bar 7") != std::string::npos && ex[0]->message.find("one-bar ring-out") != std::string::npos);
@@ -170,7 +173,8 @@ int caseRing() {
     // A note that starts after the end keeps today's finding and text.
     Composition late = ringSong(4 * kBar);
     const StableId after = addNote(late, 0, 67, 5 * kBar, 480);
-    const auto lt = withCode(findings(late), "form.extra_bars");
+    const auto ltFindings = findings(late);  // kept: withCode points into it
+    const auto lt = withCode(ltFindings, "form.extra_bars");
     CHECK(lt.size() == 1 && lt[0]->location.noteIds[0] == after && lt[0]->message.find("a note starts in bar 6") != std::string::npos);
     std::printf("midi_checks_seen_check ring: OK\n");
     return 0;
