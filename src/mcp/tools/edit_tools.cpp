@@ -254,8 +254,8 @@ void registerEditTools(ToolRegistry& r) {
     addTool(r, "edit.apply", "Apply a patch as a new candidate",
             "Applies an MGL patch all-or-nothing to a copy of an opened project or of one of its candidates and stores the result "
             "as exactly one new temporary candidate. If any operation fails, material is locked, the base revision is stale or "
-            "candidate storage is full, nothing is stored. The project and its file are never changed; applying a candidate to "
-            "the project is a user action in the studio.",
+            "candidate storage is full, nothing is stored. The project and its file are never changed. The candidate is gone when "
+            "the session closes, and the studio cannot see it; the field approval of the answer says how the music can be kept.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"patch", patchSchema()}}, {"session_id", "project_id", "patch"}),
             std::move(applyOut), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 

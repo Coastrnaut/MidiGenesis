@@ -217,10 +217,13 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
                            {"max_tokens", Json(arm.maxTokens)}, {"pieces", Json(pieces)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
 }
 
+// MG-4283: a rerun sends the recorded text of the plan again, so a changed brief needs a new plan.
+constexpr const char* kDeclinedNext = "write the brief differently in a new plan, or leave this song out";
+
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
-        return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+        return {"refused_by_model", "held", "", kDeclinedNext};
     // MG-3912: a continued answer is held whatever its last stop reason; other failures keep their class.
     if (heldContinuation && (r.ok || r.failure.code == "cli.continued"))
         return {"continued", "held", "", "Claude Code continued the reply past the output limit; read what came, then " + rerun};
@@ -229,7 +232,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
     if (r.ok) return {"malformed", "failed", "", rerun};
     const ProviderFailure& f = r.failure;
-    if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+    if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", kDeclinedNext};
     // MG-4047: the refused cell stays open; only a rerun sends it again.
     const std::string again = "then " + rerun + "; factory run goes on with the cells that were not sent";
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
