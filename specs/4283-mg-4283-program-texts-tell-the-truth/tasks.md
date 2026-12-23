@@ -58,9 +58,35 @@
 - [ ] T022 [P] [US2] Test: fill a session with proposals, read the refusal and follow it, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
 - [ ] T023 [P] [US2] Text 10, src/mcp/workspace.cpp
 
-## Phase 6: Polish
+## Phase 6: User Story 4 - The AI client is told what a tool really gives and changes (P1)
 
-- [ ] T016 Planted fault: the ten old texts as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-old-texts.patch; T002, T003, T007 to T009, T013, T018, T020 and T022 must fail with it
+**Goal**: texts 11 to 20.
+
+**Independent Test**: `mcp.mg4283.ai_texts`, `cli.mg4283.ws_help`.
+
+- [ ] T024 [US4] Test: a real server of each kind; the introduction in both forms of the protocol, the descriptions of the ten tools in its list, and the refusal of `song.merge` without the grant, tests/core_standalone/mcp_texts_check.cpp and tests/mcp/CMakeLists.txt
+- [ ] T025 [US4] Test: the help of `midigenesis_ws_mcp` says that nobody is asked again, tests/cli/ws_usage_truth.cmake
+- [ ] T026 [P] [US4] Texts 11 and 15, src/mcp/tools/song_workspace_tools.cpp
+- [ ] T027 [P] [US4] Text 12, src/mcp/tools/export_tools.cpp and src/mcp/tools/edit_tools.cpp
+- [ ] T028 [P] [US4] Texts 13 and 16, src/mcp/tools/workspace_tools.cpp
+- [ ] T029 [P] [US4] Texts 14 and 17, src/mcp/tools/mgl_tools.cpp and src/mcp/tools/memory_tools.cpp
+- [ ] T030 [US4] Texts 18 and 19 with the three recorded introductions, src/mcp/protocol/server.cpp and tests/fixtures/mcp/interop/
+- [ ] T031 [P] [US4] Text 20, src/cli_ws/mcp_main.cpp
+
+## Phase 7: User Story 5 - The advice for a song batch works and names its price (P2)
+
+**Goal**: texts 21 and 22.
+
+**Independent Test**: `core.factory_run`, `cli.factory_cli_route`, `cli.mg4283.ws_help`.
+
+- [ ] T032 [US5] Test: the advice for a declined song names a new plan and no rerun, tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; the help of `factory`, tests/cli/ws_usage_truth.cmake
+- [ ] T033 [P] [US5] Text 21, src/ai/factory/factory_run.cpp
+- [ ] T034 [P] [US5] Text 22, src/cli/factory_batch_cli.cpp
+
+## Phase 8: Polish
+
+- [ ] T035 Make the recorded tool list anew at the merge (lead), tests/fixtures/mcp/interop/tools.catalog.txt
+- [ ] T016 Planted fault: the old texts as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4283-old-texts.patch; T002, T003, T007 to T009, T013, T018, T020, T022, T024, T025 and T032 must fail with it
 - [ ] T017 Run the tests of quickstart.md, specs/4283-mg-4283-program-texts-tell-the-truth/quickstart.md
 
 ## Dependencies & Execution Order

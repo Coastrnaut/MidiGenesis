@@ -33,3 +33,14 @@ the specification judges them.
 - [ ] CHK010 Are a tool that fails inside and a tool that checks the clock itself covered? [Coverage, Spec §Edge Cases]
 - [ ] CHK011 Are the two other refusals after storing named and left out openly? [Assumption, Spec §Edge Cases, research.md §R5]
 - [ ] CHK012 Is it stated why the stored work is not undone? [Assumption, Spec §Assumptions]
+
+## The wider part: every way to lose an answer (2026-12-23)
+
+- [ ] CHK013 Is every tool that stores in the table, with what it stores and what could hide it? [Completeness, Spec §Every tool that stores]
+- [ ] CHK014 Is each way to lose an answer after storing named with the exact text of its refusal? [Completeness, contracts/late-answers.md]
+- [ ] CHK015 Is it defined how each kind of stored thing is named, so that a client can find it again? [Clarity, Spec §FR-010, contracts/late-answers.md]
+- [ ] CHK016 Is it stated when "retry" may be said, and does no text of the contract break this rule? [Consistency, Spec §FR-006, §SC-005]
+- [ ] CHK017 Are "nothing was stored" and "it is not known" told apart? [Clarity, Spec §FR-007]
+- [ ] CHK018 Are the refusals of a merge that stay unchanged separated from the one that changes? [Consistency, Spec §FR-009]
+- [ ] CHK019 Is the case of another person's change at the same moment covered? [Coverage, Spec §Edge Cases, research.md §R7]
+- [ ] CHK020 Is it explained why opening a project counts as reading? [Assumption, Spec §Every tool that stores, research.md §R8]

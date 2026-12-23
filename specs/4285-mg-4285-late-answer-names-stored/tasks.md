@@ -39,14 +39,27 @@
 
 - [ ] T007 [US3] Test: a slow reading tool and a slow export tool still answer `mcp.tool.timeout`, tests/core_standalone/mcp_late_answer_check.cpp and the unchanged tests/unit/test_mcp_fuzz.cpp
 
-## Phase 5: Polish
+## Phase 5: User Story 4 - A merge is never done twice because its answer was lost (P1)
 
+**Goal**: whatever comes after the storing, the answer names what is there.
+
+**Independent Test**: `mcp.mg4285.stored_merge`, `mcp.mg4285.lost_answers`.
+
+- [ ] T010 [US4] Test: a real `song.merge` in a song in memory, its answer late, too large, in a wrong form and lost by an error: each answer holds the revision token that the branch has afterwards and no "retry"; a merge refused because the song moved is unchanged, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
+- [ ] T011 [US4] Test: the same losses for `edit.apply`, `workspace.create_song`, `workspace.close_session` and `song.propose`; a tool that stored nothing says so; a draft that fails after storing keeps its words and names the draft, tests/core_standalone/mcp_late_answer_check.cpp and tests/mcp/CMakeLists.txt
+- [ ] T012 [US4] The list of open sessions, include/midigenesis/mcp/workspace.h and src/mcp/workspace.cpp
+- [ ] T013 [US4] Compare what is stored before and after the call, and name the difference in every lost answer, src/mcp/tool_registry.cpp
+- [ ] T014 [US4] A stored merge that cannot be read back names its version, src/mcp/tools/song_workspace_tools.cpp
+
+## Phase 6: Polish
+
+- [ ] T015 Planted fault: lost answers without what was stored, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-stored-not-named.patch; T010 and T011 must fail with it
 - [ ] T008 Planted fault: the late refusal for every tool again, as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/planted-4285-late-answer-dropped.patch; T002 and T005 must fail with it
 - [ ] T009 Run the tests of quickstart.md, specs/4285-mg-4285-late-answer-names-stored/quickstart.md
 
 ## Dependencies & Execution Order
 
-T002 before T003 and T004, T005 before T006. T008 and T009 come last.
+T002 before T003 and T004, T005 before T006, T010 and T011 before T012 to T014, T012 before T013. T008, T015 and T009 come last.
 
 ## Parallel Example
 
@@ -54,4 +67,4 @@ T004 touches another file than T003 and can be written beside it.
 
 ## Implementation Strategy
 
-T003 alone repairs both P1 stories; T004 and T006 make "nothing was stored" certain.
+T003 alone repairs the first two P1 stories; T004 and T006 make "nothing was stored" certain. T013 then covers every other way to lose an answer.
