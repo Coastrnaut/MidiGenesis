@@ -257,6 +257,20 @@ class TestClaudeCliUsageReader : public QObject {
         return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("(missing)");
     }
 
+#ifdef _WIN32
+    // Lane `r`'s reply reports extra usage while another program holds the state file: true when the note then stands beside it
+    // and the state file is free again (no QVERIFY: it may run on a second thread).
+    static bool replyWithExtraUsageWhileLocked(Rig& r, const QString& path) {
+        int fd = -1;
+        if (_wsopen_s(&fd, reinterpret_cast<const wchar_t*>(path.utf16()), _O_RDONLY | _O_BINARY, _SH_DENYRW, _S_IREAD) != 0) return false;
+        const auto x = r.route->shareReplyReading(
+            "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"isUsingOverage\":true,"
+            "\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.30,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:09Z\"}\n");
+        _close(fd);
+        return x && x->usingOverage && QFileInfo::exists(path + ".extra-usage");
+    }
+#endif
+
 private slots:
     // MG-4108 (research check of 9cf024f13f, MUST): a usage read that takes longer than 60 s must not lose an
     // extra-usage note or a five-hour rejection that another lane wrote meanwhile; no lane may send after it.
@@ -393,7 +407,12 @@ private slots:
 #ifndef _WIN32
         QSKIP("a file that exists but cannot be opened is planted with a Windows share lock");
 #else
-        for (const char* exitCode : {"0", "1"}) {  // a good read and a failed one
+        struct Case {
+            const char *name, *exitCode, *report, *code;
+        };
+        for (const Case& c : {Case{"good read", "0", "usage_ok.txt", kUsageStateUnreadableCode},
+                              Case{"failed read", "1", "usage_ok.txt", kUsageStateUnreadableCode},
+                              Case{"looks like a model reply", "0", "usage_model_reply.txt", kUsageModelReplySuspectedCode}}) {
             QTemporaryDir share;
             std::int64_t clock = 1'800'000'000;
             const QString path = share.filePath(kOwnState);
@@ -401,8 +420,8 @@ private slots:
             s.failedReads = 5;
             s.failedReadsAtSuccess = 2;
             plant(path, s);
-            auto l = lane(share, clock, exitCode);
-            auto p = l->program("usage_ok.txt", exitCode);
+            auto l = lane(share, clock, c.exitCode, c.report);
+            auto p = l->program(c.report, c.exitCode);
             p.extraEnv["FAKE_CLAUDE_COUNT"] = share.filePath("starts.txt").toStdString();
             p.extraEnv["FAKE_CLAUDE_USAGE_DELAY_MS"] = "1500";
             l->route->setProgram(p);
@@ -423,11 +442,14 @@ private slots:
             auto r = l->route->readUsage();
             done = true;
             holder.join();
-            QVERIFY2(locked, exitCode);
-            QVERIFY2(!r.ok(), exitCode);
-            QCOMPARE(QString::fromStdString(r.error().code), QString(kUsageStateUnreadableCode));
+            QVERIFY2(locked, c.name);
+            QVERIFY2(!r.ok(), c.name);
+            QCOMPARE(QString::fromStdString(r.error().code), QString(c.code));
             const QString m = QString::fromStdString(r.error().message);
             QVERIFY2(m.contains(kOwnState) && m.contains("cannot be opened") && m.contains("not used or counted"), qPrintable(m));
+            // MG-4108 AC-5: the stop written beside the file names the failures known before this read.
+            if (QString(c.code) == kUsageModelReplySuspectedCode)
+                QVERIFY2(m.contains("3 failed usage reads in a row for this login") && m.contains("before this read"), qPrintable(m));
             QCOMPARE(countLines(share.filePath("starts.txt")), 1);
             QFile after(path);
             QVERIFY(after.open(QIODevice::ReadOnly));
@@ -467,6 +489,7 @@ private slots:
             QVERIFY(!r.ok());
             QCOMPARE(QString::fromStdString(r.error().code), QString(kUsageModelReplySuspectedCode));
             const QString m = QString::fromStdString(r.error().message);
+            QVERIFY2(m.contains("1 failed usage read in a row for this login"), qPrintable(m));  // AC-5: the number of failures
             const auto s = sharedNow(share, clock);
             QVERIFY(s && !s->modelReplyStop);  // the stop really is not in the state file
             clock += 3600;
@@ -523,6 +546,65 @@ private slots:
         QVERIFY2(s2.ok() && s2.value().usingOverage, s2.ok() ? "no extra usage" : s2.error().message.c_str());
         QCOMPARE(QString::fromStdString(second.route->check(second.prepare(), s2.value()).code), QString("cli.usage.extra_usage"));
         QCOMPARE(second.starts().size(), 0);
+#endif
+    }
+
+    // MG-4108 FR-017 (reader's check of 2026-12-23), the person's way: this lane's usage read runs while another lane's reply
+    // reports extra usage and a third program holds the state file, so the note goes into the file beside it. The state
+    // file is free again when the read ends: the note binds this lane too, and it sends nothing.
+    void extraUsageBesideTheStateBindsALaneThatIsReading() {
+#ifndef _WIN32
+        QSKIP("a file that exists but cannot be opened is planted with a Windows share lock");
+#else
+        Rig a, b;
+        a.open("usage_ok.txt");
+        b.open("usage_ok.txt");
+        const QString path = a.tmp.filePath(kOwnState), count = a.tmp.filePath("starts.txt");
+        a.t = b.t = 1797958266 + 10;
+        plant(path, SharedUsage{});
+        auto p = a.program("usage_ok.txt");
+        p.extraEnv["FAKE_CLAUDE_COUNT"] = count.toStdString();
+        p.extraEnv["FAKE_CLAUDE_USAGE_DELAY_MS"] = "8000";  // the other lane needs 2 s of tries before it writes beside the file
+        a.route->setProgram(p);
+        a.route->setUsageShareFolder(a.tmp.path());
+        b.route->setUsageShareFolder(a.tmp.path());
+        std::atomic<bool> beside{false};
+        std::thread other([&] {
+            for (int i = 0; i < 600 && countLines(count) == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            beside = replyWithExtraUsageWhileLocked(b, path);
+        });
+        const auto mine = a.route->readUsage();
+        other.join();
+        QVERIFY(beside.load());
+        QCOMPARE(countLines(count), 1);
+        QVERIFY2(mine.ok() && mine.value().usingOverage, mine.ok() ? "the note was not seen" : mine.error().message.c_str());
+        QCOMPARE(QString::fromStdString(a.route->check(a.prepare(), mine.value()).code), QString("cli.usage.extra_usage"));
+        const auto s = sharedNow(a.tmp, a.t);
+        QVERIFY(s && s->extraUsageAt == 1797958269);  // and the note is in the state file now
+#endif
+    }
+    // The same note, met by the reading of this lane's own reply: an ordinary 30% does not overrule it.
+    void extraUsageBesideTheStateBindsALanesOwnReply() {
+#ifndef _WIN32
+        QSKIP("a file that exists but cannot be opened is planted with a Windows share lock");
+#else
+        Rig a, b;
+        a.open("usage_ok.txt");
+        b.open("usage_ok.txt");
+        const QString path = a.tmp.filePath(kOwnState);
+        a.t = b.t = 1797958266 + 10;
+        plant(path, SharedUsage{});
+        a.route->setUsageShareFolder(a.tmp.path());
+        b.route->setUsageShareFolder(a.tmp.path());
+        QVERIFY(replyWithExtraUsageWhileLocked(b, path));
+        const auto mine = a.route->shareReplyReading(
+            "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":\"seven_day\",\"unifiedWindows\":"
+            "{\"seven_day\":{\"utilization\":0.30,\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:12Z\"}\n");
+        QVERIFY(mine && mine->usingOverage);
+        QCOMPARE(QString::fromStdString(a.route->check(a.prepare(), *mine).code), QString("cli.usage.extra_usage"));
+        const auto s = sharedNow(a.tmp, a.t);
+        QVERIFY(s && s->extraUsageAt == 1797958269);
+        QCOMPARE(a.starts().size(), 0);
 #endif
     }
 
