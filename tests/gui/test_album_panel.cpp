@@ -2,6 +2,11 @@
 // tracks in order and runs create, add track, order, check and export; then, with the project closed, the real
 // `midigenesis_ws studio album export` writes the same bundle: the same file names, the same bytes and the same hashes
 // in both manifests. No provider, no network.
+// MG-4154 gui.album_panel.song_values (reading b): a song at 114 BPM in a slot planned at 110 (the planted case FX-A2-F of
+// tests/fixtures/album_stage/planted). The panel's list and the real `midigenesis_ws album show` give the song's 114 and
+// name the plan's 110 and the difference; the panel's message after adding names it too. The same album stored in its form
+// from before MG-4154 (no song values) shows the song's 114 read from its song and "plan unknown". Planted faults: the
+// lines as they were shown before (the plan's 110 as the track's value) are rejected by the same checks.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -17,6 +22,8 @@
 #include "accessible_naming.h"
 #include "album_panel.h"
 #include "document.h"
+#include "midigenesis/composer/album.h"
+#include "midigenesis/workspace/album_store.h"
 
 #ifndef MG_WS_EXE
 #error "MG_WS_EXE must name midigenesis_ws"
@@ -40,6 +47,25 @@ QMap<QString, QString> hashes(const QJsonArray& files) {
     QMap<QString, QString> out;
     for (const auto& v : files) out[v.toObject()["name"].toString()] = v.toObject()["sha256"].toString();
     return out;
+}
+
+// MG-4154: empty when a list line of track two gives the song's 114 BPM and names the planned 110 and that the tempo
+// differs; `old`: the line of an album from before MG-4154, which gives the song's 114 and an unknown plan.
+QString twoDefect(const QString& line, bool old) {
+    if (!line.contains("song G major, 114 BPM")) return "the line does not give the song's 114 BPM: " + line;
+    if (old) return line.contains("plan unknown") ? QString() : "an old album's line does not say the plan is unknown: " + line;
+    if (!line.contains("planned G major, 110 BPM (tempo differs)")) return "the line does not name the planned 110 and the difference: " + line;
+    return QString();
+}
+
+// The line of track two in `midigenesis_ws album show PROJECT` (text).
+QString wsShowLine(const QString& project) {
+    QProcess ws;
+    ws.start(MG_WS_EXE, {"album", "show", project});
+    if (!ws.waitForFinished(120000) || ws.exitCode() != 0) return "album show failed: " + QString::fromUtf8(ws.readAllStandardError());
+    for (const auto& line : QString::fromUtf8(ws.readAllStandardOutput()).split('\n'))
+        if (line.contains(" two \"")) return line;
+    return "no line for track two";
 }
 
 }  // namespace
@@ -100,6 +126,60 @@ private slots:
             ++compared;
         }
         QVERIFY(compared >= 4);  // one .mid and one .mgl per track at least
+    }
+
+    void songValues() {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString project = tmp.filePath("ws");
+        const QString planted = QString(MG_ALBUM_SONGS) + "/../../../album_stage/planted";
+        {
+            StudioDocument doc;  // creates the workspace
+            QVERIFY(doc.attachWorkspace(project).ok());
+        }
+        QProcess create;
+        create.start(MG_WS_EXE, {"studio", "album", "create", "--project", project, "--file", planted + "/album.json", "--json"});
+        QVERIFY(create.waitForFinished(120000));
+        QVERIFY2(create.exitCode() == 0, create.readAllStandardError().constData());
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(project).ok());
+            AlbumPanel panel(&doc, project);
+            QVERIFY2(panel.addTrack(planted + "/two-4-bpm-fast.mgl", "two"), qPrintable(panel.message()));
+            QVERIFY2(panel.message().contains("planned G major 110") && panel.message().contains("song G major 114") &&
+                         panel.message().contains("differs: tempo"),
+                     qPrintable(panel.message()));
+            auto* list = panel.findChild<QListWidget*>("albumTrackList");
+            QVERIFY(list && list->count() == 4);
+            const QString line = list->item(1)->text();
+            QVERIFY2(twoDefect(line, false).isEmpty(), qPrintable(twoDefect(line, false)));
+            // Planted: the line as the panel showed it before (the plan's key and tempo as the track's).
+            QVERIFY(!twoDefect("2. Planted Two (two): G major, 110 BPM, unassigned", false).isEmpty());
+        }
+        const QString shown = wsShowLine(project);
+        QVERIFY2(twoDefect(shown, false).isEmpty(), qPrintable(twoDefect(shown, false)));
+        // Planted: the line as `album show` printed it before.
+        QVERIFY(!twoDefect("  2. two \"Planted Two\" [unassigned] G major, 110 BPM, song brn_x", false).isEmpty());
+        {  // the same album in its form from before MG-4154: no song values stored
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(project).ok());
+            ws::AlbumService albums(*doc.workspaceService());
+            auto head = albums.head();
+            QVERIFY(head.ok() && head.value());
+            album::Album old = head.value()->album;
+            for (auto& t : old.tracks) t.song.reset();
+            QVERIFY(albums.commit(old, head.value()->token(), "the album in its old form", ws::Actor::user()).ok());
+            AlbumPanel panel(&doc, project);
+            auto* list = panel.findChild<QListWidget*>("albumTrackList");
+            QVERIFY(list && list->count() == 4);
+            const QString line = list->item(1)->text();
+            QVERIFY2(twoDefect(line, true).isEmpty(), qPrintable(twoDefect(line, true)));
+            // Planted: the stored values taken for the song's (the rule of `album stage` for old albums, here a plan).
+            const QString mixed = QString::fromStdString(album::trackValuesText(album::planEntry(old.tracks[1])));
+            QVERIFY2(!twoDefect(mixed, true).isEmpty(), qPrintable(mixed));
+        }
+        const QString oldShown = wsShowLine(project);
+        QVERIFY2(twoDefect(oldShown, true).isEmpty(), qPrintable(twoDefect(oldShown, true)));
     }
 };
 
