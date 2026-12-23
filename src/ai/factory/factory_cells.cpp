@@ -232,6 +232,10 @@ Result<SongText> songText(const fs::path& dir, const Json& record) {
                 s.warnings.push_back(gone.empty() ? note + " by an older rule, a bar can be missing" + who  // older records do not hold the lines
                                                   : "repeated lines taken out before line " + std::to_string(known) + who + ": " + gone);
             }
+            if (seam["kind"].asString() == "inside_line")  // MG-4182: decided by the two readings, not by a person
+                s.warnings.push_back("joined inside line " + std::to_string(known) + " (" +
+                                     (seam["reading"].asString() == "with_break" ? std::string("with a line break") : std::string("as sent")) +
+                                     "): " + seam["reason"].asString() + who);
             if (seam["kind"].asString() == "line_end") {  // a line that is lost here shows in no count
                 std::string quoted = note.substr(std::min(note.find(": "), note.size()));
                 quoted.erase(0, 2);

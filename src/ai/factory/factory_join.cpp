@@ -269,7 +269,8 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
     std::string pattern;
     bool copied = false, seam = false;
     int last = 0, length = 0, n = 0;
-    const auto endLost = [&] { return !pattern.empty() && seam && !copied && last < length; };
+    int grid = 0;  // MG-4182 (lead 2026-12-22): the bars 1..grid that the pattern's drum grid lines cover count as present
+    const auto endLost = [&] { return !pattern.empty() && seam && !copied && std::max(last, grid) < length; };
     for (const auto& line : splitLines(text)) {
         ++n;
         seam = seam || seamLines.count(n) > 0;
@@ -282,7 +283,7 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
             words >> pattern;
             copied = false;
             while (words >> next) copied = copied || next == "=";
-            last = length = 0;
+            last = length = grid = 0;
             seam = false;
         } else if (word == "SECTION" || word == "END") {
             pattern.clear();
@@ -293,12 +294,31 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines) 
             words >> bar;
             const std::string where = "BAR " + std::to_string(bar) + " of PAT " + pattern + " (line " + std::to_string(n) + ")";
             if (bar <= last) return where + " repeats a bar or goes back";
-            if (seam && !copied && bar > last + 1) return "a bar may be missing at the seam before " + where;
+            if (seam && !copied && bar > std::max(last, grid) + 1) return "a bar may be missing at the seam before " + where;
             last = bar;
             seam = false;
+        } else if (!pattern.empty()) {
+            if (const auto shape = drumShape(line); shape.second > 0) grid = std::max(grid, shape.first);
         }
     }
     return {};
+}
+// MG-4182: up to n whole UTF-8 characters at the end (or start) of a text.
+std::string lastChars(const std::string& s, std::size_t n) {
+    std::size_t at = s.size();
+    for (std::size_t k = 0; k < n && at > 0; ++k) {
+        --at;
+        while (at > 0 && (static_cast<unsigned char>(s[at]) & 0xC0) == 0x80) --at;
+    }
+    return s.substr(at);
+}
+std::string firstChars(const std::string& s, std::size_t n) {
+    std::size_t at = 0;
+    for (std::size_t k = 0; k < n && at < s.size(); ++k) {
+        ++at;
+        while (at < s.size() && (static_cast<unsigned char>(s[at]) & 0xC0) == 0x80) ++at;
+    }
+    return s.substr(0, at);
 }
 bool endsSong(const std::string& text) {
     const auto lines = splitLines(text);
@@ -307,7 +327,7 @@ bool endsSong(const std::string& text) {
 }
 }  // namespace
 
-Join joinContinued(const std::vector<StreamReply>& replies) {
+Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dialect) {
     Join j;
     j.rule = "undecided";
     auto hold = [&j](std::string why) {
@@ -329,8 +349,12 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
         return j;
     }
     std::string out;
-    for (const auto& r : replies) {
-        if (blank(r.text)) continue;  // only thinking
+    std::vector<const std::string*> texts;  // the texts in order; blank replies (only thinking) are left out
+    for (const auto& r : replies)
+        if (!blank(r.text)) texts.push_back(&r.text);
+    bool oneReading = false;
+    for (std::size_t k = 0; k < texts.size(); ++k) {
+        const StreamReply r{{}, *texts[k]};
         if (out.empty()) { out = r.text; continue; }
         const std::string why = findRepeat(splitLines(trimEndNewlines(out)), splitLines(trimStartNewlines(r.text)), out.back() == '\n').hold;
         if (!why.empty()) return hold("at the seam after line " + std::to_string(lineAtEnd(trimEndNewlines(out))) + ": " + why);
@@ -344,9 +368,49 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
             out += r.text;  // exactly as they came
             j.seams.push_back({"line_end", "joined at a line end"});
         } else {
-            return hold("the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text));
+            const std::string shown = "the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text);
+            if (dialect != "funk" && dialect != "industrial" && dialect != "mixed") return hold(shown);  // nothing to read against
+            // MG-4182: both readings over the whole text, the earlier seams as decided and the later texts as sent
+            std::string rest;
+            for (std::size_t m = k + 1; m < texts.size(); ++m) rest += *texts[m];
+            std::string left = out;
+            while (!left.empty() && (left.back() == ' ' || left.back() == '\t')) left.pop_back();
+            const std::string sent = out + r.text, broken = left + "\n" + r.text;
+            const auto lines = splitLines(trimEndNewlines(out));
+            const bool drumBreak = !lines.empty() && wholeDrumLine(lines) && startsDrumLane(splitLines(trimStartNewlines(r.text)).front());
+            struct Reading {
+                std::optional<std::string> midi;
+                std::string why;  // why it is not clean
+            };
+            const auto read = [&](const std::string& text, std::set<int> at, bool breakRule) {
+                Reading x;
+                if (breakRule) { x.why = "a whole drum line meets the next lane (FR-029)"; return x; }
+                for (const auto& s : j.seams) at.insert(s.line);
+                if (std::string bars = barProblem(text + rest, at); !bars.empty()) { x.why = bars; return x; }
+                x.midi = chartMidi(text + rest, dialect);
+                if (!x.midi) x.why = "it does not export to MIDI";
+                return x;
+            };
+            const Reading a = read(sent, {line}, drumBreak), b = read(broken, {line, line + 1}, false);
+            std::string reading, reason;
+            if (a.midi && b.midi && *a.midi == *b.midi) reading = "as_sent", reason = "both readings give the same MIDI";
+            else if (a.midi && b.midi) return hold(shown + "; both readings export to MIDI and the MIDI differs, so the rule cannot choose");
+            else if (a.midi) reading = "as_sent", reason = "only the reading as sent reads as a song (with a break: " + b.why + ")";
+            else if (b.midi) reading = "with_break", reason = "only the reading with a line break reads as a song (as sent: " + a.why + ")";
+            else return hold(shown + "; neither reading reads as a song (as sent: " + a.why + "; with a break: " + b.why + ")");
+            const bool digits = !out.empty() && !r.text.empty() && std::isdigit(static_cast<unsigned char>(out.back())) &&
+                                std::isdigit(static_cast<unsigned char>(r.text.front()));
+            if (digits) reason += "; number at the seam";
+            Seam s{"inside_line", "joined inside a line: " + reason};
+            s.reading = reading;
+            s.reason = reason;
+            s.before = lastChars(out, 60);
+            s.after = firstChars(r.text, 60);
+            out = reading == "as_sent" ? sent : broken;
+            j.seams.push_back(std::move(s));
+            oneReading = true;
         }
-        if (!repeat) j.seams.back().line = line;
+        if (!repeat) j.seams.back().line = j.seams.back().reading == "with_break" ? line + 1 : line;
         j.joined = true;
     }
     if (j.joined) {  // the song may not start again or go on after its end
@@ -362,10 +426,35 @@ Join joinContinued(const std::vector<StreamReply>& replies) {
         for (const auto& s : j.seams) seamLines.insert(s.line);
         if (const std::string problem = barProblem(out, seamLines); !problem.empty()) return hold(problem);
         j.barRule = true;
+        if (oneReading && !chartMidi(out, dialect))  // MG-4182 FR-005: the whole song, every seam as decided
+            return hold("after every seam inside a line was decided, the whole song does not read as a song");
     }
-    j.rule = j.joined ? "joined" : "one_text";
+    j.rule = !j.joined ? "one_text" : oneReading ? "one_reading" : "joined";
     j.text = out;
     return j;
+}
+
+std::optional<std::string> chartMidi(std::string_view text, std::string_view dialect) {
+    std::vector<chart::Dialect> tries;
+    if (dialect == "funk" || dialect == "mixed") tries.push_back(chart::Dialect::Funk);
+    if (dialect == "industrial" || dialect == "mixed") tries.push_back(chart::Dialect::Industrial);
+    std::size_t at = text.rfind("SONG ", 0) == 0 ? 0 : text.find("\nSONG ");
+    if (at == std::string_view::npos) return std::nullopt;
+    if (text[at] == '\n') ++at;
+    std::string_view part = text.substr(at);
+    if (const auto fence = part.find("\n```"); fence != std::string_view::npos) part = part.substr(0, fence);
+    chart::ExpandOptions options;
+    options.credit = "MG Chart";  // as midi-export of a standalone chart
+    options.soundPrograms = false;
+    for (const auto d : tries) {
+        auto result = chart::compileChart(part, d, options);
+        if (!result) continue;
+        bool error = !result.value().doc.fatal.empty();
+        for (const auto& p : result.value().doc.problems) error = error || p.severity == chart::Severity::Error;
+        if (error || result.value().smf.empty()) continue;
+        return std::string(result.value().smf.begin(), result.value().smf.end());
+    }
+    return std::nullopt;
 }
 
 std::string joinedChartProblem(const Join& j, std::string_view dialect) {

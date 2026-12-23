@@ -119,10 +119,14 @@ Result<std::string> cellRequestText(const Cell& c);
 
 // ---- join_turns (also used by Create, N=1) --------------------------------------------------------------------------
 struct Seam {
-    std::string kind;  // repeat | line_end | cut_line
+    std::string kind;  // repeat | line_end | cut_line | inside_line (MG-4182: joinContinued decided a seam inside a line)
     std::string note;  // what happened, e.g. "3 repeated lines taken out"
     int line = 0;      // repeat, joinContinued: the seam's line in the joined text, from 1
     std::string removed = {};  // repeat: the lines that were taken out
+    std::string reading = {};  // inside_line (MG-4182): as_sent | with_break
+    std::string reason = {};   // inside_line: why that reading; "; number at the seam" when a digit stands on both sides
+    std::string before = {};   // inside_line: up to 60 characters before the seam
+    std::string after = {};    // inside_line: up to 60 characters after the seam
 };
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
@@ -131,7 +135,7 @@ struct Join {
     std::vector<Seam> seams;
     std::string unresolvedNote;
     bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
-    std::string rule;           // joinContinued: one_text | last_alone | joined | undecided
+    std::string rule;           // joinContinued: one_text | last_alone | joined | one_reading (MG-4182) | undecided
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
     std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
 };
@@ -202,7 +206,11 @@ std::vector<std::string> continuationSigns(const StreamFacts& f, const Structure
 // starts the song again and is whole; or a join where the next text repeats the end of the one before, or the one before
 // ends with a line end and the next begins with a chart line. After a join the BAR numbers of each PAT must go up, and no bar may
 // be missing at a seam (but a copied PAT may start later). Anything else is not resolved; the note shows the seam.
-Join joinContinued(const std::vector<StreamReply>& replies);
+Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dialect = {});
+// MG-4182: the MIDI bytes of a chart text as `midi-export` makes them (from its "SONG " line up to the first "\n```" fence;
+// credit "MG Chart"; no SOUND programs); nullopt for a dialect other than funk, industrial or mixed (funk first, then
+// industrial), on any reader error or a fatal reading, or when the MIDI is empty.
+std::optional<std::string> chartMidi(std::string_view text, std::string_view dialect);
 // All texts put together exactly as they came, for a person to judge; each seam's note shows its line.
 Join joinExactly(const std::vector<StreamReply>& replies);
 
@@ -411,6 +419,7 @@ struct CellState {
     std::string cls;         // MG-3668
     std::string nextAction;
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
+    bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.

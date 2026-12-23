@@ -540,6 +540,8 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             s.cls = r ? (*r)["class"].asString() : "";
             s.nextAction = r ? (*r)["next_action"].asString() : "";
             s.safetyStop = r && (*r)["safety_stop"].isObject();  // MG-4119
+            if (r && (*r)["joined"]["seams"].isArray())  // MG-4182: its own group
+                for (const auto& seam : (*r)["joined"]["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
             if (s.state == "sending" && runnerLive && !recovered) {  // MG-3772: a live runner is sending it now
                 s.cls = "live";
@@ -577,6 +579,7 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
     for (const auto& s : states.value()) {
         ++counts[s.cls == "safety_stop" ? std::string("refused") : s.state];  // MG-4119 FR-013
         if (s.safetyStop) ++counts["safety_stopped"];  // research 2026-12-22: every such cell counts as stopped once
+        if (s.insideLine) ++counts["joined_inside_line"];  // MG-4182: listened to first, as its own group
         Json line(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
                              {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
                              {"next_action", Json(s.nextAction)}});
@@ -1069,7 +1072,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const std::vector<std::string> turns = keepReply();
                 const std::string replySha = rec["reply_sha256"].asString();
                 // MG-3912: the texts of an allowed continuation are joined only when that needs no guess
-                Join j = !signs.empty() ? joinContinued(facts.replies) : turns.size() > 1 ? joinTurns(turns) : Join{};
+                Join j = !signs.empty() ? joinContinued(facts.replies, opt.dialect) : turns.size() > 1 ? joinTurns(turns) : Join{};
                 if (!signs.empty()) {
                     rec["continuation"]["rule"] = Json(j.rule);
                     JsonArray aside;
@@ -1094,6 +1097,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                             Json seam(JsonObject{{"kind", Json(s.kind)}, {"note", Json(s.note)}});
                             if (s.line > 0) seam["line"] = Json(s.line);
                             if (!s.removed.empty()) seam["removed"] = Json(s.removed);
+                            if (!s.reading.empty()) {  // MG-4182: a seam inside a line decided by the two readings
+                                seam["reading"] = Json(s.reading);
+                                seam["reason"] = Json(s.reason);
+                                seam["before"] = Json(s.before);
+                                seam["after"] = Json(s.after);
+                            }
                             seams.push_back(std::move(seam));
                         }
                         rec["joined"] = Json(JsonObject{{"resolved", Json(true)}, {"sha256", Json(sha256Hex(j.text))},
