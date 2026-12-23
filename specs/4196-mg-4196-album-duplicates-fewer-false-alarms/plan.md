@@ -17,7 +17,7 @@ findings word a worth-a-look pair as a hint.
 **Storage**: none (a report)
 **Testing**: CTest: a new `mg_core_tests` program tests/core_standalone/album_dup_hints_check.cpp (library, synthetic songs)
 and a studio case in the same program through the in-process studio; the existing guard tests in
-tests/r6/autonomy/album_duplicates re-recorded where the output words change
+tests/r6/autonomy/album_duplicates stay: the recorded guard report and its checksum stay as they are
 **Target Platform**: Windows x64 (record), Linux, macOS
 **Project Type**: library plus command line
 **Performance Goals**: the bent check runs only on fragmented prime occurrences of declared motifs (a few per song)
