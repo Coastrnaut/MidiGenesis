@@ -462,6 +462,14 @@ Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, b
 // model answered. Added to mg.factory.attempt/1 records; no other field changes. A record without it is "old".
 // Contract: specs/3526-mg-3526-cell-charge-settings/contracts/factory-cells.md.
 inline constexpr const char* kBenchCellSchema = "mg.bench_cell/1";
+// What the runner takes from Claude Code's cell record: the estimated cost, the usage limit and the key of an unknown error. The
+// record is only read (a read with [] on a changeable object adds an empty key, and the runner saves this object).
+struct CliCellFacts {
+    std::optional<double> costUsdEq;
+    Json limit;  // null: no limit was reached
+    std::string errorKey;
+};
+CliCellFacts cliCellFacts(const Json& cell);
 // The bench state of an attempt record state (replied, delivered, held, refused, failed, sending, uncertain) and class.
 std::string benchState(const std::string& recordState, const std::string& cls);
 // The bench part for one attempt: `out` is null before the send (state stopped, estimate null, reached_model false).

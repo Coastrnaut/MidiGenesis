@@ -341,6 +341,18 @@ std::string benchState(const std::string& recordState, const std::string& cls) {
     return "stopped";  // failed, sending, uncertain and anything unknown: started and not finished
 }
 
+CliCellFacts cliCellFacts(const Json& cell) {
+    CliCellFacts f;
+    if (!cell.isObject()) return f;
+    const Json& stream = cell["stream"];
+    // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
+    if (cell["cost_estimate_usd"].isNumber()) f.costUsdEq = cell["cost_estimate_usd"].asDouble();
+    else if (stream["cost_estimate_usd"].isNumber()) f.costUsdEq = stream["cost_estimate_usd"].asDouble();
+    if (stream["limit"].isObject()) f.limit = stream["limit"];  // MG-4047
+    f.errorKey = stream["error_key"].asString();
+    return f;
+}
+
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
                const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel) {
     Json charge = Json::object();

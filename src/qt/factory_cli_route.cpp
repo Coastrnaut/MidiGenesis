@@ -71,12 +71,10 @@ public:
                 o.facts = fac::streamFacts(cli->lastOutput());
             }
         }
-        // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
-        if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();
-        else if (cell.isObject() && cell["stream"].isObject() && cell["stream"]["cost_estimate_usd"].isNumber())
-            o.costUsdEq = cell["stream"]["cost_estimate_usd"].asDouble();
-        if (cell.isObject() && cell["stream"]["limit"].isObject()) o.limit = cell["stream"]["limit"];  // MG-4047
-        if (cell.isObject()) o.errorKey = cell["stream"]["error_key"].asString();
+        const fac::CliCellFacts told = fac::cliCellFacts(cell);
+        o.costUsdEq = told.costUsdEq;
+        if (told.limit.isObject()) o.limit = told.limit;  // MG-4047
+        o.errorKey = told.errorKey;
         o.identity = Json(JsonObject{{"route", Json("cli")},
                                      {"mock", Json(f_.program.fake)},
                                      {"cli_version", Json(f_.program.cliVersion)},

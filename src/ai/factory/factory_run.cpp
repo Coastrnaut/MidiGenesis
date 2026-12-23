@@ -1183,7 +1183,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
                                           ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
-                                          : rec["limit_text"].isObject()
+                                          : rec.contains("limit_text")  // never read with []: that would add the key
                                               ? oc.nextAction + "; the text that came before the limit is in " + rec["limit_text"]["files"].asArray()[0].asString() +
                                                     ", an incomplete song"
                                               : oc.nextAction);
@@ -1227,7 +1227,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                      oc.cls, out.identity,
                                      out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
-            if (rec["safety_stop"].isObject()) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
+            if (rec.contains("safety_stop")) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
