@@ -1110,6 +1110,15 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 23:34 EST, macOS: **(3) MG-4161 `if (keep != i)`: both tests pass.** The self-move is not in batch Q, only in `42749da21a` (MG-4161 T001–T005) on the trial tip, so I tried it on `9ad061f557` with my five `&` edits. The local edit is in `src/workspace/version_diff.cpp:231`, uncommitted and since reverted:
+```diff
+-            if (!paired[i]) d.notes[keep++] = std::move(d.notes[i]);
++            if (!paired[i]) {
++                if (keep != i) d.notes[keep] = std::move(d.notes[i]);
++                ++keep;
++            }
+```
+  The core tree rebuilds; `core.workspace_version_diff_standalone` and `backlog.r8_208.ac01` pass, 2/2. Both failed on the same commit without the guard in my 22:01 run (`workspace_version_diff_check.cpp:100`, `promotion_view_check.cpp:144`). libc++ empties a `std::vector<std::string>` moved onto itself; MSVC's STL leaves it as it was. Waiting for the newer Q tip, step (2).
 - 2026-12-22 23:31 EST, macOS: **(1) `integ/w1-batch-q` `4d1ab6e34c`: builds cleanly in both trees (no compile error). With `--repeat until-pass:2`: core 2568/2571, full 4199/4210.** Failing twice, first error line each; new or changed against my 22:01 list are marked.
   - **Kept replies and limits:**
     - **`test_verb_api_route_follows_limits` (changed):** `windowOfflineRetiresSession`, `'!o2.ok' returned FALSE` (`tests/gui/test_verb_api_route_follows_limits.cpp:431`; at 22:01 it was line 349, `!o2.ok && !o2.providerCalled`).
