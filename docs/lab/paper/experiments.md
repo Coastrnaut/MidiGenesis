@@ -66,7 +66,7 @@ These rules apply to every row in sections 4-6.
 2. **n counts distinct units.** A repeat of a deterministic run (same input, same output) is a determinism check, reported apart. It never adds
    trials (REG conventions, "Units").
 3. **Registered n is fixed by the entry text.** The effective n is the number of units with a scored primary value (the main measure of the entry).
-   Every row reports "effective n of registered n" and lists each reason why n shrank. The reasons are technical exclusions listed in
+   Every row reports "effective n of registered n" and lists each reason why n shrank. There are four kinds of reason: technical exclusions listed in
    `attempts.jsonl`, plan files excluded for a hash mismatch, units cut by a guard (the 3600 s per-call analysis TIMEOUT of E41 and E49, the paid
    `--timeout 600`), and pairs with a zero difference dropped by the Wilcoxon test (a test for paired differences).
 4. **Exclusions are only the registered kinds.** Most entries exclude only pre-declared technical failures (crash with a
