@@ -280,7 +280,7 @@ std::optional<composer::Meter> studioMeter(const std::string& t) {
 std::string meterOfRequest(const composer::SongBrief& b) {
     auto r = composer::requestFromBrief(b, 1);
     if (!r.ok()) return "error " + r.error().code;
-    return r.value().meter ? std::to_string(r.value().meter->numerator) + "/" + std::to_string(r.value().meter->denominator) : "none";
+    return std::to_string(r.value().meterNumerator) + "/" + std::to_string(r.value().meterDenominator);
 }
 
 // US4: stored briefs keep their metre rule.
@@ -297,7 +297,7 @@ void meterReplay(const std::function<std::string(const composer::SongBrief&)>& r
     check(meterOfRequest(two) == "1/16" && composer::readingNote(two).empty(), "a brief marked 2 keeps the metre rule it was stored with");
     composer::SongBrief three = stored;
     three.reading = 3;
-    check(meterOfRequest(three) == "none", "a brief marked 3 has no metre from 1/16");
+    check(meterOfRequest(three) == "4/4", "a brief marked 3 has no metre from 1/16 (the genre's 4/4), got " + meterOfRequest(three));
     composer::SongBrief fresh = stored;
     composer::markNewBrief(fresh);
     check(fresh.reading == 3, "a new text with 1/16 is marked 3");
