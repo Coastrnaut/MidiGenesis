@@ -566,6 +566,7 @@ void MainWindow::build() {
     });
     // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
     session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });
+    session_->setOfflineSource([this] { return models_->networkSettings().mode == qt::NetworkMode::Offline; });  // MG-4227
     connect(models_, &ModelManager::providerChanged, session_, [this] { session_->networkSettingsChanged(); });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
 
