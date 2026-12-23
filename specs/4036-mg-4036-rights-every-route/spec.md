@@ -14,21 +14,27 @@ notes, its chart or plan text kept with the song, a region payload, or findings 
 
 | # | Way (what the person uses) | Sends song material? | Today's rights check | After this feature |
 |---|---|---|---|---|
-| W1 | AI actions (Ask, Section edit, Global change) in the AI panel, Claude API, Claude Code CLI or local model | yes | asks once per send (MG-3449) | unchanged; also passes the common check |
-| W2 | Contextual AI actions (the region action dialog) on Claude or a local model | yes: the region's notes | none | asks once per song, then the common check |
-| W3 | Composer session on an open song (plan text kept with the song, role requests) | yes, when the open song is imported | none | asks once per song, then the common check |
+| W1 | AI actions (Ask, Section edit, Global change) in the AI panel, Claude API, Claude Code CLI or local model | yes | asks once per send (MG-3449) | unchanged; also passes the common check; the question ends "You are asked again for each send." |
+| W2 | Contextual AI actions (the region action dialog) on Claude or a local model | yes: the region's notes | none | asks once per song and run, then the common check; the question says that the Yes covers the song until MidiGenesis is closed |
+| W3 | Composer session on an open song (plan text kept with the song, role requests) | yes, when the open song is imported | none | asks once per song and run, then the common check; the same last sentences as W2 |
 | W4 | `studio critique --critic role --provider local:qwen` (the local model on this computer) | yes: findings of the song's notes | none | refused unless `--send-rights-confirmed` is given for an imported song |
-| W5 | `studio critique s5a` with `--song` | possibly: it sends an MGL plan file. The compiler never marks a plan with an import source, and a plan made from an imported file with `mgl decompile` no longer says it was imported (reader 2026-12-23) | none | cannot ask today; declared `unmarked-plan`, listed by the source check, named in the notice; MG-4320 adds the mark |
+| W5 | `studio critique s5a` with `--song` | possibly: it sends an MGL plan file. A plan never says that it was imported, also not when it was made from an imported file with `mgl decompile` (reader 2026-12-23) | none | cannot ask today; declared `unmarked-plan`, listed by the source check, named in the notice text and in the command line page; MG-4320 adds the mark |
 | W6 | The song-workspace MCP host (`midigenesis_ws_mcp --workspace DIR`), whose client is an AI that reads the song's notes | yes | none | refuses to start for an imported song unless `--send-rights-confirmed` is given, and refuses each request while a head imported after its start is not covered |
 | W7 | Compose with Claude or a local model, the brief editor's Create | no: the brief and the model's own plan only | n/a | declared "no opened song"; the common check passes |
-| W7a | The AI song flow's generation (reader finding 2026-12-22) | possibly: it runs through the composer session, whose plan compile reads a guard from the open song (`padBassGuardFor(&doc_->comp())`), so nothing proves that no part of the open song reaches a request | none | asks as W3 does when the open song is imported (kept on purpose: no test can show the request free of the open song) |
+| W7a | The AI song flow's generation (reader finding 2026-12-22) | possibly: it runs through the composer session, which reads the low notes of the open song when it builds the new one, so nothing proves that no part of the open song reaches a request | none | asks as W3 does when the open song is imported (kept on purpose: no test can show the request free of the open song) |
 | W8 | The song factory: Run page, Factory Ask, factory command line (Claude Code CLI) | no: pool briefs and prompt sheets only | n/a | declared "no opened song" |
 | W9 | Connection checks (Provider Studio check, Models "Test", batch status check) | no: fixed check text | n/a | declared "no opened song" |
-| W11 | The older MCP server `midigenesis_mcp --root DIR` (workspace.open_project, score.notes and every tool on an opened project) | possibly: it opens only the `.mgl` plans under its roots (src/mcp/workspace.cpp listProjects), and such a plan carries no import mark, so a plan decompiled from an imported file reaches the connected AI unmarked (reader 2026-12-23) | none | cannot ask today, as W5: declared `unmarked-plan`, listed by the source check, named in the notice; MG-4320 adds the mark |
+| W11 | The older MCP server `midigenesis_mcp --root DIR` (workspace.open_project, score.notes and every tool on an opened project) | possibly: it opens only the `.mgl` plans under its roots, and such a plan carries no import mark, so a plan decompiled from an imported file reaches the connected AI unmarked (reader 2026-12-23) | none | cannot ask today, as W5: declared `unmarked-plan`, listed by the source check, named in the notice text and in the server's page; MG-4320 adds the mark |
 | W10 | Studio command-line provider commands (role tasks, album bible, mgl, auto, provider send), the workbench, the full-song workflow, the older `midigenesis` command line | no real provider: mock, replay or offline only, or no provider at all | n/a | unchanged; nothing leaves the machine |
 
 Every real provider connection (Claude API, Claude Code CLI, a local server) is made only through the one provider
 chain, so the common check sits there and every way passes it (FR-004).
+
+**Known gap on W1 to W4 and W6 (reader round 3, 2026-12-23; MG-4320 closes it).** A song made only from a decompiled plan
+(applied in the MGL tab, `midigenesis mgl compile`, `midigenesis_ws import --format mgl`), or from a chart that
+`midigenesis chart-import` made from a MIDI file, carries no note that its music was imported. It counts as the person's own
+on these ways too, and no question is asked. The notice text and the public pages say so (FR-012). A song built from an
+imported song that is open is not part of this gap: it keeps its origin (FR-015).
 
 ## Clarifications
 
@@ -46,6 +52,18 @@ chain, so the common check sits there and every way passes it (FR-004).
   material is one of the declared ways that send no opened song (W7..W9); the source check (FR-011) proves that every
   file building such a request either attaches material or carries the declaration.
 
+### Session 2026-12-23 (reader round 3)
+
+- Q: What does the question promise about later sends? → A: What the way does. W1 asks for each send and says so; on W2 and
+  W3 one Yes covers the song for the run, and the question says that, with the two cases in which it asks again.
+- Q: Is a song built from an imported song, which keeps some of its notes, still imported? → A: Yes, on every way that
+  builds one (FR-015). A plan applied to a song without locks keeps none of its notes and makes a new song of the person's
+  own.
+- Q: What is a song whose `source` is there but empty or not readable? → A: Imported, of unknown origin. Only a song with no
+  `source` at all is the person's own.
+- Q: Where does the person read about the gap of the decompiled plans? → A: In the command line page and the MCP server page
+  today, and in the notice text. No window shows that notice line yet; showing it is MG-4336.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One question per imported song, on every way that sends it (Priority: P1)
@@ -54,7 +72,7 @@ A person opens a song they imported from a MIDI file or a song text and uses a w
 AI action or a composer session. Before the first send for that song the studio asks: "This song was imported from a
 file. Do you have the right to send it to <the AI named>?" The answer is No unless the person chooses Yes. On Yes the
 answer is written down with the song's identity, and later sends of the same song in this run of the program are not
-asked again. On the command line and in the MCP host the person gives the same answer with the flag
+asked again. The question itself says so (FR-006). On the command line and in the MCP host the person gives the same answer with the flag
 `--send-rights-confirmed`.
 
 **Why this priority**: it is the promise of the feature (AC-1): imported material never leaves the machine on any way
@@ -77,6 +95,11 @@ second action on the same song: no second question, one more send.
    the request is sent once and one confirmation line is recorded with the song's identity.
 5. **Given** an imported song, **When** the MCP host is started for it without `--send-rights-confirmed`, **Then** it
    does not start (exit 2, `send.rights_unconfirmed`) and no tool can read the song.
+6. **Given** an imported song, **When** the question is shown on W2 or W3, **Then** its last sentences say that the Yes
+   covers the song until MidiGenesis is closed and do not say that each send is asked; on W1 the question ends "You are asked
+   again for each send."
+7. **Given** an imported song with one locked track, **When** the person applies a plan in the MGL tab and starts a
+   contextual AI action, **Then** the rights question is shown and No sends nothing.
 
 ---
 
@@ -159,8 +182,10 @@ nothing is sent later by itself.
 ### Edge Cases
 
 - An imported song edited in MidiGenesis is still imported (its import source stays in the song), so it is still asked.
-- A song whose `source` is set to a value other than the two import kinds is treated as imported material of an
-  unknown origin: it is asked, never sent as the person's own (an unknown right never counts as given).
+- A new song built from an imported one that keeps notes of it (locked tracks, a merge of chosen parts, a pasted part, a
+  picked take, an accepted proposal, a crossover) is imported too (FR-015).
+- A song whose `source` is set but empty, not readable or none of the known import kinds is treated as imported material of
+  an unknown origin: it is asked, never sent as the person's own (an unknown right never counts as given).
 - A song whose material cannot be read when a request is built (the version cannot be loaded) is never sent: the way
   refuses with its own existing load error.
 - A confirmation that names another song, an older statement version, or nothing at all is not a confirmation.
@@ -180,11 +205,12 @@ nothing is sent later by itself.
 - **FR-001**: Every request built from an opened song MUST carry the song's material: its origin (own, or the import
   source) and its identity (the song's workspace id when the way holds the song workspace, else the hash of its notes).
   The material is never sent, never shown to the model and never part of a request hash.
-- **FR-002**: A song is imported material when its `source` is `smf-import`, `song-text-import` or any other non-empty
-  value; only a song with no `source` is the person's own.
+- **FR-002**: Only a song with no `source` at all is the person's own. Every song that has one is imported material:
+  `smf-import`, `musicxml-import`, `song-text-import` or any other value. A `source` that is empty or cannot be read counts
+  as imported, with the origin `unknown`.
 - **FR-003**: One shared rule MUST decide every send: own material passes; imported material passes only when this run
   holds a confirmation for the same song identity, origin and statement version. The AI action transports (W1) apply
-  the same rule with their MG-3449 per-send confirmation for the request's own text (checkSend) before their route,
+  the same rule with their MG-3449 per-send confirmation for the request's own text before their route,
   so their chain requests are declared "checked by" that transport (FR-011). Anything else is refused with
   `send.rights_unconfirmed`.
 - **FR-004**: The provider chain that every real connection uses MUST apply the rule of FR-003 before its first layer,
@@ -197,6 +223,11 @@ nothing is sent later by itself.
 - **FR-006**: W2 and W3 MUST ask the person once per song per run before the first send (default No, Escape and closing
   count as No, an accessible name, no new shortcut); on Yes they write one `mg.send_rights/1` line with the song identity to
   `send-rights.jsonl` in the studio's per-user data folder and hold the confirmation for the run; on No they refuse with `send.rights_declined` and send nothing.
+  The question's last sentences MUST say what the Yes covers: on W2 and W3 "Nothing is sent unless you choose Yes. Your Yes
+  covers this song for the AI actions in the editors and for composer sessions, with any AI you connect, until you close
+  MidiGenesis. The AI verbs tab still asks for each send. You are asked again after another import, and in a version that
+  MidiGenesis cannot match to this import."; on W1 (the AI verbs tab), which asks for each send, "Nothing is sent
+  unless you choose Yes. You are asked again for each send."
 - **FR-007**: W4 MUST refuse an imported song with `studio.consent.send_rights_unconfirmed` (exit 8, the studio
   command line's consent family) before any connection unless the person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
   the result, and send.
@@ -218,31 +249,45 @@ nothing is sent later by itself.
   attaches song material nor carries a declaration with its reason: that it sends no opened song, or that it hands out
   only song plans, which carry no import mark today (`unmarked-plan`, W5 and W11). It MUST list every `unmarked-plan`
   way with its reason, and it MUST find a planted way, server or command without a declaration.
-- **FR-012**: The privacy notice's `send_rights` line (MG-2356) MUST say that every way that sends an imported song (from
-  a MIDI file, a MusicXML file or a song text) asks first, and no more than that: it MUST name the gap in plain words,
-  that a song plan made from an imported file with `mgl decompile` no longer carries the note that it was imported, so
-  the ways that read song plans (W5, W11) cannot ask for it (lead ruling C, 2026-12-23; MG-4320 closes it).
+- **FR-012**: The privacy notice's `send_rights` line (MG-2356) MUST say that the person confirms an imported song (from
+  a MIDI file, a MusicXML file or a song text) once per song and run before it is sent, and no more than that. It MUST name
+  the gap in plain words: a song plan made from an imported file with `mgl decompile`, or a chart made from one with
+  `chart-import`, no longer carries the note that it was imported, so MidiGenesis takes such a plan or chart, and a song made
+  from it, as the person's own and does not ask, on the ways that read song plans (W5, W11) as well (lead ruling C,
+  2026-12-23; MG-4320 closes the gap). A test MUST fail when one of these parts is missing or when the line promises a
+  question on every send. No window shows this line yet: showing it is MG-4336. Until then the command line page (section on
+  the local critic) and the MCP server page MUST name the gap.
 - **FR-013**: For the person's own songs, request text, call records and consent records MUST stay byte-identical, and
   stored projects MUST replay unchanged.
 - **FR-014**: A confirmation MUST cover one import only. Every import in the studio window (File > Import MIDI, Open
   project, a song text, the library, a recovered journal) gives imported material a fresh import mark (32 random hex
-  characters) kept in the window's memory only, by score hash: it is never written into the song, so it is in no
-  request, export, project file or MIDI file, and every song (own or imported) saves byte for byte as before. A
+  characters). The window keeps the mark in memory for this run; the only place it is written to is the confirmation line
+  of a Yes (`import_mark`). It is never written into the song, so it is in no request, export, project file or MIDI file, and
+  every song (own or imported) saves byte for byte as before. Tests MUST show each part: another import into the same song
+  asks again, an edit does not, Undo to the confirmed import uses its Yes, and the saved song holds no mark. A
   confirmation covers the same song key, origin and import mark. A version seen before in this run keeps its mark. A
   version not seen before takes the current mark only when it comes from an edit of the song shown (an edit, a
   preview, an accepted stored candidate, preview or plan: the AI action's own result counts as an edit); reached any
   other way (opening or reopening the song, Undo, Redo, restore, a branch switch, a merge or promotion, another
   program's version) it gets a fresh mark, so the person is asked once more and never covered by another import's Yes
   (reader findings 2026-12-22, after a restart; lead ruling: in doubt the program asks once more). Material with no mark (another process, such as the MCP host or the command line)
-  cannot be told apart and is covered only at the exact score it was confirmed for. Every non-empty `source` counts as imported, including
-  `musicxml-import` (musicxml_import.cpp) (reader finding 2026-12-22).
+  cannot be told apart and is covered only at the exact score it was confirmed for. A MusicXML import counts as imported like
+  every other (FR-002; reader finding 2026-12-22).
+- **FR-015**: A song built from another song MUST keep the origin of the song whose notes it keeps, unless it has an origin of
+  its own: a plan applied over locked tracks or regions, or as a revision of an imported song's plan; a merge of chosen parts
+  and a conflict answered with the imported side; notes pasted from an imported song; a picked take; a proposal or a staged or
+  stored change whose sent score leaves the origin out; a skeleton, a clip form or an accompaniment made from an imported song;
+  a crossover with an imported parent. A song made from own songs only MUST get no origin, and its stored bytes stay as before
+  (FR-013). A plan applied to a song without locks keeps none of its notes: the result is the person's own.
 
 ### Key Entities
 
-- **Song material**: origin (own, or an import source) and song identity; travels with a request, never sent.
-- **Song confirmation**: the person's Yes for one song in one run: song identity, origin, statement version, way, time.
-- **Confirmation line** (`mg.send_rights/1`): the record of a Yes; holds the song identity, origin, statement, route and
-  time, never notes, request text or keys.
+- **Song material**: origin (own, an import source, or `unknown`), song identity and, in the studio window, the import mark;
+  travels with a request inside the program, never sent.
+- **Song confirmation**: the person's Yes for one song in one run: song identity, origin, import mark (or, without one, the
+  exact score), statement version, way, time.
+- **Confirmation line** (`mg.send_rights/1`): the record of a Yes; holds the song identity, the score hash, origin, statement,
+  route and time, and the import mark (`import_mark`) when the song has one; never notes, request text or keys.
 - **Way declaration**: the line in a source file that says the way sends no opened song, and why.
 
 ## Success Criteria *(mandatory)*
@@ -250,12 +295,17 @@ nothing is sent later by itself.
 ### Measurable Outcomes
 
 - **SC-001**: In the automated tests, 0 imported requests reach a stand-in provider without a confirmation for their own
-  song, on each of the ways W1..W6 that sends song material (6 of 6 refuse).
+  song, on each of the ways that can tell that a song was imported: W1, W2, W3, W4 and W6 (5 of 5 refuse). W5 and W11 read
+  song plans and cannot ask yet (MG-4320).
 - **SC-002**: A confirmation for song A lets 0 requests for song B through.
 - **SC-003**: With a persistent network grant and no song confirmation, 0 imported requests are sent.
 - **SC-004**: Own songs: 0 changed request bytes and 0 changed expected outputs in the existing route tests.
 - **SC-005**: Planting out the check on any one way, or the chain check, or a way's declaration, makes a named test
   fail (one planted fault per way; tasks.md names each fault and its test).
+- **SC-006**: Every way FR-015 names has a test in which a song built from an imported one is still imported (0 lose the
+  origin) and the same way with own songs stays own (0 gain one). An imported song with a locked track and a plan applied is
+  asked about on W2 and W3 (2 of 2).
+- **SC-007**: The question's last sentences match what the way does on 3 of 3 ways with a question (W1, W2, W3).
 
 ## Assumptions
 
@@ -263,8 +313,9 @@ nothing is sent later by itself.
   restarts would need a durable per-song grant and is left out.
 - The workspace song id identifies a song across its edits; a song known only by its score is identified by the
   hash of its notes, so an edit asks again. W5 and W11 read MGL plans, which never carry an import source (implementation
-  finding, 2026-12-22). A plan decompiled from an imported file is therefore not recognised (reader 2026-12-23); the
-  notice names this gap and MG-4320 adds a mark that survives in the plan.
+  finding, 2026-12-22). A plan decompiled from an imported file, a chart that `chart-import` made from a MIDI file, and every
+  song made only from one of them, are therefore taken as the person's own on every way (reader 2026-12-23, round 3); the
+  notice text and two public pages name this gap (FR-012) and MG-4320 adds a mark that survives in the plan.
 - The MCP host may open the song read-only, so its confirmation line goes to its log (standard error), not into the
   song folder.
 - Tests use stand-in providers and stand-in local servers only: no real model, key or network, no spend.
