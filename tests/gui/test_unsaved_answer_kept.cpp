@@ -118,6 +118,7 @@ struct Answers {
     QStringList next;
     QStringList texts;  // title, text and further text of every question that came
     QStringList defaults;
+    std::function<void()> beforePress;
     QMessageBox* last = nullptr;
     QTimer timer;
     explicit Answers(const QStringList& presses) : next(presses) {
@@ -130,7 +131,8 @@ struct Answers {
             defaults << (box->defaultButton() ? box->defaultButton()->text().remove(QLatin1Char('&')) : QString());
             texts << box->windowTitle() + QLatin1Char('\n') + box->text() + QLatin1Char('\n') + box->informativeText();
             const QString press = next.isEmpty() ? QStringLiteral("Discard the answer") : next.takeFirst();
-            QTimer::singleShot(0, box, [box, press] {
+            QTimer::singleShot(0, box, [this, box, press] {
+                if (beforePress) beforePress();
                 for (QAbstractButton* b : box->buttons())
                     if (!press.isEmpty() && b->text().remove(QLatin1Char('&')) == press) return b->click();
                 QTest::keyClick(box, Qt::Key_Escape);
@@ -313,7 +315,7 @@ void TestUnsavedAnswerKept::nothingToList() {
     QTemporaryDir dir;
     const QString song = dir.filePath("song.mgworkspace");
     Studio st(song);
-    // the open song is the plan's own song with every track locked, so the session refuses each change of the answer
+    // the open song is the plan's own song with every track, chord and section locked, so the session refuses each change of the answer
     QVERIFY(st.session().startFromPlanText(QString::fromUtf8(kPlan), [] {
         ComposerSessionService::StartParams p;  // offline
         return p;
@@ -324,6 +326,8 @@ void TestUnsavedAnswerKept::nothingToList() {
     QString why;
     QVERIFY2(st.doc().apply(QStringLiteral("lock all"), [](Composition& c) {
         for (Track& t : c.tracks) t.locked = true;
+        for (ChordEvent& chord : c.chords) chord.locked = true;
+        for (Section& s : c.sections) s.locked = true;
         return okStatus();
     }, &why), qPrintable(why));
     QVERIFY(st.doc().flushAutosave(&why));
@@ -371,14 +375,7 @@ void TestUnsavedAnswerKept::closingAsks() {
     QCOMPARE(model->sent.load(), sent);
     // Discard: the answer's question is over, and the song itself (free again) closes as always
     Answers answers({QStringLiteral("Discard the answer")});
-    QTimer free;
-    free.setInterval(10);
-    connect(&free, &QTimer::timeout, &free, [&] {
-        if (answers.texts.isEmpty()) return;
-        lock.reset();
-        free.stop();
-    });
-    free.start();
+    answers.beforePress = [&lock] { lock.reset(); };
     QVERIFY(st.window->close());
     QCOMPARE(answers.texts.size(), 1);
 }
@@ -499,7 +496,7 @@ void TestUnsavedAnswerKept::closingDuringARun() {
     {
         Studio st(song);
         QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), withModel(tools), model), qPrintable(st.shown()));
-        const auto arrived = [&] { return folder ? st.shown().contains(QStringLiteral("stored so far")) : st.session().unsavedAnswers() > 0; };
+        const auto arrived = [&] { return folder ? st.session().statusText().contains(QStringLiteral("stored so far")) : st.session().unsavedAnswers() > 0; };
         QVERIFY2(answerArrived(st, *model, arrived), "the run ended before an answer had arrived and been handed over");
         QCOMPARE(model->withTools.load(), tools);
         Answers answers({QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
