@@ -10,6 +10,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <sstream>
 
 #include "midigenesis/core/json.h"
@@ -581,7 +582,39 @@ private slots:
         const QString cdir = tmp_.filePath("torn_c2.mgworkspace");
         const Out missing = runCli({"import", u8(src), "--into", u8(cdir), "--journal", u8(tmp_.filePath("missing.mgj"))});
         QVERIFY(missing.code != 0);
+        QVERIFY2(missing.err.find("ws.import.read") != std::string::npos, missing.err.c_str());
         QVERIFY(!QFileInfo::exists(cdir));
+        // (e2) a missing journal without a project: refused the same way, and nothing is created.
+        const QString cdir2 = tmp_.filePath("torn_c3.mgworkspace");
+        const Out missingAlone = runCli({"import", "--into", u8(cdir2), "--journal", u8(tmp_.filePath("missing.mgj"))});
+        QCOMPARE(missingAlone.code, missing.code);
+        QVERIFY2(missingAlone.err.find("ws.import.read") != std::string::npos, missingAlone.err.c_str());
+        QVERIFY(!QFileInfo::exists(cdir2));
+        QVERIFY(!QFileInfo::exists(tmp_.filePath("missing.mgj")));
+        // (e3) a project with a warning of its own: a MIDI file with a note-off that ends no note (that event is left
+        // out). The journal's warning comes after it, as the last one, in the text and in the --json report.
+        const QString mid = tmp_.filePath("dropped_event.mid");
+        QFile m(mid);
+        QVERIFY(m.open(QIODevice::WriteOnly));
+        const QByteArray midi = QByteArray::fromHex("4d546864000000060000000101e0"  // header: format 0, 1 track, 480 ticks
+                                                    "4d54726b00000011"              // track of 17 bytes
+                                                    "00903c408360803c40"            // C4 for one quarter note
+                                                    "00803e40"                      // a note-off for D4, which never started
+                                                    "00ff2f00");
+        QVERIFY(m.write(midi) == midi.size());
+        m.close();
+        const std::string own = "import.unmatched_note_off x1";
+        const Out ownText = runCli({"import", u8(mid), "--into", u8(tmp_.filePath("torn_d.mgworkspace")), "--journal", u8(torn)});
+        QVERIFY2(goesOn(ownText), (ownText.out + ownText.err).c_str());
+        const auto ownAt = ownText.out.find("warning: " + own), journalAt = ownText.out.find("warning: " + warning);
+        QVERIFY2(ownAt != std::string::npos && journalAt != std::string::npos && ownAt < journalAt, ownText.out.c_str());
+        QVERIFY2(ownText.out.find("warning: ", journalAt + 1) == std::string::npos, ownText.out.c_str());
+        const Out ownJson = runCli({"import", u8(mid), "--into", u8(tmp_.filePath("torn_d2.mgworkspace")), "--journal", u8(torn), "--json"});
+        QVERIFY2(goesOn(ownJson), ownJson.out.c_str());
+        const mg::Json ownReport = ownJson.json();
+        const auto& all = ownReport["warnings"].asArray();
+        QVERIFY2(all.size() >= 2 && all.back().asString() == warning, ownJson.out.c_str());
+        QVERIFY2(std::any_of(all.begin(), all.end(), [&](const mg::Json& x) { return x.asString() == own; }), ownJson.out.c_str());
         // (f) the sources are not changed.
         QCOMPARE(fileHash(src), srcBefore);
         QCOMPARE(fileHash(torn), tornBefore);
