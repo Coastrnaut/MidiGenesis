@@ -91,3 +91,21 @@ Read on 2026-12-23 at 3d47ecf680 (not built or run; the rows above keep the line
 | FR-007 pipeline | src/cli/main.cpp:3552-3556 | tests/cli/midi_value_limits.cmake:74-96 [planted-4193-pipeline-preview-silent.patch] |
 | FR-007 preview | src/cli/main.cpp:3491-3495 | tests/cli/midi_value_limits.cmake:98-108 [same patch]; a limited value itself cannot be produced by a preview command, so the approximated key stands for the report |
 | SC-004 | as FR-007 | tests/cli/midi_value_limits.cmake:74-108; not run (T019) |
+
+## Phase 9: Convergence
+
+The lead's answer to T020 on 2026-12-23: the four places named there print the report. Boxes are ticked from logs only.
+
+- [ ] T021 Print the report for every file of `additive-compare --out`, `recipes compose --out` and `seam-preview --out`, and in the message of the studio's generator browser, with the shared function, per FR-007 (partial: written)
+- [ ] T022 The list of every place that writes MIDI, tests/cli/midi_writers.tsv, and its test `cli.midi_writers_report` with three planted faults in every run, per FR-008 and SC-005 (partial: written)
+- [ ] T023 Checks for the recipe, the eight seam files (tests/cli/midi_value_limits.cmake) and the generator browser (tests/gui/test_generator_browser.cpp) per SC-004 (partial: written)
+- [ ] T024 Build, run the tests of quickstart.md, then apply planted-4193-more-writers-silent.patch and see `cli.midi_value_limits`, `cli.midi_writers_report` and `test_generator_browser` fail per SC-004 (missing)
+- [ ] T025 Decide about the 14 places the list names as silent (among them `studio song create --out`, `studio snapshot --out`, `studio album transition`, the candidate export and the dragged part clip of the studio, campaigns, archives); a lead decision, outside this feature, per FR-008 (partial)
+
+| Item | Code | Assertion |
+|------|------|-----------|
+| FR-007 additive-compare | src/cli/main.cpp cmdAdditiveCompare | cli.midi_writers_report (no value or key of it can be changed, so no line can be produced) |
+| FR-007 recipes compose | src/cli/recipes_cli.cpp, after "wrote" | tests/cli/midi_value_limits.cmake, recipe in A dorian [planted-4193-more-writers-silent.patch] |
+| FR-007 seam-preview | src/cli/seam_preview_cli.cpp `writeMidi` | tests/cli/midi_value_limits.cmake, eight files in D dorian [same patch] |
+| FR-007 generator browser | src/gui/generator_browser.cpp `exportPreview` | tests/gui/test_generator_browser.cpp lockedTargetRefusedAndExport, D dorian [same patch] |
+| FR-008, SC-005 | tests/cli/midi_writers.tsv (49 files) | tests/cli/midi_writers_report.cmake, planted new file, new call and missing report in every run |
