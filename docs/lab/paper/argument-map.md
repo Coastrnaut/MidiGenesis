@@ -6,8 +6,8 @@ own experiments (X1-X7, and X8 on recorded LLM plans). Nothing here is a quality
 
 ## Combined thesis
 Replaced 2026-12-03 (RP-165 pass 2) to match the manuscript's thesis sentence (Section 1) after X8. The older wording (RP-002 T060a)
-claimed timing, density and velocity parameters and cost and network boundaries, which the
-nodes and experiments do not test (velocity has no pinned parameter; boundaries are design only). The text was checked against the
+claimed timing, density and velocity parameters and cost and network boundaries. The
+nodes and experiments do not test these (velocity has no pinned parameter; boundaries are design only). The text was checked against the
 20 nodes' Claim (final): it makes no comparative or quality claim beyond the nodes.
 
 Revised 2026-12-04 (RP-165 pass 3) to match the split thesis of the manuscript. Claims about the program's fixed base (the substrate) now stand apart from what the
@@ -45,15 +45,15 @@ Each node's Edges line is the source of truth. An edge is a link between two cla
 with inverse labels (such as "supports" and "supported by"). The others would be listed under "Not reciprocated" below and do not carry the argument.
 Reconciled 2026-12-03 (RP-002 phases 9-10; labels made exact inverses in phase 11). Every inferential edge is stated
 on both sides with inverse labels, and every non-inferential link uses "relates to" on both sides.
-- **P1 → P2:** the plan is where the control surfaces (the settings a person can change) live (C15, C16, C17 and C18 each depend on C01; C01 lists each
-  as "depended on by"). C01 relates to C06 (non-inferential): plan fields are checkable targets a deterministic check
+- **P1 → P2:** the plan is where the control surfaces (the settings a person can change) live. C15, C16, C17 and C18 each depend on C01; C01 lists each
+  as "depended on by". C01 relates to C06 (non-inferential): plan fields are checkable targets a deterministic check
   can use; C06 states it too.
-- **P1 + P4 → re-execution:** the deterministic offline path (seeded generation, MGL compilation, export, metrics; X1)
-  plus pinned artifacts (C20, on which C03 depends) gave byte-identical output for a fixed plan and seed on one machine
-  and one build (X8: also the 183 LLM-written plans an earlier build had accepted, identical to that build's hashes). C20 claims re-execution and inspection of that path only; LLM results are recorded, not
+- **P1 + P4 → re-execution:** the deterministic offline path is seeded generation, MGL compilation, export and metrics (X1).
+  With pinned artifacts (C20, on which C03 depends) it gave byte-identical output for a fixed plan and seed on one machine
+  and one build. X8 adds the 183 LLM-written plans an earlier build had accepted: their output is identical to that build's hashes. C20 claims re-execution and inspection of that path only; LLM results are recorded, not
   reproducible. No cross-machine test exists. Repetition is not replication, robustness or correctness.
-- **P3 needs P4:** revision is bounded because state is versioned and edits follow fixed rules (C06 depends on C09; C04
-  and C05 depend on C07; C07 supports C06; each stated on both sides).
+- **P3 needs P4:** revision is bounded because state is versioned and edits follow fixed rules. C06 depends on C09; C04
+  and C05 depend on C07; C07 supports C06; each is stated on both sides.
 - **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C13 qualifies C05 and C06; both nodes say so). C14
   qualifies C06's candidate selection (both nodes say so).
 - **P5 qualifies everything:** C13 and C19 set what may not be concluded. C13 states its qualification of C02, C03,
