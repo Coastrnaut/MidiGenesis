@@ -37,6 +37,13 @@ Nobody was asked (autonomous run); each answer is the recommended default and ca
   pattern with its lane and the number of its notes removed.
 - Q: Which dialect does the taught-mark comparison use? → A: Funk, the dialect of the song sheet R30 read; a mark that also exists
   in industrial charts is not compared there.
+- Q: Which rules does `studio chart check-corpus` name when its rows were checked under different versions? → A: The ones
+  actually used (lead's ruling of 23 December): each table row names the id its own check used, so a CHART 2 or CHART 3 row never
+  shows a version-1 or a filled id. In the JSON, `rules` is that id when every row used one; a mix of plain and filled rows of one
+  chart version gives that version's filled id, as today for version 1 (`/13`); rows of several chart versions give `mixed`; and
+  whenever the ids differ a new list `rules_used` names each id that occurs, in the table's order (oldest first). No script in
+  the repository reads the field (scripts/experiments/studio.py only passes the result on); the command reference's output
+  schema gains `rules_used`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -191,6 +198,10 @@ the test fails.
   a record by its own version (its reading and its notes), and MUST refuse a record whose version this build does not know,
   naming that id, never reading it as the newest; a joined reply held for a cut row re-proves as held and is not rebuilt as a
   song from one reply.
+- **FR-014**: `studio chart check-corpus` MUST name the rules each row was checked under in that row, and in its JSON `rules` the
+  one id every row used, or for a mix the filled id of the one chart version all rows share, or `mixed` for rows of several chart
+  versions; whenever the rows' ids differ, `rules_used` MUST list each id that occurs, in the table's order. A corpus whose rows
+  are all version 1 keeps the bytes of its table and of every existing JSON field apart from the new version ids.
 - **FR-010**: A test MUST compare each mark and option the song sheet teaches with and without it, in funk charts, and fail when
   neither the MIDI nor the check's findings differ (ledger AC-1).
 - **FR-011**: Approved plans, filed songs and their records MUST stay as they are (ledger AC-3): the remarks appear in checks run
@@ -223,6 +234,10 @@ the test fails.
   warnings, unplayed authored controls and `--strict-warnings` result with and without MG-4187's notes (0 differences).
 - **SC-007**: A song record of each of the twelve rules versions, and a joined reply held for a cut row, re-proves without a
   difference; a record naming an unknown id is refused with that id in the message.
+- **SC-008**: A CHART 3 corpus alone names `/12` in each row and in `rules`, with no `rules_used`; a corpus of CHART 3 and version-1
+  rows names each row's own id, `rules` `mixed` and `rules_used` with both ids; a version-1 corpus of plain and filled rows gives
+  `/10` and `/13` in its rows, `rules` `/13` and `rules_used` with both; the planted fault with today's summary line (any row
+  other than `/10` gives `/13`) fails the CHART 3 and the mixed corpus.
 - **SC-004**: The research run folder and the song sheet stay unchanged; no stored record changes.
 
 ## Assumptions
