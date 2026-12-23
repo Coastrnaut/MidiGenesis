@@ -175,3 +175,9 @@ range). None says more than is known.
 - In the bundles, 4,708 files were left out because of their names (prompts, replies, logs, audio, MIDI). 137,685 files were searched.
 - Other backup places for the 22 scripts, outside this disk, were not looked for.
 - Nobody else has read this page.
+
+## Second reading by the research lead (2026-12-23, 07:39 EST)
+
+- The paper pair is applied. The eight rows, the five sentences and the guide text go to engineering as proposals.
+- **Row 17:** the 22 scripts were searched for keys and passwords by pattern; none was found. They were not read line by line.
+- The code readings (rows 2 to 9, 11, 12, 15) and the counts were not repeated.

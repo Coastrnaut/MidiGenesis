@@ -225,3 +225,9 @@ approved ones for 954f71a85c are unchanged. **All four plan hashes and all four 
 
 **The rules name.** The program calls today's check `mgchart-check/3` (CHART 2: `/4`, CHART 3: `/6`), while the frozen text says `mgchart-check/1`. Research takes "accepted" in the sense of the frozen text: no
 error in the check. The report must name the rules version each record carries.
+
+## Added on 2026-12-23, 07:39 EST (ruling 260): repeats by Claude Code itself
+
+The addendum gets one more point:
+
+> 6. **Repeats below the program.** Claude Code is told to send no failed request again (limit 0). Every cell's stream is searched for its repeat line. A cell with one is uncertain and counts as a failure of its arm, also when a reply came. The number is given per arm, and every main figure a second time with these replies counted. For the older 400 songs the number of such repeats is not known.

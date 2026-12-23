@@ -488,7 +488,7 @@ candidate is commit `3190b5597e03c27e7654af6060f7b9c455e4675c`. Its freeze envir
 (`docs/lab/engineering/rounds/round6/freeze-env.json`, committed at 3b30d4a9b) gives MSVC 19.51.36260.0 with MSBuild,
 the dynamic C runtime, ucrtbase 10.0.26100.10248 and isolated Python 3.12.10; the bin-root manifest
 (`docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, commit cddd8b152) lists the sha256 and size of
-all 46 frozen release files.
+all 46 frozen release files. The 45 stored offline evidence bundles all name this C runtime; only E46's also names the Windows version (10.0 build 26300) and the processor (Intel Core i9-14900K).
 
 **Run window and operator environment (Slot B).** RP-031 and the paid supplement sent their first request on
 2026-12-09 at 17:34:37 EST and their last on 2026-12-10 at 06:22:56 EST. The offline entries ran from 2026-12-09 at

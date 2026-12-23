@@ -113,3 +113,5 @@ I counted `system/api_retry` lines in the saved streams of the factory runs (scr
 - No overload or usage limit led to a repeat in these streams.
 
 **Ruling for research's own sends (X3, X4):** the number of repeats per arm is counted from the streams and reported. If the program can limit them by then, the limit is 0 and is named in the addendum.
+
+**Added 07:39 EST:** no repeat in the 18 streams of the Claude Code arm, nor in the X3 start of 19 December. The three songs belong to Factory-200. Rulings: 260 in `rulings-2026-12-10.md`.
