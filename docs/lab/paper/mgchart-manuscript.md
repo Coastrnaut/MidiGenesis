@@ -4,8 +4,8 @@
 (research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
 comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
 parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
-(parity400b) comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). Cited works were checked against the cached texts
-in docs/lab/pdf and entered in bibliography.bib. "[cite]" marks a reference still missing. Many cited works are
+(parity400b) comes from a prototype build and was repeated on a gated build on 2026-12-23 with the same result (section 2.2). The works cited in section 8 were checked against the cached texts
+in docs/lab/pdf. Most are entered in bibliography.bib; the four data sources of section 4.8, M6(GPT)3 and Libretto are not, and this draft has no reference list yet. "[cite]" marks a reference still missing. Many cited works are
 preprints, and none has been checked against its version of record.
 
 **How to read the comments.** Each claim carries an HTML comment naming its claims-table row and its source file.
@@ -37,7 +37,7 @@ mechanical edits. In a preregistered counterfactual study on 200 parent charts, 
 CHART v1 on 66.0-69.5% of titles on every seed, and this edit passes the pitch guards by construction. A whole-lane
 octave move raised it on 31.5-37.5%. We report the guards, each added after the failure it catches, and the revocations
 as dated cohorts: 180 revocation events over 178 steps and 104 titles. We report threshold crossings only as a
-secondary, stamped result, in two bands that are never merged: 8 grandfathered titles and 2 prospective crossings (a third was logged later). In the official reading, with the velocity term held at the parent's value, none of them reaches 90. Every
+secondary, stamped result, in two bands that are never merged: 8 grandfathered titles and 2 prospective crossings (a third was logged later). In the official reading, with the velocity term held at the value of the title's reference chart, none of them reaches 90. Every
 one had its lead or hook replaced. We also audit the corpus-derived scores built to replace CHART v1: none is yet
 validated against listening. We make no claim that the LLM improved the songs, about any LLM other than the one we used,
 or that the guards prevent gaming.
@@ -65,7 +65,7 @@ whether each line had an effect.
 
 A second question arises once an automatic score steers revisions. A weighted sum of symbolic terms is cheap, exact
 and repeatable. That makes it an attractive target for an agent that can try thousands of variants, and a target that
-can be met for the wrong reasons (Gao, Schulman and Hilton 2023a; Skalse et al. 2022; Jonason et al. 2025). Whether a given score
+can be met for the wrong reasons (Gao, Schulman and Hilton 2023; Skalse et al. 2022; Jonason et al. 2025). Whether a given score
 rewards edits that nobody would call musical is an empirical question about that score, and it can be tested directly.
 <!-- citations checked: Gao2023scaling, Skalse2022defining, Jonason2025smart -->
 
@@ -95,15 +95,15 @@ Consistency fix: "several hundred" replaced; the ledger grows, so each count nam
 stamped, flagged and labelled. Each had its lead or hook replaced (0 of 97 mapped hook occurrences survive), and each
 fails the later lead-entropy guard E1. All eight are kept by an explicit grandfathering list (owner decision 184). Two
 later steps, 017-s011 and 124-s004, cross the threshold prospectively under E1. They are provisional, they also replace
-the hook, and they are reported as "8 grandfathered + 2 prospective", never merged into one count (section 4.7). In the official reading, with the velocity term held at the parent's value, none of them reaches 90.
+the hook, and they are reported as "8 grandfathered + 2 prospective", never merged into one count (section 4.7). In the official reading, with the velocity term held at the value of the title's reference chart O, none of them reaches 90.
 <!-- CT-B2 (attainment, after parity), CT-A8 (0/97), CT-B8 (grandfathering by id, S84/S85); src: reframe §49;
 research-r8-assessment.md Part B R8-1; 8 + 2 rule: reframe-mgchart-study2.md "Two prospective crossings" and
 research-handoff-check.md §2 item 1 -->
 
 **What we do not claim.** The following are withdrawn or never claimed, as in the scope baseline:
 - the LLM improved the songs;
-- any LLM: nothing here holds for any model other than claude-opus-5-5, and no other model would be expected to behave
-  the same;
+- any LLM: nothing here is claimed for any model other than claude-opus-5-5, and no other model was
+  tested;
 - the guards prevent gaming;
 - mechanical routes reach 90;
 - the 41% speed-up, or any claim that the loop is faster;
@@ -122,8 +122,8 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 - A metric audit of CHART: a preregistered counterfactual study, family-hold ablations, a structural bound for CHART v2,
   and the dated history of guards and revocations (section 4). <!-- CT-B6, CT-B3, CT-A5, CT-A4 -->
 - An audit of the corpus-derived scores meant to replace CHART v1, built from released songs: a one-sided range score
-  that saturates, fault rules that fail their corpus test, and a graded score whose first gameability check failed
-  (section 4.8). <!-- no §1.3 row; reported as context, not a claim -->
+  that saturates, fault rules that fail their corpus test, and a graded score that failed its gameability checks and was then locked, except for Jazz, as an exception made
+  after the last result (section 4.8). <!-- no §1.3 row; reported as context, not a claim -->
 - A simulated measurement of legacy-dialect loss, its positive control, and the design of a no-model conformance companion,
   including a gap in the format documents found while preparing it (section 5). <!-- CT-A3, CT-C3 -->
 - A preregistration design for a paired study of the revised dialect (section 6). <!-- CT-C2 -->
@@ -131,7 +131,7 @@ matched item by item); research-handoff-check.md §2 item 12 -->
 **Terms used throughout.** A *chart* is one MGChart text. A *title* is one song id (funk-001..200, industrial-001..200).
 A *step* is one registered edit in the step ledger; steps are nested in titles. *O* is the reference chart of a funk
 title against which steps are scored (defined in section 3.5). *Strict pass* is the credit verdict at CHART above 90
-under the rule stamp in force. Counts always name their unit, and a count from a growing file names the file hash and
+under the rule stamp in force. CHART 1, 2 and 3 are dialects of the language; CHART v1 and v2 are scores, and two different scores are called v2 (sections 2.4 and 4.8). Counts always name their unit, and a count from a growing file names the file hash and
 cut-off.
 
 ## 2. The system: MGChart and the translation layer
@@ -416,8 +416,8 @@ the protocol was created about 2 h 24 min before the first send. It was edited l
 song, with plugins off, model claude-opus-5-5 and max_tokens 128000. High effort was requested but never passed to the CLI, so these songs ran at its default effort (documented as medium; the level itself was not recorded). Briefs came from the factory's own brief generator
 with fresh seeds; none repeats a brief of the 400, and no title repeats a title of the 400. The comparison is therefore
 distributional, not paired. The originals are taken at their first published version. Both sets were scored by the same
-binary (lock r2) under the same rules, in report mode only: funk through the R&B CHART v2 profile, industrial through
-the metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
+binary (lock r2) under the same rules, in report mode only: funk through the R&B profile of the corpus-graded CHART v2 (section 4.8, scale 0 to 1; not the v2 of section 2.4), industrial through
+its metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
 we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
 resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
 "inconclusive" otherwise. When the interval excludes 0 and also lies inside ±0.147, we say that the difference is smaller than the margin.
@@ -697,7 +697,7 @@ Every row is labelled "lead/hook replaced".
 The surviving record is not a random sample of what the loop produced. Revocation removes the steps that showed a
 problem, so it depends on the outcome. Revocation is somewhat more frequent near the threshold: among strict candidates
 [after parity], against [after parity] below 89. Verdicts were recorded mostly for steps that scored high: the verdict
-logs covered 44 of 991 registered steps on 2026-12-17 at 15:11 EST (308 of 1,088 today), and acceptance ran only on lane replacements or note-count changes. Variant C,
+logs covered 44 of 991 registered steps on 2026-12-17 at 15:11 EST (308 of 1,088 by 2026-12-23), and acceptance ran only on lane replacements or note-count changes. Variant C,
 the frozen draft selection, takes the latest surviving step, which is survival selection after revocation. The remedy
 we commit to is one frozen replay of every registered step, revoked steps included, under one rule set on the gated
 build, reported in its own table beside the dated history.
@@ -738,7 +738,7 @@ Later log entries, after the handoff check, add a third prospective crossing (02
 moves of backing notes) and two "split" steps that the two prototype tools judge differently (163-s008, 166-s006). Splits
 are never counted. Of the 113 steps registered at or above 90 (read 2026-12-23), 102 keep no mapped hook occurrence, 6 keep 2 of 12 (five of 060, one of 161) and 5 have no mapped hook; research
 counted this from the MIDI files with Music's hook maps. All counted crossings also depend on the velocity-range term: with that term held at
-O's value, 0 of the 13 steps reach 90. By decision 242 this is the official count of crossings (MG-3702).
+O's value, 0 of the 13 steps (the 8, the 3 prospective ones and the 2 splits) reach 90. By decision 242 this is the official count of crossings (MG-3702).
 <!-- src: reframe-mgchart-study2.md "Third prospective crossing", split rulings, "CHART v1 velocity-range gaming" (velterm.tsv
 7ab5ea4a) and decision 242 entry. These facts postdate the handoff check's 8 + 2 rule; the 8 + 2 wording above follows
 that rule. -->
@@ -824,7 +824,7 @@ On the corrected gate, the check fails pooled:
 - **C10:** five rises, all in the hook-development family.
 - **C6:** on parents that pass every gate before the edit, 94.7% showed no gain, against a bar of 95%. Most of the rises were in energy arc.
 
-So attempt 2's pass depended in part on the defect. The lock now applies to reports only.
+So attempt 2's pass depended in part on the defect. From then on the lock applied to reports only, until the new lock described below.
 
 The owner approved a remedy (decision 302), written after this result was seen, which we disclose:
 - those two families become one-sided gates in the genres where they rose;
@@ -853,7 +853,7 @@ ba49126d…; pilot §16-§16b; s9-mg3716.md a4b4750c… ruled in §17; range bre
 decisions 301-302 in §20; remedy rerun s9-remedy-caa5967027.md 74e25ba8… ruled in §21; round 2 rules §22 (decision 309); s9-remedy2-870bf129b1.md 9c2333d7… ruled in §23; lock r2 and the owner's exception in §24, chart2/lock-r2 SHA256SUMS 7b695dd1…). -->
 
 **What this adds to the audit.** Each corpus score showed a failure on its first check: saturation, rules that flag
-normal practice, and a gate that damage could exploit. No edit study had targeted any of them when the failure was
+normal practice, and a gate that damage could exploit. No edit study had targeted any of them when that first failure was
 found. Until a score passes its check and its agreement with the owner's blind picks beats the baselines, any edit study
 that aims at it reports only "distance to the range profile, a score not yet validated against listening".
 <!-- src: research-lakh.md amendment 11 (rules 1-4), amendment 14 rule 3 (a new CHART replaces the old only after its own
@@ -918,7 +918,7 @@ were already in place, and the tools mostly edit notes, so they are not first re
 <!-- CT-A3 (positive control, context of the legacy-loss row); src: research-r/r5codex/answers.md a-strata table and
 notes; research-r8-assessment.md Part A §37 N1c. Note: the §1.3 table has no separate row for the positive control. -->
 
-Pipeline texts that were not written by the model behave like first replies, not like scripted edits. The 18 seam-joined
+Texts that were joined or repaired after the model wrote them behave like first replies, not like scripted edits. The 18 seam-joined
 texts lost 164 of 259 lines in 17 charts, and the 2 hand repairs lost 15 of 23. Mechanical joining and hand repair did
 not fix the problem.
 <!-- CT-A3, CT-A9; src: research-r/r5codex/answers.md a-strata table; research-r8-assessment.md Part A §37 N2 -->
@@ -1228,8 +1228,8 @@ the "Where we differ" line from RP-260 §5 item 1; Libretto is register key arxi
    record is shaped by revocation.
 7. **Reference and provenance.** O is a V2 revision by the Codex Music sessions (A coordinating, three workers, B
    submissions), with no per-edit record and no nameable clean build commit. The 400 were made outside the app, with
-   disclosed interventions. The 14 early industrial songs were sent no pinned guide, and 3 of the 400 prompts carry
-   brief edits made after sending.
+   disclosed interventions. The 14 early industrial songs were sent no pinned guide, and the brief rows of 3 of the 400 songs were
+   edited after sending.
 8. **No authoring claim.** No ledger step has a model writer; the paper does not claim that the model composed, revised
    or improved the songs, or that diagnostics or typed tools improve authoring.
 <!-- CT-N; CT-C2, CT-C6, CT-C7, CT-C8; src: research-r8-assessment.md Part A §39; research-r7-d-v2.md §1.3 -->

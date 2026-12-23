@@ -6,7 +6,7 @@ Earlier title: "MidiGenesis: A Deterministic Symbolic-Composition System and an 
 Recorded LLM-Written Plans". Repository: MidiGenesis (public on GitHub, no release). Licence: MIT.
 
 **Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
-AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; no listening session was held, and none is planned before the 400 USD study (Section 6.4, Slot L). Everything from runs is
+AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; the planned blind session was not held, and none is planned before the 400 USD study (Section 6.4, Slot L). Everything from runs is
 exploratory and descriptive. By the owner's decision of 2026-12-09, RC1 is registered exploratory: its entries were registered and frozen before the runs, but the freeze and the runs were a dry run of the machinery and the MIDI production system, to develop a strategy for later research worth peer review. Registration fixes what ran and how it is analysed; it makes no result confirmatory. Studies started after the freeze are separate exploratory studies (Section 6.4). The registered primary question is not answered here. The later study planned under a 400
 USD hard cap (the "400 USD study") does not take it up either. Its latest draft asks a narrower question: whether typed musical
 tools help against the same plan-only workflow (Section 10.3). It is the next study. It is a draft (not registered, not sealed), the owner held it on
@@ -37,18 +37,18 @@ does answer is descriptive: what one system's deterministic substrate did with p
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
 language (MGL), seeded C++ engines compile it to multitrack MIDI, and a revisioned, lock-checked workspace guards
-edits. We audit it offline on one machine and one pinned build. Seven experiments on the engines,
+edits. We audit two things offline, on one machine and one pinned build: how faithfully plans become notes, and whether the system's own metrics pass basic checks. Seven experiments on the engines,
 workspace and metrics, planned before the runs, partly hit ceilings by design; their informative findings are post
 hoc: a parser genre fallback, silent integer truncation, engines emitting same-pitch overlapping notes, and two
 metrics assigned to the wrong test. A descriptive replay took the 183 plans an earlier build had accepted from Claude
 and Qwen (of 229 recorded cells). Of the 183, 58 had needed a second repair, one more than the product allows (Section 5.8). All
 remained valid, every realisation was byte-identical on rerun and matched the earlier build's output (two after a
 MIDI-export format change), and a roundtrip from the notes to an engine-free plan and back (it does not recover the model's plan) lost 8
-overlapping notes. The 176 scored plans stated the asked key and the hinted tempo in their metadata. On the 30 tuning prompts, failed cells counted, the two Qwen pipelines met the key in 23 and 13 prompts and the product's rule parser in 20. The parser missed two phrasings, so this measures the parser, not the models. The sealed holdout was not used. We compare no
+overlapping notes. The 176 scored plans stated the asked key and the hinted tempo in their metadata. On the 30 tuning prompts, failed cells counted, the two Qwen pipelines met the key in 23 and 13 prompts and the product's rule parser in 20. The parser missed two phrasings, so this measures the parser, not the models. No result here comes from the sealed holdout. We compare no
 models and claim nothing about musical quality: a deterministic compiler makes the realisation of recorded LLM plans
 repeatable on one machine and build, and inspectable. The main negative result, on the same pinned build, stands beside it: validated is not
 realised. 79 of 183 replayed plans held constructs the compiler validates but does not generate, and only 2 of 24
-generated projects roundtripped exactly, because the engines emit same-pitch overlapping notes (Sections 5.5 and 5.8).
+generated projects roundtripped exactly, because the engines emit same-pitch overlapping notes (Sections 5.5 and 5.8). The audit of the metrics is negative too: on the later RC1 build the composite score ranked trivial patterns above all 24 test songs (E59; less clearly on the seven metrics that every item has), and 39 metrics changed under a control that should leave them unchanged (E64; Section 6.2).
 
 The RC1 runs (42 registered entries, the paid supplement and the registered paid research run RP-031, all on the
 frozen release-candidate build) have ended. The owner ended all experiments on 2026-12-12 at about 13:20 EST, before
@@ -175,7 +175,7 @@ plans beat direct note writing, whether roles help, whether tools improve the so
    the stated attributes, the constructs the models wrote, and where the product's rule parser misses stated keys.
 3. **Seven offline experiments under an analysis plan committed before the runs** (X1-X7), with their design limits:
    X1 and X4 checked generic properties, and X2, X3 and X7 were near a ceiling or a null by design. Their informative
-   findings are post hoc (Section 5.9), and two earlier negative results are reported beside them (Section 5.10).
+   findings are post hoc (Section 5.9), and two earlier negative results are reported beside them (Section 5.10). X6, these two and the RC1 entries E41, E59 and E64 (Section 6.2) form the audit of the metrics.
 4. **A closest-work comparison** with sixteen systems (Section 2). An LLM song plan expanded by non-neural engines (Poćwiardowski et al. 2025), LLM-written code in a live-coding music language rendered deterministically (Ding 2026; Kim et al. 2026, related work only, with no reviewed evidence record) and stale-source refusal for LLM-proposed score edits (Gao 2026) all exist. The remaining difference among the works read and the sixteen systems compared
    is narrow: an LLM as the author of a plan in a schema- and range-validated language whose notes come from seeded engines, with replay.
    Persistent locks are checked for every actor, with repository tests for an agent and for MCP. No experiment here shows that they hold against an agent: X4 tested one command-line principal.
@@ -1076,7 +1076,7 @@ wire logs' charge basis, of which the research share is 368.330323 USD (rulings 
 wire log with a different file name, so earlier records show a lower total. About 59 USD of it is in no table here: 57.28 USD for repeating lost earlier runs (X38), 1.31 USD for a run started by accident and 0.59 USD for a rerun of 2026-12-08.
 
 *Early end.* The owner ended the experiments on 2026-12-12 at about 13:20 EST. No RC1 cell was cut off by it. Only
-units that had never started are not run for that reason: T2 blocks 7-24 (72 songs) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
+units that had never started are not run for that reason: T2 blocks 7-24 (72 songs; a second reason is on record, Section 8.3, item 26) and the 400 USD study (called H1 in the records; not the hypothesis H1 of Section 10.3). Neither
 is RC1 (item 66; rulings §174-§175).
 
 **Slot D. Product tests and censuses.** These 22 entries cannot raise a claim and have no registered p value. Three of them (E41, E49, E64) went against their registered criterion, and each narrows the wording of a reason. Eleven completed as registered: eight met their criterion, and three have no pass
@@ -1316,7 +1316,7 @@ effect of effort (next paragraph). Sources: `research-review-audit/rp-paid-items
 in every block, and the repeat samples C2 and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium
 cells. A change at the provider over those hours cannot be told apart from a difference between arms. Arm C's value comes from the
 plan its route kept, so the comparison measures arm C's planning step, not the route with several roles. Each brief has few
-scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate.
+scored attributes: one in 7 briefs, two in 21 and three in 2. In every scored song, tonic and mode got the same verdict, because both come from one key estimate. On other songs this estimate often named another key than the asked one; whether the estimate or the song was at fault was not decided (Section 7.2).
 So in 28 of the 30 briefs the score is in effect one check, whether the song is in the named key. The estimate is only ever major or minor,
 so the one mixolydian brief (P021) could not score above 1/3. A failed cell counts 0, so a difference can come from how many
 plans were accepted as well as from how well the songs follow the brief. Adherence checks the key, mode and metre that the brief names against the song.
@@ -1559,7 +1559,7 @@ compiler validates but does not generate (Section 5.8). On the later RC1 build, 
 accepted plan or song (Slot C); the arms differ, so this is not a product rate. The experiments also show the limits of our own plan: a
 ceiling, a truncated parameter test and a ranking endpoint that a random ranking matches.
 
-**Scope.** None of this says the music is good, that plans beat notes, or that roles or models differ. About tools, the later exploratory studies say only how many plans were accepted: one attempt with the plan checker as a tool gave more than one direct attempt, at about three times the cost per attempt. At equal cost no gain was seen (post hoc, P3 only; Section 7.2). If those
+**Scope.** None of this says the music is good, that plans beat notes, or that roles or models differ. About tools, the later exploratory studies say only how many plans were accepted: one attempt with the plan checker as a tool gave an accepted plan more often than one direct attempt did, at about three times the cost per attempt. At equal cost no gain was seen (post hoc, P3 only; Section 7.2). If those
 arms are run in later work, replay lets the engine stage be re-executed exactly for each plan and seed on the same
 binary and runtime library, so engine output can be held fixed or sampled deliberately. Recorded trails make inspection
 possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded but not shown to be
@@ -1620,7 +1620,7 @@ build: 0 of 300 allowed one-note edits beside a region lock were refused.
 
 **Metrics (C13).** *Literature:* symbolic metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), and under strong optimisation a proxy can rise while its target falls (Gao, Schulman and Hilton 2023a).
-*Observed:* in X6, five of five testable pitch metrics moved as predicted, our plan misassigned two, and accent
+*Observed:* in X6, five of five testable pitch metrics moved as predicted (E64 later marked four of them as invalid until fixed), our plan misassigned two, and accent
 alignment failed velocity invariance (Section 5.6); the earlier metric study recorded 11 failures over 36 synthetic
 pieces (Section 5.10). *Exploratory association:* in X7, a mean 0.68 of non-dominated candidates lay outside the
 composite's top 3 (bootstrap 95% 0.64-0.71), which lay inside the range of a random ranking (0.70 in expectation,
@@ -2141,7 +2141,7 @@ blocked.
 2. Run the parts of Table 10 that RC1 did not cover (Section 5.9) under a new plan committed before the runs, and extend X6 and X7 to X8's recorded plans
    and to a random floor as outside reference groups.
 3. Score realised (not declared) attributes and the sections and chords a brief requests.
-4. Add an in-process metric harness for all metrics in the current registry (124 in `docs/metrics/metric-registry.json` on main, 2026-12-10, a count unchanged since fc78084ba of 2026-12-06; 110 at the pin f30c9b8d and in the unpinned inventory), and repeat X1 and X8 across machines and compilers.
+4. Add an in-process metric harness for all metrics in the current registry (124 in `docs/metrics/metric-registry.json` on main at fc78084ba, 2026-12-06; 153 at 39b9708ea, 2026-12-22; 110 at the pin f30c9b8d and in the unpinned inventory), and repeat X1 and X8 across machines and compilers.
 5. Run the deferred tests (power loss or failed writes to disk, traffic capture, reference-overlap screening; for traffic, an
    operating-system egress capture of one offline and one declined-consent run is the cheapest test), and check SeraEdit and M6(GPT)3
    against their versions of record.

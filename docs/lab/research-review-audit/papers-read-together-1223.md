@@ -138,3 +138,13 @@ break and is not part of the text. A script checked at a0cf2531e3 that each OLD 
   The script finds patterns, so an unusual form could be missed. MG was checked against `bibliography.bib` (finding 10).
 - **Not checked:** the MG numbers against their source files (I checked sums and agreement inside the papers), and the "[after parity]" values.
 - Scripts: `C:/GIT/MidiGenesis-tmp/research-r/runs114/` (`r114-page.py` holds all changes as data and checks them; `r114-cites.py`).
+
+## Second reading (research lead, 2026-12-23)
+
+- **37 of the 39 changes are made.** Checked at the source: findings 1, 2, 5, 7, 11 and 18e, and the first part of 13; the rest were read against the sections they name.
+- **Finding 3, changed.** The abstract and the technical report now say "No result here comes from the sealed holdout set": true, useful to a reader, and no more than we know.
+  The sentence that its evaluation was never run stays, because it is a status like the rows for E43 and E63. The merged historical pages stay as they are.
+- **Finding 4, only half taken.** The MGChart sentence that there is one listener and that some pairs were heard unblinded **stays**: it is a disclosure, and a reader needs it.
+  The other two papers now say that the planned blind session was not held.
+- **Finding 2, one addition.** The abstract also says that the pattern result of E59 is less clear on the seven metrics that every item has.
+- Still open: MGChart has no reference list, and most of its numbers were not compared with their source files in this reading.

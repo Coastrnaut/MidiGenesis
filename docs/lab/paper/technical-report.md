@@ -4,7 +4,7 @@
 
 **Status.** This is the companion to `manuscript.md` (the internal RC1 report) after the REV-16 split. It is internal
 RC1 exploratory research. It was not submitted and not peer reviewed; every review was a simulated, AI-assisted pass.
-One team worked on one Windows host, with no human participants. No listening session was held, so no listening
+One team worked on one Windows host, with no human participants. The planned blind session was not held, and no listening
 result is reported. None is planned before the 400 USD study; a later one would be a private check and is not cited
 (manuscript Section 6.4, Slot L). Everything from runs is exploratory and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
 related work, system details, design rationale, post-pin changes, method and results detail, blocked arms, threats,
@@ -43,7 +43,7 @@ first; this report holds the detail.
   literature work that passed the link review (Section 10).
 - O-, M-, RL- and G- rules: the outcome, modifier, round-level and grade rules of `docs/lab/paper/v2/decision-rules.md`.
 - X1-X8: the first-revision experiments (Sections 5-6); En: an RC1 entry of `docs/lab/paper/experiments.md`.
-- P1a: the earlier pilot P1 (`docs/lab/p1`), not the P1 production lane of manuscript Section 6.4.
+- P1a: the earlier pilot P1 (`docs/lab/p1`), not the P1 production lane of manuscript Section 6.4, whose first part is written P1-a there.
 - bin-root: the folder of frozen RC1 binaries listed in manifest `cddd8b152` (Section 11).
 - Track A, A-L1..A-L3, A-ind: legs of the planned RC1 reproduction (Section 11).
 - XC-NN: a step of the RC1 closeout checklist.
@@ -391,7 +391,7 @@ but do not change notes. Examples are energy ramp ends, the DEVELOPMENT and VARI
 theme transforms such as TRANSFORM and THEME B FROM A do change notes, on engine-less theme tracks. Cadence goals are
 only validated, against the last two chords up to the goal's bar, and only when both are roman numerals. In the pinned build the written grammar contract (MG-149) named 32
 of the 53 lexer keywords. So there was no single written grammar of the accepted language. A validator checks
-semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
+syntax, names and parameter ranges, not musical meaning, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
 is written as explicit notes, and the decompiler reports it. Same-pitch overlapping notes are dropped with a counted
 warning (manuscript Section 5.5). The repository registers 78 MGL-named tests (not re-run here).
 A diagnostic census in the RC1 source (3190b5597) seeded 3,575 hand-written faults, 25 for each of 143 diagnostic codes, and 30
@@ -410,7 +410,7 @@ notes. Section 3.1 gives the fuller rationale and its counterevidence.
 
 The engines are seeded C++ generators. The pinned catalog lists 292 strategies (`strategies`) and 52 genre profiles
 (`presets`). The baseline inventory (unpinned binary, see above) also lists 66 mutation operators, 5 crossover kinds
-and 108 arrangement templates. Strategies expose typed parameters with declared ranges. An exploratory lab sweep (`docs/lab/params/REPORT.md`, 2026-12-02, at
+and 108 arrangement templates. Strategies expose numeric parameters with declared ranges. An exploratory lab sweep (`docs/lab/params/REPORT.md`, 2026-12-02, at
 78cd3859a) found that 5 of 7 lead engines largely ignore the chord under each note. It also found that fractional values for integer
 parameters are truncated without warning. The same truncation shaped X3 (manuscript Section 5.3). Genre tempo ranges
 were handled inconsistently. Generation treats them as soft. The genre specialist checks tempo against the preset
@@ -822,7 +822,7 @@ scaled by a factor in [0.8, 1.2], rounded and clamped to 40-200 BPM), the preset
 90, 120 or 180 seconds. The prose comes from a fixed template, for example "Jig instrumental in F# major at 111 BPM,
 6/8 time, about 180 seconds long." The prose names the genre by the preset's display name. The brief's metre is the
 preset's metre by construction. So the structured arm's metre (and, through flags, its tempo and key) is satisfied by
-construction. We did not reuse the sealed holdout set of an earlier protocol, which is reserved for a separate
+construction. No result here comes from the sealed holdout set of an earlier protocol, which is reserved for a separate
 evaluation.
 
 The X4-X7 material is the prose arm's output. The offline parser mapped 18 of the 23 non-default genre names to its
@@ -1299,7 +1299,7 @@ misses are hyphenated accidentals and bare tonics.
 
 **Post hoc declared-scale note share** (duration-weighted share of non-drum note time inside the declared scale; median,
 minimum, plans below 0.8): Claude direct 0.9802, 0.8569, 0/54; Claude tools 0.9927, 0.8678, 0/55; Qwen direct 1.0,
-0.6522, 2/45 (one plan with an unmapped scale left out); Qwen tools 0.9894, 0.8518, 0/28; P-text (2026) 0.9777,
+0.6522, 2/45 (one plan without notes left out); Qwen tools 0.9894, 0.8518, 0/28; P-text (2026) 0.9777,
 0.8962, 0/30; P-hint (2026) 0.9777, 0.9319, 0/30.
 
 **Table T9.** MGL construct usage (plans using / plans). MOTIF and RHYTHM are required sub-clauses of THEME, and
@@ -1358,7 +1358,7 @@ is also partly circular. None of the experiments X1-X8 tests revision; a later p
 with a sound deterministic check the reviser cannot edit. Even then, gains depend on the model, and resampling is a competitive baseline in code and math studies. In text tasks with stacked constraints, resampling beat revision when the feedback was strong and did poorly when it was weak (Ferraz et al. 2024). For two small models at six constraints it fell behind repair with located tool feedback and past examples (36.3% against 49.2%, and 6.8% against 23.6%; Zhang et al. 2025b). The product's reviser instead reseeds a window against the window's
 distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
 `src/analysis/localization.cpp:136-147`). The default studio session runs one pass. The multi-round loop runs only in
-tests. This is the pinned build's behaviour. A later documentation-only change is listed in Section 4.
+tests. This is the pinned build's behaviour. Section 4 (Table T2) lists a later change of the documentation and a later product route.
 
 **MG-287 metric validity study.** The material was 36 original synthetic pieces in three styles, plus the MG-286
 tuning report. No human data was used. The study recorded **11 failures**:
@@ -1827,8 +1827,8 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   marks better music.
 - **Brief adherence was scored on stated attributes only** (tempo, key, metre, duration). Sections, requested chords
   and structure were in scope but were not scored in X2. The key was the project's declared key, not a key realised in
-  the notes. The product's own adherence scorers (`promptAdherence`, `evaluateStructureAdherence`) are reachable only
-  from test tools. An accepted LLM plan's tempo and metre replace the brief's without a comparison. In the pinned build
+  the notes. The product's own adherence scorers (`promptAdherence`, `evaluateStructureAdherence`) were reachable only
+  from test tools at the pin, where an accepted LLM plan's tempo and metre also replaced the brief's without a comparison (both changed later, Table T2). In the pinned build
   the product's own key estimate was not a clean note-only alternative. It multiplied the weight of the chord map's
   final root by 1.25, and per section it used the song's final chord (`estimateKey` in `src/analysis/analysis.cpp`;
   `evaluateStructureAdherence` in `src/analysis/structure_adherence.cpp`). A later notes-only option is listed in
@@ -1994,7 +1994,7 @@ First-revision text (X1-X7), except Section 9.2a, which was added after the RC1 
   (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.
   Screening exists in the core but was not tested in X1-X8. Neither provenance records nor such a screen trace material a
   language model imports from its training data. Reference and licence labels are user declarations checked only for
-  form. The app version is stored per workspace, not per revision.
+  form. At the pin the app version is stored per workspace, not per revision (per revision since 99d77469, Table T2).
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "9. Claims not made": the evidence notes behind its claims list, from the second sentence of the paragraph after the list -->
 
@@ -2034,16 +2034,16 @@ The notes below give the evidence behind some of these items. They are kept from
 
 1. Run the blocked provider arms (RQ01, RQ04, RQ05, RQ11) under an approved cap, with matched budgets, several runs
    per cell and pinned model versions.
-2. Replace template briefs with paraphrased and free-form briefs, scoring sections and requested chords as well.
-3. Add an in-process metric harness so all 110 metrics (the registry at the pin f30c9b8d, `docs/metrics/metric-registry.json`; 124 in the current registry on main, 2026-12-10, since fc78084ba of 2026-12-06; manuscript Section 10.2), including gap fill, can be measured; fix the interval-entropy
+2. Replace template briefs with paraphrased and free-form briefs, scoring sections and requested chords as well (a first paraphrase check was run on another build; Section 9.2, item 2).
+3. Add an in-process metric harness so all 110 metrics (the registry at the pin f30c9b8d, `docs/metrics/metric-registry.json`; 124 on main at fc78084ba, 2026-12-06; 153 at 39b9708ea, 2026-12-22; manuscript Section 10.2), including gap fill, can be measured; fix the interval-entropy
    direction (and accent alignment's assignment) in future preregistrations.
 4. Extend X4 to concurrent writers, crash injection, the MCP and studio paths, and a false-refusal measure on
    realistic valid edits; add stale-but-non-conflicting edits, a commit that clears a lock and edits at once, a
    `lock_change` from a non-person actor, valid edits to unlocked tracks while others are locked, a randomised class
-   order, and an AI actor.
+   order, and an AI actor. Parts were run later on other builds (Section 9.2, items 5 and 6).
 5. Re-run X3 at the declared integer levels as a test fixed in a plan before the run, and report response magnitude, not only ρ.
 6. Complete X5 with the MIDI export and re-import roundtrip, tempo and metre map comparisons, and categorised
-   decompiler messages.
+   decompiler messages. RC1 entry E07 re-imported and re-exported 50 items, but did not compare the first export with the composition.
 7. Add graded degradations to X6 (the null-perturbation control has been run since), and environment perturbations (working directory,
    environment, thread count, second machine) to X1.
 8. Run the deferred tests: traffic capture (RQ10), crash injection and archive roundtrip (RQ09), and reference-overlap screening error rates on real music (RQ19; made-up pairs were run on 2026-12-22).
