@@ -69,7 +69,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 
 - [ ] T025 Guides: docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md
 - [ ] T026 Run this branch's tests/ folder, without tests/gui/test_mg4379_damaged_settings_file.cpp, on the code of d5dab3c8ee (quickstart.md, step 1) and save the log: every case marked "(red before)" fails; a green one is taken out of spec.md and named to the lead
-- [ ] T027 Build the branch; run `backlog.mg_4379.*`, `critique_local` and the neighbours named in quickstart.md; save the logs
+- [ ] T027 Build the branch; run `backlog.mg_4379.*`, `critique[._]local`, `core.workspace_backup_schedule_standalone` and the neighbours named in quickstart.md; save the logs
 - [ ] T028 Run the planted faults (patch `planted-4379-switches.patch` in the scratch folder `spec-handover`, one environment variable `MG_PLANT_4379_<name>` each) and save the log:
 
   | Plant | What it does | Case that must fail |

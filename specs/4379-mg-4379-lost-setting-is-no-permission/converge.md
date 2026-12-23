@@ -19,11 +19,11 @@ src/qt/studioprefs.cpp, window = src/gui/mainwindow.cpp, page = src/gui/provider
 | FR-009 no copy, no write; last resort strict | settings:142 (temporary file), :133 and :187 (last resort) | without_copy_nothing_is_written, last_resort_is_strict | none |
 | FR-010 after damage everything counts as lost until set or confirmed | settings:111, limits:225 (retention) | everything_lost_after_damage, mode_, limits_, payload_, retention_put_right | none |
 | FR-011 text file and registry | the same functions for both; settings:194-229 (record in both) | the rows "text file" and "registry" of test_mg4379_lost_network_mode, test_mg4379_lost_limits, whole_section_gone | a zero byte and a cut exist only in a text file |
-| FR-012 the command line judges alike and writes nothing | src/cli_ws/studio_host.cpp:677 through network:239 | tests/cli/studio/critique/critique_local_ws_check.cpp:272 | none |
+| FR-012 the command line judges alike and writes nothing | src/cli_ws/studio_host.cpp:677 through network:239 | tests/cli/studio/critique/critique_local_ws_check.cpp:272 (`cli.studio_critique.local_qwen`) | none |
 | FR-013 as today for new, host-only and old settings; marks only at a normal close | limits:102, network:250, window:1329-1330 | new_installation_as_before, never_chosen_stays, old_settings_as_before, close_adds_the_mark, smoke_start_adds_no_record | none |
 | FR-014 no last line end or a zero byte is damage | settings:69 | cut_at_every_byte, zero_bytes_from_every_byte, cut_file_sends_nothing | none |
 | FR-015 record outside the settings, names only, taken back with a connection | settings:194-238, network:268, limits:155, src/qt/claude_connect_service.cpp:133 and :215 | whole_section_gone, whole_file_gone, record_holds_names_only, undone_connection_leaves_no_record | none |
-| FR-016 no song backup deleted, and said | settings:240, window:2914, src/workspace/backup_schedule.cpp:112 | no_backup_deleted, `workspace_backup_schedule_core_check` | the confirmation is MG-4380 |
+| FR-016 no song backup deleted, and said | settings:240, window:2914, src/workspace/backup_schedule.cpp:112 | no_backup_deleted, `core.workspace_backup_schedule_standalone` | the confirmation is MG-4380 |
 
 ## Success criteria
 
