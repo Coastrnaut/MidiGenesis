@@ -6,6 +6,8 @@
 // the target branch) the host opens as the writer, grants project.mutate and registers song.merge / song.promote, which
 // merge only into that branch, as the person, with the studio's stale, lock and conflict checks. Same stdio framing as midigenesis_mcp: one
 // JSON-RPC message per line, protocol on stdout, logs on stderr, exit at end of input. No sockets, no child processes.
+// MG-3953: the server also has sessions in memory (no folder, no file): the song is listed there, can be refined with the
+// session tools and is proposed by its candidate id.
 #include <cstdio>
 #include <filesystem>
 #include <memory>

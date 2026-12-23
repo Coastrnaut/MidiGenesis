@@ -4408,6 +4408,10 @@ you start the host with `--grant-merge BRANCH` does it also open as the writer a
 `song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge
 only into the branch you named (`mcp.song.merge_target` otherwise) and store the version as yours. The legacy `midigenesis_mcp` server is unchanged.
 
+The song can also be opened in a session of this server (`workspace.list_projects` lists it with `root_id` `song`), refined there
+and handed to `song.propose` by its `session_id` and `candidate_id`, without sending the score as text. The steps are in the
+[MCP guide](../mcp/README.md#workspace-server).
+
 ## Reference: Provider state from the command line
 
 The studio command family can set and show the provider state of a song: which provider a command uses, whether
