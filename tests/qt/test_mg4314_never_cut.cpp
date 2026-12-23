@@ -199,6 +199,16 @@ private slots:
         QVERIFY2(report.note.find("the text is too long to send") != std::string::npos, report.note.c_str());
         QVERIFY2(report.note.find("after 0 request(s)") != std::string::npos, report.note.c_str());
         QCOMPARE(server.connections, 0);
+
+        MockHttpServer localServer;  // the local model route plans through the other planner entry
+        auto local = f.build(options(ai::ProviderKind::LocalCompatible, localServer));
+        QVERIFY(local.ok());
+        ai::FallbackReport second;
+        QVERIFY(ai::planWithFallback(local.value().get(), "ambient at 70 bpm in C major " + textOf(kLimit), 2, 3, &second).ok());
+        QVERIFY2(second.note.rfind("provider ", 0) == 0 && second.note.find("privacy.text_too_long") != std::string::npos &&
+                     second.note.find("the text is too long to send") != std::string::npos && second.note.find("after 0 request(s)") != std::string::npos,
+                 second.note.c_str());
+        QCOMPARE(localServer.connections, 0);
     }
 };
 

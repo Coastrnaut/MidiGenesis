@@ -2,6 +2,8 @@
 // semantic validation and bounded repair. No Qt, no network.
 #include "midigenesis/ai/structured.h"
 
+#include "midigenesis/ai/privacy.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -493,8 +495,11 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
             return p;
         }
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
-        rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) + ") after " +
-                   std::to_string(sr.attempts) + " request(s); algorithmic fallback; nothing was sent again";
+        // MG-4314: a text that is too long was not sent, so it is not counted, and the note says what to do.
+        const bool tooLong = sr.failure.code == kPrivacyTextTooLong;
+        rep.note = "provider plan rejected (" + p.error().code + ", " + failureKindName(sr.failure.kind) +
+                   (tooLong ? ": " + sr.failure.message : std::string()) + ") after " + std::to_string(sr.attempts - (tooLong ? 1 : 0)) + 
+                   " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }

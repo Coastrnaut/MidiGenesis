@@ -163,7 +163,7 @@ The provider window, the payload view, the privacy summary and the public pages 
 - **FR-011**: The person MUST see the refusal's message, not only its code, in the tab **AI verbs**, in **Compose with AI**,
   on the Create page, in the note of *Generate > Compose...*, and in **AI Regenerate**, **AI Vary** and **AI Revise**. The
   commands `studio critique run` and `studio critique s5a` MUST print code and reason, and the report of a Composer role MUST
-  name the code.
+  name the code. The refusal MUST NOT change the state of the AI connection that the window shows: the provider was not asked.
 - **FR-012**: The report in the provider window MUST count the requests refused for this reason for each model, and MUST NOT
   say that text was cut.
 - **FR-013**: The payload view and the privacy summary MUST state the limit and that a longer text is refused.

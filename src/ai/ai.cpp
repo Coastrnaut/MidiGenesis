@@ -354,7 +354,9 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
-        rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.attempts) +
+        // MG-4314: a text that is too long was refused before the send, so that attempt is no request.
+        const bool tooLong = !rep.retries.failures.empty() && rep.retries.failures.back().find(kPrivacyTextTooLong) != std::string::npos;
+        rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.attempts - (tooLong ? 1 : 0)) +
                    " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";

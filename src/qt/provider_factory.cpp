@@ -133,6 +133,9 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
+    return privacy_->refusalBeforeSend(withCaching(req));
+}
 
 mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
     // MG-590: the outcome observer (studio connection status) sees the start and the typed outcome; nothing else.
@@ -155,8 +158,9 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     seen.model = req.model.empty() ? planModel_ : req.model;
     seen.prepared = privacy_->preparedCount() > preparedBefore;
     if (seen.prepared) {
-        seen.cut = privacy_->lastReport().truncated;
         seen.replacements = privacy_->lastReport().total();
+    } else {
+        seen.tooLong = !r.ok && r.failure.code == mg::ai::kPrivacyTextTooLong;  // MG-4314: refused whole, never cut
     }
     if (localCfg_) seen.bind = endpointIsLoopback(localCfg_->baseUrl) ? mg::ai::BindCheck::ThisComputer : mg::ai::BindCheck::NotThisComputer;
     seen.networkRequests = networkRequestsOfThisThread() - startedBefore;

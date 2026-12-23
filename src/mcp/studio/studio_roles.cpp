@@ -268,6 +268,7 @@ R cmdRoleRun(Invocation& inv) {
             line["executed"] = e.executed;
             line["is_error"] = e.isError;
             line["note"] = e.note.substr(0, 200);
+            if (e.shortenedFrom > 0) line["shortened_from_bytes"] = Json(static_cast<std::int64_t>(e.shortenedFrom));  // MG-4314
             *inv.err << line.dump() << "\n";
         }
     if (inv.params["events"].asBool(false) && inv.err && loop.limitReached) {
