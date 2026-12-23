@@ -45,7 +45,7 @@
 - [X] T014 Check that no key, range or default changed: `git diff` of src/qt/providersettings.cpp against data-model.md (FR-008)
 - [X] T015 Write the 6 planted faults of quickstart.md as patch files in C:/GIT/MidiGenesis-tmp/spec-handover/, checked with `git apply --check`
 - [X] T016 Check every changed source and test file with the compiler's syntax check: 6 files, no finding (2026-12-23; nothing is built or run yet)
-- [ ] T017 converge.md: each requirement with its place in the code and its test
+- [X] T017 converge.md: each requirement with its place in the code and its test
 - [ ] T018 Build `mg_studio_tests mg_qt_tests`; green run: `ctest -R "mg4430|provider_settings|provider_parameters|mg_4318"` (SC-004)
 - [ ] T019 Run the 6 planted faults: exactly the tests named in quickstart.md fail
 
