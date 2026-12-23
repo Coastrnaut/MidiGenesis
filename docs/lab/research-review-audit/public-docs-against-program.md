@@ -213,3 +213,13 @@ read again at main 496b67fb6a, because the files have changed since: they still 
 - **A8.** The builder of Generate > Compose sets no `budget` and no `persistentBudget`; the limit on requests per session and the price check do apply.
 
 Not read again: C13 to C21, C23, M3 and C22.
+
+## Third part: the pages that were only filtered (R67)
+
+RP-735, group R67. Plan committed 2026-12-23, before the results. By reading only; no program was run. Same verdicts and ranks; the numbers go on (A12, C24, M6).
+
+- **Build.** Documents and code at main 496b67fb6a. The command-line page grew since 86b04d6225, so the line numbers of this part are not those of the parts above.
+- **Order.** MCP page from line 460; the four passages of the command-line page that were read by name only (1476-1639, 1691-1964, 2071-2109 and 2141-2194 at 86b04d6225,
+  209 lines later at 496b67fb6a); the MGL page; the engines page; the architecture page. Read in full, every sentence that says what the program does.
+- **Planted check.** P5 (true) "`midigenesis_mcp --name X` without `--print-config` stops with exit code 2"; P6 (false) "`midigenesis_mcp --print-config claude-code` writes
+  the entry into the configuration file of Claude Code".
