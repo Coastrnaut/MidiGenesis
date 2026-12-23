@@ -53,7 +53,7 @@ About 2 hours, no split. MVP = T003-T006.
 
 ## Phase 6: Convergence
 
-- [X] T012 Record the two base-build SHA-256 values in `kBaseNoMap` and `kBaseNoPressureMapped` of tests/core_standalone/mcp_lanes_pressure_check.cpp:31-32 (with T010) and run the regex in the combined build per FR-003, SC-003 (partial: constants empty, nothing built or run yet)
+- [X] T012 Record the two base-build SHA-256 values in `kBaseNoMap` and `kBaseNoPressureMapped` of tests/core_standalone/mcp_lanes_pressure_check.cpp:31-32 (with T010) and run the regex in the combined build per FR-003, SC-003 (both constants are filled, mcp_lanes_pressure_check.cpp:32-33; the run is T011, which is open)
 
 Read on 2026-12-22 at a59145430c+79381ca09b (written, not built or run):
 
