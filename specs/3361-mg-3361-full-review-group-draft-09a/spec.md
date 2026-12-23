@@ -81,7 +81,8 @@ takes are `replay` and `re_render`. Planted faults: a seed-2 take labelled `fres
 ### Edge Cases
 
 - `--regenerate` before the flow reached generate: refused (`studio.usage.regenerate`, exit 2), nothing saved.
-- `--regenerate` with `--attempts`, `--provider` or `--accept-plan-value`: refused, nothing saved.
+- `--regenerate` with `--attempts`, `--provider` or `--accept-plan-value`, or without `--resume`: refused with
+  `studio.usage.regenerate` (exit 2), nothing saved.
 - A regenerate at the same seed on another build: `re_render` with `build_from` and `build_to` (not `replay`).
 - A regenerate is a new revision on the draft branch; earlier takes' revisions stay.
 - Approve applies to the newest take and records `approved_take`; approving does not add a take; a regenerate clears
@@ -100,8 +101,10 @@ takes are `replay` and `re_render`. Planted faults: a seed-2 take labelled `fres
   `re_render` otherwise, with `seed_from`/`seed_to` against the newest take and, when the build changed,
   `build_from`/`build_to`.
 - **FR-003**: `studio song create --resume --regenerate [--seed N]` MUST compile the stored reviewed plan again at
-  seed N (default: the newest take's seed) and commit it on the draft branch, contacting no provider.
-- **FR-004**: `studio song status` MUST show `takes` in order and accept `--lineage KIND` to show only that kind.
+  seed N (default: the newest take's seed) and commit it on the draft branch, contacting no provider (the run's
+  `calls` is 0).
+- **FR-004**: `studio song status` MUST show `takes` in order and accept `--lineage KIND` (fresh_draw, selection,
+  replay or re_render) to show only that kind; another value is refused with `studio.usage.lineage` (exit 2).
 - **FR-005**: Without `--regenerate`, the output and the exported MIDI of every existing flow MUST stay as today
   apart from the added `takes`.
 - **FR-006**: The output schemas of `studio song create` and `studio song status` change; the command catalog golden

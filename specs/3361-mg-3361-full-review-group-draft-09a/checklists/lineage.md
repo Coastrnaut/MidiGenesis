@@ -44,3 +44,12 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-002 covers first take (selection or fresh_draw) and every regenerate (replay or re_render).
+- CHK002: Clarifications Q2, FR-002. CHK003: Q1. CHK004: Edge Cases now name the code, exit and `--resume`.
+- CHK005: FR-003. CHK006: FR-003 now says `calls` is 0; US2 counts mock calls. CHK007: Q4.
+- CHK008: Q3 and Edge Cases. CHK009: Q5 and Edge Cases. CHK010: FR-004 now lists values and the refusal.
+- CHK011: FR-006, contract. CHK012: FR-005. CHK013: Assumptions, research R3. CHK014: plan Design.
+- CHK015: US1, US2. CHK016: plan Tests. CHK017: AC table, plan Complexity.
