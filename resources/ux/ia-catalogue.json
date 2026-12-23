@@ -6654,6 +6654,35 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:QFileDialog:Save the AI's answer",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Save the AI's answer",
+   "purpose": "Save a paid AI answer that is only in the window as a text file.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "create",
+   "primary": false,
+   "current": "AI composer > the answer box > Save as a file",
+   "home": {
+    "type": "contextual",
+    "target": "create/ai verbs"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Tab to Save as a file... in the answer box, then Enter",
+   "help": "Choose where to save the full text of the answer. The song does not change.",
+   "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QFileDialog:SoundFont",
    "kind": "dialog",
    "shells": [
@@ -7549,6 +7578,35 @@
    "reachable_today": true
   },
   {
+   "id": "dialog:QMessageBox:Settings file damaged",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Settings file damaged",
+   "purpose": "Tell at start that the settings file could not be read.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "rare",
+   "task": "song",
+   "primary": false,
+   "current": "At start when the settings file is damaged",
+   "home": {
+    "type": "contextual",
+    "target": "start/recovery"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Shown at start",
+   "help": "The settings file could not be read. The message says what became of it.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "dialog:QMessageBox:Start a new composer session",
    "kind": "dialog",
    "shells": [
@@ -7602,6 +7660,35 @@
    "keys": "Shown on close",
    "help": "Save your changes before closing, close without saving, or cancel.",
    "moved_by": "MG-596",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:ResumeChoiceDialog",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Resume this run?",
+   "purpose": "Show what continues before a stopped AI run is resumed.",
+   "users": [
+    "new_user",
+    "composer"
+   ],
+   "frequency": "sometimes",
+   "task": "create",
+   "primary": false,
+   "current": "Run controls > Resume",
+   "home": {
+    "type": "contextual",
+    "target": "create/progress"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Ctrl+1, then Resume",
+   "help": "Shows which parts are finished and which continue from the saved records. Not now changes nothing.",
+   "moved_by": "MG-595",
    "covers": [],
    "reachable_today": true
   },
