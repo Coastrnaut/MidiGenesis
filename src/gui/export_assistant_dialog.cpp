@@ -2,6 +2,7 @@
 
 #include <QDebug>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/shell/recovery.h"
 
 #include <QAccessible>
@@ -271,6 +272,7 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
     // MG-1517: the export report of the song file, the lines `midigenesis midi-export` prints for the same song.
     QStringList report;
     for (const auto& line : exporter::midiExportReportText(r.value().songFile, r.value().midiReport)) report << QString::fromStdString(line);
+    if (const std::string note = privateFileNote(doc_->presentPrivateMarks()); !note.empty()) report << QString::fromStdString(note);  // MG-4340
     if (!report.isEmpty()) status_->setText(status_->text() + QLatin1Char('\n') + report.join(QLatin1Char('\n')));
     return r;
 }

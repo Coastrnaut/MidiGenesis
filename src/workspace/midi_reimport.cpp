@@ -1,4 +1,5 @@
 // MG-1392: see midi_reimport.h.
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/midi_reimport.h"
 
 #include <algorithm>
@@ -66,7 +67,7 @@ bool sameMidiMusic(const Composition& a, const Composition& b) {
     return toJson(comparable(a)).dump() == toJson(comparable(b)).dump();
 }
 
-Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person) {
+Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path, std::string_view branch, const Actor& person, bool markPrivate) {
     using R = Result<MidiReimport>;
     const bool score = exporter::isScorePath(path);  // MG-2319
     auto read = readLegacy(path, score ? LegacyFormat::MusicXml : LegacyFormat::Midi);
@@ -84,6 +85,12 @@ Result<MidiReimport> reimportMidi(WorkspaceService& svc, const std::string& path
 
     Composition edited = read->envelope.score;
     edited.title = current.score.title;
+    if (svc.presentPrivateMarks().marks.any()) {  // MG-4340
+        if (!markPrivate)
+            return R::fail("private.import", "this song has private parts, and '" + read->fileName + "' can't say which notes they are; nothing was stored. "
+                                             "Import it as private as a whole (--mark-private), or into a new song");
+        markWholeSongPrivate(edited);
+    }
     const std::string kind = score ? "musicxml" : "midi";
     const std::string reason = "import " + kind + " " + read->fileName;
     auto next = applyManualEdit(current, std::move(edited), reason);

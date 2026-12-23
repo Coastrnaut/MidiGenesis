@@ -393,6 +393,9 @@ protected:
 private:
     // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
     Status askAboutUnsavedSong(const QString& title);
+    // MG-4340: a file over a song with private parts: private as a whole (`song` gets the mark), or import.cancelled.
+    Status askAboutPrivateParts(const QString& title, const QString& name, Composition& song);
+    QString privateFileLine() const;  // " <the file holds private parts>", or empty
     // MG-4349: Save, Discard or Cancel before another song replaces an unsaved one that is in no song folder. Ok: go on.
     // doc.open.cancelled, doc.open.not_saved: the song stays; the message says so in one sentence, also on the status bar.
     Status askBeforeOtherSong(const QString& title, bool undoBringsItBack);

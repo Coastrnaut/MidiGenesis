@@ -757,7 +757,7 @@ Status StudioDocument::save(const QString& path) {
     if (ws_) {  // export of the head; the workspace stays the master. MG-342: pending edits are stored first.
         QString why;
         if (!flushKeeping(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
-        return saveProject(path.toStdString(), ws_->bridge->score());
+        return saveProject(path.toStdString(), ws::withPresentPrivateMarks(ws_->bridge->score(), ws_->service->presentPrivateMarks().marks));  // MG-4340
     }
     auto st = saveProject(path.toStdString(), comp_);
     if (!st) return st;

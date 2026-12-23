@@ -32,6 +32,7 @@
 #include <utility>
 
 #include "editors.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/analysis/calibration.h"
 #include "midigenesis/export/package.h"
@@ -676,6 +677,7 @@ bool GeneratorBrowserPanel::exportPreview(const QString& path, QString* error) {
     // MG-4193: what the file could not keep, in the lines the command line prints for the same preview.
     QString message = tr("Exported the preview to %1.").arg(path);
     for (const auto& line : exporter::midiExportReportText(QFileInfo(path).fileName().toStdString(), midiReport)) message += QLatin1Char('\n') + qs(line);
+    if (const std::string note = privateFileNote(doc_->presentPrivateMarks()); !note.empty()) message += QLatin1Char('\n') + qs(note);  // MG-4340
     setStatus(message);
     return true;
 }

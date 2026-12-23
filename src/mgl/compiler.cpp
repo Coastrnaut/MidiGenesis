@@ -1488,7 +1488,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         rebuilt.rebuilt = true;
         keepPrivateMarks(*base, c, rebuilt);
     }
-    if (doc.privateText) markAsPrivateText(c);  // MG-4340: written from a song with private parts
+    if (doc.privateText) markWholeSongPrivate(c);  // MG-4340: written from a song with private parts
     // MG-1539 / MG-760: the compile switches that change the notes are stored with the song (only when not the
     // default, so every existing song keeps its bytes), so a later replay of the stored plan gives the same notes.
     if (options.followChords) c.metadata["mgl.follow_chords"] = "on";

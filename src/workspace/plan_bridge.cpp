@@ -89,7 +89,7 @@ PlanView planViewOf(const RevisionEnvelope& e) {
 bool sameMusic(const Composition& a, const Composition& b) { return toJson(withoutLocks(a)).dump() == toJson(withoutLocks(b)).dump(); }
 
 Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mgl::Document& plan, Composition compiled) {
-    if (plan.privateText) markAsPrivateText(compiled);  // MG-4340: in the song its own marks say it, not the stored text
+    if (plan.privateText) markWholeSongPrivate(compiled);  // MG-4340: in the song its own marks say it, not the stored text
     mgl::Document own = plan;
     own.privateText = false;
     auto f = mgl::formatText(own);

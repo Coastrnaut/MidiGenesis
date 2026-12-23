@@ -2315,7 +2315,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
     // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message (it never blocks the export).
     leftovers += QStringLiteral("; ") + QString::fromStdString(exporter::registerCheck(doc_->comp()).line);
     statusBar()->showMessage(tr("Exported to %1%2%3%4").arg(dir, req ? tr(" (compose request recorded for reproduction)") : tr(" (no compose request: not reproducible)"), fidelity, drops) +
-                             leftovers);
+                             leftovers + privateFileLine());
     // MG-1533 (CAP-0178 AC-5): the export report view, one row per item of export_report.json in the same order; the
     // status bar's tool tip and accessible description show it.
     exportReportView_.clear();
@@ -2352,6 +2352,30 @@ Status MainWindow::askAboutUnsavedSong(const QString& title) {
     if (st.ok()) return st;
     if (st.error().code == "doc.open.cancelled") statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
     return Status::fail("import.cancelled", st.error().message);
+}
+
+Status MainWindow::askAboutPrivateParts(const QString& title, const QString& name, Composition& song) {
+    if (hasPrivateMarks(song) || !doc_->presentPrivateMarks().any()) return okStatus();
+    QMessageBox box(QMessageBox::Question, title, tr("This song has private parts. %1 can't say which of its notes they are.").arg(name), QMessageBox::Cancel, this);
+    box.setObjectName(QStringLiteral("importPrivateBox"));
+    box.setTextFormat(Qt::PlainText);
+    box.setInformativeText(tr("Import it as private as a whole? You can change that later under Private parts."));
+    QPushButton* whole = box.addButton(tr("Import as &private"), QMessageBox::AcceptRole);
+    whole->setObjectName(QStringLiteral("importPrivateButton"));
+    box.setDefaultButton(QMessageBox::Cancel);
+    box.setEscapeButton(QMessageBox::Cancel);
+    box.exec();
+    if (box.clickedButton() != whole) {
+        statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+        return Status::fail("import.cancelled", "the question about private parts was cancelled");
+    }
+    markWholeSongPrivate(song);
+    return okStatus();
+}
+
+QString MainWindow::privateFileLine() const {
+    const std::string note = privateFileNote(doc_->presentPrivateMarks());
+    return note.empty() ? QString() : QStringLiteral(" ") + QString::fromStdString(note);
 }
 
 Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBack) {
@@ -2397,7 +2421,8 @@ Status MainWindow::importSongText(const QString& path) {
         return Status::fail(read.error().code == "songtext.no_notes" ? "import.empty" : "import.not_midi", read.error().message);
     }
     if (const Status kept = askAboutUnsavedSong(tr("Open song text")); !kept.ok()) return kept;
-    const songtext::SongText text = std::move(read).take();
+    songtext::SongText text = std::move(read).take();
+    if (const Status asked = askAboutPrivateParts(tr("Open song text"), name, text.song); !asked.ok()) return asked;
     int notes = 0, leftOut = 0;
     for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
     for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
@@ -2538,6 +2563,7 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
         }
         if (const auto lead = dialog.chosenLead()) analysis::applyLead(song, *lead);
     }
+    if (const Status asked = askAboutPrivateParts(tr("Import MIDI"), name, song); !asked.ok()) return asked;
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
@@ -2587,7 +2613,7 @@ Status MainWindow::exportProductionMidiTo(const QString& parentDir, const QStrin
     auto r = exporter::exportProductionMidi(doc_->comp(), parentDir.toStdString(), opt);
     if (!r) { showExportFailure(r.error(), parentDir, name); return r.error(); }
     statusBar()->setToolTip(QString());
-    statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems));
+    statusBar()->showMessage(tr("Exported production MIDI to %1 (%2 stems)").arg(QDir::cleanPath(QDir::fromNativeSeparators(QString::fromStdString(r.value().directory)))).arg(r.value().stems) + privateFileLine());
     return okStatus();
 }
 
@@ -2613,7 +2639,8 @@ Status MainWindow::exportPlannedMidiTo(const QString& path, bool split, std::opt
                              .arg(plan.routes.size())
                              .arg(plan.ports)
                              .arg(plan.shares.size())
-                             .arg(planned.value().sourceRoutesKept ? tr("kept") : tr("not used"));
+                             .arg(planned.value().sourceRoutesKept ? tr("kept") : tr("not used")) +
+                         privateFileLine();
     statusBar()->showMessage(text);
     statusBar()->setToolTip(lastExportPlanReport_.join(QLatin1Char('\n')));
     return okStatus();
@@ -2803,7 +2830,7 @@ QString MainWindow::exportArchive(const QString& target) {
     if (!r.value().folderNotFlushed.empty())  // MG-1282
         text += tr(" Its folder could not be flushed to the disk, so the archive may be missing after a power loss (%1).")
                     .arg(QString::fromStdString(r.value().folderNotFlushed));
-    return text;
+    return text + privateFileLine();
 }
 
 // MG-3814: with a progress window and Cancel.

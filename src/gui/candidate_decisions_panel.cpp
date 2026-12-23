@@ -19,6 +19,7 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/candidate_export.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
@@ -321,7 +322,8 @@ bool CandidateDecisionsPanel::exportSelected() {
     detail_->setPlainText(tr("Exported candidate %1 (content %2) as: %3.\nThe manifest ties the files to this exact version; the song is "
                              "unchanged and no existing file was overwritten.")
                               .arg(q(r->revision.str()), q(r->contentHash), names.join(", ")));
-    status_->setText(tr("Exported %1 file(s).").arg(names.size()));
+    const std::string note = privateFileNote(song_->presentPrivateMarks().marks);  // MG-4340
+    status_->setText(tr("Exported %1 file(s).").arg(names.size()) + (note.empty() ? QString() : QStringLiteral(" ") + q(note)));
     suggestExportName();
     return true;
 }

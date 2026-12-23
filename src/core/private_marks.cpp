@@ -236,6 +236,28 @@ bool trackHasPrivatePart(const PrivateMarks& m, StableId track) {
            std::any_of(m.marks.begin(), m.marks.end(), [&](const PrivateMark& x) { return privateMarkCovers(x, track); });
 }
 
+bool isPrivatePlace(const PrivateMarks& m, StableId track, Tick start, Tick end) {
+    return m.state == PrivateState::Unreadable || std::any_of(m.marks.begin(), m.marks.end(), [&](const PrivateMark& x) {
+        return privateMarkCovers(x, track) && (x.end <= x.start || (x.start < end && x.end > start));
+    });
+}
+
+void markPrivatePlace(Composition& c, StableId track, Tick start, Tick end) {
+    auto own = privateMarksOf(c);
+    if (own.state == PrivateState::Unreadable) return;
+    for (const auto& m : own.marks)
+        if (privateMarkCovers(m, track) && (m.end <= m.start || (m.start <= start && m.end >= end))) return;
+    PrivateMark m;
+    m.id = nextPrivateMarkId(own.marks);
+    m.kind = PrivateMarkKind::Bars;
+    m.tracks = {track};
+    m.start = start;
+    m.end = end;
+    m.by = "program";
+    own.marks.push_back(std::move(m));
+    if (!setPrivateMarks(c, std::move(own.marks)).ok()) c.metadata[kPrivateMarksKey] = "unreadable";  // never open by mistake
+}
+
 std::string describePrivateMark(const PrivateMark& m, const Composition& c) {
     std::string names;
     for (auto id : m.tracks) {
@@ -282,7 +304,7 @@ std::string withoutPrivateLine(std::string_view text) {
     return out;
 }
 
-void markAsPrivateText(Composition& c) {
+void markWholeSongPrivate(Composition& c) {
     if (hasPrivateMarks(c)) return;
     PrivateMark all;  // the whole song
     all.id = "pm1";

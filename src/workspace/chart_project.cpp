@@ -131,7 +131,7 @@ Result<RevisionEnvelope> chartEnvelope(std::string_view text, Dialect dialect, c
     score.metadata[kTimingKey] = chart::kTimingRules;
     score.metadata[kWriterKey] = writer;
     score.metadata[kBuildDateKey] = options.buildDate;
-    if (isPrivate) markAsPrivateText(score);
+    if (isPrivate) markWholeSongPrivate(score);
     return envelopeFromScore(std::move(score));
 }
 

@@ -60,6 +60,10 @@ PrivateMarks joinPrivateMarks(const PrivateMarks& a, const PrivateMarks& b);
 // Whether the whole track, or this place on it, is covered.
 bool privateMarkCovers(const PrivateMark& m, StableId track);
 bool trackHasPrivatePart(const PrivateMarks& m, StableId track);
+// Whether some of this music is private. Marks that can't be read cover everything.
+bool isPrivatePlace(const PrivateMarks& m, StableId track, Tick start, Tick end);
+// Marks this range on the track for the program, unless it is covered already. Used where private music comes in from another song.
+void markPrivatePlace(Composition& c, StableId track, Tick start, Tick end);
 // "track 'Lead'", "bars 9-12 on all tracks", "the whole song": for the person only, never for an AI.
 std::string describePrivateMark(const PrivateMark& m, const Composition& c);
 
@@ -89,8 +93,8 @@ bool isPrivateText(std::string_view text);
 std::string withPrivateLine(std::string text);  // adds the line at the top unless it is there
 // The text as a song keeps it: the lines that say "private" are left out, because the song's own marks say it there.
 std::string withoutPrivateLine(std::string_view text);
-// A song that was written from such a text becomes private as a whole, unless it has marks of its own.
-void markAsPrivateText(Composition& c);
+// The song becomes private as a whole unless it has marks: a song written from such a text, or made from a song with private parts.
+void markWholeSongPrivate(Composition& c);
 
 // What the person reads when a file is written from the song: "" when nothing in it is marked.
 std::string privateFileNote(const PrivateMarks& marks);

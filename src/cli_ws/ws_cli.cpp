@@ -113,7 +113,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"check-archive", {{}, {"json"}}},
         {"command", {{"request", "min-free-mb"}, {"json", "allow-lock-override"}}},
         {"import", {{"into", "journal", "format", "title", "seed", "min-free-mb"}, {"lenient", "estimate", "json", "no-guard-pad-bass"}}},
-        {"reimport", {{"branch", "min-free-mb"}, {"json"}}},
+        {"reimport", {{"branch", "min-free-mb"}, {"json", "mark-private"}}},
         {"reference", {{"branch", "base", "reference", "licence", "declared-by", "url", "date", "min-free-mb"}, {"add", "json"}}},
         {"health", {{"min-free-mb"}, {"json"}}},
         {"compose", {{"brief", "preset", "seed", "tempo", "key", "form", "title", "rounds", "time-limit", "min-free-mb"}, {"json", "progress"}}},
@@ -233,8 +233,9 @@ int usage(std::ostream& o) {
          "  midigenesis_ws import [SOURCE] --into DIR [--journal FILE] [--format mgproj|midi|mgl|songtext] [--title TEXT] [--seed N] [--no-guard-pad-bass] [--min-free-mb N] [--json]\n"
          "                 [--lenient]   (read a damaged MIDI file as far as possible and list what was lost)\n"
          "                 [--estimate]  (guess sections and chords of a MIDI file that has none; the chords are marked as estimated)\n"
-         "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
-         "                 version of this song; the version before it stays in the history)\n"
+         "  midigenesis_ws reimport DIR FILE.mid [--branch NAME|ID] [--mark-private] [--min-free-mb N] [--json]   (a MIDI file edited in a DAW, as a new\n"
+         "                 version of this song; the version before it stays in the history; --mark-private: a song with private\n"
+         "                 parts becomes private as a whole, because the file can't say which notes they are)\n"
          "  midigenesis_ws library rebuild|list|resolve|opened|forget ... --index FILE   (see docs/cli/README.md)\n"
          "  midigenesis_ws health DIR [--min-free-mb N] [--json]\n"
          "  midigenesis_ws album show|set|add-track|sequence|check|metrics|history|export DIR ...   (MG-629; `album` alone lists the options)\n"
@@ -1447,7 +1448,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
-    auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli));
+    auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli), a.has("mark-private"));
     if (!r.ok()) return refuse(c, r.error());
     const MidiReimport& v = r.value();
     if (c.json) {

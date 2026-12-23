@@ -1,4 +1,5 @@
 // Layered piano roll copy, paste and duplicate (MG-422). Qt-free.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/pianoroll/clipboard.h"
 
 #include <algorithm>
@@ -47,7 +48,9 @@ Result<NoteClipboard> copyNotes(const Composition& song, const std::vector<NoteT
     const Tick earliest = src.front().note->start;
     Tick latestEnd = 0;
     std::set<StableId> tracks;
+    const PrivateMarks marks = privateMarksOf(song);
     for (const auto& s : src) {
+        c.isPrivate = c.isPrivate || isPrivatePlace(marks, s.track, s.note->start, s.note->end());
         c.notes.push_back({s.track, s.note->start - earliest, s.note->duration, s.note->pitch, s.note->velocity, s.note->articulation});
         latestEnd = std::max(latestEnd, s.note->end());
         tracks.insert(s.track);
@@ -102,6 +105,7 @@ Result<NoteEdit> pasteEdit(const Composition& song, const NoteClipboard& clip, i
     NoteEdit e;
     e.kind = EditKind::Create;
     e.scopeToken = scope.token();
+    e.isPrivate = clip.isPrivate;
     for (const ClipNote& n : clip.notes) {
         const std::optional<StableId> t = mapping.target(n.sourceTrack);
         if (!t) return err("pianoroll.paste_unmapped_track", "Notes from track " + id(n.sourceTrack) + " have no target track; choose a mapping.");
