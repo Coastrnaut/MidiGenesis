@@ -422,6 +422,11 @@ bool ComposerWorkbench::compareSelected() {
         refuse("workbench.no_selection", tr("Select a proposal first."));
         return false;
     }
+    // MG-3933: the candidate starts from the stored song, so an edit of a moment ago, such as a lock, is stored first (MG-4132).
+    if (const QString why = doc_->storePendingEdits(); !why.isEmpty()) {
+        refuse(QStringLiteral("workbench.not_stored"), why);
+        return false;
+    }
     const auto& proposal = proposals_[static_cast<std::size_t>(selected_)];
     wsPreview_.reset();
     if (auto* svc = doc_->workspaceService()) {
