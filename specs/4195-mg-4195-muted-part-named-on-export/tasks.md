@@ -39,3 +39,14 @@ T001 → T002 → T003, T004, T005 → T006 → T007. T008 and T009 can be done 
 ## Implementation strategy
 
 One branch, writing only: T001-T009 in this run, T010 after the drop, T011 at the end.
+
+## Notes from implement (2026-12-23)
+
+- State: T001-T009 are written and committed but not compiled or run (no build in this run). Their boxes stay open until
+  the combined drop has built them and the tests of quickstart.md have passed.
+- Checklists: export.md (20) and requirements.md (16) are open for the reviewer; implement went on under the lead's
+  standing rule, as for MG-4194.
+- The core check uses an unnamed muted part (named by its role) where the CLI driver uses "Sketch", so both naming
+  cases are covered.
+- The bundle's lines come right after `register_check:`; midi-export's right before its summary line, after the
+  `notice:` lines. `batch` prints through the same exportOne.
