@@ -1,7 +1,7 @@
 # A better second key estimate (for MG-4244), tried in Python only
 
 Offline, 0 USD. No product program, no build, no network. Exploratory: no registered entry, no quality judgement, nothing was
-listened to. The part up to "Results" was written and committed before any method was scored (2026-12-22, 23:05 EST).
+listened to. The part up to "Results" was written and committed before any method was scored (2026-12-22, 23:00 EST; commit 678eac33f7).
 It follows rp452-key-accuracy.md: today's estimate names the asked key in 215 of 419 songs and in 21 of 108 dorian ones.
 It mostly finds the scale and misses the tonic. "Right" means the asked key, never "the key a listener hears".
 
@@ -83,3 +83,19 @@ change of metre, a note held over the bar line and drums is read as expected. Th
 
 Work folder `C:/GIT/MidiGenesis-tmp/research-r/runs-50/`; sha256: `lib50.py` 07762aeb97577252, `score50.py` 07f94a66a82ade96, `split50.py` 0b2606989b1692f2,
 `toy50.py` 0b3b478df8d9cc12, `req50.py` a2ee7ed31684ebd0, `common10.py` 28d6a4a4aa50801b (MIDI reader, unchanged from group R10).
+
+## The choice, from half 1 only (written before half 2 was opened; 23:01 EST)
+
+| Half 1, 214 songs | Tonic and mode right | Main rule |
+| --- | --- | --- |
+| today | 64 (0.299) | 114 (0.533) |
+| today+ | 112 (0.523) | 114 (0.533) |
+| M1 | 160 (0.748) | 162 |
+| M2 | 136 (0.636) | 136 |
+| M3, w = 2 (same for 4, 8, 16) | 169 (0.790) | 171 |
+| M4, w = 8 | 140 (0.654) | 142 |
+| M5 | 139 (0.650) | 141 |
+| **M6, w = 1** (same for 2) | **178 (0.832)** | 180 |
+
+By rule 2 the choice is **M6 with w = 1**: no simpler method comes within 2 songs. Frozen weights for the others: M3 2, M4 8. Line for the warning value: 0.20
+(marks 35 of 178 right and 26 of 36 wrong answers on half 1). `choice.json` edbd45a0509d73e2, `choose50.py` d44166e09e32827d. The second run of half 1 is the same byte for byte.
