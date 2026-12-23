@@ -23,3 +23,11 @@
 - Decision: `studio role run <role> --provider replay:<audit>` runs one tool loop on the replay provider
   (studio_roles.cpp:233). The test records the audit with the library's RecordingProvider (no product command writes
   audits yet; MG-4171), building the same first request the role run builds.
+
+## R5 A redacted recording (2026-12-23)
+- Decision: keep the comparison and name the redaction in the message.
+- Rationale: the private value is gone from the recording, so the replayed request can't have the recorded fingerprint.
+  Whether the song changed as well can't be told apart, so the message says "can differ", not "only because".
+- Alternatives: record a third fingerprint over the redacted request and accept a match (the replay would run on, but it
+  adds a recorded field; a wish for a later id, if a person needs it); compare such records in version 1 (would serve
+  answers to a changed tool result again, the fault of this feature).

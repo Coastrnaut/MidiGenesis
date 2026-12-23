@@ -10,6 +10,11 @@
     mismatch, fingerprint version <v>; prompt and text match); a tool that returns a new id or revision on each run
     causes this; replay stopped"
   - otherwise: "the request differs from record <seq> in its prompt, text, model or offered tools (request hash
-    mismatch, fingerprint version <v>); replay stopped" The studio maps it to
+    mismatch, fingerprint version <v>); replay stopped"
+  - when an answer served earlier in this replay has `redaction_altered`: the part before "; replay stopped" ends with "; an
+    earlier answer was redacted when this session was recorded (private text such as a path or a password was replaced), so
+    the replay sends the replaced text back and the request can differ even if the song is unchanged", in place of the
+    clause about a new id or revision
+  The studio maps it to
   `studio.provider.replay_diverged` (exit 10), unchanged.
 - docs/guides/privacy-security.md lists `request_hash_version` and `request_hash_v1` in the kAuditRecordFields row.

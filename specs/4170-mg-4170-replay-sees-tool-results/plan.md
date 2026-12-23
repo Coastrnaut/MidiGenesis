@@ -76,6 +76,10 @@ Post-design re-check: pass.
      message names the cause: only a tool call or result (version-1 values equal; a fresh id or revision causes this),
      or the prompt, text, model or tools. Both keep "request hash mismatch, fingerprint version V", the substring an
      existing check reads.
+   - Change of 2026-12-23 (FR-008): `ReplayProvider` already knows whether it served a redacted answer (`altered_`, from
+     the record's `redaction_altered`). When it did, both messages say that an earlier answer was redacted when the session
+     was recorded and that the request can differ even if the song is unchanged; the cause of the new id or revision is left
+     out. The comparison itself is unchanged: such a replay still stops.
 3. **docs/guides/privacy-security.md** "Recorded fields": add `request_hash_version` to the `kAuditRecordFields` row,
    with one sentence on versions 1 and 2.
 
@@ -100,6 +104,12 @@ Post-design re-check: pass.
   - a tool call's input and its id.
 
   A replay with a changed tool result is refused.
+- **FR-008 after a redacted answer** (SC-007):
+  - `test_audit` divergenceAfterRedactionNamesTheRedaction: three redacted recordings and one without redaction; the
+    version-1 form of the two tool-call recordings still replays to its end;
+  - `core.mg4170_replay_tool_results` step 4: `studio role run --provider replay:` on the unchanged song, for a session
+    whose tool call held an invented password.
+  - Planted fault: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4170-tool-blamed-after-redaction.patch.
 - **AC-2 core**:
   - a new record carries 2 and the JSON writes 2;
   - an audit JSON whose record has no field reads as 1, and its replay matches the version-1 fingerprint of a tool
@@ -129,6 +139,8 @@ src/ai/consent/audit.cpp                             # fingerprint v2, read/writ
 docs/guides/privacy-security.md                      # Recorded fields row
 tests/core_standalone/provider_ops_check.cpp         # core steps
 tests/cli/studio/roles/replay_tool_results_check.cpp # user's way (new)
+tests/unit/test_audit.cpp                            # FR-008 after a redacted answer
+docs/guides/ai-composer.md, docs/cli/README.md       # a redacted recording can stop a replay
 tests/cli/studio/roles/roles.cmake                   # registers core.mg4170_replay_tool_results
 ```
 
