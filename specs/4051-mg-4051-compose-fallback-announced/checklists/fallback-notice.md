@@ -41,6 +41,7 @@
 - [x] CHK016 Is the no-network / MOCK-labelled constraint stated? [Non-functional, plan Constraints]
 - [x] CHK017 Is the Qt-free core boundary respected by the planned change? [Constitution, plan Constitution Check]
 - [x] CHK018 Is the dependency on MG-2570 (no resend rule) recorded? [Dependency, Spec §Input]
+- [ ] CHK019 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 
