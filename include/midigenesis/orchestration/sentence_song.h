@@ -42,7 +42,6 @@ struct Run {
     int sends = 0;
     std::string chart;      // the kept chart text ("" until kept)
     std::string candidate;  // the kept repair candidate on the draft branch ("" when the chart needed no repair)
-    bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found
     chart::Dialect dialect = chart::Dialect::Funk;
     Json check;       // chart check of the written chart (mg.chart.check/1)
     Json repair;      // the F2 record (mg.chart.repair/1), null when no repair ran
