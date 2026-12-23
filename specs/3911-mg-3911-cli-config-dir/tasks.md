@@ -57,4 +57,8 @@ T003 is never delivered without T005 and T006: passing the variable without the 
 
 ## Phase 8: Follow-up of the lead's review
 
-- [ ] T013 Test another login through `factory rerun` in tests/cli/factory/test_factory_config_dir.cpp: refused, then approved again; one planted build without the check (FR-003)
+- [x] T013 Test another login through `factory rerun` in tests/cli/factory/test_factory_config_dir.cpp: refused, then approved again; one planted build without the check (FR-003)
+
+## Results
+
+Planted fault of T013, 2026-12-23, on main's code 5a4c65af3e, whose gate had passed without the patch (.autonomy/evidence/MG-1807/20261223T064613Z). Four independent faults were in this one build (3910, 3911, 3912, 4119); log C:/GIT/MidiGenesis-tmp/mg4119-logs/planted-main-ctest.log, patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-3911-T013.patch: without the comparison of the login folder, cli.factory_config_dir failed with "rerun: another login is refused" (twice, once for each wrong login) and "rerun: nothing was started or written"; core.factory_config_dir failed for the start, the running and the waiting case. The unplanted tests passed in the gate.
