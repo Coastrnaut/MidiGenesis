@@ -80,6 +80,9 @@ The lead reads one list with each serial test of the gate, its reason and what w
 
 - A changed test fails once in the proof runs: it goes back to serial. It is not retried, and its limit is not raised.
 - The locked experiment family (coverage, receipts, arm, runner fixes, scaffold) runs one after another; with receipts it takes about 470 s, less than the parallel part of a gate (about 17 min), so it does not lengthen the gate.
+- A test goes back to serial: SC-004 is measured with the tests that are left, and the report names the test and the lost time. If the saving is then under 30%, the lead decides whether to accept it; no further test is changed to reach the number.
+- An unchanged neighbour fails in the proof runs: it is reported to the lead with its output. It counts against a changed test only if the two share something.
+- Linux and macOS CI use the same settings. A changed test that fails there beside others goes back to serial on all platforms.
 - A build without Qt or Python registers fewer tests; the settings of the tests it lacks are not needed there.
 - A quiet machine: the saving is smaller, because serial tests are up to four times faster there.
 
@@ -111,7 +114,7 @@ The lead reads one list with each serial test of the gate, its reason and what w
 ## Assumptions
 
 - Gate times depend on what else runs, so two gates cannot be compared directly; SC-004 therefore uses the times within one gate.
-- The proof runs happen in a build slot the lead assigns.
+- The proof runs happen in a build slot the lead assigns; their results and those of the two gates are written in evidence/proof.md.
 - Serial tests under 1 s without a written reason (about 9 s together) stay as they are: the gain is too small for the risk.
 - The responsive layout tests stay serial: one hung for 300 s beside others (2026-12-10) and the cause is not known.
 - No long test has a timing part that can be split off here: the two longest need the time limit for nearly all their work, and the task smoke has waits in most journeys.
