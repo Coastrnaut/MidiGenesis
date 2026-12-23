@@ -227,6 +227,15 @@ Json passageJson(const Passage& p, const Song& a, const Song& b, const char* nam
     return e;
 }
 
+// MG-3382: one passage of a report as a place in the summary of its reference.
+Json placeInSummary(const Json& passage) {
+    Json p = Json::object();
+    p["song_bars"] = passage["song"]["bars"];
+    p["reference_bars"] = passage["reference"]["bars"];
+    p["notes_equal"] = passage["notes_equal"];
+    return p;
+}
+
 Json minimumJson() {
     Json m = Json::object();
     m["notes"] = static_cast<std::int64_t>(kSpanMinNotes);
@@ -367,13 +376,24 @@ SpanReport findSpans(const Composition& song, const std::vector<SpanReference>& 
         }
         for (const auto& p : raw) (reachesMinimum(p) ? longEnough : tooShort).push_back(p);
         const auto kept = onePerPlace(std::move(longEnough));
+        ReferenceSpans mine;
+        mine.places = kept.size();
+        if (!kept.empty()) {  // the longest passage stands first
+            const Json e = passageJson(kept.front(), s, ref, "song", "reference");
+            mine.longest = placeInSummary(e);
+            mine.longest["notes_changed"] = e["notes_changed"];
+            mine.longest["beats"] = e["beats"];
+        }
         for (const auto& p : kept) {
             for (const auto& track : tracksIn(*p.a, p.firstA, p, s)) out.hits.insert({si, track});
+            mine.equalNotes += p.equal;
             if (total++ >= kSpanMaxEntries) continue;
             Json e = passageJson(p, s, ref, "song", "reference");
+            mine.listed.push(placeInSummary(e));
             e["source"] = references[si].label;
             entries.push(std::move(e));
         }
+        out.perReference.push_back(std::move(mine));
         // A short match inside a span is part of it. The others are counted once per pair of places.
         std::set<std::pair<Tick, Tick>> places;
         const Passage* longest = nullptr;
