@@ -1088,7 +1088,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             }
             if (!material) continue;  // unresolvable themes and phrases are reported by resolveMotifs
             // MG-2370: the section's THEME transforms vary a copy of the material; the motif keeps its base identity.
-            const std::vector<MotifNote>* base = material;
+            const std::vector<MotifNote>* unvaried = material;
             std::vector<MotifNote> varied;
             if (!cell.themeTransforms.empty()) {
                 varied = *material;
@@ -1120,7 +1120,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
             if (cycle <= 0) continue;
             // MG-615: the played theme or phrase is a project motif (once, first use) and its tiled notes carry its id.
             if (std::none_of(c.motifs.begin(), c.motifs.end(), [&](const MotifDef& md) { return md.id == theme; }))
-                c.motifs.push_back(themeMotif(theme, kind, *identity, *base, c.key, tl.ppq()));
+                c.motifs.push_back(themeMotif(theme, kind, *identity, *unvaried, c.key, tl.ppq()));
             // MG-637: DEVELOPMENT develops every second statement (SEQUENTIAL: each statement a scale step further).
             const std::string* development = nullptr;
             std::size_t themeIndex = 0;

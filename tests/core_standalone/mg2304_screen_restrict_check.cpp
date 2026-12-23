@@ -74,10 +74,10 @@ MG_TEST_MAIN(mg2304_screen_restrict_check) {
     const auto r = analysis::originalityScreenJson(song, sources, analysis::kScreenDefaultThreshold, false, lead);
     check(r.ok(), "the Lead restriction is accepted");
     if (r.ok()) {
-        const Json& to = (*r)["restricted_to"];
+        const Json& to = r.value()["restricted_to"];
         check(to.isObject() && to["tracks"].size() == 1 && to["tracks"].asArray()[0].asString() == "Lead" && to["features"].size() == 0,
               "restricted_to {tracks [Lead], features []}");
-        check((*r)["outcome"].asString() == "clear", "Lead alone is clear");
+        check(r.value()["outcome"].asString() == "clear", "Lead alone is clear");
     }
 
     auto every = bundle;
@@ -93,7 +93,7 @@ MG_TEST_MAIN(mg2304_screen_restrict_check) {
     auto bass = bundle;
     bass.tracks = {"Bass"};
     const auto rb = analysis::originalityScreenJson(song, sources, analysis::kScreenDefaultThreshold, false, bass);
-    check(rb.ok() && (*rb)["outcome"].asString() == "hit", "Bass alone is a hit: the references stay whole");
+    check(rb.ok() && rb.value()["outcome"].asString() == "hit", "Bass alone is a hit: the references stay whole");
 
     auto refused = [&](analysis::ScreenOptions o, const std::string& code) {
         const auto x = analysis::originalityScreenJson(song, sources, analysis::kScreenDefaultThreshold, false, o);

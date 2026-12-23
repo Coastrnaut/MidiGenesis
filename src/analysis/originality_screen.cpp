@@ -617,12 +617,12 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
     r["error_rates"] = errorRatesJson(options.mode, threshold);
     if (combined || options.baseline) r["baseline"] = pianoRollBaseline(candidate, spanRefs);
     if (options.recordReferenceSet) {  // MG-2417: the reference set behind this report, with one digest over it
-        std::vector<std::array<std::string, 3>> rows;
-        for (const auto& s : sources) rows.push_back({s.label, s.provenance, s.version.empty() ? contentVersion(s) : s.version});
-        std::sort(rows.begin(), rows.end());
+        std::vector<std::array<std::string, 3>> setRows;
+        for (const auto& s : sources) setRows.push_back({s.label, s.provenance, s.version.empty() ? contentVersion(s) : s.version});
+        std::sort(setRows.begin(), setRows.end());
         std::string text;
         Json list = Json::array();
-        for (const auto& [label, provenance, version] : rows) {
+        for (const auto& [label, provenance, version] : setRows) {
             text += label + "\t" + provenance + "\t" + version + "\n";
             Json e = Json::object();
             e["label"] = label;
@@ -631,7 +631,7 @@ static Result<Json> screenReport(const Composition& candidate, const std::vector
             list.push(std::move(e));
         }
         Json set = Json::object();
-        set["count"] = static_cast<std::int64_t>(rows.size());
+        set["count"] = static_cast<std::int64_t>(setRows.size());
         set["sources"] = std::move(list);
         set["digest"] = "sha256:" + sha256Hex(text);
         set["threshold"] = threshold;
