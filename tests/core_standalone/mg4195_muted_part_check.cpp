@@ -3,7 +3,8 @@
 //             gives exactly the two lines of contracts/muted-part-lines.md, in song order; the part with no notes is not
 //             said to play (planted fault "silent": the code before printed no line, so the count 2 fails);
 //   left out  the same song with leftOut gives the two "left out" lines;
-//   none      a song with no muted part gives no line, also with leftOut; a soloed part is not muted.
+//   none      a song with no muted part gives no line, also with leftOut; a soloed part is not muted;
+//   no hint   for `export SONG --out` (which refuses --exclude-muted) the same lines without the hint to the option.
 // Qt-free (mg_core only), offline. specs/4195-mg-4195-muted-part-named-on-export.
 #include "mg_test_main.h"
 
@@ -76,6 +77,16 @@ int leftOut() {
     return 0;
 }
 
+int noHint() {
+    const auto lines = exporter::mutedPartLines(song(true), false, false);
+    show(lines);
+    CHECK(lines.size() == 2);
+    CHECK(lines[0] == "track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there");
+    CHECK(lines[1] == "track 4 '" + roleName(TrackRole::Pad) + "' is muted in the song but is in the MIDI files with no notes");
+    for (const auto& l : lines) CHECK(l.find("--exclude-muted") == std::string::npos);
+    return 0;
+}
+
 int none() {
     Composition c = song(false);
     c.tracks[1].solo = true;  // solo is not read
@@ -89,6 +100,7 @@ MG_TEST_MAIN(mg4195_muted_part_check) {
     int fails = 0;
     fails += inFiles();
     fails += leftOut();
+    fails += noHint();
     fails += none();
     if (fails) {
         std::fprintf(stderr, "mg4195_muted_part_check: %d group(s) failed\n", fails);

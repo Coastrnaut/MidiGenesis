@@ -7,6 +7,8 @@
 #   none      the same song with nothing muted prints no muted_part line;
 #   bytes     without the option every written .mid file equals the one of the song with nothing muted; PF-2: the same
 #             comparison refuses a folder in which one .mid file has one byte more.
+#   --out     `export SONG --out OUT.mid` (which refuses --exclude-muted) prints the same two lines without the hint to the
+#             option, before its "wrote" line; PF-1 there too; OUT.mid equals the one of the song with nothing muted.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -128,4 +130,28 @@ foreach(_cmd IN ITEMS export midi-export)
     same_midi(_same "${WORK}/${_cmd}-in" "${WORK}/${_cmd}-changed")
     check("${_cmd}: PF-2, a changed MIDI file is accepted" NOT _same)
 endforeach()
+# `export SONG --out OUT.mid`: the same lines, without the hint (this form refuses --exclude-muted).
+set(_out_in_1 "muted_part: track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there")
+set(_out_in_2 "muted_part: track 4 'Sketch' is muted in the song but is in the MIDI files with no notes")
+file(MAKE_DIRECTORY "${WORK}/out-muted" "${WORK}/out-plain")
+execute_process(COMMAND "${CLI}" export "${WORK}/muted.mgproj" --out "${WORK}/out-muted/song.mid"
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("export --out: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
+lines_ok(_ok "${_out}" "${_out_in_1}" "${_out_in_2}" "")
+check("export --out: the muted parts are not named as expected:\n${_out}" _ok)
+string(FIND "${_out}" "${_out_in_2}\nwrote " _at)
+check("export --out: the lines are not just before the wrote line:\n${_out}" _at GREATER_EQUAL 0)
+check("export --out: a line names --exclude-muted, which this form refuses:\n${_out}" NOT _out MATCHES "muted_part: [^\n]*--exclude-muted")
+without_lines(_silent "${_out}")
+lines_ok(_ok "${_silent}" "${_out_in_1}" "${_out_in_2}" "")
+check("export --out: PF-1, output without the lines is accepted" NOT _ok)
+execute_process(COMMAND "${CLI}" export "${WORK}/muted.mgproj" --out "${WORK}/out-refused.mid" --exclude-muted
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("export --out --exclude-muted: exit ${_rc}, expected 2: ${_err}" _rc EQUAL 2)
+execute_process(COMMAND "${CLI}" export "${WORK}/plain.mgproj" --out "${WORK}/out-plain/song.mid"
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+check("export --out plain: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
+check("export --out plain: a muted_part line for a song with nothing muted:\n${_out}" NOT _out MATCHES "muted_part:")
+same_midi(_same "${WORK}/out-muted" "${WORK}/out-plain")
+check("export --out: the MIDI file of the muted song differs from the one of the song with nothing muted" _same)
 message("mg4195_muted_part_cli: OK")
