@@ -69,3 +69,12 @@ Off by default, so a new control cannot store it by mistake.
 
 **D11. The message about the pinned model has a line of its own.**
 Alternative: join both messages in one line. Test key and Remove key would have to do the same.
+
+**D12. A value that is shown already is stored when it is chosen or typed again** (after the second reading of 2026-12-23).
+Qt reports only a changed value for a list or a number field. A list also reports every choice (`activated`); the network mode list
+listened to it already, now both provider lists do. A text field knows whether the person typed in it (`isModified`). For a number field
+`src/gui/typed_again.h` remembers that the person typed the number it shows. Enter reports the unchanged number first, and the page then shows the
+newer stored one; so the helper hands over the number that was typed, not the one the field shows by then.
+Alternative: store at every `editingFinished`. Then going through the fields with Tab would write old values over newer ones.
+Places looked at and left as they are: switches with two states (a press always changes them); Switch account, Load key file, Stop using key file, Add and
+Remove (buttons, they always store); the Claude Code route (an id of its own).

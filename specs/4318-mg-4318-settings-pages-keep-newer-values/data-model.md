@@ -11,7 +11,7 @@ No new setting and no new key. The existing groups:
 
 ## One save
 
-1. **Changed settings**: compare the page's fields with what it showed as stored (its copy).
+1. **Changed settings**: compare the page's fields with what it showed as stored (its copy). A value that was chosen or typed again counts as changed.
 2. **Read** the stored group.
 3. **Change** only those settings in it.
 4. **Check** as today. A refused value stores nothing.

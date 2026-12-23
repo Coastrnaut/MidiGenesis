@@ -9,7 +9,8 @@
 Four pages store a whole block of settings from a copy they read earlier: AI settings, the Models panel, the provider parameters and
 the Provider studio. Each gets one small step that all its saves go through: read the stored settings, change the setting the person
 changed, store, show. No new store and no new setting. After the independent reading two lines of text were added: one says that typed
-prices are not applied, one holds the message about the pinned model. The table of all writers is in [research.md](research.md).
+prices are not applied, one holds the message about the pinned model. After the second reading a value that is chosen or typed again is
+stored too (FR-014), and the guide gets its sentences here. The table of all writers is in [research.md](research.md).
 
 ## Technical Context
 
@@ -69,6 +70,8 @@ include/midigenesis/qt/provider_parameters.h, src/qt/provider_parameters.cpp   a
 src/gui/provider_parameters_panel.h, .cpp   which editors the person changed
 src/gui/settings_window.cpp, src/gui/ai_connection.cpp   the Models panel reads the limits again after Apply or Reset
 src/gui/ai_connection_wiring.cpp, settings_window.cpp   AI settings shows the receiver again when the Models panel changes
+src/gui/typed_again.h                       tells a page that a number was typed that the field shows already
+docs/guides/ai-composer.md                  what happens when two windows or programs change a setting
 tests/gui/test_mg4318_settings_keep_newer.cpp
 tests/qt/CMakeLists.txt                     named tests backlog.mg_4318.*
 ```
@@ -78,7 +81,8 @@ be larger than the four small steps and would touch every reader.
 
 ## Public pages
 
-No public page names what happens when two pages hold different settings. Pages that describe these controls:
+`docs/guides/ai-composer.md` names it since the second reading, in the section about the AI settings page: the last choice counts, for that
+setting only, also when the page shows the value already. Pages that describe these controls:
 
 | Page | Passage | Change |
 |---|---|---|
@@ -86,7 +90,7 @@ No public page names what happens when two pages hold different settings. Pages 
 | `docs/guides/ai-composer.md`, AI settings page (MG-591) | "*Remove local connection* clears these settings"; "applies the detected model and its parameters" | One sentence could follow: an output limit you changed meanwhile stays |
 | `docs/guides/privacy-security.md` | names the Models panel's caching and batch switches | none |
 
-The guides are not edited here; the documentation branch takes them.
+The sentences above are open for the documentation branch; the new passage is part of this feature.
 
 ## Complexity Tracking
 

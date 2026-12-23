@@ -13,7 +13,9 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
 2. On the second commit with tests only ("red tests after the independent reading") these fail: `detect_asks_first`,
    `receiver_follows_the_provider`, `local_address_follows`, `typed_prices_stay`, `typed_model_then_replace_key`. The controls pass:
    `other_press_keeps_retention`, `applied_prices_as_a_whole`.
-3. On the fix every test passes.
+3. On the third commit with tests only ("red tests after the second independent reading") these fail: `provider_chosen_again`,
+   `typed_again_is_stored`, `parameters_typed_again`. The control passes: `passing_through_stores_nothing`.
+4. On the fix every test passes.
 
 The planted faults are patches in C:/GIT/MidiGenesis-tmp/spec-handover:
 
@@ -32,6 +34,12 @@ The planted faults are patches in C:/GIT/MidiGenesis-tmp/spec-handover:
 | planted-4318-local-address-kept.patch | `local_address_follows` |
 | planted-4318-typed-prices-lost.patch | `typed_prices_stay` |
 | planted-4318-model-message-lost.patch | `typed_model_then_replace_key` |
+| planted-4318-models-provider-again.patch | `provider_chosen_again`, row "Models panel" |
+| planted-4318-studio-provider-again.patch | `provider_chosen_again`, row "Provider studio" |
+| planted-4318-number-again.patch | `typed_again_is_stored`, the 7 rows with numbers |
+| planted-4318-text-again.patch | `typed_again_is_stored`, rows "model", "address", "workspace id" |
+| planted-4318-parameters-again.patch | `parameters_typed_again` |
+| planted-4318-leaving-stores.patch | `passing_through_stores_nothing` |
 
 Neighbours that must stay green: `test_ai_settings_page`, `test_provider_studio`, `test_provider_parameters`,
 `test_provider_parameters_panel`, `test_key_file_panel`, `test_settings_window`, `test_dock_consolidation`, `test_ai_connection_*`,

@@ -22,6 +22,7 @@ Everything not named in a row stays as it is stored at the press.
 | Provider studio, provider list | demo mode, and the provider in the Models panel |
 
 Two presses on the same setting: the later one is stored.
+A value the page shows already is stored as well when the person chooses it again in a list, or types it again in a field (FR-014). Leaving a field without typing stores nothing.
 
 ## What follows the stored settings without a save
 
