@@ -8,7 +8,7 @@ Ownership: `[x]` means a reviewer who did not write the spec found the item met.
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) (wrong in rechecks/round3-boxes-m.md: a class, a function and a constant were named; the text is corrected 2026-12-23, a reader judges it again)
+- [x] No implementation details (languages, frameworks, APIs) (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: the names are gone; `fluid_synth_*` is the outside library's interface; Background 1 still quotes one source line as evidence of the fault; first reading wrong: a class, a function and a constant were named)
 - [x] Focused on user value and business needs (right, rechecks/round3-boxes-m.md: "the person hears no change and is not told why")
 - [x] Written for non-technical stakeholders (right, rechecks/round3-boxes-m.md: stories are plain)
 - [x] All mandatory sections completed (right, rechecks/round3-boxes-m.md: all filled)
@@ -29,7 +29,7 @@ Ownership: `[x]` means a reviewer who did not write the spec found the item met.
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-m.md: FR-001/002 US1 AC1-2, FR-003 US1 AC4, FR-004 its text and SC-003, FR-005 US2)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-m.md: play a swell, analyse the guide's example)
 - [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, no test run judged, rechecks/round3-boxes-m.md: FR-001/002 to SC-001, FR-005 to SC-002, FR-004 to SC-003; FR-003 is measured by US1 AC4)
-- [ ] No implementation details leak into specification (wrong in rechecks/round3-boxes-m.md: as the first box; the text is corrected 2026-12-23, a reader judges it again)
+- [x] No implementation details leak into specification (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: as the first box; first reading wrong: as the first box)
 
 ## Notes
 
