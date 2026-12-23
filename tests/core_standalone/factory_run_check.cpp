@@ -1763,7 +1763,7 @@ END OF SONG
                                    Whole{"7/8, cut before it", sevenEight, "BAR 3", 0}, Whole{"BAR 3 twice with nothing between, cut inside the second", twice, "again\n\nBAR 3", 9},
                                    Whole{"cut inside the first", twice, "BAR 3", 2}}) {
                 const Join j = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
-                check(chartMidi(w.song, "funk") && j.resolved && j.joined && j.barRule && j.barRuleVersion == 2 && j.text == w.song,
+                check(chartMidi(w.song, "funk") && j.resolved && j.joined && j.barRule && j.barRuleVersion == 3 && j.text == w.song,
                       std::string("a complete song is joined: ") + w.what + ": " + j.unresolvedNote);
             }
             const Join atEnd = joinContinued(pieces(twice, "BAR 3\n# the same", 6, false), "funk");
@@ -1786,14 +1786,14 @@ END OF SONG
                                            std::string("PAT bassA BASS\nS A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2 | A1 C2 D2 E2 A1 C2 D2 E2\n")}) {
                 for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {
                     const Join j = joinContinued(pieces(bassSong("4/4", pat + bar + "N 1:2:E2:80\n", 4), bar, 0, false), "funk");
-                    check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 2: a bar may be missing at the seam before BAR 4") == 0),
+                    check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 3: a bar may be missing at the seam before BAR 4") == 0),
                           "two bars are counted in " + pat.substr(0, pat.size() - 1) + " before " + bar + j.unresolvedNote);
                 }
             }
             for (const auto& [bar, good] : {std::pair{"BAR 3\n", true}, std::pair{"BAR 4\n", false}}) {  // A lines: an anvil part, industrial only
                 const std::string anvil = std::string("PAT bassA ANVIL\nA a... .... f... .... | a... .... f... ....\n") + bar + "A a... .... .... ....\n";
                 const Join j = joinContinued(pieces(bassSong("4/4", anvil, 4), bar, 0, false), "industrial");
-                check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 2: a bar may be missing at the seam before BAR 4") == 0),
+                check(j.resolved == good && (good || j.unresolvedNote.find("bar rule 3: a bar may be missing at the seam before BAR 4") == 0),
                       std::string("two bars are counted in an anvil part before ") + bar + j.unresolvedNote);
             }
             // MG-4253 at the count: at a join a drum row that stops inside a bar counts only its whole bars. Each held song would pass the rule
@@ -1836,7 +1836,7 @@ END OF SONG
                   Damaged{"BARS 8 and four bars", bassSong("4/4", "PAT bassA BASS\nBARS 8\nM @90 A1 16\nM @88 C2 16\nM @92 D2 16\nM @86 E2 16\n", 8), "M @86", 0,
                           "the last bar of PAT bassA may be missing"}}) {
                 const Join j = joinContinued(pieces(w.song, w.marker, w.off, false), "funk");
-                check(!j.resolved && j.text.empty() && j.barRuleVersion == 2 && j.unresolvedNote.find("bar rule 2: ") != std::string::npos &&
+                check(!j.resolved && j.text.empty() && j.barRuleVersion == 3 && j.unresolvedNote.find("bar rule 3: ") != std::string::npos &&
                           j.unresolvedNote.find(w.why) != std::string::npos,
                       std::string("held: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
             }
@@ -1865,7 +1865,7 @@ END OF SONG
                   std::tuple{"a gap after them", one + two + pair + more + "BAR 5\n" + more, 5, "a bar may be missing at the seam before BAR 5"}}) {
                 const std::string song = bassSong("4/4", "PAT bassA BASS\n" + pat, places), marker = pat.find(pair) == std::string::npos ? more + "BAR 3" : pair;
                 const Join j = joinContinued(pieces(song, marker.c_str(), marker.size() - 2, false), "funk");
-                check(!j.resolved && j.unresolvedNote.find("bar rule 2: ") != std::string::npos && j.unresolvedNote.find(why) != std::string::npos,
+                check(!j.resolved && j.unresolvedNote.find("bar rule 3: ") != std::string::npos && j.unresolvedNote.find(why) != std::string::npos,
                       std::string("BAR 3 twice, held: ") + what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
             }
             const std::string content = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBAR 3 A1\n" + more, 3);
@@ -1969,12 +1969,29 @@ END OF SONG
                   seam["reading"].asString() == "as_sent" && !seam["reason"].asString().empty() && !seam["before"].asString().empty() &&
                   !seam["after"].asString().empty() && readFile(dir / "joined.txt") == base && fs::exists(dir / "stream.jsonl") && fs::exists(dir / "reply.txt"),
               "the runner takes the one reading and records it: " + rec["code"].asString() + " " + rec["joined"].dump());
-        check(rec["joined"]["bar_rule"].asBool() && rec["joined"]["bar_rule_version"].asInt() == 2, "the record names the version of the BAR rule");
+        check(rec["joined"]["bar_rule"].asBool() && rec["joined"]["bar_rule_version"].asInt() == 3, "the record names the version of the BAR rule");
         check(runStatus(run.run).value()["counts"]["joined_inside_line"].asInt() == 1, "factory status counts the group joined inside a line");
         const auto read = songText(dir, rec);
         check(read.ok() && !read.value().warnings.empty() && read.value().warnings[0].find("joined inside line") != std::string::npos,
               "the reader of the song names the seam and its reading");
-        check(read.ok() && read.value().warnings[0].find("accepted by the BAR rule, version 2, not by a person") != std::string::npos, "and the version of the rule");
+        check(read.ok() && read.value().warnings[0].find("accepted by the BAR rule, version 3, not by a person") != std::string::npos, "and the version of the rule");
+        {  // MG-4250 FR-016: a record that an earlier version judged keeps its number, and every reader names that number. Planted: today's number is shown.
+            const std::string today = readFile(dir / "record.json");
+            check(runStatus(run.run).value()["cells"].asArray()[0]["bar_rule_version"].asInt() == 3, "factory status names the version that judged the song");
+            Json older = rec;
+            older["joined"]["bar_rule_version"] = Json(2);
+            const std::string stored = older.dump(1);
+            writeFile(dir / "record.json", stored);
+            const auto shown = songText(dir, readJson(dir / "record.json"));
+            check(runStatus(run.run).value()["cells"].asArray()[0]["bar_rule_version"].asInt() == 2, "factory status names version 2 for a record that names 2");
+            check(shown.ok() && shown.value().text == read.value().text && shown.value().warnings[0].find("accepted by the BAR rule, version 2, not by a person") != std::string::npos,
+                  "a record of version 2 stays readable and keeps its number: " + (shown.ok() ? shown.value().warnings[0] : shown.error().message));
+            check(readFile(dir / "record.json") == stored, "nothing in the record is rewritten");
+            older["joined"].mutObject().erase("bar_rule_version");
+            writeFile(dir / "record.json", older.dump(1));
+            check(!runStatus(run.run).value()["cells"].asArray()[0].contains("bar_rule_version"), "a record without a number gets none");
+            writeFile(dir / "record.json", today);
+        }
         {  // MG-4250: held by the BAR rule: the note and the record name the version
             const auto lost = pieces(bassSong("4/4", "PAT bassA BASS\nM @90 A1 16\nBAR 3\nM @88 C2 16\n", 3), "BAR 3", 0, false);
             Runner gone;
@@ -1988,8 +2005,8 @@ END OF SONG
             };
             (void)gone.go(carm, pool(1), o);
             const Json heldRec = readJson(gone.run / "cells" / "001" / "attempt-1" / "record.json");
-            check(heldRec["state"].asString() == "held" && heldRec["joined"]["bar_rule_version"].asInt() == 2 && !heldRec["joined"].contains("bar_rule") &&
-                      heldRec["joined"]["note"].asString().rfind("bar rule 2: a bar may be missing", 0) == 0,
+            check(heldRec["state"].asString() == "held" && heldRec["joined"]["bar_rule_version"].asInt() == 3 && !heldRec["joined"].contains("bar_rule") &&
+                      heldRec["joined"]["note"].asString().rfind("bar rule 3: a bar may be missing", 0) == 0,
                   "a song that the BAR rule holds names the version: " + heldRec["joined"].dump());
         }
         run.planted.sends = 0;

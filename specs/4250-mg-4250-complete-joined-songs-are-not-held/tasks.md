@@ -40,10 +40,16 @@ A task is ticked only when a test result shows it.
 
 ## Phase 5: User Story 3 - The record says which rule decided (P2)
 
-**Goal**: version 2 in every new record of a judged song. **Independent test**: core.factory_run and cli.factory_cli_route.
+**Goal**: the version (2; since T024: 3) in every new record of a judged song. **Independent test**: core.factory_run and cli.factory_cli_route.
 
 - [X] T008 [US3] Tests: a taken and a held record name `bar_rule_version` 2 and the held note begins with "bar rule 2: " in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; a record without the field gives today's words (FR-008, FR-009)
 - [X] T009 [US3] The version in include/midigenesis/ai/factory.h, src/ai/factory/factory_join.cpp, src/ai/factory/factory_run.cpp and src/ai/factory/factory_cells.cpp
+
+- [ ] T023 [US3] Tests first: a new record names 3; a record with 2 is read, shown with 2 and not rewritten; a record without a number gets none, in
+  tests/core_standalone/factory_run_check.cpp, tests/core_standalone/factory_reprove_check.cpp and tests/cli/factory/test_factory_cli_route.cpp (FR-008, FR-016, SC-004)
+- [ ] T024 [US3] Version 3 in include/midigenesis/ai/factory.h; the recorded number in src/ai/factory/factory_run.cpp, src/cli/factory_batch_cli.cpp and
+  src/orchestration/factory_reprove.cpp (FR-016)
+- [ ] T025 [US3] Planted fault: the status shows the program's own number, in src/ai/factory/factory_run.cpp; the test of T023 fails; put back
 
 ## Phase 6: User Story 4 - The finished songs that nobody has accepted are counted (P2)
 
@@ -58,14 +64,14 @@ A task is ticked only when a test result shows it.
 
 - [X] T010 How bars are counted, the version, and what the rule doesn't show, in docs/cli/README.md (FR-011)
 - [X] T011 core.factory_run, core.factory_interleave, core.factory_seam_damage, core.factory_songs, cli.factory_from_cell and cli.factory_cli_route pass (tests/core_standalone, tests/cli)
-- [ ] T022 What the rule doesn't see when the `BAR` line stands, and the line with the finished songs, in docs/cli/README.md (FR-011, FR-014); docs.jargon passes
+- [ ] T022 What the rule doesn't see when the `BAR` line stands, version 3 and its readers, and the line with the finished songs, in docs/cli/README.md (FR-011, FR-014, FR-016); docs.jargon passes
 - [ ] T012 The product guards pass on the branch or on the batch that takes it (tests/gate_scope.cmake)
 - [ ] T013 Research repeats its test on the 3 real songs with the shared build; the result is named here, no text of a song (SC-005), specs/4250-mg-4250-complete-joined-songs-are-not-held/tasks.md
 
 ## Dependencies
 
 T002 → T003 → T005 → T009. T004 and T006 are written first and fail before T005. T007 after T005. T008 before T009. T010 any time. T011 → T012; T013
-needs a shared build with this change. T016 → T017 → T018 and T019 → T020 → T021; both before T012 and T013.
+needs a shared build with this change. T016 → T017 → T018 and T019 → T020 → T021 and T023 → T024 → T025; all before T012 and T013.
 
 All code tasks but T009, T020 and T021 change one file, so they run in order. T010 can run beside them.
 
@@ -75,7 +81,7 @@ User Stories 1 and 2 go together: the new count without the tests of the damaged
 
 ## Converge
 
-Read against commit 4b6edf45e7, by reading only: this commit has not been compiled. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md, watch = tests/core_standalone/factory_watch_check.cpp, damage = tests/core_standalone/factory_seam_damage_check.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp.
+Read against commit 553bcd049c, by reading only: this commit has not been compiled. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md, watch = tests/core_standalone/factory_watch_check.cpp, damage = tests/core_standalone/factory_seam_damage_check.cpp, reprove = tests/core_standalone/factory_reprove_check.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp, factory_batch_cli.cpp = src/cli/factory_batch_cli.cpp, factory_reprove.cpp = src/orchestration/factory_reprove.cpp.
 
 | Item | Met by | Gap |
 |---|---|---|
@@ -87,18 +93,19 @@ Read against commit 4b6edf45e7, by reading only: this commit has not been compil
 | FR-005 | factory_join.cpp:431; test run:1813, run:1836 | none |
 | FR-006 | factory_join.cpp:394; test run:1814 | none for the older cuts; at a `PAT` line as FR-015 |
 | FR-007 | test run:1745: the joined text equals the song | none |
-| FR-008 | factory.h:134, factory_run.cpp:1202; test run:1884, run:1903, route:404 | none |
+| FR-008 | factory.h:135, factory_run.cpp:1204; test run:1884, run:1920, route:404 | the number is 3 since commit af2d608c8d; code and tests written, not compiled and not run yet (T023, T024) |
 | FR-009 | factory_cells.cpp:285; test run:779 and the lines after it | none |
 | FR-010 | the rule runs on stored replies only; no request text changed | read; no test of its own |
-| FR-011 | guide:953, guide:1004 | docs.jargon not run on the new text (T022) |
+| FR-011 | guide:953, guide:1007 | docs.jargon not run on the new text (T022) |
 | FR-012 | test run:1723 | none |
 | FR-013 | factory_join.cpp:395, factory_join.cpp:431; test run:1832, run:1847, run:1850 | none |
-| FR-014 | factory_run.cpp:568, factory_run.cpp:658, factory_watch.cpp:267; test run:1914, run:1917, watch:182 | new; code and tests written, not compiled and not run yet (T019 to T021) |
+| FR-014 | factory_run.cpp:569, factory_run.cpp:660, factory_watch.cpp:267; test run:1931, run:1934, watch:182 | new; code and tests written, not compiled and not run yet (T019 to T021) |
 | FR-015 | as FR-004, at a `PAT` line; test run:1824 | new; code and tests written, not compiled and not run yet (T016 to T018). A part that left bars out on purpose right after the cut is held needlessly; none of the 204 real joined songs that were read has this shape |
+| FR-016 | factory_run.cpp:567, factory_run.cpp:635, factory_batch_cli.cpp:421, factory_cells.cpp:285, factory_reprove.cpp:437; test run:1898, run:1904, route:409, reprove:182 | new; code and tests written, not compiled and not run yet (T023 to T025). The re-proof reads the number from the song's warnings, so it names none for a song that a person accepted |
 | SC-001 | as FR-002: `fourBars`, `sevenEight` and `twice` in run:1730 | none |
 | SC-002 | test run:1819 and the unchanged older cases of core.factory_run and core.factory_seam_damage | the counts of core.factory_seam_damage can change with FR-015; only a run shows it (T017) |
 | SC-003 | the planted faults under T007 and T015 | none |
-| SC-004 | as FR-008 and FR-009 | none |
+| SC-004 | as FR-008 and FR-009 and FR-016 | as FR-016 |
 | SC-005 | - | open: research repeats its test (T013) |
 | SC-006 | as FR-013 | none |
 | SC-007 | as FR-015 | as FR-015 |
@@ -107,6 +114,7 @@ Read against commit 4b6edf45e7, by reading only: this commit has not been compil
 | US2 scenarios 1 to 5 | as FR-004, FR-005, FR-013 and SC-002 | none |
 | US2 scenario 6 | as FR-015 | as FR-015 |
 | US3 scenarios 1, 2 | as FR-008 and FR-009 | none |
+| US3 scenario 3 | as FR-016 | as FR-016 |
 | US4 scenarios 1, 2 | as FR-014 | as FR-014 |
 
 Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg4119-logs and MidiGenesis-tmp/spec-handover):

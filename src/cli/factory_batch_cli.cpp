@@ -424,7 +424,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     << c["attempt"].asInt() << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
                     << (c["class"].asString().empty() || live ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString())
-                    << (c["note"].asString().empty() ? "" : "  (" + c["note"].asString() + ")") << "\n";  // MG-4119
+                    << (c["note"].asString().empty() ? "" : "  (" + c["note"].asString() + ")");  // MG-4119
+                if (const auto version = c["bar_rule_version"].asInt(); version > 0)  // MG-4250 FR-016
+                    out << "  (seam judged by the BAR rule, version " << version << ")";
+                out << "\n";
             }
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
             if (st.value().contains("waiting")) {  // MG-3910

@@ -564,6 +564,7 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             s.safetyStop = r && (*r)["safety_stop"].isObject();  // MG-4119
             if (r && (*r)["joined"]["seams"].isArray())  // MG-4182: its own group
                 for (const auto& seam : (*r)["joined"]["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
+            if (r) s.barRuleVersion = (*r)["joined"]["bar_rule_version"].asInt();  // as the record says, never today's number
             if (r && (*r)["joined"]["resolved"].asBool(false) && (*r)["joined"]["seams"].size() > 0)  // MG-4250 FR-014
                 s.joinNotAccepted = withAcceptedJoin(attemptDir(runDir, s.number, s.attempt), *r)["joined"]["accepted_by"].asString().empty();
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
@@ -631,6 +632,7 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
         else if (s.attempt > 0)  // MG-4119 FR-010: an older record of a safety stop is named, never rewritten
             if (const std::string old = safetyStopOf(runDir, s.number); !old.empty())
                 line["note"] = Json("cell " + std::to_string(s.number) + ": a safety stop recorded under an older name (" + old + ")");
+        if (s.barRuleVersion > 0) line["bar_rule_version"] = Json(s.barRuleVersion);  // MG-4250 FR-016
         if (s.cls == "live") {  // MG-4200: a running send that has written nothing yet
             if (!silent) silent = silentSends(runDir);
             const auto rec = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");

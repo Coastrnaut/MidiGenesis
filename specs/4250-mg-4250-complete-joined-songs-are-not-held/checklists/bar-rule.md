@@ -1,4 +1,4 @@
-# Bar rule, version 2: requirements checklist (MG-4250)
+# Bar rule, version 3: requirements checklist (MG-4250)
 
 **Purpose**: review whether the requirements about counting bars, what is still held and the version are complete and clear
 **Created**: 2026-12-22

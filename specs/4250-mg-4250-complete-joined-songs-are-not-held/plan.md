@@ -8,7 +8,7 @@
 
 The bar rule keeps its three questions (a gap, a step back, an end that is missing). Only the count changes: the program's chart reader reads the
 song up to the `BAR` line in question and says how many bars the pattern has by then. The same empty `BAR` line may stand twice. The record and
-the note of a held song name version 2 of the rule.
+the note of a held song name the version of the rule (2, since 2026-12-23: 3).
 
 ## Technical Context
 
@@ -66,7 +66,8 @@ tests/core_standalone/factory_run_check.cpp, tests/cli/factory/test_factory_cli_
 ```
 
 Since 2026-12-23 also: src/ai/factory/factory_watch.cpp (the line with the finished songs), src/ai/factory/factory_run.cpp (the count and the status
-field), tests/core_standalone/factory_watch_check.cpp and tests/core_standalone/factory_seam_damage_check.cpp.
+field), src/orchestration/factory_reprove.cpp and src/cli/factory_batch_cli.cpp (the recorded version), tests/core_standalone/factory_watch_check.cpp,
+tests/core_standalone/factory_reprove_check.cpp and tests/core_standalone/factory_seam_damage_check.cpp.
 
 **Structure Decision**: the rule stays one function in the join file. The count of joined songs is made in one place and printed by the one function that
 every command and the studio already use for this line.

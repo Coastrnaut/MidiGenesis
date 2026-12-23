@@ -132,9 +132,10 @@ struct Seam {
     std::string before = {};   // inside_line: up to 60 characters before the seam
     std::string after = {};    // inside_line: up to 60 characters after the seam
 };
-// MG-4250: the rule that reads the BAR lines at a seam. 2: bars count as the chart reader counts them. A record without a
-// version was judged by an earlier rule.
-inline constexpr int kBarRuleVersion = 2;
+// MG-4250: the rule that reads the BAR lines at a seam. 2: bars count as the chart reader counts them. 3: a cut right after a PAT
+// line is a seam of that part too. A record keeps the number it was judged by; one without a number was judged by an earlier rule.
+// Raise it with every change of what the rule takes or holds.
+inline constexpr int kBarRuleVersion = 3;
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
     bool joined = false;      // true when two or more text turns were joined (turns with no text are left out)
@@ -459,6 +460,7 @@ struct CellState {
     std::string nextAction;
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
+    std::int64_t barRuleVersion = 0;  // MG-4250 FR-016: the version of the BAR rule that judged the last attempt; 0: the record names none
     bool joinNotAccepted = false;  // MG-4250 FR-014: the program joined it from several replies and no person has accepted that
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery

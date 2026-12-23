@@ -950,10 +950,13 @@ no guess (`continuation.rule`):
 - `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song. In every
   `PAT` the `BAR` numbers must go up, and no bar may be missing at the seam; only a `PAT` copied from another one may leave
   bars out. The record names the line of each seam.
-  Version 2 of this `BAR` rule (MG-4250) counts the bars that the lines before a `BAR` line have written, with or without `BAR` lines:
+  Since version 2 this `BAR` rule (MG-4250) counts the bars that the lines before a `BAR` line have written, with or without `BAR` lines:
   the chart reader itself counts, so an `M` line of 28 steps in 7/8 is two bars. `BAR 4` after four such bars is no gap. The same
   `BAR` line may stand twice with only blank lines and comments between, if the part has all its bars (`BARS`, or the places it fills); the seam's note then names the empty `BAR` line that was counted once (MG-4208). The record of a song that the rule took or held has
-  `bar_rule_version` 2, and the note of a held song begins with `bar rule 2:`. Records without the number were judged by an earlier rule.
+  `bar_rule_version` 3, and the note of a held song begins with `bar rule 3:`. Version 3 also judges a cut right after a `PAT` line; version 2
+  took a song that lost its bar 1 there. A record keeps the number of the version that judged it and is never judged again by itself:
+  `factory status` (`--json`: `bar_rule_version` of the cell), the warnings of the song and `factory reprove` (`bar_rule_version` of a song that the
+  rule took) name that number. Records without the number were judged by an earlier rule, and the readers name none.
   Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
   last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show
   the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do
@@ -1021,7 +1024,7 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
-`not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or
+`not yet accepted by a person`, `accepted by the BAR rule, version 3, not by a person` (the version in the record; none in older records), or
 `accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar only when its `BAR` line is lost too. When the `BAR` line still stands and
 only the notes under it were lost, it notices nothing. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
 comes twice before the `BAR` line.
@@ -1054,9 +1057,9 @@ yourself; the run then records how the send ended, and only `factory rerun --cel
 have been counted, so `factory rerun` can cost the song a second time. The `STOP` file prevents new sends; it does not end a running one.
 Other Claude Code programs may be running on the same computer, for example your own sessions, and the run doesn't print the number of
 its own one. The right one is a child process of the run: its parent process number is the `pid` in `runner.lock`, and it began right after
-the `started_at_utc` of the attempt's `record.json` (that time is UTC, Windows shows local time). In Windows PowerShell this command lists the children of the run, with PID in place
-of that number: `Get-CimInstance Win32_Process -Filter "ParentProcessId=PID" | Select-Object ProcessId, Name, CreationDate`. With more than
-one song at a time there are several; take the one with the start time of the silent song. If you are not sure, wait: the time limit ends it.
+the `started_at_utc` of the attempt's `record.json` (that time is UTC, Windows shows local time). A tool that shows the parent of a
+process, such as Process Explorer, can find it. With more than one song at a time there are several; take the one with the start time of the
+silent song. If you are not sure, wait: the time limit ends it.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
