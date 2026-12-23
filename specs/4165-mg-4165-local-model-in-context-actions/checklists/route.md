@@ -43,7 +43,7 @@
 - [x] CHK018 - Are the tests described as the person's way through the window offscreen with a loopback stand-in and no network? [Non-functional, Spec §FR-008] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at b20a0a4584))
 - [x] CHK019 - Are the dependency (MG-4048) and "new songs only, no stored change" stated? [Dependency, Spec §Input, §Assumptions] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at b20a0a4584))
 - [x] CHK020 - Is the decision rule after the probe stated (fix only the named cause, always show the reason)? [Assumption, Research R2] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at b20a0a4584))
-- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/quickstart.md, step 4, changes)
+- [x] CHK021 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/quickstart.md, step 4, changes) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 20 (reader EE at 4af90482cd): docs/guides/quickstart.md step 4, both places, changes
 
 ## Notes
 

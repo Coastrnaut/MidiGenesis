@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))
-- [ ] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6): "the session's next save" had no moment; repaired as the reader wrote, open until a reader has seen the new text)
+- [x] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6): "the session's next save" had no moment; repaired as the reader wrote, open until a reader has seen the new text) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 19 (reader EE at 4af90482cd): the moment is named in US3 AC1, the edge case, FR-006, SC-003 and the contract
 - [x] Success criteria are measurable (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))
 - [x] Success criteria are technology-agnostic (no implementation details) (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))
 - [x] All acceptance scenarios are defined (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))

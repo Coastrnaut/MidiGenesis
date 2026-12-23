@@ -42,7 +42,7 @@ are left open for a reader who did not write the spec.
 - [x] CHK016 - Are the tests described as the person's way through the composer session with a stand-in model and no network or spend? [Non-functional, Spec §FR-008] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))
 - [x] CHK017 - Is "no change to stored formats" stated and consistent with the plan's data model? [Assumption, Spec §Assumptions, Data model] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))
 - [x] CHK018 - Is the dependency (MG-4048) named? [Dependency, Spec §Input] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at 0647cac4a6))
-- [ ] CHK019 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/ai-composer.md, line 60, changes)
+- [x] CHK019 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/ai-composer.md, line 60, changes) -> right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 19 (reader EE at 4af90482cd): docs/guides/ai-composer.md "Composer session panel" (lines 74-78), it changes
 
 ## Notes
 
