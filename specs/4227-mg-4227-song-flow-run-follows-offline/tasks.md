@@ -119,3 +119,13 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
 - [ ] T031 Open, not mine to change: the studio's Offline check for Claude Code (src/gui/ai_connection_wiring.cpp, MG-4104)
   reads unreadable settings as "not Offline", so the factory watch goes on when the file cannot be read; a test that the
   loopback detection refuses a redirect off this computer is not written yet
+- [ ] T032 Lead decision 23-12 (MG-4104): the studio's Offline check for Claude Code counts unreadable settings as Offline
+  (src/gui/ai_connection_wiring.cpp); test factoryUnreadableSettingsRefused in tests/gui/test_offline_stops_claude_code.cpp;
+  planted MidiGenesis-tmp/spec-handover/planted-4227-unreadable.patch (`MG_PLANT_4227_UNREADABLE_OPEN`) (written, not built;
+  replaces the first point of T031)
+- [ ] T033 Test redirectIsNeverFollowed in tests/qt/test_local_detect.cpp: a redirect off this computer and one to another
+  loopback server are both refused and not followed (written, not built; replaces the second point of T031)
+- [ ] T034 Not changed: searching when the AI settings are opened while Offline was chosen explicitly. MG-589's accepted text
+  requires it: specs/589-mg-589-local-model-auto-detect/spec.md:24 ("an explicit settings visit is itself the person's
+  request") and :71 (acceptance scenario 2: the AI settings page opened, detection probes the loopback ports, with no
+  condition on the network mode). Left for the lead (a new MG id would change it)
