@@ -260,6 +260,8 @@ std::vector<Taught> taughtRows() {
          song(copyBase + "PAT b = a\nSECTION \"A\" bars=2\n1 a\n2 b\n"), ""},
         {"late= on a copy", Kind::Effect, song(copyBase + "PAT b = a late=20\nSECTION \"A\" bars=2\n1 a\n2 b\n"),
          song(copyBase + "PAT b = a\nSECTION \"A\" bars=2\n1 a\n2 b\n"), ""},
+        {"swing= on a pattern", Kind::Effect, song("PAT a EP swing=60\nM " + kRun16 + "\n" + kOne), song("PAT a EP\nM " + kRun16 + "\n" + kOne), ""},
+        {"late= on a pattern", Kind::Effect, song("PAT a EP late=20\nM " + kRun16 + "\n" + kOne), song("PAT a EP\nM " + kRun16 + "\n" + kOne), ""},
         {"SWING in 4/4", Kind::Effect, song("PAT a EP\nM " + kRun16 + "\n" + kOne, "4/4", "60"), song("PAT a EP\nM " + kRun16 + "\n" + kOne), ""},
         {"SWING in 3/4", Kind::Effect, song("PAT a EP\nM " + kRun12 + "\n" + kOne, "3/4", "60"), song("PAT a EP\nM " + kRun12 + "\n" + kOne, "3/4"), ""},
         {"SWING in 6/8", Kind::Effect, song("PAT a EP\nM " + kRun12 + "\n" + kOne, "6/8", "60"), song("PAT a EP\nM " + kRun12 + "\n" + kOne, "6/8"),

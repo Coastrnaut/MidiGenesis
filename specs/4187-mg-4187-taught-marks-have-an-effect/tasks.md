@@ -62,7 +62,7 @@ and no build until every test and every fix is written; then one build for every
 **Goal**: ledger AC-1.
 **Independent Test**: every row of the taught-mark table changes the MIDI or has its remark; the planted check without `chart.mark.short_ignored` fails the G-line `'` row.
 
-- [ ] T024 [US4] Taught-mark table (mode `taught`) in tests/mgl/chart_marks_check.cpp: one row per mark and option of R30's format table (marks `!` `'` `\` on M, G, S, N lines and drum rows, `@`, `len=`, `vel=`, `unit=`, `swing=`, `late=`, copies, KIT `over`, LAYER, SWING), funk, no version line; pass rule of data-model.md
+- [ ] T024 [US4] Taught-mark table (mode `taught`) in tests/mgl/chart_marks_check.cpp: the rows SC-003 lists (marks `!` `'` on M, G, S, N lines, `X'`, `@`, `len=`, `vel=`, `swing=`, `late=`, copies, KIT `over`, LAYER, SWING, `mute`, SOUND; SC-003 says why `\`, `unit=` and the others have no row), funk, no version line; pass rule of data-model.md
 - [ ] T025 [US4] Planted fault (mode `planted`): drop `chart.mark.short_ignored` findings before the comparison; the G-line `'` row must fail
 
 ## Phase 7: Polish and cross-cutting

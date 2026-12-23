@@ -229,8 +229,14 @@ the test fails.
 - **SC-002**: For every chart of the tests, the exported MIDI bytes are identical before and after this feature (byte comparison
   with the base revision origin/integ/w1-batch-q 4d1ab6e34c, through its read-only drop build-proto-1996e5c352, whose chart code
   is the same), and every chart accepted before is accepted after.
-- **SC-003**: The taught-mark comparison covers every mark and option of R30's table of the format part; 0 rows have neither an
-  effect nor a remark; the planted check without the short-mark remark fails at least 1 row.
+- **SC-003**: The taught-mark comparison holds one row for each case of R30's format table that MG-4187 gives a remark, and for
+  their neighbours: `!` and `'` on M, G, S and N lines, `X'` in a grid, `@` carried and `@` later in the line, KIT `over`,
+  `len=` on S, G, M lines and drum rows, `vel=` on a pattern and on a copy, `len=`, `swing=` and `late=` on a copy, `swing=`
+  and `late=` on a pattern, SWING in 4/4, 3/4 and 6/8, LAYER with and without a pattern on its lane, `mute` and SOUND. 0 rows
+  have neither an effect nor a remark; the planted check without the short-mark remark fails at least 1 row. Not in the table:
+  `\`, `~`, `/`, `unit=`, BEND, SWELL, CC, `up=`, `fade=` and `once`. R30 (marks-audit.md, 2026-12-22) found that each of
+  them does what the sheet says, and MG-4187 gives none of them a remark, so a row would test nothing that MG-4187 changes.
+  The table is written by hand: it does not notice a later change of the song sheet (the sheet is not in the repository).
 - **SC-005**: Each remark's test has a planted fault it must catch: the KIT-over count that also counts KIT notes, a LAYER note
   for a played LAYER, each note made also without its mark, the late-`@` line not listed, one note turned back into a warning (a count changes), the
   table with `/7` to `/9` read as MG-4187's or `/10` to `/12` as filling a row, and records of `/10` to `/12` named `/7` to `/9`
