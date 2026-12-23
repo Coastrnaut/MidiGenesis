@@ -6,6 +6,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <memory>
 #include <optional>
 #include <string>
 
@@ -16,6 +17,76 @@
 #include "midigenesis/workspace/utc_time.h"
 
 #define CHECK(x) do { if (!(x)) { std::printf("damage_context_check: FAIL %s (line %d)\n", #x, __LINE__); return 1; } } while (0)
+
+namespace mg::ws {
+
+// T017: a reader that does not hold one version the history names, as a damaged file may (the memory store refuses such
+// a record, so the reader hides it).
+class HidingReader final : public StoreReader {
+public:
+    std::unique_ptr<StoreReader> in;
+    std::string hidden;
+    Result<std::optional<WorkspaceRecord>> workspace() override { return in->workspace(); }
+    Result<std::vector<BranchRecord>> branches() override { return in->branches(); }
+    Result<std::optional<RevisionRecord>> revision(const RevisionId& id) override {
+        if (id.str() == hidden) return std::optional<RevisionRecord>{};
+        return in->revision(id);
+    }
+    Result<std::optional<CheckpointRecord>> latestCheckpoint(const BranchId& branch) override { return in->latestCheckpoint(branch); }
+    Result<std::uint64_t> maxSequence() override { return in->maxSequence(); }
+    Result<std::vector<EventRecord>> events(std::size_t limit) override { return in->events(limit); }
+    const BlobStore& blobs() override { return in->blobs(); }
+    Result<std::optional<WorkspaceSessionRecord>> session(const SessionId& id) override { return in->session(id); }
+    Result<std::optional<TaskRecord>> task(const TaskId& id) override { return in->task(id); }
+    Result<std::optional<CandidateRecord>> candidate(const CandidateId& id) override { return in->candidate(id); }
+    Result<std::optional<ProposalRecord>> proposal(const ProposalId& id) override { return in->proposal(id); }
+    Result<std::vector<DecisionRecord>> decisions(std::size_t limit) override { return in->decisions(limit); }
+    Result<std::optional<AttemptRecord>> attempt(const AttemptId& id) override { return in->attempt(id); }
+    Result<std::vector<AttemptRecord>> attempts(std::optional<DispatchState> state, std::size_t limit) override { return in->attempts(state, limit); }
+    Result<std::optional<CandidateRecord>> candidateForAttempt(const AttemptId& id) override { return in->candidateForAttempt(id); }
+    Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) override { return in->proposals(status, limit); }
+    Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) override { return in->journalEntry(attempt); }
+    Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override { return in->attemptsForSession(session); }
+    Result<std::optional<ProviderBudgetRecord>> providerBudget(const BudgetId& id) override { return in->providerBudget(id); }
+    Result<std::optional<ProviderBudgetRecord>> sessionBudget(std::string_view sessionLabel) override { return in->sessionBudget(sessionLabel); }
+    Result<std::vector<ProviderBudgetRecord>> roleBudgets(const BudgetId& session) override { return in->roleBudgets(session); }
+    Result<std::vector<ProviderBudgetRecord>> sessionBudgets() override { return in->sessionBudgets(); }
+    Result<std::optional<ProviderAttemptRecord>> providerAttempt(const ProviderAttemptId& id) override { return in->providerAttempt(id); }
+    Result<std::vector<ProviderAttemptRecord>> providerAttempts(const BudgetId& session) override { return in->providerAttempts(session); }
+    Result<std::vector<ProviderAttemptRecord>> openProviderAttempts() override { return in->openProviderAttempts(); }
+    Result<std::optional<ProviderAuditRecord>> providerAudit(std::int64_t seq) override { return in->providerAudit(seq); }
+    Result<std::vector<ProviderAuditRecord>> providerAuditEntries(std::size_t limit) override { return in->providerAuditEntries(limit); }
+    Result<std::vector<ProviderAuditRecord>> providerAuditForSession(std::string_view sessionLabel) override { return in->providerAuditForSession(sessionLabel); }
+    Result<std::vector<ProviderAuditRecord>> providerAuditForResult(std::string_view resultHash) override { return in->providerAuditForResult(resultHash); }
+    Result<bool> candidateExists(const CandidateId& id) override { return in->candidateExists(id); }
+    Result<std::optional<TranscriptSettingsRecord>> transcriptSettings() override { return in->transcriptSettings(); }
+    Result<std::optional<ProviderTranscriptRecord>> transcript(std::int64_t seq) override { return in->transcript(seq); }
+    Result<std::optional<TranscriptInfo>> transcriptForAudit(std::int64_t auditSeq) override { return in->transcriptForAudit(auditSeq); }
+    Result<std::vector<TranscriptInfo>> transcriptList() override { return in->transcriptList(); }
+    Result<std::vector<std::int64_t>> expiredTranscripts(UtcTime now) override { return in->expiredTranscripts(now); }
+    Result<std::vector<WorkspaceSessionRecord>> sessions() override { return in->sessions(); }
+    Result<std::vector<TaskRecord>> tasks(const SessionId& session) override { return in->tasks(session); }
+    Result<std::vector<TaskDependencyRow>> taskDependencies(const SessionId& session) override { return in->taskDependencies(session); }
+    Result<std::vector<EventRecord>> eventsFor(std::string_view subject) override { return in->eventsFor(subject); }
+};
+class HidingStore final : public WorkspaceStore {
+public:
+    MemoryWorkspaceStore inner;
+    std::string hidden;
+    Result<std::unique_ptr<StoreReader>> read() override {
+        auto r = inner.read();
+        if (!r.ok() || hidden.empty()) return r;
+        auto h = std::make_unique<HidingReader>();
+        h->in = std::move(r).take();
+        h->hidden = hidden;
+        return std::unique_ptr<StoreReader>(std::move(h));
+    }
+    Result<std::unique_ptr<StoreTransaction>> write() override { return inner.write(); }
+    bool readOnly() const override { return inner.readOnly(); }
+};
+
+}  // namespace mg::ws
+
 
 namespace {
 using namespace mg;
@@ -82,6 +153,24 @@ int run() {
     ws::DamageContext unlisted;
     unlisted.listed = false;
     CHECK(ws::damageWords(unlisted) == "the versions using it could not be listed");
+    // T017: a version the history names but the store does not hold: the list is incomplete ("could not be listed"),
+    // never a count or a newest version taken from the versions that are there
+    {
+        ws::HidingStore lost;
+        auto made = ws::WorkspaceService::create(lost, "lost");
+        CHECK(made.ok());
+        ws::WorkspaceService lsvc = std::move(made).take();
+        CHECK(commit(lsvc, 60));
+        CHECK(commit(lsvc, 67));
+        const ws::Snapshot lhead = lsvc.snapshot("main").value();
+        CHECK(!lhead.revision.parents.empty());
+        const std::string lostMusic = lhead.revision.scoreHash;
+        CHECK(ws::damageContext(lost, lostMusic).listed);  // every version held: listed
+        lost.hidden = lhead.revision.parents.front().str();
+        CHECK(!ws::damageContext(lost, lostMusic).listed);
+        CHECK(ws::withDamageContext(lost, "ws.blob.corrupt", "ws.blob.corrupt " + lostMusic) ==
+              "ws.blob.corrupt " + lostMusic + "; the versions using it could not be listed");
+    }
     // not damage: unchanged; damage without a hash: unchanged
     CHECK(ws::withDamageContext(store, "ws.service.stale", message) == message);
     CHECK(ws::withDamageContext(store, "ws.envelope.plan", "the plan is missing") == "the plan is missing");
