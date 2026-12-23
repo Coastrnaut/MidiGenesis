@@ -112,11 +112,10 @@ Status CandidateStore::discard(const std::string& id) {
     return okStatus();
 }
 
-Result<Composition> CandidateStore::reserve(const std::string& id, const Composition& current, const std::string& currentToken,
-                                            const std::string& approver, const std::string& label) {
+Status CandidateStore::check(const std::string& id, const Composition& current, const std::string& currentToken) const {
     auto it = entries_.find(id);
     if (it == entries_.end()) return refusal("candidate.unknown", "there is no candidate " + id);
-    Entry& e = it->second;
+    const Entry& e = it->second;
     if (recordHash(e.record) != id || e.record.id != id || canonicalEventHash(e.result) != e.record.resultHash ||
         canonicalEventHash(e.base) != e.record.baseHash)
         return refusal("candidate.altered", "this candidate no longer matches its record");
@@ -131,6 +130,13 @@ Result<Composition> CandidateStore::reserve(const std::string& id, const Composi
     }
     if (currentToken != e.record.baseToken || canonicalEventHash(current) != e.record.baseHash)
         return refusal("candidate.stale", "the song changed after this candidate was made");
+    return okStatus();
+}
+
+Result<Composition> CandidateStore::reserve(const std::string& id, const Composition& current, const std::string& currentToken,
+                                            const std::string& approver, const std::string& label) {
+    if (auto st = check(id, current, currentToken); !st.ok()) return st.error();  // MG-3012: one list of checks
+    Entry& e = entries_.find(id)->second;
     e.reserved = true;
     e.pending = CandidateApproval{true, approver, label};
     return e.result;

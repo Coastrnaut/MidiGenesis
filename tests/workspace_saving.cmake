@@ -161,7 +161,9 @@ mg_apply_flags(archive_zip64_check)
 add_test(NAME core.archive_container_zip64 COMMAND mg_core_tests archive_zip64_check planted)
 set_tests_properties(core.archive_container_zip64 PROPERTIES PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(planted\\)")
 add_test(NAME core.archive_container_zip64_large COMMAND mg_core_tests archive_zip64_check large)
-set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RUN_SERIAL TRUE
+# Runs beside other tests: its own folder and no timing claim. The lock keeps it apart from test_workspace_archive_large
+# (each writes several GiB into the temporary folder); COST starts it early.
+set_tests_properties(core.archive_container_zip64_large PROPERTIES TIMEOUT 1200 RESOURCE_LOCK archive_large_files COST 60
     PASS_REGULAR_EXPRESSION "archive_zip64_check: OK \\(large\\)")
 # MG-3851 (MG-1616 part 4): the in-house DEFLATE writer and reader - hand-written RFC 1951 vectors (stored, fixed,
 # dynamic, mixed) and writer round trips; planted damaged streams and compressed container entries.
@@ -196,13 +198,14 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_archive_import workspace_qt/test_workspace_archive_import.cpp)
     target_link_libraries(test_workspace_archive_import PRIVATE mg_workspace_qt)
     set_tests_properties(test_workspace_archive_import PROPERTIES RUN_SERIAL TRUE)
-    # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope, serial; skips
+    # MG-3850: a real song workspace past 4 GiB exports and imports with the default limits (full scope; skips
     # with the free and needed space when under 14 GiB is free; removes every file it made).
     mg_add_qtest(mg_qt_tests test_workspace_archive_large workspace_qt/test_workspace_archive_large.cpp)
     target_link_libraries(test_workspace_archive_large PRIVATE mg_workspace_qt)
     # QtTest stops a test function after 300 s by default (an abort, 0xc0000409); the 4.5 GiB round trip may take longer,
     # so its watchdog matches the CTest timeout.
-    set_tests_properties(test_workspace_archive_large PROPERTIES RUN_SERIAL TRUE TIMEOUT 3600
+    # Runs beside other tests: its own folder and no timing claim; same lock as core.archive_container_zip64_large.
+    set_tests_properties(test_workspace_archive_large PROPERTIES RESOURCE_LOCK archive_large_files COST 200 TIMEOUT 3600
         ENVIRONMENT_MODIFICATION "QTEST_FUNCTION_TIMEOUT=set:3540000")
     # MG-390: portable history - export/import keeps every revision, alternative, name and removed sequence; an altered
     # manifest history is refused; older manifests verify; no transcript or key text travels.
@@ -269,4 +272,8 @@ if(TARGET test_recovery_journal_kept)
     add_test(NAME backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed COMMAND mg_studio_tests test_recovery_journal_kept)
     set_tests_properties(backlog.cap_0228.ac03_recovery_journal_kept_until_confirmed PROPERTIES
         ENVIRONMENT "${_mg1632_env}" TIMEOUT 300)
+endif()
+# MG-3913: a failed classic autosave is shown once per failure streak (tests/gui/test_autosave_failure_notice.cpp, offscreen).
+if(TARGET test_autosave_failure_notice)
+    set_tests_properties(test_autosave_failure_notice PROPERTIES TIMEOUT 300)
 endif()

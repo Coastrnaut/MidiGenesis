@@ -4,6 +4,8 @@
 #include <QtTest>
 
 #include <fstream>
+#include <iterator>
+#include <string>
 
 #include "midigenesis/core/project.h"
 
@@ -104,6 +106,54 @@ private slots:
         QCOMPARE(r.value().tracks[0].notes.size(), std::size_t(3));
         QVERIFY(j.clear().ok());
         QVERIFY(!j.recoverLatest().ok());
+    }
+    // MG-3913: a damaged or torn record no longer hides the later autosaves.
+    void journalReadsPastDamagedRecords() {
+        auto record = [](const std::string& body) {
+            return "MGJ1 " + std::to_string(body.size()) + " " + sha256Hex(body) + "\n" + body + "\n";
+        };
+        const std::string a = toJson(sample(2)).dump(), b = toJson(sample(5)).dump();
+        const std::string goodB = record(b);
+        struct Damage {
+            const char* name;
+            std::string bytes;
+        };
+        const std::string hashOfA = sha256Hex(a);
+        const Damage damages[] = {
+            {"wrong hash", "MGJ1 " + std::to_string(a.size()) + " " + std::string(64, '0') + "\n" + a + "\n"},
+            {"wrong length", "MGJ1 " + std::to_string(a.size() - 3) + " " + hashOfA + "\n" + a + "\n"},
+            {"torn header", "MGJ1 12"},
+            {"torn body", "MGJ1 " + std::to_string(a.size()) + " " + hashOfA + "\n" + a.substr(0, a.size() / 2)},
+            {"body with MGJ1", "MGJ1 40 " + std::string(64, 'f') + "\n{\"title\":\"MGJ1 9 abc\nMGJ1 5 00\n\"}"},
+        };
+        for (const Damage& d : damages) {
+            QTemporaryDir dir;
+            const std::string path = dir.filePath("journal.mgj").toStdString();
+            { std::ofstream o(path, std::ios::binary); o << record(a) << d.bytes << goodB; }
+            auto r = RecoveryJournal(path).recoverLatest();
+            QVERIFY2(r.ok(), d.name);
+            QVERIFY2(r.value().tracks[0].notes.size() == std::size_t(5), d.name);  // the later save B, not A
+        }
+        // Undamaged: append writes exactly the record bytes and recovers the newest content, as before.
+        {
+            QTemporaryDir dir;
+            RecoveryJournal j(dir.filePath("journal.mgj").toStdString());
+            QVERIFY(j.append(sample(2)).ok());
+            QVERIFY(j.append(sample(5)).ok());
+            std::ifstream in(j.path(), std::ios::binary);
+            const std::string written((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            QCOMPARE(written, record(a) + goodB);
+            QCOMPARE(j.recoverLatest().value().tracks[0].notes.size(), std::size_t(5));
+        }
+        // Every record damaged: nothing is offered (journal.empty), and a false header is never accepted.
+        {
+            QTemporaryDir dir;
+            const std::string path = dir.filePath("journal.mgj").toStdString();
+            { std::ofstream o(path, std::ios::binary); o << damages[0].bytes << damages[4].bytes << damages[3].bytes; }
+            auto r = RecoveryJournal(path).recoverLatest();
+            QVERIFY(!r.ok());
+            QCOMPARE(QString::fromStdString(r.error().code), QString("journal.empty"));
+        }
     }
 };
 

@@ -3,11 +3,32 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "analyze-drums-mg2373",
+      "programs": [
+        "analyze_drums.cmake"
+      ],
+      "reason": "MG-2373 analyze --drums through midigenesis. A failed generate or analyze, a changed plain key, a missing drumReview, fill_intents or in_fill is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when nothing failed, so the pattern adds nothing to the exit code."
+      },
+      {
+      "id": "chart-early-note-bytes-mg4037",
+      "programs": [
+        "chart_early_note_bytes.cmake"
+      ],
+      "reason": "MG-4037 byte identity of every chart fixture's export against the table of main 9a930de72b. Fewer than 200 rows or any export whose exit code, MIDI SHA-256 or standard-error SHA-256 differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every row matched, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"
       ],
       "reason": "MG-3303 census of outbound network code in src/ and include/. A network token outside the two allowed files, a request manager without the manual redirect policy, another redirect policy, an unplanted copy that already has defects or a planted defect that is not caught ends the run with message(FATAL_ERROR) (non-zero exit, no OK or caught line); the OK and caught lines are printed only after every check passed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "song-album-sections-mg2608",
+      "programs": [
+        "song_album_sections.cmake"
+      ],
+      "reason": "MG-2608 guide section reading (backlog.r8_335.ac01). A failed generate or adherence run, a missing section or whole-song item, a guide defect or an accepted planted guide ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every check passed, so the pattern adds nothing to the exit code."
     },
     {
       "id": "ci-workflow-separation-mg2780",
@@ -313,6 +334,8 @@
         "exit_codes.cmake",
         "documented_exit_examples.cmake",
         "form_score_cli.cmake",
+        "compare_states_n.cmake",
+        "experiment_design_guards.cmake",
         "experiment_freeze.cmake",
         "experiment_lint.cmake",
         "experiment_scaffold.cmake",
@@ -805,6 +828,13 @@
       "reason": "MG-1256/MG-1257 studio auto drivers (novelty guard flag and result rows; curve regressions_refused). Each collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "mg-1958-auto-loop-counts",
+      "programs": [
+        "auto_loop_counts.cmake"
+      ],
+      "reason": "MG-1958 studio auto run counts driver (result counts, brief id, repeat_fail option and its range refusal, planted missing counts). It collects its failed cases and ends with message(FATAL_ERROR) (non-zero exit, no OK line) when any failed; the OK line is printed only after every case passed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "build-1000-export-lane-render-drivers",
       "programs": [
         "midi_export_exclude_muted.cmake",
@@ -1081,6 +1111,48 @@
         "mg2969_prompt_conflicts.cmake"
       ],
       "reason": "MG-2969 prompt key, tempo and conflict lines and their project metadata (both modes of one script). Every missing, extra or different line, metadata field or MIDI hash is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "decompile-pickup-mg2628",
+      "programs": [
+        "mgl_decompile_pickup_mg2628.cmake"
+      ],
+      "reason": "MG-2628 `midigenesis mgl decompile` of a compiled PICKUP plan from its project and its MIDI file, then recompile and decompile again. A missing PICKUP line, a gap section, a pickup meter, a shifted bar, a failed validate or compile, or a second decompile that differs ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-unknown-mode-mg2695",
+      "programs": [
+        "mgl_unknown_mode_mg2695.cmake"
+      ],
+      "reason": "MG-2695 `midigenesis mgl validate` on a plan with an unknown mode: a wrong exit code, a missing diagnostic code or a message that does not name the offending mode ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-operator-guard-mg1716",
+      "programs": [
+        "mgl_operator_guard_mg1716.cmake"
+      ],
+      "reason": "MG-1716 `midigenesis mgl format --out` naming the input file (four spellings), a patch beyond the last bar and a patch of an unknown track (CLI and MCP), each with its planted fault. A wrong exit code, a missing message, a changed source file or a planted fault that is not caught ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-doc-links-mg1720",
+      "programs": [
+        "mgl_doc_links_mg1720.cmake"
+      ],
+      "reason": "MG-1720 `mg_repo_check docs-check --only links` on the tree (0 defects required) and on a planted tree with a moved file and a missing heading (both defects required). A wrong exit code, a missing or extra defect line or a missing count ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-usage-readme-mg1719",
+      "programs": [
+        "mgl_usage_readme_mg1719.cmake"
+      ],
+      "reason": "MG-1719 the usage of `midigenesis mgl` compared line by line with the Commands block of docs/mgl/README.md, and a planted difference that must be reported. A wrong exit code, a differing line or an unreported planted difference ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "mgl-lex-exit-mg1717",
+      "programs": [
+        "mgl_lex_exit_mg1717.cmake"
+      ],
+      "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
     }
   ]
 }

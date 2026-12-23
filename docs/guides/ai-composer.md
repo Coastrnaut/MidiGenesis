@@ -1450,6 +1450,15 @@ Measure the compiled song and read the numbers as alarms:
 - Against the brief: `midigenesis adherence song.mid --brief brief.json` (or the plan `.mgl`) lists every tempo, key,
   meter, section, role and pitch-class item as met or not, with its region ([tutorial](quickstart.md#reference-tutorial-your-first-song)); over MCP
   `evaluate.adherence`.
+<!-- mg2608:start -->
+- Which section failed a structural ask: in the printed report, look in `structure` at its `items`. An item with
+  `satisfied` false failed; `constraint` names the ask, `requested` and `actual` give the two values, and `hard` says
+  whether it counts as a hard violation. Its `region` says where: `section` is the section label, `section_index` the
+  section's number counted from 0, and `start_bar` to `end_bar` its bars (counted from 0, the end bar not included).
+  A `section_index` of -1 means the ask is about the whole song, not one section. For the whole song at a glance, read
+  `hard_violations` in `structure` and the `asks` list, where every ask appears once with `status` met, `not_met` or
+  unmeasured. Revise the section the failed item names, then measure again.
+<!-- mg2608:end -->
 
 #### S5 Critique
 

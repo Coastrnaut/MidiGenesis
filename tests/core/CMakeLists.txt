@@ -34,6 +34,42 @@ target_link_libraries(plan_roles_migration_check PRIVATE mg_core)
 mg_apply_flags(plan_roles_migration_check)
 add_test(NAME mgl.plan_roles_migration COMMAND mg_core_tests plan_roles_migration_check)
 set_tests_properties(mgl.plan_roles_migration PROPERTIES PASS_REGULAR_EXPRESSION "plan_roles_migration_check: OK" TIMEOUT 300)
+# MG-3055: each role checks its declared cross-track dependencies (role commitment record; oracle plus three planted checks).
+mg_test_program(mg_core_tests role_commitments_check core_standalone/role_commitments_check.cpp)
+target_link_libraries(role_commitments_check PRIVATE mg_core)
+mg_apply_flags(role_commitments_check)
+add_test(NAME orchestration.role_commitments COMMAND mg_core_tests role_commitments_check)
+set_tests_properties(orchestration.role_commitments PROPERTIES PASS_REGULAR_EXPRESSION "role_commitments_check: OK" TIMEOUT 120)
+# MG-2980: per-role output budget: planned and granted per role, skip reasons, no send above a grant (counting mock only).
+mg_test_program(mg_core_tests role_output_budget_check core_standalone/role_output_budget_check.cpp)
+target_link_libraries(role_output_budget_check PRIVATE mg_core)
+mg_apply_flags(role_output_budget_check)
+add_test(NAME orchestration.role_output_budget COMMAND mg_core_tests role_output_budget_check)
+set_tests_properties(orchestration.role_output_budget PROPERTIES PASS_REGULAR_EXPRESSION "role_output_budget_check: OK" TIMEOUT 120)
+# MG-3018: each role lists changed bars, author and accept state (role change report; oracle plus three planted reports).
+mg_test_program(mg_core_tests role_change_report_check core_standalone/role_change_report_check.cpp)
+target_link_libraries(role_change_report_check PRIVATE mg_core)
+mg_apply_flags(role_change_report_check)
+add_test(NAME orchestration.role_change_report COMMAND mg_core_tests role_change_report_check)
+set_tests_properties(orchestration.role_change_report PROPERTIES PASS_REGULAR_EXPRESSION "role_change_report_check: OK" TIMEOUT 120)
+# MG-2396: intentional same-register blend in the register diagnosis (extends MG-246; oracle plus three planted diagnoses).
+mg_test_program(mg_core_tests register_blend_check core_standalone/register_blend_check.cpp)
+target_link_libraries(register_blend_check PRIVATE mg_core)
+mg_apply_flags(register_blend_check)
+add_test(NAME orchestration.register_blend COMMAND mg_core_tests register_blend_check)
+set_tests_properties(orchestration.register_blend PROPERTIES PASS_REGULAR_EXPRESSION "register_blend_check: OK" TIMEOUT 120)
+# MG-2374: the orchestrator chooses a voiced-pair texture; candidate ranking by separation and centrality asserted.
+mg_test_program(mg_core_tests orchestrator_texture_check core_standalone/orchestrator_texture_check.cpp)
+target_link_libraries(orchestrator_texture_check PRIVATE mg_core)
+mg_apply_flags(orchestrator_texture_check)
+add_test(NAME orchestration.orchestrator_texture COMMAND mg_core_tests orchestrator_texture_check)
+set_tests_properties(orchestration.orchestrator_texture PROPERTIES PASS_REGULAR_EXPRESSION "orchestrator_texture_check: OK" TIMEOUT 300)
+# MG-2601: owner preference loop, takes bound to order positions and a learned taste model (synthetic-test only).
+mg_test_program(mg_core_tests taste_loop_check core_standalone/taste_loop_check.cpp)
+target_link_libraries(taste_loop_check PRIVATE mg_core)
+mg_apply_flags(taste_loop_check)
+add_test(NAME orchestration.taste_loop COMMAND mg_core_tests taste_loop_check)
+set_tests_properties(orchestration.taste_loop PROPERTIES PASS_REGULAR_EXPRESSION "taste_loop_check: OK" TIMEOUT 120)
 # MG-619: Qt-free MGL plan lint (rule fixtures, pilot P0/P1a classes, clean lab plans, corpus baseline; every preset).
 mg_test_program(mg_core_tests mgl_lint_check core_standalone/mgl_lint_check.cpp)
 target_link_libraries(mgl_lint_check PRIVATE mg_core)
@@ -196,6 +232,32 @@ foreach(_mg2287_ac ac01 ac02 ac03)
     set_tests_properties(backlog.r8_014.${_mg2287_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2287_melody_conflict_check ${_mg2287_ac}: OK" TIMEOUT 600)
 endforeach()
 
+# MG-2383 (backlog.r8_110.ac01, extends MG-222): bounded oracle space covering the MG-222 solvers and the Markov
+# corpus/walk/expectation distinctness report (Qt-free).
+mg_test_program(mg_core_tests mg2383_search_oracle_check core_standalone/mg2383_search_oracle_check.cpp)
+target_link_libraries(mg2383_search_oracle_check PRIVATE mg_core)
+mg_apply_flags(mg2383_search_oracle_check)
+add_test(NAME backlog.r8_110.ac01 COMMAND mg_core_tests mg2383_search_oracle_check ac01)
+set_tests_properties(backlog.r8_110.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2383_search_oracle_check ac01: OK" TIMEOUT 600)
+
+# MG-2363 (backlog.r8_090.ac01/ac02, extends MG-192): evaluate.diagnose one-region exemption and one honesty check per
+# evaluation route over the real MCP server (Qt-free; links mg_mcp).
+mg_test_program(mg_core_tests mg2363_evaluation_routes_check core_standalone/mg2363_evaluation_routes_check.cpp)
+target_link_libraries(mg2363_evaluation_routes_check PRIVATE mg_mcp)
+mg_apply_flags(mg2363_evaluation_routes_check)
+add_test(NAME backlog.r8_090.ac01 COMMAND mg_core_tests mg2363_evaluation_routes_check ac01)
+set_tests_properties(backlog.r8_090.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2363_evaluation_routes_check ac01: OK" TIMEOUT 600)
+add_test(NAME backlog.r8_090.ac02 COMMAND mg_core_tests mg2363_evaluation_routes_check ac02)
+set_tests_properties(backlog.r8_090.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2363_evaluation_routes_check ac02: OK" TIMEOUT 600)
+
+# MG-2707 (backlog.r8_434.ac01, extends MG-749/MG-374): critique round records list bars reclassified without a change of
+# their own measurement, with the song reference before and after (Qt-free, offline roles).
+mg_test_program(mg_core_tests mg2707_reclassified_check core_standalone/mg2707_reclassified_check.cpp)
+target_link_libraries(mg2707_reclassified_check PRIVATE mg_core)
+mg_apply_flags(mg2707_reclassified_check)
+add_test(NAME backlog.r8_434.ac01 COMMAND mg_core_tests mg2707_reclassified_check ac01)
+set_tests_properties(backlog.r8_434.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2707_reclassified_check ac01: OK" TIMEOUT 600)
+
 # MG-2651 (backlog.r8_378.ac01..ac05, extends MG-680): development checks report (label check, album trace with false hits
 # within and across albums, detection error beside a seeded chance baseline, static claim, inversion class; Qt-free).
 mg_test_program(mg_core_tests mg2651_development_checks_check core_standalone/mg2651_development_checks_check.cpp)
@@ -204,6 +266,20 @@ mg_apply_flags(mg2651_development_checks_check)
 foreach(_mg2651_ac ac01 ac02 ac03 ac04 ac05)
     add_test(NAME backlog.r8_378.${_mg2651_ac} COMMAND mg_core_tests mg2651_development_checks_check ${_mg2651_ac})
     set_tests_properties(backlog.r8_378.${_mg2651_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2651_development_checks_check ${_mg2651_ac}: OK" TIMEOUT 600)
+endforeach()
+
+# MG-2413 (backlog.r8_140.ac01..ac03, extends MG-267): development views (seed sensitivity of takes, melodic and rhythmic
+# novelty apart, refine shuffle check); each _planted test runs the ask's oracle on the MG-267 state and passes only when
+# the oracle rejects it. Qt-free.
+mg_test_program(mg_core_tests mg2413_development_views_check core_standalone/mg2413_development_views_check.cpp)
+target_link_libraries(mg2413_development_views_check PRIVATE mg_core)
+mg_apply_flags(mg2413_development_views_check)
+foreach(_mg2413_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_140.${_mg2413_ac} COMMAND mg_core_tests mg2413_development_views_check ${_mg2413_ac})
+    set_tests_properties(backlog.r8_140.${_mg2413_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2413_development_views_check ${_mg2413_ac}: OK" TIMEOUT 300)
+    add_test(NAME backlog.r8_140.${_mg2413_ac}_planted COMMAND mg_core_tests mg2413_development_views_check ${_mg2413_ac}-planted)
+    set_tests_properties(backlog.r8_140.${_mg2413_ac}_planted PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg2413_development_views_check ${_mg2413_ac}-planted: OK \\(reverted MG-267 state caught\\)" TIMEOUT 300)
 endforeach()
 
 # MG-2472 (backlog.r8_199.ac01/ac02/ac07/ac10/ac11, extends MG-374): read-only critique loop review (missing context,
@@ -913,6 +989,12 @@ add_test(NAME backlog.mg3384.ac01_dotted_quarter_elapsed COMMAND mg_core_tests t
 add_test(NAME backlog.mg3384.ac02_export_reimport_elapsed COMMAND mg_core_tests tempo_beat_elapsed_check)
 set_tests_properties(backlog.mg3384.ac01_dotted_quarter_elapsed backlog.mg3384.ac02_export_reimport_elapsed PROPERTIES
                      PASS_REGULAR_EXPRESSION "tempo_beat_elapsed_check: OK" TIMEOUT 300)
+# MG-1405 (AC-4): tempo words give a tempo in a fixed range for new briefs; stored and recorded work keeps MG-2603.
+mg_test_program(mg_core_tests brief_tempo_words_mg1405_check core_standalone/brief_tempo_words_mg1405_check.cpp)
+target_link_libraries(brief_tempo_words_mg1405_check PRIVATE mg_core)
+mg_apply_flags(brief_tempo_words_mg1405_check)
+add_test(NAME core.brief.tempo_words COMMAND mg_core_tests brief_tempo_words_mg1405_check)
+set_tests_properties(core.brief.tempo_words PROPERTIES PASS_REGULAR_EXPRESSION "brief_tempo_words_mg1405_check: OK" TIMEOUT 300)
 # MG-622 measuring tool (evidence, not a test): cookbook-style lead sweep with guards on and off.
 mg_test_program(mg_core_tests melody_guard_sweep tools/melody_guard_sweep.cpp)
 target_link_libraries(melody_guard_sweep PRIVATE mg_core)
@@ -1108,6 +1190,13 @@ foreach(_mg726 IN ITEMS mgl_grammar_fuzz mgl_grammar_fuzz_coverage mgl_grammar_f
     add_test(NAME core.r6_${_mg726} COMMAND mg_core_tests r6_${_mg726}_check)
     set_tests_properties(core.r6_${_mg726} PROPERTIES PASS_REGULAR_EXPRESSION "r6_${_mg726}_check: OK" TIMEOUT 900)
 endforeach()
+# MG-1407 (AC-2): grammar fuzz findings give a stable code and the offending name apart from the case number; a fault
+# planted on one production gives the same (code, name) set at two seeds; a case-built code is caught.
+mg_test_program(mg_core_tests diagnostic_stable_id_name_mg1407_check ${PROJECT_SOURCE_DIR}/tests/r6/mgl/fuzz/diagnostic_stable_id_name_mg1407_check.cpp)
+target_link_libraries(diagnostic_stable_id_name_mg1407_check PRIVATE mg_core)
+mg_apply_flags(diagnostic_stable_id_name_mg1407_check)
+add_test(NAME core.diagnostic.stable_id_and_name COMMAND mg_core_tests diagnostic_stable_id_name_mg1407_check)
+set_tests_properties(core.diagnostic.stable_id_and_name PROPERTIES PASS_REGULAR_EXPRESSION "diagnostic_stable_id_name_mg1407_check: OK" TIMEOUT 900)
 # MG-2136 (CAP-0511 AC-4): seeded mutated and grammar-generated MGL plans through the validator over a locked base
 # song; no accepted plan breaks a rule or a lock; a planted validator that skips the lock check for generated plans is caught.
 mg_test_program(mg_core_tests mgl_plan_lock_fuzz_core_check ${PROJECT_SOURCE_DIR}/tests/core_standalone/plan_lock_fuzz_check.cpp)
@@ -1190,6 +1279,12 @@ target_link_libraries(r6_auto_stop_rules_check PRIVATE mg_core)
 mg_apply_flags(r6_auto_stop_rules_check)
 add_test(NAME core.r6_auto_stop_rules COMMAND mg_core_tests r6_auto_stop_rules_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(core.r6_auto_stop_rules PROPERTIES PASS_REGULAR_EXPRESSION "r6_auto_stop_rules_check: OK" TIMEOUT 600)
+# MG-1958: refused and limit-stop counts per brief and the optional repeat-fail stop (authored mock scripts, offline).
+mg_test_program(mg_core_tests loop_counts_check ${PROJECT_SOURCE_DIR}/tests/r6/autonomy/stop/loop_counts_check.cpp)
+target_link_libraries(loop_counts_check PRIVATE mg_core)
+mg_apply_flags(loop_counts_check)
+add_test(NAME ai.loop_refused_limit_counts COMMAND mg_core_tests loop_counts_check "${PROJECT_SOURCE_DIR}")
+set_tests_properties(ai.loop_refused_limit_counts PROPERTIES PASS_REGULAR_EXPRESSION "loop_counts_check: OK" TIMEOUT 600)
 # MG-1257: anytime records count the re-check refusals of their iteration (breaking/regressing mock scripts).
 # MG_AUTONOMY_TEST_DIR: the MG-758/MG-764 loop and selection fixtures, shared with tests/cli (MG-1256/MG-1257 checks).
 set(MG_AUTONOMY_TEST_DIR "${PROJECT_SOURCE_DIR}/tests/r6/autonomy")
@@ -1413,6 +1508,12 @@ mg_apply_flags(r6_studio_plan_apply_check)
 mg_test_stamp_command(core.r6_studio_plan_apply _mg_stamped_cmd mg_core_tests r6_studio_plan_apply_check "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs")
 add_test(NAME core.r6_studio_plan_apply COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.r6_studio_plan_apply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_plan_apply_check: OK" TIMEOUT 300)
+# MG-2441: after a detach, the plan screen lists section lengths the song changed and offers the plan with them (read only).
+mg_test_program(mg_core_tests studio_plan_section_lengths_mg2441_check cli/studio/plan/studio_plan_section_lengths_mg2441_check.cpp)
+target_link_libraries(studio_plan_section_lengths_mg2441_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(studio_plan_section_lengths_mg2441_check)
+add_test(NAME backlog.r8_168.ac01 COMMAND mg_core_tests studio_plan_section_lengths_mg2441_check)
+set_tests_properties(backlog.r8_168.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "studio_plan_section_lengths_mg2441_check: OK" TIMEOUT 300)
 # MG-696: studio song create / status on in-memory workspaces: the five --until steps for three briefs with
 # parity to the studio page's calls, refusals that save nothing, the sidecar path and genre block (flow); offline by
 # default, announced --fallback offline after each mock failure kind, consent/budget refusals, mock plan adoption and the
@@ -1434,6 +1535,14 @@ target_link_libraries(studio_song_accept_plan_value_check PRIVATE mg_studio_cli 
 mg_apply_flags(studio_song_accept_plan_value_check)
 add_test(NAME core.studio_song_accept_plan_value COMMAND mg_core_tests studio_song_accept_plan_value_check "${CMAKE_CURRENT_BINARY_DIR}/studio_song_accept_plan_value")
 set_tests_properties(core.studio_song_accept_plan_value PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_accept_plan_value_check: OK" TIMEOUT 600)
+# MG-1965: ai.prompt_defaults_marked. A tempo or metre nobody chose is sent as a marked, changeable default; stated values
+# are plain and kept; new `studio song create` flows are marked, a flow record from before keeps its request. Scripted mock
+# provider; Qt-free, every preset (specs/1965-mg-1965-mgl-plan-and-diagnostics-system-create-part-2-of-part-4).
+mg_test_program(mg_core_tests prompt_defaults_check cli/studio/song/prompt_defaults_check.cpp)
+target_link_libraries(prompt_defaults_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(prompt_defaults_check)
+add_test(NAME ai.prompt_defaults_marked COMMAND mg_core_tests prompt_defaults_check "${CMAKE_CURRENT_BINARY_DIR}/prompt_defaults_marked")
+set_tests_properties(ai.prompt_defaults_marked PROPERTIES PASS_REGULAR_EXPRESSION "prompt_defaults_check: OK" TIMEOUT 600)
 # MG-3793: core.studio_song_plan_prompt. `studio song create --plan-prompt 4` sends the plan request of prompt version 4 (role
 # ranges, engine minimums, lint-clean examples), proven by the recorded request digest; without the flag the default request is
 # unchanged; a bad value, the offline planner or a flow that has a plan is refused. Scripted mock provider; Qt-free, every preset.
@@ -1765,6 +1874,13 @@ target_link_libraries(r6_construct_levels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_levels_check)
 add_test(NAME core.r6_construct_levels COMMAND mg_core_tests r6_construct_levels_check "${MG_FIXTURE_DIR}/r6/main/songs" "${CMAKE_CURRENT_SOURCE_DIR}/r6/metamorphic/levels-v2")
 set_tests_properties(core.r6_construct_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_construct_levels_check: OK" TIMEOUT 600)
+# MG-1875 core.r6_varied_repeat_levels: the varied-repeat plant at fixture fractions 0, 0.25, 0.5, 1; an independent
+# recount equals the label (repeat_notes, varied_notes, achieved_fraction); a planted label defect is reported.
+mg_test_program(mg_core_tests r6_varied_repeat_check r6/metamorphic/levels/varied_repeat_check.cpp)
+target_link_libraries(r6_varied_repeat_check PRIVATE mg_core)
+mg_apply_flags(r6_varied_repeat_check)
+add_test(NAME core.r6_varied_repeat_levels COMMAND mg_core_tests r6_varied_repeat_check)
+set_tests_properties(core.r6_varied_repeat_levels PROPERTIES PASS_REGULAR_EXPRESSION "r6_varied_repeat_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests r6_construct_labels_check r6/metamorphic/levels/construct_labels_check.cpp)
 target_link_libraries(r6_construct_labels_check PRIVATE mg_core)
 mg_apply_flags(r6_construct_labels_check)
@@ -2227,6 +2343,15 @@ add_test(NAME backlog.cap_0014.ac02_wrong_value_zero_calls COMMAND mg_core_tests
 set_tests_properties(backlog.cap_0014.ac02_wrong_value_zero_calls PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
 add_test(NAME backlog.cap_0014.ac03_statuses_apart COMMAND mg_core_tests provider_key_guard_check ac03)
 set_tests_properties(backlog.cap_0014.ac03_statuses_apart PROPERTIES PASS_REGULAR_EXPRESSION "provider_key_guard_check: OK" TIMEOUT 300)
+# MG-4060: one shape check of a Claude key in the core, the key ring and the key file; no write to a credential store
+# around the common step (reads the sources of the studio and the commands only).
+mg_test_program(mg_core_tests claude_key_shape_check core_standalone/claude_key_shape_check.cpp)
+target_link_libraries(claude_key_shape_check PRIVATE mg_core)
+mg_apply_flags(claude_key_shape_check)
+add_test(NAME backlog.mg_4060.us1_one_shape_check COMMAND mg_core_tests claude_key_shape_check shape)
+add_test(NAME backlog.mg_4060.us1_no_write_around COMMAND mg_core_tests claude_key_shape_check sources "${PROJECT_SOURCE_DIR}/src")
+set_tests_properties(backlog.mg_4060.us1_one_shape_check backlog.mg_4060.us1_no_write_around PROPERTIES
+    PASS_REGULAR_EXPRESSION "claude_key_shape_check: OK" TIMEOUT 300)
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
@@ -2306,6 +2431,12 @@ target_link_libraries(factory_reprove_check PRIVATE mg_core)
 mg_apply_flags(factory_reprove_check)
 add_test(NAME core.factory_reprove COMMAND mg_core_tests factory_reprove_check "${MG_FIXTURE_DIR}/chart/funk-002.mgchart")
 set_tests_properties(core.factory_reprove PROPERTIES PASS_REGULAR_EXPRESSION "factory_reprove_check: OK" TIMEOUT 300)
+# MG-3031: the take history of a factory song folder: each attempt's take link or its no-output reason (planted data).
+mg_test_program(mg_core_tests mg3031_take_history core_standalone/mg3031_take_history.cpp)
+target_link_libraries(mg3031_take_history PRIVATE mg_core)
+mg_apply_flags(mg3031_take_history)
+add_test(NAME backlog.mg3031.ac01_attempt_take_links COMMAND mg_core_tests mg3031_take_history)
+set_tests_properties(backlog.mg3031.ac01_attempt_take_links PROPERTIES PASS_REGULAR_EXPRESSION "mg3031_take_history ac01: OK")
 # MG-3686: forward and historical provenance records, the step chain and the check codes (planted data only).
 mg_test_program(mg_core_tests factory_provenance_check core_standalone/factory_provenance_check.cpp)
 target_link_libraries(factory_provenance_check PRIVATE mg_core)
@@ -2332,6 +2463,13 @@ target_link_libraries(candidate_flow_check PRIVATE mg_core)
 mg_apply_flags(candidate_flow_check)
 add_test(NAME core.candidate_flow COMMAND mg_core_tests candidate_flow_check)
 set_tests_properties(core.candidate_flow PROPERTIES PASS_REGULAR_EXPRESSION "candidate_flow_check: OK" TIMEOUT 300)
+
+# MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
+mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)
+target_link_libraries(mg3012_apply_answer PRIVATE mg_core)
+mg_apply_flags(mg3012_apply_answer)
+add_test(NAME backlog.mg3012.ac01_reason_shown_nothing_applied COMMAND mg_core_tests mg3012_apply_answer)
+set_tests_properties(backlog.mg3012.ac01_reason_shown_nothing_applied PROPERTIES PASS_REGULAR_EXPRESSION "mg3012_apply_answer ac01: OK")
 
 # MG-3589: the studio AI verbs' Qt-free layer (request bytes, chart staleness, one question at a time, every reply contract
 # row on stored replies, siblings and the whole-score event diff, undo through the MG-3590 flow). Synthetic fixtures only.
@@ -2534,6 +2672,49 @@ target_link_libraries(mgl_conflict_repair_check PRIVATE mg_core)
 mg_apply_flags(mgl_conflict_repair_check)
 add_test(NAME mgl.validate.conflict_repair_validates COMMAND mg_core_tests mgl_conflict_repair_check)
 set_tests_properties(mgl.validate.conflict_repair_validates PROPERTIES PASS_REGULAR_EXPRESSION "mgl_conflict_repair_check: OK" TIMEOUT 300)
+# MG-2471 (extends MG-373, AC-1) backlog.r8_198.ac01: the transaction scope statement mg.edit.transaction_scope/1 and its
+# proof on the real workspace service (gui, cli, mcp concurrent edits on one draft head; agent_batch over a moved base).
+mg_test_program(mg_core_tests edit_transaction_scope_check core_standalone/edit_transaction_scope_check.cpp)
+target_link_libraries(edit_transaction_scope_check PRIVATE mg_core)
+mg_apply_flags(edit_transaction_scope_check)
+add_test(NAME backlog.r8_198.ac01 COMMAND mg_core_tests edit_transaction_scope_check)
+set_tests_properties(backlog.r8_198.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "edit_transaction_scope_check: OK" TIMEOUT 300)
+# MG-2373 (extends MG-209): backlog.r8_100.ac01 fill intents apart from playability findings; backlog.r8_100.ac02 the
+# candidate ranking against an independent oracle with planted rankings.
+mg_test_program(mg_core_tests perc_fill_ranking_check core_standalone/perc_fill_ranking_check.cpp)
+target_link_libraries(perc_fill_ranking_check PRIVATE mg_core)
+mg_apply_flags(perc_fill_ranking_check)
+add_test(NAME backlog.r8_100.ac01 COMMAND mg_core_tests perc_fill_ranking_check fills)
+set_tests_properties(backlog.r8_100.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_100.ac02 COMMAND mg_core_tests perc_fill_ranking_check ranking)
+set_tests_properties(backlog.r8_100.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "perc_fill_ranking_check: OK" TIMEOUT 300)
+# MG-2546 (extends MG-504): backlog.r8_273.ac01 section-level preference between takes, kept apart from whole-take choices.
+mg_test_program(mg_core_tests section_preference_check core_standalone/section_preference_check.cpp)
+target_link_libraries(section_preference_check PRIVATE mg_core)
+mg_apply_flags(section_preference_check)
+add_test(NAME backlog.r8_273.ac01 COMMAND mg_core_tests section_preference_check)
+set_tests_properties(backlog.r8_273.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "section_preference_check: OK" TIMEOUT 300)
+# MG-2516 (extends MG-455): backlog.r8_243.ac01 the stated summary checked against the changed notes, unsupported lines marked.
+mg_test_program(mg_core_tests summary_support_check core_standalone/summary_support_check.cpp)
+target_link_libraries(summary_support_check PRIVATE mg_core)
+mg_apply_flags(summary_support_check)
+add_test(NAME backlog.r8_243.ac01 COMMAND mg_core_tests summary_support_check)
+set_tests_properties(backlog.r8_243.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "summary_support_check: OK" TIMEOUT 300)
+# MG-2498 (extends MG-427): backlog.r8_225.ac01 walk a proposal's changes one by one and apply only the accepted ones.
+mg_test_program(mg_core_tests change_walk_check core_standalone/change_walk_check.cpp)
+target_link_libraries(change_walk_check PRIVATE mg_core)
+mg_apply_flags(change_walk_check)
+add_test(NAME backlog.r8_225.ac01 COMMAND mg_core_tests change_walk_check)
+set_tests_properties(backlog.r8_225.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "change_walk_check: OK" TIMEOUT 300)
+
+# MG-2312 (extends MG-091): refinement trace and rule contracts in the evolutionary refinement.
+mg_test_program(mg_core_tests refinement_trace_check core_standalone/refinement_trace_check.cpp)
+target_link_libraries(refinement_trace_check PRIVATE mg_core)
+mg_apply_flags(refinement_trace_check)
+add_test(NAME backlog.r8_039.ac01 COMMAND mg_core_tests refinement_trace_check trace)
+set_tests_properties(backlog.r8_039.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "refinement_trace_check: OK" TIMEOUT 300)
+add_test(NAME backlog.r8_039.ac02 COMMAND mg_core_tests refinement_trace_check rules)
+set_tests_properties(backlog.r8_039.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "refinement_trace_check: OK" TIMEOUT 300)
 # MG-2276 (extends MG-015) backlog.r8_003.ac01: the opt-in length report of export_report.json (arranged length beside the
 # sounded span of the written full MIDI file); ac02: an edit of one track leaves the other event streams unchanged.
 mg_test_program(mg_core_tests mg2276_length_report_check core_standalone/mg2276_length_report_check.cpp)
@@ -2574,6 +2755,16 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3485.${_mg_case} COMMAND mg_core_tests mg3485_three_list_check ${_mg_case})
     set_tests_properties(backlog.mg3485.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3485_three_list_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-1525 (CAP-0173 part 4): every item of the export drop report names only its own file and events.
+mg_test_program(mg_core_tests mg1525_drop_report_check core_standalone/mg1525_drop_report_check.cpp)
+target_link_libraries(mg1525_drop_report_check PRIVATE mg_core)
+mg_apply_flags(mg1525_drop_report_check)
+add_test(NAME backlog.cap_0173.ac04_drop_report_per_file COMMAND mg_core_tests mg1525_drop_report_check)
+set_tests_properties(backlog.cap_0173.ac04_drop_report_per_file PROPERTIES PASS_REGULAR_EXPRESSION "mg1525_drop_report_check: OK" TIMEOUT 300)
+# MG-2742 (extends MG-879): the planted files and core rules of backlog.r8_469.ac01..ac03 (tests in tests/cli/CMakeLists.txt).
+mg_test_program(mg_core_tests mg2742_import_warnings_check core_standalone/mg2742_import_warnings_check.cpp)
+target_link_libraries(mg2742_import_warnings_check PRIVATE mg_core)
+mg_apply_flags(mg2742_import_warnings_check)
 # MG-2722 backlog.r8_449.ac03..ac06 (extends MG-830): import.key_untrusted and import.duplicate_note on import, with proofs of
 # the key approximation report, the provenance mark and plan fields. ac01..ac02 are in the proposed split.
 mg_test_program(mg_core_tests mg2722_import_trust_check core_standalone/mg2722_import_trust_check.cpp)
@@ -2592,3 +2783,34 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
     set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# R7-G146 album checks (MG-1419, MG-1415, MG-3107, MG-1421): one in-process driver on a memory workspace (mg_studio_cli, Qt-free, every preset;
+# synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g146.
+mg_test_program(mg_core_tests album_g146_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g146/album_g146_check.cpp")
+target_link_libraries(album_g146_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_g146_check)
+foreach(_g146 findings:album_finding_located tie:album_arc_identical_tie motif:album_motif_transposed cues:album_cue_cumulative deciding:album_arc_deciding_pair)
+    string(REPLACE ":" ";" _g146 "${_g146}")
+    list(GET _g146 0 _g146_mode)
+    list(GET _g146 1 _g146_name)
+    add_test(NAME cli.studio.${_g146_name} COMMAND mg_core_tests album_g146_check ${_g146_mode}
+             "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g146_name}")
+    set_tests_properties(cli.studio.${_g146_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g146_check: OK ${_g146_mode}" TIMEOUT 600)
+endforeach()
+# R7-G147 album checks (MG-1422, MG-1423, MG-1880, MG-1983, MG-1984): one in-process driver on a memory workspace
+# (mg_studio_cli, Qt-free, every preset; synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g147.
+mg_test_program(mg_core_tests album_g147_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g147/album_g147_check.cpp")
+target_link_libraries(album_g147_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_g147_check)
+foreach(_g147 boundaries:album_boundaries lowenergy:album_low_energy_profile continuity:album_continuity_percentile seamwindow:album_seam_onset_window biblecheck:album_bible_check)
+    string(REPLACE ":" ";" _g147 "${_g147}")
+    list(GET _g147 0 _g147_mode)
+    list(GET _g147 1 _g147_name)
+    add_test(NAME cli.studio.${_g147_name} COMMAND mg_core_tests album_g147_check ${_g147_mode}
+             "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_g147_name}")
+    set_tests_properties(cli.studio.${_g147_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_g147_check: OK ${_g147_mode}" TIMEOUT 600)
+endforeach()
+# MG-1984 AC-1: the album bible guard with one repair turn (scripted repair steps, no provider).
+add_test(NAME backlog.cap_0417.ac01_guard_album_bible_one_repair_turn COMMAND mg_core_tests album_g147_check bibleguard
+         "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0417_ac01")
+set_tests_properties(backlog.cap_0417.ac01_guard_album_bible_one_repair_turn PROPERTIES
+                     PASS_REGULAR_EXPRESSION "album_g147_check: OK bibleguard" TIMEOUT 600)

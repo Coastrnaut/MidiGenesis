@@ -45,6 +45,7 @@ struct CliProgram {
     std::function<mg::ai::EnvMap()> environmentSource;  // test seam; default: this process
     QString workRoot;               // parent of the cell folder; empty = the system temporary folder
     mg::ai::CliOptionalSupport support;
+    bool helpRead = false;          // MG-3915: `--help` answered (exit 0, some text); support.effort comes from it
     int timeoutMs = 600000;
     int idleTimeoutMs = 120000;
     int maxOutputTokens = 8192;
@@ -87,6 +88,7 @@ struct CliSendOutcome {
     mg::ai::StructuredResponse response;
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
+    QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
 };
 
 class CliStudioRoute {
@@ -109,10 +111,19 @@ public:
     // Looks for the program (the given path, else `claude` on the PATH) and asks it for its version only (`--version`:
     // no prompt, nothing sent to a model). nullopt when it is missing or does not answer.
     static std::optional<CliProgram> findProgram(const QString& givenPath);
+    // MG-3915: asks the program for its option listing (`--help`: a local listing, no prompt, nothing sent to a model),
+    // under the same live-call refusal and time limits as the version probe, and fills support.effort and
+    // support.effortLevels and helpRead. support.maxTurns is left as it is. Returns helpRead.
+    static bool probeHelp(CliProgram& prog);
     // When the route is chosen and has no program yet: findProgram(saved path). Never chooses the route.
     bool ensureProgram();
     const std::optional<CliProgram>& program() const { return program_; }
     bool connected() const { return state_.chosen && program_.has_value(); }
+    // MG-4104: the studio's stored network mode. `offline` answers true while the person's stored mode is Offline; unset
+    // (the command line and tests without a studio) or a studio with no stored mode is not checked: the old route.
+    void setOfflineCheck(std::function<bool()> offline) { offline_ = std::move(offline); }
+    const std::function<bool()>& offlineCheck() const { return offline_; }
+    bool offlineChosen() const { return offline_ && offline_(); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
     // program; empty when not chosen.
     QString announcement() const;
@@ -137,10 +148,11 @@ public:
     bool sending() const { return sending_.load(); }
 
     // ---- MG-3662: automatic usage reader ----
-    // Runs Claude Code's own usage report (`-p /usage` with the route's isolation flags, the route's child environment,
+    // Runs Claude Code's own usage report (exactly `-p /usage`, MG-3908; the route's child environment,
     // closed input, stopped at kUsageReadTimeoutSeconds) and returns the two figures as a reading (source
     // "claude /usage"). Refuses cli.usage.api_key_set before starting when an API-key variable is set; any other failure
-    // is cli.usage.reader_failed with a plain reason. Each attempt appends one line to usageLogFile(); a line that cannot
+    // is cli.usage.reader_failed with a plain reason, or cli.usage.reader_model_reply_suspected (MG-3908: model-like text,
+    // logged with possible_send; never retried). Each attempt appends one line to usageLogFile(); a line that cannot
     // be written is cli.usage.log_unwritable. The report text is never kept. Blocking: call it on the person's action.
     Result<mg::ai::UsageReading> readUsage(std::optional<std::int64_t> delivered = std::nullopt);
     QString usageLogFile() const;  // <dataDir>/usage-log.jsonl
@@ -186,7 +198,12 @@ private:
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
+    std::function<bool()> offline_;  // MG-4104
 };
+
+// MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how
+// to go online again. Empty when `offline` is unset or answers false.
+std::optional<Error> offlineRefusal(const std::function<bool()>& offline);
 
 // The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,

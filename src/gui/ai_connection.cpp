@@ -248,6 +248,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     r.model = r.kind == mg::ai::ProviderKind::Claude ? ps.claudeModel : ps.localModel;
     const qt::ConsentRequest req = qt::consentRequestFor(ps);
     r.profile = req.providerName;
+    if (auto id = qt::profileFromSettings(ps); id.ok()) r.profileId = QString::fromStdString(id.value().id);  // MG-4048
     MainWindow* w = window_.data();
     if (!w) {
         r.unavailable = tr("the studio window is closing");
@@ -257,21 +258,27 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
         r.unavailable = tr("no model is selected for %1").arg(kindLabel(r.kind));
         return r;
     }
+    // MG-4071: the stored network settings are part of the key; the adapters judge every request against the copy they were
+    // built with, so a chain built with other settings (another mode, a removed host or LAN server) is never reused.
+    auto s = openSettings(settingsFile_);
+    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+    const QString netKey = networkSettingsKey(net);
     const QString key = QStringLiteral("%1|%2|%3|%4|%5")
                             .arg(int(r.kind))
                             .arg(r.model, r.kind == mg::ai::ProviderKind::Claude ? ps.claudeEndpoint : ps.localEndpoint)
                             .arg(int(entry))
                             .arg(ps.limits.maxOutputTokens) +
-                        QStringLiteral("|") + w->spendSafetyKey();  // MG-833: a changed limit, price or song rebuilds the chain
+                        QStringLiteral("|") + w->spendSafetyKey() +  // MG-833: a changed limit, price or song rebuilds the chain
+                        QStringLiteral("|") + netKey;
     const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
     if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
-    auto s = openSettings(settingsFile_);
-    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
     qt::ProviderChainOptions o;
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
-        if (!store_->read(QString::fromLatin1(qt::kClaudeCredentialTarget))) {
-            r.unavailable = tr("no Claude key is stored; connect Claude with your API key");
+        if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)); !k.ok()) {
+            r.unavailable = k.error().code == "cred.none"
+                                ? tr("no Claude key is stored; connect Claude with your API key")
+                                : tr("the stored value is not a usable Claude key (%1); connect Claude again").arg(QString::fromStdString(k.error().message));
             return r;
         }
         o.claude = qt::claudeConfigFrom(ps, net, qt::makeCredentialSource(store_, {}), qt::consentCheckFor(w->consentStore(), req));
@@ -307,11 +314,13 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     if (verb) {
         verbChain_ = c;
         verbChainKey_ = key;
+        verbChainNetKey_ = netKey;
         verbChainRoute_ = r;
         return r;
     }
     chain_ = c;
     chainKey_ = key;
+    chainNetKey_ = netKey;
     chainRoute_ = r;
     return r;
 }
@@ -398,6 +407,35 @@ QString StudioAiConnection::planLimitsText(int layers) const {
            tr("Cost of one request at most: %1. One repair request may follow.").arg(qt::worstCaseCostText(qt::loadStudioProviderPrefs(*s), model, limit));
 }
 
+namespace {
+// MG-4048: why one reply of a contextual action ends the action, or nullopt when it can be read.
+std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::StructuredResponse& resp) {
+    if (!resp.ok) {
+        // The MG-590 status has seen this outcome through the factory observer.
+        return orch::ContextProviderFailure{resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code,
+                                            resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
+    }
+    if (resp.stopReason == mg::ai::StopReason::MaxTokens)
+        return orch::ContextProviderFailure{"ctx.reply_cut_off", "the AI answer was cut off at the output limit"};
+    return std::nullopt;
+}
+// MG-4048: hands one good answer to the service (stored before the next request), or keeps it for the service when the
+// caller set no onAnswer. False when storing failed (the failure is set).
+bool handOverContextAnswer(const orch::ContextProviderCall& call, orch::ContextProviderReply& reply, const Json& answer, const std::string& model) {
+    if (!call.onAnswer) {
+        reply.roleResults.push_back(answer);
+        reply.servedModels.push_back(model);  // MG-3798
+        return true;
+    }
+    if (auto st = call.onAnswer(answer, model); !st.ok()) {
+        reply.failure = orch::ContextProviderFailure{st.error().code, st.error().message};
+        return false;
+    }
+    ++reply.delivered;
+    return true;
+}
+}  // namespace
+
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
@@ -420,15 +458,18 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         ++reply.requests;
         if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
         else tokensKnown = false;
-        if (!resp.ok) {
-            // The MG-590 status has seen this outcome through the factory observer; the dialog offers the offline engine.
-            const std::string code = resp.failure.code.empty() ? std::string("provider.failed") : resp.failure.code;
-            return Error{code, resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
+        // MG-4048: a failed, cut-off or malformed reply ends the action; the answers handed over before it stay stored,
+        // and nothing is sent again.
+        if (auto f = contextReplyFailure(resp)) {
+            reply.failure = std::move(f);
+            break;
         }
         auto j = Json::parse(resp.text);
-        if (!j.ok() || !j.value().isObject()) return Error{"ctx.reply_malformed", "the AI answer was not one role result object"};
-        reply.roleResults.push_back(j.value());
-        reply.servedModels.push_back(resp.model);  // MG-3798
+        if (!j.ok() || !j.value().isObject()) {
+            reply.failure = orch::ContextProviderFailure{"ctx.reply_malformed", "the AI answer was not one role result object"};
+            break;
+        }
+        if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more
     }
     if (tokensKnown) reply.tokens = tokens;
     return reply;
@@ -448,7 +489,7 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
             if (!self) return Error{"ctx.provider_unavailable", "the studio window is closing"};
             return self->contextReply(c);
         },
-        r.profile, r.model, r.mock);
+        r.profileId, r.model, r.mock);  // MG-4048: the profile id the request validation accepts (was the consent name)
 }
 
 AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
@@ -462,15 +503,17 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
             r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "offer.not_accepted", "Claude was not chosen in this session; nothing was sent");
             return r;
         }
-        const auto key = store->read(QString::fromLatin1(qt::kClaudeCredentialTarget));
-        if (!key) {
-            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, "status.no_key", "no Claude key is stored");
+        const auto key = qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
+        if (!key.ok()) {
+            const bool none = key.error().code == "cred.none";
+            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, none ? "status.no_key" : "status.key_not_usable",
+                                            none ? "no Claude key is stored" : "the stored value is not a usable Claude key: " + key.error().message);
             return r;
         }
         auto s = openSettings(file);
         const qt::ProviderSettings ps = qt::loadProviderSettings(*s);
         auto port = factory ? factory() : std::make_shared<qt::HttpClaudeModelsPort>();
-        const auto v = checkKey(port, key->toStdString());
+        const auto v = checkKey(port, key.value().toStdString());
         if (!v.ok && v.error.kind != mg::ai::ConnectErrorKind::NoOpus) {
             r.failure = failureFromConnect(v.error);
             return r;
@@ -506,6 +549,31 @@ qt::KeyTester StudioAiConnection::keyTester() const {
         r.message = QString::fromStdString(mg::ai::redactKey(v.error.message, k));
         return r;
     };
+}
+
+QString StudioAiConnection::storedNetworkKey() const {
+    auto s = openSettings(settingsFile_);
+    return networkSettingsKey(qt::loadNetworkSettings(*s));
+}
+
+void StudioAiConnection::networkSettingsChanged() {
+    const QString now = storedNetworkKey();
+    bool stale = false;
+    // A request still running on a provider built with other network settings is cancelled: what arrived is kept by its
+    // caller, and nothing is resent (MG-585).
+    if (chain_ && chainNetKey_ != now) {
+        chain_->cancel();
+        stale = true;
+    }
+    if (verbChain_ && verbChainNetKey_ != now) {
+        verbChain_->cancel();
+        stale = true;
+    }
+    if (verbApiRoute_ && verbApiNetKey_ != now) {
+        verbApiRoute_->cancel();
+        stale = true;
+    }
+    if (stale) configurationChanged();
 }
 
 void StudioAiConnection::configurationChanged() {
@@ -778,6 +846,13 @@ std::unique_ptr<AiConnectionFlow> makeStudioConnectionFlow(StudioAiConnection* c
     return std::make_unique<StudioConnectionFlow>(connection);
 }
 
+QString networkSettingsKey(const qt::NetworkSettings& n) {
+    QStringList parts{qt::networkModeName(n.mode)};
+    for (const auto& e : n.allowlist) parts << QStringLiteral("a:%1:%2").arg(e.host).arg(e.port);
+    for (const auto& p : n.localProfiles) parts << QStringLiteral("l:%1:%2").arg(p.host).arg(p.port);
+    return parts.join(QLatin1Char(','));
+}
+
 StudioAiConnection* findStudioAiConnection(QObject* window) {
     return window ? window->findChild<StudioAiConnection*>(QStringLiteral("studioAiConnection"), Qt::FindDirectChildrenOnly) : nullptr;
 }
@@ -793,8 +868,16 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
         wiring->setClaudeChecker(c->claudeChecker());
         wiring->setKeyTester(c->keyTester());
         wiring->setCredentialStore(c->credentialStore());
+        // MG-4104: Offline chosen in the Models panel ends a Claude Code program that is running; what arrived is kept by
+        // the send, which reports it cancelled, and nothing is resent.
+        if (ModelManager* m = window->models())
+            QObject::connect(m, &ModelManager::providerChanged, wiring, [wiring] {
+                if (auto route = wiring->cliRoute(); route && route->offlineChosen()) route->cancel();
+            });
         QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
     }
+    // MG-4071: the Models panel's network mode, hosts and LAN servers reach the kept providers.
+    if (ModelManager* m = window->models()) QObject::connect(m, &ModelManager::providerChanged, c, &StudioAiConnection::networkSettingsChanged);
     // MG-594: the contextual AI actions route through this connection (installed before or after the shell).
     if (auto* acts = window->findChild<ContextAiActions*>(QStringLiteral("contextAiActions"))) c->bindContextActions(acts);
     return c;
@@ -808,11 +891,18 @@ namespace mg::gui {
 
 bool StudioAiConnection::claudeApiChosen() const { return providerSettings().provider == qt::ProviderChoice::Claude; }
 
-std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const { return claudeApiChosen() ? verbApiRoute_ : nullptr; }
+std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute() const {
+    // MG-4071: a session built with other network settings is not handed out (the next click builds a new one).
+    return claudeApiChosen() && verbApiRoute_ && verbApiNetKey_ == storedNetworkKey() ? verbApiRoute_ : nullptr;
+}
 
 QString StudioAiConnection::buildVerbApiRoute() {
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
-    if (verbApiRoute_) return QString();
+    if (verbApiRoute_) {
+        if (verbApiNetKey_ == storedNetworkKey()) return QString();
+        verbApiRoute_->cancel();  // MG-4071: built with other network settings; replaced below
+        verbApiRoute_.reset();
+    }
     MainWindow* w = window_.data();
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
     Route r = route(qt::ProviderEntryPoint::StudioVerbApi);
@@ -832,6 +922,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
     verbApiRoute_ = made.value();
+    verbApiNetKey_ = storedNetworkKey();
     verbApiProblem_.clear();
     return QString();
 }

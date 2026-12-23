@@ -89,6 +89,21 @@ bool isCopyTransform(std::string_view name);
 // Errors: transform.unknown, transform.bad_level, transform.no_source, transform.no_target.
 Result<PlantResult> plantCopy(const Composition& input, const PlantRequest& request);
 
+// ---- MG-1875 (CAP-0349 part 4): varied-repeat plant (src/analysis/transform_suite_varied.cpp). The section transplant
+// above at the same seed, then V = floor(f * N + 0.5) of the N copied notes of pitched tracks (not channel 9 or a drum
+// or percussion role) moved by a whole step (+2, or -2 above pitch 125; timing, length and velocity kept), chosen by
+// the seed. Label: class copy, transform "varied_repeat", params {varied_fraction, repeat_notes, varied_notes,
+// achieved_fraction = V/N}, changes.varied_notes [{before, after}]; no band or tolerance is claimed. A new entry point:
+// the transform, copy and construct lists and every planted set stay unchanged.
+inline constexpr int kVariedRepeatVersion = 1;
+struct VariedRepeatRequest {
+    std::string songId;
+    double variedFraction = 0.0;  // 0..1
+    std::uint64_t seed = 0;
+};
+// Errors: transform.bad_fraction, transform.no_source (also N = 0), transform.no_target.
+Result<PlantResult> plantVariedRepeat(const Composition& input, const VariedRepeatRequest& request);
+
 // MG-3466: one note of a suite label or occurrence, relative to its start tick.
 struct SuiteNote {
     Tick off;

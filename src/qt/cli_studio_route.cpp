@@ -80,6 +80,36 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
+// MG-4067: a started send that returned no usable reply keeps what arrived in the song's provider folder (local, never in
+// the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
+// the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
+bool writeProviderFile(const QString& path, const std::string& bytes) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write(QByteArray::fromStdString(bytes));
+    return f.commit();
+}
+void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
+    JsonObject rec = out.callRecord.asObject();
+    if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
+    if (cli && !out.response.ok) {
+        const QString base = QStringLiteral("replies/call-%1").arg(out.callNumber);
+        if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty()) {
+            const QString path = QDir(folder).filePath(base + QStringLiteral(".txt"));
+            if (writeProviderFile(path, cli->lastKeptReply())) out.replyPath = path;
+        }
+        if (!cli->lastRawStream().empty()) {
+            const QString path = QDir(folder).filePath(base + QStringLiteral(".stream.jsonl"));
+            if (writeProviderFile(path, cli->lastRawStream())) {
+                out.streamPath = path;
+                rec["stream_path"] = (base + QStringLiteral(".stream.jsonl")).toStdString();
+            }
+        }
+    }
+    out.callRecord = Json(std::move(rec));
+}
+
 }  // namespace
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
@@ -212,7 +242,37 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
     prog.cliVersion = version;
+    (void)probeHelp(prog);  // MG-3915: effort support only; an unreadable help leaves it off (the factory then refuses)
     return prog;
+}
+
+bool CliStudioRoute::probeHelp(CliProgram& prog) {
+    prog.helpRead = false;
+    prog.support.effort = false;
+    prog.support.effortLevels.clear();
+    if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
+    QProcess p;
+    p.setProgram(prog.program);
+    p.setArguments(QStringList(prog.prefixArgs) << QStringLiteral("--help"));
+    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        for (const auto& [k, v] : prog.extraEnv)
+            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
+        p.setProcessEnvironment(env);
+    }
+    p.start();
+    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        p.kill();
+        p.waitForFinished(2000);
+        return false;
+    }
+    const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
+    if (help.find_first_not_of(" \t\r\n") == std::string::npos) return false;
+    const ai::CliFlagReport report = ai::checkCliHelp(help, prog.fake);
+    prog.helpRead = true;
+    prog.support.effort = report.mayPass("--effort");
+    if (prog.support.effort) prog.support.effortLevels = ai::cliEffortLevels(help);
+    return true;
 }
 
 bool CliStudioRoute::ensureProgram() {
@@ -232,7 +292,7 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
                "Use Claude Code (subscription), version %1, model %2, for this project. Each send runs Claude Code on your "
                "Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
                "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
-               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 79% of the week. Nothing is "
+               "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is "
                "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
                "Claude Code's sign-in.")
         .arg(cliVersion, model);
@@ -258,8 +318,17 @@ Status CliStudioRoute::withdrawAllConsent() {
     return save();
 }
 
+std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
+    if (!offline || !offline()) return std::nullopt;
+    return Error{"net.offline",
+                 "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
+                 "Local only or Approved remote in Models > Network mode (changing a host or LAN server there also stores the "
+                 "mode shown)"};
+}
+
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user) const {
+    if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
     // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
@@ -376,6 +445,11 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         std::atomic<bool>& f;
         ~Done() { f = false; }
     } done{sending_};
+    if (auto off = offlineRefusal(offline_)) {  // MG-4104: a preview made before Offline was chosen starts nothing
+        out.decision.code = off->code;
+        out.decision.message = off->message;
+        return out;
+    }
     if (!state_.chosen || !program_) {
         out.decision.code = state_.chosen ? "cli.not_connected" : "route.not_chosen";
         out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
@@ -539,6 +613,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     // written, so a record shows when they ever differ from the preview (MG-3592 SC-003; a mismatch is refused).
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
+    if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
     if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     return out;
 }
@@ -583,6 +658,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     const std::int64_t at = now();
     std::vector<std::string> names;
     std::string rawFile;
+    std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     if (program_) {
@@ -647,10 +723,12 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                         rawFile = name;
                 }
             }
+            // MG-3908: the exit code of a run that ended normally (a time-out kill or no start leaves it null).
+            if (started && p.state() == QProcess::NotRunning && p.exitStatus() == QProcess::NormalExit) exitCode = p.exitCode();
         }
     }
     lastUsageRawFile_ = rawFile;
-    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile).dump())) {
+    if (!appendLine(usageLogFile(), usageLogEntry(r, at, delivered, names, rawFile, exitCode).dump())) {
         return Error{"cli.usage.log_unwritable", "the usage reading could not be recorded; sends pause until it can be"};
     }
     return r;

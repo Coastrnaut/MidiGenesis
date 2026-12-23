@@ -33,3 +33,11 @@ if(MIDIGENESIS_BUILD_QT AND TARGET test_ai_activity_view)
     # MG-595: starts a studio window over an on-disk song workspace.
     set_tests_properties(test_ai_activity_view PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-4048: a contextual AI action stores each answer before the next request; good, good, failure keeps two candidates,
+# counts three requests and names the failure; a store failure stops the sending; seams without onAnswer as before.
+mg_test_program(mg_core_tests mg4048_context_answers_kept core_standalone/mg4048_context_answers_kept.cpp)
+target_link_libraries(mg4048_context_answers_kept PRIVATE mg_core)
+mg_apply_flags(mg4048_context_answers_kept)
+add_test(NAME backlog.mg4048.ac01_answers_kept_core COMMAND mg_core_tests mg4048_context_answers_kept)
+set_tests_properties(backlog.mg4048.ac01_answers_kept_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4048_context_answers_kept ac01: OK" TIMEOUT 300)

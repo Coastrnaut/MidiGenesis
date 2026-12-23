@@ -141,6 +141,16 @@ inline constexpr const char* kDefaultMetre = "4/4";
 inline constexpr const char* kDefaultKey = "C major";
 Json adherenceBaselineJson(const Json& instrumentReport);
 
+// MG-1878: brief adherence by constraint load over many instrument reports. A song's load is the number of given
+// fields of its plan_vs_brief part, else of its score_vs_plan part. Returns {schema, rows [{load, songs, given, passed,
+// songs_all_passed, rate}] ascending by load, totals {songs, given, passed, songs_all_passed, rate}, songs [{index,
+// part, load, passed}], skipped [index], note}. The rate is passed/given over fields (6 decimals, null when nothing is
+// given); a null pass is given, not passed; a song with load 0 never counts as all passed. Inputs whose schema is not
+// midigenesis.adherence_instrument/1 are skipped. Reads only; descriptive, changes no verdict.
+// Contract: specs/1878-mg-1878-mgl-plan-and-diagnostics-researcher-present/contracts/adherence-load.md.
+inline constexpr const char* kAdherenceLoadSchema = "midigenesis.adherence_load/1";
+Json adherenceByConstraintLoadJson(const std::vector<Json>& reports);
+
 // The instrument's `score_vs_plan` part with the brief targets standing in for the plan (plan = brief, realised =
 // score): the per-field verdicts of a song against a brief. Used by the MG-674 re-check and the MG-678 form check.
 Result<Json> scoreVsTargets(const AdherenceTargets& brief, const Composition& score);

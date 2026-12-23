@@ -286,7 +286,7 @@ directive entries name.
 | `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
-| `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
+| `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.early_start`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.
@@ -835,7 +835,7 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   default is the METRE in force.
 - **Effect**: a stretch of song time after the previous section. A time signature event is written at each bar
   whose metre differs from the last one written. A marker event with the name is written at the first bar. A
-  section with no notes still takes its time. Bars where no note starts give the note `chart.note.empty_bars`.
+  section with no notes still takes its time. Bars where no note starts give the note `chart.note.empty_bars`. A pattern note that its own negative `late=` pushes ahead of the section's first beat belongs to the section's first bar and sounds at the end of the previous section; in the song's first section it starts at the song's start and gives the note `chart.note.early_start` (MG-4037). Any other note before or after its section's bars refuses the chart, naming the lane, the pattern and the tick.
 - **Precedence**: sections play in the order written, each once.
 - **Refusals**: a missing name gives `chart.syntax.section` (error), and a missing `bars=` gives `chart.syntax.line`
   (error). Bars outside 1..200 give `chart.range.bars` (error). When the line is refused, the lines under it are

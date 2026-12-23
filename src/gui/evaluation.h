@@ -4,6 +4,7 @@
 // per-track breakdown, candidate differences and JSON/CSV export. All computation stays in mg_core.
 #include <QAbstractTableModel>
 #include <QImage>
+#include <QPalette>
 #include <QWidget>
 
 #include "document.h"
@@ -81,6 +82,15 @@ private:
     std::vector<analysis::CandidateDifference> d_;
 };
 
+// MG-2797: the plot's colours, read from its palette at paint time. A light palette (base lightness 128 or more) gives the
+// MG-276 colours, so the light image is unchanged; a dark palette (dark, high-contrast) gives the base colour, the border
+// colour and fixed light curve and heatmap colours with at least 3:1 contrast against the dark themes' base.
+struct PlotColours {
+    bool dark = false;
+    QColor background, frame, tension, energy, ink;
+    QColor heat(double v) const;  // similarity 0 -> background (dark) or white (light), 1 -> darkest/lightest cell
+};
+
 // Painted plot: heatmap in the left square, tension (red) and energy (green) polylines on the right.
 class EvaluationPlot : public QWidget {
     Q_OBJECT
@@ -93,6 +103,7 @@ public:
     QPoint curvePoint(QSize size, int bar, double v) const;  // pixel of a curve value
     static QColor tensionColor() { return QColor(200, 30, 30); }
     static QColor energyColor() { return QColor(20, 150, 60); }
+    static PlotColours coloursFor(const QPalette& palette);  // MG-2797
 
 protected:
     void paintEvent(QPaintEvent*) override;
