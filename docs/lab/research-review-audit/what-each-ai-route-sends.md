@@ -135,3 +135,28 @@ Read again in the code of main c5a5429958 and confirmed: the cut without a messa
 - **A correction of my own:** I had told engineering that nothing reports a cut. The provider window does count cut texts (`send_report.cpp:103-107`), until the program is closed. At the send there is no message, and the stored records say nothing.
 - **Papers:** AI Regenerate, Vary and Revise sent real names at the pin f30c9b8d and in the frozen build 3190b5597e too. The technical report (two places) and the manuscript (one place) now say so.
 - Not read again: the row for song batches, points 5 and 7, and the row by row check of the guide.
+
+## Ruling: what may change in `song.read` and in the text of Regenerate, Vary and Revise (MG-4322, MG-4315, MG-4323)
+
+Research lead, 2026-12-23, 05:28 EST. Question from engineering. Read in the code of main and in the tests; nothing was run.
+
+**Which records use them?**
+
+- `song.read` with `include_score`: only experiment E06 (`scripts/experiments/e06/analysis.py:64`). Its result comes from the frozen build and has its own files; the papers cite it. E35 names the tool but stores no answer. The runs of R7 ask without the score.
+- The text of Regenerate, Vary and Revise: no experiment and no pinned output found.
+- So no recorded result changes. The stored files of E06 stay as they are.
+
+**A danger in MG-4322.** An assistant reads the whole score, changes it and sends the whole score back. `song.propose` stores what it gets, with the project fields (`song_workspace_tools.cpp:120-140`, `score.cpp:419`). If `song.read` leaves out or replaces the author, a comment or a name, the candidate loses the real one, and the song loses it when the person accepts. A chart song also keeps its chart text and the hash of it in these fields (`chart_project.cpp:123-125`); a changed comment would no longer fit the hash.
+
+**Rules for `song.read`**
+
+1. Reading and sending back without a change gives a candidate with the same content hash as its base. Test with a song that has an author, a comment with an e-mail address, a track with a private name, and with a chart song. Plant: one replaced field.
+2. First step: the score stays as it is, and the tool text and the guide say what it holds.
+3. If fields are left out later, they are left out as whole fields and named in a list. `song.propose` then takes the missing ones from the base version. No text inside the score is ever replaced by a placeholder.
+4. For a song without such fields the answer stays the same, byte for byte (E06).
+
+**Rules for Regenerate, Vary and Revise**
+
+5. Replace the names at the send, as the roles do (attach the song's tracks to the request), not where the text is built. A saved request compares its fingerprint with the text built now (`revision_request.cpp:407`). A change there would make every saved, unsent request invalid.
+6. The old fingerprint keeps its meaning. The fingerprint of the sent text gets a field of its own.
+7. The answer's names are translated back before the check. Test with two tracks of the same role, and with a track that is really called "bass 1".
