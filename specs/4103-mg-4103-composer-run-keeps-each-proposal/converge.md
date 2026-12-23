@@ -29,3 +29,18 @@ the planted faults, plant builds of 2026-12-23 in slot 7 (patches C:/GIT/MidiGen
 | Edge: offline runs, tools on | no hook (:418-421) | test_composer_session(_ext) | none |
 | Edge: never stored twice | `buildRecord` reuses the stored candidate for a listed id and appends only kept entries not yet listed | `keptAsTheyArrive`: one candidate branch per proposal; `briefPlanOnce`: the plan listed once | none |
 | Constitution II (no automatic resend, nothing sent on reopen) | FR-004, FR-006 | ac02, ac03 | none |
+
+
+## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
+
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+
+| Point | Met by (code / test) | Evidence | Result |
+|---|---|---|---|
+| FR-006/SC-003: the unstored answer is not lost | src/orchestration/coordinator.cpp:992 (review(snap) before the failed end: listed for approval); src/gui/composer_session.cpp:992 noteUnsavedAnswer, called at :159 after persist | storingFails: the second answer is listed, the status says "not saved yet", after the next save it is stored (tests/gui/test_mg4103_composer_keeps_each.cpp:323) | pending |
+| Edge: branch change during the run | the same path (keep refused, review, failed end) | branchChangeStops: the rows include the last role's (:378-383) | pending |
+| Core check: the refused answer is handed over, waiting >= 1 | tests/core_standalone/mg4103_answer_hook_check.cpp:188-190 | backlog.mg4103.ac03_hook_core | pending |
+| FR-003 calls counted | usage().providerCalls equals the stand-in's requests | keptAsTheyArrive (:277) | pending |
+| FR-004 nothing sent on reopen | reopenAfterCrash asserts "nothing was sent again" | ac02 | pending |
+| Clarification 1, FR-008, plan, docs/guides/ai-composer.md:60 | corrected text (a new run lists only its own answers; earlier ones stay as draft versions) | text | done (T021-T027) |
+| SC-004 plant | MG_PLANT_MG4103_REVIEW: no review before the failed end | storingFails and ac03_hook_core red expected | pending |

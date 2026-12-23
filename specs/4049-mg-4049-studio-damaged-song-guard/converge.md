@@ -29,3 +29,17 @@ ac04, ac05 and ac06, MG_PLANT_MG4049_OLDDAMAGED ac06, MG_PLANT_MG4049_START ac07
 | Edge: old and damaged | document.cpp:1099, :1255 (refused, not upgraded, notice) | ac06 `oldAndDamagedRefused` (tests/gui/test_mg4049_damaged_song_guard.cpp:348) | none |
 | Edge: a recent song opened from the start screen | mainwindow.cpp:172, :1555 (the one way to open), :1620-1621 | ac07 `recentSongShowsNotice` (tests/gui/test_mg4049_damaged_song_guard.cpp:379) | none |
 | Constitution (offline, core Qt-free, no silent change of the person's data) | the check reads only; src/gui only | as above | none |
+
+
+## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
+
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+
+| Point | Met by (code / test) | Evidence | Result |
+|---|---|---|---|
+| FR-007: input only while the dialog is shown | src/gui/mainwindow.cpp:1571 (songCheckWait) and :1610 (the phase observer): user input only while the progress dialog is visible, otherwise paint only | ac08, ac10 | pending |
+| FR-007: one open at a time, every way | src/gui/document.cpp:818 (attachWorkspace refuses doc.open.busy while an open runs; the window's own guard stays) | ac09 newSongWayBusy (tests/gui/test_mg4049_damaged_song_guard.cpp:506): the New Song call during a held check is refused, nothing created, the open goes on | pending |
+| Amendment 001: no Cancel after an upgrade began | document.cpp:1133 (set before the store open that upgrades), :1106 (proceed honours no Cancel then); mainwindow.cpp:1608 (no Cancel button) | ac10 upgradeNotCancelled (:563): no Cancel shown, Escape and closing the dialog do not end the open, never "cancelled" | pending |
+| FR-002 exception (old and damaged) | amendments/001.md states it; contracts/damaged-song-open.md has rows for older, empty, old and damaged, cancelled, after an upgrade, busy; row 3 names the version in the notice | text | done (T023) |
+| FR-008 plants | MG_PLANT_MG4049_BUSY (ac09 red expected), MG_PLANT_MG4049_UPCANCEL (ac10 red expected) | plant logs | pending |
+| T017 (neighbour run in t2) | test_document_workspace, core.workspace_open_progress, test_workspace_*, test_recovery_* in neighbours-clean.log | | pending |

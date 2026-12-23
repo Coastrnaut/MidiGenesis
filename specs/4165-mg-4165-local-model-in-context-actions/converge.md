@@ -26,3 +26,14 @@ ac02_no_paid_route, ac03_reason_shown and ac04_local_only pass, with backlog.mg4
 | Edge: locks, stale version | refused as today (the hand-over's checks) | MG-4048 tests | none |
 | T001, T005 (probe, cause) | the probe ran; the cause was the MG-4048 test's stand-in, not the product | probe line in the t2 log | record missing in research.md R2: T013 |
 | Constitution II (no silent fallback or switch, no resend) | FR-003, FR-004 | ac02 | none |
+
+
+## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
+
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+
+| Point | Met by (code / test) | Evidence | Result |
+|---|---|---|---|
+| US3/AC1 (how to connect a model) | src/gui/ai_connection.cpp:333 (peek gives route's sentence: Compose with AI or File > Connect AI...) | reasonShown asserts "Connect AI" in the route item and the status line (tests/gui/test_mg4165_local_context_actions.cpp:364-365) | pending |
+| FR-005 as built | spec.md FR-005, US3 and contracts/context-route.md row 3: an unreachable local server is not checked before sending; the reason comes with the failed request (MG-4048: not resent) | text | done (T015) |
+| SC-005 plant for the reason text | MG_PLANT_MG4165_REASON (slot7-plants-r3-all.patch): peek() gives the short text | reasonShown red expected | pending |

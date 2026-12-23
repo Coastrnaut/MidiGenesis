@@ -30,3 +30,14 @@ log C:/GIT/MidiGenesis-tmp/slot7-t1.log); the planted faults, one plant build of
 | Edge: target compiled another plan, branch only detached its plan | no conflict; the target keeps its plan | ac02 (d) | none |
 | Edge: dry run | the dry-run path writes nothing | `acceptOnCommandLine`, `branchMerge` dry runs: no plan conflict, then the real run | none |
 | Constitution I (mg_core Qt-free), III (locks and stale refused) | selective_merge.cpp is in the workspace core; ac02 links only mg_core | ac02; FR-006 | none |
+
+
+## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
+
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+
+| Point | Met by (code / test) | Evidence | Result |
+|---|---|---|---|
+| FR-005: the person is told when the accepted record is not written | src/gui/document.cpp:979 (acceptPromotion keeps the note), src/gui/mainwindow.cpp:2766 (the status after the promotion adds it) | ac04 recordNotWrittenTold (tests/gui/test_mg4112_part_accepted_with_plan.cpp:195): a test seam fails the record; the version is stored, the status says "still listed as staged" with the code, the list shows staged | pending |
+| SC-004 plant | MG_PLANT_MG4112_NOTE: the window drops the note | ac04 red expected | pending |
+| Edge (spec.md): the record cannot be written | spec.md edge case and FR-005 second sentence | text | done (T014) |

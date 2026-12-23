@@ -28,3 +28,13 @@ test_ws_cli, test_fault_corruption and cli.r6_studio_edit); the planted fault, o
 | Edge: `--dry-run` and read commands | they do not take the write hold | test_ws_cli | none |
 | Constitution I (Qt-free core), III (refuse before storing) | `checkWriteScope` is in the workspace core | ac03 | none |
 | SC planted fault | MG_PLANT_MG4113: `checkWriteScope` also runs the whole-history report and counts every stored object | MG_PLANT_MG4113: ac01_check_does_not_grow, ac02_damaged_older_still_named and ac03_damaged_newest_refused fail | none |
+
+
+## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
+
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+
+| Point | Met by (code / test) | Evidence | Result |
+|---|---|---|---|
+| FR-006 on the public page | docs/cli/README.md:4241: studio write commands check the current versions (and what the write uses); health, backup and opening check the whole history | text | done |
+| FR-003 (an older version or a reused object used by a write) | still by reading only (sqlite_store get and put check the fingerprint); no test writes from a damaged older version | reader K | open, by reading |
