@@ -13,7 +13,7 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | in the panel, don't open the answer's text after a refusal | `refusedSongShowsWholeAnswer` |
 | in the answer box, let `mayDrop` always say yes | `closingAsksBeforePaidAnswerIsLost` |
 | in the panel, don't pass the route's file to the box | `routeFileIsNamed` |
-| in the answer box, don't fill the line about private parts | `privatePartsAreOnlyInTheWindow` |
+| in the answer box, don't fill the line about personal data | `privatePartsAreOnlyInTheWindow` |
 | in `ApiVerbRoute::send`, write the reply to a file | `replyIsNotStoredCase`, `refusedReply` (API rows) |
 | in the outermost checks (`src/qt/provider_factory.cpp`), drop the words of a refused reply | `test_mg4048_verb_reply_refused` (`chainRefusedReplyKept`) |
 | in the panel, don't show the answer of a call that failed | the same test, both rows |

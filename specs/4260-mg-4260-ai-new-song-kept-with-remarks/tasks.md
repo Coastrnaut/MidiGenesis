@@ -94,7 +94,7 @@ First User Story 1: paid songs stop being refused for a short row. Then 2 and 3 
 - [ ] T031 As the lead decided on 2026-12-23 (table in spec.md), bring the expectations of MG-3939 for the API route up to the merged rule (`tests/gui/test_verb_reply_kept.cpp`, `tests/ai/budget/api_verb_route_check.cpp`, `tests/gui/test_proof_e_gui.cpp`), drop `replyFile` from `SendOutcome`; amendments for MG-3939 and MG-4046
 - [ ] T032 Merge MG-4207 (fef635768e): one writer for transcripts (FR-020); test `oneAnswerGivesOneRowAndOneTranscript` in `tests/gui/test_verb_api_route_follows_limits.cpp` counts rows and transcripts, and a planted second writer is counted as two
 - [ ] T033 Say in the box and in the guide that a crash or a power cut loses an unsaved API answer (`src/gui/ai_answer_box.cpp`, `docs/guides/ai-composer.md`)
-- [ ] T034 Say above Save and in the question whether private parts were found (`src/gui/ai_answer_box.cpp`); test `privatePartsAreOnlyInTheWindow`
+- [ ] T034 Say above Save and in the question whether e-mail addresses, file paths or keys were found (`src/gui/ai_answer_box.cpp`); test `privatePartsAreOnlyInTheWindow`
 - [ ] T035 Say in the preview of the new-song window that the open song keeps an encrypted copy, and name it (`src/gui/copy_notice.*`, `src/gui/ai_verb_panel.cpp`, `src/gui/brief_editor.cpp`, `src/gui/ai_new_song_window.cpp`); test `newSongWindowNamesTheSongThatKeepsACopy` in `tests/gui/test_verb_api_route_follows_limits.cpp`
 - [ ] T036 Keep a call in the record of the song that is open when it is prepared (`src/gui/ai_connection.*`, `src/ai/api_verb_route.*`, `src/gui/mainwindow.cpp`); the same test covers a song opened after the preview
 

@@ -19,7 +19,7 @@
 | the same, after the answer | `An encrypted copy is in the transcripts of the open song "NAME".` or `No encrypted copy was kept in the open song "NAME".` |
 | that changed since the preview | `Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send.` |
 | another song was opened since the preview | `route.api.retired`: `the AI settings or the open song changed after this preview was made; nothing was sent; prepare the change again` |
-| above Save, private parts found | `This answer holds private parts (e-mail addresses: N, file paths: N, keys or passwords: N). A file that you save will hold them too.` (only the kinds that were found) |
+| above Save, personal data found | `This answer holds e-mail addresses, file paths or keys (e-mail addresses: N, file paths: N, keys or passwords: N). A file that you save will hold them too.` (only the kinds that were found) |
 | above Save, none found | `No e-mail address, file path or key was found in this answer.` |
 | brief part, the song is on a draft line | `The AI's song is stored on the draft line LINE of the open song. A portable archive of the song holds it too.` (after the reason, in the result, and after `Discarded. The main line is unchanged.`) |
 | brief part, that song can't be applied | `The song cannot be applied (CODE). It is not resent; Write again for a new run.` |
@@ -36,7 +36,7 @@
 
 ## The question
 
-Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only in this window. If you go on, it is lost.`, then the line about private parts. Buttons:
+Title `The AI's answer isn't saved`. Text: `This answer was paid for and is only in this window. If you go on, it is lost.`, then the line about personal data. Buttons:
 `Save as a file...`, `Discard the answer`, `Go back` (default, Escape and the window's X).
 
 If the answer's song is on a draft line, the text is: `The full text of this answer was paid for and is only in this window. If you go on, it

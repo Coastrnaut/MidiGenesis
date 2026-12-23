@@ -376,7 +376,7 @@ The amendments `001.md` of MG-3939 and MG-4046 say the same. "Only here" stands 
 | `refusedReply`, all rows | the text is hidden until Show | the text is shown at once (FR-007); the button hides and shows it |
 | `failedCallWithText` | the part that arrived is in a file | it is shown, "only here", and in no file |
 | `unreadableReply` | the message names the file | "only here", and in no file |
-| `privatePartsAreOnlyInTheWindow` | a file without the private parts is written; the message says so | nothing is written; the panel says that private parts are in the answer before the person saves; the saved file equals the answer; an answer without such parts says that none were found |
+| `privatePartsAreOnlyInTheWindow` | a file without the personal data is written; the message says so | nothing is written; the panel says that e-mail addresses, file paths or keys are in the answer before the person saves; the saved file equals the answer; an answer without such data says that none were found |
 | `unsavedReplyIsAskedAboutBeforeTheNextSend` | only when the folder can't be written | always on the API route; the question has the words of the contract |
 | `savedReplyAsksNothing` | API | Claude Code with the same checks, and an API row: after the person's Save the next Send asks nothing, and when that file is gone, closing asks |
 | `newSongThatCannotBeStored` | "The reply could not be saved: ..." | "only here" |
@@ -384,7 +384,7 @@ The amendments `001.md` of MG-3939 and MG-4046 say the same. "Only here" stands 
 | `archiveHoldsNoReply` | API: the file lies outside the song | API: no file at all; Claude Code: the file lies outside the song; the archive and the song hold neither |
 | `briefReplyIsNamed`, 2 API rows | file named, folder button | no file, no button; the reply is offered in the brief part |
 | `unsavedBriefReply` | "The reply could not be saved." | "only here" |
-| `replyFileCase`, now `replyIsNotStoredCase` (`api_verb_route_check.cpp`) | each reply is in `replies/`, private parts removed | the whole text is in the answer; no file of the route holds a part of it; no `replies` folder |
+| `replyFileCase`, now `replyIsNotStoredCase` (`api_verb_route_check.cpp`) | each reply is in `replies/`, personal data removed | the whole text is in the answer; no file of the route holds a part of it; no `replies` folder |
 | `everyReplyOfASendIsListed`, `savedReplyThatIsGone` (`test_proof_e_gui.cpp`) | "The reply could not be saved." when the text came but no file holds it | "only here" |
 | `longPathWraps` (`test_proof_e_gui.cpp`) | compares the two widths | the same comparison; the answer box, which exists only without a file, is hidden before both widths are measured |
 

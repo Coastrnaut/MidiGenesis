@@ -721,11 +721,12 @@ void TestVerbReplyKept::privatePartsAreOnlyInTheWindow() {
     QVERIFY(!panel.mayLoseReply());
     QCOMPARE(person.asked.size(), 1);
 
-    // MG-4260: before a file is written the panel says that private parts will be in it. Planted fault: the label is not filled.
-    const QString warned = QStringLiteral("This answer holds private parts (e-mail addresses: 1). A file that you save will hold them too.");
+    // MG-4260: before a file is written the panel names the kinds of personal data in it, in words that no part marked private shares. Planted fault: the label is not filled.
+    const QString warned = QStringLiteral("This answer holds e-mail addresses, file paths or keys (e-mail addresses: 1). A file that you save will hold them too.");
     auto* privateParts = child<QLabel>(panel, "aiAnswerPrivate");
     QVERIFY(privateParts && privateParts->isVisible());
     QCOMPARE(privateParts->text(), warned);
+    QVERIFY(!warned.contains("private") && !privateParts->accessibleDescription().contains("private"));
     const QString file = tmp.filePath("by-hand.txt");
     QString saidBefore;
     panel.answerBox()->setSavePathRunner([&](const QString&) {
@@ -734,8 +735,8 @@ void TestVerbReplyKept::privatePartsAreOnlyInTheWindow() {
     });
     child<QPushButton>(panel, "aiAnswerSave")->click();
     QCOMPARE(saidBefore, warned);
-    QCOMPARE(cli::readAll(file).toStdString(), reply);  // whole, private parts too, as announced
-    // A reply without private parts says that none were found.
+    QCOMPARE(cli::readAll(file).toStdString(), reply);  // whole, the address too, as announced
+    // A reply without such data says that none were found.
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     QCOMPARE(privateParts->text(), QStringLiteral("No e-mail address, file path or key was found in this answer."));
 }

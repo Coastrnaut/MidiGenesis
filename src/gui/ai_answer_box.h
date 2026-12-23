@@ -43,7 +43,7 @@ public:
     bool textOpen() const;
     QString shownText() const;
     QString whereText() const;
-    QString privateText() const;  // whether it holds private parts; shown above Save, and in the question
+    QString privateText() const;  // whether it holds e-mail addresses, file paths or keys; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
     void setApplied(bool on) { applied_ = on; }

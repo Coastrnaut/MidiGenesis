@@ -28,7 +28,7 @@ QString suggestedName(const std::string& callId) {
 }
 
 // What the saved file will show to others. The answer itself is never changed.
-QString privateParts(const std::string& text) {
+QString personalData(const std::string& text) {
     ai::RedactionReport found;
     (void)ai::redactText(text, ai::PrivacyPolicy{}, &found);
     QStringList parts;
@@ -36,7 +36,7 @@ QString privateParts(const std::string& text) {
     if (found.paths > 0) parts << AiAnswerBox::tr("file paths: %1").arg(found.paths);
     if (found.secrets > 0) parts << AiAnswerBox::tr("keys or passwords: %1").arg(found.secrets);
     if (parts.isEmpty()) return AiAnswerBox::tr("No e-mail address, file path or key was found in this answer.");
-    return AiAnswerBox::tr("This answer holds private parts (%1). A file that you save will hold them too.").arg(parts.join(QStringLiteral(", ")));
+    return AiAnswerBox::tr("This answer holds e-mail addresses, file paths or keys (%1). A file that you save will hold them too.").arg(parts.join(QStringLiteral(", ")));
 }
 }  // namespace
 
@@ -72,7 +72,7 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
     root->addWidget(text_);
     private_ = new QLabel(this);
     private_->setObjectName("aiAnswerPrivate");
-    private_->setAccessibleDescription(tr("Whether the AI's answer holds private parts"));
+    private_->setAccessibleDescription(tr("Whether the AI's answer holds e-mail addresses, file paths or keys"));
     private_->setTextFormat(Qt::PlainText);
     private_->setWordWrap(true);
     private_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
@@ -99,7 +99,7 @@ void AiAnswerBox::setAnswer(Answer answer) {
     clear();
     answer_ = std::move(answer);
     text_->setPlainText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
-    private_->setText(privateParts(answer_->text));
+    private_->setText(personalData(answer_->text));
     updateWhere();
     updateControls();
     setVisible(true);

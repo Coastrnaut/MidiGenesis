@@ -81,6 +81,7 @@ touched areas: `core\.mgl_.*`, `mgl\..*`, `cli\.mgl.*`, `cli\.lanes.*`, `core\.m
   `governance.r6_mgl_diag_registry_fresh`
 - [ ] T011 [US3] Mode `role`: planted row (chords, choir) refuses `ROLE CHORDS; INSTRUMENT choir` naming both; shipped
   table compiles the same plan with today's outcome; every rule names a catalogue instrument
+- AC-3 stays open (lead, 2026-12-23): no stored plan that compiles today may be refused, so T009 to T011 aren't built.
 
 ## Phase 6: User Story 4 - fix range (P2; core part)
 

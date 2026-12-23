@@ -23,7 +23,7 @@
 | song in memory | the new-song window: "applied" and "kept in the song" don't make the answer safe until the song has a folder |
 | draft line | the line of the open song that holds the song of this answer (brief part), or none |
 | copy note | whether the song's transcripts hold this call: nothing said when they are off, kept, or not kept |
-| private parts | how many e-mail addresses, file paths and keys were found; shown, never removed |
+| personal data | how many e-mail addresses, file paths and keys were found; shown, never removed |
 
 ### May the answer be dropped?
 
