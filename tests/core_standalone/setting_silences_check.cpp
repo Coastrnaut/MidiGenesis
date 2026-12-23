@@ -80,7 +80,7 @@ const std::string kTrackDensity0 = kHead + "TRACK BASS { ENGINE bass_octave; ROL
 const std::string kChorusDensity0 = kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; IN CHORUS { DENSITY 0 } }\n" + kLead;
 // ARRANGE ENERGY: a one-bar section with one chord and ENERGY 0.45 keeps 0.94 of the pad's onsets, so its single onset goes.
 const std::string kEnergyThin =
-    "MGL 1\nARRANGE ENERGY\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 1 BARS { HARMONY h; ENERGY 0.45 }\nHARMONY h { C }\n"
+    "MGL 1\nARRANGE ENERGY\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 1 BAR { HARMONY h; ENERGY 0.45 }\nHARMONY h { C }\n"
     "TRACK PAD { ENGINE pad_voice_led; ROLE PAD }\n" + kLead;
 
 // US1 and US4.
