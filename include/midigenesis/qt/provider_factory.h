@@ -96,6 +96,9 @@ struct ProviderChainOptions {
     std::optional<mg::ai::PrivacyPolicy> privacy;
     // MG-176: nullopt -> unlimited, ledger only, no automatic rate-limit retry.
     std::optional<mg::ai::BudgetLimits> budget;
+    // MG-4280: when set, the budget layer starts from the session's `used` ledger. The caller holds the session's `turn`
+    // while it builds and uses the chain, and stores budgetLedger() back afterwards.
+    std::shared_ptr<mg::ai::BudgetSession> budgetSession;
     mg::ai::PriceTable prices;
     mg::ai::OverCapApprover approver;
     // RP-179 C12-R1: the person's recorded approval (Provider studio, "Send to a billable model without a price") to

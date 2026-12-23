@@ -8,6 +8,8 @@
 #include "storage_status.h"    // MG-2808
 
 #include <QDebug>
+#include <chrono>
+#include <mutex>
 #include <utility>
 
 #include "midigenesis/shell/fallback_notice.h"
@@ -285,13 +287,6 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
         pb.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
         o.persistentBudget = std::move(pb);
     }
-}
-
-void MainWindow::applyStudioPricing(qt::ProviderChainOptions& o) const {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
-    const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
-    o.prices = qt::priceTableFor(prefs);
-    o.unpricedApproved = prefs.allowUnpricedBillable;
 }
 
 QString MainWindow::spendSafetyKey() const {
@@ -1730,6 +1725,44 @@ int MainWindow::composeFromWizard(const CompositionWizard& w) {
                                                                              : composeWithLocalLlm(w.promptText(), w.seed(), title, drums);
 }
 
+namespace {
+// ---- MG-4280: Generate > Compose keeps the person's limits and enters its requests in the song's cost record ----
+// What applySpendSafety prepared on the window's thread, for the chain that the job builds.
+void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions& prepared) {
+    o.budget = prepared.budget;
+    o.budgetSession = prepared.budgetSession;
+    o.persistentBudget = prepared.persistentBudget;
+    o.prices = prepared.prices;
+    o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
+}
+
+// One plan at a time per way, so that two jobs never pass on the same rest of a limit. False: cancelled while waiting.
+bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
+    while (!turn.try_lock_for(std::chrono::milliseconds(50)))
+        if (ctx.cancel->load()) return false;
+    return !ctx.cancel->load();
+}
+
+// A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
+// `before` is the number of attempts of earlier plans in `used`. Every other note stays as it is.
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before) {
+    const auto& all = used.attempts();
+    if (rep.usedProvider || all.size() <= before) return;
+    const std::string code = all.back().failureCode;
+    if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
+    const auto sent = std::count_if(all.begin() + static_cast<std::ptrdiff_t>(before), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
+    std::string why;
+    if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
+    else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
+    else {
+        const std::string limit = code == "budget.requests" ? "request" : code == "budget.cost" ? "cost" : code.find("token") != std::string::npos ? "token" : "session";
+        why = "it could go past your " + limit + " limit in the Provider studio (Cost and budget)";
+    }
+    rep.note = "provider request stopped (" + code + "): " + why + "; " + std::to_string(sent) + " request(s) were sent for this plan, " +
+               (sent > 0 ? "nothing more was sent" : "nothing was sent") + "; algorithmic fallback";
+}
+}  // namespace
+
 int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title, bool drumsFollowParts) {
     const auto ps = models_->providerSettings();
     const QString why = models_->providerGateReason();
@@ -1766,28 +1799,35 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         }, Qt::QueuedConnection);
     };
     qt::ProviderChainOptions pricing;
-    applyStudioPricing(pricing);
+    pricing.claude = *cfg;
+    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    pricing.budgetSession = composeClaudeSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
                                                                  factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
+        std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
+        if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
-        // GUI-thread store); default budget = ledger only, no automatic retries.
+        // GUI-thread store); no automatic retries.
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
         o.claude = jc;
         o.accounts = pool;
         o.accountNotices = sink;
-        o.prices = pricing.prices;  // RP-179 C12-R1: no silent send to an unpriced billable model
-        o.unpricedApproved = pricing.unpricedApproved;
+        takeSpendSafety(o, pricing);
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
+        const std::size_t before = provider.budgetLedger().attempts().size();
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
+        noteBudgetStop(rep, provider.budgetLedger(), before);
+        pricing.budgetSession->used = provider.budgetLedger();
+        turn.unlock();
         if (!plan) return plan.error();
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
@@ -1845,20 +1885,26 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
-    applyStudioPricing(pricing);
+    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    pricing.budgetSession = composeLocalSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
-        o.prices = pricing.prices;  // RP-179 C12-R1: a non-loopback endpoint is billable
-        o.unpricedApproved = pricing.unpricedApproved;
+        takeSpendSafety(o, pricing);
+        std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
+        if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
+        const std::size_t before = provider.budgetLedger().attempts().size();
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
+        noteBudgetStop(rep, provider.budgetLedger(), before);
+        pricing.budgetSession->used = provider.budgetLedger();
+        turn.unlock();
         if (!plan) return plan.error();
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
