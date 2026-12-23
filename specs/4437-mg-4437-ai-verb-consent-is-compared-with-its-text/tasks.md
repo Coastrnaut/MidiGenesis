@@ -35,13 +35,13 @@ None.
 **Independent Test**: change one word of each text; raise a number and read a yes without one.
 
 - [ ] T006 [US2] Test `providerTextsKeepTheirNumbers`: the four full texts, each beside its number; the message says what to do (FR-006, SC-003), tests/gui/test_consent_dialog.cpp
-- [ ] T007 [US2] Test: a yes without a number is read as number 1 and does not cover number 2; today's bytes stay (FR-007, FR-008), tests/core_standalone/mg2530_consent_rights_check.cpp
+- [ ] T007 [US2] Test: a yes without a number is read as number 1 and does not cover number 2; today's bytes stay (FR-007, FR-008), tests/core_standalone/mg2530_consent_rights_check.cpp; an imported yes too, `importedYesCountsForTheFirstText`, tests/gui/test_consent_dialog.cpp
 - [ ] T008 [US2] A constant for the first number, used for reading, writing and the import, include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp, src/qt/consent.cpp
 
 ## Phase 5: Polish
 
 - [ ] T009 Planted fault `planted-4437-text-not-compared.patch`: exactly T001 and T002 fail, src/ai/api_verb_route.cpp
-- [ ] T010 Planted fault `planted-4437-provider-text-changed.patch`: exactly T006 fails, for each of the four texts, src/qt/consent_dialog.cpp and the window Connect Claude
+- [ ] T010 Planted fault `planted-4437-provider-text-changed.patch`: exactly T006 fails, for each of the four texts, src/qt/consent.cpp, src/gui/connect_claude_dialog.cpp
 - [ ] T011 Planted fault `planted-4437-old-yes-takes-the-new-number.patch`: exactly T007 and T006 fail, include/midigenesis/workspace/consent_store.h
 - [ ] T012 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/gui/test_api_verb_route.cpp
 
