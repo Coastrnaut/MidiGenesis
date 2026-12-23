@@ -187,8 +187,8 @@ std::string reportProblem(const fs::path& fixtures, const Composition& c, const 
             Json r = briefAdherenceJson(brief.value(), c).value();
             if (tamper) tamper(r);
             if (r["prompt"]["reading"].asInt(-1) != row.reading) return std::string(row.file) + ": the report names " + r["prompt"]["reading"].dump();
-        } else if (auto r = briefAdherenceJson(brief.value(), c); r.ok() && r.value().contains("prompt")) {
-            return std::string(row.file) + ": a brief without a prompt has a prompt object";
+        } else if (auto r = briefAdherenceJson(brief.value(), c); !r.ok() || r.value()["prompt"].contains("reading")) {
+            return std::string(row.file) + ": a brief without a prompt text names a reading";
         }
         auto targets = adherenceTargetsFromText(text);
         if (!targets.ok()) return std::string(row.file) + ": no targets";

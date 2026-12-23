@@ -79,9 +79,7 @@ int runAdherenceCommand(int argc, char** argv) {
         if (!text) return adherenceFail(3, "cannot read the brief: " + text.error().message);
         brief = analysis::adherenceBriefFromText(text.value());
     } else {
-        Json j = Json::object();
-        j["prompt"] = Json(prompt);
-        brief = analysis::adherenceBriefFromJson(j);
+        brief = analysis::adherenceBriefFromJson(analysis::typedBriefJson(prompt));  // MG-4254: a text typed now, the newest reading
     }
     if (!brief) return adherenceFail(brief.error().code == "adherence.brief.type" || brief.error().code == "adherence.brief.mgl" ? 4 : 5,
                                      "[" + brief.error().code + "] " + brief.error().message);
