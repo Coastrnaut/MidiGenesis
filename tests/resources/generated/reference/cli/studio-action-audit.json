@@ -1100,6 +1100,14 @@
       "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
+      "coverage": "unmapped",
+      "id": "dialog:QFileDialog:Save the AI's answer",
+      "kind": "dialog",
+      "name": "Save the AI's answer",
+      "task": "create",
+      "value": ""
+    },
+    {
       "coverage": "none",
       "id": "dialog:QFileDialog:SoundFont",
       "kind": "dialog",
@@ -1340,6 +1348,14 @@
       "value": "provider send"
     },
     {
+      "coverage": "unmapped",
+      "id": "dialog:QMessageBox:Settings file damaged",
+      "kind": "dialog",
+      "name": "Settings file damaged",
+      "task": "song",
+      "value": ""
+    },
+    {
       "coverage": "none",
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "dialog",
@@ -1370,6 +1386,14 @@
       "name": "Register planner",
       "task": "arrange",
       "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
+    },
+    {
+      "coverage": "unmapped",
+      "id": "dialog:ResumeChoiceDialog",
+      "kind": "dialog",
+      "name": "Resume this run?",
+      "task": "create",
+      "value": ""
     },
     {
       "coverage": "none",
@@ -2821,7 +2845,8 @@
       },
       "ia": {
         "none": 107,
-        "studio": 50
+        "studio": 50,
+        "unmapped": 3
       },
       "legacy": {
         "legacy": 105,
@@ -2835,10 +2860,10 @@
       }
     },
     "experiments": 18,
-    "ia": 157,
+    "ia": 160,
     "legacy": 131,
     "mcp": 103,
-    "unmapped": 0,
+    "unmapped": 3,
     "violations": 0
   }
 }
