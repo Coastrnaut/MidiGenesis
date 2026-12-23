@@ -85,7 +85,8 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
   from waiting there.
 - Several sends at once: each cell has its own time and its own message.
 - The clock is set back while a send runs: no message, and none with a negative time.
-- The output file cannot be read by the status: the status says nothing about silence, because it does not know.
+- The run's own notes (`events.log`) cannot be written or read: the status says nothing about silence, because it does not know. The run still
+  prints its line.
 - The stall alarm of `factory watch` (10 minutes without a start or an end) stays as it is. It also comes for a song that is being written.
 
 ## Requirements *(mandatory)*
