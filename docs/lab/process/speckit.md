@@ -35,6 +35,6 @@ branch in a separate checkout (a worktree or build slot) and the lead merges it 
 - From MG-002 on, the skill instructions loaded in the session are applied per feature (same
   scripts, templates and set of files). Questions with a reversible answer are answered with documented defaults
   under the owner's autonomy instruction. Checklists that belong to a reviewer stay unchecked for human review.
-- This was replaced on 2026-12-03: feature agents now evaluate and tick every checklist item (fixing the spec or plan where
-  an item is not met) after `/speckit-checklist` and before `/speckit-analyze`. `mg_ledger set ... pass` refuses
+- This was replaced on 2026-12-03: feature agents now evaluate and tick every checklist item. They fix the spec or plan where
+  an item is not met. They do this after `/speckit-checklist` and before `/speckit-analyze`. `mg_ledger set ... pass` refuses
   unchecked items.
