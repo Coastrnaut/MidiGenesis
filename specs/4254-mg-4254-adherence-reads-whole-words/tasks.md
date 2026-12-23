@@ -43,7 +43,7 @@ through the build token), then the targeted run of quickstart.md step 5. Every b
 ## Phase 6: Polish
 
 - [ ] T014 After the lead's go: one build, then the targeted run (quickstart.md step 5 plus `^cli\.adherence_unmeasured$`, tests/scripts adherence_cli_check, gui failure_class_card with QT_QPA_PLATFORM=offscreen and a timeout, `^governance\.(interface_index|r6_test_honesty)$`)
-- [ ] T015 Converge (speckit-converge) and report every new test name to the lead
+- [x] T015 Converge (speckit-converge) and report every new test name to the lead
 
 ## Dependencies
 
@@ -59,6 +59,6 @@ MVP: US1 (T007-T009) with the US2 default (reading 1 for unmarked briefs), which
 
 ## Phase 7: Convergence
 
-- [ ] T016 Add an MCP case to tests/core_standalone/adherence_reading_check.cpp (mode mcp): evaluate.adherence with `{"prompt": "jazz in C sharp minor"}` and no mark names reading 1 and carries reading_note, with a planted fault (the note left out) per US3/AC1 (partial)
-- [ ] T017 Name the brief field `reading` (2..3, absent = 1) in the `midigenesis adherence` usage text in src/cli/adherence_cli.cpp:27, as docs/cli/README.md does, per FR-008 (partial)
+- [x] T016 Add an MCP case to tests/core_standalone/adherence_reading_check.cpp (mode mcp): evaluate.adherence with `{"prompt": "jazz in C sharp minor"}` and no mark names reading 1 and carries reading_note, with a planted fault (the note left out) per US3/AC1 (partial)
+- [x] T017 Name the brief field `reading` (2..3, absent = 1) in the `midigenesis adherence` usage text in src/cli/adherence_cli.cpp:27, as docs/cli/README.md does, per FR-008 (partial)
 - [ ] T018 Ask the lead for a wording note (or amendment) on FR-001 and SC-005: through MCP a mark outside 2..3 is refused by the listed schema bound with mcp.tool.invalid_arguments before the brief reader's adherence.brief.value (tests/core_standalone/adherence_reading_check.cpp mode mcp) per FR-001 (partial)
