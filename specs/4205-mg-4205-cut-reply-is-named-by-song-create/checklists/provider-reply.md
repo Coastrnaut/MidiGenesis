@@ -30,7 +30,7 @@ stop reasons, exits, planted-fault tests).
 
 ## Requirement Consistency
 
-- [ ] CHK011 Do the content-free run record and the kept text agree everywhere (no text in `--out`, the text in the result and flow record only)? [Consistency, Spec §FR-003, §Clarifications]
+- [ ] CHK011 Do the content-free run record and the kept text agree everywhere (no text in `--out` or the flow record, the text in the command's output only)? [Consistency, Spec §FR-003, §Clarifications]
 - [ ] CHK012 Is the exit after a cut with `--fallback offline` (0, announced) consistent with today's provider-failure fallback rule? [Consistency, Spec §FR-006, §Clarifications]
 - [ ] CHK013 Is the settlement of a cut reply (delivered, charged) consistent with FR-005 and the budget rules? [Consistency, Spec §FR-005]
 - [ ] CHK014 Does the album bible's behaviour after a cut agree between the clarifications and the assumptions? [Consistency, Spec §Clarifications, §Assumptions]

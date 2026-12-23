@@ -14,3 +14,6 @@ Prerequisites: a Release build (shared drop or own slot), run from the slot root
 4. Planted faults (each must make `core.mg4205.cut_reply` fail): skip the stop-reason check in `dispatchProvider`;
    leave `received` out of the error result; leave `plan.replies` empty; skip the fence step; take a fence off around
    prose. See contracts/cut-reply.md for the expected values.
+5. The two planted faults of FR-007 are patches in C:/GIT/MidiGenesis-tmp/spec-handover (each must make
+   `core.mg4205.cut_reply` fail): `planted-4205-plain-error-silent.patch` (without `--json` only the error line, as the reader
+   found it) and `planted-4205-later-error-loses-text.patch`.

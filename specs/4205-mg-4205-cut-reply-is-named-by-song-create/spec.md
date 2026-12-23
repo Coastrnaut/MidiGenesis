@@ -45,6 +45,20 @@ Autonomous run: each question was answered with the recommended default (lead st
   failure with the fallback: exit 0, the fallback announced with the reason `the plan request failed
   (studio.provider.reply_cut)`, and the cut reply still named in `received`.
 
+### Session 2026-12-23
+
+An independent reader found that without `--json` only the error line was printed, so the text was lost. Decided unattended
+with the recommended defaults (reversible).
+
+- Q: How does a person who does not use `--json` get the text of a cut reply? → A: The failed command prints it on standard
+  output, exactly as received, between two marker lines: the first says that the reply is cut off, not complete and not used
+  (with stop reason, bytes and SHA-256), the last that it is not stored in the song (FR-007).
+- Q: What happens to the text when a later step of the same command fails with another error (for example the output file is
+  already there after the offline fallback)? → A: It is shown all the same, in both modes: `received` in the error result, or
+  between the marker lines (FR-007).
+- Q: What is printed when the cut reply has no text? → A: For 0 bytes, one line that says so. For a provider failure
+  `response.truncated`, which brings no text to the command, the error message says that the provider returned none.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cut plan is not taken as finished (Priority: P1)
@@ -63,11 +77,16 @@ the text it received and names where it is.
    **Then** it ends with the provider exit (10) and code `studio.provider.reply_cut`, the message says the reply was cut
    at the output limit and was not used, no plan is accepted, and the result names the stop reason, the size and the
    SHA-256 of the received text, returns the text once, and says that the text is not kept in the song and how to keep
-   it (save the result).
+   it (save the output to a file).
 2. **Given** the same reply and `--fallback offline`, **When** song create runs, **Then** the offline plan is used and
    announced with the reason naming the cut, and the cut reply is still returned and named.
 3. **Given** a whole plan with stop reason `end_turn`, **When** song create runs, **Then** it ends as today and the result
    names `end_turn` for that reply.
+4. **Given** the cut reply of scenario 1, **When** song create runs without `--json`, **Then** standard output holds the
+   received text byte for byte between the two marker lines of FR-007, standard error holds the error line without any part
+   of the text, and the song holds no part of it.
+5. **Given** a cut reply followed by the offline plan, **When** a later step fails (`--out` names a file that exists),
+   **Then** the command ends with that later error and still returns the text, with and without `--json`.
 
 ---
 
@@ -82,6 +101,8 @@ the text it received and names where it is.
    `--out` is given) says outcome `cut` with the stop reason, without the text.
 2. **Given** a normal reply, **When** provider send runs, **Then** the result and run file name its stop reason and
    everything else is as today.
+3. **Given** the cut reply of scenario 1, **When** provider send runs without `--json`, **Then** the text stands on standard
+   output between the marker lines as in story 1, scenario 4.
 
 ---
 
@@ -101,7 +122,9 @@ the text it received and names where it is.
 ### Edge Cases
 
 - A reply cut at the output limit that is not JSON at all is reported as cut (the cut is named first), not as malformed.
-- An empty reply with stop reason `max_tokens` is reported as cut with 0 bytes received.
+- An empty reply with stop reason `max_tokens` is reported as cut with 0 bytes received; without `--json` one line on
+  standard output says that the cut reply had no text.
+- An error other than a cut (for example a malformed reply) still prints nothing on standard output without `--json`.
 - A cut reply inside one code fence is reported as cut; the fence is not looked at.
 - Warnings and logs name a cut reply only by stop reason, size and SHA-256, never by its text.
 - A reply whose stop reason is missing or unknown is named as such (`none` or `unknown`) and handled as today.
@@ -130,6 +153,10 @@ the text it received and names where it is.
   come before any send and are unchanged.
 - **FR-006**: The offline fallback after a cut follows today's rule for a provider failure (only with `--fallback
   offline`, always announced): the run record's outcome `cut` counts as a provider failure for that rule.
+- **FR-007**: When song create or provider send ends with an error after it received a cut reply, whatever that error is, the
+  text MUST be returned: with `--json` as `received` in the error result; without it on standard output, exactly as received,
+  between a line that says it is cut off, not complete and not used (stop reason, bytes, SHA-256) and a line that says it is
+  not stored in the song. The text MUST NOT appear on standard error, and the song MUST NOT hold it (FR-003).
 
 ### Key Entities
 
@@ -145,6 +172,8 @@ the text it received and names where it is.
 - **SC-002**: With a normal reply, both commands end as today, plus the named stop reason.
 - **SC-003**: A correct plan in one fence is accepted and named as fence removed; the same plan with prose is refused.
 - **SC-004**: Each case makes exactly one provider call per turn.
+- **SC-005**: Without `--json`, the text of a cut reply stands byte for byte between the marker lines in 100% of the tested
+  runs of both commands, a later error included, and 0 bytes of it are found in the song folder.
 
 ## Assumptions
 
