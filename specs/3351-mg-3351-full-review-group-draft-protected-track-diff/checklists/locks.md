@@ -32,3 +32,15 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-001, Assumptions. CHK002: plan table, Clarifications. CHK003: FR-004, research (in-memory store).
+  CHK004: FR-002, FR-003.
+- CHK005: Edge Cases, plan Design 1. CHK006: SC-001 5+5 and SC-002 2+2 match plan Design 1 and 2.
+- CHK007: fixed: plan Design 3 had a draft fault that contradicted its own "rejected" line and SC-003 described faults
+  inside the product's lock check; both now name the same four expectation faults, none in product code.
+- CHK008: FR-005, plan Complexity. CHK009: Assumptions. CHK010: fixed: the fixture header path was wrong
+  (tests/support/mcp_workspace_fixture.h) and the regex now includes the existing `test_mcp_arrangement`.
+- CHK011: fixed: the MCP project's lock was unstated; it is set on the open project's score as in
+  test_mcp_arrangement.cpp. Found while reviewing: main already asserts a mixed mute refusal there (spec "What exists").

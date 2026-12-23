@@ -60,14 +60,15 @@ Post-design re-check: unchanged.
    tests/mcp/CMakeLists.txt as `mcp.protected_track_mix`. `arrangement.apply` with `mute: true` and with `program: 33` on
    locked part Lead: `mcp.workspace.transaction_refused`, message prefix "mgl.tx.locked_track:", candidate list empty,
    project revision unchanged; the same on Bass: success.
-3. Planted faults (each run as a separate mode of the check, by environment variable `MG_PLANT` read only by the test,
-   which applies the fault to the copy of the track the check compares, never to product code):
-   - "mute ignored": the check's expected-refusal helper is fed a song where only `muted` differs and the comparison is
-     done with a whole-track equality that skips `muted`; the case must then report the mismatch and fail.
-   Rejected: a test-only fault switch in the product's lock check (a product change the ask does not want). Instead the
-   planted faults are applied by mutating the expectation: each mode swaps one refused case for its unlocked twin
-   (expects a refusal on Bass), which must fail. Modes: "mute on unlocked", "program on unlocked", "volume on unlocked",
-   "nothing stored skipped" (the stored-bytes check run against a deliberately changed copy, which must fail).
+3. Planted faults. They never touch product code (FR-005: test-only); each is a mode of the check, chosen by the
+   environment variable `MG_PLANT` that only the test reads, and each must make the check exit non-zero:
+   - "mute on unlocked": the mute case expects a refusal on Bass (unlocked), so the accepted commit fails the check;
+     this proves the check tells a refusal from an acceptance.
+   - "program on unlocked": the same for the program case.
+   - "volume on unlocked": the same for `volume_changed`.
+   - "nothing stored skipped": the stored-bytes comparison of the `mute` case is run against a copy of the song with one
+     note moved, so a check that never compared bytes would pass and this one must fail.
+   Rejected: a fault switch inside the product's lock check (a product change the ask does not want).
 
 ## Project Structure
 
