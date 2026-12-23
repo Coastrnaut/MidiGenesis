@@ -100,7 +100,8 @@ it, and the test reads it again after the answer.
 - **FR-005**: A request that cannot be entered in an open song's record MUST NOT be sent.
 - **FR-006**: When a limit or the record stopped the plan, the song MUST be made offline and one notice MUST say what
   stopped it in plain words, how many requests were sent for the plan, and that nothing more was sent.
-- **FR-007**: No request MUST be sent again by itself, and no other provider MUST be asked instead.
+- **FR-007**: A stopped or failed request MUST NOT be sent again by itself, and no other provider MUST be asked instead. The one
+  repair request after an unusable answer is a new request, checked and entered like the first.
 - **FR-008**: Without limits, what is sent by Generate > Compose MUST be unchanged.
 - **FR-009**: The acceptance tests MUST go the person's way through the window with a MOCK behind the real provider chain,
   and MUST fail when the limits are left out and when the entry is left out (two planted faults).

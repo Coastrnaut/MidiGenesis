@@ -22,7 +22,7 @@
 
 **Independent test**: `ctest -R "^backlog\.mg_4280\..*limit"`
 
-- [ ] T003 [US1] Red tests in tests/gui/test_mg4280_compose_limits.cpp: token limit and cost limit on both ways (0 requests, offline song, one notice naming the limit and "nothing was sent"); request limit 1 with two Compose jobs (1 request); no limits (2 requests)
+- [ ] T003 [US1] Red tests in tests/gui/test_mg4280_compose_limits.cpp: token limit and cost limit on both ways (0 requests, offline song, one notice naming the limit and "nothing was sent"); request limit 1 with two Compose jobs started one right after the other (1 request); cost limit without a price (0 requests); unusable first answer with a request limit of 1 (1 request, the notice says so); no limits (2 requests)
 - [ ] T004 [US1] `BudgetSession` ("read and written only while `turn` is held") and `BudgetedProvider::continueFrom` in include/midigenesis/ai/budget.h
 - [ ] T005 [US1] `ProviderChainOptions::budgetSession` in include/midigenesis/qt/provider_factory.h; src/qt/provider_factory.cpp starts the budget layer from it
 - [ ] T006 [US1] Both Compose jobs in src/gui/mainwindow.cpp call `applySpendSafety` and pass its limits, prices and approval on; one session per way in src/gui/mainwindow.h; wait for the turn, cancellable; store the used ledger after the plan; remove `applyStudioPricing`
