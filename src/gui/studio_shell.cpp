@@ -1337,6 +1337,15 @@ void StudioShell::consolidateDocks() {
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        // MG-4132: pending edits are stored before Apply or Undo writes the song (as the compare dock)
+                        kept->setBeforeWrite([this]() -> QString {
+                            auto* doc = w_->document();
+                            if (!doc || !doc->attached()) return {};
+                            (void)doc->revisionToken();  // stores pending edits
+                            return doc->displayToken() == doc->committedRevisionToken()
+                                       ? QString()
+                                       : tr("Your latest edits could not be saved yet; save them first.");
+                        });
                         connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
                         scroll->setWidget(kept);
                         return scroll;
