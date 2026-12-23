@@ -45,9 +45,12 @@ A musician screens a song whose bass walks a twelve-bar blues pattern that the r
 corpus of other pieces that use the same pattern, the hit row says "common pattern" and names the background pieces
 that hold it.
 
-**Independent Test**: synthetic, project-written material: a twelve-bar blues walking bass (one pattern per chord,
-I-IV-V) in the song, the reference and three of five background pieces. The song's bass row against the reference is
-a hit and its classification is `common_pattern`, with those three pieces as sources.
+**Independent Test**: synthetic, project-written material. The pattern: a 12-bar walking bass in quarter notes, each
+bar walking root, third, fifth, sixth of its chord, chords I I I I IV IV I I V IV I V. The song's bass and the
+reference's bass both play it in C (48 notes); three of five background pieces play it in other keys (the sequences
+compare intervals, so the key does not matter) and two hold unrelated material. Every other track is unrelated. The
+song's bass row against the reference is a hit; its classification is `common_pattern` with share 1 and sources the
+three pieces, each holding all the row's shared sequences.
 
 **Acceptance Scenarios**:
 
@@ -61,15 +64,19 @@ a hit and its classification is `common_pattern`, with those three pieces as sou
 
 ### User Story 2 - A near-copy is never hidden as common (Priority: P1)
 
-**Independent Test**: a distinctive 16-note motif (not in any background piece) copied from the reference, with its
-first 6 notes forming one sequence that two background pieces share. The row is labelled `near_copy`. Planted fault
-"common when any shared sequence is common": that rule labels this row common and the test rejects it.
+**Independent Test**: a distinctive 16-note motif copied from the reference; only its first 6-note sequence is held by
+two background pieces, and none of its other sequences by any piece, so the share is far under 0.8. The row is labelled
+`near_copy` and lists those two pieces as sources. Planted fault "common when any shared sequence is common": that rule
+labels this row common, and the test rejects it.
 
 **Acceptance Scenarios**:
 
 1. **Given** a hit row whose common share is under 0.8, **When** it is screened, **Then** its label is `near_copy`
    with its common share.
-2. **Given** a row that is not a hit, **When** it is screened with a background, **Then** its label is `no_hit`.
+2. **Given** a row that is not a hit, **When** it is screened with a background, **Then** its label is `no_hit` and its
+   sources list is empty.
+3. **Given** a hit row with exactly 5 distinct shared sequences, 4 of them common, **When** it is screened, **Then** its
+   share is 0.8 and its label is `common_pattern` (the boundary is inclusive).
 
 ### Edge Cases
 
@@ -88,17 +95,19 @@ first 6 notes forming one sequence that two background pieces share. The row is 
 - **FR-001**: With a declared background corpus, every match row MUST carry a classification: `label`
   (`common_pattern`, `near_copy` or `no_hit`), `common_share`, `sources` and `rule`.
 - **FR-002**: `common_share` MUST be the share of the row's distinct shared 6-note sequences (found both in the song
-  line and the reference line of the row) that are found in at least 2 background pieces, 0 when there are none; a hit row is `common_pattern` when the share is at least 0.8 and `near_copy` otherwise; a row
+  line and the reference line of the row) that are found in at least 2 background pieces, 0 when there are none. A piece holds a sequence when any of its
+  screened lines contains it (each piece counted once, as in MG-1242's document frequency); a hit row is `common_pattern` when the share is at least 0.8 and `near_copy` otherwise; a row
   that is not a hit (neither `hit` nor `run_hit`) is `no_hit`.
-- **FR-003**: `sources` MUST list the background pieces holding at least one of the row's shared sequences, each with
+- **FR-003**: For a hit row, `sources` MUST list the background pieces holding at least one of the row's shared sequences, each with
   its label and the number of shared sequences it holds, at most 8, by that number and then label order, with
-  `sources_dropped`.
-- **FR-004**: The classification MUST NOT change `hit`, `run_hit`, `max_overlap` or the outcome. A row labelled
+  `sources_dropped`; for a `no_hit` row `sources` is empty and `sources_dropped` 0.
+- **FR-004**: The classification MUST NOT change `hit`, `run_hit`, `max_overlap`, the outcome or the order of the rows. A row labelled
   `common_pattern` stays a hit.
 - **FR-005**: Without a background corpus, the report MUST be byte-identical to today's (the golden
   tests/fixtures/r6_screen/golden_screen.json unchanged).
-- **FR-006**: The rule text MUST say that the label describes how common the shared material is in the declared
-  background only, and is no legal or merit judgement.
+- **FR-006**: Every classification MUST carry this rule text: "common = held by at least 2 background pieces;
+  common_pattern when at least 0.8 of the shared sequences are common; describes the declared background only, never a
+  legal or merit judgement; hits are unchanged; the numbers 2 and 0.8 are not calibrated".
 - **FR-007**: The screen stays read-only, offline and deterministic. Tests use synthetic, project-written material only.
 
 ### Key Entities
@@ -116,5 +125,7 @@ first 6 notes forming one sequence that two background pieces share. The row is 
 
 - The background corpus is the one of MG-1242 (labels, provenance, at most 64 pieces); its document frequencies are
   reused.
-- Combined-mode spans (`spans.entries`) are not classified here: a proposed later split.
+- Combined-mode spans (`spans.entries`) are not classified here: a proposed later split. This label is a property of
+  a match row; the per-reference local summary of MG-3382 is a separate observable.
+- The numbers 2 and 0.8 are recorded defaults (research.md R1), not calibrated.
 - Out of scope: legal claims.

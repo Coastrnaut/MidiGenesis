@@ -43,3 +43,14 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-002 ("at least 0.8", inclusive; US2 scenario 3 at the boundary). CHK002: FR-002 (any screened line, each
+  piece once). CHK003: FR-006 and Assumptions say not calibrated; research R1.
+- CHK004: FR-002 gives one label per row. CHK005: FR-003, data-model.md, contract. CHK006: FR-003 (empty on no_hit).
+- CHK007: FR-004 (row order added), Edge Cases (final flags). CHK008: FR-005.
+- CHK009: FR-006 holds the rule text; the data model points to it.
+- CHK010: US1 Independent Test (bass pattern, chords, keys, background pieces). CHK011: US2 Independent Test.
+- CHK012: US2 scenarios 2 and 3. CHK013: Clarifications and Edge Cases. CHK014: Assumptions.
+- CHK015: AC table; Assumptions separate it from MG-3382. CHK016: FR-007.
