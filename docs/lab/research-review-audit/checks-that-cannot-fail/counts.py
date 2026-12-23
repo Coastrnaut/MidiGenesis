@@ -92,3 +92,17 @@ for song in steps["songs"]:
     calls = song["calls"]
     same["same bytes" if sha_of(calls["export_smf1"]) == sha_of(calls["export_smf2"]) else "different bytes"] += 1
 print("E64 first and second MIDI file:", dict(same))
+
+# E42: how many different values does each field ever take?
+rows = load("E42-r2/E-42/pairs.json")["pairs"]
+for field in ("tempo", "metre", "key", "length_bars", "section_count"):
+    values = {json.dumps(r["fields"][field][side]) for r in rows for side in ("original", "paraphrase")}
+    agree = sum(r["fields"][field]["verdict"] == "same" for r in rows)
+    print("E42", field, "different values:", len(values), "| same in", agree, "of", len(rows))
+targets = {json.dumps(r["fields"]["length_bars"]["target"]) for r in rows}
+print("E42 different lengths asked for in the briefs:", len(targets))
+
+# E41, engines: how many made-up cases stand behind each engine verdict?
+engines = json.loads(at_build("tests/r6/metamorphic/engines/verdicts.json"))["verdicts"]
+print("E41 engine verdicts:", {f"{v}, {n} cases": k for (v, n), k in
+                               collections.Counter((e["verdict"], e["applied"]) for e in engines).items()})

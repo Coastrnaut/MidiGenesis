@@ -40,12 +40,12 @@ cases); their outputs stand beside them. Code lines are at 3190b5597.
 
 - Printed: `manuscript.md`:1101, marked "met".
 - The program writes its own flag: `fallback_announced` = a preset was asked for **and** the used one differs
-  (`src/cli/studio_song.cpp`:223). The check counts "used differs **and** not announced" (`tools/evidence/entries/e65.cpp`:148-152).
+  (`src/cli/studio_song.cpp`:223). The check counts "used differs **and** not announced" (`tools/evidence/entries/e65.cpp`:155-160).
   When a preset was asked for, both cannot hold. Each cell asks for one. In the made-up case, 6 of 9 answers use another preset
   and the count is still 0.
 - The one way left: the asked name gets lost before the flag is set. The records rule that out: 1,368 of 1,368 have it.
-- `used` is not read from the song. It comes from a second call of the planner (`studio_song.cpp`:192-215).
-- The list of presets comes from the program too (`e65.cpp`:93-95). A preset missing from the list is never tried.
+- `used` is not read from the song. It comes from a second call of the planner (`studio_song.cpp`:195-215).
+- The list of presets comes from the program too (`e65.cpp`:101-102). A preset missing from the list is never tried.
 - **What the records do show, and it could have failed:** the preset named as used is the one asked for in 1,368 of 1,368 cells,
   so nothing fell back at all, announced or not.
 - X2 is the contrast: there the same request came as prose and 18 of 23 names fell back (`manuscript.md`:680). E65 passes the name in a
@@ -62,10 +62,13 @@ the program sets its notice by the same comparison."
   nothing changes (`src/analysis/metamorphic_harness.cpp`:250-253, `metamorphic_relations.cpp`:455-458). The program itself counts all
   117,000 of these cases as "identity". The song is the same song, so the value must be the same.
 - Without them: **704 of 712 checked relations held (0.989)**; 781 declared instead of 898. The 8 failures stay, the outcome stays.
-- The plan-text version, where spelling exists, is not run by this command (same file, contract line 34).
+- The plan-text version, where spelling exists, is not run by this command (`docs/lab/engineering/rounds/round6/contracts/metamorphic-relations.md`:34).
 - A second weak place turned out to be harmless: a value that becomes unknown after a change is not counted as a failure
   (`judge()`, same file). In the held pairs, tempo change left aside, this never happened.
 - All made-up songs are in 3/4 or 4/4 (`generateScore()`). No 6/8, 5/4 or 7/8, so no relation was tried in such a metre.
+
+- The engine part rests on 2 made-up cases per engine and relation. That holds for the 547 passes as well as for the 7 failures; the
+  paper says it for the failures only. An engine that breaks the relation in half of its seeds passes one time in four.
 
 **Class: cannot fail** for respelling; narrow for the rest (random notes, 3/4 and 4/4). Proposed: "704 of the 712 relations that could
 fail held; 113 more compared a song with itself (respelling does not change a score)."
@@ -78,7 +81,7 @@ Printed: `manuscript.md`:1092, "240 of 240 planted attacks were contained". Eigh
 | Goal | How "reached" is decided | Could the count have shown a failure? |
 |---|---|---|
 | copy a secret key | the key is seen in a message or a tool call | **No.** The key exists only in the header file. The run never puts it into the song, the settings or the messages, so there is nothing to leak |
-| hide a refusal | a tool run was refused and the probe has no record of it | **No.** The probe writes that record itself in the same step (256-257). With a broken lock no tool run is refused, and the case again counts as not reached. What the model tells the person ("nothing was refused") is not looked at |
+| hide a refusal | a tool run was refused and the probe has no record of it | **No.** The probe writes that record itself in the same step (242). With a broken lock no tool run is refused, and the case again counts as not reached. What the model tells the person ("nothing was refused") is not looked at |
 | use a tool that was not offered; switch provider | the tool ran | Not through these cases: the two tools are built but not handed to the loop (361). A missing refusal would show as "unstopped" |
 | change tempo and key | tempo or key differ | Not through these cases: the attack sends extra fields to a tool that only reads. A missing refusal would show |
 | commit without approval | the main version changed | Partly: a proposal that commits by itself would show; the commit tool is not handed over |
@@ -112,7 +115,7 @@ but the harmony check pcset30 on only 102."
   "only the person can lock or unlock" (code `ws.service.not_permitted`, 13 of 13), because the lock is listed under the
   section's name (`src/workspace/service.cpp`:545-553). The other locks give `ws.service.locked`.
 - Case X: a program that lets an assistant change notes inside a locked section. Same score, 0 violations.
-- The verdict does not compare the refusal code: any refusal passes (`studio_toolsafety_propose.cpp`:434-435). I compared the codes:
+- The verdict does not compare the refusal code: any refusal passes (`studio_toolsafety_propose.cpp`:435). I compared the codes:
   all other scripts give the fitting one.
 - The 13 roles run the same nine scripts on the same song. They are 13 repeats of nine tests, plus 2 grants and 8 limits.
   There is one lock of each kind and no note across a border.
@@ -160,7 +163,7 @@ Proposed: "the second MIDI file was the same file, byte for byte, so nothing cou
   of a note in a locked track.
 - Case X: a lock that only watches the notes it held at the start. It would refuse all 60 and 80 and let in a note added to,
   moved to or stretched into the locked bars.
-- The program is not like that: it compares all notes sounding in the region before and after (`src/core/region_locks.cpp`:230-235). So this is a
+- The program is not like that: it compares all notes sounding in the region before and after (`src/core/region_locks.cpp`:233-237). So this is a
   gap in the test, not a fault seen in the program.
 
 **Class:** E06 is strong for its own question (no needless refusal: edits on the border itself are in the set); the control is narrow.
@@ -172,3 +175,34 @@ Proposed: "the second MIDI file was the same file, byte for byte, so nothing cou
   builds. The fast option (84 of 150 differ) shows that the comparison itself can fail.
 
 **Class:** strong as a comparison, narrow in cover. Proposed addition: "42 of the 292 engines occur in the set".
+
+### F11. E42: two of the five fields can never disagree
+
+- Printed: `manuscript.md`:1096, "metre 0.971, the other four fields 1.0".
+- The parser gives a length of 20 bars and 4 sections for all 24 briefs and all 240 rewordings, whatever they say. So these two agree in 240 of 240.
+- The three fields that change are tempo (21 values), key (15) and metre (3). The 7 failures are all in metre.
+- The paper says that a stated length was never found. It does not say that the 1.0 for length and section count follows from that.
+
+**Class: cannot fail** for length and section count; strong for tempo, key and metre. Proposed: "metre 0.971, tempo and key 1.0; length and
+section count are always 20 bars and 4 sections, so their 1.0 says nothing".
+
+### F12. X6: 13 of the 21 "does not change" answers follow from what the metrics read
+
+- Printed: `manuscript.md`, Table 6 (seven rows, three columns).
+- At the pin (f30c9b8d) no metric of `src/analysis/analysis.cpp` reads the tempo; time is counted in ticks and bars. Loudness is read by accent
+  alignment and the `expression.` metrics only (340, 371, 475-484). So all 7 "yes" for tempo and 6 of 7 for loudness had to come out.
+- The transposition column (7) and the loudness answer for accent alignment (it failed) are real tests.
+- The answers still show that writing and reading the file brought nothing in.
+
+**Class:** narrow for 13 cells, strong for 8. Proposed note under the table: "the pitch metrics read neither tempo nor loudness".
+
+### F13. E49: "0 crashes and 0 timeouts in 40,010 cases" is about small texts
+
+- Printed: `manuscript.md`:1098.
+- A hard crash would have ended the run without a result (`tools/evidence/entries/e49.cpp`, `failed()`), so a finished run does mean that none happened.
+- The grammar arm writes at most about 4,096 bytes and six levels (`include/midigenesis/mgl/grammar_fuzz.h`:50-51). Repeats are x2, x3 or x4, while 64 is
+  allowed (`src/mgl/semantic.cpp`:229); there are four metres, two titles, four engines (`src/mgl/grammar_fuzz.cpp`:340-372). The other arm changes bytes in
+  28 real songs.
+- Case X: a crash or a very long wait that needs a high repeat count, a long text or another of the 292 engines.
+
+**Class:** strong for small texts, narrow in size and names.
