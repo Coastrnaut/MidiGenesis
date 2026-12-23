@@ -15,8 +15,8 @@
 
 **Independent test**: `mcp.mg4121_lint_validate.named`.
 
-- [ ] T003 [US1] Case `named` in tests/core_standalone/mgl_lint_validate_check.cpp: three plans built on one valid base (unknown engine `no_such_engine`, a track theme that names no theme, `KEY X_MAJOR`). For each, validate is not ok; lint is `ok: false`, `errors` >= 1, and every validate error has a lint finding with rule = its code, the same line and column, severity "error", and it appears once. Planted: `todaysLint` answers ok true for all three (else the case fails because the fault is not shown)
-- [ ] T004 [US1] In src/mcp/tools/mgl_tools.cpp `runLint`: replace the previewCompile + runEngineStage block with one `mgl::checkPlan(source)`; add each of its error diagnostics that no existing finding matches on rule, line and column, as a finding (rule = code, severity, line, column, path, message, hint, empty track/section/theme), after lint's own findings in the check's order; flags from `check.flags`; `ok` = lint ok and no added or engine error; `errors` counts them; the text output lists them as "error CODE: message". The findings stay within today's bound (`boundDiagnostics`, kMaxDiagnostics); the schema is unchanged. Update the comment at the old lines 186-187
+- [ ] T003 [US1] Case `named` in tests/core_standalone/mgl_lint_validate_check.cpp: three plans built on one valid base (unknown engine `no_such_engine`, a track theme that names no theme, `KEY D_LYDIAN_SHARP9`, an unknown scale). Each must parse (asserted). For each, validate is not ok; lint is `ok: false`, `errors` >= 1, and every validate error has a lint finding with rule = its code, the same line and column, severity "error", and it appears once. Planted: `todaysLint` answers ok true for all three (else the case fails because the fault is not shown)
+- [ ] T004 [US1] In src/mcp/tools/mgl_tools.cpp `runLint`: replace the previewCompile + runEngineStage block with one `mgl::checkPlan(source)` on the same `source` string; add each of its error diagnostics that no existing finding matches on rule, line and column, as a finding (rule = code, severity, line, column, path, message, hint, empty track/section/theme), after lint's own findings in the check's order; flags from `check.flags`; `ok` = lint ok and no added or engine error; `errors` counts them; the text output lists them as "error CODE: message". The findings stay within today's bound (`boundDiagnostics`, kMaxDiagnostics); the schema is unchanged. Update the comment at the old lines 186-187
 
 ## Phase 4: User Story 2 - every invalid fixture (P1)
 
@@ -28,7 +28,7 @@
 
 **Independent test**: `mcp.mg4121_lint_validate.valid`.
 
-- [ ] T006 [US3] Case `valid` in tests/core_standalone/mgl_lint_validate_check.cpp: for tests/fixtures/mgl/valid/*.json, tests/fixtures/mgl/text/*.mgl and the check's own valid base plan, validate is ok and the lint answer equals `todaysLint` field for field (ok, parseOk, errors, warnings, findings, rulesSkipped, flags; compared as compact JSON). Planted: the same answer with one extra finding added is reported as different
+- [ ] T006 [US3] Case `valid` in tests/core_standalone/mgl_lint_validate_check.cpp: for tests/fixtures/mgl/valid/*.json, tests/fixtures/mgl/text/*.mgl and the check's own valid base plan, validate is ok and the lint answer equals `todaysLint`; also one plan that fails only in the engine stage (a bass register under an octave, as in tests/mgl/engine_preconditions_check.cpp) answers as `todaysLint` does (ok, errors, findings) field for field (ok, parseOk, errors, warnings, findings, rulesSkipped, flags; compared as compact JSON). Planted: the same answer with one extra finding added is reported as different
 
 ## Phase 6: User Story 4 - the merge grant (P2)
 
@@ -40,7 +40,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T010 [P] docs/mcp/README.md: `mgl.lint` reports every error `mgl.validate` reports, with its code and line, and is not ok when there is one; docs for `midigenesis_ws_mcp` (where `--grant-merge` is described): the option may be given once
+- [ ] T010 [P] docs/mcp/README.md: `mgl.lint` reports every error `mgl.validate` reports, with its code and line, and is not ok when there is one; docs/architecture/README.md:612 (`--grant-merge BRANCH`): the option may be given once, and an archived branch is refused
 - [ ] T011 Re-read: no file on the fault brief's do-not-touch list is edited; no new diagnostic code; the lint schema text unchanged
 - [ ] T012 Build and run (shared build): `ctest -N -R "mg4121|cap_0255|mgl_lint|mcp_mgl|test_mcp_registry"` lists the tests, then run them; also the MCP tool catalogue hash check (tests/fixtures/mcp/interop/tools.catalog.txt), which should not change because the schema and description are unchanged (regenerate it only if the description is edited)
 
