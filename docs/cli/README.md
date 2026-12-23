@@ -3220,6 +3220,14 @@ major and the minor third, and the mode as major, minor, unresolved or undefined
 `--sections` does the same for each section and names its chords in the section's own key. The text calls the key an estimate and says that its accuracy
 is not measured; the declared key is a separate field. A wrong range is refused with `studio.usage.bars` (exit 2), which names the bars of the song.
 
+### A role task on a draft
+
+`studio role run ROLE --task TEXT --provider mock:FILE --project DIR --branch alt-1` lets the role's tools read the draft `alt-1`
+instead of main (default main). Every answer names `read`: the branch and the version the tools read, and with `--events` each tool
+line names the version its result came from (`read_from`). An unknown branch is refused with `studio.usage.role_branch` (exit 2)
+before anything is sent. Proposals are made against main, so a role that proposes changes says first, in `draft_note` and as a
+warning (also in a dry run), that it can stage nothing on a draft.
+
 ### Command index
 
 One row per studio command. The catalog entry has its parameters, output, exit codes and examples.
