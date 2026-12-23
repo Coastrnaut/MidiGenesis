@@ -117,6 +117,9 @@ struct StagedMerge {
     // conflicts a later merge did not ask again because that decision still holds ("<kind>:<identity>", sorted).
     std::map<std::string, std::string> keptHashes;
     std::vector<EarlierItem> decidedEarlier;        // MG-4263 FR-006: {item, "decided_earlier", the version decided on}
+    // MG-4263 (FR-008): an older program's record is read for this merge. Its history alone cannot show an answer, so a
+    // complete merge writes the answers to merge.decided too.
+    bool afterOlderMerge = false;
     bool clean() const { return conflicts.empty(); }
 };
 
@@ -127,6 +130,10 @@ std::string partialScopeText(const MergeScope& scope);
 // MG-4263 (FR-006, fault 6): adds the person's "keep current" answers (item key -> mergeValueFingerprint of the other
 // version's value) for `version` to the song's merge.decided memory; used by limited merges and limited promotions alike.
 void rememberDecided(Composition& song, const std::string& version, const std::map<std::string, std::string>& kept);
+// MG-4263 (FR-008): makes each item of `earlierPartial` a question of its own (reason "left_behind_earlier"), so the person can
+// leave it out again: "take incoming" takes it as before, "keep current" counts as decided. Whole tracks stay taken. The
+// conflict keys that were added.
+std::vector<std::string> askLeftBehind(StagedMerge& staged);
 std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope);
 
 // MG-4263 (FR-004, FR-013): changes of the other version by track and bars (1-based, from its own notes, or the current

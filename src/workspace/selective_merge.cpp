@@ -1455,6 +1455,22 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
         (void)m;
         return &h->second;
     };
+    // MG-4263 (FR-008): an item an older program's merge left behind and the person then left out again: decided, not taken.
+    const auto leaveDecided = [&](StagedMerge& m) {
+        if (!older) return;
+        const std::vector<std::string> taken = m.applied;
+        for (const std::string& key : taken) {
+            const auto h = holds.find(key);
+            if (h == holds.end() || h->second.first.empty() || !older->rest.count(inIncoming(m, key))) continue;
+            const auto theirs = itemValue(m.incoming, key), ours = itemValue(m.current, key);
+            if (!theirs || !ours || mergeValueFingerprint(*theirs) != h->second.first) continue;
+            const auto colon = key.find(':');
+            if (!applyMergeValue(m.proposed, *itemKindOf(std::string_view(key).substr(0, colon)), key.substr(colon + 1), *ours).ok()) continue;
+            std::erase(m.applied, key);
+            std::erase_if(m.earlierPartial, [&](const StagedMerge::EarlierItem& e) { return e.item == key; });
+        }
+    };
+    leaveDecided(out);
     const auto olderDecided = [&](const StagedMerge& m, const MergeConflict& cf) {
         if (!older) return false;
         auto d = older->decidedAs.find(inIncoming(m, itemKey(cf)));
@@ -1481,6 +1497,7 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
         whole.chords = whole.sections = true;
         whole.constraints = scope.constraints;
         auto all = mergeEnvelopes(base ? &base->envelope : nullptr, cur.envelope, inc.envelope, whole, known);
+        if (all.ok()) leaveDecided(all.value());
         if (all.ok())
             std::erase_if(all->conflicts, [&](const MergeConflict& cf) { return decidedBefore(all.value(), cf) || olderDecided(all.value(), cf); });
         const auto keysOf = [](const StagedMerge& m) {
@@ -1505,6 +1522,13 @@ Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph
             return a.part != b.part ? a.part < b.part : a.reason < b.reason;
         });
     }
+    // The draft was merged before and everything that merge left behind is decided: nothing is left. An item that is only named
+    // (left out, unclear) is no decision and keeps the report.
+    if (graph.isAncestor(i, c) && older && !out.partial() && out.applied.empty() && out.conflicts.empty() &&
+        std::all_of(out.unclear.begin(), out.unclear.end(), [&](const StagedMerge::EarlierItem& u) { return named(out.decidedEarlier, u.item); }) &&
+        std::none_of(out.leftOut.begin(), out.leftOut.end(), [&](const MergeLeftOut& l) { return older->rest.count(inIncoming(out, l.part)) > 0; }))
+        return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb.name + "'"};
+    out.afterOlderMerge = older.has_value();
     out.target = tb;
     out.baseRevision = base->revision.id;  // set: mergeEnvelopes refuses without a base
     out.currentRevision = c;
@@ -1625,6 +1649,26 @@ DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const Revis
     return out;
 }
 
+std::vector<std::string> askLeftBehind(StagedMerge& staged) {
+    std::vector<std::string> asked;
+    for (const StagedMerge::EarlierItem& e : staged.earlierPartial) {
+        const auto colon = e.item.find(':');
+        const auto kind = itemKindOf(std::string_view(e.item).substr(0, colon));
+        if (!kind || *kind == MergeItemKind::Track) continue;
+        if (std::find(staged.applied.begin(), staged.applied.end(), e.item) == staged.applied.end()) continue;
+        const std::string id = e.item.substr(colon + 1);
+        const auto common = itemValue(staged.base, e.item), ours = itemValue(staged.current, e.item), theirs = itemValue(staged.incoming, e.item);
+        if (!common || !ours || !theirs || !applyMergeValue(staged.proposed, *kind, id, *ours).ok()) continue;
+        MergeConflict question{*kind, id, "left_behind_earlier", *common, *ours, *theirs};
+        question.baseFits = false;  // take it or leave it
+        staged.conflicts.push_back(std::move(question));
+        std::erase(staged.applied, e.item);
+        asked.push_back(e.item);
+    }
+    sortConflicts(staged.conflicts);
+    return asked;
+}
+
 void rememberDecided(Composition& song, const std::string& version, const std::map<std::string, std::string>& kept) {
     if (kept.empty()) return;  // MG-4263 (FR-006): only version, item key and hash
     Json decided = Json::object();
@@ -1665,9 +1709,12 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         if (scope != "merge") what += "; " + scope;
         return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
     }
-    // MG-4263 (data model): a complete merge of the draft makes its decided answers part of the history; they are dropped.
+    // MG-4263 (data model): a complete merge of the draft makes its decided answers part of the history; they are dropped. Not
+    // so after an older program's limited merge: its record still says that something was left out, so the answers stay.
     RevisionEnvelope proposed = staged.proposed;
-    if (auto it = proposed.score.metadata.find(kMergeDecidedKey); it != proposed.score.metadata.end()) {
+    if (staged.afterOlderMerge) {
+        rememberDecided(proposed.score, staged.incomingRevision.str(), staged.keptHashes);
+    } else if (auto it = proposed.score.metadata.find(kMergeDecidedKey); it != proposed.score.metadata.end()) {
         auto decided = Json::parse(it->second);
         auto graph = person.service().graph();
         if (decided.ok() && decided->isObject() && graph.ok()) {

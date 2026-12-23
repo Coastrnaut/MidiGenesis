@@ -34,6 +34,7 @@ std::string reasonText(const std::string& r) {
     if (r == "locked") return "Locked on the target branch; unlock it there first to take the incoming change.";
     if (r == "plan_not_merged") return "Plans are never merged; the target keeps its plan.";
     if (r == "missing_track") return "Its track is not part of the merged result.";
+    if (r == "left_behind_earlier") return "An earlier merge left this behind; keep current leaves it out for good.";
     return r;
 }
 

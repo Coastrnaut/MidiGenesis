@@ -116,6 +116,10 @@ bool MergeDialog::prepare() {
         return false;
     }
     staged_ = std::move(staged);
+    const auto stale = ws::staleParts(*staged_);
+    // MG-4263 (FR-008): what an earlier merge left behind is taken unless the person leaves it out again, row by row.
+    const auto leftBehind = ws::askLeftBehind(*staged_);
+    const auto isLeftBehind = [&leftBehind](const ws::ConflictRow& row) { return std::find(leftBehind.begin(), leftBehind.end(), row.key) != leftBehind.end(); };
     rows_ = ws::conflictRows(*staged_);
     table_->setRowCount(static_cast<int>(rows_.size()));
     for (int r = 0; r < static_cast<int>(rows_.size()); ++r) {
@@ -129,6 +133,7 @@ bool MergeDialog::prepare() {
         choice->setAccessibleName(tr("Choice for %1").arg(q(row.title)));
         for (auto c : row.options)
             if (c != ws::ConflictChoice::Manual) choice->addItem(choiceText(c), static_cast<int>(c));
+        if (isLeftBehind(row)) choice->setCurrentIndex(std::max(0, choice->findData(static_cast<int>(ws::ConflictChoice::TakeIncoming))));
         table_->setCellWidget(r, 5, choice);
     }
     // MG-4159: a merge that would take nothing and asks nothing says so, and there is nothing to merge. As on the command line, a merge is nothing taken when it takes nothing and no row offers a choice (the plan
@@ -136,11 +141,12 @@ bool MergeDialog::prepare() {
     const bool nothingTaken = staged_->applied.empty() &&
                               std::none_of(rows_.begin(), rows_.end(), [](const ws::ConflictRow& row) { return row.options.size() > 1; });
     merge_->setEnabled(!nothingTaken);
+    const std::size_t taken = staged_->applied.size() + leftBehind.size(), questions = rows_.size() - leftBehind.size();
     status_->setText(nothingTaken ? tr("Nothing will be taken from %1.").arg(source_->currentText())
-                     : rows_.empty() ? tr("%1 change(s) will be taken; no conflicts.").arg(staged_->applied.size())
+                     : questions == 0 ? tr("%1 change(s) will be taken; no conflicts.").arg(taken)
                                    : tr("%1 change(s) will be taken; %2 conflict(s) need your choice (default: keep current).")
-                                         .arg(staged_->applied.size())
-                                         .arg(rows_.size()));
+                                         .arg(taken)
+                                         .arg(questions));
     if (!staged_->leftOut.empty()) {  // MG-3563: the song-wide parts of the other version that the merge does not bring
         QStringList parts;
         for (const auto& l : staged_->leftOut) parts << tr("%1 (%2)").arg(q(l.part), q(l.reason));
@@ -155,10 +161,10 @@ bool MergeDialog::prepare() {
         return items.join(QStringLiteral(", "));
     };
     if (!staged_->earlierPartial.empty())
-        status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now: %1.").arg(itemsOf(staged_->earlierPartial)));
+        status_->setText(status_->text() + tr(" Left behind by an earlier merge and taken now, unless you choose Keep current: %1.").arg(itemsOf(staged_->earlierPartial)));
     if (!staged_->unclear.empty())
         status_->setText(status_->text() + tr(" Unclear from an earlier merge, please choose: %1.").arg(itemsOf(staged_->unclear)));
-    if (const auto stale = ws::staleParts(*staged_); !stale.empty())  // MG-3050: a warning; the merge stays possible
+    if (!stale.empty())  // MG-3050: a warning; the merge stays possible
         status_->setText(status_->text() + tr(" Look at these parts again: %1.").arg(q(ws::describeStaleParts(stale))));
     return true;
 }

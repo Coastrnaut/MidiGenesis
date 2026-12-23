@@ -11,8 +11,11 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/orchestration/selective_acceptance.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/selective_merge.h"
@@ -378,6 +381,17 @@ int checkPromotionRemembers() {
     CHECK(meta.count(kMergeDecidedKey) == 1 && meta.at(kMergeDecidedKey).find(saved->revision.str()) != std::string::npos);
     auto again = stagePromotion(svc, "main", saved->revision.str(), saved->hash);
     CHECK(again.ok() && again->merge.clean() && named(again->merge.decidedEarlier, key));
+    // T016: accepting only some bars (MG-508) has no answer to write, a selection with a question is refused; the answer that
+    // was given stays in the song. [planted: a partial acceptance that drops merge.decided: the note is asked again]
+    const auto asked = mg::orch::previewSelection(svc, "main", saved->revision.str(), saved->hash, {{}, 1, 1, false, false});
+    CHECK(asked.ok() && !asked->safe());  // bar 1 holds only the decided note
+    const auto bar4 = mg::orch::previewSelection(svc, "main", saved->revision.str(), saved->hash, {{}, 4, 4, false, false});
+    CHECK(bar4.ok() && bar4->safe() && mg::orch::acceptSelection(main, bar4.value(), bar4->previewHash, "bar 4").ok());
+    CHECK(main.score().tracks[0].notes[6].pitch == 80 && main.score().tracks[0].notes[0].pitch == 71);
+    CHECK(main.score().metadata.count(kMergeDecidedKey) == 1 &&
+          main.score().metadata.at(kMergeDecidedKey).find(saved->revision.str()) != std::string::npos);
+    const auto later = stagePromotion(svc, "main", saved->revision.str(), saved->hash);
+    CHECK(later.ok() ? later->merge.clean() && later->merge.applied.empty() : later.error().code == "ws.merge.nothing");
     return 0;
 }
 
@@ -534,6 +548,124 @@ int checkUndoneMergeBringsAll() {
     return 0;
 }
 
+// MG-4263 (FR-008, T020): an item an older merge left behind is made a question; "keep current" is a decision that a complete
+// merge remembers. The draft then has nothing left; when the draft changes that note again, it is offered again.
+// [planted: a complete merge drops the answer: the note is taken by the next merge]
+int checkLeftAgainIsDecided() {
+    OldStyle f(false, false);
+    CHECK(f.built);
+    auto staged = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(staged.ok() && staged->clean());
+    CHECK(askLeftBehind(staged.value()) == std::vector<std::string>{f.restKey} && !staged->clean() && !has(staged->applied, f.restKey));
+    auto takenAnyway = resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::TakeIncoming, std::nullopt}});
+    CHECK(takenAnyway.ok() && takenAnyway->proposed.score.tracks[0].notes[6].pitch == 46 + 5);
+    auto kept = resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(kept.ok() && !kept->partial());
+    auto person = DocumentBridge::attach(*f.svc, "main").take();
+    CHECK(commitMerge(person, kept.value(), "leave it").ok());
+    CHECK(person.score().tracks[0].notes[6].pitch == 46);
+    auto again = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(!again.ok() && again.error().code == "ws.merge.nothing");
+    auto limited = stageMerge(*f.svc, "main", "idea", firstBar());
+    CHECK(!limited.ok() && limited.error().code == "ws.merge.nothing");  // no rest is named either
+    auto idea = DocumentBridge::attach(*f.svc, "idea").take();
+    mg::Composition d = idea.score();
+    d.tracks[0].notes[6].pitch = 77;
+    CHECK(idea.edit(d, "idea again").ok());
+    auto offered = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(offered.ok() && (has(offered->applied, f.restKey) || !offered->clean()));
+    return 0;
+}
+
+// MG-4263 (FR-010, T026): main's track is locked after the old merge. The rest is not taken; it is named with "keep current"
+// as the only answer; that is no decision, so after unlocking the next merge brings it.
+// [planted: the locked item remembered as decided: it never arrives]
+int checkLockedRest() {
+    OldStyle f(false, false);
+    CHECK(f.built);
+    auto main = DocumentBridge::attach(*f.svc).take();
+    mg::Composition c = main.score();
+    c.tracks[0].locked = true;
+    CHECK(main.edit(c, "lock").ok());
+    auto staged = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(staged.ok() && !has(staged->applied, f.restKey) && staged->conflicts.size() == 1);
+    CHECK(staged->conflicts[0].reason == "locked" && "note:" + staged->conflicts[0].identity == f.restKey);
+    CHECK(!resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::TakeIncoming, std::nullopt}}).ok());
+    auto kept = resolveConflicts(staged.value(), {ConflictResolution{f.restKey, ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(kept.ok() && kept->keptHashes.empty() && commitMerge(main, kept.value(), "locked: kept").ok());
+    c = main.score();
+    CHECK(c.tracks[0].notes[6].pitch == 46);
+    c.tracks[0].locked = false;
+    CHECK(main.edit(c, "unlock").ok());
+    auto whole = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(whole.ok() && whole->clean() && has(whole->applied, f.restKey));
+    return 0;
+}
+
+// MG-4263 (FR-011, T029): a limited merge is stored as any version: one parent, the schema and the envelope as before, and
+// its memory is plain song metadata that a program without MG-4263 keeps unread. The store files did not change (T029's note).
+int checkPlainRecord() {
+    Taken f;
+    static_assert(kSchemaVersion == 11, "MG-4263 adds no migration; a later one updates this line");
+    CHECK(f.built && std::string(kEnvelopeSchema) == "mg.revision.envelope/1");
+    const auto head = f.svc->snapshot("main");
+    CHECK(head.ok() && head->revision.parents.size() == 1 && head->revision.scope.rfind("partial-merge ", 0) == 0);
+    CHECK(envelopeHash(head->envelope) == head->revision.envelopeHash);  // stored and read back by the code every version uses
+    CHECK(head->envelope.score.metadata.count("merge.numbers") == 1);
+    return 0;
+}
+
+// MG-4263 (SC-002, T042): an old program's track merge, a new program's bars merge, then a newer draft: every change arrives
+// once. [planted: only one kind of record read: the Lead note or the Bass note of bar 7 is missing, or a change comes twice]
+int checkMixedChain() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "mixed").take();
+    auto main = DocumentBridge::attach(svc).take();
+    mg::Composition two = song();
+    mg::Track lead = two.tracks[0];
+    lead.id = two.allocateId();
+    lead.name = "Lead";
+    lead.channel = 1;
+    for (auto& n : lead.notes) {
+        n.id = two.allocateId();
+        n.pitch += 20;
+    }
+    two.tracks.push_back(lead);
+    CHECK(main.edit(two, "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    mg::Composition d = idea.score();
+    d.tracks[0].notes[0].pitch = 30;  // Bass: the old track merge
+    d.tracks[1].notes[0].pitch = 90;  // Lead, first note: the new bars merge
+    d.tracks[1].notes[6].pitch = 96;  // Lead, later: the last merge
+    CHECK(idea.edit(d, "N1").ok());
+    MergeScope bass;
+    bass.tracks = {d.tracks[0].id};
+    CHECK(oldMerge(svc, bass, "old program: Bass"));
+    main = DocumentBridge::attach(svc).take();
+    auto bars = stageMerge(svc, "main", "idea", firstBar());
+    CHECK(bars.ok() && bars->clean() && bars->partial() && bars->applied == std::vector<std::string>{"note:" + std::to_string(d.tracks[1].notes[0].id)});
+    CHECK(commitMerge(main, bars.value(), "new program: bar 1").ok());
+    d = idea.score();
+    d.tracks[0].notes[6].pitch = 36;  // Bass again, a newer draft
+    mg::Note fresh = d.tracks[1].notes[7];
+    fresh.id = d.allocateId();
+    fresh.start += 480;
+    fresh.pitch = 99;
+    d.tracks[1].notes.push_back(fresh);
+    CHECK(idea.edit(d, "N2").ok());
+    auto whole = stageMerge(svc, "main", "idea", MergeScope{});
+    CHECK(whole.ok() && whole->clean());
+    CHECK(whole->applied.size() == 3);  // the Lead note, the Bass note, the new note
+    CHECK(commitMerge(main, whole.value(), "all").ok());
+    const mg::Composition end = main.score();
+    CHECK(end.tracks[0].notes[0].pitch == 30 && end.tracks[0].notes[6].pitch == 36 && end.tracks[0].notes.size() == 8);
+    CHECK(end.tracks[1].notes[0].pitch == 90 && end.tracks[1].notes[6].pitch == 96 && end.tracks[1].notes.size() == 9);
+    auto none = stageMerge(svc, "main", "idea", MergeScope{});
+    CHECK(!none.ok() && none.error().code == "ws.merge.nothing");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4263_merge_rest_core_check) {
@@ -551,6 +683,10 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkMainIntoDraftKeepsRest();
     fails += checkLaterBranchNotAsked();
     fails += checkUndoneMergeBringsAll();
+    fails += checkLeftAgainIsDecided();
+    fails += checkLockedRest();
+    fails += checkPlainRecord();
+    fails += checkMixedChain();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;
