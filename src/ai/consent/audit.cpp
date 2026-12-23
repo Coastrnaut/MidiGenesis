@@ -119,9 +119,23 @@ std::string requestSchemaHash(const StructuredRequest& r) {
     return sha256Hex(Json(JsonObject{{"output_schema", r.outputSchema ? *r.outputSchema : Json()}, {"tools", Json(tools)}}).dump());
 }
 
-std::string requestHash(const StructuredRequest& r) {
+std::string requestHash(const StructuredRequest& r) { return requestHash(r, 1); }
+
+std::string requestHash(const StructuredRequest& r, int version) {
     JsonArray turns;
-    for (const auto& t : r.turns) turns.push_back(Json(JsonObject{{"role", Json(t.role)}, {"text", Json(t.text)}}));
+    for (const auto& t : r.turns) {
+        JsonObject turn{{"role", Json(t.role)}, {"text", Json(t.text)}};
+        if (version >= 2) {  // MG-4170: tool calls and results, only for turns that have them (content blocks never)
+            if (!t.toolCalls.empty()) turn["tool_calls"] = toolCallsJson(t.toolCalls);
+            if (!t.toolResults.empty()) {
+                JsonArray results;
+                for (const auto& x : t.toolResults)
+                    results.push_back(Json(JsonObject{{"content", Json(x.content)}, {"error", Json(x.isError)}, {"for", Json(x.toolUseId)}}));
+                turn["tool_results"] = Json(std::move(results));
+            }
+        }
+        turns.push_back(Json(std::move(turn)));
+    }
     JsonObject o{{"max_tokens", Json(r.maxTokens)}, {"model", Json(r.model)}, {"schema_hash", Json(requestSchemaHash(r))},
                  {"system", Json(r.system)}, {"turns", Json(turns)}};
     if (!r.reasoning.empty()) o["reasoning"] = Json(r.reasoning);  // MG-625: only when set, so earlier hashes stay
@@ -149,6 +163,8 @@ Json auditToJson(const SessionAudit& a) {
                      {"model", Json(r.model)},
                      {"schema_hash", Json(r.schemaHash)},
                      {"request_hash", Json(r.requestHash)},
+                     {"request_hash_version", Json(r.requestHashVersion)},  // MG-4170
+                     {"request_hash_v1", Json(r.requestHashV1)},            // MG-4170 FR-008
                      {"response_hash", Json(r.responseHash)},
                      {"tools", Json(tools)},
                      {"stop_reason", Json(r.stopReason)},
@@ -257,6 +273,14 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         }
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
+        r.requestHashVersion = 1;  // MG-4170: audits written before the field fingerprinted role and text only
+        if (v.contains("request_hash_version")) {
+            const Json& hv = v["request_hash_version"];
+            if (!hv.isInt() || (hv.asInt() != 1 && hv.asInt() != 2))
+                return R::fail("audit.format", "audit record " + std::to_string(r.seq) + " has an unknown request_hash_version");
+            r.requestHashVersion = static_cast<int>(hv.asInt());
+        }
+        r.requestHashV1 = v["request_hash_v1"].asString();  // empty when absent
         r.responseHash = v["response_hash"].asString();
         if (v["tools"].isArray())
             for (const auto& t : v["tools"].asArray()) r.tools.push_back(t.asString());
@@ -390,7 +414,9 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);
-    rec.requestHash = requestHash(req);
+    rec.requestHashVersion = kRequestHashVersion;  // MG-4170: tool calls and results are part of the fingerprint
+    rec.requestHash = requestHash(req, rec.requestHashVersion);
+    rec.requestHashV1 = requestHash(req, 1);  // FR-008: lets a diverged replay name the cause
     for (const auto& t : req.tools) rec.tools.push_back(t.name);
     rec.stopReason = stopReasonName(r.stopReason);
     rec.stopReasonRaw = boundedRedacted(r.stopReasonRaw, kRecordIdBytes);  // MG-1080 T010: provider text, bounded
@@ -451,8 +477,16 @@ StructuredResponse ReplayProvider::send(const StructuredRequest& req) {
         return fail("replay.exhausted", "the session asked for more answers than were recorded (" + std::to_string(audit_.records.size()) + ")");
     const auto& rec = audit_.records[static_cast<std::size_t>(next_)];
     if (!rec.transcript) return fail("replay.no_transcript", "record " + std::to_string(rec.seq) + " has no transcript");
-    if (requestHash(req) != rec.requestHash)
-        return fail("replay.diverged", "the request differs from record " + std::to_string(rec.seq) + " (request hash mismatch); replay stopped");
+    if (requestHash(req, rec.requestHashVersion) != rec.requestHash) {  // MG-4170: compared in the record's own version
+        const std::string seq = std::to_string(rec.seq);
+        const std::string version = std::to_string(rec.requestHashVersion);
+        // FR-008: with the version-1 values equal, only a tool call or tool result differs.
+        if (rec.requestHashVersion >= 2 && !rec.requestHashV1.empty() && requestHash(req, 1) == rec.requestHashV1)
+            return fail("replay.diverged", "the request differs from record " + seq + " only in a tool call or tool result (request hash mismatch, fingerprint version " +
+                                               version + "; prompt and text match); a tool that returns a new id or revision on each run causes this; replay stopped");
+        return fail("replay.diverged", "the request differs from record " + seq + " in its prompt, text, model or offered tools (request hash mismatch, fingerprint version " +
+                                           version + "); replay stopped");
+    }
     ++next_;
     const auto& t = *rec.transcript;
     altered_ = altered_ || t.redactionAltered;

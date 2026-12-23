@@ -39,7 +39,7 @@ inline constexpr std::size_t kMaxAuditRecords = 1000;
 // ("Recorded fields") lists the same fields; `mg_repo_check audit-fields` (CTest docs.audit_fields) keeps the
 // lists equal, and core.provider_ops checks that auditToJson writes exactly these fields.
 inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",      "provider_kind",   "mock",           "model",
-                                                     "schema_hash",  "request_hash",  "response_hash",   "tools",          "stop_reason",
+                                                     "schema_hash",  "request_hash",  "request_hash_version", "request_hash_v1", "response_hash",   "tools",          "stop_reason",
                                                      "stop_reason_raw", "latency_ms", "failure_code",    "failure_kind",   "failure_status",
                                                      "request_id",   "usage",         "selection",       "pinned_model",   "pin_held",
                                                      "capability_probe", "provider_class", "runtime",     "weight_format",  "quantisation",
@@ -79,6 +79,14 @@ std::string redactTelemetryValue(const std::string& value);
 // SHA-256 (lowercase hex) over canonical JSON (sorted keys), see specs/180-mg-180-session-audit-and-replay/research.md R2.
 std::string requestSchemaHash(const StructuredRequest& r);  // {"output_schema", "tools":[{"input_schema","name"}]}
 std::string requestHash(const StructuredRequest& r);        // {"max_tokens","model","schema_hash","system","turns"}
+// MG-4170: request fingerprint versions. Version 1 (requestHash(r) above, unchanged) covers each turn's role and text
+// only; it stays the identifier of provider-run manifests, album bible records, the batch fingerprint and the
+// workspace's provider audit rows. Version 2 also covers, for each turn that has them, the tool calls
+// ({"id","input","name"}) and the tool results ({"content","error","for"}) under "tool_calls" / "tool_results"; a
+// turn without them is written as in version 1, so a request without tools has the same value in both versions.
+// Content blocks (MG-1214) are never part of either version. The session audit records and replays version 2.
+inline constexpr int kRequestHashVersion = 2;
+std::string requestHash(const StructuredRequest& r, int version);  // version 1 or 2
 std::string responseHash(const StructuredResponse& r);      // {"stop_reason","text","tool_calls":[{"id","input","name"}]}
 
 struct AuditTranscript {
@@ -112,6 +120,13 @@ struct AuditRecord {
     std::string effortAccepted;
     std::string schemaHash;
     std::string requestHash;
+    // MG-4170: the fingerprint version requestHash was made with. Valid values: 1, 2. JSON "request_hash_version",
+    // always written; audits written before it have none and read as 1. A replay compares in this version.
+    int requestHashVersion = kRequestHashVersion;
+    // MG-4170 FR-008: the version-1 fingerprint of the same request, kept beside a version-2 value so a diverged
+    // replay can say whether only a tool call or tool result differs. JSON "request_hash_v1", always written; empty
+    // in audits written before it.
+    std::string requestHashV1;
     std::string responseHash;  // empty for failures
     std::vector<std::string> tools;
     std::string stopReason;     // normalized stop reason name
