@@ -930,6 +930,7 @@ cli.listening_loop_rank_synthetic	same test, same sources, runs in test-release	
 cli.listening_loop_usage	same test, same sources, runs in test-release	yes
 cli.locks_before_saving_commands	same test, same sources, runs in test-release	yes
 cli.locks_before_saving_function	same test, same sources, runs in test-release	yes
+cli.locks_before_saving_writers	same test, same sources, runs in test-release	yes
 cli.memory	same test, same sources, runs in test-release	yes
 cli.metrics_batch	same test, same sources, runs in test-release	yes
 cli.mg2341_mgl_diff	same test, same sources, runs in test-release	yes

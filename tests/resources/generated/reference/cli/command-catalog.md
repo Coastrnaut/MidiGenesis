@@ -10239,6 +10239,19 @@ Output schema (`result`):
     "created_at": {
       "type": "string"
     },
+    "draft": {
+      "description": "MG-4147: only for an approval naming its draft: revision, hash",
+      "type": "object"
+    },
+    "draft_model": {
+      "type": "string"
+    },
+    "draft_role": {
+      "type": "string"
+    },
+    "edited": {
+      "type": "boolean"
+    },
     "notes": {
       "type": "integer"
     },
@@ -10355,6 +10368,18 @@ Output schema (`result`):
           },
           "branch": {
             "type": "string"
+          },
+          "draft": {
+            "type": "object"
+          },
+          "draft_model": {
+            "type": "string"
+          },
+          "draft_role": {
+            "type": "string"
+          },
+          "edited": {
+            "type": "boolean"
           },
           "id": {
             "type": "string"

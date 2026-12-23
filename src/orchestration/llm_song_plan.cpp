@@ -1026,10 +1026,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::run(ai::ModelProvider& provider, cons
     return fail("orch.llmplan.state", "the plan attempt did not finish within its repair budget");
 }
 
-Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement) {
-    if (!announcement.shown || trimmed(announcement.reason).empty())
-        return fail("orch.llmplan.fallback_not_shown", "the offline plan is made only after the fallback was announced to the person");
-    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
+Result<LlmPlanCheck> builtInPlan(const PlanDraft& base) {
     CompositionBrief full;
     full.text = base.brief.prompt;
     full.tempo = static_cast<double>(base.brief.tempoBpm);
@@ -1055,6 +1052,16 @@ Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, st
     auto check = checkLlmPlanReply(*text.text, base);
     if (!check.ok)
         return fail("orch.llmplan.offline", "the built-in plan did not validate: " + (check.reasons.empty() ? std::string("unknown") : check.reasons.front().code));
+    return check;
+}
+
+Result<LlmPlanOutcome> SongSessionPlanner::planOffline(const PlanDraft& base, std::string briefHash, const FallbackAnnouncement& announcement) {
+    if (!announcement.shown || trimmed(announcement.reason).empty())
+        return fail("orch.llmplan.fallback_not_shown", "the offline plan is made only after the fallback was announced to the person");
+    if (song_->readOnly()) return fail("ws.service.read_only", "the workspace is open read-only; nothing was stored");
+    auto made = builtInPlan(base);
+    if (!made.ok()) return made.error();
+    LlmPlanCheck check = std::move(made).take();
     LlmPlanOutcome out;
     out.status = LlmPlanStatus::OfflineFallback;
     out.draft = std::move(check.draft);

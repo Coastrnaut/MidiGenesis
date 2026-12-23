@@ -1,0 +1,72 @@
+# Tasks: Running studio work follows Offline (MG-4227)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/offline-stops-running-work.md, quickstart.md
+**Tests**: requested (red first, then the fix); boxes for runs stay open until the run happened.
+
+## Phase 1: Setup
+
+- [x] T001 Confirm the layer-1 base: `fix/mg-4105-running-work-offline` holds MG-4104's fix 22930a03d1 (`git log` in the slot)
+
+## Phase 2: User Story 1 - Offline ends a run with a handed-in provider (P1) 🎯 MVP
+
+**Independent test**: a holding mock handed to the window's composer session as the song flow does; Offline in the Models panel.
+
+- [x] T002 [US1] Red test `offlineEndsHandedInRun` in tests/gui/test_running_work_follows_offline.cpp: start through
+  `ComposerSessionService::startFromPlanText(plan, params, mock)` with `useProvider`, choose Offline, expect the run to end within
+  10 s, no further request, proposals kept, status "Offline stopped the run; the results that arrived are kept."
+- [x] T003 [US1] Tests `equalSettingsKeepHandedInRun` and `otherChangeEndsHandedInRun` (an allowlist host removed: "The network
+  settings changed while the run was going.") in tests/gui/test_running_work_follows_offline.cpp
+- [x] T004 [US1] Note the network key on the handed-in branch of `ComposerSessionService::chooseProvider` in
+  src/gui/composer_session.cpp (committed); the planted switches `MG_PLANT_4227_OVERRIDE_OPEN` and `MG_PLANT_4227_BEFORE_FIX`
+  exist only in the slot's uncommitted planted patch
+- [x] T005 [US1] Add `setOfflineSource` to src/gui/composer_session.h (service and panel) and the Offline wording in
+  `networkSettingsChanged()` in src/gui/composer_session.cpp; wire it in src/gui/mainwindow.cpp from the Models panel's stored mode
+
+## Phase 3: User Story 3 - Offline stops a studio factory run before its next send (P1)
+
+**Independent test**: the Factory tab's route made online through the studio, then Offline, then a send; the stand-in counted.
+
+- [x] T006 [US3] Red test `factoryRouteSendRefusedOffline` in tests/gui/test_offline_stops_claude_code.cpp: resolve the Ask
+  view's route online (FactoryAskView::envFor), choose Offline, send one planned request through the route's sender, expect
+  net.offline and no line in the FAKE_CLAUDE_COUNT file
+- [x] T007 [US3] Add `std::function<bool()> offline` to `FactoryCliRouteFacts` in include/midigenesis/qt/factory_cli_route.h and
+  refuse `net.offline` (policy refused) at the start of `CliSender::send` in src/qt/factory_cli_route.cpp
+- [x] T008 [US3] Pass the studio route's `offlineCheck()` in both studio resolvers: src/gui/studio_shell.cpp (Run page) and
+  src/gui/factory_ask_view.cpp (Ask view); src/cli_ws/factory_host.cpp unchanged
+
+## Phase 4: User Story 2 - Every studio provider asks the current settings (P1, branch `fix/mg-4227-live-network`)
+
+**Independent test**: a chain built online, Offline written to the settings file with no signal, the next send refused, 0 calls.
+
+- [ ] T009 [US2] Cut `fix/mg-4227-live-network` from `feat/r7-g010-privacy` and bring in this spec folder
+- [ ] T010 [US2] Red test `heldChainRefusedAfterOffline` (and `heldChainSendsWhenUnchanged`) in the new file
+  tests/gui/test_studio_chain_live_network.cpp (that branch has no test_verb_api_route_follows_limits.cpp)
+- [ ] T011 [US2] Set `ProviderChainOptions::liveNetwork` from the stored settings at every studio chain build: src/gui/ai_connection.cpp
+  (route), src/gui/mainwindow.cpp (composer supplier, composeWithProvider, composeWithLocalLlm), src/gui/panels.cpp
+  (testConnection), src/gui/provider_studio.cpp (the check)
+
+## Phase 5: Runs (after the build; open until run)
+
+- [ ] T012 Build mg_studio_tests and mg_core_tests in slot-2b through the build token (-j 5, targets only)
+- [ ] T013 Red run: the new US1 and US3 cases fail with the fix undone (planted `MG_PLANT_4227_BEFORE_FIX`); log kept
+- [ ] T014 Green run of `^(test_running_work_follows_offline|test_offline_stops_claude_code|test_verb_api_route_follows_limits)$`
+- [ ] T015 Planted run: `MG_PLANT_4227_OVERRIDE_OPEN=1` makes `offlineEndsHandedInRun` fail (SC-006)
+- [ ] T016 Layer 2 build and run on its branch once MG-2335 is merged
+
+## Phase 6: Polish
+
+- [ ] T017 Converge table (each FR and SC with the file and line or the test, or the gap) in the converge step
+
+## Dependencies
+
+- T002-T005 and T006-T008 touch disjoint files and are independent of each other; T009-T011 wait for MG-2335.
+- Runs T012-T015 need T002-T008; T016 needs T009-T011.
+
+## Parallel example
+
+- T002/T003 (tests/gui/test_running_work_follows_offline.cpp) beside T006 (tests/gui/test_offline_stops_claude_code.cpp).
+
+## Implementation strategy
+
+MVP is User Story 1 (the song flow's run). User Story 3 lands in the same commit series; User Story 2 follows on its own branch.
+MG-4227 is recorded only when both layers are gated.

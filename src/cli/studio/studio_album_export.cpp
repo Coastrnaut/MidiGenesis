@@ -41,6 +41,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/workspace/ai_provenance.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
@@ -277,7 +278,7 @@ Result<Json> cmdExport(Invocation& inv) {
     versionOf["id"] = snap->revision.id.str();
     versionOf["token"] = snap->token.str();
     // PG-01: a song with no model-written version is never marked (the result says why).
-    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
+    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value(), orch::approvalAuthorLookup(inv.service)) : std::nullopt;
     if (aiMark) aiMark->licence = licence;  // MG-2120: the mark names the licence when both are written
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);

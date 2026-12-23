@@ -311,6 +311,7 @@ public:
     // the named relative file (empty = off).
     int exportAttempts() const { return exportAttempts_; }
     void setNextExportFailAfterFile(const QString& relative) { nextExportFail_ = relative.toStdString(); }
+    Status newSongCommand();  // RP-178 F7-03: File > New; new.cancelled when the person kept the song
     Status openLibraryEntry(const QString& path);  // .mgproj project or an exported bundle's composition.json
 
     // Generation actions (job-backed)
@@ -372,9 +373,15 @@ public:
                         PadBassRepairs repairs = {});
     // MG-1544: what the pad and bass guard repaired in the last composed song, one line each.
     QStringList padBassRepairs() const { return padBassRepairs_; }
+    // MG-3935: the last composed song that the song folder refused or could not store. It is kept in memory until it is used,
+    // another song is composed or the window closes. Using it composes nothing and sends nothing. Error: compose.none_kept.
+    Status useComposedSong();
+    std::optional<int> keptSongJob() const { return keptSong_ ? std::optional<int>(keptSong_->job) : std::nullopt; }
+    QString keptSongReason() const { return keptReason_; }  // why it is not in place, for the Compose page
 
 signals:
     void providerJobsChanged();  // MG-397: a provider-backed job was started or finished
+    void keptSongChanged();      // MG-3935
 
 protected:
     void closeEvent(QCloseEvent* e) override;
@@ -483,10 +490,24 @@ private:
     std::function<int()> closeDecider_;
     std::function<int()> newSongDecider_;  // MG-1672
     std::function<QString()> recoveryFolderChooser_;  // RP-178 F2-01
+    bool closing_ = false;                             // MG-3934: the close sequence is storing what waits
     QString closeFailureReason_;                       // RP-178 F2-01: why the last save on close failed
     QString closeRecoveryCopy_;                        // RP-178 F2-01: recovery copy written during this close, if any
     int askCloseAfterFailedSave();
-    void newSongCommand();                             // RP-178 F7-03
+    // MG-3935: every command that puts another song in place goes through here, so none reports success too early.
+    // When the song is not replaced, the status bar says why, and the caller gets the reason.
+    Status replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report = {});
+    static QString notReplacedText(const Error& why);
+    struct ComposedSong {
+        int job = 0;
+        QString name;  // of the job
+        Composition song;
+        QStringList fallbacks, repairs;  // lines of the text of success
+        QString planFallback;            // MG-4051: that the AI plan failed and the song was made offline, or empty
+    };
+    Status placeComposedSong(ComposedSong made);
+    std::optional<ComposedSong> keptSong_;
+    QString keptReason_;
     std::function<QString()> savePathProvider_;  // MG-539
     std::function<QString()> exportFolderProvider_;  // MG-1074
     std::function<QString()> importPathProvider_;  // MG-1075

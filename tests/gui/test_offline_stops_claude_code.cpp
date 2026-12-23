@@ -14,6 +14,8 @@
 //                          usage reading, refuses net.offline before reading the usage; every start of the stand-in is
 //                          counted (usage reads included) and is 0; readUsage() itself and Find Claude Code in the settings
 //                          panel refuse too
+//   factoryRouteSendRefusedOffline  MG-4227 US3: a factory route the studio made while online (the Ask view's resolver) is
+//                          refused net.offline at its next send after Offline is chosen; the stand-in never starts
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QSettings>
@@ -306,6 +308,43 @@ private slots:
         QVERIFY(route->program());  // the program found before is kept: nothing was looked up
         QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started after Offline was chosen");
         QCOMPARE(route->programStarts(), 0);
+    }
+    void factoryRouteSendRefusedOffline() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString starts = d.filePath("starts.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();
+        route->setProgram(prog);
+        // The Factory tab's route, made while networking is on (a run that has started).
+        auto env = FactoryAskView::envFor(&w);
+        QVERIFY(env && env->resolve);
+        ai::factory::Arm arm;
+        arm.route = "cli";
+        arm.model = "claude-opus-5-5";
+        arm.cliVersion = route->program()->cliVersion;
+        arm.wallLimitS = 60;
+        const QString run = d.filePath("run");
+        auto made = env->resolve(arm, std::filesystem::path(run.toStdString()));
+        QVERIFY2(made.ok(), made.ok() ? "" : made.error().code.c_str());
+        auto sender = made.value()->makeSender();
+        QVERIFY(sender);
+        // The person chooses Offline; the run's next send.
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        ai::StructuredRequest req;
+        req.model = arm.model;
+        req.system = "factory system text";
+        req.turns = {{"user", "make the chorus brighter", {}, {}}};
+        const auto attempt = std::filesystem::path(d.filePath("attempt").toStdString());
+        std::filesystem::create_directories(attempt);
+        const auto out = sender->send(req, attempt);
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("net.offline"));
+        QVERIFY(!out.reachedModel.value_or(false));
+        QVERIFY2(!QFileInfo::exists(starts), "Claude Code was started by a factory send after Offline was chosen");
     }
 };
 

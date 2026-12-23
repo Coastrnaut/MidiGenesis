@@ -47,6 +47,8 @@ std::string fingerprint(const Composition& c);
 
 // Canonical JSON (and its SHA-256 in lockDigest) of all locked material: locked tracks (whole track), locked notes of
 // unlocked tracks, locked chord events, locked sections and the stored plan's harmony lock ranges with their chords.
+// MG-3933: with region locks also `regions` (their summary keys), and with locked sections or region locks `bars`: what these
+// protect of the notes, controllers and chords in their range. A song without them keeps the text it had before.
 std::string lockSnapshot(const Composition& c);
 std::string lockDigest(const Composition& c);
 

@@ -26,6 +26,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/qt/transport.h"
 #include "midigenesis/orchestration/candidate_rejection.h"
+#include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -246,6 +247,13 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
         return false;
     }
     const Composition next = *r.composition;
+    // MG-3933: a plan that would change locked bars is refused here, with the lock named, before anything changes
+    if (const auto kept = orch::checkLocksBeforeSaving(doc_->comp(), next, orch::ControllerSource::PlanOnly); !kept.ok()) {
+        lines << qs(kept.error().code + ": " + kept.error().message);
+        diagnostics_->setPlainText(lines.join('\n'));
+        refuse("workbench.bad_plan", qs(kept.error().message));
+        return false;
+    }
     QString err;
     if (doc_->attached()) {  // MG-328: an explicit compile version with the plan attached in the workspace
         if (!doc_->commitPlan(text, seed, base, tr("Load MGL plan"), &err)) {

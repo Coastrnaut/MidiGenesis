@@ -666,7 +666,7 @@ facts of one version (--revision ID, default the head of --branch): hashes, oper
 
 - Side effect: read
 - Needs: base revision optional
-- Answer fields: `album`, `author`, `author_type`, `branch`, `branch_name`, `content_hash`, `created_at`, `notes`, `operation`, `parents`, `plan_audit_id`, `plan_model`, `provider`, `reason`, `restore_target`, `revision`, `role`, `score_hash`, `sequence`, `token`, `tracks`
+- Answer fields: `album`, `author`, `author_type`, `branch`, `branch_name`, `content_hash`, `created_at`, `draft`, `draft_model`, `draft_role`, `edited`, `notes`, `operation`, `parents`, `plan_audit_id`, `plan_model`, `provider`, `reason`, `restore_target`, `revision`, `role`, `score_hash`, `sequence`, `token`, `tracks`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused
 
 ### studio history list

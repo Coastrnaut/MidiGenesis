@@ -51,8 +51,9 @@ public:
         std::function<std::optional<mg::ai::UsageReading>(const std::string& rawStream)> usageFromReply;
         std::function<std::int64_t()> clock;  // seconds since the epoch; default: the system clock
         QString author;                       // who releases (default: the OS user name)
-        // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason.
-        std::function<QString(const QString& title, const std::string& chart, chart::Dialect dialect)> openSong;
+        // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason. MG-4146: `arm` is the arm
+        // the run was planned and made with, not the one chosen when Open is clicked.
+        std::function<QString(const QString& title, const std::string& chart, chart::Dialect dialect, const mg::ai::factory::Arm& arm)> openSong;
     };
 
     FactoryAskView(Env env, QWidget* parent = nullptr);

@@ -7,12 +7,14 @@
 // brief comparison beside Apply, the person's Apply (orch::sentence::applyKept) and Cancel (nothing on main). With no AI
 // backend, Write uses the local engines from the brief, says so and sends nothing; the result is labelled offline. The
 // panel never switches backend or route by itself.
+#include <QStringList>
 #include <QWidget>
 
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/brief.h"
@@ -94,6 +96,9 @@ public:
     // box with the four choices, Cancel the default and the Escape answer.
     void setPersonalChoice(std::function<ai::personal::Choice(const QString& question)> choice) { personalChoice_ = std::move(choice); }
 
+    // MG-4046: opens a folder for the person; false when it cannot. Unset: the file manager of the system.
+    void setFolderOpener(std::function<bool(const QString& folder)> open) { openFolder_ = std::move(open); }
+
     bool localBrief();      // Brief: the local brief (0 calls, nothing sent)
     bool prepareAiBrief();  // the AI brief's preview (outbound text and cost); sent only by confirmSend
     bool write();           // Write: the writer send's preview, or with no backend the announced offline song
@@ -113,6 +118,7 @@ public:
     QString routeText() const;
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
+    QPushButton* replyFolderButton() const { return openReplyFolder_; }
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
@@ -127,6 +133,18 @@ private:
     enum class PersonalOutcome { Go, Sanitised, Stop };
     PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised);
     QString personalNote(const ai::personal::Review& review) const;  // " The brief holds 2 personal details: ...; kept."
+    // MG-4046: a reply of the send that runs or ran last, and where the backend saved it ("" when it could not). Only the
+    // window knows the path; it goes into no record.
+    struct SavedReply {
+        QString file;
+        bool complete = false;  // the file equals the reply; otherwise private parts were removed
+    };
+    void noteUnusedReplies(const QString& reason, QStringList lines = {});
+    void openReplyFolder();
+    std::vector<SavedReply> replies_;
+    QString replyFolder_;
+    std::function<bool(const QString&)> openFolder_;
+
     void showResult();
     void setStatus(const QString& s);
     void updateButtons();
@@ -165,6 +183,7 @@ private:
     QPlainTextEdit* result_ = nullptr;
     QPushButton* apply_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    QPushButton* openReplyFolder_ = nullptr;
     QLabel* status_ = nullptr;
 };
 

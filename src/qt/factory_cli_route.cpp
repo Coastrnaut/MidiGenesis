@@ -22,6 +22,10 @@ public:
     explicit CliSender(const FactoryCliRouteFacts& f) : f_(f) {}
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
+        if (auto off = offlineRefusal(f_.offline)) {  // MG-4227: Offline chosen in the studio while the run goes; nothing starts
+            o.response.failure = makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            return o;
+        }
         ClaudeCodeCliConfig cfg;
         cfg.run.program = f_.program.program;
         cfg.run.programPrefixArgs = f_.program.prefixArgs;

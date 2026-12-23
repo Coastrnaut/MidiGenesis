@@ -2,7 +2,8 @@
 // Cases: send (one call, one user turn, no tools, reservation and open record before the call, closed after); consent
 // (missing, other model, other cap); budget over cap; unpriced; key ring refused; no cap; spend refusal stops the route;
 // a 429 does not stop it; cancel; a failed close stays open and is reported; a planted open record is reported and never
-// resent; a re-entrant send is refused busy; CLI and API records never pool; MG-4105: a retired route refuses every later
+// resent; a re-entrant send is refused busy; the reply is saved, redacted, before it is returned, and a folder that cannot be
+// written changes nothing else (MG-3939); CLI and API records never pool; MG-4105: a retired route refuses every later
 // send route.api.retired and a retire during a send cancels it. Every refusal reaches the provider 0 times.
 #include "mg_test_main.h"
 
@@ -284,6 +285,43 @@ void busyCase() {
     EXPECT(outer.ok && inner.failureCode == "route.api.busy" && !inner.providerCalled && p->seen.size() == 1);
 }
 
+// MG-3939: the text of the reply is on disk, whatever becomes of it.
+void replyFileCase() {
+    const fs::path d = freshDir("reply_file");
+    auto p = std::make_shared<ScriptProvider>();
+    StructuredResponse broken = failReply(FailureKind::ServerError, "http.500", 500);
+    broken.text = "half a chart";
+    const std::string privateText = "CHART v1\nmail someone@example.com key sk-ant-api03-abcdefghijklmnopqrstuvwxyz path C:\\Users\\someone\\song.txt\n";
+    p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2")};
+    auto r = make(p, options(d));
+    const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
+    EXPECT(!r->send(kProject, kText).ok && !fs::exists(replies));  // refused before the send (no consent): nothing to save
+    EXPECT(r->grantConsent(kProject).ok());
+
+    SendOutcome a = r->send(kProject, kText);
+    EXPECT(a.ok && a.replyFileComplete && fs::path(a.replyFile) == replies / (a.callRecordId + ".txt"));
+    EXPECT(readAll(a.replyFile) == "CHART v1\nEND");
+
+    SendOutcome b = r->send(kProject, kText);  // redacted on disk, whole in the answer, and said to be different
+    EXPECT(b.ok && b.reply == privateText && !b.replyFileComplete && !b.replyFile.empty());
+    const std::string kept = readAll(b.replyFile);
+    EXPECT(kept.find("CHART v1") == 0 && kept.find("[email]") != std::string::npos && kept.find("[secret]") != std::string::npos);
+    EXPECT(kept.find("someone") == std::string::npos && kept.find("sk-ant") == std::string::npos);
+
+    SendOutcome c = r->send(kProject, kText);  // a failed call that brought text
+    EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart" && c.replyFileComplete && readAll(c.replyFile) == "half a chart");
+
+    SendOutcome e = r->send(kProject, kText);  // no text, no file
+    EXPECT(e.reply.empty() && e.replyFile.empty() && !e.replyFileComplete);
+
+    std::error_code ec;
+    fs::remove_all(replies, ec);
+    std::ofstream(replies, std::ios::binary) << "a file where the folder would be";
+    SendOutcome f = r->send(kProject, kText);
+    EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.replyFile.empty() && !f.replyFileComplete && f.costMicros.has_value());
+    EXPECT(p->seen.size() == 5 && openCalls(d).empty());
+}
+
 // MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that
 // still holds it can never send through it again.
 void retireCase() {
@@ -344,6 +382,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         spendCase();
         uncertainCases();
         busyCase();
+        replyFileCase();
         retireCase();
         poolCase();
     } else {

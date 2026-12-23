@@ -3255,7 +3255,7 @@ in `pad_bass_repairs` and is stored with the song. It is on for a plan in an emp
 song (`auto run`, `auto album`, `song create`); a song that has notes keeps its own setting, and `--guard-pad-bass true` or `false`
 decides otherwise; `--plan-audit-id N` names the provider audit row of the exchange that wrote
 the plan, and the version then records its model label and id (`plan_model`, `plan_audit_id` in `revision show` and
-`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). `plan lint` needs no song; `plan diff` prints the change by track and section
+`history search`; an unknown, failed or model-less row is refused with `ws.plan.audit`). An approval of a stored draft, in full or in part, names that draft: `revision show` and `history list` print `draft` (its version and hash), `draft_role`, `draft_model` and `edited` (true when the approved music differs from the draft); other versions print none of them. `plan lint` needs no song; `plan diff` prints the change by track and section
 without writing. `edit apply --ops FILE` applies up to 512 note operations (add, remove, modify, move, quantize,
 transpose by note id; [edit-ops.schema.json](schema/edit-ops.schema.json)) with the piano roll's rules as one version and
 lists the changed note ids; `lock add|remove --kind track|section|region|note|chord` locks or unlocks one unit as a

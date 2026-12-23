@@ -847,7 +847,8 @@ set_tests_properties(cli.compile_base_controllers_function cli.compile_base_cont
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "compile_base_controllers_check: OK")
 
 # MG-3558: every command that writes a song checks all locks before saving: the shared check with each kind of lock, then the
-# commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). Written and compiled, not run.
+# commands (beat-feel keeps; pipeline, mgl patch and mgl compile --base refuse, no file). MG-3936 adds kick-lock and the
+# reviewed list of functions that write a song, MG-3937 shape, harmonize and restyle.
 mg_test_program(mg_core_tests locks_before_saving_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/locks_before_saving_check.cpp")
 target_link_libraries(locks_before_saving_check PRIVATE mg_core mg_test_harness)
 target_include_directories(locks_before_saving_check PRIVATE "${MG_TEST_HARNESS_DIR}")
@@ -855,7 +856,9 @@ mg_apply_flags(locks_before_saving_check)
 add_test(NAME cli.locks_before_saving_function COMMAND mg_core_tests locks_before_saving_check function)
 add_test(NAME cli.locks_before_saving_commands COMMAND mg_core_tests locks_before_saving_check commands
     $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/locks_before_saving")
-set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands PROPERTIES
+add_test(NAME cli.locks_before_saving_writers COMMAND mg_core_tests locks_before_saving_check writers
+    "${PROJECT_SOURCE_DIR}/src/cli" "${CMAKE_CURRENT_SOURCE_DIR}/cli/song_writers.tsv")
+set_tests_properties(cli.locks_before_saving_function cli.locks_before_saving_commands cli.locks_before_saving_writers PROPERTIES
     TIMEOUT 600 PASS_REGULAR_EXPRESSION "locks_before_saving_check: OK")
 # MG-1469: `midigenesis harmonize` (a chord track under a melody). Written and compiled, not run.
 add_test(NAME cli.harmonize COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
@@ -1784,6 +1787,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     # timing assertion.
     set_tests_properties(cli.r6_studio_edit PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;MG_R6_STUDIO_EDIT_TRANSCRIPT=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_edit_transcript.txt")
+    # MG-3928 FR-005: a region lock holds against `studio edit apply` (exit 7, ws.service.locked, the lock named).
+    add_test(NAME backlog.mg_3928.ac04_cli COMMAND mg_qt_tests r6_studio_edit regionLockRefusedByStudioEdit)
+    set_tests_properties(backlog.mg_3928.ac04_cli PROPERTIES TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-747 (R6-159) mcp.r6_critique_check: the read-only MCP tool evaluate.critique_support through the real McpServer

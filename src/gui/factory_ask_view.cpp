@@ -330,8 +330,8 @@ bool FactoryAskView::openDelivered(int cell) {
         showError(QStringLiteral("factory.ask.not_a_song"), tr("song %1's reply is not a chart song; it stays in the run folder").arg(cell));
         return false;
     }
-    if (!env_.openSong) return false;
-    const QString why = env_.openSong(QString::fromStdString(title), chk.value().resultChart, chk.value().dialect);
+    if (!env_.openSong || !arm_) return false;
+    const QString why = env_.openSong(QString::fromStdString(title), chk.value().resultChart, chk.value().dialect, *arm_);  // MG-4146
     if (!why.isEmpty()) {
         showError(QStringLiteral("factory.ask.open"), why);
         return false;
@@ -410,6 +410,7 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         f.maxTokens = arm.maxTokens;
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
+        f.offline = route->offlineCheck();  // MG-4227: a later Offline refuses the run's next send
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {

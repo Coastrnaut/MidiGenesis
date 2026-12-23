@@ -16,6 +16,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/generators/candidate_record.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 
@@ -147,5 +148,15 @@ private:
 
 // The label written with an applied candidate's version: "<label> [candidate <id>]" (FR-014 reads it back).
 std::string candidateChangeLabel(const std::string& label, const std::string& id);
+
+// MG-4146: the model label of a candidate that is a model's work (its parameters name a provider, or its source is
+// ai_verb), reduced by ws::modelLabel (ws::kUnknownModel when none is named); nullopt for the person's or an offline
+// engine's work. Apply stores it as the approval's provider {"candidate.<source>", label}.
+std::optional<std::string> candidateModel(const FlowCandidate& c);
+// MG-4146 (AC-5): the lookup for approvals stored before the model was named: an approval without a provider whose reason
+// ends "[candidate <id>]" is the model's work when the candidate kept on its branch is (candidateModel), the person's when
+// it is not, and of unknown author when the candidate or the branch's candidates cannot be read. Reads only; opens each
+// branch's candidates once, when first asked. `service` must outlive the lookup.
+ws::ApprovalAuthorLookup approvalAuthorLookup(ws::WorkspaceService& service);
 
 }  // namespace mg::orch
