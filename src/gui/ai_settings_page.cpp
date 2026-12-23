@@ -168,34 +168,35 @@ void AiSettingsPage::post(const QString& text, bool assertive) {
 }
 
 void AiSettingsPage::loadSettings() {
-    auto st = openSettings(deps_.settingsFile);
-    settings_ = qt::loadProviderSettings(*st);
+    settings_ = stored();
+    outputLimitRead_ = settings_.limits.maxOutputTokens;
     pin_->setText(settings_.claudePinnedModel);
+    showLocalConnection();
+}
+
+qt::ProviderSettings AiSettingsPage::stored() const { return qt::loadProviderSettings(*openSettings(deps_.settingsFile)); }
+
+// MG-4318: `now` is what is stored with only this step's change in it. The page then shows it; a field with text that is not
+// saved yet keeps the text.
+void AiSettingsPage::save(const qt::ProviderSettings& now) {
+    {
+        auto st = openSettings(deps_.settingsFile);
+        qt::saveProviderSettings(*st, now);
+        st->sync();
+    }
+    if (pin_->text().trimmed() == settings_.claudePinnedModel) pin_->setText(now.claudePinnedModel);
+    if (endpoint_->text().trimmed() == settings_.localEndpoint) endpoint_->setText(now.localEndpoint);
+    if (model_->text().trimmed() == settings_.localModel) model_->setText(now.localModel);
+    if (context_->value() == settings_.local.contextTokens) context_->setValue(now.local.contextTokens);
+    settings_ = now;
+    refreshPrivacy();
+    emit settingsChanged();
+}
+
+void AiSettingsPage::showLocalConnection() {
     endpoint_->setText(settings_.localEndpoint);
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
-}
-
-void AiSettingsPage::saveSettings() {
-    auto st = openSettings(deps_.settingsFile);
-    // MG-4286: the Models panel may have changed these since this page read the settings.
-    const auto now = qt::loadProviderSettings(*st);
-    settings_.keyFilePath = now.keyFilePath;
-    settings_.selectedAccount = now.selectedAccount;
-    qt::saveProviderSettings(*st, settings_);
-    st->sync();
-    emit settingsChanged();
-}
-
-void AiSettingsPage::chooseStoredKey(qt::ProviderSettings now) {
-    now.selectedAccount = QString::fromLatin1(mg::ai::kCredentialManagerAccount);
-    auto st = openSettings(deps_.settingsFile);
-    qt::saveProviderSettings(*st, now);
-    st->sync();
-    settings_ = now;
-    pin_->setText(settings_.claudePinnedModel);  // else leaving the field would save an old pin
-    refreshPrivacy();
-    emit settingsChanged();
 }
 
 void AiSettingsPage::refreshKeyState() {
@@ -209,13 +210,14 @@ QString AiSettingsPage::privacyText() const { return privacy_->toPlainText(); }
 
 QString AiSettingsPage::setPinnedModel(const QString& id) {
     QString text;
+    auto now = stored();
     if (id.trimmed().isEmpty()) {
-        settings_.claudePinnedModel.clear();
-        saveSettings();
+        now.claudePinnedModel.clear();
+        save(now);
         text = tr("No model is pinned: Connect picks the newest Opus model available to the key.");
     } else if (auto v = qt::validateModelId(id); v.ok()) {
-        settings_.claudePinnedModel = v.value();
-        saveSettings();
+        now.claudePinnedModel = v.value();
+        save(now);
         text = tr("Pinned model %1: Connect uses exactly this model, or stops if the key cannot use it (no other model "
                   "is chosen).").arg(v.value());
     } else {
@@ -232,8 +234,11 @@ QString AiSettingsPage::replaceKey(const QString& key) {
     key_->clear();  // never kept in the widget
     QString text;
     if (r.ok()) {
-        const auto now = qt::loadProviderSettings(*openSettings(deps_.settingsFile));
-        if (!now.keyFilePath.isEmpty() || !now.selectedAccount.isEmpty()) chooseStoredKey(now);  // MG-4286: the pasted key is the choice
+        auto now = stored();
+        if (!now.keyFilePath.isEmpty() || !now.selectedAccount.isEmpty()) {  // MG-4286: the pasted key is the choice
+            now.selectedAccount = QString::fromLatin1(mg::ai::kCredentialManagerAccount);
+            save(now);
+        }
         text = tr("The new key is stored in %1. Claude requests use this key from now on.").arg(account_->backendName());
         if (!now.keyFilePath.isEmpty())
             text += tr(" The accounts of the key file %1 are not used until you choose one in the Models panel.").arg(QFileInfo(now.keyFilePath).fileName());
@@ -284,34 +289,34 @@ QString AiSettingsPage::removeKey() {
 }
 
 QString AiSettingsPage::saveLocalConnection() {
-    const auto r = account_->updateLocalConnection(settings_, endpoint_->text(), model_->text(), context_->value());
+    // MG-4318: a field the person did not change keeps the stored value.
+    const auto now = stored();
+    const bool address = endpoint_->text().trimmed() != settings_.localEndpoint, model = model_->text().trimmed() != settings_.localModel,
+               context = context_->value() != settings_.local.contextTokens;
+    const auto r = account_->updateLocalConnection(now, address ? endpoint_->text() : now.localEndpoint, model ? model_->text() : now.localModel,
+                                                   context ? context_->value() : now.local.contextTokens);
     QString text;
     if (r.ok()) {
-        settings_ = r.value();
-        saveSettings();
+        save(r.value());
+        showLocalConnection();
         text = tr("Local connection saved: %1 at %2.").arg(settings_.localModel, settings_.localEndpoint);
     } else {
         text = tr("Not saved: %1").arg(QString::fromStdString(r.error().message));
     }
     localStatus_->setText(text);
-    refreshPrivacy();
     post(text, !r.ok());
     return text;
 }
 
 QString AiSettingsPage::removeLocalConnection() {
     bool tokenDeleted = false;
-    settings_ = account_->removeLocalConnection(settings_, &tokenDeleted);
-    saveSettings();
-    endpoint_->clear();
-    model_->clear();
-    context_->setValue(0);
+    save(account_->removeLocalConnection(stored(), &tokenDeleted));
+    showLocalConnection();
     offer_.reset();
     useDetected_->setEnabled(false);
     const QString text = tokenDeleted ? tr("Local connection removed, and its token was deleted from %1.").arg(account_->backendName())
                                       : tr("Local connection removed.");
     localStatus_->setText(text);
-    refreshPrivacy();
     post(text, false);
     return text;
 }
@@ -350,14 +355,16 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
 
 QString AiSettingsPage::useDetectedModel() {
     if (!offer_) return localStatus_->text();
-    settings_ = qt::applyLocalOffer(settings_, *offer_);
-    saveSettings();
-    endpoint_->setText(settings_.localEndpoint);
-    model_->setText(settings_.localModel);
-    context_->setValue(settings_.local.contextTokens);
+    auto now = stored();
+    const int limit = now.limits.maxOutputTokens;
+    now = qt::applyLocalOffer(now, *offer_);
+    // MG-4318: an output limit changed elsewhere since this page was opened stays, if it fits the model's context.
+    if (limit != outputLimitRead_ && qt::validateLocalModelSettings(now.local, limit).ok()) now.limits.maxOutputTokens = limit;
+    else outputLimitRead_ = now.limits.maxOutputTokens;
+    save(now);
+    showLocalConnection();
     const QString text = tr("Using local model %1. Nothing was sent; the values stay editable here.").arg(settings_.localModel);
     localStatus_->setText(text);
-    refreshPrivacy();
     post(text, false);
     return text;
 }

@@ -75,8 +75,9 @@ protected:
 
 private:
     void loadSettings();
-    void saveSettings();  // MG-4286: keeps the stored key file and the stored choice of an account
-    void chooseStoredKey(qt::ProviderSettings now);  // MG-4286: saves the settings as just read, with only the account changed
+    qt::ProviderSettings stored() const;         // MG-4318: every save starts from these, never from settings_
+    void save(const qt::ProviderSettings& now);  // MG-4318: stored() with this step's change
+    void showLocalConnection();
     void post(const QString& text, bool assertive);
     void refreshKeyState();
     void onDetected(const qt::LocalDetectResult& r);
@@ -84,7 +85,8 @@ private:
     AiSettingsDeps deps_;
     std::shared_ptr<qt::CredentialStore> store_;
     std::unique_ptr<qt::AiAccountService> account_;
-    qt::ProviderSettings settings_;
+    qt::ProviderSettings settings_;  // what the page shows as stored
+    int outputLimitRead_ = 0;        // MG-4318: when the page was opened, or as this page last set it
     qt::LocalDetectService* detector_ = nullptr;
     std::optional<qt::LocalModelOffer> offer_;
     bool detectedOnce_ = false;
