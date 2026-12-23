@@ -409,18 +409,21 @@ void TestMglEditor::regionLockStopsThePlan() {
         QCOMPARE(dump(doc->comp()), locked);
     }
 
-    // Apply checks the song it is about to make: with another seed than that of the preview the bass has other notes.
-    const QString walking = QString(first).replace("bass_octave", "bass_walking");
+    // Apply checks the song it is about to make: with another seed than that of the preview the melody has other notes.
+    // (The bass engines play the same notes with every seed.)
+    const QString melody = QString(first).replace("ENGINE bass_octave; ROLE bass; FOLLOW HARMONY main; REGISTER C2..C3",
+                                                  "ENGINE contour_arch; ROLE lead; FOLLOW HARMONY main; REGISTER C4..C5");
+    QVERIFY(melody != first);
     StudioDocument doc;
     MglEditorPanel p(&doc);
-    p.setPlanText(walking);
+    p.setPlanText(melody);
     p.setSeed(1);
     QVERIFY(p.previewPlan());
     QVERIFY(p.applyPlan());
     int other = 0;
-    const auto riff = lockedNotes(compiled(walking.toStdString(), 1));
+    const auto riff = lockedNotes(compiled(melody.toStdString(), 1));
     for (int seed = 2; seed < 40 && other == 0; ++seed) {
-        const auto notes = lockedNotes(compiled(walking.toStdString(), static_cast<std::uint64_t>(seed)));
+        const auto notes = lockedNotes(compiled(melody.toStdString(), static_cast<std::uint64_t>(seed)));
         if (notes.size() != riff.size() || !std::equal(notes.begin(), notes.end(), riff.begin(), [](const Note& a, const Note& b) { return a.pitch == b.pitch; })) other = seed;
     }
     QVERIFY(other != 0);
