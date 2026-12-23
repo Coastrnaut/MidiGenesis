@@ -178,3 +178,9 @@ the arXiv or Crossref record, up to 60 works or 10:25. Three works with a known 
 **Part 2, choice of works, fixed before any request.** 13 works cited outside the register (`CITED_ONLY` in `build_sources.py`) and
 Newcombe 1998; then the works whose row says "none found"; then, up to 60 in all, a random draw (seed 20261223) from the 292 works
 whose only note is an OpenAlex label: three of the arXiv copies for every two of the publisher copies (doi.org).
+
+## Second reading by the research lead (2026-12-23)
+
+I wrote the three interval methods and Clopper-Pearson again from their definitions, without looking at the helper's script. All nine rows give the printed limits, with the one exception the page names (NIST, sixth decimal). For the 9 values the order is 6, which the page had left as its own number. I read the 15 values' interval, the median and the reached level in Geyer's notes, and the interval for the 9 values on Geyer's course page. For 1, 97, 1, 1 both methods give 0.873672, so the printed 0.8736 is a slip.
+
+The licence notes are in the register now: 2 rows replaced and 14 added in `doc3-licences.tsv`, and 13 notes at the works in `CITED_ONLY`. The release check reports 0 problems. I did not repeat the licence look-ups. The 106 labels without a comparison stay as they are: 48 of 241 arXiv labels were wrong earlier today, so an OpenAlex label alone is weak evidence.

@@ -60,12 +60,12 @@
    "1": 205,
    "2": 488
   },
-  "with_license": 681,
+  "with_license": 683,
   "license_statements_from": {
    "copy we hold": 6,
-   "page": 42,
+   "page": 47,
    "arXiv": 286,
-   "Crossref": 73,
+   "Crossref": 84,
    "OpenAlex": 349,
    "claim record": 2,
    "DataCite": 18
@@ -19440,10 +19440,18 @@
    "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10618-022-00835-2.pdf",
    "pdf_url_method": "openalex-oa",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-03",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-03",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1007%2Fs10618-022-00835-2",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (tdm), CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -20253,10 +20261,18 @@
    "pdf_url": "https://link.springer.com/content/pdf/10.1007/s42979-022-01220-y.pdf",
    "pdf_url_method": "openalex-oa",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-03",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-03",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1007%2Fs42979-022-01220-y",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (tdm), CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -21605,10 +21621,18 @@
    "pdf_url": "",
    "pdf_url_method": "none",
    "pdf_url_none_reason": "OpenAlex: open access without a direct PDF URL (landing https://doi.org/10.1073/pnas.2304862120); cached copy is .xml",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1073%2Fpnas.2304862120",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -25130,10 +25154,18 @@
    "pdf_url": "https://research.google.com/pubs/archive/45542.pdf",
    "pdf_url_method": "cache-match",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by-nc-sa, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY-NC-SA 4.0; OpenAlex: cc-by-nc-sa, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY-NC-SA 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1145%2F2976749.2978363",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY-NC-SA 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by-nc-sa",
@@ -26986,10 +27018,18 @@
    "pdf_url": "https://vtechworks.lib.vt.edu/server/api/core/bitstreams/2c492197-52be-45ea-bb08-d46bcbaaa920/content",
    "pdf_url_method": "cache-match",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-03",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-03",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1145%2F3635636.3656195",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -27615,10 +27655,18 @@
    "pdf_url": "https://arxiv.org/pdf/2503.02068",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1145%2F3706598.3713581",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -28222,10 +28270,18 @@
    "pdf_url": "https://arxiv.org/pdf/2609.07115v1",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.1145%2F3777912.3839823",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -31128,10 +31184,18 @@
    "pdf_url": "https://aclanthology.org/2026.aacl-short.22.pdf",
    "pdf_url_method": "cache-match",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "page; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "page",
+     "address": "https://aclanthology.org/2026.aacl-short.22/",
+     "read_on": "2026-12-23",
+     "note": "general statement for ACL material since 2016; no licence field at Crossref"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -32059,10 +32123,18 @@
    "pdf_url": "https://aclanthology.org/2024.acl-long.826.pdf",
    "pdf_url_method": "acl",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "page; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "page",
+     "address": "https://aclanthology.org/2024.acl-long.826/",
+     "read_on": "2026-12-23",
+     "note": "general statement for ACL material since 2016; no licence field at Crossref"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -33827,17 +33899,17 @@
    "pdf_url": "",
    "pdf_url_method": "none",
    "pdf_url_none_reason": "DOI not found in OpenAlex",
-   "license": "none found",
-   "license_from": "",
+   "license": "published copy: no licence named, copyright IJCAI",
+   "license_from": "page",
    "license_read_on": "2026-12-23",
    "license_statements": [
     {
-     "copy": "",
-     "licence": "none found",
-     "license_from": "",
-     "address": "",
+     "copy": "published copy",
+     "licence": "no licence named, copyright IJCAI",
+     "license_from": "page",
+     "address": "https://www.ijcai.org/proceedings/2023/640",
      "read_on": "2026-12-23",
-     "note": "no statement in the indexes, on the page or in the copy we hold"
+     "note": ""
     }
    ],
    "oa_status": null,
@@ -35058,10 +35130,18 @@
    "pdf_url": "https://www.frontiersin.org/articles/10.3389/fdigh.2018.00025/pdf",
    "pdf_url_method": "openalex-oa",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-03",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-03",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.3389%2Ffdigh.2018.00025",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (unspecified)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -35516,10 +35596,18 @@
    "pdf_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2017.00416/pdf",
    "pdf_url_method": "openalex-oa",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "page; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "page",
+     "address": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.00416/full",
+     "read_on": "2026-12-23",
+     "note": "no licence field at Crossref"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -35744,10 +35832,18 @@
    "pdf_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2021.694927/pdf",
    "pdf_url_method": "openalex-oa",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.3389%2Ffpsyg.2021.694927",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -35856,10 +35952,18 @@
    "pdf_url": "https://www.frontiersin.org/articles/10.3389/fpsyg.2023.1175682/pdf?isPublishedV2=False",
    "pdf_url_method": "openalex-oa",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 4.0; OpenAlex: cc-by, copy at doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 4.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.3389%2Ffpsyg.2023.1175682",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 4.0 (vor)"
+    },
     {
      "copy": "copy at doi.org",
      "licence": "cc-by",
@@ -36096,10 +36200,18 @@
    "pdf_url": "https://arxiv.org/pdf/2203.02697",
    "pdf_url_method": "arxiv",
    "pdf_url_none_reason": "",
-   "license": "OpenAlex: cc-by, copy at dx.doi.org",
-   "license_from": "OpenAlex",
-   "license_read_on": "2026-12-04",
+   "license": "published copy: CC BY 3.0; OpenAlex: cc-by, copy at dx.doi.org",
+   "license_from": "Crossref; OpenAlex",
+   "license_read_on": "2026-12-23; 2026-12-04",
    "license_statements": [
+    {
+     "copy": "published copy",
+     "licence": "CC BY 3.0",
+     "license_from": "Crossref",
+     "address": "https://api.crossref.org/works/10.3390%2Fa7010166",
+     "read_on": "2026-12-23",
+     "note": "Crossref field: CC BY 3.0 (vor)"
+    },
     {
      "copy": "copy at dx.doi.org",
      "licence": "cc-by",
@@ -44627,17 +44739,17 @@
    "pdf_url": "https://www.usenix.org/legacy/event/atc11/tech/final_files/GuoEngler.pdf",
    "pdf_url_method": "manual",
    "pdf_url_none_reason": "",
-   "license": "none found",
-   "license_from": "",
+   "license": "published copy: free to read, no licence named",
+   "license_from": "page",
    "license_read_on": "2026-12-23",
    "license_statements": [
     {
-     "copy": "",
-     "licence": "none found",
-     "license_from": "",
-     "address": "",
+     "copy": "published copy",
+     "licence": "free to read, no licence named",
+     "license_from": "page",
+     "address": "https://www.usenix.org/conference/usenixatc11/cde-using-system-call-interposition-automatically-create-portable-software",
      "read_on": "2026-12-23",
-     "note": "no statement in the indexes, on the page or in the copy we hold"
+     "note": "USENIX page: committed to Open Access"
     }
    ],
    "oa_status": null,
