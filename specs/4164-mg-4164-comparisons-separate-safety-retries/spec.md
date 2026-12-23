@@ -57,6 +57,10 @@ the lead's.
   stream counts as unreadable, so the line is `safety_stop_unknown` (FR-002).
 - Q: Does `factory status` change? → A: No. It already counts `safety_stopped` and names the group in its note (MG-4119);
   this feature changes only the three outputs listed above.
+- Q: Which cells are in each group, for a reader who wants to look at them (research, relayed by the lead)? → A: With
+  `--json`, `factory cells --check` also lists the cell numbers of each group, in file order; the length of each list equals
+  its printed count (FR-013). Without `--json` the output stays as planned (counts only). A file is one run, or the joined
+  runs of one arm; a cells line names no run, so in a joined file a cell number can appear once per run.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -78,6 +82,7 @@ check it.
    line of cell 3 names the group `answered_after_safety_stop`, and the lines of the other cells look as today.
 2. **Given** that cells list, **When** the person checks it, **Then** the summary names the group with its number (1) and gives
    the state counts with the group (done 3) and without it (done 2), and the total of lines with and without it.
+   With `--json` it also lists cell 3 as the one answered after a safety stop; each list is as long as its count.
 3. **Given** a planted cells list in which the group's line is pooled as an ordinary done line (the group mark removed),
    **When** the test compares it with the marked list, **Then** the test sees that the planted list is pooled: its summary has
    no group, and the test fails it.
@@ -157,7 +162,10 @@ saying so, one that mixes it and says so.
   in each group (`answered_after_safety_stop`, `safety_stop_unknown`, both always present then), and a `without_groups`
   object with the lines and the state counts (done, stopped, refused, not_run) counted over the lines that are in neither
   group. The existing `lines`, `old` and `states` keep their meaning: with the groups.
-- **FR-006**: When no line has a group, the summary MUST be byte for byte today's summary.
+- **FR-006**: When no line has a group, the summary MUST be byte for byte today's summary, with or without `--json`.
+- **FR-013**: With `--json`, and when at least one line has a group, the `groups` object MUST also hold the lists
+  `answered_after_safety_stop_cells` and `safety_stop_unknown_cells`: the cell numbers of the lines of each group, in file
+  order. The length of each list MUST equal the count of its group. Without `--json` these lists are not printed.
 - **FR-007**: The MG-1221 cell record MUST accept an optional field `safety_stop_group` with the value
   `answered_after_safety_stop` or `unknown`; any other value is refused under the existing `backend_fields` rules.
 - **FR-008**: `mg_evidence backend-check` MUST fail a unit that holds cells with `safety_stop_group` together with cells
@@ -191,6 +199,8 @@ saying so, one that mixes it and says so.
   bytes as before the change (sha256 compared).
 - **SC-003**: The planted old record with a stop in its stream is in the group; the one with a missing stream is counted as
   unknown, in 2 of 2 cases.
+- **SC-006**: With `--json`, on every planted list with groups, the length of each list of cell numbers equals its count,
+  and the listed numbers are the cells of the planted group.
 - **SC-004**: The backend check fails the undeclared mixed unit with `backend_check.safety_pooled`, passes the declared one with
   the counts listed, and gives today's bytes on today's fixtures.
 - **SC-005**: No test reads a real run, starts Claude Code or makes a send.
