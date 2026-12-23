@@ -167,8 +167,8 @@ places read they only cite it, except the check for deleted script names, which 
 
 | Document | What is open |
 |---|---|
-| docs/lab/paper/argument-map.md | the claim table is not reworded; 8 long sentences |
-| docs/lab/paper/experiments.md | sections 7 to 9 and the merged parts (lines 1199 to 1423); sections 4 to 6 were done on 2026-12-23 and read by a second reader (last section of this page) |
+| docs/lab/paper/argument-map.md | the claim table was reworded on 2026-12-23 (last section of this page), second reader owed; 8 long sentences, in the thesis text and the change notes |
+| docs/lab/paper/experiments.md | the merged parts (lines 1242 to 1423) stay as they are; sections 4 to 9 were done on 2026-12-23 (last two sections of this page); sections 4 to 6 were read by a second reader, sections 8 and 9 still owe one |
 | candidate-studies.md, findings-backlog.md, reviews.md (in docs/lab/paper) | not started |
 | docs/lab/paper/protocol.md, docs/lab/research-review.md, docs/lab/agents/README.md | left; the leads decide whether they are records or living text |
 | manuscript.md, technical-report.md, SOURCES.md, macos.md, x06-research-closeout-checklist.md | outside this pass, reasons above |
@@ -240,3 +240,34 @@ rewritten, and each of those lines was read. Checked against its source: line 13
 section 4, points 2 and 4) and line 1083 (spend plan line 107; the report also says "provider drift"). Two rewrites were corrected: line 651 ("for a
 reason with two parts" is "because" again) and line 994 ("was meant to go" said more than the source; it is now "the decision to use research money").
 Not checked: the other rows of the list of ten that need a run record, and whether another document quotes a reworded sentence.
+
+## Argument map claim table, and run inventory sections 7 to 9 (group R54, 2026-12-23, 01:13 to 01:20 EST)
+
+**What changed.** [argument-map.md](../paper/argument-map.md): 19 of the 20 claim cells, four rows of the pillar table, one line under "Known weak
+points" and 16 new terms. Each claim cell was read beside the final wording of its node (`docs/lab/paper/argument-nodes/`). Task and status cells were not
+touched. [experiments.md](../paper/experiments.md): 13 lines in sections 8 and 9. Section 7 is a list of pointers and was left.
+
+**Check.** The same `multi.py`: 0 differences in 784 tokens (argument map, lines 1 to 188) and 0 in 7,714 (run inventory, lines 1 to 1424).
+Two planted changes in the claim table, a wrong claim id and a wrong count, were both reported. A third planted change, "named tool" for
+"named tools", was not: the check covers numbers, ids, paths, quotations and verdict words, not ordinary words. The claim cells were therefore compared by reading.
+
+**The five riskiest rewrites, for the second reader**
+
+| Place | Old text | New text | Question |
+|---|---|---|---|
+| C12 | Caller-side reservation and bounded calls bound requests and output tokens by construction; no net predictability claim | The caller reserves budget before a call, and the calls are bounded. By construction this limits the requests and the output tokens. No net gain in predictability is claimed | "gain" comes from the node |
+| C01 | mainly on validity and bar bookkeeping; untested compiler | bar bookkeeping (the lengths and number of bars). The compiler's advantage is untested | both come from the node |
+| C07 | under stale or locked proposals, at the checked granularity | when a proposal is stale (made from an older version) or touches something locked. This holds at the checked granularity | the node says "only at"; the old cell did not |
+| C06 | can raise checked-constraint satisfaction | can raise how well the checked constraints are met | same measure? |
+| C19 | not overlap-risk assessment | It is not an assessment of overlap risk; Provenance is explained as the record of where material comes from | is the explanation right? |
+
+**Left alone, and why**
+
+| Place | Reason |
+|---|---|
+| C13 | already plain |
+| C01, "two preprints" | the cell does not say what the two preprints support |
+| C11, "make stated configurations comparable" | the node is more careful: it says "can make comparisons more interpretable" and "Untested". The meaning was not changed here; the leads may want to bring the cell in line |
+| Known weak points, "intrinsic self-critique" | not explained in the file or found in the node of C06 |
+| thesis text, edge tables, change notes of phase 11 and earlier | fixed text, data and dated records |
+| run inventory, section 7 and the merged parts | pointers; copied text |

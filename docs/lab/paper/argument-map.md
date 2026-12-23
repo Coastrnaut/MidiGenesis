@@ -34,10 +34,10 @@ as shown.
 
 | Pillar | Claims | Role in the thesis |
 |---|---|---|
-| P1 Plan, then realise | C01, C02, C03, C17 | A validated plan with procedural engines states checkable targets without training a model; whether it yields long-form structure is untested (X8 counts the constructs models wrote, not their effect) |
-| P2 Musical control surfaces | C15, C16, C18 | Harmony, motifs, rhythm and expression are explicit, so they are settable and measurable; the album layer (C18) is merged but not evaluated, so album constraints are stated and checkable only |
-| P3 Grounded collaboration | C04, C05, C06 | Roles, executable tools and bounded revision are designed to act on observable facts rather than unsupported judgements; no experiment tests roles, tools or revision (design only) |
-| P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats and versioning keep accepted work intact at the checked granularity; pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (tested on one machine and one build); LLM results are recorded, not reproducible; repetition is not replication, robustness or correctness |
+| P1 Plan, then realise | C01, C02, C03, C17 | A validated plan with procedural engines states checkable targets without training a model. Whether it yields long-form structure is untested (X8 counts the constructs models wrote, not their effect) |
+| P2 Musical control surfaces | C15, C16, C18 | Harmony, motifs, rhythm and expression are explicit, so they are settable and measurable. The album layer (C18) is merged but not evaluated, so album constraints are stated and checkable only |
+| P3 Grounded collaboration | C04, C05, C06 | Roles, executable tools and bounded revision are designed to act on observable facts rather than unsupported judgements. No experiment tests roles, tools or revision (design only) |
+| P4 Safe, recorded state | C07, C08, C09, C20 | Transactions, open formats and versioning keep accepted work intact at the checked granularity. Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (tested on one machine and one build). LLM results are recorded, not reproducible. Repetition is not replication, robustness or correctness |
 | P5 Bounded operation and honest evaluation | C10, C11, C12, C13, C14, C19 | Privacy, provider, budget and rights boundaries, and metrics treated as diagnostics with trade-offs kept |
 
 ## Dependency structure (from the node Edges lines)
@@ -153,26 +153,26 @@ Check line.
 
 | Node | Task | Claim (current scope, short) | Status |
 |---|---|---|---|
-| C01 | RP-118 | A validated plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping; untested compiler, two preprints | checked: review-round8-C01 (pass; adversarial-review.md Round 2) |
-| C02 | RP-119 | Explicit structure in trained generators is associated with better measured structure, in few unreplicated studies | red team answered; lead check completed (review rounds 3-5, latest review-round5-C02) |
-| C03 | RP-120 | Training-free procedural generators can realise an LLM's plan; complementarity unmeasured | see node |
-| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several; separate agents gained only conditionally | checked: review-round6-C04 (pass; adversarial-review.md Round 2) |
-| C05 | RP-122 | Fact-returning tools and validators are associated with fewer hallucinated facts in text and code agents; musical diagnoses untested | round-5 review applied |
-| C06 | RP-123 | With a sound check the reviser cannot edit, bounded revision can raise checked-constraint satisfaction; musical quality untested | see node |
-| C07 | RP-124 | Edit contracts can keep accepted state unchanged under stale or locked proposals, at the checked granularity | see node |
-| C08 | RP-125 | MIDI and MusicXML outputs are readable by named tools; roundtrip differences enumerable after normalisation, not lossless | see node |
-| C09 | RP-126 | Versioned persistence is designed (not measured) to recover and restore stored states; history records changes, not causes | round-5 re-review applied; checked: review-round5-C09 (revise, applied; adversarial-review.md Round 2) |
-| C10 | RP-127 | Design rationale: explicit offline and remote boundaries can reduce unnecessary disclosure; no privacy guarantee | checked: review-round5-C10 (revise, applied; adversarial-review.md Round 2) |
-| C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency unrecorded) and failure categories make stated configurations comparable | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
-| C12 | RP-129 | Caller-side reservation and bounded calls bound requests and, with max_tokens set, output tokens by construction (money only estimated) and expose incompleteness; no net predictability claim | round-6 re-review applied |
+| C01 | RP-118 | A validated plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping (the lengths and number of bars). The compiler's advantage is untested; two preprints | checked: review-round8-C01 (pass; adversarial-review.md Round 2) |
+| C02 | RP-119 | In trained generators, explicit structure is associated with better measured structure. This rests on few studies, and they are unreplicated | red team answered; lead check completed (review rounds 3-5, latest review-round5-C02) |
+| C03 | RP-120 | Procedural generators that need no training can realise an LLM's plan. How well the two complement each other is unmeasured | see node |
+| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several. Separate agents gained only under some conditions | checked: review-round6-C04 (pass; adversarial-review.md Round 2) |
+| C05 | RP-122 | In text and code agents, fact-returning tools and validators are associated with fewer hallucinated (invented) facts. Musical diagnoses are untested | round-5 review applied |
+| C06 | RP-123 | With a sound check that the reviser cannot edit, bounded revision can raise how well the checked constraints are met. Musical quality is untested | see node |
+| C07 | RP-124 | Edit contracts (fixed rules for edits) can keep accepted state unchanged when a proposal is stale (made from an older version) or touches something locked. This holds at the checked granularity | see node |
+| C08 | RP-125 | MIDI and MusicXML outputs are readable by named tools. After normalisation, the differences of a roundtrip can be listed one by one; the roundtrip is not lossless | see node |
+| C09 | RP-126 | Versioned persistence (saving the work in versions) is designed (not measured) to recover and restore stored states. The history records changes, not causes | round-5 re-review applied; checked: review-round5-C09 (revise, applied; adversarial-review.md Round 2) |
+| C10 | RP-127 | Design rationale: explicit boundaries between offline and remote work can reduce unnecessary disclosure. There is no privacy guarantee | checked: review-round5-C10 (revise, applied; adversarial-review.md Round 2) |
+| C11 | RP-128 | Design rationale: stated configurations are made comparable by a common contract, capability checks, per-call cost records (latency is not recorded) and failure categories | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
+| C12 | RP-129 | The caller reserves budget before a call, and the calls are bounded. By construction this limits the requests and, with max_tokens set, the output tokens (money is only estimated). It also exposes incompleteness. No net gain in predictability is claimed | round-6 re-review applied |
 | C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
-| C14 | RP-131 | Nondominated selection with diversity can retain trade-offs a fixed weighted sum discards, under conditions X7 missed | see node |
-| C15 | RP-132 | Harmony and motif plans make melody-structure measures settable and checkable as guards, not quality scores | see node |
-| C16 | RP-133 | Explicit timing, density and velocity parameters (velocity via MGL, untested) make these attributes settable and measurable | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
-| C17 | RP-134 | Section plans state full-song targets checkable outside the generator | review rounds 3-6 applied; red team answered |
-| C18 | RP-135 | A shared album plan could state and check album-level constraints; the album layer is merged but not evaluated; coherence and diversity not claimed | checked: review-round6-C18 (revise, applied; adversarial-review.md Round 2) |
-| C19 | RP-136 | Provenance makes the deterministic part auditable; a library screen flags near-literal overlap at an unmeasured error rate; not overlap-risk assessment | checked: review-round5-C19 (pass; adversarial-review.md Round 2) |
-| C20 | RP-137 | Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (X1: one machine, one build; X8: 183 recorded LLM plans identical across two builds); LLM results recorded, not reproducible; repetition is not replication, robustness or correctness | RP-157 answered; round-5 review confirmed |
+| C14 | RP-131 | Nondominated selection with diversity can retain trade-offs that a fixed weighted sum discards, under conditions that X7 did not meet | see node |
+| C15 | RP-132 | Harmony and motif plans make measures of melody structure settable and checkable. These measures are guards, not quality scores | see node |
+| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable (velocity through MGL is untested) | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
+| C17 | RP-134 | Section plans state full-song targets that can be checked outside the generator | review rounds 3-6 applied; red team answered |
+| C18 | RP-135 | A shared album plan could state and check album-level constraints. The album layer is merged but not evaluated. Coherence and diversity are not claimed | checked: review-round6-C18 (revise, applied; adversarial-review.md Round 2) |
+| C19 | RP-136 | Provenance (the record of where material comes from) makes the deterministic part auditable. A library screen flags near-literal overlap at an unmeasured error rate. It is not an assessment of overlap risk | checked: review-round5-C19 (pass; adversarial-review.md Round 2) |
+| C20 | RP-137 | Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (X1: one machine, one build; X8: 183 recorded LLM plans identical across two builds). LLM results are recorded, not reproducible. Repetition is not replication, robustness or correctness | RP-157 answered; round-5 review confirmed |
 
 ## Known weak points the evidence work must address
 - **C04-R4:** blocked, with no study.
@@ -183,12 +183,12 @@ Check line.
   - C04: single strong agents match role ensembles at equal budget.
   - C06: intrinsic self-critique is unreliable.
   - C14: in X7 the composite score was no better than a random ranking.
-- **Experiments against the thesis:** X2 genre fallback, X5 overlap drops and the X3 parameter mapping. These are
+- **Experiments against the thesis:** the fallback to the default genre in X2, the overlapping notes dropped in X5 and the parameter mapping in X3. These are
   limits of the current system, not of the design argument, and must be stated as such.
 
 ## Short forms and terms
 
-This list was added on 2026-12-22. It explains words only. The thesis and the claims above are unchanged.
+This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. The thesis is unchanged. The claim table was put into shorter sentences on 2026-12-23; no claim changed, and the final wording stays in each claim's node.
 
 | Term | Meaning |
 |---|---|
@@ -205,3 +205,19 @@ This list was added on 2026-12-22. It explains words only. The thesis and the cl
 | replication | an independent repeat of a study, with new data or by other people |
 | red team | reviewers whose task is to find the strongest objections |
 | direct link, indirect link | the source studied the same thing as the reason; the source fits only by analogy or gives background |
+| deterministic | the same input gives the same output |
+| realise | turn a plan into notes |
+| procedural generator, engine | a part of the program that makes notes by written rules, without training |
+| validated, validator | checked against the rules of the plan language; the program part that checks |
+| design rationale | the reason given for a design choice |
+| bounded | held within set limits |
+| stale | made from an older version than the current one |
+| granularity | how fine the parts are that a check looks at |
+| roundtrip | write to another format and read back |
+| lossless | nothing is lost |
+| normalisation | bringing two versions into the same form before they are compared |
+| by construction | it follows from how the program is built |
+| nondominated | no other candidate is at least as good on every objective and better on one |
+| guard | a measure that warns of a problem; it does not rate quality |
+| preprint | a paper made public before peer review |
+| max_tokens | the setting that limits the length of a model's answer |
