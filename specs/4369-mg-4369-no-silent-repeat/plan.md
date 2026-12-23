@@ -53,15 +53,17 @@ old records unchanged; no approved plan hash changes silently
 1. Factory plan hash = sha256 of run.json (factory_run.cpp:451): arm, cells, pool; no environment. Consent turns stale on
    plan, cli_version, age or program sum (consentStale, :463). The Run page passes the program sum (cd78d953e5, in the base
    and in round2/factory-2). So a new drop makes an earlier Run-page or `factory run` consent stale ("binary").
-2. The Ask view's approval (src/gui/factory_ask_view.cpp:176) writes consent without the program sum. A run approved there
-   and resumed on a new build is not caught by the "binary" check. Proposed in this feature: pass the program sum there too
-   (one line, as cd78d953e5 did for the Run page). Not changed before the lead agrees.
-3. The studio's consent (CliStudioRoute::recordConsent) is per Claude Code version and model; it stores the wording's hash
-   but hasConsent does not compare it. The wording says "nothing is resent", which was not true below the product before
-   this feature. Proposed: add "and asks Claude Code not to repeat a request by itself (asked for, not confirmed)"; an old
-   consent would then cover the new wording without asking again, because the hash is not compared. The new behaviour is
-   stricter, so the proposal is to leave old consents valid and say so in the guide. The lead decides; nothing is changed
-   before that.
+2. The Ask view's approval (src/gui/factory_ask_view.cpp:176) wrote consent without the program sum, and its run options
+   name no sum, so a run approved there and resumed on a new build was not caught. Lead's decision: add the sum in the studio
+   group; an empty or unreadable sum is never a match (consentStale, factory_run.cpp:463, today skips the check when the run's
+   sum is empty). Other callers of writeConsent: src/cli/factory_batch_cli.cpp:313 (names the sum) and
+   src/gui/factory_run_page.cpp:364 (names it since cd78d953e5); no other caller in src. Test routes with the subscription
+   guard that run without a sum (factory_config_dir_check, factory_reset_wait_check, test_factory_panel, and the guarded rows
+   of factory_run_check, factory_cells_check, factory_drills_check, factory_interleave_check) must name one; each is named at
+   the build, and none is loosened.
+3. The studio's consent (src/qt/cli_studio_route.cpp: recordConsent stores the wording's hash at :413, hasConsent at :403
+   never compares it). Lead's decision: the wording stays (the owner's text); old consents stay valid; the guide says "asked
+   for, not confirmed" and that repeats were possible before. The hash that is never compared is MG-4374, not here.
 4. Experiment lanes: real_validation writes `plan.isolation` into its lane plan; research found no hash that covers it. The
    new `plan.repeats` goes beside it; a lane resumed on a new build says so in its record (research's ruling 5).
 
@@ -94,7 +96,8 @@ include/midigenesis/ai/factory.h           StreamFacts: repeat lines, network fa
 src/ai/factory/factory_join.cpp            streamFacts reads api_retry lines
 src/ai/factory/factory_run.cpp             class network (uncertain, pause); record "repeats", "network"; status text and JSON
 src/cli/... factory status                 repeats in text above 0, in JSON when measured
-src/gui/factory_ask_view.cpp               (if the lead agrees) program sum in the approval
+src/gui/factory_ask_view.cpp               program sum in the approval and the run options (lead's decision 1)
+src/ai/factory/factory_run.cpp             consentStale: an empty sum is no match
 tests/tools/cli_bridge/cli_tool_loop.cpp   allowListedEnvironment uses the shared function
 tests/tools/real_validation.cpp            lane plan and records: "repeats"
 docs/cli/README.md                         guide: asked for, not confirmed; network fault; a repeat can cost again
@@ -104,7 +107,8 @@ docs/cli/README.md                         guide: asked for, not confirmed; netw
 cherry-pick the factory group onto round2/factory-2:
 1. core reader and environment (claude_cli.h, claude_cli_args.cpp, claude_cli_stream.cpp);
 2. factory (factory.h, factory_join.cpp, factory_run.cpp, factory status);
-3. studio and provider (src/qt/claude_cli*.cpp, include/midigenesis/qt/claude_cli.h, factory_ask_view if agreed);
+3. studio and provider (src/qt/claude_cli*.cpp, include/midigenesis/qt/claude_cli.h, the studio's result line, the Ask
+   view's program sum);
 4. tool loop and experiment lanes (tests/tools/...);
 5. guide (docs/cli/README.md).
 Groups 1 and 2 are what Music needs; on round2/factory-2 files changed on both sides since c5a5429958 are factory_run.cpp,

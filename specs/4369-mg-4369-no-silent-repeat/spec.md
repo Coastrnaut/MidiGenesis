@@ -38,6 +38,18 @@ Autonomous run (lead's standing rule): each answer is the recommended default, r
 - Q: When is the number of repeats shown with the result? → A: In text only when above 0 ("Claude Code repeated the
   request N times: ..."); in JSON outputs always when it was measured, absent when not measured.
 
+Lead's decisions of 2026-12-23 (after the plan, ca0a2ac8bf):
+
+- The Ask view's approval names the program's sum (as the Run page does since cd78d953e5); an empty or unreadable sum is
+  never a match: the consent is stale and the person is asked again.
+- The studio's consent wording is the owner's text and is not changed; old studio consents stay valid, because the change
+  only makes "nothing is resent" truer and widens nothing. The guide says "asked for, not confirmed" and that repeats were
+  possible before; it never claims that the consent text says so.
+- That the studio stores the consent wording's hash and never compares it is a finding of its own (MG-4374), not part of
+  this feature.
+- The count stays visible to the person: if a repeat happens in spite of the 0, the studio and the factory's status say so
+  in plain words.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repeat is never hidden (Priority: P1)
@@ -146,7 +158,8 @@ of the model's text and after usage figures only; one with the same words but wi
 - **FR-006**: The experiment lane's plan MUST hold `repeats` (`limit_requested` 0, `limit_confirmed` false) beside
   `isolation`; a lane resumed on a new build says so in its record.
 - **FR-007**: The result shown to the person (factory status, the studio's result line, the lane's report) MUST show the
-  number of repeats in text when it is above 0; JSON outputs hold it whenever it was measured and leave it out when not.
+  number of repeats in plain words when it is above 0, saying that Claude Code repeated the request although 0 repeats were
+  asked for; JSON outputs hold it whenever it was measured and leave it out when not.
 - **FR-008**: A network fault MUST end the send with its own failure (`cli.network`) and factory class network, state
   uncertain, never retryable by itself, with `network.came_back` "nothing", "text" or "usage".
 - **FR-009**: A network fault MUST be found by the stream's structure only: (A) Claude Code's error mark (an `error` on its
@@ -160,8 +173,11 @@ of the model's text and after usage figures only; one with the same words but wi
 - **FR-012**: The guides MUST say "CLAUDE_CODE_MAX_RETRIES=0 asked for, not confirmed" until one start that rides along with
   an already approved real send has shown what 0 does; `limit_confirmed` stays false until then.
 - **FR-013**: No approved plan hash changes silently: the factory's plan hash does not cover the environment, and a new
-  program makes an earlier consent stale (consent.stale "binary"); this MUST hold on every factory entry point (the Run page
-  included).
+  program makes an earlier consent stale (consent.stale "binary"). This MUST hold on every factory entry point: the command
+  line, the Run page and the Ask view each write the program's sum into the consent and pass it to the run; an empty or
+  unreadable sum, on either side, is never a match (stale "binary", the person is asked again).
+- **FR-015**: The studio's consent wording MUST stay unchanged; the guide MUST NOT claim that the consent text promises no
+  repeats by Claude Code.
 - **FR-014**: Only 0 is allowed; another number is an exception to the owner's rule and is not offered.
 
 ### Key Entities
@@ -192,5 +208,6 @@ of the model's text and after usage figures only; one with the same words but wi
   only the structure decides.
 - Research found no hash that covers the lane plan's isolation list, so the lane plan may change in the same commits.
 - MG-1364 AC-1 (resend only with an idempotency key) is amended separately as a note; no provider documents such a key.
+- MG-4374 (the studio's consent wording hash is stored but never compared) is out of scope here.
 - The change reaches Music's branch round2/factory-2 by a cherry-pick of this feature's factory commits; it applies from the
   next drop, never in a running lane, and Music is told the build first.
