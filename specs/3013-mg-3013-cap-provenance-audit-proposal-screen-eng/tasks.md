@@ -78,7 +78,7 @@ MVP = Phase 2 + 3013b (the misleading "completed"), then 3013a. About 3 h; split
 |------|-----------------|------|-----|
 | FR-001 role in every row; "role not recorded" / "person" | coordinator.cpp roleCellText; composer_session.cpp proposalRows; approval_inbox_panel.cpp; proposal_detail_panel.cpp | roleCells, emptyRoleCell, emptyRole | run pending |
 | FR-002 role in accessible text | approval_inbox_panel.cpp spoken " Role: <cell>."; table cell names | roleCells (QAccessible), emptyRoleCell | run pending |
-| FR-003 unfinished rule (budget, not started, cut off) | coordinator.cpp roleCompletions (:585-605) | core.role_completion; rolesLine; cutOffRole; rejectAndCancel | run pending |
+| FR-003 unfinished rule (budget, not started, cut off) | coordinator.cpp roleCompletions (:581-605) | core.role_completion; rolesLine; cutOffRole; rejectAndCancel | run pending |
 | FR-004 song line, then roles line | composer_session.cpp finishRefresh | rolesLine, cutOffRole | run pending |
 | FR-005 stored state and reason | composer_session.cpp buildRecord; session_record.cpp "reason" | rolesLine (saved record); workspace_session_record_check checkTaskReasons | run pending |
 | FR-006 old record loads as before | session_record.cpp reads reason only when present | checkTaskReasons (old record); rolesLine (old record) | run pending |
