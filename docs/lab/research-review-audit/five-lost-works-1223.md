@@ -88,3 +88,8 @@ Counting the tokens of the 183 recorded plans under both tokenizers would settle
   not the authors' or publisher's, read only its first page (abstract) and deleted it. ACM was not tried: it refused automated access to work 5 earlier.
 - **Collberg article:** ACM refused on 2 December (search log). The authors' project site refused the start page and the longer report (403); a library page with the abstract blocked us too.
 - **Also unread:** Petrov's appendices, the code behind both web articles, most of TR 13-03. Downloads: `C:/GIT/MidiGenesis-tmp/research-r/runs112/`.
+
+## Second reading (research lead, 2026-12-23)
+- Read again in the archived copies: Mizrahi et al. report a significant effect of wording on 21 of 25 tasks and a model that ranks first with one wording and ninth with another. Kung and Robinson's program keeps a read set for each transaction, so the correction of Section 3.4 stands.
+- All three paper changes are made. In the manuscript I added "most of them small open ones". The sentence about 15 times in `redteam-C11.json` is corrected; the reviewer's own dated note is left as it was written.
+- C07-R1 and C20-R1 stay as they are, with two articles that nobody here could open.

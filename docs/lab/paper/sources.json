@@ -29216,7 +29216,7 @@
   },
   {
    "work_key": "doi:10.1162/tacl_a_00681",
-   "bibkey": null,
+   "bibkey": "Mizrahi2024state",
    "authors": "Moran Mizrahi; Guy Kaplan; Dan Malkin; Rotem Dror; Dafna Shahaf; Gabriel Stanovsky",
    "title": "State of What Art? A Call for Multi-Prompt LLM Evaluation",
    "year": 2024,

@@ -622,13 +622,13 @@ the pinned audit records no latency). They miss runs that end normally but incom
 and report them as complete (Smyth et al. 2026; Yang et al. 2026b). No gain in overall predictability was measured.
 The common task contract, capability checks and per-call records can make comparisons of stated configurations more
 interpretable (model version, precision, runtime, hardware, provider). They do not make comparisons of local against
-hosted execution interpretable, and this is untested.
+hosted execution interpretable, and this is untested. One fixed prompt is not neutral either: rewording an instruction changed how models ranked (Mizrahi et al. 2024), so such a comparison needs several wordings.
 
 ### 3.4 Workspace
 
 The workspace applies standard transaction, recovery and groupware mechanisms to a music score. Commit-time validation
 against the state a proposal was based on detects proposals invalidated by intervening commits. But it does so only at
-the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson et al. 1995). Atomic
+the granularity of what is checked. A check that compares only what two edits wrote misses write skew, where each edit relied on something the other changed (Berenson et al. 1995); a check that also compares what was read catches it (Kung and Robinson 1981). Here a commit to one branch is checked against the whole version, so such a pair is refused, but a merge of two branches can let it through (manuscript Section 3.6). Atomic
 commit avoids partial changes only when it is correctly implemented on the actual storage stack. But see Pillai et al.
 (2014). They found 60 crash vulnerabilities in the update protocols of 11 widely used applications, including SQLite
 and Git. Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked

@@ -1923,7 +1923,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
    O-min.
 6. **One model id, one route per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
    2026-12-09) and one route and template per line. Results may not hold for other models, versions, routes or
-   effort settings.
+   effort settings, or for another wording of the same instruction: in a study of 20 models, most of them small open ones, rewording changed both scores and rankings (Mizrahi et al. 2024).
 7. **The next study is not registered.** An earlier draft of the 400 USD study used the share of eight-bar
    windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
    can also call when the draft check is offered (item 11), so it partly measures compliance with the grader. The latest draft scores the exported MIDI with a check
@@ -2421,6 +2421,7 @@ identified and read are in technical report Section 12.2. The list also serves t
 - Jiri Mayer, Milan Straka, Jan Hajič jr. and Pavel Pecina (2024). Practical End-to-End Optical Music Recognition for Pianoform Music. Document Analysis and Recognition - ICDAR 2024, Lecture Notes in Computer Science, pp. 55-73. doi:10.1007/978-3-031-70552-6_4; arXiv:2403.13763.
 - Finn McClellan and Fabio Morreale (2025). It's All About Speed: AI's Impact on Workflow in Music Production. AES International Conference on Machine Learning and AI for Audio, London. Read from arXiv:2605.29931.
 - Gabor Melis, Chris Dyer and Phil Blunsom (2018). On the State of the Art of Evaluation in Neural Language Models. 6th International Conference on Learning Representations (ICLR 2018), OpenReview forum ByJHuTgA-. arXiv:1707.05589.
+- Moran Mizrahi, Guy Kaplan, Dan Malkin, Rotem Dror, Dafna Shahaf and Gabriel Stanovsky (2024). State of What Art? A Call for Multi-Prompt LLM Evaluation. Transactions of the Association for Computational Linguistics 12:933-949. doi:10.1162/tacl_a_00681; arXiv:2401.00595.
 - David Monniaux (2008). The pitfalls of verifying floating-point computations. ACM Transactions on Programming Languages and Systems 30(3):12. doi:10.1145/1353445.1353446.
 - Kevin Musgrave, Serge Belongie and Ser-Nam Lim (2020). A Metric Learning Reality Check. ECCV 2020, Lecture Notes in Computer Science, pp. 681-699. doi:10.1007/978-3-030-58595-2_41; arXiv:2003.08505.
 - Daiki Naruse, Tomoyuki Takahata, Yusuke Mukuta and Tatsuya Harada (2022). Pop Music Generation with Controllable Phrase Lengths. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), Bengaluru, pp.125-131. doi:10.5281/zenodo.7316611.

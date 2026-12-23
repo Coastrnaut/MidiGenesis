@@ -296,5 +296,5 @@ The scripts, the list of runs with their hashes (`result-integrate_final.tsv`) a
   3. The number of duplicates is counted, and a work under its arXiv number and its arXiv DOI counts once. The count of links stays 392.
   4. Both refusals come before the first page is written (tried in a copy: no page changed).
   5. A quoted last line is left out like any other quoted line.
-- **Five works were in no list of their claim until today.** None of them is named in the papers. They are read under RP-792 before anything is said about them.
+- **Three works were in no list of their claim until today**, not five: two of the five stood there under their DOI (`five-lost-works-1223.md`). All five are read or tried under RP-792; one is now cited.
 - **RP-325 is met.** The 129 newer one-off scripts are kept as records of finished checks; the census stays dated 22 December.
