@@ -34,5 +34,5 @@ T001 -> T002..T005; T001 -> T006..T008; all -> T009.
 
 ## Phase 5: Convergence
 
-- [ ] T010 Add a locked-section case to tests/cli/studio/motif/mg4151_motif_answer_check.cpp (variant with the verse section locked: `ws.service.locked`, "the locked section verse covers bar 3", 0 proposals) per US3 AC2 and FR-004 (partial)
+- [X] T010 Add a locked-section case to tests/cli/studio/motif/mg4151_motif_answer_check.cpp (variant with the verse section locked: `ws.service.locked`, "the locked section verse covers bar 3", 0 proposals) per US3 AC2 and FR-004 (partial)
 - [ ] T011 Run `^core\.mg4151\.motif_answer$|^test_mg4151_motif_answer_window$|^core\.motif_develop|develop_idea|^cli\.studio_part` from a77's q-try drop, then plant (a), (b), (c) once each and record them caught, per SC-001..SC-003 (partial: written, not yet built or run)

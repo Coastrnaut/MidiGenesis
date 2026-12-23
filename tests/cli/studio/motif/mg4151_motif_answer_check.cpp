@@ -40,7 +40,7 @@ int g_failures = 0;
         }                                                                                     \
     } while (0)
 
-enum class Variant { Plain, LockedNote, RegionLock, LockedPart };
+enum class Variant { Plain, LockedNote, RegionLock, LockedPart, LockedSection };
 constexpr mg::Tick kBar = 1920;
 
 mg::Composition song(Variant v) {
@@ -50,6 +50,7 @@ mg::Composition song(Variant v) {
     s.type = "verse";
     s.startBar = 0;
     s.bars = 4;
+    s.locked = v == Variant::LockedSection;  // covers the answer bar 3
     c.sections.push_back(s);
     mg::Track t;
     t.id = c.allocateId();
@@ -178,7 +179,7 @@ RunOut answer(const std::string& project, const char* startBar, const char* endB
 }  // namespace
 
 MG_TEST_MAIN(mg4151_motif_answer_check) {
-    for (auto [name, v] : std::map<std::string, Variant>{{"plain", Variant::Plain}, {"locknote", Variant::LockedNote}, {"region", Variant::RegionLock}, {"lockedpart", Variant::LockedPart}}) {
+    for (auto [name, v] : std::map<std::string, Variant>{{"plain", Variant::Plain}, {"locknote", Variant::LockedNote}, {"region", Variant::RegionLock}, {"lockedpart", Variant::LockedPart}, {"lockedsection", Variant::LockedSection}}) {
         g_kinds[name] = v;
         g_stores[name] = build(v);
         EXPECT(g_stores[name], "fixture " + name + " built");
@@ -216,7 +217,7 @@ MG_TEST_MAIN(mg4151_motif_answer_check) {
            "empty source bars refused naming bars and part" + why(empty));
     EXPECT(proposals("plain") == 1, "no proposal from the refused empty request");
     struct Case { const char* project; const char* reason; };
-    for (const Case& k : {Case{"locknote", "part 'Lead' has a locked note in bar 3"}, Case{"region", "region lock rl1 covers part 'Lead' in bar 3 (reason: approved answer bar)"}, Case{"lockedpart", "part 'Lead' is locked"}}) {
+    for (const Case& k : {Case{"locknote", "part 'Lead' has a locked note in bar 3"}, Case{"region", "region lock rl1 covers part 'Lead' in bar 3 (reason: approved answer bar)"}, Case{"lockedpart", "part 'Lead' is locked"}, Case{"lockedsection", "the locked section verse covers bar 3"}}) {
         auto r = answer(k.project, "0", "1");
         EXPECT(r.code != 0 && r.out.find("ws.service.locked") != std::string::npos && r.out.find(k.reason) != std::string::npos,
                std::string(k.project) + " refused naming the lock" + why(r));
