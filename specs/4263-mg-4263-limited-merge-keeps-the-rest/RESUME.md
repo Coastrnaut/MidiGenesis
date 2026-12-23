@@ -1,4 +1,12 @@
-# MG-4263 resume note (2026-12-23 ~01:35 EST)
+# MG-4263 resume note (2026-12-23, after reader C's six faults)
+
+Main merged (91927b6bbc, contains 5a4c65af3e) and configured. Reader C's faults 1-6 and the smaller points are written,
+each with a red test first, then the fix (18fa81b02a..b963ec9e65; spec/plan/tasks through the skills: d609b5f840,
+5c8d169498, 284096d405, T030-T037). Build 1 of midigenesis_ws mg_core_tests mg_studio_tests was started after all six.
+Next: fix compile errors, run the test regex below through the test pool, planted faults from patches, tick only from logs.
+Test regex: ^(backlog\.mg4263\..*|core\.mg4263\..*|core\.r6_studio_branch|gui\.merge\..*|backlog\.mg4159\..*)$ plus the
+plan bridge, storage budget, selective acceptance and candidate promotion core checks.
+
 
 Branch fix/mg-4263-limited-merge from 2545c2dbc6 (not merged with main yet). Spec Kit through analyze done; implement
 started. Nothing is built or run yet (batch Q's gate). Every task box is still open.
