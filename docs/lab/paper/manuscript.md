@@ -1636,7 +1636,7 @@ metrics named by E64 are marked invalid until fixed (Section 6.2, Slots D and E;
 recorded on the earlier build, 2 via version-1 re-encoding (Section 5.8). *Literature:* missing dependencies and
 environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al.
 2021). *Post-hoc explanation:* the small code distance between the two builds (10 changed core files) may explain the
-cross-build identity (Section 5.8). *Untested hypothesis:* byte identity on another machine is untested, and with another runtime library it was tested only on the same PC (Linux build, 1,670 songs identical, whose 328 plans name 7 of the 292 engines; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
+cross-build identity (Section 5.8). *Untested hypothesis:* byte identity of the pinned build on another machine is untested. A later build with portable mathematics matched the same table of 132 X1 outputs on the study PC and, read from the test totals of 2026-12-22, on a Mac (arm64). With another runtime library the frozen RC1 build was tested only on the same PC (Linux build, 1,670 songs identical, whose 328 plans name 7 of the 292 engines; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
 item 10); the LLM step is recorded, not shown to be repeatable.
 
 **Slot I. What RC1 adds, by pipeline step.**
@@ -1934,7 +1934,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 **Measurement**
 
 8. **One General MIDI render.** Listening excerpts are rendered with FluidSynth and one SoundFont (FluidR3_GM). The
-   renderer is an untested confound for symbolic music. Levels are matched by RMS; integrated loudness is logged as a
+   renderer matters for what is measured: on a second General MIDI set the loudest pitched track changed in 6 of 16 made-up songs (exploratory, `research-review-audit/two-sound-sets-1223.md`). Its effect on listeners is untested. Levels are matched by RMS; integrated loudness is logged as a
    check only.
 9. **The listening packet uses a newer development build.** The packet tool (render, blinding, loudness) does not exist on the
    frozen build; that build has only a library for blinded packages (MG-284), with no program that runs it and no integrated loudness. It is a new backlog feature, and the packet is to be made from a hash-pinned copy of
@@ -2280,7 +2280,7 @@ independent reproduction. The programs were built for Linux from the frozen comm
 - *Offline entries, run again, timing group (5):* all five ended with the recorded outcome. E06, E29 and E41 are equal in every value (E29's 3,864 songs too), and E46 in every compared value (its timing values are not compared). E49's outcome and main result are equal, but three counts of one secondary arm differ (1,067, 2,489 and 1,422 against 1,069, 2,507 and 1,438); the differences lie in 4 of the 336 calls, exactly those that start from four files whose line ends differ between a Windows and a Linux checkout. No run tested whether this is the cause, so these three values stay **not reproduced**.
 - *Not run on Linux:* E15, E26, E32, E44 and E52, which have no RC1 result, and the two entries on the sealed set.
 
-**Planned reproduction order.** The RC1 build is not byte-reproducible: a rebuild of the same commit gave different bytes for 7 of 8 tool binaries (the T017 rebuild,
+**Planned reproduction order.** The RC1 build is not byte-reproducible: one rebuild of the same commit, on the same PC in another folder, gave different bytes for 7 of 8 tool binaries; whether the folder is the cause was not tested (the T017 rebuild,
 `paper/v2/reproduction-rules.md:76`).
 The frozen bin-root bytes (manifest cddd8b152, 46 files) are the only exact identity of what ran. The owner first fixed the order Windows, then Linux, then macOS. On 2026-12-12 at about 14:25 EST the owner put the Linux step first (deviation item 70; rulings §185). The Linux step
 has been completed and reviewed; its outcome is above. Windows and macOS have not started, and this report predicts no outcome for them. On 2026-12-12 the owner chose to

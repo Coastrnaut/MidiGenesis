@@ -195,7 +195,7 @@ commits. On 2026-12-23 it was repeated on the gated build 5a4c65af3e with the sa
   a refusal, not a MIDI difference.
 - No note-level difference remains.
 
-One step is still owed: the same run on a gated build. Research's own event-level check (2026-12-23) found only another key signature and text in the 182
+Research's own event-level check (2026-12-23) found only another key signature and text in the 182
 conductor-only rows, with every note at the same time in seconds, and confirms the 067 refusal. An earlier report listed 067 as "different"; engineering traced that to a
 counting bug, which the rerun fixes.
 <!-- CT-A9 (provenance disclosure); src: reframe-mgchart-study2.md "parity400 rerun after the 067 fix" (proto

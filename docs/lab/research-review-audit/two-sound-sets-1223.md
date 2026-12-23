@@ -75,3 +75,13 @@ songs (exploratory, `two-sound-sets-1223.md`); its effect on listeners is untest
 - Any third sound set, other seeds, songs with more tracks, the owner's songs, REAPER or Ableton sounds. Whether any difference can be heard.
 - The CI pages on GitHub (no network), so whether hosted runs or a `repro` run exist. The papers outside their reproduction passages.
 - Scripts, value tables (`pass1.json`, `pass2.json`, `tracks.json`) and MIDI: `C:/GIT/MidiGenesis-tmp/research-r/runs110/`. All audio is deleted.
+
+## Second reading (research lead, 2026-12-23)
+
+- **Counted again with my own code from the stored values:** crest changes its verdict in 9 of 16 songs, the loudest pitched track in 6 of 16. My first
+  try gave 5 for crest, because I took `audio.peak_dbfs` minus `audio.rms_dbfs`; the first reads every channel, the second the mono sum. The product's crest
+  uses the mono sum for both.
+- **The Mac claim holds as worded, from totals only.** At c10e875075 the test is registered without a platform condition, its table is the same
+  (`030401db…`), and none of the three named failures is this test. A log line of the test itself on the Mac is asked for.
+- **`mgchart-manuscript.md`, limitation 5 stays.** The run on the gated build repeated the judge's verdicts and the MIDI, not every scorer value.
+- All five paper changes are made; in the manuscript the renderer sentence keeps "its effect on listeners is untested".
