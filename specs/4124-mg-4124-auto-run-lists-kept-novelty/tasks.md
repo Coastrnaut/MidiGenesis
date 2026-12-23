@@ -85,7 +85,7 @@ log shows the tests.
 | AC-2 (ledger) | as FR-005 | cli.auto_novelty_guard | not yet run |
 | AC-3 (ledger) | spec.md Background 3; research.md Decisions | none needed | none |
 | Edge: same run twice | auto_novelty_guard.cmake:172-176 | cli.auto_novelty_guard | not yet run |
-| Edge: recurrence guard rejects the kept song | buildArchive keeps it among the rejected | none | T011 |
+| Edge: recurrence guard rejects the kept song | buildArchive puts it among the rejected (autonomy_select.cpp:119-121) | core.auto_novelty_guard, the block "MG-4124 T011": no kept row, one rejection `orch.auto.select.recurrence`; the twin at the ceiling is listed (planted: finished() without the ceiling, patch planted-4124-kept-song-unchecked.patch of the build folder) | written 2026-12-23, not yet run |
 | Edge: greedy arm, no staged song | default hook; `best` unset skips the call (autonomy_loop.cpp:618) | none new | none |
 
 - [ ] T011 Add a core case in tests/core_standalone/auto_novelty_guard_check.cpp: an `ArchiveSelector` with a recurrence ceiling the kept song exceeds, told `finished`, lists no kept entry per Edge Cases (recurrence guard) (missing, LOW)
