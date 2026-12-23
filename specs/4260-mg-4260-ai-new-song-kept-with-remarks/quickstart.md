@@ -18,6 +18,6 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | a second writer beside the chain (planted inside the test) | `oneAnswerGivesOneRowAndOneTranscript` |
 | in the check of edits, compare the number of findings | `core` ai verbs: edits with a short row |
 | in the new-song window, don't tell the panel which song is open (`setRecordSong`) | `newSongWindowNamesTheSongThatKeepsACopy` |
-| in `StudioAiConnection`, don't compare the open song | the same test, at the send after the song was opened |
+| the API session that was made before a song was opened stays in use (in `StudioAiConnection`, don't compare the open song) | the same test, at the send after the song was opened: the call is in no song's record |
 
 4. By hand, optional: studio with Claude Code as the AI, make a new song, look for the line that names the file.

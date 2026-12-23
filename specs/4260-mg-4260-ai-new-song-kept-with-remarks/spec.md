@@ -291,6 +291,8 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 | AC-2 refused answer shown and saved | US2 1 to 6 | only the reasons are shown |
 | AC-3 nothing lost on closing | US3 1 to 7 | the window closes without asking; the file isn't named |
 | AC-4 edits with only remarks | US4 1 to 4 | the number of remarks is compared |
+| Lead's decision of 2026-12-23: the copy in the open song is announced | FR-021 | the panel isn't told which song is open |
+| Found with it: calls were in no song's record | FR-022 | the API session that was made before a song was opened stays in use after it was opened |
 
 ## Assumptions
 
