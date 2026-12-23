@@ -3409,6 +3409,15 @@ recorded. A statement about sound production (reverb, mix, loudness) is marked a
 `--tool-results FILE` the ids a critique cites are looked up in the recorded tool results, and an id that is not there is listed. The labels and
 every other field stay as without the options.
 
+A sentence with a place is compared with the critic's findings at that place. Its bars must be the bars of the finding: a value measured in bar 16 is not
+supported for bar 17, and a value measured over bars 1-8 is not supported for bar 3 alone (`contradicted`, reason `locator`). A sentence that names only a
+section is compared with every finding that lies in that section, and one that names a track only with the findings of that track. When a finding is at the
+place but has another value, the reason is `number`. The facts of a song (`facts` in the answer) hold `first_bar`, `last_bar` and `track` of each finding; a
+facts file may leave them out, and then the section decides.
+
+`studio critique run` marks the model's comment with the same check. A report with marks names the version of the checker in `checker_version`. The rules
+above are version 2. A stored report without this field was made by version 1, which could mark a true sentence or pass a wrong bar; it is kept as it is.
+
 `studio critique rates --labelled FILE --facts FILE` compares the checker's labels with a labelled set and reports false accepts, false rejects
 and abstentions, each as count, total, rate and statement ids. A rate without any case is shown as not available, never as 0.
 

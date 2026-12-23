@@ -1233,7 +1233,7 @@
    "roles": [
     "independent_critic"
    ],
-   "schema_sha256": "52f362aef326d56ac570f132b86867ec89e61345332eda79f6a463a38eaf0e2e",
+   "schema_sha256": "3bf1d3445fbc89394431fecb8f7d2256511dd0ab44d5e98795807ce761b2b1c0",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 4,
