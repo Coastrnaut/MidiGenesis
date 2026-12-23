@@ -28,7 +28,7 @@
 ## Acceptance Criteria Quality
 
 - [x] CHK011 Can "the same as before this change" be measured? [Measurability, Spec §FR-007, §SC-004] - byte for byte for songs without locks and for the record; same music for the other locks
-- [x] CHK012 Are the two planted faults defined? [Measurability, Spec §SC-005] - named in the ledger criteria and in quickstart.md; SC-005 points to the two former faults of the introduction
+- [ ] CHK012 Are the three planted faults defined? [Measurability, Spec §SC-005] - SC-005 points to the three former faults; quickstart.md names them (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 
 ## Scenario and Edge Case Coverage
 
