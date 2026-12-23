@@ -1081,8 +1081,9 @@ std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win)
 
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
 // MG-3665's shared route (mg::qt::makeCheckedFactoryCliRoute) with the program of the studio's connected route, whose version
-// must equal the arm's and whose help must confirm the flags every call needs (MG-4116). Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
-// its worker thread, so the connected route is read on the window's thread.
+// must equal the arm's and whose help must confirm the flags every call needs (MG-4116). Any other route is refused; nothing
+// is sent and nothing falls back. The runner may call this on its worker thread, so the connected route is read on the
+// window's thread.
 ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
     QPointer<QWidget> win(window);
     return [win](const ai::factory::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<ai::factory::Route>> {

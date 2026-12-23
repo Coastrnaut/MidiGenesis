@@ -86,3 +86,7 @@ T005, T006, T007, T008 (different files or test functions); T013, T016, T017.
 ## Strategy
 
 MVP is US1 (refusal in the studio and the factory). US2 narrows it for tool flags; US3 and US4 close the mg_real_run and table gaps.
+
+## Phase 8: Convergence
+
+- [ ] T035 Test in tests/qt/test_real_validation_cli.cpp that a tool loop of mg_real_run starts nothing when the program file changed since the run's start (the check stands in tests/tools/real_validation.cpp runCliLoopCell; only the single request has a test so far) per FR-009 (partial)

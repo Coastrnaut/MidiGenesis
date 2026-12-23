@@ -218,7 +218,7 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
 }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
-bool claudeCheckRefused(const std::string& code) {
+static bool claudeCheckRefused(const std::string& code) {
     return code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
            code == "factory.cli_version" || code == "factory.cli_effort_unavailable";
 }

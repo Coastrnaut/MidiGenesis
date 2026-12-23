@@ -25,6 +25,7 @@
 #include "mainwindow.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/credentials.h"
 
 using namespace mg;
 using namespace mg::qt;
