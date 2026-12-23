@@ -1,6 +1,6 @@
 # History words
 
-This folder is the one home for the word lists used by the check for "round" wording. The check finds places that name an old work period of the project by its number, so that living documents can drop them. An allow-list names the places that may keep such a word. (RP-233 is research's work item; MG-1184..1192 are engineering's.)
+This folder is the one home for the word lists and allow-lists used by the check for "round" wording. The check finds places that name an old work period of the project (such as "round5" or "r5"), so that living documents can drop them. An allow-list names the places that may keep such a word. (RP-233 is research's work item; MG-1184..1192 are engineering's.)
 
 - `research-terms.txt`: the 27 plain words, each matched as a whole word.
 - `research-allow-list.tsv`: a table with tabs between three columns, `kind`, `value` and `reason`. It covers research-owned docs/lab, outside docs/lab/engineering.

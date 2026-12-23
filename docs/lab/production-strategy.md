@@ -179,6 +179,6 @@ This list was added on 2026-12-22.
 | pairs 02, 03 | numbered song pairs from the owner's first blind ratings |
 | stepwise | the share of melody moves of one or two semitones |
 | interval entropy | how varied the sizes of the melody moves are |
-| seed | the start number for the random choices; the same seed gives the same notes |
+| seed | the start number for the random choices; the same plan and seed give the same notes |
 | one-shot | the whole song asked for in one request, without a plan first |
 | LM Studio | a program that runs a language model on the own computer |

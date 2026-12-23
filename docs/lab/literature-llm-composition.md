@@ -1,7 +1,7 @@
 # Literature review: LLM-driven song and album composition (lab note)
 
 Status: research note, 2026-12-02. The setting: an LLM (large language model) plans and critiques (Claude API, local
-Qwen 27B). MidiGenesis engines (its note writers) and the compiler for MGL (its text language for songs) produce the notes. Question: what evidence is there that this can (a) make a strong full song and
+Qwen 27B). MidiGenesis engines (its note writers) and the compiler for MGL (its text language for songs) produce the notes. Question: what evidence is there on how this setup can (a) make a strong full song and
 (b) make a coherent album of 8-12 tracks? No neural music models or training are proposed. Short forms are explained in the [list at the end](#short-forms-and-terms).
 
 Verification legend:
@@ -165,7 +165,7 @@ https://mitpressbookstore.mit.edu/book/9780262582780
 - Limitations: corpora mainly Western/folk; statistics describe norms, not quality.
 von Hippel, P., Huron, D. (2000). *Why Do Skips Precede Reversals? The Effect of Tessitura on Melodic Structure.*
 Music Perception 18(1), 59-85. https://scilit.com/publications/d61da2e28fb69e0f7a57e22fd7fd1969 [V abstract]
-- Claims: skip-then-reversal patterns largely follow from staying within a tessitura, the comfortable range of a voice (regression to the mean),
+- Claims: skip-then-reversal patterns largely follow from staying within a tessitura, the pitch range where most of a melody lies (regression to the mean),
   across melodies from four continents.
 - Relevance: a melody that knows its register (stays near a centre, returns after leaps) produces the "gap-fill" norm
   automatically. This ties directly to the register-layout finding in our MGL song trial 1.
@@ -391,5 +391,5 @@ This list was added on 2026-12-22. It explains words only and adds no source.
 | gate | the checks a song must pass |
 | A/B | two versions compared as a pair; blind means the listener does not know which is which |
 | Bradley-Terry | a method that turns choices between pairs into a ranking |
-| degeneracy | a dull extreme, such as one short pattern repeated without end |
-| LBD, AES | a conference section for late results; the Audio Engineering Society |
+| degeneracy | a metric value outside the normal band, for example because one short pattern repeats without end |
+| LBD, AES | late-breaking demo, a conference section for new or unfinished work; the Audio Engineering Society |

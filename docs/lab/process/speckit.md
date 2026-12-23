@@ -6,7 +6,7 @@ Spec Kit is a tool that turns a feature idea into a written specification, a pla
 (log: `.autonomy/logs/mg-005-specify-init.log`). The existing README/LICENSE/.gitignore were verified unchanged
 in a scratch dry run first. The constitution (the project's basic rules) was v1.0.0 at initialization; now v2.3.0 (last amended 2026-12-07) in
 `.specify/memory/constitution.md`. Every feature runs all eight skills in order (specify, clarify, plan, checklist,
-tasks, analyze, implement, converge) before its gate, the check before a merge into main (CLAUDE.md, "Spec Kit").
+tasks, analyze, implement, converge) before its gate, the recorded build and test run (CLAUDE.md, "Spec Kit").
 
 ## Command map (AutoCreator logical step → installed command)
 | AutoCreator | Installed skill | Script(s) it runs |
