@@ -102,6 +102,14 @@ struct StagedMerge {
     // other version stays mergeable; each of these is also named in leftOut (outside_scope).
     std::vector<std::string> rest;
     bool partial() const { return !rest.empty(); }
+    // MG-4263 (D4): an earlier merge limited to tracks or bars that an older program recorded as complete. `earlierPartial`:
+    // items that merge left behind, taken now ("<kind>:<identity>" and the version of that merge, sorted); `unclear`: items
+    // whose merged value is neither side's, or whose versions cannot be read; each is also a conflict (asked, never guessed).
+    struct EarlierItem {
+        std::string item, reason, merge;
+        bool operator==(const EarlierItem&) const = default;
+    };
+    std::vector<EarlierItem> earlierPartial, unclear;
     bool clean() const { return conflicts.empty(); }
 };
 

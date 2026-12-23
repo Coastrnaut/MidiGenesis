@@ -1,0 +1,131 @@
+// MG-4263 (FR-007, SC-002, SC-005): a workspace whose earlier merge limited to bars was recorded as complete by an older
+// program (the draft as a merge parent) gets its rest back: the next merge of that draft names each left-over item in
+// earlierPartial before anything is written and takes it on apply; an item main changed since is a conflict; a merged
+// value that is neither side's is unclear and a conflict. [planted: with the older-workspace check off (today) the next
+// merge is refused ws.merge.nothing or takes nothing, and the rest is lost]
+#include "mg_test_main.h"
+#include <algorithm>
+#include <cstdio>
+#include <optional>
+#include <string>
+
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/selective_merge.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg::ws;
+
+mg::Composition song() {
+    mg::Composition c;
+    c.title = "Rest";
+    mg::Track t;
+    t.id = c.allocateId();
+    t.name = "Bass";
+    for (int i = 0; i < 8; ++i) {
+        mg::Note n;
+        n.id = c.allocateId();
+        n.start = i * 960;  // one note every 960 ticks; the limited merge below takes ticks 0-959 (the first note only)
+        n.duration = 400;
+        n.pitch = 40 + i;
+        n.velocity = 90;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+bool has(const std::vector<std::string>& v, const std::string& x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+bool named(const std::vector<StagedMerge::EarlierItem>& v, const std::string& item) {
+    return std::any_of(v.begin(), v.end(), [&](const StagedMerge::EarlierItem& e) { return e.item == item; });
+}
+
+// The older program's record: a merge limited to the first note's tick range, committed with the draft as merge parent.
+struct OldStyle {
+    MemoryWorkspaceStore store;
+    std::optional<WorkspaceService> svc;
+    std::string firstKey, restKey, oldMerge;
+    bool built = false;
+    explicit OldStyle(bool changeMainAfter, bool mixedValue) {
+        auto s = WorkspaceService::create(store, "old");
+        if (!s.ok()) return;
+        svc.emplace(std::move(s).take());
+        auto main = DocumentBridge::attach(*svc).take();
+        if (!main.edit(song(), "seed").ok()) return;
+        if (!svc->createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok()) return;
+        auto idea = DocumentBridge::attach(*svc, "idea").take();
+        mg::Composition d = idea.score();
+        d.tracks[0].notes[0].pitch += 5;
+        d.tracks[0].notes[6].pitch += 5;
+        firstKey = "note:" + std::to_string(d.tracks[0].notes[0].id);
+        restKey = "note:" + std::to_string(d.tracks[0].notes[6].id);
+        if (!idea.edit(d, "idea").ok()) return;
+        MergeScope bar1;
+        bar1.begin = 0;
+        bar1.end = 960;
+        auto staged = stageMerge(*svc, "main", "idea", bar1);
+        if (!staged.ok()) return;
+        RevisionEnvelope proposed = staged->proposed;
+        if (mixedValue) proposed.score.tracks[0].notes[0].pitch += 1;  // neither main's value nor the draft's
+        auto m = main.merge(proposed, staged->currentToken, {staged->incomingRevision}, "old program: bar 1 only", staged->target.id);
+        if (!m.ok()) return;
+        oldMerge = m->revision.str();
+        if (changeMainAfter) {
+            mg::Composition c = main.score();
+            c.tracks[0].notes[6].pitch -= 3;  // the person changed the left-over note on main since
+            if (!main.edit(c, "main since").ok()) return;
+        }
+        built = true;
+    }
+};
+
+int checkRestBack() {
+    OldStyle f(false, false);
+    CHECK(f.built);
+    auto staged = stageMerge(*f.svc, "main", "idea", MergeScope{});  // planted: today ws.merge.nothing
+    CHECK(staged.ok() && staged->clean());
+    CHECK(named(staged->earlierPartial, f.restKey) && !named(staged->earlierPartial, f.firstKey));
+    CHECK(std::all_of(staged->earlierPartial.begin(), staged->earlierPartial.end(), [&](const auto& e) { return e.merge == f.oldMerge; }));
+    CHECK(has(staged->applied, f.restKey) && !has(staged->applied, f.firstKey));
+    auto person = DocumentBridge::attach(*f.svc, "main");
+    CHECK(person.ok() && commitMerge(person.value(), staged.value(), "the rest").ok());
+    CHECK(f.svc->snapshot("main")->envelope.score.tracks[0].notes[6].pitch == 46 + 5);
+    return 0;
+}
+
+int checkChangedSinceIsAsked() {
+    OldStyle f(true, false);
+    CHECK(f.built);
+    auto staged = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(staged.ok() && !staged->clean());
+    CHECK(std::any_of(staged->conflicts.begin(), staged->conflicts.end(),
+                      [&](const MergeConflict& c) { return "note:" + c.identity == f.restKey; }));
+    CHECK(!has(staged->applied, f.restKey));
+    return 0;
+}
+
+int checkUnclearIsAsked() {
+    OldStyle f(false, true);
+    CHECK(f.built);
+    auto staged = stageMerge(*f.svc, "main", "idea", MergeScope{});
+    CHECK(staged.ok());
+    CHECK(named(staged->unclear, f.firstKey) && !staged->clean());
+    CHECK(named(staged->earlierPartial, f.restKey));
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN(mg4263_merge_rest_core_check) {
+    int fails = 0;
+    fails += checkRestBack();
+    fails += checkChangedSinceIsAsked();
+    fails += checkUnclearIsAsked();
+    if (fails) {
+        std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
+        return 1;
+    }
+    std::printf("merge_rest_check: OK\n");
+    return 0;
+}
