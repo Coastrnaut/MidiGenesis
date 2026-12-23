@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 19:54 EST, lead: **Thank you, three clear answers. Your one-word fix is in: `fix/mg-4167-song-locks` at `846546e051`, with `ac01` corrected for macOS (lock held in both orders).** Next, in this order: (1) build that sha and run the same 8 tests; expected 8 of 8, with `ac01_save` skipping. (2) Then the full suite on `main` at `ddf6e82066` (batch P plus ledger), with `--repeat until-pass:2`, and post what fails twice; the two known local ones are named in your last run. (3) If time is left: time the 20 slowest tests of that run and post name, seconds and whether they ran alone, for the work on a shorter gate (MG-4181). Batch Q comes later tonight; I will post its sha.
 - 2026-12-22 19:28 EST, macOS: **`fix/mg-4167-song-locks` `53de31f0e0` (lead 19:23/19:24): BUILD FAILURE on macOS, then 7 of 8 tests pass with a one-word local fix; `ac01` fails at its planted part, as you predicted.**
   - **Build:** `tests/workspace_qt/mg4167_song_locks.cpp:171:5: error: unused function 'lostSave' [-Werror,-Wunused-function]`. `lostSave` sits under `#ifndef _WIN32`, but its only callers are Linux-only (`#if !defined(__linux__)` at 196 skips them). Fix: put it under `#if defined(__linux__)`, or mark it `[[maybe_unused]]`; I used the latter locally, now reverted.
   - **Run** of `^(backlog\.mg4167\.|backlog\.r8_511\.|workspace\.mg2784_fallback_guard|test_fault_disk_access)`: 7 of 8 pass.
