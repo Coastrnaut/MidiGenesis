@@ -98,6 +98,10 @@ a refusal without a reason looks like a fault.
    (AC-5).
 3. **Given** an answer of the model that would change a marked part, **When** it arrives, **Then** that change can't be
    taken over; the marked part stays exactly as it was (AC-6).
+4. **Given** a sentence of the person that names a marked track, **When** they want to send it, **Then** the program shows the
+   name and asks first (AC-21).
+5. **Given** a stored critique that was made before the mark, **When** a request would use it, **Then** it is left out and
+   the person is told (AC-22).
 
 ---
 
@@ -120,6 +124,13 @@ are compared, and the canary test of story 1 is repeated.
    that version, **Then** the part is left out there too (AC-8).
 3. **Given** a mark that can't be read, or a song that says it has marks but holds none, **When** any AI feature is used,
    **Then** the whole song counts as private: every route refuses. Playing, editing and offline composing go on (AC-9).
+4. **Given** a marked track, **When** the person duplicates it, copies notes from it, or makes an offline variation of it,
+   **Then** the new place is marked in the same step and the person is told (AC-18).
+5. **Given** a change that rebuilds the song and loses the place of a mark, **When** any AI feature is used, **Then** it is
+   refused until the person has placed or removed that mark (AC-19).
+6. **Given** a song with marks, **When** the person exports MIDI, sheet music, audio, chart or plan text, **Then** the file is
+   complete and the program says that it has no protection; a chart or plan text with the fixed line is private as a whole
+   when a program or server of MidiGenesis reads it (AC-20).
 
 ---
 
@@ -240,8 +251,8 @@ a mark (owner question O3).
 **What a mark covers**
 
 - **FR-005**: A mark covers all notes that sound in its place, also partly; controller and text events in it; the names and
-  settings of a marked track; the name, kind, energy and tension of a marked section; chord symbols
-  in bars marked on all tracks and wherever a marked track sounds; and everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords,
+  settings of a marked track; the name, kind, energy and tension of a marked section; chord symbols,
+  tempo changes and text in bars marked on all tracks; chord symbols wherever a marked track sounds; and everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords,
   chart and plan text, engine records, locks and their reasons, version reasons and scopes, stored critiques and
   summaries, comments and text events.
 - **FR-006**: Anything that a route sends about a song MUST be worked out from the cleaned copy. It isn't enough to remove
@@ -284,7 +295,8 @@ a mark (owner question O3).
 
 **At the send**
 
-- **FR-020**: Every route MUST behave as in the table "What each route does".
+- **FR-020**: Every route MUST behave as in the table "What each route does". Until its "leave out" is built and tested, it
+  refuses every song with a mark.
 - **FR-021**: One common check MUST run directly before each send, on every route, for models on the internet and on this
   computer alike. It refuses a request that doesn't say which song content it holds, or whose marks differ from the
   present marks of the song. A new route that forgets to say it is refused.
@@ -326,7 +338,19 @@ a mark (owner question O3).
   nothing of a marked part reaches the stand-in model or the answer, and one planted fault MUST make that test fail.
 - **FR-036**: The public pages, the settings text and the consent question MUST describe exactly this behaviour, and only from
   the version on in which all routes obey the marks. Until then they say that parts can't be marked.
-- **FR-037**: The setting of marks MUST NOT be offered to people before every route obeys them.
+- **FR-037**: The setting of marks MUST NOT be offered to people before every route obeys them. A route that refuses every
+  song with a mark obeys.
+
+### Public texts
+
+| Page or text | Names the behaviour today | Changes with this feature |
+|---|---|---|
+| `docs/guides/privacy-security.md` | "What is sent and what is not" (on main still the old promise; the corrected text is on a branch), row T32, row "Private tracks and regions are never shared" | Yes: how to mark, the table of routes in short, what an AI still learns, the limits |
+| `docs/guides/ai-composer.md` | "Tracks and regions you mark private are ..." (corrected on the same branch) | Yes: the line before the send, and what is refused |
+| `docs/mcp/README.md` | Nothing on private parts | Yes: what an assistant gets for a song with marks |
+| `docs/cli/README.md` | Nothing | Yes: the commands |
+| `docs/architecture/threat-register.json` | Names private tracks as a protection that is in place | Yes: the new proof, or "open" until then |
+| Settings text and consent question in the program | Nothing on private parts | Yes, together with MG-4324 |
 
 ### Key Entities
 
