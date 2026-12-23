@@ -238,8 +238,10 @@ int merge() {
     {  // Nothing stored: a refusal of the tool itself is as before, a lost answer says so.
         Song s;
         addLosing(s.tools, "song.merge", "test.lost_preview", Lose::Error);
+        const std::string old = s.token("main");
+        s.save("main", Song::score(0, 4));
         const std::string before = s.token("main");
-        const auto moved = s.call(kPlenty, "song.merge", s.mergeArgs(s.token("idea"), true));
+        const auto moved = s.call(kPlenty, "song.merge", s.mergeArgs(old, true));
         std::printf("%s\n", moved.text.c_str());
         CHECK(moved.refused && startsWith(moved.text, "ws.service.stale: ") && !has(moved.text, "stored during this call") &&
               !has(moved.text, "do not send the call again"));

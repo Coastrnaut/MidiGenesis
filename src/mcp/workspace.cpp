@@ -125,6 +125,12 @@ Status WorkspaceSessions::closeSession(const std::string& sessionId) {
     return okStatus();
 }
 
+std::vector<std::string> WorkspaceSessions::sessionIds() const {
+    std::vector<std::string> ids;
+    for (const auto& entry : sessions_) ids.push_back(entry.first);
+    return ids;
+}
+
 Session* WorkspaceSessions::session(const std::string& sessionId) {
     auto it = sessions_.find(sessionId);
     return it == sessions_.end() ? nullptr : &it->second;
