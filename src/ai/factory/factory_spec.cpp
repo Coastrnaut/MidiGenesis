@@ -1,6 +1,7 @@
 // MG-3656: the factory arm, the pool, the cell request and the scripted mock route (see midigenesis/ai/factory.h).
 #include <algorithm>
 #include <chrono>
+#include <iterator>
 #include <map>
 #include <set>
 #include <sstream>
@@ -40,7 +41,7 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     if (!j.isObject() || j["schema"].asString() != kArmSchema) return fail(std::string("expected schema ") + kArmSchema);
     std::string unknown;
     if (!allowedKeys(j, {"schema", "route", "sheet", "model", "effort", "max_tokens", "pause_limit", "cli_version", "mock", "wall_limit_s", "sheet_sha256",
-                         "sent_briefs", "sent_briefs_sha256", "allow_continuation"}, unknown))
+                         "sent_briefs", "sent_briefs_sha256", "allow_continuation", "join_checks"}, unknown))
         return fail("unknown field " + unknown);
     Arm a;
     a.route = j["route"].asString();
@@ -84,6 +85,18 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
         if (a.route != "cli" || !j["allow_continuation"].asBool(false))
             return fail("allow_continuation is true and only for a cli arm; leave it out to hold a continued song");
         a.allowContinuation = true;
+    }
+    if (j.contains("join_checks")) {  // MG-4251: one written form for one meaning, as above
+        const std::string rule = "join_checks is a list of the checks that hold a joined song, each once and in this order: part_length, unplaced_part, "
+                                 "drum_rows, empty_bar, line_twice; leave it out when no check holds";
+        if (!a.allowContinuation) return fail("join_checks needs \"allow_continuation\": true: without it no song is joined from continued replies");
+        if (!j["join_checks"].isArray() || j["join_checks"].asArray().empty()) return fail(rule);
+        std::size_t from = 0;
+        for (const auto& name : j["join_checks"].asArray()) {
+            while (from < std::size(kJoinChecks) && name.asString() != kJoinChecks[from]) ++from;
+            if (from == std::size(kJoinChecks)) return fail(rule + " (\"" + name.asString() + "\" is unknown, comes twice or is out of order)");
+            a.joinChecks.push_back(kJoinChecks[from++]);
+        }
     }
     Json pinned = j;
     pinned["wall_limit_s"] = Json(a.wallLimitS);  // always in the label (MG-3668)
