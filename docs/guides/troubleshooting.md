@@ -93,9 +93,10 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 ## Layout and settings
 
 *View > Save layout* (classic studio) stores dock positions in the per-user Qt settings
-(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
-key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
-current workspace and level.
+(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`, in the key `window` inside it). If the docks become
+unusable, close the studio and delete only that key `window`. Keep the rest: the key above it also holds your
+provider choice, spending limits and prices, shortcuts and recent songs. In the default studio, *View > Reset layout*
+forgets the saved layout of the current workspace and level.
 
 ## Piano roll draws without the graphics card
 
@@ -228,9 +229,10 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 ### Layout and settings
 
 *View > Save layout* (classic studio) stores dock positions in the per-user Qt settings
-(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
-key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
-current workspace and level.
+(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`, in the key `window` inside it). If the docks become
+unusable, close the studio and delete only that key `window`. Keep the rest: the key above it also holds your
+provider choice, spending limits and prices, shortcuts and recent songs. In the default studio, *View > Reset layout*
+forgets the saved layout of the current workspace and level.
 
 ### Piano roll draws without the graphics card
 
