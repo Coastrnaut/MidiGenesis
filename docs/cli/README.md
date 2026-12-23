@@ -973,7 +973,7 @@ no guess (`continuation.rule`):
   `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status --json`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the `BAR` rule.
-`BAR` lines are judged only at a seam (and the next `BAR` line after a `BAR` or `PAT` line on the seam), so a bar written twice across the
+`BAR` lines are judged only at a seam (and the next `BAR` line after a `BAR` line on the seam, or after a `PAT` line that the cut goes through or follows), so a bar written twice across the
 cut is held while `BAR` numbers elsewhere are the model's own. A
 cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
 otherwise a last reply with the whole song is taken alone (`last_alone`).
