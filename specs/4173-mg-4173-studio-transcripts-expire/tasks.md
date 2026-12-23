@@ -22,7 +22,7 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 **Independent test**: plant 8-day and 1-day entries at retention 7; create the studio; the old entry is gone, the note says so.
 
 - [X] T007 [US1] In src/gui/provider_studio.h/.cpp add `expireTranscripts()`, `setTranscriptClock()`, `transcriptNoteText()`, members `expiryNote_`, `clock_`, a 60-minute QTimer `studioTranscriptExpiryTimer`; call expiry at the end of the constructor, in `setTranscriptDirectory`, and after every `recordTranscript` (success or failure); the note shows the latest non-empty result after the retention sentence
-- [ ] T008 [P] [US1] Store tests in tests/qt/test_privacy_payload.cpp: expiry removes 8-day entry, keeps 1-day and cut-off entries, keeps future entries, deletes a file left empty, returns exact counts; `planExpiry` deletes nothing and gives the same counts
+- [X] T008 [P] [US1] Store tests in tests/qt/test_privacy_payload.cpp: expiry removes 8-day entry, keeps 1-day and cut-off entries, keeps future entries, deletes a file left empty, returns exact counts; `planExpiry` deletes nothing and gives the same counts
 - [ ] T009 [P] [US1] Studio test in tests/gui/test_provider_studio.cpp: retention 7 in settings.ini and planted files in `<tmp>/transcripts`; after MainWindow creation the expired file is gone, the recent one stays, `transcriptNoteText()` names the removal; one more write removes an entry that the planted clock moved past its time; a planted foreign `notes.json` is named in the note; `setTranscriptDirectory` to a second planted folder removes its expired file (analysis C1, C2)
 
 ## Phase 4: User Story 2 - a shorter time or off says first what it deletes (P1)
@@ -36,7 +36,7 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 
 **Independent test**: planted undeletable, undated, foreign `.json`, `.mid`, sub-folder and outside file.
 
-- [ ] T012 [P] [US3] Store tests in tests/qt/test_privacy_payload.cpp: undated entry stays and is named (days > 0) and goes at 0; `notes.json` (other shape), unparsable `x.json` and `bad name.json` stay byte-identical and are named; `.mid`, a sub-folder `y.json/` and a file outside the folder stay byte-identical; `deleteAll` leaves the foreign files; `append` refuses over a foreign `<id>.json`; an undeletable expired file is named in `failed` and not counted (Windows: read-only attribute; POSIX: read-only folder, skipped when running as root)
+- [X] T012 [P] [US3] Store tests in tests/qt/test_privacy_payload.cpp: undated entry stays and is named (days > 0) and goes at 0; `notes.json` (other shape), unparsable `x.json` and `bad name.json` stay byte-identical and are named; `.mid`, a sub-folder `y.json/` and a file outside the folder stay byte-identical; `deleteAll` leaves the foreign files; `append` refuses over a foreign `<id>.json`; an undeletable expired file is named in `failed` and not counted (Windows: read-only attribute; POSIX: read-only folder, skipped when running as root)
 
 ## Phase 6: Polish
 
