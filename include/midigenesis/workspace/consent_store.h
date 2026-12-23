@@ -35,8 +35,11 @@ inline constexpr const char* kSongConsentAnchorKey = "anchor";
 // MG-1196: the version of the consent text a provider grant was given under. Local servers on this computer: version 2
 // names the whole plan that `studio critique s5a` sends; a grant without a version (1) was given under the earlier text,
 // does not cover that content and is asked for again. Every other destination stays at version 1.
+// MG-4437: raise the number whenever the text changes; test_consent_dialog holds each text beside its number.
 inline constexpr int kConsentTextVersion = 1;
 inline constexpr int kLocalConsentTextVersion = 2;
+// MG-4437: a stored grant without a number was given under the first text. This stays 1, whatever the numbers above become.
+inline constexpr int kFirstConsentTextVersion = 1;
 inline constexpr const char* kLegacySongConsentFormat = "mg.studio.consent";
 // MG-2530: the rights statement a provider grant can carry: the person confirmed they may send imported or third-party
 // material (a song read from a MIDI file or a song text). The same statement MG-3449 asks for per request
@@ -53,7 +56,7 @@ struct ConsentGrant {
     std::string provider;
     std::string destination;
     std::string model;
-    int textVersion = kConsentTextVersion;  // written to the file only when above 1
+    int textVersion = kFirstConsentTextVersion;  // written to the file only when above 1
     std::string rights;                      // MG-2530: "" or the confirmed rights statement; written only when set
     // both
     std::string actor;       // cli | studio

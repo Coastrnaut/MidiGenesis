@@ -45,7 +45,7 @@ Json grantToJson(const ConsentGrant& g) {
         j["provider"] = g.provider;
         j["destination"] = g.destination;
         j["model"] = g.model;
-        if (g.textVersion > kConsentTextVersion) j["text_version"] = Json(static_cast<std::int64_t>(g.textVersion));
+        if (g.textVersion > kFirstConsentTextVersion) j["text_version"] = Json(static_cast<std::int64_t>(g.textVersion));
         if (!g.rights.empty()) j["rights"] = g.rights;  // MG-2530: only when set (a plain grant is written as before)
     }
     j["actor"] = g.actor;

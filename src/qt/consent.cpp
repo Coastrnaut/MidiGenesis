@@ -75,7 +75,7 @@ void ConsentStore::importLegacy() {
         if (settingsKeyFor(value) != "consent/" + hashKey) continue;                          // key does not match its value
         const std::string marker = "settings:consent/" + hashKey.toStdString();
         auto st = shared_->recordProvider(parts[0].toStdString(), parts[1].toStdString(), parts[2].toStdString(), "studio",
-                                          mg::ws::utcNow(), "imported", marker);
+                                          mg::ws::utcNow(), "imported", marker, mg::ws::kFirstConsentTextVersion);
         if (!st.ok()) lastError_ = QString::fromStdString(st.error().code);
     }
 }
