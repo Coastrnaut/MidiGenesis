@@ -1581,7 +1581,10 @@ if(MIDIGENESIS_BUILD_QT)
     # (tests/gui/test_mg4103_composer_keeps_each.cpp, offscreen, scripted MOCK provider; no network).
     target_link_libraries(test_mg4103_composer_keeps_each PRIVATE Qt6::Sql)  # the storing-fails slot locks the song file itself
     foreach(_ke "backlog.mg4103.ac01_kept_as_they_arrive;keptAsTheyArrive" "backlog.mg4103.ac02_reopen_after_crash;reopenAfterCrash"
-                "backlog.mg4103.ac03_storing_fails;storingFails")
+                "backlog.mg4103.ac03_storing_fails;storingFails"
+                "backlog.mg4103.ac04_decisions_keep_their_status;decisionsKeepTheirStatus"
+                "backlog.mg4103.ac05_cancel_keeps_stored;cancelKeepsStored" "backlog.mg4103.ac06_edit_during_run;editDuringRun"
+                "backlog.mg4103.ac07_branch_change_stops;branchChangeStops" "backlog.mg4103.ac08_brief_plan_once;briefPlanOnce")
         list(GET _ke 0 _ke_name)
         list(GET _ke 1 _ke_slot)
         add_test(NAME ${_ke_name} COMMAND mg_studio_tests test_mg4103_composer_keeps_each ${_ke_slot})

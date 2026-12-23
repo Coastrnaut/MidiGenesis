@@ -5,9 +5,20 @@
 //                     far; after the run they are listed once each and reused, not stored twice
 //   reopenAfterCrash  US2: the session is torn down while the third request is in flight; reopening lists the stored
 //                     proposals as approvable, names the interrupted run and sends nothing
-//   storingFails      US3: the song folder refuses a write after an answer; the run stops there and sends nothing more
+//   storingFails      US3: the song folder refuses a write after an answer; the run stops there and sends nothing more;
+//                     the stored answer stays listed and approvable, also after a later save (reader C 2)
+// Reader C (round2-read-c.md), each failing on 4c0a0b809f:
+//   decisionsKeepTheirStatus  a rejected and an approved proposal keep their status in the record (tools off, offline)
+//   cancelKeepsStored         Cancel during a run: the stored proposals stay listed, approvable and in the record
+//   editDuringRun             the person edits the song while a request is in flight: the answer is stored on the run's
+//                             version, and approving it is refused as stale
+//   branchChangeStops         the branch changes while a request is in flight: the run stops before the next request
+//   briefPlanOnce             a session from a brief: during its second part the plan is listed once
+// The requests whose answers bring proposals on this song are found by a probe run (each role sends one request), so
+// "good, good, failure" really has two answers with proposals before the failing request.
 #include "mg_test_main.h"
 #include <QSqlDatabase>
+#include <QThread>
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -42,11 +53,19 @@ enum class AtBlock { Answer, Fail, Cancel };
 class Scripted final : public ai::ModelProvider {
 public:
     explicit Scripted(int blockAt = 0, AtBlock atBlock = AtBlock::Answer) : blockAt_(blockAt), atBlock_(atBlock) {}
+    std::vector<std::string> roles() const {
+        std::lock_guard<std::mutex> l(m_);
+        return roles_;
+    }
     std::string name() const override { return "scripted-keeps-each-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
     void cancel() override {}
-    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        {
+            std::lock_guard<std::mutex> l(m_);
+            roles_.push_back(req.role);
+        }
         const int n = ++sent;
         ai::StructuredResponse r;
         r.isMock = true;
@@ -79,13 +98,21 @@ public:
 private:
     int blockAt_;
     AtBlock atBlock_;
+    mutable std::mutex m_;
+    std::vector<std::string> roles_;
 };
 
+// Tools off, every coordinator role that can bring proposals (the default session plus the opt-in specialists), one
+// request each.
 ComposerSessionService::StartParams toolsOff() {
     ComposerSessionService::StartParams p;
     p.useProvider = true;
     p.useTools = false;
-    p.providerCalls = 16;
+    p.providerCalls = 32;
+    p.maxSteps = 32;
+    p.roles = orch::defaultSessionRoles();
+    for (const char* r : {"harmony_specialist", "percussion_specialist", "counterpoint_specialist", "expression_specialist", "genre_specialist"})
+        p.roles.emplace_back(r);
     return p;
 }
 
@@ -118,6 +145,47 @@ void waitIdle(ComposerSessionService& svc) {
     QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning(), 120000);
     QCoreApplication::processEvents();
 }
+
+// The 1-based requests whose answers bring proposals on this song (a probe run without failure): a request's answer
+// brings proposals when its role made a stored proposal. Empty when the probe could not run.
+std::vector<int> answersWithProposals() {
+    static std::vector<int> cached;
+    if (!cached.empty()) return cached;
+    QTemporaryDir dir;
+    StudioDocument doc;
+    if (!dir.isValid() || !doc.attachWorkspace(dir.path()).ok()) return {};
+    ComposerSessionService svc(&doc);
+    auto model = std::make_shared<Scripted>();
+    if (!svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model)) return {};
+    for (int i = 0; i < 6000 && svc.isRunning(); ++i) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(5);
+    }
+    const auto rec = record(doc);
+    if (!rec) return {};
+    std::set<std::string> withProposal;
+    for (const auto& p : rec->proposals)
+        if (p.candidateRevision) withProposal.insert(p.role);
+    const auto roles = model->roles();
+    for (std::size_t i = 0; i < roles.size(); ++i)
+        if (withProposal.count(roles[i])) cached.push_back(static_cast<int>(i) + 1);
+    qInfo("mg4103 probe: %zu request(s), answers with proposals at %s", roles.size(),
+          [&] { std::string t; for (int k : cached) t += std::to_string(k) + " "; return t; }().c_str());
+    return cached;
+}
+
+int rowOf(ComposerSessionService& svc, const std::string& id) {
+    const auto rows = svc.proposalRows();
+    for (std::size_t i = 0; i < rows.size(); ++i)
+        if (rows[i].id.toStdString() == id) return static_cast<int>(i);
+    return -1;
+}
+
+std::string statusOf(const ws::SessionRecord& r, const std::string& id) {
+    for (const auto& p : r.proposals)
+        if (p.id == id) return p.status;
+    return {};
+}
 }  // namespace
 
 class TestMg4103ComposerKeepsEach : public QObject {
@@ -126,6 +194,11 @@ private slots:
     void keptAsTheyArrive();
     void reopenAfterCrash();
     void storingFails();
+    void decisionsKeepTheirStatus();
+    void cancelKeepsStored();
+    void editDuringRun();
+    void branchChangeStops();
+    void briefPlanOnce();
 };
 
 void TestMg4103ComposerKeepsEach::keptAsTheyArrive() {
@@ -134,11 +207,13 @@ void TestMg4103ComposerKeepsEach::keptAsTheyArrive() {
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(dir.path()).ok());
     ComposerSessionService svc(&doc);
-    auto model = std::make_shared<Scripted>(3, AtBlock::Fail);
+    const auto k = answersWithProposals();
+    QVERIFY2(k.size() >= 2, "the song brings fewer than two answers with proposals");
+    auto model = std::make_shared<Scripted>(k[1] + 1, AtBlock::Fail);  // good, good, failure
     const QString songBefore = doc.revisionToken();
     QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(svc.statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
-    // The third request is in flight: what the first two answers proposed is already in the song folder.
+    // The failing request is in flight: what the two answers before it proposed is already in the song folder.
     const auto during = record(doc);
     QVERIFY2(during.has_value(), "no session record was written during the run");
     QCOMPARE(QString::fromStdString(during->status), QStringLiteral("running"));
@@ -167,7 +242,7 @@ void TestMg4103ComposerKeepsEach::keptAsTheyArrive() {
     int candidates = 0;
     for (const auto& p : after->proposals) candidates += p.candidateRevision ? 1 : 0;
     QCOMPARE(sessionBranches(*doc.workspaceService()), candidates);  // one candidate per proposal, none twice
-    QVERIFY(model->sent.load() >= 3);
+    QVERIFY(model->sent.load() >= k[1] + 1);
     QCOMPARE(doc.revisionToken(), songBefore);  // nothing is applied to the song without the person's approval
     bool failureNamed = false;  // the run's record names the third request's failure
     for (const auto& e : svc.coordinator()->log().entries()) failureNamed = failureNamed || e.message.find("mock.overloaded") != std::string::npos;
@@ -183,7 +258,9 @@ void TestMg4103ComposerKeepsEach::reopenAfterCrash() {
         StudioDocument doc;
         QVERIFY(doc.attachWorkspace(dir.path()).ok());
         auto svc = std::make_unique<ComposerSessionService>(&doc);
-        auto model = std::make_shared<Scripted>(3, AtBlock::Cancel);
+        const auto k = answersWithProposals();
+        QVERIFY(k.size() >= 2);
+        auto model = std::make_shared<Scripted>(k[1] + 1, AtBlock::Cancel);
         QVERIFY2(svc->startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(svc->statusText()));
         QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
         const auto during = record(doc);
@@ -227,12 +304,15 @@ void TestMg4103ComposerKeepsEach::storingFails() {
     StudioDocument doc;
     QVERIFY(doc.attachWorkspace(dir.path()).ok());
     ComposerSessionService svc(&doc);
-    auto model = std::make_shared<Scripted>(2);
+    const auto k = answersWithProposals();
+    QVERIFY(k.size() >= 2);
+    auto model = std::make_shared<Scripted>(k[0] + 1);  // after the first answer with proposals
     QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(svc.statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
     const auto during = record(doc);
     QVERIFY(during.has_value());
-    const std::size_t storedFirst = stored(*during).size();
+    const auto first = stored(*during);
+    const std::size_t storedFirst = first.size();
     QVERIFY(storedFirst >= 1);
     // Another program holds the song file's write lock: the next stored answer is refused (ws.store.busy).
     {
@@ -253,10 +333,179 @@ void TestMg4103ComposerKeepsEach::storingFails() {
     QVERIFY(svc.coordinator());
     QCOMPARE(svc.coordinator()->status(), orch::SessionStatus::Failed);
     QVERIFY2(QString::fromStdString(svc.coordinator()->error()).contains(QStringLiteral("orch.coord.keep")), svc.coordinator()->error().c_str());
-    QCOMPARE(model->sent.load(), 2);  // nothing was sent after the answer that could not be stored
+    QCOMPARE(model->sent.load(), k[1]);  // nothing was sent after the answer that could not be stored
+    // Reader C 2: the first answer's proposals stay listed and approvable on screen, and in the record after a later save
+    // (the lock is released now, so this save is written).
+    for (const auto& [id, rev] : first) {
+        const int row = rowOf(svc, id);
+        QVERIFY2(row >= 0, id.c_str());
+        QVERIFY2(svc.proposalRows()[static_cast<std::size_t>(row)].approvable, id.c_str());
+    }
+    QVERIFY(svc.persist().ok());
     const auto after = record(doc);
     QVERIFY(after.has_value());
-    QVERIFY(stored(*after).size() >= storedFirst);  // the first answer's proposals stay stored
+    for (const auto& [id, rev] : first) QCOMPARE(QString::fromStdString(stored(*after)[id]), QString::fromStdString(rev));
+}
+
+// Reader C 1: after the person rejects one proposal and approves another, the record says so (no "withdrawn").
+void TestMg4103ComposerKeepsEach::decisionsKeepTheirStatus() {
+    for (bool provider : {true, false}) {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        ComposerSessionService svc(&doc);
+        auto params = toolsOff();
+        params.useProvider = provider;  // false: an offline run (no model)
+        QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), params, provider ? std::make_shared<Scripted>() : nullptr),
+                 qPrintable(svc.statusText()));
+        waitIdle(svc);
+        std::vector<std::string> open;
+        for (const auto& r : svc.proposalRows())
+            if (r.approvable) open.push_back(r.id.toStdString());
+        QVERIFY2(open.size() >= 2, provider ? "tools off" : "offline");
+        QVERIFY(svc.rejectRow(rowOf(svc, open[0])));
+        QVERIFY2(svc.approveRow(rowOf(svc, open[1])), qPrintable(svc.statusText()));
+        QVERIFY(svc.persist().ok());
+        const auto rec = record(doc);
+        QVERIFY(rec.has_value());
+        QCOMPARE(QString::fromStdString(statusOf(*rec, open[0])), QStringLiteral("rejected"));
+        QCOMPARE(QString::fromStdString(statusOf(*rec, open[1])), QStringLiteral("applied"));
+    }
+}
+
+// Reader C 2: Cancel while a request is in flight; the proposals stored before stay listed, approvable and recorded,
+// and one of them can be approved.
+void TestMg4103ComposerKeepsEach::cancelKeepsStored() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    const auto k = answersWithProposals();
+    QVERIFY(k.size() >= 2);
+    auto model = std::make_shared<Scripted>(k[1] + 1);
+    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(svc.statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
+    const auto during = record(doc);
+    QVERIFY(during.has_value());
+    const auto early = stored(*during);
+    QVERIFY(!early.empty());
+    svc.cancel();
+    model->release = true;
+    waitIdle(svc);
+    QCOMPARE(model->sent.load(), k[1] + 1);  // nothing after the cancelled request
+    for (const auto& [id, rev] : early) {
+        const int row = rowOf(svc, id);
+        QVERIFY2(row >= 0, id.c_str());
+        QVERIFY2(svc.proposalRows()[static_cast<std::size_t>(row)].approvable, id.c_str());
+    }
+    QVERIFY(svc.persist().ok());
+    const auto after = record(doc);
+    QVERIFY(after.has_value());
+    for (const auto& [id, rev] : early) QCOMPARE(QString::fromStdString(stored(*after)[id]), QString::fromStdString(rev));
+    const QString before = doc.revisionToken();
+    const std::string pick = early.begin()->first;
+    QVERIFY2(svc.approveRow(rowOf(svc, pick)), qPrintable(svc.statusText()));
+    QVERIFY(doc.revisionToken() != before);
+    const auto decided = record(doc);
+    QVERIFY(decided.has_value());
+    QCOMPARE(QString::fromStdString(statusOf(*decided, pick)), QStringLiteral("applied"));
+}
+
+// Reader C 3: the person edits the song while the first answer with proposals is on its way: the answer is stored on the
+// version the run was made from; approving it is refused as stale (the song moved on).
+void TestMg4103ComposerKeepsEach::editDuringRun() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    const auto k = answersWithProposals();
+    QVERIFY(k.size() >= 2);
+    auto model = std::make_shared<Scripted>(k[0]);
+    const auto roles = [&] { return model->roles(); };
+    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(svc.statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
+    const std::string role = roles().back();  // the role whose answer is in flight
+    const QString runBase = doc.revisionToken();
+    QString why;
+    QVERIFY2(doc.apply(QStringLiteral("the person's edit"), [](Composition& c) {
+        c.metadata["mg4103.edit"] = "during the run";
+        return okStatus();
+    }, &why), qPrintable(why));
+    QVERIFY(doc.flushAutosave(&why));
+    QVERIFY(doc.revisionToken() != runBase);
+    model->release = true;
+    waitIdle(svc);
+    const auto rec = record(doc);
+    QVERIFY(rec.has_value());
+    std::string id;
+    for (const auto& p : rec->proposals)
+        if (p.role == role && p.candidateRevision) id = p.id;
+    QVERIFY2(!id.empty(), "the answer in flight during the edit was not stored");
+    const int row = rowOf(svc, id);
+    QVERIFY(row >= 0);
+    QVERIFY(!svc.approveRow(row));
+    QVERIFY2(svc.statusText().contains(QStringLiteral("ws.service.stale")), qPrintable(svc.statusText()));
+}
+
+// Reader C 3: the branch changes while a request is in flight: the answer cannot be stored on the session's branch,
+// so the run stops before the next request and says why.
+void TestMg4103ComposerKeepsEach::branchChangeStops() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    doc.setComposition(doc.comp(), QStringLiteral("seed"));
+    QVERIFY(doc.workspaceService()->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    ComposerSessionService svc(&doc);
+    const auto k = answersWithProposals();
+    QVERIFY(k.size() >= 2);
+    auto model = std::make_shared<Scripted>(k[0]);
+    QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(svc.statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
+    QString why;
+    QVERIFY2(doc.switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
+    model->release = true;
+    waitIdle(svc);
+    QCOMPARE(model->sent.load(), k[0]);  // nothing after the answer that could not be stored
+    QVERIFY(svc.coordinator());
+    QCOMPARE(svc.coordinator()->status(), orch::SessionStatus::Failed);
+    QVERIFY2(QString::fromStdString(svc.coordinator()->error()).contains(QStringLiteral("branch changed")), svc.coordinator()->error().c_str());
+}
+
+// Reader C 4: a session from a brief runs in two parts (the plan, its approval, the rest); during the second part the
+// record lists the plan once.
+void TestMg4103ComposerKeepsEach::briefPlanOnce() {
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.path()).ok());
+    ComposerSessionService svc(&doc);
+    auto model = std::make_shared<Scripted>(2);  // the first request of the second part waits
+    svc.setProviderSupplier([model]() -> ComposerSessionService::ProviderAccess { return {model, {}, {}}; });
+    auto params = toolsOff();
+    params.roles.clear();  // the default session from a brief (lead_composer first)
+    params.durationSeconds = 30;
+    QVERIFY2(svc.startFromBrief(params), qPrintable(svc.statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(!svc.isRunning() || model->blocked.load(), 120000);
+    QVERIFY(!model->blocked.load());
+    waitIdle(svc);
+    QCOMPARE(svc.coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    std::string plan;
+    for (const auto& r : svc.proposalRows())
+        if (r.approvable && r.role == QStringLiteral("lead_composer")) plan = r.id.toStdString();
+    QVERIFY(!plan.empty());
+    QVERIFY2(svc.approveRow(rowOf(svc, plan)), qPrintable(svc.statusText()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->blocked.load(), 120000);
+    const auto during = record(doc);
+    QVERIFY(during.has_value());
+    int listed = 0;
+    for (const auto& p : during->proposals) listed += p.id == plan ? 1 : 0;
+    QCOMPARE(listed, 1);
+    model->release = true;
+    waitIdle(svc);
 }
 
 MG_QTEST_MAIN(test_mg4103_composer_keeps_each, TestMg4103ComposerKeepsEach)
