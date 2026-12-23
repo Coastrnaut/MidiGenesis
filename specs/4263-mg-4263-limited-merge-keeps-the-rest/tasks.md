@@ -275,3 +275,18 @@ These replace the storage described in T014, T015, T030, T034, T035, T036 and T0
   fault a new one replaces is in the head of its run script, per SC-007
 - [ ] T061 Merge with integ/round3-small: merge memory, fitted words and locked bars all leave the plan attached
   (src/workspace/plan_bridge.cpp, tests/core_standalone/workspace_plan_bridge_check.cpp)
+
+## Phase 13: Convergence
+
+Findings of the third independent reader (2026-12-23).
+
+- [ ] T062 [US1] What only a lock keeps out of a merge stays in the draft, is named, and comes after unlocking; also when the whole draft
+  was merged, when the record is lost, and after a merge by an older program: src/workspace/selective_merge.cpp,
+  src/workspace/merge_conflicts.cpp, src/workspace/merge_record.cpp; test checkLockedInWholeMerge in
+  tests/core_standalone/merge_rest_check.cpp, per FR-010 (contradicts)
+- [ ] T063 [US2] A whole track that an earlier merge left behind has no row; the window says that it is taken as a whole:
+  src/gui/merge_dialog.cpp, per FR-008 (partial)
+- [ ] T064 [US4] A limited merge without a record whose version cannot be read is named as unclear: checkMergeWithoutRecord, per FR-016 (partial)
+- [ ] T065 The made-up songs are stopped after 60 seconds: tests/workspace_alternatives.cmake, per SC-009 (partial)
+- [ ] T066 contracts/merge-rest.md uses the program's own sentences for a missing track and missing bars, per FR-005 (contradicts)
+- [ ] T067 Planted faults for T062 and for three older ways: the patch of T060 then holds 29 faults instead of 27, per SC-007 (missing)
