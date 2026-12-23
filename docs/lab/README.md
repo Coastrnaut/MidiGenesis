@@ -127,7 +127,6 @@ claims). Ranking reuses MG-274 (S111); diversity reuses MG-253 (S032). No new so
 | Term | Meaning |
 |---|---|
 | MG and a number | an engineering feature; the list is `.autonomy/ledger.json` on `main` |
-| Round and a number | a work period of the project, with its own plan |
 | MCP | Model Context Protocol, the way an AI assistant calls the program's musical tools |
 | preset | a named set of start values, for example for one genre |
 | fixture | a small stored example that a test compares against |
