@@ -217,7 +217,6 @@ MG_TEST_MAIN_ARGS(chart_rules_versions_check, int argc, char** argv) {
               "an unknown id is refused by name: " + u.dump());
         if (failures == 0) std::printf("chart_rules_versions_check reprove: OK\n");
     } else if (mode == "planted") {
-        int before = failures;
         // 1. the table with /7 to /9 read as MG-4187's: each of them is checked as another id
         auto clash = table;
         for (auto& v : clash)
@@ -239,7 +238,7 @@ MG_TEST_MAIN_ARGS(chart_rules_versions_check, int argc, char** argv) {
             for (const auto& m : three) differ += clean(results[fs::path(m.dir).filename().string()]) ? 0 : 1;
             check(three.size() == 3 && differ == 3, "planted: renamed records come back different (" + std::to_string(differ) + " of 3)");
         }
-        if (failures == before) std::printf("chart_rules_versions_check planted: every planted fault is caught\nchart_rules_versions_check planted: OK\n");
+        if (failures == 0) std::printf("chart_rules_versions_check planted: every planted fault is caught\nchart_rules_versions_check planted: OK\n");
     } else {
         std::printf("chart_rules_versions_check: unknown mode %s\n", mode.c_str());
         ++failures;
