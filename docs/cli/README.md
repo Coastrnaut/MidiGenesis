@@ -277,7 +277,14 @@ earlier section (`notes_cross_section`), and markers on one bar line merge into 
 `midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
 output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
 `chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
-`--strict-warnings` makes any warning exit 5 before a file is written. `midigenesis chart lint FILE --dialect
+The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.mark.exact_ignored`,
+`chart.option.len_unused`, `chart.option.copy_unused`, `chart.swing.compound_metre`, `chart.velocity.late_at`) are printed
+but never counted, so no exit code changes.
+`--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
+bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
+(`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
+`chart-write`, `chart-morph`, `chart-replace`, `target` and `suggest` print the same warning; it changes no exit code. The JSON results of
+the extract, write, morph, replace, identity and `studio chart patch` commands also list it as `warnings`. `midigenesis chart lint FILE --dialect
 funk|industrial [--json]` lists the same unplayed-control findings (`mg.chart.lint/1` with `--json`; exit 0 clean,
 5 findings, 4 a broken chart). `--sound-programs` (MG-3747) writes each lane's `SOUND` program as one program change at
 tick 0 (the `LANE` line, then the lane's own `SOUND`, then `SOUND KIT` for drum lanes) and lists them on standard error; without
@@ -968,6 +975,10 @@ no guess (`continuation.rule`):
 - `joined`: the next reply repeats the end of the one before, or the split is at a line end. `joined.txt` holds the song. In every
   `PAT` the `BAR` numbers must go up, and no bar may be missing at the seam; only a `PAT` copied from another one may leave
   bars out. The record names the line of each seam.
+  Version 2 of this `BAR` rule (MG-4250) counts the bars that the lines before a `BAR` line have written, with or without `BAR` lines:
+  the chart reader itself counts, so an `M` line of 28 steps in 7/8 is two bars. `BAR 4` after four such bars is no gap. The same
+  `BAR` line may stand twice with only blank lines and comments between, if the part has all its bars (`BARS`, or the places it fills); the seam's note then names the empty `BAR` line that was counted once (MG-4208). The record of a song that the rule took or held has
+  `bar_rule_version` 2, and the note of a held song begins with `bar rule 2:`. Records without the number were judged by an earlier rule.
   Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
   last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show
   the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do
@@ -984,8 +995,8 @@ no guess (`continuation.rule`):
   `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the `BAR` rule.
-`BAR` lines are judged only at a seam (and the `BAR` line right after a `BAR` line on the seam), so a `BAR` written twice across the
-cut is held while `BAR` numbers elsewhere are the model's own; note lines before a pattern's first `BAR` line count as bar 1. A
+`BAR` lines are judged only at a seam (and the `BAR` line right after a `BAR` line on the seam), so a bar written twice across the
+cut is held while `BAR` numbers elsewhere are the model's own. A
 cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
 otherwise a last reply with the whole song is taken alone (`last_alone`).
 
@@ -1014,8 +1025,9 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
-`not yet accepted by a person`, `accepted by the BAR rule, not by a person`, or `accepted by NAME` after `factory accept-join`. The
-`BAR` rule sees a lost bar, but no other lost line.
+`not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or `accepted by
+NAME` after `factory accept-join`. The `BAR` rule sees a lost bar, but no other lost line, and it doesn't notice a bar written as an `M` or `G`
+line that comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
 `factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came
@@ -1035,6 +1047,14 @@ either, the cell is uncertain and the run stops with `factory.io`.
 
 `stream.jsonl` grows while Claude Code answers, so a long song can be followed. Each time Claude Code goes on after the output limit,
 `events.log` gets a line `continuation` with its number and time.
+
+A send that writes nothing (MG-4200). When Claude Code has written nothing at all for 5 minutes since its start, the run prints one line,
+`events.log` gets a line `no_output`, and `factory status` shows the time without output in the cell's line (`--json`: `no_output_seconds`).
+At the first output after that the run prints one more line, `events.log` gets a line `first_output`, and the status no longer shows it.
+Text on the error channel is not output. The message changes nothing: the program is not stopped before the time limit, no exit code
+changes and nothing is sent again by itself, because the request may have gone out. You can wait, or end that one Claude Code program
+yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The `STOP` file prevents new
+sends; it does not end a running one.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
@@ -2853,7 +2873,7 @@ event carries `trace {state, sha256}`: `recorded` with the file's sha256, `none`
 sha256 and chain head (MG-3686).
 
 ```text
-midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--gate-ref TEXT]
+midigenesis factory record from-cell --run RUN --cell N --song DIR [--pool POOL.json] [--sent-briefs FILE] [--gate-ref TEXT]
 ```
 
 `from-cell` (MG-3771) turns a replied run cell into a version 2 song record with no hand assembly and sends nothing. It
@@ -2867,12 +2887,21 @@ folders written before this change: run id from the run label, version and commi
 the bench settings, the gate from `--gate-ref` (else `gated` false) and times from the epoch fields. The output is one
 line, `from-cell: cell N attempt K header SHA fallbacks n`, then one `fallback FIELD: SOURCE` line per fallback.
 
+A plan with stored briefs (`sent_briefs` in the arm) sent its own brief texts, not the pool's (MG-4228). For such a cell the command
+reads the plan's list (`--sent-briefs`, default `sent-briefs.json` beside the run folder) and this cell's brief file. The list must have the
+sha256 that the plan keeps, and the brief the one in the list. The song folder then holds the text as `brief.txt`, the header's
+`brief.sha256` is its hash, and `from_cell.brief` says `source: plan` with the hash of the list, the hash of the pool's brief and the twist
+if it is not 0. A record without `from_cell.brief` has the pool's brief. The run folder keeps only the list's hash, so keep the
+list and the brief files.
+
 Every refusal writes nothing. It exits 5, or 3 when a file cannot be read and 4 when a file is not valid JSON:
 - `factory.from_cell_refused`: not replied, ok, done or model-reached; a mock, void or plugin-loaded attempt; no
   attempt; or a text whose bytes do not match its recorded sha256.
 - `factory.from_cell_route`: a non-cli arm.
 - `factory.from_cell_prompt`: the prompt re-assembles to another user, system or brief sha256.
 - `factory.from_cell_pool`: an unusable pool.
+- `factory.from_cell_brief`: the plan's list of stored briefs is missing, is another list, has no entry for the cell, or the brief was
+  changed (the message names the cell and both hashes); or `--sent-briefs` for a plan without stored briefs.
 - `factory.from_cell_build`: the making build cannot be named.
 - `factory.record_exists`: the song folder holds files.
 
@@ -2888,7 +2917,7 @@ midigenesis factory decision add RUN --rule R --value V --author-kind K --author
 midigenesis factory decision check|show RUN
 ```
 
-`rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
+`rebuild` regenerates a song's MIDI from its recorded chart with the product's chart builder. `--builder` must name that builder (`mgchart-timing/1` today), so a record never claims a builder that did not run. The song's record must check clean for the chart and the MIDI: a file changed since its last event is refused with `factory.record_mismatch`, a broken log with `factory.record_chain`, and a chart that does not build with `factory.rebuild_chart`. A drum row that stops inside a bar is filled with rests when the record says that the song came from one reply (its first attempt was posted with a filled row); standard error then names the row with its line, steps, pattern and sections (`warning chart.count.bar_steps: ...`), and the event keeps the text. For a song from several replies, or when the record does not say, such a chart is refused, because text may be missing there (MG-4253). Nothing is written when a rebuild is refused. The MIDI is rewritten only when its bytes change. Either way a `rebuild` event records the author, the reason, the builder, the chart hash and the MIDI hash before and after, and the command prints `rebuild: <midi> changed|unchanged <sha256> event <n>`. Delivery copies and indexes are left to the delivery step.
 
 `decision add` appends a run decision (a guard threshold, an exemption, a builder tolerance change) to `RUN/decisions.jsonl`. Each decision is a hash-chained `decision` event with a rule, a value, an optional reference to an owner decision, an author and a reason. `decision check` verifies the chain (exit 5 on any problem) and `decision show` lists the decisions.
 
@@ -3012,6 +3041,11 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
 - `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
   without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
   (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
+- The dialect of a cell list (MG-4210): give `--dialect` once, at `factory plan`. It is written into `run.json`, printed as `dialect D` and
+  approved with the plan. `factory run`, `factory rerun`, `--detach` and the studio then use it. Another dialect is refused with
+  `factory.dialect_changed` and nothing is sent. `factory plan --dialect` on an older plan without a dialect is refused too: give `--dialect` at
+  `factory run`, or plan a new folder. Without any dialect a run works as before, but a song cut inside a line is held, and its note says that
+  no dialect was given to read the cut against.
 - An experiment arm may declare `controls` (`{kind: unchanged|same_seed, item, repeats}`; `unchanged` exports the
   parent again, `same_seed` runs the item's plan again in `controls/`). They are never item attempts.
 - Amendment 001 (all fields optional):
@@ -3779,6 +3813,11 @@ midigenesis factory takes DIR [--json]
   `built_with_errors`). Checker warnings never hold under either set. The record names the rule set, the rule id of every
   guard, the judge constants hash and the song's facts (bars, seconds, lanes, own parts, doubles, track roles, industrial
   tuning) (MG-3670).
+- A drum row that stops inside a bar is filled with rests and never holds the song (MG-4253). `post` prints
+  `remark chart.count.bar_steps: line L: ...`; `post.json` lists it under `remarks` {code, line, message, steps, bar}, and
+  `factory notes` and the studio's song list show it. reply.txt keeps the row as it came. A reply joined from several parts is
+  held for such a row (`factory.check.error`), because text may be lost at the join. `factory reprove` reads an older record
+  by the rule it was made with.
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song
@@ -3805,7 +3844,8 @@ midigenesis factory takes DIR [--json]
   "Title - version N.mid" beside it. A held or hand-changed song, a folder of the same number the factory did not create
   (`factory.folder_foreign`) and a different print under the same number (`factory.prints.duplicate`) are refused. The
   index row uses the index's own header, line endings and BOM, never twice for one path, with the note "not listened to"
-  plus every likeness exemption. `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
+  plus every likeness exemption and the number of drum rows filled with rests (with line, steps and bar length of the first).
+  `--prompt` adds prompt.txt when its hash is the post's `pin:prompt`. The delivery is a
   record `state` event `delivered`. Delivery writes only inside the arm's run folder `--run` (owner decision 208): a song,
   album, index or print store outside it is refused (`factory.deliver.outside_run`), and nothing is ever written into
   `MidiGenesis-out` (`factory.deliver.out_repo`); copying and pushing there stays outside the app. No preview is rendered;

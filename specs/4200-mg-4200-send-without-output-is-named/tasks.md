@@ -6,11 +6,11 @@
 
 **Tests**: the ledger row asks for a planted fault, so tests are part of the work.
 
-**No code exists yet. A box is ticked only when a test result shows the task.**
+**The code is written; a box is ticked only when a test result shows the task.**
 
 ## Phase 1: Setup
 
-- [ ] T001 Cut the branch from `feat/mg-4182-one-reading` after its publication and bind MG-4200 to this folder (lead), .autonomy/ledger.json
+- [X] T001 Cut the branch from `feat/mg-4182-one-reading` after its publication and bind MG-4200 to this folder (lead), .autonomy/ledger.json
 
 ## Phase 2: Foundational
 
@@ -48,6 +48,7 @@
 - [ ] T012 [US3] Test: after the message the state stays `sending`, one start is counted, the record is unchanged, the exit codes of `factory status` and `factory watch` are as before, and the time limit still ends the send as today, tests/cli/factory/test_factory_cli_route.cpp
 - [ ] T013 [US3] Test: output after the message gives one `first_output` entry and one printed line, and the status no longer shows the message, tests/cli/factory/test_factory_cli_route.cpp
 - [ ] T014 [US3] Call the callback once more at the first output after the message; write entry and line, src/qt/claude_cli.cpp and src/ai/factory/factory_run.cpp
+- [ ] T020 [US3] The status needs both facts, the entry and a stored answer without a byte, and a `first_output` entry that cannot be written is tried again at the heartbeat, src/ai/factory/factory_run.cpp and factory_watch.cpp; test with a planted refusal of the entry, tests/core_standalone/factory_run_check.cpp (FR-013, SC-004)
 - [ ] T015 [US3] Test: the new entries do not count as progress for the stall alarm, tests/core_standalone/factory_run_check.cpp
 
 ## Phase 6: Polish

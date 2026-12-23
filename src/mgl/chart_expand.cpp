@@ -294,9 +294,29 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         used.insert(p.name);
         const auto cov = info_.covers(p.part);
         if (u.over) {
+            // MG-4187: a KIT `over` also clears the lanes of drum patterns of their own placed above it (CONGA, PERC, ...);
+            // the note names them and their removed notes. The notes go exactly as before.
+            std::map<std::pair<std::string, std::string>, int> lost;  // (pattern, lane) -> notes removed
+            std::vector<std::pair<std::string, std::string>> lostOrder;
             std::erase_if(placed, [&](const Placed& x) {
-                return std::find(cov.begin(), cov.end(), x.lane) != cov.end() && inside(x.at, u, starts, ends);
+                const bool gone = std::find(cov.begin(), cov.end(), x.lane) != cov.end() && inside(x.at, u, starts, ends);
+                if (gone && p.part == "KIT") {
+                    const Pattern* from = d_.pattern(x.pattern);
+                    if (from && from->part != "KIT" && lost[{x.pattern, x.lane}]++ == 0) lostOrder.emplace_back(x.pattern, x.lane);
+                }
+                return gone;
             });
+            if (!lostOrder.empty()) {
+                std::string what;
+                for (std::size_t k = 0; k < lostOrder.size(); ++k)
+                    what += std::string(k == 0 ? "" : k + 1 == lostOrder.size() ? " and " : ", ") + std::to_string(lost[lostOrder[k]]) +
+                            " note(s) of pattern " + lostOrder[k].first + " on " + lostOrder[k].second;
+                const std::string where = u.a == u.b ? "bar " + std::to_string(u.a + 1)
+                                                     : "bars " + std::to_string(u.a + 1) + "-" + std::to_string(u.b + 1);
+                say(u.line, "note: KIT over removes " + what + " in " + where +
+                                ": over clears every drum lane, and these patterns stand above the KIT use in this section, so they do not "
+                                "play there. Write them after the KIT use to keep them.");
+            }
         } else if (p.kind != "drums" && p.kind != "anvil" &&
                    std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == p.part && inside(x.at, u, starts, ends); })) {
             say(u.line, "note: " + p.part + " already plays here, both sound together (write 'over' to replace)");
@@ -422,8 +442,28 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         jobs.push_back({sec.derived[j].a, sec.derived[j].b, &sec.derived[j].derive, true, "s" + std::to_string(si) + ".d" + std::to_string(j)});
     for (std::size_t j = 0; j < d_.layers.size(); ++j) {
         const auto& l = d_.layers[j];
-        if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end())
+        if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end()) {
             jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to), "L" + std::to_string(j)});
+            // MG-4187: name the LAYER this section leaves out, and the use that cancels it (MG-4268); only when its source lane
+            // plays in the section, since otherwise nothing is lost
+            const bool sourcePlays = std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.derive.from; });
+            if (!jobs.back().go && sourcePlays) {
+                std::string who, where;
+                for (const auto& x : placed)
+                    if (x.lane == l.derive.to) {
+                        who = x.pattern;
+                        for (const Use& u : sec.uses)
+                            if (u.id == x.useId && u.line > 0)
+                                where = " (its use on line " + std::to_string(u.line) + ", bar" +
+                                        (u.a == u.b ? " " + std::to_string(u.a + 1) : "s " + std::to_string(u.a + 1) + "-" + std::to_string(u.b + 1)) + ")";
+                        break;
+                    }
+                say(l.line, "note: LAYER into " + l.derive.to + " on line " + std::to_string(l.line) + " is left out of section \"" + sec.name +
+                                "\": pattern " + who + where + " already plays on " + l.derive.to +
+                                " there, and one use on the lane leaves the layer out of the whole section. To hear both, write the derived line in the section (" +
+                                l.derive.to + " from " + l.derive.from + ") or move that pattern to another lane.");
+            }
+        }
     }
     std::map<std::string, int> children;  // MG-3595: children made so far per parent key in this section
     for (const auto& job : jobs) {

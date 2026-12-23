@@ -556,6 +556,21 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.keymap = resolve(plan.base, it["keymap"]);
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
+        // MG-4253 and MG-4187: the reading and the check of the archive, by its own rules; an id this build does not know is
+        // refused by name, never read as the newest
+        if (post["check"].isObject() && post["check"].contains("rules")) {
+            const std::string rulesId = post["check"]["rules"].asString();
+            const chart::CheckRulesVersion* v = chart::findCheckRules(rulesId);
+            if (!v) {
+                addCode(r, "reprove.input_mismatch", "post.json names the check rules '" + rulesId + "', which this build does not know");
+                results.push(r);
+                continue;
+            }
+            o.wholeDrumRows = !v->fillsDrumRows;
+            o.checkMarks = v->marks;
+        } else {
+            o.wholeDrumRows = true;  // no check ran (no chart in the reply): read as before MG-4253
+        }
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;
@@ -1039,7 +1054,8 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         return;
     }
     // FR-A16: the same in-memory post-step computation as a factory record's re-proof, under both rule sets.
-    auto judgeUnder = [&](const std::string& rules) -> Result<Json> {
+    // MG-4253: these songs were judged when a drum row had to have whole bars; today's judgement fills such a row.
+    auto judgeUnder = [&](const std::string& rules, bool wholeDrumRows) -> Result<Json> {
         PostOptions o;
         o.dialect = *chart::dialectFromName(it["dialect"].asString());
         o.kind = "first";
@@ -1047,13 +1063,14 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         o.credit = it["credit"].asString("MG Chart");
         o.number = it["number"].asString(id);
         o.joinedReply = false;
+        o.wholeDrumRows = wholeDrumRows;
         auto c = computeAttempt(o, bytes["source"], 1, std::nullopt, o.number);
         if (!c.ok()) return c.error();
         return judgeOf(c.value(), rules);
     };
     const std::string archivedRules = it["archived_rules"].asString("judge-400"), currentRules = it["current_rules"].asString("judge-strict");
-    auto aj = judgeUnder(archivedRules);
-    auto cj = aj.ok() ? judgeUnder(currentRules) : aj;
+    auto aj = judgeUnder(archivedRules, true);
+    auto cj = aj.ok() ? judgeUnder(currentRules, false) : aj;
     if (!aj.ok() || !cj.ok()) {
         const auto& e = !aj.ok() ? aj.error() : cj.error();
         addCode(r, "reprove.input_mismatch", e.code + ": " + e.message);

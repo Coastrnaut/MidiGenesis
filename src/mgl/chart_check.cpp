@@ -232,10 +232,40 @@ void chordFit(const ChartDocument& doc, const BuiltSong& song, ChartCheck& out) 
 
 }  // namespace
 
+const std::vector<CheckRulesVersion>& checkRulesVersions() {
+    static const std::vector<CheckRulesVersion> v = {
+        {"mgchart-check/3", 1, false, false},  {"mgchart-check/4", 2, false, false},  {"mgchart-check/6", 3, false, false},
+        {"mgchart-check/7", 1, true, false},   {"mgchart-check/8", 2, true, false},   {"mgchart-check/9", 3, true, false},
+        {kCheckRules, 1, false, true},         {kCheckRulesV2, 2, false, true},       {kCheckRulesV3, 3, false, true},
+        {kCheckRulesFilled, 1, true, true},    {kCheckRulesFilledV2, 2, true, true},  {kCheckRulesFilledV3, 3, true, true}};
+    return v;
+}
+
+const CheckRulesVersion* findCheckRules(std::string_view id) {
+    for (const auto& r : checkRulesVersions())
+        if (id == r.id) return &r;
+    return nullptr;
+}
+
+bool rulesFillDrumRows(std::string_view rules) {
+    const CheckRulesVersion* r = findCheckRules(rules);
+    return r && r->fillsDrumRows;
+}
+
+const char* ChartCheck::rules() const {
+    const int v = version >= 3 ? 3 : version == 2 ? 2 : 1;
+    for (const auto& r : checkRulesVersions())
+        if (r.chartVersion == v && r.fillsDrumRows == newDrumRule && r.marks == marks) return r.id;
+    return kCheckRules;  // not reached: the table has every combination
+}
+
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {
     ChartCheck out;
     out.dialect = dialect;
-    ChartDocument doc = readChart(text, dialect);
+    ChartDocument doc = readChart(text, dialect, {options.wholeDrumRows});
+    out.filledRows = doc.filledRows;
+    out.newDrumRule = doc.newDrumRule;
+    out.marks = options.marks;
     std::optional<BuiltSong> song;
     if (!doc.fatal.empty()) {
         out.findings = doc.problems;
@@ -249,7 +279,10 @@ ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions
         else if (built.error().code != "chart.expand.incompatible_reader")
             out.findings.push_back(finding(doc, 0, Phase::Expand, built.error().code, Severity::Error, built.error().message));
     }
-    mergeReaderDiagnostics(readerDiagnostics(doc), out.findings);  // MG-3620: empty after a fatal reading
+    if (!options.marks)  // MG-4187: a check as before it leaves out the expander's two notes
+        out.findings.erase(std::remove_if(out.findings.begin(), out.findings.end(), [](const Diagnostic& d) { return isMarksNoteCode(d.code); }),
+                           out.findings.end());
+    mergeReaderDiagnostics(readerDiagnostics(doc, options.marks), out.findings);  // MG-3620: empty after a fatal reading
     if (song && (options.lanes || options.layout)) laneChecks(doc, *song, options, out);
     out.version = doc.version;
     if (song && doc.version >= 2) chordFit(doc, *song, out);
@@ -278,7 +311,7 @@ std::string firstErrorText(const ChartCheck& check) {
 Json checkJson(const ChartCheck& c) {
     Json j = Json::object();
     j["schema"] = kCheckSchema;
-    j["rules"] = kCheckRules;
+    j["rules"] = c.rules();
     j["timing"] = kTimingRules;
     j["dialect"] = dialectName(c.dialect);
     j["accepted"] = c.accepted;
@@ -321,7 +354,6 @@ Json checkJson(const ChartCheck& c) {
     if (c.version >= 2) {
         s["sections_with_chords"] = c.summary.sectionsWithChords;
         s["chord_fit_observed"] = c.summary.chordFitObserved;
-        j["rules"] = c.version >= 3 ? kCheckRulesV3 : kCheckRulesV2;
         j["timing"] = c.version >= 3 ? kTimingRulesV3 : kTimingRules;
         j["dialect_version"] = c.version;
     }
@@ -372,9 +404,16 @@ CheckSide side(const std::string& path, Dialect d, std::string* bytes) {
     if (bytes) *bytes = text.value();
     const ChartCheck c = checkChart(text.value(), d);
     s.state = "checked";
+    s.rules = c.rules();  // MG-4187 FR-014: the version this check used (CHART 2 and 3 name theirs)
     s.errors = c.errors;
     s.warnings = c.warnings;
     s.notes = c.notes;
+    if (c.version == 1)  // MG-4187 (lead, 23 December): its notes stay out of raw_notes and source_notes of a CHART 1 chart
+        for (const auto& f : c.findings)
+            if (f.severity == Severity::Note && isMarksNoteCode(f.code)) {
+                --s.notes;
+                ++s.marksNotes;
+            }
     s.accepted = c.accepted;
     s.firstError = firstErrorText(c);
     std::set<std::string> codes;
@@ -398,11 +437,13 @@ void add(CheckTotals& t, const CheckCorpusRow& r) {
         ++t.rawChecked;
         if (r.raw.accepted) ++t.rawAccepted;
         for (const auto& c : r.raw.codes) ++t.rawCodes[c];
+        t.rawMarksNotes += r.raw.marksNotes;
     }
     if (r.source.state == "checked") {
         ++t.sourceChecked;
         if (r.source.accepted) ++t.sourceAccepted;
         for (const auto& c : r.source.codes) ++t.sourceCodes[c];
+        t.sourceMarksNotes += r.source.marksNotes;
     }
     if (r.rawEqualsSource) ++t.rawEqualsSource;
 }
@@ -451,13 +492,43 @@ CheckCorpusRun runCheckCorpus(const std::vector<CorpusManifestRow>& rows) {
     return run;
 }
 
+std::string checkCorpusRowRules(const CheckCorpusRow& row) {
+    const bool raw = row.raw.state == "checked", source = row.source.state == "checked";
+    if (raw && source && !rulesFillDrumRows(row.raw.rules) && rulesFillDrumRows(row.source.rules)) return row.source.rules;
+    if (raw) return row.raw.rules;
+    if (source) return row.source.rules;
+    return kCheckRules;
+}
+
+CheckCorpusRules checkCorpusRules(const CheckCorpusRun& run) {
+    std::set<std::string> ids;
+    for (const auto& r : run.rows) ids.insert(checkCorpusRowRules(r));
+    CheckCorpusRules out;
+    if (ids.size() <= 1) {
+        out.rules = ids.empty() ? std::string(kCheckRules) : *ids.begin();
+        return out;
+    }
+    std::set<int> versions;
+    for (const auto& v : checkRulesVersions())
+        if (ids.count(v.id)) versions.insert(v.chartVersion);
+    if (versions.size() == 1) {  // plain and filled rows of one chart version: its filled id, as MG-4253 named them (today's bytes)
+        for (const auto& v : checkRulesVersions())
+            if (v.chartVersion == *versions.begin() && v.fillsDrumRows && v.marks) out.rules = v.id;
+        return out;
+    }
+    out.rules = "mixed";
+    for (const auto& v : checkRulesVersions())
+        if (ids.count(v.id)) out.used.push_back(v.id);
+    return out;
+}
+
 std::string checkCorpusTableText(const CheckCorpusRun& run) {
     std::string s =
         "id\tdialect\tgroup\traw_from\trules\traw_equals_source\t"
         "raw_accepted\traw_errors\traw_warnings\traw_notes\traw_first_error\traw_error_codes\t"
         "source_accepted\tsource_errors\tsource_warnings\tsource_notes\tsource_first_error\tsource_error_codes\n";
     for (const auto& r : run.rows) {
-        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + kCheckRules + "\t" + (r.rawEqualsSource ? "yes" : "no");
+        s += r.id + "\t" + r.dialect + "\t" + r.group + "\t" + r.rawFrom + "\t" + checkCorpusRowRules(r) + "\t" + (r.rawEqualsSource ? "yes" : "no");
         for (const CheckSide* x : {&r.raw, &r.source})
             s += "\t" + accepted(*x) + "\t" + std::to_string(x->errors) + "\t" + std::to_string(x->warnings) + "\t" +
                  std::to_string(x->notes) + "\t" + x->firstError + "\t" + joined(x->codes);

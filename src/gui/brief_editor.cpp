@@ -790,6 +790,8 @@ void ProofEPanel::showResult() {
     const Json& counts = r.check["counts"];
     if (counts.isObject())
         lines << tr("Chart check of the written chart: %1 errors, %2 warnings.").arg(counts["error"].asInt()).arg(counts["warning"].asInt());
+    if (!r.chart.empty())  // MG-4253: the filled drum rows of the chart that Apply keeps
+        for (const auto& row : chart::filledRowWarnings(chart::readChart(r.chart, r.dialect))) lines << tr("Warning: %1").arg(q(row));
     if (!r.repair.isNull()) lines << tr("Repair: %1.").arg(q(r.repair["outcome"].asString()));
     if (r.outcome == "kept") {
         int mismatches = 0;

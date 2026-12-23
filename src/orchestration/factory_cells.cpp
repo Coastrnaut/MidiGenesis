@@ -63,15 +63,11 @@ Result<std::vector<Cell>> readPool(const std::filesystem::path& file, std::strin
     return parsePool(Json(JsonObject{{"schema", Json(kCellsSchema)}, {"cells", Json(cells)}}));
 }
 
-// MG-3654 amendment 007: one carried brief.
-struct Carried {
-    std::string text, sha256, promptSha256;
-    int twist = 0;
-};
+}  // namespace
 
-Result<std::map<int, Carried>> readCarrier(const std::filesystem::path& file) {
-    using R = Result<std::map<int, Carried>>;
-    const auto bad = [](const std::string& m) { return R::fail("factory.sent_brief", m + "; nothing was planned or sent"); };
+Result<std::map<int, StoredBrief>> readStoredBriefs(const std::filesystem::path& file, std::optional<int> only) {
+    using R = Result<std::map<int, StoredBrief>>;
+    const auto bad = [](const std::string& m) { return R::fail("factory.sent_brief", m); };
     auto text = platform::readLimited(file, std::size_t{16} << 20);
     if (!text.ok()) return R(text.error());
     auto j = Json::parseStrict(text.value());
@@ -86,7 +82,7 @@ Result<std::map<int, Carried>> readCarrier(const std::filesystem::path& file) {
         const std::string s = h.asString();
         return h.isString() && s.size() == 64 && s.find_first_not_of("0123456789abcdef") == std::string::npos;
     };
-    std::map<int, Carried> out;
+    std::map<int, StoredBrief> out;
     for (const auto& e : d["briefs"].asArray()) {
         if (!e.isObject()) return bad("a sent-brief entry is not an object");
         for (const auto& [k, v] : e.asObject())
@@ -98,20 +94,21 @@ Result<std::map<int, Carried>> readCarrier(const std::filesystem::path& file) {
         if (!e["file"].isString() || e["file"].asString().empty()) return bad(w + ": file is a path");
         if (!hex64(e["sha256"]) || !hex64(e["prompt_sha256"])) return bad(w + ": sha256 and prompt_sha256 are 64 lower-case hex");
         if (!e["twist"].isInt() || e["twist"].asInt() < 0 || e["twist"].asInt() > 3) return bad(w + ": twist is 0..3");
-        Carried c;
-        auto t = platform::readLimited(file.parent_path() / pathFromUtf8(e["file"].asString()), std::size_t{1} << 20);
-        if (!t.ok()) return R(t.error());
-        c.text = t.value();
+        StoredBrief c;
         c.sha256 = e["sha256"].asString();
         c.promptSha256 = e["prompt_sha256"].asString();
         c.twist = static_cast<int>(e["twist"].asInt());
-        if (sha256Hex(c.text) != c.sha256) return bad(w + ": the file " + e["file"].asString() + " does not hash to its sha256");
+        if (!only || *only == n) {
+            auto t = platform::readLimited(file.parent_path() / pathFromUtf8(e["file"].asString()), std::size_t{1} << 20);
+            if (!t.ok()) return R(t.error());
+            c.text = t.value();
+            if (const std::string have = sha256Hex(c.text); have != c.sha256)
+                return bad(w + ": the text of " + e["file"].asString() + " has sha256 " + have + ", not " + c.sha256 + " as in the plan's list");
+        }
         if (!out.emplace(n, std::move(c)).second) return bad(w + " is listed twice");
     }
     return out;
 }
-
-}  // namespace
 
 Result<std::vector<Cell>> readCellsOrBriefPool(const std::filesystem::path& file, std::string& sha, std::string& schema,
                                                std::string& dialect) {
@@ -124,7 +121,7 @@ Result<std::vector<Cell>> readArmCells(const ai::factory::Arm& arm, const std::f
     using R = Result<std::vector<Cell>>;
     std::map<int, FactoryBrief> briefs;
     // MG-3654 amendment 007: the arm's sent-brief carrier (its file hash was checked when the arm was read).
-    std::map<int, Carried> carried;
+    std::map<int, StoredBrief> carried;
     std::set<int> waived;
     if (!arm.sentBriefsPath.empty()) {
         const auto file = armFile.parent_path() / pathFromUtf8(arm.sentBriefsPath);
@@ -132,8 +129,8 @@ Result<std::vector<Cell>> readArmCells(const ai::factory::Arm& arm, const std::f
         if (!bytes.ok()) return R(bytes.error());
         if (sha256Hex(bytes.value()) != arm.sentBriefsSha256)
             return R::fail("factory.sent_brief", "the sent-brief file changed after the arm was read; nothing was planned or sent");
-        auto c = readCarrier(file);
-        if (!c.ok()) return R(c.error());
+        auto c = readStoredBriefs(file);
+        if (!c.ok()) return c.error().code == "factory.sent_brief" ? R::fail(c.error().code, c.error().message + "; nothing was planned or sent") : R(c.error());
         carried = std::move(c.value());
         for (const auto& [n, c2] : carried) waived.insert(n);
     }

@@ -239,7 +239,10 @@ When two directives act on the same notes, these rules decide:
    3. Pattern uses, with their controller events.
    4. Derived lanes (`<lane> from <lane>` lines, in line order).
    5. LAYER lines (in header order). A LAYER is skipped in a section where a pattern use already placed notes on its
-      target lane. A derived lane or layer can copy the output of one written before it.
+      target lane; the check names each such section where the LAYER's source lane plays, the LAYER's line and the use that
+      leaves it out (`chart.note.layer_skipped`, MG-4187): one use on the lane, even a short one, leaves the layer out of the
+      whole section. A derived lane or layer can
+      copy the output of one written before it.
    6. Mutes, in line order. They remove notes from steps 3 to 5 but no controller events.
    7. Notes are written to the lanes, with looseness, spread and the marks' bends and controllers.
    8. TAKE lines, in the alphabetical order of their lane codes. A TAKE replaces that lane's notes of this section,
@@ -274,7 +277,8 @@ directive entries name.
 | `chart.lane.unknown`, `chart.lane.line_kind`, `chart.lane.copy_kind` | error | an unknown lane; a line the pattern's kind does not take; a copy to a lane of another kind |
 | `chart.reference.unknown_pattern`, `chart.reference.duplicate_pattern`, `chart.reference.key_missing` | error | a missing or repeated pattern name; `steps=` before any KEY |
 | `chart.reference.unknown_section` | error | a LAYER names a section that does not exist (found while building) |
-| `chart.count.hits_notes`, `chart.count.bar_steps`, `chart.count.bar_fill` | error | grid hits and notes differ; a drum row longer than a bar but not whole bars; a G, M, S or A line not filling whole bars. The line's notes are still kept |
+| `chart.count.hits_notes`, `chart.count.bar_fill` | error | grid hits and notes differ; a G, M, S or A line not filling whole bars. The line's notes are still kept |
+| `chart.count.bar_steps` | warning | a drum row longer than a bar that stops inside a bar; it is read as if dots followed to the end of that bar (MG-4253). When several replies are joined to one song it is still an error, because text may be lost there |
 | `chart.version.unknown` | error | a CHART line other than 2 or 3; the chart is never built |
 | `chart.chords.bars`, `chart.chords.symbol`, `chart.chords.overlap` | error | CHORDS shape, symbol and overlap errors |
 | `chart.dialect.part_line` | error | PART in a funk chart |
@@ -289,8 +293,25 @@ directive entries name.
 | `chart.write.zero_length_note` | warning | a lane writes verbatim (TAKE) notes of length 0; one per lane with the count and first tick (MG-3726) |
 | `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI, except that `midi-export --sound-programs` writes the program number of a SOUND line |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
+| `chart.mark.exact_ignored` | note | `!` or `'` on an `N` line; an `N` line takes its loudness and length from its own fields (MG-4187) |
+| `chart.option.len_unused` | note | `len=` on a pattern whose lines are only `M`, `N` or drum rows; `len=` reaches only `G` hits and `S` lines (MG-4187) |
+| `chart.option.copy_unused` | note | `vel=` or `len=` on a copy (`PAT b = a vel=-8`) with no line of its own; the copied notes keep their values (MG-4187) |
+| `chart.swing.compound_metre` | note | a header, section or pattern SWING other than 50 that reaches only music in 6/8, 9/8 or 12/8, where swing is not played (MG-4187) |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.early_start`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
+| `chart.note.over_kit` | note | a KIT use with `over` removes the notes of patterns on other drum lanes (CONGA, PERC and the like) written above it in the section; one note per use names each pattern, lane and count (MG-4187) |
+| `chart.note.layer_skipped` | note | a LAYER is left out of a section because a pattern already plays on its target lane there; it names the LAYER's line, the section and the use that leaves it out (MG-4187) |
+| `chart.velocity.late_at` | note | before CHART 3: an `M` line whose own `@` stands after its first note, so those first notes play at 100 after an earlier `@` (MG-4187) |
+
+MG-4187's seven notes describe the chart and change nothing in it: no note, no byte, no count of errors or warnings, no
+exit code and no `--strict-warnings` result. They came with check rules versions `mgchart-check/10`, `/11` and `/12`
+(`/13`, `/14` and `/15` when a drum row is filled, MG-4253); a record made under an older version (`/3`, `/4`, `/6`,
+`/7`, `/8`, `/9`) is re-proved by its own version, and `factory reprove` refuses a record that names a version this
+build does not know. `studio chart check-corpus` names in each row the version that row was checked under; its JSON
+`rules` is that version when every row used one, the filled version when rows of one chart version differ only in a
+filled drum row, and `mixed` for rows of several chart versions; only then does `rules_used` list every version that
+occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187, so an older
+corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`, `source`) when there are any.
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.
@@ -548,7 +569,10 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
   - A letter the dialect does not take gives `chart.syntax.grid_char` (error). In industrial charts before
     CHART 3, `O` gives `chart.dialect.funk_only` (error) instead.
   - More than 64 bars gives `chart.range.length` (error).
-  - A row longer than one bar that is not whole bars gives `chart.count.bar_steps` (error); its hits are kept.
+- **Rows that stop inside a bar** (MG-4253): a row longer than one bar that is not whole bars is filled with rests to the end of its
+  last bar, as a row shorter than a bar always was. It gives `chart.count.bar_steps` (warning) with the steps found and the
+  steps of a bar. "1 step over (maybe a miscount)" means that the row has one step more than whole bars: then a step too many
+  may have moved the hits after it, so look at the row.
 
 ### `pattern.bar`
 
@@ -667,8 +691,9 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
     `chart.syntax.melody` (error).
   - A mark after a length in industrial charts before CHART 3 gives `chart.dialect.funk_only` (error).
   - Not filling whole bars gives `chart.count.bar_fill` (error).
-  - Before CHART 3 there are two warnings: `chart.velocity.not_carried` for a later M line that plays at 100 after
-    an earlier `@`, and `chart.velocity.rest_only` for an `@` on a line of rests only.
+  - Before CHART 3 there are two warnings: `chart.velocity.not_carried` for a later M line without an `@` that plays at
+    100 after an earlier `@`, and `chart.velocity.rest_only` for an `@` on a line of rests only. A later M line whose own
+    `@` stands after its first note gets the note `chart.velocity.late_at` (its first notes play at 100; MG-4187).
 
 ### `pattern.stream`
 
@@ -875,6 +900,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Units and ranges**: the words `over`, `loop` and `once`.
 - **Effect**:
   - `over` first removes the notes already placed on the pattern's lanes (all drum lanes for KIT) inside the place.
+    For KIT this includes patterns of their own drum lanes (CONGA, PERC and the like) written above the KIT use; the
+    check names them and their removed notes (`chart.note.over_kit`, MG-4187). Write them after the KIT use to keep them.
   - `loop` lays the whole pattern end to end in time from the place's first bar, ignoring section bar lines, and
     stops at the end of the place's last bar. It always starts at the pattern's bar 1; `from=` and `once` have no
     effect with it.

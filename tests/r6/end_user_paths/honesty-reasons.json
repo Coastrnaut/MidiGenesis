@@ -38,6 +38,20 @@
       "reason": "MG-4037 byte identity of every chart fixture's export against the table of main 9a930de72b. Fewer than 200 rows or any export whose exit code, MIDI SHA-256 or standard-error SHA-256 differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every row matched, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "chart-check-corpus-rules-mg4187",
+      "programs": [
+        "chart_check_corpus_rules.cmake"
+      ],
+      "reason": "MG-4187 FR-014 cli.chart_check_corpus_rules and cli.chart_check_corpus_rules_planted through midigenesis_ws studio chart check-corpus. A non-zero exit of the command, a version-1 table or JSON answer that differs from the goldens, a mixed-corpus row that names other rules, a rules value other than mixed or a rules_used list other than the two ids end the script with message(FATAL_ERROR) (non-zero exit, no OK line); a marked version-1 corpus whose table differs from the golden or whose marks_notes is not raw 1, source 1, and in the planted run fewer than 5 caught faults fail it the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "chart-marks-mg4187",
+      "programs": [
+        "chart_marks.cmake"
+      ],
+      "reason": "MG-4187 cli.chart_marks and cli.chart_marks_planted through midigenesis midi-export, chart lint and midigenesis_ws studio chart check. A failed export, a MIDI SHA-256 that differs from the base table, a missing note line, a warning count or --strict-warnings exit code that differs between a fire chart and its twin without the mark, a wrong unplayed-control count, a chart not accepted, or findings that differ from expected.tsv end the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every twin without its mark must miss its expectations or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"
@@ -1180,6 +1194,13 @@
         "mgl_lex_exit_mg1717.cmake"
       ],
       "reason": "MG-1717 the 14 PLAN-reading `midigenesis mgl` commands on a plan that fails to lex (exit 4 and the mgl.lex code required) and on the valid plan (no lex code), and the offline prompt reader's preset or fallback notice. Every wrong exit code or missing text is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only after every check, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "chart-filled-row-mg4253",
+      "programs": [
+        "chart_filled_row.cmake"
+      ],
+      "reason": "MG-4253 a drum row that stops inside a bar, through midi-export, factory post, rebuild and reprove, and the chart commands that name it. A wrong exit code, a missing or second warning, a MIDI that differs from that of the row written out, a wrong record or index note, or a file written by a refusal ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, so the pattern adds nothing to the exit code."
     },
     {
       "id": "auto-revise-start-mg4158",

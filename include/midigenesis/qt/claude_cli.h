@@ -37,6 +37,10 @@ struct ClaudeCliConfig {
     // by itself (it continues a reply that reached the output limit). Set by the factory route only.
     bool endAtContinuation = false;
     std::function<void(int number)> onContinuation;  // MG-3930: called when such a message is read, with its number from 1
+    // MG-4200: > 0: when standard output has brought nothing for this long since the start, onNoOutput(false) is called once, and
+    // onNoOutput(true) once when output comes after that. It only tells: the run goes on as before.
+    int noOutputMs = 0;
+    std::function<void(bool outputCame)> onNoOutput;
     int maxOutputTokens = 0;          // > 0: CLAUDE_CODE_MAX_OUTPUT_TOKENS
     mg::ai::EnvMap extraEnv;          // added to the child unless credential-named or an isolation name
     QString transcriptDir;            // Q7: when set, the raw output is saved here while it arrives (a run folder under out/)

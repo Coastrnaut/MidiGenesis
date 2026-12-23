@@ -19,10 +19,27 @@ namespace mg::chart {
 
 // The check's codes and severities (chart_codes.cpp) and the finding list; a change gets a new version.
 // mgchart-check/1 (MG-3593) and /2 (MG-3599, version-2 charts) became /3 and /4 with the MG-3620 reader diagnostics.
-inline constexpr const char* kCheckRules = "mgchart-check/3";
-inline constexpr const char* kCheckRulesV2 = "mgchart-check/4";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
-// MG-3620 step 2: CHART 3 charts (owner decision 126) were /5; MG-3695 adds the warning chart.directive.no_effect (/6).
-inline constexpr const char* kCheckRulesV3 = "mgchart-check/6";
+// /3 (version 1), /4 (MG-3599, version 2) and /6 (CHART 3, MG-3620 step 2 and MG-3695); MG-4253 gave a chart whose drum row
+// it fills /7, /8 and /9. MG-4187 adds seven notes (chart.note.over_kit, chart.note.layer_skipped, chart.mark.exact_ignored,
+// chart.option.len_unused, chart.option.copy_unused, chart.swing.compound_metre, chart.velocity.late_at): the finding list
+// changes, so every chart is checked under /10, /11 and /12, or /13, /14 and /15 when a drum row is filled. Notes change no
+// count of errors or warnings, no exit code and no --strict-warnings result, and stored results are not rewritten.
+inline constexpr const char* kCheckRules = "mgchart-check/10";
+inline constexpr const char* kCheckRulesV2 = "mgchart-check/11";  // MG-3599: version-2 charts (CHORDS codes, chord fit)
+inline constexpr const char* kCheckRulesV3 = "mgchart-check/12";
+inline constexpr const char* kCheckRulesFilled = "mgchart-check/13";
+inline constexpr const char* kCheckRulesFilledV2 = "mgchart-check/14";
+inline constexpr const char* kCheckRulesFilledV3 = "mgchart-check/15";
+// MG-4187: every version a record may name, with what it reads. A record is re-proved by its own version.
+struct CheckRulesVersion {
+    const char* id;
+    int chartVersion;    // 1, 2 or 3 (CHART 3 and later)
+    bool fillsDrumRows;  // MG-4253: a drum row that stops inside a bar was filled with rests
+    bool marks;          // MG-4187: the notes on marks and options that change nothing
+};
+const std::vector<CheckRulesVersion>& checkRulesVersions();  // the twelve versions, oldest first
+const CheckRulesVersion* findCheckRules(std::string_view id);  // nullptr for an id this build does not know
+bool rulesFillDrumRows(std::string_view rules);                // false for an unknown id: callers refuse those by name
 // MG-3599: the lanes the chord-fit observation reads (industrial BASS SUB SEQ, funk BASS SYNB).
 std::vector<std::string> bassLanes(Dialect d);
 inline constexpr const char* kCheckSchema = "mg.chart.check/1";
@@ -53,6 +70,8 @@ Result<LaneManifest> laneManifestFromJson(const Json& j);
 struct CheckOptions {
     const LaneManifest* lanes = nullptr;              // none: no manifest
     const exporter::LaneLayout* layout = nullptr;     // none: no layout; without both, range is "unassessed"
+    bool wholeDrumRows = false;                       // MG-4253: ReadOptions::wholeDrumRows
+    bool marks = true;                                // MG-4187: false checks as before it (a record of /3 to /9)
 };
 
 struct CheckSummary {
@@ -66,6 +85,10 @@ struct CheckSummary {
 struct ChartCheck {
     Dialect dialect = Dialect::Industrial;
     int version = 1;  // MG-3599: the chart's dialect version; version-2 output adds dialect_version and the chord summary
+    std::vector<FilledRow> filledRows;  // MG-4253: drum rows filled with rests
+    bool newDrumRule = false;           // MG-4253: ChartDocument::newDrumRule
+    bool marks = true;                  // MG-4187: CheckOptions::marks
+    const char* rules() const;          // the version of the check's rules that applies to this chart
     std::vector<Diagnostic> findings;  // in order: reading, expansion, then the check's own (lane hook)
     int errors = 0, warnings = 0, notes = 0;
     bool accepted = false;               // no error
@@ -87,7 +110,11 @@ std::string firstErrorText(const ChartCheck& check);  // "<code>@<line>" of the 
 // (error, industrial, only on lines the reader already refuses). CHART 3 charts (step 2) get chart.control.outside and
 // chart.clear.open_end only; the other codes describe meanings CHART 3 changed. Every message starts with "line N: ". Reads the
 // finished document (after expansion, so doc.problems holds the reading errors); changes nothing.
-std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc);
+// MG-4187: with `marks` the notes on marks and options that change nothing (chart.mark.exact_ignored, chart.option.len_unused,
+// chart.option.copy_unused, chart.swing.compound_metre, chart.velocity.late_at); without, the list as before MG-4187.
+std::vector<Diagnostic> readerDiagnostics(const ChartDocument& doc, bool marks = true);
+// MG-4187: the seven codes it adds (the five above and the expander's chart.note.over_kit and chart.note.layer_skipped)
+bool isMarksNoteCode(std::string_view code);
 // Appends the warnings to `findings` and puts each error in place of the generic reading error(s) on its line.
 void mergeReaderDiagnostics(const std::vector<Diagnostic>& diags, std::vector<Diagnostic>& findings);
 // The text form judges route on: "<severity> <code>: <message>", e.g. "warning chart.control.outside: line 8: ...".
@@ -105,7 +132,11 @@ std::vector<Diagnostic> unplayedControls(const std::vector<Diagnostic>& diags);
 struct CheckSide {
     std::string state;  // checked | missing
     int errors = 0, warnings = 0, notes = 0;
+    // MG-4187 (lead, 23 December): on a CHART 1 chart the seven notes of MG-4187 are counted here and not in `notes`, so the
+    // table of a version-1 corpus keeps its bytes and its hash; check-corpus names their sum in marks_notes
+    int marksNotes = 0;
     bool accepted = false;
+    std::string rules = kCheckRules;  // the version its check used (MG-4187: ChartCheck::rules(), so CHART 2 and 3 name theirs)
     std::string firstError;          // <code>@<line>
     std::vector<std::string> codes;  // distinct error codes, sorted
 };
@@ -116,6 +147,7 @@ struct CheckCorpusRow {
 };
 struct CheckTotals {
     int songs = 0, rawChecked = 0, rawAccepted = 0, sourceChecked = 0, sourceAccepted = 0, rawEqualsSource = 0;
+    int rawMarksNotes = 0, sourceMarksNotes = 0;  // MG-4187: CheckSide::marksNotes summed
     std::map<std::string, int> rawCodes, sourceCodes;  // songs with each error code
 };
 struct CheckCorpusRun {
@@ -127,5 +159,16 @@ CheckCorpusRow checkCorpusSong(const CorpusManifestRow& row);
 CheckCorpusRun runCheckCorpus(const std::vector<CorpusManifestRow>& rows);
 std::string checkCorpusTableText(const CheckCorpusRun& run);
 Json checkCorpusTotalsJson(const CheckCorpusRun& run);
+// MG-4187 FR-014: the rules a row was checked under (its table cell): the checked side's id, the source's when only the source
+// filled a drum row, kCheckRules when neither side was read.
+std::string checkCorpusRowRules(const CheckCorpusRow& row);
+// MG-4187 FR-014: the rules of a run. `rules`: the one id every row used; for rows of one chart version with different ids, that
+// version's filled id; "mixed" for rows of several chart versions. `used`: only for rows of several chart versions, every id
+// that occurs, oldest first; empty otherwise, so such a run's JSON keeps the bytes it had before MG-4187 apart from the ids.
+struct CheckCorpusRules {
+    std::string rules;
+    std::vector<std::string> used;
+};
+CheckCorpusRules checkCorpusRules(const CheckCorpusRun& run);
 
 }  // namespace mg::chart

@@ -1,0 +1,12 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+PAT m SYNB len=0.5
+M C2 4 E2 4 G2 8
+PAT d KIT len=0.5
+kick x... x... x... x...
+SECTION "A" bars=1
+1 m, d
+END OF SONG

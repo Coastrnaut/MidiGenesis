@@ -79,13 +79,14 @@ struct IdentityAnchors {
 Result<IdentityAnchors> identityAnchorsFromJson(const Json& j);
 
 // The exported MIDI of chart text: compiled with the builder's rules (chart::compileChart). Refusal: chart.identity.chart
-// with the first error finding.
-Result<std::vector<std::uint8_t>> identityMidiOfChart(std::string_view text, Dialect dialect);
+// with the first error finding. MG-4253: `warnings` takes filledRowWarnings of the chart.
+Result<std::vector<std::uint8_t>> identityMidiOfChart(std::string_view text, Dialect dialect, std::vector<std::string>* warnings = nullptr);
 
 struct IdentityInput {
     std::string kind;                   // "chart" or "midi"
     std::string sourceSha256;           // SHA-256 of the input bytes as given
     std::vector<std::uint8_t> smf;      // the MIDI compared
+    std::vector<std::string> warnings;  // MG-4253: of a chart; named in the report's parent or candidate when there are any
 };
 
 // The report (schema mg.chart.identity/1): status pass | fail | unknown, first_failure, checks, lanes, phrases, links and

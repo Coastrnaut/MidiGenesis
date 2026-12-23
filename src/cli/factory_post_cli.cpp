@@ -166,9 +166,13 @@ int cmdPost(int argc, char** argv) {
     const auto& rec = r.value().record;
     for (const auto& w : r.value().warnings) std::cerr << "warning: " << w << "\n";  // MG-3912
     if (p.flags.count("json")) std::cout << rec.dump(1) << "\n";
-    else
+    else {
         std::cout << "factory post " << rec["number"].asString() << " attempt " << r.value().attempt << " " << rec["state"].asString()
                   << (r.value().ready ? "" : " " + codes(rec["reasons"])) << "\n";
+        if (rec["remarks"].isArray())  // MG-4253: a remark holds nothing
+            for (const auto& m : rec["remarks"].asArray())
+                std::cout << "remark " << m["code"].asString() << ": " << m["message"].asString() << "\n";
+    }
     return r.value().ready ? 0 : 5;
 }
 

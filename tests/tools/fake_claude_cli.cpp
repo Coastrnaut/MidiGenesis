@@ -6,7 +6,8 @@
 //
 //   FAKE_CLAUDE_RECORD   file that receives the record (written before any output)
 //   FAKE_CLAUDE_FIXTURE  stream-json lines replayed to stdout unchanged (missing file: exit 3)
-//   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | exit:N (0..255) | slow:D (0..60000 ms) |
+//   FAKE_CLAUDE_MODE     replay (default) | hang | silent_hang | stderr_hang (MG-4200: one line on the error channel, then
+//                        silent) | exit:N (0..255) | slow:D (0..60000 ms) |
 //                        hang_tree (MG-3668: the one mode that starts a program: one silent_hang copy of this fake,
 //                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
 //   FAKE_CLAUDE_SECOND_REPLY  MG-3912: after a line marked isSynthetic the fake waits 3 s and then appends a line to
@@ -302,6 +303,10 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     }
 
     if (mode == "silent_hang") sleepForever();
+    if (mode == "stderr_hang") {
+        std::cerr << "fake_claude_cli: a complaint\n" << std::flush;
+        sleepForever();
+    }
     if (mode == "hang_tree") {
         startSilentChild();
         sleepForever();

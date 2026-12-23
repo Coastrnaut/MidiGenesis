@@ -104,6 +104,7 @@ struct SongInput {
     std::vector<ChordEvent> chords;
     std::vector<std::string> chordTrack;   // chart: "<section>:<CHORDS line>"; MIDI: "<start>:<length>:<symbol>"
     std::vector<std::string> parseErrors;  // chart error diagnostics, "<code>@<line>"
+    std::vector<std::string> warnings;     // MG-4253: chart::filledRowWarnings; shown beside the verdict, no gate counts them
     // MG-3718: the exported notes by position (from the SMF) and its ticks per quarter; for a chart its text and dialect,
     // to rebuild its own occurrence sidecar when a hook definition names it.
     std::vector<chart::PositionNote> positions;

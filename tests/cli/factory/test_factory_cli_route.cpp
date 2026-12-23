@@ -146,6 +146,12 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(one.code == 4 && (one.out.contains("factory.usage_stale") || one.out.contains("factory.usage_unsettled")),
           "one typed-in reading, one send; the parallel start is refused stale (MG-3675: by send count)");
     check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
+    {  // a normal record has no empty keys for a limit, an error or a safety stop that never came
+        const QJsonObject cell = r1.value("send_identity").toObject().value("cell").toObject(), stream = cell.value("stream").toObject();
+        check(!stream.isEmpty() && stream.contains("cost_estimate_usd") && !cell.contains("cost_estimate_usd") && !stream.contains("limit") && !stream.contains("error_key") &&
+                  !r1.contains("limit_text") && !r1.contains("safety_stop") && !r1.contains("limit"),
+              "the record of a normal song names no limit, no error and no safety stop: " + QJsonDocument(r1).toJson(QJsonDocument::Compact).toStdString());
+    }
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
@@ -395,7 +401,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
           "allowed: a first reply with thinking only, then the song: replied");
     const QJsonObject lineEnd = oneSong("runMoreLineEnd", "factory_continued_line_end.jsonl", more);
     check(lineEnd.value("state").toString() == "replied" && lineEnd.value("joined").toObject().value("resolved").toBool() &&
-              lineEnd.value("joined").toObject().value("bar_rule").toBool() &&
+              lineEnd.value("joined").toObject().value("bar_rule").toBool() && lineEnd.value("joined").toObject().value("bar_rule_version").toInt() == 2 &&
               read(attempt("runMoreLineEnd") + "/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
           "allowed: a song split at a line end is joined");
     check(read(d + "/runMoreLineEnd/events.log").count("\tcontinuation\t1\t1\tsending\tcontinuation 1") == 1 &&
@@ -537,6 +543,53 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     fresh();
     (void)run(ws, three, "success.jsonl");
     check(!QDir(run3 + "/cells/003/attempt-2").exists(), "the timed-out cell is not resent without factory rerun");
+
+    // MG-4200: a send that has written nothing for the limit (5 minutes; here less) is named once and nothing else happens.
+    {
+        const QStringList files = {"--arm", d + "/arm.json", "--pool", d + "/pool.json"};
+        const auto silentRun = [&](const QString& name, const QString& mode, const QString& limitMs, const QString& wallMs) {
+            const QString folder = d + "/" + name;
+            const Out planned = run(ws, QStringList{"factory", "plan"} + files + QStringList{"--run", folder});
+            (void)run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(planned.out)});
+            (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+            return run(ws, QStringList{"factory", "run"} + files + QStringList{"--run", folder, "--jobs", "1", "--cap-cells", "1", "--fake-claude", fake,
+                                                                                "--fake-no-output-ms", limitMs, "--fake-wall-limit-ms", wallMs},
+                       "factory_one_reply.jsonl", mode);
+        };
+        const QString nothing = "cell 1: Claude Code has written nothing for 0 min since its start. The request may have gone out; nothing is sent again by itself.";
+        const QString came = "cell 1: output has come, 0 min after the start.";
+        for (const char* mode : {"silent_hang", "stderr_hang"}) {  // planted: a start that never writes a line; text on the error channel is no output
+            const QString name = QString("runSilent_") + mode;
+            const Out o = silentRun(name, mode, "500", "4000");
+            const QByteArray events = read(d + "/" + name + "/events.log");
+            check(o.out.count(nothing) == 1 && !o.out.contains(came) && events.count("\tno_output\t1\t1\tsending\tfactory.no_output") == 1 &&
+                      !events.contains("first_output"),
+                  std::string("a silent send is named once: ") + mode + " " + (o.out + o.err).left(900).toStdString());
+            const QJsonObject r = record(d + "/" + name, 1, 1);
+            check(o.out.contains("(sends 1)") && !QDir(d + "/" + name + "/cells/001/attempt-2").exists() && r.value("class").toString() == "timeout" &&
+                      r.value("state").toString() == "uncertain",
+                  std::string("the time limit still ends it as before and nothing is sent again: ") + mode);
+            check(!o.out.contains("a short funk song") && !events.contains("a short funk song"), "the message holds no text of the prompt");
+        }
+        const Out late = silentRun("runLate", "slow:3000", "500", "60000");
+        const QByteArray lateEvents = read(d + "/runLate/events.log");
+        check(late.out.count(nothing) == 1 && late.out.count(came) == 1 && late.out.indexOf(nothing) < late.out.indexOf(came) &&
+                  lateEvents.count("\tno_output\t1\t1\t") == 1 && lateEvents.count("\tfirst_output\t1\t1\tsending\t") == 1 &&
+                  record(d + "/runLate", 1, 1).value("state").toString() == "replied",
+              "output after the message is named once and the song is delivered: " + (late.out + late.err).left(900).toStdString());
+        const Out early = silentRun("runEarly", "hang", "10000", "14000");  // all lines at once, then silence for longer than the limit
+        const QByteArray earlyEvents = read(d + "/runEarly/events.log");
+        check(earlyEvents.contains("\tstart\t1\t1\t") && !earlyEvents.contains("no_output") && !earlyEvents.contains("first_output") &&
+                  !early.out.contains("written nothing"),
+              "a send that wrote before the limit is never named: " + (early.out + early.err).left(900).toStdString());
+        // The message changes nothing that is sent: the same song with it (runLate) and without it (runEarly).
+        const auto argvSha = [&](const char* name) {
+            return record(d + "/" + name, 1, 1).value("send_identity").toObject().value("cell").toObject().value("argv_sha256").toString();
+        };
+        const QByteArray request = read(d + "/runEarly/cells/001/request.txt");
+        check(!request.isEmpty() && read(d + "/runLate/cells/001/request.txt") == request && argvSha("runEarly").size() == 64 && argvSha("runLate") == argvSha("runEarly"),
+              "the request and the arguments are the same with and without the message: " + (argvSha("runLate") + " " + argvSha("runEarly")).toStdString());
+    }
 
     // MG-3689: the fake claude's attempt record imports into a version 2 song record with the model the stream reported;
     // a model swap never becomes an ok result, so it cannot be imported.
@@ -762,7 +815,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QJsonObject from = QJsonDocument::fromJson(read(song + "/record.json")).object().value("from_cell").toObject();
             const QString kept = from.value("text").toObject().value("warnings").toArray().at(0).toString();
             check(from.value("joined_reply").toBool() == (c.cut > 0) && kept.contains(c.warning) && kept.isEmpty() == (c.cut == 0) &&
-                      kept.contains("accepted by the BAR rule, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
+                      kept.contains("accepted by the BAR rule, version 2, not by a person") == (c.cut > 0) && taken.err.contains("warning: joined") == (c.cut > 0),
                   name + ": the song's header says how it was joined: " + kept.toStdString());
             check(QJsonDocument::fromJson(read(song + "/record.json")).object().value("schema").toString() == "mg.factory.song/2" &&
                       read(song + "/events.jsonl").contains("\"joined_reply\":true") == (c.cut > 0),
@@ -807,6 +860,32 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   name + ": an accepted join names the person at the import: " + (yes.err + accepted.err).toStdString());
             check(read(folder + "/cells/001/attempt-1/record.json") == untouched, name + ": the acceptance leaves the attempt's record as it was");
         }
+
+        // MG-4210: a cell list, the dialect given once at factory plan, and a song that is cut inside a line
+        write(p + "/list-arm.json", R"J({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","effort":"high","max_tokens":8192,)J"
+                                    R"J("cli_version":"0.0.0-fake (Claude Code)","allow_continuation":true})J");
+        write(p + "/list.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1}]})");
+        const QString plannedRun = p + "/planned";
+        const QStringList list = {"--arm", p + "/list-arm.json", "--pool", p + "/list.json", "--run", plannedRun};
+        const Out planFunk = run(ws, QStringList{"factory", "plan"} + list + QStringList{"--dialect", "funk"});
+        check(planFunk.code == 0 && planFunk.out.contains("\ndialect funk\n") &&
+                  QJsonDocument::fromJson(read(plannedRun + "/run.json")).object().value("dialect").toString() == "funk",
+              "factory plan writes the dialect into the plan and prints it: " + planFunk.err.toStdString());
+        (void)run(ws, {"factory", "consent", "--run", plannedRun, "--plan-sha256", planSha(planFunk.out)});
+        (void)run(ws, {"factory", "usage", "--run", plannedRun, "--five-hour", "10", "--weekly", "20"});
+        const QStringList go = QStringList{"factory", "run"} + list + QStringList{"--fake-claude", fake};
+        for (const QStringList& extra : {QStringList{}, QStringList{"--detach"}}) {
+            const Out other = run(ws, go + QStringList{"--dialect", "industrial"} + extra, "factory_one_reply.jsonl", {}, {},
+                                  {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
+            check(other.code == 2 && other.err.contains("factory.dialect_changed") && other.err.contains("dialect funk, not industrial") &&
+                      !QDir(plannedRun + "/cells/001/attempt-1").exists(),
+                  "another dialect than the approved one is refused before anything is sent: " + (other.out + other.err).toStdString());
+        }
+        const Out joinedRun = run(ws, go, "factory_one_reply.jsonl", {}, {}, {"FAKE_CLAUDE_FIXTURE=" + p + "/inside_line.jsonl"});
+        const QJsonObject listRec = record(plannedRun, 1, 1);
+        check(joinedRun.code == 4 && joinedRun.out.contains("factory.usage_unsettled") && listRec.value("state").toString() == "replied" && read(plannedRun + "/cells/001/attempt-1/joined.txt") == chart.toUtf8(),
+              "factory run without --dialect joins the cut song in the planned dialect: " + (joinedRun.out + joinedRun.err).left(600).toStdString() +
+                  QJsonDocument(listRec.value("joined").toObject()).toJson().left(600).toStdString());
 
         // MG-4119 FR-016: an answer of Claude Code's own second try becomes a song only after a person accepts it, and keeps its mark.
         {
@@ -882,7 +961,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     QThread::msleep(1100);
     (void)run(ws, {"factory", "usage", "--run", run6, "--five-hour", "10", "--weekly", "20"});
     Out det6 = run(ws, {"factory", "run", "--arm", d + "/arm.json", "--pool", d + "/pool1.json", "--run", run6, "--fake-claude", fake,
-                        "--fake-wall-limit-ms", "9000", "--detach"},
+                        "--fake-wall-limit-ms", "15000", "--fake-no-output-ms", "500", "--detach"},
                    {}, "silent_hang");
     check(det6.code == 0, "the hung run is detached");
     for (int i = 0; i < 100 && !QDir(run6 + "/cells/001/attempt-1").exists(); ++i) QThread::msleep(100);
@@ -891,6 +970,20 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(w6.code == 6 && w6.out.split("STALL ").size() == 2, "watch: one STALL line, exit 6");
     Out a6 = run(ws, {"factory", "status", "--run", run6, "--attention", "--stall-seconds", "3"});
     check(a6.out.contains("no attempt started or ended"), "attention lists the stall");
+    // MG-4200 T012: the message is there (the stall above ignores its entry), and `factory status` ends with 0 as before. The start is set
+    // back by 370 s in the attempt's record, because the command reads the real clock.
+    {
+        QJsonObject back = record(run6, 1, 1);
+        back["started_at"] = back.value("started_at").toInteger() - 370;
+        write(run6 + "/cells/001/attempt-1/record.json", QJsonDocument(back).toJson());
+        const Out told = run(ws, {"factory", "status", "--run", run6});
+        const Out toldJson = run(ws, {"factory", "status", "--run", run6, "--json"});
+        const QJsonObject c = QJsonDocument::fromJson(toldJson.out.toUtf8()).object().value("cells").toArray().at(0).toObject();
+        check(read(run6 + "/events.log").count("\tno_output\t1\t1\t") == 1 && told.code == 0 && toldJson.code == 0 &&
+                  told.out.contains("1 sending (live)") && told.out.contains("no output for 6 min since the start") &&
+                  c.value("state").toString() == "sending" && c.value("no_output_seconds").toInteger() >= 370,
+              "factory status names the silent send and ends with 0: " + (told.out + told.err + toldJson.out).left(900).toStdString());
+    }
     for (int i = 0; i < 300 && stateOf(run6) == "running"; ++i) QThread::msleep(100);  // the wall limit ends the call
     check(record(run6, 1, 1).value("class").toString() == "timeout" && !QDir(run6 + "/cells/001/attempt-2").exists(),
           "the hung call ended at its wall limit as uncertain; nothing resent");

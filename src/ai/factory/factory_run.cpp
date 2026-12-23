@@ -8,7 +8,9 @@
 #include <atomic>
 #include <ctime>
 #include <map>
+#include <optional>
 #include <set>
+#include <sstream>
 #include <mutex>
 #include <thread>
 #include <chrono>
@@ -284,10 +286,17 @@ std::int64_t sessionLimitUntil(const fs::path& run, std::int64_t now) {
     return until;
 }
 
+// MG-4210: the dialect of the plan; without one the dialect given to this run (or its pool's), else unknown.
+static std::string runDialect(const Json& plan, const RunOptions& opt) {
+    if (const std::string planned = plan["dialect"].asString(); !planned.empty()) return planned;
+    if (!opt.planDialect.empty()) return opt.planDialect;
+    return opt.dialect.empty() ? std::string("unknown") : opt.dialect;
+}
+
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256, const fs::path& runDir,
                      int pilot, const std::string& purpose, const std::string& poolSchema, const std::string& protocolSha256,
                      const std::string& pinLockSha256, const Json& interleave, const Json& caps, bool replanCaps,
-                     bool purposeGiven) {
+                     bool purposeGiven, const std::string& dialect) {
     static const std::set<std::string> kPurposes{"study", "pilot", "smoke", "dev", "conformance"};
     if (!kPurposes.count(purpose))
         return Result<Json>::fail("factory.purpose", "--purpose is study, pilot, smoke, dev or conformance");
@@ -335,7 +344,16 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
         if (purposeGiven && old->contains("interleave") && (*old)["purpose"].asString() != purpose)
             return Result<Json>::fail("factory.purpose_changed", "this interleaved run is planned as purpose " + (*old)["purpose"].asString() +
                                                                      ", not " + purpose + "; plan a new folder; nothing was written or sent");
+        // MG-4210: the plan was approved with its dialect; an older plan without one is not extended.
+        const std::string planned = old->contains("dialect") ? (*old)["dialect"].asString() : std::string();  // [] alone would add the key to the plan
+        if (!dialect.empty() && !planned.empty() && dialect != planned)
+            return Result<Json>::fail("factory.dialect_changed", "this run was planned and approved with the dialect " + planned + ", not " + dialect +
+                                                                     "; leave --dialect out or plan a new folder; nothing was written or sent");
+        if (!dialect.empty() && planned.empty() && replanCaps)
+            return Result<Json>::fail("factory.dialect_changed", "the plan in this folder names no dialect; give --dialect at factory run or plan a new "
+                                                                 "folder; nothing was written or sent");
         Json again = pin;
+        if (!planned.empty()) again["dialect"] = Json(planned);
         again["pilot"] = (*old)["pilot"];  // a later run keeps the planned pilot and purpose
         again["purpose"] = (*old)["purpose"];
         // A later run without the hashes keeps the planned study pin; other hashes are another run (factory.mixed).
@@ -378,6 +396,7 @@ Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::
             if (auto s = saveText(cellDir(runDir, cells[i].number) / "system.txt", cells[i].system); !s.ok()) return Result<Json>(s.error());
     }
     if (!caps.isNull()) pin["caps"] = caps;  // MG-3656 amendment 002: part of the plan consent approves
+    if (!dialect.empty()) pin["dialect"] = Json(dialect);  // MG-4210: part of the plan consent approves; without it the plan is as before
     if (auto s = saveJson(p, pin); !s.ok()) return Result<Json>(s.error());
     if (auto s = saveJson(runDir / "status.json", Json(JsonObject{{"state", Json("planned")}})); !s.ok()) return Result<Json>(s.error());
     {  // MG-3771: the run id, once, for a new folder only (run.json and its plan hash are unchanged)
@@ -593,6 +612,23 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
     return out;
 }
 
+// MG-4200: the attempts (cell, attempt) whose last word in events.log is that nothing has come. An unreadable log names none.
+static std::set<std::pair<int, int>> silentSends(const fs::path& runDir) {
+    std::set<std::pair<int, int>> silent;
+    const auto log = platform::readLimited(runDir / "events.log", std::size_t{64} << 20);
+    if (!log.ok()) return silent;
+    std::istringstream lines(log.value());
+    for (std::string line; std::getline(lines, line);) {
+        std::istringstream row(line);
+        std::string time, kind, cell, attempt;
+        if (!std::getline(row, time, '\t') || !std::getline(row, kind, '\t') || !std::getline(row, cell, '\t') || !std::getline(row, attempt, '\t')) continue;
+        const std::pair<int, int> key{std::atoi(cell.c_str()), std::atoi(attempt.c_str())};
+        if (kind == "no_output") silent.insert(key);
+        if (kind == "first_output") silent.erase(key);
+    }
+    return silent;
+}
+
 Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness& live) {
     if (now == 0) now = systemNow();
     const bool runnerLive = runnerAlive(runDir, now, live).value_or(false);
@@ -601,6 +637,7 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
     Json st = loadJson(runDir / "status.json").value_or(Json::object());
     JsonArray cells;
     std::map<std::string, int> counts;
+    std::optional<std::set<std::pair<int, int>>> silent;  // MG-4200: read once, and only when a send is running
     for (const auto& s : states.value()) {
         ++counts[s.cls == "safety_stop" ? std::string("refused") : s.state];  // MG-4119 FR-013
         if (s.safetyStop) ++counts["safety_stopped"];  // research 2026-12-22: every such cell counts as stopped once
@@ -614,6 +651,19 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
         else if (s.attempt > 0)  // MG-4119 FR-010: an older record of a safety stop is named, never rewritten
             if (const std::string old = safetyStopOf(runDir, s.number); !old.empty())
                 line["note"] = Json("cell " + std::to_string(s.number) + ": a safety stop recorded under an older name (" + old + ")");
+        if (s.cls == "live") {  // MG-4200: a running send that has written nothing yet
+            if (!silent) silent = silentSends(runDir);
+            const auto rec = loadJson(attemptDir(runDir, s.number, s.attempt) / "record.json");
+            const std::int64_t seconds = rec ? now - (*rec)["started_at"].asInt(now) : 0;
+            // Both must say it: the entry, and the stored answer without a byte. When only the later entry could not be written, the song shows.
+            std::error_code none;
+            const auto stored = fs::file_size(attemptDir(runDir, s.number, s.attempt) / "stream.jsonl", none);
+            if (silent->count({s.number, s.attempt}) && seconds >= kNoOutputSeconds && (none || stored == 0)) {
+                line["no_output_seconds"] = Json(seconds);
+                line["note"] = Json("no output for " + std::to_string(seconds / 60) +
+                                    " min since the start; the request may have gone out; nothing is sent again by itself");
+            }
+        }
         cells.push_back(std::move(line));
     }
     JsonObject c;
@@ -638,8 +688,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     const auto now = opt.clock ? opt.clock : std::function<std::int64_t()>(systemNow);
     const fs::path& run = opt.runDir;
     auto pin = planRun(arm, cells, poolSha256, run, opt.pilot, opt.purpose, opt.poolSchema, opt.protocolSha256, opt.pinLockSha256,
-                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven);
+                       opt.interleave, opt.caps, opt.replanCaps, opt.purposeGiven, opt.planDialect);
     if (!pin.ok()) return R(pin.error());
+    const std::string dialect = runDialect(pin.value(), opt);  // MG-4210
     // MG-3690: the order stamp of each cell of an interleaved run (first attempts and reruns alike).
     std::map<int, Json> orderStamp;
     if (pin.value().contains("interleave")) {
@@ -721,12 +772,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     std::mutex beatMutex;
     std::condition_variable beatCv;
     bool beatStop = false;
+    std::mutex owedMutex;
+    std::vector<std::function<bool()>> owed;  // MG-4200: "first_output" entries that could not be written; tried again at every heartbeat
     std::thread beat([&] {
         std::unique_lock<std::mutex> lk(beatMutex);
         while (!beatCv.wait_for(lk, std::chrono::seconds(std::max(1, opt.heartbeatSeconds)), [&] { return beatStop; })) {
             if (superseded) break;
             if (!heartbeatRunnerLock(run, now(), owner).ok()) { superseded = true; break; }  // FR-002: never rewrite another's lock
             (void)writeStatusTsv(run, true);
+            std::lock_guard<std::mutex> lock(owedMutex);
+            owed.erase(std::remove_if(owed.begin(), owed.end(), [](const auto& write) { return write(); }), owed.end());
         }
     });
     struct StopBeat {
@@ -964,6 +1019,24 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             sender->onContinuation = [&, attempt, number = cell->number](int n) {  // MG-3930
                 appendEvent(run, now(), "continuation", number, attempt, "sending", "continuation " + std::to_string(n));
             };
+            sender->onNoOutput = [&, attempt, started, number = cell->number](bool outputCame) {  // MG-4200: it only tells
+                const std::int64_t t = now(), seconds = std::max<std::int64_t>(0, t - started);
+                const std::string minutes = std::to_string(seconds / 60), who = "cell " + std::to_string(number) + ": ";
+                if (outputCame) {
+                    const auto write = [&run, t, number, attempt, seconds] { return appendEvent(run, t, "first_output", number, attempt, "sending", std::to_string(seconds)); };
+                    if (!write()) {
+                        std::lock_guard<std::mutex> later(owedMutex);
+                        owed.push_back(write);
+                    }
+                } else {
+                    appendEvent(run, t, "no_output", number, attempt, "sending", "factory.no_output");
+                }
+                std::lock_guard<std::mutex> lock(m);
+                if (opt.print)
+                    opt.print(outputCame ? who + "output has come, " + minutes + " min after the start."
+                                         : who + "Claude Code has written nothing for " + minutes +
+                                               " min since its start. The request may have gone out; nothing is sent again by itself.");
+            };
             SendOutcome out = sender->send(requestFor(arm, texts[cell->number], systems.count(cell->number) ? systems.at(cell->number) : std::string()), dir);
             const StreamFacts facts = out.facts ? *out.facts : streamFacts(out.rawStream);  // MG-3912
             JsonArray unsaved;  // MG-3930: the files that could not be stored, with their text
@@ -1115,7 +1188,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 const std::vector<std::string> turns = keepReply();
                 const std::string replySha = rec["reply_sha256"].asString();
                 // MG-3912: the texts of an allowed continuation are joined only when that needs no guess
-                Join j = !signs.empty() ? joinContinued(facts.replies, opt.dialect) : turns.size() > 1 ? joinTurns(turns) : Join{};
+                Join j = !signs.empty() ? joinContinued(facts.replies, dialect) : turns.size() > 1 ? joinTurns(turns) : Join{};
                 if (!signs.empty()) {
                     rec["continuation"]["rule"] = Json(j.rule);
                     JsonArray aside;
@@ -1129,7 +1202,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     j.joined = j.text != text;
                 }
                 if (j.resolved && j.joined)  // MG-3912 FR-030: a joined text that cannot be read as a chart is held
-                    if (const std::string why = joinedChartProblem(j, opt.dialect); !why.empty()) {
+                    if (const std::string why = joinedChartProblem(j, dialect); !why.empty()) {
                         j.resolved = false;
                         j.unresolvedNote = why;
                     }
@@ -1158,6 +1231,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                         {"actor", Json(actor)}});
                         if (j.barRule) rec["joined"]["bar_rule"] = Json(true);
                     }
+                    if (j.barRuleVersion > 0) rec["joined"]["bar_rule_version"] = Json(j.barRuleVersion);  // MG-4250
                 }
             }
             if (afterRetry && !safetyRetried) {  // an answer with a mark; its own group in every comparison of arms
@@ -1181,7 +1255,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
                                       : state == "held" && oc.cls == "ok"
                                           ? (signs.empty() ? "read joined turns by hand or factory rerun --cell " : "read the seam, then factory accept-join --cell " + std::to_string(cell->number) + " or factory rerun --cell ") + std::to_string(cell->number)
-                                          : rec["limit_text"].isObject()
+                                          : rec.contains("limit_text")  // never read with []: that would add the key
                                               ? oc.nextAction + "; the text that came before the limit is in " + rec["limit_text"]["files"].asArray()[0].asString() +
                                                     ", an incomplete song"
                                               : oc.nextAction);
@@ -1224,7 +1298,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, heldUnsaved ? "failed" : state,
                                      oc.cls, out.identity, reachedModel);
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
-            if (rec["safety_stop"].isObject()) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
+            if (rec.contains("safety_stop")) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
             std::lock_guard<std::mutex> lock(m);
             if (!saved.ok()) { halt = "stopped"; haltCode = saved.error().code; haltMessage = "the record could not be rewritten"; }
@@ -1505,7 +1579,7 @@ Status writeRunEnvelope(const Arm& arm, const RunOptions& opt, const Json& route
     if (!states.ok()) return Status(states.error());
     const std::string purpose = (*pin)["purpose"].asString("dev");
     Json label = Json::object();
-    label["dialect"] = Json(opt.dialect.empty() ? std::string("unknown") : opt.dialect);
+    label["dialect"] = Json(runDialect(*pin, opt));
     label["route"] = Json(arm.route);
     label["model"] = Json(arm.model);
     label["cli_version"] = Json(routeIdentity["cli_version"].asString(arm.cliVersion));

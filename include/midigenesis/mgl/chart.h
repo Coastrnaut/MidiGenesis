@@ -240,6 +240,17 @@ struct MapEvent {
     int line = 0;
 };
 
+// MG-4253: a drum row longer than one bar that stopped inside a bar and was read as if rests ('.') followed to the end of
+// that bar. Steps are the pattern's own (its unit). The same facts are in the row's chart.count.bar_steps warning.
+struct FilledRow {
+    int line = 0;
+    int steps = 0;        // steps found
+    double barSteps = 0;  // steps of one bar
+    int bars = 0;         // bars after filling
+    bool oneOver = false; // exactly one step more than whole bars: perhaps a miscount
+    std::string pattern;  // the pattern that has the row
+};
+
 struct ChartDocument {
     Dialect dialect = Dialect::Industrial;
     int version = 1;  // MG-3599: 2 when a `CHART 2` line comes before the first PAT or SECTION; MG-3620: 3 for `CHART 3`
@@ -265,15 +276,26 @@ struct ChartDocument {
     std::vector<Pattern> patterns;  // definition order, unique names
     std::vector<Section> sections;
     std::vector<Diagnostic> problems;  // the builder's problem lines, in its order
+    std::vector<FilledRow> filledRows;  // MG-4253, in line order; empty with ReadOptions::wholeDrumRows
+    bool newDrumRule = false;  // MG-4253: a drum row was accepted that ReadOptions::wholeDrumRows refuses
     bool finished = false;             // END OF SONG seen
     std::string fatal;  // non-empty: the builder itself would have stopped here (an exception it does not catch)
     const Pattern* pattern(std::string_view name) const;
     std::optional<std::string> aliasOf(std::string_view name) const;
 };
 
+struct ReadOptions {
+    // MG-4253: read as before that feature: a drum row longer than one bar must have whole bars, else it is an error
+    // (chart.count.bar_steps). For joining replies, where such a row may be lost text, and for proving older records again.
+    bool wholeDrumRows = false;
+};
+
 // Reads MG Chart text (any bytes; invalid UTF-8 replaced as Python's errors="replace"). Never fails: problems are in
 // ChartDocument::problems with the builder's wording.
-ChartDocument readChart(std::string_view text, Dialect dialect);
+ChartDocument readChart(std::string_view text, Dialect dialect, const ReadOptions& options = {});
+// MG-4253: "chart.count.bar_steps: line N: TEXT" for each drum row that was filled with rests, in line order. For every place
+// that writes or shows a song of the chart and doesn't list all its findings; empty when no row was filled.
+std::vector<std::string> filledRowWarnings(const ChartDocument& doc);
 // The column span of the statement on line `line` (from 1): the code part of the line, comment cut and stripped.
 // Every statement keeps its line, so this gives occurrences, sections, controls, layers and events their spans.
 Span statementSpan(const ChartDocument& doc, int line);
@@ -361,6 +383,7 @@ struct ExpandOptions {
     // dialect's drum lanes) as the tick-0 program change, and drop the CHART 3 "SOUND writes nothing" warning of each
     // line applied. Off by default: only the chart exports (midi-export, chart.export_midi) switch it on.
     bool soundPrograms = false;
+    bool wholeDrumRows = false;  // MG-4253: ReadOptions::wholeDrumRows, for compileChart's reading
 };
 
 // Expands a read document with the builder's exact rules. Song-level remarks of the build (unused patterns, bars

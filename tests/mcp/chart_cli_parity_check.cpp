@@ -121,6 +121,44 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
         expect(doc["schema"].asString() == mcp::kCliParitySchema && doc["rows"].size() == rows.size(), "parity map JSON");
     }
 
+    // MG-4253: a drum row that stops inside a bar (made-up chart): chart.check accepts it, chart.export_midi gives the MIDI of
+    // the row written out and names code, line and steps. Planted fault: the old rule (both refuse).
+    for (const char* dialect : {"funk", "industrial"}) {
+        auto song = [](const std::string& rests) {
+            return "CHART 3\nSONG \"Test Row\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT low BASS\nN 1:4:E2:100\nPAT beat KIT\n"
+                   "snare (....X...)x4...x" + rests + "\nSECTION \"Groove\" bars=6\n1-6 low, beat\nEND OF SONG\n";
+        };
+        const auto cut = call("chart.export_midi", JsonObject{{"dialect", dialect}, {"source", song("")}});
+        const auto written = call("chart.export_midi", JsonObject{{"dialect", dialect}, {"source", song("............")}});
+        expect(!cut.isError && !written.isError && cut.structured["midi_sha256"] == written.structured["midi_sha256"] && written.structured["warnings"].size() == 0,
+               std::string("chart.export_midi fills a drum row, ") + dialect + ": " + cut.text);
+        expect(!cut.isError && cut.structured["warnings"].size() == 1 &&
+                   cut.structured["warnings"].asArray()[0].asString().rfind("chart.count.bar_steps: line 9: the drum row stops inside a bar: 36 steps, bars here have 16;", 0) == 0,
+               std::string("and names it, ") + dialect);
+        const auto checked = call("chart.check", JsonObject{{"dialect", dialect}, {"source", song("")}});
+        expect(!checked.isError && checked.structured["accepted"].asBool() && checked.structured["counts"]["warning"].asInt() == 1 &&
+                   checked.structured["rules"].asString() == "mgchart-check/15",
+               std::string("chart.check accepts it with a warning, ") + dialect);
+        // The tools that read or write such a chart name the row in their result, and say nothing about a chart without one.
+        const auto one = [](const Json& where) {
+            return where["warnings"].size() == 1 && where["warnings"].asArray()[0].asString().rfind("chart.count.bar_steps: line ", 0) == 0;
+        };
+        for (const bool filled : {true, false}) {
+            const std::string text = song(filled ? "" : "............");
+            const auto part = call("chart.extract", JsonObject{{"dialect", dialect}, {"source", text}, {"section", 1}, {"lane", "BASS"}, {"boundary_policy", "preserve"}});
+            expect(!part.isError && (filled ? one(part.structured) : !part.structured.contains("warnings")), std::string("chart.extract, ") + dialect);
+            if (part.isError) continue;
+            Json req = part.structured["request"];
+            req["source"] = text;
+            req["transpose"] = 12;
+            const auto next = call("chart.write", req);
+            expect(!next.isError && (filled ? one(next.structured) : !next.structured.contains("warnings")), std::string("chart.write, ") + dialect);
+        }
+        const Json anchors = JsonObject{{"schema", "mg.chart.identity-anchors/1"}, {"dialect", dialect}, {"phrases", JsonArray{}}};
+        const auto same = call("chart.identity_check", JsonObject{{"dialect", dialect}, {"parent", song("............")}, {"candidate", song("")}, {"anchors", anchors}});
+        expect(!same.isError && one(same.structured["candidate"]) && !same.structured["parent"].contains("warnings"), std::string("chart.identity_check, ") + dialect + ": " + same.text);
+    }
+
     // 2. chart-extract and chart.extract.
     const Json extractArgs = JsonObject{{"dialect", "funk"}, {"source", source}, {"section", 3}, {"lane", "BASS"},
                                         {"boundary_policy", "preserve"}};
