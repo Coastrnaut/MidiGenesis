@@ -230,6 +230,12 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
         }
         if (auto s = applyMergeValue(result, c.kind, c.identity, *chosen); !s.ok()) return s.error();
     }
+    // MG-4036: an answer that takes something of another version takes its origin too. A value set by hand may start from the
+    // other version's track, so it counts as one.
+    for (const auto& r : resolutions) {
+        if (r.choice == ConflictChoice::TakeIncoming || r.choice == ConflictChoice::Manual) keepImportOrigin(result.score, staged.incoming.score);
+        if (r.choice == ConflictChoice::TakeBase) keepImportOrigin(result.score, staged.base.score);
+    }
     for (const MergeValue& wanted : broughtByTrack) {
         const auto answer = std::find_if(wholeTracks.begin(), wholeTracks.end(), [&](const WholeTrackAnswer& a) { return a.track == wanted.noteTrack; });
         const auto& track = answer->value;
@@ -247,12 +253,6 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     rememberCopies(out, wholeTracks, copies);
     rememberNumbers(result.score, numbersAfterMerge(staged.current.score, staged.incoming.score, out.numbers, out.numbersOf));
     setTrackFacts(result.score, staged, trackAnswers);  // MG-3552, MG-2232
-    // MG-4036: an answer that takes something of another version takes its origin too. A value set by hand may start from the
-    // other version's track, so it counts as one.
-    for (const auto& r : resolutions) {
-        if (r.choice == ConflictChoice::TakeIncoming || r.choice == ConflictChoice::Manual) keepImportOrigin(result.score, staged.incoming.score);
-        if (r.choice == ConflictChoice::TakeBase) keepImportOrigin(result.score, staged.base.score);
-    }
     auto env = envelopeWithScore(staged.current, result.score, "merge with resolved conflicts");
     if (!env.ok()) return env.error();
     RevisionEnvelope finalEnv = std::move(env).take();
