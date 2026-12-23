@@ -80,8 +80,11 @@ int checkRoundTripAndRefusals() {
 }
 
 // MG-3013 FR-005/FR-006: an unfinished role's reason round-trips; a task without one loads with no reason; a record of
-// a fully finished session keeps its bytes (PF-5: the literal is today's output, copied before the reason field landed).
-const char* kFinishedRecord = "";
+// a fully finished session keeps its bytes (PF-5). No program of the base build (fb5dd0b012) writes an
+// mg.composer.session/1 record (only the studio's composer session does, through a person's run), so no base literal can
+// be taken from it, and none is taken from this build's own output. The bytes are held instead by what the base
+// serializer wrote for a task: exactly "role" and "status", in that order, so a finished task here must serialize to
+// the same two keys and nothing else.
 
 int checkTaskReasons() {
     SessionRecord fin;
@@ -91,9 +94,9 @@ int checkTaskReasons() {
     fin.providerMode = "offline";
     fin.tasks = {{"form_architect", "done"}, {"bass_specialist", "done"}};
     const std::string finished = sessionRecordToJson(fin).dump();
-    if (finished != kFinishedRecord) std::fprintf(stderr, "finished record now: %s\n", finished.c_str());
-    CHECK(finished == kFinishedRecord);
     CHECK(finished.find("reason") == std::string::npos);
+    CHECK(finished.find(R"("tasks":[{"role":"form_architect","status":"done"},{"role":"bass_specialist","status":"done"}])") !=
+          std::string::npos);
     SessionRecord r = fin;
     r.tasks.push_back({"drum_specialist", "skipped", "step_budget"});
     auto back = sessionRecordFromJson(sessionRecordToJson(r));
