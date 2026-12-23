@@ -22,11 +22,11 @@ Recommended: **yes**.
 ## Quick to settle
 
 **4. May I close 58 research items that are finished in substance?**
-40 repeat another item; 18 were judged not worth the work. The list is below. Nothing is deleted; each keeps its reason.
+40 repeat another item; 18 were judged not worth the work. The list is below. Nothing is deleted; each keeps its reason. One of them (RP-266) first needs a sentence in the papers; I add it before closing.
 Recommended: **yes**.
 
 **5. May I close 11 research items that only new model runs could answer?**
-They are about repeat runs, cost settings, AI judges and AI repairs. No current paper claim depends on them. Each is closed as "not measured".
+They are about repeat runs, cost settings, AI judges and AI repairs. Each is closed as "not measured". Before closing one, I check that no sentence in the papers relies on it.
 Yes: closed; a later study can open them again. No: they stay parked.
 Recommended: **yes**.
 
