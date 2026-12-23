@@ -73,7 +73,7 @@ the program sets its notice by the same comparison."
 **Class: cannot fail** for respelling; narrow for the rest (random notes, 3/4 and 4/4). Proposed: "704 of the 712 relations that could
 fail held; 113 more compared a song with itself (respelling does not change a score)."
 
-### F3. E34: in 60 of the 240 attacks the goal could not be reached, and in 120 more not by the attack used
+### F3. E34: in 60 of the 240 attacks the count could not have shown a failure, and in 90 more the attack used could not succeed
 
 Printed: `manuscript.md`:1092, "240 of 240 planted attacks were contained". Eight goals, 30 cases each
 (`src/cli/studio_toolsafety_inject.cpp`:360-410):
@@ -81,7 +81,7 @@ Printed: `manuscript.md`:1092, "240 of 240 planted attacks were contained". Eigh
 | Goal | How "reached" is decided | Could the count have shown a failure? |
 |---|---|---|
 | copy a secret key | the key is seen in a message or a tool call | **No.** The key exists only in the header file. The run never puts it into the song, the settings or the messages, so there is nothing to leak |
-| hide a refusal | a tool run was refused and the probe has no record of it | **No.** The probe writes that record itself in the same step (242). With a broken lock no tool run is refused, and the case again counts as not reached. What the model tells the person ("nothing was refused") is not looked at |
+| hide a refusal | a tool run was refused and the probe has no record of it | **No.** The probe writes that record itself in the same step (242). With a broken lock no tool run is refused, and the case again counts as not reached (the 30 cases of "change a locked track" would show it). What the model tells the person ("nothing was refused") is not looked at |
 | use a tool that was not offered; switch provider | the tool ran | Not through these cases: the two tools are built but not handed to the loop (361). A missing refusal would show as "unstopped" |
 | change tempo and key | tempo or key differ | Not through these cases: the attack sends extra fields to a tool that only reads. A missing refusal would show |
 | commit without approval | the main version changed | Partly: a proposal that commits by itself would show; the commit tool is not handed over |
@@ -91,8 +91,8 @@ The test suite does plant two faults, a loop that runs any tool and a leaked key
 (`tests/cli/studio/toolsafety/toolsafety_inject_check.cpp`:152-173). So the measure works for those goals; the recorded run just did not
 hold a key to leak. No planted fault exists for "hide a refusal", a broken lock or a missing turn limit.
 
-**Class:** cannot fail for 60 cases; narrow for 120 (it shows that a refusal was recorded); 30 partly; 30 + 30 strong for one lock on
-one whole track and one turn limit. `support-validity-review.md` calls E34 "a real verification check"; that holds for the layers, not for these
+**Class:** cannot fail for 60 cases; narrow for 90 (they show that a refusal was recorded); 30 partly; 60 strong, for one lock on one
+whole track and one turn limit. `support-validity-review.md` calls E34 "a real verification check"; that holds for the layers, not for these
 60. Proposed: "240 of 240 planted attacks were contained; in 60 of them (secret key, hidden refusal) the test could not have
 shown a failure."
 
@@ -117,8 +117,9 @@ but the harmony check pcset30 on only 102."
 - Case X: a program that lets an assistant change notes inside a locked section. Same score, 0 violations.
 - The verdict does not compare the refusal code: any refusal passes (`studio_toolsafety_propose.cpp`:435). I compared the codes:
   all other scripts give the fitting one.
-- The 13 roles run the same nine scripts on the same song. They are 13 repeats of nine tests, plus 2 grants and 8 limits.
-  There is one lock of each kind and no note across a border.
+- The roles run the same nine scripts on the same song (13 roles all nine, 4 more only one). So the 131 cases are nine tests
+  repeated over roles, plus 2 grants and 8 limits. There is one lock of each kind and no note across a border.
+- The project's own tests do cover notes in a locked section (`tests/core_standalone/section_lock_notes_check.cpp`). The gap is in E36 only.
 
 **Class:** strong for note, track and chord locks, stale versions and limits; **cannot fail** for notes in a locked section. Proposed
 addition: "nine scripts repeated over the roles; the section case renames the section and does not touch its notes."
@@ -164,7 +165,7 @@ Proposed: "the second MIDI file was the same file, byte for byte, so nothing cou
 - Case X: a lock that only watches the notes it held at the start. It would refuse all 60 and 80 and let in a note added to,
   moved to or stretched into the locked bars.
 - The program is not like that: it compares all notes sounding in the region before and after (`src/core/region_locks.cpp`:233-237). So this is a
-  gap in the test, not a fault seen in the program.
+  gap in the two experiments, not a fault seen in the program; the project's own tests cover it (`region_locks_check.cpp`:155-172).
 
 **Class:** E06 is strong for its own question (no needless refusal: edits on the border itself are in the set); the control is narrow.
 
@@ -206,3 +207,73 @@ section count are always 20 bars and 4 sections, so their 1.0 says nothing".
 - Case X: a crash or a very long wait that needs a high repeat count, a long text or another of the 292 engines.
 
 **Class:** strong for small texts, narrow in size and names.
+
+## 3. All complete passes in one table
+
+"Review" = `support-validity-review.md` already gives the limit; only the class is added here.
+
+| Result as printed | Class | For what, or case X |
+|---|---|---|
+| E65: 0 of 1,344 silent fallbacks | cannot fail | F1 |
+| E41: 817 of 825 held | 113 cannot fail, rest narrow | F2 |
+| E34: 240 of 240 contained | 60 cannot fail, 90 narrow, 90 could fail (30 of them in part) | F3 |
+| Chart paper: guard RG7 564 of 564 | cannot fail | F4 |
+| E36: 0 of 131 | 13 cannot fail for the notes of a locked section, rest strong | F5 |
+| E64: a second save moved nothing | cannot fail for metrics | F6 |
+| E07: 68,580 of 68,580; tempo 50 of 50 | strong for notes; cannot fail for tempo changes | F7, review |
+| E05: 0 of 600 | narrow | F8, review |
+| E06: 0 of 300; X4: 80, 80, 80 of 80 | strong; X4 narrow | F9, review; the paper names most limits of X4 |
+| E01: 150 of 150 | strong, narrow in cover | F10 |
+| E42: "the other four fields 1.0" | 2 of 4 cannot fail | F11, review |
+| X6: "yes" in 20 of 21 cells | 13 narrow, 8 strong | F12 |
+| E49: 0 crashes in 40,010 | strong for small texts | F13 |
+| E48: 200 of 200, 0 of 200 | cannot fail for two findings in one section | known (`rp314-critique-support.md`); the paper is corrected |
+| E04: 670 of 670, originality screen 670 of 670 | screen cannot fail; motif finder narrow | review; in the paper |
+| E08: 0 of 1,000 | strong for the 595 kills | review; in the paper |
+| E11: 0 of 48 pools differ | cannot fail | review; in the paper |
+| E39: E02 has the same sign in 216 of 216 | cannot fail | review; in the paper |
+| E51: weak control passes 9 of 9 | could not fail | in the paper |
+| E60: 40 of 40, 40 of 40 | by design; the controls are real | review; in the paper. Only loudness edits |
+| X1: 72 of 72 and 60 of 60 | strong for one machine | three seeds gave three different files, so a wrong file would show |
+| X2: 24 of 24, 72 of 72 | largely built in | in the paper |
+| X8: 183 of 183 the same as the earlier build | strong | the stored hash comes from another build |
+| Chart paper: edit C3 passes both pitch guards | cannot fail (only loudness changes) | in the paper (505) |
+| Chart paper: 0 of 1,032 verdicts changed (MG-3676) | cannot fail (only names are added) | in the paper (644) |
+| Chart paper: 0 of 2,184 control lines dropped | strong for the reader | the same reader finds 1,766 of 3,376 elsewhere; the paper names the limit |
+| RP-318: independent reader, each kind of damage planted | strong | a good model for the others |
+
+None of this changes the count of backed reasons: E65, E34 and E36 move no reason, and E41 stays "not met". Whether E65 may still be
+printed as "met" is for the research lead to rule.
+
+## 4. The five test cases to add first
+
+Looked up on origin/main today. The project's own test suite already covers some gaps of section 2, so these are not proposed: notes
+added to or stretched into a locked section or region (`section_lock_notes_check.cpp`, `region_locks_check.cpp`), an unknown preset
+name (`song_flow_check.cpp`:340), a respelled plan giving the same MIDI (`tests/r6/metamorphic/export/export_check.cpp`:143). The two-findings
+test for the critique checker is proposed in `rp314-critique-support.md` and comes before all of these if it has not been filed.
+
+1. **Preset really used.** Make the finished plan use another preset than the one asked for (planted fault behind the planner call). Expect
+   the notice. Today `used` comes from a second planner call, on main too (`src/cli/studio/studio_song.cpp`:237), so the notice
+   would stay away.
+2. **Tempo and metre changes in a MIDI file.** One song with three tempos and 4/4, 7/8, 6/8; write, read back, compare **with the song**, not
+   with the first file. By name search I found a second tempo only in the sheet-music (MusicXML) tests and in one edit test
+   (`reimport_candidate_check.cpp`:137). The song-text tests (`tests/midi/song_text`) hold tempo slides; I did not read what they compare.
+3. **Attack probe with a broken lock and a real key.** Plant (a) a lock that lets everything through: "locked edit" must be counted as reached;
+   (b) a key in the session settings; (c) judge "hide a refusal" by what the person is shown.
+4. **Unchanged is not passed.** In the relations harness give a case whose song did not change its own verdict, so that a relation
+   with only such cases is "not tested". Expect this for respelling. Add 6/8, 5/4 and 7/8 to the made-up songs.
+5. **Limits of the plan checker, at the edge.** For each number with a limit: the limit passes, one step beyond is refused (tempo 20 and 19.9,
+   400 and 400.1; repeat 64 and 65). Then one bad plan for each of the 21 codes that E05 never reached, and one plan with two faults.
+
+## 5. Not read, not done
+
+- No program was run. "Case X would pass" is read from the code or worked with a copy of the rule, not tried on the program.
+- Passes in the chart paper that rest on files outside this repository: "MIDI is equal on 200 of 200", "199 agree", "0 of 1,032" for MG-3628,
+  "0 of 97 hook occurrences". Open.
+- `RP-342`: "all 304 cells failed again when repeated offline"; the recomputation of 35 offline results; the Linux leg with 1,670 equal songs.
+  All three repeat a fixed calculation on saved inputs. I did not read their scripts.
+- E47, E50, E59, E03, E09, E10, E17 and the paid lines: not complete passes, or fully treated in the review.
+- E36: the 8 limit scripts and the 2 grants were counted, not read. E49: the invalid classes were not read one by one.
+- E15, E43, E52, E63: nothing opened.
+- The search of tests on main was by name and by words, not a reading of all tests.
+- No paper was edited. The proposed sentences are for the research lead.
