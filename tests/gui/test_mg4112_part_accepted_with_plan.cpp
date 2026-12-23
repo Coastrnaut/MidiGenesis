@@ -139,10 +139,13 @@ void TestMg4112PartAcceptedWithPlan::branchMerge() {
     Song s;
     QString why;
     QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
-    const Out dry = runWs({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--project", s.dir, "--dry-run", "--json"});
+    // The part alternative of the stock song brings a semantic finding (parallel fifths) that the person approves with
+    // --accept-semantic; the plan rule is what this test checks.
+    const Out dry = runWs({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--project", s.dir, "--accept-semantic",
+                           "--dry-run", "--json"});
     QVERIFY2(dry.code == 0 && !hasPlanConflict(dry.json()["result"]), (dry.out + dry.err).c_str());
     const Out merged = runWs({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--base-revision", s.head, "--project",
-                           s.dir, "--json"});
+                              s.dir, "--accept-semantic", "--json"});
     QVERIFY2(merged.code == 0, (merged.out + merged.err).c_str());
     const Json main = snapshot(s.dir, "main");
     QVERIFY(main["revision"].asString() != s.head);
