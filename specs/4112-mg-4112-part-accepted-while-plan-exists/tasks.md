@@ -93,30 +93,40 @@ MVP is US1. US2 guards the rule that plans are never merged. US3 needs no code.
 project file; a changed plan is applied beside locked bars.
 **Independent test**: `backlog.mg4112.locked_bars_merge_*`, `backlog.mg4112.plan_apply_locked_bars`.
 
-- [ ] T017 [P] [US4] Write tests/core_standalone/mg4112_locked_bars_merge_check.cpp (Qt-free): two drafts with the lock made
+- [X] T017 [P] [US4] Write tests/core_standalone/mg4112_locked_bars_merge_check.cpp (Qt-free): two drafts with the lock made
   never, before and after them, a promotion, two different plans (incoming only, both sides), a draft that changes a locked
   bar; each with a stored plan and with the plan as text; register `backlog.mg4112.locked_bars_merge_core` in
   tests/workspace/CMakeLists.txt with its row in tests/governance/gate_core_step/core-step-dropped-tests.tsv per FR-008, FR-009
-- [ ] T018 [P] [US4] Write tests/cli/studio/branch/merge_locked_bars.cmake (the real midigenesis_ws) and register six cases
+  Result 2026-12-23: passes, 19 cases.
+- [X] T018 [P] [US4] Write tests/cli/studio/branch/merge_locked_bars.cmake (the real midigenesis_ws) and register six cases
   `backlog.mg4112.locked_bars_merge_<mgl|mgproj>_<never|before|after>` in tests/cli/CMakeLists.txt per SC-005
-- [ ] T019 [P] [US4] Write tests/cli/studio/plan/plan_apply_locked_bars.cmake and register
+  Result 2026-12-23: six of six pass.
+- [X] T019 [P] [US4] Write tests/cli/studio/plan/plan_apply_locked_bars.cmake and register
   `backlog.mg4112.plan_apply_locked_bars`: applied without `--replace` outside the locked bars, refused inside them with the
   lock named, a hand edit still asks per FR-010, SC-006
-- [ ] T020 [US4] src/workspace/selective_merge.cpp, step 4: without a stored plan the key is the content hash of the plan read
+  Result 2026-12-23: passes.
+- [X] T020 [US4] src/workspace/selective_merge.cpp, step 4: without a stored plan the key is the content hash of the plan read
   from the song's text, or "unread-" and the text's SHA-256 when it cannot be read as a plan per FR-009
-- [ ] T021 [US4] Planted faults `mg4112-locked-bars-plants.patch` in C:/GIT/MidiGenesis-tmp/spec-handover (`state_counts`,
+  Result 2026-12-23: done; red without it (`carried_plan_ignored`).
+- [X] T021 [US4] Planted faults `mg4112-locked-bars-plants.patch` in C:/GIT/MidiGenesis-tmp/spec-handover (`state_counts`,
   `carried_plan_ignored`, `lock_takes_plan_off`, `bars_no_lock`), each red in its tests; sources restored per FR-007
-- [ ] T022 [US4] Run `^backlog\.mg4112\.`, `research.r6_e06_dry_run` (7 of 7) and the neighbours of quickstart.md with current
+  Result 2026-12-23: five faults, each red in its tests, on cec7062695 (run-plants.log).
+- [X] T022 [US4] Run `^backlog\.mg4112\.`, `research.r6_e06_dry_run` (7 of 7) and the neighbours of quickstart.md with current
   programs; logs in C:/GIT/MidiGenesis-tmp/slot1-lockplan/
-- [ ] T023 [US4] Say in docs/cli/README.md that a merge keeps the target's plan and locks, and that locked bars do not stand in
+  Result 2026-12-23: on 05843cc372: 82 of 82 tests with current programs, research.r6_e06_dry_run 7 of 7 (run-clean.log); 11 window tests not run,
+  their programs were not built.
+- [X] T023 [US4] Say in docs/cli/README.md that a merge keeps the target's plan and locks, and that locked bars do not stand in
   the way of `plan apply`
+  Result 2026-12-23: done.
 
 ## Phase 9: Convergence
 
-- [ ] T024 [US4] src/workspace/merge_conflicts.cpp: a song that has its plan only as text keeps it when merge questions are
+- [X] T024 [US4] src/workspace/merge_conflicts.cpp: a song that has its plan only as text keeps it when merge questions are
   answered (the answered version starts from the current one and gets the plan text again); the case "carried draft with
   another plan" of tests/core_standalone/mg4112_locked_bars_merge_check.cpp and the planted fault `plan_lost_after_answer`
   per FR-008, US4/AC4 (contradicts)
-- [ ] T025 [US4] tests/core_standalone/mg4112_locked_bars_merge_check.cpp: a lock that only the draft has is named and not
+  Result 2026-12-23: passes; red without it (`plan_lost_after_answer`).
+- [X] T025 [US4] tests/core_standalone/mg4112_locked_bars_merge_check.cpp: a lock that only the draft has is named and not
   taken over; plan text that cannot be read gives no question when both sides have the same and one when they differ per
   spec Edge Cases, FR-009 (partial)
+  Result 2026-12-23: both cases pass.
