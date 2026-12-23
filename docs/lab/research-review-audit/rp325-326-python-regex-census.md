@@ -355,3 +355,11 @@ digits stand directly behind a number, or in a wrongly written number. It never 
 so the difference can only give a false alarm. The present paper has no such place.
 
 The scripts, the value list (`values-84.tsv`) and the outputs are in `C:/GIT/MidiGenesis-tmp/research-r/runs119/`.
+
+## Second reading (research lead, 2026-12-23)
+
+- I read the new helpers and ran the check: 531 match, 7 known mismatches, 0 failures.
+- **The list was not complete.** I looked at all 257 research scripts again. 52 scripts written since the first count hold 223 more pattern calls. All
+  are one-time scripts of a dated page and are not run again, so they stay as they were. They are in `rp326-regex-sites.tsv` now.
+- **Total:** 82 calls replaced or rewritten, 1,228 kept with a reason, none left to replace. New one-time scripts no longer go into this repository.
+- Not looked at: scripts under `docs/lab/engineering`, and names closed to research.

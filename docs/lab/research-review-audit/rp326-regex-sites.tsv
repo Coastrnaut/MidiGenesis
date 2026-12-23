@@ -1086,3 +1086,226 @@ docs/lab/paper/tools/number_lineage.py	64	re.search	replaced	live tool; plain te
 docs/lab/paper/tools/number_lineage.py	82	re.fullmatch	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
 docs/lab/paper/tools/number_lineage.py	83	re.sub (two)	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
 docs/lab/paper/tools/number_lineage.py	86	re.finditer	replaced	live tool; plain text handling since 23 December, and no row of its table holds a pattern
+docs/lab/research-review-audit/adherence-by-demands/count.py	88	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/argument-map-against-papers/try_pairs.py	14	re.findall	keep	one-time script of a dated page, not run again; on the list of leftover files
+docs/lab/research-review-audit/checks-that-cannot-fail-2/hooks.py	50	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/linux.py	18	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/linux.py	24	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/linux.py	36	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/parity.py	23	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/parity.py	26	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/parity.py	65	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/parity.py	77	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail-2/proposals_check.py	5	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail/counts.py	74	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail/counts.py	75	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/checks-that-cannot-fail/counts.py	76	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/container-items-1223/join.py	10	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/container-items-1223/join.py	45	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/container-items-1223/pairs.py	7	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	10	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	16	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	29	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	30	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	32	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	34	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	37	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	37	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	38	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	39	re.split	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	43	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	44	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/engine-swap/scan64.py	44	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/format-texts/run60.py	30	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/check_pairs.py	10	re.findall	keep	one-time script of a dated page, not run again; on the list of leftover files
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	38	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	40	re.split	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	54	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	59	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	69	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	78	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	79	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	81	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	83	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	99	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	118	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	120	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	129	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	137	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	139	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	158	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	176	re.finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/fresh-read-1223/numbers.py	183	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/hidden-orders-protocol/count_refusals.py	13	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/hidden-orders-protocol/count_refusals.py	15	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/items-to-close-1223/holders.py	14	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/items-to-close-1223/holders.py	15	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/items-to-close-1223/holders.py	20	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/joins-751711186f/funk33.py	12	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/joins-751711186f/ind14.py	12	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/joins-751711186f/ind14.py	14	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/lead_entry.py	7	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/lead_entry.py	8	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/lead_entry.py	70	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/lead_entry.py	71	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/lead_entry.py	106	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	6	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	7	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	12	saved pattern .finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	12	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	27	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	29	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	44	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/outside_scripts.py	48	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	7	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	8	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	9	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	10	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	26	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	32	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/run_machine.py	39	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/style_tags.py	39	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/style_tags.py	51	re.split	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/style_tags.py	52	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/style_tags.py	54	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/style_tags.py	61	re.escape	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/lost-tasks-1223/style_tags.py	61	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/named-follow-ups/pairs.py	7	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	9	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	14	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	17	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	25	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	36	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	41	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	48	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	48	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	50	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	54	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	60	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	62	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	63	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	64	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	92	saved pattern .match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	94	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	95	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	100	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	102	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	113	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	117	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	117	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	120	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	120	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/lint.py	145	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/real.py	13	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/sens.py	5	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/view.py	14	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/newly-joined-songs-read/view.py	15	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/collect.py	15	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/collect.py	18	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/collect.py	60	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/collect.py	65	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/unreached.py	20	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/unreached.py	40	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp-open-items-1223/unreached.py	44	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp314_318_results.py	182	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp314_318_results.py	183	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp314_318_results.py	191	re.split	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp315_bounds.py	101	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp315_bounds.py	102	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp315_bounds.py	103	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp320_e31_arms.py	14	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp320_e31_arms.py	21	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp398-400/ids.py	19	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp398-400/losses.py	71	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp398-400/once.py	155	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp398-400/once.py	197	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/gap.py	5	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/lines.py	12	re.escape	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/lines.py	12	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/lines.py	18	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/lines.py	35	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/lines.py	41	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/more.py	7	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/more.py	14	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/more.py	21	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/paid.py	8	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/paid.py	40	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp413/rc1.py	11	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp763/trace71.py	20	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp763/trace71.py	25	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp763/trace71.py	33	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp763/trace71.py	40	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/rp_statistics_schemas.py	25	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	18	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	19	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	36	saved pattern .fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	38	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	40	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	42	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	42	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	44	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	44	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	46	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	48	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	55	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	56	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	56	saved pattern .findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	60	saved pattern .findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	74	re.split	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	74	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	85	re.escape	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/runs-53/find_places.py	85	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	16	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	16	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	18	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	18	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	22	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	23	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	32	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/cases.py	42	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	10	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	10	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	20	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	24	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	24	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	26	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	33	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	35	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/ctlbars.py	35	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/lost.py	13	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/lost.py	16	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/lost.py	17	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/silent-cases/planted.py	39	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	11	re.compile	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	50	saved pattern .finditer	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	52	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	52	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	53	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	54	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/small-remainders-1223/code_lines.py	54	saved pattern .search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	101	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	115	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	121	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	124	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	131	re.match	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	133	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	133	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	134	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	136	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	137	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	141	re.fullmatch	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	149	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	169	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	181	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	267	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/stated-ideas-in-midi/ideas.py	272	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e42_metre.py	11	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_fields.py	31	re.sub	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_fields.py	36	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_fields.py	36	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_keys.py	17	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_keys.py	17	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_keys.py	24	re.findall	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_keys.py	25	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/unexplained-failures/e65_keys.py	25	re.search	keep	one-time script of a dated page, not run again
+docs/lab/research-review-audit/what_each_entry_compared.py	244	re.fullmatch	keep	one-time script of a dated page, not run again
