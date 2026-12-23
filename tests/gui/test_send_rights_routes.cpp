@@ -190,6 +190,7 @@ private slots:
 
         {  // No: nothing is sent.
             ContextActionDialog dlg(svc, "main", req, info);
+            dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
             dlg.setRightsRecordDir(d.path());
             QString shownQuestion;
             dlg.setRightsRunner([&](const QString& question) {
@@ -209,6 +210,7 @@ private slots:
             blocker.write("x");
             blocker.close();
             ContextActionDialog dlg(svc, "main", req, info);
+            dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
             dlg.setRightsRecordDir(d.filePath("blocker/sub"));
             dlg.setRightsRunner([](const QString&) { return true; });
             QVERIFY(!dlg.createCandidates());
@@ -218,6 +220,7 @@ private slots:
         }
         {  // Yes: one line recorded, the seam gets the song's material; a second action does not ask again.
             ContextActionDialog dlg(svc, "main", req, info);
+            dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
             dlg.setRightsRecordDir(d.path());
             dlg.setRightsRunner([&](const QString&) {
                 ++asked;
@@ -232,6 +235,7 @@ private slots:
             const QByteArray line = rec.readAll();
             QVERIFY(line.contains("\"song_key\":\"song:") && line.contains("\"origin\":\"smf-import\""));
             ContextActionDialog again(svc, "main", req, info);
+            again.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
             again.setRightsRunner([&](const QString&) {
                 ++asked;
                 return false;
