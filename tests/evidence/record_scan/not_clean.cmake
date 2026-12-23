@@ -12,6 +12,9 @@ cmake_minimum_required(VERSION 3.25)
 #   secrets        named secrets, request ids and names inside escaped text or single quotes are hits
 #   names          a leak in a file or folder name is a hit on line 0 and the name is not printed
 #   links          a linked folder is named as not checked, not followed
+#   colours        leaks beside or inside terminal colour codes, raw or written as escapes, and overstruck text are hits
+#   length_bytes   a leak directly behind the length byte of a MIDI event or a zip comment, or directly before the time of
+#                  the next event or the name of the next WAV field, is a hit, also when that byte is a letter or a digit
 set(failures "")
 set(skipped "")
 set(NAMES --account plantedacct --computer plantedhost)
@@ -256,7 +259,7 @@ elseif(MODE STREQUAL "compressed")
        OR NOT text MATCHES "\"file\": *\"nested.zip!logs/old.log.gz\",[ \n]*\"reason\": *\"compressed\"")
         fail("the JSON report of a part not checked: exit ${rc}: ${text}")
     endif()
-    # MIDI is on the list of what is read: a leak in a track name is found, a clean file is clean
+    # MIDI is on the list of what is read: a clean file is clean (leaks in one: mode length_bytes)
     write_hex("${WORK}/made" "4d 54 68 64 00 00 00 06 00 00 00 01 00 60 4d 54 72 6b 00 00 00 04 00 ff 2f 00")
     file(MAKE_DIRECTORY "${WORK}/midi")
     file(RENAME "${WORK}/made" "${WORK}/midi/song.mid")
@@ -304,12 +307,14 @@ elseif(MODE STREQUAL "secrets")
 {"name": "Zo\u00eb Planted"}
 {"text": "one\nplantedacct"}
 {"text": "{\"request_id\": null,\n\"token\": true}\n"}
+see notes_plantedacct.txt and _plantedhost_
 ]==])
     string(REPLACE "@P@" "${PASS}" lines "${lines}")
     file(WRITE "${R}/chat.jsonl" "${lines}")
     scan("${R}" --personal "${WORK}/list.txt" ${NAMES})
     expect("escaped and quoted leaks" 5 "chat.jsonl:1: key" "chat.jsonl:2: key" "chat.jsonl:3: key" "chat.jsonl:4: key"
-           "chat.jsonl:5: key" "chat.jsonl:6: request_id" "chat.jsonl:7: request_id" "chat.jsonl:8: personal" "chat.jsonl:9: personal")
+           "chat.jsonl:5: key" "chat.jsonl:6: request_id" "chat.jsonl:7: request_id" "chat.jsonl:8: personal" "chat.jsonl:9: personal"
+           "chat.jsonl:11: personal")
 elseif(MODE STREQUAL "names")
     file(WRITE "${R}/C--Users-plantedhost-x.txt" "a clean line\n")
     file(WRITE "${R}/notes_plantedacct.txt" "a clean line\n")
@@ -350,6 +355,100 @@ elseif(MODE STREQUAL "links")
     endif()
     scan("${R}" ${NAMES})
     expect("a linked folder" 7 "linked: not checked (link)")
+elseif(MODE STREQUAL "colours")
+    string(ASCII 27 E)
+    string(ASCII 8 B)
+    string(ASCII 194 155 C1)  # the one-character form of ESC [
+    set(BS "\\")
+    file(WRITE "${R}/console.log" "${E}[36m/home/bob/x${E}[0m\n"
+         "${E}[32mD:${BS}work${BS}x\n"
+         "${E}[1;32mplantedacct${E}[0m\n"
+         "${E}[33m${REQ}\n"
+         "{\"text\": \"${BS}u001b[36m/home/bob/x\"}\n"
+         "${BS}x1b[36m/home/bob/x\n"
+         "/ho${E}[01;31m${E}[Kme/bob/x\n"
+         "^[[36m/home/bob/x\n"
+         "${BS}033[36m/home/bob/x\n"
+         "${BS}e[36m/home/bob/x\n"
+         "${E}]8;;file:///home/bob/x${E}${BS}here\n"
+         "${E}[31mpassword${E}[0m=${PASS}\n"
+         "p${B}pl${B}la${B}an${B}nt${B}te${B}ed${B}da${B}ac${B}cc${B}ct${B}t\n"
+         "${C1}36m/home/bob/x\n"
+         "${E}(B/home/bob/x\n"
+         "${E}[32mok${E}[0m docs/home/x ${E}[1mdone${E}[0m\n")
+    set(want "")
+    foreach(n 1 2 5 6 7 8 9 10 11 14 15)
+        list(APPEND want "console.log:${n}: absolute_path")
+    endforeach()
+    scan("${R}" ${NAMES})
+    expect("terminal colours" 5 ${want} "console.log:3: personal" "console.log:4: request_id" "console.log:12: key" "console.log:13: personal")
+elseif(MODE STREQUAL "length_bytes")
+    # bytes as hex pairs: a number of 0..16383 as a MIDI length
+    function(midi_length n var)
+        math(EXPR low "${n} & 127" OUTPUT_FORMAT HEXADECIMAL)
+        math(EXPR high "(${n} >> 7) | 128" OUTPUT_FORMAT HEXADECIMAL)
+        string(REGEX REPLACE "^0x(.)$" "0x0\\1" low "${low}")
+        string(SUBSTRING "${low}" 2 2 low)
+        string(SUBSTRING "${high}" 2 2 high)
+        if(n LESS 128)
+            set(${var} "${low}" PARENT_SCOPE)
+        else()
+            set(${var} "${high} ${low}" PARENT_SCOPE)
+        endif()
+    endfunction()
+    # a MIDI file with one event: `head` (ff 03, f0), the length and `text` made up to `size` bytes with x at its end or,
+    # with FRONT, at its start; then the time `after` (one byte) and the end of the track
+    function(write_midi path head text size where after)
+        string(LENGTH "${text}" n)
+        math(EXPR n "${size} - ${n}")
+        string(REPEAT "x" ${n} pad)
+        if(where STREQUAL "FRONT")
+            string(PREPEND text "${pad} ")
+            string(SUBSTRING "${text}" 1 -1 text)
+        else()
+            string(APPEND text "${pad}")
+        endif()
+        file(WRITE "${WORK}/part.txt" "${text}")
+        file(READ "${WORK}/part.txt" hex HEX)
+        string(REGEX REPLACE "(..)" "\\1 " hex "${hex}")
+        midi_length(${size} len)
+        set(events "00 ${head} ${len} ${hex}${after} ff 2f 00")
+        string(REGEX MATCHALL "[0-9a-f][0-9a-f]" bytes "${events}")
+        list(LENGTH bytes count)
+        math(EXPR hi "256 + (${count} >> 8)" OUTPUT_FORMAT HEXADECIMAL)
+        math(EXPR lo "256 + (${count} & 255)" OUTPUT_FORMAT HEXADECIMAL)
+        string(SUBSTRING "${hi}" 3 2 hi)
+        string(SUBSTRING "${lo}" 3 2 lo)
+        write_hex("${path}" "4d 54 68 64 00 00 00 06 00 00 00 01 00 60 4d 54 72 6b 00 00 ${hi} ${lo} ${events}")
+    endfunction()
+    file(MAKE_DIRECTORY "${R}" "${WORK}/clean")
+    write_midi("${R}/path70.mid" "ff 03" "D:/planted/song " 70 BACK 00)         # length byte F
+    write_midi("${R}/path200.mid" "ff 01" "/home/planted/song " 200 BACK 00)    # length bytes 81 H
+    write_midi("${R}/name100.mid" "ff 02" "plantedacct made this " 100 BACK 00)  # length byte d
+    write_midi("${R}/id48.mid" "ff 01" "${REQ} " 48 BACK 00)                    # length byte 0
+    write_midi("${R}/sysex71.mid" "f0" "/home/planted/song " 71 BACK 00)        # length byte G
+    write_midi("${R}/end30.mid" "ff 01" " plantedacct" 30 FRONT 61)             # the next event's time is the letter a
+    write_midi("${WORK}/clean/clean70.mid" "ff 03" "a clean track name " 70 BACK 00)
+    # a WAV file whose comment field ends in the account name, directly before the letters IART of the next field
+    file(WRITE "${WORK}/part.txt" "made on a quiet day by plantedacct")
+    file(READ "${WORK}/part.txt" hex HEX)
+    string(REGEX REPLACE "(..)" "\\1 " hex "${hex}")
+    write_hex("${R}/field.wav" "52 49 46 46 44 00 00 00 57 41 56 45 4c 49 53 54 38 00 00 00 49 4e 46 4f 49 43 4d 54 22 00 00 00 ${hex}
+        49 41 52 54 02 00 00 00 78 00")
+    # an empty stored zip whose comment of 70 bytes starts with a path
+    file(WRITE "${WORK}/part.txt" "D:/planted/bundle and more words, so that the comment has seventy byte")
+    file(READ "${WORK}/part.txt" hex HEX)
+    string(LENGTH "${hex}" n)
+    if(NOT n EQUAL 140)
+        fail("the planted zip comment has ${n} hex digits, not 140")
+    endif()
+    string(REGEX REPLACE "(..)" "\\1 " hex "${hex}")
+    write_hex("${R}/comment.zip" "50 4b 05 06 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 46 00 ${hex}")
+    scan("${R}" ${NAMES})
+    expect("length bytes" 5 "path70.mid:1: absolute_path" "path200.mid:1: absolute_path" "name100.mid:1: personal" "id48.mid:1: request_id"
+           "sysex71.mid:1: absolute_path" "end30.mid:1: personal" "field.wav:1: personal" "comment.zip:1: absolute_path")
+    scan("${WORK}/clean" ${NAMES})
+    expect("a clean track name" 0)
 else()
     message(FATAL_ERROR "unknown MODE ${MODE}")
 endif()

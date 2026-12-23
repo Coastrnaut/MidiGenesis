@@ -58,8 +58,7 @@ defaults, not owner approvals):
 - Q: Does a terminal colour code beside or inside a leak hide it? → A: No. A line with such codes is checked as it stands,
   with each code replaced by a space and with each code left out. Codes written as escapes count too, and text struck
   over with backspaces is checked as a terminal shows it.
-- Q: Does the length byte in front of a MIDI text hide a leak at its start? → A: No. The text of every MIDI event and the
-  comment of a stored zip are also checked by themselves, without the bytes before and after them.
+- Q: Does the length byte in front of a MIDI text hide a leak at its start? → A: No. The text of every MIDI event, each field of a WAV file and the comment of a stored zip are also checked by themselves, without the bytes before and after them.
 - Q: Does `_` separate words in file contents, as it does in file names? → A: Yes, the same rule in both places:
   `notes_<account>` is a hit in a log as it is as a file name. The cost is a few more false hits, never a missed one.
 
@@ -164,7 +163,7 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
 - **FR-001**: The experiment runner MUST offer one read-only scan command that takes a record file or a run folder and
   checks the content of every file and the name of every file and folder under it for the four leak kinds: `key`,
   `request_id`, `absolute_path`, `personal`, in the text as written, in the text with its escapes undone, and in
-  both without their terminal colour codes; the text of every MIDI event and the comment of a stored zip are also checked
+  both without their terminal colour codes; the text of every MIDI event, the fields of a WAV file and the comment of a stored zip are also checked
   by themselves.
 - **FR-002**: The `key` kind MUST use the existing secret-like rule of the runner's command-line guard (same patterns,
   same hex-digest exception), applied to file text. Its option-name form becomes: a field or `name=`/`name:` whose name ends in key, token,

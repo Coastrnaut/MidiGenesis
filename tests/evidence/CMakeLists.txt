@@ -821,7 +821,7 @@ set_tests_properties(backlog.cap_0038.ac01_scan_record_before_leaving_private_r 
                      PASS_REGULAR_EXPRESSION "record scan: OK")
 # MG-1324: what record-scan could not read completely is never reported as clean, and the leak forms its first version missed.
 # Exit status only.
-foreach(mode IN ITEMS unreadable personal_list utf16 compressed paths secrets names links)
+foreach(mode IN ITEMS unreadable personal_list utf16 compressed paths secrets names links colours length_bytes)
     add_test(NAME evidence.record_scan_${mode}
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DHEX2BIN=$<TARGET_FILE:mg_kit_hex2bin>"
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" "-DWORK=${CMAKE_BINARY_DIR}/evidence/record_scan_${mode}"
