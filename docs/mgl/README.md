@@ -381,7 +381,7 @@ entry.
 
 The FluidSynth sound (with an approved SoundFont) plays channel and key pressure on the channel of their track, so a
 swell is heard as the SoundFont maps it; a FluidSynth library without the two pressure calls is refused by name. The
-built-in sketch sound plays notes only.
+built-in sketch sound plays the notes with the sound of each track and no controller, bend or pressure.
 
 ### Engine parameters (MG-621)
 
