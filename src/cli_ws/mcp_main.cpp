@@ -200,7 +200,7 @@ int main(int argc, char** cargv) {
             return 2;
         }
     }
-    // MG-4036 send-rights: the song's notes go to the connected client. The head of every branch (archived ones included)
+    // MG-4036: the song's notes go to the connected client. The head of every branch (archived ones included)
     // is checked at start: one imported (or unreadable) head means the host serves only with --send-rights-confirmed, and
     // the confirmation line goes to the log (the song may be open read-only).
     {

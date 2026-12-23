@@ -25,7 +25,7 @@ prefixed `send-rights: `.
 ## Source marker
 
 Each `src/**/*.cpp` file that names `ProviderChainOptions` (except src/qt/provider_factory.cpp) holds at least one line
-`// MG-4036 send-rights: <kind>: <reason>` with kind `material` (the file must use `sendrights::`), `checked-by <path>`
+`// MG-4036 send-rights: <kind>: <reason>` with kind `material` (the file must use `sendrights::` or assign `.material =`), `checked-by <path>`
 (that file must use `sendrights::`) or `no-opened-song`.
 
 ## Unchanged

@@ -521,6 +521,7 @@ void MainWindow::build() {
         ComposerSessionPanel::ProviderAccess a;
         const auto ps = models_->providerSettings();
         const QString why = models_->providerGateReason();
+        // MG-4036 send-rights: checked-by src/gui/composer_session.cpp: the session asks once per imported song and tags its requests.
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::ComposerSession;
         if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) {
@@ -1769,6 +1770,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); default budget = ledger only, no automatic retries.
+        // MG-4036 send-rights: no-opened-song: compose with Claude plans a new song from the typed prompt.
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
         o.claude = jc;
@@ -1843,6 +1845,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+        // MG-4036 send-rights: no-opened-song: compose with the local model plans a new song from the typed prompt.
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
