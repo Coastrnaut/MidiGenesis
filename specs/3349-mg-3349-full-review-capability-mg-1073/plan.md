@@ -40,6 +40,10 @@ src/gui/variant_generation_panel.cpp, src/gui/variant_generation_panel.h (header
 tests/gui/test_variant_generation_panel.cpp
 ```
 
+## Interfaces
+
+No contracts folder: `VariantDifference` has one reader, the variant panel (no CLI or MCP command calls `VariantJobService::difference` at 5a4c65af3e), and the shown text is given word for word in the spec. The ledger name runs only the new slot: `backlog.mg3349.ac01_difference_split` = `mg_studio_tests test_variant_generation_panel differenceSplit` (the runner takes a function name, as tests/qt/CMakeLists.txt:954 does).
+
 ## Complexity Tracking
 
 None.

@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `backlog.mg3349.ac01_difference_split` (`mg_studio_tests test_variant_generation_panel`) in tests/qt/CMakeLists.txt next to backlog.cap_0173.ac01_export_dialog_keyboard_only (lines 609-611: TIMEOUT 300, the same PATH, QT_QPA_PLATFORM=offscreen and QT_PLUGIN_PATH environment); the program itself is already globbed from tests/gui (line 565)
+- [ ] T001 Register `backlog.mg3349.ac01_difference_split` (`mg_studio_tests test_variant_generation_panel differenceSplit`, the slot of T003 only) in tests/qt/CMakeLists.txt next to backlog.cap_0173.ac01_export_dialog_keyboard_only (lines 609-611: TIMEOUT 300, the same PATH, QT_QPA_PLATFORM=offscreen and QT_PLUGIN_PATH environment); the program itself is already globbed from tests/gui (line 565)
 
 ## Phase 2: Foundational
 
