@@ -116,6 +116,7 @@ int runChartCommand(const std::vector<std::string>&, const std::map<std::string,
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
+void writeFactoryToolUsage(std::ostream& os);  // src/cli/factory_cli.cpp: the usage of brief, pool, record, ...
 int runNollmCommand(int argc, char** argv);    // src/cli/nollm_cli.cpp (MG-3674)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
@@ -3640,6 +3641,13 @@ int main(int argc, char** argv) {
             return fail(2, cli::repeatedOptionMessage(twice, command) + " (run midigenesis without arguments for the usage)");
     }
     if (cmd == "experiment") return runExperiment(argc, argv);
+    if (cmd == "factory" && argc == 3 && (std::string(argv[2]) == "--help" || std::string(argv[2]) == "-h")) {
+        // Asking for help is no error: the batch runner's usage (with the text about a restart, MG-4397) and the usage of
+        // brief, pool, record, ... (MG-3653), both on stdout, exit 0. `factory` alone is still a usage error (exit 2).
+        const int rc = mg::cli::runFactoryCommand(std::vector<std::string>{"--help"}, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+        writeFactoryToolUsage(std::cout);
+        return rc;
+    }
     if (cmd == "factory" && argc >= 3 && mg::cli::isFactoryBatchCommand(argv[2])) {
         // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands
         // (brief, pool, record, ...) go to MG-3653's runFactoryCommand below.
