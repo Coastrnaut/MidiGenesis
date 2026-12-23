@@ -4,15 +4,20 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
+#include <QEventLoop>
 #include <QFileInfo>
 #include <QFormLayout>
+#include <QFuture>
+#include <QFutureWatcher>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPointer>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
+#include <QtConcurrent/QtConcurrentRun>
 #include <algorithm>
 
 #include "network_mode_link.h"
@@ -133,7 +138,11 @@ QString CliRouteSettingsPanel::show(const QString& text) {
 
 QString CliRouteSettingsPanel::setChosen(bool on) {
     if (auto s = route_->choose(on); !s) return show(QString::fromStdString(s.error().code + ": " + s.error().message));
-    if (on && !route_->program()) (void)findProgram();
+    if (on && !route_->program()) {
+        const QPointer<CliRouteSettingsPanel> self(this);
+        (void)findProgram();
+        if (!self) return {};  // MG-4116: closed while it searched
+    }
     return show(on ? tr("Claude Code (subscription) chosen. Every send is previewed and needs your Send.")
                    : tr("Claude Code turned off. Nothing is sent through it."));
 }
@@ -142,7 +151,29 @@ QString CliRouteSettingsPanel::findProgram() {
     // MG-4104: finding Claude Code starts it (--version, --help); while Offline nothing is started and the program found
     // before is kept.
     if (auto off = qt::offlineRefusal(route_->offlineCheck())) return show(QString::fromStdString(off->code + ": " + off->message));
-    auto prog = finder_(program_->text());
+    // MG-4116: the program is asked for its version and its help, and a slow one may take up to 80 s. That wait runs beside the
+    // window, which goes on working; this panel is off meanwhile, so nothing here changes under the search.
+    if (finding_) return status_->text();
+    finding_ = true;
+    status_->setText(tr("Looking for Claude Code..."));
+    const QPointer<CliRouteSettingsPanel> self(this);
+    const QPointer<QWidget> focused(focusWidget());
+    setEnabled(false);
+    QFuture<std::optional<qt::CliProgram>> search = QtConcurrent::run([finder = finder_, given = program_->text()] { return finder(given); });
+    {
+        QEventLoop wait;
+        QFutureWatcher<std::optional<qt::CliProgram>> watcher;
+        connect(&watcher, &QFutureWatcherBase::finished, &wait, &QEventLoop::quit);
+        watcher.setFuture(search);
+        if (!search.isFinished()) wait.exec();
+    }
+    if (!self) return {};  // the panel was closed while it waited
+    finding_ = false;
+    setEnabled(true);
+    if (focused) focused->setFocus();
+    if (!search.isFinished()) return status_->text();  // the program is ending
+    auto prog = search.result();
+    // The person may have chosen Offline or turned Claude Code off while it searched; the found program is only kept, not used.
     route_->setProgram(prog);
     if (!prog) return show(QString::fromUtf8(qt::kCliNotConnectedText));
     return show(tr("Found Claude Code %1.").arg(QString::fromStdString(prog->cliVersion)));

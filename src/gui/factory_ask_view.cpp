@@ -402,6 +402,12 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         if (!route->connected() || !route->program())
             return Result<fac::Arm>::fail("factory.cli_missing", "Claude Code is chosen but not connected; nothing was planned");
         const auto& s = route->state().settings;
+        // MG-4116: before a plan is made or shown (so before consent). A program updated since the last look is asked again,
+        // and the plan names the version that will run.
+        qt::CliProgram program = *route->program();
+        const auto refusal = qt::factoryProgramRefusal(program, std::nullopt, s.effort);
+        route->setProgram(program);
+        if (refusal) return Result<fac::Arm>::fail(refusal->code, refusal->message);
         Json j(JsonObject{{"schema", Json(fac::kArmSchema)}, {"route", Json("cli")}, {"model", Json(s.model)},
                           {"cli_version", Json(route->program()->cliVersion)}, {"pause_limit", Json(s.pauseLimitPercent)}});
         if (!s.effort.empty()) j["effort"] = Json(s.effort);
@@ -411,8 +417,6 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         using R = Result<std::unique_ptr<fac::Route>>;
         if (auto off = qt::offlineRefusal(route->offlineCheck())) return R::fail(off->code, off->message);  // MG-4104: no program starts
         if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
-        if (!ai::sameCliVersion(route->program()->cliVersion, arm.cliVersion))
-            return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");
         qt::FactoryCliRouteFacts f;
         f.program = *route->program();
         f.model = arm.model;
@@ -421,7 +425,7 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         f.offline = route->offlineCheck();  // MG-4227: a later Offline refuses the run's next send
-        return R(qt::makeFactoryCliRoute(std::move(f)));
+        return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: the version, the effort and the flags
     };
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {
         auto r = route->readUsage();

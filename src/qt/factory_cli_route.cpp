@@ -20,11 +20,17 @@ namespace {
 
 class CliSender : public fac::RouteSender {
 public:
-    explicit CliSender(const FactoryCliRouteFacts& f) : f_(f) {}
+    explicit CliSender(const FactoryCliRouteFacts& f) : f_(f), version_(f.program.cliVersion) {}
     fac::SendOutcome send(const StructuredRequest& req, const fs::path& attemptDir) override {
         fac::SendOutcome o;
         if (auto off = offlineRefusal(f_.offline)) {  // MG-4227: Offline chosen in the studio while the run goes; nothing starts
             o.response.failure = makeFailure(FailureKind::PolicyRefused, off->code, off->message);
+            return o;
+        }
+        // MG-4116: a run lasts hours and Claude Code updates itself: the check belongs to the program file, so it is asked
+        // again when the file changed since the last song. A refusal starts nothing; the runner stops the run on it.
+        if (auto x = factoryProgramRefusal(f_.program, version_, f_.effort)) {
+            o.response.failure = makeFailure(FailureKind::PolicyRefused, x->code, x->message);
             return o;
         }
         ClaudeCodeCliConfig cfg;
@@ -104,6 +110,7 @@ public:
 
 private:
     FactoryCliRouteFacts f_;
+    std::string version_;  // MG-4116: the version the run was started with
 };
 
 class CliRoute : public fac::Route {
@@ -132,6 +139,31 @@ std::function<ProviderFailure(const std::string&)> makeFactoryTransmitCheck(cons
         return makeFailure(FailureKind::PolicyRefused, "factory.transmit_mismatch",
                            "the bytes about to be sent differ from the planned request; nothing was started");
     };
+}
+
+std::optional<Error> factoryProgramRefusal(CliProgram& program, const std::optional<std::string>& armVersion, const std::string& effort) {
+    // Factory calls give Claude Code no tools.
+    const auto unconfirmed = CliStudioRoute::confirmProgram(program, false);
+    if (unconfirmed && unconfirmed->code != "cli.flags_missing") return unconfirmed;
+    if (armVersion && !sameCliVersion(program.cliVersion, *armVersion))
+        return Error{"factory.cli_version", "the arm names Claude Code " + *armVersion + " but the program is " + program.cliVersion +
+                                                "; a new version is a new factory arm label. Nothing was sent"};
+    // MG-3915: an arm that names an effort runs only when the CLI's help lists --effort and that level (never a silent run
+    // without the effort). Its codes come before cli.flags_missing.
+    if (!effort.empty()) {
+        const auto& s = program.support;
+        const std::string arm = "the arm names effort " + effort + " but Claude Code's --help ";
+        if (!s.helpRead) return Error{"factory.cli_effort_unavailable", arm + "could not be read; nothing was sent"};
+        if (!s.effort) return Error{"factory.cli_effort_unavailable", arm + "does not list --effort; nothing was sent"};
+        if (std::find(s.effortLevels.begin(), s.effortLevels.end(), effort) == s.effortLevels.end())
+            return Error{"factory.cli_effort_unavailable", arm + "does not list that level; nothing was sent"};
+    }
+    return unconfirmed;
+}
+
+Result<std::unique_ptr<fac::Route>> makeCheckedFactoryCliRoute(FactoryCliRouteFacts facts, const std::string& armVersion) {
+    if (auto x = factoryProgramRefusal(facts.program, armVersion, facts.effort)) return *x;
+    return makeFactoryCliRoute(std::move(facts));
 }
 
 std::unique_ptr<fac::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts) {

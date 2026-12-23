@@ -218,6 +218,12 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
 
 bool networkHolds(const std::string& code) { return code == "net.offline" || code == "net.local_only"; }
 
+// MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
+static bool claudeCheckRefused(const std::string& code) {
+    return code == "cli.flags_missing" || code == "cli.version_unreadable" || code == "cli.binary_unreadable" ||
+           code == "factory.cli_version" || code == "factory.cli_effort_unavailable";
+}
+
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
@@ -247,6 +253,10 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
+    // MG-4116: Claude Code changed during the run and the check before the song refused it. The next song would meet the same
+    // refusal, so the run stops with the songs that are left untouched.
+    if (claudeCheckRefused(f.code))
+        return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
     // MG-4047 FR-017: a rate limit or an overload pauses, whatever its words say
     if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
@@ -1253,6 +1263,9 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (code == "cli.login") {
                     halt = "stopped"; haltCode = "factory.login";
                     haltMessage = at + "; the run stops; log in again" + stays;
+                } else if (claudeCheckRefused(code)) {  // MG-4116
+                    halt = "stopped"; haltCode = "factory.claude_check";
+                    haltMessage = at + "; the run stops" + stays;
                 } else if (code == "cli.overload") {
                     halt = "paused"; haltCode = "factory.overload";
                     haltMessage = at + "; the run pauses; run again later" + stays;

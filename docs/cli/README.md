@@ -701,7 +701,14 @@ that level; otherwise `factory run`, `rerun` and `interleave` refuse with `facto
 not be read, does not list `--effort`, or does not list that level), before consent and before any send. An interleave
 checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
 run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
-`effort` (the level passed, or empty). `POOL.json`
+`effort` (the level passed, or empty).
+A `cli` run starts only
+when Claude Code's `--help` lists every flag the calls need. The help is read a second time if the first read fails. If
+both fail, the help saved from the last full read of the same program and version is used. A flag that none of these
+confirms stops the run with `cli.flags_missing`, which names the flag, before consent and before any send. The studio's
+factory pages make the same check. The answer counts only for the program file it came from: when Claude Code updates itself
+during a run, the next song asks the new program first. If a flag is then missing, or the version is not the arm's, that song
+is not sent and the run stops (`factory.claude_check`, exit 5). `POOL.json`
 is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
 MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
 as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused

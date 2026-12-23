@@ -164,6 +164,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
                        "the Claude Code program file could not be read; nothing was started");
+    // MG-4116: a help report counts only for the program file it came from; this is the last look before the start.
+    if (inv.support.helpRead && inv.support.programSha256 != r.binarySha256) {
+        ProviderFailure f = cliProgramChangedRefusal(!inv.allowedTools.empty());
+        return refused(std::move(r), f.kind, f.code, f.message);
+    }
     // MG-3774: no live model call outside a consented run (MG_NO_LIVE_CALLS=1 refuses unless a planted stand-in).
     if (const auto live = cliLiveCallRefusal(cfg.program))
         return refused(std::move(r), FailureKind::PolicyRefused, live->code, live->message);

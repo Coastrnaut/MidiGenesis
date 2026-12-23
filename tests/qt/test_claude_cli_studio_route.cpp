@@ -18,6 +18,7 @@
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/record_text.h"
@@ -99,6 +100,133 @@ bool holdsString(const QJsonValue& v, const QString& text) {
 class TestClaudeCliStudioRoute : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4116 US1: a help that does not list a required flag refuses at Prepare (before the preview and consent) and at
+    // Send; the stand-in is never asked to send (no record is written; --help writes none).
+    void missingRequiredFlagRefusesPrepareAndSend() {
+        Rig r;
+        r.open();
+        const auto p = r.prepare();  // the full help: prepared
+        QVERIFY(!p.projectId.empty());
+        CliProgram lacking = r.program();
+        lacking.extraEnv["FAKE_CLAUDE_HELP"] = "no_flag:--no-session-persistence";
+        r.route->setProgram(lacking);
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "make the chorus brighter");
+        QVERIFY(!q.ok());
+        QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+        QVERIFY2(QString::fromStdString(q.error().message).contains("--no-session-persistence"), q.error().message.c_str());
+        const auto out = r.route->send(p, r.reading(10, 20));
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.flags_missing"));
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; a stored help of the same program file and
+    // version confirms the flags; with neither, the send is refused naming the flags that could not be confirmed.
+    void unreadableHelpIsReadAgainThenStoredHelpConfirms() {
+        Rig r;
+        r.open();
+        const QString store = r.tmp.filePath("help-store");
+        CliProgram failing = r.program();
+        failing.helpStoreDir = store;
+        failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
+        r.route->setProgram(failing);  // no stored help yet: refused, the flags named
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi");
+        QVERIFY(!q.ok());
+        QVERIFY2(QString::fromStdString(q.error().message).contains("could not be confirmed") &&
+                     QString::fromStdString(q.error().message).contains("--strict-mcp-config"),
+                 q.error().message.c_str());
+        CliProgram once = r.program();  // fails once, answers the second time
+        once.extraEnv["FAKE_CLAUDE_HELP"] = "fail_once:" + r.tmp.filePath("failed-once").toStdString();
+        r.route->setProgram(once);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        CliProgram good = r.program();  // a full read stores the help of this file and version
+        good.helpStoreDir = store;
+        r.route->setProgram(good);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(!QDir(store).entryList(QDir::Files).isEmpty());
+        r.route->setProgram(failing);  // unreadable twice now, but the stored help confirms it
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        CliProgram otherVersion = failing;  // a stored help of another version is not used
+        otherVersion.cliVersion = "0.0.1-fake (Claude Code fake)";
+        r.route->setProgram(otherVersion);
+        QVERIFY(!r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi").ok());
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116 T023: the stored help belongs to one program file. The same path with other bytes is another program, although
+    // it names the same version: its unreadable help is not confirmed by the old file's.
+    void storedHelpOfAnotherFileIsNotUsed() {
+        Rig r;
+        r.open();
+        const QString copy = r.tmp.filePath("claude-copy.exe");
+        QVERIFY(QFile::copy(fakeProgram(), copy));
+        (void)QFile(copy).setPermissions(QFile(copy).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        CliProgram p = r.program();
+        p.program = copy;
+        p.helpStoreDir = r.tmp.filePath("help-store");
+        r.route->setProgram(p);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi").ok());  // read in full and stored
+        CliProgram failing = p;
+        failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
+        r.route->setProgram(failing);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi").ok());  // the same file: the stored help confirms it
+        QFile f(copy);
+        QVERIFY(f.open(QIODevice::Append) && f.write("updated") == 7);
+        f.close();
+        const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        QVERIFY(!q.ok());
+        QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116: a help that prints nothing or never ends is no answer; the refusal names the reason and the flags.
+    void silentOrEndlessHelpRefuses() {
+        for (const auto& [mode, reason] : {std::pair<const char*, const char*>{"empty", "printed nothing"}, {"hang", "did not end within"}}) {
+            Rig r;
+            r.open();
+            CliProgram p = r.program();
+            p.extraEnv["FAKE_CLAUDE_HELP"] = mode;
+            if (std::string(mode) == "hang") p.questionMs = 1500;
+            r.route->setProgram(p);
+            const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+            QVERIFY(!q.ok());
+            QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+            const QString said = QString::fromStdString(q.error().message);
+            QVERIFY2(said.contains(reason) && said.contains("--no-session-persistence"), qPrintable(said));
+            QVERIFY(!QFile::exists(r.record()));
+        }
+    }
+    // MG-4116: a launcher script stays the same file when the program behind it is updated; its version tells the change.
+    void launcherScriptIsAskedAgainWhenItsVersionChanges() {
+        Rig r;
+        r.open();
+        // A planted stand-in written here: it only prints two text files, and carries the marker after its last line.
+        const QByteArray marker = QByteArray::fromStdString(ai::plantedStandInMarker());
+        const QString version = r.tmp.filePath("version.txt"), help = r.tmp.filePath("help.txt");
+        const auto put = [](const QString& path, const QByteArray& text) {
+            QFile f(path);
+            return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(text) == text.size();
+        };
+        const QByteArray full = runFake({"--help"}, QProcessEnvironment::systemEnvironment(), {}).out;
+        QVERIFY(full.contains("--strict-mcp-config") && put(version, "1.0.0 (Claude Code)\n") && put(help, full));
+#ifdef _WIN32
+        const QString script = r.tmp.filePath("claude.cmd");
+        QVERIFY(put(script, "@echo off\r\nif \"%1\"==\"--help\" type \"%~dp0help.txt\"\r\nif \"%1\"==\"--version\" type \"%~dp0version.txt\"\r\nexit /b 0\r\n" + marker + "\r\n"));
+#else
+        const QString script = r.tmp.filePath("claude");
+        QVERIFY(put(script, "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = --help ] && cat \"$d/help.txt\"\n[ \"$1\" = --version ] && cat \"$d/version.txt\"\nexit 0\n" + marker + "\n"));
+        QVERIFY(QFile(script).setPermissions(QFile(script).permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser));
+#endif
+        CliProgram p;
+        p.program = script;
+        p.cliVersion = "1.0.0";
+        p.fake = true;  // no stored help
+        QVERIFY(!CliStudioRoute::confirmProgram(p, false));
+        QByteArray lacking = full;
+        lacking.replace("--strict-mcp-config", "--other-flag");
+        QVERIFY(put(version, "2.0.0 (Claude Code)\n") && put(help, lacking));
+        const auto refusal = CliStudioRoute::confirmProgram(p, false);
+        QVERIFY(refusal);
+        QCOMPARE(QString::fromStdString(refusal->code), QString("cli.flags_missing"));
+        QVERIFY(QString::fromStdString(refusal->message).contains("--strict-mcp-config"));
+        QCOMPARE(QString::fromStdString(p.cliVersion), QString("2.0.0"));
+    }
     // MG-3592 SC-003 (reader L1): a secret term registered between Prepare and Send changes the bytes the invoker would
     // write; the hash of those bytes differs from the preview's, so the send is refused before the start.
     void transmittedBytesDifferFromPreviewRefused() {

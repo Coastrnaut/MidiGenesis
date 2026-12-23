@@ -225,12 +225,61 @@ Status CliStudioRoute::setSettings(const CliRouteSettings& s) {
 }
 
 void CliStudioRoute::setProgram(std::optional<CliProgram> p) {
-    program_ = std::move(p);
+    program_ = std::move(p);  // MG-4116: nothing is started here; prepare and send ask the program (confirmProgram)
     if (program_ && !program_->fake && program_->program != state_.programPath) {
         state_.programPath = program_->program;
         (void)save();
     }
 }
+
+namespace {
+
+// Starts the program for one short question about itself (`--version` or `--help`: no prompt, nothing sent to a model) and
+// waits for its end. The answer, or empty with `problem` saying why there is none.
+std::string askProgram(const CliProgram& prog, const char* question, int limitMs, std::string& problem) {
+    QProcess p;
+    p.setProgram(prog.program);
+    p.setArguments(QStringList(prog.prefixArgs) << QString::fromLatin1(question));
+    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        for (const auto& [k, v] : prog.extraEnv)
+            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
+        p.setProcessEnvironment(env);
+    }
+    p.start();
+    if (!p.waitForStarted(10000)) {
+        problem = "did not start";
+    } else if (!p.waitForFinished(limitMs)) {
+        problem = "did not end within " + std::to_string(limitMs / 1000) + " s";
+    } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
+        problem = "ended with code " + std::to_string(p.exitCode());
+    } else {
+        const std::string answer = p.readAllStandardOutput().left(1 << 20).toStdString();
+        if (answer.find_first_not_of(" \t\r\n") != std::string::npos) return answer;
+        problem = "printed nothing";
+        return {};
+    }
+    p.kill();  // the program started here only
+    p.waitForFinished(2000);
+    return {};
+}
+
+// Claude Code answers "2.1.332 (Claude Code)"; the arm and the records name the version token only. Empty: no answer.
+std::string askVersion(const CliProgram& prog, std::string& problem) {
+    const std::string text = askProgram(prog, "--version", prog.questionMs, problem);
+    return ai::cliVersionToken(QString::fromStdString(text).trimmed().split(QLatin1Char('\n')).value(0).toStdString());
+}
+
+// A script that starts another file (npm installs `claude.cmd`, or a script beginning with "#!"): an update leaves the
+// script itself as it was, so only its version tells that the program changed.
+bool startsAnotherFile(const QString& program) {
+    const QString end = QFileInfo(program).suffix().toLower();
+    if (end == QLatin1String("cmd") || end == QLatin1String("bat") || end == QLatin1String("ps1")) return true;
+    QFile f(program);
+    return f.open(QIODevice::ReadOnly) && f.read(2) == "#!";
+}
+
+}  // namespace
 
 std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) {
     QString path = givenPath.trimmed();
@@ -239,53 +288,92 @@ std::optional<CliProgram> CliStudioRoute::findProgram(const QString& givenPath) 
     // MG-3774: the version probe starts the program too; with MG_NO_LIVE_CALLS=1 only a planted stand-in may start
     // (the refusal line is written to standard error).
     if (cliLiveCallRefusal(path)) return std::nullopt;
-    QProcess p;
-    p.setProgram(path);
-    p.setArguments({QStringLiteral("--version")});
-    p.start();
-    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
-        p.kill();
-        p.waitForFinished(2000);
-        return std::nullopt;
-    }
-    // Claude Code answers "2.1.332 (Claude Code)"; the arm and the records name the version token only.
-    const std::string version =
-        ai::cliVersionToken(QString::fromUtf8(p.readAllStandardOutput()).trimmed().split(QLatin1Char('\n')).value(0).toStdString());
-    if (version.empty()) return std::nullopt;
     CliProgram prog;
     prog.program = QFileInfo(path).absoluteFilePath();
-    prog.cliVersion = version;
+    std::string problem;
+    prog.cliVersion = askVersion(prog, problem);
+    if (prog.cliVersion.empty()) return std::nullopt;
     (void)probeHelp(prog);  // MG-3915: effort support only; an unreadable help leaves it off (the factory then refuses)
     return prog;
 }
+
+namespace {
+
+// MG-4116: the stored help of this program file: <store>/<sha256 of the file>-<sha256 of the version text>.txt.
+QString storedHelpPath(const CliProgram& prog) {
+    if (prog.fake && prog.helpStoreDir.isEmpty()) return {};  // the stand-in uses a store only when a test names one
+    if (prog.support.programSha256.empty()) return {};
+    const QString dir = prog.helpStoreDir.isEmpty()
+                            ? QDir(QStandardPaths::writableLocation(QStandardPaths::TempLocation)).filePath(QStringLiteral("midigenesis-claude-help"))
+                            : prog.helpStoreDir;
+    const QByteArray version = QCryptographicHash::hash(QByteArray::fromStdString(prog.cliVersion), QCryptographicHash::Sha256).toHex();
+    return QDir(dir).filePath(QString::fromStdString(prog.support.programSha256) + QLatin1Char('-') + QString::fromLatin1(version) + QStringLiteral(".txt"));
+}
+
+}  // namespace
 
 bool CliStudioRoute::probeHelp(CliProgram& prog) {
     prog.helpRead = false;
     prog.support.effort = false;
     prog.support.effortLevels.clear();
+    prog.support.helpRead = false;
+    prog.support.missingRequired.clear();
+    prog.support.helpProblem.clear();
+    prog.support.programSha256 = cliBinarySha256(prog.program);  // taken before the help is read: a later change is seen
+    prog.helpProbed = true;
     if (prog.program.isEmpty() || cliLiveCallRefusal(prog.program)) return false;
-    QProcess p;
-    p.setProgram(prog.program);
-    p.setArguments(QStringList(prog.prefixArgs) << QStringLiteral("--help"));
-    if (!prog.extraEnv.empty()) {  // the fake's replay settings (test seam); credential names never pass
-        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-        for (const auto& [k, v] : prog.extraEnv)
-            if (!ai::isCredentialVariable(k)) env.insert(QString::fromStdString(k), QString::fromStdString(v));
-        p.setProcessEnvironment(env);
+    // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; if it still cannot be read, the help stored
+    // from the last full read of this program file confirms the flags. With neither, the paths refuse naming each needed
+    // flag (cliFlagsRefusal); an unreadable help alone refuses nothing here.
+    std::string problem;
+    std::string help = askProgram(prog, "--help", prog.questionMs, problem);
+    if (help.empty()) help = askProgram(prog, "--help", prog.questionMs, problem);
+    const QString stored = storedHelpPath(prog);
+    if (!help.empty()) {
+        if (!stored.isEmpty() && QDir().mkpath(QFileInfo(stored).absolutePath())) {
+            QSaveFile out(stored);
+            if (out.open(QIODevice::WriteOnly)) {
+                out.write(QByteArray::fromStdString(help));
+                (void)out.commit();  // a help that cannot be stored is still used now
+            }
+        }
+    } else if (!stored.isEmpty()) {
+        QFile in(stored);
+        if (in.open(QIODevice::ReadOnly)) help = in.read(1 << 20).toStdString();
+        if (help.find_first_not_of(" \t\r\n") == std::string::npos) help.clear();
     }
-    p.start();
-    if (!p.waitForStarted(10000) || !p.waitForFinished(20000) || p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
-        p.kill();
-        p.waitForFinished(2000);
+    if (help.empty()) {
+        prog.support.helpProblem = problem;
         return false;
     }
-    const std::string help = p.readAllStandardOutput().left(1 << 20).toStdString();
-    if (help.find_first_not_of(" \t\r\n") == std::string::npos) return false;
     const ai::CliFlagReport report = ai::checkCliHelp(help, prog.fake);
     prog.helpRead = true;
+    prog.support.helpRead = true;
+    prog.support.missingRequired = report.missingRequired;
     prog.support.effort = report.mayPass("--effort");
     if (prog.support.effort) prog.support.effortLevels = ai::cliEffortLevels(help);
     return true;
+}
+
+std::optional<Error> CliStudioRoute::confirmProgram(CliProgram& prog, bool usesTools) {
+    if (auto live = cliLiveCallRefusal(prog.program)) return live;
+    const std::string file = cliBinarySha256(prog.program);  // cached by path, size and time: a file as it was is not read again
+    if (file.empty()) return Error{"cli.binary_unreadable", "the Claude Code program file could not be read; nothing was started"};
+    bool changed = prog.helpProbed && prog.support.programSha256 != file;
+    if (changed || (prog.helpProbed && startsAnotherFile(prog.program))) {
+        std::string problem;
+        const std::string version = askVersion(prog, problem);
+        if (version.empty())
+            return Error{"cli.version_unreadable", "Claude Code was updated or replaced and its --version gave no answer (" + problem +
+                                                       "); nothing was sent"};
+        if (!ai::sameCliVersion(version, prog.cliVersion)) {
+            prog.cliVersion = version;
+            changed = true;
+        }
+    }
+    if (!prog.helpProbed || changed || !prog.support.helpRead) (void)probeHelp(prog);
+    if (auto f = ai::cliFlagsRefusal(prog.support, usesTools)) return Error{f->code, f->message};
+    return std::nullopt;
 }
 
 bool CliStudioRoute::ensureProgram() {
@@ -361,10 +449,13 @@ ProviderFailure offlineStopped(bool started, NetworkHold by) {
 }
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
-                                               const std::string& system, const std::string& user) const {
+                                               const std::string& system, const std::string& user) {
     if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview
     if (!state_.chosen) return Error{"route.not_chosen", "Claude Code is not the chosen AI; nothing was prepared"};
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
+    // MG-4116: before the preview (so before consent), a needed flag the help does not confirm refuses the send. A program
+    // updated since the last look is asked again here, so the preview and the consent name the version that will run.
+    if (auto f = confirmProgram(*program_, false)) return *f;
     // No model id is built into the product (the CLI needs a full id, never an alias): the person enters it once.
     if (state_.settings.model.empty())
         return Error{"cli.model_missing", "enter the Claude Code model id (a full id starting with claude-) in AI settings > Claude Code; nothing was prepared"};
@@ -508,7 +599,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.message = state_.chosen ? kCliNotConnectedText : "Claude Code is not the chosen AI; nothing was started";
         return out;
     }
-    const CliProgram prog = *program_;
+    CliProgram prog = *program_;  // a copy: send runs beside the window, which reads program_
     auto envNames = [&prog] {
         const EnvMap parent = prog.environmentSource ? prog.environmentSource() : processEnvironmentMap();
         return apiKeyVariables(parent, prog.extraEnv);
@@ -519,6 +610,18 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         out.decision.setsSessionStop = hold->code == "cli.usage.extra_usage";
         applyDecision(out.decision);
         logRefusal(p, out.decision, "", envNames());
+        return out;
+    }
+    // MG-4116: again at Send. The check belongs to the program file: one updated after the preview is asked again, and a new
+    // version is never sent to on a preview and a consent that name the old one.
+    auto unconfirmed = confirmProgram(prog, false);
+    if (!unconfirmed && !ai::sameCliVersion(prog.cliVersion, p.cliVersion))
+        unconfirmed = Error{"cli.version_changed", "Claude Code is now version " + prog.cliVersion + " but the preview shows version " +
+                                                       p.cliVersion + "; nothing was sent. Prepare the send again to see it with the new version"};
+    if (unconfirmed) {
+        out.decision.code = unconfirmed->code;
+        out.decision.message = unconfirmed->message;
+        logRefusal(p, out.decision, {}, envNames());
         return out;
     }
     // 1. At Send.
