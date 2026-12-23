@@ -25,8 +25,8 @@ struct ReadBackField {
     std::string value;   // "90 BPM", "D minor", "4/4", "64 bars", "intro 8, verse 16", "lead, pad, bass, drums"
     std::string source;  // stated | inferred | default | edited
     std::string span;    // the brief's words (stated, inferred) or the flag (edited); "" for default
-    std::string preset;  // the preset id (default, and a tempo word's band); "" otherwise
-    std::string band;    // a tempo word's kind (slow, fast, moderate); "" otherwise; not in the JSON
+    std::string preset;  // the preset id (default, and a tempo word); "" otherwise
+    double rangeLow = 0, rangeHigh = 0;  // MG-4284: the fixed range of a tempo word; 0 for a moderate word and otherwise; not in the JSON
 };
 
 // The edits: the `generate` flags --tempo, --key, --meter and --bars. Absent = no edit.

@@ -57,7 +57,7 @@ int totalBars(const std::vector<PlanSection>& ss) {
 
 Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdits& edits, std::uint64_t seed) {
     auto c = compilePrompt(prompt);
-    applyTempoWords(c, prompt);  // as `generate --prompt` reads it
+    applyTempoWords(c, prompt, TempoWordRoute::Ranges);  // MG-4284: the route of `generate --prompt` for a new song
     auto planR = planFromConstraints(c, seed);
     if (!planR) return planR.error();
     const SongPlan& plan = planR.value();
@@ -70,8 +70,8 @@ Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdi
     if (edits.tempo) r.fields.push_back(field("tempo", formatBpm(*edits.tempo) + " BPM", "edited", "--tempo " + formatBpm(*edits.tempo), ""));
     else if (c.tempoResolution.stated && !c.tempoResolution.word.empty()) {
         r.fields.push_back(field("tempo", formatBpm(plan.tempo) + " BPM", "inferred", c.tempoResolution.word, c.tempoResolution.wordPreset));
-        for (const auto& t : tempoWordsInPrompt(prompt))  // the band end the word chose (contract: low end, high end, default)
-            if (lowerText(t.word) == lowerText(c.tempoResolution.word)) { r.fields.back().band = t.kind; break; }
+        r.fields.back().rangeLow = c.tempoResolution.rangeLow;
+        r.fields.back().rangeHigh = c.tempoResolution.rangeHigh;
     }
     else if (c.tempoResolution.stated) r.fields.push_back(field("tempo", formatBpm(plan.tempo) + " BPM", "stated", c.tempoResolution.matched, ""));
     else r.fields.push_back(field("tempo", formatBpm(plan.tempo) + " BPM", "default", "", preset));
@@ -162,8 +162,9 @@ std::string readBackText(const BriefReadBack& r) {
         std::string how;
         if (f.source == "stated") how = "stated \"" + f.span + "\"";
         else if (f.source == "inferred") {
-            const std::string end = f.band == "slow" ? "low end of" : f.band == "fast" ? "high end of" : "default of";
-            how = "inferred from \"" + f.span + "\"" + (f.preset.empty() ? "" : ", " + end + " preset " + f.preset);
+            // MG-4284: a slow, fast or "upbeat" word has a fixed range; a moderate word is the preset's default.
+            const std::string from = f.rangeHigh > 0 ? "the " + formatBpm(f.rangeLow) + "-" + formatBpm(f.rangeHigh) + " BPM range," : "default of";
+            how = "inferred from \"" + f.span + "\"" + (f.preset.empty() ? "" : ", " + from + " preset " + f.preset);
         } else if (f.source == "edited") how = "edited";
         else how = "default of preset " + f.preset;
         out += "read-back " + f.field + ": " + f.value + " (" + how + ")\n";
