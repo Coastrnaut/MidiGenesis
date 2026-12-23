@@ -62,22 +62,36 @@ struct PreferenceRecord {
 Result<PreferenceRecord> recordPreference(ws::WorkspaceService& song, ws::IdGenerator& ids, const PreferenceInput& input, const TaskActor& actor,
                                           ws::UtcTime at);
 
+// MG-4175 (contract specs/4175-mg-4175-damaged-preference-event/contracts/preference-damage.md): a stored choice record of
+// the task that this build cannot read as a choice. Readers leave it out instead of failing; the summary and the panel
+// name it; a reset retires it. Nothing is deleted or rewritten.
+struct DamagedPreference {
+    std::string id;      // event id
+    std::string reason;  // not readable data | not a choice record | format <label> is not readable by this build |
+                         // unknown choice value '<v>' (at most 64 bytes of a stored value are quoted)
+};
+
 struct PreferenceReset {
     std::string id;
     ws::TaskId task;
     std::size_t retired = 0;  // active choices no longer used
     ws::UtcTime at;
+    std::size_t retiredDamaged = 0;  // MG-4175: damaged entries of the window the reset closed
 };
-// Errors: orch.preference.not_permitted, ws.service.read_only, orch.preference.noop (no active choice), ws.store.*.
+// Errors: orch.preference.not_permitted, ws.service.read_only, orch.preference.noop (neither an active choice nor a damaged
+// entry after the latest reset; MG-4175), ws.store.*. The reset record gains `retired_damaged` only when above 0.
 Result<PreferenceReset> resetPreferences(ws::WorkspaceService& song, ws::IdGenerator& ids, const ws::TaskId& task, const TaskActor& actor,
                                          ws::UtcTime at);
 
-// Active whole-take choices of the task (after its latest reset), oldest first. Errors: orch.preference.record, ws.store.*.
+// Active whole-take choices of the task (after its latest reset), oldest first; a damaged entry is left out (MG-4175).
+// Errors: ws.store.*.
 Result<std::vector<PreferenceRecord>> activePreferences(ws::WorkspaceService& song, const ws::TaskId& task);
 // MG-2546: active choices of one section of the task (exact label), oldest first. Errors: as activePreferences.
 Result<std::vector<PreferenceRecord>> activeSectionPreferences(ws::WorkspaceService& song, const ws::TaskId& task, std::string_view section);
 // Resets of the task, oldest first.
 Result<std::vector<PreferenceReset>> preferenceResets(ws::WorkspaceService& song, const ws::TaskId& task);
+// MG-4175: the damaged entries of the task after its latest reset, oldest first. Errors: ws.store.*.
+Result<std::vector<DamagedPreference>> damagedPreferences(ws::WorkspaceService& song, const ws::TaskId& task);
 
 struct CandidatePreferenceTally {
     std::string candidate;
@@ -89,6 +103,8 @@ struct PreferenceSummary {
     std::size_t choices = 0;
     pref::PreferenceFit fit;  // Bradley-Terry on the active choices (provenance user)
     std::string text;         // counts, sufficiency and the data label in plain words
+    // MG-4175: damaged entries after the latest reset, left out of the counts; the text names them only when present.
+    std::vector<DamagedPreference> damaged;
 };
 // Errors: as activePreferences, cand.*, pref.*. MG-2546: `section` empty = whole-take choices (the MG-504 summary);
 // otherwise that section's choices, and the text names the section.

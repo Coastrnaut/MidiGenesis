@@ -17,13 +17,22 @@ Error fail(std::string code, std::string message) { return Error{std::move(code)
 struct Scan {
     std::vector<PreferenceRecord> active;
     std::vector<PreferenceReset> resets;
+    std::vector<DamagedPreference> damaged;  // MG-4175: of the open window (after the latest reset)
 };
 
-Result<PreferenceChoice> choiceFrom(const std::string& s) {
+std::optional<PreferenceChoice> choiceFrom(const std::string& s) {
     if (s == "first") return PreferenceChoice::First;
     if (s == "second") return PreferenceChoice::Second;
     if (s == "no_preference") return PreferenceChoice::NoPreference;
-    return fail("orch.preference.record", "a stored choice is not readable");
+    return std::nullopt;
+}
+
+// MG-4175: at most 64 bytes of a stored value are quoted in a reason; line breaks become spaces.
+std::string quoted(const std::string& v) {
+    std::string s = v.substr(0, 64);
+    for (char& c : s)
+        if (c == '\r' || c == '\n') c = ' ';
+    return s;
 }
 
 Result<Scan> scan(ws::StoreReader& rd, const ws::TaskId& task) {
