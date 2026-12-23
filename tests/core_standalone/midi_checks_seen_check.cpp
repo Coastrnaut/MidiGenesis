@@ -103,6 +103,20 @@ int caseOverlap() {
     Composition muted = overlapSong(0);
     muted.tracks[1].muted = true;
     CHECK(withCode(validateComposition(muted), "score.overlap_across_tracks").empty());
+    // Two ports (MG-3582 routes kept at export): channel 1 of port 1 and channel 1 of port 2 never meet; on one port they do.
+    Composition ports = overlapSong(0);
+    for (std::size_t i = 0; i < ports.tracks.size(); ++i) {
+        ports.tracks[i].sourcePort = static_cast<int>(i);
+        ports.tracks[i].sourceChannel = ports.tracks[i].channel;
+    }
+    CHECK(withCode(validateComposition(ports), "score.overlap_across_tracks").empty());
+    ports.tracks[0].sourcePort = 1;
+    const auto both = withCode(validateComposition(ports), "score.overlap_across_tracks");
+    CHECK(both.size() == 1 && both[0]->message.find("channel 1 of port 2") != std::string::npos);
+    // A part whose channel was changed from its route is on the first port again.
+    ports.tracks[0].sourcePort = 0;
+    ports.tracks[1].sourceChannel = 5;
+    CHECK(withCode(validateComposition(ports), "score.overlap_across_tracks").size() == 1);
     // Inside one track: score.overlap as before, no cross-track line.
     Composition one;
     const auto t = addTrack(one, "A", 0);

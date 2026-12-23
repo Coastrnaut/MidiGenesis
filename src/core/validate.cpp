@@ -6,6 +6,7 @@
 #include <set>
 #include <sstream>
 #include <string_view>
+#include <utility>
 
 namespace mg {
 
@@ -84,13 +85,17 @@ std::string keyName(int pitch) {
 
 void overlapsAcrossTracks(const Composition& c, std::vector<Diagnostic>& out) {
     struct Heard { Tick start; std::size_t track; const Note* note; };
-    std::map<int, std::vector<Heard>> byChannel;
+    // MG-4163: one channel of one port. A part keeps the port it came from while its channel is the one it came from
+    // (MG-3582 replays that route at export); every other part is on the first port. Notes on two ports never meet.
+    std::map<std::pair<int, int>, std::vector<Heard>> byChannel;
     for (std::size_t ti = 0; ti < c.tracks.size(); ++ti) {
         const Track& t = c.tracks[ti];
         if (t.muted || t.channel == kPercussionChannel) continue;
-        for (const auto& n : t.notes) byChannel[t.channel].push_back({n.start, ti, &n});
+        const int port = t.sourcePort >= 0 && t.sourceChannel == t.channel ? t.sourcePort : 0;
+        for (const auto& n : t.notes) byChannel[{port, t.channel}].push_back({n.start, ti, &n});
     }
-    for (auto& [channel, notes] : byChannel) {
+    for (auto& [route, notes] : byChannel) {
+        const auto [port, channel] = route;
         std::stable_sort(notes.begin(), notes.end(), [](const Heard& a, const Heard& b) { return a.start != b.start ? a.start < b.start : a.track < b.track; });
         std::map<int, std::map<std::size_t, Tick>> lastEnd;  // key -> track -> last end
         for (const Heard& h : notes) {
@@ -98,7 +103,8 @@ void overlapsAcrossTracks(const Composition& c, std::vector<Diagnostic>& out) {
             for (const auto& [other, end] : ends) {
                 if (other == h.track || end <= h.start) continue;
                 out.push_back({Severity::Warning, "score.overlap_across_tracks",
-                               "same key " + keyName(h.note->pitch) + " on channel " + std::to_string(channel + 1) + " sounds in tracks '" +
+                               "same key " + keyName(h.note->pitch) + " on channel " + std::to_string(channel + 1) +
+                                   (port > 0 ? " of port " + std::to_string(port + 1) : std::string()) + " sounds in tracks '" +
                                    c.tracks[other].name + "' and '" + c.tracks[h.track].name + "' at once; the first note-off ends both",
                                c.tracks[h.track].id, h.note->id, h.start});
                 break;
