@@ -11,6 +11,7 @@
 #include "focus_traversal.h"
 #include "off_ui_thread.h"
 #include "typed_again.h"
+#include "typed_limit.h"
 #include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
@@ -682,6 +683,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
     maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
+    for (auto* sb : {maxTokens_, timeout_, maxRequests_}) storeWhenTyped(sb);  // MG-4396
     const auto storeAgain = [this](QSpinBox* box, int qt::ProviderLimits::*limit) {  // MG-4318: the limit shown, typed once more
         onTypedAgain(box, [this, limit](int typed) { editProvider([limit, typed](qt::ProviderSettings& p) { p.limits.*limit = typed; }); });
     };

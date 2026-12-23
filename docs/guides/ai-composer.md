@@ -901,7 +901,8 @@ project, so they survive closing the app and hold across every chain working on 
 - **Budgets.** One *session budget* per AI session label, plus optional *role budgets* under it (for example "the
   arranger may use 5 requests"). Limits: requests, input tokens, output tokens and cost in micro-units of your price
   currency. 0 means unlimited; only the tab **AI verbs** with the Claude API sends nothing with a cost limit of 0. A role budget
-  never lifts the session limit.
+  never lifts the session limit. In the studio a limit you type counts when you finish typing it (Enter, Tab, or a click
+  on another field or button); until then the stored limit stays in force.
 - **Reserve before sending.** When a chain is built with a workspace budget binding (factory layer
   `persistent_budget`, directly below `budget`), every attempt reserves its preflight estimate first: one request, the
   input estimate (a character heuristic, not a provider count), the full `max_tokens` and, when you entered a price,

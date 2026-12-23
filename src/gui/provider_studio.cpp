@@ -40,6 +40,7 @@
 #include "keys_panel.h"
 #include "panels.h"
 #include "typed_again.h"
+#include "typed_limit.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -246,6 +247,8 @@ void ProviderStudio::build() {
     maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
+    for (QSpinBox* limit : {maxRequests_, maxTokens_}) storeWhenTyped(limit);  // MG-4396
+    storeWhenTyped(maxCost_);
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
@@ -296,7 +299,7 @@ void ProviderStudio::build() {
     retention_ = named(new QSpinBox(trBox), "studioRetention", tr("Transcript retention in days (0 = off)"));
     retention_->setRange(0, 365);
     retention_->setSpecialValueText(tr("Off"));
-    retention_->setKeyboardTracking(false);  // MG-4173: a typed value applies when editing ends, not per key press
+    storeWhenTyped(retention_);  // MG-4173: a typed value applies when editing ends, not per key press
     shareTitle_ = named(new QCheckBox(tr("Share the title"), trBox), "studioShareTitle", tr("Share the composition title with the provider"));
     shareTracks_ = named(new QCheckBox(tr("Share track names"), trBox), "studioShareTracks", tr("Share track names with the provider"));
     // MG-487: show the exact payload (after redaction) and approve it before each request; only that payload is sent.
@@ -342,9 +345,16 @@ void ProviderStudio::build() {
         models_->setBatchOptIn(on);
         refresh();
     });
-    connect(batchOffer_, &QPushButton::clicked, this, [this] { batchNote_->setText(offerBatch()); });
-    connect(batchSend_, &QPushButton::clicked, this, [this] { batchNote_->setText(sendBatch()); });
-    connect(batchCollect_, &QPushButton::clicked, this, [this] { batchNote_->setText(collectBatches()); });
+    // MG-4396: a click does not leave the limit's field on every system, so the number in it is taken first.
+    const auto batchButton = [this](QPushButton* button, QString (ProviderStudio::*act)()) {
+        connect(button, &QPushButton::clicked, this, [this, act] {
+            takeTypedLimits();
+            batchNote_->setText((this->*act)());
+        });
+    };
+    batchButton(batchOffer_, &ProviderStudio::offerBatch);
+    batchButton(batchSend_, &ProviderStudio::sendBatch);
+    batchButton(batchCollect_, &ProviderStudio::collectBatches);
     connect(batchStop_, &QPushButton::clicked, this, [this] { batchNote_->setText(stopBatches()); });
     {
         auto* stopKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);  // MG-3847
@@ -1079,7 +1089,12 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
     refresh();
 }
 
+void ProviderStudio::takeTypedLimits() {
+    for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+}
+
 void ProviderStudio::confirmLimits() {
+    takeTypedLimits();
     edit([shown = prefs_](qt::StudioProviderPrefs& p) {  // the values the person sees, also when another program stored others meanwhile
         p.budgetMaxRequests = shown.budgetMaxRequests;
         p.budgetMaxTotalTokens = shown.budgetMaxTotalTokens;
@@ -1176,6 +1191,7 @@ bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
 
 // ---------------- the one provider action ----------------
 ProviderStudio::Outcome ProviderStudio::checkStatus() {
+    takeTypedLimits();
     const Mode m = mode();
     if (m == Mode::Offline) {
         setLastCheck(tr("Not sent: the studio is offline; choose a provider first."));
