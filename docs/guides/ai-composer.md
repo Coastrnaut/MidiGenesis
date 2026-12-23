@@ -74,8 +74,10 @@ answers are not reproducible: the same request can give a different answer, for 
 - **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory and
   staged changes live in the running studio until you approve them. In a song workspace, with tools off and an AI model,
   each answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
-  them; if one answer cannot be stored, it is still listed and the next save tries again. Each approval becomes one
-  version of the song.
+  them. If one answer cannot be stored, it is still listed, and every later save of the song (also **Edit > Retry save**)
+  tries to store it again. Closing the studio before that asks first: **Go back** keeps the window and the answer,
+  **Discard the answer** closes without it. A new session doesn't start while such an answer waits; approve or reject it.
+  Each approval becomes one version of the song.
 - **Song session of a workspace project.** Modes, saving and interrupted work below apply here. The plan, tasks,
   requests, answers, candidates and decisions are stored in the project before you see them and survive a crash.
 

@@ -1,0 +1,483 @@
+// MG-4399: an AI answer that the composer session could not save in the song is tried again at every save of the song, and
+// closing the window asks before it is lost. The person's way: the studio window offscreen, the buttons of its composer
+// panel, Edit > Retry save, the window's own close, the question's buttons. The AI is a scripted stand-in (isMock true;
+// nothing is sent over a network). "Could not be saved" is made by a second connection that holds the song file's write lock,
+// as another program would.
+//   savedWithTheSong    the file is free again: the next save of the song stores the answer too
+//   savedAfterAnEdit    the same after an edit; the answer is stored on the version it was made from and listed on reopening
+//   nothingToList       an answer whose changes the session refuses all: nothing is said to be listed or saved
+//   closingAsks         the file is still locked: Escape and Go back leave the window open with the answer; Discard closes it
+//   closingSavesFirst   the file is free again: the close stores the answer and asks nothing; no question without an answer
+//   closingAsksWithoutAPlaceToSave  another branch is shown, or the song has no folder: the question comes too
+//   startKeepsTheAnswer a new session doesn't replace the unsaved answer
+#include "mg_test_main.h"
+#include <QAction>
+#include <QApplication>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QStatusBar>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QThread>
+#include <QTimer>
+#include <QtTest>
+
+#include <atomic>
+#include <chrono>
+#include <memory>
+#include <set>
+#include <thread>
+
+#include "composer_session.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "mgl_editor.h"
+#include "midigenesis/ai/provider.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/session_record.h"
+#include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+const char* kPlan =
+    "MGL 1\nCOMPOSITION \"Unsaved answer\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK PAD { ENGINE pad_voice_led; ROLE pad; REGISTER C3..G4 }\n";
+
+// MOCK: answers every request; the first one waits until the test has locked the song file.
+class StandIn final : public ai::ModelProvider {
+public:
+    std::string name() const override { return "unsaved-answer-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest&) override {
+        if (++sent == 1) {
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+            while (!release.load() && std::chrono::steady_clock::now() < until) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+        ai::StructuredResponse r;
+        r.isMock = true;
+        r.providerName = name();
+        r.ok = true;
+        r.text = R"({"commentary":"Scripted answer."})";
+        r.stopReason = ai::StopReason::EndTurn;
+        r.stopReasonRaw = "end_turn";
+        r.usage = {20, 7, 0, 0, true};
+        return r;
+    }
+    std::atomic<int> sent{0};
+    std::atomic<bool> release{false};
+};
+
+// Another program that holds the song file: nothing can be written while this lives.
+class SongLock {
+public:
+    explicit SongLock(const QString& song) : name_(QStringLiteral("mg4399_lock_%1").arg(++count_)) {
+        db_ = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name_);
+        db_.setDatabaseName(QDir(song).filePath(QString::fromUtf8(ws::kDatabaseFileName)));
+        held_ = db_.open() && QSqlQuery(db_).exec(QStringLiteral("BEGIN IMMEDIATE"));
+    }
+    ~SongLock() {
+        QSqlQuery(db_).exec(QStringLiteral("ROLLBACK"));
+        db_.close();
+        db_ = QSqlDatabase();
+        QSqlDatabase::removeDatabase(name_);
+    }
+    bool held() const { return held_; }
+
+private:
+    inline static int count_ = 0;
+    QString name_;
+    QSqlDatabase db_;
+    bool held_ = false;
+};
+
+// Presses buttons of the closing question, one per question: "" is Escape.
+struct Answers {
+    QStringList next;
+    QStringList texts;  // title, text and further text of every question that came
+    QMessageBox* last = nullptr;
+    QTimer timer;
+    explicit Answers(const QStringList& presses) : next(presses) {
+        timer.setInterval(20);
+        QObject::connect(&timer, &QTimer::timeout, [this] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || !box->isVisible() || box == last) return;
+            last = box;
+            texts << box->windowTitle() + QLatin1Char('\n') + box->text() + QLatin1Char('\n') + box->informativeText();
+            const QString press = next.isEmpty() ? QStringLiteral("Discard the answer") : next.takeFirst();
+            QTimer::singleShot(0, box, [box, press] {
+                for (QAbstractButton* b : box->buttons())
+                    if (!press.isEmpty() && b->text().remove(QLatin1Char('&')) == press) return b->click();
+                QTest::keyClick(box, Qt::Key_Escape);
+            });
+        });
+        timer.start();
+    }
+    // A new question may get the address of the old one.
+    void forget() { last = nullptr; }
+};
+
+// The studio window over a song folder ("" = no folder), with its composer panel.
+struct Studio {
+    QTemporaryDir files;
+    std::unique_ptr<MainWindow> window;
+    explicit Studio(const QString& song) {
+        MainWindow::Options o;
+        o.settingsFile = files.filePath("settings.ini");
+        o.journalPath = files.filePath("recovery.mgj");
+        o.libraryPath = files.filePath("library.sqlite");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.workspaceDir = song;
+        window = std::make_unique<MainWindow>(o);
+        window->show();
+    }
+    StudioDocument& doc() { return *window->document(); }
+    ComposerSessionService& session() { return *window->composerSession()->service(); }
+    QString shown() { return window->composerSession()->findChild<QLabel*>("sessionStatus")->text(); }
+    void press(const char* button) { window->composerSession()->findChild<QPushButton*>(QLatin1String(button))->click(); }
+};
+
+int waiting(ComposerSessionService& s) {
+    int n = 0;
+    for (const auto& r : s.proposalRows()) n += r.approvable ? 1 : 0;
+    return n;
+}
+
+// The changes that a studio started afterwards lists for approval in this song.
+int listedOnReopening(const QString& song) {
+    StudioDocument doc;
+    if (!doc.attachWorkspace(song).ok()) return -1;
+    ComposerSessionService s(&doc);
+    return s.restoreFromWorkspace() ? waiting(s) : 0;
+}
+
+ComposerSessionService::StartParams toolsOff() {
+    ComposerSessionService::StartParams p;
+    p.useProvider = true;
+    p.useTools = false;
+    p.providerCalls = 32;
+    p.maxSteps = 32;
+    p.roles = orch::defaultSessionRoles();
+    for (const char* r : {"harmony_specialist", "form_specialist", "melody_specialist", "bass_specialist"}) p.roles.emplace_back(r);
+    return p;
+}
+
+void waitIdle(ComposerSessionService& s) {
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 120000);
+    QCoreApplication::processEvents();
+}
+
+// A run whose answer arrives while the song file is locked by `lock`: listed for approval, not saved.
+void answerNotSaved(Studio& st, const QString& song, std::unique_ptr<SongLock>& lock, std::shared_ptr<StandIn>& model) {
+    model = std::make_shared<StandIn>();
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() == 1, 120000);
+    lock = std::make_unique<SongLock>(song);
+    QVERIFY(lock->held());
+    model->release = true;
+    waitIdle(st.session());
+    QVERIFY2(waiting(st.session()) >= 1, qPrintable(st.shown()));
+    QVERIFY2(st.shown().contains(QStringLiteral("not saved yet")), qPrintable(st.shown()));
+}
+}  // namespace
+
+class TestUnsavedAnswerKept : public QObject {
+    Q_OBJECT
+private slots:
+    void savedWithTheSong();
+    void savedAfterAnEdit();
+    void nothingToList();
+    void closingAsks();
+    void closingSavesFirst();
+    void closingAsksWithoutAPlaceToSave();
+    void startKeepsTheAnswer();
+};
+
+void TestUnsavedAnswerKept::savedWithTheSong() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    std::unique_ptr<SongLock> lock;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, lock, model);
+    if (QTest::currentTestFailed()) return;
+    const int open = waiting(st.session());
+    const int sent = model->sent;
+    const QString music = st.doc().revisionToken();
+    lock.reset();
+    QAction* retry = st.window->findChild<QAction*>("actionRetrySave");
+    QVERIFY(retry);
+    QVERIFY2(retry->isEnabled(), "Edit > Retry save is not offered after the failed save");
+    retry->trigger();
+    QTRY_VERIFY2_WITH_TIMEOUT(st.shown().contains(QStringLiteral("is saved in the song now")), qPrintable(st.shown()), 15000);
+    QCOMPARE(waiting(st.session()), open);          // still for the person to decide
+    QCOMPARE(st.doc().revisionToken(), music);      // the song itself didn't change
+    QCOMPARE(model->sent.load(), sent);             // nothing was sent
+    Answers none({});
+    QVERIFY(st.window->close());
+    QCOMPARE(none.texts, QStringList());
+    st.window.reset();
+    QCOMPARE(listedOnReopening(song), open);
+}
+
+void TestUnsavedAnswerKept::savedAfterAnEdit() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    std::unique_ptr<SongLock> lock;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, lock, model);
+    if (QTest::currentTestFailed()) return;
+    const int open = waiting(st.session());
+    const int sent = model->sent;
+    const QString before = st.doc().revisionToken();
+    lock.reset();
+    QString why;
+    QVERIFY2(st.doc().apply(QStringLiteral("the person's edit"), [](Composition& c) {
+        c.title = "Edited by the person";
+        return okStatus();
+    }, &why), qPrintable(why));
+    QVERIFY2(st.doc().flushAutosave(&why), qPrintable(why));  // the autosave's own store, without waiting for its timer
+    const QString edited = st.doc().revisionToken();
+    QVERIFY(edited != before);
+    QTRY_VERIFY2_WITH_TIMEOUT(st.shown().contains(QStringLiteral("is saved in the song now")), qPrintable(st.shown()), 15000);
+    QCOMPARE(st.doc().revisionToken(), edited);
+    QCOMPARE(QString::fromStdString(st.doc().comp().title), QStringLiteral("Edited by the person"));
+    QCOMPARE(model->sent.load(), sent);
+    // every stored change was made on the version before the edit
+    const auto text = st.doc().draft(QString::fromUtf8(ws::kSessionDraftKey));
+    QVERIFY(text.has_value());
+    const auto rec = ws::parseSessionRecord(text->toStdString());
+    QVERIFY(rec.ok());
+    int stored = 0;
+    for (const auto& p : rec.value().proposals) {
+        if (!p.candidateRevision || p.status == "rejected") continue;
+        ++stored;
+        const auto line = st.doc().workspaceService()->history(p.candidateBranch, 2);
+        QVERIFY2(line.ok() && line.value().size() == 2, p.candidateBranch.c_str());
+        QCOMPARE(QString::fromStdString(line.value()[1].token.str()), before);
+    }
+    QCOMPARE(stored, open);
+    Answers none({});
+    QVERIFY(st.window->close());
+    QCOMPARE(none.texts, QStringList());
+    st.window.reset();
+    QCOMPARE(listedOnReopening(song), open);
+}
+
+void TestUnsavedAnswerKept::nothingToList() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    // the open song is the plan's own song with every track locked, so the session refuses each change of the answer
+    QVERIFY(st.session().startFromPlanText(QString::fromUtf8(kPlan), [] {
+        ComposerSessionService::StartParams p;  // offline
+        return p;
+    }()));
+    waitIdle(st.session());
+    const auto planned = st.session().state()->current()->project.score;
+    st.doc().setComposition(planned, QStringLiteral("the plan's song"));
+    QString why;
+    QVERIFY2(st.doc().apply(QStringLiteral("lock all"), [](Composition& c) {
+        for (Track& t : c.tracks) t.locked = true;
+        return okStatus();
+    }, &why), qPrintable(why));
+    QVERIFY(st.doc().flushAutosave(&why));
+    auto model = std::make_shared<StandIn>();
+    if (!st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model)) QFAIL(qPrintable(st.shown()));
+    QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() == 1, 120000);
+    SongLock lock(song);
+    QVERIFY(lock.held());
+    model->release = true;
+    waitIdle(st.session());
+    qInfo("mg4399 nothingToList: %s", qPrintable(st.shown()));
+    QCOMPARE(waiting(st.session()), 0);
+    QVERIFY2(st.shown().contains(QStringLiteral("brought no change that can be approved")), qPrintable(st.shown()));
+    QVERIFY2(!st.shown().contains(QStringLiteral("listed for approval")), qPrintable(st.shown()));
+}
+
+void TestUnsavedAnswerKept::closingAsks() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    std::unique_ptr<SongLock> lock;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, lock, model);
+    if (QTest::currentTestFailed()) return;
+    const int open = waiting(st.session());
+    const int sent = model->sent;
+    const QString said = st.shown();
+    for (const QString& stay : {QString(), QStringLiteral("Go back")}) {
+        Answers answers({stay});
+        QVERIFY2(!st.window->close(), "the window closed although the answer is not saved");
+        QCOMPARE(answers.texts.size(), 1);
+        QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+        QVERIFY(st.window->isVisible());
+        QCOMPARE(waiting(st.session()), open);
+        QCOMPARE(st.shown(), said);  // tried again and still not saved: the message doesn't grow
+        QVERIFY2(st.window->statusBar()->currentMessage().startsWith(QStringLiteral("Not closed:")),
+                 qPrintable(st.window->statusBar()->currentMessage()));
+    }
+    QCOMPARE(model->sent.load(), sent);
+    // Discard: the answer's question is over, and the song itself (free again) closes as always
+    Answers answers({QStringLiteral("Discard the answer")});
+    QTimer free;
+    free.setInterval(10);
+    connect(&free, &QTimer::timeout, &free, [&] {
+        if (answers.texts.isEmpty()) return;
+        lock.reset();
+        free.stop();
+    });
+    free.start();
+    QVERIFY(st.window->close());
+    QCOMPARE(answers.texts.size(), 1);
+}
+
+void TestUnsavedAnswerKept::closingSavesFirst() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    int open = 0;
+    {
+        Studio st(song);
+        std::unique_ptr<SongLock> lock;
+        std::shared_ptr<StandIn> model;
+        answerNotSaved(st, song, lock, model);
+        if (QTest::currentTestFailed()) return;
+        open = waiting(st.session());
+        lock.reset();
+        Answers none({});
+        QVERIFY(st.window->close());
+        QCOMPARE(none.texts, QStringList());
+    }
+    QCOMPARE(listedOnReopening(song), open);
+    // no question either when every change is decided, or when the session never used an AI connection
+    for (const bool withAi : {true, false}) {
+        QTemporaryDir other;
+        const QString next = other.filePath("song.mgworkspace");
+        Studio st(next);
+        std::unique_ptr<SongLock> lock;
+        std::shared_ptr<StandIn> model;
+        if (withAi) {
+            answerNotSaved(st, next, lock, model);
+            if (QTest::currentTestFailed()) return;
+            auto* rows = st.window->composerSession()->findChild<QTableWidget*>("sessionProposals");
+            QVERIFY(rows);
+            lock.reset();
+            for (int guard = 0; guard < 64 && waiting(st.session()) > 0; ++guard) {
+                const auto all = st.session().proposalRows();
+                for (std::size_t i = 0; i < all.size(); ++i)
+                    if (all[i].approvable) {
+                        rows->setCurrentCell(static_cast<int>(i), 0);
+                        break;
+                    }
+                st.press("sessionReject");
+                waitIdle(st.session());
+            }
+            QCOMPARE(waiting(st.session()), 0);
+        } else {
+            lock = std::make_unique<SongLock>(next);
+            auto p = toolsOff();
+            p.useProvider = false;
+            QVERIFY(st.session().startFromPlanText(QString::fromUtf8(kPlan), p));
+            waitIdle(st.session());
+            QVERIFY(waiting(st.session()) >= 1);
+            QCOMPARE(st.session().coordinator()->usage().providerCalls, 0);
+        }
+        Answers none({});
+        QTimer::singleShot(0, st.window.get(), [&] { lock.reset(); });
+        if (!withAi) QCoreApplication::processEvents();
+        QVERIFY(st.window->close());
+        QCOMPARE(none.texts, QStringList());
+    }
+}
+
+void TestUnsavedAnswerKept::closingAsksWithoutAPlaceToSave() {
+    {  // another branch is shown
+        QTemporaryDir dir;
+        const QString song = dir.filePath("song.mgworkspace");
+        Studio st(song);
+        QVERIFY(st.doc().workspaceService()->createBranch("Other", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+        std::unique_ptr<SongLock> lock;
+        std::shared_ptr<StandIn> model;
+        answerNotSaved(st, song, lock, model);
+        if (QTest::currentTestFailed()) return;
+        lock.reset();
+        QString why;
+        QVERIFY2(st.doc().switchBranch(QStringLiteral("Other"), nullptr, &why), qPrintable(why));
+        QCoreApplication::processEvents();
+        QVERIFY(st.session().unsavedAnswers() > 0);  // nothing of the session is written on another branch
+        {
+            Answers stay({QStringLiteral("Go back")});
+            QVERIFY(!st.window->close());
+            QCOMPARE(stay.texts.size(), 1);
+        }
+        QVERIFY2(st.doc().switchBranch(QStringLiteral("main"), nullptr, &why), qPrintable(why));
+        QTRY_COMPARE_WITH_TIMEOUT(st.session().unsavedAnswers(), 0, 15000);
+        Answers none({});
+        QVERIFY(st.window->close());
+        QCOMPARE(none.texts, QStringList());
+    }
+    {  // a song without a folder: a session is never stored there
+        Studio st{QString()};
+        auto model = std::make_shared<StandIn>();
+        model->release = true;
+        QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), toolsOff(), model), qPrintable(st.shown()));
+        waitIdle(st.session());
+        QVERIFY(waiting(st.session()) >= 1);
+        Answers stay({QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
+        QVERIFY(!st.window->close());
+        QCOMPARE(stay.texts.size(), 1);
+        stay.forget();
+        QVERIFY(st.window->close());
+        QCOMPARE(stay.texts.size(), 2);
+    }
+}
+
+void TestUnsavedAnswerKept::startKeepsTheAnswer() {
+    QTemporaryDir dir;
+    const QString song = dir.filePath("song.mgworkspace");
+    Studio st(song);
+    std::unique_ptr<SongLock> lock;
+    std::shared_ptr<StandIn> model;
+    answerNotSaved(st, song, lock, model);
+    if (QTest::currentTestFailed()) return;
+    const auto ids = [&] {
+        std::set<QString> all;
+        for (const auto& r : st.session().proposalRows()) all.insert(r.id);
+        return all;
+    };
+    const auto before = ids();
+    const int sent = model->sent;
+    auto* plan = st.window->findChild<MglEditorPanel*>();
+    QVERIFY(plan);
+    plan->setPlanText(QString::fromUtf8(kPlan));
+    for (const char* start : {"sessionStartPlan", "sessionStartBrief"}) {
+        st.press(start);
+        QVERIFY2(!st.session().isRunning(), start);
+        QVERIFY2(st.shown().startsWith(QStringLiteral("Not started:")), qPrintable(st.shown()));
+        QVERIFY2(st.shown().contains(QStringLiteral("not saved in the song yet")), qPrintable(st.shown()));
+        QVERIFY(ids() == before);
+    }
+    QCOMPARE(model->sent.load(), sent);
+    lock.reset();  // the file is free again: the start saves the answer first and goes on
+    const int open = waiting(st.session());
+    st.press("sessionStartPlan");
+    waitIdle(st.session());
+    int drafts = 0;
+    const auto branches = st.doc().workspaceService()->branches();
+    QVERIFY(branches.ok());
+    for (const auto& b : branches.value()) drafts += b.name.rfind("session/", 0) == 0 ? 1 : 0;
+    QVERIFY2(drafts >= open, "the unsaved answer was replaced without being stored");
+}
+
+MG_QTEST_MAIN(test_unsaved_answer_kept, TestUnsavedAnswerKept)
+#include "test_unsaved_answer_kept.moc"

@@ -928,6 +928,7 @@ void MainWindow::buildMenus() {
         QString why;
         // MG-3934: edits that the folder took back wait no longer; the notice about them stays.
         if (!doc_->retrySave(&why) && doc_->hasPendingEdits()) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
+        if (session_) (void)session_->service()->saveUnsavedAnswers();  // MG-4399: nothing else may wait to be saved
     });
     // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
     act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
@@ -3200,6 +3201,24 @@ Status MainWindow::newSongCommand() {
     return okStatus();
 }
 
+// MG-4399: a paid answer of the composer session that the song does not hold. One more try to save it, then the question of the
+// other AI windows (MG-4260). A run under way is stopped by the close as before; its answers are stored as they arrive.
+bool MainWindow::mayLoseSessionAnswer() {
+    auto* session = session_ ? session_->service() : nullptr;
+    if (!session || session->unsavedAnswers() == 0 || session->saveUnsavedAnswers()) return true;
+    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"),
+                    tr("%n change(s) of the composer session's last AI answer could not be saved in the song. If you close the studio now, "
+                       "they are lost.", nullptr, session->unsavedAnswers()), QMessageBox::NoButton, this);
+    box.setObjectName("sessionAnswerDropBox");
+    box.setInformativeText(tr("Go back lets you approve them, or save the song and try again."));
+    auto* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
+    auto* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    return box.clickedButton() == discard;
+}
+
 void MainWindow::closeEvent(QCloseEvent* e) {
     // MG-3939: a paid AI reply that only this window holds. Asked before anything is closed, so that No leaves everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
@@ -3208,6 +3227,11 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             e->ignore();
             return;
         }
+    if (!mayLoseSessionAnswer()) {  // MG-4399
+        statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+        e->ignore();
+        return;
+    }
     // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
