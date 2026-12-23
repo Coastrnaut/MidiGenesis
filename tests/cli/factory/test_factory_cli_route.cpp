@@ -703,6 +703,26 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QString row = QString::fromUtf8(read(folder + "/index.csv")).section('\n', 1, 1);
             check(delivered.code == 0 && row.contains("not listened to") && row.contains("from several replies") == (c.cut > 0),
                   name + ": the index note says it: " + (row + delivered.err).toStdString());
+
+            if (std::string(c.name) != "line_end") continue;  // MG-3912 T029: a person accepts a join that the BAR rule made at a line end
+            const QByteArray untouched = read(folder + "/cells/001/attempt-1/record.json");
+            const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
+            const Out seen = run(cli, accept);
+            const QString joinedSha = joined.value("sha256").toString();
+            check(seen.code == 0 && seen.out.contains("<<SEAM>>") && seen.out.contains(joinedSha) && !QFile::exists(folder + "/cells/001/attempt-1/acceptance.json"),
+                  "a join at a line end is shown with its seam: " + (seen.out + seen.err).toStdString());
+            check(run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", QString(64, 'a')}).code != 0 &&
+                      !QFile::exists(folder + "/cells/001/attempt-1/acceptance.json"),
+                  "another sha256 accepts nothing");
+            const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", joinedSha});
+            const QString second = folder + "/songs/002";
+            const Out again = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", second});
+            const QJsonObject text = QJsonDocument::fromJson(read(second + "/record.json")).object().value("from_cell").toObject().value("text").toObject();
+            const QString want = QStringLiteral("joined at line %1 of joined.txt, accepted by Person").arg(chart.left(c.cut).count('\n') + 1);
+            check(yes.code == 0 && again.code == 0 && text.value("accepted_by").toString() == "Person" && text.value("sha256").toString() == joinedSha &&
+                      text.value("warnings").toArray().at(0).toString() == want && again.err.contains(want) && !again.err.contains("not yet accepted"),
+                  "an accepted join at a line end names the person at the import: " + (yes.err + again.err).toStdString());
+            check(read(folder + "/cells/001/attempt-1/record.json") == untouched, "the acceptance leaves the attempt's record as it was");
         }
     }
 
@@ -901,6 +921,49 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
                   blocked ? "a stream that cannot be stored: both replies are still known" : "a stored stream: the same facts");
         }
         check(seen == std::vector<int>{1, 1}, "each call reports its continuation once");
+
+        // MG-3930 T005: the same failure in a whole run: both replies are joined from memory, the cell is held, the run stops
+        namespace fac = mg::ai::factory;
+        struct Blocked : fac::RouteSender {  // a folder stands where the route must write stream.jsonl
+            std::unique_ptr<fac::RouteSender> inner;
+            fac::SendOutcome send(const mg::ai::StructuredRequest& req, const std::filesystem::path& dir) override {
+                std::filesystem::create_directories(dir / "stream.jsonl");
+                return inner->send(req, dir);
+            }
+        };
+        struct BlockedRoute : fac::Route {  // without the subscription guard: consent and usage are not under test
+            fac::Route& inner;
+            explicit BlockedRoute(fac::Route& r) : inner(r) {}
+            std::string name() const override { return inner.name(); }
+            bool isMock() const override { return inner.isMock(); }
+            bool usesSubscriptionGuard() const override { return false; }
+            mg::Json identity() const override { return inner.identity(); }
+            std::unique_ptr<fac::RouteSender> makeSender() override {
+                auto s = std::make_unique<Blocked>();
+                s->inner = inner.makeSender();
+                return s;
+            }
+        };
+        const auto arm = fac::parseArm(mg::Json::parse(read(d + "/arm-more.json").toStdString()).value(), std::filesystem::path());
+        const auto cells = fac::parsePool(mg::Json::parse(read(d + "/pool.json").toStdString()).value());
+        fac::RunOptions o;
+        o.runDir = std::filesystem::path((d + "/runBlocked").toStdWString());
+        o.jobs = 1;
+        const auto res = fac::runFactory(arm.value(), cells.value(), "pool-sha",
+                                         [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
+                                             return std::unique_ptr<fac::Route>(new BlockedRoute(*route));
+                                         }, o);
+        const QJsonObject rec = record(d + "/runBlocked", 1, 1);
+        const QJsonObject lost = rec.value("unsaved").toArray().at(0).toObject();
+        const std::string shown = QJsonDocument(rec).toJson().left(1500).toStdString();
+        check(rec.value("joined").toObject().value("resolved").toBool() &&
+                  read(d + "/runBlocked/cells/001/attempt-1/joined.txt") == "SONG \"Planted\"\nTEMPO 100\nSECTION A\nEND OF SONG\n",
+              "stream.jsonl cannot be stored: both replies are joined from memory: " + shown);
+        check(rec.value("state").toString() == "held" && rec.value("code").toString() == "factory.reply_unsaved" && rec.value("unsaved").toArray().size() == 1 &&
+                  lost.value("file").toString() == "stream.jsonl" && lost.value("replies").toArray().size() == 2,
+              "and the cell is held with the text of both replies in its record: " + shown);
+        check(res.ok() && res.value().state == "stopped" && res.value().code == "factory.reply_unsaved" && !QDir(d + "/runBlocked/cells/002/attempt-1").exists(),
+              "and the run stops before the next song");
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");
