@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the ledger names in tests/qt/CMakeLists.txt beside backlog.r8_516.ac03_shortcut_refusals (line 954, same TIMEOUT and ENVIRONMENT): `backlog.mg3299.ac01_shortcuts_unique` (`mg_studio_tests test_keyboard_action_map defaultMapHasNoConflictsAndKnownFixes`), `backlog.mg3299.ac01_shortcuts_listed` (`... referenceTableMatchesLiveMap`), `backlog.mg3299.ac02_panel_resize_keys` (`mg_studio_tests test_panel_resize_keys`), `backlog.mg3299.ac04_cues_13_tracks` (`mg_studio_tests test_noncolor_cues cuesAt13Tracks`), `backlog.mg3299.ac05_quantize_ends_panel` (`mg_studio_tests test_midi_record_panel quantizeEnds`, or the record panel's existing test program if it has another name), `backlog.mg3299.ac06_header_play_source` (`mg_studio_tests test_header_play_source`); AC-3 and AC-7 names in T012 and T016
+- [ ] T001 Register the ledger names in tests/qt/CMakeLists.txt beside backlog.r8_516.ac03_shortcut_refusals (line 954, same TIMEOUT and ENVIRONMENT): `backlog.mg3299.ac01_shortcuts_unique` (`mg_studio_tests test_keyboard_action_map defaultMapHasNoConflictsAndKnownFixes`), `backlog.mg3299.ac01_shortcuts_listed` (`... referenceTableMatchesLiveMap`), `backlog.mg3299.ac02_panel_resize_keys` (`mg_studio_tests test_panel_resize_keys`), `backlog.mg3299.ac04_cues_13_tracks` (`mg_studio_tests test_noncolor_cues cuesAt13Tracks`), `backlog.mg3299.ac05_quantize_ends_panel` (`mg_studio_tests test_midi_recording quantizeEnds`, tests/gui/test_midi_recording.cpp), `backlog.mg3299.ac06_header_play_source` (`mg_studio_tests test_header_play_source`); AC-3 and AC-7 names in T012 and T016
 
 ## Phase 2: User Story 1 - Resize a panel without a mouse (P1, AC-2)
 
@@ -15,12 +15,12 @@
 
 ## Phase 3: User Story 2 - Tracks stay apart without colour at 13 tracks (P1, AC-4)
 
-- [ ] T004 [US2] Add a Qt-free check of `trackStyle` for 13 tracks (ids 0..12; ids {0, 48, 1..11}) and 49 tracks (ids 0..48) to the palette tests (tests/pianoroll; the existing palette check file) and the slot `cuesAt13Tracks` to tests/gui/test_noncolor_cues.cpp: no two of up to 48 tracks share colour and pattern; ids 0..47 in order give today's patterns; all 13 number labels drawn. Plant: the old id-only rule must fail the {0, 48} case
+- [ ] T004 [US2] Add a Qt-free check of `trackStyle` for 13 tracks (ids 0..12; ids {0, 48, 1..11}) and 49 tracks (ids 0..48) to tests/core_standalone/pianoroll_palette_check.cpp and the slot `cuesAt13Tracks` to tests/gui/test_noncolor_cues.cpp: no two of up to 48 tracks share colour and pattern; ids 0..47 in order give today's patterns; all 13 number labels drawn. Plant: the old id-only rule must fail the {0, 48} case
 - [ ] T005 [US2] In src/pianoroll/palette.cpp and include/midigenesis/pianoroll/palette.h add the overload taking the song's ordered track ids (pattern = earlier same-colour count mod 4; colour unchanged); keep the old overload; pass the composition's track order from the layered roll's caller in src/gui/pianoroll_raster.cpp
 
 ## Phase 4: User Story 3 - Quantise a take's ends and keep its legato (P2, AC-5)
 
-- [ ] T006 [US3] Add the four scenarios of spec US3 plus the edge cases (one note, equal starts, a start moved past the next) to the recording check (tests for src/midi/recording.cpp, Qt-free) and the slot `quantizeEnds` to the record panel's studio test; ends off must equal today's quantised take byte for byte. Plant: snap-only ends in the test must fail scenario 1 or 2
+- [ ] T006 [US3] Add the four scenarios of spec US3 plus the edge cases (one note, equal starts, a start moved past the next) to tests/core_standalone/midi_recording_check.cpp (Qt-free) and the slot `quantizeEnds` to tests/gui/test_midi_recording.cpp; ends off must equal today's quantised take byte for byte. Plant: snap-only ends in the test must fail scenario 1 or 2
 - [ ] T007 [US3] In src/midi/recording.cpp:87-98 and include/midigenesis/midi/recording.h add `bool ends = false` to `quantizePreview` with the rule of plan §AC-5; in src/gui/midi_recorder.{h,cpp} pass it through `quantizedPreview` and `keep`; add the "Quantize &ends" check box (off) next to the strength in the record panel
 
 ## Phase 5: User Story 4 - One call, a result per seed (P2, AC-7)
@@ -29,11 +29,11 @@
 - [ ] T009 [US4] In include/midigenesis/analysis/registry_report.h and src/analysis/registry_report.cpp change `seedVariance` (rows with `errors`, `failed`; fail only when every seed failed) and `seedVarianceToJson`; update the header comment that says "there is never a partial result"
 - [ ] T010 [US4] In src/cli/studio/studio_album_export.cpp:588-591 keep the per-seed rows instead of failing on the first error; exit rule per the contract
 - [ ] T011 [US4] Update docs/lab/engineering/rounds/round6/contracts/album-export-analyze.md with the contract's rows and exit rule
-- [ ] T012 [US4] Register `backlog.mg3299.ac07_seed_rows` on the program of T008 (tests/core_standalone list); cli.r6_studio_analyze_seeds must pass with its goldens unchanged
+- [ ] T012 [US4] Register `backlog.mg3299.ac07_seed_rows` on the program of T008 (registered at tests/registry_report.cmake:14); cli.r6_studio_analyze_seeds must pass with its goldens unchanged
 
 ## Phase 6: User Story 5 - The shown head is what is stored and played (P3, AC-6)
 
-- [ ] T013 [US5] Write tests/gui/test_header_play_source.cpp: commit an edit; the header token, the stored head and the revision Transport > Play reads are equal; audition a candidate from the candidate browser: the header reads "auditioning candidate <short hash> on <base revision>" and the played notes are the candidate's; stopping by the transport and by closing the candidate shows the head again
+- [ ] T013 [US5] Write tests/gui/test_header_play_source.cpp: commit an edit; the header token, the stored head and the revision Transport > Play reads are equal; audition a candidate from the candidate browser: the header reads "auditioning candidate <short hash> on <base revision>" and the played notes are the candidate's; stopping by the transport and by closing the candidate shows the head again. Plant: the test reads the header token captured before the commit and expects the equality with the stored head to fail
 - [ ] T014 [US5] Only where T013 fails on the current build: add the audition text to src/gui/project_header_bar.cpp and the source token to the transport; record in this file which parts were already met
 
 ## Phase 7: User Story 6 - The saved key works in the command line (P3, AC-3)

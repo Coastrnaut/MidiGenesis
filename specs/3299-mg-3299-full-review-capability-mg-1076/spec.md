@@ -96,7 +96,7 @@
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 7 of 7 ACs map to a named test; AC-1's two names pass with no product change.
-- **SC-002**: each of the five planted copies (AC-2, 3, 4, 5, 7) is caught.
+- **SC-002**: each of the six planted copies (AC-2, 3, 4, 5, 6, 7) is caught; AC-1's existing tests carry their own negative control (`conflictKindsAreDetected`).
 - **SC-003**: existing tests of MG-527, MG-532, MG-538, MG-691 (analyze and metrics) and MG-872 pass unchanged except where FR-007 adds the per-seed rows.
 
 ## Assumptions
