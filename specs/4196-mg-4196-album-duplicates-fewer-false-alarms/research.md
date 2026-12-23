@@ -33,5 +33,7 @@
 | album_duplicate_controls.cpp:196, :316 | caught when flags are not empty | unchanged |
 | src/composer/autonomous_album.cpp:254 | embeds the JSON | embeds /2 |
 | scripts/experiments/e32/analysis.py | calls `album duplicates`, reads no verdict word (grep) | unchanged |
+| src/orchestration/autonomy/autonomy_faults.cpp:528 | fault `auto.album.duplicate` for `verdict == "flagged"` | the same test: no fault (and no repair) for worth-a-look pairs |
+| tools/evidence/entries/e31.cpp:301 | `duplicate_flags` counts `verdict == "flagged"` | the same test: a new run counts only flagged pairs; research is told (recorded E31 results stay) |
 | tests/evidence/entries/e32/*.json, m9 help.json | recorded runs | unchanged (recorded results stay) |
 | tests/fixtures/album_duplicates/album-dup-report.txt + checksum | the recorded report of the guard test album | re-recorded (tests/README.md:90) |

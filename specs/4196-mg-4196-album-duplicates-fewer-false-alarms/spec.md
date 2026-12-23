@@ -125,7 +125,10 @@ the output names schema `mg.album.duplicates/2`.
   `bent`); the guard version is `mg-4196/1`.
 - **FR-008**: The readers of the verdict MUST keep working: album findings (FR-003), the guard controls and their
   baseline (counted as today), the autonomous album (embeds the output), the E32 analysis script (reads the output through
-  `album duplicates`), and the documentation of the command.
+  `album duplicates`), the autonomous album's fault locator (src/orchestration/autonomy/autonomy_faults.cpp:528: a fault
+  `auto.album.duplicate` only for a flagged pair, so a worth-a-look pair is not repaired), the E31 entry
+  (tools/evidence/entries/e31.cpp:301: `duplicate_flags` counts flagged pairs only; new runs count fewer, recorded results
+  stay), and the documentation of the command.
 - **FR-009**: Each acceptance test MUST reject its planted fault: AC-1 the present verdict of a contour-only pair; AC-3 the
   present mask that leaves a bent reprise.
 - **FR-010**: The tests run the `studio album duplicates` command (in-process studio) and the library on synthetic songs,
