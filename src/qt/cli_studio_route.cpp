@@ -977,7 +977,10 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
         names = apiKeyVariables(parent, program_->extraEnv);
-        if (!names.empty()) {
+        if (selfStop_) {  // MG-4108: this run stopped itself (its folder stop could not be written)
+            r = *selfStop_;
+            folderStopSeen = true;
+        } else if (!names.empty()) {
             r = Error{"cli.usage.api_key_set", "an API-key variable is set, so Claude Code would not use the subscription; nothing was started"};
         } else if (auto refused = testFolderRefusal()) {
             r = *refused;
@@ -1271,8 +1274,20 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     if (r.error().code == ai::kUsageModelReplySuspectedCode && !m.modelReplyStop)
                         m.modelReplyStop = ai::SharedUsage::Stop{now(), laneId_};
                 }
-                if (const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key); !e.empty()) logShareWriteFailure(e, at);
-                if (started) {
+                const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key);
+                if (!e.empty()) logShareWriteFailure(e, at);
+                if (started && m.modelReplyStop && !e.empty()) {
+                    // MG-4108 (reader's check of 2026-12-22): the folder stop is not in the file, so only this run is
+                    // stopped; it stops itself for the rest of its life and says so.
+                    const std::string why = "this run has stopped its usage reads, but the stop could not be written into " +
+                                            sharePath.toStdString() + " (" + e +
+                                            "), so other runs of this login in the folder may go on reading until a person acts. "
+                                            "A person can stop the other runs, make the file and its folder writable, check "
+                                            "usage-log.jsonl for the possible send and start this run again";
+                    r = Error{r.error().code, r.error().message + "; " + why};
+                    selfStop_ = Error{ai::kUsageModelReplySuspectedCode, "an earlier usage read of this run answered with text that "
+                                                                         "looks like a model reply; " + why};
+                } else if (started) {
                     if (m.modelReplyStop)
                         r = Error{r.error().code, r.error().message + "; " + ai::usageFolderStopText(m)};
                     else if (ai::usageFailuresInRow(m) >= ai::kUsageFolderLimitFailures) {

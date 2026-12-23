@@ -224,6 +224,7 @@ private:
     bool keepRawUsage_ = false;          // MG-3773
     std::string lastUsageRawFile_;       // MG-3773
     std::int64_t nextUsageReadDue_ = 0;  // MG-3910
+    std::optional<Error> selfStop_;      // MG-4108: this run stopped its own reads (its folder stop could not be written)
     std::atomic<bool> sending_{false};
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;

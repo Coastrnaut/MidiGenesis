@@ -438,6 +438,44 @@ private slots:
 #endif
     }
 
+    // MG-4108 (reader's check of 2026-12-22), the person's way: a read answers like a model reply, and the folder stop
+    // cannot be written. The message must say what is true (this run has stopped; other runs may go on until a person
+    // acts), and this run must not start another read.
+    void unwritableFolderStopStopsThisRun() {
+        QTemporaryDir share;
+        std::int64_t clock = 1'800'000'000;
+        const QString path = share.filePath(kOwnState);
+        plant(path, SharedUsage{});
+        auto l = lane(share, clock, "0", "usage_model_reply.txt");
+        auto p = l->program("usage_model_reply.txt", "0");
+        p.extraEnv["FAKE_CLAUDE_COUNT"] = share.filePath("starts.txt").toStdString();
+        p.extraEnv["FAKE_CLAUDE_USAGE_DELAY_MS"] = "1500";
+        l->route->setProgram(p);
+        std::atomic<bool> ro{false};
+        std::thread holder([&] {
+            for (int i = 0; i < 400 && countLines(share.filePath("starts.txt")) == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            ro = QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser) && !QFileInfo(path).isWritable();
+        });
+        auto r = l->route->readUsage();
+        holder.join();
+        const bool planted = ro;
+        QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        if (!planted) QSKIP("this account can write a read-only file (an administrator account), so the case cannot be planted");
+        QVERIFY(!r.ok());
+        QCOMPARE(QString::fromStdString(r.error().code), QString(kUsageModelReplySuspectedCode));
+        const QString m = QString::fromStdString(r.error().message);
+        QVERIFY2(m.contains("this run has stopped") && m.contains("could not be written") && m.contains("other runs") &&
+                     m.contains("until a person acts") && !m.contains("every usage read of this login is stopped"),
+                 qPrintable(m));
+        const auto s = sharedNow(share, clock);
+        QVERIFY(s && !s->modelReplyStop);  // the stop really is not in the file
+        clock += 3600;
+        auto again = l->route->readUsage();  // the file is writable again: this run still starts nothing
+        QVERIFY(!again.ok() && again.error().code == kUsageModelReplySuspectedCode);
+        QVERIFY2(QString::fromStdString(again.error().message).contains("this run has stopped"), again.error().message.c_str());
+        QCOMPARE(countLines(share.filePath("starts.txt")), 1);
+    }
+
     // MG-4108 US3/SC-003: a shared file that cannot be written: no start record, so no read starts, for any lane.
     void readOnlySharedFileStartsNothing() {
         QTemporaryDir share;
