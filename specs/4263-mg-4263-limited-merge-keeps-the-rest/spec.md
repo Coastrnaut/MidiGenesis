@@ -125,6 +125,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 1. **Given** a draft with something left over, **When** the person lists branches or reads ahead and behind, **Then** the
    draft is not reported as merged.
 2. **Given** the same draft, **When** the person deletes or archives it, **Then** it is treated as unmerged (not as safe).
+3. **Given** an assistant draft with something left over, **When** the person previews the cleanup of drafts, **Then**
+   the draft is not offered for removal and the reason names the left-over changes.
 
 ### Edge Cases
 
@@ -170,6 +172,9 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **FR-012**: The memory of decided items MUST NOT appear in exported files, MUST NOT detach the song's plan and MUST NOT
   count as a musical change; the same is checked for the existing memory of merged versions, and any place where it does
   is named.
+- **FR-013**: The cleanup of assistant drafts MUST never remove a draft version that still has something left over (a
+  version the target took only in part, by the new record or by an older full-parent limited merge); it MUST name that
+  reason. Removing such a draft on purpose MUST name what would be lost and need a separate yes from the person.
 
 ### Key Entities
 
@@ -194,7 +199,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   before the commit; 0 are written without being named.
 - **SC-006**: 0 places list a draft with something left over as fully merged or safe to delete.
 - **SC-007**: Each acceptance test fails with its planted fault: today's parent rule, an empty name list, the
-  older-workspace check switched off, a decided item asked again.
+  older-workspace check switched off, a decided item asked again, and a cleanup that ignores the rest.
+- **SC-008**: 0 draft versions with something left over are offered by the cleanup as removable.
 
 ## Assumptions
 
