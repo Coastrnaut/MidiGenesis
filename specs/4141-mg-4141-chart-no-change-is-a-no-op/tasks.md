@@ -20,12 +20,12 @@ combined build of written branches.
 
 **Independent test**: chart-write with a protection record and --transpose 0; receipt hashes equal the written file and its export.
 
-- [ ] T007 [US1] Write tests/cli/chart_noop_receipt.cmake part 1: build a protection record for funk-002 BASS section 3 (as tests/mgl/chart_protection_check.cpp describes the fields), run chart-write --transpose 0 with it, assert unchanged, receipt.source_sha256 == file(SHA256 W) == parent and receipt.midi_sha256 == SHA-256 of midi-export W (planted: today's candidate hashes)
+- [ ] T007 [US1] Write tests/cli/chart_noop_receipt.cmake part 1: build a protection record for funk-002 BASS section 3: the body {"lane":"BASS","parent_sha256":P,"section":3,"spans":[{"end":15360,"start":0}]} written compact with keys in name order (the writer's dump), sha256 = file(SHA256) of that body (protectionHash, src/mgl/chart_writer.cpp:907-911), then the record with sha256 added, run chart-write --transpose 0 with it, assert unchanged, receipt.source_sha256 == file(SHA256 W) == parent and receipt.midi_sha256 == SHA-256 of midi-export W (planted: today's candidate hashes)
 - [ ] T008 [US1] cmdChartWrite in src/cli/main.cpp calls `chart::writeChartEdit` / `chart::morphChartEdit`; the MG-3752 parent-copy block goes; the note is printed from `register_overlaps` with today's wording
 
 ## Phase 4: User Story 2 - no false refusals (P1)
 
-- [ ] T009 [US2] tests/cli/chart_noop_receipt.cmake part 2: funk-002 padded with comment lines to 262000-262144 bytes, chart-extract BASS 3 and chart-write --transpose 0 exits 0 with the padded parent's bytes (planted: chart.write.size)
+- [ ] T009 [US2] tests/cli/chart_noop_receipt.cmake part 2: funk-002 padded with comment lines to exactly 262144 - 64 bytes (the rewritten TAKE line of BASS section 3 adds about 1 kB, so the candidate passes the limit), chart-extract BASS 3 and chart-write --transpose 0 exits 0 with the padded parent's bytes (planted: chart.write.size)
 - [ ] T010 [US2] tests/cli/chart_noop_receipt.cmake part 3: a small chart whose lane holds two overlapping same-pitch notes; its unchanged extraction writes with exit 0 and the parent's bytes (planted: chart.write.overlap); --transpose 1 of it is still refused with chart.write.overlap
 
 ## Phase 5: User Story 3 - MCP parity (P1)
