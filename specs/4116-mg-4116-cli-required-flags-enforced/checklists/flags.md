@@ -13,7 +13,7 @@
 
 ## Requirement Clarity
 
-- [ ] CHK003 - Is the point where each path refuses stated (studio: when the send is prepared and at Send; factory: after the program is found, before anything is sent), before any preview, consent question or call other than `--version` and `--help`? [Clarity, Spec §FR-002] (wrong as worded, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 10: FR-002 (since fa9b436c29) puts the check at Start on the Run page and the command line; the item's and contracts/refusal.md's words are repaired as the reader wrote; open until a reader has seen them)
+- [ ] CHK003 - Is the point where each path refuses stated (studio: when the send is prepared, before any preview or consent question, and at Send; factory: before anything is sent; in both before any call other than `--version` and `--help`)? [Clarity, Spec §FR-002] (wrong as worded, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 10: FR-002 (since fa9b436c29) puts the check at Start on the Run page and the command line; the item's and contracts/refusal.md's words are repaired as the reader wrote; open until a reader has seen them) -> still wrong on re-read at 3b12c77f11, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md "Re-reads": the tail applied to the factory too; moved into the studio's half as the reader wrote; open until a reader has seen it
 - [x] CHK004 - Are the refusal code `cli.flags_missing` and the wording of both messages (named flags in table order; unreadable help with its reason) given, each ending "nothing was sent"? [Clarity, contracts/refusal.md] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 10 (reader EE at 4af90482cd))
 
 ## Requirement Consistency
