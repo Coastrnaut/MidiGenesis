@@ -4,9 +4,10 @@ The questions are asked in this order. The first that fits decides.
 
 | # | The last reply, or the seam | Outcome |
 |---|---|---|
-| 1 | an earlier reply holds a `SONG` line; the last begins with `SONG` (or `CHART` above it) and ends with `END OF SONG` | taken alone, rule `last_alone` (MG-3912) |
+| 0 | the earlier replies hold a `CHART` line and no `SONG` line | rows 1 to 4 do not apply |
+| 1 | the last begins with `SONG` (or `CHART` above it) and ends with `END OF SONG` | taken alone, rule `last_alone` (MG-3912) |
 | 2 | as 1, but without `END OF SONG` | held |
-| 3 | an earlier reply holds a `SONG` line; the last begins with the first line of the whole answer, holds `SONG` and ends with `END OF SONG` | taken alone, rule `restart` |
+| 3 | the last begins with the first line of the whole answer, holds `SONG` and ends with `END OF SONG` | taken alone, rule `restart` |
 | 4 | as 3, but not a whole song | held |
 | 5 | a `SECTION` line is among the lines that come again | held; the note names the line |
 | 6 | other lines come again | MG-3912 FR-028 |

@@ -43,8 +43,8 @@ None. Both join functions already use one search for repeated lines.
 
 **Independent Test**: an invented first part and a complete second text in core.factory_run.
 
-- [ ] T007 [US3] Take the restart alone, before repeated lines are looked for, and only when an earlier reply holds a `SONG` line, src/ai/factory/factory_join.cpp
-- [ ] T008 [US3] Tests: restart taken alone; held without `END OF SONG`; another first line is no restart; `CHART` above `SONG`; a cut between `CHART` and `SONG` joins, tests/core_standalone/factory_run_check.cpp
+- [ ] T007 [US3] Take the restart alone, before repeated lines are looked for, but not when the earlier replies hold a `CHART` line and no `SONG` line, src/ai/factory/factory_join.cpp
+- [ ] T008 [US3] Tests: restart taken alone; held without `END OF SONG`; another first line is no restart; `CHART` above `SONG`; a cut between `CHART` and `SONG` joins; a whole song after comments only is used alone, tests/core_standalone/factory_run_check.cpp
 - [ ] T009 [US3] Record a restart in a run without `allow_continuation`: `restart.set_aside` holds "the numbers of the earlier replies, counted from 1", src/ai/factory/factory_run.cpp
 - [ ] T010 [US3] Test of T009 through the runner: `reply.txt` is the last reply, the record names the earlier one, tests/core_standalone/factory_run_check.cpp
 

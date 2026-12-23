@@ -23,8 +23,12 @@ that was two sections short. MG-3912 FR-028 (b) had named section lines among th
 
 ## R4: the cut between CHART and SONG
 
-A last reply that begins with `SONG` starts the song again only when an earlier reply had begun it. The damage test cut between the `CHART` line
-and the `SONG` line, and the `CHART` line was lost. Both rules therefore ask first for an earlier `SONG` line.
+A last reply that begins with `SONG` normally starts the song again. The damage test also cut between the `CHART` line and the `SONG` line,
+and the `CHART` line was lost.
+
+- **Decision**: when the earlier replies hold a `CHART` line and no `SONG` line, the cut is a cut like any other.
+- **Alternatives considered**: ask for an earlier `SONG` line. That was tried first; research's replay of stored replies then joined comments
+  to three whole songs that had been used alone before.
 
 ## R5: songs made before
 

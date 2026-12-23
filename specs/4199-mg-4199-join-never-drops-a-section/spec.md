@@ -21,8 +21,8 @@ No person was asked. Each answer is the careful and reversible default, or resea
   Then nothing is taken out, both copies stay in the song, and it is not held for this reason (FR-001).
 - Q: Which first line counts for a restart, and may it differ in spaces? → A: The first line with text of the whole answer, equal character
   by character (FR-005; research's ruling).
-- Q: Is a reply that begins with `SONG` a restart when no earlier reply holds a `SONG` line? → A: No. The cut lies between `CHART` and
-  `SONG`, and the texts are joined (FR-007).
+- Q: Is a last reply that begins with `SONG` always a new start? → A: No. When the earlier replies hold a `CHART` line and no `SONG` line, the
+  cut lies between the two, and the texts are joined. When they hold neither, the last whole song is used alone, as before (FR-007).
 - Q: Are songs that the earlier rule made corrected? → A: No. They are only listed; a person decides about each (FR-009).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -75,13 +75,13 @@ earlier part, would both be wrong.
 
 **Acceptance Scenarios**:
 
-1. **Given** an earlier reply that holds a `SONG` line, and a last reply that begins with the first line with text of the whole answer, holds a
+1. **Given** a first part of an answer, and a last reply that begins with the first line with text of the whole answer, holds a
    `SONG` line and ends with `END OF SONG`, **When** the replies are joined, **Then** the last reply is the song, the earlier ones are set
    aside, and the record says so.
 2. **Given** the same without `END OF SONG`, **When** the replies are joined, **Then** the song is held.
 3. **Given** a complete last reply with a `CHART` line above `SONG`, and an earlier reply that holds a `SONG` line, **When** the replies are
-   joined, **Then** the last reply is used alone, as one that begins with `SONG` is.
-4. **Given** a cut between the `CHART` line and the `SONG` line, so that no earlier reply holds a `SONG` line, **When** the replies are
+   joined, **Then** the last reply is used alone, as one that begins with `SONG` is. The same holds when the earlier replies hold only comments.
+4. **Given** a cut between the `CHART` line and the `SONG` line, so that the earlier replies hold a `CHART` line and no `SONG` line, **When** the replies are
    joined, **Then** this is a cut like any other and no restart; the `CHART` line stays in the song.
 
 ---
@@ -120,12 +120,13 @@ The earlier rule was in use. The person who keeps the songs wants to know which 
 - **FR-002**: The reason MUST name that section line and MUST say that it can be the same section played a second time.
 - **FR-003**: FR-001 MUST hold for every join by the runner, with and without `allow_continuation`.
 - **FR-004**: Repeated lines without a `SECTION` line MUST be joined or held exactly as MG-3912 FR-028 says.
-- **FR-005**: When an earlier reply holds a `SONG` line, and the last reply begins with the first line with text of the whole answer, holds a
+- **FR-005**: When the last reply begins with the first line with text of the whole answer, holds a
   `SONG` line and ends with `END OF SONG`, the last reply MUST be taken alone under the rule name `restart`. The record MUST name the earlier
   replies as set aside, in runs with and without `allow_continuation`. This MUST be decided before repeated lines are looked for.
 - **FR-006**: When the last reply begins as in FR-005 but is not a whole song, the cell MUST be held.
-- **FR-007**: In a run with `allow_continuation`, a last reply that starts the song again from its header MUST be recognised also when a `CHART` line stands above `SONG`. It is no
-  restart when no earlier reply holds a `SONG` line.
+- **FR-007**: In a run with `allow_continuation`, a last reply that starts the song again from its header MUST be recognised also when a `CHART`
+  line stands above `SONG`. In every run, FR-005 and this requirement MUST NOT apply when the earlier replies hold a `CHART` line and no
+  `SONG` line: the cut then lies inside the song's header, and the texts are joined.
 - **FR-008**: The replies MUST stay stored as they came, so that a held song can be judged later. Nothing is sent again.
 - **FR-009**: Songs made before MUST NOT be changed. Those whose removed lines hold a section line MUST be listed by run and cell, without titles
   and without writing into the run folders.
