@@ -6,7 +6,7 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 415,
+    "schema": 416,
     "sidecar": 1,
     "studio": 199,
     "trace": 2
@@ -4057,6 +4057,15 @@
       "owner_source": "map",
       "registry": "source",
       "spec_path": "specs/3823-mg-3823-album-stage-command",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
+      "name": "mg.album.stage/3",
+      "owner": "MG-4117",
+      "owner_source": "map",
+      "registry": "source",
+      "spec_path": "specs/4117-mg-4117-album-stage-names-versions",
       "support": "supported"
     },
     {
