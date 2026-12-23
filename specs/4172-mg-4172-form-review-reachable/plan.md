@@ -43,7 +43,8 @@ and one command-line test of the real executable (`cmake -P`)
      envelope.constraints, revision.sequence, 0)`; `orch::analyseForm(snap)`; result `{"schema": "mg.form_review/1",
      "branch", "revision" (revision id), "review": formReviewToJson(review), "text"}`.
    - The review's `error` `orch.form.no_sections` becomes the command failure `orch.form.no_sections` (exit 5, the
-     validation class, as other analyze commands report a song they cannot analyse), with no result.
+     validation class: one line in `exitCodeFor` in src/cli/studio/studio_core.cpp, since an unlisted code falls
+     through to 3), with no result.
    - Catalogue row: params `{branch}`, output schema (schema, branch, revision, review object, text), side effect
      `read`, base revision `optional`, one example; registered in `studio_commands.cpp` with a declaration in
      `studio_core.h`.
