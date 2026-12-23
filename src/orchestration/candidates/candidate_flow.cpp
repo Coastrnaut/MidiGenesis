@@ -512,10 +512,8 @@ Result<ws::CommitResult> CandidateFlow::undo(const std::string& id, const ws::Ac
             const auto headText = planText(current), keptText = planText(*result), wroteText = planText(was.score);
             // a removed copy is no change (Apply and later edits remove it; the plan itself is compared below)
             if (headText && headText != keptText && headText != wroteText) beyondScore.push_back("plan");
-#ifndef MG_PLANT_4132_PLAN_TEXT
             if (keptText) current.metadata[wb::kPlanMetadataKey] = *keptText;
             else current.metadata.erase(wb::kPlanMetadataKey);
-#endif
             auto planHash = [](const ws::RevisionEnvelope& e) {
                 auto enc = ws::encodeEnvelope(e);
                 return enc.ok() && enc.value().plan ? enc.value().plan->hash : std::string();
