@@ -587,9 +587,30 @@ std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& 
     }
 }
 
-std::vector<StatedTempo> currentTempi(const std::string& s, RequestReading reading = RequestReading::Earlier) {
+// MG-4134 (reading 3): the start of "no " or "not " just before i, else npos ("not 140 bpm, 90 bpm": 140 is refused).
+std::size_t refusalStartBefore(const std::string& s, std::size_t i) {
+    std::size_t e = i;
+    while (e > 0 && (s[e - 1] == ' ' || s[e - 1] == '\t')) --e;
+    if (e == i) return std::string::npos;
+    for (const char* w : {"not", "no"}) {
+        const std::size_t n = std::char_traits<char>::length(w);
+        if (e >= n && keyStartsWith(s, e - n, w) && (e == n || !keyWordChar(s[e - n - 1]))) return e - n;
+    }
+    return std::string::npos;
+}
+
+std::vector<StatedTempo> currentTempi(const std::string& s, RequestReading reading = RequestReading::Earlier,
+                                      std::vector<std::string>* refused = nullptr) {
     std::vector<StatedTempo> out;
     const bool newest = reading >= RequestReading::NoteValues;
+    // a tempo with "no" or "not" just before it is refused: never the tempo, and named (MG-4134, reading 3)
+    const auto refusedAt = [&](std::size_t at, std::size_t end) {
+        if (!newest) return false;
+        const std::size_t r = refusalStartBefore(s, at);
+        if (r == std::string::npos) return false;
+        if (refused) refused->push_back(s.substr(r, end - r));
+        return true;
+    };
     const auto after = [&](std::size_t end) { return newest ? tempoCorrection(s, end, out.back()) : end; };
     for (std::size_t i = 0; i < s.size(); ++i) {
         if (const auto beat = beatUnitTempoAt(s, i)) {  // MG-1408: "dotted quarter = 60"
@@ -624,6 +645,10 @@ std::vector<StatedTempo> currentTempi(const std::string& s, RequestReading readi
         // unit after: "120 bpm", "120BPM", "120-bpm", "92 beats per minute", "90-100 bpm"
         if (const auto v = tempoValueAt(s, i)) {
             if (const auto u = tempoUnitAt(s, v->end); u != std::string::npos) {
+                if (refusedAt(i, u)) {
+                    i = u - 1;
+                    continue;
+                }
                 out.push_back({v->bpm, i, s.substr(i, u - i), v->range, 1, v->low, v->high});
                 i = after(u) - 1;
             } else if (const auto n = tempoNumberAt(s, i)) {
@@ -635,6 +660,10 @@ std::vector<StatedTempo> currentTempi(const std::string& s, RequestReading readi
             const auto w = newest ? readSpokenTempoWords(s, i) : readNumberWords(s, i);
             if (w && w->first >= 10 && w->first <= 999) {
                 if (const auto u = tempoUnitAt(s, w->second); u != std::string::npos) {
+                    if (refusedAt(i, u)) {
+                        i = u - 1;
+                        continue;
+                    }
                     out.push_back({w->first, i, s.substr(i, u - i), false, 1, 0, 0});
                     i = after(u) - 1;
                 }
@@ -950,7 +979,9 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
     std::smatch m;
     // tempo (MG-064 tempo fix: grammar documented in ai.h; Round1 = the historical regex)
-    const auto tempi = statedTemposInPrompt(prompt, tempoGrammar, reading);
+    std::vector<std::string> refusedTempi;  // MG-4134: "not 140 bpm" (reading 3)
+    const auto tempi = tempoGrammar == PromptTempoGrammar::Round1 ? round1Tempi(prompt) : currentTempi(prompt, reading, &refusedTempi);
+    for (const auto& r : refusedTempi) c.conflicts.push_back("\"" + r + "\" is refused, so it is not the tempo");
     for (const auto& t : tempi) {  // MG-4134: a correction is named, never silent; so is one not taken
         if (t.correctedFrom != 0) c.conflicts.push_back("tempo " + formatBpm(t.correctedFrom) + " corrected to " + formatBpm(t.bpm));
         for (const auto& u : t.unread)
@@ -1183,7 +1214,8 @@ std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
     for (const auto& line : c.conflicts)
         if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
             (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos) ||
-            line.find("\" is not read as a new tempo, so the tempo stays ") != std::string::npos)
+            line.find("\" is not read as a new tempo, so the tempo stays ") != std::string::npos ||
+            line.find("\" is refused, so it is not the tempo") != std::string::npos)
             out.push_back(line);
     return out;
 }
