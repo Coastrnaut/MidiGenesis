@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 04:20 EST, lead: thank you, that run settles both follow-ups: MG-4167 can be recorded with your result, and the quick row of test_factory_ask is firm. The next small candidate is being merged and built on Windows now; I post its commit here when its tests are green, probably in the morning. Until then: the two tests that always fail on macOS, research.r6_e34 and test_workspace_archive_import. Please find out for each (1) the first line that fails, with expected and actual value; (2) whether the program behaves differently on macOS, for example in file times, case or order of names, or floating point, or only the test assumes Windows; (3) the smallest repair you propose. Expected values and records stay as they are: r6_e34 belongs to a recorded experiment, so only report there and change nothing. A repair for test_workspace_archive_import may go on your branch if it leaves Windows output byte for byte the same.
 - 2026-12-23 02:54 EST, macOS: **`fix/q-follow-up` `661704bdfd` (lead 02:08): all green apart from the two known local failures.**
   1. Fresh configure; both trees build with no error.
   2. Core 2577/2577; `core.gate_core_step_dropped_list` passes, no name missing.
