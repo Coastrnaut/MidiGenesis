@@ -110,8 +110,16 @@ struct StagedMerge {
         bool operator==(const EarlierItem&) const = default;
     };
     std::vector<EarlierItem> earlierPartial, unclear;
+    // MG-4263 (FR-006): "<kind>:<identity>" -> sha256 of the other version's stored form of that item, for each conflict the
+    // person answered keep_current (filled by resolveConflicts; written as merge.decided by a partial merge), and the
+    // conflicts a later merge did not ask again because that decision still holds ("<kind>:<identity>", sorted).
+    std::map<std::string, std::string> keptHashes;
+    std::vector<std::string> decidedEarlier;
     bool clean() const { return conflicts.empty(); }
 };
+
+// MG-4263: the sha256 of an item's stored form (the song text of just that item, position included); "" for none.
+std::string mergeValueFingerprint(const MergeValue& value);
 
 // Writes `value` as the item `identity` of `kind` into `e` (absent value = remove the item). Plan items are never
 // applied. Shared with MG-385 resolution. Errors: ws.merge.track (a note's track is not in `e`).

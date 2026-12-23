@@ -7,7 +7,9 @@
 #include <set>
 
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/workspace/scope_check.h"
@@ -857,7 +859,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         // its own rules are not settings: each track's engine record and preview sound, the region locks, the merge's note numbers, the
         // copy of the plan (never merged) and the project id.
         auto isSetting = [](const std::string& k) {
-            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey &&
+            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey && k != kMergeDecidedKey &&
                    k != kPlanMirrorKey && k != kProjectIdMetadataKey;
         };
         auto settingOf = [](const Composition& song, const std::string& k) {
@@ -1080,6 +1082,25 @@ std::optional<OlderPartial> olderPartial(WorkspaceService& service, const Revisi
 }
 }  // namespace
 
+std::string mergeValueFingerprint(const MergeValue& v) {
+    Composition one;  // the item alone in an otherwise empty song: its stored form, position included
+    if (v.note) {
+        Track t;
+        t.id = v.noteTrack;
+        t.notes.push_back(*v.note);
+        one.tracks.push_back(t);
+    } else if (v.track) {
+        one.tracks.push_back(*v.track);
+    } else if (v.chord) {
+        one.chords.push_back(*v.chord);
+    } else if (v.section) {
+        one.sections.push_back(*v.section);
+    } else {
+        return std::string();  // constraints and the plan are never merged in part
+    }
+    return sha256Hex(toJson(one).dump());
+}
+
 Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope) {
     if (auto s = validateMergeScope(scope); !s.ok()) return s.error();
     auto branches = service.branches();
@@ -1133,6 +1154,28 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
             out.unclear.push_back({k, k.rfind("version:", 0) == 0 ? "unreadable" : "neither_side", older->merge});
             const bool asked = std::any_of(out.conflicts.begin(), out.conflicts.end(), [&](const MergeConflict& cf) { return itemKey(cf) == k; });
             if (!asked) out.leftOut.push_back({k, "unclear"});  // named; the person decides (never guessed)
+        }
+    }
+    // MG-4263 (FR-006): a conflict the person decided in an earlier partial merge of this draft is not asked again while the
+    // draft's value is the one decided on (same fingerprint); a changed value is asked as usual.
+    if (auto it = cur->envelope.score.metadata.find(kMergeDecidedKey); it != cur->envelope.score.metadata.end()) {
+        auto decided = Json::parse(it->second);
+        if (decided.ok() && decided->isObject()) {
+            std::map<std::string, std::string> holds;
+            for (const auto& [version, items] : decided->asObject()) {
+                const auto id = RevisionId::parse(version);
+                if (!id.ok() || !graph->isAncestor(id.value(), i) || !items.isObject()) continue;
+                for (const auto& [key, hash] : items.asObject())
+                    if (hash.isString()) holds[key] = hash.asString();
+            }
+            std::erase_if(out.conflicts, [&](const MergeConflict& cf) {
+                const std::string key = std::string(mergeItemKindName(cf.kind)) + ":" + cf.identity;
+                auto h = holds.find(key);
+                if (h == holds.end() || h->second.empty() || h->second != mergeValueFingerprint(cf.incoming)) return false;
+                out.decidedEarlier.push_back(key);
+                return true;
+            });
+            std::sort(out.decidedEarlier.begin(), out.decidedEarlier.end());
         }
     }
     // MG-4263: a merge limited to tracks or bars is compared with a whole-song merge of the same versions. What that one
@@ -1197,6 +1240,15 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         auto numbers = rememberedNumbers(proposed.score);
         numbers.emplace(staged.incomingRevision.str(), ItemNumbers{});
         rememberNumbers(proposed.score, numbers);
+        if (!staged.keptHashes.empty()) {  // MG-4263 (FR-006): only version, item key and hash
+            Json decided = Json::object();
+            if (auto it = proposed.score.metadata.find(kMergeDecidedKey); it != proposed.score.metadata.end())
+                if (auto old = Json::parse(it->second); old.ok() && old->isObject()) decided = std::move(old).take();
+            Json items = decided[staged.incomingRevision.str()].isObject() ? decided[staged.incomingRevision.str()] : Json::object();
+            for (const auto& [key, hash] : staged.keptHashes) items[key] = Json(hash);
+            decided[staged.incomingRevision.str()] = std::move(items);
+            proposed.score.metadata[kMergeDecidedKey] = decided.dump();
+        }
         std::string what = staged.scope.tracks.empty() ? std::string() : "tracks";
         for (StableId t : staged.scope.tracks) what += " " + std::to_string(t);
         if (staged.scope.begin || staged.scope.end)

@@ -55,6 +55,11 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
     }
     j["left_out"] = Json(std::move(left));
     j["partial"] = Json(s.partial());  // MG-4263: part of the other version stays mergeable (one parent)
+    {
+        JsonArray kept;  // MG-4263 (FR-006): decided in an earlier partial merge of this draft, not asked again
+        for (const auto& k : s.decidedEarlier) kept.push_back(Json(k));
+        j["decided_earlier"] = Json(std::move(kept));
+    }
     for (const auto* list : {&s.earlierPartial, &s.unclear}) {  // MG-4263 (D4): an older program's limited merge
         JsonArray items;
         for (const auto& e : *list) {

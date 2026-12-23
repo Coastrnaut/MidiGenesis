@@ -10,6 +10,8 @@
 #include <string>
 
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/selective_merge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -115,6 +117,47 @@ int checkUnclearIsAsked() {
     return 0;
 }
 
+// MG-4263 (US3, FR-006, SC-004): a conflict answered keep_current in a limited merge is not asked by the next merge of the
+// draft while the draft's value is unchanged (decidedEarlier); merge.decided holds only version, key and hash; once the
+// draft changes that note again, it is asked. [planted: a stage that ignores merge.decided asks it again]
+int checkDecidedStays() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "decided").take();
+    auto main = DocumentBridge::attach(svc).take();
+    CHECK(main.edit(song(), "seed").ok());
+    CHECK(svc.createBranch("idea", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto idea = DocumentBridge::attach(svc, "idea").take();
+    mg::Composition d = idea.score();
+    d.tracks[0].notes[0].pitch = 70;  // conflicts with main's 71 below
+    d.tracks[0].notes[6].pitch = 80;  // the rest
+    const std::string key = "note:" + std::to_string(d.tracks[0].notes[0].id);
+    const std::string restKey = "note:" + std::to_string(d.tracks[0].notes[6].id);
+    CHECK(idea.edit(d, "idea").ok());
+    mg::Composition m = main.score();
+    m.tracks[0].notes[0].pitch = 71;
+    CHECK(main.edit(m, "main").ok());
+    MergeScope bar1;
+    bar1.begin = 0;
+    bar1.end = 960;
+    auto staged = stageMerge(svc, "main", "idea", bar1);
+    CHECK(staged.ok() && !staged->clean() && staged->partial());
+    auto kept = resolveConflicts(staged.value(), {ConflictResolution{key, ConflictChoice::KeepCurrent, std::nullopt}});
+    CHECK(kept.ok() && kept->keptHashes.count(key) == 1);
+    CHECK(commitMerge(main, kept.value(), "bar 1, keep mine").ok());
+    const auto& meta = main.score().metadata;
+    CHECK(meta.count(kMergeDecidedKey) == 1 && meta.at(kMergeDecidedKey).find("pitch") == std::string::npos);  // no notes
+    auto whole = stageMerge(svc, "main", "idea", MergeScope{});
+    CHECK(whole.ok() && whole->clean());  // planted: asked again without merge.decided
+    CHECK(std::find(whole->decidedEarlier.begin(), whole->decidedEarlier.end(), key) != whole->decidedEarlier.end());
+    CHECK(has(whole->applied, restKey));
+    mg::Composition d2 = idea.score();
+    d2.tracks[0].notes[0].pitch = 72;  // the draft changes it again
+    CHECK(idea.edit(d2, "idea again").ok());
+    auto again = stageMerge(svc, "main", "idea", MergeScope{});
+    CHECK(again.ok() && !again->clean());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4263_merge_rest_core_check) {
@@ -122,6 +165,7 @@ MG_TEST_MAIN(mg4263_merge_rest_core_check) {
     fails += checkRestBack();
     fails += checkChangedSinceIsAsked();
     fails += checkUnclearIsAsked();
+    fails += checkDecidedStays();
     if (fails) {
         std::fprintf(stderr, "merge_rest_check: %d group(s) failed\n", fails);
         return 1;

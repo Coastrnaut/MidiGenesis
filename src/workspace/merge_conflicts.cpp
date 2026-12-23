@@ -286,6 +286,10 @@ Result<StagedMerge> resolveConflicts(const StagedMerge& staged, const std::vecto
     out.proposed = std::move(finalEnv);
     out.conflicts.clear();
     for (const auto& r : resolutions) out.resolved.push_back(r.key + "=" + std::string(conflictChoiceName(r.choice)));
+    for (const auto& r : resolutions)  // MG-4263: what the person kept, by the other version's value
+        if (r.choice == ConflictChoice::KeepCurrent)
+            for (const auto& c : staged.conflicts)
+                if (conflictKey(c) == r.key && c.kind != MergeItemKind::Plan) out.keptHashes[r.key] = mergeValueFingerprint(c.incoming);
     return out;
 }
 
