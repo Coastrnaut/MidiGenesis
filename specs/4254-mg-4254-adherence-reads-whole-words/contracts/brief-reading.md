@@ -3,6 +3,9 @@
 1. `midigenesis.brief/1` gains `reading`: a whole number 2..N (N = the newest reading, 3). Absent = 1. Other values:
    `adherence.brief.value` "field 'reading' must be a whole number from 2 to 3; this version does not know how to read
    the brief otherwise" (CLI exit 5; nothing printed on standard output).
+   Through MCP `evaluate.adherence` the listed brief schema (`reading`: integer, minimum 2, maximum 3) refuses such a
+   value before the brief reader: `mcp.tool.invalid_arguments`, whose issue line names the field's path and `value below minimum 2`,
+   `value above maximum 3` or `expected integer, got ...`. Neither refusal gives a reading.
 2. `adherence SONG --prompt TEXT` and the studio adherence card read TEXT with reading N.
 3. `adherence SONG --brief FILE`, MCP `evaluate.adherence` `brief`, `studio adherence --brief`, `studio auto` and the
    autonomy spec read the brief with its mark (absent = 1).

@@ -48,6 +48,10 @@ recorded as a reversible decision.
   when the brief has a prompt, so sidecar and plan reports are unchanged.
 - Q: Is reading 1 accepted as an explicit mark? → A: No, as the song brief's mark (MG-3948): absent means 1, and the
   allowed numbers are 2 to the newest, so there is one way to write reading 1 and a stored file keeps its bytes.
+- Q: Which refusal does a wrong mark get through MCP, where the listed schema checks the arguments before the brief
+  reader? → A: `mcp.tool.invalid_arguments` (the lead, 2026-12-23, T018): its message names the bound crossed or the wrong
+  type, and the allowed numbers stand in the listed schema (minimum 2, maximum 3, description); the command line keeps
+  `adherence.brief.value` naming the allowed numbers; neither gives a reading.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -99,8 +103,9 @@ records).
 3. **Given** a brief without a mark whose text both readings read the same, **When** it is checked, **Then** there is
    no note.
 4. **Given** a brief with `"reading": 1`, `"reading": 4` (above the newest), `"reading": "3"` or `"reading": 2.5`,
-   **When** it is checked, **Then** it is refused with `adherence.brief.value` naming the allowed numbers, and nothing
-   is reported.
+   **When** it is checked on the command line, **Then** it is refused with `adherence.brief.value` naming the allowed
+   numbers, and nothing is reported; through the MCP evaluation tool the listed schema refuses it earlier with
+   `mcp.tool.invalid_arguments`, naming the bound it crosses or the wrong type, and no reading is given either way.
 5. **Given** a brief without a prompt (only tempo, key, sections or a plan) and with or without a mark, **When** it is
    checked, **Then** the report has no reading and is otherwise unchanged.
 
@@ -135,8 +140,11 @@ object accepts the field and the tool's report carries it.
 ### Functional Requirements
 
 - **FR-001**: The adherence brief (`midigenesis.brief/1`) MUST accept an optional field `reading`, a whole number from
-  2 to the newest reading (3 today), and MUST refuse any other value with `adherence.brief.value` and a message naming
-  the allowed numbers.
+  2 to the newest reading (3 today), and MUST refuse any other value: on the command line (and wherever the brief reader
+  sees the value first) with `adherence.brief.value` and a message naming the allowed numbers; through the MCP
+  evaluation tool the listed brief schema (minimum 2, maximum 3, described as such) refuses it first with
+  `mcp.tool.invalid_arguments`, whose message names the bound crossed (`value below minimum 2`, `value above maximum 3`)
+  or the wrong type (`expected integer`). Neither refusal gives a reading.
 - **FR-002**: A brief's prompt MUST be read with its `reading`; a brief without the field MUST be read with reading 1,
   exactly as before this feature (AC-2).
 - **FR-003**: A text typed now, `adherence --prompt TEXT` and the studio's adherence card built from a typed
@@ -175,7 +183,8 @@ object accepts the field and the tool's report carries it.
   readings differ; with reading 3 planted for unmarked briefs the test fails (AC-2).
 - **SC-004**: 100% of reports with a prompt name their reading; a report whose reading is left out fails the test
   (AC-3).
-- **SC-005**: Marks 1, 4, "3" and 2.5 are each refused with `adherence.brief.value`, and nothing is reported.
+- **SC-005**: Marks 1, 4, "3" and 2.5 are each refused on the command line with `adherence.brief.value`, and nothing is
+  reported; through MCP a mark of 4 is refused with `mcp.tool.invalid_arguments` and no reading is given.
 
 ## Assumptions
 
