@@ -47,3 +47,7 @@ Parallel: T001 and T002 (different files); T006 and T007 (different test files).
 ## Implementation strategy
 
 MVP = US1. Then the fault and resume modes, registration, the run from the combined drop.
+
+## Phase 7: Convergence
+
+- [ ] T012 Run `^cli\.mg4180\.` and the touched-area regex from the combined drop, plant the three faults of converge.md once each and record them caught; the no-candidate stop and the all-rejected case stay judged by reading, per FR-003 and SC-001..SC-004 (partial: written, not yet built or run)
