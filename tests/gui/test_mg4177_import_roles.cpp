@@ -287,8 +287,9 @@ void TestMg4177ImportRoles::storeRefusesADrumRoleOffChannel10() {
     w.show();
     const QString before = w.document()->revisionToken();
     const QString last = songRows(w.document()->comp());
-    w.document()->loadSong(songOf({{"Drums", TrackRole::Drums, 0, 0, 38}}), QStringLiteral("planted"));
-    QVERIFY(!w.document()->flushAutosave());
+    // MG-3935 (locks): a new song is stored at once, so the refusal comes back from loadSong itself.
+    QVERIFY(!w.document()->loadSong(songOf({{"Drums", TrackRole::Drums, 0, 0, 38}}), QStringLiteral("planted")).ok());
+    QVERIFY(w.document()->flushAutosave());  // and nothing of it waits to be stored later
     QCOMPARE(w.document()->revisionToken(), before);
     QCOMPARE(songRows(w.document()->comp()), last);
 }
