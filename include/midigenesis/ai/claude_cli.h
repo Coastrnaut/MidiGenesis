@@ -100,14 +100,20 @@ std::vector<std::string> cliEffortLevels(std::string_view helpText);
 inline constexpr std::size_t kCliMaxSystemPromptBytes = 24000;  // Windows command line limit is 32,767 characters
 
 struct CliInvocation {
-    std::string model;                      // full id, starts with "claude-" (never an alias)
+    std::string model;                      // full id, starts with "claude-"; an alias only with allowModelAlias
     std::string systemPrompt;               // <= kCliMaxSystemPromptBytes; empty = not passed
     int maxTurns = 0;                       // 0 = none; passed only when support.maxTurns
     std::string effort;                     // "" or low | medium | high | xhigh | max; passed only when support.effort
     std::vector<std::string> allowedTools;  // mcp__<server>__<tool>
     std::string mcpConfigPath;              // empty = no --mcp-config
     CliOptionalSupport support;
+    // MG-3909: the factory CLI route may pass one of the aliases opus, sonnet, haiku (isCliModelAlias); every other caller
+    // keeps the full-id rule (cli.model_invalid for an alias).
+    bool allowModelAlias = false;
 };
+
+// MG-3909: true for exactly "opus", "sonnet" and "haiku", the Claude Code model aliases the factory may name.
+bool isCliModelAlias(std::string_view model);
 
 struct CliArgs {
     std::vector<std::string> args;  // the command line after the program name
@@ -169,6 +175,9 @@ std::vector<std::string> cliRepeatVariablesNotPassed(const EnvMap& parent, const
 // What the caller allowed for one cell (spec 1207 FR-003/FR-004). An empty model skips the model check (tests only).
 struct CliExpectations {
     std::string model;
+    // MG-3909: with model empty and this set (opus | sonnet | haiku), the init model must start with "claude-<alias>-" and
+    // every assistant message model must equal the init model (cli.model_swap otherwise).
+    std::string modelAlias;
     std::vector<std::string> allowedTools;       // exact names; init tools must be a subset
     std::vector<std::string> allowedMcpServers;  // init MCP server names must be a subset
 };

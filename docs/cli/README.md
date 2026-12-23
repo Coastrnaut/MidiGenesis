@@ -995,6 +995,16 @@ environment variable `CLAUDE_CONFIG_DIR`. Set it to the second login's folder (a
 - A relative path is refused with `factory.config_dir_invalid`. Paths are compared as text; upper and lower case count.
 - An API-key variable still refuses the run. Without `CLAUDE_CONFIG_DIR` nothing changes.
 
+A model alias in the arm (MG-3909). An arm with `route: cli` may name `opus`, `sonnet` or `haiku` instead of a full model id.
+Claude Code then chooses the model when it sends, and each attempt's record names the model that answered (`model_resolved`).
+`factory plan` prints a line `model: alias: ...` for such an arm.
+
+- If a later song is answered by another model than the songs before it, the run pauses with `factory.model.resolved_changed`.
+  Nothing is sent again. Read the songs, then approve again with `factory consent`; that accepts the new model for this folder.
+- An answer from another model family, or from two models in one song, fails with `cli.model_swap`.
+- `factory models` lists the model ids found in the installed Claude Code program and the likely model behind each alias. It
+  starts no program and sends nothing.
+
 A reply cut off at the output limit (MG-3912). When the last stop reason of a reply is `max_tokens` or
 `model_context_window_exceeded`, the song is not finished: the cell is `held`, class `truncated`, code
 `factory.reply_truncated`, and is never sent again by itself. The text that came stays in the attempt's `reply.txt`. Read it,

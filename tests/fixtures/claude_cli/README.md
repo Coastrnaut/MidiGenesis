@@ -49,3 +49,6 @@ itself), and with exit 0 it stays `cli.uncertain`.
 
 `net_fault_other_class.jsonl` (MG-4369, made up): `net_fault_nothing.jsonl` with an error class not known here; it stays
 `cli.uncertain` (research ruling 262).
+
+`success_opus56.jsonl`, `success_sonnet56.jsonl` (MG-3909): `success.jsonl` answered by `claude-opus-5-6` and by
+`claude-sonnet-5-6`, for a model alias that resolves to a newer model mid-run and for an answer outside the alias family.

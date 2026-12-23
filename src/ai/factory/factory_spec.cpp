@@ -87,6 +87,12 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir) {
     }
     Json pinned = j;
     pinned["wall_limit_s"] = Json(a.wallLimitS);  // always in the label (MG-3668)
+    // MG-3909: a cli arm naming a Claude Code alias pins it as model_alias, so the plan the person approves and the label
+    // say "alias: opus"; a fixed id gains nothing (its pinned arm, label and plan are byte-identical).
+    if (a.route == "cli" && (a.model == "opus" || a.model == "sonnet" || a.model == "haiku")) {
+        a.modelAlias = a.model;
+        pinned["model_alias"] = Json(a.modelAlias);
+    }
     if (a.route == "mock") {
         a.mockPath = j["mock"].asString();
         if (a.mockPath.empty()) return fail("a mock arm names its mock script");

@@ -1,7 +1,7 @@
 // MG-1205: fake `claude` executable for the Claude Code CLI backend tests. NOT a model and never evidence: it replays a
 // recorded stream-json fixture and records how it was started, so tests can check the command line, working folder and
 // environment a caller used. It opens no network connection, starts no program (except one copy of itself in
-// hang_tree mode, MG-3668) and reads no file except its fixture.
+// hang_tree mode, MG-3668) and reads no file except its fixture (and, MG-3909, its sequence counter file).
 // Contract: specs/1205-mg-1205-cli-fake-and-flags/contracts/fake-claude.md.
 //
 //   FAKE_CLAUDE_RECORD   file that receives the record (written before any output)
@@ -17,6 +17,8 @@
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report.
+//   FAKE_CLAUDE_FIXTURE_SEQ  MG-3909: fixture paths separated by ';' with FAKE_CLAUDE_SEQ_COUNTER (a counter file): the
+//                        Nth replay start replays the Nth fixture (the last one repeats); usage calls do not count.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
 //                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
@@ -360,10 +362,25 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     if (mode.rfind("slow:", 0) == 0) delayMs = toInt(mode.substr(5), 0, 60000, 0);
     if (mode.rfind("exit:", 0) == 0) exitCode = toInt(mode.substr(5), 0, 255, 0);
 
-    if (!fixture.empty()) {
-        std::ifstream in(fixture, std::ios::binary);
+    std::string replay = fixture;
+    if (const std::string seq = envOr("FAKE_CLAUDE_FIXTURE_SEQ"); !seq.empty()) {  // MG-3909: one fixture per start
+        std::vector<std::string> list;
+        std::stringstream ss(seq);
+        for (std::string item; std::getline(ss, item, ';');)
+            if (!item.empty()) list.push_back(item);
+        const std::string counter = envOr("FAKE_CLAUDE_SEQ_COUNTER");
+        long n = 0;
+        if (!counter.empty()) {
+            std::ifstream c(counter);
+            c >> n;
+        }
+        if (!list.empty()) replay = list[static_cast<std::size_t>(std::min<long>(n, static_cast<long>(list.size()) - 1))];
+        if (!counter.empty()) std::ofstream(counter, std::ios::trunc) << (n + 1) << "\n";
+    }
+    if (!replay.empty()) {
+        std::ifstream in(replay, std::ios::binary);
         if (!in) {
-            std::cerr << "fake_claude_cli: fixture not found: " << fixture << "\n";
+            std::cerr << "fake_claude_cli: fixture not found: " << replay << "\n";
             return 3;
         }
         std::string line;

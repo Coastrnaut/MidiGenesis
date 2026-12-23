@@ -2779,6 +2779,18 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
     add_test(NAME cli.factory_config_dir COMMAND mg_qt_tests factory_config_dir)
     set_tests_properties(cli.factory_config_dir PROPERTIES PASS_REGULAR_EXPRESSION "factory_config_dir: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-3909 cli.factory_model_alias: a cli arm naming the alias opus over the fake claude's per-start fixture sequence (the
+    # plan line, --model opus, the boundary pause, consent, no resend, the family check) and `factory models` over a
+    # planted package. Synthetic only; never the real claude or the network.
+    mg_test_program(mg_qt_tests factory_model_alias cli/factory/test_factory_model_alias.cpp)
+    target_link_libraries(factory_model_alias PRIVATE Qt6::Core)
+    target_compile_definitions(factory_model_alias PRIVATE MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>" MG_CLI_EXE="$<TARGET_FILE:midigenesis>"
+        MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_CLAUDE_CLI_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/claude_cli")
+    mg_apply_flags(factory_model_alias)
+    add_dependencies(factory_model_alias midigenesis_ws midigenesis)
+    add_test(NAME cli.factory_model_alias COMMAND mg_qt_tests factory_model_alias)
+    set_tests_properties(cli.factory_model_alias PROPERTIES PASS_REGULAR_EXPRESSION "factory_model_alias: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-3907 factory.parallel_processes: N = 5 (and 20 when cheap) concurrent `factory run --auto-usage` processes over
     # the fake Claude program, each with its own run folder; every run completes its own cells, nothing is shared or
     # damaged, no network (the fake only, credential variables removed). Synthetic only.

@@ -116,6 +116,9 @@ struct ClaudeCodeCliConfig {
     std::string authMode;                 // MG-1209 preflight label, e.g. "subscription (no API-key variables set)"
     std::string cliVersion;               // `claude --version` text, recorded per cell (owner Q5)
     std::string binarySha256;             // SHA-256 of the claude executable (MG-1209)
+    // MG-3909: the factory CLI route only: `model` may be the alias opus, sonnet or haiku; the stream must then answer
+    // with one model of that family. Every other caller keeps the full-id rule.
+    bool allowModelAlias = false;
 };
 
 class ClaudeCodeCliProvider : public mg::ai::ModelProvider {

@@ -60,6 +60,7 @@ const char* kUsage =
     "       factory pause|resume|stop --run DIR\n"
     "       factory watch --run DIR [--once] [--stall-minutes 1..240]\n"
     "       factory cells --run DIR | --check FILE   (MG-3526: each cell's charge, estimate, settings and state)\n"
+    "       factory models [--claude PATH] [--json]   (MG-3909: the model ids in the installed CLI package; no send, no start)\n"
     "       factory interleave --plan INTERLEAVE.json --out DIR [--dry-run] [--cap-cells N] [--unattended] [--claude PATH]\n"
     "                          [--order ORDER.json] [--purpose P] [--protocol-sha256 H --pin-lock-sha256 H] [--auto-usage]\n"
     "       (run and interleave take --wait-for-reset [--reset-poll-minutes 5..120 (default 10)]\n"
@@ -75,6 +76,11 @@ const char* kUsage =
     "        started (cli.usage.start_record_unwritable))\n"
     "       (run, rerun and interleave take --gate-ref TEXT: the gate record of this build, recorded as gated in every\n"
     "        attempt's build block; without it the build is recorded as not gated)\n";
+
+// MG-3909: the plan line of an alias arm (fixed-id arms print nothing new).
+std::string aliasLine(const fac::Arm& a) {
+    return "model: alias: " + a.modelAlias + " (the CLI resolves it at send time; each cell records the model that answered)\n";
+}
 
 std::optional<long long> number(const std::string& s) {
     if (s.empty() || s.size() > 12) return std::nullopt;
@@ -130,6 +136,7 @@ int askCommand(std::map<std::string, std::string>& opt, const fs::path& run, std
     out << "pilot " << pilot << (pilot < b.count ? "; the other " + std::to_string(b.count - pilot) + " wait for factory release" : "; no release step")
         << "\n";
     out << "arm " << a.route << " " << a.model << " sheet " << a.sheet << " label " << a.label << "\n";
+    if (!a.modelAlias.empty()) out << aliasLine(a);  // MG-3909
     out << "jobs " << fac::kDefaultJobs << " (at most " << fac::kMaxJobs << ")\n";
     if (a.route == "cli")
         out << "guard: pause at " << a.pauseLimit << "% of the five-hour window, stop at " << mg::ai::kCliWeeklyStopPercent
@@ -289,6 +296,15 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             return refuse(err, "cli.usage", "--gate-ref is 1..200 characters on one line");
     }
     if (sub == "interleave") return interleaveCommand(opt, out, err, routes, usageReader);
+    if (sub == "models") {  // MG-3909: reads only the package file; starts no program and sends nothing
+        if (has("--run")) return refuse(err, "cli.usage", "factory models takes no --run");
+        fs::path package;
+        if (has("--claude")) package = pathFromUtf8(opt["--claude"]);
+        else package = fac::findCliPackage(platform::getEnv("PATH").value_or(std::string()));
+        const fac::ModelCatalog c = fac::scanCliPackage(package);
+        out << (has("--json") ? c.json().dump(1) + "\n" : c.text());
+        return 0;
+    }
     if (sub == "cells" && has("--check")) {  // MG-3526: checks an exported cells file; never reads a run
         if (has("--run")) return refuse(err, "cli.usage", "give --run DIR or --check FILE, not both");
         auto text = platform::readLimited(pathFromUtf8(opt["--check"]), std::size_t{256} << 20);
@@ -312,8 +328,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         return 0;
     }
     if (sub == "consent") {
+        const Json boundaries = fac::pendingModelBoundaries(run);  // MG-3909: accepted by this consent
         auto s = fac::writeConsent(run, opt["--plan-sha256"], now, mg::envelope::programSha256(factoryProgram()));
         if (!s.ok()) return refuse(err, s.error().code, s.error().message);
+        for (const auto& b : boundaries.asArray())
+            out << "model boundary accepted: " << b["from"].asString() << " -> " << b["to"].asString() << " at cell "
+                << b["cell"].asInt() << "\n";
         if (auto text = platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())
             if (auto planned = Json::parse(text.value()); planned.ok() && planned.value()["arm"]["allow_continuation"].asBool(false))
                 out << kContinuationLine;
@@ -531,6 +551,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     if (ro.dryRun) {
         auto pin = fac::runStatus(run);
         out << "factory arm label " << arm.value().label << "\nplan sha256 " << r.planSha256 << "\n";
+        if (!arm.value().modelAlias.empty()) out << aliasLine(arm.value());  // MG-3909
         if (arm.value().allowContinuation) out << kContinuationLine;
         warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
@@ -562,7 +583,7 @@ void setFactoryProgram(const fs::path& program) { factoryProgram() = program; }
 
 bool isFactoryBatchCommand(const std::string& sub) {
     static const std::set<std::string> kBatch = {"ask", "plan",   "run",   "rerun", "usage", "consent", "release", "accept-join", "accept-retry",
-                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells"};
+                                                 "status", "watch", "pause", "resume", "stop", "interleave", "cells", "models"};
     return kBatch.count(sub) > 0;
 }
 

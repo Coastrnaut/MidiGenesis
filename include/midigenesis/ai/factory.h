@@ -45,6 +45,11 @@ inline constexpr const char* kRecoverySchema = "mg.factory.recovery/1";  // MG-3
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
+// MG-3909: the run folder's resolved model of an alias arm, its boundaries, and the no-send model catalogue.
+inline constexpr const char* kModelResolvedSchema = "mg.factory.model_resolved/1";
+inline constexpr const char* kModelResolvedFile = "model-resolved.json";
+inline constexpr const char* kModelsSchema = "mg.factory.models/1";
+inline constexpr const char* kModelChangedCode = "factory.model.resolved_changed";
 inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
 inline constexpr int kDefaultJobs = 8;
 
@@ -55,7 +60,8 @@ struct Arm {
     // sheet ("id@version") or a sheet file (relative to the arm file), and sheet_sha256 pins its sheetHash. The host
     // resolves, checks and assembles it (ai never reads orchestration); "" with create-v1.
     std::string sheetSha256;
-    std::string model;            // pinned model id (mock: a label)
+    std::string model;            // pinned model id (mock: a label); MG-3909: a cli arm may name opus, sonnet or haiku
+    std::string modelAlias;       // MG-3909: the alias when `model` is one (cli arms only; pinned as model_alias), else ""
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
@@ -517,6 +523,37 @@ Result<WatchResult> watchOnce(const std::filesystem::path& runDir, std::int64_t 
 // FR-007: the needs-a-person list: [{kind, cell, what, next}]. Decides nothing.
 Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds = kDefaultStallSeconds,
                        const Liveness& live = {});
+
+// ---- MG-3909: model aliases ------------------------------------------------------------------------------------------
+// The pending boundaries of a run folder's model-resolved.json (empty when none or no file).
+Json pendingModelBoundaries(const std::filesystem::path& runDir);
+// Marks every pending boundary accepted at `now` and sets the current model to the newest `to`; returns the accepted
+// boundaries (an empty array when none was pending, and then nothing is written).
+Result<Json> acceptModelBoundaries(const std::filesystem::path& runDir, std::int64_t now);
+
+// The no-send model catalogue (contracts/factory-models.md of spec 3909). Reads only the package file (and, for its
+// version, the names and sizes in its versions folder or the package.json beside a cli.js); starts nothing.
+inline constexpr std::uintmax_t kModelsScanCap = std::uintmax_t{512} << 20;
+struct ModelCatalog {
+    std::filesystem::path package;          // the file scanned ("" when none was found)
+    bool readable = false;
+    std::string version = "unknown";
+    std::string versionSource = "unknown";  // versions_folder | versions_same_size | package_json | unknown
+    std::vector<std::string> ids;           // sorted, unique
+    std::string likelyOpus, likelySonnet, likelyHaiku;
+    std::uintmax_t bytesRead = 0;
+    std::vector<std::filesystem::path> filesRead;
+    Json json() const;                      // mg.factory.models/1
+    std::string text() const;               // the contract's lines
+};
+// The ids in `bytes` matching claude-(opus|sonnet|haiku)-[0-9-]+ (trailing hyphens trimmed), added to `out`.
+void collectModelIds(std::string_view bytes, std::vector<std::string>& out);
+// The highest version id of `family` (opus | sonnet | haiku) among ids without an 8-digit date part; "" when none.
+std::string likelyModel(const std::vector<std::string>& ids, const std::string& family);
+ModelCatalog scanCliPackage(const std::filesystem::path& package, std::uintmax_t cap = kModelsScanCap);
+// PATH lookup by file existence only: the first claude.exe, claude or claude.cmd; an npm shim maps to its cli.js.
+// `pathVar` is the PATH value (test seam); "" when nothing is found.
+std::filesystem::path findCliPackage(const std::string& pathVar);
 
 // ---- MG-3690: interleaved, order-seeded runs (specs/3690-mg-3690-factory-interleaved-order) ----------------------------
 inline constexpr const char* kInterleaveSchema = "mg.factory.interleave/1";

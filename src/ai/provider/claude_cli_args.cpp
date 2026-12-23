@@ -40,6 +40,8 @@ CliArgsResult refuse(FailureKind kind, std::string code, std::string message) {
 
 }  // namespace
 
+bool isCliModelAlias(std::string_view model) { return model == "opus" || model == "sonnet" || model == "haiku"; }
+
 CliOptionalSupport cliOptionalSupport(const CliFlagReport& report) {
     CliOptionalSupport s{report.mayPass("--max-turns"), report.mayPass("--effort"), {}};
     s.helpRead = true;  // MG-4116
@@ -120,7 +122,8 @@ CliArgsResult buildCliArgs(const CliInvocation& inv) {
     bool bare = hasBare(inv.model) || hasBare(inv.systemPrompt) || hasBare(inv.effort) || hasBare(inv.mcpConfigPath);
     for (const auto& t : inv.allowedTools) bare = bare || hasBare(t);
     if (bare) return refuse(FailureKind::PolicyRefused, "cli.bare_refused", "--bare is never passed to Claude Code; nothing was started");
-    if (inv.model.rfind("claude-", 0) != 0 || inv.model.size() <= 7 || !namePart(inv.model))
+    const bool alias = inv.allowModelAlias && isCliModelAlias(inv.model);  // MG-3909: the factory route only
+    if (!alias && (inv.model.rfind("claude-", 0) != 0 || inv.model.size() <= 7 || !namePart(inv.model)))
         return refuse(FailureKind::InvalidRequest, "cli.model_invalid", "the CLI backend needs a full model id starting with claude- (no alias)");
     if (!inv.effort.empty() && inv.effort != "low" && inv.effort != "medium" && inv.effort != "high" && inv.effort != "xhigh" &&
         inv.effort != "max")

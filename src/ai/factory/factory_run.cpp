@@ -192,7 +192,44 @@ std::optional<std::int64_t> lastSendStart(const fs::path& run) {
     return last;
 }
 
+// MG-3909: the boundaries of model-resolved.json that no consent has accepted yet.
+Json pendingOf(const Json& state) {
+    JsonArray out;
+    if (state.isObject() && state["boundaries"].isArray())
+        for (const auto& b : state["boundaries"].asArray())
+            if (b["accepted_at"].isNull()) out.push_back(b);
+    return Json(std::move(out));
+}
+
 }  // namespace
+
+Json pendingModelBoundaries(const fs::path& runDir) {
+    return pendingOf(loadJson(runDir / kModelResolvedFile).value_or(Json()));
+}
+
+Result<Json> acceptModelBoundaries(const fs::path& runDir, std::int64_t now) {
+    auto state = loadJson(runDir / kModelResolvedFile);
+    Json accepted = state ? pendingOf(*state) : Json(JsonArray{});
+    if (!state || accepted.size() == 0) return accepted;
+    JsonArray all;
+    std::string newest;
+    JsonArray done;
+    for (auto b : (*state)["boundaries"].asArray()) {
+        if (b["accepted_at"].isNull()) {
+            b["accepted_at"] = Json(now);
+            b["accepted_at_utc"] = Json(iso(now));
+            newest = b["to"].asString();
+            done.push_back(b);
+        }
+        all.push_back(std::move(b));
+    }
+    Json next = *state;
+    next["boundaries"] = Json(std::move(all));
+    next["model"] = Json(newest);
+    if (auto s = saveJson(runDir / kModelResolvedFile, next); !s.ok()) return Result<Json>(s.error());
+    appendEvent(runDir, now, "model_boundary_accepted", 0, 0, "planned", newest);
+    return Json(std::move(done));
+}
 
 // MG-3912: the record's block of a continued answer (data-model.md of spec 3912).
 static Json continuationJson(const StreamFacts& f, const std::vector<std::string>& signs, const StructuredResponse& r, const Arm& arm) {
@@ -537,6 +574,10 @@ Status writeConsent(const fs::path& runDir, const std::string& planSha, std::int
         if (!dir.ok()) return Status(dir.error());
         if (!dir.value().empty()) consent["claude_config_dir"] = Json(dir.value());
     }
+    // MG-3909: a new consent accepts the pending model boundaries (recorded here); without any the bytes are unchanged.
+    auto accepted = acceptModelBoundaries(runDir, now);
+    if (!accepted.ok()) return Status(accepted.error());
+    if (accepted.value().size() > 0) consent["model_boundaries_accepted"] = accepted.value();
     return saveJson(runDir / "consent.json", consent);
 }
 
@@ -830,6 +871,12 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         haltMessage = hold->message + "; the batch is paused and no further song was touched; start it again to go on";
         return true;
     };
+    // MG-3909: an alias arm keeps the folder's resolved model and its boundaries (model-resolved.json, under m).
+    const bool aliasArm = !arm.modelAlias.empty();
+    Json modelState = aliasArm ? loadJson(run / kModelResolvedFile).value_or(Json()) : Json();
+    if (aliasArm && !modelState.isObject())
+        modelState = Json(JsonObject{{"schema", Json(kModelResolvedSchema)}, {"alias", Json(arm.modelAlias)}, {"model", Json("")},
+                                     {"since", Json()}, {"boundaries", Json(JsonArray{})}});
 
     enum Gate { kStop = 0, kGo = 1, kWait = 2 };
     auto gate = [&]() -> int {  // under m: may the next send start?
@@ -847,6 +894,14 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         };
         if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
         if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (aliasArm && pendingOf(modelState).size() > 0) {  // MG-3909 FR-007: never mix models silently
+            const Json last = pendingOf(modelState).asArray().back();
+            halt = "paused"; haltCode = kModelChangedCode;
+            haltMessage = "the CLI now answers the alias " + arm.modelAlias + " with " + last["to"].asString() + ", not " +
+                          last["from"].asString() + " (from cell " + std::to_string(last["cell"].asInt()) +
+                          "); read the cells and approve again with `factory consent --run DIR --plan-sha256 SHA`; nothing was sent";
+            return kStop;
+        }
         if (routeHolds()) return kStop;  // MG-4227: before the usage reading, which starts Claude Code
         if (now() < limitHold) {  // MG-4047: the session limit that a reply named has not reset yet
             halt = "paused"; haltCode = "factory.session_limit";
@@ -1223,6 +1278,39 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             rec["provider"] = Json(resp.providerName);
             rec["model_served"] = Json(resp.model);
             rec["model_pinned"] = Json(arm.model);  // MG-3798
+            if (aliasArm) {  // MG-3909: the alias and the model that answered (fixed-id records gain nothing)
+                rec["model_alias"] = Json(arm.modelAlias);
+                rec["model_resolved"] = Json(resp.model);
+                if (resp.ok && !resp.model.empty()) {
+                    std::lock_guard<std::mutex> lock(m);
+                    const std::string current = modelState["model"].asString();
+                    if (current.empty()) {
+                        modelState["model"] = Json(resp.model);
+                        modelState["since"] = Json(JsonObject{{"cell", Json(cell->number)}, {"attempt", Json(attempt)}});
+                        (void)saveJson(run / kModelResolvedFile, modelState);
+                    } else if (current != resp.model) {
+                        rec["model_boundary"] = Json(JsonObject{{"from", Json(current)}, {"to", Json(resp.model)}});
+                        bool known = false;
+                        for (const auto& b : pendingOf(modelState).asArray()) known = known || b["to"].asString() == resp.model;
+                        if (!known) {
+                            const std::int64_t at = now();
+                            JsonArray bs = modelState["boundaries"].asArray();
+                            bs.push_back(Json(JsonObject{{"from", Json(current)}, {"to", Json(resp.model)}, {"cell", Json(cell->number)},
+                                                         {"attempt", Json(attempt)}, {"at", Json(at)}, {"at_utc", Json(iso(at))},
+                                                         {"accepted_at", Json()}, {"accepted_at_utc", Json()}}));
+                            modelState["boundaries"] = Json(std::move(bs));
+                            (void)saveJson(run / kModelResolvedFile, modelState);
+                            appendEvent(run, at, "model_boundary", cell->number, attempt, "paused", current + " -> " + resp.model);
+                        }
+                        if (halt.empty() || halt == "paused") {
+                            halt = "paused"; haltCode = kModelChangedCode;
+                            haltMessage = "cell " + std::to_string(cell->number) + " was answered by " + resp.model + ", not " + current +
+                                          " (alias " + arm.modelAlias + "); the run pauses; nothing is resent; read the cells and "
+                                          "approve again with `factory consent --run DIR --plan-sha256 SHA`";
+                        }
+                    }
+                }
+            }
             rec["stop_reason"] = Json(stopReasonName(resp.stopReason));
             rec["usage"] = Json(JsonObject{{"reported", Json(resp.usage.reported)}, {"input_tokens", Json(resp.usage.inputTokens)},
                                            {"output_tokens", Json(resp.usage.outputTokens)}});

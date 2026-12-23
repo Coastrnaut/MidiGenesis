@@ -22,7 +22,7 @@ const std::vector<CliFlag>& cliBackendFlags() {
         {"--output-format", CliFlagClass::Required, "stream-json output for the parser"},
         {"--verbose", CliFlagClass::Required, "stream-json in print mode needs verbose output"},
         {"--include-hook-events", CliFlagClass::Required, "hook events appear in the stream so a cell with any hook is void"},
-        {"--model", CliFlagClass::Required, "pins the full model id (never an alias)"},
+        {"--model", CliFlagClass::Required, "pins the full model id (the factory route may name the alias opus, sonnet or haiku)"},
         {"--tools", CliFlagClass::Required, "\"\" turns every built-in tool off"},
         {"--allowedTools", CliFlagClass::Required, "allows exactly the cell's MidiGenesis MCP tools"},
         {"--disallowedTools", CliFlagClass::Required, "denies Skill and Agent"},

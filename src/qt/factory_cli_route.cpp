@@ -53,6 +53,7 @@ public:
             return off ? makeFailure(FailureKind::PolicyRefused, off->code, off->message) : ProviderFailure{};
         };
         cfg.model = QString::fromStdString(f_.model);
+        cfg.allowModelAlias = true;  // MG-3909: a factory arm may name opus, sonnet or haiku (checked by the arm parser)
         cfg.maxTokens = f_.maxTokens;
         cfg.effort = QString::fromStdString(f_.effort);
         cfg.support = f_.program.support;

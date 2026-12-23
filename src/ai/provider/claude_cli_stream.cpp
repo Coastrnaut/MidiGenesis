@@ -404,6 +404,16 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
         return fail(FailureKind::PolicyRefused, "cli.api_key_source", "the CLI authenticated with an API key source, not the subscription");
     if (!expect.model.empty() && ((!rec.initModel.empty() && rec.initModel != expect.model) || !modelSwapSeen.empty()))
         return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served a model other than the pinned one");
+    if (expect.model.empty() && !expect.modelAlias.empty()) {  // MG-3909: an alias arm
+        const std::string family = "claude-" + expect.modelAlias + "-";
+        if (!rec.initModel.empty() && rec.initModel.rfind(family, 0) != 0)
+            return fail(FailureKind::PolicyRefused, "cli.model_swap",
+                        "the CLI resolved the alias " + expect.modelAlias + " to " + rec.initModel + ", outside its family");
+        const std::string first = rec.initModel.empty() ? (rec.servedModels.empty() ? std::string() : rec.servedModels.front()) : rec.initModel;
+        for (const auto& m : rec.servedModels)
+            if (m != first || m.rfind(family, 0) != 0)
+                return fail(FailureKind::PolicyRefused, "cli.model_swap", "the CLI served more than one model in one cell");
+    }
 
     if (!rec.sawResult)
         return fail(FailureKind::MalformedResponse, "cli.uncertain", "the CLI output ended without a result event; the outcome is unknown");

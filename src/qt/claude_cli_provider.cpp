@@ -93,6 +93,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
 
     CliInvocation inv;
     inv.model = pinned;
+    const bool alias = cfg_.allowModelAlias && isCliModelAlias(pinned);  // MG-3909
+    inv.allowModelAlias = alias;
     inv.systemPrompt = req.system;
     inv.maxTurns = cfg_.maxTurns;
     inv.effort = cfg_.effort.toStdString();
@@ -102,7 +104,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
 
     CliExpectations expect;
-    expect.model = pinned;
+    expect.model = alias ? std::string() : pinned;  // MG-3909: an alias is checked by its family, not by equality
+    if (alias) expect.modelAlias = pinned;
     CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
     std::string otherModel;
     if (cfg_.keepOtherModel && stream.response.failure.code == "cli.model_swap") {  // MG-1329 FR-012: a paid answer is kept
@@ -140,7 +143,7 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     resp.providerName = name();
     resp.providerKind = ProviderKind::Claude;
     resp.isMock = cfg_.fake;
-    if (resp.model.empty()) resp.model = pinned;
+    if (resp.model.empty() && !alias) resp.model = pinned;  // MG-3909: an alias is not the name of the model that answered
     return resp;
 }
 

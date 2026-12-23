@@ -60,7 +60,8 @@ mg::cli::HostRoutes factoryHostRoutes() {
         if (fake != opt.end()) {
             f.program = fakeProgram(fake->second, arm.cliVersion,
                                     {"FAKE_CLAUDE_FIXTURE", "FAKE_CLAUDE_MODE", "FAKE_CLAUDE_RECORD", "FAKE_CLAUDE_CHILD_PID",
-                                     "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY"});
+                                     "FAKE_CLAUDE_HELP", "FAKE_CLAUDE_SECOND_REPLY", "FAKE_CLAUDE_FIXTURE_SEQ",
+                                     "FAKE_CLAUDE_SEQ_COUNTER"});  // MG-3909: per-call fixtures
             // Test seam (the fake only): a wall limit in milliseconds, so a test can see a hung call ended in seconds.
             if (const auto t = opt.find("--fake-wall-limit-ms"); t != opt.end()) {
                 try {
