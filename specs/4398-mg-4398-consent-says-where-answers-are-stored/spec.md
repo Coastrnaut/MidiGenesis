@@ -17,6 +17,19 @@ the song's folder. The lead ruled on 2026-12-23 that the text must be true and a
 
 **The wording is final only when the owner's yes has been passed on.** Until then it stands in one place and can be changed there.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked by this session. Each answer is the careful and reversible default.
+
+- Q: Where are the answers really stored? → A: In the program's data folder, under the song's internal id, on both studio ways (read in the code,
+  research.md section 1). The sentence of the ledger row was corrected for this reason (FR-003).
+- Q: What does "delete the song" mean, when the studio can't delete one? → A: Both real cases are named: removing it from the library, and deleting
+  its folder outside the studio (FR-001, SC-003).
+- Q: Does the sentence name the exact path? → A: No. The path depends on the system; the guide gives it (FR-007).
+- Q: Does the consent mention song batches? → A: No. A batch has its own approval (Edge Cases, MG-4397).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person knows what stays on the computer (Priority: P1)
