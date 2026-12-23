@@ -219,6 +219,7 @@ bool StudioDocument::flushPending(QString* error) {
         auto r = settleStore(true);
         if (r.outcome == ws::FlushOutcome::Refused || r.outcome == ws::FlushOutcome::Failed) {
             const Error e = r.error ? *r.error : Error{"ws.autosave.flush", "pending edits were not stored"};
+            armSaveTimer();  // MG-4265: edits made meanwhile are still pending and are stored next
             return fail(qs(e.code), qs(e.message), error);
         }
         if (!ws_->autosave->hasPending()) return true;

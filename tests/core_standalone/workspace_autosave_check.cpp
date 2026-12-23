@@ -446,7 +446,8 @@ int checkAsyncStore() {
     if (badgeTruthful(f, a.value())) return 1;
     CHECK(a->writesAttempted() == 2);
 
-    // Stale: another writer committed while the copy was in flight -> refused, the copy and edits on it are dropped.
+    // Stale: another writer committed while the copy was in flight -> refused. MG-4265: the edit made meanwhile is held
+    // on its own version and kept when its own store is refused as well; taken out, the other writer's head is shown.
     a->completed(moved(a->working(), 1), "drag 3", 3000);
     auto job3 = a->takeDue(0, true);
     CHECK(job3);
@@ -457,7 +458,12 @@ int checkAsyncStore() {
     auto st = storeEdit(*f.svc, *job3);
     CHECK(!st.ok() && st.error().code == "ws.service.stale");
     auto fin3 = a->finishAsync(job3->ticket, std::move(st));
-    CHECK(fin3.outcome == FlushOutcome::Refused && fin3.shownReplaced && !a->hasPending());
+    CHECK(fin3.outcome == FlushOutcome::Refused && !fin3.shownReplaced && a->pendingLabel() == "drag 4" && !a->deadline());
+    CHECK(f.versions() == afterOther);
+    CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingLabel() == "drag 4" && f.versions() == afterOther);
+    a->releaseKept();
+    auto held = a->flush();
+    CHECK(held.outcome == FlushOutcome::Refused && held.shownReplaced && !a->hasPending());
     CHECK(f.versions() == afterOther && canonical(a->shown()) == f.headScore());  // the other writer's head is shown
 
     // Storage failure: sticky, the newest copy stays pending (not re-armed); an explicit forced store succeeds.

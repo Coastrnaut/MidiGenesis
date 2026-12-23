@@ -136,14 +136,77 @@ void EditAutosave::markStored() {
     kept_ = false;
 }
 
-void EditAutosave::drop() {
+void EditAutosave::settleFailure() {
     tracker_->discardPending();
     // "Save failed" was about these steps; a failure that something else reported (a checkpoint) is not ours to clear.
     if (const auto v = tracker_->view(); reported_ && v.error && v.error->code == reported_->code && v.error->message == reported_->message)
         tracker_->clearFailure();
     markStored();
+}
+
+void EditAutosave::drop() {
+    settleFailure();
     pending_.clear();
     armed_ = false;
+}
+
+// MG-4265: how many of `steps` (oldest first, made on the bridge's version) are stored already, and the branch head read
+// for the answer. Reads only; a read error counts as "none stored".
+EditAutosave::Arrived EditAutosave::arrivedSteps(const std::vector<GestureStep>& steps) const {
+    Arrived out;
+    auto head = bridge_->service().snapshot(bridge_->branch());
+    if (!head.ok() || steps.empty() || !steps.back().score) return out;
+    out.head = std::move(head).take();
+    // MG-563: the head holds the music of the last step, whoever stored it.
+    if (toJson(out.head->envelope.score).dump() == toJson(*steps.back().score).dump()) {
+        out.steps = steps.size();
+        out.atHead = true;
+        return out;
+    }
+    // A save is accepted only on the version it was made on, so an own save that arrived directly follows that version:
+    // compare the versions after it with what editSequence() writes, step by step.
+    auto history = bridge_->service().history(bridge_->branch(), kMaxHistoryLimit);  // newest first
+    if (!history.ok()) return out;
+    const auto& versions = history.value();
+    const auto base = std::find_if(versions.begin(), versions.end(),
+                                   [&](const RevisionSummary& v) { return v.record.id == bridge_->head().revision.id; });
+    if (base == versions.end()) return out;
+    auto at = base;  // the newest version found to be one of the steps
+    RevisionEnvelope before = bridge_->head().envelope;
+    std::string beforeHash = base->record.envelopeHash;
+    for (std::size_t i = 0; i < steps.size() && steps[i].score; ++i) {
+        auto env = envelopeWithScore(before, *steps[i].score, "manual edit: " + steps[i].label);
+        if (!env.ok()) break;
+        std::string hash = envelopeHash(env.value());
+        if (hash != beforeHash) {  // a step equal to the one before it has no version of its own
+            if (at == versions.begin() || std::prev(at)->record.envelopeHash != hash) break;
+            --at;
+        }
+        before = std::move(env).take();
+        beforeHash = std::move(hash);
+        if (at != base) out.steps = i + 1;
+    }
+    out.atHead = out.steps > 0 && at->record.id == out.head->revision.id;
+    return out;
+}
+
+// MG-4265: after a stale refusal: takes the steps that are stored already out of `steps`. True when the save counts as
+// done: they are the branch head, which the bridge then shows (what is left can be stored on top of it), or nothing is
+// left. False otherwise; the bridge then keeps its version, so nothing left is ever written over a newer one.
+bool EditAutosave::confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting) {
+    Arrived a = arrivedSteps(steps);
+    if (a.steps == 0) return false;
+    if (a.atHead) {  // exactly the version that was compared; a later one is found by the next store
+        auto undo = bridge_->service().undoState(bridge_->branch());
+        if (!bridge_->adoptHead(std::move(*a.head), undo.ok() ? undo.value() : UndoState{}).ok()) return false;
+    } else if (a.steps == steps.size() && !newerWaiting) {
+        if (!bridge_->refresh().ok()) return false;
+    }
+    steps.erase(steps.begin(), steps.begin() + static_cast<std::ptrdiff_t>(a.steps));
+    if (!a.atHead && (!steps.empty() || newerWaiting)) return false;
+    tracker_->committed(bridge_->head().token);
+    markStored();
+    return true;
 }
 
 FlushResult EditAutosave::flush() {
@@ -176,34 +239,18 @@ FlushResult EditAutosave::flush() {
         out.outcome = FlushOutcome::NoChange;
         return out;
     }
-    if (e.code == "ws.service.stale") {
-        // MG-563: an earlier save may have been reported as failed although its commit was stored (an error after the
-        // commit step: uncertain outcome). When the stored head holds exactly the pending music, that save is confirmed:
-        // "saved" names the stored head and nothing new is written. Different music keeps the stale refusal below.
-        // MG-4132: before an action (keep mode) the head is only read, not installed, unless it holds the pending
-        // music: a kept edit stays bound to the version it was made on, so no later store writes it over a newer one.
-        bool same = false;
-        if (keepOnRefusal_ || kept_) {
-            auto peek = bridge_->service().snapshot(bridge_->branch());
-            same = peek.ok() && !pending_.empty() && pending_.back().score &&
-                   toJson(peek.value().envelope.score).dump() == toJson(*pending_.back().score).dump();
-            if (same) same = bridge_->refresh().ok();
-        } else {
-            auto refreshed = bridge_->refresh();
-            same = refreshed.ok() && !pending_.empty() && pending_.back().score &&
-                   toJson(bridge_->score()).dump() == toJson(*pending_.back().score).dump();
+    // MG-563, MG-4265: an earlier save may have been reported as failed although it was stored (uncertain outcome). Such
+    // edits are saved: nothing is written for them again. Edits made after them are stored now, on top.
+    if (e.code == "ws.service.stale" && confirmArrived(pending_, false)) {
+        if (!pending_.empty()) {
+            tracker_->markPending();
+            return flush();
         }
-        // The pending steps are written in one transaction, so a stored batch leaves the head at the last step.
-        if (same) {
-            tracker_->committed(bridge_->head().token);
-            markStored();
-            pending_.clear();
-            armed_ = false;
-            out.shownReplaced = true;
-            out.outcome = FlushOutcome::Committed;
-            out.confirmed = true;
-            return out;
-        }
+        armed_ = false;
+        out.shownReplaced = true;
+        out.outcome = FlushOutcome::Committed;
+        out.confirmed = true;
+        return out;
     }
     if (isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: the edit stays pending and shown
         report(e, true);
@@ -277,6 +324,16 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         return out;
     }
     const Error e = r.error();
+    if (e.code == "ws.service.stale" && confirmArrived(steps, !pending_.empty())) {  // MG-4265: this save had arrived
+        steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
+        pending_ = std::move(steps);
+        armed_ = !pending_.empty();
+        if (armed_) tracker_->markPending();
+        out.shownReplaced = !armed_;
+        out.outcome = FlushOutcome::Committed;
+        out.confirmed = true;
+        return out;
+    }
     if (e.code != "ws.bridge.noop" && isRefusal(e) && (keepOnRefusal_ || kept_)) {  // MG-4132: every step stays pending, in order
         steps.insert(steps.end(), std::make_move_iterator(pending_.begin()), std::make_move_iterator(pending_.end()));
         pending_ = std::move(steps);
@@ -285,8 +342,23 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         out.error = e;
         return out;
     }
+    if (!pending_.empty() && (e.code == "ws.bridge.noop" || isRefusal(e))) {
+        // MG-4265: edits made meanwhile stay, each with the whole song. They are stored next; when the song was changed
+        // elsewhere they wait on the version they were made on (the head is not re-read), so they never go over it.
+        const bool held = e.code == "ws.service.stale";
+        if (held) {
+            report(e, true);  // MG-4132: kept until they are stored or the person takes them out
+        } else {
+            settleFailure();
+            tracker_->markPending();
+            armed_ = true;
+        }
+        out.outcome = e.code == "ws.bridge.noop" ? FlushOutcome::NoChange : FlushOutcome::Refused;
+        if (out.outcome == FlushOutcome::Refused) out.error = e;
+        return out;
+    }
     if (e.code == "ws.bridge.noop" || isRefusal(e)) {
-        // The copy (and every edit built on it) cannot be stored: show the stored head again.
+        // The copy cannot be stored and nothing was made after it: show the stored head again.
         drop();
         settled_.reset();
         if (e.code == "ws.service.stale") (void)bridge_->refresh();

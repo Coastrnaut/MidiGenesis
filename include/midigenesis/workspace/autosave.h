@@ -11,6 +11,7 @@
 //   retried by the timer (a new completed edit, retry() or flush() tries again). Workspace refusals (stale, locked,
 //   read-only, not permitted, invalid) discard the pending copy and return to the stored head; they are not storage
 //   failures. Time is supplied by the caller in milliseconds (simulated in tests).
+// - MG-4265: an edit made while a store is in flight is never dropped with it (finishAsync).
 // - MG-563: a stale refusal after a save that was reported as failed but stored anyway (uncertain outcome) confirms that
 //   save when the stored head holds exactly the pending music (saved, no new version; specs/563-.../contracts).
 // Not thread-safe: use it on the thread that owns the bridge's store. Part of mg_core: no Qt, no network.
@@ -116,7 +117,10 @@ public:
     // Deadline of the pending copy; empty when nothing is pending or after a storage failure (until re-armed).
     std::optional<std::int64_t> deadline() const;
     FlushResult tick(std::int64_t nowMs);  // stores only when the deadline passed
-    FlushResult flush();                   // stores any pending copy now (before undo, approval, export, close)
+    // Stores any pending copy now (before undo, approval, export, close). MG-563, MG-4265: when the store is stale because
+    // an earlier save of the first steps arrived although it was reported as failed, those count as saved and are not
+    // written again; the rest is stored on top when nothing else follows them.
+    FlushResult flush();
     FlushResult retry();                   // explicit retry after a storage failure (same as flush)
 
     // ---- MG-547 asynchronous store ----
@@ -136,7 +140,10 @@ public:
     std::optional<AsyncStoreJob> takeDue(std::int64_t nowMs, bool force = false);
     // The writer's answer for `ticket` (an unknown ticket returns Nothing and changes nothing). Same outcome rules as
     // flush(): committed -> head adopted, tracker committed (then pending again when newer edits wait); refusal -> the
-    // in-flight copy and any edit built on it are dropped, head shown; storage failure -> sticky, copy kept pending.
+    // in-flight copy is dropped, head shown; storage failure -> sticky, copy kept pending.
+    // MG-4265: edits completed meanwhile stay pending and shown after a refusal and after ws.bridge.noop. They are stored
+    // next (deadline kept), or, after ws.service.stale, held on the version they were made on (no deadline, tracker
+    // failed, bridge not refreshed). A stale answer for edits that are stored already confirms them (see flush()).
     FlushResult finishAsync(std::uint64_t ticket, Result<StoredEdit> result);
 
     std::uint64_t writesAttempted() const { return writes_; }  // commit attempts (oracle: no write per preview)
@@ -167,7 +174,15 @@ private:
     void settle(std::shared_ptr<const Composition> stored);
     void report(const Error& error, bool kept);  // a failed or refused save whose steps stay pending
     void markStored();                           // every step of the last save is stored
+    void settleFailure();                        // nothing waits for the last save any more: its "Save failed" goes too
     void drop();                                 // the pending steps go without a save, and with them the failure reported for them
+    struct Arrived {            // MG-4265
+        std::size_t steps = 0;  // how many of the steps are stored already
+        bool atHead = false;    // the last of them is the branch head
+        std::optional<Snapshot> head;
+    };
+    Arrived arrivedSteps(const std::vector<GestureStep>& steps) const;
+    bool confirmArrived(std::vector<GestureStep>& steps, bool newerWaiting);
 };
 
 enum class BadgeState { Clean, Pending, Saving, Saved, Failed };
