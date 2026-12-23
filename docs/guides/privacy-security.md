@@ -164,7 +164,8 @@ Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude
 these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
 **Your consent.** Before the first send for a song you are asked once. The answer holds for this song, this version of
-Claude Code and this model, also after a restart. **Withdraw consent** in AI settings withdraws it for all songs.
+Claude Code and this model, also after a restart. When an update of the studio changes the text of the question, you are asked
+again. **Withdraw consent** in AI settings withdraws it for all songs.
 
 **Limits.** You set them in AI settings.
 

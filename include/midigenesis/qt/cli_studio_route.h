@@ -150,9 +150,9 @@ public:
     // program; empty when not chosen.
     QString announcement() const;
 
-    // ---- consent (per project, CLI version + model; FR-003, FR-015) ----
+    // ---- consent (per project, CLI version + model; FR-003, FR-015; MG-4374: a changed wording asks again) ----
     static QString consentWording(const QString& cliVersion, const QString& model);
-    bool hasConsent(const std::string& projectId) const;  // for the current program version and model
+    bool hasConsent(const std::string& projectId) const;  // for the current program version, model and consentWording
     Status recordConsent(const std::string& projectId);   // after the person accepted the wording; saved
     Status withdrawAllConsent();                          // one action in the AI settings; saved
 
