@@ -25,7 +25,7 @@
 
 - [ ] T003 [US1] In src/midi/smf.cpp compositionToSmf: a `fit` lambda (value, lo, hi, kind, number, noteId, tick) returning the clamped value and recording a SmfValueLimit when it differs and `report` is given; use it in the control switch for program (0..127), controller number and value (0..127), pitch bend (-8192..8191, replacing std::clamp), channel pressure and poly pressure key and value (0..127)
 - [ ] T004 [US1] In src/midi/smf.cpp define SmfExportReport::limitLines(): "track <ti+1> '<name>': <kind> [<number> ]<value> at tick <t> (<position>) written as <w>" (velocity kinds: "note <id> key <k> <kind> ..."), first 100, then "<n> more values limited"
-- [ ] T005 [US1] In src/export/package.cpp midiExportReportLines add `midi_value_limited: <line>` after the key lines and `export_drop: value_limited=<n>` between key_change and same_pitch_overlap; midiExportReportText's items adds `r.limited.size()`; makeExportDropReport adds one item per limited value (kind `value_limited`, action `changed`, track, tick, pitch = the note key or -1, detail = the line)
+- [ ] T005 [US1] In src/export/package.cpp midiExportReportLines add `midi_value_limited: <line>` after the key lines and `export_drop: value_limited=<n>` between key_change and same_pitch_overlap; midiExportReportText's items adds `r.limited.size()`; makeExportDropReport adds one item per limited value (kind `value_limited`, action `changed`, track, tick, pitch = the note key or -1, detail = the line); src/cli/studio/studio_album_export.cpp:424 pushes limitLines() after describe()
 - [ ] T006 [US1] tests/core_standalone/midi_value_limits_check.cpp case `controls`: the four planted values give 127, 127, 8191, 127 in the written events, four records with the contract's lines, controller 200 as a number gives 127 and a record; PF-1 stand-in gives 72; events equal with and without a report
 
 ## Phase 4: User Story 2 - velocity (P1)
@@ -36,7 +36,7 @@
 ## Phase 5: User Story 3 - valid songs unchanged (P1)
 
 - [ ] T009 [US3] Case `valid` in the program: a song with every kind at both ends of its range writes the same events as the seven-bit stand-in (identity) and gives no record; midiExportReportLines of an empty report stays empty
-- [ ] T010 [US3] tests/cli/midi_value_limits.cmake: `midigenesis export value-limits-bad.mgproj --out bad.mid` prints the four contract lines and `export_drop: value_limited=4` (PF-2 on each); `midigenesis export value-limits-good.mgproj --out good.mid` prints `sha256=3500eff0a32be7d75180a66b724029e8bb81a60cee1aa3dbfcdf1267abe468c4` and no `midi_value_limited`
+- [ ] T010 [US3] tests/cli/midi_value_limits.cmake (fixtures copied into WORK as bad.mgproj and good.mgproj, commands run in WORK with relative names, as the base run): `midigenesis export bad.mgproj --out bad.mid` prints the four contract lines and `export_drop: value_limited=4` (PF-2 on each); `midigenesis export good.mgproj --out good.mid` prints `sha256=3500eff0a32be7d75180a66b724029e8bb81a60cee1aa3dbfcdf1267abe468c4` and no `midi_value_limited`
 - [ ] T011 Register `core.midi_value_limits` in tests/core/CMakeLists.txt and `cli.midi_value_limits` in tests/cli/CMakeLists.txt
 
 ## Phase 6: Polish
