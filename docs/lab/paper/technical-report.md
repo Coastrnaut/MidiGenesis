@@ -182,7 +182,7 @@ four rounds, at several times the calls. But see Huang et al. (2024). There, mul
 self-consistency with an equal number of responses. So reported multi-agent gains may come from larger inference
 budgets. One reason for roles is that explicit staged workflows make failures attributable to a stage or role. Support
 for it is partial. People traced errors to a step in chained or part-by-part tools (Wu, Terry and Cai 2022; Louie et
-al. 2020). But in one study automated attribution found the decisive step in only 14.2% of failure logs (Zhang et al. 2025). So we
+al. 2020). But in one study automated attribution found the decisive step in only 14.2% of failure logs (Zhang et al. 2025a). So we
 conceded this reason. Our own records show failures by cause, not by role: 334 failed tool-loop cells were coded, and a
 second coder agreed on the cause in 22 of 22 codable sample cells and on the causing step in 16 of 22
 (`rules/RP-723-rules.md#rp-242`, rule 16). MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
@@ -553,7 +553,7 @@ the brief is lossy and unmeasured. The compiler's advantage over direct writing 
 correctness beyond repository tests. Direct LLM symbolic output contains malformed content that a grammar or parse
 check detects: unparseable, unresolved or out-of-range content, though not semantic errors. Output in a validated plan language exposes
 such errors to a validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where
-strict output formats lowered LLM accuracy on reasoning tasks.
+strict output formats lowered LLM accuracy on reasoning tasks, most of all in smaller and older models. In later work, the effect was small for GPT-4o in most settings (Yuan et al. 2025), or turned into a gain when the reasoning field came before the answer (Kanishka and Mandora 2026).
 
 Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. Some trained symbolic generators
 condition hierarchical or cascaded generation on a whole-song structure layer (a form or a bar-relation graph). This is
@@ -696,7 +696,7 @@ The independent unit is the brief. Seeds 1, 2 and 3 are nested within the brief 
 paired tests. X3 uses the strategy as its unit, a deviation from the brief unit declared in the preregistration.
 - **Paired tests:** Wilcoxon signed-rank, exact (by enumeration, for every n). Zero differences are dropped and their
   count is
-  reported. Effect size is the median difference and the matched-pairs rank-biserial r.
+  reported. Effect size is the median difference and the matched-pairs rank-biserial r, (W+ - W-)/(W+ + W-).
 - **Single constraints on seed 1:** exact McNemar test.
 - **Proportions:** Wilson 95% intervals where the units are sampled (briefs, seeds, strategies). Outcomes of
   deterministic checks over enumerated cases (X1 repetition, X4 fault classes) are reported as counts with the cases
@@ -1452,7 +1452,7 @@ file and Python tools degraded documents more than without tools, by 6% on avera
 Most failed more often as the reasoning left to them grew (Rajesh et al. 2026, Section 3). Musical diagnoses are untested, and
 validators err in both directions. Recorded action-observation traces let people sort many failures like these
 coarsely by inspection, but not all: in one preprint on terminal coding agents, 28% of 1,184 failed runs showed no visible
-failure signal, and two authors agreed only moderately on the type of cause (kappa 0.44, 60 runs; Zhao et al. 2026). Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
+failure signal, and two authors agreed only moderately on the type of cause (kappa 0.44, "moderate" on Cohen's scale, 60 runs; Zhao et al. 2026). Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025a).
 None of this tests whether tools help.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "Appendix B. Exploratory provider-run counts" -->

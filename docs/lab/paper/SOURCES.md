@@ -992,7 +992,9 @@ These are not in the counts above. The list is `CITED_ONLY` in `tools/build_sour
 | Pape2026silent | arxiv:2605.19537 | technical-report.md (Pape et al. 2026) | `arxiv-2605.19537.pdf` | bd9e522793859443a61100ee29fa7d7444511b0f1d0864196eb50e5981169609 |
 | Row2026first | doi:10.5281/zenodo.25466276 | technical-report.md (Row and Fazekas 2026) | `zenodo-25466276.pdf` | 2adce19c3ca8a03783d15f974ba89838c92db849ca3033608621eaedb5648fac |
 | Zhang2025divide | arxiv:2410.12207 | manuscript.md (Zhang et al. 2025b) | `arxiv-2410.12207.pdf` | d69b6a3f873a4aca67360912a022c6f6c94e616594f14b2edcdde3e459c76b6f |
-| Bansal2026harness | arxiv:2610.19999 | technical-report.md (Bansal, Jindal and Wang 2026) | `arxiv-2610.19999.pdf` | ea249f2aa2b44be2f83c2707b8bfb4aac39529a88640870040ba3d4b4c52e381 |
+| Fagerland2013mcnemar | doi:10.1186/1471-2288-13-91 | manuscript.md (Fagerland et al. 2013) | `bmc-1471-2288-13-91.pdf` | 0e57fe03c66c990290d9631da0de0202b8d0090418cb1317368142edf60e3867 |
+| Yuan2025structured | arxiv:2509.21791 | manuscript.md (Yuan et al. 2025) | `arxiv-2509.21791.pdf` | 4d60ab4ed1bcd4f8cd10a508f46cdaa10ea3d079129dd997296247f5d9417ed1 |
+| Kanishka2026structure | doi:10.18653/2026.aacl-long.209 | manuscript.md (Kanishka and Mandora 2026) | `acl-2026.aacl-long.209.pdf` | f1ec555e21c7388303032d60b2cd2923d17e73db02038a59b7b9c96b0e87f7a7 |
 
 ## Works without a resolvable open-access PDF
 

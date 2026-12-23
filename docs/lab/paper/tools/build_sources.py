@@ -720,7 +720,8 @@ CITED_ONLY = [
      "paper": "technical-report.md", "cited_as": "Zhao et al. 2026"},
     {"key": "Ferraz2024decrim", "id": "arxiv:2410.06458", "file": "arxiv-2410.06458.pdf",
      "sha256": "7fe50e7c790cdaf61ba45ccb09b22b03a28d5617893a95430f23c353777dae84",
-     "paper": "technical-report.md", "cited_as": "Ferraz et al. 2024"},
+     "paper": "technical-report.md", "cited_as": "Ferraz et al. 2024",
+     "also": "doi:10.18653/v1/2024.findings-emnlp.458"},
     {"key": "Harikumar2026plancompiler", "id": "arxiv:2604.13092", "file": "arxiv-2604.13092.pdf",
      "sha256": "21e296f797d130a59942c5b76721c9412727f30e7eaea5ff9023b0d65ae1d723",
      "paper": "technical-report.md", "cited_as": "Harikumar 2026"},
@@ -732,7 +733,17 @@ CITED_ONLY = [
      "paper": "technical-report.md", "cited_as": "Row and Fazekas 2026"},
     {"key": "Zhang2025divide", "id": "arxiv:2410.12207", "file": "arxiv-2410.12207.pdf",
      "sha256": "d69b6a3f873a4aca67360912a022c6f6c94e616594f14b2edcdde3e459c76b6f",
-     "paper": "manuscript.md", "cited_as": "Zhang et al. 2025b"},
+     "paper": "manuscript.md", "cited_as": "Zhang et al. 2025b",
+     "also": "doi:10.18653/v1/2025.findings-acl.709"},
+    {"key": "Fagerland2013mcnemar", "id": "doi:10.1186/1471-2288-13-91", "file": "bmc-1471-2288-13-91.pdf",
+     "sha256": "0e57fe03c66c990290d9631da0de0202b8d0090418cb1317368142edf60e3867",
+     "paper": "manuscript.md", "cited_as": "Fagerland et al. 2013"},
+    {"key": "Yuan2025structured", "id": "arxiv:2509.21791", "file": "arxiv-2509.21791.pdf",
+     "sha256": "4d60ab4ed1bcd4f8cd10a508f46cdaa10ea3d079129dd997296247f5d9417ed1",
+     "paper": "manuscript.md", "cited_as": "Yuan et al. 2025"},
+    {"key": "Kanishka2026structure", "id": "doi:10.18653/2026.aacl-long.209", "file": "acl-2026.aacl-long.209.pdf",
+     "sha256": "f1ec555e21c7388303032d60b2cd2923d17e73db02038a59b7b9c96b0e87f7a7",
+     "paper": "manuscript.md", "cited_as": "Kanishka and Mandora 2026"},
 ]
 
 
@@ -808,7 +819,8 @@ def check_release(pdf_dir):
     with open("claim-evidence-matrix.csv", encoding="utf-8", newline="") as f:
         cited = {row["bibkey"] for row in csv.DictReader(f) if row["bibkey"]}
     problems += [f"key {k} is cited in the claim matrix but not in bibliography.bib" for k in sorted(cited - in_bib)]
-    known = set()
+    # A work on the cited-only list is known too, by its id and by a second id if it has one.
+    known = {tuple(one.split(":", 1)) for entry in CITED_ONLY for one in (entry["id"], entry.get("also")) if one}
     for w in works:
         known |= identities(w["work_key"]) | identities(w["work_key"], w.get("doi"), w.get("arxiv"))
     for name in ("manuscript.md", "technical-report.md", "mgchart-manuscript.md"):
