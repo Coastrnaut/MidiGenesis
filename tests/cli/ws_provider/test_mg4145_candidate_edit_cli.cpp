@@ -6,15 +6,21 @@
 // proposal made from the head (no parent scope or locks); these checks fail.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QCryptographicHash>
 #include <QFile>
+#include <QSqlDatabase>
+#include <QSqlError>
+#include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <atomic>
 #include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
 
+#include "../../core_standalone/damaged_candidate_plant.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -114,6 +120,33 @@ Composition raised(Composition c, Tick start) {
 }
 
 std::string headOf(const std::string& dir) { return runWs({"history", dir, "--json"}).json()["revisions"].asArray().front()["id"].asString(); }
+
+QByteArray dbHash(const std::string& dir) {
+    QFile f(QDir(QString::fromStdString(dir)).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    return QCryptographicHash::hash(f.readAll(), QCryptographicHash::Sha256);
+}
+
+// One letter of "base_revision" in the newest commit record, the JSON still valid (MG-4050's planted history damage).
+bool damageCommitRecord(const std::string& dir) {
+    static std::atomic<int> n{0};
+    const QString name = QStringLiteral("mg4145_edit_%1").arg(n++);
+    bool ok = false;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+        db.setDatabaseName(QDir(QString::fromStdString(dir)).filePath(QString::fromLatin1(ws::kDatabaseFileName)));
+        if (db.open()) {
+            QSqlQuery q(db);
+            ok = q.exec(QStringLiteral("UPDATE events SET payload = replace(payload, '\"base_revision\"', '\"base_revisiom\"') "
+                                       "WHERE seq = (SELECT max(seq) FROM events WHERE kind = 'revision.committed' AND payload LIKE '%\"base_revision\"%')")) &&
+                 q.numRowsAffected() == 1;
+            if (!ok) qWarning() << q.lastError().text();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(name);
+    return ok;
+}
 
 std::vector<Json> kept(const std::string& dir) { return runWs({"candidates", dir, "--json"}).json()["candidates"].asArray(); }
 
@@ -219,6 +252,40 @@ private slots:
         const Out nb = runWs({"candidate", "edit", dir, "--id", m->parent, "--branch", "no-such-branch", "--from", writeScore(d, "nb.json", raised(m->parentResult, 2880))});
         QVERIFY2(nb.code != 0 && (nb.out + nb.err).find("error: ") == 0, (nb.out + nb.err).c_str());
         QCOMPARE(kept(dir).size(), std::size_t(2));
+    }
+
+    // US2 scenario 3 and FR-008 (second reading, 2026-12-23): a damaged kept record named by its id is refused with a
+    // code, nothing kept; on a song whose history is damaged the write guard refuses `candidate edit` (ws.health.corrupt,
+    // MG-4050) and the database keeps its bytes.
+    void commandLineDamagedAndGuard() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        {
+            auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
+            QVERIFY(store.ok());
+            auto svc = ws::WorkspaceService::open(*store.value());
+            QVERIFY(svc.ok());
+            auto flow = orch::CandidateFlow::open(svc.value(), "main");
+            QVERIFY(flow.ok());
+            QVERIFY(test4186::plantKept(svc.value(), flow->find(m->parent)->branch, "kept-damaged", "not json"));
+        }
+        const Out dmg = runWs({"candidate", "edit", dir, "--id", "kept-damaged", "--from", writeScore(d, "dmg.json", raised(m->parentResult, 1920))});
+        const std::string dall = dmg.out + dmg.err;
+        QVERIFY2(dmg.code != 0 && dall.find("error: candidate.") == 0 && dall.find("nothing was kept") != std::string::npos, dall.c_str());
+        QCOMPARE(kept(dir).size(), std::size_t(1));
+
+        const std::string other = d.filePath("history").toStdString();
+        const auto m2 = makeSong(other);
+        QVERIFY(m2);
+        QVERIFY(damageCommitRecord(other));
+        const QByteArray before = dbHash(other);
+        const Out g = runWs({"candidate", "edit", other, "--id", m2->parent, "--from", writeScore(d, "g.json", raised(m2->parentResult, 1920))});
+        const std::string gall = g.out + g.err;
+        QVERIFY2(g.code != 0 && gall.find("ws.health.corrupt") != std::string::npos && gall.find("history: ws.graph.commit_record") != std::string::npos,
+                 gall.c_str());
+        QCOMPARE(dbHash(other), before);  // nothing written
     }
 };
 

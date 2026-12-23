@@ -27,7 +27,7 @@ Defaults (no interaction): depth Standard, audience reviewer, focus studio windo
 
 - [ ] CHK009 - Do the spec, the contract and the data model name the same refusal codes and exit rules? [Consistency, Spec §FR-005]
 - [ ] CHK010 - Is the one-window rule consistent between the clarifications and the edge cases? [Consistency]
-- [ ] CHK011 - Does the AC-3 split to MG-4186 leave no damaged-record requirement in this spec other than "not offered"? [Consistency, Spec §Input, §FR-007]
+- [ ] CHK011 - Does the AC-3 split to MG-4186 leave no damaged-record requirement in this spec other than "not offered" in the studio and the command line's refusal of a damaged id (US2 scenario 3)? [Consistency, Spec §Input, §FR-007, §US2]
 
 ## Acceptance Criteria Quality
 
@@ -43,6 +43,6 @@ Defaults (no interaction): depth Standard, audience reviewer, focus studio windo
 ## Non-Functional and Ownership
 
 - [ ] CHK017 - Is it stated that the window never writes to the song and the only write is the child keep? [Spec §Edge Cases, Plan]
-- [ ] CHK018 - Is the ownership of the candidate files (called, not changed) stated as an assumption? [Assumption, Spec §Assumptions]
+- [ ] CHK018 - Is the ownership of the candidate files stated as an assumption: the store called, not changed, and the one rule this feature adds to the candidate flow's keepEdit named? [Assumption, Spec §Assumptions, §Edge Cases]
 - [ ] CHK019 - Is a keyboard way to Edit as child and Keep as child required (accessibility)? [Gap]
 - [ ] CHK020 - Is the record free of content beyond the tool, surface and notes (no prompts or credentials)? [Privacy, Spec §FR-006]

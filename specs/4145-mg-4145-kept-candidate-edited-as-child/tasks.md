@@ -47,3 +47,8 @@ MVP is US2 (the command, smaller) or US1 first by priority; both before T009.
 
 - [X] T013 tests/gui/test_candidate_edit_child.cpp slot studioChild: the kept child records tool person.edit and parameter surface "studio" (read through CandidateFlow on the window's song), per FR-006 (partial: only the command-line surface was asserted)
 - [X] T014 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot commandLineLockSurfaceBranch: `--note TEXT` is kept as the child's note and the JSON reply carries `branch` main, per FR-003 (partial: --note and the branch key were not asserted)
+
+## Phase 8: Second reading (2026-12-23, round3-read-i2.md)
+
+- [ ] T015 tests/cli/ws_provider/test_mg4145_candidate_edit_cli.cpp slot commandLineDamagedAndGuard (backlog.mg_4145.us2_ac3_damaged_id_and_guard; the program links Qt6::Sql): `candidate edit --id <damaged kept id>` refused with a candidate code and "nothing was kept", one candidate listed; on a song with MG-4050's planted commit-record damage the write guard refuses `candidate edit` (ws.health.corrupt, the history line), database bytes identical, per US2 scenario 3 and FR-008
+- [ ] T016 spec.md Edge Cases and Assumptions, plan.md Constraints, checklists/child-edit.md CHK011 and CHK018: name the one rule this feature adds to candidate_flow.cpp keepEdit (a child equal to its parent, candidate.unchanged) and the command line's refusal of a damaged id; the boxes stay for the reader

@@ -57,7 +57,9 @@ parent; the parent and the song are unchanged.
 
 ### Edge Cases
 
-- F equal to P's notes: refused as unchanged (the store's own rule), nothing kept.
+- F equal to P's notes: refused as unchanged (`candidate.unchanged`), nothing kept. The store compares a candidate only with the
+  song, so this feature adds the rule to the candidate flow's keepEdit (src/orchestration/candidates/candidate_flow.cpp): a
+  child whose notes equal its parent's is refused. (Corrected 2026-12-23: this first said it was the store's own rule.)
 - The child of a child: allowed; it names its own parent only.
 - Closing the window without keeping: nothing kept, nothing asked about saving the song.
 - The window never edits the song: its notes are a copy.
@@ -98,5 +100,7 @@ parent; the parent and the song are unchanged.
 
 ## Assumptions
 
-- The candidate flow and store (slot 6's files) are called, not changed; their scope and lock check is the one used.
+- The candidate store (candidate_record.cpp) is called, not changed; its scope and lock check is the one used. The candidate
+  flow (candidate_flow.cpp) gains one rule in keepEdit, the refusal of a child equal to its parent (see Edge Cases);
+  nothing else in it changes. (Corrected 2026-12-23: this first said both files are called, not changed.)
 - The MGL schema and grammar are unchanged; the score file is the existing JSON score form.

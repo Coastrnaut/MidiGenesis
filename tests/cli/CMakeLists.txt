@@ -1879,11 +1879,11 @@ endif()
 # MG-4145: a kept candidate edited as a child on the command line (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg4145_candidate_edit_cli cli/ws_provider/test_mg4145_candidate_edit_cli.cpp)
-    target_link_libraries(mg4145_candidate_edit_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    target_link_libraries(mg4145_candidate_edit_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
     set_target_properties(mg4145_candidate_edit_cli PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4145_candidate_edit_cli)
     foreach(_ce "ac01_command_line_child;commandLineChild" "ac02_command_line_locks_scope;commandLineLocksScope"
-            "fr006_fr008_lock_surface_branch;commandLineLockSurfaceBranch")
+            "fr006_fr008_lock_surface_branch;commandLineLockSurfaceBranch" "us2_ac3_damaged_id_and_guard;commandLineDamagedAndGuard")
         list(GET _ce 0 _ce_name)
         list(GET _ce 1 _ce_slot)
         add_test(NAME backlog.mg_4145.${_ce_name} COMMAND mg_qt_tests mg4145_candidate_edit_cli ${_ce_slot})
