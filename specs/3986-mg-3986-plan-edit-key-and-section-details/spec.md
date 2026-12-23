@@ -12,6 +12,21 @@ Before generating, a person can edit the plan: the key, the names of the section
 lost today without a word. A key such as `F#m` or `E` is ignored, and the song comes in the plan's old key. A renamed section loses its type,
 its energy and its harmony, because they are looked up by the name. The same happens on the command line with the key of a brief file.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Answered by the author, because no user was available; each can be changed later.
+
+- Q: Does the key `E` in the key field mean E major, or E in the plan's mode? → A: E major, as the ledger asks. The plan shows the key it will use.
+- Q: Is a section name that a plan can't have changed for the person, or refused? → A: Refused, with a name that works. The person sees which
+  name the song will have.
+- Q: A row gets the name of a section that was removed before. Is that the old section or a new one? → A: The old section with its details. That
+  is what happens today, and it lets a person undo a removal.
+- Q: Two names were exchanged. Do the details follow the name or the row? → A: The row. The person renamed two sections and didn't move them.
+- Q: Does a brief file with a list of sections follow the same rules? → A: Yes. Its sections have no note of where they came from, so a section
+  with the name of one in the plan takes its details, as today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The key that I type is the key of the song (Priority: P1)
