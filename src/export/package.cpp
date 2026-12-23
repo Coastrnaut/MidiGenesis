@@ -33,6 +33,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/theory/low_tuning.h"
+#include "midigenesis/theory/theory.h"
 
 #include "bundle_recovery.h"
 
@@ -236,7 +237,12 @@ std::string typeFor(Tick dur, int div, bool& dotted) {
 }
 int fifthsFor(const KeySignature& k) {
     static const int sf[12] = {0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5};
-    bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor";
+    // MG-4194: a scale without an exact signature follows the rule of the third shared with the MIDI file and score.abc
+    // (theory::minorThirdOnly: A minor_pentatonic and A blues are A minor). The church modes keep the score's earlier
+    // signature (the root's major key); they are not part of MG-4194.
+    const bool church = k.scale == "dorian" || k.scale == "phrygian" || k.scale == "lydian" || k.scale == "mixolydian" || k.scale == "locrian";
+    const bool minor = k.scale == "minor" || k.scale == "aeolian" || k.scale == "harmonic_minor" || k.scale == "melodic_minor" ||
+                       (!church && theory::minorThirdOnly(k.scale));
     return sf[pc(minor ? k.tonic + 3 : k.tonic)];
 }
 std::string keyXml(const KeySignature& k) {

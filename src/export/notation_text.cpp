@@ -65,12 +65,11 @@ WrittenKey writtenKey(const KeySignature& k) {
             w.mode = m;
             return w;
         }
-    // Another scale: written with the key of its third.
+    // Another scale: written with the key of its third (theory::minorThirdOnly, the rule the MIDI file and score.musicxml
+    // share, MG-4194). A name that is no built-in scale stays minor when it says so, as before.
     w.changed = true;
-    const auto scale = theory::findScale(s);
-    const bool minorThird = scale.ok() && std::find(scale.value().intervals.begin(), scale.value().intervals.end(), 3) != scale.value().intervals.end() &&
-                            std::find(scale.value().intervals.begin(), scale.value().intervals.end(), 4) == scale.value().intervals.end();
-    w.mode = minorThird || (!scale.ok() && s.find("minor") != std::string::npos) ? "minor" : "major";
+    const bool known = theory::findScale(s).ok();
+    w.mode = theory::minorThirdOnly(s) || (!known && s.find("minor") != std::string::npos) ? "minor" : "major";
     return w;
 }
 

@@ -24,6 +24,11 @@ struct Scale {
 };
 const std::vector<Scale>& builtinScales();
 Result<Scale> findScale(const std::string& name);
+// MG-4194: the built-in scale has a minor third above its root (3 semitones) and no major third (4). The one rule of the
+// third that the MIDI file (version 3), score.musicxml and the text scores use for a scale without an exact key
+// signature: such a scale is written with its root's minor key, any other with its root's major key. False for a name
+// that is not a built-in scale.
+bool minorThirdOnly(const std::string& scale);
 Result<Scale> makeUserScale(const std::string& name, std::vector<int> intervals);
 std::vector<int> scalePitchClasses(int tonic, const Scale& s);
 bool inScale(int pitch, int tonic, const Scale& s);

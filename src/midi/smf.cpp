@@ -387,13 +387,6 @@ bool isMinorScale(const std::string& s) { return s == "minor" || s == "aeolian" 
 bool isExactScale(const std::string& s) { return s == "major" || s == "ionian" || s == "minor" || s == "aeolian"; }
 
 struct WrittenKey { int sf = 0; bool minor = false; };
-// MG-4194: the scale has a minor third above its root (3 semitones) and no major third (4).
-bool minorThirdOnly(const std::string& scale) {
-    const auto found = theory::findScale(scale);
-    if (!found) return false;
-    const auto& in = found.value().intervals;
-    return std::find(in.begin(), in.end(), 3) != in.end() && std::find(in.begin(), in.end(), 4) == in.end();
-}
 // Versions 1 and 2: the tonic's major signature, or the tonic's minor signature for the minor scales.
 WrittenKey legacyKeySignature(const KeySignature& k) {
     const bool minor = isMinorScale(k.scale);
@@ -414,7 +407,7 @@ WrittenKey v3KeySignature(const KeySignature& k) {
         // MG-4194: any other scale gets the signature of the major or minor key with its root and its third: a minor third
         // (3 semitones) without a major third (4) gives the root's minor signature (A minor_pentatonic, A blues: no sharps
         // or flats), everything else the root's major signature (no third or both thirds included).
-        if (minorThirdOnly(k.scale)) return {majorSf(k.tonic + 3), true};
+        if (theory::minorThirdOnly(k.scale)) return {majorSf(k.tonic + 3), true};  // the shared rule (theory.h)
         return {majorSf(k.tonic), false};
     }
     return {majorSf(k.tonic - offset), minor};
