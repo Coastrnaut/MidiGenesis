@@ -40,6 +40,8 @@
   tests closingDuringAPaidRequest (row "an answer arrived") and stoppingKeepsWhatArrived (reader HH, 2026-12-23)
 - [ ] T020 [US2] A decided plan isn't counted while the run goes on: `runAsync()` in src/gui/composer_session.cpp; test
   decidedPlanIsNotUnsaved
+- [ ] T021 [US2] A session started without a song folder is never written into one opened later, and refuses no start there:
+  `persist()`, `persistsHere()` and `mayReplaceSession()` in src/gui/composer_session.cpp; test otherSongKeepsItsOwn
 
 ## Phase 5: User Story 3 - A new session doesn't replace the answer (P2)
 
