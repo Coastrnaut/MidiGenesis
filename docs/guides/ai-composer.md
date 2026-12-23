@@ -184,8 +184,8 @@ In a song session of a workspace project:
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
-transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your
+Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
+project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
@@ -211,8 +211,8 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   when it has stopped. Or keep the window open, and the request goes on.
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
   a time. If you change the cost cap, a price, the model or the connection, the running request finishes under the old
-  settings; the new ones count from the next request. Offline, Local only and a withdrawn consent stop it at once, and the
-  panel names the setting that stopped it.
+  settings; the new ones count from the next request. Offline, Local only, a removed host and a withdrawn consent stop it at
+  once; for the first two and a removed host the panel names the setting that stopped it.
 - **When the song changes after the preview** (an edit, a lock), **Send** sends nothing and asks for a new preview; nothing is
   booked. After an **Apply** that was refused, **Send** stays off until you prepare again.
 - **An answer that breaks off** on the way: the part that came is shown with the reason, marked as not complete. With streaming on
@@ -490,8 +490,8 @@ This is the actual behaviour of a song session in a workspace project.
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
-transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
+Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
+project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.

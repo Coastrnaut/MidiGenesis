@@ -224,7 +224,7 @@ This tab has its own consent and its own cost limit.
 - **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
   booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
-  it is lost. The studio asks in most cases; copy an answer that you want to keep.
+  it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
 
 ## What providers say they keep
 
@@ -243,8 +243,7 @@ Sources, quotes and what you can do for each recipient: [provider privacy notice
 
 Both transcript mechanisms are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
-is open, and no transcript is stored in a project. This is how they are built:
+**Workspace transcripts**: Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. This is how they work:
 
 - Switched on, the project keeps the redacted request and answer text of each exchange for 1 to 365 days (30
   suggested). Each transcript's expiry is fixed when it is saved.
@@ -448,8 +447,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 There are two transcript mechanisms. Both are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
-is open, and no transcript is stored in a project. This is how they are built and tested:
+**Workspace transcripts**: Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. This is how they work:
 
 - When you switch them on, the project keeps the redacted request and answer text of each exchange, for a retention
   you choose from 1 to 365 days (30 suggested). The expiry of each transcript is fixed when it is saved; changing the
