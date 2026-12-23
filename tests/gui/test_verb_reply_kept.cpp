@@ -180,27 +180,23 @@ struct Api {
     QString project(ws::WorkspaceService& svc) const {
         return folder + "/projects/" + QString::fromStdString(ar::projectKey(svc.info().id.str()));
     }
-    // No reply can be saved: a file stands where the folder of the replies would be.
-    bool blockReplies(ws::WorkspaceService& svc) const {
-        if (!QDir().mkpath(project(svc))) return false;
-        QFile f(project(svc) + "/replies");
-        return f.open(QIODevice::WriteOnly) && f.write("x") == 1;
-    }
 };
 
 // The Claude Code route over the fake program, which replays `reply`.
 struct Cli {
     std::shared_ptr<qt::CliStudioRoute> route;
     std::shared_ptr<VerbTransport> transport;
+    QString lines;
     bool ok = false;
-    Cli(const QTemporaryDir& tmp, ws::WorkspaceService& svc, const std::string& reply) {
+    bool setReply(const std::string& reply) const {  // what the program answers from now on
         std::string quoted = Json(reply).dump();
         quoted = quoted.substr(1, quoted.size() - 2);
-        const QString lines = tmp.filePath("reply.jsonl");
+        const QByteArray text = QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture("success.jsonl")).toStdString(), "Fake plan text for tests.", quoted));
         QFile f(lines);
-        if (!f.open(QIODevice::WriteOnly)) return;
-        f.write(QByteArray::fromStdString(replaceAll(cli::readAll(cli::fixture("success.jsonl")).toStdString(), "Fake plan text for tests.", quoted)));
-        f.close();
+        return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(text) == text.size();
+    }
+    Cli(const QTemporaryDir& tmp, ws::WorkspaceService& svc, const std::string& reply) : lines(tmp.filePath("reply.jsonl")) {
+        if (!setReply(reply)) return;
         route = std::make_shared<qt::CliStudioRoute>(tmp.filePath("cli-route.json"), tmp.filePath("data"));
         if (!route->choose(true).ok()) return;
         auto m = route->state().settings;
@@ -272,7 +268,14 @@ T* child(QWidget& w, const char* name) {
     return w.findChild<T*>(QString::fromLatin1(name));
 }
 QString shown(const QString& file) { return QDir::toNativeSeparators(file); }
-const QString kOnlyHere = QStringLiteral("The reply could not be saved: it is only in this window and is lost when it closes. You can show or copy it below.");
+const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
+const QString kLost = QStringLiteral("This answer was paid for and is only in this window. If you go on, it is lost.");
+// MG-4260 FR-010: whether any file below `folder` holds `part`.
+bool inAnyFile(const QString& folder, const std::string& part) {
+    for (QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();)
+        if (cli::readAll(it.next()).contains(QByteArray::fromStdString(part))) return true;
+    return false;
+}
 }  // namespace
 
 class TestVerbReplyKept : public QObject {
@@ -340,11 +343,17 @@ void TestVerbReplyKept::refusedReply() {
     QVERIFY2(panel.statusText().startsWith(reason), qPrintable(panel.statusText()));
     QVERIFY(!panel.preview()->applyEnabled());
 
-    // The place: the file holds the reply byte for byte.
+    // The place: the file of Claude Code holds the reply byte for byte; the Claude API stores nothing by itself (MG-4260).
     const QString file = panel.keptReplyFile();
-    QVERIFY2(QFileInfo::exists(file), qPrintable(file));
-    QCOMPARE(cli::readAll(file).toStdString(), reply);
-    const QString place = QStringLiteral("The full reply is saved in %1. You can show or copy it below.").arg(shown(file));
+    QString place = kOnlyHere;
+    if (claudeCode) {
+        QVERIFY2(QFileInfo::exists(file), qPrintable(file));
+        QCOMPARE(cli::readAll(file).toStdString(), reply);
+        place = QStringLiteral("The full reply is saved in %1. You can show or copy it below.").arg(shown(file));
+    } else {
+        QVERIFY2(file.isEmpty(), qPrintable(file));
+        QVERIFY(!inAnyFile(api->folder, reply));
+    }
     QVERIFY2(panel.statusText().endsWith(place), qPrintable(panel.statusText()));
     QCOMPARE(child<QLabel>(panel, "aiVerbReplyPlace")->text(), place);
 
@@ -352,8 +361,11 @@ void TestVerbReplyKept::refusedReply() {
     auto* show = child<QPushButton>(panel, "aiVerbReplyShow");
     auto* copy = child<QPushButton>(panel, "aiVerbReplyCopy");
     auto* text = child<QPlainTextEdit>(panel, "aiVerbReplyText");
-    QVERIFY(show->isVisible() && copy->isVisible() && child<QPushButton>(panel, "aiVerbReplyDelete")->isVisible() && text->isHidden());
+    QVERIFY(show->isVisible() && copy->isVisible() && child<QPushButton>(panel, "aiVerbReplyDelete")->isVisible());
+    QVERIFY(text->isVisible());  // MG-4260 FR-007: shown beside the reason at once
     for (auto* b : {show, copy, child<QPushButton>(panel, "aiVerbReplyDelete")}) QVERIFY(b->focusPolicy() & Qt::TabFocus);
+    QTest::keyClick(show, Qt::Key_Space);
+    QVERIFY(text->isHidden());
     QTest::keyClick(show, Qt::Key_Space);
     QVERIFY(text->isVisible() && text->isReadOnly());
     QCOMPARE(text->toPlainText().toStdString(), reply);
@@ -372,8 +384,9 @@ void TestVerbReplyKept::refusedReply() {
     (void)prepareSection(panel, *s.svc);
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
     QVERIFY(show->isVisible());
-    QVERIFY(panel.mayLoseReply());
-    QVERIFY(person.asked.isEmpty());  // a file holds all of it
+    QVERIFY(person.asked.isEmpty());  // Prepare loses nothing
+    QCOMPARE(panel.mayLoseReply(), claudeCode);  // Claude Code: a file holds all of it; Claude API: asked, and the person says No
+    QCOMPARE(person.asked, claudeCode ? QStringList{} : QStringList{kLost});
 }
 
 void TestVerbReplyKept::failedCallWithText() {
@@ -389,7 +402,8 @@ void TestVerbReplyKept::failedCallWithText() {
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     QVERIFY2(panel.statusText().startsWith("The AI call did not complete (http.500): "), qPrintable(panel.statusText()));
     QCOMPARE(panel.keptReplyText(), QString("half of a reply"));
-    QCOMPARE(cli::readAll(panel.keptReplyFile()), QByteArray("half of a reply"));
+    QVERIFY2(panel.statusText().endsWith(kOnlyHere), qPrintable(panel.statusText()));
+    QVERIFY(panel.keptReplyFile().isEmpty() && !inAnyFile(tmp.path(), "half of a reply"));
     QCOMPARE(api.provider->calls(), 1);
 }
 
@@ -402,7 +416,8 @@ void TestVerbReplyKept::unreadableReply() {
     panel.setTransport(api.transport);
     const std::string before = dumpOf(*s.svc);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    QVERIFY2(panel.statusText().startsWith("The reply could not be read; it cannot be applied. The full reply is saved in "), qPrintable(panel.statusText()));
+    QVERIFY2(panel.statusText().startsWith(QStringLiteral("The reply could not be read; it cannot be applied. ") + kOnlyHere), qPrintable(panel.statusText()));
+    QVERIFY(!inAnyFile(tmp.path(), reply));
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
     QCOMPARE(dumpOf(*s.svc), before);
 }
@@ -411,19 +426,37 @@ void TestVerbReplyKept::privatePartsAreOnlyInTheWindow() {
     QTemporaryDir tmp;
     Song s;
     const std::string reply = sectionReply(*s.svc, "section_unknown_target.txt") + "\nwrite to someone@example.com\n";
-    Api api(tmp.path(), {answer(reply)});
+    const std::string plain = sectionReply(*s.svc, "section_unknown_target.txt");
+    Api api(tmp.filePath("api"), {answer(reply), answer(plain)});
     Person person;
     AiVerbPanel panel(*s.svc, "main");
     person.answers(panel);
     panel.setTransport(api.transport);
+    panel.show();
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
-    const QByteArray saved = cli::readAll(panel.keptReplyFile());
-    QVERIFY(saved.contains("[email]") && !saved.contains("someone@example.com"));
-    QCOMPARE(panel.keptReplyPlace(),
-             QStringLiteral("The full reply is only in this window and is lost when it closes; %1 holds it with private parts removed.").arg(shown(panel.keptReplyFile())));
+    QVERIFY(panel.keptReplyFile().isEmpty() && !inAnyFile(tmp.path(), "someone@example.com"));
+    QCOMPARE(panel.keptReplyPlace(), kOnlyHere);
     QVERIFY(!panel.mayLoseReply());
     QCOMPARE(person.asked.size(), 1);
+
+    // MG-4260: before a file is written the panel says that private parts will be in it. Planted fault: the label is not filled.
+    const QString warned = QStringLiteral("This answer holds private parts (e-mail addresses: 1). A file that you save will hold them too.");
+    auto* privateParts = child<QLabel>(panel, "aiAnswerPrivate");
+    QVERIFY(privateParts && privateParts->isVisible());
+    QCOMPARE(privateParts->text(), warned);
+    const QString file = tmp.filePath("by-hand.txt");
+    QString saidBefore;
+    panel.answerBox()->setSavePathRunner([&](const QString&) {
+        saidBefore = QFileInfo::exists(file) ? QString() : privateParts->text();
+        return file;
+    });
+    child<QPushButton>(panel, "aiAnswerSave")->click();
+    QCOMPARE(saidBefore, warned);
+    QCOMPARE(cli::readAll(file).toStdString(), reply);  // whole, private parts too, as announced
+    // A reply without private parts says that none were found.
+    QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    QCOMPARE(privateParts->text(), QStringLiteral("No e-mail address, file path or key was found in this answer."));
 }
 
 void TestVerbReplyKept::unsavedReplyIsAskedAboutBeforeTheNextSend() {
@@ -431,7 +464,6 @@ void TestVerbReplyKept::unsavedReplyIsAskedAboutBeforeTheNextSend() {
     Song s;
     const std::string bad = sectionReply(*s.svc, "section_unknown_target.txt"), good = sectionReply(*s.svc, "section_valid.txt");
     Api api(tmp.path(), {answer(bad), answer(good)});
-    QVERIFY(api.blockReplies(*s.svc));
     Person person;
     AiVerbPanel panel(*s.svc, "main");
     person.answers(panel);
@@ -442,7 +474,7 @@ void TestVerbReplyKept::unsavedReplyIsAskedAboutBeforeTheNextSend() {
     QVERIFY(prepareSection(panel, *s.svc));
     QVERIFY(person.asked.isEmpty());  // Prepare loses nothing
     QVERIFY(!panel.confirmSend());
-    QCOMPARE(person.asked, QStringList{"An AI reply that was not used is not saved in full. If you go on, its text is lost. Go on?"});
+    QCOMPARE(person.asked, QStringList{kLost});
     QCOMPARE(api.provider->calls(), 1);
     QCOMPARE(panel.keptReplyText().toStdString(), bad);
     person.yes = true;
@@ -457,12 +489,14 @@ void TestVerbReplyKept::savedReplyAsksNothing() {
     QTemporaryDir tmp;
     Song s;
     const std::string first = sectionReply(*s.svc, "section_unknown_target.txt"), second = sectionReply(*s.svc, "section_context_mismatch.txt");
-    Api api(tmp.path(), {answer(first), answer(second)});
+    Cli code(tmp, *s.svc, first);  // Claude Code: its route saves every reply
+    QVERIFY(code.ok);
     Person person;
     AiVerbPanel panel(*s.svc, "main");
     person.answers(panel);
-    panel.setTransport(api.transport);
+    panel.setTransport(code.transport);
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    QVERIFY(code.setReply(second));
     const QString firstFile = panel.keptReplyFile();
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     QVERIFY(person.asked.isEmpty());
@@ -473,6 +507,26 @@ void TestVerbReplyKept::savedReplyAsksNothing() {
     QVERIFY(QFile::remove(panel.keptReplyFile()));
     QVERIFY(!panel.mayLoseReply());
     QCOMPARE(person.asked.size(), 1);
+
+    // MG-4260, Claude API: only the file that the person saved counts, and only while it is there.
+    Api api(tmp.filePath("api"), {answer(first), answer(second)});
+    Person apiPerson;
+    AiVerbPanel apiPanel(*s.svc, "main");
+    apiPerson.answers(apiPanel);
+    apiPanel.setTransport(api.transport);
+    QVERIFY(prepareSection(apiPanel, *s.svc) && sendAndWait(apiPanel));
+    const QString byHand = tmp.filePath("by-hand.txt");
+    apiPanel.answerBox()->setSavePathRunner([&](const QString&) { return byHand; });
+    QVERIFY(apiPanel.answerBox()->save());
+    QVERIFY(apiPanel.mayLoseReply());
+    QVERIFY(prepareSection(apiPanel, *s.svc) && sendAndWait(apiPanel));
+    QVERIFY(apiPerson.asked.isEmpty());
+    QCOMPARE(api.provider->calls(), 2);
+    QCOMPARE(cli::readAll(byHand).toStdString(), first);
+    QVERIFY(apiPanel.answerBox()->save());  // the second reply, in its turn
+    QVERIFY(QFile::remove(byHand));
+    QVERIFY(!apiPanel.mayLoseReply());
+    QCOMPARE(apiPerson.asked, QStringList{kLost});
 }
 
 void TestVerbReplyKept::newSongThatCannotBeStored() {
@@ -552,16 +606,19 @@ void TestVerbReplyKept::mainWindowAsksBeforeClosing() {
 void TestVerbReplyKept::deleteTheReply() {
     QTemporaryDir tmp;
     Song s;
-    Api api(tmp.path(), {answer(sectionReply(*s.svc, "section_unknown_target.txt"))});
+    const std::string reply = sectionReply(*s.svc, "section_unknown_target.txt");
+    Cli code(tmp, *s.svc, reply);
+    QVERIFY(code.ok);
     Person person;
     AiVerbPanel panel(*s.svc, "main");
     person.answers(panel);
-    panel.setTransport(api.transport);
+    panel.setTransport(code.transport);
     panel.show();
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
-    const QString file = panel.keptReplyFile(), record = api.project(*s.svc) + "/calls.jsonl";
+    const QString file = panel.keptReplyFile();  // <record folder>/replies/call-N.txt
+    const QString record = QFileInfo(QFileInfo(file).absolutePath()).absolutePath() + "/calls.jsonl";
     const QByteArray calls = cli::readAll(record);
-    QVERIFY(calls.count('\n') == 2);
+    QVERIFY2(!calls.isEmpty(), qPrintable(record));
     const std::string before = dumpOf(*s.svc);
     auto* remove = child<QPushButton>(panel, "aiVerbReplyDelete");
     remove->click();  // No
@@ -578,6 +635,27 @@ void TestVerbReplyKept::deleteTheReply() {
     QVERIFY(!panel.hasKeptReply() && !QFileInfo::exists(file) && remove->isHidden());
     QCOMPARE(cli::readAll(record), calls);
     QCOMPARE(dumpOf(*s.svc), before);
+
+    // MG-4260, Claude API: there is no file to remove, so the question says that the reply is lost.
+    Api api(tmp.filePath("api"), {answer(reply)});
+    Person apiPerson;
+    AiVerbPanel apiPanel(*s.svc, "main");
+    apiPerson.answers(apiPanel);
+    apiPanel.setTransport(api.transport);
+    apiPanel.show();
+    QVERIFY(prepareSection(apiPanel, *s.svc) && sendAndWait(apiPanel));
+    const QString apiRecord = api.project(*s.svc) + "/calls.jsonl";
+    const QByteArray apiCalls = cli::readAll(apiRecord);
+    QCOMPARE(apiCalls.count('\n'), 2);
+    auto* removeApi = child<QPushButton>(apiPanel, "aiVerbReplyDelete");
+    removeApi->click();  // No
+    QCOMPARE(apiPerson.asked, QStringList{kLost});
+    QCOMPARE(apiPanel.keptReplyText().toStdString(), reply);
+    apiPerson.yes = true;
+    removeApi->click();
+    QVERIFY(!apiPanel.hasKeptReply() && removeApi->isHidden());
+    QCOMPARE(cli::readAll(apiRecord), apiCalls);
+    QCOMPARE(dumpOf(*s.svc), before);
 }
 
 void TestVerbReplyKept::archiveHoldsNoReply() {
@@ -587,10 +665,20 @@ void TestVerbReplyKept::archiveHoldsNoReply() {
     QVERIFY(importSong(*doc.workspaceService()));
     auto& svc = *doc.workspaceService();
     const std::string marker = "MARKER OF A REFUSED REPLY 3939";
-    Api api(tmp.filePath("settings"), {answer(sectionReply(svc, "section_unknown_target.txt") + "\n" + marker + "\n")});
+    const std::string reply = sectionReply(svc, "section_unknown_target.txt") + "\n" + marker + "\n";
     {
+        Api api(tmp.filePath("settings"), {answer(reply)});
         AiVerbPanel panel(svc, "main");
         panel.setTransport(api.transport);
+        QVERIFY(prepareSection(panel, svc) && sendAndWait(panel));
+        QVERIFY(panel.hasKeptReply() && panel.keptReplyFile().isEmpty());
+        QVERIFY(!inAnyFile(api.folder, marker));  // MG-4260: the Claude API route stores no text
+    }
+    {
+        Cli code(tmp, svc, reply);  // Claude Code: its file lies outside the song
+        QVERIFY(code.ok);
+        AiVerbPanel panel(svc, "main");
+        panel.setTransport(code.transport);
         QVERIFY(prepareSection(panel, svc) && sendAndWait(panel));
         QVERIFY(panel.hasKeptReply());
         QVERIFY(cli::readAll(panel.keptReplyFile()).contains(marker.c_str()));
@@ -670,15 +758,25 @@ void TestVerbReplyKept::briefReplyIsNamed() {
         const QString f = it.next();
         if (f.contains("/replies/")) files << f;
     }
-    QCOMPARE(files.size(), 1);
-    QCOMPARE(cli::readAll(files[0]).toStdString(), kProse);
     const QString text = panel->statusText();
-    QVERIFY2(text.startsWith("The AI brief was not used (brief.") && text.endsWith(lastWords(files[0])), qPrintable(text));
-    QVERIFY(!button->isHidden() && button->isEnabled() && (button->focusPolicy() & Qt::TabFocus));
-    QCOMPARE(button->accessibleName(), QStringLiteral("Open the folder of the saved reply"));
-    QVERIFY(opened.isEmpty());  // only the person opens it
-    QTest::keyClick(button, Qt::Key_Space);
-    QCOMPARE(opened, QStringList{QFileInfo(files[0]).absolutePath()});
+    auto* box = panel->findChild<AiAnswerBox*>("proofEAnswerBox1");
+    if (claudeCode) {
+        QCOMPARE(files.size(), 1);
+        QCOMPARE(cli::readAll(files[0]).toStdString(), kProse);
+        QVERIFY2(text.startsWith("The AI brief was not used (brief.") && text.endsWith(lastWords(files[0])), qPrintable(text));
+        QVERIFY(!button->isHidden() && button->isEnabled() && (button->focusPolicy() & Qt::TabFocus));
+        QCOMPARE(button->accessibleName(), QStringLiteral("Open the folder of the saved reply"));
+        QVERIFY(opened.isEmpty());  // only the person opens it
+        QTest::keyClick(button, Qt::Key_Space);
+        QCOMPARE(opened, QStringList{QFileInfo(files[0]).absolutePath()});
+        QVERIFY(!box);
+    } else {  // MG-4260: no file; the reply is offered in the window, and there is no folder to open
+        QVERIFY2(files.isEmpty() && !inAnyFile(api->folder, kProse), qPrintable(files.join(' ')));
+        QVERIFY2(text.startsWith("The AI brief was not used (brief.") && text.endsWith(' ' + kOnlyHere), qPrintable(text));
+        QVERIFY(button->isHidden());
+        QVERIFY(box);
+        QCOMPARE(box->shownText().toStdString(), kProse);
+    }
 
     // One request, the song as it was, and no path in the record of the run.
     QCOMPARE(panel->run()->sends, 1);
@@ -692,14 +790,13 @@ void TestVerbReplyKept::unsavedBriefReply() {
     QTemporaryDir tmp;
     Song s;
     Api api(tmp.path(), {answer(kProse)});
-    QVERIFY(api.blockReplies(*s.svc));
     ProofEPanel panel(*s.svc);
     panel.setTransport(api.transport);
     panel.setSentence(kBand);
     QVERIFY(panel.prepareAiBrief());
     QVERIFY(!panel.confirmSend());
     const QString text = panel.statusText();
-    QVERIFY2(text.startsWith("The AI brief was not used (") && text.endsWith(" The reply could not be saved."), qPrintable(text));
+    QVERIFY2(text.startsWith("The AI brief was not used (") && text.endsWith(' ' + kOnlyHere), qPrintable(text));
     QVERIFY2(!text.contains("replies") && !text.contains(shown(tmp.path())), qPrintable(text));
     QVERIFY(panel.replyFolderButton()->isHidden());
 }
@@ -764,7 +861,7 @@ void TestVerbReplyKept::unusedBriefReplyIsOffered() {
     auto* box = brief->findChild<AiAnswerBox*>("proofEAnswerBox1");
     QVERIFY2(box, qPrintable(brief->statusText()));
     QCOMPARE(box->shownText().toStdString(), kProse);
-    QVERIFY2(brief->statusText().endsWith("This answer is only in this window. Save it as a file to keep it."), qPrintable(brief->statusText()));
+    QVERIFY2(brief->statusText().endsWith(kOnlyHere), qPrintable(brief->statusText()));
     int asked = 0;
     auto choice = AiAnswerBox::Choice::GoBack;
     box->setDropRunner([&] {

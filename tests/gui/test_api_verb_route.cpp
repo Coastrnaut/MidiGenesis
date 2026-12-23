@@ -19,7 +19,6 @@
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
 #include "midigenesis/ai/api_verb_route.h"
-#include "midigenesis/ai/privacy.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -101,6 +100,29 @@ private:
     bool works_;
 };
 
+// The exchange is kept as the studio's chain keeps it: one row and, with transcripts on, one encrypted transcript.
+class Recording : public ai::ModelProvider {
+public:
+    Recording(std::shared_ptr<ai::ModelProvider> inner, ws::WorkspaceStore& store, bool works)
+        : inner_(std::move(inner)), port_(store), audit_(*inner_, port_, ws::AuditBinding{"test", "ai_verb", "claude"}) {
+        audit_.setRecordedHook([&store, works](std::int64_t seq, const ai::StructuredRequest& req, const ai::StructuredResponse& r) {
+            TestCipher cipher(works);
+            const std::string asked = req.turns.empty() ? std::string() : req.turns.front().text;
+            (void)ws::keepExchangeTranscript(store, seq, {asked, r.text}, cipher);
+        });
+    }
+    std::string name() const override { return audit_.name(); }
+    bool isMock() const override { return audit_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return audit_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override { return audit_.send(r); }
+    void cancel() override { audit_.cancel(); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> inner_;
+    ws::DirectAuditPort port_;
+    ws::PersistentAuditProvider audit_;
+};
+
 bool textInFiles(const QString& folder, const QByteArray& part) {
     QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
     while (it.hasNext()) {
@@ -172,7 +194,6 @@ private slots:
         QTemporaryDir dir;
         Song s;
         AiVerbPanel panel(*s.svc, "main");
-        panel.setCipherFactory([] { return std::make_unique<TestCipher>(true); });
         int asked = 0;
         panel.answerBox()->setDropRunner([&] {
             ++asked;
@@ -182,7 +203,7 @@ private slots:
         QVERIFY(ask(panel, p, dir.path()));
         QVERIFY(panel.answerBox()->textOpen());
         QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(fixture("replies/create_unreadable.txt")));
-        QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. Save it as a file to keep it."));
+        QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it."));
         QVERIFY(textInFiles(dir.path(), "api-call-"));  // the call record is there, without the text
         QVERIFY(!textInFiles(dir.path(), "SECTION"));
         QVERIFY(ws::TranscriptVault(s.store).list().value().empty());
@@ -192,7 +213,8 @@ private slots:
         QCOMPARE(p->calls(), 1);
     }
 
-    // MG-4260 FR-011: the song's own encrypted store, when the person switched it on; a failed encryption stores no text.
+    // MG-4260 FR-011: the provider keeps the exchange as the studio's chain does (MG-4207); the panel says what became of the
+    // encrypted copy. A failed encryption stores no text. Planted fault: the panel writes a copy of its own (two rows).
     void transcriptsOnKeepEncryptedCopy() {
         for (const bool works : {true, false}) {
             QTemporaryDir dir;
@@ -200,14 +222,14 @@ private slots:
             ws::TranscriptVault vault(s.store);
             QVERIFY(vault.configure(true, 30).ok());
             AiVerbPanel panel(*s.svc, "main");
-            panel.setCipherFactory([works] { return std::make_unique<TestCipher>(works); });
             int asked = 0;
             panel.answerBox()->setDropRunner([&] {
                 ++asked;
                 return AiAnswerBox::Choice::GoBack;
             });
             const std::string text = fixture("replies/create_unreadable.txt");
-            QVERIFY(ask(panel, paid(answered(text)), dir.path()));
+            QVERIFY(ask(panel, std::make_shared<Recording>(paid(answered(text)), s.store, works), dir.path()));
+            QCOMPARE(ws::ProviderAuditLog(s.store).entries(10).value().size(), std::size_t{1});
             const QString where = panel.answerBox()->whereText();
             QVERIFY2(where.contains("only in this window"), qPrintable(where));
             const auto kept = vault.list().value();
@@ -218,9 +240,9 @@ private slots:
                 const auto opened = vault.open(kept.front().seq, cipher);
                 QVERIFY(opened.ok());
                 QCOMPARE(opened.value().response, text);
-                QCOMPARE(opened.value().request, ai::redactText(panel.outboundText().toStdString(), ai::PrivacyPolicy{}));
+                QVERIFY(opened.value().request.find("industrial metal") != std::string::npos);
             } else {
-                QVERIFY2(where.contains("No encrypted copy was kept (ws.transcript.encrypt)"), qPrintable(where));
+                QVERIFY2(where.contains("No encrypted copy was kept."), qPrintable(where));
                 QVERIFY(kept.empty());
             }
             QVERIFY(!textInFiles(dir.path(), "SECTION"));

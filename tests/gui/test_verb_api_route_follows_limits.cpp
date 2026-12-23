@@ -19,14 +19,18 @@
 #include <mutex>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "ai_connection.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "panels.h"
 #include "provider_studio.h"
+#include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -35,6 +39,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/studioprefs.h"
+#include "midigenesis/qt/transcript_cipher.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -223,6 +228,50 @@ struct Studio {
     }
 };
 
+// MG-4260 FR-020: what one song's record holds.
+struct Kept {
+    int rows = 0, transcripts = 0;
+};
+Kept keptIn(ws::WorkspaceStore& store) {
+    const auto rows = ws::ProviderAuditLog(store).entries(100);
+    const auto transcripts = ws::TranscriptVault(store).list();
+    return {rows.ok() ? int(rows.value().size()) : -1, transcripts.ok() ? int(transcripts.value().size()) : -1};
+}
+class PlainCipher : public ws::TranscriptCipher {  // NOT encryption: lets the planted writer work on every platform
+public:
+    std::string scheme() const override { return "test-only-v1"; }
+    Result<std::string> protect(std::string_view t) override { return std::string(t.rbegin(), t.rend()); }
+    Result<std::string> unprotect(std::string_view t) override { return std::string(t.rbegin(), t.rend()); }
+};
+// The planted fault: a second writer beside the chain, as the panel itself was before MG-4207 came.
+class SecondWriter : public VerbTransport {
+public:
+    SecondWriter(std::shared_ptr<VerbTransport> inner, StudioDocument::WorkerStoreFactory open) : inner_(std::move(inner)), open_(std::move(open)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    void cancel() override { inner_->cancel(); }
+    void recordOutcome(const ai::verbs::VerbOutcome& o) override { inner_->recordOutcome(o); }
+    void setProject(const std::string& id, const QString& dir) override { inner_->setProject(id, dir); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        VerbSendResult r = inner_->send(request);
+        auto store = open_();
+        if (!store.ok()) return r;
+        ws::ProviderAuditLog log(*store.value());
+        const auto rows = log.entries(100);
+        if (!rows.ok() || rows.value().empty()) return r;
+        ws::ProviderAuditRecord again = rows.value().front();
+        again.seq = 0;
+        PlainCipher cipher;
+        const auto seq = log.append(again);
+        if (seq.ok()) (void)ws::keepExchangeTranscript(*store.value(), seq.value(), {request.text, r.reply}, cipher);
+        return r;
+    }
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+    StudioDocument::WorkerStoreFactory open_;
+};
+
 }  // namespace
 
 class TestVerbApiRouteFollowsLimits : public QObject {
@@ -237,6 +286,7 @@ private slots:
     void windowStudioCapOrPriceRetiresPreview();
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
+    void oneAnswerGivesOneRowAndOneTranscript();  // MG-4260 FR-020
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -438,6 +488,49 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
     QVERIFY(next && next != old);
     QVERIFY(next->preview(kText).ok());
     QCOMPARE(adapter->calls(), 0);
+}
+
+// MG-4260 FR-020: one answer of the AI panel over the Claude API gives one row and one transcript in the open song, in a studio
+// window with the real chain (its adapter is a MOCK). With transcripts off: one row, no transcript. Planted fault: a second
+// writer beside the chain; the same count finds it.
+void TestVerbApiRouteFollowsLimits::oneAnswerGivesOneRowAndOneTranscript() {
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    const bool encrypts = cipher && cipher->scheme() != "unavailable";
+    Studio st;
+    QVERIFY(st.open());
+    ws::WorkspaceService* song = st.w->document()->workspaceService();
+    const auto open = st.w->document()->workerStoreFactory();
+    QVERIFY(song && open);
+    QVERIFY2(st.conn->buildVerbApiRoute().isEmpty(), qPrintable(st.conn->verbApiUnavailable()));
+    const auto transport = currentVerbTransport();
+    QVERIFY(transport);
+
+    AiVerbPanel panel(*song, "main");
+    panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    panel.setVerb(ai::verbs::Verb::Create);
+    panel.setSentence("a funk song at 100 BPM");
+    const auto sendOnce = [&](std::shared_ptr<VerbTransport> t) {  // what one send added to the song's record
+        const Kept before = keptIn(song->store());
+        const int calls = st.adapter->calls();
+        panel.setTransport(std::move(t));
+        if (!panel.prepare() || !panel.confirmSend() || !QTest::qWaitFor([&] { return !panel.busy(); }, 20000)) return Kept{-1, -1};
+        if (st.adapter->calls() != calls + 1) return Kept{-2, -2};
+        const Kept after = keptIn(song->store());
+        return Kept{after.rows - before.rows, after.transcripts - before.transcripts};
+    };
+    const Kept off = sendOnce(transport);
+    QVERIFY2(off.rows == 1 && off.transcripts == 0, qPrintable(QStringLiteral("%1 rows, %2 transcripts: %3").arg(off.rows).arg(off.transcripts).arg(panel.statusText())));
+    QVERIFY(!panel.answerBox()->whereText().contains("encrypted"));
+
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    const Kept on = sendOnce(transport);
+    QVERIFY2(on.rows == 1 && on.transcripts == (encrypts ? 1 : 0), qPrintable(QStringLiteral("%1 rows, %2 transcripts").arg(on.rows).arg(on.transcripts)));
+    QVERIFY2(panel.answerBox()->whereText().contains(encrypts ? "An encrypted copy is in this song's transcripts." : "No encrypted copy was kept."),
+             qPrintable(panel.answerBox()->whereText()));
+
+    const Kept twice = sendOnce(std::make_shared<SecondWriter>(transport, open));
+    QCOMPARE(twice.rows, 2);
+    QCOMPARE(twice.transcripts, encrypts ? 2 : 1);
 }
 
 // MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider

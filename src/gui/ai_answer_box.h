@@ -44,6 +44,7 @@ public:
     bool textOpen() const;
     QString shownText() const;
     QString whereText() const;
+    QString privateText() const;  // whether it holds private parts; shown above Save, and in the question
     QString routeFile() const { return answer_ ? answer_->routeFile : QString(); }
 
     void setMusic(bool on);
@@ -76,7 +77,7 @@ private:
     DropRunner dropRunner_;
     QuestionRunner questionRunner_;
     SavePathRunner savePathRunner_;
-    QLabel* where_ = nullptr;
+    QLabel *where_ = nullptr, *private_ = nullptr;
     QPlainTextEdit* text_ = nullptr;
     QPushButton *save_ = nullptr, *show_ = nullptr, *copy_ = nullptr, *delete_ = nullptr;
 };

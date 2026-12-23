@@ -15,6 +15,8 @@
 #include <QStandardPaths>
 #include <QVBoxLayout>
 
+#include "midigenesis/ai/privacy.h"
+
 namespace mg::gui {
 
 namespace {
@@ -23,6 +25,18 @@ QString suggestedName(const std::string& callId) {
     for (const QChar c : QString::fromStdString(callId))
         id += (c.unicode() < 128 && (c.isLetterOrNumber() || c == QLatin1Char('-'))) ? c : QLatin1Char('_');
     return id.isEmpty() ? QStringLiteral("ai-answer.txt") : QStringLiteral("ai-answer-%1.txt").arg(id);
+}
+
+// What the saved file will show to others. The answer itself is never changed.
+QString privateParts(const std::string& text) {
+    ai::RedactionReport found;
+    (void)ai::redactText(text, ai::PrivacyPolicy{}, &found);
+    QStringList parts;
+    if (found.emails > 0) parts << AiAnswerBox::tr("e-mail addresses: %1").arg(found.emails);
+    if (found.paths > 0) parts << AiAnswerBox::tr("file paths: %1").arg(found.paths);
+    if (found.secrets > 0) parts << AiAnswerBox::tr("keys or passwords: %1").arg(found.secrets);
+    if (parts.isEmpty()) return AiAnswerBox::tr("No e-mail address, file path or key was found in this answer.");
+    return AiAnswerBox::tr("This answer holds private parts (%1). A file that you save will hold them too.").arg(parts.join(QStringLiteral(", ")));
 }
 }  // namespace
 
@@ -56,6 +70,13 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
     text_->setReadOnly(true);
     text_->setTabChangesFocus(true);
     root->addWidget(text_);
+    private_ = new QLabel(this);
+    private_->setObjectName("aiAnswerPrivate");
+    private_->setAccessibleDescription(tr("Whether the AI's answer holds private parts"));
+    private_->setTextFormat(Qt::PlainText);
+    private_->setWordWrap(true);
+    private_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    root->addWidget(private_);
     save_ = new QPushButton(tr("Sav&e the answer as a file..."), this);
     save_->setObjectName("aiAnswerSave");
     save_->setAccessibleName(tr("Save the AI's answer as a file"));
@@ -78,6 +99,7 @@ void AiAnswerBox::setAnswer(Answer answer) {
     clear();
     answer_ = std::move(answer);
     text_->setPlainText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
+    private_->setText(privateParts(answer_->text));
     updateWhere();
     updateControls();
     setVisible(true);
@@ -90,6 +112,7 @@ void AiAnswerBox::clear() {
     saveError_.clear();
     copyNote_.clear();
     where_->clear();
+    private_->clear();
     text_->clear();
     text_->setVisible(false);
     updateControls();
@@ -123,6 +146,7 @@ void AiAnswerBox::updateControls() {
 bool AiAnswerBox::textOpen() const { return answer_ && !text_->isHidden(); }
 QString AiAnswerBox::shownText() const { return textOpen() ? text_->toPlainText() : QString(); }
 QString AiAnswerBox::whereText() const { return where_->text(); }
+QString AiAnswerBox::privateText() const { return private_->text(); }
 
 void AiAnswerBox::setMusic(bool on) {
     if (answer_) answer_->music = on;
@@ -141,7 +165,7 @@ void AiAnswerBox::updateWhere() {
         t << (unused_ ? tr("The full reply is saved in %1. You can show or copy it below.") : tr("The full reply is saved in %1.")).arg(file);
     }
     if (!savedFile_.isEmpty()) t << tr("You saved the answer in %1.").arg(QDir::toNativeSeparators(savedFile_));
-    if (t.isEmpty()) t << tr("This answer is only in this window. Save it as a file to keep it.");
+    if (t.isEmpty()) t << tr("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
     if (!copyNote_.isEmpty()) t << copyNote_;
     if (!saveError_.isEmpty()) t << tr("The answer was not saved: %1. It is still here.").arg(saveError_);
     where_->setText(t.join('\n'));
@@ -168,6 +192,7 @@ AiAnswerBox::Choice AiAnswerBox::ask() {
     if (questionRunner_) return questionRunner_(question) ? Choice::Discard : Choice::GoBack;
     QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"), question, QMessageBox::NoButton, this);
     box.setObjectName("aiAnswerDropBox");
+    box.setInformativeText(private_->text());  // before "Save as a file"
     QPushButton* save = box.addButton(tr("Save as a file..."), QMessageBox::AcceptRole);
     QPushButton* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
     QPushButton* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);

@@ -23,6 +23,7 @@
 #include <thread>
 #include <sstream>
 
+#include "ai_answer_box.h"
 #include "brief_editor.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/workspace/chart_project.h"
@@ -126,7 +127,7 @@ private:
 };
 using Answers = std::vector<SavingTransport::Answer>;
 QString savedIn(const QString& file) { return QStringLiteral("The reply is saved in %1.").arg(QDir::toNativeSeparators(file)); }
-const QString kUnsaved = QStringLiteral("The reply could not be saved.");
+const QString kUnsaved = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");  // MG-4260: the text came, no file holds it
 
 struct Song {
     ws::MemoryWorkspaceStore store;
@@ -466,6 +467,7 @@ private slots:
             QVERIFY(!panel.confirmSend());
             QCOMPARE(panel.statusText().contains("folder-number-5"), saved);
             panel.replyFolderButton()->hide();  // the text is what is measured
+            for (auto* box : panel.findChildren<AiAnswerBox*>()) box->hide();  // MG-4260: it is there only when no file is
             width[saved] = panel.minimumSizeHint().width();
         }
         QVERIFY2(width[1] <= width[0], qPrintable(QStringLiteral("%1 > %2").arg(width[1]).arg(width[0])));

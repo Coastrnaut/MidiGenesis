@@ -285,9 +285,15 @@ void busyCase() {
     EXPECT(outer.ok && inner.failureCode == "route.api.busy" && !inner.providerCalled && p->seen.size() == 1);
 }
 
-// MG-3939: the text of the reply is on disk, whatever becomes of it.
-void replyFileCase() {
-    const fs::path d = freshDir("reply_file");
+// MG-4260 FR-010 (before: MG-3939 saved each reply): the whole text is in the answer, and nothing of it is on disk.
+// Planted fault: the route writes the reply to a file.
+bool onDisk(const fs::path& folder, const std::string& part) {
+    for (const auto& e : fs::recursive_directory_iterator(folder))
+        if (e.is_regular_file() && readAll(e.path()).find(part) != std::string::npos) return true;
+    return false;
+}
+void replyIsNotStoredCase() {
+    const fs::path d = freshDir("reply_not_stored");
     auto p = std::make_shared<ScriptProvider>();
     StructuredResponse broken = failReply(FailureKind::ServerError, "http.500", 500);
     broken.text = "half a chart";
@@ -295,30 +301,24 @@ void replyFileCase() {
     p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2")};
     auto r = make(p, options(d));
     const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
-    EXPECT(!r->send(kProject, kText).ok && !fs::exists(replies));  // refused before the send (no consent): nothing to save
+    EXPECT(!r->send(kProject, kText).ok && p->seen.empty());  // refused before the send (no consent)
     EXPECT(r->grantConsent(kProject).ok());
 
     SendOutcome a = r->send(kProject, kText);
-    EXPECT(a.ok && a.replyFileComplete && fs::path(a.replyFile) == replies / (a.callRecordId + ".txt"));
-    EXPECT(readAll(a.replyFile) == "CHART v1\nEND");
+    EXPECT(a.ok && a.reply == "CHART v1\nEND");
 
-    SendOutcome b = r->send(kProject, kText);  // redacted on disk, whole in the answer, and said to be different
-    EXPECT(b.ok && b.reply == privateText && !b.replyFileComplete && !b.replyFile.empty());
-    const std::string kept = readAll(b.replyFile);
-    EXPECT(kept.find("CHART v1") == 0 && kept.find("[email]") != std::string::npos && kept.find("[secret]") != std::string::npos);
-    EXPECT(kept.find("someone") == std::string::npos && kept.find("sk-ant") == std::string::npos);
+    SendOutcome b = r->send(kProject, kText);  // whole in the answer
+    EXPECT(b.ok && b.reply == privateText && !onDisk(d, "someone") && !onDisk(d, "sk-ant"));
 
     SendOutcome c = r->send(kProject, kText);  // a failed call that brought text
-    EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart" && c.replyFileComplete && readAll(c.replyFile) == "half a chart");
+    EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart");
 
-    SendOutcome e = r->send(kProject, kText);  // no text, no file
-    EXPECT(e.reply.empty() && e.replyFile.empty() && !e.replyFileComplete);
+    SendOutcome e = r->send(kProject, kText);  // no text
+    EXPECT(e.reply.empty());
 
-    std::error_code ec;
-    fs::remove_all(replies, ec);
-    std::ofstream(replies, std::ios::binary) << "a file where the folder would be";
     SendOutcome f = r->send(kProject, kText);
-    EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.replyFile.empty() && !f.replyFileComplete && f.costMicros.has_value());
+    EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.costMicros.has_value());
+    EXPECT(onDisk(d, f.callRecordId) && !onDisk(d, "CHART v") && !onDisk(d, "half a chart") && !fs::exists(replies));  // the call records only
     EXPECT(p->seen.size() == 5 && openCalls(d).empty());
 }
 
@@ -382,7 +382,7 @@ MG_TEST_MAIN_ARGS(api_verb_route_check, int argc, char** argv) {
         spendCase();
         uncertainCases();
         busyCase();
-        replyFileCase();
+        replyIsNotStoredCase();
         retireCase();
         poolCase();
     } else {
