@@ -107,7 +107,8 @@ the original was removed, shows no consent (AC-2).
 - **FR-003**: When a consent for the same song exists but does not cover it, the check MUST give a reason: "moved"
   when the database file is the same and the path differs, else "copy" (a copy, a restored backup or an unpacked
   archive).
-- **FR-004**: `studio consent show` MUST report recorded false for that scope with a `note` naming the reason, and a
+- **FR-004**: `studio consent show` MUST report recorded false for that scope with a `note` (`moved` or `copy`, with
+  the sentence of the Clarifications), and a
   provider call MUST be refused with `studio.consent.required` (exit 8) whose message names the reason; nothing is sent
   or reserved.
 - **FR-005**: Recording consent again in a copy MUST add a consent for the copy's place and MUST NOT remove or change
@@ -148,6 +149,12 @@ the original was removed, shows no consent (AC-2).
   a moved song keep it silently.
 - Q: What happens to old consents? → A: They stay valid and are tied to the place where they are next used by a
   command that may write (AC-5), with the limitation for copies made before this change.
+- Q: What exactly does the person see as the reason? → A: `studio consent show` gives `note` = `moved` ("this song
+  was moved since the consent was given; consent again here") or `copy` ("this song is a copy, a restored backup or an
+  unpacked archive of the song you consented for; consent again here"); the refusal message of a provider call carries
+  the same sentence. No note when no consent for this song exists at all.
+- Q: Which commands "may write" and so tie an old consent to a place? → A: any studio command on a project opened for
+  writing without `--dry-run` (the same rule that already decides when an old version 1 consent row is imported).
 
 ## Assumptions
 
