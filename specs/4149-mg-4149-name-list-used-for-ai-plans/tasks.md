@@ -62,3 +62,7 @@ T001 to T004 come first. US1 comes next. US2 and US3 use the reading place of US
 **In parallel**: T005, T006, T007 and T008 are in four different files.
 
 **First useful state**: Phases 1 to 3 (a listed name is refused). US3 belongs to the same delivery, because an unreadable list would otherwise give false safety.
+
+## Phase 8: Convergence
+
+- [ ] T023 Search the window's own folder (song, journal, records of the calls) for the other names of the list in tests/gui/test_refused_plan_view.cpp, with a control that finds the refused name, per SC-003 (partial)

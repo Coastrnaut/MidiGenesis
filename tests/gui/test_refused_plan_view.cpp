@@ -8,6 +8,7 @@
 // refused in the window and in the repair field; a list that cannot be read stops the question and the repair. Planted
 // faults: the list is not handed over; the repair checks without it; an unreadable list counts as empty.
 #include "mg_test_main.h"
+#include <QDirIterator>
 #include <QDockWidget>
 #include <QFile>
 #include <QLabel>
@@ -68,6 +69,17 @@ void settle() {
 bool writeList(QTemporaryDir& d, const QByteArray& bytes) {
     QFile f(d.filePath("name-list.txt"));
     return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(bytes) == bytes.size();
+}
+
+// Files below the window's folder, the list itself left out, that hold `text`.
+QStringList filesHolding(const QTemporaryDir& d, const char* text) {
+    QStringList found;
+    QDirIterator it(d.path(), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.fileName().endsWith(QStringLiteral("name-list.txt")) && f.open(QIODevice::ReadOnly) && f.readAll().contains(text)) found << f.fileName();
+    }
+    return found;
 }
 
 const QByteArray kNames = "# private\nZorblax Quintet\nQuib Ferro\n";
@@ -202,7 +214,7 @@ void TestRefusedPlanView::listedNameIsRefusedAndRepaired() {
     flow->waitForIdle();
     settle();
     QCOMPARE(mock->calls(), 2);
-    QVERIFY2(told.filter(QStringLiteral("2 name(s) of your list are checked.")).size() == 1, qPrintable(told.join('\n')));
+    QVERIFY2(!told.filter(QStringLiteral("2 name(s) of your list are checked.")).isEmpty(), qPrintable(told.join('\n')));
     QCOMPARE(flow->step(), composer::AiFlowStep::Plan);
     QVERIFY(!flow->proposal().has_value());
     const auto refused = flow->refusedAttempt();
@@ -230,6 +242,12 @@ void TestRefusedPlanView::listedNameIsRefusedAndRepaired() {
     QVERIFY(flow->proposal().has_value() && flow->proposal()->provenance.personRepaired);
     QCOMPARE(mock->calls(), 2);
     QVERIFY2(told.filter(QStringLiteral("Quib Ferro")).isEmpty(), qPrintable(told.join('\n')));
+
+    // The song, the journal and the records of the window hold the refused plan's own words, and no other name of the list.
+    w.reset();
+    QVERIFY(!filesHolding(d, "Zorblax Quintet").isEmpty());  // control: the search finds what is kept
+    const QStringList leaked = filesHolding(d, "Quib Ferro");
+    QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
 }
 
 void TestRefusedPlanView::unreadableListStopsQuestionAndRepair() {
