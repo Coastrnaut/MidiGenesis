@@ -55,7 +55,7 @@ US1 first (the fault the person hears), then US2, then polish. One commit per st
 
 ## Phase 6: Convergence
 
-- [ ] T014 Add a stand-in variant without the two pressure calls (MG_FAKE_NO_PRESSURE in tests/tools/fake_fluidsynth.cpp, target fake_fluidsynth_no_pressure in tests/fluidsynth/CMakeLists.txt) and check in tests/qt/test_fluidsynth_loader.cpp loadRefusals and everyFallbackCauseHasItsOwnReason that the Studio's loader refuses it with fluidsynth.entry_points_missing naming both calls, and that the announced fallback has that code, per FR-003 / US1/AC4 (partial)
+- [X] T014 Add a stand-in variant without the two pressure calls (MG_FAKE_NO_PRESSURE in tests/tools/fake_fluidsynth.cpp, target fake_fluidsynth_no_pressure in tests/fluidsynth/CMakeLists.txt) and check in tests/qt/test_fluidsynth_loader.cpp loadRefusals and everyFallbackCauseHasItsOwnReason that the Studio's loader refuses it with fluidsynth.entry_points_missing naming both calls, and that the announced fallback has that code, per FR-003 / US1/AC4 (partial); also `studio listen packet` with that library (tests/cli/studio/listen/listen_cli.cmake, input FAKE_NO_PRESSURE from listen.cmake)
 
 ### Converge table (written only; the tests run on the second shared build, T013)
 
@@ -63,7 +63,7 @@ US1 first (the fault the person hears), then US2, then polish. One commit per st
 |------|-------|----------------------|
 | FR-001 channel pressure sent | src/export/fluidsynth.cpp:389, :430; channel `channels[i]` :384 | core.fluidsynth_standalone fluidsynth_check.cpp:112, :114-116 (PF-1 :121); qt.fluidsynth.pressure_is_heard test_fluidsynth_loader.cpp:398-399 (PF-1 :402) |
 | FR-002 key pressure sent | src/export/fluidsynth.cpp:390, :431 | fluidsynth_check.cpp:113 (PF-1 :121); test_fluidsynth_loader.cpp:398-399 (key), :404 (other key) |
-| FR-003 library without the calls refused by name | include/midigenesis/export/fluidsynth.h:36-37; src/export/fluidsynth.cpp:29-30, :58-59, :68; loader message src/qt/fluidsynth_loader.cpp:90-94; listen packet src/cli_ws/studio_host.cpp:608-611 | fluidsynth_check.cpp:133-143 (PF-2 :142); on the loader: T014 |
+| FR-003 library without the calls refused by name | include/midigenesis/export/fluidsynth.h:36-37; src/export/fluidsynth.cpp:29-30, :58-59, :68; loader message src/qt/fluidsynth_loader.cpp:90-94; listen packet src/cli_ws/studio_host.cpp:608-611 | fluidsynth_check.cpp:133-143 (PF-2 :142); Studio loader test_fluidsynth_loader.cpp loadRefusals (noPressure) and everyFallbackCauseHasItsOwnReason (NO_PRESSURE case); listen packet listen_cli.cmake (fs_nopressure.json) |
 | FR-004 no change without pressure | pressure only adds kinds 5/6 (fluidsynth.cpp:389-390); shared-channel rule changes only when two tracks set different pressure (:177, :190) | fluidsynth_check.cpp:128 (same other calls), :131 (deterministic); test_fluidsynth_loader.cpp:400 (bar 1 as before) |
 | FR-005 analyze tested | src/cli/main.cpp:1052-1053 (unchanged) | cli.analyze_expression tests/cli/analyze_expression.cmake:55-75 (counts), :99 (plain song) |
 | FR-006 planted faults | PF-1 withoutPressure fluidsynth_check.cpp; PF-2 plantedMissing; PF-3 analyze_expression.cmake:89 | as above |

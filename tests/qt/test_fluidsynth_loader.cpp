@@ -164,6 +164,14 @@ private slots:
         QVERIFY(QString::fromStdString(inc.error().message).contains("fluid_synth_write_float"));
         QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH_INCOMPLETE));  // released after the refusal
         QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_OLD).error().code), QString("fluidsynth.version_unsupported"));
+        // MG-4125 FR-003: a library without the pressure calls is refused, naming both (the planted optional table, PF-2,
+        // would have loaded it and played the song's pressure as silence).
+        auto noPressure = FluidSynthLibrary::load(MG_FAKE_FLUIDSYNTH_NO_PRESSURE);
+        QVERIFY(!noPressure.ok());
+        QCOMPARE(QString::fromStdString(noPressure.error().code), QString("fluidsynth.entry_points_missing"));
+        QVERIFY(QString::fromStdString(noPressure.error().message).contains("fluid_synth_channel_pressure"));
+        QVERIFY(QString::fromStdString(noPressure.error().message).contains("fluid_synth_key_pressure"));
+        QVERIFY(!moduleLoaded(MG_FAKE_FLUIDSYNTH_NO_PRESSURE));
     }
 
     void settingsPersist() {
@@ -212,6 +220,7 @@ private slots:
             {d.filePath("notalib" + kLib), good, "fluidsynth.load_failed"},
             {MG_FAKE_FLUIDSYNTH_INCOMPLETE, good, "fluidsynth.entry_points_missing"},
             {MG_FAKE_FLUIDSYNTH_OLD, good, "fluidsynth.version_unsupported"},
+            {MG_FAKE_FLUIDSYNTH_NO_PRESSURE, good, "fluidsynth.entry_points_missing"},  // MG-4125: announced, never silent
             {MG_FAKE_FLUIDSYNTH, d.filePath("absent.sf2"), "soundfont.missing"},
             {MG_FAKE_FLUIDSYNTH, d.filePath("bad.sf2"), "soundfont.invalid"},
             {MG_FAKE_FLUIDSYNTH, unapproved, "soundfont.unapproved"},
