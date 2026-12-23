@@ -446,6 +446,16 @@ mg_apply_flags(r6_theory_voice_consistency_check)
 add_test(NAME core.r6_theory_voice_consistency COMMAND mg_core_tests r6_theory_voice_consistency_check
          "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/main/songs" "${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_metrics_baseline.json")
 set_tests_properties(core.r6_theory_voice_consistency PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_consistency_check: OK" TIMEOUT 300)
+# MG-4190: crossed parts and repeated leading tones are counted by the version-1 voice formulas but not reported.
+mg_test_program(mg_core_tests mg4190_findings_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/mg4190_findings_check.cpp)
+target_link_libraries(mg4190_findings_check PRIVATE mg_core)
+mg_apply_flags(mg4190_findings_check)
+foreach(_vf "ac01_crossed_parts;ac01" "ac02_repeated_leading_tone;ac02" "ac03_true_parallels;ac03" "ac04_values_kept;ac04")
+    list(GET _vf 0 _vf_name)
+    list(GET _vf 1 _vf_arg)
+    add_test(NAME backlog.mg_4190.${_vf_name} COMMAND mg_core_tests mg4190_findings_check ${_vf_arg})
+    set_tests_properties(backlog.mg_4190.${_vf_name} PROPERTIES PASS_REGULAR_EXPRESSION "mg4190_findings_check: OK ${_vf_arg}" TIMEOUT 120)
+endforeach()
 # MG-2696: the key of a phrase, ties on the song card, every option combination and what may change an estimate.
 mg_test_program(mg_core_tests key_phrase_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_phrase_check.cpp)
 target_link_libraries(key_phrase_check PRIVATE mg_core)

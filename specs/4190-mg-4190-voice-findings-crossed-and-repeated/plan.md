@@ -43,7 +43,7 @@ Post-design re-check: unchanged, PASS.
 
 | Reader | Change for it |
 |---|---|
-| src/cli/studio/studio_theory.cpp:286 (theory check, `metric.voice.*` rules) | fewer findings on songs with crossings or repeated leading tones; rule outcome follows the findings; JSON and text gain `counted` when non-empty (FR-010) |
+| src/cli/studio/studio_theory.cpp:286 (theory check, `metric.voice.*` rules) | fewer findings on songs with crossings or repeated leading tones; rule outcome follows the findings; JSON and text gain `counted` when non-empty (FR-010); counted places follow the `--rules` selection as findings do |
 | src/workspace/merge_conflicts.cpp:304 (`voiceFindings`, merge's parallel_fifths/parallel_octaves) | no longer lists crossed parts as parallel; no code change |
 | src/analysis/voice_details.cpp:119 (`leadingToneUse`) | counts only reported unresolved leading tones; a repeated leading tone no longer counts in `applies`; no code change |
 | tests/r6/theory/voice/voice_consistency_check.cpp | invariant becomes (findings + counted) / observations == raw; the values in tests/r6/theory/voice/voice_metrics_baseline.json stay unchanged (SC-003 is measured against it) |
