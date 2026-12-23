@@ -168,6 +168,7 @@ struct StatedTempo {
     double quartersPerBeat = 1;  // MG-1408: 1.5 when the text states dotted quarters
     double low = 0, high = 0;    // MG-2550: the range's bounds (Current grammar, range only; else 0)
     double correctedFrom = 0;    // MG-4134 (reading 3): the tempo a correction replaced ("120 bpm, no, 126"); 0 = none
+    std::vector<std::string> unread;  // MG-4134 (reading 3): phrases after words of correction not taken ("no 140 bpm")
 };
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar = PromptTempoGrammar::Current);
 std::string formatBpm(double bpm);  // "92", "92.5"

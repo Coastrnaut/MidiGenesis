@@ -248,6 +248,10 @@ void BriefPanel::updateIssues() {
     if (const auto ref = composer::briefArtistReference(b))
         l << tr("The brief asks to imitate an artist or a work ('%1'); describe genre, mood and form instead.").arg(qs(ref->substr(0, 80)));
     issueCount_ = static_cast<int>(l.size());
+    // MG-4134, MG-4136: what the text says that the plan does not take (a refused part, a corrected or refused tempo, a length
+    // the plan does not follow) is shown here too, as notes: never counted as issues, never blocking Plan song.
+    for (const auto& n : composer::requestNotes(b)) l << tr("Note: %1").arg(qs(n));
+    if (const std::string n = composer::lengthNote(b); !n.empty()) l << tr("Note: %1").arg(qs(n.rfind("note: ", 0) == 0 ? n.substr(6) : n));
     issues_->setText(l.join(QLatin1Char('\n')));
 }
 

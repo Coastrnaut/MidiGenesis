@@ -67,6 +67,23 @@ std::optional<std::pair<double, std::size_t>> readNumberWords(std::string_view t
 
 std::optional<std::pair<double, std::size_t>> readSpokenTempoWords(std::string_view t, std::size_t i) {
     static constexpr std::string_view kOnes[] = {"", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"};
+    // "a hundred", "a hundred and twenty", "a hundred twenty" = one hundred ... (the reader's finding of 22 December: "a hundred
+    // and twenty bpm" was read as 20)
+    if (const auto a = wordAt(t, i, "a"); a && *a < t.size() && t[*a] == ' ') {
+        const std::size_t j = skipSpace(t, *a, false);
+        if (const auto h = wordAt(t, j, "hundred")) {
+            std::size_t end = *h, k = skipSpace(t, end, false);
+            if (k > end) {
+                if (const auto andW = wordAt(t, k, "and")) {
+                    const std::size_t k2 = skipSpace(t, *andW, false);
+                    if (k2 > *andW) k = k2;
+                }
+                if (const auto rest = readNumberWords(t, k); rest && rest->first >= 1 && rest->first <= 99)
+                    return std::make_pair(100.0 + rest->first, rest->second);
+            }
+            return std::make_pair(100.0, end);
+        }
+    }
     for (int h = 1; h <= 9; ++h) {
         const auto e = wordAt(t, i, kOnes[h]);
         if (!e || *e >= t.size() || (t[*e] != ' ' && t[*e] != '-')) continue;
