@@ -44,7 +44,7 @@ Autonomous run (lead's standing rule): each answer is the recommended default, r
   first and writes the stream lines before it only afterwards. That order is always the same, not a matter of load or luck.
   The test is not marked to run alone as a cure.
 - Q: Should the loop record say that a call waited for its stream line? → A: Yes: the loop record gets `calls_held`, the
-  number of tool calls that arrived before the stream had shown them (0 in the usual order). The forced-order test checks
+  number of tool calls that arrived before the stream had shown them (mostly 0 in the usual order; above 0 under load). The forced-order test checks
   that it is above 0, so the test proves the bad order really happened and did not pass by luck.
 - Q: How long does the stand-in wait before it writes the held-back lines? → A: The setting's value, in milliseconds (the
   test uses 3000): it sends the call, waits that long for the answer, and then writes the stream lines before that call;
@@ -128,8 +128,9 @@ before: the same tool calls, the same records.
   compare with the API loop, and check that the record's `calls_held` is above 0; it MUST fail when the hold of FR-001 is
   taken out (one planted fault).
 - **FR-008**: The loop record MUST hold `calls_held`: how many tool calls (or refused tools) were held at least once because
-  they arrived on the bridge before the stream had shown them (0 when none did, and 0 when Claude Code keeps the limit
-  itself).
+  they arrived on the bridge before the stream had shown them (0 when every call arrived after its line, and always 0 when
+  Claude Code keeps the limit itself). In the usual order it is mostly 0, but under load a call can still arrive first and
+  be held, so only the max-turns path promises 0.
 
 ### Key Entities
 

@@ -24,6 +24,7 @@ arrived --(not yet shown)--------> held --(shown later)--> served
 
 ## Loop record (one new field)
 
-- `calls_held`: integer >= 0, the number of bridge calls that were held at least once in this loop. 0 in the usual order and
-  when Claude Code keeps the limit itself (`max_turns_control` `passed`). Every other field is unchanged
+- `calls_held`: integer >= 0, the number of bridge calls that were held at least once in this loop. 0 when every call arrived after its
+  line (mostly so in the usual order, not always under load), and always 0 when Claude Code keeps the limit itself
+  (`max_turns_control` `passed`). Every other field is unchanged
   (specs/1212-mg-1212-cli-tool-loop-runner/contracts/cli-loop-record.md).
