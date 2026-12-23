@@ -19,7 +19,7 @@ version 2 refuses `seed` beside `evolutionSeed`. Today a campaign file of any ve
 ### User Story 1 - A version 1 file says that `seed` has no effect (Priority: P1)
 
 A person runs `midigenesis campaign FILE --dir DIR` with a version 1 file whose job gives `seed` and `evolutionSeed`. The
-run goes as today (same files, same bytes), and both the run's output and `campaign_report.json` say, per job, that `seed`
+run writes the same files with the same bytes as today (the report gains only `notes`), and both the run's output and `campaign_report.json` say, per job, that `seed`
 has no effect and that `evolutionSeed` sets the job's songs.
 
 **Why this priority**: today the field is silent; the person believes the seed counts.
