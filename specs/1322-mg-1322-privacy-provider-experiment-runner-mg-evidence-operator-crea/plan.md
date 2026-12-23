@@ -102,7 +102,7 @@ None.
 - run.cpp: a failed preparation of a rerun cell is written as its second attempt and the cell leaves the rerun list; an
   interrupted line followed by the cell's own finish line no longer makes it eligible (research R9).
 - campaign.cpp: rule C3 counts a start after any finish line but the interrupted record.
-- These changes and tests are written but not yet compiled or run. The results below are those of commit c6098c076c, with one
+- These changes and tests were first built and run on 23 December 2026: see "Results of the second version" at the end. The results below are those of commit c6098c076c, with one
   seed and 6 cells; they do not cover this update. New tests need a new configure.
 
 ## Results
@@ -125,3 +125,19 @@ Slot 2 (feat/r7-g011-privacy), 23 December 2026, Release build of mg_evidence.
   check must catch, and the old route is the run without the option.
 - `mg_repo_check cmake-script-policy`: OK (610 scripts). The interface index check reports no row for
   `mg.kit.campaign_check/1` (its one defect, `mg.model_support/1`, is another feature's), so it was not regenerated.
+
+### Results of the second version (fix/g011-reader-faults, 5c415df0ad)
+
+A scratch worktree, 23 December 2026, Release build of mg_evidence and the helper programs the tests start.
+
+- `backlog.cap_0036.ac01` to `ac03`, `evidence.campaign_seeds`, `evidence.campaign_rerun_prepare` and every `evidence.r8_kit_*` test pass.
+  Of the 76 tests run for this feature and MG-1324, 74 pass. `governance.interface_index` and `governance.r6_test_honesty` fail
+  because the programs they start or look for were not built here; they run in the batch gate.
+- Planted faults, one at a time, each against the 5 tests of this feature (patches: C:/GIT/MidiGenesis-tmp/spec-handover):
+
+| Planted fault | Red tests |
+|---------------|-----------|
+| no-budget-rule | `backlog.cap_0036.ac02_campaign_caps` |
+| only-after-ok | `backlog.cap_0036.ac02_campaign_caps` |
+| prepare-started | `evidence.campaign_rerun_prepare` |
+| seed-mix | `evidence.campaign_seeds` |

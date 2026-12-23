@@ -101,7 +101,44 @@ None.
 
 ## Results
 
-The results below are those of the first version. The changes of 2026-12-23 are written but not compiled or run yet.
+### Second version (fix/g011-reader-faults, 5c415df0ad)
+
+A scratch worktree, 23 December 2026, Release build of mg_evidence and the helper programs the tests start.
+
+- `backlog.cap_0038.ac01_scan_record_before_leaving_private_r` and all 10 `evidence.record_scan_*` tests pass. Of the 76 tests run
+  for this feature and MG-1322, 74 pass. `governance.interface_index` and `governance.r6_test_honesty` fail because the programs they
+  start or look for were not built here; they run in the batch gate. The 11 tests of this feature passed again at 2cf87f1b84,
+  which adds the case of a zip comment of 16,710 bytes.
+- `evidence.record_scan_colours`, `_length_bytes` and `_secrets` were red on the program before the second reading's fix
+  (70f1795ae4); the zip entry comment was red on 2e0ce0fe5d.
+- `evidence.record_scan_unreadable` ran as an ordinary user. Its skip for an administrator was not exercised.
+- SC-005: 1,000 made-up JSON files (2.2 MB, no leak) are scanned in 0.6 to 1.6 s once they have been opened before. Freshly
+  written files took 18.3, 11.3, 9.3 and 8.3 s on a machine at 100% load. A plain read of such files took 14.6, 6.7 and
+  8.2 s, so the time goes to the first opening, not to the scan. A quiet machine was not available.
+- The planted fault zip-comment first passed all 11 tests, because the short comment is also found another way. The long
+  comment was added for it; the row below is the run with that case.
+- Planted faults, one at a time, each against the 11 tests of this feature (patches: C:/GIT/MidiGenesis-tmp/spec-handover):
+
+| Planted fault | Red tests |
+|---------------|-----------|
+| folder-error | `evidence.record_scan_unreadable` |
+| list-bom | `evidence.record_scan_personal_list` |
+| utf16 | `evidence.record_scan_utf16` |
+| after-colon | `evidence.record_scan_paths` |
+| colour | `evidence.record_scan_colours` |
+| compressed-passes | `evidence.record_scan_compressed` |
+| file-url | `evidence.record_scan_paths` |
+| link-silent | `evidence.record_scan_links` |
+| midi-length | `evidence.record_scan_length_bytes` |
+| names-shown | `evidence.record_scan_names` |
+| no-unescape | `evidence.record_scan_paths`, `evidence.record_scan_secrets`, `evidence.record_scan_colours` |
+| underscore | `evidence.record_scan_secrets`, `evidence.record_scan_names` |
+| unknown-passes | `evidence.record_scan_compressed` |
+| wav-field | `evidence.record_scan_length_bytes` |
+| zip-comment | `evidence.record_scan_length_bytes` |
+| zip-record | `evidence.record_scan_length_bytes` |
+
+### First version
 
 Slot 2 (feat/r7-g011-privacy), 23 December 2026, Release build of mg_evidence only.
 

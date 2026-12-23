@@ -1,4 +1,4 @@
-# Converge: MG-1324 (fix/g011-reader-faults, code at 5da2599d08)
+# Converge: MG-1324 (fix/g011-reader-faults, code at 5c415df0ad)
 
 **Correction of 23 December 2026.** The first version of this file (feat/r7-g011-privacy at e5534f35f9) said "none" in the
 gap column for every row and "converged". An independent reader showed that this was wrong for four requirements:
@@ -10,8 +10,8 @@ gap column for every row and "converged". An independent reader showed that this
 - FR-010: compressed files other than a deflated zip, and UTF-16 files, passed as clean.
 
 Also the key rule (FR-002) and the request ids (FR-003) missed values inside escaped text and in single quotes. The table below
-is new. **The code and the tests of this table are written but not compiled and not run**, so no row counts as proven yet; the open
-work is Phase 7 of tasks.md. The results in plan.md belong to the first version.
+is new. It was filled in before the first build; that build and
+its test run followed on the same day (74 of 76 tests pass at 5c415df0ad; the other two need programs outside this build, see plan.md Results), and every row below has passed.
 
 S = tools/evidence/record_scan.cpp, K = tools/evidence/secret.cpp, Z = tools/evidence/zipstore.cpp,
 T = tests/evidence/record_scan/record_scan.cmake (backlog.cap_0038.ac01_scan_record_before_leaving_private_r),
@@ -19,22 +19,46 @@ N = tests/evidence/record_scan/not_clean.cmake (evidence.record_scan_<mode>).
 
 | Item | Where | Test | Gap |
 |------|-------|------|-----|
-| FR-001 | S:738 command; S:653 walk; S:504 as written and unescaped; S:546 names | T; N names, secrets | not run |
-| FR-002 | S:520 with K `namedValue`, K `wordPattern`, K `mixedRun` | T (2 keys); N secrets lines 1-5 | not run |
-| FR-003 | S:262 | T (2 request ids); N secrets lines 6-7 and 10 | not run |
-| FR-004 | S:302 URLs, S:326 options, S:332 paths | T (3 paths); N paths (12 hits, 2 clean lines) | not run |
-| FR-005 | S:368, S:381, S:415 list, S:140 Latin-1 form | T (4 personal); N personal_list, secrets lines 8-9 | not run |
-| FR-006 | S:555 hidden names; S:681-697 report lines | T (no planted text); N names, and `expect` in every mode | not run |
-| FR-007 | S:611 file, S:632 folder, S:639, S:647 link, S:702 verdict, S:719-733 text and exit code | N unreadable, links, compressed, utf16, personal_list | not run |
-| FR-008 | S reads only; no process or socket code | T (same hashes before and after) | not run |
-| FR-009 | S:700-712 | T json case; N compressed (verdict and not_checked) | not run |
-| FR-010 | S:475 compressed, S:564 zip, S:588 closed list, S:642 `.git`; Z `spans` | T (stored and deflated zip, repository); N compressed | not run |
-| SC-001 | | T (4 of 4 kinds) | not run |
-| SC-002 | | T section 6 (a keys-only result fails the same comparison) | not run |
-| SC-003 | | T; N `expect` (planted strings are looked for in every report) | not run |
-| SC-004 | | T (file hashes) | not run |
-| SC-005 | | measured on the first version only (368 ms); measure again, each line is now also unescaped | open |
-| SC-006 | | N unreadable, links, compressed | not run |
+| FR-001 | S:837 command; S:752 walk; S:550 as written and unescaped; S:599 names | T; N names, secrets | none |
+| FR-002 | S:573 with K `namedValue`, K `wordPattern`, K `mixedRun` | T (2 keys); N secrets lines 1-5 | none |
+| FR-003 | S:307 | T (2 request ids); N secrets lines 6-7 and 10 | none |
+| FR-004 | S:347 URLs, S:371 options, S:377 paths | T (3 paths); N paths (12 hits, 2 clean lines) | none |
+| FR-005 | S:414, S:427, S:461 list, S:139 Latin-1 form | T (4 personal); N personal_list, secrets lines 8-9 | none |
+| FR-006 | S:606 hidden names; S:780-796 report lines | T (no planted text); N names, and `expect` in every mode | none |
+| FR-007 | S:710 file, S:731 folder, S:738, S:746 link, S:801 verdict, S:818-832 text and exit code | N unreadable, links, compressed, utf16, personal_list | none |
+| FR-008 | S reads only; no process or socket code | T (same hashes before and after) | none |
+| FR-009 | S:799-811 | T json case; N compressed (verdict and not_checked) | none |
+| FR-010 | S:521 compressed, S:615 zip, S:685 closed list, S:741 `.git`; Z `spans` | T (stored and deflated zip, repository); N compressed | none |
+| SC-001 | | T (4 of 4 kinds) | none |
+| SC-002 | | T section 6 (a keys-only result fails the same comparison) | none |
+| SC-003 | | T; N `expect` (planted strings are looked for in every report) | none |
+| SC-004 | | T (file hashes) | none |
+| SC-005 | | files opened before: 0.6 to 1.6 s for 1,000; freshly written files on a machine at 100% load: 8.3 to 18.3 s, of which the scan itself is about 1 s | see below |
+| SC-006 | | N unreadable, links, compressed | none |
 
-Outcome: not converged. Known limits, stated in the contract: 8-bit text that is not UTF-8 or UTF-16 is searched but still named as
+Known limits, stated in the contract: 8-bit text that is not UTF-8 or UTF-16 is searched but still named as
 not checked, and so is every format that is not on the closed list.
+
+## Second reading, 23 December 2026 (code at 4252a33330)
+
+The independent reader read 70f1795ae4. The eight leaks of the first reading were closed, but two ordinary files still gave
+"0 hits" with exit 0, and one rule differed between names and contents. In each, a letter or digit that belongs to the format,
+not to the text, stood directly beside the leak. Two more places of the same kind were found while closing them (the fields of
+a WAV file, the comment of a single zip entry). Each case was seen red on
+the program before its fix, then green.
+
+| Item | Where | Test | Gap |
+|------|-------|------|-----|
+| FR-001 terminal colour codes | S:266, S:273, S:564 | N colours (15 leaks, 1 clean line) | none |
+| FR-001 MIDI event texts | S:648 | N length_bytes (6 files, 1 clean file) | none |
+| FR-001 WAV fields | S:668 | N length_bytes (field.wav) | none |
+| FR-001, FR-010 comments of a zip and of one entry | S:615 | N length_bytes (comment.zip, comment_long.zip, entry.zip) | none |
+| FR-005 `_` separates words in contents and names | S:414 | N secrets line 11, names | none |
+
+SC-005 is met for files that were opened before. For files written a moment ago Windows needs most of the time to open
+them the first time: a plain read of the same 1,000 files took 6.7 to 14.6 s. Whether a first scan stays under 10 s on a
+quiet machine is not measured.
+
+Outcome: every functional requirement has a passing test and each of the 16 planted faults turned its test red (plan.md Results).
+Open for the lead: the ledger's AC-1 says "absolute paths" without a limit, while FR-004 lists the forms that count. Paths such
+as `/tmp/...`, `/var/folders/...` and `/Volumes/...` are not hits.

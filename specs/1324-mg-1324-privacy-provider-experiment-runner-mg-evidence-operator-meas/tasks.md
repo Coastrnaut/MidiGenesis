@@ -52,17 +52,27 @@ MVP is US1 (AC-1 with the planted fault). US2 closes the "scan passes by seeing 
 
 ## Phase 7: Convergence
 
-The code and tests of T013 to T021 are written (commit 5da2599d08) but were never compiled or run. A box is ticked only after the
-build and the named test have passed. The tests are new, so configure first; targets `mg_evidence mg_kit_hex2bin`.
+The code and tests of T013 to T021 (commit 5da2599d08) were first built and run on 23 December 2026 (74 of 76 tests pass at 5c415df0ad; the other two need programs outside this build, see plan.md Results). A box is
+ticked only after the build and the named test have passed. The tests are new, so configure first; targets `mg_evidence mg_kit_hex2bin`.
 
-- [ ] T013 Name every folder and file that cannot be read, go on with the rest and exit 7 (tools/evidence/record_scan.cpp `Scan::folder`, `Scan::file`); `evidence.record_scan_unreadable` per FR-007 (contradicts)
-- [ ] T014 Read a personal list with a byte order mark or in UTF-16 and refuse one that is no text (`readPersonal`, `readText`); `evidence.record_scan_personal_list` per FR-005, FR-007 (contradicts)
-- [ ] T015 Search UTF-16 files, with and without a byte order mark (`readText`, `fromUtf16`); `evidence.record_scan_utf16` per FR-001, FR-010 (missing)
-- [ ] T016 Name compressed, damaged and unknown files as not checked, also inside a stored zip (`compressed`, `Scan::zip`, `Scan::entry`; tools/evidence/zipstore.cpp `spans`); `evidence.record_scan_compressed` per FR-010 (contradicts)
-- [ ] T017 Find `file://` URLs and paths after a colon or an option, without hits on web URLs and relative paths (`findUrls`, `afterOption`, `absolutePath`); `evidence.record_scan_paths` per FR-004 (partial)
-- [ ] T018 Find keys, request ids and personal strings in escaped text and single quotes (`unescapeOnce`, `requestId`, tools/evidence/secret.cpp `namedValue`); `evidence.record_scan_secrets` per FR-002, FR-003 (partial)
-- [ ] T019 Check file and folder names and hide a name that holds a leak (`Scan::shownName`); `evidence.record_scan_names` per FR-006 (contradicts)
-- [ ] T020 Name links and junctions as not checked and do not follow them (`Scan::folder`); `evidence.record_scan_links` per FR-007 (missing)
-- [ ] T021 Run the changed `backlog.cap_0038.ac01_scan_record_before_leaving_private_r` (a deflated zip is now named as not checked) per FR-010, SC-001 (partial)
-- [ ] T022 Show that each planted fault of C:/GIT/MidiGenesis-tmp/spec-handover/planted-1324-*.patch turns its test red, on a scratch copy only per SC-006 (missing)
-- [ ] T023 Measure a scan of 1,000 small files again and write it into plan.md Results per SC-005 (partial)
+- [x] T013 Name every folder and file that cannot be read, go on with the rest and exit 7 (tools/evidence/record_scan.cpp `Scan::folder`, `Scan::file`); `evidence.record_scan_unreadable` per FR-007 (contradicts)
+- [x] T014 Read a personal list with a byte order mark or in UTF-16 and refuse one that is no text (`readPersonal`, `readText`); `evidence.record_scan_personal_list` per FR-005, FR-007 (contradicts)
+- [x] T015 Search UTF-16 files, with and without a byte order mark (`readText`, `fromUtf16`); `evidence.record_scan_utf16` per FR-001, FR-010 (missing)
+- [x] T016 Name compressed, damaged and unknown files as not checked, also inside a stored zip (`compressed`, `Scan::zip`, `Scan::entry`; tools/evidence/zipstore.cpp `spans`); `evidence.record_scan_compressed` per FR-010 (contradicts)
+- [x] T017 Find `file://` URLs and paths after a colon or an option, without hits on web URLs and relative paths (`findUrls`, `afterOption`, `absolutePath`); `evidence.record_scan_paths` per FR-004 (partial)
+- [x] T018 Find keys, request ids and personal strings in escaped text and single quotes (`unescapeOnce`, `requestId`, tools/evidence/secret.cpp `namedValue`); `evidence.record_scan_secrets` per FR-002, FR-003 (partial)
+- [x] T019 Check file and folder names and hide a name that holds a leak (`Scan::shownName`); `evidence.record_scan_names` per FR-006 (contradicts)
+- [x] T020 Name links and junctions as not checked and do not follow them (`Scan::folder`); `evidence.record_scan_links` per FR-007 (missing)
+- [x] T021 Run the changed `backlog.cap_0038.ac01_scan_record_before_leaving_private_r` (a deflated zip is now named as not checked) per FR-010, SC-001 (partial)
+- [x] T022 Show that each planted fault of C:/GIT/MidiGenesis-tmp/spec-handover/planted-1324-*.patch turns its test red, on a scratch copy only per SC-006 (missing)
+- [x] T023 Measure a scan of 1,000 small files again and write it into plan.md Results per SC-005 (partial)
+
+## Phase 8: Convergence
+
+From the independent reader's second reading of 23 December 2026. Red on the old program first, then built and run at 5c415df0ad.
+
+- [x] T024 Search a line also with its terminal codes left out and replaced by a space (tools/evidence/record_scan.cpp `terminalText`); `evidence.record_scan_colours` per FR-001 (partial)
+- [x] T025 Search the text of every MIDI event and every WAV field by itself (`midiTexts`, `wavTexts`); `evidence.record_scan_length_bytes` per FR-001 (partial)
+- [x] T026 Search the comment of a zip and of each of its entries without the bytes beside it (`Scan::zip`); `evidence.record_scan_length_bytes` per FR-001, FR-010 (partial)
+- [x] T027 Let `_` separate words in contents as in names (`wholeWord`); `evidence.record_scan_secrets`, `evidence.record_scan_names` per FR-005 (partial)
+- [x] T028 Show that the planted faults colour, midi-length, wav-field, zip-comment, zip-record and underscore turn these tests red, on a scratch copy only per SC-006 (missing)
