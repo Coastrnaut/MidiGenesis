@@ -40,6 +40,12 @@ Apply. This feature lets the run's own draft line take the AI's song, and keeps 
   before the answer exists: the song is open read-only, the draft line isn't the run's own (or no longer only the copy), the
   open song holds locked material that a new song would replace, or any other refusal of the store for a song of this run.
   Then Send is off, the reason is shown before Send, and nothing is started or requested.
+- Q: Who may make a line that carries a run's mark? → A: only the person, when their own run starts (the person's step,
+  in the studio or its headless twin). An agent, the system or a script that makes a draft line never gives it the mark,
+  and no later change can add the mark to an existing line.
+- Q: Do the store's other checks still apply on the run's own line? → A: yes, all of them, unchanged (locks, stale base,
+  read-only song, declared scope, an agent never on the main line). Only the AI-notes rule gives way, and only for the run's
+  first song on its own line.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,6 +115,8 @@ line, on a draft line of another run, and on the run's own line after its first 
    claiming this run, **Then** it is refused as today.
 3. **Given** the run's own draft line that already holds the run's song, **When** an agent writes over those notes again,
    **Then** it is refused as today.
+4. **Given** a draft line that an agent or a script made, **When** it tries to give that line a run's mark (at its making or
+   later), **Then** the line carries no mark, and a song written over AI notes there is refused as today.
 
 ### Edge Cases
 
@@ -125,10 +133,12 @@ line, on a draft line of another run, and on the run's own line after its first 
 ### Functional Requirements
 
 - **FR-001**: When the person's run starts, its draft line MUST be marked as that run's own line, together with the run's id,
-  in the same step that makes the line. A line made any other way MUST NOT carry the mark.
+  in the same step that makes the line. A line made any other way, or by anyone but the person, MUST NOT carry the mark, and
+  the mark MUST NOT be added to a line that already exists.
 - **FR-002**: The store of the run's song (the first song the run's writer stores) MUST be accepted on the run's own draft
   line when that line still holds only the copy of the open song it was made from, even when the copied notes were written by
-  an AI. The main line MUST NOT change by it.
+  an AI. The main line MUST NOT change by it. Every other check of the store (locks, stale base, read-only song, declared
+  scope) MUST apply unchanged.
 - **FR-003**: Every other change that alters notes an AI wrote MUST be treated as today (MG-3573): on the main line, on a draft
   line without the mark, on a line marked for another run, on the run's own line once it holds anything but the copy, and by
   any change that is not the run's writer storing the run's song.
