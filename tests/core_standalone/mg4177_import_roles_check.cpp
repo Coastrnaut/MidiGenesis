@@ -341,13 +341,13 @@ MG_TEST_MAIN(mg4177_import_roles_check) {
         const auto bytes = bytesOf(songOf({{"lead", TrackRole::Lead, 0, 0, 36}, {"Low synth", TrackRole::Other, 0, 1, 40}, {"Keys", TrackRole::Piano, 0, 2, 72}}));
         midi::OpenOptions names;
         names.roleReading = RoleReading::NamesV2;
-        auto byName = midi::openSong(bytes, "bass.mid", names);
+        auto opened = midi::openSong(bytes, "bass.mid", names);
         auto today = midi::openSong(bytes, "bass.mid");
-        CHECK(byName.ok() && today.ok());
-        const Track* lead = named(byName->song, "lead");
-        const Track* low = named(byName->song, "Low synth");
+        CHECK(opened.ok() && today.ok());
+        const Track* lead = named(opened->song, "lead");
+        const Track* low = named(opened->song, "Low synth");
         CHECK(lead && lead->role == TrackRole::Lead && low && low->role == TrackRole::Bass);
-        CHECK(byName->report.hasWarning(midi::kBassFromRegister));
+        CHECK(opened->report.hasWarning(midi::kBassFromRegister));
         const Track* todayLead = named(today->song, "lead");
         CHECK(todayLead && todayLead->role == TrackRole::Bass && today->report.namedRoles.empty());  // as today: the lowest line
     }
@@ -357,14 +357,14 @@ MG_TEST_MAIN(mg4177_import_roles_check) {
         const auto bytes = bytesOf(songOf({{"Drums", TrackRole::Other, 0, 0, 36}, {"Low synth", TrackRole::Other, 0, 1, 40}, {"Keys", TrackRole::Piano, 0, 2, 72}}));
         midi::OpenOptions names;
         names.roleReading = RoleReading::NamesV2;
-        auto byName = midi::openSong(bytes, "bass.mid", names);
+        auto opened = midi::openSong(bytes, "bass.mid", names);
         auto today = midi::openSong(bytes, "bass.mid");
-        CHECK(byName.ok() && today.ok());
-        const Track *drums = named(byName->song, "Drums"), *low = named(byName->song, "Low synth");
+        CHECK(opened.ok() && today.ok());
+        const Track *drums = named(opened->song, "Drums"), *low = named(opened->song, "Low synth");
         CHECK(drums && drums->role == TrackRole::Piano && low && low->role == TrackRole::Bass);
         const Track* todayDrums = named(today->song, "Drums");
         CHECK(todayDrums && todayDrums->role == TrackRole::Bass && today->report.drumNamesOffChannel10.empty());
-        CHECK(!hasErrors(validateComposition(byName->song)));
+        CHECK(!hasErrors(validateComposition(opened->song)));
     }
 
     std::printf("mg4177_import_roles_check: OK\n");
