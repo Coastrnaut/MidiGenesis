@@ -28,4 +28,5 @@ Planted faults of the repair (planted-4350-*.patch in the same folder; logs in C
 | any-close | every newest close names the branch, also one without the window's drafts | updatedSongRealStop |
 | recover-read-only | Recover answers like Open read-only | recoverThroughRecent, crashOnDraft |
 | plan-text-lost | the plan text isn't put into the editor after the open | recoverThroughRecent, planTextAfterRecover, draftBranchClose, updatedSongDraftClose |
+| no-after-steps | the after-open steps don't run (as before the feature) | newSongWay (both ways), startScreenRecent |
 | outside-version-silent | a version newer than the close doesn't count | outsideVersionSameBranch |

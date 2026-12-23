@@ -78,5 +78,5 @@ marked "as before" is the code as it was before the repair.
 - [ ] T027 [US3] Planted faults no-old-close (as before) and any-close: updatedSongDraftClose; updatedSongRealStop fail
 - [ ] T028 [US1] Planted faults recover-read-only and plan-text-lost: recoverThroughRecent and planTextAfterRecover fail
 - [ ] T029 Guide: docs/guides/professional.md and docs/guides/troubleshooting.md say which branch a song opens on and what Export does; per FR-010
-- [ ] T031 [US2] newSongWay goes both New Song ways with their own buttons (File > New song... to Create song; Create, Send and Apply of an AI song with a mock reply), in tests/gui/test_mg4350_recovery_every_door.cpp; per SC-003, FR-008
+- [ ] T031 [US2] newSongWay goes both New Song ways with their own buttons (File > New song... to Create song; Create, Send and Apply of an AI song with a mock reply), in tests/gui/test_mg4350_recovery_every_door.cpp; per SC-003, FR-008; planted fault no-after-steps
 - [ ] T030 The recovery, branch, backup, start screen and workspace tests and the list, guide and rule tests pass on the last commit
