@@ -40,7 +40,7 @@ prints "PF-1 today's merge: title Untitled (caught)".
 
 ## Phase 7: Polish
 
-- [ ] T012 Build (after the gate) only `mg_core_tests` and `midigenesis_ws` through the token, run the regex with -DPOOL=test
+- [X] T012 Build (after the gate) only `mg_core_tests` and `midigenesis_ws` through the token, run the regex with -DPOOL=test (met: built and run by the gate on 2545c2dbc6, not by a token run: ws.mg4120_title_merge, cli.ws.mg4120_title_chain, ws.merge_song_parts, core.workspace_selective_merge_standalone passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

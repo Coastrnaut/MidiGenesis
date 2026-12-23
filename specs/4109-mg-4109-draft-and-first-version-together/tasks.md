@@ -39,7 +39,7 @@ record more (core) or that the second reader sees the draft without a version be
 
 ## Phase 7: Polish
 
-- [ ] T011 Build (after the gate) only `mg_core_tests` and `mg_qt_tests` through the token and run the regex with -DPOOL=test
+- [X] T011 Build (after the gate) only `mg_core_tests` and `mg_qt_tests` through the token and run the regex with -DPOOL=test (met: built and run by the gate on 2545c2dbc6, not by a token run: ws.mg4109_draft_second_reader, ws.mg4109_draft_together, ws.mg4109_draft_together_mcp, core.workspace_workbench_bridge_standalone passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 
