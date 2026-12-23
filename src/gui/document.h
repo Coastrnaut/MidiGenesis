@@ -20,6 +20,7 @@
 #include <optional>
 
 #include "midigenesis/core/memory_budget.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
@@ -205,6 +206,14 @@ public:
     // read-only.
     using WorkerStoreFactory = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
     WorkerStoreFactory workerStoreFactory() const;
+    // MG-4303: the private marks that hold for this song now, on every branch of its folder. Never fails: what can't be read is
+    // private.
+    PrivateMarks presentPrivateMarks() const;
+    // The same question for later and for any thread, about the song that is shown now, also after another one is opened.
+    std::function<PrivateMarks()> privateMarksSource() const;
+    // The person sets one mark, removes marks, or settles marks that can't be read or lost their place. `present`: the marks
+    // that hold afterwards. Pending edits are stored first. Errors: those of WorkspaceService::changePrivateMarks.
+    bool changePrivateMarks(ws::PrivateMarksChange change, QString* error = nullptr);
 
     // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
     // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.
@@ -476,6 +485,13 @@ private:
     void tellChanged();        // changed(), and songLoaded() when the version shown now belongs to another song
     void tellWhenOtherSong();  // MG-1562: after a step to another version: songLoaded() when it belongs to another song
 
+    // MG-4303: the song with every private mark it had, for the views at once; a song folder does the same when it stores it.
+    Composition keepingMarks(Composition next) const;
+    void rememberMarks();
+    void stepClassic(const Composition& stored);  // undo or redo without a song folder
+    int highestClassicMark_ = 0;                  // a number of a mark is used once
+    struct ClassicMarks;  // of one song without a folder, readable from any thread
+    std::map<int, std::shared_ptr<ClassicMarks>> classicMarks_;  // by song_
     Composition comp_;
     UndoHistory history_{200};
     QString path_, journalPath_;

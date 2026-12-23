@@ -86,7 +86,7 @@ MCP tool gives" (branch `research/paper`, 2026-12-23).
 
 ## D11. Files without marks
 
-- **Decision**: chart and plan text written from a song with marks begins with the fixed comment line `# midigenesis-private: this text comes from a song with private parts`.
+- **Decision**: chart and plan text written from a song with marks begins with the fixed comment line `// midigenesis-private: this text comes from a song with private parts`.
   The program's formatter keeps this one line although it drops other comments (`mgl.fmt.comments_dropped`). A text with it is private as a whole.
 - **Rationale**: `midigenesis_mcp` opens `.mgl` files, which hold no score and so no marks. Without the line, an export into its folder would open the part.
 - **Limit**: a person can delete the line. MIDI, sheet music and audio get no line; the export says so.

@@ -8,6 +8,7 @@
 
 #include "midigenesis/core/engine_record.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/workspace/scope_check.h"
@@ -858,6 +859,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         // copy of the plan (never merged) and the project id.
         auto isSetting = [](const std::string& k) {
             return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey &&
+                   k != kPrivateMarksKey &&  // MG-4303: the marks of both sides hold; the song folder joins them
                    k != kPlanMirrorKey && k != kProjectIdMetadataKey;
         };
         auto settingOf = [](const Composition& song, const std::string& k) {
@@ -923,6 +925,17 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
             for (const Note& n : track.notes) fromThere = fromThere || taken.count("note:" + std::to_string(n.id));
             if (fromThere) out.leftOut.push_back({"engine_record:" + std::to_string(track.id), "engine_record_lost"});
         }
+    }
+    // MG-4303: private marks of the other version hold too, whatever the merge takes. The report names them.
+    if (hasPrivateMarks(incoming.score)) {
+        KeepPrivateMarks options;
+        options.missingIsGone = true;
+        options.usedNumbers = highestPrivateMarkNumber(privateMarksOf(current.score).marks);
+        keepPrivateMarks(incoming.score, R.score, options);
+        const auto known = privateMarksOf(current.score).marks;
+        for (const PrivateMark& m : privateMarksOf(R.score).marks)
+            if (std::none_of(known.begin(), known.end(), [&](const PrivateMark& k) { return k.id == m.id; }))
+                out.applied.push_back("private_mark:" + m.id);
     }
     // 4. The plan is never merged. MG-4112: a side's plan is compared by the plan itself ("none" or its hash); attached or
     // detached does not count, so a version whose music changed (its plan detached, MG-328/MG-4053) asks no plan question.

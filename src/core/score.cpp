@@ -5,6 +5,8 @@
 #include <optional>
 #include <set>
 
+#include "midigenesis/core/private_marks.h"
+
 namespace mg {
 
 namespace {
@@ -89,7 +91,8 @@ Json keyJson(const KeySignature& k) {
 Json toJson(const Composition& c) {
     Json j = Json::object();
     j["schema"] = "midigenesis.composition";
-    j["schemaVersion"] = c.schemaVersion;
+    // MG-4303: a song with private marks is written as version 2, so a program that doesn't know the marks refuses it.
+    j["schemaVersion"] = hasPrivateMarks(c) ? kPrivateMarksSchemaVersion : c.schemaVersion;
     j["title"] = c.title;
     j["seed"] = static_cast<std::int64_t>(c.seed);
     j["nextId"] = static_cast<std::int64_t>(c.nextId);
@@ -214,8 +217,8 @@ Result<Json> migrateCompositionJson(const Json& j) {
         return Result<Json>::fail("schema.wrong_type", "document is not a midigenesis.composition");
     if (!j["schemaVersion"].isInt()) return Result<Json>::fail("schema.no_version", "missing integer schemaVersion");
     std::int64_t v = j["schemaVersion"].asInt();
-    if (v > kSchemaVersion)
-        return Result<Json>::fail("schema.unknown_version", "schemaVersion " + std::to_string(v) + " is newer than supported " + std::to_string(kSchemaVersion));
+    if (v > kPrivateMarksSchemaVersion)
+        return Result<Json>::fail("schema.unknown_version", "schemaVersion " + std::to_string(v) + " is newer than supported " + std::to_string(kPrivateMarksSchemaVersion));
     if (v < 0) return Result<Json>::fail("schema.unknown_version", "negative schemaVersion");
     Json out = j;
     if (v == 0) {
@@ -279,7 +282,7 @@ Result<Composition> compositionFromJson(const Json& raw) {
     std::optional<Json> migrated;
     const Json* src = &raw;
     if (!(raw.isObject() && raw["schema"].asString() == "midigenesis.composition" && raw["schemaVersion"].isInt() &&
-          raw["schemaVersion"].asInt() >= 1 && raw["schemaVersion"].asInt() <= kSchemaVersion)) {
+          raw["schemaVersion"].asInt() >= 1 && raw["schemaVersion"].asInt() <= kPrivateMarksSchemaVersion)) {
         auto mig = migrateCompositionJson(raw);
         if (!mig) return mig.error();
         migrated = std::move(mig).take();
@@ -288,7 +291,8 @@ Result<Composition> compositionFromJson(const Json& raw) {
     const Json& j = *src;
     using R = Result<Composition>;
     Composition c;
-    c.schemaVersion = static_cast<int>(j["schemaVersion"].asInt());
+    const int storedVersion = static_cast<int>(j["schemaVersion"].asInt());
+    c.schemaVersion = std::min(storedVersion, kSchemaVersion);  // version 2 only says that private marks are stored
     c.title = j["title"].asString("Untitled");
     c.seed = static_cast<std::uint64_t>(j["seed"].asInt(0));
     c.nextId = static_cast<StableId>(j["nextId"].asInt(1));
@@ -417,6 +421,8 @@ Result<Composition> compositionFromJson(const Json& raw) {
         c.tracks.push_back(std::move(tr));
     }
     for (const auto& [k, v] : j["metadata"].asObject()) c.metadata[k] = v.asString();
+    // MG-4303: version and marks belong together. One without the other is damage, and damaged marks mean "private".
+    if ((storedVersion == kPrivateMarksSchemaVersion) != hasPrivateMarks(c)) c.metadata[kPrivateMarksKey] = "unreadable";
     return c;
 }
 

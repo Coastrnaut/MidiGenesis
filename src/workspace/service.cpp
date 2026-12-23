@@ -12,6 +12,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/workspace/lock_rule.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/revision_provenance.h"
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/storage_budget.h"
@@ -349,6 +350,68 @@ struct WorkspaceService::Prepared {
     std::string draftHash;      // MG-2887: content hash of the named draft (set only with ChangeRequest::draftSource)
 };
 
+namespace {
+
+// MG-4303: the proposed score with every private mark it must keep, or nothing when it is right as it is. A role, an assistant
+// or an accepted answer of an AI may neither drop a mark nor change marked music (private.marks_changed, private.part).
+Result<std::optional<Composition>> keepMarks(StoreReader& rd, const WorkspaceId& workspace, const ChangeRequest& req, const Actor& caller,
+                                             const Composition& base, const std::vector<RevisionRecord>& parents) {
+    using R = Result<std::optional<Composition>>;
+    const Composition& proposed = req.proposed.score;
+    const bool agent = caller.kind == ActorKind::Agent;
+    bool fromAi = agent || req.kind == ChangeKind::Approval || req.provider || req.planOrigin;
+    std::vector<Composition> others;
+    for (const auto& p : parents) {
+        fromAi = fromAi || p.author.rfind("agent:", 0) == 0;
+        auto env = loadEnvelope(rd, p);
+        if (!env.ok()) return env.error();
+        if (hasPrivateMarks(env->score)) others.push_back(std::move(env->score));
+    }
+    if (!fromAi && !hasPrivateMarks(base) && others.empty()) return R(std::nullopt);
+    KeepPrivateMarks options;
+    if (fromAi) {
+        const PresentPrivateMarks present = presentPrivateMarks(rd, workspace);
+        options.removed = present.removed;
+        options.usedNumbers = present.highestNumber;
+        PrivateMarks guarded = joinPrivateMarks(privateMarksOf(base), present.marks);
+        std::erase_if(guarded.marks, [&](const PrivateMark& m) {
+            return std::find(present.removed.begin(), present.removed.end(), m.id) != present.removed.end();
+        });
+        if (guarded.state == PrivateState::Unreadable)
+            return R::fail("private.unreadable", "the private marks of this song can't be read, so nothing from an AI is taken over");
+        if (agent) {
+            for (const auto& id : missingPrivateMarks(base, proposed))
+                if (std::find(options.removed.begin(), options.removed.end(), id) == options.removed.end())
+                    return R::fail("private.marks_changed", "this change would remove or shrink the private mark " + id);
+        }
+        if (const auto parts = changedPrivateParts(guarded, base, proposed); !parts.empty())
+            return R::fail("private.part", "this change comes from an AI and would change a private part (" + parts.front() + ")");
+        if (!hasPrivateMarks(base) && others.empty() && !hasPrivateMarks(proposed)) return R(std::nullopt);
+    }
+    options.rebuilt = req.kind == ChangeKind::MglCompile || caller.fileImport;
+    options.usedNumbers = std::max(options.usedNumbers, highestPrivateMarkNumber(privateMarksOf(base).marks));
+    for (const auto& o : others) options.usedNumbers = std::max(options.usedNumbers, highestPrivateMarkNumber(privateMarksOf(o).marks));
+    Composition out = proposed;
+    if (fromAi && !options.removed.empty()) {  // a mark that the person has removed doesn't come back with an old draft
+        auto own = privateMarksOf(out);
+        if (own.state != PrivateState::Unreadable && own.any()) {
+            std::erase_if(own.marks, [&](const PrivateMark& m) { return std::find(options.removed.begin(), options.removed.end(), m.id) != options.removed.end(); });
+            if (auto s = setPrivateMarks(out, std::move(own.marks)); !s.ok()) return s.error();
+        }
+    }
+    keepPrivateMarks(base, out, options);
+    options.rebuilt = false;
+    options.missingIsGone = true;
+    for (const auto& o : others) keepPrivateMarks(o, out, options);
+    const auto before = proposed.metadata.find(kPrivateMarksKey);
+    const auto after = std::as_const(out).metadata.find(kPrivateMarksKey);
+    const bool same = (before == proposed.metadata.end()) == (after == out.metadata.end()) && (after == out.metadata.end() || before->second == after->second);
+    if (same) return R(std::nullopt);
+    return R(std::move(out));
+}
+
+}  // namespace
+
 UtcTime WorkspaceService::now() const { return clock_ ? clock_() : utcNow(); }
 
 namespace {
@@ -479,7 +542,9 @@ Result<Snapshot> WorkspaceService::snapshotAt(std::string_view revision) {
     return Snapshot{info_.id, owner, r.value(), tokenOf(r.value()), std::move(env).take()};
 }
 
-Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller) {
+Result<RevisionEnvelope> WorkspaceService::envelopeAt(StoreReader& reader, const RevisionRecord& revision) { return loadEnvelope(reader, revision); }
+
+Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, const ChangeRequest& req, const Actor& caller, bool privateStep) {
     using R = Result<Prepared>;
     if (auto s = checkActor(caller); !s.ok()) return s.error();
     if (req.reason.size() > kMaxReasonBytes || req.scope.size() > kMaxScopeBytes)
@@ -604,11 +669,13 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
     // MG-3573 (owner 2026-12-13 23:30): notes an AI wrote in an MG Chart are never overwritten by an engine, an agent or a
     // script unless the person accepts the change (ws.service.ai_notes_protected). Songs without chart metadata pass.
     if (auto st = chartproj::checkAiChartNotes(base->score, req.proposed.score, req.kind, caller); !st.ok()) return st.error();
+    std::vector<RevisionRecord> parents;
     for (const auto& p : req.mergeParents) {
         if (p == head->id) return R::fail("ws.service.merge", "the branch head is already the first parent");
         auto r = rd.revision(p);
         if (!r.ok()) return r.error();
         if (!r.value()) return R::fail("ws.service.merge", "merge parent " + p.str() + " does not exist");
+        parents.push_back(*r.value());
     }
     if (req.restoreTarget) {
         auto t = rd.revision(*req.restoreTarget);
@@ -616,6 +683,17 @@ Result<WorkspaceService::Prepared> WorkspaceService::prepare(StoreReader& rd, co
         if (!t.value()) return R::fail("ws.service.revision", "no revision " + req.restoreTarget->str());
         if (t.value()->envelopeHash != encoded->envelope.hash)
             return R::fail("ws.service.restore", "the proposed content differs from the restored version");
+    }
+    // MG-4303: no change loses a private mark; only the person's own step on the marks removes one.
+    if (!privateStep) {
+        auto kept = keepMarks(rd, info_.id, req, caller, base->score, parents);
+        if (!kept.ok()) return kept.error();
+        if (kept.value()) {
+            RevisionEnvelope withMarks = req.proposed;
+            withMarks.score = std::move(*kept.value());
+            encoded = encodeEnvelope(withMarks);
+            if (!encoded.ok()) return encoded.error();
+        }
     }
     // MG-379: durable undo/redo. Undo and redo must restore exactly the current top of their stack.
     const bool undoKind = req.kind == ChangeKind::Undo || req.kind == ChangeKind::Redo;
@@ -717,7 +795,7 @@ Result<std::vector<CommitResult>> WorkspaceService::commitSequence(std::vector<C
     return out;
 }
 
-Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller) {
+Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep) {
     using R = Result<CommitResult>;
     auto revId = ids_->next<IdKind::Revision>();
     auto evtId = ids_->next<IdKind::Event>();
@@ -730,7 +808,7 @@ Result<CommitResult> WorkspaceService::writeCommit(StoreTransaction& w, const Ch
         decId = d.value();
     }
     // Compare-and-commit: the head is re-read inside the single write transaction.
-    auto p = prepare(w, request, caller);
+    auto p = prepare(w, request, caller, privateStep);
     if (!p.ok()) return p.error();
     if (p->noop && !isRestoreKind(request.kind) && request.kind != ChangeKind::Merge)
         return R::fail("ws.service.noop", "the change does not alter the version");

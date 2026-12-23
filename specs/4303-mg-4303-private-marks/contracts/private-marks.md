@@ -53,6 +53,7 @@ studio private settle --song SONG
 | `private.changed` | marks changed since this request was written |
 | `private.no_statement` | the request doesn't say what it holds |
 | `private.marks_changed` | a change would remove or shrink a mark |
+| `private.bad_mark` | a mark that can't be stored, for example a range without length |
 | `private.not_a_person` | an assistant's session asked to remove a mark |
 | `private.confirm_required` | the confirming word is missing |
 

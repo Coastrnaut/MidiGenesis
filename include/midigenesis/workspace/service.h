@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/core/build_provenance.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/compile_recall.h"
 #include "midigenesis/workspace/envelope.h"
@@ -264,6 +265,21 @@ struct PromotionResult {
 
 struct CleanupPlan;  // MG-389, storage_budget.h
 
+// MG-4303: one step of a person on the private marks of the song: set one mark, remove marks, or settle marks that can't be
+// read or lost their place (they become one mark on the whole song). Exactly one of the three.
+struct PrivateMarksChange {
+    std::string branch;               // `add`: the branch whose newest version the mark's place belongs to
+    std::optional<PrivateMark> add;   // number, author and time are set by the service
+    std::vector<std::string> remove;  // numbers
+    bool settle = false;
+};
+struct PrivateMarksChanged {
+    std::string mark;                     // the number of the new mark (add, settle)
+    std::optional<CommitResult> version;  // the new version of `branch`, when it got one
+    PrivateMarks present;                 // the marks that hold now
+};
+struct PresentPrivateMarks;  // private_present.h
+
 struct CheckpointInfo {
     CheckpointRecord record;
     std::optional<std::string> draft;
@@ -377,15 +393,24 @@ public:
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key);
     Status setViewPreference(std::string_view scope, std::string_view key, std::string_view value);
 
+    // MG-4303: the marks that hold now, over all branches (private_present.h). Never fails: what can't be read is private.
+    PresentPrivateMarks presentPrivateMarks();
+    // Sets, removes or settles marks on every branch whose newest version isn't a draft of a role or assistant, in one
+    // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
+    // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
+    Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
+
     WorkspaceStore& store() { return *store_; }
 
 private:
     WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
-    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller);
+    // `privateStep`: the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark.
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    static Result<RevisionEnvelope> envelopeAt(StoreReader& reader, const RevisionRecord& revision);
     // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
-    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller);
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).
