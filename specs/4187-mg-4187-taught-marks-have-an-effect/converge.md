@@ -1,6 +1,6 @@
 # Converge: MG-4187 (2026-12-23, slot agent-alias, branch feat/mg-4187-4188-chart-marks)
 
-State: the code is at 452d20da3d. It is not built or tested yet: the build stopped at the lead's request before the full
+State: the code is at 49d0d4dbd2 (rules_used only for rows of several chart versions, the lead's answer 1). It is not built or tested yet: the build stopped at the lead's request before the full
 test run (T037, T039), so every test named below is still to be run. Before the first build, a second read found two faults
 in chart_rules_versions_check, both fixed: a26d97977b (MG_TEST_MAIN_ARGS) and 4b144beb83 (planted prints OK only with no
 failure). Logs will be in C:/GIT/MidiGenesis-tmp/agent-alias-scratch/ (outside the repository): build4187*.log, and the
@@ -21,7 +21,7 @@ test logs to come.
 | FR-011 stored records stay | no changed code path writes a stored record: factory_reprove.cpp writes only its new report folder (ReproveOptions::out); the notes appear in checks run from now on | core.chart_rules_versions_reprove (each of the twelve versions re-proved without a difference) |
 | FR-012 not an unplayed control | chart_diagnose.cpp:504 (unplayedControlCodes as on main), :510 (isMarksNoteCode) | core.chart_marks_remarks (isMarksNoteCode and !isUnplayedControlCode for all seven), core.chart_marks_counts (unplayed counts the same), cli.chart_marks (chart lint) |
 | FR-013 one table of twelve versions; re-proof by its own; unknown ids refused | src/mgl/chart_check.cpp:235 (checkRulesVersions), :244 (findCheckRules), :255 (ChartCheck::rules), :282 (marks off drops the expander's notes); src/orchestration/factory_reprove.cpp:559-573; factory_post.cpp:519 | core.chart_rules_versions_table, _reprove (unknown id 'mgchart-check/99' refused as reprove.input_mismatch), _planted |
-| FR-014 check-corpus names the rules each row used | chart_check.cpp:407 (side: c.rules()), :487 (checkCorpusRowRules), :495 (checkCorpusRules); src/cli/studio/studio_chart.cpp:614-620, :796-797 (output schema) | core.chart_rules_versions_corpus, _corpus_planted, core.chart_check (table bytes of a version-1 corpus); command reference not yet regenerated (T040) |
+| FR-014 check-corpus names the rules each row used | chart_check.cpp:407 (side: c.rules()), :487 (checkCorpusRowRules), :495 (checkCorpusRules); src/cli/studio/studio_chart.cpp:614-620, :796-797 (output schema) | core.chart_rules_versions_corpus, _corpus_planted; cli.chart_check_corpus_rules and _planted (the version-1 answer byte for byte against tests/fixtures/chart_rules_corpus/, goldens of build-proto-751711186f with the ids mapped; red on that build for the mixed corpus: red-check-corpus-rules.log); core.chart_check; command reference not yet regenerated (T040) |
 | SC-001 seven cases, each with a twin without its mark | as FR-001 to FR-007 | core.chart_marks_remarks (at least 12 fire and 11 clean rows of tests/fixtures/chart_marks/expected.tsv) |
 | SC-002 MIDI bytes as on the base revision | as FR-008 | core.chart_marks_bytes (tests/fixtures/chart_marks/midi-golden.tsv), cli.chart_marks |
 | SC-003 every row of R30's table has an effect or a remark | as FR-010 | core.chart_marks_taught, core.chart_marks_planted (fault 5: 2 rows fail without chart.mark.short_ignored) |
@@ -29,7 +29,7 @@ test logs to come.
 | SC-005 each check has a planted fault it catches | tests/mgl/chart_marks_check.cpp:369 (planted 1-7), tests/core_standalone/chart_rules_versions_check.cpp:312 (planted 1-4) | core.chart_marks_planted, core.chart_rules_versions_planted, cli.chart_marks_planted |
 | SC-006 same acceptance and counts on all test data | chart_marks_check.cpp:160 (countDiffs) | core.chart_marks_counts (at least 100 chart readings, funk and industrial; planted 7 turns a note back into a warning) |
 | SC-007 twelve versions and a joined reply re-prove | as FR-013 | core.chart_rules_versions_reprove |
-| SC-008 check-corpus corpora | chart_rules_versions_check.cpp:233 (corpusFaults: CHART 3 alone, mixed, version 1 plain and filled) | core.chart_rules_versions_corpus, core.chart_rules_versions_corpus_planted (today's summary line fails 2 of the 3 corpora) |
+| SC-008 check-corpus corpora | chart_rules_versions_check.cpp:233 (corpusFaults: CHART 3 alone, mixed, version 1 plain and filled, rules_used only for the mixed one); tests/cli/chart_check_corpus_rules.cmake | core.chart_rules_versions_corpus, _corpus_planted (today's summary line fails 2 of the 3 corpora), cli.chart_check_corpus_rules, _planted (3 of 3 planted faults) |
 | US1/AC1-AC3 | as FR-001 | core.chart_marks_remarks (over_kit fire, the CONGA after KIT clean, over_kit_kit clean) |
 | US2/AC1-AC7 | as FR-002 to FR-006, FR-008 | core.chart_marks_remarks, core.chart_marks_counts (AC7) |
 | US3/AC1-AC2 | as FR-007 | core.chart_marks_remarks (layer_skipped fire and clean) |
@@ -38,5 +38,5 @@ test logs to come.
 | ledger AC-2 | gap, by design: whether KIT over should spare the hand drums and whether the sheet asks for CHART 3 are research's and the format owner's choices (Assumptions) | open for research |
 | ledger AC-3 | as FR-011 | core.chart_rules_versions_reprove |
 
-Still open: T037, T039 (build and the targeted tests), T040 (command reference and interface index), and the reader's
+Still open: T037, T039 (build and the targeted tests, with cli.chart_check_corpus_rules and _planted), T040 (command reference and interface index), and the reader's
 boxes in checklists/design.md and checklists/requirements.md.
