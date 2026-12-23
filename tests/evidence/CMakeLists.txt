@@ -789,3 +789,10 @@ add_test(NAME backlog.cap_0054.ac01_check_paid_arm_d_registration
                  -P "${CMAKE_CURRENT_LIST_DIR}/arm_registration/check.cmake")
 set_tests_properties(backlog.cap_0054.ac01_check_paid_arm_d_registration PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "arm registration: OK")
+# MG-1324 (CAP-0038): record-scan finds keys, request ids, absolute paths and personal strings before a record leaves the
+# private repository, naming only file, line and kind.
+add_test(NAME backlog.cap_0038.ac01_scan_record_before_leaving_private_r
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0038_scan"
+                 "-DSRC=${CMAKE_CURRENT_LIST_DIR}/record_scan" -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/record_scan.cmake")
+set_tests_properties(backlog.cap_0038.ac01_scan_record_before_leaving_private_r PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "record scan: OK")
