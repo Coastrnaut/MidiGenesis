@@ -657,8 +657,8 @@ expected only for the same binary and runtime library. Missing dependencies and 
 failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at
 temperature 0 (Atıl et al. 2025; Ouyang et al. 2025), so LLM results are recorded but not shown to be reproducible. In the AI song flow the song keeps the brief, request and reply hashes, usage, the accepted plan and, in full, role answers from tool use; the full request
 is not kept. Other role requests leave a model label at most, and transcripts hold only the connection check. On
-the hosted API path identical temperature-0 requests often return different outputs (22.1% exact repeats against 95.6%
-for local models in one preprint, read as abstract only; Rover et al. 2026), and whether the local Qwen path repeats under fixed hardware,
+the hosted API path repeated temperature-0 requests often return different outputs (in one preprint, 1% to 80% exact repeats by model and task for four hosted models,
+against 84% to 100% for three local models; Rover et al. 2026, Table 1), and whether the local Qwen path repeats under fixed hardware,
 software and settings is untested here (self-hosted serving can be made deterministic, as in LLM-42 (Gond et al.
 2026), and we found no documentation that LM Studio serves deterministically). Repetition on one
 machine is not replication, robustness or correctness.
@@ -2444,7 +2444,7 @@ identified and read are in technical report Section 12.2. The list also serves t
 - Rupali Rajesh, Sethuraman T, Savya Khosla, Srinidhi Sunkara, Aditya Shanmugham, Rohan Maheshwari, et al. (2026). Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis. arXiv preprint. arXiv:2610.29060. **Preprint.**
 - Inioluwa Deborah Raji, Andrew Smart, Rebecca N. White, Margaret Mitchell, Timnit Gebru, Ben Hutchinson, et al. (2020). Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing. Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT*), pp. 33-44. doi:10.1145/3351095.3372873; arXiv:2001.00973.
 - Graeme Ritchie (2007). Some Empirical Criteria for Attributing Creativity to a Computer Program. Minds and Machines 17:67-99. doi:10.1007/s11023-007-9066-2.
-- Lucas Rover, Hugo Siqueira, Anibal Azevedo, Eduardo Bacalhau and Yara Tadano (2026). Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs. Research Square preprint, not peer reviewed (abstract read). doi:10.21203/rs.3.rs-9096283/v1. **Preprint.**
+- Lucas Rover, Hugo Siqueira, Anibal Azevedo, Eduardo Bacalhau and Yara Tadano (2026). Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs. Research Square preprint, not peer reviewed. doi:10.21203/rs.3.rs-9096283/v1. **Preprint.**
 - Eleanor Row and György Fazekas (2026). A First Benchmark and Metric for Evaluating Polyphony in Symbolic Music using Voice Independence. ISMIR 2026. doi:10.5281/zenodo.25466276.
 - Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Expert and Learned Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
 - Seyed Mahmoud Sajjadi Mohammadabadi (2026). PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs. arXiv preprint. arXiv:2611.17610. **Preprint.**

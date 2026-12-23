@@ -865,8 +865,8 @@ the engine, hosted LLMs varied across runs even at temperature 0. Atıl et al. (
 15% over 10 runs. Ouyang et al. (2025) found no equal test outputs for 48% to 76% of code tasks over five requests. So
 LLM results are recorded but not shown to be reproducible. In the AI song flow the song keeps the brief, hashes, usage, the plan and, in full, role answers from tool use
 (the full request is not kept, and transcripts hold only the connection check; manuscript Section 3.4). In one preprint,
-API-served models repeated their own temperature-0 outputs in 22.1% of 4,104 runs, and locally deployed models in
-95.6% (Rover et al. 2026, abstract only, not peer reviewed). In another, two 7-8B models repeated exactly, one of them
+four API-served models repeated their own temperature-0 outputs in 1% to 80% of the compared pairs, depending on model and task, and three locally deployed models in
+84% to 100% (Rover et al. 2026, Table 1, not peer reviewed; its headline figure of 22.1% equals the mean of two of the four, GPT-4 and Claude Sonnet 4.5, and GPT-4 was run with changing seeds). In another, two 7-8B models repeated exactly, one of them
 hosted (Khatchadourian and Franco 2025). So the hosted path often fails to repeat, but not always. Whether the local Qwen path repeats under fixed hardware, software and settings is untested here. The program that serves the model has to be recorded as well: in one preprint the same weights, prompts and decoding settings scored up to 16.6 points apart under different serving programs, in the largest cases because of hidden default settings (Pape et al. 2026; LM Studio was not tested). Self-hosted serving can be made
 deterministic (LLM-42, Gond et al. 2026), and we found no documentation that LM Studio serves deterministically. Repetition on one machine is not
 replication, robustness or correctness.
