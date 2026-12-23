@@ -967,10 +967,10 @@ no guess (`continuation.rule`):
   as sent is taken; when both count and the MIDI differs, or neither counts, the cell is held as below. Digits directly on both
   sides of the cut hold the cell, since a number may be cut in two (research's ruling of 2026-12-22). With more than two replies each seam is decided with the earlier seams as decided and
   the later replies as sent, and the whole song must export at the end. The record names the seam as `inside_line` with its
-  `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
+  `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status --json`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the `BAR` rule.
-`BAR` lines are judged only at a seam (and the `BAR` line right after a `BAR` line on the seam), so a bar written twice across the
+`BAR` lines are judged only at a seam (and the next `BAR` line after a `BAR` or `PAT` line on the seam), so a bar written twice across the
 cut is held while `BAR` numbers elsewhere are the model's own. A
 cut between the CHART line and the SONG line is a seam only when the earlier replies hold a CHART line and no SONG line;
 otherwise a last reply with the whole song is taken alone (`last_alone`).
@@ -1022,8 +1022,9 @@ version imported from such a cell can hold only the last part: import them again
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
 `not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or
-`accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar, but no other lost line, and it doesn't notice a bar written as an `M` or `G`
-line that comes twice before the `BAR` line.
+`accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar only when its `BAR` line is lost too. When the `BAR` line still stands and
+only the notes under it were lost, it notices nothing. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
+comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
 `factory.reply_limit_reached`. The record names the number of replies, the output tokens and whether text came
@@ -1049,8 +1050,13 @@ A send that writes nothing (MG-4200). When Claude Code has written nothing at al
 At the first output after that the run prints one more line, `events.log` gets a line `first_output`, and the status no longer shows it.
 Text on the error channel is not output. The message changes nothing: the program is not stopped before the time limit, no exit code
 changes and nothing is sent again by itself, because the request may have gone out. You can wait, or end that one Claude Code program
-yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The `STOP` file prevents new
-sends; it does not end a running one.
+yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The first request may already
+have been counted, so `factory rerun` can cost the song a second time. The `STOP` file prevents new sends; it does not end a running one.
+Other Claude Code programs may be running on the same computer, for example your own sessions, and the run doesn't print the number of
+its own one. The right one is a child process of the run: its parent process number is the `pid` in `runner.lock`, and it began right after
+the `started_at_utc` of the attempt's `record.json` (that time is UTC, Windows shows local time). In Windows PowerShell this command lists the children of the run, with PID in place
+of that number: `Get-CimInstance Win32_Process -Filter "ParentProcessId=PID" | Select-Object ProcessId, Name, CreationDate`. With more than
+one song at a time there are several; take the one with the start time of the silent song. If you are not sure, wait: the time limit ends it.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
@@ -1078,7 +1084,9 @@ are logged (`quiet_wait`, `quiet_end`, in US Eastern time). Known limitation: on
 in the moment before the call joins its job object may outlive the call; the hung-call drill shows the tree still ends.
 
 Completion (owner decision 207): `run`, `watch` and `status --json` report delivered cells (state `replied`) of all
-cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. A `--detach` runner is
+cells per batch: `completion: delivered D of N (P%); target T% attended|unattended: met|below`. When the program itself joined some
+of these songs from several replies, the line goes on with `; J of them were joined from several replies and not yet accepted by a person`;
+`status --json` has the number as `completion.joined_not_accepted` (0 without such songs). `factory accept-join` takes a song out of this count. A `--detach` runner is
 unattended (target 80%); any other run is attended (95%). One run folder holds one arm and never mixes arms (decision
 208); a run folder inside `MidiGenesis-out` is refused (`factory.out_repo`) before anything is written. `--detach` plans
 or checks the folder first, so a wrong folder is refused at once.
@@ -2834,7 +2842,8 @@ line, `from-cell: cell N attempt K header SHA fallbacks n`, then one `fallback F
 
 A plan with stored briefs (`sent_briefs` in the arm) sent its own brief texts, not the pool's (MG-4228). For such a cell the command
 reads the plan's list (`--sent-briefs`, default `sent-briefs.json` beside the run folder) and this cell's brief file. The list must have the
-sha256 that the plan keeps, and the brief the one in the list. The song folder then holds the text as `brief.txt`, the header's
+sha256 that the plan keeps, and the brief the one in the list. The pool file must have the plan's sha256 too, because the seed and the hash
+of the pool's brief come from it and the sent text doesn't prove them. The song folder then holds the text as `brief.txt`, the header's
 `brief.sha256` is its hash, and `from_cell.brief` says `source: plan` with the hash of the list, the hash of the pool's brief and the twist
 if it is not 0. A record without `from_cell.brief` has the pool's brief. The run folder keeps only the list's hash, so keep the
 list and the brief files.
@@ -2844,7 +2853,8 @@ Every refusal exits 5 and writes nothing:
   attempt; or a text whose bytes do not match its recorded sha256.
 - `factory.from_cell_route`: a non-cli arm.
 - `factory.from_cell_prompt`: the prompt re-assembles to another user, system or brief sha256.
-- `factory.from_cell_pool`: an unusable pool.
+- `factory.from_cell_pool`: an unusable pool; or, for a plan with stored briefs, a pool file that is not the plan's (the message names the
+  cell and both hashes). Name the pool that the plan was made with: `--pool FILE`.
 - `factory.from_cell_brief`: the plan's list of stored briefs is missing, is another list, has no entry for the cell, or the brief was
   changed (the message names the cell and both hashes); or `--sent-briefs` for a plan without stored briefs.
 - `factory.from_cell_build`: the making build cannot be named.

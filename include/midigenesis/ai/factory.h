@@ -459,6 +459,7 @@ struct CellState {
     std::string nextAction;
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
+    bool joinNotAccepted = false;  // MG-4250 FR-014: the program joined it from several replies and no person has accepted that
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
@@ -498,6 +499,7 @@ constexpr int kTargetUnattendedPercent = 80;
 constexpr int kTargetAttendedPercent = 95;
 struct Completion {
     int delivered = 0;
+    int joinedNotAccepted = 0;  // MG-4250 FR-014: of the delivered ones, those that only the program joined
     int cells = 0;
     double percent = 0.0;
     bool attended = true;
@@ -506,6 +508,7 @@ struct Completion {
 };
 Result<Completion> completion(const std::filesystem::path& runDir);
 std::string completionLine(const Completion& c);  // "completion: delivered D of N (P%); target T% attended: met|below"
+// followed by "; J of them were joined from several replies and not yet accepted by a person" only when J is not 0.
 
 // ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
 // Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.

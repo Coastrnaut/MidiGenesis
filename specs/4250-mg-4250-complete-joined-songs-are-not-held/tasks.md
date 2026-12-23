@@ -31,6 +31,13 @@ A task is ticked only when a test result shows it.
 - [X] T015 [US2] Two planted faults in src/ai/factory/factory_join.cpp, each alone: notes between the two lines allowed; the bar count not asked. The tests
   of T014 fail each time; put back (SC-003)
 
+- [ ] T016 [US2] Tests first: a song cut right after its `PAT` line, followed by `BAR 2` (held) and by `BAR 1` (joined), in
+  tests/core_standalone/factory_run_check.cpp, and the row "line end, BAR 1 lost, PAT line" in tests/core_standalone/factory_seam_damage_check.cpp; both
+  fail with the code of before (FR-015, SC-007)
+- [ ] T017 [US2] A `PAT` line at the cut counts as the cut in src/ai/factory/factory_join.cpp; the other counts of core.factory_seam_damage are read
+  from a run and changed only with a reason (FR-015, FR-004, FR-006)
+- [ ] T018 [US2] Planted fault: the `PAT` line at the cut is forgotten, in src/ai/factory/factory_join.cpp; the tests of T016 fail; put back
+
 ## Phase 5: User Story 3 - The record says which rule decided (P2)
 
 **Goal**: version 2 in every new record of a judged song. **Independent test**: core.factory_run and cli.factory_cli_route.
@@ -38,19 +45,29 @@ A task is ticked only when a test result shows it.
 - [X] T008 [US3] Tests: a taken and a held record name `bar_rule_version` 2 and the held note begins with "bar rule 2: " in tests/core_standalone/factory_run_check.cpp and tests/cli/factory/test_factory_cli_route.cpp; a record without the field gives today's words (FR-008, FR-009)
 - [X] T009 [US3] The version in include/midigenesis/ai/factory.h, src/ai/factory/factory_join.cpp, src/ai/factory/factory_run.cpp and src/ai/factory/factory_cells.cpp
 
-## Phase 6: Polish
+## Phase 6: User Story 4 - The finished songs that nobody has accepted are counted (P2)
+
+**Goal**: the line with the finished songs names the joined ones. **Independent test**: core.factory_run and core.factory_watch.
+
+- [ ] T019 [US4] Tests first: one joined song before and after a person accepts it in tests/core_standalone/factory_run_check.cpp; three such songs, and a
+  run without any, in tests/core_standalone/factory_watch_check.cpp (FR-014, SC-008)
+- [ ] T020 [US4] Count and print them in include/midigenesis/ai/factory.h, src/ai/factory/factory_run.cpp and src/ai/factory/factory_watch.cpp (FR-014)
+- [ ] T021 [US4] Planted fault: the joined songs are not counted, in src/ai/factory/factory_run.cpp; the tests of T019 fail; put back
+
+## Phase 7: Polish
 
 - [X] T010 How bars are counted, the version, and what the rule doesn't show, in docs/cli/README.md (FR-011)
 - [X] T011 core.factory_run, core.factory_interleave, core.factory_seam_damage, core.factory_songs, cli.factory_from_cell and cli.factory_cli_route pass (tests/core_standalone, tests/cli)
+- [ ] T022 What the rule doesn't see when the `BAR` line stands, and the line with the finished songs, in docs/cli/README.md (FR-011, FR-014); docs.jargon passes
 - [ ] T012 The product guards pass on the branch or on the batch that takes it (tests/gate_scope.cmake)
 - [ ] T013 Research repeats its test on the 3 real songs with the shared build; the result is named here, no text of a song (SC-005), specs/4250-mg-4250-complete-joined-songs-are-not-held/tasks.md
 
 ## Dependencies
 
 T002 → T003 → T005 → T009. T004 and T006 are written first and fail before T005. T007 after T005. T008 before T009. T010 any time. T011 → T012; T013
-needs a shared build with this change.
+needs a shared build with this change. T016 → T017 → T018 and T019 → T020 → T021; both before T012 and T013.
 
-All code tasks but T009 change one file, so they run in order. T010 can run beside them.
+All code tasks but T009, T020 and T021 change one file, so they run in order. T010 can run beside them.
 
 ## Implementation strategy
 
@@ -58,33 +75,39 @@ User Stories 1 and 2 go together: the new count without the tests of the damaged
 
 ## Converge
 
-Read against commit 2686d67ed9. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md.
+Read against commit 4b6edf45e7, by reading only: this commit has not been compiled. File names: run = tests/core_standalone/factory_run_check.cpp, route = tests/cli/factory/test_factory_cli_route.cpp, factory_run.cpp = src/ai/factory/factory_run.cpp, factory_join.cpp = src/ai/factory/factory_join.cpp, factory_cells.cpp = src/ai/factory/factory_cells.cpp, factory.h = include/midigenesis/ai/factory.h, guide = docs/cli/README.md, watch = tests/core_standalone/factory_watch_check.cpp, damage = tests/core_standalone/factory_seam_damage_check.cpp, factory_watch.cpp = src/ai/factory/factory_watch.cpp.
 
 | Item | Met by | Gap |
 |---|---|---|
-| FR-001 | factory_join.cpp:428; test run:1701 | none |
+| FR-001 | factory_join.cpp:429; test run:1701 | none |
 | FR-002 | factory_join.cpp:338; test run:1745 (`M` lines), run:1768 (`N` lines, repeats), run:1796 (drum rows) | none |
 | FR-002, `G`, `S` and `A` lines | test run:1763, run:1764, run:1775 | none |
 | FR-003 | factory_join.cpp:350: the chart reader's own count; test run:1768 (own metre, sum of metres, unit, repeat), run:1740 | none |
-| FR-004 | factory_join.cpp:437; test run:1807, run:1809, run:1810 | none |
-| FR-005 | factory_join.cpp:430; test run:1811, run:1829 | none |
-| FR-006 | factory_join.cpp:394; test run:1812 | none |
+| FR-004 | factory_join.cpp:438; test run:1807, run:1809, run:1810; at a `PAT` line factory_join.cpp:419; test run:1811, damage:253 | a cut right after a `PAT` line was forgotten until commit d253f753f0 and a lost bar 1 was taken; code and tests written, not compiled and not run yet (T016 to T018) |
+| FR-005 | factory_join.cpp:431; test run:1813, run:1836 | none |
+| FR-006 | factory_join.cpp:394; test run:1814 | none for the older cuts; at a `PAT` line as FR-015 |
 | FR-007 | test run:1745: the joined text equals the song | none |
-| FR-008 | factory.h:134, factory_run.cpp:1199; test run:1877, run:1896, route:404 | none |
+| FR-008 | factory.h:134, factory_run.cpp:1202; test run:1884, run:1903, route:404 | none |
 | FR-009 | factory_cells.cpp:285; test run:779 and the lines after it | none |
 | FR-010 | the rule runs on stored replies only; no request text changed | read; no test of its own |
-| FR-011 | guide:953 | none |
+| FR-011 | guide:953, guide:1004 | docs.jargon not run on the new text (T022) |
 | FR-012 | test run:1723 | none |
-| FR-013 | factory_join.cpp:395, factory_join.cpp:430; test run:1825, run:1840, run:1843 | none |
+| FR-013 | factory_join.cpp:395, factory_join.cpp:431; test run:1832, run:1847, run:1850 | none |
+| FR-014 | factory_run.cpp:568, factory_run.cpp:658, factory_watch.cpp:267; test run:1914, run:1917, watch:182 | new; code and tests written, not compiled and not run yet (T019 to T021) |
+| FR-015 | as FR-004, at a `PAT` line; test run:1824 | new; code and tests written, not compiled and not run yet (T016 to T018). A part that left bars out on purpose right after the cut is held needlessly; none of the 204 real joined songs that were read has this shape |
 | SC-001 | as FR-002: `fourBars`, `sevenEight` and `twice` in run:1730 | none |
-| SC-002 | test run:1817 and the unchanged older cases of core.factory_run and core.factory_seam_damage | none |
+| SC-002 | test run:1819 and the unchanged older cases of core.factory_run and core.factory_seam_damage | the counts of core.factory_seam_damage can change with FR-015; only a run shows it (T017) |
 | SC-003 | the planted faults under T007 and T015 | none |
 | SC-004 | as FR-008 and FR-009 | none |
 | SC-005 | - | open: research repeats its test (T013) |
 | SC-006 | as FR-013 | none |
+| SC-007 | as FR-015 | as FR-015 |
+| SC-008 | as FR-014 | as FR-014 |
 | US1 scenarios 1 to 3 | as FR-002 and FR-013 | none |
 | US2 scenarios 1 to 5 | as FR-004, FR-005, FR-013 and SC-002 | none |
+| US2 scenario 6 | as FR-015 | as FR-015 |
 | US3 scenarios 1, 2 | as FR-008 and FR-009 | none |
+| US4 scenarios 1, 2 | as FR-014 | as FR-014 |
 
 Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg4119-logs and MidiGenesis-tmp/spec-handover):
 
@@ -99,3 +122,6 @@ Results (logs and patches are kept outside the repository, in MidiGenesis-tmp/mg
 - core.factory_seam_damage passed when the bar count was not asked, until MG-4208 added a case for it in commit 2686d67ed9: with the same planted
   fault that case fails too (planted-4250-count-seam.log, line 137), and without the fault the test passes (seam-damage-2686d67ed9.log).
 - Open: the product guards, and research's own test on the three real songs (T013).
+- 2026-12-23, an independent reader of 796d2b4f32 found that a bar lost right after a `PAT` line was taken. The tests above pass for the code of
+  before that point; FR-014, FR-015 and the changed counts have no result yet. Of the 204 real joined songs that were read, 17 have a first reply that
+  ends in a `PAT` line; none of them lost a bar there.

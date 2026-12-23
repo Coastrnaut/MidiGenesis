@@ -36,7 +36,7 @@ The reviewer owns the boxes. `[x]` means that the requirement is well written, n
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK017 Has every functional requirement a scenario, an edge case or a criterion that shows it? [Traceability]
+- [ ] CHK017 Has every requirement about behaviour (FR-001 to FR-011, FR-014) a scenario, an edge case or a criterion that shows it? [Traceability]
 - [ ] CHK018 Can SC-001 to SC-004 each be counted? [Measurability, Spec §SC-001–SC-004]
 
 ## Dependencies and Assumptions
