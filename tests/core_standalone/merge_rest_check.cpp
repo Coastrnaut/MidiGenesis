@@ -711,7 +711,7 @@ struct TwoTracks {
         f(c);
         return DocumentBridge::attach(*svc, branch).take().edit(c, "by hand").ok();
     }
-    Result<StagedMerge> stage(const MergeScope& scope = {}, const std::string& target = "main", const std::string& source = "idea") {
+    mg::Result<StagedMerge> stage(const MergeScope& scope = {}, const std::string& target = "main", const std::string& source = "idea") {
         return stageMerge(*svc, target, source, scope);
     }
     // Merges; every question gets `answer`.
