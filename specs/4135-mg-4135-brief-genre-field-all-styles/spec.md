@@ -93,6 +93,8 @@ the studio's list.
 - **SC-002**: An unknown style gives exactly one issue, which names the style and every accepted id.
 - **SC-003**: The four readers give the same list, item for item.
 - **SC-004**: 0 recorded brief hashes change.
+- **SC-005**: Each way a person states a genre has a check on that way, with its planted fault: a brief file through `midigenesis_ws
+  compose`, `midigenesis generate --preset` with a brief option, and the studio's brief window.
 
 ## Assumptions
 
