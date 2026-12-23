@@ -159,6 +159,7 @@ void ProviderParametersPanel::showValues(const mg::ai::DerivedParameters& p) {
     timeout_->setValue(p.timeoutSeconds.value);
     requests_->setValue(p.maxRequestsPerSession.value);
     budget_->setValue(static_cast<int>(std::min<std::int64_t>(p.sessionTokenBudget.value, budget_->maximum())));
+    shown_ = editors();
 }
 
 void ProviderParametersPanel::refresh() {
@@ -170,8 +171,6 @@ void ProviderParametersPanel::refresh() {
         message_->setText(tr("Connect a model first; its parameters then appear here."));
         return;
     }
-    auto automatic = mg::ai::deriveParameters(*m);
-    if (automatic.ok()) automatic_ = automatic.value();
     if (auto cur = store_->current(kind_)) {
         showValues(*cur);
         showContextFit(*cur);
@@ -191,26 +190,28 @@ void ProviderParametersPanel::setPlannedInputTokens(std::int64_t tokens) {
     refresh();
 }
 
-mg::ai::ParameterOverrides ProviderParametersPanel::collect() const {
-    // Keep the saved overrides; an editor whose value differs from automatic becomes (or stays) an override; an editor
-    // set back to its automatic value clears that override.
+mg::ai::ParameterOverrides ProviderParametersPanel::editors() const {
     mg::ai::ParameterOverrides o;
-    const auto& a = automatic_;
-    if (context_->value() != a.contextTokens.value) o.contextTokens = context_->value();
-    if (output_->value() != a.requestOutputTokens.value) o.requestOutputTokens = output_->value();
-    const std::string effort = effort_->currentData().toString().toStdString();
-    if (effort != a.effort.value) o.effort = effort;
-    if (structured_->isChecked() != a.structuredOutput.value) o.structuredOutput = structured_->isChecked();
-    if (tools_->isChecked() != a.toolUse.value) o.toolUse = tools_->isChecked();
-    if (timeout_->value() != a.timeoutSeconds.value) o.timeoutSeconds = timeout_->value();
-    if (requests_->value() != a.maxRequestsPerSession.value) o.maxRequestsPerSession = requests_->value();
-    if (budget_->value() != a.sessionTokenBudget.value) o.sessionTokenBudget = budget_->value();
+    o.contextTokens = context_->value();
+    o.requestOutputTokens = output_->value();
+    o.effort = effort_->currentData().toString().toStdString();
+    o.structuredOutput = structured_->isChecked();
+    o.toolUse = tools_->isChecked();
+    o.timeoutSeconds = timeout_->value();
+    o.maxRequestsPerSession = requests_->value();
+    o.sessionTokenBudget = budget_->value();
     return o;
 }
 
 bool ProviderParametersPanel::apply() {
     if (!hasModel_ || !store_) return false;
-    auto r = store_->applyOverrides(kind_, collect());
+    // MG-4318: only what the person changed here; the rest may have been changed elsewhere since the editors were filled.
+    using O = mg::ai::ParameterOverrides;
+    O edited = editors();
+    const auto drop = [&](auto... member) { ((edited.*member == shown_.*member ? (edited.*member).reset() : void()), ...); };
+    drop(&O::contextTokens, &O::requestOutputTokens, &O::effort, &O::structuredOutput, &O::toolUse, &O::timeoutSeconds, &O::maxRequestsPerSession,
+         &O::sessionTokenBudget);
+    auto r = store_->applyChanges(kind_, edited);
     if (!r.ok()) {
         message_->setText(tr("Not applied: %1").arg(QString::fromStdString(r.error().message)));
         if (auto cur = store_->current(kind_)) showValues(*cur);  // the editors return to the values in effect
