@@ -54,7 +54,7 @@ edit::CandidateDetails details(std::uint64_t seed) {
     return d;
 }
 
-std::optional<ws::WorkspaceService> seeded(ws::MemoryWorkspaceStore& store) {
+std::optional<ws::WorkspaceService> seeded(ws::WorkspaceStore& store) {
     auto created = ws::WorkspaceService::create(store, "damaged");
     if (!created.ok()) return std::nullopt;
     ws::WorkspaceService svc = std::move(created).take();
@@ -63,6 +63,19 @@ std::optional<ws::WorkspaceService> seeded(ws::MemoryWorkspaceStore& store) {
     if (!svc.commit(req, ws::Actor::user()).ok()) return std::nullopt;
     return svc;
 }
+
+// FR-008 (T013): a store whose reads all fail once `failReads` is set (a disk error, not one damaged record).
+class FailingReadStore final : public ws::WorkspaceStore {
+public:
+    ws::MemoryWorkspaceStore inner;
+    bool failReads = false;
+    Result<std::unique_ptr<ws::StoreReader>> read() override {
+        if (failReads) return Error{"ws.store.io", "the store cannot be read"};
+        return inner.read();
+    }
+    Result<std::unique_ptr<ws::StoreTransaction>> write() override { return inner.write(); }
+    bool readOnly() const override { return inner.readOnly(); }
+};
 
 const char* kNotACandidate = R"({"schema":"mg.candidate/2","note":"cut short"})";
 
@@ -179,12 +192,33 @@ int fetchAndRestore() {
     return 0;
 }
 
+// FR-008 (T013): reading the kept candidates of a store that cannot be read at all still fails, with the store's code.
+int storeWideFailure() {
+    FailingReadStore store;
+    auto svc = seeded(store);
+    CHECK(svc);
+    {
+        auto fl = orch::CandidateFlow::open(*svc, "main");
+        CHECK(fl.ok());
+        edit::CandidateDetails d;
+        d.tool = "generator.apply";
+        d.seed = 1;
+        CHECK(fl.value().keep(proposal(*svc, 2), d, orch::CandidateSource::Tool).ok());
+    }
+    store.failReads = true;
+    auto again = orch::CandidateFlow::open(*svc, "main");
+    CHECK(!again.ok());
+    CHECK(again.error().code == "ws.store.io");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(damaged_candidate_check) {
     if (int r = listPastDamage()) return r;
     if (int r = allDamaged()) return r;
     if (int r = fetchAndRestore()) return r;
+    if (int r = storeWideFailure()) return r;
     std::printf("damaged_candidate_check: OK\n");
     return 0;
 }
