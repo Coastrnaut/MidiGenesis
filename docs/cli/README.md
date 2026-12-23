@@ -989,6 +989,27 @@ A song that the runner joined itself can be accepted the same way, to take the w
 runner took repeated lines out or added a line break, the text that is shown and accepted is the runner's `joined.txt`; the lines that
 were taken out are shown and stay in every later warning. A record of an earlier version that does not hold those lines is refused.
 
+Signs of a lost line (MG-4251). A line that is lost at a cut often leaves a song that still reads and exports. For each song that was
+joined, the program looks for five signs in the parts at the cut and names them in the record (`joined.checks`, with the line and a
+sentence) and in the warnings of the song:
+
+| Check | Sign |
+|---|---|
+| `part_length` | the part is not 1, 2, 4, 8, 12, 16, 24 or 32 bars long and fits none of its places |
+| `unplaced_part` | a part that isn't at the cut is written, and no section and no other part uses it |
+| `drum_rows` | two drum rows of the same bars have different numbers of steps |
+| `empty_bar` | a `BAR` line has nothing under it |
+| `line_twice` | the same `N` line twice in a row, one drum with two rows in the same bars, or two equal lines at the cut |
+
+By default a sign holds nothing. `"join_checks": ["part_length", "drum_rows"]` in the arm names the checks that hold a song, in the order of
+the table; it needs `"allow_continuation": true`, plan and consent show it, and it changes the plan hash. A held song has the code
+`factory.seam_unresolved` and a note that names the check; its text is kept as `joined-held.txt`, nothing is sent again, and a person can
+accept it with `factory accept-join`. The signs stay in the record and in the warnings after that.
+
+No sign doesn't mean that nothing is missing: the checks find only about half of such losses. They can't see, for example, a lost `M` or `G` line
+in a part that still has 1, 2 or 4 bars, a lost drum row when the other rows fit together, or a lost line in a section when every part is still
+used elsewhere. Equal `M`, `G`, `S` or `A` lines aren't named, because two equal bars are normal.
+
 At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
 run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.
 
