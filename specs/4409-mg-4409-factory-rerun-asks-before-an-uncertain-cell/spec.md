@@ -38,6 +38,8 @@ No person was asked by this session. Each answer is the careful and reversible d
   accept, and a batch must not carry a blanket yes.
 - Q: What does `rerun --dry-run` do for an uncertain song? → A: It shows the text as today, sends nothing, and adds one line that says the real start
   needs the option.
+- Q: Must the person name the try whose risk they accept? → A: No. One command is one send, and the message before it named the song. The event log names the try.
+- Q: Which exit code? → A: 2, as for every refusal of `factory`; 3 stays "a song is uncertain or failed" after a run.
 - Q: Do the "next" lines in the status change? → A: No. They name `factory rerun --cell N`; the refusal then is the question. Records keep their bytes.
 
 ## User Scenarios & Testing *(mandatory)*
