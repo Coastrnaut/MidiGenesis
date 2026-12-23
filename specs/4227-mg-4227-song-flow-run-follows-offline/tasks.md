@@ -166,3 +166,22 @@ of T045, which needs no build. Planted faults are switches that exist only in Mi
 ## Phase 10: Convergence
 
 - [ ] T046 Test in tests/gui/test_studio_chain_live_network.cpp that an HTTP answer that is complete when Offline is read stays the result per FR-010 (partial)
+
+## Phase 11: The second reader's points and the lead's decisions (branch fix/mg-4279-local-only-claude-code, 23 December)
+
+The code of T048 to T050 is written after its tests. Nothing in this phase is built or run yet, so every box stays open; T020 and T046
+are written too (offlineEndsResumedRun; completeAnswerKeptOverHttp).
+
+- [ ] T047 [US2] Tests nextRequestOfALoopRefused, claudeRoutesRefusedAfterOffline (adapter, batch, key check) and
+  retryRefusedAfterOffline in tests/gui/test_studio_chain_live_network.cpp per FR-005, ledger AC-1 and AC-2 (planted:
+  MG_PLANT_4227_READ_ONCE, MG_PLANT_4227_ROUTES_OPEN)
+- [ ] T048 [US2] Offline chosen in the same window: `LiveNetworkWatch::ends` in src/qt/llm.cpp, the retired route in
+  src/ai/api_verb_route.cpp, the words in src/gui/ai_song_flow.cpp, src/gui/composer_session.cpp and
+  src/orchestration/roles/role.cpp; tests runningCallStoppedFromThisWindow, completeAnswerKeptOverHttp, runningRequestCancelled in
+  tests/gui/test_offline_switch_stops_sending.cpp and the retire case of tests/ai/budget/api_verb_route_check.cpp per FR-008, FR-010
+  (planted: MG_PLANT_4227_SAME_WINDOW, MG_PLANT_4227_ANSWER_LOST)
+- [ ] T049 [US2] A request without a body that was given to the connection says that it may already have been sent: `getSent` in
+  include/midigenesis/qt/llm.h and src/qt/llm.cpp; test runningListingStoppedByOffline per FR-008
+- [ ] T050 Case 8 of tests/cli/studio/critique/critique_local_ws_check.cpp: Offline ends a critique that is running per FR-011
+  (planted: MG_PLANT_4227_CRITIQUE_OPEN)
+- [ ] T051 Build and green run of RESUME.md, then the red runs with planted-4227-and-4279.patch; logs into evidence/ (closes T043, T044)

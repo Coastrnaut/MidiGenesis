@@ -39,7 +39,24 @@
 - [ ] T009 [US3] Tests that stored "Local only" only to have networking on store "Approved remote" instead:
   tests/gui/test_offline_stops_claude_code.cpp, tests/gui/test_unchosen_network_mode.cpp per FR-004
 
-## Phase 6: Polish
+## Phase 6: User Story 4 - Nobody is surprised or stuck (P1)
+
+**Independent test**: the question about a model on this computer is read and answered; the button of each refusal is pressed. All of
+it is written and not built.
+
+- [ ] T013 [US4] Tests saysThatItSetsLocalOnly, claudeCodeUsersAsked, eachAnswerStored, otherModesKept and turnedOnWhileOpen in
+  tests/gui/test_local_offer_asks_first.cpp per FR-008, SC-006
+- [ ] T014 [US4] `localOfferMode` and `useLocalOffer` (stores no mode without an answer that named it), the words and the second answer
+  of the question in src/gui/ai_connection.h and src/gui/ai_connection.cpp per FR-008
+- [ ] T015 [US4] Test refusalLeadsToSetting (six places) in tests/gui/test_local_only_stops_claude_code.cpp per FR-009, SC-007
+- [ ] T016 [US4] The button in src/gui/network_mode_link.h and src/gui/network_mode_link.cpp, used by src/gui/cli_send_preview.cpp,
+  factory_ask_view.cpp, factory_run_page.cpp, ai_verb_panel.cpp, cli_route_settings_panel.cpp and ai_song_flow.cpp; its rows in
+  tools/repo_check/data/ux/capability-map.md per FR-009
+- [ ] T017 [US4] The question and the button in docs/guides/ai-composer.md per FR-006, FR-008, FR-009
+- [ ] T018 [US4] Red run of T013 and T015 with MG_PLANT_4279_MODE_NOT_ASKED and MG_PLANT_4279_NO_BUTTON
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4227-and-4279.patch); log into evidence/ per SC-006, SC-007
+
+## Phase 7: Polish
 
 - [ ] T010 [P] The sentence on "Local only" in docs/guides/ai-composer.md and the tooltip in src/gui/panels.cpp per FR-006
 - [ ] T011 Build, run the tests of quickstart.md green, with the command line's own cli.factory_cli_route and cli.factory_auto_usage (FR-005);
@@ -50,4 +67,5 @@
 ## Dependencies
 
 T001 and T002 first; T003 before T004 and T005; T006 before T007; T009 with T004 (the old setups fail once the check knows "Local only");
-T011 and T012 last. The three stories share the one check, so they are delivered together. MVP: Phase 3. Parallel: T010.
+T011, T012 and T018 last. Stories 1 to 3 share the one check, so they are delivered together. T013 before T014, T015 before T016. MVP:
+Phase 3. Parallel: T010, and T013 beside T015.

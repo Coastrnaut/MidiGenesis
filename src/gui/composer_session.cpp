@@ -115,7 +115,9 @@ public:
         ai::StructuredResponse r = inner_->send(req);
         std::lock_guard lock(m_);
         --inFlight_;
-        if (!r.ok && r.failure.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
+        // MG-4227: Offline chosen in this window also stops it; that call then ends as net.uncertain_delivery.
+        const bool stopped = r.failure.kind == ai::FailureKind::Cancelled || (stopped_ && r.failure.code == "net.uncertain_delivery");
+        if (!r.ok && stopped && !ai::failedBeforeSending(r.failure)) stoppedInFlight_ = true;
         return r;
     }
     void cancel() override {

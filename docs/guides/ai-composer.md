@@ -21,7 +21,10 @@ still be found when you look for it.
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
 remote provider, and stops it when it is running (a request it had already been given is shown as possibly charged and is
 never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, Claude Code works until you do.
-When you accept a model on this computer while the mode is Offline or was never chosen, the studio sets the mode to Local only.
+The message that refuses Claude Code has a button, **Open the network mode setting**; it takes you there and changes nothing itself.
+Using a model on this computer while the mode is Offline or was never chosen sets the mode to Local only, and the question says so
+before you accept. If you have turned on Claude Code, the studio asks which one you want: the model on this computer only (a Claude
+Code song that is running then ends and may be charged), or that model and Claude Code (Approved remote).
 
 **Start screen.** With no song open, the studio offers **Compose with AI (recommended)**, **Compose offline** and
 **Open recent** (up to 8 songs), with the connection state in words. Compose offline is one key away (Alt+O).

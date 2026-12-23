@@ -15,6 +15,8 @@
 #include <QVBoxLayout>
 #include <algorithm>
 
+#include "network_mode_link.h"
+
 namespace mg::gui {
 
 CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute> route, Finder finder, QWidget* parent)
@@ -95,6 +97,9 @@ CliRouteSettingsPanel::CliRouteSettingsPanel(std::shared_ptr<qt::CliStudioRoute>
     status_->setWordWrap(true);
     status_->setFocusPolicy(Qt::TabFocus);
     form->addRow(status_);
+    openNetworkMode_ = new NetworkModeButton(box);
+    openNetworkMode_->setObjectName(QStringLiteral("cliRouteOpenNetworkMode"));
+    form->addRow(openNetworkMode_);
 
     connect(chosen_, &QCheckBox::toggled, this, [this](bool on) { (void)setChosen(on); });
     connect(find, &QPushButton::clicked, this, [this] { (void)findProgram(); });
@@ -120,6 +125,7 @@ void CliRouteSettingsPanel::refresh() {
 
 QString CliRouteSettingsPanel::show(const QString& text) {
     status_->setText(text);
+    openNetworkMode_->follow(text);
     refresh();
     emit routeChanged();
     return text;

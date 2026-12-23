@@ -10,12 +10,15 @@
 // gets nothing; (6) a server error after sending: never retried, nothing recorded.
 // (7) MG-4227: Offline stored in the studio (a scratch settings file, MIDIGENESIS_STUDIO_SETTINGS), or settings that cannot be
 // read: exit 7 studio.provider.offline, zero connections; Local only, or no stored mode: as before.
+// (8) MG-4227: Offline stored in the studio while the local model is still writing: the run ends long before its time limit,
+// says that Offline stopped it after the request had been sent, and records nothing; one request.
 // Prints "studio_critique_local_ws_check: OK" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QProcess>
 #include <QSettings>
@@ -269,6 +272,32 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         storeStudioMode("local");
         const auto r = runWs(exe, args(origin), store);
         EXPECT(r.code == 0 && server.connections == before + 1 && critiques() == 2, "stored Local only: sent as before " + describe(r));
+        storeStudioMode("");
+    }
+    // (8) MG-4227: Offline stored while the critique runs ends it.
+    {
+        storeStudioMode("local");
+        server.silent = true;  // the stand-in takes the request and never answers
+        const auto before = server.requests.size();
+        bool stored = false;
+        QElapsedTimer sinceOffline;
+        QTimer watch;
+        QObject::connect(&watch, &QTimer::timeout, &watch, [&] {
+            if (stored || server.requests.size() == before) return;
+            stored = true;
+            storeStudioMode("offline");
+            sinceOffline.start();
+        });
+        watch.start(20);
+        const auto r = runWs(exe, args(origin), store);
+        watch.stop();
+        EXPECT(stored && sinceOffline.elapsed() < 20000, "Offline while running: the run ended by it, not by its time limit " + describe(r));
+        EXPECT(r.code == 10 && errCode(r) == "studio.provider.failed", "Offline while running: a provider error " + describe(r));
+        const std::string said = r.env["error"]["message"].isString() ? r.env["error"]["message"].asString() : std::string();
+        EXPECT(said.find("net.offline") != std::string::npos && said.find("may be charged") != std::string::npos, "Offline while running: said so: " + said);
+        EXPECT(r.env["result"]["provenance"]["sent"].asBool(), "Offline while running: recorded as sent " + describe(r));
+        EXPECT(server.requests.size() == before + 1 && critiques() == 2, "Offline while running: one request, nothing recorded");
+        server.silent = false;
         storeStudioMode("");
     }
 

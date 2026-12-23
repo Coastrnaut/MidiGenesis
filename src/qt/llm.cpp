@@ -202,16 +202,30 @@ PlainHttpResponse parsePlainHttpResponse(const QByteArray& raw, bool atEof) {
 class LiveNetworkWatch {
 public:
     explicit LiveNetworkWatch(const GuardedHttpRequest& r) : r_(r) { since_.start(); }
+    // True when the call must end now. cancelAsked: this program cancelled it. Offline chosen in this window does that too, so
+    // the current settings are read at once: when they refuse the call, the person reads that refusal and not only "cancelled".
+    // An answer that is complete by then is kept (FR-010): it is paid for.
+    bool ends(GuardedHttpResult& out, bool cancelAsked, bool complete) {
+        if (!cancelAsked) return !complete && since_.elapsed() >= 250 && refused(out);
+        GuardedHttpResult now;
+        if (!refused(now)) {
+            out.cancelled = true;
+            return true;
+        }
+        if (complete) return false;
+        out.liveRefusal = now.liveRefusal;
+        return true;
+    }
+
+private:
     bool refused(GuardedHttpResult& out) {
-        if (!r_.liveNetwork || since_.elapsed() < 250) return false;
+        if (!r_.liveNetwork) return false;
         since_.restart();
         const PolicyDecision d = evaluateAtSendTime(r_.url, r_.network, r_.liveNetwork);
         if (d.allowed) return false;
         out.liveRefusal = d;
         return true;
     }
-
-private:
     const GuardedHttpRequest& r_;
     QElapsedTimer since_;
 };
@@ -245,10 +259,10 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
     QObject::connect(&idle, &QTimer::timeout, &loop, [&] { out.timedOut = out.idleTimedOut = true; stop(); });
     LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
-        if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; stop(); }
-        else if (!done && live.refused(out)) stop();  // an answer that is complete is kept
+        const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
+        if (live.ends(out, cancelAsked, done)) stop();  // an answer that is complete is kept
     });
-    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { socket.write(request); });
+    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { out.getSent = socket.write(request) > 0; });
     QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
         if (done) return;
         raw += socket.readAll();
@@ -407,9 +421,10 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; reply->abort(); });
     LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
-        if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; reply->abort(); }
-        else if (!reply->isFinished() && live.refused(out)) reply->abort();  // MG-4227: an answer that is complete is kept
+        const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
+        if (live.ends(out, cancelAsked, reply->isFinished())) reply->abort();  // MG-4227: an answer that is complete is kept
     });
+    if (r.method == "GET") QObject::connect(reply, &QNetworkReply::requestSent, &loop, [&] { out.getSent = true; });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
     QTimer idle;
     idle.setSingleShot(true);
@@ -471,8 +486,11 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
             return makeFailure(FailureKind::Network, "net.uncertain_delivery",
                                r.liveRefusal->reason.toStdString() + " (" + r.liveRefusal->code.toStdString() +
                                    "); the request had already been sent and may be charged; the call was stopped and is not resent");
+        // A GET (a model list, the key check) costs nothing, but the person never reads that nothing was sent when it had left.
         return makeFailure(r.liveRefusal->code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.liveRefusal->code.toStdString(),
-                           r.liveRefusal->reason.toStdString() + "; the call that was running was stopped before anything was sent");
+                           r.liveRefusal->reason.toStdString() +
+                               (r.getSent ? "; the call that was running was stopped; its request may already have been sent"
+                                          : "; the call that was running was stopped before anything was sent"));
     }
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
     if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");

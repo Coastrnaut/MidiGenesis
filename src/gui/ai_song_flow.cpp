@@ -15,9 +15,11 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/specialist_stage.h"
+#include "network_mode_link.h"
 #include "refused_plan_dialog.h"
 
 namespace mg::gui {
@@ -227,10 +229,13 @@ void AiSongFlow::onReply() {
     }
     ask_.reset();
     inFlight_.reset();
-    showOutcome(*step.value().outcome);
+    // MG-4227: how a call ended that the network mode stopped (it may be charged) is told in its own words.
+    const std::string& code = reply.failure.code;
+    const bool told = !reply.ok && (code == "net.uncertain_delivery" || ai::factory::networkHolds(code));
+    showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
 }
 
-void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
+void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& detail) {
     refused_ = out.status == orch::LlmPlanStatus::Refused;
     switch (out.status) {
         case orch::LlmPlanStatus::Proposed:
@@ -272,7 +277,8 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             break;
         }
         case orch::LlmPlanStatus::ProviderFailed:
-            announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)));
+            announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)) +
+                             (detail.isEmpty() ? QString() : QStringLiteral(": ") + detail));
             break;
         default: break;
     }
@@ -591,6 +597,9 @@ AiSongFlowPanel::AiSongFlowPanel(AiSongFlow* flow, QWidget* parent) : QWidget(pa
     status_->setTextFormat(Qt::PlainText);
     status_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     lay->addWidget(status_);
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName(QStringLiteral("aiSongOpenNetworkMode"));
+    lay->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     // MG-3538: how many layers the song gets; the same value as in the Brief tab.
     layersRow_ = new QWidget(this);
     auto* layersLay = new QHBoxLayout(layersRow_);
@@ -796,6 +805,7 @@ void AiSongFlowPanel::refresh() {
     }
     steps_->setText(lines.join(QLatin1Char('\n')));
     status_->setText(flow_->statusText());
+    openNetworkMode_->follow(status_->text());
     switch (flow_->step()) {
         case composer::AiFlowStep::Brief:
         case composer::AiFlowStep::Plan: primary_->setText(tr("Ask AI for a plan")); break;
