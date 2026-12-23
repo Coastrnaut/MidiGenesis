@@ -69,3 +69,9 @@ First delivery: US1 (the tempo a hundred off). Then refusals and corrections, th
 
 - [ ] T019 Add the rows of the new tests (ai.prompt_tempo, ai.prompt_refusal, ai.prompt_correction, ai.prompt_tempo_agree, ai.prompt_tempo_replay, cli.request_reading_spoken_tempo(_planted)) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
 - [ ] T020 Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-006 (partial)
+
+## Phase 11: the reader's findings of 22 December
+
+- [ ] T021 [US3] Write the red rows first: "techno at 130 BPM, no 808 drums", "120 bpm, no 16 bar intro", "make that 32 bars" and twelve more typed texts, each also read by the studio's reader (FR-004), and the planted reader that takes any number after a correction word, in tests/core_standalone/prompt_words_check.cpp
+- [ ] T022 [US3] Count a correction only with a tempo unit or at the end of its phrase, from 20 to 300 BPM (tempoCorrection in src/ai/ai.cpp)
+- [ ] T023 Build once with every fix of the branch and run ai.prompt_tempo_corrections, ai.prompt_tempo_readers_agree and ai.prompt_words_planted
