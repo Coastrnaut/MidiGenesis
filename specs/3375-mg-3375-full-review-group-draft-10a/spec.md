@@ -121,5 +121,5 @@ in the next bar gives a duration share of 0.5 and a count share of 8/9.
 ## Assumptions
 
 - The chord at a tick and the chord-tone rule are MG-2039's (and so the onset reading's).
-- The chord symbol is the existing symbol text of the chord event.
+- The chord symbol is the stored symbol text of the chord event, empty when the song stores none.
 - The studio window's view of segments goes to the studio window slot as a split.

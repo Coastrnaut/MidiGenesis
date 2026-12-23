@@ -37,8 +37,8 @@ CLI case to the `cli.r6_studio_adherence` program
 | MCP | src/mcp/tools/evaluation_tools.cpp (~745) | same on `r["instrument"]` when `a["segments"]` is true; input schema `segments` |
 | Golden | tests/resources/generated/reference/cli/command-catalog.md | regenerated |
 
-Chord symbol: the chord event's existing symbol text; when the event has none, the root name plus quality as the
-adherence `score_vs_plan.chords` part already prints it (same helper).
+Chord symbol: the chord event's `symbol` field (include/midigenesis/core/score.h `ChordEvent`), as stored; an empty
+symbol is printed as "" (no name is invented).
 
 ## Tests
 
