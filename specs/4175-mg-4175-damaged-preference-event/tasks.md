@@ -44,7 +44,7 @@ rule); the combined build runs the quickstart later.
 ## Phase 6: Polish
 
 - [ ] T013 [round 2] Build mg_core_tests and the GUI test runner (new GUI test file: configure), `ctest -N` then `^(test_mg4175_damaged_preference|test_preference_feedback_panel|core\.preference_feedback|.*preference.*|.*variant_ranking.*|.*comparison_journey.*|.*listening_import.*|.*revision_request.*)$`
-- [ ] T012 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
+- [X] T012 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 
 ## Dependencies
 
