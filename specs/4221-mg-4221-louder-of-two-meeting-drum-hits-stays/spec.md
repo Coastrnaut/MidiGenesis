@@ -121,6 +121,8 @@ and both lines; the number of steps equals the number of loud hits missing in th
 - `HITS louder` after the first `PAT` or `SECTION`: read as any unknown line there, as before this feature.
 - A program from before this feature stops at the line with an error and writes no MIDI (research tried it on 1996e5c352 and
   on the locked CHART copy): such a song is "not measured" there, never misread.
+- Today a chart is refused when the random shift moves a pattern hit into a TAKE note of the same drum (11 of 20 SEEDs of the
+  made-up chart). Without the line that stays; with the line the pattern hit gives way first, so the chart builds for every SEED.
 - The metal and impact lanes of an industrial `ANVIL` are no drum lanes and stay as they are.
 
 ## Requirements *(mandatory)*

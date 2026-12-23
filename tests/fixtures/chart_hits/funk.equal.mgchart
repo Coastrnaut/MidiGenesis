@@ -1,0 +1,14 @@
+SONG "Meeting Hits"
+TEMPO 100
+METRE 4/4
+SEED 1
+# made up for MG-4221: two hits of equal loudness and different length, written as N lines, and a softer third
+PAT long SNARE
+N 5:2:snare:90 13:2:snare:90
+PAT short SNARE
+N 5:1:snare:90 13:1:snare:90
+PAT soft SNARE
+N 5:3:snare:70
+SECTION "Verse" bars=2
+1-2 long, short, soft
+END OF SONG
