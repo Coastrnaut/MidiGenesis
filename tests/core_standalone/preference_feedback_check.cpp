@@ -160,6 +160,37 @@ MG_TEST_MAIN(preference_feedback_check) {
         auto after = preferenceSummary(song, task);
         CHECK(after.ok() && after.value().choices == 1 && after.value().damaged.empty() && after.value().text.find("could not be read") == std::string::npos);
     }
+    // MG-4175 T014: the other damage reasons, oldest first, each left out; a long stored value is quoted to 64 bytes.
+    {
+        auto put = [&](const std::string& payload) -> std::string {  // "" when the store refused it
+            const auto id = ids.next<ws::IdKind::Event>().take();
+            auto tx = store.write().take();
+            if (!tx->appendEvent(ws::EventRecord{id, kPreferenceEvent, task.str(), payload, ws::UtcTime{14}}).ok()) return {};
+            if (!tx->commit().ok()) return {};
+            return id.str();
+        };
+        Json other = Json::object();
+        other["schema"] = Json("mg.candidate.preference/9");
+        Json noSchema = Json::object();
+        noSchema["choice"] = Json("first");
+        Json longChoice = Json::object();
+        longChoice["schema"] = Json(kPreferenceEventSchema);
+        longChoice["choice"] = Json(std::string(80, 'x'));
+        const std::string i1 = put("{not json"), i2 = put("[1, 2]"), i3 = put(noSchema.dump()), i4 = put(other.dump()), i5 = put(longChoice.dump());
+        CHECK(!i1.empty() && !i2.empty() && !i3.empty() && !i4.empty() && !i5.empty());
+        auto dmg = damagedPreferences(song, task);
+        CHECK(dmg.ok() && dmg.value().size() == 5);
+        if (dmg.ok() && dmg.value().size() == 5) {
+            const auto& d = dmg.value();
+            CHECK(d[0].id == i1 && d[0].reason == "not readable data");
+            CHECK(d[1].id == i2 && d[1].reason == "not a choice record");
+            CHECK(d[2].id == i3 && d[2].reason == "not a choice record");
+            CHECK(d[3].id == i4 && d[3].reason == "format mg.candidate.preference/9 is not readable by this build");
+            CHECK(d[4].id == i5 && d[4].reason == "unknown choice value '" + std::string(64, 'x') + "'");
+        }
+        auto act = activePreferences(song, task);
+        CHECK(act.ok() && act.value().size() == 1);  // the choice recorded after the reset still counts
+    }
     std::printf("preference_feedback_check: OK\n");
     return 0;
 }

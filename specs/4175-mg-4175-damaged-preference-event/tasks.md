@@ -60,4 +60,4 @@ US1 and US2 together are the MVP (both P1); US3 is assertions only.
 
 ## Phase 7: Convergence
 
-- [ ] T014 Assert the other three damage reasons ("not readable data", "not a choice record", "format <label> is not readable by this build", the 64-byte quote) in tests/core_standalone/preference_feedback_check.cpp per Edge Cases / data-model DamagedPreference (partial)
+- [X] T014 Assert the other three damage reasons ("not readable data", "not a choice record", "format <label> is not readable by this build", the 64-byte quote) in tests/core_standalone/preference_feedback_check.cpp per Edge Cases / data-model DamagedPreference (partial)
