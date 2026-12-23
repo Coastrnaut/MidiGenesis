@@ -168,7 +168,7 @@ places read they only cite it, except the check for deleted script names, which 
 | Document | What is open |
 |---|---|
 | docs/lab/paper/argument-map.md | the claim table was reworded on 2026-12-23 (last section of this page), second reader owed; 8 long sentences, in the thesis text and the change notes |
-| docs/lab/paper/experiments.md | the merged parts (lines 1242 to 1423) stay as they are; sections 4 to 9 were done on 2026-12-23 (last two sections of this page) |
+| docs/lab/paper/experiments.md | the merged parts (lines 1242 to 1423) stay as they are; sections 4 to 9 were done on 2026-12-23 (last two sections of this page); sections 4 to 6 were read by a second reader, sections 8 and 9 still owe one |
 | candidate-studies.md, findings-backlog.md, reviews.md (in docs/lab/paper) | not started |
 | docs/lab/paper/protocol.md, docs/lab/research-review.md, docs/lab/agents/README.md | left; the leads decide whether they are records or living text |
 | manuscript.md, technical-report.md, SOURCES.md, macos.md, x06-research-closeout-checklist.md | outside this pass, reasons above |
@@ -241,7 +241,7 @@ section 4, points 2 and 4) and line 1083 (spend plan line 107; the report also s
 reason with two parts" is "because" again) and line 994 ("was meant to go" said more than the source; it is now "the decision to use research money").
 Not checked: the other rows of the list of ten that need a run record, and whether another document quotes a reworded sentence.
 
-## Argument map claim table, and run inventory sections 7 to 9 (group R54, 2026-12-23, 01:13 to 01:25 EST)
+## Argument map claim table, and run inventory sections 7 to 9 (group R54, 2026-12-23, 01:13 to 01:20 EST)
 
 **What changed.** [argument-map.md](../paper/argument-map.md): 19 of the 20 claim cells, four rows of the pillar table, one line under "Known weak
 points" and 16 new terms. Each claim cell was read beside the final wording of its node (`docs/lab/paper/argument-nodes/`). Task and status cells were not
