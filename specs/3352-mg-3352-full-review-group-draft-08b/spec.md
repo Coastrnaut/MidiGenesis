@@ -17,6 +17,25 @@ statuses" (CX008-0169, CX007-0226, CX015-0385; drafts-002.md).
   ends with exit 0. `studio song status` shows the step but no status per stage, and offers nothing when a valid plan
   sits behind a failed render.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is the recorded default (reversible lead-level choice, spec ahead).
+
+- Q: Which error code and exit number does a song without notes give? → A: `studio.validation.no_notes`, which the
+  existing studio mapping already sends to exit 5 (validation); no new mapping row is needed.
+- Q: What does "offered for offline realisation" give the person? → A: the stored plan's hash and two offline command
+  lines: `studio song create --brief B --resume --until generate --plan-out FILE` (writes the stored plan; with a
+  render that fails again it still writes the plan, see FR-005) and `midigenesis mgl compile FILE --out FILE.mid`
+  (the existing offline compile). Nothing runs on its own and no provider is contacted.
+- Q: Is the plan file write part of export? → A: yes; export covers `--out`, `--out-dir` and `--plan-out`, in that
+  order, and stops at the first failed write.
+- Q: Are the stage statuses of earlier runs kept? → A: no; each run replaces each stage it reached or failed, and
+  stages it did not reach become `not_reached`; the history of earlier runs stays in the workspace revisions.
+- Q: Does a render failure still allow `--plan-out`? → A: yes; the plan is the person's way back (AC-2), so with
+  render failed export writes only `--plan-out` when asked and records `--out` as not written ("render failed").
+
 ## Which source ask each criterion stands for
 
 | AC | Source ask | What it adds | Covered by |
@@ -49,8 +68,7 @@ that writes it out and realises it offline.
 **Acceptance Scenarios**:
 
 1. **Given** plan done and render failed, **When** `studio song status --brief B` runs, **Then** it shows `recover`
-   with the plan hash, the plan's file name to write with `--plan-out`, and the command line
-   `studio song create --brief B --resume --until generate --plan-out FILE` (offline; no provider is contacted).
+   with the plan hash and the two offline command lines of Clarifications Q2 (no provider is contacted).
 2. **Given** the planted fault "plan not offered", **When** the test runs, **Then** it fails.
 
 ---
@@ -89,14 +107,15 @@ planted write error (the target is a folder that cannot be written). After reope
   `failed`, `not_reached` or `not_requested`), and for `failed` a `code` and a `message`; render `done` also holds the
   revision id and content hash.
 - **FR-002**: Render MUST be `done` only when the committed song has at least one note; a song without notes is
-  render `failed` ("the song has no notes", code `studio.song.no_notes`), nothing is exported, and the command exits 5.
+  render `failed` ("the song has no notes", code `studio.validation.no_notes`), no MIDI file is written (only the
+  plan file when asked, Clarifications Q5), and the command exits 5.
 - **FR-003**: Export MUST be `done` only when every requested file was written; a write failure sets `failed` with the
   error's code and message, keeps the draft revision, and the command exits with that error's code as today.
 - **FR-004**: Each stage's status MUST be stored in the flow record before the command reports it (the record is
   saved before the export write starts and again after it).
-- **FR-005**: `studio song status` MUST show `stages` and, when plan is `done` and render `failed`, a `recover` block
-  {`plan_sha256`, `command`} naming an offline command that writes the stored plan and realises it; no provider is
-  contacted by it.
+- **FR-005**: `studio song status` and `studio song create` MUST show `stages` and, when plan is `done` and render
+  `failed`, a `recover` block {`plan_sha256`, `commands`} with the two offline command lines of Clarifications Q2; no
+  provider is contacted by either.
 - **FR-006**: The JSON output of `studio song create` MUST include `stages`; its output schema in the command catalog
   changes, and that golden (tests/resources/generated/reference/cli/command-catalog.md) is regenerated in the same
   change.
