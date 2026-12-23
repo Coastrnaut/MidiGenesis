@@ -8,6 +8,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QSpinBox>
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTimer>
@@ -364,6 +365,9 @@ void TestSongNotReplaced::composedSongIsKept() {
     QVERIFY(banner && banner->isVisible());
     QCOMPARE(banner->actionButtons().size(), 1);
     QCOMPARE(banner->actionButtons().front()->accessibleName(), QString("Use the composed song"));
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    banner->actionButtons().front()->setFocus(Qt::TabFocusReason);  // without the focus on a button Space plays the song
+    QVERIFY(banner->actionButtons().front()->hasFocus());
     QTest::keyClick(banner->actionButtons().front(), Qt::Key_Space);
     QCOMPARE(w.statusText(), said);
     QCOMPARE(w.keptSongJob(), std::optional<int>(job));
@@ -446,6 +450,9 @@ void TestSongNotReplaced::pageOffersTheKeptSong() {
 
     QVERIFY(doc->apply("unlock", [](Composition& c) { lockBass(c, false); return okStatus(); }));
     const auto jobs = w.jobs()->states().size();
+    QVERIFY(QTest::qWaitForWindowActive(&w));
+    page->nextButton()->setFocus(Qt::TabFocusReason);
+    QVERIFY(page->nextButton()->hasFocus());
     QTest::keyClick(page->nextButton(), Qt::Key_Space);
     QCOMPARE(page->flow().state(), FlowState::Created);
     QVERIFY(dump(doc->comp()) != before);
