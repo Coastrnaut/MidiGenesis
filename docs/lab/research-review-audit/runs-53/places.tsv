@@ -1,0 +1,754 @@
+paper	line	name	kind	at_pin	other_commits_on_the_line
+manuscript.md	303	reproduce	command	yes	
+manuscript.md	324	section.tension	dotted	yes	
+manuscript.md	370	src/orchestration/role.cpp:400	file	yes	
+manuscript.md	370	src/orchestration/melody_specialist.cpp:218-222	file	yes	
+manuscript.md	370	src/orchestration/specialist_util.cpp:162-164	file	yes	
+manuscript.md	375	ws.service.stale	dotted	yes	
+manuscript.md	377	ws.service.locked	dotted	yes	a9fe87a1e0:yes
+manuscript.md	389	analyze	command	yes	
+manuscript.md	392	campaign	command	yes	
+manuscript.md	395	longform.theme_recurrence	dotted	yes	
+manuscript.md	395	melody.motif_recurrence	dotted	yes	
+manuscript.md	412	reproduce	command	yes	
+manuscript.md	436	ws.service.locked	dotted	yes	
+manuscript.md	438	ws.service.stale	dotted	yes	
+manuscript.md	459	studio screen	command	no	
+manuscript.md	496	wrong_build	dotted	no	
+manuscript.md	496	dirty_tree	dotted	no	
+manuscript.md	521	generate --prompt	command	yes	
+manuscript.md	523	progressive_trance	dotted	yes	
+manuscript.md	586	analyze	command	yes	
+manuscript.md	628	analyze	command	yes	
+manuscript.md	648	generate --prompt	command	yes	
+manuscript.md	649	mgl compile	command	yes	
+manuscript.md	653	contour_wave	dotted	yes	
+manuscript.md	654	generate	command	yes	
+manuscript.md	679	progressive_trance	dotted	yes	
+manuscript.md	684	density	command	yes	
+manuscript.md	688	density	command	yes	
+manuscript.md	691	energy	command	yes	
+manuscript.md	693	energy	command	yes	
+manuscript.md	707	ws.service.stale	dotted	yes	
+manuscript.md	708	ws.service.locked	dotted	yes	
+manuscript.md	775	claude-opus-5-5	command	yes	
+manuscript.md	777	real_validation bench	command	yes	
+manuscript.md	781	src/orchestration/llm_song_plan.cpp:161-165	file	yes	
+manuscript.md	794	mgl_check	dotted	yes	
+manuscript.md	794	mgl_engines	dotted	yes	
+manuscript.md	837	mgl compile	command	yes	
+manuscript.md	844	mgl validate	command	yes	
+manuscript.md	844	mgl compile	command	yes	
+manuscript.md	948	energy	command	yes	
+manuscript.md	1025	claude-opus-5-5	command	yes	
+manuscript.md	1088	portable_math	dotted	no	
+manuscript.md	1100	analyze	command	yes	
+manuscript.md	1104	rhythm.accent_alignment	dotted	yes	
+manuscript.md	1104	rhythm.metric_accent_alignment	dotted	yes	
+manuscript.md	1104	expression.dynamic_arc_fit	dotted	yes	
+manuscript.md	1105	groove.accent_agreement	dotted	yes	
+manuscript.md	1105	expressive.velocity_contour_correlation	dotted	yes	
+manuscript.md	1105	expressive.accent_consistency	dotted	yes	
+manuscript.md	1106	melody.phrase_development	dotted	yes	
+manuscript.md	1106	seam.density_step	dotted	no	
+manuscript.md	1107	bi_contrary_to_lead	dotted	yes	
+manuscript.md	1107	ii_guitar_voicing	dotted	yes	
+manuscript.md	1107	ii_string_divisi	dotted	yes	
+manuscript.md	1107	riser_build	dotted	yes	
+manuscript.md	1107	sa_beat_accents	dotted	yes	
+manuscript.md	1108	vl_register_aware	dotted	yes	
+manuscript.md	1108	xenakis_sieve	dotted	yes	
+manuscript.md	1149	studio album links	command	no	
+manuscript.md	1149	studio album motif-map	command	no	
+manuscript.md	1150	analysis_error	dotted	no	
+manuscript.md	1151	holdout_sealed	dotted	no	
+manuscript.md	1154	method_not_validated	dotted	no	
+manuscript.md	1156	holdout_sealed	dotted	no	
+manuscript.md	1174	mgl.arr.unknown_instrument	dotted	yes	
+manuscript.md	1174	mgl.sem.unknown_engine	dotted	yes	
+manuscript.md	1175	mgl.sem.unknown_reference	dotted	yes	
+manuscript.md	1202	analysis_error	dotted	no	
+manuscript.md	1332	analysis_error	dotted	no	
+manuscript.md	1333	holdout_sealed	dotted	no	
+manuscript.md	1334	analysis_error	dotted	no	
+manuscript.md	1336	holdout_sealed	dotted	no	
+manuscript.md	1337	c9aa16df	command	no	
+manuscript.md	1338	b31bd475	command	no	
+manuscript.md	1341	song.propose_change	dotted	yes	
+manuscript.md	1341	c100dc4e	command	no	
+manuscript.md	1342	f565fd60	command	no	
+manuscript.md	1373	claude-opus-5-5	command	yes	
+manuscript.md	1373	connect	command	yes	
+manuscript.md	1392	mg_evidence run --entry E39	command	no	3190b5597:no
+manuscript.md	1441	--role-tools off	option	no	
+manuscript.md	1634	generate	command	yes	
+manuscript.md	1635	mgl compile	command	yes	
+manuscript.md	1760	log	command	yes	
+manuscript.md	1760	exp	command	yes	
+manuscript.md	1760	pow	command	yes	
+manuscript.md	1760	sin	command	yes	
+manuscript.md	1760	cos	command	yes	
+manuscript.md	1761	contour_wave	dotted	yes	
+manuscript.md	1761	generate	command	yes	
+manuscript.md	1763	--allow-lock-override	option	no	4ed0625108:yes
+manuscript.md	1790	arrangement.section_contrast	dotted	yes	
+manuscript.md	1828	src/orchestration/role.cpp:400	file	yes	
+manuscript.md	1829	src/orchestration/melody_specialist.cpp:218-222	file	yes	
+manuscript.md	1924	claude-opus-5-5	command	yes	
+manuscript.md	1948	--rich-tools yes	option	no	
+manuscript.md	1948	--rich-tools no	option	no	
+manuscript.md	1953	--tool-iterations 2	option	no	
+manuscript.md	2030	auto log	command	yes	
+manuscript.md	2294	run-all	command	no	
+technical-report.md	334	strategies	command	yes	
+technical-report.md	334	presets	command	yes	
+technical-report.md	334	mgl coverage	command	yes	
+technical-report.md	337	metrics.catalog	dotted	yes	
+technical-report.md	370	plan_editing.h:35, 45-54	file	yes	
+technical-report.md	370	plan_editing.cpp:438-439	file	yes	
+technical-report.md	370	planBriefText	symbol	yes	
+technical-report.md	370	plan_editing.cpp:427	file	yes	
+technical-report.md	370	ConstraintSet	symbol	yes	
+technical-report.md	370	ai.h:84-97	file	yes	
+technical-report.md	370	progressive_trance	dotted	yes	
+technical-report.md	370	ai.cpp:361	file	yes	
+technical-report.md	370	ai.cpp:347-354	file	yes	
+technical-report.md	371	StructuredRequest	symbol	yes	
+technical-report.md	371	src/gui/ai_connection.cpp:350-352	file	yes	
+technical-report.md	371	llm_song_plan.cpp:159	file	yes	
+technical-report.md	371	llm_song_plan.h:50	file	yes	
+technical-report.md	371	provider.h:58-65	file	yes	
+technical-report.md	371	StructuredResponse	symbol	yes	
+technical-report.md	371	reported	command	yes	
+technical-report.md	371	provider.h:72-81, 104-117	file	yes	
+technical-report.md	371	provider.h:83-88	file	yes	
+technical-report.md	371	provider_failed	dotted	yes	
+technical-report.md	371	llm_song_plan.cpp:344-356	file	yes	
+technical-report.md	371	llm_song_plan.cpp:170-184	file	yes	
+technical-report.md	372	llm_song_plan.h:46	file	yes	
+technical-report.md	372	llm_song_plan.cpp:217-220	file	yes	
+technical-report.md	372	MGL	keyword	yes	
+technical-report.md	372	MGL	keyword	yes	
+technical-report.md	372	llm_song_plan.cpp:186-213	file	yes	
+technical-report.md	372	plan.llm.too_large	dotted	yes	
+technical-report.md	372	plan.llm.empty	dotted	yes	
+technical-report.md	372	plan.llm.no_mgl	dotted	yes	
+technical-report.md	372	llm_song_plan.cpp:217-229	file	yes	
+technical-report.md	373	mgl::Document	symbol	yes	
+technical-report.md	373	ast.h:238-254	file	yes	
+technical-report.md	373	PlanDraft	symbol	yes	
+technical-report.md	373	llm_song_plan.h:47-48, 63-68	file	yes	
+technical-report.md	373	exit_codes.cpp:8-16	file	yes	
+technical-report.md	373	kMaxLlmPlanRepairTurns = 1	command	yes	
+technical-report.md	373	llm_song_plan.h:49	file	yes	
+technical-report.md	373	refused	command	yes	
+technical-report.md	373	llm_song_plan.cpp:376-380	file	yes	
+technical-report.md	373	llm_song_plan.cpp:161-165	file	yes	
+technical-report.md	374	mgl::Document	symbol	yes	
+technical-report.md	374	compiler.h:30-35	file	yes	
+technical-report.md	374	CompileResult	symbol	yes	
+technical-report.md	374	compiler.h:40-61	file	yes	
+technical-report.md	374	mgl.compile.engine_failed	dotted	yes	
+technical-report.md	374	mgl.compile.invalid_score	dotted	yes	
+technical-report.md	374	mgl.compile.too_large	dotted	yes	
+technical-report.md	374	compiler.h:26-28	file	yes	
+technical-report.md	374	exit_codes.cpp:13-14	file	yes	
+technical-report.md	375	time.h:13	file	yes	
+technical-report.md	375	score.h:18-29	file	yes	
+technical-report.md	375	score.h:115	file	yes	
+technical-report.md	375	ChangeRequest	symbol	yes	
+technical-report.md	375	service.h:75-87	file	yes	
+technical-report.md	375	CommitResult	symbol	yes	
+technical-report.md	375	service.h:98-104	file	yes	
+technical-report.md	375	mgl_cli.cpp:294-299	file	yes	
+technical-report.md	375	ws.service.stale	dotted	yes	
+technical-report.md	375	ws.service.locked	dotted	yes	
+technical-report.md	375	ws.service.not_permitted	dotted	yes	
+technical-report.md	375	ws.service.read_only	dotted	yes	
+technical-report.md	375	ws.service.noop	dotted	yes	
+technical-report.md	375	service.h:217-220	file	yes	
+technical-report.md	375	ws_cli.cpp:34, 976	file	yes	
+technical-report.md	376	smf.h:27-31	file	yes	
+technical-report.md	376	smf.h:52-61	file	yes	
+technical-report.md	376	smf.h:54-57	file	yes	
+technical-report.md	376	mgl.decompile.overlap	dotted	yes	
+technical-report.md	376	decompiler.cpp:44, 382	file	yes	
+technical-report.md	376	mgl_cli.cpp:290-293	file	yes	
+technical-report.md	377	main.cpp:187	file	yes	
+technical-report.md	377	unknown	command	yes	
+technical-report.md	377	analysis.h:29-36	file	yes	
+technical-report.md	377	analysis.h:34	file	yes	
+technical-report.md	377	main.cpp:188	file	yes	
+technical-report.md	377	main.cpp:189	file	yes	
+technical-report.md	380	ConstraintSet	symbol	yes	
+technical-report.md	381	ai.cpp:299-361	file	yes	
+technical-report.md	386	mgl coverage	command	yes	
+technical-report.md	388	section.tension	dotted	yes	
+technical-report.md	389	tension.curve_correlation	dotted	yes	
+technical-report.md	411	strategies	command	yes	
+technical-report.md	412	presets	command	yes	
+technical-report.md	426	claude-opus-5-5	command	yes	
+technical-report.md	430	model_parameters.cpp:242-246	file	yes	
+technical-report.md	432	llama.cpp	file	no	
+technical-report.md	446	song.summary	dotted	yes	
+technical-report.md	446	song.notes	dotted	yes	
+technical-report.md	446	song.notes	dotted	yes	
+technical-report.md	451	src/ai/keyfile.cpp:373-392	file	yes	
+technical-report.md	451	src/qt/provider_factory.cpp:258	file	yes	
+technical-report.md	451	src/gui/mainwindow.cpp:1344	file	yes	
+technical-report.md	454	src/workspace/retry_policy.cpp:60-76	file	yes	
+technical-report.md	458	AuditRecord	symbol	yes	
+technical-report.md	458	include/midigenesis/ai/audit.h	file	yes	
+technical-report.md	458	AttemptRecord	symbol	yes	
+technical-report.md	459	include/midigenesis/ai/budget.h	file	yes	
+technical-report.md	460	tests/tools/real_validation.cpp	file	yes	
+technical-report.md	464	ReplayProvider	symbol	yes	
+technical-report.md	465	src/ai/audit.cpp	file	yes	
+technical-report.md	465	replay.diverged	dotted	yes	
+technical-report.md	469	src/ai/provider.cpp:184-187	file	yes	
+technical-report.md	470	src/ai/claude_connect.cpp:175	file	yes	
+technical-report.md	470	src/ai/model_parameters.cpp:94-123	file	yes	
+technical-report.md	479	kMaxRoleTools	symbol	yes	
+technical-report.md	491	ws.service.stale	dotted	yes	
+technical-report.md	492	ws.service.locked	dotted	yes	
+technical-report.md	493	change.commit	dotted	yes	
+technical-report.md	505	analyze	command	yes	
+technical-report.md	509	src/analysis/ranking.cpp:142-157	file	yes	
+technical-report.md	512	src/evolution/diversity_search.cpp:187	file	yes	
+technical-report.md	514	evolve.search	dotted	yes	
+technical-report.md	515	campaign	command	yes	
+technical-report.md	516	src/evolution/campaign.cpp:159	file	yes	
+technical-report.md	529	reproduce	command	yes	
+technical-report.md	531	reproduce	command	yes	
+technical-report.md	614	song.notes	dotted	yes	
+technical-report.md	665	song.summary	dotted	yes	6a3fe843:yes
+technical-report.md	665	song.notes	dotted	yes	6a3fe843:yes
+technical-report.md	665	sanitizeRequest	symbol	yes	6a3fe843:yes
+technical-report.md	666	latency_ms	dotted	yes	791e516d:yes
+technical-report.md	666	stop_reason_raw	dotted	yes	791e516d:yes
+technical-report.md	666	docs.audit_fields	dotted	no	791e516d:yes
+technical-report.md	667	ws.service.locked	dotted	yes	027ec269:yes
+technical-report.md	668	docs.mgl_grammar_complete	dotted	no	a68a277c:yes c68c9b4d:yes
+technical-report.md	669	kRankingOrder	symbol	no	6bb94756:yes 872a6615:yes
+technical-report.md	672	estimateKey	symbol	yes	b95cdac8:yes
+technical-report.md	672	KeyEvidence::NotesOnly	symbol	yes	b95cdac8:yes
+technical-report.md	672	promptAdherence	symbol	yes	b95cdac8:yes
+technical-report.md	674	midigenesis_ws album	command	no	ef73eb90:yes 3190b5597:yes 37b6567bed:yes
+technical-report.md	675	connect.pinned_unavailable	dotted	no	dde52f17:yes
+technical-report.md	675	requested_model	dotted	no	dde52f17:yes
+technical-report.md	676	engine_version	dotted	yes	99d77469:yes
+technical-report.md	677	tension	command	yes	5189a7a7:yes c9b11ec8:yes
+technical-report.md	678	real_validation	dotted	yes	c6c4fc05:yes
+technical-report.md	678	midigenesis adherence	command	no	c6c4fc05:yes
+technical-report.md	678	evaluate.adherence	dotted	no	c6c4fc05:yes
+technical-report.md	678	midigenesis_ws compose	command	no	c6c4fc05:yes
+technical-report.md	681	analyze	command	yes	c68c9b4d:yes
+technical-report.md	681	density	command	yes	c68c9b4d:yes
+technical-report.md	681	energy	command	yes	c68c9b4d:yes
+technical-report.md	681	analyze --all	command	no	c68c9b4d:yes
+technical-report.md	681	density	command	yes	c68c9b4d:yes
+technical-report.md	681	mgl.sem.param_truncated	dotted	no	c68c9b4d:yes
+technical-report.md	682	mgl.decompile.overlap	dotted	yes	f75e3cb3:yes
+technical-report.md	682	mgl.decompile.overlap	dotted	yes	f75e3cb3:yes
+technical-report.md	683	net.uncertain_delivery	dotted	no	185e8261:yes 72c88a48:yes
+technical-report.md	685	regression.x1_census	dotted	no	abe6b4e4:yes
+technical-report.md	686	log	command	yes	b9fd5893:yes
+technical-report.md	686	sin	command	yes	b9fd5893:yes
+technical-report.md	686	cos	command	yes	b9fd5893:yes
+technical-report.md	686	sin	command	yes	b9fd5893:yes
+technical-report.md	686	cos	command	yes	b9fd5893:yes
+technical-report.md	686	log	command	yes	b9fd5893:yes
+technical-report.md	686	core.portable_math	dotted	no	b9fd5893:yes
+technical-report.md	686	ds_ikeda_dynamics	dotted	yes	b9fd5893:yes
+technical-report.md	688	TUNING	keyword	no	
+technical-report.md	727	--key NOTE:scale	option	yes	
+technical-report.md	729	density	command	yes	
+technical-report.md	729	energy	command	yes	
+technical-report.md	729	velocity	command	yes	
+technical-report.md	730	energy	command	yes	
+technical-report.md	735	analyze	command	yes	
+technical-report.md	735	interval.gap_fill	dotted	yes	
+technical-report.md	744	ws.command.param	dotted	yes	
+technical-report.md	750	analyze	command	yes	
+technical-report.md	758	density	command	yes	
+technical-report.md	788	analyze	command	yes	
+technical-report.md	789	midigenesis_ws command	command	yes	
+technical-report.md	792	mgl decompile	command	yes	
+technical-report.md	792	preview	command	yes	
+technical-report.md	808	windows-msvc	command	yes	
+technical-report.md	813	d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7	command	no	
+technical-report.md	829	progressive_trance	dotted	yes	
+technical-report.md	838	generate --prompt	command	yes	
+technical-report.md	850	generate --prompt	command	yes	
+technical-report.md	851	mgl compile	command	yes	
+technical-report.md	916	progressive_trance	dotted	yes	
+technical-report.md	930	density	command	yes	
+technical-report.md	937	density	command	yes	
+technical-report.md	943	energy	command	yes	
+technical-report.md	945	drums_ambient_pulse	dotted	yes	
+technical-report.md	945	drums_four_on_floor	dotted	yes	
+technical-report.md	947	drums_ambient_pulse	dotted	yes	
+technical-report.md	948	drums_rock	dotted	yes	
+technical-report.md	951	energy	command	yes	
+technical-report.md	953	energy	command	yes	
+technical-report.md	955	energy	command	yes	
+technical-report.md	960	energy	command	yes	
+technical-report.md	977	ws.service.stale	dotted	yes	
+technical-report.md	978	ws.service.locked	dotted	yes	
+technical-report.md	979	ws.command.param	dotted	yes	
+technical-report.md	979	ws.envelope.ids	dotted	yes	
+technical-report.md	982	validate	command	yes	
+technical-report.md	994	lock_change	dotted	yes	
+technical-report.md	997	ws.command.param	dotted	yes	
+technical-report.md	1022	generate	command	yes	
+technical-report.md	1029	mgl.decompile.overlap	dotted	yes	
+technical-report.md	1082	progressive_trance	dotted	yes	
+technical-report.md	1093	analyze	command	yes	
+technical-report.md	1095	progressive_trance	dotted	yes	
+technical-report.md	1134	cells.jsonl	dotted	yes	
+technical-report.md	1141	cells.jsonl	dotted	yes	
+technical-report.md	1159	status_failed	dotted	no	
+technical-report.md	1164	mgl.compile.engine_failed	dotted	yes	
+technical-report.md	1164	mgl.patch.overlap	dotted	yes	
+technical-report.md	1165	recorded_ok	dotted	no	
+technical-report.md	1169	realised	command	yes	
+technical-report.md	1173	mg286-qwen	command	no	
+technical-report.md	1175	mgl.sem.duplicate_name	dotted	yes	
+technical-report.md	1175	mgl.arr.too_many_tracks	dotted	yes	
+technical-report.md	1176	mgl.parse.expected	dotted	yes	
+technical-report.md	1177	mgl.parse.unexpected_token	dotted	yes	
+technical-report.md	1177	mgl.sem.unknown_engine	dotted	yes	
+technical-report.md	1177	mgl.sem.unknown_param	dotted	yes	
+technical-report.md	1178	mgl.arr.unknown_instrument	dotted	yes	
+technical-report.md	1179	mgl.compile.engine_failed	dotted	yes	
+technical-report.md	1180	mgl.patch.overlap	dotted	yes	
+technical-report.md	1181	first	command	yes	
+technical-report.md	1181	repair	command	yes	
+technical-report.md	1186	cells.jsonl	dotted	yes	
+technical-report.md	1186	repairs	command	yes	
+technical-report.md	1187	bench::generateRealArm	symbol	yes	
+technical-report.md	1188	src/evolution/comparative_benchmark.cpp	file	yes	d1a4b24a:yes
+technical-report.md	1189	maxRepairs = 2	command	yes	
+technical-report.md	1190	requests	command	yes	
+technical-report.md	1190	repairs	command	yes	
+technical-report.md	1191	mgl_check	dotted	yes	
+technical-report.md	1193	kMaxLlmPlanRepairTurns = 1	command	yes	
+technical-report.md	1193	include/midigenesis/orchestration/llm_song_plan.h	file	yes	
+technical-report.md	1203	real_validation bench	command	yes	
+technical-report.md	1205	maxRepairs = 2	command	yes	d1a4b24a:yes
+technical-report.md	1205	kMaxLlmPlanRepairTurns = 1	command	yes	d1a4b24a:no
+technical-report.md	1205	llm_song_plan.h:49	file	yes	d1a4b24a:no
+technical-report.md	1206	llm_song_plan.cpp:161-165	file	yes	
+technical-report.md	1217	git diff d1a4b24a df6fd00a -- src	command	no	df6fd00a:no cb7a4656:no d1a4b24a:no
+technical-report.md	1218	touches only	command	yes	d1a4b24a:yes
+technical-report.md	1218	over	command	yes	d1a4b24a:yes
+technical-report.md	1218	and	command	yes	d1a4b24a:yes
+technical-report.md	1218	src/orchestration/full_song_workflow.cpp	file	yes	d1a4b24a:yes
+technical-report.md	1220	src/core/project.cpp	file	yes	
+technical-report.md	1220	src/core/score.cpp	file	yes	
+technical-report.md	1220	src/core/validate.cpp	file	yes	
+technical-report.md	1220	src/evolution/comparative_benchmark.cpp	file	yes	
+technical-report.md	1221	src/export/package.cpp	file	yes	
+technical-report.md	1221	src/export/production_midi.cpp	file	yes	
+technical-report.md	1221	src/midi/smf.cpp	file	yes	
+technical-report.md	1221	core/project.h	file	yes	
+technical-report.md	1222	core/validate.h	file	yes	
+technical-report.md	1222	midi/smf.h	file	yes	
+technical-report.md	1238	mgl.arr.instrument_role	dotted	yes	
+technical-report.md	1238	mgl.compile.unrealized	dotted	yes	
+technical-report.md	1238	mgl.sem.role_mismatch	dotted	yes	
+technical-report.md	1239	mgl.compile.unrealized	dotted	yes	
+technical-report.md	1352	longform.energy_arc_fit	dotted	yes	
+technical-report.md	1359	src/orchestration/revision_specialist.cpp:192-214	file	yes	
+technical-report.md	1360	src/analysis/localization.cpp:136-147	file	yes	
+technical-report.md	1365	longform.energy_arc_fit	dotted	yes	
+technical-report.md	1401	density	command	yes	
+technical-report.md	1471	cells.jsonl	dotted	yes	
+technical-report.md	1505	f8bf2dcb0255038e	command	no	
+technical-report.md	1506	d4d0cc18dafe85f0	command	no	
+technical-report.md	1511	aba1807f0df829a9	command	no	
+technical-report.md	1513	ab4f9dbbccdc314e	command	no	
+technical-report.md	1516	c9aa16df770caf31	command	no	
+technical-report.md	1517	b31bd475f895c990	command	no	
+technical-report.md	1523	analysis_error	dotted	no	
+technical-report.md	1524	fbe9ecd8ff1a5674	command	no	
+technical-report.md	1525	c100dc4e74c828a1	command	no	
+technical-report.md	1526	a657f59e1c0ff07f	command	no	
+technical-report.md	1528	bc006166b2b1f757	command	no	
+technical-report.md	1530	holdout_sealed	dotted	no	
+technical-report.md	1531	analysis_error	dotted	no	
+technical-report.md	1532	f565fd60c3244463	command	no	
+technical-report.md	1533	d0b212c547337dee	command	no	
+technical-report.md	1534	cad3f5d3d5b46705	command	no	
+technical-report.md	1538	method_not_validated	dotted	no	
+technical-report.md	1543	b06b736adadfe913	command	no	
+technical-report.md	1544	holdout_sealed	dotted	no	
+technical-report.md	1546	f189a448b9bf3513	command	no	
+technical-report.md	1548	rhythm.accent_alignment	dotted	yes	
+technical-report.md	1548	rhythm.metric_accent_alignment	dotted	yes	
+technical-report.md	1549	expression.dynamic_arc_fit	dotted	yes	
+technical-report.md	1549	groove.accent_agreement	dotted	yes	
+technical-report.md	1549	expressive.velocity_contour_correlation	dotted	yes	
+technical-report.md	1550	expressive.accent_consistency	dotted	yes	
+technical-report.md	1550	melody.phrase_development	dotted	yes	
+technical-report.md	1550	seam.density_step	dotted	no	
+technical-report.md	1551	bi_contrary_to_lead	dotted	yes	
+technical-report.md	1551	ii_guitar_voicing	dotted	yes	
+technical-report.md	1551	ii_string_divisi	dotted	yes	
+technical-report.md	1551	riser_build	dotted	yes	
+technical-report.md	1552	sa_beat_accents	dotted	yes	
+technical-report.md	1552	vl_register_aware	dotted	yes	
+technical-report.md	1552	xenakis_sieve	dotted	yes	
+technical-report.md	1554	--song-marks	option	no	
+technical-report.md	1554	arrangement.polyphony	dotted	yes	
+technical-report.md	1554	audio.crest_factor_db	dotted	yes	
+technical-report.md	1554	audio.peak_dbfs	dotted	yes	
+technical-report.md	1555	audio.rms_dbfs	dotted	yes	
+technical-report.md	1555	audio.spectral_centroid_hz	dotted	yes	
+technical-report.md	1555	development.motif_edit_distance	dotted	yes	
+technical-report.md	1555	development.novelty_ratio	dotted	yes	
+technical-report.md	1556	development.repetition_balance	dotted	yes	
+technical-report.md	1556	development.thematic_return_timing	dotted	yes	
+technical-report.md	1556	development.transformation_diversity	dotted	yes	
+technical-report.md	1557	expression.articulation_variety	dotted	yes	
+technical-report.md	1557	expressive.articulation_ratio	dotted	yes	
+technical-report.md	1557	expressive.phrase_end_lengthening	dotted	yes	
+technical-report.md	1558	expressive.velocity_contour_correlation	dotted	yes	
+technical-report.md	1558	form.phrase_length_entropy	dotted	yes	
+technical-report.md	1558	harmony.dissonance_rate	dotted	yes	
+technical-report.md	1559	interval.contour_reversal_rate	dotted	yes	
+technical-report.md	1559	interval.gap_fill	dotted	yes	
+technical-report.md	1559	interval.leap_ratio	dotted	yes	
+technical-report.md	1559	interval.longest_repeat	dotted	yes	
+technical-report.md	1560	interval.mean_abs	dotted	yes	
+technical-report.md	1560	interval.transition_entropy	dotted	yes	
+technical-report.md	1560	melody.contour_variety	dotted	yes	
+technical-report.md	1560	melody.interval_entropy	dotted	yes	
+technical-report.md	1561	melody.leap_recovery	dotted	yes	
+technical-report.md	1561	melody.motif_recurrence	dotted	yes	
+technical-report.md	1561	melody.phrase_development	dotted	yes	
+technical-report.md	1561	melody.pitch_entropy	dotted	yes	
+technical-report.md	1562	melody.range_usage	dotted	yes	
+technical-report.md	1562	melody.stepwise_ratio	dotted	yes	
+technical-report.md	1562	pitch.class_entropy_weighted	dotted	yes	
+technical-report.md	1562	rhythm.duration_entropy	dotted	yes	
+technical-report.md	1563	song.melody_in_scale_time	dotted	no	
+technical-report.md	1563	tension.centroid_motion	dotted	yes	
+technical-report.md	1563	tension.key_distance	dotted	yes	
+technical-report.md	1563	tension.pc_dispersion	dotted	yes	
+technical-report.md	1564	texture.polyphony_mean	dotted	yes	
+technical-report.md	1564	texture.polyphony_variance	dotted	yes	
+technical-report.md	1564	texture.register_occupancy	dotted	yes	
+technical-report.md	1567	abc30fdedc514fce	command	no	
+technical-report.md	1574	wrong_build	dotted	no	
+technical-report.md	1574	dirty_tree	dotted	no	
+technical-report.md	1585	support	command	yes	
+technical-report.md	1585	null	command	yes	
+technical-report.md	1585	contrary	command	yes	
+technical-report.md	1585	not_estimable	dotted	no	
+technical-report.md	1586	not_run	dotted	yes	
+technical-report.md	1591	support	command	yes	
+technical-report.md	1604	outcome	command	yes	
+technical-report.md	1604	result.outcome	dotted	no	
+technical-report.md	1616	mixed	command	yes	
+technical-report.md	1629	holdout_sealed	dotted	no	
+technical-report.md	1643	outcome	command	yes	
+technical-report.md	1659	outcome	command	yes	
+technical-report.md	1661	support	command	yes	
+technical-report.md	1662	null	command	yes	
+technical-report.md	1662	null	command	yes	
+technical-report.md	1663	support	command	yes	
+technical-report.md	1664	support	command	yes	
+technical-report.md	1665	support	command	yes	
+technical-report.md	1666	support	command	yes	
+technical-report.md	1667	null	command	yes	
+technical-report.md	1668	null	command	yes	
+technical-report.md	1669	not_estimable	dotted	no	
+technical-report.md	1670	not_estimable	dotted	no	
+technical-report.md	1671	not_run	dotted	yes	
+technical-report.md	1672	not_run	dotted	yes	
+technical-report.md	1673	support	command	yes	
+technical-report.md	1674	support	command	yes	
+technical-report.md	1675	not_run	dotted	yes	
+technical-report.md	1676	contrary	command	yes	
+technical-report.md	1677	not_run	dotted	yes	
+technical-report.md	1692	null	command	yes	
+technical-report.md	1707	support	command	yes	
+technical-report.md	1708	mgl.arr.unknown_instrument	dotted	yes	
+technical-report.md	1709	mgl.sem.unknown_engine	dotted	yes	
+technical-report.md	1709	mgl.sem.unknown_reference	dotted	yes	
+technical-report.md	1735	contrary	command	yes	
+technical-report.md	1737	contrary	command	yes	
+technical-report.md	1760	null	command	yes	
+technical-report.md	1830	promptAdherence	symbol	yes	
+technical-report.md	1830	evaluateStructureAdherence	symbol	yes	
+technical-report.md	1833	estimateKey	symbol	yes	
+technical-report.md	1833	src/analysis/analysis.cpp	file	yes	
+technical-report.md	1834	evaluateStructureAdherence	symbol	yes	
+technical-report.md	1834	src/analysis/structure_adherence.cpp	file	yes	
+technical-report.md	1853	analyze	command	yes	
+technical-report.md	1868	progressive_trance	dotted	yes	
+technical-report.md	1889	interval.gap_fill	dotted	yes	
+technical-report.md	1942	src/orchestration/role.cpp:400	file	yes	
+technical-report.md	1947	src/orchestration/role.cpp:265-276	file	yes	3190b5597:yes
+technical-report.md	1948	src/orchestration/coordinator.cpp:312-321	file	yes	
+technical-report.md	1949	coordinator.cpp:518-535	file	yes	
+technical-report.md	2042	lock_change	dotted	yes	
+technical-report.md	2119	contour_wave	dotted	yes	
+technical-report.md	2154	supports	command	yes	
+technical-report.md	2229	contour_wave	dotted	yes	
+technical-report.md	2234	regression.x1_census	dotted	no	
+technical-report.md	2275	run-all	command	no	
+technical-report.md	2280	macos-appleclang-release	command	no	
+technical-report.md	2296	blob <size>	command	no	cddd8b152:no e1a3f60dc:no
+technical-report.md	2296	git ls-tree cddd8b152	command	no	cddd8b152:no e1a3f60dc:no
+technical-report.md	2297	cache_sha256	dotted	no	
+technical-report.md	2297	cache_status	dotted	no	
+technical-report.md	2297	cache_sha256	dotted	no	
+technical-report.md	2298	recorded_sha256	dotted	no	
+technical-report.md	2298	match	command	yes	
+technical-report.md	2348	bibliography.bib	dotted	no	
+technical-report.md	2366	bibliography.bib	dotted	no	
+technical-report.md	2371	coordinator.cpp:629-646	file	yes	
+technical-report.md	2371	full_song_workflow.cpp:431,	file	yes	
+technical-report.md	2371	tests/tools/real_validation.cpp:1446	file	yes	
+technical-report.md	2371	revision_specialist.cpp	file	yes	
+technical-report.md	2371	localization.cpp	file	yes	
+technical-report.md	2390	melody.motif_recurrence	dotted	yes	
+technical-report.md	2391	phrase_sentence	dotted	yes	
+technical-report.md	2398	catalog phrase_sentence	command	no	
+technical-report.md	2398	chord_snap	dotted	no	
+technical-report.md	2402	midigenesis analyze	command	yes	
+technical-report.md	2412	phrase_sentence	dotted	yes	
+technical-report.md	2413	realize()	symbol	yes	
+technical-report.md	2416	analyze	command	yes	
+technical-report.md	2429	fragmentOf	symbol	no	
+technical-report.md	2450	cadenceNote	symbol	yes	
+technical-report.md	2518	StrategyInput	symbol	yes	
+technical-report.md	2521	phrase_architecture.cpp	file	yes	
+technical-report.md	2521	r.snap	dotted	yes	
+technical-report.md	2523	realize()	symbol	yes	
+technical-report.md	2526	realize()	symbol	yes	
+technical-report.md	2527	m0	command	yes	
+technical-report.md	2527	m1	command	yes	
+technical-report.md	2527	m2	command	yes	
+technical-report.md	2529	makeMaterial	symbol	yes	
+technical-report.md	2530	m0	command	yes	
+technical-report.md	2532	s	command	yes	
+technical-report.md	2535	degreeToPitch	symbol	yes	
+technical-report.md	2537	isStrongBeat	symbol	no	
+technical-report.md	2537	chordAt	symbol	yes	
+technical-report.md	2541	fragmentOf	symbol	no	
+technical-report.md	2544	approach()	symbol	yes	
+technical-report.md	2544	approach()	symbol	yes	
+technical-report.md	2546	cadenceNote()	symbol	yes	
+technical-report.md	2551	StrategyInput	symbol	yes	
+technical-report.md	2551	themeKey	symbol	yes	
+technical-report.md	2553	m0	command	yes	
+technical-report.md	2557	theme_reuse	dotted	no	
+technical-report.md	2561	realize()	symbol	yes	
+technical-report.md	2561	makeMaterial	symbol	yes	
+technical-report.md	2568	phrase_sentence	dotted	yes	
+technical-report.md	2568	phrase_compound_period	dotted	yes	
+technical-report.md	2583	measure_snap	dotted	no	
+technical-report.md	2661	python -I sentence_lab.py EXE OUTDIR RESULTS_JSON	command	no	
+technical-report.md	2693	src/composer/brief.cpp	file	yes	
+technical-report.md	2693	include/midigenesis/composer/brief.h	file	yes	
+technical-report.md	2695	midigenesis_ws	dotted	yes	
+technical-report.md	2696	--ws	option	yes	
+technical-report.md	2700	git log c1506e00..HEAD --oneline	command	no	c1506e00:no
+technical-report.md	2725	--include-disabled	option	yes	
+technical-report.md	2727	midigenesis mgl coverage --out F	command	no	
+technical-report.md	2728	mg.metrics.v1	dotted	yes	
+technical-report.md	2728	metrics.catalog	dotted	yes	
+technical-report.md	2729	--root	option	yes	
+technical-report.md	2729	midigenesis_mcp --print-catalog	command	yes	
+technical-report.md	2730	src/orchestration/role.cpp	file	yes	
+technical-report.md	2731	--print-catalog	option	yes	
+technical-report.md	2736	guide.read	dotted	yes	
+technical-report.md	2736	docs.check	dotted	yes	
+technical-report.md	2741	real_validation	dotted	yes	
+technical-report.md	2750	src/mgl/semantic.cpp:403	file	yes	
+technical-report.md	2750	validateSemantics	symbol	yes	
+technical-report.md	2750	src/mgl/compiler.cpp:154	file	yes	
+technical-report.md	2750	compile	command	yes	
+technical-report.md	2750	mgl validate	command	yes	
+technical-report.md	2750	cli.mgl_compile_deterministic_midi	dotted	yes	
+technical-report.md	2750	cli.mgl_compile_deterministic_project	dotted	yes	
+technical-report.md	2750	test_mgl_compiler	dotted	yes	
+technical-report.md	2751	src/orchestration/full_song_workflow.cpp:287	file	yes	
+technical-report.md	2752	src/evolution/comparative_benchmark.cpp:501	file	yes	
+technical-report.md	2752	generateRealArm	symbol	yes	
+technical-report.md	2752	test_comparative_real_arms	dotted	yes	
+technical-report.md	2753	src/mgl/arrangement.cpp	file	yes	
+technical-report.md	2753	src/mgl/timeline.cpp	file	yes	
+technical-report.md	2753	src/mgl/patch.cpp:95	file	yes	
+technical-report.md	2753	mgl	command	yes	
+technical-report.md	2755	src/orchestration/coordinator.cpp:29-36	file	yes	
+technical-report.md	2756	src/orchestration/role_tools.cpp	file	yes	
+technical-report.md	2756	src/ai/toolloop.cpp:27	file	yes	
+technical-report.md	2756	runToolLoop	symbol	yes	
+technical-report.md	2756	src/mcp/tool_registry.cpp:263	file	yes	
+technical-report.md	2756	core.role_tools	dotted	yes	
+technical-report.md	2756	core.role_tool_loop_resume	dotted	yes	
+technical-report.md	2756	test_mcp_role_tools	dotted	yes	
+technical-report.md	2757	evaluate.diagnose	dotted	yes	
+technical-report.md	2758	src/orchestration/durable_critique.cpp:80	file	yes	
+technical-report.md	2758	src/evolution/critic_guided.cpp	file	yes	
+technical-report.md	2758	src/evolution/local_refinement.cpp	file	yes	
+technical-report.md	2758	core.durable_critique_standalone	dotted	yes	
+technical-report.md	2758	test_comparative_benchmark	dotted	yes	
+technical-report.md	2759	src/workspace/service.cpp:495	file	yes	
+technical-report.md	2759	ws.service.stale	dotted	yes	
+technical-report.md	2759	src/mgl/transaction.cpp:92	file	yes	
+technical-report.md	2759	test_mgl_transaction	dotted	yes	
+technical-report.md	2759	test_workspace_lock	dotted	yes	
+technical-report.md	2759	core.region_locks	dotted	yes	
+technical-report.md	2759	midigenesis_ws	dotted	yes	
+technical-report.md	2760	src/mgl/decompiler.cpp:136,470	file	yes	
+technical-report.md	2760	src/export/package.cpp:189	file	yes	
+technical-report.md	2760	export.musicxml_xsd	dotted	yes	
+technical-report.md	2761	startup_recovery.cpp	file	yes	
+technical-report.md	2761	archive.cpp	file	yes	
+technical-report.md	2761	checkpoint_scheduler.cpp	file	yes	
+technical-report.md	2761	request_journal.cpp	file	yes	
+technical-report.md	2761	test_workspace_crash	dotted	yes	
+technical-report.md	2761	core.workspace_recovery_standalone	dotted	yes	
+technical-report.md	2761	test_fault_archive_portability	dotted	yes	
+technical-report.md	2762	src/qt/netpolicy.cpp:122	file	yes	
+technical-report.md	2762	src/ai/consent_policy.cpp	file	yes	
+technical-report.md	2762	src/ai/privacy.cpp	file	yes	
+technical-report.md	2762	test_netpolicy	dotted	yes	
+technical-report.md	2762	governance.offline_probe_selftest	dotted	yes	
+technical-report.md	2762	test_consent_policy	dotted	yes	
+technical-report.md	2762	test_privacy_payload	dotted	yes	
+technical-report.md	2763	src/ai/provider.cpp	file	yes	
+technical-report.md	2763	src/ai/claude_connect.cpp	file	yes	
+technical-report.md	2763	claude-opus-5-5	command	yes	
+technical-report.md	2764	src/ai/budget.cpp:237	file	yes	
+technical-report.md	2764	src/workspace/provider_budget.cpp:195	file	yes	
+technical-report.md	2764	tests/tools/real_validation.cpp:28	file	yes	
+technical-report.md	2764	test_budget	dotted	yes	
+technical-report.md	2764	core.provider_budget_standalone	dotted	yes	
+technical-report.md	2765	src/analysis/metric_registry.cpp	file	yes	
+technical-report.md	2765	src/analysis/metric_validity.cpp	file	yes	
+technical-report.md	2765	include/midigenesis/analysis/metric_validity.h	file	yes	
+technical-report.md	2765	metrics.validity_report	dotted	yes	
+technical-report.md	2765	oracle.validity_statistics	dotted	yes	
+technical-report.md	2766	src/analysis/ranking.cpp:1	file	yes	
+technical-report.md	2766	src/evolution/diversity_search.cpp	file	yes	
+technical-report.md	2766	test_ranking	dotted	yes	
+technical-report.md	2766	oracle.multiobjective_ranking	dotted	yes	
+technical-report.md	2767	src/mgl/harmony.cpp	file	yes	
+technical-report.md	2767	src/mgl/motif.cpp	file	yes	
+technical-report.md	2767	src/analysis/analysis.cpp:86	file	yes	
+technical-report.md	2767	melodyLine	symbol	yes	
+technical-report.md	2767	test_mgl_harmony	dotted	yes	
+technical-report.md	2767	test_mgl_motif	dotted	yes	
+technical-report.md	2767	test_motif_transforms	dotted	yes	
+technical-report.md	2767	longform.theme_recurrence	dotted	yes	
+technical-report.md	2768	src/analysis/metric_groove.cpp	file	yes	
+technical-report.md	2768	metric_expressive.cpp	file	yes	
+technical-report.md	2768	test_groove_algorithms	dotted	yes	
+technical-report.md	2768	test_expression_generation	dotted	yes	
+technical-report.md	2768	test_metric_groove	dotted	yes	
+technical-report.md	2769	src/orchestration/full_song_workflow.cpp:287	file	yes	
+technical-report.md	2769	src/composer/ai_song_flow.cpp	file	yes	
+technical-report.md	2769	src/orchestration/plan_editing.cpp:427	file	yes	
+technical-report.md	2769	planBriefText	symbol	yes	
+technical-report.md	2769	core.full_song_standalone	dotted	yes	
+technical-report.md	2771	src/analysis/analysis.cpp:530-565	file	yes	
+technical-report.md	2771	src/analysis/diversity.cpp:32	file	yes	
+technical-report.md	2771	include/midigenesis/analysis/diversity.h	file	yes	
+technical-report.md	2771	test_diversity	dotted	yes	
+technical-report.md	2772	src/export/package.cpp:456	file	yes	
+technical-report.md	2772	src/cli/main.cpp:335	file	yes	
+technical-report.md	2772	reproduce	command	yes	
+technical-report.md	2772	generate --preset progressive_trance --seed 2026	command	no	
+technical-report.md	2772	export	command	yes	
+technical-report.md	2772	reproduce	command	yes	
+technical-report.md	2788	real_validation aisong	command	no	08892d1e:no b5474266:no 4fd52255:no
+technical-report.md	2788	mgl.sem.duplicate_name	dotted	yes	08892d1e:yes b5474266:yes 4fd52255:yes
+technical-report.md	2788	mgl.arr.too_many_tracks	dotted	yes	08892d1e:yes b5474266:yes 4fd52255:yes
+technical-report.md	2789	search_cadence_target	dotted	yes	
+technical-report.md	2790	theme_recurrence	dotted	yes	
+technical-report.md	2791	evolve_refine	dotted	no	
+technical-report.md	2794	metrics.validity_report	dotted	yes	
+technical-report.md	2799	rhythm.accent_alignment	dotted	yes	
+technical-report.md	2800	longform.energy_arc_fit	dotted	yes	
+technical-report.md	2824	claude-opus-5-5	command	yes	
+technical-report.md	2865	midigenesis	command	yes	
+technical-report.md	2865	midigenesis_ws	dotted	yes	
+technical-report.md	2865	midigenesis_mcp	dotted	yes	
+technical-report.md	2866	compare_tool	dotted	yes	
+technical-report.md	2866	validity_tool	dotted	yes	
+technical-report.md	2866	metric_tool	dotted	yes	
+technical-report.md	2866	real_validation --mock yes	command	no	
+technical-report.md	2872	mgl validate	command	yes	
+technical-report.md	2872	compile --seed	command	no	
+technical-report.md	2872	analyze	command	yes	
+technical-report.md	2872	compare_tool run	command	yes	
+technical-report.md	2873	analyze	command	yes	
+technical-report.md	2874	midigenesis strategies	command	yes	
+technical-report.md	2874	catalog ID	command	no	
+technical-report.md	2874	preview ID --param --seed	command	no	
+technical-report.md	2874	pipeline	command	yes	
+technical-report.md	2874	analyze	command	yes	
+technical-report.md	2875	real_validation aisong --mock yes	command	no	
+technical-report.md	2876	midigenesis_mcp	dotted	yes	
+technical-report.md	2876	evaluate.diagnose	dotted	yes	
+technical-report.md	2876	evaluate.gate	dotted	yes	
+technical-report.md	2876	analyze	command	yes	
+technical-report.md	2877	compare_tool run	command	yes	
+technical-report.md	2877	evolve.refine	dotted	yes	
+technical-report.md	2877	evolve.search	dotted	yes	
+technical-report.md	2878	mgl patch --dry-run	command	no	
+technical-report.md	2878	mgl revision	command	yes	
+technical-report.md	2878	midigenesis_ws command	command	yes	
+technical-report.md	2878	midigenesis_ws export --format json	command	no	
+technical-report.md	2879	mgl compile	command	yes	
+technical-report.md	2879	mgl decompile	command	yes	
+technical-report.md	2879	mgl compile	command	yes	
+technical-report.md	2879	midi-export	command	yes	
+technical-report.md	2879	export	command	yes	
+technical-report.md	2879	validate	command	yes	
+technical-report.md	2880	test_workspace_crash	dotted	yes	
+technical-report.md	2880	test_fault_archive_portability	dotted	yes	
+technical-report.md	2881	test_netpolicy	dotted	yes	
+technical-report.md	2883	spend.jsonl	dotted	no	
+technical-report.md	2883	wire.jsonl	dotted	yes	
+technical-report.md	2884	validity_tool check	command	yes	
+technical-report.md	2884	analyze	command	yes	
+technical-report.md	2884	metric_tool snapshot	command	yes	
+technical-report.md	2885	evolve.search	dotted	yes	
+technical-report.md	2885	evolve.rank	dotted	yes	
+technical-report.md	2885	evaluate.compare	dotted	yes	
+technical-report.md	2885	analyze	command	yes	
+technical-report.md	2886	mgl compile	command	yes	
+technical-report.md	2886	analyze	command	yes	
+technical-report.md	2887	preview ID --param K=V --seed	command	no	
+technical-report.md	2887	mgl compile	command	yes	
+technical-report.md	2887	analyze	command	yes	
+technical-report.md	2888	compare_tool final-evaluation --confirm-sealed-run	command	no	
+technical-report.md	2888	mgl compile	command	yes	
+technical-report.md	2888	analyze	command	yes	
+technical-report.md	2888	real_validation fullsong --variant offline	command	no	
+technical-report.md	2889	mgl compile	command	yes	
+technical-report.md	2889	analyze	command	yes	
+technical-report.md	2890	analyze	command	yes	
+technical-report.md	2890	metric_tool	dotted	yes	
+technical-report.md	2891	generate	command	yes	
+technical-report.md	2891	mgl compile	command	yes	
+technical-report.md	2891	export	command	yes	
+technical-report.md	2891	reproduce	command	yes	
+technical-report.md	2891	cli.reproduce	dotted	yes	
+technical-report.md	2891	cli.mgl_corpus_reproduce	dotted	yes	
+technical-report.md	2897	midigenesis_ws album	command	no	
+technical-report.md	2936	robust	command	yes	
+technical-report.md	2936	mixed	command	yes	
+technical-report.md	2936	list fail	command	yes	
+technical-report.md	2937	outcome	command	yes	
+technical-report.md	2937	adj p	command	no	
+technical-report.md	2937	status	command	yes	
+technical-report.md	2937	after	command	yes	
+technical-report.md	2938	after	command	yes	
