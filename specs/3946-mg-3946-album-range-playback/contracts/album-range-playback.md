@@ -9,4 +9,6 @@
 - `std::optional<analysis::BoundaryPlayRange> playedRange() const`, `double rangeLength() const`,
   `QStringList boundaryRows() const`, `bool checkRangeEnd()` (stops when the position reaches the length; true when it
   stopped).
+- The device check runs before the transport is claimed. A document change rebuilds the list and releases a loaded
+  range; losing the transport to another owner ends the stop watch with the "taken over" status (data-model.md).
 - Docked panel: the studio shell passes the window's transport.

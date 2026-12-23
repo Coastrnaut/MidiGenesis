@@ -90,13 +90,18 @@ status gives the refusal message.
   boundary, two from it on) and play the core's excerpt of that range (the notes that start inside it, with time 0 at
   the range's first beat) through the studio's one player, from its start.
 - **FR-003**: Playback MUST stop when the playhead reaches the range's length (its end time minus its start time, as the
-  core gives them); nothing past the range is played.
+  core gives them); nothing past the range is played. A note that starts inside the range and lasts past its end is cut
+  by that stop, and the release tail after it is not played.
 - **FR-004**: The played range MUST equal the core's: the panel shows first bar, last bar and the clamped note from the
   core play range, and the excerpt it plays is the core's excerpt for that range.
 - **FR-005**: Before loading anything the panel MUST check that an audio output exists. With none (or with no studio
   player), it MUST show "Not played: no audio output device is available. Connect or turn on an audio output, then
   select the boundary again." and load nothing. A device failure reported by the player when it starts MUST give the same
-  message, and the panel releases what it loaded.
+  message, and the panel releases what it loaded. The check runs before the panel claims the player, so a refusal
+  never replaces what another part of the studio holds.
+- **FR-007**: When the song version or the album changes, the boundary list MUST be rebuilt and a range the panel loaded
+  MUST be released. When another part of the studio takes the player while the range plays, the panel stops watching
+  for the range end and its status reads "Stopped: another part of the studio is using the player."
 - **FR-006**: The panel MUST write nothing: the song, its versions and the album are only read. It sends nothing.
 
 ### Key Entities
