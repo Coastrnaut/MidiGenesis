@@ -118,6 +118,8 @@ prints the `muted_part:` line before its `wrote` line.
 - A text-mode line goes before the summary line; with `--json` only the `muted_parts` field is added.
 - The lanes export (CLI and MCP `export_lanes`) already names muted parts ("muted in the song", MG-3540) and is left as
   it is.
+- A planned MIDI export split across several files (window or MCP `ports`) names each muted part once, not once per
+  file; the part is in whichever file its lane went to.
 - A dry run (`studio export --dry-run`) returns the same `muted_parts` as the real run, since it describes the same files.
 
 ## Requirements *(mandatory)*
