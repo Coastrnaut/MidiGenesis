@@ -92,6 +92,8 @@ an older version answer as without damage, and `song.info` names the damage.
 - The history check of MG-4050: once MG-4050 is merged, its history problems are part of the same check and refuse in the
   same way; on main before it, only the integrity check applies.
 - Low free space: refused as `midigenesis_ws` refuses it (`ws.health.low_space`), with its words.
+- A damaged song that passes a later check (repaired outside the server): writing works again from that check on, as each
+  `midigenesis_ws` command checks afresh.
 
 ## Requirements *(mandatory)*
 
@@ -106,11 +108,11 @@ an older version answer as without damage, and `song.info` names the damage.
 - **FR-003**: Each writing tool MUST recheck before it writes, so that damage found after start refuses from then on.
 - **FR-004**: Reading tools (`song.info`, `song.read`, `song.history`, `song.export` and the other read-class tools) MUST
   keep working on a damaged song with or without a grant.
-- **FR-005**: `song.info` and the server's start-up line on the error stream MUST say, when the check fails, the code, the
-  words and that the song is open read-only (start-up line: `read-only (saving stopped: CODE: words)`); with an undamaged
-  song they say nothing new.
-- **FR-006**: The server MUST NOT change any byte of the song's stored files when the check fails (the database and its
-  side files); the project lock is taken and released as today.
+- **FR-005**: `song.info` (with or without a grant) and, with a grant, the server's start-up line on the error stream MUST
+  say, when the check fails, the code, the words and that the song is open read-only (start-up line: `read-only (saving
+  stopped: CODE: words)`); with an undamaged song they say nothing new.
+- **FR-006**: The server MUST NOT change any byte of the song's database file when the check fails; the project lock and
+  the database's journal side files behave as today.
 - **FR-007**: An undamaged song MUST behave exactly as before with either grant.
 - **FR-008**: The words MUST be the fixed words of the check; no stored record's bytes or note content appear in them.
 
@@ -127,7 +129,7 @@ an older version answer as without damage, and `song.info` names the damage.
   (today at least 1).
 - **SC-002**: In 2 of 2 grants the refusal has the same code and the same words as `midigenesis_ws command` on that song.
 - **SC-003**: 4 of 4 reading tools answer on the damaged song, and `song.info` names the damage.
-- **SC-004**: The song folder's stored files are byte-identical before and after each damaged run.
+- **SC-004**: The song's database file is byte-identical before and after each damaged run.
 - **SC-005**: Each acceptance scenario has a test on the person's way (the real server process over its standard streams)
   that fails when its fault is planted back (no check at start; no recheck before a write; reading refused).
 

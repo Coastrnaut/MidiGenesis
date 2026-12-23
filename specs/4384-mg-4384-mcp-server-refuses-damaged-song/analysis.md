@@ -26,3 +26,5 @@ Read-only pass over spec.md, plan.md and tasks.md against the constitution. No f
 Constitution: no conflict (mg_core links unchanged; offline; grants narrowed; planted faults as patches).
 Metrics: 8 FR, 5 SC, 19 tasks, coverage 100%, ambiguities 0, duplicates 0, critical 0.
 Next: fix U1, I1, I2 and C2 in the spec and tasks before implement (small text edits); C1 left to the reader.
+
+Applied the same day (author): U1 (FR-006, SC-004 name the database file), I1 (edge case: a later passing check), I2 (FR-005 with or without a grant), C2 (T006 names FR-008). C1 open for the reader.
