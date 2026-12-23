@@ -656,7 +656,7 @@ void windowQuestions() {
     // Scope: bar range (--bars FROM-TO, from 1): bar 2 holds idea's change, bar 3 none.
     project("q-bars", Fixture::Clean);
     auto none = studio({"branch", "merge"}, "q-bars", {"--branch", "main", "--from", "idea", "--dry-run", "--bars", "3-3"});
-    EXPECT((none.code == 0 && none.env["result"]["taken"].size() == 0) || code(none) == "ws.merge.nothing", "--bars 3-3 takes nothing" + why(none));
+    EXPECT((none.code == 0 && none.env["result"]["taken"].size() == 0) || code(none) == "ws.merge.nothing_taken", "--bars 3-3 takes nothing (MG-4159: refused)" + why(none));
     auto bars = merge("q-bars", {"--bars", "2-2"});
     EXPECT(bars.code == 0 && bars.env["result"]["applied"].asBool(), "--bars merge" + why(bars));
     EXPECT(pitchAt("q-bars", 1) == 66, "--bars 2-2 takes the bar-2 change");
@@ -691,7 +691,8 @@ void windowQuestions() {
     // The rest (*=keep_current), the window's default.
     project("q-rest", Fixture::Conflict);
     auto rest = merge("q-rest", {"--answers", "*=keep_current"});
-    EXPECT(rest.code == 0 && rest.env["result"]["applied"].asBool(), "*=keep_current merge" + why(rest));
+    // MG-4159: keeping every conflicting note leaves nothing to take, so the merge is refused and nothing is written.
+    EXPECT(rest.code == 7 && code(rest) == "ws.merge.nothing_taken", "*=keep_current merge takes nothing" + why(rest));
     EXPECT(pitchAt("q-rest", 1) == 68, "keep_current keeps main's note");
 }
 
