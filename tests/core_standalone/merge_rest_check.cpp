@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/selective_acceptance.h"
 #include "midigenesis/workspace/candidate_promotion.h"
 #include "midigenesis/workspace/document_bridge.h"
@@ -159,6 +160,10 @@ int checkDecidedStays() {
     CHECK(commitMerge(main, kept.value(), "bar 1, keep mine").ok());
     const auto& meta = main.score().metadata;
     CHECK(meta.count(kMergeDecidedKey) == 1 && meta.at(kMergeDecidedKey).find("pitch") == std::string::npos);  // no notes
+    // FR-012 (T025): the project file keeps the merged versions' numbers and leaves the answers out. [planted: the file as the
+    // stored version: merge.decided is in it]
+    const std::string file = mg::projectText(main.score());
+    CHECK(file.find(kMergeDecidedKey) == std::string::npos && file.find(kMergeNumbersKey) != std::string::npos);
     auto whole = stageMerge(svc, "main", "idea", MergeScope{});
     CHECK(whole.ok() && whole->clean());  // planted: asked again without merge.decided
     CHECK(named(whole->decidedEarlier, key));

@@ -151,8 +151,14 @@ Result<std::string> readText(const std::string& path, std::size_t maxBytes) {
 }
 
 // ---------------- project ----------------
+Composition withoutStoredOnly(Composition c) {
+    c.metadata.erase(kStoredVersionsOnlyKey);
+    return c;
+}
+
 namespace {
 std::string projectTextWith(const Composition& c, const std::string& mglPlan) {
+    if (c.metadata.count(kStoredVersionsOnlyKey)) return projectTextWith(withoutStoredOnly(c), mglPlan);  // MG-4263
     std::string body = toJson(c).dump(1);
     Json wrapper = Json::object();
     wrapper["format"] = "midigenesis.project";
