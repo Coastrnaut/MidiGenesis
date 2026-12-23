@@ -2118,6 +2118,12 @@ target_link_libraries(factory_config_dir_check PRIVATE mg_core)
 mg_apply_flags(factory_config_dir_check)
 add_test(NAME core.factory_config_dir COMMAND mg_core_tests factory_config_dir_check)
 set_tests_properties(core.factory_config_dir PROPERTIES PASS_REGULAR_EXPRESSION "factory_config_dir_check: OK" TIMEOUT 300)
+# MG-4182 AC-2: made-up songs cut in two and damaged at the seam, joined, and their MIDI compared (no program, no connection).
+mg_test_program(mg_core_tests factory_seam_damage_check core_standalone/factory_seam_damage_check.cpp)
+target_link_libraries(factory_seam_damage_check PRIVATE mg_core)
+mg_apply_flags(factory_seam_damage_check)
+add_test(NAME core.factory_seam_damage COMMAND mg_core_tests factory_seam_damage_check "${MG_FIXTURE_DIR}")
+set_tests_properties(core.factory_seam_damage PROPERTIES PASS_REGULAR_EXPRESSION "factory_seam_damage_check: OK" TIMEOUT 300)
 # MG-3526: the bench part of attempt records and the cells reader.
 mg_test_program(mg_core_tests factory_cells_check core_standalone/factory_cells_check.cpp)
 target_link_libraries(factory_cells_check PRIVATE mg_core)

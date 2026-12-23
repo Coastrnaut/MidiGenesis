@@ -1,0 +1,230 @@
+// MG-4182 AC-2, damage check: whole made-up songs are cut in two at fixed places, 1 to 40 characters are removed or
+// repeated at the cut, and the two parts are joined as the factory joins a continued reply. The MIDI of the joined text is
+// compared with the MIDI of the whole song. Prints how many cuts are taken right, held, and taken with a wrong MIDI, for each
+// kind of line. Fixed seed; no program is started, nothing is sent. The songs are written for the tests, none is a real song.
+// Usage: factory_seam_damage_check FIXTURE_DIR
+#include "mg_test_main.h"
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <optional>
+#include <random>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
+
+namespace {
+using namespace mg::ai::factory;
+
+struct Song {
+    std::string name, dialect, text;
+};
+struct Count {
+    int right = 0, held = 0, wrong = 0;
+    bool operator==(const Count& o) const { return right == o.right && held == o.held && wrong == o.wrong; }
+};
+
+// Bars that are numbered, comments and chord lines between the notes: the small fixtures have none of these.
+const char* const kBarSong = R"(CHART 2
+SONG "Damage Check"
+TEMPO 96
+METRE 4/4
+KEY A B C# D E F# G
+SOUND CLAV 7
+SOUND BASS 33
+
+# the tune, four bars
+PAT tune LEAD
+BARS 4
+BAR 1
+M @90 A4 4 C#5 4 E5 8
+BAR 2
+M @88 D5 4 C#5 4 B4 8
+BAR 3
+M @92 E5 2 D5 2 C#5 4 A4 8
+BAR 4
+M @84 B4 4 A4 12
+
+# two bars of bass and drums
+PAT low BASS len=0.9
+BARS 2
+BAR 1
+G x... x.x. x... x... : A1 A1 E2 A1
+BAR 2
+G x... ..x. x... x.x. : D2 D2 E2 G1
+
+PAT comp CLAV len=0.5
+G .x.. .x.. .x.x .x.. : [A3 C#4 E4]
+
+PAT kit KIT
+BARS 2
+BAR 1
+kick  x... ..x. x... ....
+snare .... x... .... x...
+hat   x.x. x.x. x.x. x.x.
+BAR 2
+kick  x..x .... x.x. ....
+snare .... x... .... x..x
+hat   x.x. x.x. x.x. x.xx
+
+SECTION "One" bars=4
+CHORDS 1-2 A7
+CHORDS 3 D7
+CHORDS 4 A7
+# all four parts
+1-4 tune, low, comp, kit
+
+SECTION "Two" bars=4
+CHORDS 1-4 D7
+1-4 low, comp, kit
+3 tune
+
+END OF SONG
+)";
+
+std::string kindOf(const std::string& line) {
+    static const std::set<std::string> header{"CHART", "SONG", "TEMPO", "METRE", "KEY", "SWING", "SOUND", "LAYER"};
+    static const std::set<std::string> drums{"kick", "snare", "hat", "crash"};
+    const std::string word = line.substr(0, line.find(' '));
+    if (word.empty()) return "blank";
+    if (word[0] == '#') return "comment";
+    if (word == "M" || word == "G") return "note line";
+    if (word == "CHORDS") return "chord line";
+    if (drums.count(word)) return "drum grid";
+    return header.count(word) ? "header" : "other";  // other: PAT, BAR, BARS, SECTION, END and the lines that place patterns
+}
+
+std::string shown(std::string s) {
+    for (char& c : s)
+        if (c == '\n') c = '/';
+    return s;
+}
+
+using Table = std::map<std::string, Count>;  // "<place>, <damage>, <kind of line>"
+
+// The counts of this version of the join rule. A change of the rule changes them: read the printed table, above all the
+// last column, and only then write the new numbers here.
+const Table kExpected = {
+// EXPECTED
+};
+}  // namespace
+
+MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
+    if (argc != 2) {
+        std::printf("usage: factory_seam_damage_check FIXTURE_DIR\n");
+        return 2;
+    }
+    int failures = 0;
+    std::vector<Song> songs{{"bars", "funk", kBarSong}};
+    const std::pair<const char*, const char*> files[] = {
+        {"ai_verbs/funk-small.mgchart", "funk"},   {"ai_verbs/industrial-small.mgchart", "industrial"},
+        {"target/v1.mgchart", "funk"},             {"target/gate-matching/v1.mgchart", "funk"},
+        {"chart/identity/parent.mgchart", "funk"}, {"chart/unknown/offbeat.mgchart", "funk"}};
+    for (const auto& [file, dialect] : files) {
+        auto text = mg::platform::readLimited(mg::pathFromUtf8(argv[1]) / file, std::size_t{1} << 20);
+        std::string t = text.ok() ? text.value() : std::string();
+        t.erase(std::remove(t.begin(), t.end(), '\r'), t.end());
+        songs.push_back({file, dialect, t});
+    }
+
+    const int lengths[] = {1, 2, 3, 4, 6, 9, 14, 22, 40};
+    std::mt19937 random(4182);
+    Table table;
+    std::map<std::string, std::string> example;  // the first wrong one of each row
+    std::map<int, Count> byLength;               // damaged cuts inside a line
+    Count numbers;                               // taken, marked "number at the seam"
+    int cuts = 0;
+
+    for (const Song& song : songs) {
+        const std::string& whole = song.text;
+        const auto truth = chartMidi(whole, song.dialect);
+        if (!truth) {
+            std::printf("FAIL %s: the whole song gives no MIDI\n", song.name.c_str());
+            ++failures;
+            continue;
+        }
+        const auto one = [&](const std::string& a, const std::string& b, const std::string& row, int length) {
+            if (a.find_first_not_of(" \n") == std::string::npos || b.find_first_not_of(" \n") == std::string::npos) return;
+            std::vector<StreamReply> replies(2);
+            replies[0].text = a;
+            replies[1].text = b;
+            const Join j = joinContinued(replies, song.dialect);
+            const bool taken = j.resolved && (!j.joined || joinedChartProblem(j, song.dialect).empty());  // as the runner does it
+            const bool right = taken && chartMidi(j.text, song.dialect) == truth;
+            const auto add = [&](Count& c) { ++(right ? c.right : taken ? c.wrong : c.held); };
+            add(table[row]);
+            if (length > 0) add(byLength[length]);
+            for (const auto& s : j.seams)
+                if (taken && s.reason.find("number at the seam") != std::string::npos) add(numbers);
+            if (taken && !right && !example.count(row))
+                example[row] = song.name + ": " + shown(a.substr(a.size() > 40 ? a.size() - 40 : 0)) + " <<SEAM>> " + shown(b.substr(0, 40));
+            ++cuts;
+        };
+        const auto damaged = [&](std::size_t at, const std::string& place, const std::string& kind) {
+            const std::string a = whole.substr(0, at), b = whole.substr(at);
+            for (const int n : lengths) {
+                const auto size = static_cast<std::size_t>(n);
+                if (size >= a.size()) break;
+                const int length = place == "inside" ? n : 0;
+                one(a.substr(0, a.size() - size), b, place + ", removed, " + kind, length);
+                one(a, a.substr(a.size() - size) + b, place + ", repeated, " + kind, length);
+            }
+        };
+        for (std::size_t start = 0; start < whole.size();) {
+            const std::size_t end = std::min(whole.find('\n', start), whole.size());
+            const std::string line = whole.substr(start, end - start), kind = kindOf(line);
+            if (!line.empty()) {
+                std::set<std::size_t> places;
+                for (const std::size_t p : {line.size() / 4, line.size() / 2, line.size() * 3 / 4, line.size() - 1,
+                                            1 + static_cast<std::size_t>(random()) % line.size()})
+                    if (p > 0 && p < line.size()) places.insert(start + p);
+                for (const std::size_t at : places) {
+                    one(whole.substr(0, at), whole.substr(at), "inside, no damage, " + kind, 0);
+                    damaged(at, "inside", kind);
+                }
+                if (end < whole.size()) {
+                    one(whole.substr(0, end + 1), whole.substr(end + 1), "line end, no damage, " + kind, 0);
+                    one(whole.substr(0, end), whole.substr(end), "line end, no damage, " + kind, 0);
+                    one(whole.substr(0, end), whole.substr(end + 1), "line end, break lost, " + kind, 0);
+                    damaged(end + 1, "line end", kind);
+                }
+            }
+            start = end + 1;
+        }
+    }
+
+    const auto percent = [](const Count& c) { return c.right + c.wrong == 0 ? 0.0 : 100.0 * c.wrong / (c.right + c.wrong); };
+    std::printf("%-36s %7s %7s %7s %9s\n", "place, damage, kind of line", "right", "held", "WRONG", "% wrong");
+    std::map<std::string, Count> sums;
+    for (const auto& [row, c] : table) {
+        std::printf("%-36s %7d %7d %7d %8.1f%%\n", row.c_str(), c.right, c.held, c.wrong, percent(c));
+        Count& s = sums[row.substr(0, row.rfind(','))];
+        s.right += c.right;
+        s.held += c.held;
+        s.wrong += c.wrong;
+    }
+    std::printf("\n");
+    for (const auto& [row, c] : sums) std::printf("%-36s %7d %7d %7d %8.1f%%\n", ("ALL " + row).c_str(), c.right, c.held, c.wrong, percent(c));
+    std::printf("\ninside a line, by the number of characters removed or repeated\n");
+    for (const auto& [n, c] : byLength) std::printf("%-36d %7d %7d %7d %8.1f%%\n", n, c.right, c.held, c.wrong, percent(c));
+    std::printf("\n%-36s %7d %7d %7d %8.1f%%\n", "marked: number at the seam", numbers.right, numbers.held, numbers.wrong, percent(numbers));
+    std::printf("\nthe first wrong one of each row\n");
+    for (const auto& [row, text] : example) std::printf("  %s\n    %s\n", row.c_str(), text.c_str());
+
+    for (const auto& [row, c] : table)
+        if ((row.find("no damage") != std::string::npos || row.find("break lost") != std::string::npos) && c.wrong > 0) {
+            std::printf("FAIL %s: nothing of the song is lost, but %d are taken with a wrong MIDI\n", row.c_str(), c.wrong);
+            ++failures;
+        }
+    if (table != kExpected) {
+        std::printf("FAIL the counts are not the ones this test holds; found:\n");
+        for (const auto& [row, c] : table) std::printf("    {\"%s\", {%d, %d, %d}},\n", row.c_str(), c.right, c.held, c.wrong);
+        ++failures;
+    }
+    if (failures == 0) std::printf("factory_seam_damage_check: OK (%d cuts)\n", cuts);
+    return failures == 0 ? 0 : 1;
+}

@@ -1434,6 +1434,149 @@ MG_TEST_MAIN(factory_run_check) {
         check(bad.planted.sends == 0, "and not sent again");
     }
 
+    // --- MG-4182: a seam inside a line of a continued song; the two readings decide (made-up funk charts only)
+    {
+        const std::string base = R"(SONG "Seam Test"
+TEMPO 100
+METRE 4/4
+
+# the groove, two bars # played four times
+PAT kitA KIT
+kick  X... .... ..x. .... | ..x. .... X.o. ....
+pedal .... x... .... x... | .... x... .... x...
+open  .... .... .... ..x. | .... .... .... ..x.
+
+PAT bassA BASS
+BARS 2
+BAR 1
+M @90 A1 4 C2 4 E2 8
+BAR 2
+M @84 D2 4 C2 4 A1 8
+
+PAT kitB KIT
+BARS 8
+kick  X... .... ..x. .... | ..x. .... X.o. .... | X... .... ..x. .... | ..x. .... X.o. ....
+pedal .... x... .... x... | .... x... .... x... | .... x... .... x... | .... x... .... x...
+BAR 4
+N 13:0.5:snare:86 15:0.5:snare:58
+
+SECTION "A" bars=4
+1-2 kitA, bassA
+3-4 kitA, bassA
+
+SECTION "B" bars=8
+1-8 kitB
+
+END OF SONG
+)";
+        auto swap = [](std::string t, const std::string& from, const std::string& to) { return t.replace(t.find(from), from.size(), to); };
+        auto pieces = [](const std::string& t, const std::string& marker, std::size_t off, bool dropBreak) {
+            const std::size_t at = t.find(marker) + off;
+            std::vector<StreamReply> v(2);
+            v[0].text = t.substr(0, at);
+            v[1].text = t.substr(at + (dropBreak ? 1 : 0));
+            return v;
+        };
+        const auto songMidi = chartMidi(base, "funk");
+        check(songMidi && !songMidi->empty() && !chartMidi(base, "unknown") && chartMidi("Here it is:\n" + base + "```\nmore words", "funk") == songMidi,
+              "chartMidi exports the chart part of a reply, as midi-export does");
+        const std::string grid = "pedal .... x... .... x... | .... x... .... x... | ";
+        const std::string four = swap(swap(base, "BARS 8\nkick", "BARS 4\nkick"), "bars=8\n1-8 kitB", "bars=4\n1-4 kitB");
+        const std::string seven = swap(base, "BAR 4\nN 13", "BAR 7\nN 13");
+        const std::string lanes = swap(base, "PAT kitA KIT\nkick", "PAT kitA KIT\n# lanes\nkick");
+        const std::string header = swap(base, "\nPAT bassA BASS", "\n# two bars of bass\nPAT bassA BASS");
+        struct Case {
+            const char* what;
+            std::vector<StreamReply> replies;
+            const char* reading;  // "" = held
+            std::string want;     // the joined text, or words of the held note
+        };
+        std::vector<Case> cases{
+            {"only the reading as sent reads as a song", pieces(base, "C2 4 E2 8", 1, false), "as_sent", base},
+            {"a number cut in two", pieces(base, "@90 A1", 2, false), "as_sent", base},
+            {"a lost line break", pieces(base, "BAR 1\nM @90", 5, true), "with_break", base},
+            {"both readings give the same MIDI", pieces(base, "# played", 0, false), "as_sent", base},
+            {"a comment would swallow a PAT header (the w486 shape)", pieces(header, "# two bars of bass\nPAT", 18, true), "with_break", header},
+            {"a grid of 4 bars, then BAR 4: no gap", pieces(four, grid, 10, false), "as_sent", four},
+            {"both export and the MIDI differs", pieces(lanes, "# lanes\nkick", 7, true), "", "the MIDI differs"},
+            {"neither reads as a song", [&] { auto v = pieces(base, "C2 4 E2 8", 1, false); v[1].text = "Z" + v[1].text.substr(1); return v; }(), "",
+             "neither reading reads as a song"},
+            {"a grid of 4 bars, then BAR 7 at the seam in a pattern of 8 bars", pieces(seven, grid, 10, false), "", "a bar may be missing at the seam"},
+        };
+        for (const auto& c : cases) {
+            const Join j = joinContinued(c.replies, "funk");
+            const std::string tag = std::string(c.what) + ": " + (j.resolved ? "taken" : j.unresolvedNote);
+            if (std::string(c.reading).empty()) {  // planted: the first reading taken when both are clean and differ
+                check(!j.resolved && j.text.empty() && j.unresolvedNote.find(c.want) != std::string::npos &&
+                          j.unresolvedNote.find("the replies meet inside line") != std::string::npos,
+                      "held: " + tag);
+                continue;
+            }
+            const Seam* s = j.seams.empty() ? nullptr : &j.seams.back();
+            check(j.resolved && j.rule == "one_reading" && j.text == c.want && s && s->kind == "inside_line" && s->reading == c.reading &&
+                      s->note.rfind("joined inside a line: ", 0) == 0 && !s->reason.empty() && s->before.size() <= 60 && !s->after.empty() &&
+                      c.replies[0].text.size() >= s->before.size() &&
+                      c.replies[0].text.compare(c.replies[0].text.size() - s->before.size(), s->before.size(), s->before) == 0,
+                  "taken " + std::string(c.reading) + ": " + tag);
+            check((s && s->reason.find("number at the seam") != std::string::npos) == (std::string(c.what) == "a number cut in two"),
+                  "number at the seam is marked only there: " + tag);
+        }
+        check(!joinContinued(pieces(base, "C2 4 E2 8", 1, false)).resolved && !joinContinued(pieces(base, "C2 4 E2 8", 1, false), "unknown").resolved,
+              "with no dialect nothing is read: held as today");
+        {  // three pieces: a lost break, then a cut inside the next line; each seam alone, the others fixed
+            const std::size_t a = base.find("BAR 1\nM @90") + 5, b = base.find("C2 4 E2 8") + 1;
+            std::vector<StreamReply> v(3);
+            v[0].text = base.substr(0, a);
+            v[1].text = base.substr(a + 1, b - a - 1);
+            v[2].text = base.substr(b);
+            const Join j = joinContinued(v, "funk");
+            check(j.resolved && j.text == base && j.seams.size() == 2 && j.seams[0].reading == "with_break" && j.seams[1].reading == "as_sent",
+                  "three pieces: each seam is decided: " + j.unresolvedNote);
+        }
+        {  // 60 whole characters on each side, never half a character
+            auto v = pieces(swap(base, "# the groove", "# the gröövé gröövé gröövé gröövé gröövé gröövé gröövé gröövé"), "# played", 0, false);
+            const Join j = joinContinued(v, "funk");
+            check(j.resolved && !j.seams.empty() && (static_cast<unsigned char>(j.seams[0].before.front()) & 0xC0) != 0x80,
+                  "the 60 characters before the seam start at a whole character");
+        }
+        // through the runner: replied with the reading in the record, its own group in status, nothing sent again
+        Arm carm = mockArm(root / "one-reading-arm");
+        carm.allowContinuation = true;
+        const auto v = pieces(base, "C2 4 E2 8", 1, false);
+        auto line = [](const char* id, const std::string& text) {
+            return std::string(R"({"type":"assistant","message":{"id":")") + id + R"(","content":[)" +
+                   Json(JsonObject{{"type", Json("text")}, {"text", Json(text)}}).dump() + R"(],"stop_reason":null,"usage":{"output_tokens":8}}})" "\n";
+        };
+        const std::string stream = line("a", v[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                                   line("b", v[1].text) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+        Runner run;
+        run.run = root / "one-reading";
+        run.planted.answer = [&](int) {
+            SendOutcome o = ok(v[1].text);
+            o.response.stopReason = StopReason::EndTurn;
+            o.rawStream = stream;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        o.dialect = "funk";
+        (void)run.go(carm, pool(1), o);
+        const fs::path dir = run.run / "cells" / "001" / "attempt-1";
+        const Json rec = readJson(dir / "record.json");
+        const Json seam = rec["joined"]["seams"].isArray() && !rec["joined"]["seams"].asArray().empty() ? rec["joined"]["seams"].asArray()[0] : Json();
+        check(rec["state"].asString() == "replied" && rec["continuation"]["rule"].asString() == "one_reading" && seam["kind"].asString() == "inside_line" &&
+                  seam["reading"].asString() == "as_sent" && !seam["reason"].asString().empty() && !seam["before"].asString().empty() &&
+                  !seam["after"].asString().empty() && readFile(dir / "joined.txt") == base && fs::exists(dir / "stream.jsonl") && fs::exists(dir / "reply.txt"),
+              "the runner takes the one reading and records it: " + rec["code"].asString() + " " + rec["joined"].dump());
+        check(runStatus(run.run).value()["counts"]["joined_inside_line"].asInt() == 1, "factory status counts the group joined inside a line");
+        const auto read = songText(dir, rec);
+        check(read.ok() && !read.value().warnings.empty() && read.value().warnings[0].find("joined inside line") != std::string::npos,
+              "the reader of the song names the seam and its reading");
+        run.planted.sends = 0;
+        (void)run.go(carm, pool(1), o);
+        check(run.planted.sends == 0, "and it is not sent again");
+    }
+
     // --- join_turns
     {
         Join rep = joinTurns({"SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG"});
