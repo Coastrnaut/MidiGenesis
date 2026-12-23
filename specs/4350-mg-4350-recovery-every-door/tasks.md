@@ -11,7 +11,7 @@
 
 ## Phase 2: Foundational (red run)
 
-- [ ] T003 Build mg_studio_tests on today's code and run `-R test_mg4350`: startupWorkspace passes; startScreenRecent, newSongWay, draftBranchClose fail with their own messages; log to C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/red.log
+- [X] T003 Build mg_studio_tests on today's code and run `-R test_mg4350`: startupWorkspace passes; startScreenRecent, newSongWay, draftBranchClose fail with their own messages; log to C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/red.log
 
 ## Phase 3: User Story 1 - The question comes however the song is opened (P1)
 
@@ -38,11 +38,11 @@
 
 ## Phase 6: Polish and proof
 
-- [ ] T012 Build mg_studio_tests and mg_qt_tests; run `-R "test_mg4350|test_studio_recovery|test_mg4049|test_studio_backup|test_studio_branch_switch|test_recovery_|test_start_screen|test_quick_start|test_ai_new_song"` (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/)
-- [ ] T013 Planted fault US1 (patch C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350-question.patch, `MG_PLANT_MG4350_QUESTION`: the question installed only with `--workspace`): startScreenRecent fails; restore
-- [ ] T014 Planted fault US2 (`MG_PLANT_MG4350_SIGNAL`: no emit of `workspaceAttached()`): newSongWay fails; restore
-- [ ] T015 Planted fault US3 (`MG_PLANT_MG4350_BRANCH`: `attachImpl` always on main): draftBranchClose fails; restore; `git grep MG_PLANT_ -- src include` finds nothing
-- [ ] T016 Converge: an FR/SC table with file:line or test for each item in specs/4350-mg-4350-recovery-every-door/converge.md
+- [X] T012 Build mg_studio_tests and mg_qt_tests; run `-R "test_mg4350|test_studio_recovery|test_mg4049|test_studio_backup|test_studio_branch_switch|test_recovery_|test_start_screen|test_quick_start|test_ai_new_song"` (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/)
+- [X] T013 Planted fault US1 (patch C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350-question.patch, `MG_PLANT_MG4350_QUESTION`: the question installed only with `--workspace`): startScreenRecent fails; restore
+- [X] T014 Planted fault US2 (`MG_PLANT_MG4350_SIGNAL`: no emit of `workspaceAttached()`): newSongWay fails; restore
+- [X] T015 Planted fault US3 (`MG_PLANT_MG4350_BRANCH`: `attachImpl` always on main): draftBranchClose fails; restore; `git grep MG_PLANT_ -- src include` finds nothing
+- [X] T016 Converge: an FR/SC table with file:line or test for each item in specs/4350-mg-4350-recovery-every-door/converge.md
 
 ## Dependencies
 
@@ -62,4 +62,4 @@ MVP: US1 (the question from the start screen). Then US2 and US3, one commit each
 - [X] T017 [US3] Replace the newest-checkpoint rule with the branch the window last showed: file-local `shownBranch()` and `rememberShownBranch()` in src/gui/document.cpp (view preference scope `studio.window`, key `shownBranch`, the branch id; "main" when it is missing, archived or unreadable); `switchBranch` remembers the branch; `attachImpl` opens `shownBranch()`; per FR-005 (contradicts: other writers make checkpoints, src/workspace/commands.cpp:173)
 - [X] T018 [US3] The status names the branch and the way back to main (Edit > Switch branch..., Ctrl+Alt+B) in `afterSongAttached()` in src/gui/mainwindow.cpp; per FR-006
 - [X] T019 [US3] Test outsideCheckpointStaysMain (backlog.mg4350.ac06) in tests/gui/test_mg4350_recovery_every_door.cpp, registered in tests/qt/CMakeLists.txt: a newer outside checkpoint on another branch leaves the song on main; draftBranchClose also checks "back to main"; per SC-004
-- [ ] T020 Planted fault `MG_PLANT_MG4350_NEWEST` (the rejected newest-checkpoint rule) in C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350.patch: outsideCheckpointStaysMain fails; restore (run with T013-T015)
+- [X] T020 Planted fault `MG_PLANT_MG4350_NEWEST` (the rejected newest-checkpoint rule) in C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350.patch: outsideCheckpointStaysMain fails; restore (run with T013-T015)
