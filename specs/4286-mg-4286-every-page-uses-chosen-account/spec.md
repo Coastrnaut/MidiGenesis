@@ -103,7 +103,8 @@ from now on, and it is.
 - No key file and no choice: the Credential Manager key is used, as today, with today's messages when it is missing.
 - The Credential Manager key was chosen and is no longer stored, and a key file is loaded: refused as "no API key stored"; no
   account of the file is used.
-- Every account of the key file was rejected by the provider: refused, with today's message.
+- Every account of the key file was rejected by the provider: the next request is refused with today's message, and no other key
+  is used.
 - Compose moves on to the next account of the key file after a rejected key and says so: stays as it is. It is announced and is
   part of the key file amendment.
 - The key file disappears while the studio is open: the accounts already loaded stay usable until the file is loaded again or
@@ -123,7 +124,8 @@ from now on, and it is.
 - **FR-003**: The refusal MUST appear on the page the person is using. For an account of a key file it MUST name the account
   (or the file's first account when none was picked), the key file by its file name, and the reason. It MUST say that nothing
   was sent and no other key was used. For the chosen Credential Manager key while a key file is loaded it MUST say that no API
-  key is stored there and that no other key was used.
+  key is stored there and that no other key was used. When every account of the file was rejected, today's message stays: it
+  says so and names what to do.
 - **FR-004**: An open batch MUST stay open and unchanged when its results or its stop are refused for this reason.
 - **FR-005**: Retry in the status bar MUST check with the chosen account's key as it is at the press, or MUST make no request
   and announce the refusal of FR-003. It MUST NOT say that Claude refused a key when nobody was asked.

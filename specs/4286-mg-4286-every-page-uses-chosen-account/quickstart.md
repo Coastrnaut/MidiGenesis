@@ -7,7 +7,7 @@ cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake --
 ```
 
 1. On commit 3bb541766c (tests only): every test but `chosen_account_used` fails. This proves the fault.
-2. On the fix: every test passes. The keys are invented and made at run time; the tests print whose key was used, never a key.
+2. On the fix: every test passes, also the control `rejected_accounts_refused`, which came with the fix. The keys are invented and made at run time; the tests print whose key was used, never a key.
 
 | Patch in C:/GIT/MidiGenesis-tmp/spec-handover | Must fail |
 |---|---|

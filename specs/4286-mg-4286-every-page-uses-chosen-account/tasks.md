@@ -24,8 +24,8 @@
 **Independent Test**: `ctest -R "^backlog\.mg_4286\.(compose|session|status|batch|removed|chosen)"`
 
 - [ ] T003 [US1] Red tests `compose_refused`, `session_refused`, `status_check_refused`, `batch_refused` (each: file missing with and
-  without a picked account, account not in the file), `batch_results_refused`, `removed_stored_key_refused` and the control
-  `chosen_account_used` in tests/gui/test_mg4286_every_page_account.cpp
+  without a picked account, account not in the file), `batch_results_refused`, `removed_stored_key_refused` and the controls
+  `chosen_account_used` and `rejected_accounts_refused` (the second one added with the fix) in tests/gui/test_mg4286_every_page_account.cpp
 - [ ] T004 [US1] `applyKeySelection` leaves no account active when the choice cannot be used; `hasUsableKey`, `providerGateReason` and
   `claudeConfig` follow the choice, in src/gui/panels.cpp
 - [ ] T005 [US1] The Models panel's account line, and in src/gui/provider_studio.cpp the credential line and the notes of refused
