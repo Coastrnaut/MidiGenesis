@@ -79,7 +79,8 @@ must("stored: rc ${rc}: ${err}" rc EQUAL 0)
 reading_of("${out}" r)
 expect("an unmarked brief is read with reading 1: ${r}" r EQUAL 1)
 expect("the stored brief still asks for the arpeggio part: ${out}" out MATCHES "instrument:arpeggio")
-expect("the note names arp inside sharp: ${out}" out MATCHES "\"reading_note\": \"note: this brief has no \\\\\"reading\\\\\" field[^\n]*\\\\\"arp\\\\\" counts inside \\\\\"sharp\\\\\"")
+# A "." stands for the backslash before each quote: a macro argument loses its backslashes (CMake policy CMP0219 OLD).
+expect("the note names arp inside sharp: ${out}" out MATCHES "\"reading_note\": \"note: this brief has no .\"reading.\" field[^\n]*.\"arp.\" counts inside .\"sharp.\"")
 
 # 3. Marked briefs: the mark's reading, no note.
 check(--brief "${FIXTURES}/adherence_reading/marked.json")
@@ -95,7 +96,8 @@ must("plain: rc ${rc}: no note where the readings agree: ${out}" rc EQUAL 0 AND 
 # 4. Wrong marks are refused and nothing is reported; a brief without a prompt names no reading.
 foreach(bad bad-one bad-four bad-text bad-half)
     check(--brief "${FIXTURES}/adherence_reading/${bad}.json")
-    must("${bad}: rc ${rc}: ${out}${err}" rc EQUAL 5 AND err MATCHES "adherence\\.brief\\.value" AND err MATCHES "from 2 to 3" AND out STREQUAL "")
+    string(LENGTH "${out}" outLength)  # an empty "" argument is lost inside a macro, so the length is compared
+    must("${bad}: rc ${rc}: ${out}${err}" rc EQUAL 5 AND err MATCHES "adherence\\.brief\\.value" AND err MATCHES "from 2 to 3" AND outLength EQUAL 0)
 endforeach()
 check(--brief "${FIXTURES}/adherence_reading/noprompt.json")
 must("noprompt: rc ${rc}: ${out}" rc EQUAL 0 AND NOT out MATCHES "\"reading\"")
