@@ -1682,7 +1682,9 @@ if(MIDIGENESIS_BUILD_QT)
                 "parameters_keep_newer;parametersKeepNewer" "reset_sets_all_limits;resetSetsAllLimits" "provider_studio_keeps_newer;providerStudioKeepsNewer"
                 "last_press_wins;lastPressWins" "other_press_keeps_retention;otherPressKeepsRetention" "applied_prices_as_a_whole;appliedPricesAsAWhole"
                 "typed_prices_stay;typedPricesStay" "detect_asks_first;detectAsksFirst" "receiver_follows_the_provider;receiverFollowsTheProvider"
-                "typed_model_then_replace_key;typedModelThenReplaceKey" "local_address_follows;localAddressFollows")
+                "typed_model_then_replace_key;typedModelThenReplaceKey" "local_address_follows;localAddressFollows"
+                "provider_chosen_again;providerChosenAgain" "typed_again_is_stored;typedAgainIsStored" "passing_through_stores_nothing;passingThroughStoresNothing"
+                "parameters_typed_again;parametersTypedAgain")
         list(GET _kn 0 _kn_name)
         list(GET _kn 1 _kn_slot)
         add_test(NAME backlog.mg_4318.${_kn_name} COMMAND mg_studio_tests test_mg4318_settings_keep_newer ${_kn_slot})

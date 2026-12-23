@@ -105,6 +105,29 @@ void click(QWidget* page, const char* button) { in<QAbstractButton>(page, button
 void toggle(QWidget* page, const char* box) { in<QCheckBox>(page, box)->toggle(); }
 void set(QWidget* page, const char* box, int value) { in<QSpinBox>(page, box)->setValue(value); }
 int shown(QWidget* page, const char* box) { return in<QSpinBox>(page, box)->value(); }
+// Key by key: marks the whole number and types `text`. Enter ends it where asked for.
+void typeNumber(QWidget* page, const char* box, const QString& text, bool enter = true) {
+    auto* number = in<QAbstractSpinBox>(page, box);
+    number->selectAll();
+    QTest::keyClicks(number, text);
+    if (enter) QTest::keyClick(number, Qt::Key_Return);
+}
+// Key by key: marks the text the field shows and types it again.
+void retype(QWidget* page, const char* field) {
+    auto* line = in<QLineEdit>(page, field);
+    const QString text = line->text();
+    line->selectAll();
+    QTest::keyClicks(line, text);
+}
+void retypeAndLeave(QWidget* page, const char* field) {
+    retype(page, field);
+    emit in<QLineEdit>(page, field)->editingFinished();
+}
+// Chooses the entry of a list that is shown already.
+void chooseAgain(QWidget* page, const char* list) {
+    auto* box = in<QComboBox>(page, list);
+    emit box->activated(box->currentIndex());
+}
 
 // The scripted local model: 32768 tokens of context, 2048 of output. No server is asked.
 qt::LocalDetectResult scriptedModel(const qt::LocalDetectOptions& o, const std::atomic<bool>&) {
@@ -280,6 +303,63 @@ const std::vector<Press>& studioPresses() {
     return all;
 }
 
+// What the person chooses or types once more although the page shows it already. `elsewhere` is what another program stored since.
+struct Again {
+    const char* name;
+    std::function<void(StudioWindow&)> elsewhere;
+    std::function<void(StudioWindow&)> press;
+    const char* key;
+};
+void putElsewhere(StudioWindow& s, const char* key, const QVariant& value) {
+    QSettings file(s.ini(), QSettings::IniFormat);
+    file.setValue(QLatin1String(key), value);
+    file.sync();
+}
+const std::vector<Again>& againPresses() {
+    using P = qt::ProviderSettings;
+    using W = qt::StudioProviderPrefs;
+    static const auto models = [](StudioWindow& s) -> QWidget* { return s.w->models(); };
+    static const auto studio = [](StudioWindow& s) -> QWidget* { return s.w->providerStudio(); };
+    static const std::vector<Again> all = {
+        {"requests per session", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.maxRequestsPerSession = 90; }); },
+         [](StudioWindow& s) { typeNumber(models(s), "providerMaxRequests", "5"); }, "providers/limits/maxRequestsPerSession"},
+        {"output limit", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.maxOutputTokens = 9000; }); },
+         [](StudioWindow& s) { typeNumber(models(s), "providerMaxTokens", "6"); }, "providers/limits/maxOutputTokens"},
+        {"timeout", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.limits.timeoutSeconds = 500; }); },
+         [](StudioWindow& s) { typeNumber(models(s), "providerTimeout", "7"); }, "providers/limits/timeoutSeconds"},
+        {"model", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.claudeModel = "claude-elsewhere"; }); },
+         [](StudioWindow& s) { retypeAndLeave(models(s), "providerModel"); }, "providers/claude/model"},
+        {"address", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.claudeEndpoint = "https://llm-elsewhere.example.org"; }); },
+         [](StudioWindow& s) { retypeAndLeave(models(s), "providerEndpoint"); }, "providers/claude/endpoint"},
+        {"workspace id", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.workspaceId = "wrkspc_01ElsewhereElsewhere"; }); },
+         [](StudioWindow& s) { retypeAndLeave(models(s), "claudeWorkspaceId"); }, "providers/claude/workspaceId"},
+        {"pinned model in AI settings", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.claudePinnedModel = "claude-elsewhere"; }); },
+         [](StudioWindow& s) { retypeAndLeave(s.w->findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings(), "aiClaudePinnedModel"); },
+         "providers/claude/pinnedModel"},
+        {"address of the local server in AI settings", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.localEndpoint = "http://127.0.0.1:5999/v1"; }); },
+         [](StudioWindow& s) {
+             QWidget* page = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings();
+             retype(page, "aiLocalEndpoint");
+             click(page, "aiLocalSave");
+         },
+         "providers/local/endpoint"},
+        {"studio request limit", [](StudioWindow& s) { elsewhereStudio(s, [](W& p) { p.budgetMaxRequests = 90; }); },
+         [](StudioWindow& s) { typeNumber(studio(s), "studioMaxRequests", "3"); }, "studio/budgetMaxRequests"},
+        {"studio token limit", [](StudioWindow& s) { elsewhereStudio(s, [](W& p) { p.budgetMaxTotalTokens = 90000; }); },
+         [](StudioWindow& s) { typeNumber(studio(s), "studioMaxTokens", "8"); }, "studio/budgetMaxTotalTokens"},
+        {"studio cost limit", [](StudioWindow& s) { elsewhereStudio(s, [](W& p) { p.budgetMaxCost = 90; }); },
+         [](StudioWindow& s) { typeNumber(studio(s), "studioMaxCost", "2"); }, "studio/budgetMaxCost"},
+        // MG-4173: no transcripts exist, so nothing is asked.
+        {"transcripts", [](StudioWindow& s) { putElsewhere(s, "studio/transcriptRetentionDays", 90); },
+         [](StudioWindow& s) { typeNumber(studio(s), "studioRetention", "7"); }, "studio/transcriptRetentionDays"},
+    };
+    return all;
+}
+void addAgainRows() {
+    QTest::addColumn<int>("row");
+    for (std::size_t i = 0; i < againPresses().size(); ++i) QTest::newRow(againPresses()[i].name) << int(i);
+}
+
 QStringList hostsOf(const qt::NetworkSettings& n) {
     QStringList out;
     for (const auto& e : n.allowlist) out << e.host;
@@ -326,6 +406,12 @@ private slots:
     void receiverFollowsTheProvider();
     void typedModelThenReplaceKey();
     void localAddressFollows();
+    void providerChosenAgain_data();
+    void providerChosenAgain();
+    void typedAgainIsStored_data() { addAgainRows(); }
+    void typedAgainIsStored();
+    void passingThroughStoresNothing();
+    void parametersTypedAgain();
 };
 
 // AI settings is open; in the Models panel the person lowers two limits and types another model. Then a save in AI settings.
@@ -857,6 +943,116 @@ void TestMg4318SettingsKeepNewer::localAddressFollows() {
     click(page, "aiLocalRemove");
     QVERIFY(!models->approvedLlm().has_value());
     QVERIFY2(models->endpointStatus().startsWith("No endpoint configured"), qPrintable(models->endpointStatus()));
+    nothingSentNoKey(s);
+}
+
+void TestMg4318SettingsKeepNewer::providerChosenAgain_data() {
+    QTest::addColumn<bool>("inProviderStudio");
+    QTest::newRow("Models panel") << false;
+    QTest::newRow("Provider studio") << true;
+}
+
+// The page shows Offline, another program chooses Claude. The person chooses Offline again: it is stored.
+void TestMg4318SettingsKeepNewer::providerChosenAgain() {
+    QFETCH(bool, inProviderStudio);
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    QWidget* page = inProviderStudio ? static_cast<QWidget*>(s.w->providerStudio()) : s.w->models();
+    const char* list = inProviderStudio ? "studioMode" : "providerKind";
+    auto* box = in<QComboBox>(page, list);
+    box->setCurrentIndex(box->findData(inProviderStudio ? int(ProviderStudio::Mode::Offline) : int(qt::ProviderChoice::Offline)));
+    QCOMPARE(int(s.stored().provider), int(qt::ProviderChoice::Offline));
+    elsewhere(s, [](qt::ProviderSettings& p) { p.provider = qt::ProviderChoice::Claude; });
+    const Stored before = snapshot(s);
+    chooseAgain(page, list);
+    QCOMPARE(int(s.stored().provider), int(qt::ProviderChoice::Offline));
+    QCOMPARE(changed(before, snapshot(s)), QStringList{"providers/kind"});
+    QCOMPARE(in<QComboBox>(s.w->models(), "providerKind")->currentData().toInt(), int(qt::ProviderChoice::Offline));
+    nothingSentNoKey(s);
+}
+
+// Every page shows a value, another program stores a different one, and the person types the shown value once more: it is stored,
+// and nothing else changes.
+void TestMg4318SettingsKeepNewer::typedAgainIsStored() {
+    QFETCH(int, row);
+    const Again& a = againPresses()[std::size_t(row)];
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    // Values of one digit: a longer number is a different one while it is typed, and is stored for that reason alone.
+    set(s.w->models(), "providerMaxRequests", 5);
+    set(s.w->models(), "providerMaxTokens", 6);
+    set(s.w->models(), "providerTimeout", 7);
+    type(s.w->models(), "providerEndpoint", "https://api.anthropic.com");
+    type(s.w->models(), "claudeWorkspaceId", "wrkspc_01TestTestTestTestTest");
+    set(s.w->providerStudio(), "studioMaxRequests", 3);
+    set(s.w->providerStudio(), "studioMaxTokens", 8);
+    in<QDoubleSpinBox>(s.w->providerStudio(), "studioMaxCost")->setValue(2);
+    set(s.w->providerStudio(), "studioRetention", 7);
+    auto* ai = aiSettings(s);
+    QVERIFY(ai);
+    type(ai, "aiClaudePinnedModel", "claude-test-pin");
+    const Stored shownBefore = snapshot(s);
+    QVERIFY2(shownBefore.count(a.key), a.key);
+    a.elsewhere(s);
+    const Stored before = snapshot(s);
+    QCOMPARE(changed(shownBefore, before), QStringList{a.key});
+    a.press(s);
+    const Stored after = snapshot(s);
+    QCOMPARE(after.at(a.key), shownBefore.at(a.key));
+    QCOMPARE(changed(shownBefore, after), QStringList());
+    nothingSentNoKey(s);
+}
+
+// Control: the person leaves the fields without typing, or empties a limit and leaves it. What another program stored stays.
+void TestMg4318SettingsKeepNewer::passingThroughStoresNothing() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    elsewhere(s, [](qt::ProviderSettings& p) {
+        p.limits.maxRequestsPerSession = 5;
+        p.claudeModel = "claude-elsewhere";
+    });
+    elsewhereStudio(s, [](qt::StudioProviderPrefs& p) { p.budgetMaxRequests = 3; });
+    const Stored before = snapshot(s);
+    emit in<QLineEdit>(s.w->models(), "providerModel")->editingFinished();
+    emit in<QSpinBox>(s.w->models(), "providerMaxRequests")->editingFinished();
+    emit in<QSpinBox>(s.w->providerStudio(), "studioMaxRequests")->editingFinished();
+    auto* limit = in<QSpinBox>(s.w->models(), "providerMaxRequests");
+    limit->selectAll();
+    QTest::keyClick(limit, Qt::Key_Delete);
+    emit limit->editingFinished();
+    QCOMPARE(changed(before, snapshot(s)), QStringList());
+    nothingSentNoKey(s);
+}
+
+// The parameters show 5 requests per session and low effort; the parameters of the Connect window raise both. The person types 5 and
+// chooses low once more and presses Apply: both are stored.
+void TestMg4318SettingsKeepNewer::parametersTypedAgain() {
+    StudioWindow s;
+    openStudio(s);
+    if (QTest::currentTestFailed()) return;
+    auto* page = parameters(s);
+    QVERIFY(page);
+    set(page, "paramsEdit_max_requests_per_session", 5);
+    chooseEffort(page, "low");
+    click(page, "paramsApply");
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 5);
+    std::unique_ptr<ConnectClaudeDialog> connectWindow(findStudioAiConnection(s.w.get())->createConnectDialog(s.w.get()));
+    QVERIFY(connectWindow->parametersPanel());
+    set(connectWindow->parametersPanel(), "paramsEdit_max_requests_per_session", 90);
+    chooseEffort(connectWindow->parametersPanel(), "high");
+    click(connectWindow->parametersPanel(), "paramsApply");
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 90);
+    QCOMPARE(s.stored().claudeEffort, QString("high"));
+    QCOMPARE(shown(page, "paramsEdit_max_requests_per_session"), 5);
+    typeNumber(page, "paramsEdit_max_requests_per_session", "5", /*enter=*/false);
+    chooseAgain(page, "paramsEdit_effort");
+    click(page, "paramsApply");
+    QCOMPARE(s.stored().limits.maxRequestsPerSession, 5);
+    QCOMPARE(storedParameters(s).maxRequestsPerSession.value_or(-1), 5);
+    QCOMPARE(s.stored().claudeEffort, QString("low"));
     nothingSentNoKey(s);
 }
 
