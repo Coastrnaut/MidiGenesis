@@ -21,7 +21,7 @@ candidate promotion with a scope all reach it.
 
 Resolved with documented defaults (autonomous run; the lead's defaults of 2026-12-23 where given; reversible):
 
-- Q: What fingerprint of an item's value does the memory of decided items keep? → A: A hash of the item's stored form including its position (for a note its track, start, length, pitch and velocity), so a moved note is a changed value; never the value itself.
+- Q: What fingerprint of an item's value does the memory of decided items keep? (Replaced in the third round: no value is kept, the two versions of the merge are named instead.) → A: A hash of the item's stored form including its position (for a note its track, start, length, pitch and velocity), so a moved note is a changed value; never the value itself.
 - Q: How do the preview and the reply name items brought back from an earlier limited merge, and items the check cannot settle? → A: Two lists beside `taken` and `left_out`: `earlier_partial` and `unclear`, each entry an item and a reason, plus the version of the earlier merge.
 - Q: What happens when the person removes a draft that still has something left over? → A: The removal names what would be lost (the left-over changes by track and bars) and needs a separate yes; the draft cleanup never offers it.
 - Q: When is an item of an older limited merge "unclear"? → A: When the earlier merge's result holds a value that is neither its first parent's nor the draft's, or one of the three versions cannot be read; such an item is asked, never taken or kept by a guess.
@@ -38,6 +38,14 @@ Second round, after the code of T016, T020, T025 and T038 to T046 (documented de
 - Q: What do a merge of the song back into its draft, and an undone limited merge, do to the rest? → A: Neither loses anything. A merge of the song into the draft keeps the draft's left-over changes; after an undo the parts that merge took no longer count as taken, and a later merge brings all.
 - Q: What does the cleanup do when it cannot tell whether a draft still has something left over? → A: It protects the draft with the reason `rest_unknown`, exactly as with a known rest.
 - Q: How does a person remove a draft with something left over on the command line? → A: With the confirmation code of the preview and a second flag, `--lose-unmerged`; without it the removal is refused with `ws.cleanup.left_over`, naming the changes, and nothing is removed.
+
+Third round, after an independent reader found four more ways to lose or overwrite work (documented defaults; reversible):
+
+- Q: Which answers of a limited merge are remembered? → A: All of them: keep current, take incoming, take base and a typed value. The question is settled between main's version and the draft's version at that merge. Only a question that could be answered with "keep current" alone (a locked item) stays open and is asked again.
+- Q: What is remembered when one draft version is merged in part more than once? → A: Each limited merge by itself, with the version of main and of the draft at that merge and the items it settled. Undoing one of them forgets that one and no other.
+- Q: By which number is a settled track or note known, when main and the draft count differently? → A: By its number in the draft's version. An item the draft does not have (it removed it) is known by its number in main.
+- Q: What does a limited merge without such a memory mean (written by a program before this feature was finished, or read back from a project file)? → A: The memory is worked out again from the versions of that merge and its scope. When one of these versions cannot be read, the merge is named as unclear and nothing is taken for granted.
+- Q: Which undone merges does this feature cover? → A: Undone limited merges that this program wrote. An undone complete merge, also a limited one that took everything the draft had left, and an undone limited merge of an older program are MG-4371.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -68,6 +76,15 @@ the track 2 change and nothing of track 1; the same with `--bars` and with the m
    value or deletes the new note on main and then merges the whole draft, **Then** main's edit stands without a question
    and only the rest arrives; **When** the draft changes A again, **Then** A is taken if main left it as merged and is a
    conflict if main changed it too.
+7. **Given** two limited merges of one draft version (track 1, then track 2) while a third change stays behind, **When** the
+   person undoes the second merge and merges the whole draft, **Then** the track 2 change arrives, what track 1 brought is
+   not taken again, and between the undo and that merge the cleanup does not offer the draft.
+8. **Given** a `--track 1` merge that took note A, **When** the person sets A back on main, merges main into the draft and
+   then the whole draft into main, **Then** A keeps main's value in both songs without a question; **When** the draft changed
+   A too before main came in, **Then** A is a question.
+9. **Given** a track that has another number on main than in the draft, **When** a limited merge took it and main changed it
+   since, **Then** the whole merge leaves main's change as it is; a further track of the draft that happens to have main's
+   number is named as left behind and arrives with the whole draft.
 
 ---
 
@@ -109,6 +126,10 @@ does not ask that conflict; after the draft changes that note once more, the ful
    **Then** that item keeps main's value, is named as decided earlier, and is not a question.
 2. **Given** the draft changed that item again after the limited merge, **When** they merge the whole draft, **Then** the
    item is a conflict again.
+3. **Given** the answer was take base, take incoming or a typed value, **When** they merge the whole draft, **Then** main's
+   note stays as it is then (also when main changed it after the answer) and is neither taken nor asked.
+4. **Given** a merge of the whole draft with any answer, also when the draft had set a lock, **When** they merge the same
+   draft again, **Then** it is refused as having nothing to merge.
 
 ---
 
@@ -168,9 +189,14 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - A rest item in a locked part of main is refused as in any other merge (locks stay strict).
 - A limited merge that takes nothing is still refused as taking nothing (MG-4159); a limited merge that takes everything
   is recorded as a complete merge.
-- The memory of decided items holds only the version, the item and a fingerprint of the draft's value: no notes, no text.
-  It is never written into project files, export folders, MIDI or MusicXML, does not detach a plan and does not count as a musical change.
-- A draft whose limited merge is undone or restored away: the memory goes with the version it was written in.
+- The memory of limited merges holds only version ids, item names and numbers: no notes, no text. It is never written into project files, export folders, MIDI or MusicXML, does not detach a plan and does not count as a musical change.
+- A limited merge that is undone or restored away: its memory goes with the version it was written in; the memory of the
+  other limited merges stays. The undo of a merge that completed the draft, and of an older program's limited merge: MG-4371.
+- The song goes through a project file and comes back as an edit: the memory is not in the file and is worked out again from
+  the versions (names of answered questions are then not listed as decided earlier; the answers still hold).
+- A value that went back to an earlier one: a note that both sides had before is read as not changed since, as in every merge.
+- Three or more branches merged into each other crosswise: where two earlier common versions disagree about an item, it is
+  asked. That no change can be lost there is not shown by a test; the made-up songs of SC-009 have two branches.
 
 ## Requirements *(mandatory)*
 
@@ -182,11 +208,14 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   version of the draft it took from.
 - **FR-002**: A later merge of that draft, or of a newer version of it, MUST take every change the earlier limited merge
   left out (subject to conflicts and locks as in any merge), and MUST NOT take again or ask about what was already taken.
-  For the parts an earlier limited merge was allowed to take, the base of comparison is the draft version at that merge:
-  a later change or deletion of such a part on the target stands; a later draft change of it is taken when the target is
-  unchanged there and asked when the target changed it too. The rest keeps the old common value.
+  For the items an earlier limited merge settled (took, asked, or found equal), the base of comparison is the draft version
+  at that merge: a later change or deletion of such an item on the target stands; a later draft change of it is taken when
+  the target is unchanged there and asked when the target changed it too. The rest keeps the old common value. The same
+  MUST hold when the target is merged into the draft, and for a merge after that. Each limited merge MUST be remembered by
+  itself, and its tracks and notes by their numbers in the draft's version.
 - **FR-003**: A limited merge that takes every change of the draft MUST be recorded as a complete merge, so a later merge
-  of the same draft version is refused as having nothing to merge.
+  of the same draft version is refused as having nothing to merge. This MUST hold for every complete merge, whatever the
+  answers to its questions were and when the draft also set or cleared a lock.
 - **FR-004**: The preview and the reply of a limited merge, and the merge window, MUST name what stays in the draft (each
   change outside the scope by track and bars) with the reason `outside_scope`; an empty left-out list while a change
   stays behind is a fault.
@@ -195,9 +224,11 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **FR-014**: The refusal of a merge that takes nothing (`ws.merge.nothing_taken`, MG-4159) MUST name the changes outside
   the scope, notes included; it MUST NOT say "it has no change for this target" while the draft has changes outside the
   scope.
-- **FR-006**: A conflict the person settled for the target in a limited merge MUST be remembered as decided: version,
-  item and a fingerprint of the draft's value only. A later merge MUST keep the target's value for it without asking and
-  name it as decided earlier, unless the draft's value changed since, in which case it is a conflict again.
+- **FR-006**: Every question the person answered in a limited merge MUST be remembered as settled, whatever the answer was
+  (keep current, take incoming, take base, a typed value); only version ids, item names and numbers are kept. A later merge
+  MUST keep the target's value for it without asking and, unless the draft's value was taken, name it as decided earlier.
+  When the draft changed the item since and the target's value is not the one the draft had then, it is a conflict again.
+  A question that only had "keep current" as an answer (a locked item) is not settled and is asked again.
 - **FR-007**: For a workspace whose earlier limited merge was recorded as complete, a merge of that draft MUST find the
   items that merge left out from the three versions it joined, list each in `earlier_partial` (item, reason, the merge's
   version) in the preview and the reply before writing, and take them on apply; an item the person changed on the target
@@ -211,7 +242,7 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **FR-010**: Locks MUST stay strict: a left-over change in a locked part of the target is refused as in any other merge.
 - **FR-011**: Workspaces written with this rule MUST still open and merge in older versions of the program (no new
   storage format; nothing existing is rewritten).
-- **FR-012**: The memory of decided items MUST NOT appear in exported project files, export folders, MIDI or MusicXML,
+- **FR-012**: The memory of limited merges MUST NOT appear in exported project files, export folders, MIDI or MusicXML,
   MUST NOT detach the song's plan and MUST NOT count as a musical change. Portable archives, backups and the canonical
   JSON output hold the stored versions unchanged, this memory included. The existing memory of merged versions (merge.numbers) MUST NOT detach the plan either: a
   merge that changes no music keeps an attached plan attached (lead ruling, 2026-12-23); merge.numbers stays in exported
@@ -221,16 +252,23 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   selected parts); it MUST name that reason (`rest_not_merged`, or `rest_unknown` when it cannot be told). Removing such a
   draft on purpose MUST name what would be lost and need a separate yes from the person, in the window and on the command
   line.
-- **FR-015**: A merge of the song back into its draft MUST keep the draft's left-over changes. After a limited merge is
-  undone, a later merge MUST bring the parts it took as well.
+- **FR-015**: A merge of the song back into its draft MUST keep the draft's left-over changes. After a limited merge that this
+  program wrote with something left behind is undone or restored away, a later merge MUST bring the parts it took as well, also
+  when other limited merges of the same draft version stay. Not in this feature, and named here so that nobody relies on it:
+  after the undo of a complete merge (also a limited one that took everything that was left) a later merge still says "already
+  part of the branch", and after the undo of an older program's limited merge the parts it took stay out without a name. Both
+  are MG-4371.
+- **FR-016**: A limited merge without the memory of FR-006 (written before it, or lost through a project file) MUST be worked
+  out from its stored versions and scope; when a version cannot be read, the merge MUST be named `unclear`.
 
 ### Key Entities
 
 - **Limited merge**: a merge with a track or bar scope.
 - **Rest**: the changes of a draft that a limited merge did not take (outside the scope, or left out for another reason):
   every kind the merge knows (notes, tracks, chords, sections, settings, tempo, key), not only notes and tracks.
-- **Decided item**: a conflict the person settled for the target: draft version, item key, fingerprint of the draft's
-  value (a hash of the item's stored form including its position).
+- **Record of a limited merge**: the version of the target and of the draft at that merge, the items it settled, and which of
+  them the person answered with something else than the draft's value. It belongs to the song's stored version.
+- **Decided item**: an answered question that did not take the draft's value; named as decided earlier.
 - **Earlier partial merge**: a limited merge recorded as complete by an older program.
 
 ## Success Criteria *(mandatory)*
@@ -242,19 +280,24 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **SC-002**: In a chain of three limited merges (track 1, bars, then a newer draft) with old and new records mixed, every
   change of the draft is in main exactly once at the end.
 - **SC-003**: 0 limited merges that leave something behind reply with an empty left-out list.
-- **SC-004**: A conflict decided in a limited merge is asked 0 times by later merges while the draft's value is unchanged,
-  and 1 time once it changed.
+- **SC-004**: A conflict answered in a limited merge is asked and taken 0 times by later merges while the draft's value is
+  unchanged, for each of the 4 answers, and asked 1 time once it changed.
 - **SC-005**: In an older workspace, 100% of the items its earlier limited merge left out are named `earlier_partial`
   before the commit; 0 are written without being named.
 - **SC-006**: 0 places list a draft with something left over as fully merged or safe to delete.
 - **SC-007**: Each acceptance test fails with its planted fault: today's parent rule, an empty name list, the
   older-workspace check switched off, a decided item asked again, and a cleanup that ignores the rest.
 - **SC-008**: 0 draft versions with something left over are offered by the cleanup as removable.
+- **SC-009**: For 400 made-up songs with fixed seeds, each with a random order of limited merges, undos, edits on both sides,
+  merges of main into the draft and a last whole merge, 0 notes or tracks of either side are missing without being asked or
+  named as left behind, 0 later changes of the target are overwritten without a question, and the finished merge is offered 0
+  times again; in under a minute.
 
 ## Assumptions
 
 - "Compared with a merge of the whole song" means the same base, target and draft versions staged without the scope; a
   limited merge is complete when it takes and asks everything that the whole-song merge would.
-- The partial acceptance of a candidate (MG-508) already records one parent; it gains only the decided memory.
+- The partial acceptance of a candidate (MG-508) already records one parent; it writes no record of its own, so a part that the
+  person set back on the target afterwards is taken again by a later whole merge and named in `taken`.
 - The collaborative mode merges whole songs and is unchanged.
 - No owner decision is needed: the storage rule was approved by the lead (2026-12-23).
