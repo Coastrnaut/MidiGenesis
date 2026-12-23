@@ -29,7 +29,7 @@ Today (read, not reproduced):
 
 - **Stored plan**: a plan by a model that arrived, passed the checks, and is kept in the song.
 - **Taken up**: the song's flow has reached the step "plan" with it.
-- **Waiting plan**: a stored plan of this brief that isn't taken up, while the flow has no other plan.
+- **Waiting plan**: the newest readable stored plan of this flow that isn't taken up, while the flow has no plan at the step "plan".
 - **Damaged**: the plan's text or its parts are missing in this copy of the song, can't be read, or don't match their fingerprint.
 
 ## Clarifications
@@ -48,6 +48,9 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: Does the failed command still show the reply? → A: Yes, as MG-4363 says. Only the sentence about it becomes true: the plan made from it is stored, and `--resume` takes it up.
 - Q: Does taking up need the provider, the consent, or the budget? → A: No. `--provider` can be left out. When it is given, it isn't asked.
 - Q: Is the stored plan checked again with today's list of private names? → A: No, as with every plan that a flow already has. It was checked when it arrived.
+
+- Q: Two stored plans of one flow: which one waits? → A: The newest one that can be read. When a newer one is damaged, the result says so; nothing is dropped silently.
+- Q: What does `--abandon-stored-plan ID` do without a provider? → A: The built-in planner makes a new plan, free and named as such, as in every call without a provider.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -117,6 +120,7 @@ song and start the AI song flow.
 - `--plan-prompt` with a waiting plan: refused as for a flow that already has a plan, because it can't change it.
 - A call without `--resume`: refused as today because the flow exists (`studio.song.exists`).
 - A song that holds AI notes: MG-4378 refuses before the plan is taken up, and says how to write the plan to a file. This has to work for a waiting plan too.
+- A new request was sent with `--abandon-stored-plan`, its plan was stored, and the record failed again: the newer plan waits. When it is damaged, the first one waits, and the result names the damaged one.
 - A plan of the built-in planner whose record failed: made again as today; it is free.
 - A flow from before this feature: its waiting plan is taken up in the same way.
 - An older program opens a song in which a plan was taken up: it sees an ordinary flow at the step "plan".
@@ -128,7 +132,7 @@ song and start the AI song flow.
 - **FR-001**: `studio song create --resume` MUST take a waiting plan up: the flow reaches the step "plan" with it and goes on as far as the call asks. It MUST send nothing, book nothing, and need neither
   `--provider` nor consent nor budget. The plan, its differences from the brief and its source MUST be the ones that were stored.
 - **FR-002**: The result of FR-001 MUST say that a stored plan was taken up (with the ID of its request), and `calls` MUST be 0. One sentence for the person MUST say that nothing was sent.
-- **FR-003**: A stored plan MUST be taken up only when its text and its parts are present, readable and match their fingerprints. A damaged plan MUST be refused with exit code 7; the message says what is wrong, that nothing
+- **FR-003**: A stored plan MUST be taken up only when its text and its parts are present, readable and match their fingerprints. When the flow has no readable stored plan, a damaged one MUST be refused with exit code 7; the message says what is wrong, that nothing
   was sent, and the ways on.
 - **FR-004**: A refused plan and a request without a stored answer MUST be treated as today, with today's words. So MUST a request that failed, when no other plan waits.
 - **FR-005**: `--abandon-uncertain` MUST be refused while a plan waits: exit code 7, before any request, record or booking. The message MUST say that a paid plan is stored, give its ID, name `--resume`
