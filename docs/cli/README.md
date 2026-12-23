@@ -4785,7 +4785,7 @@ After a merge limited to a track or bars (MG-4263) the song remembers what that 
 of the same draft brings the rest, asks nothing again that you answered (only a locked item is asked again) and leaves your later changes on the target alone; an
 item is offered again only when the draft changed it since. When nothing is left, the merge is refused with
 `ws.merge.nothing`. `undo` or `restore` on the target takes this memory back together with the notes, so what the undone
-limited merge took is offered again. Not covered: after the undo of a merge of the whole draft, or of a limited merge that an
+limited merge took is offered again. Not covered: after the undo of a merge that left nothing of the draft behind, or of a limited merge that an
 older program made, its changes are not offered again. A limited merge that an older program made is worked out from its stored
 versions: what it left behind comes with the next merge and is named in `earlier_partial`; what cannot be told is asked and
 named in `unclear`. Older songs open as before, nothing in them is rewritten.
