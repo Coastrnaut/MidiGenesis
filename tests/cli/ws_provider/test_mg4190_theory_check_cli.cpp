@@ -107,5 +107,5 @@ private slots:
     }
 };
 
-MG_QTEST_MAIN(test_mg4190_theory_check_cli, TestMg4190TheoryCheck)
+MG_QTEST_MAIN(mg4190_theory_check_cli, TestMg4190TheoryCheck)
 #include "test_mg4190_theory_check_cli.moc"
