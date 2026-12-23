@@ -17,8 +17,11 @@
 #include <set>
 #include <sstream>
 #include <string_view>
+#include <tuple>
 
 #include "midigenesis/workspace/cli_driver.h"
+#include "midigenesis/workspace/damage_context.h"
+#include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
@@ -100,6 +103,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"info", {{}, {"trace", "json"}}},
         {"history", {{"branch", "limit"}, {"json"}}},
         {"candidates", {{"branch"}, {"json"}}},  // MG-4186
+        {"candidate", {{"id", "from", "branch", "note", "out"}, {"overwrite", "json"}}},  // MG-4145
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
@@ -155,20 +159,50 @@ struct Ctx {
     std::ostream& out;
     std::ostream& err;
     bool json = false;
+    std::string dir;  // MG-4114: the command's first argument (the song directory for song commands)
 };
+
+Result<std::unique_ptr<SqliteWorkspaceStore>> openReadOnly(const std::string& dir);
+
+// MG-4114: a stored-object damage message names the newest version using the object, its date, names and the part. The
+// song is opened read-only; when it cannot be opened (the first argument is not a song) the message stays as it is.
+std::string namedDamage(const Ctx& c, const Error& e) {
+    if (!isDamageCode(e.code) || c.dir.empty() || !firstContentHash(e.message)) return e.message;
+    auto store = openReadOnly(c.dir);
+    if (!store.ok()) return e.message;
+    return withDamageContext(*store.value(), e.code, e.message);
+}
+
+// MG-4114: the same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one
+// index per report, built only when a line names damage.
+void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines) {
+    std::optional<DamageIndex> index;
+    for (auto& line : lines) {
+        for (const char* prefix : {"ws.blob.", "ws.envelope."}) {
+            const auto at = line.find(prefix);
+            if (at == std::string::npos) continue;
+            if (!firstContentHash(line)) break;
+            if (!index) index = DamageIndex::build(store);
+            const auto end = line.find_first_of(" :", at);
+            line = withDamageContext(*index, line.substr(at, end == std::string::npos ? std::string::npos : end - at), line);
+            break;
+        }
+    }
+}
 
 int refuse(Ctx& c, const Error& e, int code = -1) {
     const int exit = code >= 0 ? code : exitCodeFor(e.code);
+    const std::string message = namedDamage(c, e);
     if (c.json) {
         Json j = Json::object();
         j["ok"] = false;
         Json er = Json::object();
         er["code"] = e.code;
-        er["message"] = e.message;
+        er["message"] = message;
         j["error"] = er;
         c.out << j.dump(1) << "\n";
     } else {
-        c.err << "error: " << e.code << ": " << e.message << "\n";
+        c.err << "error: " << e.code << ": " << message << "\n";
     }
     return exit;
 }
@@ -183,6 +217,10 @@ int usage(std::ostream& o) {
          "  midigenesis_ws info DIR [--trace] [--json]\n"
          "  midigenesis_ws history DIR [--branch NAME|ID] [--limit N] [--json]\n"
          "  midigenesis_ws candidates DIR [--branch NAME|ID] [--json]\n"
+         "  midigenesis_ws candidate export DIR --id ID --out SCORE.json [--branch NAME|ID] [--overwrite] [--json]   (writes a\n"
+         "      kept candidate's notes as a score file, to edit and keep as its child)\n"
+         "  midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch NAME|ID] [--note TEXT] [--json]   (keeps the\n"
+         "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
@@ -400,6 +438,8 @@ int cmdHistory(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
+// The history check (MG-4050) is ws::historyProblems (damage_context.h), shared with the studio host.
+
 // ---------------- candidates (MG-4186) ----------------
 // The branch's kept candidates (number, id, state, source, tool), then each damaged kept record (number, id, code, words).
 // Read-only; exit 0 when the list was read.
@@ -426,6 +466,7 @@ int cmdCandidates(Ctx& c, const Args& a) {
             e["state"] = std::string(orch::candidateStateName(k.state));
             e["source"] = std::string(orch::candidateSourceName(k.source));
             e["tool"] = k.record.details.tool;
+            if (!k.record.details.parentIds.empty()) e["parent"] = k.record.details.parentIds.front();  // MG-4145
             cs.push(e);
         }
         j["candidates"] = cs;
@@ -445,7 +486,9 @@ int cmdCandidates(Ctx& c, const Args& a) {
     for (const auto& k : kept) {
         const int n = flow->keptNumber(k.record.id);
         c.out << (n ? "kept candidate " + std::to_string(n) : std::string("old candidate")) << ": " << k.record.id.substr(0, 12) << "  "
-              << orch::candidateStateName(k.state) << "  " << orch::candidateSourceName(k.source) << "  " << k.record.details.tool << "\n";
+              << orch::candidateStateName(k.state) << "  " << orch::candidateSourceName(k.source) << "  " << k.record.details.tool;
+        if (!k.record.details.parentIds.empty()) c.out << "  child of " << k.record.details.parentIds.front().substr(0, 12);  // MG-4145
+        c.out << "\n";
     }
     for (const auto& d : damaged) c.out << "damaged: kept candidate " << d.number << ": " << d.code << ": " << d.reason << "\n";
     c.out << kept.size() << " kept candidate(s)";
@@ -542,6 +585,9 @@ int cmdValidate(Ctx& c, const Args& a) {
             }
         }
     }
+    if (svc.ok())  // MG-4050: damage in the history graph and the commit records
+        for (auto& p : historyProblems(svc.value())) problems.push_back(std::move(p));
+    nameDamageLines(*store.value(), problems);  // MG-4114
     const bool clean = problems.empty();
     if (c.json) {
         Json j = Json::object();
@@ -960,10 +1006,58 @@ Result<std::uint64_t> minFreeFrom(const Args& a) {
     }
 }
 
-IntegrityState guardIntegrity(SqliteWorkspaceStore& store) {
+// MG-4050: the write guard's facts: the database's integrity plus the history check, with the problems found.
+struct GuardFacts {
+    IntegrityState integrity = IntegrityState::Unknown;
+    std::vector<std::string> problems;
+};
+
+GuardFacts guardFacts(SqliteWorkspaceStore& store) {
+    GuardFacts g;
     auto problems = store.integrityProblems();
-    if (!problems.ok()) return IntegrityState::Unknown;
-    return problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
+    if (!problems.ok()) return g;
+    g.problems = problems.value();
+    auto svc = WorkspaceService::open(store);
+    if (svc.ok()) {
+        auto history = historyProblems(svc.value());
+        g.problems.insert(g.problems.end(), history.begin(), history.end());
+    }
+    nameDamageLines(store, g.problems);  // MG-4114
+    g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+    return g;
+}
+
+// The guard's recheck; a refusal for damage names the first problem, the count and the ways to get the music out.
+Status guardRecheck(HealthGuardedStore& guard, const GuardFacts& g) {
+    auto st = guard.recheck(g.integrity);
+    if (st.ok() || g.problems.empty() || st.error().code != "ws.health.corrupt") return st;
+    return Status::fail(st.error().code, st.error().message + "; first problem: " + g.problems.front() + "; " + std::to_string(g.problems.size()) +
+                                             " problem(s) in all. The song still opens read-only (info, history, export --revision R); export an "
+                                             "intact version, or restore a backup into a new folder (midigenesis_ws restore BACKUP --into NEWDIR; "
+                                             "in the studio File > Restore Backup as New Workspace)");
+}
+
+Status guardRecheck(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return guardRecheck(guard, guardFacts(store)); }
+
+// MG-4113, MG-4050: the facts for one `studio` command. It opens the song for one save, so it reads the current version of
+// each branch and that version's commit record; the whole history is checked by health, backups and the studio window.
+GuardFacts currentVersionFacts(SqliteWorkspaceStore& store) {
+    GuardFacts g;
+    auto scope = checkWriteScope(store);
+    if (!scope.ok()) return g;
+    g.problems = scope->problems;
+    auto svc = WorkspaceService::open(store);
+    if (!svc.ok()) return g;
+    auto branches = svc->branches();
+    if (!branches.ok()) return g;
+    for (const auto& b : branches.value()) {
+        if (!b.head) continue;
+        auto meta = svc->revisionMetadata(b.head->str());
+        if (!meta.ok() && meta.error().code == "ws.service.metadata") g.problems.push_back("history: ws.graph.commit_record " + b.head->str());
+    }
+    nameDamageLines(store, g.problems);  // MG-4114
+    g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+    return g;
 }
 
 Result<std::unique_ptr<HealthGuardedStore>> guardedStore(SqliteWorkspaceStore& store, const std::string& dir, const Args& a) {
@@ -998,8 +1092,21 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.problems = p.value();
         }
         auto s = WorkspaceService::open(*store.value());
-        if (s.ok()) svc.emplace(std::move(s).take());
+        if (s.ok()) {
+            svc.emplace(std::move(s).take());
+        } else {  // MG-4050 (reader W): a history that cannot be read at all is a problem, never "ok"
+            facts.integrity = IntegrityState::Problems;
+            facts.problems.push_back("history: " + s.error().code + ": the history cannot be read (" + s.error().message + ")");
+        }
     }
+    if (svc) {  // MG-4050: damage in the history stops saving like any other integrity problem
+        auto history = historyProblems(*svc);
+        if (!history.empty()) {
+            facts.integrity = IntegrityState::Problems;
+            facts.problems.insert(facts.problems.end(), history.begin(), history.end());
+        }
+    }
+    if (store.ok()) nameDamageLines(*store.value(), facts.problems);  // MG-4114
     auto probe = probeLock(dir);
     std::error_code ec;
     const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
@@ -1192,6 +1299,130 @@ int cmdImport(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
+// ---------------- candidate export and edit (MG-4145) ----------------
+// Whether a score file was written from the song where a kept candidate changed it, not from the candidate: it keeps none
+// of the notes the candidate added and still holds a note the candidate replaced (or, for a candidate that only adds
+// notes, none of them). A child kept from such a file would silently drop the candidate's changes, so it is refused.
+bool songNotesWhereCandidateChanged(const Composition& base, const Composition& result, const Composition& file) {
+    using Key = std::tuple<StableId, Tick, Tick, int, int>;
+    auto keys = [](const Composition& comp) {
+        std::multiset<Key> k;
+        for (const auto& t : comp.tracks)
+            for (const auto& n : t.notes) k.insert({t.id, n.start, n.duration, n.pitch, n.velocity});
+        return k;
+    };
+    const auto b = keys(base), r = keys(result), f = keys(file);
+    std::vector<Key> added, replaced;
+    std::set_difference(r.begin(), r.end(), b.begin(), b.end(), std::back_inserter(added));
+    std::set_difference(b.begin(), b.end(), r.begin(), r.end(), std::back_inserter(replaced));
+    if (added.empty()) return false;  // the candidate only removes notes: nothing to tell apart
+    for (const auto& k : added)
+        if (f.count(k)) return false;
+    if (replaced.empty()) return true;
+    for (const auto& k : replaced)
+        if (f.count(k)) return true;
+    return false;
+}
+
+// `candidate export`: writes a kept candidate's notes as a score file (the bytes `export --format json` writes for a
+// version), read-only. `candidate edit`: keeps a score file as a child of a kept candidate through the candidate flow
+// (scope and locks checked against the parent by the candidate store); the parent and the song are not changed. The
+// reimport write path: lock, guard, recheck.
+int cmdCandidateExport(Ctx& c, const Args& a) {
+    if (a.positional.size() != 2 || !a.has("id") || !a.has("out") || a.has("from") || a.has("note")) return usage(c.err);
+    const std::string dir = a.positional[1];
+    c.dir = dir;  // MG-4114: damage messages name the version
+    const std::string id = a.get("id"), branch = a.get("branch", "main");
+    const fs::path target = pathFromUtf8(a.get("out"));
+    std::error_code ec;
+    if (insideDir(target, pathFromUtf8(dir)))
+        return refuse(c, {"ws.cli.inside_workspace", "exports are copies and are never written inside the workspace directory; choose a path outside it"});
+    if (fs::exists(target, ec) && !a.has("overwrite"))
+        return refuse(c, {"ws.cli.exists", "the target file already exists and was not changed; pass --overwrite to replace it"});
+    auto store = openReadOnly(dir);
+    if (!store.ok()) return refuse(c, store.error());
+    auto svc = WorkspaceService::open(*store.value());
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto flow = orch::CandidateFlow::open(svc.value(), branch);
+    if (!flow.ok()) return refuse(c, flow.error());
+    for (const auto& d : flow->damaged())
+        if (d.id == id)
+            return refuse(c, {"candidate.unknown", "kept candidate " + std::to_string(d.number) + " cannot be read (" + d.code + "): " + d.reason +
+                                                     "; nothing was written"});
+    const Composition* notes = flow->resultOf(id);
+    if (!notes) return refuse(c, {"candidate.unknown", "no kept candidate " + id + " on " + branch + "; nothing was written"});
+    if (auto s = writeTextAtomic(pathToUtf8(target), toJson(*notes).dump(), false); !s.ok()) return refuse(c, s.error());
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["candidate"] = id;
+        j["number"] = Json(static_cast<std::int64_t>(flow->keptNumber(id)));
+        j["branch"] = branch;
+        j["out"] = pathToUtf8(target);
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "wrote the notes of kept candidate " << flow->keptNumber(id) << " (" << id << ") on " << branch << " to " << pathToUtf8(target)
+              << "; edit them and keep them as its child with: midigenesis_ws candidate edit " << dir << " --id " << id << " --from "
+              << pathToUtf8(target) << "\n";
+    }
+    return kExitOk;
+}
+
+int cmdCandidate(Ctx& c, const Args& a) {
+    if (!a.positional.empty() && a.positional[0] == "export") return cmdCandidateExport(c, a);
+    if (a.positional.size() != 2 || a.positional[0] != "edit" || !a.has("id") || !a.has("from") || a.has("out")) return usage(c.err);
+    const std::string dir = a.positional[1];
+    c.dir = dir;  // MG-4114: damage messages name the version
+    const std::string parent = a.get("id"), branch = a.get("branch", "main");
+    auto text = readText(a.get("from"), 64u * 1024u * 1024u);
+    if (!text.ok()) return refuse(c, {"ws.cli.usage", "the score file cannot be read: " + text.error().message + "; nothing was kept"}, kExitUsage);
+    auto parsed = Json::parse(text.value());
+    if (!parsed.ok()) return refuse(c, {"ws.cli.usage", "the score file is not JSON (use midigenesis_ws export --format json); nothing was kept"}, kExitUsage);
+    auto score = compositionFromJson(parsed.value());
+    if (!score.ok()) return refuse(c, {"ws.cli.usage", "the score file is not a score (" + score.error().message + "); nothing was kept"}, kExitUsage);
+    auto opened = openExistingForWrite(dir);
+    if (!opened.ok()) return refuse(c, opened.error());
+    auto g = guardedStore(*opened->store, dir, a);
+    if (!g.ok()) return refuse(c, g.error(), kExitUsage);
+    auto guard = std::move(g).take();
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
+    auto svc = WorkspaceService::open(*guard);
+    if (!svc.ok()) return refuse(c, svc.error());
+    auto flow = orch::CandidateFlow::open(svc.value(), branch);
+    if (!flow.ok()) return refuse(c, flow.error());
+    for (const auto& d : flow->damaged())
+        if (d.id == parent)
+            return refuse(c, {"candidate.unknown", "kept candidate " + std::to_string(d.number) + " cannot be read (" + d.code + "): " + d.reason +
+                                                       "; nothing was kept"});
+    if (const Composition *pb = flow->baseOf(parent), *pr = flow->resultOf(parent); pb && pr && songNotesWhereCandidateChanged(*pb, *pr, score.value()))
+        return refuse(c, {"candidate.not_from_candidate",
+                          "the score file holds the song's notes where kept candidate " + std::to_string(flow->keptNumber(parent)) +
+                              " changed them, not the candidate's, so its changes would be lost; write the candidate's notes with "
+                              "midigenesis_ws candidate export " + dir + " --id " + parent + " --out FILE, edit that file and keep it; nothing was kept"});
+    edit::CandidateDetails details;
+    details.tool = "person.edit";
+    details.toolVersion = 1;
+    details.parameters = {{"surface", "command line"}};
+    details.seed = 0;
+    auto kept = flow->keepEdit(parent, score.value(), std::move(details), orch::CandidateSource::Tool, a.get("note", ""));
+    if (!kept.ok()) {
+        Error e = kept.error();
+        e.message += "; nothing was kept";
+        return refuse(c, e);
+    }
+    if (c.json) {
+        Json j = Json::object();
+        j["ok"] = true;
+        j["child"] = kept.value();
+        j["parent"] = parent;
+        j["branch"] = branch;
+        c.out << j.dump(1) << "\n";
+    } else {
+        c.out << "kept candidate " << kept.value() << " as a child of " << parent << " on " << branch << "; the song was not changed\n";
+    }
+    return kExitOk;
+}
+
 // ---------------- reimport (MG-1392) ----------------
 int cmdReimport(Ctx& c, const Args& a) {
     if (a.positional.size() != 2 || (a.has("branch") && a.get("branch").empty())) return usage(c.err);
@@ -1203,7 +1434,7 @@ int cmdReimport(Ctx& c, const Args& a) {
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
     auto guard = std::move(g).take();
-    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
     auto r = reimportMidi(svc.value(), file, a.get("branch", "main"), hostActor(Host::Cli));
@@ -1291,7 +1522,7 @@ int cmdReference(Ctx& c, const Args& a) {
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
     auto guard = std::move(g).take();
-    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
     auto r = declareReferenceLicence(svc.value(), branch, a.get("base"), d, hostActor(Host::Cli));
@@ -1648,7 +1879,7 @@ Result<std::unique_ptr<AlbumSession>> openAlbumSession(const std::string& dir, b
         auto g = guardedStore(*s->opened.store, dir, a);
         if (!g.ok()) return g.error();
         s->guard = std::move(g).take();
-        if (auto refusal = s->guard->recheck(guardIntegrity(*s->opened.store)); !refusal.ok()) return refusal.error();
+        if (auto refusal = guardRecheck(*s->guard, *s->opened.store); !refusal.ok()) return refusal.error();
         target = s->guard.get();
     } else {
         auto o = openReadOnly(dir);
@@ -1696,6 +1927,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
     if (a.positional.size() != 1) return albumUsage(c.err);
     const std::string dir = a.positional[0];
+    c.dir = dir;  // MG-4114: a damage refusal names the version
     const bool write = verb == "set" || verb == "add-track" || (verb == "sequence" && a.has("apply"));
     if (verb != "show" && verb != "set" && verb != "add-track" && verb != "sequence" && verb != "check" && verb != "metrics" && verb != "history" &&
         verb != "export")
@@ -2126,7 +2358,7 @@ int cmdCompose(Ctx& c, const Args& a) {
     auto g = guardedStore(*opened->store, dir, a);
     if (!g.ok()) return refuse(c, g.error(), kExitUsage);
     auto guard = std::move(g).take();
-    if (auto refusal = guard->recheck(guardIntegrity(*opened->store)); !refusal.ok()) return refuse(c, refusal.error());
+    if (auto refusal = guardRecheck(*guard, *opened->store); !refusal.ok()) return refuse(c, refusal.error());
     auto svc = WorkspaceService::open(*guard);
     if (!svc.ok()) return refuse(c, svc.error());
     auto mainBefore = svc->snapshot("main");
@@ -2242,7 +2474,7 @@ int cmdMergeOrPromote(Ctx& c, const Args& a, bool promote) {
         auto g = guardedStore(*opened.store, dir, a);
         if (!g.ok()) return refuse(c, g.error(), kExitUsage);
         guard = std::move(g).take();
-        if (auto refusal = guard->recheck(guardIntegrity(*opened.store)); !refusal.ok()) return refuse(c, refusal.error());
+        if (auto refusal = guardRecheck(*guard, *opened.store); !refusal.ok()) return refuse(c, refusal.error());
         target = guard.get();
     } else {
         auto o = openReadOnly(dir);
@@ -2359,7 +2591,7 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
         auto g = guardedStore(*opened.store, dir, a);
         if (!g.ok()) return refuse(c, g.error(), kExitUsage);
         guard = std::move(g).take();
-        if (auto refusal = guard->recheck(guardIntegrity(*opened.store)); !refusal.ok()) return refuse(c, refusal.error());
+        if (auto refusal = guardRecheck(*guard, *opened.store); !refusal.ok()) return refuse(c, refusal.error());
         target = guard.get();
     } else {
         auto o = openReadOnly(dir);
@@ -2370,13 +2602,24 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
     auto svc = WorkspaceService::open(*target);
     if (!svc.ok()) return refuse(c, svc.error());
     // RP-179 C07-R3: a lock is cleared only with --allow-lock-override; the version records the override author of the real driver (MG-1226: person, script or agent session).
-    const Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override"), detectedCliDriver()));
+    Json response = executeCommand(svc.value(), req.value(), Actor::cli(a.has("allow-lock-override"), detectedCliDriver()));
+    if (!response["ok"].asBool() && isDamageCode(response["error"]["code"].asString()))  // MG-4114: the words, as `refuse` adds them
+        response["error"]["message"] =
+            Json(withDamageContext(*store, response["error"]["code"].asString(), response["error"]["message"].asString()));
     c.out << response.dump(1) << "\n";
     if (response["ok"].asBool()) return kExitOk;
     return exitCodeFor(response["error"]["code"].asString());
 }
 
 }  // namespace
+
+Status recheckForWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return guardRecheck(guard, store); }
+
+Status recheckForStudioWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& store) {
+    const GuardFacts g = currentVersionFacts(store);
+    if (!g.problems.empty()) guard.setIntegrity(IntegrityState::Problems, g.problems);
+    return guardRecheck(guard, g);
+}
 
 // MG-662: one exit-code table for midigenesis_ws and the studio family; the mapping lives in mg_studio_cli (the
 // workspace codes keep the numbers they always had).
@@ -2431,10 +2674,12 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         return kExitOk;
     }
     if (!error.empty()) return refuse(c, {"ws.cli.usage", error}, kExitUsage);
+    if (!a.positional.empty()) c.dir = a.positional[0];  // MG-4114
     try {
         if (sub == "info") return cmdInfo(c, a);
         if (sub == "history") return cmdHistory(c, a);
         if (sub == "candidates") return cmdCandidates(c, a);
+        if (sub == "candidate") return cmdCandidate(c, a);  // MG-4145
         if (sub == "validate") return cmdValidate(c, a);
         if (sub == "export") return cmdExport(c, a);
         if (sub == "create") return cmdCreate(c, a);

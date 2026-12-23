@@ -234,6 +234,9 @@ struct NamedVersion {
 };
 // Trims ASCII spaces; 1..128 bytes of valid UTF-8 without control characters. Errors: ws.version.name.
 Result<std::string> normalizeVersionName(std::string_view name);
+// MG-4114: the active version names of one reader snapshot, in naming order (the fold namedVersions() uses), for readers
+// that cannot open a service on a damaged song.
+Result<std::vector<NamedVersion>> versionNamesOf(StoreReader& rd, const WorkspaceId& workspace);
 
 // MG-388 candidate promotion to a named alternative: the person keeps an assistant's saved candidate version (author
 // agent:<role>) as a new alternative branch whose head and fork point are that very version, optionally naming it, with

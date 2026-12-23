@@ -3213,7 +3213,10 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
 | `info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on; `provider`: the provider the song was made with, when one was recorded (JSON `recorded_provider`; the studio's provider settings are not read; a damaged choice is named by its code, never its text; MG-4128) | no |
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
-| `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
+| `candidates DIR [--branch B]` | Kept candidates of a branch, then each kept record that cannot be read | no |
+| `candidate export DIR --id ID --out SCORE.json` | A kept candidate's notes as a score file, to edit | no |
+| `candidate edit DIR --id ID --from SCORE.json [--note TEXT]` | Keeps the edited file as a child of the kept candidate; the song is not changed | yes (the candidate record) |
+| `validate DIR` | Integrity, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems) | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import) and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
 | `check-archive FILE.mgarchive` | Says whether an archive is the whole song: it checks every file and restores a temporary copy | no |
@@ -3227,7 +3230,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
 | `reference DIR [--add ...]` | Lists the song's reference licence declarations, or records one ([all options](#reference-song-workspace-command-line)) | one version with `--add` |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index. `rebuild` first keeps a damaged library file as `FILE.damaged-DATE-TIME` (UTC) and prints that name | no (index only) |
-| `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
+| `health DIR [--min-free-mb N]` | Whether the data is intact, the history included, and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
 
 Add `--json` for one machine-readable document. `merge` and `promote` without `--apply` only preview and write nothing.
@@ -4451,8 +4454,10 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
 | `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on; `provider`: the provider the song was made with, when one was recorded (JSON `recorded_provider`; the studio's provider settings are not read; a damaged choice is named by its code, never its text; MG-4128) | no |
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
-| `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186) | no |
-| `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
+| `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186); a child names its parent (`child of ID`, JSON `parent`, MG-4145) | no |
+| `midigenesis_ws candidate export DIR --id ID --out SCORE.json [--branch B] [--overwrite]` | Writes the notes of kept candidate ID as a score file (the same bytes `export --format json` writes for a version), to edit and keep as its child; unknown or damaged id `candidate.unknown` (MG-4145) | no (writes only the file) |
+| `midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch B] [--note TEXT]` | Keeps a score file, written by `candidate export` and then edited, as a child of kept candidate ID; scope and locks are checked against the parent, the parent and the song are not changed; a file that holds the song's notes where the candidate changed them (for example `export --format json` of the song) is refused with `candidate.not_from_candidate`, as the candidate's changes would be lost; the note is stored with the child; refusals keep nothing (MG-4145) | yes (the candidate record) |
+| `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems, MG-4050). A damaged stored object's line names, after its hash, the newest version that uses it: `; version #N (rev_...) of YYYY-MM-DD HH:MM:SS UTC, named '...', its music` and how many versions use it (MG-4114); every command's refusal for a damaged object adds the same words, with code and exit unchanged, as do the answer of `midigenesis_ws command` and the errors of the `midigenesis_ws_mcp` song tools | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
 | `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import); stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
 | `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
@@ -4564,7 +4569,9 @@ midigenesis_ws library forget  ID --index FILE [--json]
 midigenesis_ws health DIR [--min-free-mb N] [--json]
 ```
 
-- Reports whether the stored data is intact (integrity, foreign keys, stored-object hashes), the last saved version
+- Reports whether the stored data is intact (integrity, foreign keys, stored-object hashes, and since MG-4050 the history
+  graph with each version's commit record; a damaged stored object names the newest version using it, its date, name
+  and part, MG-4114), the last saved version
   (number, time, author, branch), the free space available to you versus the safety margin (default 64 MiB), whether
   the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
   changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
@@ -4717,7 +4724,7 @@ you start the host with `--grant-merge BRANCH` does it also open as the writer a
 only into the branch you named (`mcp.song.merge_target` otherwise). You are not asked again before each merge. The version is
 stored with you as the author; only its label says "(MCP, launch grant)". The flag alone lets the assistant
 merge every branch and every stored proposal of the song into that branch, also those that you have not approved or seen. With
-`--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. The legacy `midigenesis_mcp` server is unchanged.
+`--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. An error about a damaged stored object names, after its hash, the newest version that uses it, as the command line does (MG-4114). The legacy `midigenesis_mcp` server is unchanged.
 
 ## Reference: Provider state from the command line
 

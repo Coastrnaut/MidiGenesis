@@ -159,11 +159,14 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     connect(doc_, &StudioDocument::workspaceAttached, this, [this] {
         if (!openingSong_) afterSongAttached();
     });
+    QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
     if (!opt_.workspaceDir.isEmpty()) {
-        (void)openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
+        const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
+        if (!st.ok() && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
+    if (!openFailure.isEmpty()) statusBar()->showMessage(openFailure);  // MG-4114: the page text would hide it
     // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
     // after the shell and its views exist.
     {

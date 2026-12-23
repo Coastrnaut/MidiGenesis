@@ -14,6 +14,7 @@
 // resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
 // else in this host uses the network. No GUI.
 #include "studio_host.h"
+#include "write_guard.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -173,16 +174,9 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);
     // MG-4113: the write check reads the current versions only (its cost does not grow with the history); the whole
-    // history is checked by `midigenesis_ws health`, backups and the studio's opening (MG-4049).
-    auto scope = checkWriteScope(*hold->opened.store);
-    const IntegrityState integrity =
-        !scope.ok() ? IntegrityState::Unknown : scope->problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    if (scope.ok() && !scope->problems.empty()) hold->guard->setIntegrity(IntegrityState::Problems, scope->problems);
-    if (auto refusal = hold->guard->recheck(integrity); !refusal.ok()) {
-        Error e = refusal.error();
-        if (scope.ok() && !scope->problems.empty()) e.message += "; first problem: " + scope->problems.front();
-        return e;
-    }
+    // history is checked by `midigenesis_ws health`, backups and the studio's opening (MG-4049). MG-4050: the commit
+    // record of each current version is part of it, and a refusal has the words of every other writing command.
+    if (auto refusal = recheckForStudioWrite(*hold->guard, *hold->opened.store); !refusal.ok()) return refusal.error();
     // Non-owning store pointer: the hold owns guard, store and lock.
     access.store = std::shared_ptr<WorkspaceStore>(hold, hold->guard.get());
     access.hold = hold;

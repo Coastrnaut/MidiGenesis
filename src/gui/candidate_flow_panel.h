@@ -4,12 +4,14 @@
 // candidate changes (added and removed notes per track) and applies only when the person confirms; Discard drops an open
 // candidate; Undo restores the version before an approved one. Every write is the person's (ws::Actor::user()); the panel
 // never contacts a provider. Not docked yet.
+#include <QPointer>
 #include <QString>
 #include <QWidget>
 
 #include <functional>
 #include <optional>
 
+#include "candidate_edit_window.h"  // MG-4145
 #include "midigenesis/orchestration/candidate_flow.h"
 
 class QLabel;
@@ -34,6 +36,11 @@ public:
     bool confirmApply();           // applies the previewed candidate as the person
     bool discardSelected();
     bool undoSelected();
+    // MG-4145: opens the candidate edit window for the selected kept candidate (raises it when it is already open for that
+    // candidate); false when it cannot be offered or another candidate's window is open (the status says which).
+    bool editSelectedAsChild();
+    CandidateEditWindow* editWindow() const { return editWindow_.data(); }
+    QPushButton* editButton() const { return edit_; }
     orch::CandidateFlow* flow() { return flow_ ? &*flow_ : nullptr; }
     // MG-4132: stores the person's pending edits before Apply or Undo writes the song (as CompareDock::setBeforeWrite);
     // returns why they could not be stored, and then Apply or Undo does not run. Unset: nothing is pending.
@@ -62,6 +69,9 @@ private:
     QPushButton* confirm_ = nullptr;
     QPushButton* discard_ = nullptr;
     QPushButton* undo_ = nullptr;
+    QPushButton* edit_ = nullptr;             // MG-4145
+    QPointer<CandidateEditWindow> editWindow_;  // MG-4145: one at a time
+    QString editRefusal() const;              // MG-4145: why Edit as child is off for the selection (empty: offered)
 };
 
 }  // namespace mg::gui

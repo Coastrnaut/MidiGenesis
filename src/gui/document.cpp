@@ -20,6 +20,7 @@
 #include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -978,7 +979,16 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
         opening_ = false;
         emit workspaceAttached();
     }
-    return st;
+    // MG-4114: a stored-object damage message names the newest version using the object, its date, names and the part.
+    // Read-only open after the failed attach released everything; when it cannot be opened the message stays as it is.
+    if (st.ok() || !ws::isDamageCode(st.error().code) || !ws::firstContentHash(st.error().message)) return st;
+    ws::SqliteOptions o;
+    o.readOnly = true;
+    auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), o);
+    if (!store.ok()) return st;
+    Error e = st.error();
+    e.message = ws::withDamageContext(*store.value(), e.code, e.message);
+    return e;
 }
 
 Status StudioDocument::writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write) {
@@ -1541,6 +1551,11 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
             return r;
         }
         r.problems = std::move(found).take();
+        // MG-4050: the history check (version graph, each version's content and commit record) in the same off-thread
+        // check, once at the opening; an old file not yet upgraded gets the file check only.
+        if (!r.beforeUpgrade)
+            if (auto svc = ws::WorkspaceService::open(*store.value()); svc.ok())
+                for (auto& p : ws::historyProblems(svc.value())) r.problems.push_back(std::move(p));
         r.ran = true;
         return r;
     });

@@ -2503,6 +2503,15 @@ mg_apply_flags(damaged_candidate_check)
 add_test(NAME backlog.mg_4186.ac03_nothing_deleted COMMAND mg_core_tests damaged_candidate_check)
 set_tests_properties(backlog.mg_4186.ac03_nothing_deleted PROPERTIES PASS_REGULAR_EXPRESSION "damaged_candidate_check: OK" TIMEOUT 300)
 
+# MG-4114: a damage message names the newest version using the object, its date, names, part and the count.
+mg_test_program(mg_core_tests damage_context_check core_standalone/damage_context_check.cpp)
+target_link_libraries(damage_context_check PRIVATE mg_core)
+mg_apply_flags(damage_context_check)
+foreach(_dcx core.damage_context backlog.mg_4114.ac02_newest_and_count)
+    add_test(NAME ${_dcx} COMMAND mg_core_tests damage_context_check)
+    set_tests_properties(${_dcx} PROPERTIES PASS_REGULAR_EXPRESSION "damage_context_check: OK" TIMEOUT 300)
+endforeach()
+
 # MG-3012: the proposal screen's apply answer (reason shown, nothing applied; Apply's codes, read-only).
 mg_test_program(mg_core_tests mg3012_apply_answer core/test_mg3012_apply_answer.cpp)
 target_link_libraries(mg3012_apply_answer PRIVATE mg_core)

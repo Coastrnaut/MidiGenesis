@@ -437,6 +437,9 @@ Result<std::string> CandidateFlow::keepEdit(const std::string& parentId, const C
                                             CandidateSource source, std::string note) {
     if (auto st = checkParameters(details.parameters); !st.ok()) return st.error();
     if (service_->readOnly()) return Result<std::string>::fail("ws.service.read_only", "the project is read-only; the candidate is not kept");
+    // MG-4145: a child with the same notes as its parent is refused (the store compares with the song only)
+    if (const Composition* parent = resultOf(parentId); parent && edit::canonicalEventHash(*parent) == edit::canonicalEventHash(result))
+        return Result<std::string>::fail("candidate.unchanged", "the edit changes no note of the candidate");
     edit::CandidateStore trial = store_;
     auto id = trial.edit(parentId, result, std::move(details));
     if (!id.ok()) return id.error();
