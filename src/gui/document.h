@@ -416,6 +416,9 @@ signals:
     // MG-4132: also when Undo took back only the last edit; `text` then names the edits that are still unsaved, too.
     void editsTakenBack(const QString& text);
     void undoRefused(const QString& text);  // the song folder refused the undo or redo itself
+    // MG-4350: a song folder was attached through attachWorkspace (any door: a start with the song, a recent song, a New
+    // Song way), after the recovery question; once per successful attach, never for a refused or cancelled one.
+    void workspaceAttached();
 
 private:
     LockWarningConfirm lockWarningConfirm_;  // MG-2213

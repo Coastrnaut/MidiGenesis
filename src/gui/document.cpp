@@ -968,7 +968,12 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
         bool& flag;
         ~Done() { flag = false; }
     } done{opening_};
-    return attachImpl(dir, title, false, observer);
+    auto st = attachImpl(dir, title, false, observer);
+    if (st.ok()) {  // MG-4350: once per successful attach, whichever door it came from; the busy guard has ended
+        opening_ = false;
+        emit workspaceAttached();
+    }
+    return st;
 }
 
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {
@@ -1190,6 +1195,33 @@ QStringList StudioDocument::branchNames() const {
     return out;
 }
 
+namespace {
+// MG-4350: the branch the studio window last showed, kept as a view preference of the song. Only the studio writes this
+// scope (StudioDocument::switchBranch); checkpoints are not used, because other writers make them too (the workspace
+// command checkpoint.create, src/workspace/commands.cpp:173, used by the CLI and MCP; plan_bridge.cpp:213;
+// composer/quickstart.cpp:312), so a newer checkpoint from outside the window never chooses the branch a song opens on.
+constexpr const char* kShownBranchScope = "studio.window";
+constexpr const char* kShownBranchKey = "shownBranch";
+
+// The branch to open: the one the window last showed when it still exists and is not archived, else "main". Reads only;
+// anything that cannot be read gives "main", so an open never fails here.
+std::string shownBranch(ws::WorkspaceService& service) {
+    auto shown = service.viewPreference(kShownBranchScope, kShownBranchKey);
+    if (!shown.ok() || !shown.value() || shown.value()->empty()) return "main";
+    auto branches = service.branches();
+    if (!branches.ok()) return "main";
+    for (const auto& b : branches.value())
+        if (!b.archived && b.id.str() == *shown.value()) return b.id.str();
+    return "main";
+}
+
+// Remembers the branch the window shows now. A failure only loses the memory (the next open shows main); it never
+// blocks the switch. Read-only songs are never written.
+void rememberShownBranch(ws::WorkspaceService& service, const std::string& branchId) {
+    if (!service.readOnly()) (void)service.setViewPreference(kShownBranchScope, kShownBranchKey, branchId);
+}
+}  // namespace
+
 bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* selection, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("Branches exist only in a song workspace."), error);
     if (branch == activeBranch() || branch == activeBranchId()) {  // no-op
@@ -1228,6 +1260,7 @@ bool StudioDocument::switchBranch(const QString& branch, tl::SharedSelection* se
         tl::applyCarried(*selection, *carried);
         lastCarry_ = std::move(carried);
     }
+    rememberShownBranch(*ws_->service, ws_->bridge->head().branch.id.str());  // MG-4350: the next open shows this branch
     ok();
     emit saveStateChanged();
     emit changed();
@@ -1293,7 +1326,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     link->service.emplace(std::move(svc).take());
     if (!proceed(ws::OpenPhase::Head)) return cancelled;
     std::string shown;  // MG-4049: a damaged newest version is shown as the newest version that reads intact
-    auto bridge = damage_.problems.isEmpty() ? ws::DocumentBridge::attach(*link->service)
+    auto bridge = damage_.problems.isEmpty() ? ws::DocumentBridge::attach(*link->service, shownBranch(*link->service))
                                              : ws::DocumentBridge::attachNewestIntact(*link->service, "main", &shown);
     if (!bridge.ok()) return bridge.error();
     if (!shown.empty()) {
