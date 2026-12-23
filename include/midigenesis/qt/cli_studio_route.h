@@ -161,7 +161,8 @@ public:
     // MG-3910: after a readUsage() that gave no reading because of the folder limit (MG-4108), when the next read can start; else 0.
     std::int64_t nextUsageReadDue() const { return nextUsageReadDue_; }
     // MG-3929: runs of one login share the newest valid reading (ai::SharedUsage) in <share folder>/
-    // midigenesis-claude-usage-shared-v3.json (MG-4108), beside the turn lock; readUsage() uses it while it is at most 300 s from
+    // midigenesis-claude-usage-state-v4-<login hash>.json (MG-4198: one file per login; the MG-4108 file
+    // midigenesis-claude-usage-shared-v3.json is taken over once by the login it names), beside the turn lock; readUsage() uses it while it is at most 300 s from
     // its source time, and holds every run from a new read for 60 s after a report without figures.
     // shareReplyReading() takes a finished reply's rate-limit event as the after-send reading and writes it to the
     // shared file (no /usage read); nullopt when the reply has no usable event. The folder is the temporary folder
@@ -216,6 +217,8 @@ private:
     static int nextLaneId();
     int laneId_ = nextLaneId();  // MG-3929: names this route in the share folder's start log
     std::string usageLoginKeyNow() const;
+    QString usageStatePath() const;                     // MG-4198: <share folder>/midigenesis-claude-usage-state-v4-<hash>.json
+    std::optional<Error> prepareUsageState();           // MG-4198: takeover of the v3 file; refusal for an unreadable state
     std::optional<Error> testFolderRefusal() const;
     bool usageSharing() const;
     bool keepRawUsage_ = false;          // MG-3773
