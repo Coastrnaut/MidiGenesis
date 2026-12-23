@@ -14,4 +14,4 @@ Planted faults, taken back afterwards:
 1. `StudioDocument` does not set the bridge to `Allowed`: the folder cases of the three panel tests fail.
 2. `DocumentBridge::approve` passes `Allowed` and the service accepts it for approvals: the cases for other writers fail.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3938-results.md`.
