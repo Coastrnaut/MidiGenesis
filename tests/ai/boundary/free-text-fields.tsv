@@ -399,6 +399,9 @@ schema	mcp:rhythm.apply:in/track	data-only	mcp-args	-
 schema	mcp:rhythm.groove:in/chords/*	data-only	mcp-args	-
 schema	mcp:rhythm.groove:in/key/scale	data-only	mcp-args	-
 schema	mcp:rhythm.groove:in/key/tonic	data-only	mcp-args	-
+schema	mcp:score.form:in/candidate_id	data-only	mcp-args	-
+schema	mcp:score.form:in/project_id	data-only	mcp-args	-
+schema	mcp:score.form:in/session_id	data-only	mcp-args	-
 schema	mcp:score.harmony:in/candidate_id	data-only	mcp-args	-
 schema	mcp:score.harmony:in/project_id	data-only	mcp-args	-
 schema	mcp:score.harmony:in/session_id	data-only	mcp-args	-
@@ -1089,6 +1092,13 @@ tool-result	mcp:rhythm.drums:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:rhythm.fill:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:rhythm.groove:out/provenance/tool	data-only	mcp-results	-
 tool-result	mcp:rhythm.polyrhythm:out/provenance/tool	data-only	mcp-results	-
+tool-result	mcp:score.form:out/review/climax	data-only	mcp-results	-
+tool-result	mcp:score.form:out/review/scheme	data-only	mcp-results	-
+tool-result	mcp:score.form:out/review/sections/*/label	data-only	mcp-results	-
+tool-result	mcp:score.form:out/review/sections/*/letter	data-only	mcp-results	-
+tool-result	mcp:score.form:out/review/sections/*/role	data-only	mcp-results	-
+tool-result	mcp:score.form:out/review/summary	data-only	mcp-results	-
+tool-result	mcp:score.form:out/revision	data-only	mcp-results	-
 tool-result	mcp:score.harmony:out/items/*/roman	data-only	mcp-results	-
 tool-result	mcp:score.harmony:out/items/*/symbol	data-only	mcp-results	-
 tool-result	mcp:score.motifs:out/items/*/id	data-only	mcp-results	-
