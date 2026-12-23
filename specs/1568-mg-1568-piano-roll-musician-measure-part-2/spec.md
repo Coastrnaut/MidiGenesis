@@ -17,7 +17,7 @@
 
 - Q: What is "a clip selected" in the roll? → A: Our reading (reversible default): the roll's selected notes all lie on one track and in one region; that track's notes in that region are the selected clip. Selected notes across two regions or two tracks, or no selection, are not a clip.
 - Q: What does fitting the clip show? → A: The region's start to end in time (the clip's region bounds, not only its notes) and the pitch range of all the clip's notes (not only the selected ones), with the same margins as the existing fits.
-- Q: Does Z change? → A: No. Z still fits only the selected notes; X fits the clip when there is one, else the whole song as today. The status line says which ("Fit clip: <track>, <region>" or today's whole-song text).
+- Q: Does Z change? → A: No. Z still fits only the selected notes; X fits the clip when there is one, else the whole song as today. The status line says which ("Fit clip: <track>, <region>", where <region> is the section's name or "unsectioned part", or today's whole-song text).
 
 - Q: What happens to playback follow and to the status line when no clip is selected? → A: Like every fit today, fitting the clip counts as manual navigation (MG-428: follow is suspended while playing). With a selection that is not one clip, X fits the song and the status line reads "No single clip selected; showing the whole song".
 
