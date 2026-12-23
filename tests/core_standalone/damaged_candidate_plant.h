@@ -3,6 +3,8 @@
 // the bytes are not a readable candidate or name another id). Writes only what the test plants; used by the core check,
 // the studio window test and the command-line test.
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -50,6 +52,17 @@ inline std::vector<std::string> eventIds(ws::WorkspaceService& svc) {
     auto evs = rd.value()->events(100000);
     if (!evs.ok()) return out;
     for (const auto& e : evs.value()) out.push_back(e.id.str());
+    return out;
+}
+
+// Id and kind of every event, newest first (the studio window may add events of its own, such as opening the song).
+inline std::vector<std::pair<std::string, std::string>> eventsWithKind(ws::WorkspaceService& svc) {
+    std::vector<std::pair<std::string, std::string>> out;
+    auto rd = svc.store().read();
+    if (!rd.ok()) return out;
+    auto evs = rd.value()->events(100000);
+    if (!evs.ok()) return out;
+    for (const auto& e : evs.value()) out.emplace_back(e.id.str(), e.kind);
     return out;
 }
 

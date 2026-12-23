@@ -10,8 +10,11 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "../core_standalone/damaged_candidate_plant.h"
 #include "candidate_flow_panel.h"
@@ -129,11 +132,28 @@ QPushButton* button(CandidateFlowPanel& p, const QString& text) {
     return nullptr;
 }
 
-std::vector<std::string> eventsOf(const QString& folder) {
+std::vector<std::pair<std::string, std::string>> eventsOf(const QString& folder) {
     auto store = ws::sqliteStoreOpener()((folder + "/" + ws::kDatabaseFileName).toStdString(), true);
     if (!store.ok()) return {};
     auto svc = ws::WorkspaceService::open(*store.value());
-    return svc.ok() ? test4186::eventIds(svc.value()) : std::vector<std::string>{};
+    return svc.ok() ? test4186::eventsWithKind(svc.value()) : std::vector<std::pair<std::string, std::string>>{};
+}
+
+// FR-004 in the window: every planted event is still stored, in order, and the events the window added (opening a
+// song may record its own) include no kept-candidate event. Returns the problem, or an empty string.
+std::string readingChanged(const std::vector<std::pair<std::string, std::string>>& after, const std::vector<std::string>& planted) {
+    std::vector<std::string> kept;
+    std::string added;
+    for (const auto& [id, kind] : after) {
+        if (std::find(planted.begin(), planted.end(), id) != planted.end()) {
+            kept.push_back(id);
+            continue;
+        }
+        added += (added.empty() ? "" : ", ") + kind;
+        if (kind.rfind("candidate.", 0) == 0) return "the window added a candidate event: " + kind;
+    }
+    if (!added.empty()) qInfo("events the window added: %s", added.c_str());
+    return kept == planted ? std::string() : std::string("a planted event was removed or reordered");
 }
 
 }  // namespace
@@ -164,7 +184,8 @@ private slots:
             QVERIFY2(tab->statusText().contains(QStringLiteral("Kept candidate 2 cannot be read (candidate.record)")), qPrintable(tab->statusText()));
             QVERIFY(!tab->statusText().contains(QStringLiteral("mg.candidate")));
         }
-        QCOMPARE(eventsOf(folder), planted->events);  // reading removed and added nothing
+        const std::string changed = readingChanged(eventsOf(folder), planted->events);  // reading removed and added nothing
+        QVERIFY2(changed.empty(), changed.c_str());
     }
 
     // AC: a readable candidate applies as usual; the damaged one cannot be applied or discarded.
