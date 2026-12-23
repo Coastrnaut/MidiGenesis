@@ -22,6 +22,7 @@
 #include <filesystem>
 #include <ctime>
 #include <fstream>
+#include <iterator>
 #include <set>
 
 #include "factory_panel.h"
@@ -534,6 +535,36 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
         QVERIFY(box->text().contains(QStringLiteral("check the account before you rerun")));
         QVERIFY(box->defaultButton() == box->button(QMessageBox::No));
         QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
+    }
+
+    // MG-4369 T042: a cell whose record names Claude Code's own repeats says so in plain words in the Run page's table;
+    // a cell without them (an old record, or none measured) shows its next action as before.
+    {
+        const int held = fac::cellStates(run).value()[1].attempt;
+        const fs::path recPath = fac::attemptFolder(run, 2, held) / "record.json";
+        std::string text;
+        {
+            std::ifstream in(recPath, std::ios::binary);
+            text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+        auto rec = Json::parse(text);
+        QVERIFY(rec.ok());
+        Json changed = rec.value();
+        mg::ai::CliRepeatLine a1, a2;
+        a1.attempt = 1;
+        a1.error = "unknown";
+        a2.attempt = 2;
+        a2.error = "rate_limit";
+        a2.status = 429;
+        changed["repeats"] = mg::ai::cliRepeatsJson({a1, a2}, {});
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << changed.dump();
+        page->refresh();
+        QVERIFY2(page->cells()->item(1, 5)->text().contains(QStringLiteral("Claude Code repeated the request 2 times")),
+                 qPrintable(page->cells()->item(1, 5)->text()));
+        QVERIFY(!page->cells()->item(0, 5)->text().contains(QStringLiteral("repeated the request")));
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << text;  // as it was
+        page->refresh();
+        QVERIFY(!page->cells()->item(1, 5)->text().contains(QStringLiteral("repeated the request")));
     }
 
     // MG-3914 FR-005: while a live runner holds the lock, a cell in mid-send reads sending (class live) with Rerun off;
