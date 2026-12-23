@@ -10,6 +10,22 @@
 Research started a stand-in about 1,000 times on an overloaded computer with build c1605ffea8. One start never wrote a line, and the lane
 showed "running" until the time limit. That limit is 4 hours for real songs. The cause is not known.
 
+## Clarifications
+
+### Session 2026-12-22
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: What can a person do about a silent send? → A: Wait, or end that one Claude Code program themselves. The run then records how the send
+  ended, and only `factory rerun --cell N` sends the song again. The `STOP` file only prevents new sends; it does not end a running one (FR-007).
+- Q: How often does the run print the line? → A: Once for each send, and once more when output comes. The status shows the time at every
+  reading (FR-003, FR-006).
+- Q: Does output on the error channel count as output? → A: No. Only the answer stream counts, because a program can complain there and
+  still hang (FR-004).
+- Q: Does the message change the exit code of `factory status` or `factory watch`? → A: No (FR-005).
+- Q: From which moment is the time counted? → A: From the start time in the attempt's record, which is written just before the program is
+  started (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A silent send is seen after five minutes (Priority: P1)
@@ -79,13 +95,15 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 - **FR-001**: When a live send over the Claude Code route has written no output for 5 minutes since its start, `factory status` MUST show for its
   cell that no output has come and how many whole minutes have passed since the start.
 - **FR-002**: `factory status --json` MUST carry the same fact as a field of the cell, with the seconds since the start.
-- **FR-003**: At the same moment the run MUST print one line with the cell's number and the minutes, and `events.log` MUST get one entry, so
+- **FR-003**: At the same moment the run MUST print one line, once for each send, with the cell's number and the minutes, and `events.log` MUST get one entry, so
   that `factory watch` shows it.
-- **FR-004**: Any output of the program counts, whatever it says. After the first output no message may appear for this send.
-- **FR-005**: The message MUST NOT stop the program, change the attempt's record, change the state `sending`, send anything or count as a failure.
+- **FR-004**: Any output in the answer stream counts, whatever it says; text on the error channel does not. After the first output no message may appear for this send.
+- **FR-005**: The message MUST NOT stop the program, change the attempt's record, change the state `sending`, send anything, count as a
+  failure or change an exit code.
 - **FR-006**: When output comes after the message, `factory status` MUST no longer show it, and the run MUST print one line with the time since the
   start.
-- **FR-007**: The message MUST say that the request may have gone out and that nothing is sent again by itself.
+- **FR-007**: The message MUST say that the request may have gone out and that nothing is sent again by itself. The command reference MUST say
+  that the `STOP` file does not end a running send.
 - **FR-008**: For a route that does not store its output while it arrives, nothing MUST be said.
 - **FR-009**: The message MUST hold no text of the prompt or of the song, and no path of a login folder.
 - **FR-010**: The request and the arguments of Claude Code MUST NOT change.
@@ -111,4 +129,5 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 - The cause of the silent start is unknown and is not looked for here. The message also helps to see how often it happens.
 - Claude Code writes its first line soon after its start, before any text of the model. Research's stand-in did so in all other starts; how
   long the real program takes under load was not measured.
-- What a person can do: look at the computer, wait, or end the run with the `STOP` file and later use `factory rerun --cell N`.
+- Whoever ends the program must find it by its own process number, because other Claude Code programs can run on the same computer. Showing
+  that number is not part of this feature.
