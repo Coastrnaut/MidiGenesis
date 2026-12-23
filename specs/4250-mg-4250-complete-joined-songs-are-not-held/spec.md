@@ -16,6 +16,19 @@ cut, and a number that comes again can mean that text was repeated. A song again
 A **pattern** is the block that begins with a `PAT` line. Its bars are written as note lines (`M`, `G`, `S`, `N`, `A`) or drum lines, with or
 without `BAR` lines between them.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Is a `BAR` number that lies at or below the counted bars, but above the last `BAR` number, a repeat? → A: No. Writers add a line to a bar that
+  they already wrote, as in one of the three real songs. Only a number that a `BAR` line already reached is a repeat (FR-005).
+- Q: How does a line count that does not fill whole bars? → A: As the program places it: rounded up, at least one bar. Research's script rounds
+  down; the lead asked for the program's own count (FR-003).
+- Q: Which number does the rule get, and which songs name it? → A: 2, in the record of every song that the rule judged, taken or held. Older records
+  stay without a number (FR-008, FR-009).
+- Q: Does the new count notice a whole `M` line that comes twice before a `BAR` line? → A: No, and the rule before did not know it either: it held
+  such songs only by chance. The check for equal lines belongs to MG-3912 FR-028 and to the next item of the ledger (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A complete song is delivered (Priority: P1)
@@ -86,6 +99,8 @@ A person compares songs of two builds and wants to know whether the same rule ju
 - No dialect is known: the bars are counted with either dialect that knows the pattern's lane.
 - The program cannot read the pattern's first line: at most one bar of notes counts, as before the change, so that the rule stays strict.
 - Songs in three or more pieces: every cut is judged alike.
+- A bar written as an `M` or `G` line that comes twice before the `BAR` line at the cut is counted twice and not noticed by this rule. The words of
+  the guide say that the rule doesn't show that nothing is missing or repeated.
 
 ## Requirements *(mandatory)*
 
