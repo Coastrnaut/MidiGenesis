@@ -56,9 +56,9 @@ const mgl::ValueRange* rangeOf(const Ranges& rs, const std::string& path) {
 
 const std::string kHead = "MGL 1\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION A 4 BARS\nHARMONY main { Am | F | C | G }\n"
                           "THEME HOOK { MOTIF A4 C5 E5 D5; RHYTHM 1/4 1/4 1/4 1/4 }\n";
-// The theme's notes are A4..E5 whatever the register, as long as they fit in it.
+// The theme's notes are A4..E5 whatever the register; the engine's melody takes its notes from the register.
 const std::string kWide = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK; REGISTER C3..C7 }\n";
-const std::string kTight = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK; REGISTER A4..E5 }\n";
+const std::string kTight = kHead + "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C5 }\n";
 const std::string kTop = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK; REGISTER C4..G9 }\n";
 const std::string kNone = kHead + "TRACK LEAD { ROLE LEAD; THEME HOOK }\n";
 
