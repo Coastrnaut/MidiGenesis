@@ -21,6 +21,7 @@
 #include <QDateTime>
 #include <atomic>
 #include <mutex>
+#include <set>
 
 #include "consentdialog.h"
 #include "midigenesis/ai/budget.h"
@@ -191,6 +192,12 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     openSong_ = std::make_shared<OpenSong>();
     connect(doc_, &StudioDocument::changed, this, [this] {
         if (isRunning() && !doc_->otherSongComing()) showSongToRun();
+        // MG-4045: the offered plan was checked against the song as it was. A refused edit tells of a change too, so compare.
+        if (offer_ && toJson(doc_->comp()).dump() != offer_->song) {
+            if (status_ == offer_->message) setStatus(tr("The song has changed since the start was refused. Start again."));
+            offer_.reset();
+            emit updated();
+        }
     });
     const auto otherSong = [this] {
         followsSong_ = false;
@@ -230,9 +237,17 @@ bool ComposerSessionService::startFromBrief(const StartParams& p) {
         emit updated();
         return false;
     }
+    offer_.reset();
     auto seed = compilePlan(QString::fromUtf8(kSessionSeedPlan), gen::PadBassGuard{doc_->newSongGuard(), {}}, doc_->comp());
     if (!seed.project) {
-        setStatus(seed.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
+        if (seed.lockInTheWay) offer_ = planOfTheSong();
+        if (offer_) {
+            setStatus(tr("Not started: %1.").arg(seed.why) + QLatin1Char(' ') +
+                      tr("Nothing was sent. Unlock it, or start from the plan \"%1\" of the open song with the button below.").arg(offer_->title));
+            offer_->message = status_;
+        } else {
+            setStatus(seed.refusal(tr("Cannot start: %1"), tr("Not started: %1.")));
+        }
         emit updated();
         return false;
     }
@@ -254,6 +269,40 @@ QString ComposerSessionService::lockInTheWayOf(const QString& planText) const {
     return made.lockInTheWay ? made.why : QString();
 }
 
+// MG-4045: the text of the plan panel, when it is the plan of the open song: the same tracks, and a session over it would keep
+// every lock. The panel can hold the plan of another song, because loading a song does not change its text.
+std::optional<ComposerSessionService::PlanOffer> ComposerSessionService::planOfTheSong() const {
+    constexpr int kMostOfATitle = 40;
+    PlanOffer out;
+    out.text = planSupplier_ ? planSupplier_() : QString();
+    if (out.text.trimmed().isEmpty()) return std::nullopt;
+    const Composition& song = doc_->comp();
+    const auto compiled = compilePlan(out.text, gen::padBassGuardFor(&song, doc_->stepGuard(), {}), song);
+    if (!compiled.project) return std::nullopt;
+    const auto names = [](const Composition& c) {
+        std::multiset<std::string> all;
+        for (const Track& t : c.tracks) all.insert(t.name);
+        return all;
+    };
+    if (names(compiled.project->score) != names(song)) return std::nullopt;
+    out.title = q(compiled.project->plan.title.value_or(std::string())).simplified();
+    if (out.title.isEmpty()) out.title = tr("untitled");
+    if (out.title.size() > kMostOfATitle) out.title = out.title.left(kMostOfATitle) + QStringLiteral("...");
+    out.song = toJson(song).dump();
+    return out;
+}
+
+bool ComposerSessionService::startOfferedPlan(const StartParams& p) {
+    if (!offer_ || isRunning()) return false;
+    if ((planSupplier_ ? planSupplier_() : QString()) != offer_->text) {
+        offer_.reset();
+        setStatus(tr("Not started: the plan was changed after it was offered. Look at it and start again. Nothing was sent."));
+        emit updated();
+        return false;
+    }
+    return startFromPlan(p);
+}
+
 bool ComposerSessionService::startFromPlan(const StartParams& p) {
     if (isRunning()) {
         setStatus(tr("A session is running; cancel it first."));
@@ -262,6 +311,7 @@ bool ComposerSessionService::startFromPlan(const StartParams& p) {
     }
     const QString text = planSupplier_ ? planSupplier_() : QString();
     if (text.trimmed().isEmpty()) {
+        offer_.reset();
         setStatus(tr("Cannot start: there is no MGL plan. Write one in the MGL plan panel or start from a brief."));
         emit updated();
         return false;
@@ -275,6 +325,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
         emit updated();
         return false;
     }
+    offer_.reset();
     if (text.trimmed().isEmpty()) {
         setStatus(tr("Cannot start: the plan is empty."));
         emit updated();
@@ -1050,6 +1101,7 @@ ComposerSessionService::ResumeInfo ComposerSessionService::resumeInfo() const {
 
 bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provider) {
     const ResumeInfo info = resumeInfo();
+    offer_.reset();
     auto refuse = [this](const QString& why) {
         setStatus(why);
         emit updated();
@@ -1224,6 +1276,14 @@ void ComposerSessionPanel::build() {
     statusLabel_->setAccessibleName(tr("Session status"));
     statusLabel_->setWordWrap(true);
     root->addWidget(statusLabel_);
+    startOffered_ = new QPushButton(this);  // MG-4045: under the message that names it
+    startOffered_->setObjectName("sessionStartOfferedPlan");
+    startOffered_->setAccessibleName(tr("Start from the plan of the open song"));
+    startOffered_->setAccessibleDescription(tr("Starts a session over this plan with the settings of this page. Genre and duration of the brief are not used."));
+    startOffered_->setToolTip(startOffered_->accessibleDescription());
+    startOffered_->hide();
+    root->addWidget(startOffered_);
+    connect(startOffered_, &QPushButton::clicked, this, [this] { startOfferedPlan(); });
 
     if (!svc_->hasReplacePrompter())  // MG-330: the person confirms before a saved session with open changes is replaced
         svc_->setReplacePrompter([this](int open) {
@@ -1277,6 +1337,7 @@ ComposerSessionService::StartParams ComposerSessionPanel::params() const {
 }
 
 bool ComposerSessionPanel::startFromBrief() { return svc_->startFromBrief(params()); }
+bool ComposerSessionPanel::startOfferedPlan() { return svc_->startOfferedPlan(params()); }
 bool ComposerSessionPanel::startFromPlan() { return svc_->startFromPlan(params()); }
 
 void ComposerSessionPanel::refreshViews() {
@@ -1291,6 +1352,13 @@ void ComposerSessionPanel::refreshViews() {
     reject_->setEnabled(!running && any);
     resume_->setEnabled(!running && svc_->resumeInfo().available);  // MG-611 follow-up
     statusLabel_->setText(svc_->statusText());
+    const QString offered = svc_->offeredPlan();
+    if (!offered.isEmpty()) {
+        const QString text = tr("Start from the plan \"%1\"").arg(offered);
+        startOffered_->setText(QString(text).replace(QLatin1Char('&'), QStringLiteral("&&")));
+        startOffered_->setAccessibleName(text);
+    }
+    startOffered_->setVisible(!offered.isEmpty());
     proposals_->setRowCount(static_cast<int>(rows.size()));
     for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
         const auto& r = rows[static_cast<std::size_t>(i)];

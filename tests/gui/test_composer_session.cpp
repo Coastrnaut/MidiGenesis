@@ -164,6 +164,9 @@ private slots:
     void locksDuringTheRunReachTheNextRole();
     void lockBeforeThePlanIsApproved();
     void anotherSongIsNotFollowed();
+    void refusedBriefOffersTheOpenPlan();
+    void noOfferWithoutThePlanOfTheSong();
+    void offerEndsWithTheSong();
     void rejectAndCancel();
     void mockRemoteConsentDenied();
     void mockRemoteConsentGranted();
@@ -734,6 +737,168 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         QVERIFY(!rows.empty());
         QVERIFY(!s.panel.approveRow(static_cast<int>(rows.front())));
         QVERIFY2(s.panel.statusText().contains("ws.service.stale"), qPrintable(s.panel.statusText()));
+    }
+}
+
+namespace {
+const char* kPlainRefusal = "Nothing was sent. Unlock it, or start from a plan of the open song.";
+bool offerShown(const ComposerSessionPanel& p) {
+    const bool shown = !p.offeredPlanButton()->isHidden();
+    if (shown != !p.service()->offeredPlan().isEmpty()) QTest::qFail("the button and the offer do not agree", __FILE__, __LINE__);
+    return shown;
+}
+}  // namespace
+
+// MG-4045 AC-1: the refusal names the plan of the open song and shows a button; nothing happens until the person uses it.
+void TestComposerSession::refusedBriefOffersTheOpenPlan() {
+    struct Title {
+        QString inPlan, shown;
+    };
+    const QString lengthy = QString("A title that is a good deal longer than forty characters");
+    for (const bool folder : {false, true})
+        for (const Title& title : {Title{"Session fixture", "Session fixture"}, Title{"Rock & Roll", "Rock & Roll"}, Title{lengthy, lengthy.left(40) + "..."}}) {
+            const QString plan = QString::fromUtf8(kPlan).replace("Session fixture", title.inPlan);
+            StudioDocument doc;
+            QTemporaryDir dir;
+            if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+            QVERIFY(doc.loadSong(planSong(), "load").ok());
+            AskingSession s(&doc);
+            ComposerSessionPanel& p = s.panel;
+            p.setPlanSupplier([plan] { return plan; });
+            int asked = 0;
+            p.setConsent(&s.store, [&](const qt::ConsentRequest&) {
+                ++asked;
+                return qt::ConsentScope::Session;
+            });
+            // A session that is listed already stays while the offer is on the screen.
+            p.providerCheck()->setChecked(false);
+            QVERIFY(p.startFromPlan());
+            WAIT_IDLE(p);
+            const auto listed = stagedRows(p);
+            const QString run = p.service()->runId();
+            QVERIFY(!offerShown(p));
+
+            QVERIFY(lockFirstTrack(doc, true));
+            const std::string song = toJson(doc.comp()).dump();
+            p.providerCheck()->setChecked(true);
+            QVERIFY(!p.startFromBrief());
+            WAIT_IDLE(p);
+            const QString text = p.statusText();
+            QVERIFY2(text.startsWith("Not started:") && text.contains("LEAD"), qPrintable(text));
+            QVERIFY2(text.contains("start from the plan \"" + title.shown + "\" of the open song"), qPrintable(text));
+            QVERIFY(offerShown(p));
+            QPushButton* button = p.offeredPlanButton();
+            QCOMPARE(button->accessibleName(), "Start from the plan \"" + title.shown + "\"");
+            QCOMPARE(QString(button->text()).replace("&&", "&"), button->accessibleName());
+            QCOMPARE(button->text().count('&'), title.shown.count('&') * 2);
+            QVERIFY(button->isEnabled() && (button->focusPolicy() & Qt::TabFocus));
+            QTest::qWait(50);
+            QCOMPARE(asked, 0);
+            QCOMPARE(s.mock->requests->load(), 0);
+            QCOMPARE(toJson(doc.comp()).dump(), song);
+            QCOMPARE(stagedRows(p), listed);
+            QCOMPARE(p.service()->runId(), run);
+
+            QTest::keyClick(button, Qt::Key_Space);
+            QVERIFY2(p.service()->runId() != run, qPrintable(p.statusText()));
+            WAIT_IDLE(p);
+            QCOMPARE(asked, 1);
+            QVERIFY(s.mock->requests->load() > 0);
+            QCOMPARE(s.mock->toldOfLocks->load(), s.mock->requests->load());
+            QVERIFY(p.state()->current()->project.score.tracks[0] == doc.comp().tracks[0]);
+            QCOMPARE(toJson(doc.comp()).dump(), song);
+            QVERIFY(!offerShown(p));
+        }
+}
+
+// MG-4045 AC-2: without the plan of this song the refusal is the one of MG-3947.
+void TestComposerSession::noOfferWithoutThePlanOfTheSong() {
+    const QString own = QString::fromUtf8(kPlan);
+    auto lockLead = [](Composition& c) { setLock(c, Lock::Track); };
+    struct Case {
+        const char* what;
+        QString plan;
+        std::function<void(Composition&)> change;
+    };
+    const std::vector<Case> cases{
+        {"no plan", {}, lockLead},
+        {"no plan text", "Dear diary", lockLead},
+        // The chords are the same in both, so the lock alone would let it pass.
+        {"plan of another song", QString(own).replace("TRACK LEAD", "TRACK FLUTE"), [](Composition& c) { c.chords[0].locked = true; }},
+        {"plan that the lock refuses", QString(own).replace("contour_arch", "contour_wave"), [](Composition& c) { setLock(c, Lock::Region); }},
+        {"track added by hand", own, [&](Composition& c) {
+             Track more = c.tracks[0];
+             more.id = 90;
+             more.name = "EXTRA";
+             c.tracks.push_back(more);
+             lockLead(c);
+         }},
+        {"region locks that cannot be read", own, [](Composition& c) { c.metadata[kRegionLocksKey] = "{"; }},
+    };
+    for (const bool folder : {false, true})
+        for (const Case& c : cases) {
+            StudioDocument doc;
+            QTemporaryDir dir;
+            if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+            Composition song = planSong();
+            c.change(song);
+            QVERIFY2(doc.loadSong(song, "load").ok(), c.what);
+            ComposerSessionPanel p(&doc);
+            p.setPlanSupplier([&] { return c.plan; });
+            QVERIFY2(!p.startFromBrief(), c.what);
+            QVERIFY2(p.statusText().startsWith("Not started:") && p.statusText().endsWith(kPlainRefusal), qPrintable(QString(c.what) + ": " + p.statusText()));
+            QVERIFY2(!offerShown(p), c.what);
+        }
+}
+
+// MG-4045 FR-005: what ends an offer, and what does not.
+void TestComposerSession::offerEndsWithTheSong() {
+    for (const bool folder : {false, true}) {
+        StudioDocument doc;
+        QTemporaryDir dir;
+        if (folder) QVERIFY(doc.attachWorkspace(dir.path(), "Locks").ok());
+        QVERIFY(doc.loadSong(planSong(), "load").ok());
+        QVERIFY(lockFirstTrack(doc, true));
+        ComposerSessionPanel p(&doc);
+        QString plan = QString::fromUtf8(kPlan);
+        p.setPlanSupplier([&] { return plan; });
+        auto offer = [&] { return !p.startFromBrief() && offerShown(p); };
+
+        QVERIFY(offer());
+        const QString refusal = p.statusText();
+        QVERIFY(!doc.apply("refused", [](Composition& c) {
+            c.tracks[0].notes[0].velocity = 5;
+            return okStatus();
+        }));
+        QVERIFY2(offerShown(p), "a refused edit changes nothing, so the offer holds");
+        QCOMPARE(p.statusText(), refusal);
+        QVERIFY(doc.apply("edit", [](Composition& c) {
+            c.tracks[1].notes[0].velocity = 5;
+            return okStatus();
+        }));
+        QVERIFY(!offerShown(p));
+        QVERIFY2(p.statusText().contains("song has changed") && !p.statusText().contains("button"), qPrintable(p.statusText()));
+
+        QVERIFY(offer());
+        Composition other = planSong();
+        other.title = "Another song";
+        QVERIFY(doc.loadSong(other, "load").ok());
+        QVERIFY(!offerShown(p));
+
+        QVERIFY(lockFirstTrack(doc, true));
+        QVERIFY(offer());
+        plan += "\n";
+        QVERIFY(!p.startOfferedPlan());
+        QVERIFY(!offerShown(p));
+        QVERIFY(p.service()->runId().isEmpty());
+        QVERIFY2(p.statusText().contains("plan was changed"), qPrintable(p.statusText()));
+        QVERIFY(!p.startOfferedPlan());  // nothing is offered any more
+
+        QVERIFY(offer());
+        QVERIFY(p.startFromPlan());
+        QVERIFY(!offerShown(p));
+        WAIT_IDLE(p);
+        QVERIFY(!offerShown(p));
     }
 }
 

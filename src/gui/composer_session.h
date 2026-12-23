@@ -151,6 +151,10 @@ public:
     bool hasReplacePrompter() const { return static_cast<bool>(replacePrompter_); }
 
     bool startFromBrief(const StartParams& p);
+    // MG-4045: after a brief that a lock refused, the title of the open song's plan that can be started instead ("" = none).
+    // Showing it starts, asks and sends nothing.
+    QString offeredPlan() const { return offer_ ? offer_->title : QString(); }
+    bool startOfferedPlan(const StartParams& p);  // the same way as startFromPlan
     bool startFromPlan(const StartParams& p);
     // MG-592: starts from the given MGL plan text (the AI song flow's approved plan) instead of the MGL plan panel. With
     // p.useProvider and a non-null `provider` (already consented by the caller's connection), that provider is used for
@@ -271,6 +275,13 @@ private:
     void saveResumeRecord();
     void settleResumeRecord();  // after a run: done, or interrupted while loops are open
 
+    struct PlanOffer {
+        QString title, text;
+        std::string song;     // the content of the song that the plan was checked against
+        QString message;      // the refusal that names it
+    };
+    std::optional<PlanOffer> offer_;
+    std::optional<PlanOffer> planOfTheSong() const;
     bool start(mgl::Project project, std::optional<orch::CompositionBrief> brief);
     void chooseProvider(orch::SessionConfig& cfg);
     void runAsync();
@@ -302,6 +313,8 @@ public:
 
     // Actions (the buttons call these). Return false when refused (reason in statusText()).
     bool startFromBrief();
+    bool startOfferedPlan();  // MG-4045
+    QPushButton* offeredPlanButton() const { return startOffered_; }
     bool startFromPlan();
     void cancel() { svc_->cancel(); }
     bool resumeRun() { return svc_->resumeRun(); }  // MG-611 follow-up
@@ -348,6 +361,7 @@ private:
     QCheckBox* useTools_;  // MG-611
     QSpinBox* toolTurns_ = nullptr;  // MG-1593
     QPushButton *startBrief_, *startPlan_, *cancel_, *approve_, *reject_;
+    QPushButton* startOffered_ = nullptr;  // MG-4045: shown only while a plan is offered
     QPushButton* resume_ = nullptr;  // MG-611 follow-up: Resume interrupted run
     QTableWidget *proposals_, *findings_;
     QPlainTextEdit* log_;
