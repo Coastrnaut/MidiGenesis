@@ -81,7 +81,9 @@ R cmdSeamTable(Invocation& inv) {
         r.scored = &scored->envelope.score;
         r.userDefault = &userDefault->envelope.score;
         r.warnings = scored->warnings;
-        records.push(analysis::seamTableRecord(r));
+        Json record = analysis::seamTableRecord(r);
+        gen::addEngineSwapList(record, scored->engineSwaps);  // MG-4278: an experiment's record gets the list only, nothing without a swap
+        records.push(record);
     }
     Json j = Json::object();
     j["schema"] = analysis::kSeamTableSchema;
