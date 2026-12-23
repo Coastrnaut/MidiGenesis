@@ -20,6 +20,7 @@
 - Q: What are timing and contour changes? → A: Among changed melody notes, a timing change is one whose start or length changed, a contour change one whose pitch changed. A note with both counts in both, and the text says "a note can count in both". A velocity-only change is in neither and stays only in the changed total.
 - Q: What does the accompaniment count hold? → A: Every added, removed or changed note on an accompaniment track, as one number.
 - Q: What does a song without a Lead track show? → A: "no melody track" in place of the timing and contour numbers; the accompaniment number covers every track.
+- Q: Which views show the split? → A: The variant generation panel's Difference column only (the view MG-1073 owns). The candidate decisions panel and the compare dock keep their texts; a later id may reuse the numbers.
 - Q: Does the existing text change? → A: No. "+A -R ~M notes, bars F-T" stays first, word for word; the split is added after it. Stored records are not changed; the split is read from the stored candidate and base, like the existing numbers.
 
 ## User Scenarios & Testing *(mandatory)*
