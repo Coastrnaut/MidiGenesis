@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
-- [ ] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): FR-003 against the code for a local refusal; FR-003 repaired as the reader wrote, open until a reader has seen the new text) -> wrong again, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21: FR-004 promises "how many of how many" for every early end, but a store failure (FR-005, the new edge case) shows only the store error; repair needs a new id for the known gap - lead
+- [ ] Requirements are testable and unambiguous (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): FR-003 against the code for a local refusal; FR-003 repaired as the reader wrote, open until a reader has seen the new text) -> wrong again, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md item 21: FR-004 promises "how many of how many" for every early end, but a store failure (FR-005, the new edge case) shows only the store error; repair needs a new id for the known gap - lead (FR-004 repaired as reader EE wrote ("except when storing fails (FR-005)", MG-4400 for the gap); open until a reader has seen it)
 - [x] Success criteria are measurable (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] Success criteria are technology-agnostic (no implementation details) (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 - [x] All acceptance scenarios are defined (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))

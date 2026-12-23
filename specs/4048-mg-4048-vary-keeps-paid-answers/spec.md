@@ -110,7 +110,8 @@ action reports the store failure.
   failure code is kept in the record's new field `failure`; when none was stored, the outcome is "failed" with that code,
   as today.
 - **FR-004**: The studio's dialog status MUST say how many alternatives were stored out of how many were asked, and name
-  the failure, whenever an action ended early.
+  the failure, whenever an action ended early, except when storing fails (FR-005): then it names only the store's error,
+  and the answers stored before are listed after the song is reopened (MG-4400).
 - **FR-005**: When storing an answer fails, no further request of that action MUST be sent, and the action ends with the
   store's error.
 - **FR-006**: Nothing is sent again by itself: no retry of the failed request, and no request on reopening.
