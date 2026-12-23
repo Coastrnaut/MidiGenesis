@@ -121,7 +121,8 @@ private slots:
         const Out vj = runWs({"validate", dir, "--json"});
         QCOMPARE(vj.code, 5);
         bool listed = false;
-        for (const Json& p : vj.json()["problems"].asArray()) listed = listed || mentionsHistory(p.asString());
+        const Json vjj = vj.json();  // kept alive: a range-for does not extend the temporary
+        for (const Json& p : vjj["problems"].asArray()) listed = listed || mentionsHistory(p.asString());
         QVERIFY2(listed, vj.out.c_str());
         const Out h = runWs({"health", dir});
         QVERIFY2(h.code == 5 && mentionsHistory(h.out), (h.out + h.err).c_str());
@@ -150,7 +151,11 @@ private slots:
         QCOMPARE(runWs({"export", dir, "--revision", oldest, "--out", d.filePath("old.json").toStdString(), "--format", "json"}).code, 0);
         const std::string archive = d.filePath("song.mgarchive").toStdString();
         QCOMPARE(runWs({"export", dir, "--out", archive}).code, 0);
-        QCOMPARE(runWs({"check-archive", archive}).code, 0);
+        // check-archive is not blocked: it runs and gives its own report (the archive carries the damaged record, which its
+        // own check already names), not the write guard's refusal
+        const Out ca = runWs({"check-archive", archive});
+        QVERIFY2(ca.out.find("commit record") != std::string::npos && (ca.out + ca.err).find("ws.health.corrupt") == std::string::npos,
+                 (ca.out + ca.err).c_str());
         QCOMPARE(dbHash(dir), before);
 
         // a clean song saves as before

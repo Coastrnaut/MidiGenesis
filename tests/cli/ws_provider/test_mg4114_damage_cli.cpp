@@ -135,7 +135,8 @@ private slots:
         const Out vj = runWs({"validate", dir, "--json"});
         QCOMPARE(vj.code, 5);
         bool listed = false;
-        for (const Json& p : vj.json()["problems"].asArray()) listed = listed || p.asString() == "ws.blob.corrupt " + m->music + "; " + words(*m);
+        const Json vjj = vj.json();  // kept alive: a range-for does not extend the temporary
+        for (const Json& p : vjj["problems"].asArray()) listed = listed || p.asString() == "ws.blob.corrupt " + m->music + "; " + words(*m);
         QVERIFY2(listed, vj.out.c_str());
         const Out h = runWs({"health", dir});
         QVERIFY2(h.out.find(m->music + "; " + words(*m)) != std::string::npos, h.out.c_str());

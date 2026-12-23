@@ -147,6 +147,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     connect(doc_, &StudioDocument::projectOpened, this, &MainWindow::announceSongProvider);  // MG-4128, before the first open
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
+    QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
     if (!opt_.workspaceDir.isEmpty()) {
         if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
             doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
@@ -204,6 +205,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
                                     : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
                                                                                     QString::fromStdString(st.error().message)));
+        if (!st && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
         if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
             if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
         if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
@@ -223,6 +225,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
+    if (!openFailure.isEmpty()) statusBar()->showMessage(openFailure);  // MG-4114: the page text would hide it
     // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
     // after the shell and its views exist.
     {
