@@ -16,6 +16,7 @@
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_artist_scan.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/name_list.h"
 

@@ -1381,6 +1381,13 @@ the plan's value in the Plan editor before approving; the approval record says w
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
 
+You can keep a private list of artist, band and song names that no AI plan may hold. Write one name per line into a plain
+UTF-8 text file `name-list.txt` and put it into `%APPDATA%\MidiGenesis` (Linux and macOS: `~/MidiGenesis`; or beside the settings file, if you started the
+studio with one of your own). The studio reads it each time it asks for a plan or checks a repaired one, and says how many
+names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). If the
+file cannot be read, the studio names it and asks nothing until you repair it or take it away. The names stay on this
+computer: they are not sent, and they are not written to a song or an export. A refusal quotes only the plan's own words.
+
 Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plan of
 `examples/` in the source tree, copied to a folder `examples/` next to where you run the commands:
 

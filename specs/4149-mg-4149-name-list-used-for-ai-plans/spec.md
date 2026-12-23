@@ -100,6 +100,7 @@ The list says something about its owner. It stays in its file.
 - The file was changed while the program runs: the next question to an AI, and the next check of a repair, uses the new content.
 - A listed short name inside a longer word: no refusal, also when the letter next to it has an accent.
 - A listed name next to curly quotation marks or a long dash: refused.
+- A listed name directly next to a Chinese or Japanese character, without a blank: refused.
 - The name that is refused stands in the plan itself. The reason quotes the plan's own words, as before; that text is stored with the refused plan and returned to the AI that wrote it.
 - No AI is set up in the window: the window offers to go on without an AI, as before, and doesn't look at the list.
 - `studio song create` goes on with a song whose plan is already stored: no AI is asked, so the list isn't read.
@@ -116,7 +117,7 @@ The list says something about its owner. It stays in its file.
 - **FR-005**: A file that exists and cannot be read as plain text (not a file, larger than 256 KiB, no permission, or not plain UTF-8 text) MUST be reported with its path and the cause before a request is recorded or sent. It MUST NOT count as an empty list. The same holds for a file that the environment names and that is missing. Without a file at the usual place there is no list and no message.
 - **FR-006**: The list MUST NOT be written to a song, an export, a log, a result or a request. Only the number of names may be told.
 - **FR-007**: While a list is in use, the window and the result of `studio song create` MUST tell how many names are checked.
-- **FR-008**: A letter with an accent next to a match MUST count as a letter; punctuation outside plain English MUST NOT.
+- **FR-008**: A Latin letter with an accent (also an accent stored as a character of its own), a Greek letter or a Cyrillic letter next to a match MUST count as a letter, so that a short name isn't found inside a longer word. Punctuation outside plain English MUST NOT. A letter of a script that puts no blanks between words (Chinese, Japanese and others) MUST NOT either, so that a listed name directly next to it is still found.
 - **FR-009**: Without a list file, every request, answer, stored record and message MUST be as before.
 - **FR-010**: The check of a plan made in several steps MUST be able to use the list.
 - **FR-011**: Tests and documents MUST use invented names only.

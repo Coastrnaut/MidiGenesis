@@ -20,6 +20,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_artist_scan.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/name_list.h"
 #include "midigenesis/workspace/service.h"

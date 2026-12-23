@@ -3114,6 +3114,10 @@ the kit rules with every role's range, the engines' minimum lengths and register
 5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829). No version is shown to make better songs. Without `--provider`, outside 1 to 7, or when the flow already has a plan it exits 2
 (`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
+With `--provider` the plan is also checked for the names of your private name list (MG-4149, see
+[Name list](#name-list)): a listed name refuses it with `plan.artist_reference` and its line, and
+`result.names_checked` says how many names were checked (absent without a list). A list that cannot be read exits 5
+(`studio.validation.name_list`) before the request is recorded, also with `--dry-run` and `--fallback offline`.
 A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
 built-in planner, and the result, a warning and the plan's provenance say so. A second `song create` of the same brief
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
@@ -3136,6 +3140,20 @@ group. The full generated list is the [command catalog](../../tests/resources/ge
 midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T00:00:00Z --seed 7
 midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
 ```
+
+### Name list
+
+A private list of artist, band and song names that no plan of an AI may hold (MG-4149). It is a plain UTF-8 text file with
+one name per line; blank lines, lines that start with `#` and names of one character are skipped. `song create` reads it just
+before it asks a provider for a plan; offline it is not read. The place:
+
+1. the file that `MIDIGENESIS_NAME_LIST` names (`none`: no list);
+2. else `%APPDATA%\MidiGenesis\name-list.txt`, or `~/MidiGenesis/name-list.txt` on Linux and macOS.
+
+The studio window uses the same places, or `name-list.txt` beside its settings file when it was started with one. Without a
+file at the usual place nothing changes. A file that is there but cannot be read (not a file, larger than 256 KiB, no
+permission, not UTF-8), and a file that the setting names but that is missing, is an error, never an empty list. The names
+are written to no song, export, log or result and are not sent; a refusal quotes only the plan's own words.
 
 ### Benchmark reports
 

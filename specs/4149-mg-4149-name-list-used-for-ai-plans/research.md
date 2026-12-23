@@ -12,9 +12,12 @@ Rationale: the file is small, and a change counts at once. A copy in memory coul
 Rationale: a list saved as UTF-16 would otherwise be read as names that never match, which is false safety.
 Alternative: guess the encoding. Rejected: a wrong guess is silent.
 
-**Decision 4**: A character beyond ASCII next to a match counts as a letter, except the punctuation blocks (U+00A0 to U+00BF without ª, µ and
-º; × and ÷; U+2000 to U+206F; U+3000 to U+303F).
-Rationale: "Vel" must not match in a longer word with an accent, and must match between curly quotation marks.
+**Decision 4**: Beyond ASCII these count as letters next to a match: Latin letters with accents (U+00C0 to U+024F without × and ÷, U+1E00 to
+U+1EFF; ª, µ, º), combining marks, Greek and Cyrillic (U+0300 to U+052F without the two Greek punctuation marks, U+1F00 to U+1FFF).
+Everything else ends a word.
+Rationale: "Vel" must not match in a longer word with an accent, and must match between curly quotation marks. In a script without blanks
+between words a name stands directly next to other words; if those counted as letters, a listed name would slip through.
+Alternative: count every character beyond ASCII except the punctuation blocks. Rejected for that reason, and signs and pictures would count.
 
 **Decision 4b**: `MIDIGENESIS_NAME_LIST=none` means no list.
 Rationale: without it, a private list on a tester's computer would change the results of the project's own tests.

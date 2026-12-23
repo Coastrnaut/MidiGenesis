@@ -26,6 +26,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_artist_scan.h"
 #include "refused_plan_dialog.h"
 #include "studio_shell.h"
 
