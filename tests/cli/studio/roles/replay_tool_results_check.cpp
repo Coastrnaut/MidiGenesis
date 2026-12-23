@@ -7,8 +7,11 @@
 //   2. after a person changes one note, the same command stops with studio.provider.replay_diverged (exit 10), names
 //      the record, fingerprint version 2 and the cause (only a tool result differs; a new id or revision causes this),
 //      stages nothing and leaves main as the person left it;
-//   3. another task stops at the first record and names the prompt or text instead.
-// Planted fault: the version-2 fingerprint written as role and text only makes step 2 serve the old answer (exit 0).
+//   3. another task stops at the first record and names the prompt or text instead;
+//   4. a session whose tool call held an invented password is recorded and replayed on the same, unchanged song: the file
+//      does not hold the password, and the replay stops at record 2 and says that the recording was redacted.
+// Planted faults: the version-2 fingerprint written as role and text only makes step 2 serve the old answer (exit 0); a
+// password kept in clear, or a message that blames a tool with new ids, fails step 4.
 // The in-process mock and replay only (labelled mock), 0 outbound connections, 0 USD.
 //   mg4170_replay_tool_results_check <scratch dir>        core.mg4170_replay_tool_results
 #include "mg_test_main.h"
@@ -131,8 +134,9 @@ ai::StructuredResponse reply(ai::StopReason stop, const std::string& text, std::
     return r;
 }
 
-// Records one bass_specialist session (song_read, then an answer) on `service` and writes the audit file.
-bool recordAudit(ws::WorkspaceService& service, const fs::path& file) {
+// Records one bass_specialist session (song_read with `input`, then an answer) on `service` and writes the audit file.
+// `executed`: how many tool calls run (0 when the tool refuses the input and tells the model so).
+bool recordAudit(ws::WorkspaceService& service, const fs::path& file, const Json& input = Json::object(), int executed = 1) {
     const auto* profile = mg::orch::findRoleProfile(kRole);
     if (!profile) return false;
     const auto registry = mg::mcp::inAppRegistry();
@@ -145,7 +149,7 @@ bool recordAudit(ws::WorkspaceService& service, const fs::path& file) {
     caps.systemPrompt = true;
     caps.maxOutputTokens = 4096;
     ai::ScriptedModelProvider inner("replay-check", caps,
-                                    {reply(ai::StopReason::ToolUse, "", {{"call_1", "song_read", Json::object()}}),
+                                    {reply(ai::StopReason::ToolUse, "", {{"call_1", "song_read", input}}),
                                      reply(ai::StopReason::EndTurn, "the bass walks up four notes")});
     ai::SessionAudit audit;
     audit.sessionId = "mg4170-replay";
@@ -161,7 +165,7 @@ bool recordAudit(ws::WorkspaceService& service, const fs::path& file) {
     opts.correlationId = "studio-role-run";
     opts.finalTurnWithoutTools = true;
     const auto loop = ai::runToolLoop(recording, req, tools.value(), opts);
-    EXPECT(loop.ok && loop.toolCallsExecuted == 1 && audit.records.size() == 2, "the recorded session read the song once and answered");
+    EXPECT(loop.ok && loop.toolCallsExecuted == executed && audit.records.size() == 2, "the recorded session called song_read once and answered");
     EXPECT(audit.records.size() == 2 && audit.records[1].requestHashVersion == 2, "records carry fingerprint version 2");
     std::ofstream o(file, std::ios::binary);
     o << ai::auditToJson(audit).dump();
@@ -213,6 +217,28 @@ int check(const fs::path& dir) {
     EXPECT(r.code == 10 && r.errCode() == "studio.provider.replay_diverged", "another task stops the replay: " + describe(r));
     EXPECT(r.errMessage().find("record 1") != std::string::npos && r.errMessage().find("prompt, text, model or offered tools") != std::string::npos,
            "the message names the prompt or text: " + r.errMessage());
+
+    // 4. A redacted recording on the unchanged song: the replaced password goes back instead of the recorded one.
+    const fs::path redacted = dir / "redacted-session.audit.json";
+    Json input = Json::object();
+    input["password"] = Json("quiet-otter-1");  // invented; song_read has no such field and answers with an error
+    {
+        auto s = ws::WorkspaceService::open(*store).value();
+        EXPECT(recordAudit(s, redacted, input, 0), "redacted session recorded");
+    }
+    std::ifstream f(redacted, std::ios::binary);
+    std::stringstream kept;
+    kept << f.rdbuf();
+    EXPECT(kept.str().find("song_read") != std::string::npos && kept.str().find("quiet-otter") == std::string::npos,
+           "the written file does not hold the password");
+    other = replay;
+    other[7] = "replay:" + redacted.generic_string();
+    r = runStudio(other, host);
+    EXPECT(r.code == 10 && r.errCode() == "studio.provider.replay_diverged", "a redacted recording stops: " + describe(r));
+    EXPECT(r.errMessage().find("record 2") != std::string::npos &&
+               r.errMessage().find("was redacted when this session was recorded") != std::string::npos,
+           "the message says the recording was redacted: " + r.errMessage());
+    EXPECT(r.errMessage().find("new id or revision") == std::string::npos, "no other cause is named: " + r.errMessage());
     return g_failures == 0 ? 0 : 1;
 }
 
