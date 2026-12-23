@@ -1597,6 +1597,7 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
                                 : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
                                                                                 QString::fromStdString(st.error().message)));
     if (st) announceSongDamage();  // MG-4049
+    else if (st.error().code != "doc.open.cancelled") announceOpenRefused(statusBar()->currentMessage());  // MG-4049
     if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
         if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
     if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
@@ -1632,6 +1633,15 @@ void MainWindow::announceSongDamage() {
     statusBar()->showMessage(status);
     QTimer::singleShot(0, this, [this, status, text] {
         if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
+        statusBar()->showMessage(status);
+    });
+}
+
+// MG-4049: a song that was not opened (an old song that is also damaged, for example) says why where it stays visible:
+// the status bar again once the window is built (the shell's page line would replace it) and one notice.
+void MainWindow::announceOpenRefused(const QString& status) {
+    QTimer::singleShot(0, this, [this, status] {
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(status.toStdString()));
         statusBar()->showMessage(status);
     });
 }
