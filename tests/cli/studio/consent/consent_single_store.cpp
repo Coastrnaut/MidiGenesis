@@ -268,8 +268,10 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     auto song = songOf(projects, "a");
     mg::qt::ConsentStore window(settings);
     CHECK(window.storePath() == QString::fromStdWString(storePath.wstring()));
-    CHECK(window.songGrant(song, "mock"));
-    CHECK(!window.songGrant(song, "replay"));
+    CHECK(window.songGrantInMemory(song, "mock"));
+    CHECK(!window.songGrantInMemory(song, "replay"));
+    // MG-4218: the folder form needs the folder; without it there is no grant (planted: an optional folder matched as before).
+    CHECK(!window.songGrant(song, "mock", QString()) && window.lastError() == QStringLiteral("ws.consent.place_required"));
     // The song holds the anchor only, never a consent row.
     CHECK(song.viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
     CHECK(!song.viewPreference(ws::kSongConsentScope, "mock").value().has_value());
@@ -292,7 +294,7 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     // Dry run records nothing.
     auto dry = runStudio({"studio", "consent", "record", "--project", "a", "--scope", "replay", "--i-agree", "--dry-run"}, host);
     CHECK_MSG(dry.code == 0, describe(dry));
-    CHECK(!window.songGrant(song, "replay"));
+    CHECK(!window.songGrantInMemory(song, "replay"));
     std::printf("r6_consent_single_store: OK cross\n");
     return 0;
 }
