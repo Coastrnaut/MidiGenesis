@@ -251,6 +251,7 @@ R cmdCritiqueRun(Invocation& inv) {
     const orch::CriticOptions options;   // the critic's defaults (flag threshold 0.15, at most 64 findings)
     orch::RoleContext ctx;
     if (critic == "role" && !inv.dryRun) {
+        sayPrivateState(inv, content.marksNow());
         ctx.provider = localCritic ? static_cast<ai::ModelProvider*>(localCritic.get()) : provider.provider.get();
         ctx.model = localCritic ? localInfo["model"].asString() : std::string(kDefaultRequestModel);
     }

@@ -39,7 +39,7 @@ Each request states the fingerprint under which its **first** text was made. A n
 It is a separate line of the window or of the command line output, never part of the text sent. Screen readers read it before the send button.
 
 Places: AI verbs (both connections), New song with AI and Brief, Regenerate/Vary/Revise, the revision of a candidate, start of the Composer's roles, *Generate > Compose*. The two pages for batches say that a batch
-holds no part of the open song. On the command line the line is the message of the refusal, and `studio private list` gives it for either state; the output for a song without marks stays as it was. Connected assistants have no
+holds no part of the open song. On the command line the line for a marked song is the message of the refusal. For a song without marks it is printed once on standard error before the first send (`private_parts: ...`, with `--events` as a JSON line); standard output stays as it was. `studio private list` gives the line for either state. Connected assistants have no
 page of their own in the studio: the sentence for them stands where marks are set, in the MCP guide and in the introduction of both servers.
 
 ## When a mark is set

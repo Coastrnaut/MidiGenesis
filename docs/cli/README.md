@@ -3360,6 +3360,8 @@ midigenesis_ws studio private settle --project out/song1
   tell from its environment. An assistant may set a mark.
 - A command that asks an AI about a marked song ends with exit 7 and one of `private.part`, `private.whole_song`,
   `private.unsettled` and `private.unreadable`. Nothing is sent.
+- Before a `studio` command sends anything of a song without marks to an AI, it says so once on standard error:
+  `private_parts: No part of this song is marked private.` With `--events` this is a JSON line. The line is not sent.
 - A command that writes a file from such a song says that the file holds private parts. The JSON form of a plan has no place for
   this, so it is refused (`private.no_json`); write `.mgl` text instead.
 

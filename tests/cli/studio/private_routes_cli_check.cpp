@@ -44,6 +44,8 @@ struct Run {
 struct Yard {
     std::shared_ptr<ws::MemoryWorkspaceStore> store = std::make_shared<ws::MemoryWorkspaceStore>();
     std::vector<st::LocalModelCall> calls;
+    const std::ostringstream* said = nullptr;  // the diagnostics of the running command
+    std::vector<std::string> saidBefore;       // what stood there when the stand-in got each request
     st::Host host;
     explicit Yard(const Composition& song) {
         auto made = ws::WorkspaceService::create(*store, "Yard");
@@ -59,6 +61,7 @@ struct Yard {
         };
         host.localModel = [this](const st::LocalModelCall& c) -> st::LocalModelOutcome {
             calls.push_back(c);
+            saidBefore.push_back(said ? said->str() : std::string());
             Json body = Json::object();
             body["commentary"] = "The bass stays low.";
             return {st::LocalModelReply{body.dump(), false}, true, false, "ab"};
@@ -69,9 +72,11 @@ struct Yard {
         std::istringstream in;
         args.push_back("--json");
         Run r;
+        said = &err;
         r.code = st::run(args, host, out, err, in);
         r.out = out.str();
         r.err = err.str();
+        said = nullptr;
         if (auto j = Json::parse(r.out); j.ok()) r.env = j.value();
         return r;
     }
@@ -81,6 +86,13 @@ struct Yard {
         return e.ok() ? e.value().size() : 0;
     }
 };
+
+// MG-4303 FR-025: the line that stands before a send, once.
+const std::string kOpenLine = "private_parts: No part of this song is marked private.\n";
+bool saysOnce(const std::string& text) {
+    const auto at = text.find(kOpenLine);
+    return at != std::string::npos && text.find("private_parts", at + 1) == std::string::npos;
+}
 
 struct State {
     const char* name;
@@ -123,6 +135,13 @@ int critique(const fs::path& dir) {
         SAYS(r.code == 0 && y.calls.size() == 1, r);
         const auto t = y.run(s5a(mg::pathToUtf8(dir / "open.mgl")));
         SAYS(y.calls.size() == 2, t);
+        SAYS(saysOnce(y.saidBefore[0]) && saysOnce(r.err), r);
+        SAYS(saysOnce(y.saidBefore[1]) && saysOnce(t.err), t);
+        for (const auto& c : y.calls) CHECK(c.request.turns.front().text.find("private_parts") == std::string::npos);
+        auto dry = ask;
+        dry.push_back("--dry-run");
+        const auto d = y.run(dry);  // nothing is sent, so nothing is said
+        SAYS(d.code == 0 && y.calls.size() == 2 && d.err.find("private_parts") == std::string::npos, d);
     }
     for (const auto& s : states()) {
         Yard y(s.song);
@@ -158,10 +177,10 @@ int planFile(const fs::path& dir) {
         r = y.run({"studio", "budget", "set", "--project", "p", "--session", "studio", "--max-requests", "20"});
         SAYS(r.code == 0, r);
         r = y.run(ways[0]);
-        SAYS(r.code == 0 && r.env["result"]["provider_calls"].asInt() == 1, r);
+        SAYS(r.code == 0 && r.env["result"]["provider_calls"].asInt() == 1 && saysOnce(r.err), r);
         for (std::size_t i = 1; i < ways.size(); ++i) {  // whatever the scripted answer leads to, it isn't a refusal for marks
             r = y.run(ways[i]);
-            SAYS(r.error().rfind("private.", 0) != 0, r);
+            SAYS(r.error().rfind("private.", 0) != 0 && saysOnce(r.err), r);
         }
         // A text that came from a song with private parts isn't sent from another song either.
         r = y.run({"studio", "provider", "send", "--project", "p", "--prompt", mg::withPrivateLine("MGL 1"), "--provider", "mock:" + mock});
@@ -176,7 +195,7 @@ int planFile(const fs::path& dir) {
             SAYS(y.events() == events && pc::foundIn(r.out + r.err).empty(), r);
         }
         const auto here = y.run({"studio", "provider", "send", "--project", "p", "--prompt", "hello"});  // offline: nobody is contacted
-        SAYS(here.code == 0, here);
+        SAYS(here.code == 0 && here.err.find("private_parts") == std::string::npos, here);
     }
     return 0;
 }

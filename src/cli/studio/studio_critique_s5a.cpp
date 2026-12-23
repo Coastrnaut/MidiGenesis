@@ -21,6 +21,7 @@
 #include <string>
 
 #include "studio_core.h"
+#include "studio_provider.h"
 #include "studio_local_endpoint.h"
 
 #include "midigenesis/ai/privacy_summary.h"
@@ -208,6 +209,7 @@ R cmdCritiqueS5a(Invocation& inv) {
     };
 
     // ---- one request (the host refuses a non-loopback resolution or a redirect before connecting) ----
+    sayPrivateState(inv, content.marksNow());
     answer = inv.host->localModel(call);
     const auto& reply = answer.reply;
     if (answer.textRedacted)

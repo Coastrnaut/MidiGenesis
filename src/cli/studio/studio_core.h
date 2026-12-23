@@ -360,6 +360,7 @@ public:
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;
+    bool privateStateSaid = false;  // MG-4303: sayPrivateState (studio_provider.h) prints its line once for each command
     // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
     std::optional<std::string> inputEngineFamily;
     mgl::FamilyCounts inputFamilyCounts;

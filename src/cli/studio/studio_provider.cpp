@@ -7,6 +7,7 @@
 
 #include <filesystem>
 #include <optional>
+#include <ostream>
 #include <set>
 #include <vector>
 #include <string_view>
@@ -354,8 +355,22 @@ ai::StructuredRequest providerRequest(const std::string& prompt, const std::stri
 }
 
 std::optional<Error> refusedAsPrivate(Invocation& inv, std::string_view text) {
-    if (auto no = ai::privateRefusal(inv.service.presentPrivateMarks().marks)) return no;
-    return ai::privateRefusal(ai::SongContent::ofText(text));
+    const PrivateMarks present = inv.service.presentPrivateMarks().marks;
+    if (auto no = ai::privateRefusal(present)) return no;
+    if (auto no = ai::privateRefusal(ai::SongContent::ofText(text))) return no;
+    sayPrivateState(inv, present);
+    return std::nullopt;
+}
+
+void sayPrivateState(Invocation& inv, const PrivateMarks& marks) {
+    if (!inv.err || inv.dryRun || inv.privateStateSaid) return;
+    inv.privateStateSaid = true;
+    const std::string line = ai::privateSendLine(marks);
+    if (inv.params["events"].asBool()) {
+        Json j = Json::object();
+        j["private_parts"] = line;
+        *inv.err << j.dump() << "\n" << std::flush;
+    } else *inv.err << "private_parts: " << line << "\n" << std::flush;
 }
 
 Result<ResolvedProvider> resolveProvider(const std::string& spec) {
