@@ -55,31 +55,32 @@ sections of four bars (passes the check; swaps in section B with seed 3, not wit
 - [ ] T019 [P] [US2] Answers of experiments, list only: `src/cli/studio/studio_lab.cpp`, `src/orchestration/critique_iteration.cpp`, `src/cli/studio/studio_critique_consistency.cpp`, `src/orchestration/revision_arms.cpp`, `src/composer/album_bible_arm.cpp`
 - [ ] T020 [P] [US2] Optional way out in `src/ai/ai.cpp` for the first real caller
 
-## Phase 5: User Story 3 - `generate` names both engines
+- [ ] T021 [US2] Add the `generate` cases to `tests/cli/engine_swaps_commands.cmake`: a swap in all sections, in one section only, none
+- [ ] T022 [US2] Print `played=` in the line of a track in `src/cli/main.cpp`
 
-**Goal**: the line of a track names the engine that played beside the asked one.
-
-**Independent Test**: `ctest -R engine_swaps_commands` (part "generate")
-
-- [ ] T021 [US3] Add the `generate` cases to `tests/cli/engine_swaps_commands.cmake`: a swap in all sections, in one section only, none
-- [ ] T022 [US3] Print `played=` in `src/cli/main.cpp`
-
-## Phase 6: User Story 4 - A model hears what became of its draft
+## Phase 5: User Story 3 - A model learns that its draft would not play as asked (Priority: P2)
 
 **Goal**: the answer to a checked or proposed draft names the swap, and in the statistics-only scope no more than allowed.
 
 **Independent Test**: `ctest -R engine_callers`
 
-- [ ] T023 [US4] Add the cases of a draft to `tests/core_standalone/engine_callers_check.cpp`: check and proposal, with and without a swap; two songs that differ only in their notes get the same answer in the statistics-only scope
-- [ ] T024 [US4] Carry the list through `src/orchestration/specialists/specialist_util.h`, `specialist_util.cpp` and give it in `src/orchestration/song_tools.cpp`
+- [ ] T023 [US3] Add the cases of a draft to `tests/core_standalone/engine_callers_check.cpp`: check and proposal, with and without a swap; two songs that differ only in their notes get the same answer in the statistics-only scope
+- [ ] T024 [US3] Carry the list through `src/orchestration/specialists/specialist_util.h`, `specialist_util.cpp` and give it in `src/orchestration/song_tools.cpp`
 
-## Phase 7: User Story 5 - No caller is forgotten again
+## Phase 6: User Story 4 - A new caller cannot stay silent (Priority: P2)
 
 **Goal**: a new caller that reads only errors turns a test red.
 
 **Independent Test**: `cmake -DROOT=. -P tests/mgl/engine_callers.cmake`, without a build
 
-- [ ] T025 [US5] Write `tests/mgl/engine_callers.cmake` and `tests/mgl/engine_callers.txt` with every caller
+- [ ] T025 [US4] Write `tests/mgl/engine_callers.cmake` and `tests/mgl/engine_callers.txt` with every caller
+
+## Phase 7: User Story 5 - The asked engine is called the asked engine (Priority: P2)
+
+**Goal**: nobody takes the stored engine for the one that played.
+
+**Independent Test**: read the descriptions of the tools and the public page
+
 - [ ] T026 [US5] Say "asked engine" wherever the two stored fields are described: `include/midigenesis/core/engine_record.h`, `include/midigenesis/mgl/engine_coverage.h`, `src/mgl/engine_coverage.cpp`, `src/mcp/tools/inspection_tools.cpp`, `src/mcp/tools/arrangement_tools.cpp`, `src/export/package.cpp` (comment only)
 
 ## Phase 8: Polish
@@ -88,7 +89,8 @@ sections of four bars (passes the check; swaps in section B with seed 3, not wit
 - [ ] T028 [P] Write planted faults as patches in `C:/GIT/MidiGenesis-tmp/spec-handover/` (`planted-4278-*.patch`), one for each group of places, and check that each applies
 - [ ] T029 Build, run `engine_callers|engine_swaps` and the suites of the changed areas; name the log
 - [ ] T030 Run each planted fault and name the log in which its test is red
-- [ ] T031 Renew the list of tools `tests/resources/generated/reference/interfaces/tools.catalog.txt` after the last merge that changes a tool
+- [ ] T031 Renew the list of tools `tests/fixtures/mcp/interop/tools.catalog.txt` after the last merge that changes a tool
+- [ ] T032 Compare the answers and the saved songs of the program of before and of now for the plans without a swap (SC-003, SC-004); only the number 0 may differ; name the log
 
 ## Dependencies
 
