@@ -23,6 +23,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/store.h"
@@ -618,7 +619,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     }
     const bool json = p.has("json");
     o.dryRun = p.has("dry-run");
+    // MG-4114: once a stored song is open, a stored-object damage message names the newest version using the object.
+    std::shared_ptr<WorkspaceStore> damageStore;
     auto fail = [&](std::string code, std::string message) {
+        if (damageStore) message = withDamageContext(*damageStore, code, std::move(message));
         o.error = Error{std::move(code), std::move(message)};
         return emit(o, json, out, err);
     };
@@ -1097,6 +1101,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            damageStore = access.store;  // MG-4114
             // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
             // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's
             // identifiers; a first pinned run (ordinal 0) is unchanged.
@@ -1176,6 +1181,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
+            if (damageStore) o.error->message = withDamageContext(*damageStore, o.error->code, o.error->message);  // MG-4114
             if (inv.errorResult) o.result = std::move(*inv.errorResult);  // MG-690
             return emit(o, json, out, err);
         }
