@@ -55,6 +55,17 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
     }
     j["left_out"] = Json(std::move(left));
     j["partial"] = Json(s.partial());  // MG-4263: part of the other version stays mergeable (one parent)
+    for (const auto* list : {&s.earlierPartial, &s.unclear}) {  // MG-4263 (D4): an older program's limited merge
+        JsonArray items;
+        for (const auto& e : *list) {
+            Json o = Json::object();
+            o["item"] = Json(e.item);
+            o["reason"] = Json(e.reason);
+            o["merge"] = Json(e.merge);
+            items.push_back(std::move(o));
+        }
+        j[list == &s.unclear ? "unclear" : "earlier_partial"] = Json(std::move(items));
+    }
     if (!promote) {  // MG-745
         JsonArray sem;
         for (const auto& f : semanticFindings(s)) sem.push_back(semanticFindingJson(f));
