@@ -23,7 +23,7 @@ studio transcript expires.
 | failed | file names that could not be read, deleted or rewritten (their entries stay) |
 | undated | file names kept (whole or partly) because an entry date cannot be read |
 | foreign | `.json` file names that are not studio transcripts, left in place |
-| entriesHeld, held | expired entries kept because they are dated at or before `keepUpTo`, and their files |
+| entriesHeld, held | expired entries kept because they are dated before `keepUpTo` (retention 0: every entry), and their files |
 | oldestRemoved, newestRemoved | the earliest and latest date among the removed entries that have one (invalid when none) |
 
 `changedNothing()` is true when all counts are 0 and the three lists are empty. `text()` is the person-facing summary;
@@ -45,7 +45,7 @@ with a person-facing reason). Answers per setting: `confirmedDays`, `declinedDay
 - `Stored`, confirmed (`confirmedDays == days`): expire, no question.
 - `Stored`, not confirmed, preview empty: nothing to ask; nothing deleted.
 - `Stored`, not confirmed, `declinedDays == days`: no question. `declinedAt` unreadable: nothing deleted, note says
-  so. Otherwise expire with `keepUpTo = declinedAt - days` (0 days: `declinedAt`): entries dated at or before it stay
+  so. Otherwise expire with `keepUpTo = declinedAt - days`: entries dated before it (0 days: every entry) stay
   and are counted (`entriesHeld`), newer expired ones go; the note counts the held entries and "Delete the kept
   transcripts" (shown only then) deletes them and confirms the setting.
 - `Stored`, not confirmed, otherwise: question (at creation: once the event loop runs); answer saved; yes → expire with

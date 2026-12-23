@@ -5,7 +5,7 @@ struct TranscriptExpiry {
     int entriesRemoved = 0, filesDeleted = 0, filesShortened = 0;
     QStringList failed, undated, foreign;   // file names (no folder part), sorted
     QDateTime oldestRemoved, newestRemoved; // dates of the removed entries that have one; invalid when none
-    int entriesHeld; QStringList held;      // expired but dated at or before keepUpTo: kept (the person said no)
+    int entriesHeld; QStringList held;      // expired but dated before keepUpTo (retention 0: all): kept (the person said no)
     bool changedNothing() const;
     QString text() const;                   // "" when changedNothing()
 };

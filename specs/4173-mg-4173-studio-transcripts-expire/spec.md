@@ -95,7 +95,7 @@ names 2 files; agreeing deletes them. Then set 0: the question names 1 file; agr
 A transcript file that cannot be deleted (for example it is read-only or in use) is named in the note, never skipped
 silently. A transcript entry whose date cannot be read stays and is named, because its end date is unknown. Files in
 the transcript folder that the program did not write, and anything outside that folder, are never deleted or changed.
-Musical work (songs, projects, candidates, the song's own transcript vault) is never touched.
+Musical work (songs, projects, candidates, the transcripts kept with the song) is never touched.
 
 **Why this priority**: Ledger AC-3 and AC-4; deletion must never lose the wrong data.
 
@@ -187,6 +187,10 @@ used by the other's next expiry, and so is a longer time.
 - After a no, an entry that was younger than the retention at the time of the no, or written after it, is not held
   back: it expires as the setting says.
 - The time of a stored no cannot be read: nothing is deleted (FR-012).
+- A no under "off" (0 days): the question named every entry, so every entry stays, also an undated one and one dated
+  in the future (written while the clock was ahead); "an entry dated in the future stays" and "under 0 every file goes"
+  do not conflict here, because a no keeps them all until the person deletes them or changes the setting.
+- An entry dated exactly at the cut-off is not named by the question and is not held back by a no.
 - A damaged stored answer confirms nothing: the question comes again.
 - An entry dated in the future stays (its end date has not passed).
 - An entry exactly at the cut-off (now minus N days) stays; only entries older than the cut-off go.
@@ -226,7 +230,7 @@ used by the other's next expiry, and so is a longer time.
   folder whose content is a studio transcript written by the program (format version 1, the session named in the file
   equal to the file name, and a list of entries). Every other file, sub-folder and link, and everything outside the folder, MUST stay
   unchanged.
-- **FR-008**: Expiry MUST NOT touch musical work: songs, projects, candidates or the song's own transcript vault
+- **FR-008**: Expiry MUST NOT touch musical work: songs, projects, candidates or the transcripts kept with the song
   (MG-180 workspace transcripts).
 - **FR-009**: Expiry MUST make no network connection and MUST NOT contact any provider.
 - **FR-010**: Writing a transcript MUST NOT replace a file of the same name that is not a studio transcript; the
@@ -243,7 +247,8 @@ used by the other's next expiry, and so is a longer time.
   and files and the oldest and newest entry date, and deletion MUST follow only a yes. No, or closing the question,
   MUST keep the entries the question named and MUST be remembered for that setting with its time: the question MUST
   NOT come again for them until the person changes the setting. A no holds back only the entries the question named
-  (those dated at or before the time of the no minus the retention); every newer entry, including one written after
+  (those dated before the time of the no minus the retention; under "off", every entry, also an undated or a
+  future-dated one); every newer entry, including one written after
   the no, MUST expire as the setting says, without a question. When the time of the no cannot be read, nothing MUST be
   deleted and the note MUST say so. While entries are held back, the note MUST say how many older entries are kept
   because the person said no (never counting an entry the person was not asked about) and the studio MUST offer a way
@@ -289,7 +294,7 @@ used by the other's next expiry, and so is a longer time.
 - A 60-minute check is enough for "while it runs": retention is counted in whole days.
 - Retention 0 means the person turned transcripts off; then entries without a readable date go too (FR-003), because
   nothing written by the program may stay.
-- The song workspace's transcript vault (MG-180, `TranscriptVault`) already purges its own records and is out of scope.
+- The transcripts kept with each song in its workspace (MG-180) already expire by their own rule and are out of scope.
 - The person's yes or no is kept with the studio preferences as the setting it applies to (a number of days), never
   with transcript content.
 - Dates in the question are local calendar days (the person's time zone).
