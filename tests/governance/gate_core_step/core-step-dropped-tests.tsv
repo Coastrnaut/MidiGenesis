@@ -425,6 +425,7 @@ backlog.mg3485.ac02	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac01	same test, same sources, runs in test-release	yes
 backlog.mg3524.ac02	same test, same sources, runs in test-release	yes
 backlog.mg4048.ac01_answers_kept_core	same test, same sources, runs in test-release	yes
+backlog.mg4284.tempo_line	same test, same sources, runs in test-release	yes
 backlog.mg_1604.release_velocity_is_named	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_planted	same test, same sources, runs in test-release	yes
 backlog.mg_2526.ac01_revision_link	same test, same sources, runs in test-release	yes
@@ -947,6 +948,7 @@ cli.mg3329.read_back_writes_nothing	same test, same sources, runs in test-releas
 cli.mg3385.explicit_metre_over_preset	same test, same sources, runs in test-release	yes
 cli.mg3385.sources_line	same test, same sources, runs in test-release	yes
 cli.mg3385.waltz_inherited_line	same test, same sources, runs in test-release	yes
+cli.mg4284.preview_tempo_equals_file	same test, same sources, runs in test-release	yes
 cli.mgl_arrange_energy_project	same test, same sources, runs in test-release	yes
 cli.mgl_compile_a	same test, same sources, runs in test-release	yes
 cli.mgl_compile_b	same test, same sources, runs in test-release	yes
@@ -1444,6 +1446,13 @@ mcp.gate_draft_branch	same test, same sources, runs in test-release	yes
 mcp.lane_id_fields	same test, same sources, runs in test-release	yes
 mcp.literature_metrics	same test, same sources, runs in test-release	yes
 mcp.melody_harmonize	same test, same sources, runs in test-release	yes
+mcp.mg4283.ai_texts	same test, same sources, runs in test-release	yes
+mcp.mg4283.approval_sentence	same test, same sources, runs in test-release	yes
+mcp.mg4283.full_storage	same test, same sources, runs in test-release	yes
+mcp.mg4283.role_texts	same test, same sources, runs in test-release	yes
+mcp.mg4285.late_answers	same test, same sources, runs in test-release	yes
+mcp.mg4285.lost_answers	same test, same sources, runs in test-release	yes
+mcp.mg4285.stored_merge	same test, same sources, runs in test-release	yes
 mcp.print_config	same test, same sources, runs in test-release	yes
 mcp.print_config_bad_host	same test, same sources, runs in test-release	yes
 mcp.print_config_refused	same test, same sources, runs in test-release	yes
