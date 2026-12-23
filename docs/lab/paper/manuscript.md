@@ -358,9 +358,9 @@ loopback interface; model versions are recorded, not pinned, and recorded names 
 exist but the connect step did not use them at the pin; RC1 pinned its model by id, deviation item 35; Abraham and Bucknall 2026 score how providers disclose post-deployment updates).
 The layer is designed for an offline default, recorded consent, a host allowlist, minimised payloads, redacted logs,
 caps on reserved spend (the money bound is an estimate and an overrun is recorded after the call), no automatic resend
-of an uncertain request by the application (at the pin the HTTP library below it could resend on HTTP/1.1, untested; the RC1 build sends the body only once) and no silent
+of an uncertain request by the application (with one exception, at the pin and in the RC1 build: Generate > Compose asks a local model a second time after any failed call, fixed later by MG-2570; at the pin the HTTP library below it could resend on HTTP/1.1, untested; the RC1 build sends the body only once) and no silent
 switch between remote providers. These parts are tested in the repository, with
-gaps at the pin: tool results were not redacted, nothing checks that the local server binds to loopback, and the
+gaps at the pin: the studio put no money cap on a song request and saved no spend or audit row, tool results were not redacted, nothing checks that the local server binds to loopback, and the
 product audit recorded no latency (the validation tool's developer wire log did). There is no traffic capture, so we claim no privacy guarantee. The layer is design
 rationale, not an evaluated result (technical report Sections 3.3 and 2.4).
 
@@ -431,7 +431,7 @@ Section 3.
 | Step | What enters and what is checked | On failure | Status | Limits | Sources |
 |---|---|---|---|---|---|
 | 1. Brief | A brief in prose, optionally with structured fields, is turned into plan-prompt text. Offline, a rule parser maps the brief's fields and genre name to a preset. | An unrecognised genre name fell back to the default preset without notice (18 of 23 non-default names in X2). | implemented, tested-X2 (offline parser only) | At the pin, an accepted plan's TEMPO and METER replaced the brief's without comparison; nothing checks the plan's stated key, tempo or metre against the brief. | Sections 1, 3.1, 5.2; technical report Sections 2.1, 4 |
-| 2. Plan | The selected provider writes an MGL plan: Claude through its official API, or a local Qwen model on the loopback interface. Before a request: offline default, recorded consent, host allowlist, caps on reserved spend. | No automatic resend by the application of a request whose outcome is uncertain; no silent switch between remote providers. | implemented, tested-repo, observed | Model versions are recorded, not pinned. Tool results were not redacted. No traffic capture, so no privacy guarantee. | Sections 3.1, 3.4; technical report Section 2.4 |
+| 2. Plan | The selected provider writes an MGL plan: Claude through its official API, or a local Qwen model on the loopback interface. Before a request: offline default, recorded consent, host allowlist, caps on requests and tokens (for Claude by default; at the pin no money cap in the studio). | In the AI song flow, no automatic resend by the application of a request whose outcome is uncertain; no silent switch between remote providers. | implemented, tested-repo, observed | Model versions are recorded, not pinned. Tool results were not redacted. No traffic capture, so no privacy guarantee. | Sections 3.1, 3.4; technical report Section 2.4 |
 | 3. Validators | Syntax, name resolution and parameter ranges. Parameters are reals with ranges, not types. An accepted plan is then compiled by seeded engines. | One repair turn that sends diagnostic codes and locations, then refusal, with no silent offline fallback. An engine precondition can still fail at compile (one X8 cell, prompt P019). | implemented, tested-repo, tested-X1, tested-X8 | An integer parameter such as PARAM density is truncated. "Validated" is not "realised": 79 of 183 replayed plans held constructs that the compiler validates but does not generate. | Sections 3.1, 3.2, 3.3, 5.8 |
 | 4. Locks | A role task's change is staged as a proposal; role tools only read, analyse or propose. At commit, locks are checked on tracks, notes, chords, section records and bar-range regions. | Refused with `ws.service.locked` (exit code 7 on the workspace command line). | implemented, tested-repo, tested-X4 (locked tracks, one command-line principal) | Locks bind roles, not authenticated callers; the command line and the GUI act as the person. Section locks guarded only section metadata. X4 had no AI actor. | Sections 3.5, 3.6, 5.4; technical report Section 2.6 |
 | 5. Approval | Only the person may change a lock. Agents work on draft branches; accepting a candidate on a branch that has moved uses a three-way merge; for a whole session draft this holds only since MG-834 (Section 3.5). | A proposal that is not accepted does not reach the main branch (it may stay as a version on a draft branch); a refused proposal is never applied to the committed store. | implemented, tested-repo | No experiment here measured approval or promotion. At the pin only repository tests cover the three-way merge; a later build was tried on built pairs of edits (Section 3.6). Every late edit is refused by design, also one that touches nothing in common (E60: 40 of 40; RP-543: 354 of 354). How often that happens in real use is not measured; RC1 entry E06 measured one narrow case (Section 6.2). | Sections 3.5, 3.6, 5.4; technical report Section 3.4 |
@@ -453,7 +453,7 @@ Export and metrics act on committed revisions and are not part of the acceptance
 | Workspace revisions, locks, stale refusal | implemented, tested-repo, tested-X4 |
 | Crash recovery, archives, checkpoints | implemented, tested-repo |
 | Network policy, consent, offline default | implemented, tested-repo; no traffic capture |
-| Budget reservation and caps | implemented, tested-repo, observed |
+| Budget reservation and caps | implemented, tested-repo, observed (in the validation tool; at the pin the studio saves no reservation) |
 | 110 metrics and validity tooling | implemented, tested-repo, tested-X6 (39 reachable by CLI) |
 | Pareto ranking | implemented, tested-repo, tested-X7 |
 | Reference-overlap screening | implemented, tested-repo; no CLI entry point at the pin (later builds have `studio screen`) |
@@ -655,8 +655,8 @@ humanisation (three Gaussian draws and a sine phrase arc per non-drum note) and 
 not fix these functions and which can differ between math-library versions (Monniaux 2008; Glatard et al. 2015), so byte identity is
 expected only for the same binary and runtime library. Missing dependencies and environment drift are measured leading causes of
 failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at
-temperature 0 (Atıl et al. 2025; Ouyang et al. 2025), so LLM results are recorded (by default request and reply hashes, usage and the accepted musical result; the full prompt
-and reply only when transcripts are switched on) but not shown to be reproducible: on
+temperature 0 (Atıl et al. 2025; Ouyang et al. 2025), so LLM results are recorded (in the AI song flow the song keeps the brief, request and reply hashes, usage, the accepted plan and, in full, role answers from tool use; the full request
+is not kept; other role requests leave a model label at most; transcripts hold only the connection check) but not shown to be reproducible: on
 the hosted API path identical temperature-0 requests often return different outputs (22.1% exact repeats against 95.6%
 for local models in one preprint, read as abstract only; Rover et al. 2026), and whether the local Qwen path repeats under fixed hardware,
 software and settings is untested here (self-hosted serving can be made deterministic, as in LLM-42 (Gond et al.

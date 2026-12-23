@@ -220,3 +220,11 @@ In the order of importance. "Stands" means: read in the code of the build, or, w
 - The four papers were read in full. Not read: the supplements, run scripts, evidence records and other files in `docs/lab/paper`.
 - Consent, network and redaction code was read only where a sentence turned on it. No sentence about a sandbox was found.
 - Whether a merge limited to some tracks or bars drops the rest silently (`false-success-mcp.md`) also in RC1 was not checked; no paper sentence speaks of such a merge.
+
+## Second reading by the research lead (2026-12-23, 03:34 EST)
+
+By reading only. I read the code behind W1, W2 and W3 at the pin, and the callers in the RC1 build: **right.** `requestPlan` goes on after any failed call; Generate > Compose
+asks for two attempts; stored role answers hold the full text; only the connection check writes a transcript; the only place at the pin that saves reservations or audit rows is the validation tool.
+
+All 25 corrections are in the papers. Two differ from the proposals: line 180 of the chart paper says that `over`, the derived lane and swing were **shown with charts** (D3, D4, D6), not by reading only; and
+manuscript:361 names the two builds. Not read again: the two sentences under "Cannot be told", and the sentences that stand.

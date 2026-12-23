@@ -89,7 +89,7 @@ Reciprocated inferential edges (both nodes state them, with inverse labels):
 | C09 → C19 | C19 depends on C09 (in-workspace audit trail only); C09 depended on by C19 |
 | C09 → C20 | C09 supports C20 (auditability only); C20 supported by C09 (auditability only) |
 | C10 → C04, C05, C06 | C10 qualifies each (consent bounds provider use); each qualified by C10 |
-| C10 → C09 | C10 qualifies C09 (opt-in transcripts limit what versioned storage keeps); C09 qualified by C10 (opt-in transcripts) |
+| C10 → C09 | C10 qualifies C09 (the full request is not stored; the brief, the plan and role answers from tool use are); C09 qualified by C10 (opt-in transcripts) |
 | C10 → C11 | C10 qualifies C11 (bounds remote calls); C11 qualified by C10 (consented runs, same minimised payload) |
 | C10 → C12 | C10 qualifies C12 (consent); C12 qualified by C10 (consent) |
 | C11 → C12 | C12 depends on C11 (caps); C11 depended on by C12 (shared caps) |
@@ -164,7 +164,7 @@ Check line.
 | C09 | RP-126 | Versioned persistence (saving the work in versions) is designed (not measured) to recover and restore stored states. The history records changes, not causes | round-5 re-review applied; checked: review-round5-C09 (revise, applied; adversarial-review.md Round 2) |
 | C10 | RP-127 | Design rationale: explicit boundaries between offline and remote work can reduce unnecessary disclosure. There is no privacy guarantee | checked: review-round5-C10 (revise, applied; adversarial-review.md Round 2) |
 | C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency is not recorded) and failure categories can make comparisons of stated configurations more interpretable. This is untested | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
-| C12 | RP-129 | The caller reserves budget before a call, and the calls are bounded. By construction this limits the requests and, with max_tokens set, the output tokens (money is only estimated). It also exposes incompleteness. No net gain in predictability is claimed | round-6 re-review applied |
+| C12 | RP-129 | The layer can reserve budget before a call and bound the calls (at the pin the studio saves no reservation and sets no money cap). Where a limit is set, this limits by construction the requests and, with max_tokens set, the output tokens (money is only estimated). It also exposes incompleteness. No net gain in predictability is claimed | round-6 re-review applied |
 | C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
 | C14 | RP-131 | Nondominated selection with diversity can retain trade-offs that a fixed weighted sum discards, under conditions that X7 did not meet | see node |
 | C15 | RP-132 | Harmony and motif plans make measures of melody structure settable and checkable. These measures are guards, not quality scores | see node |

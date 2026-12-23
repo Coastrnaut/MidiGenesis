@@ -144,7 +144,7 @@ METRE, KEY, SWING, SOUND; an older industrial form uses PART). Lanes are named i
 dialect). A pattern (`PAT`) holds the notes of one lane, or of the whole drum kit, for a span of bars; it can be copied (`PAT b = a`), given its own
 swing or a small timing push, and placed with options such as skip, transpose or fade. Note rows can hold nested repeats. Section lines arrange patterns by bar. Control lines
 (swells, bends, dips and controller changes) shape dynamics and pitch over a range. Later dialect versions add a
-`CHORDS` block (CHART 2) and explicit bar:step control addresses with warnings for lines that have no effect (CHART 3). A `TAKE` form lets
+`CHORDS` block (CHART 2) and explicit bar:step control addresses with warnings for some lines that have no effect (CHART 3). A `TAKE` form lets
 an exact set of notes override a lane in a section.
 <!-- CT-A1 (design); src: research-r8-assessment.md Part B R8-3 (directive families); research-r/r5codex/answers.md
 (CHART n version rule, bar:step address); reframe-mgchart-study2.md §46 (CHART 2 vs CHART 3); §49 end (TAKE in
@@ -177,7 +177,7 @@ engineering feature with its own id:
 main"; MG-3620 in_progress, PARTIAL); reframe-mgchart-study2.md §49 (MG-3571/3572 port wording) -->
 
 The design rule is that a directive either takes effect in the export or is reported. We state this as a design
-property, not a guarantee, and today it does not hold everywhere. Known cases without a message: a note moved out of the MIDI range is left out, of two hits on one pitch at almost the same moment one is left out, a bend of more than two half steps is cut to two, a layer is skipped where its lane already plays, and a control in a pattern bar that no placement plays is dropped (each shown with a made-up chart; in 700 later songs only the skipped layer occurred, in 5 songs and 8 sections, `research-review-audit/silent-cases-count.md`; the two hits on one pitch were not counted). Two pieces needed to show the rule per directive are not ready. One is a trace
+property, not a guarantee, and today it does not hold everywhere. Known cases without a message: a note moved out of the MIDI range is left out, of two hits on one pitch at almost the same moment one is left out, a bend of more than two half steps is cut to two, a layer is skipped where its lane already plays, a control in a pattern bar that no placement plays is dropped, `over` leaves the old bends in place, a derived lane copies notes but not bends, and swing moves notes but not bends (each shown with a made-up chart, the last three in `research-review-audit/format-texts-against-reader.md`; of the first five, in 700 later songs only the skipped layer occurred, in 5 songs and 8 sections, `research-review-audit/silent-cases-count.md`; the two hits on one pitch were not counted). Two pieces needed to show the rule per directive are not ready. One is a trace
 for every directive when a chart is rendered: the program can write, for each exported note, the line that placed it (MG-3677), but nothing for control lines or for lines that produced no note. The other is an independent oracle that decides
 "applied", "reported" or "silently lost" from the exported bytes; it is built but not frozen (section 5.4).
 <!-- CT-A1 ("designed to report what it cannot play"); CT-C1 (placed-versus-emitted needs the oracle); src:
