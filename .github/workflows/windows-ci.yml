@@ -28,7 +28,7 @@ on:
     inputs:
       repro:
         # MG-1012: manual byte-reproducibility check (job repro-release); off unless chosen, so no push runs it.
-        description: 'Also run the two-folder release reproducibility check (repro-release, about 2-4 h)'
+        description: 'Also run the two-folder release reproducibility check (repro-release, the release programs only)'
         type: boolean
         default: false
   # Debug compilation runs on push. See docs/guides/build.md#regression-and-ci.
@@ -528,10 +528,17 @@ jobs:
   # manifest (cmake/repro_manifest.cmake: every file except build by-products, with its SHA-256, size and the Qt version
   # string); the two manifests must be byte-equal. The scan of both folders for both checkout roots is information only:
   # it says where a difference comes from, the compare decides.
+  # Only the programs in MG_REPRO_PROGRAMS are built: those the package installs (cmake/MidiGenesisInstall.cmake) and the
+  # other ones of the frozen evidence build, without the test runners. A full build has over 5000 steps for each folder and
+  # stopped at a warning in a test (run 51367523835). The manifest step fails when a named program is not there.
   repro-release:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.repro }}
     runs-on: windows-2022
     timeout-minutes: 240
+    env:
+      MG_REPRO_PROGRAMS: >-
+        midigenesis midigenesis_mcp midigenesis_studio midigenesis_ws midigenesis_ws_mcp midigenesis_visualhost
+        sample_extension midigenesis_studio_core mg_evidence mg_evidence_poll mg_repo_check
     steps:
       - uses: actions/checkout@v4
         with:
@@ -562,11 +569,12 @@ jobs:
       - name: Build Release in both folders (no compiler cache, reproducible paths)
         shell: pwsh
         run: |
+          $programs = -split $env:MG_REPRO_PROGRAMS
           foreach ($d in 'a', 'repro-second-checkout-b') {
             Push-Location $d
             cmake --preset windows-msvc-ci-ninja -DMIDIGENESIS_SCCACHE=OFF -DMIDIGENESIS_REPRODUCIBLE_PATHS=ON "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            cmake --build --preset windows-msvc-ci-ninja-release -j 4
+            cmake --build --preset windows-msvc-ci-ninja-release -j 4 --target $programs
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             Pop-Location
           }
@@ -574,8 +582,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force repro | Out-Null
+          $programs = (-split $env:MG_REPRO_PROGRAMS) -join '|'
           foreach ($d in 'a', 'repro-second-checkout-b') {
-            cmake "-DMODE=write" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DOUT=repro/manifest-$d.txt" -P a/cmake/repro_manifest.cmake
+            cmake "-DMODE=write" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DOUT=repro/manifest-$d.txt" "-DPROGRAMS=$programs" -P a/cmake/repro_manifest.cmake
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - name: Where the checkout roots occur in the binaries (information only)

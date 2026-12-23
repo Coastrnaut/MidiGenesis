@@ -1,7 +1,7 @@
 # MG-1012 (F27-B): release-folder manifest for byte-reproducibility checks (FB-013) and for checking a folder
 # against its recorded manifest with the Qt version string (FB-014).
 #
-#   cmake -DMODE=write   -DDIR=<folder> -DOUT=<manifest>              -P cmake/repro_manifest.cmake
+#   cmake -DMODE=write   -DDIR=<folder> -DOUT=<manifest> [-DPROGRAMS=<name>[|<name>...]] -P cmake/repro_manifest.cmake
 #   cmake -DMODE=compare -DA=<manifest> -DB=<manifest>                -P cmake/repro_manifest.cmake
 #   cmake -DMODE=check   -DDIR=<folder> -DMANIFEST=<manifest>         -P cmake/repro_manifest.cmake
 #   cmake -DMODE=parse   -DMANIFEST=<manifest>                        -P cmake/repro_manifest.cmake
@@ -13,6 +13,8 @@
 # except build by-products (*.pdb *.ilk *.exp *.lib *.iobj *.ipdb *.obj *.log *.map *.txt) and Testing/. The recorded
 # bin-root form (first line `bin_root ...`, docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt) is read
 # by check and parse. scan only reports where a root path occurs (UTF-8 and UTF-16LE); it never decides a pass.
+# PROGRAMS names the programs (without .exe) that must be directly in the folder; when one is missing, write names it, writes no
+# manifest and ends with 1. Two folders that both lack a program would otherwise compare as equal.
 # Custody: a folder under out/r6-evidence, out/r6-holdout, the holdout backup or the MG-769 freeze worktree is refused
 # before anything is read. Exit 0 pass, 1 difference or refusal of a check, 2 usage error or custody refusal.
 # Contract: specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md.
@@ -150,6 +152,21 @@ if(MODE STREQUAL "write")
     if(n EQUAL 0)
         _rm_say("refused: ${DIR} has no files to list (no vacuous manifest)")
         _rm_exit(2)
+    endif()
+    if(DEFINED PROGRAMS)
+        _rm_need(PROGRAMS)  # an empty list would check nothing
+        string(REPLACE "|" ";" _programs "${PROGRAMS}")
+        set(_missing 0)
+        foreach(_program IN LISTS _programs)
+            if(NOT _program IN_LIST F_paths AND NOT "${_program}.exe" IN_LIST F_paths)
+                _rm_say("MISSING PROGRAM ${_program}")
+                math(EXPR _missing "${_missing} + 1")
+            endif()
+        endforeach()
+        if(_missing GREATER 0)
+            _rm_say("${_missing} named program(s) not in ${DIR}; no manifest written")
+            _rm_exit(1)
+        endif()
     endif()
     set(text "release_manifest qt ${F_qt} (sha256  size  path, sorted)\n")
     foreach(p IN LISTS F_paths)
