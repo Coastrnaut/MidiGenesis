@@ -128,9 +128,31 @@ To hear a candidate, call `chart.export_midi` with `source` and `dialect`
 
 To start a chart from a MIDI song, call `chart.import_midi` with `midi_base64`
 (optional `dialect`). It returns `chart`, `chart_sha256` and the `mg.chart.import/1`
-`report`, the same as `midigenesis chart-import` (MG-3714). `midi_base64` holds at most
-1048576 characters (a 768 KiB file), and charts over 1 MiB
-are refused here with `chart.import.too_large`.
+`report`, the same as `midigenesis chart-import` (MG-3714). The MIDI file can be up to about
+384 KiB, because the arguments of one call can hold 524288 bytes. The tool's own description says
+768 KiB, but a larger file than 384 KiB is refused with `mcp.quota.arguments_too_large`. Use
+`midigenesis chart-import` for it.
+
+The returned chart can be up to 1 MiB; a larger one is refused with `chart.import.too_large`. The other
+chart tools take at most 262144 characters of chart text. Use the command line for a longer chart.
+
+These tools have no section of their own on this page. The [tool catalog](../../tests/resources/generated/mcp/tool-catalog.md)
+lists their arguments.
+
+| Tool | What it is for | Grant |
+|---|---|---|
+| `chart.identity_check` | Checks that an edited chart keeps the parts of the original that you name | `mgl.read` |
+| `chart.headroom` | Shows which measured values keep a chart from a higher CHART score, and where | `mgl.read` |
+| `chart.format_preview` | Shows how the chart text would look in its standard form; changes nothing | `mgl.read` |
+| `chart.from_score` | Gives the chart text of the song in the workspace, with your later edits | `mgl.read` |
+| `chart.patch` | Prepares a change of one pattern or section for you to apply; never applies it | `candidate.write`, `score.read` |
+| `mgl.lint` | Checks an MGL plan for musical problems before it is compiled | `mgl.read` |
+| `mgl.registers` | Suggests pitch ranges for the tracks of a plan so that they collide less | `mgl.read` |
+| `mgl.grammar` | Gives the MGL grammar, or explains one error code | `mgl.read` |
+| `plan.replay` | Compiles a recorded plan again and compares the MIDI fingerprint | `mgl.read` |
+| `recipe.list`, `recipe.describe`, `recipe.validate` | List, show and check the built-in recipes for a first sketch | `catalog.read` |
+| `score.screen` | Looks for passages that are nearly the same as melodies you give it | `score.read`, `workspace.session` |
+| `evaluate.critique_support` | Marks which statements of a critique the measured values support | `score.read` |
 
 Every chart tool takes its chart text, notes and reference MIDI inline and
 refuses any path field. The CLI reads and writes the files the person names.
@@ -820,7 +842,10 @@ or candidate; nothing in the session changes.
   track, note ids). Exactly one of `brief` (closed object: `prompt` compiled offline by the deterministic prompt compiler,
   `tempo`, `key`, `meter`, `duration_seconds`, `genre`, `instruments`, `sections`, `required_roles`, `excluded_roles`,
   `excluded_pitch_classes`, `energy_tolerance`) or `mgl` (an MGL plan: KEY, TEMPO, METER, SECTIONs, track ROLEs); otherwise
-  `mcp.evaluate.brief`. Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
+  `mcp.evaluate.brief`. A third argument, `plan` (the song's MGL plan), can stand alone or beside the brief. It adds `instrument`:
+  the plan against the brief, the song against the plan, the key found from the notes, and how well each track fits the
+  chords. With `baseline: true` it also counts apart the targets that a song meets without being asked, because they are the
+  defaults (120 BPM, 4/4, C major). Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
   prints; bad brief values are refused with `adherence.brief.*`.
 - Reject invalid score: measuring tools validate the score first and refuse a score with structural errors
   (`mcp.evaluate.invalid_score`, e.g. `score.invalid_pitch`); invalid objectives are refused (`mcp.evaluate.bad_objective`,

@@ -1610,8 +1610,9 @@ Register `midigenesis_mcp` as shown in [registering the server](../mcp/README.md
 - Keep the result: `song.export` after you approved the candidate in the studio.
 
 Without `--grant-propose` the workspace server is read-only. Compiling a candidate on the session server needs
-`midigenesis_mcp --grant candidate.write`; there is no tool that approves, merges, changes locks or writes the main
-branch.
+`midigenesis_mcp --grant candidate.write`. No tool approves proposals or changes locks. No tool merges or writes the main
+branch either, unless you start the workspace server with `--grant-merge BRANCH`: then `song.merge` and `song.promote` can
+change the branch that you name, which can be `main`.
 
 ### Budget
 

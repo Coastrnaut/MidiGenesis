@@ -462,7 +462,7 @@ retain full precision.
 
 #### Compare linked changes
 
-One array entry can contain a `bundle` of up to 512 manual changes across
+One array entry can contain a `bundle` of up to 4096 manual changes across
 sections and lanes. The default `--section` must also have
 editable notes. Indices start at 1 within each section's original
 extraction. Combine fields for the same note in one object.
@@ -2313,7 +2313,9 @@ eligible requests and distinct eligible MIDI. `leader_changes` tracks the
 best eligible deltas against elapsed seconds. Rows carried into a resumed
 run keep their previous time. Omission trials never count as alternatives.
 The conductor, resets,
-controllers, attack count, crossing notes and routing are always protected.
+controllers, crossing notes and routing are always protected. The number of
+attacks is not: some rules remove or add notes. Removed notes are listed in
+`omissions`. `all_lanes` or a lock on the note forbids the removal.
 Repeat mode remeasures the baseline and checks a no-op MIDI export.
 
 Read `goal_check` before interpreting a gain. `dependence` tests whether
@@ -2322,7 +2324,8 @@ This is not a general identity. `cliffs` flags absolute metric changes of
 at least 0.05. Inspect `range_change` for the applied and inferred tunings
 and first out-of-range events. `evidence` gives changed events, controls
 at attack and release, and per-bar dynamics. Bars are section-relative.
-`worst_bar` prioritizes lost attacks, then a drop in mean velocity. These
+`worst_bar` is the bar with the most serious warning; the order is under
+[Interpreting a review](#interpreting-a-review). These
 are review cues. The tool does not infer musical intent from them.
 Window overlap counts the first 256 attacks against other parts as a
 symbolic indication of density. Only audio can establish actual masking.
@@ -2367,10 +2370,11 @@ composite scores. The latter counts distinct metric deltas per analyser.
 `velocity` identifies the tracks at each velocity percentile. A track
 at an endpoint may share that value with other tracks.
 
-`velocity_ceiling` varies the selected interior attacks over the full
-velocity range. It tests every division of those attacks between 1 and
-127. This maximizes the possible spread of the two order statistics.
-It assumes all other weighted terms remain fixed. Actual locks, patch
+`velocity_ceiling` varies the selected interior attacks between the two
+`velocity_limits` of the plan, or between 1 and 127 when the plan has none.
+It leaves out attacks whose velocity is locked. It tests every division of
+the others between the two ends. This maximizes the possible spread of the two order statistics.
+It assumes all other weighted terms remain fixed. Patch
 limits or strategy choices can only narrow the search. A mismatched
 velocity population is reported as unverified. Scores and ranks are
 not modified by these diagnostics.
@@ -3105,8 +3109,8 @@ midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --pro
 Compares the piece with a brief and prints one `midigenesis.adherence/1` JSON document: the prompt items (tempo, key,
 meter, duration, genre, instruments) and the structure items (sections by order with their bars, energy, roles, motif
 return and key; song roles and excluded pitch classes), each hard or soft, with requested and actual values and, for
-structure items, the exact region. The key item compares the requested key with the declared key and shows the key
-estimated from the notes.
+structure items, the exact region. The key item compares the requested key with the key estimated from the notes. The
+declared key is only shown and decides nothing.
 
 The brief is either a JSON object (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such
 as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object),
