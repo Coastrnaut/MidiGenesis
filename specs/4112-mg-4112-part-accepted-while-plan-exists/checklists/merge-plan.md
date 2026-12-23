@@ -43,6 +43,7 @@
 
 - [x] CHK019 - Are the person's-way tests described as the command line in process and the studio window offscreen, with no provider and no network? [Non-functional, Spec §FR-007]
 - [x] CHK020 - Are the dependency (MG-4053) and "new songs only, no migration" stated? [Dependency, Spec §Input, §Assumptions]
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 
