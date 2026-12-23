@@ -47,7 +47,7 @@ Recommended: **yes**, as a preparation only.
 
 Checked one by one in `items-to-close-1223.md`, with the line to copy and the text for each closing.
 
-- **Stay open, not part of the question (11):** RP-219, RP-343, RP-352, RP-359, RP-363, RP-394, RP-458, RP-518, RP-555, RP-565, RP-614
+- **Not part of the question (11; RP-352 has been answered and closed since):** RP-219, RP-343, RP-352, RP-359, RP-363, RP-394, RP-458, RP-518, RP-555, RP-565, RP-614
 
 The first lists, before that check:
 

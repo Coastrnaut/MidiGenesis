@@ -101,3 +101,15 @@ usage (the pages do not say). Page 10 does not say what the value 0 does.
 
 Most pages were read through a tool that answers questions about a page, so a missed sentence is possible. Pages 1, 5, 6, 7 and 11 came as full text.
 No project detail was sent in any request.
+
+## Second reading by the research lead (2026-12-23, 07:29 EST): it has happened
+
+I counted `system/api_retry` lines in the saved streams of the factory runs (script: only the event's own fields were read, no reply text).
+
+- **3 of 923 sends hold one repeat each:** funk songs 238, 260 and 276 (lane f200, cells 038, 060, 076; 2026-12-20; Claude Code 2.1.353, Opus 5.5).
+- Each time: attempt 1 of at most 10, after about half a second, error "unknown", no status. So the first request had no answer, and whether it was processed is not known. That is the case that the owner's rule means.
+- Their records say `attempt` 1 and class `ok`. The repeat is nowhere named, only counted among 428 to 488 "unknown events".
+- **The songs stay valid:** the reply kept is one whole reply. Only the statement "sent once" is not right for them.
+- No overload or usage limit led to a repeat in these streams.
+
+**Ruling for research's own sends (X3, X4):** the number of repeats per arm is counted from the streams and reported. If the program can limit them by then, the limit is 0 and is named in the addendum.

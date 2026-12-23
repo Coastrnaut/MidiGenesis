@@ -129,3 +129,8 @@ rough and probably too narrow.
 
 Ran: `count.py`, twice in full. Read: sidecars, recorded adherence reports, stored scores, `xc13_adherence.py`. Not opened: prompts, replies,
 request logs, songs, E43, E63.
+
+## Second reading by the research lead (2026-12-23, 07:30 EST)
+
+- The table and the checks were read, not recounted.
+- **RP-363 stays open.** The closing line above leaves out one part of its acceptance: how many ideas stated in a plan are realised in the MIDI. No other open item asks this.
