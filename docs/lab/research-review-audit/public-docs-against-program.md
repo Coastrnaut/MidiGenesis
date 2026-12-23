@@ -290,3 +290,31 @@ rules (ranges, the 12 keys of `clamp_range`, one pitch rule at a time, no drums)
 output path; the timing, passage and window editors by name.
 
 **Not checked in these passages.** The numbers inside the single editors (for example "one eighth of its duration", "at most 20 ticks"), the audio comparison and the fields of the review reports.
+
+### Result, MGL page (docs/mgl/README.md, whole page)
+
+**Missing.**
+
+| No. | Where | What is not said | Proposed sentence |
+|---|---|---|---|
+| M11 | MGL:126-139 (commands), 26-29 and 253-257 | `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch, unless `--no-guard-pad-bass` is given (`src/cli/mgl_cli.cpp:563-565`, `cmdCompile`; since `b7bed1629c`, 2026-12-21). It prints one line for each repair. The page and the usage text of the program (`mgl_cli.cpp:66-118`) name neither this nor the options `--guard-pad-bass`, `--no-guard-pad-bass` and `--one-note-riff ROLE,...`. So a plan compiled again with the same seed can give other notes than it did before 2026-12-21. THEME, PATCH and locked notes are not changed. | Add the three options, with: "A new song gets the pad and bass guard: an engine line that stays on one pitch is repaired and named. `--no-guard-pad-bass` keeps the notes of earlier builds." |
+
+**Rank C.**
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C36 | MGL:275-276 "`VARIATION` (recorded only)" | It changes notes: a share of the engine notes moves to neighbouring chord tones, on drums the loudness spreads (`src/mgl/compiler.cpp:863-866`; `src/mgl/coverage.cpp:117`, `132`: compiled). | was right before (`236bb6cc12`, 2026-12-03) | "`VARIATION` (moves a share of the engine notes to neighbouring chord tones)" |
+| C37 | MGL:275-276 and 287: what an `IN` block may hold | `CC` is missing: `IN CHORUS { CC 74 = 20 TO 110 }` moves a controller over the section (`src/mgl/parser.cpp:26`, `coverage.cpp:133-135`). `ANCHOR` is explained at 341 but not in the list. | was right before (2026-12-13, MG-1465) | Add `CC` and `ANCHOR` to the list. |
+| C38 | MGL:419-423 `TENSION`: louder or softer, and a share of the notes moves by a step or to chord tones; "bass notes on a chord change keep their pitch" | It does two more things on pitched parts (`applyTensionShape`, `src/generators/tension.cpp:88-172`, called at `compiler.cpp:882`). Above 0.5 a share of the longer notes is split in two and a share of all notes goes up an octave; below 0.5 a share of the onsets off the strong beats is left out and a share of the notes goes down an octave, as far as the register allows. The octave step also takes bass notes on a chord change. MGL:436-437 does say "pitches and density". The grammar page (146-154) has the same gap. | was right before (`999a4ce6b0`, 2026-12-04) | Add: "It also changes density and register: high tension splits longer notes and lifts some by an octave, low tension leaves out some weak-beat notes and lowers some by an octave." |
+| C39 | MGL:424-426 the song engine "applies the same rule" | It applies only the first part: loudness and the step to other tones (`src/generators/song.cpp:1083-1086`). It does not change density or register, so the same tension sounds different on the two routes. | was right before (`999a4ce6b0`) | "... applies the first part of the rule (loudness and tones), not density and register". |
+| C40 | MGL:253-257: `decompile` returns the plan "and compiling it with the same seed gives the same file"; it gives the exact-note plan for a song compiled with `--follow-chords`, `--drum-feel`, `--engine-mode` or `--base` | Two gaps. The list leaves out `--song-theme` always, and `--sound-rules 1` or `3` where they changed something: these too give the exact-note plan (`src/mgl/decompiler.cpp:693-715` compiles with the usual options and compares the whole song). And a song compiled with `--no-guard-pad-bass` does return its plan, but `mgl compile` without that option may then repair a line, so the file is not the same. | was right before (options of 2026-12-21 and earlier) | Add the two options to the list, and "(with the same guard option)". |
+| C41 | MGL:449 the MCP server exposes `mgl.validate`, `mgl.lint`, `mgl.format`, `mgl.registers` and `mgl.compile_candidate` | `mgl.grammar` too; MGL:97 has it. | was right before | One list instead of two. |
+
+**Checked and right.** The commands and options of the block at 126-166 against the option tables, apart from M11; exit codes, and 5 for a file that is not a plan (a missing header is an error of its own,
+and the higher code wins); `mgl diff`, `fix-preview`, `format --check`, `patch`, `fill`, `import` (1 MiB, nothing written on a refusal), `registers` (a new file only, a change only when the mean is
+strictly lower); `flag:` lines and their exit code 0; the lint summary line; the size and refusals of `TUNING`, `STYLE`, `GENRE`; anchors (velocity 96, one block alone, replaces engine or theme);
+more than 15 melodic tracks and `CHANNELS REPEAT`; whole-number parameters; the drum `energy` numbers (0.65, 1.0 and 1.15) and the hits added above 0.5, 0.6 and 0.8 (with the drum rules 1, the default);
+`density_mode`; the loudness and the shares of `TENSION`; prompt versions 1 to 7; `studio mgl repair` with the mock provider only.
+
+**Not checked.** The five round-trip properties, the MPE example, "within 1 cent", the melody metrics (`melodySource`), the seven plan rules of `mgl spec`, and whether the plan editor of the studio
+shows "Preview fix". The grammar and chart pages are not part of this group.
