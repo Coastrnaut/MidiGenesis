@@ -27,8 +27,8 @@ Otherwise the message is today's. The preview shows the same song. Nothing is st
 
 ## Readers and their reading (versioned list, AC-4)
 
-Every reader below reads with `program_v1`, the default; none passes a reading. A new reader of recorded results keeps
-the default; a reader that wants `names_v2` names it and is added here.
+Every reader below except the first reads with `program_v1`, the default; none of these passes a reading. A new reader of
+recorded results keeps the default; a reader that wants `names_v2` names it and is added here.
 
 | Reader (file:line at 4d1ab6e34c) | What it reads for | Reading |
 |---|---|---|
