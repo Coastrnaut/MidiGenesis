@@ -377,7 +377,9 @@
      "locator": "Sec 4, Table 3",
      "finding": "Routing to cheaper models saved 50-98% cost at matched accuracy.",
      "bearing": "Cost control can come from model selection rather than reservation; reservation is one of several mechanisms.",
-     "redteam_note": "Mechanism is budget-constrained routing on average cost, an alternative to hard reservation; conceded as an alternative (RP-149)."
+     "redteam_note": "Mechanism is budget-constrained routing on average cost, an alternative to hard reservation; conceded as an alternative (RP-149).",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2511.17006",
@@ -386,7 +388,9 @@
      "finding": "Only 0.8% of Gemini-2.5-Pro runs needed more than 50 calls; none exhausted a 100-call budget (Flash: 2.60% at 100).",
      "bearing": "For strong models a hard cap rarely binds; its value is in the tail and with weaker or looping models.",
      "revision": 3,
-     "lead_fix": "finding corrected: 0.8% is at a 50-call budget, 0% at 100, per review-round2-C10-C11-C12-C14.json contrary_reviews"
+     "lead_fix": "finding corrected: 0.8% is at a 50-call budget, 0% at 100, per review-round2-C10-C11-C12-C14.json contrary_reviews",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2609.38699",
@@ -605,7 +609,9 @@
      "music_domain": false,
      "authors": "Tong Zhang; Ru Zhang; Jianyi Liu",
      "year": 2026,
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "No work evaluates reservation-before-dispatch directly; narrowed to why caller-side accounting is needed. Revision 2: provider max_tokens bounds output per call, so the reason holds for prompt-stated budgets, input size and call counts rather than for single-call output. Evidence round 2: L1 and BATS added as direct LLM evidence (models do not bound own length; caller-side budget tracking cuts cost).",
@@ -911,7 +917,9 @@
      "title": "Fairness in Serving Large Language Models",
      "locator": "Sec 2.2 (RPM limits), Fig. 13",
      "finding": "Fixed per-client rate limits leave capacity idle and hurt client experience when demand is low.",
-     "bearing": "Fixed per-role caps can waste budget a busy role could use; work-conserving shares may be preferable."
+     "bearing": "Fixed per-role caps can waste budget a busy role could use; work-conserving shares may be preferable.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2411.15997",
@@ -1357,7 +1365,9 @@
      "title": "Fault tolerance via idempotence",
      "locator": "Sec 1-3",
      "finding": "Idempotent retries tolerate process failures without coordination.",
-     "bearing": "If providers offered idempotency keys, automatic resend could be safe; no-resend trades availability for spend safety."
+     "bearing": "If providers offered idempotency keys, automatic resend could be safe; no-resend trades availability for spend safety.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2611.23307",
@@ -1366,7 +1376,9 @@
      "finding": "Waiting on the uncertain original attempt instead of resending completed none of nine workflows.",
      "bearing": "No-resend trades availability for safety; it is justified for billable LLM calls only because a manual resend remains possible.",
      "revision": 3,
-     "directness": "indirect"
+     "directness": "indirect",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2609.29095",
@@ -1586,7 +1598,9 @@
      "authors": "Song Xu",
      "year": 2026,
      "openalex": "W7233992680",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "doi:10.5281/zenodo.23377447",
@@ -1603,7 +1617,9 @@
      "authors": "Rajshekar Medipally",
      "year": 2026,
      "openalex": "W7221786563",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "arxiv:2605.29931",
@@ -1621,7 +1637,9 @@
      "redteam_note": "RP-180 daw-06",
      "music_domain": true,
      "cache_file": "out/rp180/verify/arxiv_2605.29931.pdf",
-     "cache_sha256": "d3d7c6a60b2bd28dd03c7f5926d3b952804c7dcb5a8a33240c0ef224ee6fdd45"
+     "cache_sha256": "d3d7c6a60b2bd28dd03c7f5926d3b952804c7dcb5a8a33240c0ef224ee6fdd45",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Narrowed from 'checkpoints prevent' to the at-most-once rationale. Evidence round 2: Li 2026 (preprint) adds direct agent-tool evidence that blind retry after a lost reply duplicates effects.",
@@ -1986,7 +2004,9 @@
      "title": "Using anytime algorithms in intelligent systems",
      "locator": "Desired properties: contract algorithms",
      "finding": "Non-interruptible contract algorithms with a fixed allocation are also useful.",
-     "bearing": "Fixing the budget in advance (contract) can matter more than reporting stop reasons."
+     "bearing": "Fixing the budget in advance (contract) can matter more than reporting stop reasons.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2606.09863",
@@ -2523,7 +2543,8 @@
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C12-R3].contrary[7] arxiv:2611.23353 authors: was '(missing)'; reasons[C12-R3].contrary[7] arxiv:2611.23353 year: was '(missing)'; reasons[C12-R3].contrary[7] arxiv:2611.23353 title: was 'Idempotency Is Not Recovery: A Fault-Injection Study of Language-Model Agent Tool Actions (Song Xu; arXiv preprint 2026)'; reasons[C12-R3].contrary[8] doi:10.5281/zenodo.23377447 authors: was '(missing)'; reasons[C12-R3].contrary[8] doi:10.5281/zenodo.23377447 year: was '(missing)'; reasons[C12-R3].contrary[8] doi:10.5281/zenodo.23377447 title: was 'Retry Is Not Replay: Exactly-Once Recovery for Streaming LLM Inference (Rajshekar Medipally; Zenodo preprint 2026)'; reasons[C12-R1].contrary[7] openalex:w7241633487 authors: was '(missing)'; reasons[C12-R1].contrary[7] openalex:w7241633487 year: was '(missing)'; reasons[C12-R1].contrary[7] openalex:w7241633487 title: was 'Did You Get the Reasoning You Paid For? Reference-Free Effort Auditing for LLM APIs via Pairwise Exchangeability (Zhang, Zhang, Liu; arXiv 2611.35912 preprint)'; reasons[C12-R3].contrary[4] arxiv:2504.08865 venue: was 'arXiv preprint'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2611.23353 openalex: was None; doi:10.5281/zenodo.23377447 openalex: was None; arxiv:2305.05176 source_url: was None; arxiv:2407.01502 source_url: was None; doi:10.18653/v1/2025.findings-acl.1274 source_url: was None; arxiv:2401.00588 source_url: was None; doi:10.52202/085713-4082 source_url: was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[7] openalex:w7241633487 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[2].contrary[7] arxiv:2611.23353 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[2].contrary[8] doi:10.5281/zenodo.23377447 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 17): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 17): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 10 contrary entries that had none (10 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": [
   {

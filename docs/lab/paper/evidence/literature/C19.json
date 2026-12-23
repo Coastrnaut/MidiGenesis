@@ -137,7 +137,9 @@
      "cache_sha256": "b17cf9010faf743c1ccf13a7bd79f2466795c26bde35b70099ff72032d65822a",
      "cache_file": "foscarin2019-hal-02267454.pdf",
      "access": "full_text",
-     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19)."
+     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19).",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-emnlp.775",
@@ -272,7 +274,9 @@
      "music_domain": false,
      "cache_file": "out/rp180/verify/arxiv_2404.12590.pdf",
      "cache_sha256": "ef7dc7c45905e9d0615b5c564c71a4f5a6ddbee3692ef99a373138fee543dd50",
-     "openalex": "W4395022135"
+     "openalex": "W4395022135",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "arxiv:2604.24890",
@@ -291,7 +295,9 @@
      "revision": 5,
      "redteam_note": "RP-180 law-05",
      "music_domain": false,
-     "cache_file": "out/rp180/verify/arxiv_2604.24890.pdf"
+     "cache_file": "out/rp180/verify/arxiv_2604.24890.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "arxiv:2609.40126",
@@ -310,7 +316,9 @@
      "revision": 5,
      "redteam_note": "RP-180 daw-05",
      "music_domain": false,
-     "cache_file": "out/rp180/verify/arxiv_2609.40126.pdf"
+     "cache_file": "out/rp180/verify/arxiv_2609.40126.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Evidence is from scientific workflow provenance; music-specific provenance studies with full text were not found. Revision 3: Foscarin et al. 2019 (music score diff) added as the first music-domain link. Revision 4 (RP-110, 2026-12-03): Souza et al. and Morreale et al. merged from scout-eval (reviewed in review-round3-C19); no_direct_search added.",
@@ -687,7 +695,9 @@
      "url": "https://doi.org/10.1162/comj_a_00359",
      "cache_sha256": "46e393074ea040d8290093daa77a1929abb05c37a617b36f52ec003e71de781f",
      "access": "full_text",
-     "cache_file": "velardo2016.pdf"
+     "cache_file": "velardo2016.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5281/zenodo.1416970",
@@ -986,7 +996,9 @@
      "cache_sha256": "f71cb6eb85a16603023800f1b50b54c15488f94754dc38b4dc4294f1a853d34f",
      "revision": 5,
      "redteam_note": "RP-180 law-01",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2610.09075",
@@ -1005,7 +1017,9 @@
      "revision": 5,
      "redteam_note": "RP-180 law-01",
      "music_domain": true,
-     "cache_file": "out/rp180/verify/arxiv_2610.09075.pdf"
+     "cache_file": "out/rp180/verify/arxiv_2610.09075.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "arxiv:2601.21260",
@@ -1015,7 +1029,7 @@
      "venue": "arXiv preprint (ICASSP 2026 per the authors' repository)",
      "version": "arXiv v2 preprint",
      "locator": "Abstract; Sec 1; Sec 2.1; dataset section",
-     "finding": "States that music plagiarism detection studies used inconsistent task definitions, datasets and metrics and mostly artificially constructed datasets, on which models are likely to overfit; defines the task (partial, segment-level similarity) and releases 72 real plagiarism and remake pairs.",
+     "finding": "States that music plagiarism detection studies did not clearly define the task, used inconsistent datasets and metrics and relied on artificially constructed datasets, on which models are likely to overfit; defines the task (partial, segment-level similarity) and releases 72 real plagiarism and remake pairs.",
      "bearing": "Synthetic test sets are a weak basis for a screen's error rate, which supports R2's 'unmeasured error rate' and the need for adjudicated cases in RQ19.",
      "limitations": "Audio and segment-transcription method from a company lab; short preprint; review-round16-law: partial, indirect.",
      "directness": "indirect",
@@ -1024,7 +1038,9 @@
      "revision": 5,
      "redteam_note": "RP-180 law-01",
      "music_domain": true,
-     "cache_file": "out/rp180/verify/arxiv_2601.21260.pdf"
+     "cache_file": "out/rp180/verify/arxiv_2601.21260.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read); wording corrected: the text says the task was not clearly defined, not that definitions differed"
     }
    ],
    "note": "Müllensiefen & Pendzich (2009) not read in full (only conference slides openly available); not counted. Revision 4 (RP-111, 2026-12-03): Deng et al. merged from scout-eval (off-scope file, assigned to C19-R2); Flexer 2014 and Daikoku et al. 2020 merged into contrary from scout-contra; all reviewed in review-round3-C19. Thin-reason search 2026-12-03 (review-round6-C19.json): Liu et al. (BMM-Det, arXiv 2107.09889) counted (supports, direct), narrowed to near-literal vs heavily altered copies (not the re-rhythmed clause; no false-positive rate; model-generated alterations); Park et al. (ISMIR 2024) partial qualifier, not counted. Counted 3, direct 3.",
@@ -1395,7 +1411,9 @@
      "url": "https://arxiv.org/abs/2310.16787",
      "cache_sha256": "6766e913dad8c29ca0624d95a115d17f75cd3869ddb32ffa0aa1400db6a5f6df",
      "access": "full_text",
-     "cache_file": "ax-2310.16787.pdf"
+     "cache_file": "ax-2310.16787.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1609/aies.v8i1.36528",
@@ -1409,7 +1427,9 @@
      "cache_sha256": "fa0e2b3a684eb9724939fd7f0159501bc04ece616b8777203a60fb86e784c84d",
      "cache_file": "agnew2025-soundcheck-aies.pdf",
      "access": "full_text",
-     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19)."
+     "cache_source_note": "PDF first fetched by browser; a scripted request returned a bot-check page once (review-round4-C19) and succeeded on 2026-12-03 with sha256 equal to cache_sha256 (review-round5-C19).",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3776739",
@@ -1545,7 +1565,9 @@
      "revision": 5,
      "redteam_note": "RP-180 law-03",
      "music_domain": false,
-     "cache_file": "out/rp180/verify/arxiv_2603.26983.pdf"
+     "cache_file": "out/rp180/verify/arxiv_2603.26983.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "doi:10.1002/poi3.70041",
@@ -1564,7 +1586,9 @@
      "redteam_note": "RP-180 law-03",
      "music_domain": false,
      "cache_file": "out/rp180/verify/arxiv_2503.18156.pdf",
-     "cache_sha256": "fc8f8c1c3dd0295d00cb56c31c5c8ea69e7591aa6adec3521e58e9fa9cbdc88d"
+     "cache_sha256": "fc8f8c1c3dd0295d00cb56c31c5c8ea69e7591aa6adec3521e58e9fa9cbdc88d",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "No music-specific study of licensing metadata found in full text. Revision 2: Barnett 2023 removed (it measures how often ethics/negative impacts are discussed, not whether licensing metadata documents origins). Revision 3: Agnew et al. 2025 (audio/music dataset audit including Lakh MIDI) added. Revision 4 (RP-112, 2026-12-03): Stober and Dornis (TISMIR, legal analysis, indirect) and Bandy and Vincent (BookCorpus datasheet, indirect) merged from scout-eval; reviewed in review-round3-C19.",
@@ -2294,7 +2318,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2404.12590 openalex: was None; doi:10.1002/cpe.3035 source_url: was None; doi:10.1038/s42256-024-00878-8 source_url: was None; doi:10.1145/3458723 source_url: was None; arxiv:2405.00492 source_url: was None",
   "2026-12-12 C19-R3 contrary arxiv:2603.26983 authors (page 1 of the read copy): was 'Julius Schoening'",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[5] arxiv:2604.24890 authors: was \"Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; et al. (11 authors)\"; now 'Enis Golaszewski; Neal Krawetz; Alan T. Sherman; Edward Zieglar; Sai K. Matukumalli; Roberto Yus; Carson L. Kegley; Michael Barthel; William Bowman; Bharg Barot; Kaur Kullman' (litlint-defects.tsv)",
-  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[3].links[1] arxiv:2405.00492 venue: was 'arXiv preprint (conference version not verified)'; now 'arXiv preprint (conference version not verified); ICCC 2024 per the arXiv comment; a copy is in the Kent Academic Repository (kar.kent.ac.uk/105743); proceedings not checked'"
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[3].links[1] arxiv:2405.00492 venue: was 'arXiv preprint (conference version not verified)'; now 'arXiv preprint (conference version not verified); ICCC 2024 per the arXiv comment; a copy is in the Kent Academic Repository (kar.kent.ac.uk/105743); proceedings not checked'",
+  "2026-12-23, group R100 (RP-388): review_status set for 12 contrary entries that had none (12 reviewed, 0 unreviewed), with the source of the verdict in review_note; finding text corrected after a check against the archived copy: 'States that music plagiarism detection studies used inconsistent task definitions, datasets and metrics and mostly artificially constructed datasets,' -> 'States that music plagiarism detection studies did not clearly define the task, used inconsistent datasets and metrics and relied on artificially constructed datasets,'; no link and no count changed."
  ],
  "redteam_response": [
   {

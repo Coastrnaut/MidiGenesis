@@ -174,7 +174,9 @@
      "bearing": "Explicit structure tokens in a learned model did not improve global-form measures; contrary to R1 rather than support.",
      "access": "full_text",
      "revision": 2,
-     "change": "moved from support to contrary per review (SI15 not improved)"
+     "change": "moved from support to contrary per review (SI15 not improved)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.60588/d7ck-vb39",
@@ -183,7 +185,9 @@
      "finding": "Explicit hierarchy tokens and four other structure-aware extensions of a Museformer-style baseline all failed to improve held-out loss or perplexity.",
      "bearing": "Adding explicit hierarchy is not automatically beneficial; note the metric is next-token likelihood, not structural control.",
      "cache_file": "doi_10.60588_d7ck-vb39.pdf",
-     "cache_sha256": "1ee42b606751e6d51911db348396e98cb335cbec49f78ff845ae3cdeb23f2b72"
+     "cache_sha256": "1ee42b606751e6d51911db348396e98cb335cbec49f78ff845ae3cdeb23f2b72",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1007/s10994-023-06309-w",
@@ -192,7 +196,9 @@
      "finding": "Listeners rated repetitive structure equally for Music Transformer (learned) and MAIA Markov (explicitly imposed template structure).",
      "bearing": "Learned models can match explicit structure imposition on perceived repetition, weakening the necessity of explicit hierarchy. The authors limit this parity to 30 s spans; whether it holds beyond 30 s 'remains to be seen' (Sec 6, PDF p.24).",
      "revision": 2,
-     "change": "30 s span limit added per review"
+     "change": "30 s span limit added per review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2210.10349",
@@ -204,7 +210,9 @@
      "cache_sha256": "e2d7292d42c5a0631040d32775e2e96aa8dfdd9b14906c64689af334c0510e9a",
      "revision": 2,
      "change": "added missed contrary named by review",
-     "openalex": "W7133227705"
+     "openalex": "W7133227705",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5281/zenodo.7316611",
@@ -214,7 +222,9 @@
      "bearing": "Section labels alone, in a learned model, do not realise repetition; the form layer must be backed by explicit content reuse.",
      "access": "full_text",
      "revision": 2,
-     "change": "new contrary found while reading for C02-R3"
+     "change": "new contrary found while reading for C02-R3",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -239,7 +249,9 @@
      "finding": "Symbolic music evaluation lacks standard benchmarks and validated features; widely used objective measures often misalign with human perception and lack clear quality thresholds.",
      "bearing": "Limits the 'measured structure' half of R1: structure indicators such as SI, SSM error and latent similarity, on which most supporting studies rest, are not perceptually validated.",
      "limitations": "Preprint survey of all metrics, not structure metrics specifically; no validity study of its own.",
-     "lead_fix": "directness indirect (review) per review-round4-C02 and lead decision 3"
+     "lead_fix": "directness indirect (review) per review-round4-C02 and lead decision 3",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -264,7 +276,9 @@
      "finding": "Plan-then-generate cascades are viable, but current objective and subjective assessments of generated musicality lack foundations in perceptual research.",
      "bearing": "Mixed: a review that broadly supports top-down plans while stating that the evaluations used to show their structural gains are not perceptually grounded.",
      "limitations": "Narrative review; supportive of top-down structure overall; no pooled effects. Earlier screened out as a secondary survey (screening-C02); merged as contrary on the lead instruction for RP-139.",
-     "lead_fix": "directness indirect (review) per review-round4-C02 and lead decision 3"
+     "lead_fix": "directness indirect (review) per review-round4-C02 and lead decision 3",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2611.21809",
@@ -279,7 +293,9 @@
      "year": 2026,
      "cache_file": "out/rp179/verify/stats/arxiv-2611.21809.pdf",
      "cache_sha256": "c82eb10fe4b12a462966190b8572c9bee37e9895ee02add8425a0673e35c6681",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Revision 2: narrowed from 'section hierarchy exposes global form' to association of an explicit whole-song structure layer with better structure. Jazz Transformer moved to contrary (SI15 not improved); Dai et al. 2021 dropped (no hierarchy ablation); MELONS added. Yin et al. (2023) parity holds only over 30 s spans (Sec 6, PDF p.24), which limits it as contrary evidence for full songs. RP-179 (2026-12-04): SFS added as a counted direct link (review-round15-mir: supports); Silveira et al. 2026 (LAMIR workshop) added as a contrary entry (review-round15-stats: partial).",
@@ -559,7 +575,9 @@
      "finding": "76.0% of ChatMusician's ABC outputs contained repeat signs vs 70.2% for GPT-4 and 32.2% for GPT-3.5, i.e. end-to-end models also produce repetition.",
      "bearing": "Recurrence can emerge without named motifs, though repeat signs are a crude proxy.",
      "revision": 2,
-     "change": "locator moved to the ACL Anthology version (arXiv Table 5 = ACL Table 4)"
+     "change": "locator moved to the ACL Anthology version (arXiv Table 5 = ACL Table 4)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5281/zenodo.7316611",
@@ -569,7 +587,9 @@
      "bearing": "Naming a section or phrase is not enough for recurrence in a learned generator; recurrence needs the material itself to be specified, as in MorpheuS or MeloForm.",
      "access": "full_text",
      "revision": 2,
-     "change": "new contrary"
+     "change": "new contrary",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1017/s0890060414000687",
@@ -600,7 +620,9 @@
      "music_domain": true,
      "merged_from": "scout-music",
      "change": "2026-12-03 RP-043: merged as contrary (narrow bearing, lead decision); identity (Crossref, OpenAlex W1968754505), sha256 and Sec 4.3.2 verified by the worker; needs independent re-review",
-     "lead_fix": "bearing per review-round3-C02"
+     "lead_fix": "bearing per review-round3-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -625,7 +647,9 @@
      "finding": "The theme-conditioned model repeats the given theme but, by the authors' account, fails to develop it and varies it at random in each theme region; overall structureness 3.16 vs 3.39 for the original pieces (group 2, 17 raters). Rated theme variation was 3.25 vs 3.29 for the originals, and the authors call theme-related MOS similar to the originals; the development failure is their informal listening plus the overall-structureness gap (no test).",
      "bearing": "Opposes the 'development controllable' half of R2: an explicitly given theme yielded recurrence, not controlled development.",
      "limitations": "Authors attribute the failure to a 512-token window; small listening test recruited from the authors' circles; learned conditioning, not named deterministic operations.",
-     "lead_fix": "balance per review-round4-C02"
+     "lead_fix": "balance per review-round4-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -650,7 +674,9 @@
      "finding": "In one illustrative instruction (Fig. 1) with a form (AB) and a motif, Gemma-7B-it replicated the motif and added nothing, GPT-4 repeated the given condition, and Qwen-7B-chat and Llama-7B-chat kept the motif but missed form AB and bar lengths; across outputs, copying of the prompt's motifs occurred occasionally (Sec 4.2), and human condition-adherence ratings for this task were middling on a 10-point scale (GPT-4 6.3, Gemma 4.6, Llama2 4.3, Qwen 2.9; Table 4).",
      "bearing": "Opposes R2 for LLM realisation, indirectly: generalist LLMs given a motif sometimes copied it rather than developing it, and adhered only partly to form conditions; the LLMs wrote ABC themselves, unlike MidiGenesis's deterministic operations.",
      "limitations": "2024 models; the LLM writes ABC itself, whereas MidiGenesis applies named development operations deterministically; few details of the human rating sample.",
-     "lead_fix": "overgeneralisation fixed per review-round4-C02 (one illustrative case; 'occasionally'); 10-point scale stated (W12, Table 3 instruction-following tops at 10.0) per review-round5-C02"
+     "lead_fix": "overgeneralisation fixed per review-round4-C02 (one illustrative case; 'occasionally'); 10-point scale stated (W12, Table 3 instruction-following tops at 10.0) per review-round5-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -674,7 +700,9 @@
      "locator": "Table 2 and Sec 3 results (PDF p.10); conclusions",
      "finding": "Against human-annotated patterns in monophonic JKU-PDD pieces, pattern-boundary F1 ranged from 0.149 to 0.815 across ten discovery algorithms (fused method 0.360, fifth of ten), and the algorithms disagreed with each other and with annotators.",
      "bearing": "Limits the 'measurable' half of R2 beyond exact recurrence: automatic motif and variation detection has no stable ground truth, so development metrics are construct-uncertain.",
-     "limitations": "Tiny test set (one test piece per fold); classical repertoire; concerns discovery of unknown patterns, whereas named motifs make exact recurrence countable by construction."
+     "limitations": "Tiny test set (one test piece per fold); classical repertoire; concerns discovery of unknown patterns, whereas named motifs make exact recurrence countable by construction.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -699,7 +727,9 @@
      "finding": "Theme-conditioned models repeat themes but face challenges in creating variations and evolving recurring themes; current models struggle with nuanced variation, and development through fragmentation, inversion, augmentation and similar techniques remains an open challenge.",
      "bearing": "Mixed: supports that explicit motifs help recurrence, but opposes the reading that the literature already shows development to be controllable.",
      "limitations": "Narrative review; does not evaluate deterministic named-operation systems separately. Not independent of Shih et al.: its Theme Transformer judgement restates that paper's Sec VIII-C; count it as one review opinion that development is open.",
-     "lead_fix": "directness indirect (review) per review-round4-C02 and lead decision 3; locator p.13/p.14 and non-independence per review-round4-C02"
+     "lead_fix": "directness indirect (review) per review-round4-C02 and lead decision 3; locator p.13/p.14 and non-independence per review-round4-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "'Named' motifs as such are not studied; narrowed to explicitly specified themes/motifs.",
@@ -969,7 +999,9 @@
      "bearing": "A timeline alone does not guarantee idiomatic boundaries; the content generators must also respond to position.",
      "access": "full_text",
      "revision": 2,
-     "change": "new contrary"
+     "change": "new contrary",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "Original phrasing ('synchronize boundaries') is a design mechanism. Revision 2: Dai et al. 2021 and Chen et al. 2019 dropped (review); added Naruse et al. 2022 (ablation of explicit boundary-position events) and Dai, Yu and Dannenberg 2022 (learned VAE does not mark phrase ends). Harmony-frame causation is still untested; Zhang et al. 2022 (HAT, ACM MM) read and excluded (harmony tokens as structure indicators, not boundary placement; garbled table).",
@@ -1310,7 +1342,9 @@
      "access": "full_text",
      "cache_sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
      "revision": 2,
-     "change": "added missed contrary named by review"
+     "change": "added missed contrary named by review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2607.11334",
@@ -1320,7 +1354,9 @@
      "bearing": "The verifier's repair feedback raised acceptance without raising independently checked validity, which limits the 'feedback improves the plans' half of the reason.",
      "revision": 3,
      "music_domain": true,
-     "source": "review-round2-C01-C02-C03-C17.json"
+     "source": "review-round2-C01-C02-C03-C17.json",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2610.33434",
@@ -1341,7 +1377,9 @@
      "merged_from": "search-RP-045",
      "revision": 3,
      "change": "2026-12-03 RP-045: found by the no-direct trail (OpenAlex); verified by the worker; audio DJ planning, not symbolic generation; needs independent re-review",
-     "lead_fix": "ceiling point per review-round3-C02"
+     "lead_fix": "ceiling point per review-round3-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -1367,7 +1405,9 @@
      "bearing": "Partly opposes attributing R4's gain to feedback content: a sound acceptance test plus retries carries much of it, though at matched calls feedback still won in Game of 24 and detailed error feedback (not binary) in Blocksworld; it also shows GPT-4 self-critique mostly hurting.",
      "limitations": "Not music; GPT-4 only; same group as four other R4 links; the Blocksworld result partly supports detailed feedback.",
      "lead_fix": "call-matched k=15 framing and self-critique 3-of-4 per review-round4-C02; Blocksworld binary 60% < resampling 68% and timeout locator Sec 5 (W7, Table 1 and Sec 5 re-read) per review-round5-C02",
-     "openalex": "W4391833261"
+     "openalex": "W4391833261",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -1392,7 +1432,9 @@
      "finding": "On coding problems, nearly any feedback reached full accuracy on easy problems; on medium ones ground-truth hints gave +40.4% and LLM-generated tests +24.1%; on hard ones hints gave +5.3% and tests +20.4%, but best-of-N parallel sampling beat every iterative-feedback method at the same inference budget, and refinement gains tracked the gap to the best-of-N solution. Best-of-N is scored by the candidate with the highest score on the same test suite used for evaluation (Sec 3.3), an oracle upper bound rather than a practical acceptance test; 40 problems (15 easy, 15 medium, 10 hard), main model gpt-oss-120b; on easy and medium problems several feedback types beat best-of-N.",
      "bearing": "Opposes crediting feedback loops without a budget-matched sampling control, on hard problems only: oracle-selected best-of-N beat every feedback method on 10 hard coding problems at equal budget.",
      "limitations": "Coding, not planning or music; recent preprint, not peer reviewed; its test-based feedback resembles a validator.",
-     "lead_fix": "oracle selection and 10 hard problems per review-round4-C02"
+     "lead_fix": "oracle selection and 10 hard problems per review-round4-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -1417,7 +1459,9 @@
      "finding": "In a symbolic kitchen world model, frontier LLMs produced at most 17% error-free plans and up to 56% contained latent failures that do not halt execution. Open-loop LLM self-verification helped frontier models: a checklist-based Self-Refine pass cut total failures by over 40% for GPT-5.4 and Claude Opus 4.6 (marginal or negative for weaker models), and counterfactual foresight (the model predicts state changes step by step, self-checks and revises, with no environment access) cut latent failures by 69-72%. Interactive methods with executor feedback (ReAct, Inner Monologue) nearly eliminated immediate failures but increased latent failures compared with the vanilla planner (GPT-5.4, Table 5).",
      "bearing": "Opposes R4's comparative half for 2026 frontier models: structured self-checking beat execution-feedback loops on latent failures. It also supports 'a validator detects only the errors it encodes': execution feedback gave no signal for latent failures.",
      "limitations": "Household planning benchmark; supports external world-model validation in principle; not music.",
-     "lead_fix": "mechanism and bearing rewritten per review-round4-C02 and lead decision 4 (verified Sec 4.3, 5.1, 5.5, Table 5); locator Sec 5.4 (W10, re-read) per review-round5-C02"
+     "lead_fix": "mechanism and bearing rewritten per review-round4-C02 and lead decision 4 (verified Sec 4.3, 5.1, 5.5, Table 5); locator Sec 5.4 (W10, re-read) per review-round5-C02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "Original reason ('plan lint detects omissions') has no music-specific literature; replaced by the general finding that external validators catch LLM plan errors that self-critique misses. Only 2 indirect works; LLM+P (arXiv 2304.11477) was found but not read. Revision 2: Kamoi et al. 2024 (TACL) added as support; Self-Refine added as contrary. LLM+P (cached) not used: it replaces planning rather than validating LLM plans.",
@@ -1646,7 +1690,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2210.10349 title: was 'Museformer: Transformer with Fine- and Coarse-Grained Attention for Music Generation (Yu et al., NeurIPS 2022, pp.1376-1388, doi:10.52202/068431-0101)'; arxiv:2210.10349 openalex: was None; arxiv:2303.17651 title: was 'Self-Refine: Iterative Refinement with Self-Feedback (Madaan et al., NeurIPS 2023)'; arxiv:2610.33434 title: was 'DJustify: Reason-and-Verify DJ Planning for Pop Transitions and Story-Driven Sets (Hsu et al., 2026)'; doi:10.1109/icassp43922.2022.9747802 source_url: was None; doi:10.1109/tmm.2022.3161851 source_url: was None; arxiv:2208.14345 source_url: was None; doi:10.1109/taffc.2017.2737984 source_url: was None; arxiv:2010.07518 source_url: was None; arxiv:2209.00182 source_url: was None; arxiv:2305.15771 source_url: was None; arxiv:2310.01798 source_url: was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[7] arxiv:2611.21809 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[1] arxiv:2208.14345 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer'; now 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 20): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 20): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 22 contrary entries that had none (22 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": {
   "rp": "RP-139",

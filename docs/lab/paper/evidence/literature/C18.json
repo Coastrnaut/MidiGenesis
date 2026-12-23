@@ -171,7 +171,9 @@
      "cache_note": "The cached PDF is the Zenodo record 1415722 (version DOI 10.5281/zenodo.1415722) of the work keyed zenodo:1415721 (concept record); sha256 recomputed 2026-12-03, matches.",
      "access": "full_text",
      "authors": "Youngmoo E. Kim; Donald S. Williamson; Sridhar Pilli",
-     "year": 2006
+     "year": 2006,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2017.00639",
@@ -485,7 +487,9 @@
      "title": "Towards Leitmotif Activity Detection in Opera Recordings",
      "locator": "Sec 4.2, Sec 4.4",
      "finding": "Models detected leitmotifs using pitch-distribution confounds and broke under pitch shifts.",
-     "bearing": "Motif-link checks must be symbolic and transformation-aware, and their error reported."
+     "bearing": "Motif-link checks must be symbolic and transformation-aware, and their error reported.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1007/978-3-031-34732-0_24",
@@ -493,7 +497,9 @@
      "locator": "Sec 5",
      "finding": "Richer transformation classes did not improve compression; complex transformations were rare in the corpus.",
      "bearing": "Transformation-aware links may add little where transformations are rare.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5281/zenodo.1417105",
@@ -589,7 +595,9 @@
      "music_domain": true,
      "cache_file": "out/rp180/verify/cc/burns.pdf",
      "cache_sha256": "15553394b083143a67fe61eb0574f24ed733688192f835ed4c0bc883963cf545",
-     "version": "published (open-access journal)"
+     "version": "published (open-access journal)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "No primary study of cross-track motif reuse in albums was found, and no study tests motif reuse across the tracks of an album; evidence transfers from folk tune families and opera. Revision 2: Meredith venue corrected (LNCS Culture and Computing, pp. 309-325) and relabelled indirect; Janssen et al. 2015 added. Revision 3 (RP-107): Savage and Atkinson 2015 (direct) merged from scout-theory; round-3 review: countable after its finding was corrected (in-sample settings, 22/26 and one family split). Baker and Müllensiefen 2017 merged from scout-theory; round-3 review: partial (within one work, listener memory, not computational), kept as a qualifier and not counted. Counted 4 / direct 2. Red team RP-155 (verdict narrow): accepted; revised_text narrowed to detection inside known tune families at a moderate annotator ceiling. Ren et al. 2017 and Wang et al. 2025 merged as contrary (awaiting re-review). Meredith 2023 is a single untested run (entailment weakened). The perception leads Marvin and Brinkman 1999, Orosz 2026 and Tillmann and Bigand 2004 are paywalled and were not read. Round 4 (review-round4-C18): Ren et al. finding corrected (MIREX F1 0.15-0.82, not 0.15-0.48; folk tune families 0.26-0.61); Wang et al. over-generation restricted to SIATEC (CSA 27.3 vs 8.2); both reviewed as valid contraries; Savage and Atkinson countable per the round-4 review entry (R2 counted 4 / direct 2).",
@@ -818,14 +826,18 @@
       "source": "review-round3-C18.json",
       "verdict": "accurate; collapse accepted",
       "date": "2026-12-03"
-     }
+     },
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "ismir:2013-210",
      "title": "Empirical Analysis of Track Selection and Ordering in Electronic Dance Music Using Audio Feature Extraction",
      "locator": "Sec 5.1-5.2, Table 4",
      "finding": "Key showed no significant ordering effect, and ranking by decreasing similarity was not optimal.",
-     "bearing": "Key-flow and similarity-ranking constraints should not be assumed."
+     "bearing": "Key-flow and similarity-ranking constraints should not be assumed.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1007/s13735-019-00169-8",
@@ -1213,7 +1225,9 @@
      "locator": "Table 1",
      "finding": "A baseline detector (BMM-Det) beat SSIMuse on one real-case set (24/29 vs 23/29) and MERT tied on the other (9/18).",
      "bearing": "Screening sensitivity is method-dependent; report the detector and its measured error.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2407.14364",
@@ -1617,7 +1631,8 @@
   "2026-12-12 register clean-up (lit-register-fixes.tsv): reasons[C18-R1].contrary[0] zenodo:1415721 authors: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 year: was '(missing)'; reasons[C18-R1].contrary[0] zenodo:1415721 title: was 'Towards Quantifying the \"Album Effect\" in Artist Identification (Kim, Williamson, Pilli, ISMIR 2006)'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): doi:10.48550/arxiv.1810.01520 openalex: was ''; doi:10.5281/zenodo.1416970 openalex: was ''; doi:10.5281/zenodo.1417105 openalex: was ''; doi:10.5281/zenodo.3527852 openalex: was ''; ismir:2015-janssen openalex: was ''; zenodo:1415721 authors: was 'Kim; Williamson; Pilli'; doi:10.1007/978-3-031-34732-0_24 source_url: was None; doi:10.1080/09298215.2024.2423610 source_url: was None; arxiv:2509.13658 source_url: was None",
   "2026-12-12 ruling 189 (referee-2.md, Part 1): revised_claim was: 'it validates the palette and harmonic signature only for form without checking them against the tracks, offers no user-chosen order profile and applies no similarity-based duplication screen across tracks'",
-  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[4] doi:10.5429/2079-3871(2016)v6i2.6en version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)"
+  "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[4] doi:10.5429/2079-3871(2016)v6i2.6en version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)",
+  "2026-12-23, group R100 (RP-388): review_status set for 7 contrary entries that had none (7 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "revised_claim_before_redteam": "A shared album plan can encode and check explicit cross-track constraints (sound palette, whose consistency evidence is from audio and partly production imprint; transformed motif reuse, order/position profiles chosen by the user, similarity-based duplication thresholds); the literature shows these are measurable properties of real collections, not that satisfying them yields perceived album coherence, and no single arc template is established, so arcs are user-set constraints. Listening-test results reported in the cited works concern those works' own systems and listeners; they do not show perceived quality for MidiGenesis output.",
  "counterargument_before_redteam": "Album coherence may come mostly from shared production and performer identity (audio-level palette) that MIDI plans cannot capture, and order effects in real albums are small; measured cross-track constraint satisfaction therefore does not establish coherence as perceived.",

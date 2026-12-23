@@ -195,7 +195,9 @@
      "title": "Automatic melody harmonization with triad chords: A comparative study",
      "locator": "Sec 5.2, Table 1",
      "finding": "Methods with the highest chord-tone fit and consonance (template matching, HMM) scored high in PCS and low in MCTD, which the authors read as harmonization that may be too conservative; deep models were closer to human values with more non-chord tones.",
-     "bearing": "Chord-fit measures need style-relative targets; maximizing them is not an improvement."
+     "bearing": "Chord-fit measures need style-relative targets; maximizing them is not an improvement.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: overstated; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "doi:10.1609/aaai.v32i1.11312",
@@ -204,7 +206,9 @@
      "finding": "Models sharing inter-track latents gave inter-track tonal distance below the training data, which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.",
      "bearing": "Chord-relation measures need human-referenced target ranges, not maximisation.",
      "revision": 2,
-     "version": "read as arXiv 1709.06298v2"
+     "version": "read as arXiv 1709.06298v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: overstated; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "arxiv:1907.05208",
@@ -219,7 +223,9 @@
      "cache_sha256": "bf02ec37388c9f5b95e7a9f97f867c96ed1d44dc30a62e80794ded8085c8f373",
      "source_url": "https://arxiv.org/pdf/1907.05208",
      "provenance_note": "source_url and cache_sha256 added 2026-12-03 per review-round4-C15 totals.provenance; sha256 recomputed on docs/pdf/arxiv-1907.05208.pdf (matches the Genchel link record)",
-     "access": "full_text"
+     "access": "full_text",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.30535/mto.28.2.6",
@@ -370,7 +376,9 @@
      "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
      "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
      "openalex": "W4405095107",
-     "version": "read as arXiv v3; version of record AIES 2026"
+     "version": "read as arXiv v3; version of record AIES 2026",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "arxiv:1612.04742",
@@ -392,7 +400,9 @@
      "music_domain": true,
      "review": "review-round16-cc (partial, indirect)",
      "revision": 5,
-     "redteam_note": "RP-180 cc-02"
+     "redteam_note": "RP-180 cc-02",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "Revision 2: MuseGAN removed as a support link (no explicit chord context; tiny untested shuffle effect) and recorded as contrary; Dai finding corrected (0.84-0.94; melody result untested); CMT and Genchel et al. added after full-text reading. Round 3 (review-round3-C15): MPB Corpus and Classical NCT counted; MPB, NCT and Dai labelled direct under the C15 definition (measured on symbolic music); Reed accepted as contrary with the plain-triad wording; counts 5 counted / 5 direct (5 / 2 under a stricter generation-tested definition). Red team RP-152 (2026-12-03): verdict stands; DeepChoir, Ji et al. and Lehmkuhl et al. merged as contrary (awaiting re-review); revised_text adds label validity and target bands. Round 4 (review-round4-C15): Lehmkuhl restated (distributional metrics tracked rankings; Sec 3), Ji locator fixed and cited as assertion, DeepChoir caveat (slight, untested, one study) added to revised_text, must_answer band compared with Choi and NCT only, Genchel contrary provenance added; counts unchanged 5 counted / 5 direct. Round 5 (review-round5-C15): must_answer band comparison corrected (no human reference uses the same measure; harmony.chord_tone_ratio counts on-beat notes of all pitched parts); every redteam_response item coded; Genchel contrary access added. Counts 5 / 5.",
@@ -627,7 +637,9 @@
      "title": "SIARCT-CFP: Improving Precision and the Discovery of Inexact Musical Patterns in Point-Set Representations",
      "locator": "Sec 4",
      "finding": "Trying to match all variation techniques with one algorithm likely produces false positives.",
-     "bearing": "Measures of transformed-motif continuity are imperfect; detection error must be reported."
+     "bearing": "Measures of transformed-motif continuity are imperfect; detection error must be reported.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1109/tmm.2022.3161851",
@@ -635,7 +647,9 @@
      "locator": "Sec VIII-C",
      "finding": "The model repeats the theme but varies it randomly and does not develop it through the piece.",
      "bearing": "Recurrence metrics can be met without thematic development; they measure recurrence only.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "revision": 3,
@@ -1050,7 +1064,9 @@
      "locator": "Table 2",
      "finding": "With structure-related events, long-term SI15 was 0.10-0.12 vs 0.11-0.14 without; explicit structure tokens did not raise long-range repetition.",
      "bearing": "Supplying structure as input does not guarantee realised structure; MidiGenesis must measure it.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "revision": 3,
@@ -1460,7 +1476,9 @@
      "revision": 5,
      "redteam_note": "RP-180 daw-07",
      "cache_file": "out/rp180/verify/deruty2022.pdf",
-     "cache_sha256": "391e8a36b7d553e0f09b0f1015c9122423b23dafead22042fec195a866c7ff75"
+     "cache_sha256": "391e8a36b7d553e0f09b0f1015c9122423b23dafead22042fec195a866c7ff75",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Revision 2: Gray & Bunescu (single qualitative sentence, unrefereed) and MeloForm AVGPITCH/SPAN accuracy (not per-part range or collision) removed. Reason narrowed to enforceability plus score-measurable separation/crossing with perceptual rationale; no study shows range bounds reduce collisions in generated music. Huron 2001 remains unread (paywalled). Round 3 (review-round3-C15): Bogaard et al. 2025 partial (exploratory register-position effect; separation and crossing not manipulated); no_direct_search added for the collision gap. Counts 3 counted / 1 direct, unchanged. Red team RP-152 (2026-12-03): verdict narrow; Disbergen et al. 2018 and Jhang et al. 2025 merged as contrary; Fischer finding leads with timbre; DeepBach relabelled direct (awaiting re-review). Round 4 (review-round4-C15): \"and attention\" dropped (no read source); Disbergen restated (timbre main effect driven by the smallest distance, none within attention conditions; Exp. 1 null uninformative by design); Jhang extreme-contrast limitation; DeepBach direct accepted (enforcement by construction, not measured); Huron 1989 sought, no OA. Counts 3 counted / 2 direct. Round 5 (review-round5-C15): every redteam_response item coded; DeepBach directness_note stale phrase removed; counts 3 / 2.",
@@ -1663,7 +1681,8 @@
   "2026-12-12 directness vocabulary: reasons[C15-R1] contrary doi:10.30535/mto.28.2.6 directness was: 'indirect (analytic, example-based)'",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[3] doi:10.30535/mto.28.2.6 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[0].contrary[7] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[1] arxiv:2208.14345 venue: was 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read'; now 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'; reasons[2].links[2] arxiv:2208.14345 venue: was 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read'; now 'Proc. 23rd ISMIR Conference 2022 (per arXiv citation line); arXiv:2208.14345 read; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 13): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 13): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 9 contrary entries that had none (9 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": {
   "rp": "RP-152",

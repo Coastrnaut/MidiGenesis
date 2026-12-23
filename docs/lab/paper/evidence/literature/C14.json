@@ -239,7 +239,9 @@
      "locator": "Sec 4.2",
      "finding": "If objectives have a joint minimizer the Pareto front is a single point and MOO adds nothing.",
      "bearing": "Conflict must be checked per objective pair; many MidiGenesis metrics may not conflict.",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2407.01502",
@@ -248,7 +250,9 @@
      "finding": "Simple baselines dominated costly state-of-the-art agents on accuracy and cost, and the plotted frontier is a convex hull.",
      "bearing": "Objectives that look competing often fail to conflict in practice; conflict must be checked on real candidates.",
      "revision": 2,
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2410.06084",
@@ -257,7 +261,9 @@
      "finding": "The proposed models improved on CFG in both quality and diversity at some settings.",
      "bearing": "Observed conflict depends on the generator; conflict must be measured on the candidates actually ranked.",
      "revision": 3,
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/085713-3757",
@@ -654,7 +660,9 @@
      "finding": "Lists scalarizations designed to overcome the weighted sum's non-convex limitation, including the epsilon-constraint, reference point and Chebyshev methods.",
      "bearing": "A single score need not be a weighted sum; some scalarizations can reach non-convex Pareto points, so the comparison holds only against weighted sums.",
      "revision": 2,
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1016/j.cor.2022.105857",
@@ -668,7 +676,9 @@
      "arxiv": "2106.03275",
      "cache_file": "arxiv-2106.03275.pdf",
      "cache_sha256": "cc8ed134bd15ffb482e74f1aa987c0439072c5d8559c24f044784987bcb6b311",
-     "version": "read as arXiv 2106.03275v1"
+     "version": "read as arXiv 2106.03275v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/068431-0988",
@@ -702,7 +712,9 @@
      "music_domain": false,
      "round3_review": "review-round3-C14.json: identity ok, finding accurate, bearing ok (sweep, not one fixed weighting)",
      "directness_music_rule": "indirect",
-     "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule"
+     "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "url:proceedings.mlr.press/v119/zhang20i.html",
@@ -736,7 +748,9 @@
      "music_domain": false,
      "round3_review": "review-round3-C14.json: identity ok, finding accurate, bearing partly",
      "directness_music_rule": "indirect",
-     "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule"
+     "directness_music_rule_note": "round 4 (review-round4-C14.json): direct under the music rule only if music_domain and directness == \"direct\" under the C14 rule",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/068431-0884",
@@ -1150,7 +1164,9 @@
      "locator": "Sec 1 (p. 3)",
      "finding": "Some diversity characterizations make finding the best solutions harder.",
      "bearing": "Near-duplicate suppression depends on a valid musical similarity measure.",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2606.09780",
@@ -1164,7 +1180,9 @@
      "music_domain_note": "sound synthesis (generated audio timbres), not music composition",
      "cache_file": "arxiv-2606.09780.pdf",
      "cache_sha256": "146c5e0eaf760531b74debdb151170a62a913c6a5b6aa2e4b839d98b7a4f1f8f",
-     "version": "read as arXiv 2606.09780v1"
+     "version": "read as arXiv 2606.09780v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2406.10429",
@@ -1741,7 +1759,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2606.09780 version: was None; doi:10.1016/j.cor.2022.105857 title: was 'What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization (Allmendinger, Jaszkiewicz, Liefooghe, Tammer; Computers & Operations Research 145:105857, 2022)'; doi:10.1016/j.cor.2022.105857 version: was None; doi:10.5281/zenodo.849964 openalex: was ''; doi:10.5281/zenodo.849964 openalex: was ''; arxiv:2405.01480 authors: was 'Junaid Akhter; Paul David Faehrmann; Konstantin Sonntag; Sebastian Peitz; Daniel Schwietert'; doi:10.1177/2050312118822912 authors: was 'Marianne Riksheim Stavseth; Thomas Clausen; Jo Roislien'; arxiv:2405.01480 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:1504.04909 source_url: was None; doi:10.1007/s11081-023-09839-3 source_url: was None",
   "2026-12-12 reasons[C14-R1] note was: 'Counted 2, direct 1, unchanged.'",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[3].links[2] arxiv:1403.5607 venue: was 'arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here)'; now 'arXiv preprint 1403.5607 v1 (identity from arXiv API; later conference version not resolved here); a conference version is in the UAI 2014 proceedings (auai.org PDF, via OpenAlex; not read)'",
-  "2026-12-22 RP-385: reasons[id=C14-R1] entry 'paper X7 (repository experiment, not literature)' moved from contrary to internal_evidence as midigenesis:x7, text unchanged (convention: rules/RP-723-rules.md, register conventions section 7). Literature counts drop by one work and one contrary entry; no counted link changes."
+  "2026-12-22 RP-385: reasons[id=C14-R1] entry 'paper X7 (repository experiment, not literature)' moved from contrary to internal_evidence as midigenesis:x7, text unchanged (convention: rules/RP-723-rules.md, register conventions section 7). Literature counts drop by one work and one contrary entry; no counted link changes.",
+  "2026-12-23, group R100 (RP-388): review_status set for 9 contrary entries that had none (9 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": {
   "source": "lit/redteam-C14.json (RP-151)",

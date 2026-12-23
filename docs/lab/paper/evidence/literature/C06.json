@@ -124,14 +124,18 @@
      "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
      "locator": "Sec 5, Table 8",
      "finding": "Stating the coverage requirement in the initial prompt beat Self-Refine's post-correction results, and applying self-correction to that stronger output decreased performance.",
-     "bearing": "Omission repair may be an artefact of underspecified first prompts."
+     "bearing": "Omission repair may be an artefact of underspecified first prompts.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.findings-acl.826",
      "title": "LLMs cannot find reasoning errors, but can correct them given the error location",
      "locator": "Sec 3, Table 4",
      "finding": "State-of-the-art LLMs struggled to locate logical mistakes even in objective cases.",
-     "bearing": "Intrinsic feedback may fail to reveal the omissions."
+     "bearing": "Intrinsic feedback may fail to reveal the omissions.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2402.08115",
@@ -140,7 +144,9 @@
      "finding": "With a sound verifier, binary, first-error and all-error feedback differed little or favoured binary in Game of 24 (36/38/-), Graph Coloring (38/37/34) and Mystery Blocksworld (10/8/6), and re-asking the same prompt until the verifier accepted matched or beat them (k=25: 42, 44 and 14). In Blocksworld detailed feedback beat binary (first-error 87%, all-errors 83% vs binary 60%) and resampling (68% at k=15, 72% at k=25). Table 1, 100 instances per domain (four domains).",
      "bearing": "Reframes R1 in three of four domains: gains there came from external verification plus resampling rather than from feedback content; in Blocksworld located (first-error) feedback added 27 points over binary and 15 over resampling. ICLR 2025 (published version; Table 1 identical to arXiv v2); GPT-4 on planning/reasoning puzzles.",
      "revision": 2,
-     "lead_fix": "finding corrected per review-round4-C06.json argument_notes C06-R1 (Blocksworld: detailed beat binary and resampling; 'most of the gain' holds in two of three domains); Table 1 re-read 2026-12-03; round 5 (review-round5-C06.json W1-W2): Table 1 has four domains, Mystery Blocksworld added (binary 10%, first-error 8%, all-errors 6%, sampling 9%/14%); 'two of three' corrected to 'three of four'; Table 1 re-read 2026-12-03 (pdftotext -raw)"
+     "lead_fix": "finding corrected per review-round4-C06.json argument_notes C06-R1 (Blocksworld: detailed beat binary and resampling; 'most of the gain' holds in two of three domains); Table 1 re-read 2026-12-03; round 5 (review-round5-C06.json W1-W2): Table 1 has four domains, Mystery Blocksworld added (binary 10%, first-error 8%, all-errors 6%, sampling 9%/14%); 'two of three' corrected to 'three of four'; Table 1 re-read 2026-12-03 (pdftotext -raw)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2310.08118",
@@ -848,7 +854,9 @@
      "title": "Self-Refine: Iterative Refinement with Self-Feedback",
      "locator": "Sec 4 (multi-aspect feedback)",
      "finding": "In multi-aspect tasks quality could improve in one aspect while declining in another across iterations.",
-     "bearing": "Even targeted revision can trade one constraint for another; preservation needs checks, not just locality."
+     "bearing": "Even targeted revision can trade one constraint for another; preservation needs checks, not just locality.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2607.08981",
@@ -1483,7 +1491,9 @@
      "bearing": "Optimal limit is task-dependent.",
      "cache_file": "arxiv-2305.14325.pdf",
      "cache_sha256": "b302ff15202dc3cda03f40ea1ac92b29e1519978540b345af92991f6d3e619b4",
-     "version": "read as arXiv 2305.14325v1"
+     "version": "read as arXiv 2305.14325v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2306.09896",
@@ -1491,7 +1501,9 @@
      "locator": "Sec 4.1, Fig. 3-4",
      "finding": "At a fixed sample budget, spending on diverse initial samples often matched or beat spending on repair candidates; self-repair was often no better than resampling.",
      "bearing": "Bounded revision is not automatically the efficient use of a budget; resampling can match it.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2303.11366",
@@ -1506,7 +1518,9 @@
      "cache_sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
      "version": "read as arXiv 2303.11366v4",
      "openalex": "W7133222210",
-     "venue": "arXiv preprint; published version doi:10.52202/075280-0377 (Crossref; not read)"
+     "venue": "arXiv preprint; published version doi:10.52202/075280-0377 (Crossref; not read)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2408.03314",
@@ -2076,7 +2090,9 @@
      "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
      "locator": "Sec 3.2 and Table 4",
      "finding": "Many studies with checks used unrealistic oracle information.",
-     "bearing": "Benefit depends on having a realistic, independent checker."
+     "bearing": "Benefit depends on having a realistic, independent checker.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2304.05128",
@@ -2084,7 +2100,9 @@
      "locator": "Sec 5.2.2, Table 3",
      "finding": "Without execution, self-debugging still gained in most settings (e.g. GPT-4 MBPP +3.6, Codex TransCoder +3.0); GPT-3.5 on TransCoder was unchanged (89.1) and Codex MBPP Simple fell below baseline (57.6 vs 61.4); the authors conclude code execution plays an important role, though models can sometimes still improve with self-generated feedback.",
      "bearing": "Intrinsic self-review does not always miss regressions; the benefit of independent checks is a matter of degree.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: overstated; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "doi:10.1145/3654777.3676450",
@@ -2648,7 +2666,8 @@
   "2026-12-22 RP-648 follow-up (review-round22-missed.json; research-review-audit/rp-missed-works-2.md; lead ruling): reasons[C06-R2].revised_text changed (broader basis than one model on one benchmark; numbers read again in doi:10.18653/v1/2025.acl-long.203 (Tables 1, 2, 6 and 8)): '(how often depends on the prompt: 149 against 11 correct answers lost by one model on one benchmark)' -> '(how often depends on the model and the prompt: asked again, 11 models lost 0.1% to 24.3% of their correct answers on six benchmarks, and for one 8B model a prompt that voiced doubt raised the average loss on three of them from 9.1% to 32.2% but also repaired more wrong answers)'",
   "2026-12-22 RP-648 follow-up (review-round22-missed.json; research-review-audit/rp-missed-works-2.md; lead ruling): reasons[C06-R4].revised_text changed (tests written by a model from the checked code are not independent; numbers read again in arxiv:2610.11835 (Table 3)): '(an in-loop judge sharing the author's model was reward-hacked). Deterministic' -> '(an in-loop judge sharing the author's model was reward-hacked); tests that a model writes from the code under check are not independent of it (in one preprint with one model and injected faults in three Python projects, 8-17% of such tests asserted the fault and 2-5% revealed it). Deterministic'",
   "2026-12-22 R26 literature leftovers (research-review-audit/literature-leftovers-1222.md): revised_claim was: '...nothing is shown about musical quality: it is untested in-domain, and in one adjacent text study...'; now: '...nothing is shown about musical quality: a loop with a sound check is untested in-domain, one small preprint without such a check found that listeners preferred melodies revised with feedback on themes (72% of 180 choices, 3 songs), and in one adjacent text study...'",
-  "2026-12-22 R26 literature leftovers (research-review-audit/literature-leftovers-1222.md): gaps was: '...musical quality untested in-domain (adjacent:...'; now: '...musical quality of a loop with a sound check untested in-domain (one preprint without one, Feng and Liu 2026, Mnemotif, arXiv:2612.09442, favours feedback on 3 songs; adjacent:...'"
+  "2026-12-22 R26 literature leftovers (research-review-audit/literature-leftovers-1222.md): gaps was: '...musical quality untested in-domain (adjacent:...'; now: '...musical quality of a loop with a sound check untested in-domain (one preprint without one, Feng and Liu 2026, Mnemotif, arXiv:2612.09442, favours feedback on 3 songs; adjacent:...'",
+  "2026-12-23, group R100 (RP-388): review_status set for 9 contrary entries that had none (9 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "aesthetic_clause_evidence": [
   {

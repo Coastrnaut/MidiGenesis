@@ -151,7 +151,9 @@
      "cache_sha256": "4f802c5aa5f5d6f367d0fc14a6314cf26972065bfaf4bfd3d45867b1606da47e",
      "revision": 3,
      "change": "RP-146 reconciliation: moved from links to contrary and its three contrary entries (SQLite rollback journal; Git and Mercurial; 60 vulnerabilities) consolidated into this one entry, per redteam-C09.json audit.cherry_picking[0]",
-     "bearing": "Counted once, as contrary (red team RP-146): measured crash vulnerabilities in databases and versioned stores. It supports only the condition of the narrowed reason (recovery depends on the protocol and file system behaving as assumed), not a guarantee."
+     "bearing": "Counted once, as contrary (red team RP-146): measured crash vulnerabilities in databases and versioned stores. It supports only the condition of the narrowed reason (recovery depends on the protocol and file system behaving as assumed), not a guarantee.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai",
@@ -167,7 +169,9 @@
      "lead_fix": "bearing corrected: NTFS was tested (SQL-C on Windows 7) and the WAL error is not a power-fault result, per review-round2-C07-C08-C09-C20.json",
      "authors": "Mai Zheng; Joseph Tucek; Dachuan Huang; Feng Qin; Mark Lillibridge; Elizabeth S. Yang; Bill W. Zhao; Shashank Singh",
      "year": 2014,
-     "version": "published (USENIX proceedings)"
+     "version": "published (USENIX proceedings)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:1810.02904",
@@ -573,7 +577,9 @@
      "finding": "Dependency bookkeeping for compensation (Davies/Bjork spheres of control) grows rapidly, which several designers judged impractical (Wood).",
      "bearing": "Concerns tracking dependencies between transactions, not keeping old versions; storage cost of version retention is a separate, unaddressed issue.",
      "revision": 2,
-     "change": "finding/bearing corrected per review (conflation of dependency chains with version retention)"
+     "change": "finding/bearing corrected per review (conflation of dependency chains with version retention)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai",
@@ -582,7 +588,9 @@
      "finding": "Git showed many ordering dependencies and an atomicity-across-system-calls vulnerability, and Mercurial many ordering vulnerabilities; basic commands such as git-log and git-commit failed after simulated crashes.",
      "bearing": "Versioned stores are not automatically crash-safe; a versioned song workspace needs its own crash-consistency testing. Listed here for disclosure only: same study as the C09-R1 contrary entry, counted once (under C09-R1), not counted again for C09-R2.",
      "revision": 2,
-     "change": "added from review missed_contrary"
+     "change": "added from review missed_contrary",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "directness": "indirect",
@@ -934,7 +942,9 @@
      "finding": "Branch-and-pull-request workflows let coarse-grained changes be discussed before merging, but non-text formats are binary blobs that cannot be meaningfully merged.",
      "bearing": "Branches can isolate alternatives, but reconciling them is hard for non-text musical data; isolation is implied rather than evidenced in this essay.",
      "revision": 2,
-     "change": "moved from links to contrary per review (weak support; better used as a caveat)"
+     "change": "moved from links to contrary per review (weak support; better used as a caveat)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3546944",
@@ -1312,7 +1322,9 @@
      "title": "Packaging research artefacts with RO-Crate",
      "locator": "Sec 5.3 'Packaging Workflows' (PDF p.26)",
      "finding": "Containers capture little metadata and public images can be deleted after six months.",
-     "bearing": "Archives must be self-contained and documented, not references to external registries."
+     "bearing": "Archives must be self-contained and documented, not references to external registries.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: inaccurate; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "url:hal.science/hal-01161037",
@@ -1327,7 +1339,9 @@
      "change": "evidence round 2 (RP-062..RP-073, RP-086..RP-089 worker ev2-d, 2026-12-03): new link, needs independent re-review",
      "authors": "Mariella Guercio; Jérôme Barthélemy; Alain Bonardi",
      "year": 2007,
-     "version": "HAL deposit"
+     "version": "HAL deposit",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1017/s1355771806001543",
@@ -1807,6 +1821,7 @@
   "2026-12-12 ruling 189 (referee-2.md, Part 1): revised_claim was: 'no hardware power cut, second-machine transfer or paper experiment has tested recovery, restoration, branching or transfer'",
   "2026-12-12 RP-589 gaps: current counted/direct counts appended; older dated counts kept",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[1] url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai version: was null; now 'published (USENIX proceedings)' (work key); reasons[3].contrary[1] url:hal.science/hal-01161037 version: was null; now 'HAL deposit' (cache file name)",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 28): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 28): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 7 contrary entries that had none (7 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ]
 }

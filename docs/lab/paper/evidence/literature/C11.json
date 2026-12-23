@@ -252,14 +252,18 @@
      "bearing": "A single fixed common prompt can itself confound provider comparison; report spreads.",
      "cache_file": "arxiv-2310.11324.pdf",
      "cache_sha256": "997d46a1fdb83e3d09d0146f70e891bb1d8e8c49153404054bab61735db52aae",
-     "version": "read as arXiv 2310.11324v2"
+     "version": "read as arXiv 2310.11324v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
      "title": "Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance.",
      "locator": "Table 1",
      "finding": "The same schema constraint degraded some models much more than others.",
-     "bearing": "A shared format contract affects providers unequally."
+     "bearing": "A shared format contract affects providers unequally.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1162/tacl_a_00681",
@@ -270,7 +274,9 @@
      "revision": 2,
      "cache_file": "arxiv-2401.00595.pdf",
      "cache_sha256": "11784ad6f746c195833353d9cb4793000745aad8c298d6a06556df0a9965001e",
-     "version": "read as arXiv 2401.00595v3"
+     "version": "read as arXiv 2401.00595v3",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-naacl.282",
@@ -279,7 +285,9 @@
      "finding": "The standard lets each model be scored with the task formulation that suits it (cloze for small models, multiple-choice for larger ones).",
      "bearing": "A common contract must allow model-appropriate formats or it becomes a treatment that favours some models.",
      "revision": 3,
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
@@ -337,7 +345,9 @@
      "revision": 4,
      "redteam_note": "RP-179 agents-05",
      "music_domain": false,
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Narrowed to acknowledge that the contract itself is a treatment. Evidence round 2: OLMES added (published setup differences change rankings).",
@@ -575,7 +585,9 @@
      "finding": "Output-distribution differences between providers correlated only moderately with task-accuracy differences.",
      "bearing": "Per-provider checks should test the capability the task needs, not general sameness of the served model.",
      "revision": 3,
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-main.637",
@@ -613,7 +625,9 @@
       "date": "2026-12-03",
       "by": "RP-079"
      },
-     "change": "RP-079: verified; openalex filled; Table 2 figures match (open-weight overall 3.7-14.6; GPT-4 family and Gemini-1.5-Pro 31.7-45.3); round 3: bearing reworded as a qualifier (the paper does not test declared capability flags)"
+     "change": "RP-079: verified; openalex filled; Table 2 figures match (open-weight overall 3.7-14.6; GPT-4 family and Gemini-1.5-Pro 31.7-45.3); round 3: bearing reworded as a qualifier (the paper does not test declared capability flags)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2504.04715",
@@ -652,7 +666,9 @@
       "by": "RP-078"
      },
      "change": "RP-078: verified; openalex filled; Figure 3 figure corrected (agreement below 5% across provider APIs); redteam RP-148 and review rounds 3-4: moved from C11-R1 to C11-R2; bearing reworded (not verifiable from text outputs); round 5: target_reason C11-R2; locator Sec 4.1.5, Fig. 3; also_bears_on removed (former target C11-R1 kept in target_reason_original)",
-     "target_reason_original": "C11-R1"
+     "target_reason_original": "C11-R1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
@@ -753,7 +769,9 @@
      "review": "review-round16-rse (partial, indirect)",
      "redteam_note": "RP-180 rse-07",
      "cache_file": "out/rp180/verify/arxiv-2510.25506.pdf",
-     "cache_sha256": "a3dcd99af97693ae749c20ed8fd65f3e0551f98584a5b383643d16837f748745"
+     "cache_sha256": "a3dcd99af97693ae749c20ed8fd65f3e0551f98584a5b383643d16837f748745",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "No study directly evaluates request-time capability gating; reason narrowed to the variability that motivates it. Evidence round 2: Gao et al. (ICLR 2025) added; provider endpoints under one model name serve different models.",
@@ -976,14 +994,18 @@
      "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
      "locator": "Appendix G",
      "finding": "Provider-reported token counts were inflated relative to visible output, making apples-to-apples compute comparisons intractable.",
-     "bearing": "Provider-reported usage may misstate cost; records need independent measures."
+     "bearing": "Provider-reported usage may misstate cost; records need independent measures.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2211.09110",
      "title": "Holistic Evaluation of Language Models",
      "locator": "Sec 4.9.2",
      "finding": "Per-request runtime differs with providers' hardware, software and contention, so HELM reports denoised and idealized runtimes.",
-     "bearing": "Raw latency records conflate serving infrastructure with the model."
+     "bearing": "Raw latency records conflate serving infrastructure with the model.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/075280-1608",
@@ -994,7 +1016,9 @@
      "revision": 2,
      "cache_file": "arxiv-2305.15425.pdf",
      "cache_sha256": "2a867076a1020580c1072f649f569b1308c6fe0b94f311da105329f49dfd2128",
-     "version": "read as arXiv 2305.15425"
+     "version": "read as arXiv 2305.15425",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/2026.findings-emnlp.363",
@@ -1031,7 +1055,9 @@
      },
      "target_reason_original": "C11-R2",
      "bearing": "Qualifier: provider-reported hidden reasoning-token counts are not inspectable by the client, so cost records must state that their counts come from the provider; this is not evidence that real providers misreport.",
-     "change": "RP-079: reassigned from C11-R2 supporting to C11-R3 contrary (bears on cost records, not capability checks); DOI confirmed as recorded via Crossref; round 3: finding reworded as argued, not shown (94.7% on simulated inflation with a trusted auditor)"
+     "change": "RP-079: reassigned from C11-R2 supporting to C11-R3 contrary (bears on cost records, not capability checks); DOI confirmed as recorded via Crossref; round 3: finding reworded as argued, not shown (94.7% on simulated inflation with a trusted auditor)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2511.05502",
@@ -1342,7 +1368,9 @@
       "date": "2026-12-03",
       "by": "RP-081"
      },
-     "change": "round 7: record hygiene per review-round7-C11.json issue 7 (also bears on C11-R1; cache fields, source_url, locator)"
+     "change": "round 7: record hygiene per review-round7-C11.json issue 7 (also bears on C11-R1; cache fields, source_url, locator)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/085713-4082",
@@ -1350,7 +1378,9 @@
      "locator": "Sec 4 FC2",
      "finding": "Similar surface failures can stem from different root causes.",
      "bearing": "Category labels may misattribute causes.",
-     "change": "red team RP-148: also supportive (MAST non-model categories annotated with kappa 0.88), noted in redteam_response"
+     "change": "red team RP-148: also supportive (MAST non-model categories annotated with kappa 0.88), noted in redteam_response",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.21203/rs.3.rs-9776212/v1",
@@ -1682,7 +1712,8 @@
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; Angermeir et al. numbers checked against the arXiv v3 text, bibliography against Crossref 10.1145/3744916.3773207; all correct): reasons[id=C11-R2].contrary[work_key=arxiv:2510.25506].limitations was: 'No copy in the private archive (MG-doc), so the finding and locator are unchecked there.'; now: 'No copy in the private archive (MG-doc); finding and locator checked against the arXiv v3 text and Crossref (ICSE 2026, pp. 1147-1159) on 2026-12-09 (REV-17 remaining checks).'",
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2310.11324 version: was None; doi:10.1162/tacl_a_00681 title: was 'State of What Art? A Call for Multi-Prompt LLM Evaluation (Mizrahi et al., TACL 12:933-949, 2024)'; doi:10.52202/075280-1608 title: was 'Language Model Tokenizers Introduce Unfairness Between Languages (Petrov et al., NeurIPS 36, 2023)'; arxiv:2211.09110 source_url: was None; arxiv:2405.14782 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2501.10868 source_url: was None; arxiv:2604.02460 source_url: was None; arxiv:2305.05176 source_url: was None; arxiv:2407.01502 source_url: was None; arxiv:2404.14618 source_url: was None; doi:10.18653/v1/2024.emnlp-industry.91 source_url: was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[2] doi:10.1162/tacl_a_00681 version: was null; now 'read as arXiv 2401.00595v3' (locator field: arXiv v3 read); reasons[0].contrary[5] openalex:w7242029918 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[2].contrary[2] doi:10.52202/075280-1608 version: was null; now 'read as arXiv 2305.15425' (cache file name)",
-  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[2] arxiv:2404.14618 venue: was 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read'; now 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read; listed in the ICLR 2024 proceedings (proceedings.iclr.cc)'"
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[2] arxiv:2404.14618 venue: was 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read'; now 'ICLR 2024 (per arXiv comment); arXiv v1 (22 Apr 2024) read; listed in the ICLR 2024 proceedings (proceedings.iclr.cc)'",
+  "2026-12-23, group R100 (RP-388): review_status set for 15 contrary entries that had none (15 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": [
   {

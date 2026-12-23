@@ -200,7 +200,9 @@
      "locator": "Sec 1 (PDF p.1)",
      "finding": "Cites Ebcioglu's rule-based chorale system as requiring considerable effort to build its rule base and producing harmonizations that 'do not sound like Bach'.",
      "bearing": "Encoding constraints does not by itself produce idiomatic style.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1613/jair.3908",
@@ -211,7 +213,9 @@
      "access": "full_text",
      "revision": 2,
      "change": "added missed contrary named by review",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1080/09298215.2021.1873392",
@@ -244,7 +248,9 @@
      "merged_from": "scout-contra",
      "verification": "RP-046 worker 2026-12-03: identity ok (Crossref: JNMR 50, 37-51, 2021, Yeh et al.; OpenAlex W3124507227); cached PDF docs/pdf/ax-2001.02360.pdf sha256 recomputed, equal; locator read: Sec 5.1.2 (202 participants; deep methods generally win Harmonicity and Overall; GA best automatic method on Interestingness, not significantly below human-composed there), Sec 5.2 and Table 1 (GA rated below template matching and HMM on Overall). Nuance: Sec 5.3 says the setting cannot decouple architecture from the music knowledge built into each model. Reviewed in review-round3-C03.json.",
      "review_fix": "2026-12-03 re-review fix (review-round3-C03.json): mechanism corrected; GA fitness is probabilistic from training data, not music-theory rules (Sec 2.3, Eqs. 3-7); bearing moved to the claim-level quality counterargument.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1007/s00521-018-3868-4",
@@ -272,7 +278,9 @@
      "revision": 3,
      "merged_from": "redteam-RP-140",
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Neural Computing and Applications 32:995-1005, online 2018-11-20, Hadjeres and Nielsen) (OpenAlex not used: daily budget); docs/pdf/arxiv-1709.06404.pdf sha256 recomputed, equal; Sec 4 read: 10000 sequences all fulfil requirement (5) confirmed. Reviewed in review-round4-C03.json.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.48550/arxiv.2402.14285",
@@ -302,7 +310,9 @@
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2402.14285, 2024, Huang, Ghatare, Liu et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2402.14285.pdf sha256 recomputed, equal; Sec 6.3 read: rule guidance sacrifices OA a bit; density-compliant output may have random pitch; confirmed. Reviewed in review-round4-C03.json, review-round5-C03.json.",
      "published_version": "ICML 2024, PMLR 235 (venue per the paper; arXiv/DataCite DOI kept as work_key)",
      "round4_fix": "2026-12-03 per review-round4-C03.json: lowest rule loss for 2 of 3 rules; 'random pitch' is a hypothetical, measured version in the appendix.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.48550/arxiv.1606.05572",
@@ -331,7 +341,9 @@
      "merged_from": "redteam-RP-140",
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 1606.05572, 2016, Yu, Varshney, Garnett et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-1606.05572.pdf sha256 recomputed, equal; Abstract and Fig. 2 read: recovers known rules (e.g. parallel octaves uncommon); qualitative only. Reviewed in review-round4-C03.json, review-round5-C03.json.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: locator corrected to PDF pp.3-4.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1609/aies.v9i3.43269",
@@ -348,7 +360,9 @@
      "cache_file": "out/rp179/verify/ethics/mehta-missing.pdf",
      "cache_sha256": "1be52d4846d0c19b7299ec616a8fd19b1285cbb824a9450339f5d5f2ad59f9ba",
      "openalex": "W4405095107",
-     "version": "read as arXiv v3; version of record AIES 2026"
+     "version": "read as arXiv v3; version of record AIES 2026",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read); the archived copy gives 93% of researchers in its abstract, the abstract at the publisher 88%"
     },
     {
      "work_key": "doi:10.5334/tismir.13",
@@ -365,7 +379,9 @@
      "cache_file": "out/rp179/verify/ethics/holzapfel2018.pdf",
      "cache_sha256": "29deda3468c22880a965982b7787dd8d0a0667095de02c6be0148020c7ca4366",
      "openalex": "W2890376498",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "doi:10.5334/tismir.256",
@@ -382,7 +398,9 @@
      "cache_file": "out/rp179/verify/ethics/morreale2025.pdf",
      "cache_sha256": "2bc0a8687eb76fefcedd9afd32022d249d57f7897dcedeb7698aa6f944f9b623",
      "openalex": "W4413998965",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Revision 3 (RP-046): the two surveys relabelled indirect (a narrative survey tests no mechanism; strict definition, round-2 review), MorpheuS stays the one direct link; Yeh et al. 2021 merged as contrary from scout-contra (unreviewed). Red-team reconciliation (RP-140, verdict narrow): reason narrowed to constraints holding by construction at a knowledge-engineering cost; Anticipation-RNN, rule-guided diffusion and MUS-ROVER merged as contrary (revision 3, merged_from redteam-RP-140). Round 4 (review-round4-C03.json): MorpheuS indirect for R1 (now 3 countable, 0 direct); its Sec 7.1 counter added; rule-guided diffusion finding fixed; MUS-ROVER locator fixed. Round 11 (review-round11-C03.json): three pre-LLM works added, all supports and indirect: Anders 2007 (Strasheela thesis; CSP solutions satisfy every written rule, at a full-formalisation cost), Pachet and Roy 2001 (rules hold in every solution, compliance is syntactic, entering rules is hard) and Keller and Morrison 2007 (hand-weighted grammar realiser; written structure holds, quality judged informally). R1 now 6 countable, 0 direct.",
@@ -1120,7 +1138,9 @@
      "merged_from": "redteam-RP-140",
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Applied Computing and Intelligence 3:27-43, 2023, Wiafe and Franti) (OpenAlex not used: daily budget); docs/pdf/wiafe2023-aac-review-aci.pdf sha256 recomputed, equal; Sec 3.8 and Sec 4 read: no primary study stated how questionnaires were applied; field called dormant. Reviewed in review-round4-C03.json, review-round5-C03.json.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: bearing rescoped to the field; Sec 5 added.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3672554",
@@ -1150,7 +1170,9 @@
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (ACM Computing Surveys 56:1-34, 2024, Dash and Agres) (OpenAlex not used: daily budget); docs/pdf/arxiv-2301.06890.pdf sha256 recomputed, equal; Sec 4.1 read: valence depends on intended arousal (Wallis); the 8 of 18 count was confirmed by the reviewer's re-count (review-round4-C03.json). Reviewed: review-round4-C03.json (re-count) and review-round6-C03.json (finding wording accepted).",
      "round4_fix": "2026-12-03 per review-round4-C03.json: locator fixed, 8 of 18 confirmed by re-count, mixed bearing recorded.",
      "music_domain": true,
-     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews: finding cites the reviewer re-count (round 4), not the red team."
+     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews: finding cites the reviewer re-count (round 4), not the red team.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2010.06230",
@@ -1179,7 +1201,9 @@
      "merged_from": "redteam-RP-140",
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2010.06230, 2020, Guo, Simpson, Magnusson et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2010.06230.pdf sha256 recomputed, equal; Sec 4 and Fig. 2 read: upward-tension ratio rises with vector scale; interaction among feature vectors also reported. Reviewed in review-round4-C03.json, review-round5-C03.json.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: Fig. 3 added for the interaction clause.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "Narrowed from 'controlled variation' (unmeasured) to measured parameter adherence. Revision 2: MeloForm relabelled as partial (hybrid with a trained network); MorpheuS restated as one example; two training-free rule-based systems with measured setting-output correspondence added (Wallis et al. 2011; Agres et al. 2023). AffectMachine-Pop (arXiv 2506.08200, same group, preprint, R2 0.93/0.86) read but not added (same method line). Pachet and Roy's Markov constraints not used: corpus-trained. Revision 3 (RP-047): structural-parameter gap searched (8 queries, OpenAlex and Crossref); two links added, unreviewed: Aspromallis and Gold 2016 (direct, weak case study) and Braga et al. 2025 (indirect). revised_text extended to name the form-ending case; original kept in text. Red-team reconciliation (RP-140, verdict concede): reason reworded to directional shifts for the few parameters studied under tested configurations, with interactions, a small poorly documented base and learned alternatives; Wiafe and Franti, Dash and Agres and Guo et al. merged as contrary (R2 had none); Wallis caveat and AffectMachine unit of analysis added. Round 4 (review-round4-C03.json): revised_text reworded per the reviewer (form endings honoured, not shifted by a graded setting; Agres interaction); Wiafe bearing rescoped; Dash locator and re-count; Guo Fig. 3; AffectMachine F = 11; FIGARO and 2108.01450 answered.",
@@ -1474,7 +1498,9 @@
      "merged_from": "gap search RP-048 round 4; redteam-RP-140-R3 (Sec 3.2 key calibration, Table 57)",
      "note": "R3's only direct link and its main contrary are the same non-peer-reviewed two-author preprint (different findings); R3's direct support and strongest counter therefore rest on one source.",
      "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R3]: reranking numbers (0.393 best-of-8, 0.637 best-of-64) and the authors' conclusion added; one-preprint dependence noted.",
-     "round6_fix": "2026-12-03 per review-round6-C03.json contrary_reviews[R3] and redteam-C03-R3.json missed_contrary: 8B reranking result, 'complementary', 4B scope and the Table 57 variety cost added."
+     "round6_fix": "2026-12-03 per review-round6-C03.json contrary_reviews[R3] and redteam-C03-R3.json missed_contrary: 8B reranking result, 'complementary', 4B scope and the Table 57 variety cost added.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2604.18489",
@@ -1503,7 +1529,9 @@
      "revision": 3,
      "merged_from": "review-round5-C03.json missed_contrary",
      "verification": "RP-048 worker 2026-12-03 (round 5): identity via arXiv API (2604.18489v1, 20 Apr 2026, comment: accepted by IEEE ICASSP 2026), DataCite (10.48550/arxiv.2604.18489) and Crossref (doi:10.1109/icassp55912.2026.11462728, ICASSP 2026); PDF downloaded from arxiv.org to docs/pdf/arxiv-2604.18489.pdf, sha256 computed; Abstract, Sec 2.3, Sec 3.2-3.3, Fig. 2 and Conclusion read. Reviewed in review-round6-C03.json (identity, sha256, locators confirmed; MOS limitation corrected in round 6).",
-     "round6_fix": "2026-12-03 per review-round6-C03.json contrary_reviews[R3 arxiv:2604.18489]: false 'unstated raters' limitation replaced; Sec 3.1 locator and ICASSP pages added; review_status cleared."
+     "round6_fix": "2026-12-03 per review-round6-C03.json contrary_reviews[R3 arxiv:2604.18489]: false 'unstated raters' limitation replaced; Sec 3.1 locator and ICASSP pages added; review_status cleared.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5334/tismir.65",
@@ -1531,7 +1559,9 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
-     "verification": "RP-048 worker 2026-12-03 (round 6): identity via Crossref (TISMIR 4(1) pp.1-13, Chen and Su); docs/pdf/tismir-65-chen2021-attend-to-chords.pdf sha256 recomputed, equal to the red team's record; publisher PDF re-downloaded from the source_url, same sha256; Table 4 (p.8) and Sec 4 (p.9) read. Reviewed in review-round7-C03.json."
+     "verification": "RP-048 worker 2026-12-03 (round 6): identity via Crossref (TISMIR 4(1) pp.1-13, Chen and Su); docs/pdf/tismir-65-chen2021-attend-to-chords.pdf sha256 recomputed, equal to the red team's record; publisher PDF re-downloaded from the source_url, same sha256; Table 4 (p.8) and Sec 4 (p.9) read. Reviewed in review-round7-C03.json.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2307.03544",
@@ -1559,7 +1589,9 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
-     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2307.03544v2, comment: ISMIR 2023) and DataCite; docs/pdf/arxiv-2307.03544.pdf sha256 recomputed, equal to the red team's record; Table 2 (p.5) and Sec 5.3-5.4 (p.6) read. Reviewed in review-round7-C03.json."
+     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2307.03544v2, comment: ISMIR 2023) and DataCite; docs/pdf/arxiv-2307.03544.pdf sha256 recomputed, equal to the red team's record; Table 2 (p.5) and Sec 5.3-5.4 (p.6) read. Reviewed in review-round7-C03.json.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:1810.10002",
@@ -1588,7 +1620,9 @@
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
      "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (1810.10002v2, Masada and Bunescu) and DataCite; docs/pdf/arxiv-1810.10002.pdf sha256 recomputed, equal to the red team's record; Table 2 and results text (p.7) read. Reviewed in review-round7-C03.json.",
-     "published_version": "doi:10.5334/tismir.18"
+     "published_version": "doi:10.5334/tismir.18",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.30535/mto.23.3.4",
@@ -1616,7 +1650,9 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
-     "verification": "RP-048 worker 2026-12-03 (round 6): identity via Crossref (Music Theory Online, de Clercq); docs/pdf/declercq2017-mto-form-ambiguity.pdf sha256 recomputed, equal to the red team's record; publisher PDF re-downloaded from the source_url, same sha256; Abstract and paras [1.1]-[1.2] (p.1) read. Reviewed in review-round7-C03.json."
+     "verification": "RP-048 worker 2026-12-03 (round 6): identity via Crossref (Music Theory Online, de Clercq); docs/pdf/declercq2017-mto-form-ambiguity.pdf sha256 recomputed, equal to the red team's record; publisher PDF re-downloaded from the source_url, same sha256; Abstract and paras [1.1]-[1.2] (p.1) read. Reviewed in review-round7-C03.json.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2409.03055",
@@ -1645,7 +1681,9 @@
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
      "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2409.03055v2, comment: ISMIR 2024) and DataCite; docs/pdf/arxiv-2409.03055.pdf sha256 recomputed, equal to the red team's record; Abstract (p.1) and Sec 4.4 (p.5) read. Reviewed in review-round7-C03.json.",
-     "directness_note": "Per review-round7-C03.json: indirect for the 'reliably' point (an author caveat; no checker accuracy measured), direct for constraint enforcement without an engine."
+     "directness_note": "Per review-round7-C03.json: indirect for the 'reliably' point (an author caveat; no checker accuracy measured), direct for constraint enforcement without an engine.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2610.19525",
@@ -1673,7 +1711,9 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
-     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2610.19525v1, Yoon et al.); docs/pdf/arxiv-2610.19525.pdf sha256 recomputed, equal to the red team's record; Abstract, Fig. 1 and Sec 3 (pp.1-4) read. Reviewed in review-round7-C03.json."
+     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2610.19525v1, Yoon et al.); docs/pdf/arxiv-2610.19525.pdf sha256 recomputed, equal to the red team's record; Abstract, Fig. 1 and Sec 3 (pp.1-4) read. Reviewed in review-round7-C03.json.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2609.35677",
@@ -1701,7 +1741,9 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
-     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2609.35677v1, Moya, Thornley and Lin); docs/pdf/arxiv-2609.35677.pdf sha256 recomputed, equal to the red team's record; Abstract and Sec 1 (p.1) read. Reviewed in review-round7-C03.json."
+     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2609.35677v1, Moya, Thornley and Lin); docs/pdf/arxiv-2609.35677.pdf sha256 recomputed, equal to the red team's record; Abstract and Sec 1 (p.1) read. Reviewed in review-round7-C03.json.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2611.21538",
@@ -1729,7 +1771,9 @@
      "counterevidence": "n/a (this entry is itself contrary evidence)",
      "revision": 3,
      "merged_from": "redteam-RP-140-R3",
-     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2611.21538v1, V et al.); docs/pdf/arxiv-2611.21538.pdf sha256 recomputed, equal to the red team's record; Abstract (p.1) read. Reviewed in review-round7-C03.json."
+     "verification": "RP-048 worker 2026-12-03 (round 6): identity via arXiv API (2611.21538v1, V et al.); docs/pdf/arxiv-2611.21538.pdf sha256 recomputed, equal to the red team's record; Abstract (p.1) read. Reviewed in review-round7-C03.json.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "Replacement reason (2026-12-03, lead decision 1 after review-round4-C03.json; reworded in round 5 and narrowed in round 6 after the supplementary red team redteam-C03-R3.json, verdict narrow): 'reliably' now applies to surface constraints only. Links: Liu and Tang 2026 (direct, preprint), Prismriver (indirect, design), ComposerX Sec 4 (indirect), Vasileva 2026 (indirect, text, revision 3; reviewed in round 7, counts). Contrary: Liu and Tang (verifiers rerank and train LLMs; variety evidence mixed), Meng et al. 2026, and eight red-team works on analysis accuracy and verifier reward hacking (revision 3; reviewed in round 7). Cross-reference R1 contrary entries Anticipation-RNN (doi:10.1007/s00521-018-3868-4; a learned generator enforced unary positional constraints) and rule-guided diffusion (doi:10.48550/arxiv.2402.14285; compliance traded against fidelity), which bear on the same concession.",
@@ -2280,7 +2324,9 @@
      "revision": 2,
      "change": "missed contrary named by review",
      "rp049_note": "RP-049 2026-12-03: extended to cover both reviewer notes (missed_contrary); App. A read in docs/pdf/arxiv-2103.03098.pdf.",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/085713-5653",
@@ -2299,7 +2345,9 @@
      "cache_file": "arxiv-2506.09501.pdf",
      "cache_sha256": "39822f2798f17bbb1845b3d8e2f0356640771a219be76ac67d5c7b8ed46b2edb",
      "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R4]: source_url (arXiv v2 PDF) and cache_sha256 added (sha256 recomputed from docs/pdf/arxiv-2506.09501.pdf; equal to C01's record); 'task-dependent' FID-Lottery nuance trimmed to match the argument_note. Previous bearing: Recording the seed is not sufficient for reproducing a run of a neural generator on different hardware; supports the reason's 'necessary, not sufficient' wording. Nuance (FID Lottery SAME-SEED control, Sec 4.1): numerical non-determinism barely moved FID, so the practical effect is task-dependent (long reasoning chains vs aggregate metrics).",
-     "version": "read as arXiv 2506.09501v2"
+     "version": "read as arXiv 2506.09501v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2606.20536",
@@ -2317,7 +2365,9 @@
      "cache_file": "arxiv-2606.20536.pdf",
      "cache_sha256": "258b616c4718c94ef4569925816d0d6823a694d8ebc584067381f898f1d80297",
      "access": "full_text",
-     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R4]: source_url and cache_sha256 copied from the R4 link; sha256 recomputed from docs/pdf/arxiv-2606.20536.pdf, equal."
+     "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[R4]: source_url and cache_sha256 copied from the R4 link; sha256 recomputed from docs/pdf/arxiv-2606.20536.pdf, equal.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2408.04667",
@@ -2347,7 +2397,9 @@
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2408.04667, 2024, Atil, Aykent, Chittams et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2408.04667.pdf sha256 recomputed, equal; Abstract and Fig. 1 read: accuracy varies up to 15% across runs; best-worst gap up to 70%. Reviewed in review-C01-C02-C03-C17.json, review-rereview-C01-C02-C03-C17.json, review-round4-C03.json, review-round5-C03.json.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: work_key aligned with C01 (arxiv:2408.04667); Sec 8.1 local-deterministic result added; locator extended.",
      "published_check": "openalex verified 2026-12-04: W7138462561 (published version; separate record from the arXiv work W4402385990), title, year 2025 and DOI 10.18653/v1/2025.eval4nlp-1.12 agree with the published PDF (docs/lab/pdf/eval4nlp-2025.eval4nlp-1.12.pdf, OA cc-by, 14 pages = proc. pp. 135-148, sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5); up to 15%, 10 runs, up to 70%, five models, eight tasks, temperature 0 / top-p 1 / fixed seed and the deterministic local Llama3-8b run re-read in it, all same as arXiv v5; locators remapped to the published numbering (PDF page N = proc. p. 134+N); cache_file/cache_sha256 stay the arXiv v5 copy first read. OpenAlex metadata names the 11th author 'Ziping Wu', the PDF 'Zhe Wu' (minor metadata mismatch). Earlier DataCite identity (verification field) refers to the arXiv record 10.48550/arxiv.2408.04667.",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "No music-generation study tests seeded reproducibility; narrowed to ML evidence. Revision 2: reason narrowed to 'record and sample seeds'; for seeded deterministic engines the reproducibility half is close to a design property (reviewer suggests stating it as such); Dodge et al. 2020 added. MusPy (ISMIR 2020) excluded (no empirical reproducibility result). Revision 3 (RP-049): two music-domain sample-count studies merged from scout-music (indirect, unreviewed) for the \"several outputs\" clause; no-direct trail added (7 queries, OpenAlex and Crossref); Bouthillier contrary extended with App. A. revised_text kept: the links do not contradict it. Red-team reconciliation (RP-140, verdict narrow): reproducibility limited to the recorded plan onward; Atil et al. 2024 merged as contrary for the hosted-LLM clause; FID Lottery SAME-SEED limited to aggregate metrics; variance evidence stated as trained-model only. Round 4 (review-round4-C03.json): revised_text says hosted LLMs (Atil Sec 8.1: local unoptimised Llama3-8b deterministic); Atil work_key aligned with C01; FID Lottery bearing aligned.",
@@ -2686,7 +2738,8 @@
   "2026-12-12 directness vocabulary (direct, indirect): reasons[C03-R3] contrary arxiv:2409.03055 directness was: 'mixed'; directness_note kept",
   "2026-12-12 RP-589 C03-R1 argument_note count was: 'R1 7 countable / 1 direct.' (matrix: 7 counted, 4 direct)",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[6] doi:10.1609/aies.v9i3.43269 version: was null; now 'read as arXiv v3; version of record AIES 2026' (venue field of the C03 entry); reasons[0].contrary[7] doi:10.5334/tismir.13 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[8] doi:10.5334/tismir.256 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)",
-  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[0] arxiv:2208.14345 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer'; now 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'"
+  "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[1].links[0] arxiv:2208.14345 venue: was 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer'; now 'Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), per PDF footer; Zenodo ismir2022 record doi:10.5281/zenodo.7316725 (DataCite)'",
+  "2026-12-23, group R100 (RP-388): review_status set for 32 contrary entries that had none (31 reviewed, 1 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "claim_contrary": [
   {
@@ -2716,7 +2769,9 @@
    "merged_from": "redteam-RP-140",
    "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Findings of ACL 2024, pp.6252-6271, Yuan, Lin, Wang et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2402.16153.pdf sha256 recomputed, equal; Sec 5.2.2 read: 76% preference over GPT-4 confirmed. Reviewed in review-C01-C02-C03-C17.json, review-rereview-C01-C02-C03-C17.json, review-round4-C03.json, review-round5-C03.json.",
    "round4_fix": "2026-12-03 per review-round4-C03.json: work_key aligned with C01.",
-   "music_domain": true
+   "music_domain": true,
+   "review_status": "reviewed",
+   "review_note": "reviewed (review-round4-C03.json, review-round5-C03.json)"
   },
   {
    "work_key": "doi:10.48550/arxiv.2511.03942",
@@ -2745,7 +2800,9 @@
    "merged_from": "redteam-RP-140",
    "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2511.03942, 2025, Wu, Carlton, Miyakawa et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2511.03942.pdf sha256 recomputed, equal; Table 2 (FAD 0.173) and Sec 6 (13.0% acceptance) confirmed. Reviewed in review-round4-C03.json, review-round5-C03.json.",
    "round4_fix": "2026-12-03 per review-round4-C03.json: 14.8% is pooled; baseline is the text-control ablation.",
-   "music_domain": true
+   "music_domain": true,
+   "review_status": "reviewed",
+   "review_note": "reviewed (review-round4-C03.json, review-round5-C03.json)"
   },
   {
    "work_key": "doi:10.5281/zenodo.14877425",
@@ -2776,7 +2833,9 @@
    "published_version": "ISMIR 2024 (venue per the paper; arXiv/DataCite DOI kept as work_key)",
    "round4_fix": "2026-12-03 per review-round4-C03.json: both directions recorded (tie with MuseCoco, win over text2music; range violations).",
    "music_domain": true,
-   "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[claim]: labelled as published at ISMIR 2024 (work_key kept as the arXiv DOI for continuity with the R3 link)."
+   "round5_fix": "2026-12-03 per review-round5-C03.json contrary_reviews[claim]: labelled as published at ISMIR 2024 (work_key kept as the arXiv DOI for continuity with the R3 link).",
+   "review_status": "reviewed",
+   "review_note": "reviewed (review-round4-C03.json, review-round5-C03.json)"
   },
   {
    "work_key": "doi:10.48550/arxiv.2407.21531",
@@ -2806,7 +2865,9 @@
    "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via DataCite (arXiv 2407.21531, 2024, Zhou, Wu, Wu et al.) (OpenAlex not used: daily budget); docs/pdf/arxiv-2407.21531.pdf sha256 recomputed, equal; Table 2 (GPT-4 25.6 default, 36.7 CoT) confirmed. Reviewed in review-round4-C03.json, review-round5-C03.json.",
    "published_version": "ISMIR 2024 (venue per the paper; arXiv/DataCite DOI kept as work_key)",
    "round4_fix": "2026-12-03 per review-round4-C03.json: GPT-4 figures attributed to ChatMusician; AB failure is one example.",
-   "music_domain": true
+   "music_domain": true,
+   "review_status": "reviewed",
+   "review_note": "reviewed (review-round4-C03.json, review-round5-C03.json)"
   },
   {
    "work_key": "arxiv:2605.13431",
@@ -2836,7 +2897,9 @@
    "bearing": "Cuts both ways. It shows an LLM plan plus a separate realiser beating an LLM-only pipeline, which supports complementarity in principle, but the realiser was trained, so it is no evidence for training-free procedural realisers; it narrows C03's open question to training-free realisers.",
    "counterevidence": "n/a (this entry is itself contrary evidence)",
    "round6_fix": "review-round6-C03.json contrary_reviews: directness scoped, p inconsistency and three-system study recorded, plan-quality ablation and cost added",
-   "directness_note": "Contrary only for C03's training-free scope (indirect there: no training-free realiser tested); direct for the plan/realiser vs LLM-only comparison, recorded under closest_work."
+   "directness_note": "Contrary only for C03's training-free scope (indirect there: no training-free realiser tested); direct for the plan/realiser vs LLM-only comparison, recorded under closest_work.",
+   "review_status": "reviewed",
+   "review_note": "reviewed (review-round6-C03.json)"
   }
  ],
  "redteam_response": {
@@ -3248,7 +3311,9 @@
      "merged_from": "redteam-RP-140",
      "verification": "RP-046..049/RP-120 worker 2026-12-03: identity via Crossref (Machine Learning 112:1785-1822, 2023, Yin, Reuben, Stepney, Collins) (OpenAlex not used: daily budget); docs/pdf/yin2023-shallow-gains-mlj.pdf sha256 recomputed, equal; Abstract and Sec 2.1 read: Music Transformer equivalent to MAIA Markov; 50 participants; rule-based approaches explicitly not reviewed. Reviewed in review-C01-C02-C03-C17.json, review-round4-C03.json, review-round5-C03.json.",
      "round4_fix": "2026-12-03 per review-round4-C03.json: reworded as two corpus-trained statistical models; 41 of 50 analysed.",
-     "music_domain": true
+     "music_domain": true,
+     "review_status": "unreviewed",
+     "review_note": "unreviewed (entry of a replaced reason; no verdict on record, 2026-12-23, group R100)"
     }
    ],
    "note": "Revision 2: Yin et al. 2023 moved out of R3 (fails why test); 2 links remain, both qualitative and secondary. Revision 3 (RP-048): three primary comparisons merged from scout-music (unreviewed): Brown 2004 (direct), Collins et al. 2015 and Hsu and Greer 2023 (indirect); Fernandez and Vico 2013 and Carnovalini and Roda 2020 relabelled indirect (narrative reviews). Red-team reconciliation (RP-140, verdict concede): reason reworded to design-level differences with rare, weak or null output comparisons and no complementarity study; Yin et al. 2023 and MusicAgent merged as contrary (R3 had none); Brown marked single-author qualitative; Carnovalini and Roda's GA statement marked second-hand.",

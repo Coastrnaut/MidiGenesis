@@ -189,7 +189,9 @@
      "title": "Local-first software: you own your data, in spite of the cloud",
      "locator": "Sec 2.2 (p. 3)",
      "finding": "Local-first designs must still synchronise data across devices, and most cross-device sync services also store a copy on a server, so offline-by-default does not by itself mean zero network traffic.",
-     "bearing": "The reason holds only for work that truly stays local; any later sync or provider call reintroduces disclosure."
+     "bearing": "The reason holds only for work that truly stays local; any later sync or provider call reintroduces disclosure.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2025.naacl-long.173",
@@ -198,7 +200,9 @@
      "finding": "Redacting the query before sending it to the remote model (GPT-4o-mini) lowered its response quality from 88.2 to 77.2 (Table 4), a minimisation cost; the authors also note that locally hostable models are often less capable than hosted ones (Abstract).",
      "bearing": "Keeping work local reduces disclosure at a quality cost; the claim must not imply offline output is equally good.",
      "revision": 3,
-     "lead_fix": "88.2 to 77.2 attributed to redaction of the remote query, not to local-model weakness, per review-round3-C10.json"
+     "lead_fix": "88.2 to 77.2 attributed to redaction of the remote query, not to local-model weakness, per review-round3-C10.json",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3788097",
@@ -803,14 +807,18 @@
      "title": "Beyond Memorization",
      "locator": "Sec 6, Table 3",
      "finding": "Standard anonymization left substantial inferable information.",
-     "bearing": "Minimization by redaction is weak; only omitting free text bounds payload scope, and minimal payloads may still reduce output quality (not measured)."
+     "bearing": "Minimization by redaction is weak; only omitting free text bounds payload scope, and minimal payloads may still reduce output quality (not measured).",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3613904.3642385",
      "title": "It's a Fair Game, or Is It?",
      "locator": "Sec 5.3.1",
      "finding": "Participants often judged that useful help required sharing private details.",
-     "bearing": "Minimization can cost utility; the tradeoff must be measured, not assumed."
+     "bearing": "Minimization can cost utility; the tradeoff must be measured, not assumed.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2025.findings-acl.1343",
@@ -819,7 +827,9 @@
      "finding": "After privacy reformulation, attribute-level utility was about 0.57 by BERTScore (Table 3); LLM-judged utility was 0.82-0.86 (Table 4), and the authors attribute much of the BERTScore drop to metric artefacts (hallucinated, merged or split attributes).",
      "bearing": "Minimizing the payload can drop some task-relevant detail, though less than the 0.57 figure suggests; minimization needs a utility check.",
      "revision": 3,
-     "lead_fix": "bearing tempered (BERTScore drop partly metric artefact), per review-round2-C10-C11-C12-C14.json contrary_reviews"
+     "lead_fix": "bearing tempered (BERTScore drop partly metric artefact), per review-round2-C10-C11-C12-C14.json contrary_reviews",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2604.12064",
@@ -987,7 +997,9 @@
      "authors": "Jonathan Herington; Raffaella Borasi; Benjamin J. Guerrero; David E. Miller; Blaire Koerner; Yu Jung Han; Zenon Borys; Rachel Roberts",
      "year": 2026,
      "openalex": "W4414259901",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Narrowed to what the works show: minimization principle plus evidence that LLM payloads leak more than needed. Revision 2 caveat (reviewer): the 'more than the task needs' half rests on one anecdote in Zhang et al. (two phone numbers in code); Staab et al. support only 'free text leaks'. Evidence round 2: Ngong et al. add a prevalence figure (25.2% of screened ShareGPT prompts) for task-unnecessary sensitive detail, so the 'more than the task needs' half no longer rests on one anecdote; still LLM-judged. Revision 4 (RP-075): IMC GPT Actions study and Rescriber merged as direct links, Wang et al. (synthetic conversations) as indirect, LLM-Redactor as contrary; all awaiting re-review. Round 3 (RP-075): per review-round3-C10.json, IMC entailment no longer reads 46.5% as excess; Rescriber partial, context only (not counted); Zhang et al. relabelled direct under the C10 rule; LLM-Redactor contrary corrected to 95.0% and 94.1% (43.6% includes local routing). Red team RP-147 (RP-075): verdict concede accepted; revised_text concedes minimization does not bound inference; Ganesh et al. and Xin et al. merged as contrary (awaiting re-review); redteam_response recorded; argument_note rev 6. Round 4 (RP-075): per review-round4-C10.json, Ganesh et al. corrected (per-record removal reconstructed from dataset statistics; 'may'; Sec 5.1/Fig. 4), Xin et al. indirect for the stated reason with 45-74% cited, RT2-02 reworked (b); Zhang et al. settled indirect to match the counting reviewer (6 countable, 2 direct); argument_note rev 7. Round 5 (RP-075, review-round5-C10.json): argument_note (rev 8) names the tool-result path (song.summary/song.notes return track names unredacted; a paper statement, reported to engineering); Xin page corrected to PDF p. 11 and \"non-DP\" added; Ganesh finding adds that risk fell but not in proportion and Fig. 3(c) pp. 6-7; RT2-03 stale status removed; counts unchanged 6/2.",
@@ -1410,7 +1422,9 @@
      "locator": "Sec 3 defense scope (p. 5)",
      "finding": "Privilege policies cannot stop attacks that operate within the privileges the task legitimately needs.",
      "bearing": "An allowlist closes unlisted destinations but nothing that flows to an allowed provider.",
-     "revision": 3
+     "revision": 3,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1609/aaaiss.v7i1.36899",
@@ -1873,7 +1887,9 @@
      "title": "It's a Fair Game, or Is It?",
      "locator": "Sec 5.3.1",
      "finding": "Many users knowingly accept disclosure for utility.",
-     "bearing": "Retention controls do not address what the user chooses to send; and local encrypted storage was not evaluated in any work found."
+     "bearing": "Retention controls do not address what the user chooses to send; and local encrypted storage was not evaluated in any work found.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.33621/jdsr.v3i1.54",
@@ -2359,7 +2375,8 @@
   "2026-12-12 C10-R4 contrary doi:10.33621/jdsr.v3i1.54 authors (page 1 of the read copy): was 'Paul Grassl'",
   "2026-12-12 RP-384 metadata from records on disk: reasons[1].contrary[7] doi:10.1007/s00146-025-02601-6 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[3].contrary[2] arxiv:2510.27275 venue: was \"arXiv preprint\"; now 'arXiv preprint; published version doi:10.1109/ACCESS.2026.3714993 (DOI from the arXiv record; not read)' (litlint-defects.tsv)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[2] arxiv:2503.18813 venue: was 'arXiv preprint (cs.CR), v2'; now 'arXiv preprint (cs.CR), v2; published version doi:10.1109/SaTML68715.2026.00040 (Crossref; not read)'",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 15): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 15): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 8 contrary entries that had none (8 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": {
   "source": "lit/redteam-C10.json (RP-147), claim level",
