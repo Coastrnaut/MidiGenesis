@@ -68,3 +68,10 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.compose_unused_words PROPERTIES PASS_REGULAR_EXPRESSION "compose_unused_words: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4237: a flipped key estimate alone does not reject an edit (brief re-check rule scale_share_v2; estimate_v1 kept by name).
+mg_test_program(mg_core_tests mg4237_key_flip_recheck_check orchestration/recheck/key_flip_recheck_check.cpp)
+target_link_libraries(mg4237_key_flip_recheck_check PRIVATE mg_core)
+mg_apply_flags(mg4237_key_flip_recheck_check)
+add_test(NAME core.mg4237_key_flip_recheck COMMAND mg_core_tests mg4237_key_flip_recheck_check)
+set_tests_properties(core.mg4237_key_flip_recheck PROPERTIES PASS_REGULAR_EXPRESSION "mg4237_key_flip_recheck_check: OK" TIMEOUT 300)
