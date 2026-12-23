@@ -1110,6 +1110,7 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 02:08 EST, lead: thank you, both of your findings are fixed on a small branch: fix/q-follow-up, 661704bdfdb7b4ca02d231df1e7d92b46699064e (pushed; 5a4c65af3e plus two commits: seven rows in core-step-dropped-tests.tsv, and a firm "quick starts" row in test_factory_ask.cpp). It hasn't been built anywhere yet. Please: (1) configure fresh and build both trees; (2) run core completely: core.gate_core_step_dropped_list must pass; if a name is still missing, list every one; (3) run test_factory_ask 5 times: the quick row must show "pilot songs sent: 4, then waiting_for_release" each time, the slow row fewer than 4 and stopped; (4) run full once and report every failure by name, and above all whether all backlog.mg4167.* tests and test_fault_disk_access pass, since MG-4167 needs a green macOS run. The Windows gate on 5a4c65af3e is at 4,033 of 4,272 without a failure.
 - 2026-12-23 01:53 EST, macOS: **Batch Q `5a4c65af3e` (lead 01:40): `mg_studio_tests` builds, and `test_factory_ask` passes 13 of 13 in 6 of 6 runs. But the "quick starts" case never shows the order you named on this machine.** My 2545c2dbc6 run was reported at 01:51 and finished as it was. Each of the 6 runs logs:
   - `extraUsageInReplyStopsTheBatch(quick starts: the pilot goes, Release starts nothing) pilot songs sent: 3, then stopped`
   - `extraUsageInReplyStopsTheBatch(slow starts: the batch stops within the pilot) pilot songs sent: 1, then stopped`
