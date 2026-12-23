@@ -73,6 +73,41 @@ bool isOpenNote(const std::string& code) {
     return false;
 }
 
+bool isImportLoss(const std::string& code) { return code == kTracksLeftOut || code == kBytesLeftOut || code == kReleaseVelocity; }
+
+bool isNothingLostNote(const std::string& code) { return code == kTrackSplitByChannel || code == kTempoInsideBar; }
+
+int importWarningCount(const ImportReport& report) {
+    int n = 0;
+    for (const auto& w : report.warnings) n += !isOpenNote(w.code) || isImportLoss(w.code) ? 1 : 0;
+    return n;
+}
+
+std::vector<ImportWarning> importLinesForPeople(const ImportReport& report) {
+    std::vector<ImportWarning> out;
+    for (const auto& w : report.warnings)
+        if (isImportLoss(w.code)) out.push_back(w);
+    int tempos = 0;
+    for (const auto& w : report.warnings) tempos += w.code == kTempoInsideBar ? 1 : 0;
+    bool tempoShown = false;
+    for (const auto& w : report.warnings) {
+        if (isImportLoss(w.code)) continue;
+        if (w.code != kTempoInsideBar || tempos == 1) {
+            out.push_back(w);
+            continue;
+        }
+        if (tempoShown) continue;
+        tempoShown = true;
+        ImportWarning g = w;  // the first one's place
+        std::string first = w.message;
+        const std::string tail = " is inside a bar; it is kept at its tick";
+        if (first.size() > tail.size() && first.compare(first.size() - tail.size(), tail.size(), tail) == 0) first.resize(first.size() - tail.size());
+        g.message = std::to_string(tempos) + " tempo changes are inside a bar and kept at their ticks; the first: " + first;
+        out.push_back(std::move(g));
+    }
+    return out;
+}
+
 Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
     auto bytes = readFileBytes(path, maxBytes);
     if (bytes || bytes.error().code != "io.too_large") return bytes;

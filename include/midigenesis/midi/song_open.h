@@ -33,6 +33,18 @@ inline constexpr const char* kTrackSplitByChannel = "import.track_split_by_chann
 inline constexpr const char* kTempoInsideBar = "import.tempo_inside_bar";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
+// MG-4163 follow-up (reader a44): the open-note codes that report a loss (tracks or bytes read past, release velocities
+// not kept). Readers show them before the other lines and never as "nothing was lost".
+bool isImportLoss(const std::string& code);
+// MG-4163: the two notes after which nothing was lost (kTrackSplitByChannel, kTempoInsideBar); `midigenesis validate` prints
+// only these as `note [...]`, every other line as before.
+bool isNothingLostNote(const std::string& code);
+// MG-4163: the number of report lines that are warnings (not open notes; the loss codes count as warnings).
+int importWarningCount(const ImportReport& report);
+// MG-4163: the report lines as a reader shows them: loss lines first, then the others in their order; more than one
+// kTempoInsideBar line becomes one line at the place of the first ("N tempo changes are inside a bar and kept at their
+// ticks; the first: tempo change to ..."). ImportReport::warnings keeps every line (JSON and the program interface).
+std::vector<ImportWarning> importLinesForPeople(const ImportReport& report);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
 
 struct OpenedSong {
