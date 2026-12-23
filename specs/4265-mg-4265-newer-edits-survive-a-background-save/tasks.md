@@ -35,7 +35,7 @@ No shared groundwork: the feature changes existing functions.
 
 **Independent test**: the arrived cases, with the store's test hook that writes and then reports an error.
 
-- [ ] T010 [US3] Cases in tests/core_standalone/mg4265_newer_edits_check.cpp: arrived (background retry: confirmed, no second version), arrivedWithNewer (the newer edit is stored once, on top), arrivedThenOther (something stored on top: confirmed, nothing written, the other version shown), arrivedThenOtherWithNewer (the newer edit held, the arrived one no longer in the list), arrivedTwoSteps (both edits of one save count), arrivedPlanDetached (a song whose attached plan the edit detached), and arrivedWithNewer and arrivedThenOther once more through retry on this thread; notArrived (someone else's version directly after the base is never taken for an own save) (FR-005, FR-006, FR-007, SC-003)
+- [ ] T010 [US3] Cases in tests/core_standalone/mg4265_newer_edits_check.cpp: arrived (background retry: confirmed, no second version), arrivedWithNewer (the newer edit is stored once, on top), arrivedThenOther (something stored on top: confirmed, nothing written, the other version shown), arrivedThenOtherWithNewer (the newer edit held, the arrived one no longer in the list), arrivedTwoSteps (both edits of one save count), arrivedTwice (two saves in a row arrive and are reported as failed), arrivedPlanDetached (a song whose attached plan the edit detached), and arrivedWithNewer and arrivedThenOther once more through retry on this thread; notArrived (someone else's version directly after the base is never taken for an own save) (FR-005, FR-006, FR-007, SC-003)
 - [ ] T011 [US3] src/workspace/autosave.cpp: the private helpers `arrivedSteps` and `confirmArrived`, used by `flush` and `finishAsync` (contract "Stored already"; research R4)
 - [ ] T012 [US3] src/gui/document.cpp `storePendingEdits`: name the edits that are unsaved after the attempt; case in tests/gui/test_studio_autosave.cpp (messageNamesUnsavedOnly) (research R5)
 
@@ -44,7 +44,7 @@ No shared groundwork: the feature changes existing functions.
 - [ ] T013 Red run: the new tests on today's code, before T006, T007, T009, T011, T012; log C:/GIT/MidiGenesis-tmp/slot6-4265-red.log; result per case in research.md R7. A case that isn't red is named there as not real, or as a guard
 - [ ] T014 Merge main, configure, build mg_core_tests and mg_studio_tests, run the feature's tests and those of the touched folders (`mg4265|workspace_|fault_|disk|autosave|document|studio_|candidate|ai_verb|approval|journey`) and `agent-ninja-product`; log and counts in research.md R7
 - [ ] T015 Planted faults, one patch each: P1 refusal clears the newer edits, P2 "nothing to save" clears them, P3 no stored check in `finishAsync`, P4 only the current version is compared, P5 the window reads the new version under held edits and the timer goes on, P6 the timer isn't set again after a stopped action, P7 the message names the edits before the attempt; each makes its tests fail, then the clean code passes; table in research.md
-- [ ] T016 analysis.md: each FR, SC and AC with file:line and test
+- [ ] T016 analysis.md: each FR, SC and AC with file:line and test; "the check can't read the song" is shown there by reading (no hook makes a single read fail)
 
 ## Dependencies
 
