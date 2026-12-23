@@ -274,14 +274,14 @@ the lost figures agree with each other.
 |---|---|---|
 | All | Internal registration, same team, no registry; compiler version not recorded | 8, 18 |
 | X1 | One machine, one build, no perturbation | design (manuscript 5.9) |
-| X2 | Ceiling by design; genre unscored and fell back to the default for 18 briefs | 6, 12 |
-| X2 | Newcombe intervals promised, computed only post hoc | 11 |
-| X3 | Levels truncated to integers; level 4 not sampled; rho ignores magnitude | 13 |
-| X4 | Harness committed after the run; fixed class order (no false refusals under locks measured); interval unit | 7, 8, 15 |
-| X5 | Export roundtrip not run; run log cut the warnings; first explanation of losses wrong | 14 |
+| X2 | A ceiling by design; genre was not scored and fell back to the default for 18 briefs | 6, 12 |
+| X2 | Newcombe intervals were promised in the plan but computed only post hoc | 11 |
+| X3 | Levels were cut to whole numbers; level 4 was not sampled; rho does not show the size of a change | 13 |
+| X4 | The harness was committed after the run; the class order was fixed, so false refusals under locks were not measured; interval unit | 7, 8, 15 |
+| X5 | Export roundtrip not run; the run log cut the warnings short; the first explanation of the losses was wrong | 14 |
 | X6 | Gap fill not measurable; two metrics misassigned; values from unlogged runs; no identity re-serialisation control | 5, 9, 10 |
-| X7 | Endpoint indistinguishable from a random ranking; composite weights never varied; values from unlogged runs | 9, 16 |
-| X8 | Pre-plan look; analysis script after the run; post hoc measures; raw record lost | 22, 23 |
+| X7 | The main measure cannot be told apart from a random ranking; the composite weights were never varied; values from unlogged runs | 9, 16 |
+| X8 | A look at the data before the plan; the analysis script was written after the run; post hoc measures; the raw record is lost | 22, 23 |
 
 ### 4.7 Results in full, X1-X7
 
@@ -1424,7 +1424,7 @@ Result: **pass**. Item 26 describes what the log and the report show.
 
 ## Short forms and terms
 
-This list was added on 2026-12-22. It explains words only. Sections 4 to 9 and the merged parts keep their wording.
+This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. Sections 7 to 9, section 5.3.2, the quoted disclosure lines with their dated notes and the merged parts keep their wording.
 
 | Term | Meaning |
 |---|---|
@@ -1451,3 +1451,31 @@ This list was added on 2026-12-22. It explains words only. Sections 4 to 9 and t
 | MDE | minimum detectable effect: the smallest difference the design could find with good chance |
 | byte-identical | two files are equal in every byte |
 | CRLF, LF | the two ways to end a line in a text file, on Windows and on Linux |
+| contrast (a weight) | a planned comparison with one test for its main measure |
+| check (a weight) | pass or fail against a limit fixed before the run |
+| census (a weight) | counts over a fixed set, with no interval and no p |
+| by_construction (a weight) | the result follows from how the program or the input is built |
+| reanalysis (a weight) | a new look at units that had been analysed before |
+| primary, secondary | the one main measure of an entry, fixed before the run; its further measures |
+| support, null, contrary | the result agrees with the claim or the check; no difference was shown; the result points against it |
+| stratum, strata | a part of the data that is reported on its own |
+| dv and a number | an item of `deviations.md`, like DEV |
+| "rulings" and a § number | a decision of the research lead in `../research-review-audit/rulings-2026-12-10.md` |
+| Slot and a letter | a block of results in the manuscript |
+| one-shot, plan-first | the model writes the whole song plan in one request; the program's own route, in which a plan is made and approved before the song |
+| k | the number of plans made for one brief, from which one is chosen |
+| effort | the setting that tells the model how much work to put into an answer |
+| billed, booked | billed: the cost shown in the request logs; booked: also held against the spending limit, without such a bill |
+| wire log, op.log, room.log | the log of the requests sent; the log of the offline runs; the log of a paid line |
+| MIDI lane | engineering's paid runs that make songs; not evidence |
+| X38 corpus | the recorded plans that were made again after the first ones were lost |
+| bin-root | the folder with the frozen program files |
+| mock | a stand-in for a provider or a model; it sends nothing |
+| known-groups test | change the input so that the measure should fall, then see whether it falls |
+| ceiling | both arms reach the highest possible score, so no difference can show |
+| non-dominated (ND) | no other candidate is at least as good on every objective and better on one |
+| composite | one score made from several metrics with weights |
+| Kendall tau | agreement of two rankings: 1 is the same order, 0 is no common order, -1 is the opposite order |
+| bootstrap, permutation | two ways to see how much a number can vary: draw the data again many times; shuffle the labels or the order many times |
+| SMF | standard MIDI file |
+| ICC; AUC | the share of the variation that lies between briefs; the area under a curve |
