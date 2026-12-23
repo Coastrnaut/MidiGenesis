@@ -43,8 +43,9 @@ std::vector<int> tracksSounding(const Composition& c, Tick t, int pitch) {
 }
 
 // MG-4190: true when one pitched track sounds lowBefore then highAfter and another sounds highBefore then lowAfter
-// (each pitch by exactly that one track), and the two parts are not parallel when paired by part: both move the same
-// way and the interval between them mod 12 is 0 or 7 at both onsets. False when the parts cannot be told apart.
+// (each pitch by exactly that one track), and the two parts are not parallel when paired by part. Parallel by part: both
+// parts move, the same way, and the interval between them mod 12 is 0 or 7 at both onsets. False when the parts cannot be
+// told apart.
 [[maybe_unused]] bool crossedNotParallel(const Composition& c, Tick before, Tick after, int lowBefore, int highBefore, int lowAfter, int highAfter) {
     const auto only = [&](Tick t, int pitch) {
         const auto tr = tracksSounding(c, t, pitch);
@@ -53,7 +54,7 @@ std::vector<int> tracksSounding(const Composition& c, Tick t, int pitch) {
     const int p = only(before, lowBefore), q = only(before, highBefore);
     if (p < 0 || q < 0 || p == q || only(after, highAfter) != p || only(after, lowAfter) != q) return false;
     const int mp = highAfter - lowBefore, mq = lowAfter - highBefore;
-    if (mp == 0 || mq == 0) return false;  // the v1 rule counts only pairs whose voices both move
+    if (mp == 0 || mq == 0) return true;  // one part holds its pitch while the other jumps over it: never a parallel
     const int ia = ((highBefore - lowBefore) % 12 + 12) % 12, ib = ((lowAfter - highAfter) % 12 + 12) % 12;
     return !((mp > 0) == (mq > 0) && ia == ib && (ia == 0 || ia == 7));
 }
