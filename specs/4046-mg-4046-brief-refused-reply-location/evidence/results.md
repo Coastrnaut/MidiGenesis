@@ -44,3 +44,18 @@ test function that failed; the first failing assertion is quoted.
 
 A reply of Claude Code that was complete when the person stopped the send, but could not be saved, was not mentioned at all. Faults 4046d (the panel is
 not told) and 4046e (the route does not say it) hold the correction from both sides. `backlog.mg4067.*` are the tests of the route.
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-4046a.log` | planted fault 4046a | 22 Dec 23:52 | `deab0bb371` |
+| `plant-4046b.log` | planted fault 4046b | 22 Dec 23:52 | `deab0bb371` |
+| `plant-4046c.log` | planted fault 4046c | 22 Dec 23:52 | `deab0bb371` |
+| `plant-4046d.log` | planted fault 4046d | 22 Dec 23:52 | `deab0bb371` |
+| `plant-4046e.log` | planted fault 4046e | 22 Dec 23:52 | `deab0bb371` |
