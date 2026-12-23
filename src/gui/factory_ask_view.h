@@ -41,6 +41,9 @@ public:
         mg::ai::factory::RouteResolver resolve;
         // MG-3662: a fresh reading before every send on the subscription route (nullopt: the reader failed or is off).
         std::function<std::optional<mg::ai::UsageReading>()> usage;
+        // MG-3929 FR-014 (lead, 2026-12-22): a finished reply's own rate-limit event, written to the login's shared
+        // reading (extra usage there holds the batch before its next song); nullopt: the reply had none.
+        std::function<std::optional<mg::ai::UsageReading>(const std::string& rawStream)> usageFromReply;
         std::function<std::int64_t()> clock;  // seconds since the epoch; default: the system clock
         QString author;                       // who releases (default: the OS user name)
         // T006: a delivered song opened as a new song (MG-3660's path). Returns "" or the reason.

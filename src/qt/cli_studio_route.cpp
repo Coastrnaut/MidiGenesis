@@ -599,7 +599,12 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return out;
     }
     Json cell;
-    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) cell = cli->lastCellRecord();
+    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) {
+        cell = cli->lastCellRecord();
+        // MG-3929 FR-014 (lead, 2026-12-22): every studio reply that started, finished or stopped, gives its rate-limit
+        // event to the login's shared reading; extra usage there stops the next send.
+        if (!cli->lastRawStream().empty()) (void)shareReplyReading(cli->lastRawStream());
+    }
     const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
     const QString folder = providerFolder(p.projectDir);
     if (!p.projectDir.isEmpty()) {
@@ -1075,6 +1080,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     shared = sharing ? readShared(sharePath, key, at, holdSeconds_) : std::nullopt;
                     if (shared && !shared->clamped.empty()) writeBackClamped();
                     if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
+                    // MG-3929 FR-002 (lead, 2026-12-22): a shared reading not newer than this route's last studio send
+                    // counts as none, so a normal read follows (holds, limits and stops as they are). Only send() sets
+                    // the time, so the factory command line, which never sends through this route, is unchanged.
+                    if (shared && shared->reading && lastSendStartedAt_ && shared->reading->readAt <= *lastSendStartedAt_)
+                        shared->reading.reset();
                     // Every failed read since this run's start (or its last reading, or the login's last good read) costs
                     // it one try, whether or not it looked during that failure's hold (MG-3929).
                     switch (ai::decideUsageStep(shared, chargedFailures_, at, readLimit)) {

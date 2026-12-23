@@ -214,6 +214,7 @@ void FactoryAskView::runStep() {
             return r;
         };
     }
+    ro.usageFromReply = env_.usageFromReply;  // MG-3929 FR-014: as the command line's --auto-usage does
     // FR-006: each song's outcome is listed as it arrives (the runner prints one line per finished attempt, after its
     // record; the refresh runs on the GUI thread).
     QPointer<FactoryAskView> self(this);
@@ -409,6 +410,11 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         auto r = route->readUsage();
         if (!r.ok()) return std::nullopt;  // no fresh reading: the runner's guard holds the send
         return r.value();
+    };
+    env.usageFromReply = [route](const std::string& rawStream) -> std::optional<mg::ai::UsageReading> {
+        auto u = route->shareReplyReading(rawStream);
+        if (u) u->source = u->shared ? "shared-" + u->source : u->source;  // as factory_host.cpp names it
+        return u;
     };
     return env;
 }
