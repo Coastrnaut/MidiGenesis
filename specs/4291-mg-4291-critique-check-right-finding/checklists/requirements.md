@@ -14,11 +14,11 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [ ] Requirements are testable and unambiguous (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: FR-017 long dash; corrected with II's text (da78ec99a3); open for a second look)
+- [x] Requirements are testable and unambiguous (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: FR-017 long dash; corrected with II's text (da78ec99a3); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (da78ec99a3)
 - [x] Success criteria are measurable (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] Success criteria are technology-agnostic (no implementation details) -> reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right
 - [x] All acceptance scenarios are defined (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [ ] Edge cases are identified (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: edge case spec:130; corrected with II's text (da78ec99a3); open for a second look)
+- [x] Edge cases are identified (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: edge case spec:130; corrected with II's text (da78ec99a3); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (da78ec99a3)
 - [x] Scope is clearly bounded (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] Dependencies and assumptions identified (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 
