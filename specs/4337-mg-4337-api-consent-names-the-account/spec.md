@@ -28,6 +28,8 @@ No person was asked by this session. Each answer is the careful and reversible d
   the key stored on this computer. That key has no other name (FR-001).
 - Q: Do the words of the question change? → A: No. Only the value behind "Key:" is now the account's name instead of "studio" (FR-002).
 - Q: Is a new key for the same e-mail address the same account? → A: No. The program can't know that, so it asks (FR-003).
+- Q: Does the head of the tab, "Claude API … (key studio)", change too? → A: No. The same text goes into stored records, and those hold no account
+  name (FR-007).
 - Q: The person goes to a second account and back, without saying yes for the second. Is the old yes valid? → A: Yes. It was given for this account
   and key (FR-004).
 - Q: Which consents does this cover? → A: Those of the AI verbs with the Claude API, one per song. The general consent for a provider ("Always allow")
