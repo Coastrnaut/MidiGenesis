@@ -21,7 +21,7 @@ notes alone? Is it clearly better than today's estimate? "No method is good enou
 ## The methods
 
 H = sounding time of each of the 12 pitch classes, all tracks but drums. B = the same for the bass, which is every track with "bass" in its name.
-V(t) = share of bars whose bass sits on note t **on beat one**: the lowest bass note that sounds a 64th note after the bar line. A held
+V(t) = share of the bars **that give a vote** (wording made clear by the research lead) whose bass sits on note t **on beat one**: the lowest bass note that sounds a 64th note after the bar line. A held
 note counts, a bar without bass gives no vote. In a file without a bass track the lowest sounding note takes its place.
 **Mode rule** for a tonic t: minor if H of the minor third is larger than H of the major third, else major. Then a minor key is dorian if the
 major sixth has more time than the minor sixth; a major key is mixolydian if the minor seventh has more time than the major seventh.
@@ -167,7 +167,7 @@ must never be quoted as the accuracy of the method.**
 3. Without a bass track, take the lowest note of all tracks at that moment. A bar in which nothing sounds gives no vote.
 4. For each of 12 tonics and 4 modes make a profile: tonic 5, fifth 4, the mode's third 3, its other scale notes 2, all others 1.
 5. Correlate the totals of step 1 with each of the 48 profiles.
-6. Add the share of votes for that tonic (0 to 1).
+6. Add the share of votes for that tonic (0 to 1): its votes divided by all votes, not by all bars.
 7. The key with the highest sum is the answer.
 8. Lead = its sum minus the best sum of a key with another tonic. Below 0.20: say "unsure" and name both.
 9. Two modes of one tonic with equal sums: name the tonic and say "mode unclear" (2 of 127 other songs, none of 419 funk songs; both tonics were wrong).
@@ -197,6 +197,12 @@ both halves and the other music are used up now.
   The two differences are the ties of line 9.
 - Added after the plan, sha256: `own50.py` f72f48afb734b80d, `extra50.py` 236f3b63f7773ee0, `fix50.py` 3496e24df2ba50e9, `read20.py` a56e0076d6d05695. Outputs: `h2a.txt`
   a6215215c9bead9d, `o1a.txt` 43d27aa907900dc6, `c1a.txt` 4d40486584ca7ecf.
+
+## Repeated by the research lead (23:12 EST)
+
+The method was written again from the ten lines above, with an own MIDI reader and without a look at the helper's code. Half 2: the same (169 and 172 of 205; 81 won, 10 lost; 30, 54, 43 and 45 by
+mode). Other music: 87 of 127, 7 won, 30 lost, as above. When the votes are divided by all bars, bars without bass included, half 2 does not change and the other music gives 92 of 127 (6 won, 24 lost):
+the verdict stays, but the two readings are not the same method, so step 6 now says which one is meant.
 
 ## Not checked
 
