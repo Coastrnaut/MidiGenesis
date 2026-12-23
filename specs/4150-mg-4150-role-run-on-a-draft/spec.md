@@ -97,8 +97,9 @@ same on main has no `draft_note`.
 ### Functional Requirements
 
 - **FR-001**: `studio role run` MUST accept `--branch NAME` and bind the role's tools to that branch (default main, unchanged).
-- **FR-002**: Every answer of `studio role run` (dry run, real run, failed run) MUST name `read`: the branch and the version id the
-  tools read.
+- **FR-002**: Every answer of `studio role run` given after the role's tools are built (dry run, finished run, a run the tool loop
+  stopped) MUST name `read`: the branch and the version id the tools read. A refusal before the tools are built (unknown branch,
+  usage error) has no `read`.
 - **FR-003**: With `--events`, a tool event whose result names the version read (draft runs) MUST carry it as `read_from`
   `{branch, revision}`; events of main runs are unchanged.
 - **FR-004**: An unknown branch MUST be refused with `studio.usage.role_branch` (exit 2) before any provider call; nothing is staged.
