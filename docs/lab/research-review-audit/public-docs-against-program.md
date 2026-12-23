@@ -118,3 +118,11 @@ A1 to A5, M1, B1, C2 (`midi-export`, `export-guided`), C3 and C11 were read agai
 **To A4:** the text a person agrees to before the first Claude Code call (`cli_studio_route.cpp:290-300`) doesn't say either that the answers stay in the song folder. That sentence belongs there too. It is
 product text, so engineering and the owner decide.
 The other C items rest on the first reading.
+
+## Second part: the passages read by name only (R63)
+
+RP-735, group R63. Plan committed 2026-12-23, before the results. By reading only, documents and code at 86b04d6225 as above; same verdicts and ranks.
+
+- **Order.** First every sentence in the unread parts about deleting, overwriting, sending, storing, cost and limits, or with "never", "always", "every", "only", "nothing".
+  Then by meaning: the factory part of the CLI page, the rest of ai-composer and professional, then a sample of the review commands. Last the open question about the audit row.
+- **Planted check.** P3 (true) "`midigenesis midi-export FILE --preview` writes no file"; P4 (false) "`midigenesis restyle --out` refuses when the named file already exists".
