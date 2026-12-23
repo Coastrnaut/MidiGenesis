@@ -18,8 +18,9 @@ None.
 
 **Goal**: what follows the song no longer matters. **Independent test**: recovery files made byte by byte.
 
-- [ ] T002 [US1] Test `journalCountsARecordWithoutItsLineBreak` in `tests/unit/test_project.cpp`: scenarios 1 to 4, several such records in a row, a
-  header text in the title of a record that counts, a changed line break
+- [ ] T002 [US1] Test `journalCountsARecordWithoutItsLineBreak` in `tests/unit/test_project.cpp`: scenarios 1 to 4, such a record at the end
+  of the file, several in a row, a header text in the title of a record that counts, a changed line break, a false header whose length ends inside the
+  next record, a header with length 0
 - [ ] T003 [US1] Test `restoreOffersARecordWithoutItsLineBreak` in `tests/gui/test_recovery_journal_kept.cpp`: the question at the start, "Yes", the
   song is in the window (scenario 5)
 - [ ] T004 [US1] Test `importJournalRecordWithoutItsLineBreak` in `tests/workspace_qt/test_ws_cli.cpp`: `import --journal` (scenario 6)
