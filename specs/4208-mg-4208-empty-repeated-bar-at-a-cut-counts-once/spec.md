@@ -88,8 +88,9 @@ the new rule. Its counts of songs taken with a wrong MIDI stay the same or fall 
 
 - **FR-001**: Where the bar rule judges a `BAR` line (at a seam, and the `BAR` line right after a `BAR` line on a seam), a
   `BAR` line with the same number as the `BAR` line before it in the same pattern is not a problem when that earlier line
-  had no line under it other than blank and comment lines, and no `PAT`, `SECTION` or `END` line stands between them. The
-  second line is then checked against the bar before the empty line, as if the empty line were not there.
+  had no line under it other than blank and comment lines, no `PAT`, `SECTION` or `END` line stands between them, and the
+  further conditions of MG-4250 FR-013 hold: neither line has anything but its number and a comment, and the part has all its
+  bars. Otherwise the song is held. The second line is then checked against the bar before the empty line, as if the empty line were not there.
 - **FR-002**: A song taken under FR-001 is taken as a join is taken today, and the seam's record gives the reason: the
   line number of the empty `BAR` line and that it was counted once. The song stays in the `factory status` group of its
   seam's kind; no new group is added.

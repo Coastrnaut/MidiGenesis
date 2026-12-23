@@ -435,6 +435,7 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines, 
             pattern.clear();
         } else if (word == "BARS") {
             words >> length;
+            empty = false;  // FR-013: only blank lines and comments may stand between the two
         } else if (word == "BAR" && !pattern.empty()) {
             int bar = 0;
             words >> bar;
