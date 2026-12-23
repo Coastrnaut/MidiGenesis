@@ -17,6 +17,6 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 | SC-001 | as FR-001 | `followsTheLocksOfTheOpenSong`: 5 kinds, both ways | met |
 | SC-002 | as FR-005 | `lockDuringTheWorkRefusesItsChange`: no pending change breaks the lock | met |
 | SC-003 | as FR-006 | `lockSetDuringTheSession`: after the unlock no waiting change is in the way of the song; one is approved, no lock afterwards | met |
-| SC-004 | none, it is about the tests | planted fault 4044a in results.md | met when results.md shows it |
+| SC-004 | none, it is about the tests | planted fault 4044a in results.md | met |
 | AC-1 | as FR-001, FR-004 | `followsTheLocksOfTheOpenSong`, `locksDuringTheRunReachTheNextRole`, `tests/gui/test_composer_session.cpp:673` (lockBeforeThePlanIsApproved) | met |
 | AC-2 | as FR-005 | `lockDuringTheWorkRefusesItsChange` | met |
