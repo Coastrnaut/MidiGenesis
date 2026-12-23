@@ -1117,12 +1117,15 @@ bool sameItem(const RevisionEnvelope& a, const RevisionEnvelope& b, const std::s
     return false;
 }
 
-// The numbers that M remembers for its merge parent N, as known numbers for a comparison of N with P1 or M (D11).
+// The numbers that M remembers for its merge parent N and that M holds, as known numbers for the comparison of N with M
+// (D11): the items M took keep M's numbers there. A number of an item M left out is not used (M never gave it).
 KnownNumbers rememberedFor(const Composition& merged, const std::string& n) {
     KnownNumbers known;
     const RememberedNumbers remembered = rememberedNumbers(merged);
+    const Side held = tracksOf(merged);
     if (auto it = remembered.find(n); it != remembered.end()) {
-        known.takenBefore = it->second;
+        for (const auto& [from, to] : it->second)
+            if (held.tracks.count(to) || held.notes.count(to)) known.takenBefore[from] = to;
         known.incomingVersion = n;
     }
     return known;
@@ -1149,10 +1152,10 @@ std::optional<OlderPartial> olderPartial(WorkspaceService& service, const Revisi
         MergeScope whole;
         whole.chords = whole.sections = true;
         const KnownNumbers known = rememberedFor(merged->envelope.score, m.parents[1].str());
-        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole, known);     // base0 -> P1 and N
+        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole);            // base0 -> P1 and N
         auto sm = mergeEnvelopes(&p1->envelope, merged->envelope, n->envelope, whole, known);    // P1 -> M and N
         if (!s0.ok() || !sm.ok()) {
-            out->unclear.insert("version:" + m.id.str());
+            out->unclear.insert("version:" + m.id.str() + " (" + (!s0.ok() ? s0.error().code : sm.error().code) + ")");
             continue;
         }
         if (!moved || !out->base0) {
