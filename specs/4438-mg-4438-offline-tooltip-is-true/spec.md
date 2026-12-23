@@ -20,6 +20,17 @@ The tooltips after this feature:
 | **Offline (no network)** | "The studio sends nothing, and work that is already running in it is stopped. A model on this computer can still be found when you look for it. A song batch that was started from the command line goes on sending to Anthropic; to stop it, run factory stop with its run folder." |
 | **Local only (this machine)** | "Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped when it is running, because it sends to Anthropic. A song batch that was started from the command line goes on sending to Anthropic; to stop it, run factory stop with its run folder." |
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked by this session. Each answer is the careful and reversible default.
+
+- Q: Only the tooltip of **Offline**, or **Local only** too? → A: Both; the second leaves out the same exception (FR-001).
+- Q: Does the tooltip name the way to stop such a batch? → A: Yes, `factory stop`, as in the guides (FR-004, SC-001).
+- Q: Is a text of consent touched? → A: No. "Offline: nothing leaves this computer." on the page about what is sent speaks of the choice of no
+  provider for a request, not of the network mode (FR-003, Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A person who chooses a mode reads what it stops and what it does not (Priority: P1)
