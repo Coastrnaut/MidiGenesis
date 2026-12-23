@@ -171,6 +171,10 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - The rights answer for imported material stays, as documented for MG-1290. Consents of the command line for the mock and the replay, which send
   nothing, are taken back as today.
 - A song batch that another program is running ends before its next song, not in the middle: only that program can stop its own request.
+- The words of the messages stand in [revoke-messages.md](contracts/revoke-messages.md). The lead approved them on 2026-12-23. No consent question
+  changes (FR-011).
+- The command line gets its own command to withdraw with MG-4365 (`studio consent withdraw`, the lead, 2026-12-23). It covers the same as **Revoke
+  all**. An open window obeys it before its next send.
 - Which public page names this behaviour: `docs/guides/privacy-security.md` and `docs/guides/ai-composer.md` ("When you revoke consent"). Both change
   (FR-012).
 - Same place, other ids: MG-4365 and MG-4337 (above); MG-4321 (two programs write over each other's Claude Code settings: limits and call counts stay
