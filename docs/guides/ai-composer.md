@@ -161,6 +161,18 @@ In a song session of a workspace project:
 Prompt and answer text is not stored unless you switch encrypted transcripts on (Tools > Transcripts, off by default).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
+**The answer in the AI panel** (a new song from one sentence, a change of selected bars or of the whole song, a question):
+
+- **Remarks don't refuse an answer.** If the AI's song has a remark but no error, for example a drum row that stops in the
+  middle of a bar, you can apply it. The remark is shown before Apply and says how many steps were taken as rests. An
+  error, a missing end of the song, or a change outside your selection still refuses it.
+- **A refused answer stays readable.** The panel shows the reasons and the whole answer. **Save the answer as a file...**
+  writes it to a file you choose. Nothing is sent again.
+- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, a new **Prepare send...**,
+  closing the window and closing the studio ask first while a paid answer is unsaved. If transcripts are on for the song,
+  one encrypted copy is kept as well. The studio can't show its text, so it still asks.
+- **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
+
 ## Interrupted work
 
 When you reopen a project with unfinished provider work, nothing is sent. The resume overview lists:
