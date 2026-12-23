@@ -1,13 +1,18 @@
 cmake_minimum_required(VERSION 3.25)
 # MG-4183 on the person's way: `midigenesis mgl validate` (text and --json, the check MCP mgl_validate and the studio share)
 # and `midigenesis mgl compile` name the BASS part that DENSITY 0 leaves without notes, with its line, and exit 0; the MIDI
-# file has the bytes of OLD_SHA, which the build without this change writes for this plan (batch Q try build).
+# file has the bytes of OLD_SHA, which the build without this change writes for this plan (batch Q try build). A DENSITY
+# above 0 that thins the part away (0.01 of 32 notes) is named by compile only, with the engine's count, and its MIDI file
+# keeps the bytes of the build without this change too: the note changes no note of the song.
 #   cmake -DMG=<midigenesis> -DWORK=<dir> [-DPLANT=ON] -P setting_silences.cmake
 # PLANT=ON checks outputs with the note taken out (today's silence) and must fail.
 if(NOT MG OR NOT WORK)
     message(FATAL_ERROR "setting_silences: pass -DMG=... -DWORK=...")
 endif()
-set(OLD_SHA "")  # recorded from the batch Q try build (without MG-4183)
+# Recorded on 2026-12-22 with C:/GIT/MidiGenesis-tmp/q-try-9ad061f557 (midigenesis.exe without MG-4183: no
+# "setting_silences" in it), `mgl compile plan.mgl --out song.mid` on the two plans below.
+set(OLD_SHA "ea18c29fe42222e382b110a418c172f393dbf65da3e566be7518842299925cb4")
+set(OLD_SHA_SMALL "ea18c29fe42222e382b110a418c172f393dbf65da3e566be7518842299925cb4")  # DENSITY 0.01 keeps no bass note either
 set(_failures 0)
 macro(fail msg)
     message("FAIL ${msg}")
@@ -84,6 +89,39 @@ if(EXISTS "${WORK}/song.mid")
     endif()
 else()
     fail("mgl compile wrote no MIDI file")
+endif()
+
+# DENSITY 0.01: the engine writes 64 bass notes in the two sections (192 notes with the bass at full density against 128
+# without it, old build) and the thinning keeps none; compile names it with the engine's count, validate cannot.
+file(READ "${_plan}" _small_text)
+string(REPLACE "DENSITY 0 }" "DENSITY 0.01 }" _small_text "${_small_text}")
+set(_small "${WORK}/small.mgl")
+file(WRITE "${_small}" "${_small_text}")
+execute_process(COMMAND "${MG}" mgl validate "${_small}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+string(FIND "${_err}" "setting_silences" _at)
+if(NOT _at LESS 0)
+    fail("mgl validate names the DENSITY 0.01 part, but it runs no engine: ${_err}")
+endif()
+execute_process(COMMAND "${MG}" mgl compile "${_small}" --out "${WORK}/small.mid" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+if(PLANT)
+    string(REGEX REPLACE "[^\n]*setting_silences[^\n]*" "" _err "${_err}")
+endif()
+if(NOT _rc EQUAL 0)
+    fail("mgl compile of the DENSITY 0.01 plan exits ${_rc}, want 0: ${_err}")
+endif()
+foreach(_s VERSE CHORUS)
+    string(FIND "${_err}" "track BASS in section ${_s}: DENSITY 0.01 leaves it without notes (the engine wrote " _at)
+    if(_at LESS 0)
+        fail("mgl compile does not name the DENSITY 0.01 bass in section ${_s}: ${_err}")
+    endif()
+endforeach()
+if(EXISTS "${WORK}/small.mid")
+    file(SHA256 "${WORK}/small.mid" _sha)
+    if(NOT _sha STREQUAL OLD_SHA_SMALL)
+        fail("the MIDI bytes of the DENSITY 0.01 plan changed: ${_sha}, want ${OLD_SHA_SMALL} (the build without MG-4183)")
+    endif()
+else()
+    fail("mgl compile wrote no MIDI file for the DENSITY 0.01 plan")
 endif()
 
 if(_failures GREATER 0)

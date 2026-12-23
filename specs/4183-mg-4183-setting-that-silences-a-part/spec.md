@@ -81,6 +81,9 @@ the same before and after.
 - A DENSITY so small that the thinning keeps no note of a short engine output (for example 0.05 of 10 notes): named at
   compile (the engine ran); not at validate, which runs no engine.
 - A THEME, PHRASE or anchor cell: DENSITY thins engine notes only, so such a cell is never named for DENSITY.
+- DENSITY 0 on an engine that would write nothing in the section: named, on both surfaces, without a count (FR-002, FR-004).
+- DENSITY 0.01 on a bass that writes 32 notes in a 4-bar section: named at compile with the count, not at validate; the MIDI file
+  keeps the bytes of the build without this change.
 - Drums and percussion are named like any other role.
 
 ## Requirements *(mandatory)*
@@ -93,13 +96,16 @@ the same before and after.
 - **FR-002**: `mgl validate` (and every caller of the same check) MUST add the same note, with the same text, for each engine
   cell whose DENSITY is 0, the one case known without running an engine. Compile reports such a cell once.
 - **FR-003**: The note's severity is "note": no exit code, no note of the song, no MIDI byte and no metric value changes.
-- **FR-004**: A cell that is muted, not played in the section, rested by the ENERGY entry rule, not driven by an engine, or whose
-  engine wrote no note MUST NOT be named.
+- **FR-004**: A cell that is muted, not played in the section, rested by the ENERGY entry rule or not driven by an engine MUST NOT
+  be named. Under a DENSITY above 0 or the ARRANGE ENERGY thinning, a cell whose engine wrote no note MUST NOT be named either. A
+  DENSITY 0 cell is named by FR-002 whatever its engine writes, since that setting alone leaves it without notes, and compile and
+  validate name it alike.
 - **FR-005**: The MCP tool and the studio show the note through the existing shared check, unchanged in shape.
 
 ### Key Entities
 
-- **Silenced cell**: a track in a section whose engine wrote notes and whose own setting removed them all.
+- **Silenced cell**: a played engine cell whose DENSITY is 0, or a track in a section whose engine wrote notes and whose DENSITY
+  above 0 or ARRANGE ENERGY thinning removed them all.
 
 ## Success Criteria *(mandatory)*
 

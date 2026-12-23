@@ -39,3 +39,9 @@
 ## Dependencies
 
 T002 -> T003, T004, T005; T006 before T013; tests T007-T011 any time after T002.
+
+## Phase: the reader's findings of 22 December
+
+- [ ] T014 [US1] Name a DENSITY above 0 that empties a part in the tests (DENSITY 0.01 in tests/core_standalone/setting_silences_check.cpp mode named and in tests/cli/setting_silences.cmake, with its MIDI bytes against the build without MG-4183)
+- [ ] T015 [US2] Record OLD_SHA in tests/cli/setting_silences.cmake from the batch Q try build without MG-4183 (C:/GIT/MidiGenesis-tmp/q-try-9ad061f557)
+- [ ] T016 [US3] Settle FR-002 against FR-004 (a DENSITY 0 cell is named whatever its engine writes) and test it in mode rest

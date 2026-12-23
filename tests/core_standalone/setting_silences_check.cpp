@@ -1,11 +1,13 @@
 // MG-4183 Qt-free check: a setting that leaves a part without notes is named (specs/4183-mg-4183-setting-that-silences-a-part).
 // Each mode prints "setting_silences_check: OK" or "N failures".
 //   named    US1/US4: DENSITY 0 (track and IN override) named by compile and by checkPlan (the check of mgl validate, MCP
-//            mgl_validate and the studio) with the same text and the track's line; ARRANGE ENERGY thinning named by compile
+//            mgl_validate and the studio) with the same text and the track's line; ARRANGE ENERGY thinning and DENSITY 0.01
+//            named by compile only, with the engine's count
 //   same     US2: the note is a note; the plan compiles, and its notes are those of the same plan with the silent cells
 //            muted (no note of any track moves); a plan without a silenced cell has the diagnostics of the same plan
 //            compiled without this check
-//   rest     US3: MUTE, not in SECTIONS, rested by ARRANGE ENERGY, a THEME cell, an engine that writes nothing: no note
+//   rest     US3: MUTE, not in SECTIONS, rested by ARRANGE ENERGY, a THEME cell, an engine that writes nothing under a
+//            DENSITY above 0: no note; DENSITY 0 is named whatever the engine writes (FR-002), on both surfaces alike
 //   planted  the planted fault (today's silence: the notes filtered out) fails the named checks
 #include "mg_test_main.h"
 
@@ -112,6 +114,20 @@ void namedCells(const Filter& f) {
     check(en.size() == 1 && en[0]->message.rfind("track PAD in section A: ARRANGE ENERGY 0.45 leaves it without notes (the engine wrote ", 0) == 0,
           "compile names the pad thinned by ARRANGE ENERGY: " + (en.empty() ? std::string("nothing") : en[0]->message));
     check(named(validated(kEnergyThin, f)).empty(), "validate runs no engine, so it does not name the ENERGY case");
+    // A DENSITY above 0 that keeps no note: 0.01 of the bass's notes in a section (fewer than 100) is none.
+    const std::string small = kHead + "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER A1..A2; DENSITY 0.01 }\n" + kLead;
+    const auto s = compileText(small, f);
+    const Track* bass = s.song ? trackOf(*s.song, "BASS") : nullptr;
+    check(bass && bass->notes.empty(), "DENSITY 0.01 leaves the test plan's bass without notes (fixture)");
+    const auto sn = named(s.diags);
+    check(sn.size() == 2, "compile names the DENSITY 0.01 bass in " + std::to_string(sn.size()) + " sections, want 2");
+    for (std::size_t i = 0; i < sn.size() && i < 2; ++i) {
+        const std::string want = std::string("track BASS in section ") + (i == 0 ? "VERSE" : "CHORUS") + ": DENSITY 0.01 leaves it without notes (the engine wrote ";
+        check(sn[i]->message.rfind(want, 0) == 0 && sn[i]->message.back() == ')' && sn[i]->location.line == 8 && sn[i]->severity == mgl::Severity::Note,
+              "compile text for DENSITY 0.01: '" + sn[i]->message + "'");
+        check(sn[i]->message.find("(the engine wrote 0)") == std::string::npos, "the count is what the engine wrote, above 0");
+    }
+    check(named(validated(small, f)).empty(), "validate runs no engine, so it does not name the DENSITY 0.01 case");
 }
 
 // US2: nothing else changes.
@@ -159,6 +175,13 @@ void rest() {
     const Track* line = full.song ? trackOf(*full.song, "LINE") : nullptr;
     check(line && line->notes.empty(), "the test engine writes nothing with PARAM rest = 1 (fixture)");
     check(named(compileText(quietEngine).diags).empty(), "an engine that writes nothing is not named");
+    // FR-002 over FR-004: DENSITY 0 is the setting known without the engine, so it is named even when the engine would write nothing,
+    // and compile and validate agree.
+    const std::string quietZero = kHead + "TRACK LINE { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6; PARAM rest = 1; DENSITY 0 }\n" + kLead;
+    const auto qc = named(compileText(quietZero).diags), qv = named(validated(quietZero));
+    check(qc.size() == 2 && qv.size() == 2, "DENSITY 0 on an engine that writes nothing: compile names " + std::to_string(qc.size()) +
+                                                " and validate " + std::to_string(qv.size()) + " cells, want 2 and 2");
+    for (const auto* d : qc) check(d->message.find("(the engine wrote") == std::string::npos, "DENSITY 0 carries no count: " + d->message);
 }
 
 void runPlanted() {
