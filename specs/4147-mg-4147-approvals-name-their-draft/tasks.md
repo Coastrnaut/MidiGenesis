@@ -64,3 +64,7 @@ logs in MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch;
 | FR-008 / AC-2 | src/gui/composer_session.cpp:50 (draftRole), :808 (saveCandidate with the role) | ac01 composerApproveNamesDraft | 4147E: composerApproveNamesDraft |
 | Not covered | change walk approval (change_walk.cpp:199) has no window or command yet (spec, Not covered) | none | none |
 
+
+## Phase 6: Convergence
+
+- [ ] T010 Remove the draft parameter that no caller passes since the composer fix, or record why it stays: `StudioDocument::approve(..., draftRevision)` (src/gui/document.h:143) and `DocumentBridge::approve(..., draftSource)` (include/midigenesis/workspace/document_bridge.h:63) per plan: steps 1-2 (unrequested)
