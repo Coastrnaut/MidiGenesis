@@ -329,7 +329,17 @@ void TestRealValidationCli::updatedProgramStartsNothing() {
     QVERIFY(code != 0);
     const auto cells = readLines(QDir(out).filePath("cli-cells.jsonl"));
     QVERIFY(cells.size() >= 2);
-    QVERIFY2(cells.back().dump().find("cli.flags_missing") != std::string::npos, cells.back().dump().c_str());
+    // The first request after the update is refused with the reason and stops the run. The windows after it are recorded as
+    // not started, with "real.halted".
+    std::size_t refusedAt = 0;
+    while (refusedAt < cells.size() && cells[refusedAt]["failure_code"].asString() != "cli.flags_missing") ++refusedAt;
+    QVERIFY2(refusedAt >= 1 && refusedAt < cells.size(), cells.back().dump().c_str());
+    for (std::size_t i = 0; i < refusedAt; ++i) QVERIFY2(cells[i]["started"].asBool(), cells[i].dump().c_str());
+    for (std::size_t i = refusedAt; i < cells.size(); ++i) {
+        QVERIFY2(!cells[i]["started"].asBool(true), cells[i].dump().c_str());
+        if (i > refusedAt) QCOMPARE(cells[i]["failure_code"].asString(), std::string("real.halted"));
+    }
+    QCOMPARE(readJson(QDir(out).filePath("result.json"))["stop_reason"].asString(), std::string("cli.flags_missing"));
 }
 
 // MG-4116 (T035): the same for tool loops. The tool-loop stand-in is the run's own --cli-program here, as Claude Code is in a
