@@ -190,3 +190,8 @@ A check whose planted fault is not reported counts as no result.
 anything was stored, so a second run put most stops near the end; the table shows the second. In the first run the planted fault of A3
 was only a made-up row; in the second it was stored for real. The first run of `foreign.py` read its own input back; its planted fault
 showed that, and it was corrected.
+
+## Second reading by the research lead (2026-12-23, 05:58 EST)
+
+- **P3 repeated with my own file on a newer build (751711186f):** a MIDI file with a copyright line goes in; the stored song keeps the line; both MIDI exports are written without it, and neither their text nor the export report has a word for it. Import says "nothing dropped". Its place in the code (`smf.cpp`, MG-2120) was read.
+- The other rows rest on the first reading. RP-400 has its recorded run and is closed. RP-398 stays open for the parts that need the studio window (MG-3934, MG-4265) or a candidate search.
