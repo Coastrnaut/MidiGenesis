@@ -19,7 +19,7 @@ accepted it.
 | FR-008 | tests/gui/test_mg4053_apply_detaches_plan.cpp: the composer workbench and the kept candidates panel of the studio, offscreen | the three studio slots | none |
 | SC-001 | as FR-003 | `applyDetachesPlan` | none |
 | SC-002 | as FR-005 | `undoBringsPlanBack` | none |
-| SC-003 | as FR-001 | ac03 (the four ways) | none |
+| SC-003 | as FR-001 | ac03 covers two of the four ways by test (the kept candidate and the proposed score); the re-imported candidate (src/orchestration/candidates/reimport_candidate.cpp:178) and the MIDI re-import (src/workspace/midi_reimport.cpp:89) go through the same apply path (ws::applyManualEdit), checked by reading (corrected after reader K, round 3) | two ways by reading only |
 | SC-004 | as FR-006 | ac03 case 3 | none |
 | US1 AC1-3, US2 AC1, US3 AC1-2 | as FR-003/004, FR-005, FR-001/006 | the slots named there | none |
 | Edge: same music | document_bridge.cpp:61 (only changed music detaches) | `sameMusicStaysAttached` (a kept candidate of the same music is refused `candidate.unchanged`; the lock edit keeps the plan attached with its text) | none |
