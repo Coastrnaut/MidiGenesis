@@ -65,3 +65,9 @@ waits for the shared list.
 
 - [ ] T019 The number `engine_swap_count`, also 0, in `midigenesis_ws album add-track`, and not in the three studio replies that E29, E31 and E32 record (contracts/album-truth.md, part 3); test: `expect_number` and the checks beside it in tests/cli/studio/auto_album/album_names_real_songs.cmake, per FR-009, FR-010 (partial)
 - [ ] T020 Record why a missing track is tested on the album run itself and not through the command: the first pass of the command uses only texts that were checked, so no input makes a track fail there (src/composer/autonomous_album.cpp, `trackLoop`), or find such an input, per US2/AC1 (partial)
+
+## Phase 8: Convergence
+
+- [ ] T026 After a repair of some bars, the warnings that depend on the notes (cadence, voicing, tuning) are those of the repaired song: `mgl::noteWarnings` in include/midigenesis/mgl/compiler.h and src/mgl/compiler.cpp, `renewNoteWarnings` in src/orchestration/autonomy/autonomy_loop.cpp; tests `core.note_warnings` (tests/core_standalone/note_warnings_check.cpp) and `checkRenewed` in tests/r6/autonomy/album/album_missing_track_check.cpp. Written, not yet built or run; per FR-008 (partial)
+- [ ] T027 The planted fault planted-4262-old-warnings-after-repair.patch makes `core.r6_album_missing_track` fail in the case `renewed`, per FR-008 (partial)
+- [ ] T028 A compile gives the same warnings, letter for letter and in the same order, as before the cadence, voicing and tuning texts were moved into shared functions: the tests of the compiler named in the run list stay green, per FR-010 (partial)
