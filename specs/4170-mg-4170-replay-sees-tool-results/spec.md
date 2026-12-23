@@ -48,7 +48,7 @@ it on the same song: it succeeds. Change the song and replay again: the command 
 
 **Acceptance Scenarios**:
 
-1. **Given** a recorded role session whose first answer called a song-reading tool, **When** the person replays it on the
+1. **Given** a recorded role session whose first answer called a song-reading tool and in which nothing was redacted, **When** the person replays it on the
    unchanged song, **Then** the recorded answers are served and the command succeeds.
 2. **Given** the same recording, **When** the person replays it after a note of the song changed (so the tool result
    differs), **Then** the replay stops at the second request with `replay.diverged` (command code
@@ -143,7 +143,8 @@ value, and the existing provider replay checks pass unchanged.
 ### Key Entities
 
 - **Request fingerprint**: a SHA-256 over the canonical form of a request. Version 1: model, output limit, system text,
-  schema fingerprint and each turn's role and text. Version 2: version 1 plus each turn's tool calls and tool results,
+  schema fingerprint (answer form and offered tools) and each turn's role and text; and, only when the request has them,
+  the reasoning setting, the grammar's fingerprint and the mark that asks for a cached beginning. Version 2: version 1 plus each turn's tool calls and tool results,
   written only for turns that have them.
 - **Audit record**: one provider call in a session audit; it gains the fingerprint version it was made with and, for
   version 2, the version-1 fingerprint beside it.

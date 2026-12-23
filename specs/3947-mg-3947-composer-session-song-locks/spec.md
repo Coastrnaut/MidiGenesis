@@ -183,8 +183,8 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 - The plan of the open song makes the locked music again only where it is copied from the song, so building over the song is
   the only way in which a session can keep a lock. This follows how plans are applied to a song with locks (MG-3558, MG-3933).
 - A session from a brief starts from a small plan of its own that has none of the person's tracks. Over a song with a locked
-  track it therefore refuses. The lead accepted this on 2026-12-22. Offering the plan of the open song at that point is a
-  possible follow-up and not part of this feature.
+  track it therefore refuses. The lead accepted this on 2026-12-22. Offering the plan of the open song at that point is
+  not part of this feature; MG-4045, in the same batch, does it.
 - Locks that are set during a session are honoured at approval. By this feature alone, the roles that still have to run are told
   the locks the session started with, and a session is out of date after a lock was set and cleared again. MG-4044, in the same
   batch, replaces both.
@@ -192,6 +192,6 @@ A person without locks notices nothing of this feature. Recorded sessions can st
 ## Out of Scope
 
 - The planning request of the AI song page, which comes before the session. Over a song with locks it is still sent, and paid
-  for, before the session can refuse.
+  for, before the session can refuse. MG-4043, in the same batch, asks before that request.
 - Sessions outside the studio, which have no open song.
 - Reopened sessions: their stored changes are bound to one version of the song, as today.

@@ -31,3 +31,15 @@ test function that failed; the first failing assertion is quoted.
 | 3938a | the same | AC-1 | `listeningAidsAfterReopening` | 'doc.apply("mute", [](Composition& s) { s.tracks[1].muted = true; return okStatus(); })' was false |
 | 3938b | approvals and other writers get the same freedom as the person`s own edit | AC-2 | `lock_rule_check.cpp` | refused("approval", commitMute("main", ChangeKind::Approval, Actor::user(), ListeningAids::Allowed)) (line 220) |
 | 3938b | the same | AC-2 | `approval` | '!doc->approve(changed, doc->revisionToken(), "approve", &why)' was false |
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-3938a.log` | planted fault 3938a | 22 Dec 23:21 | `7c8c13566d` |
+| `plant-3938b.log` | planted fault 3938b | 22 Dec 23:21 | `7c8c13566d` |

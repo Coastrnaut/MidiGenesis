@@ -81,7 +81,9 @@ reset record, and the damaged entry is still in the store.
 ### Edge Cases
 
 - A damaged entry is one whose content cannot be read as a choice of this build: not readable data, not a record, a
-  different format label, or an unknown choice value. Each is named the same way, with its reason.
+  different format label, or an unknown choice value. Each is named the same way, by its record id. The reason is
+  kept beside it for the program; the panel and the summary do not show it. A record with a known choice that does not
+  name both takes still counts as readable, as today: it is listed, and the summary leaves it out.
 - When the store itself cannot be read, reading fails as today (nothing is left out silently).
 - Several damaged entries are each named; the line gives their number and record ids.
 - Section choices (MG-2546) behave the same: a damaged entry is never counted for any section, and a reset retires it.

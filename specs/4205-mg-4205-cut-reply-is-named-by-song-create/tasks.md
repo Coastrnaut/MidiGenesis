@@ -77,7 +77,7 @@ share one test mode and one product gate.
 
 ## Phase 7: Convergence
 
-- [ ] T020 Build the branch in the second shared round, run the regex of converge.md, then run each planted fault named in tests/cli/studio/song/song_flow_check.cpp cutMode and see core.mg4205.cut_reply fail per SC-001..SC-004 (missing)
+- [X] T020 Build the branch in the second shared round, run the regex of converge.md, then run each planted fault named in tests/cli/studio/song/song_flow_check.cpp cutMode and see core.mg4205.cut_reply fail per SC-001..SC-004 (missing)
 - [X] T021 Cover the provider failure `response.truncated` (refused as cut at src/cli/studio/studio_provider.cpp:481) with a test, or record in the spec why a mock cannot give it, per spec Edge Cases (partial)
 
 ## Phase 8: Convergence (lead correction 2026-12-22)
@@ -92,8 +92,11 @@ share one test mode and one product gate.
 Written on 2026-12-23 after an independent reader's finding (without `--json` the text was lost); not compiled, so every box
 stays open until the build has run.
 
-- [ ] T026 Print the text of a cut reply between two marker lines on standard output when a command fails without `--json` (`cutReplyBlock` and `emit` in src/cli/studio/studio_core.cpp, `Invocation::cutReply` in src/cli/studio/studio_core.h, set in src/cli/studio/studio_song.cpp and src/cli/studio/studio_provider.cpp) per FR-007 (partial: written)
-- [ ] T027 Return the text also when a later step of the command fails, in both modes (`withCutReply` in src/cli/studio/studio_core.cpp) per FR-007 and US1/AC5 (partial: written)
-- [ ] T028 Tests without `--json` in tests/cli/studio/song/song_flow_check.cpp (song create, provider send, empty cut, malformed reply, offline fallback, later error) and in tests/cli/studio/song/song_launch_check.cpp (no byte in the song folder) per SC-005 (partial: written)
-- [ ] T029 Build, run the regex of converge.md, then apply each patch planted-4205-plain-error-silent.patch and planted-4205-later-error-loses-text.patch (C:/GIT/MidiGenesis-tmp/spec-handover) and see core.mg4205.cut_reply fail per FR-007 (missing)
-- [ ] T030 Decide whether the album bible, which refuses a cut reply through the same dispatch, gives its text back too (mock and replay only today; a lead decision, probably an own id) per the Assumptions (partial)
+- [X] T026 Print the text of a cut reply between two marker lines on standard output when a command fails without `--json` (`cutReplyBlock` and `emit` in src/cli/studio/studio_core.cpp, `Invocation::cutReply` in src/cli/studio/studio_core.h, set in src/cli/studio/studio_song.cpp and src/cli/studio/studio_provider.cpp) per FR-007 (partial: written)
+- [X] T027 Return the text also when a later step of the command fails, in both modes (`withCutReply` in src/cli/studio/studio_core.cpp) per FR-007 and US1/AC5 (partial: written)
+- [X] T028 Tests without `--json` in tests/cli/studio/song/song_flow_check.cpp (song create, provider send, empty cut, malformed reply, offline fallback, later error) and in tests/cli/studio/song/song_launch_check.cpp (no byte in the song folder) per SC-005 (partial: written)
+- [X] T029 Build, run the regex of converge.md, then apply each patch planted-4205-plain-error-silent.patch and planted-4205-later-error-loses-text.patch (C:/GIT/MidiGenesis-tmp/spec-handover) and see core.mg4205.cut_reply fail per FR-007 (missing)
+- [X] T030 (Closed: carried by MG-4296 (lead decision 2026-12-23).) Decide whether the album bible, which refuses a cut reply through the same dispatch, gives its text back too (mock and replay only today; a lead decision, probably an own id) per the Assumptions (partial)
+
+T020 and T026 to T029 run on 2026-12-23 in trial/reader-fixes-1 (4b33fa6408): converge.md, "Run". T030: carried
+by MG-4296 (lead decision 2026-12-23).

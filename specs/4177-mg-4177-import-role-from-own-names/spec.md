@@ -18,7 +18,8 @@ Lead decisions (reversible; the design was sent to the lead and approved: "progr
 names_v2 only for the person's own import in the studio").
 
 - Q: Which readers read roles from track names? → A: Only the person's own import in the studio window (File > Import
-  MIDI). Every other reader keeps today's reading by its version, `program_v1`, so recorded results stay as they are.
+  MIDI). Every other reader keeps today's reading by its version, `program_v1`, except the chart import, which uses
+  neither, so recorded results stay as they are.
 - Q: What does a name "say"? → A: A track name says a role when, ignoring upper and lower case and spaces at either end,
   it is one of the 13 role names (drums, bass, piano, lead, pad, strings, arpeggio, guitar, winds, brass, chords,
   percussion, other), alone or followed by one space, `_` or `-` and a number of 1 to 3 digits ("Arpeggio", "LEAD",
@@ -47,8 +48,8 @@ channel 1 got a drum role there, which no song workspace stores, so the imported
   gives no role there: the track keeps the melodic role that channel and instrument give, its notes and its channel stay
   as in the file, and the import message names it. It is not moved to channel 10 (that would change the song without the
   person asking, and the same notes sound different there), and the rule that a drum role needs channel 10 is not loosened.
-- Q: Do the command line and MCP imports (`midigenesis_ws import`, the MCP import) read roles from names? → A: No, they
-  keep `program_v1` (lead's standing decision: `program_v1` stays the default everywhere, `names_v2` only for a person's
+- Q: Do the command line and MCP imports (`midigenesis_ws import`, the MCP tool `chart.import_midi`) read roles from
+  names? → A: No: `midigenesis_ws import` keeps `program_v1`, and the chart import uses neither reading (contract) (lead's standing decision: `program_v1` stays the default everywhere, `names_v2` only for a person's
   own import in the studio). AC-1 of the ledger therefore holds for File > Import MIDI only.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -76,6 +77,8 @@ says, and the message names them.
 3. **Given** that import, **When** it finishes, **Then** the message names each track whose role came from its name.
 4. **Given** a file with song marks whose mark gives a track another role than its name, **When** the person imports it,
    **Then** the track has the marked role and the message names nothing for it.
+5. **Given** the file of scenario 1, **When** the import preview is shown, **Then** it shows the arpeggio role that the
+   import then gives.
 
 ---
 
@@ -142,7 +145,8 @@ channels and roles.
 
 ### Edge Cases
 
-- A name with a role word inside other words ("Lead Guitar", "bassline") says nothing.
+- A name with a role word inside other words ("Lead Guitar", "bassline") says nothing. Such a name often says another
+  part (a "Lead Guitar" is a guitar), so the import does not guess from it.
 - A name with a number of four digits or more ("pad 2024"), or two separators ("pad - 2"), says nothing.
 - One file track that plays on several channels becomes several song tracks named "<name> chN"; each takes the role the
   file track's name says (subject to the channel 10 rule).
@@ -162,8 +166,8 @@ channels and roles.
 
 - **FR-001**: The import MUST have two role readings named by version: `program_v1`, today's reading (song mark, else
   channel and instrument), and `names_v2` (song mark, else the role the track name says, else today's reading).
-- **FR-002**: `program_v1` MUST be the reading of every reader unless it names `names_v2`. Only the studio window's
-  own import command names `names_v2`: File > Import MIDI, and the Develop idea panel's import, which uses that command.
+- **FR-002**: `program_v1` MUST be the reading of every reader unless it names `names_v2`, except the chart import, which
+  uses neither. Only the studio window's own import command names `names_v2`: File > Import MIDI, and the Develop idea panel's import, which uses that command.
 - **FR-003**: Under `names_v2` the name of the file track (as the file writes it, before the import adds " chN") MUST say
   a role exactly when, ignoring the case of the letters A to Z and spaces and tabs at either end, it is a role name,
   alone or followed by one space, `_` or `-` and 1 to 3 digits 0 to 9, and nothing else.
@@ -224,5 +228,5 @@ channels and roles.
   (the export then writes the role name). Tracks named otherwise (for example "MEL") keep today's reading; song marks
   remain the exact way to keep every role.
 - Turning song marks on by default is an owner decision outside this id.
-- The command line and MCP imports keep `program_v1` (Clarifications, 2026-12-23), so the same file can give other roles
+- The command line import keeps `program_v1` and the chart import uses neither reading (Clarifications, 2026-12-23), so the same file can give other roles
   there than in the studio window. The import preview gets its line about guessed roles through MG-3974.

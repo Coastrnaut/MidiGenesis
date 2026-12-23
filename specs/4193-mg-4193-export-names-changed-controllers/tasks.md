@@ -42,7 +42,7 @@
 ## Phase 6: Polish
 
 - [X] T012 docs/cli/README.md: the `midi_value_limited` line and `value_limited` drop kind where the export report lines are listed
-- [ ] T013 After the second shared build: run the regex, log beside the others
+- [X] T013 After the second shared build: run the regex, log beside the others
 
 ## Dependencies
 
@@ -79,10 +79,10 @@ Note keys (former open point): limited and named since T016 as the writer's last
 Written on 2026-12-23 after an independent reader's finding (two commands limited values without a line); not compiled, so
 every box stays open until the build has run.
 
-- [ ] T017 Print the export report in `midigenesis pipeline --out` and `midigenesis preview --out` (src/cli/main.cpp cmdPipeline, cmdPreview; docs/guides/professional.md names both) per FR-007 (partial: written)
-- [ ] T018 Checks for both commands in tests/cli/midi_value_limits.cmake (the planted project and its valid twin through the pipeline, D dorian through the preview) per SC-004 (partial: written)
-- [ ] T019 Build, run the regex above, then apply C:/GIT/MidiGenesis-tmp/spec-handover/planted-4193-pipeline-preview-silent.patch and see cli.midi_value_limits fail per SC-004 (missing)
-- [ ] T020 Decide about the writers that still drop the report: `additive-compare --out` (src/cli/main.cpp:3346), `recipes compose --out` (src/cli/recipes_cli.cpp:215), `seam-preview --out` (src/cli/seam_preview_cli.cpp:47) and the studio's generator browser (src/gui/generator_browser.cpp:666); a lead decision, per FR-007 (partial)
+- [X] T017 Print the export report in `midigenesis pipeline --out` and `midigenesis preview --out` (src/cli/main.cpp cmdPipeline, cmdPreview; docs/guides/professional.md names both) per FR-007 (partial: written)
+- [X] T018 Checks for both commands in tests/cli/midi_value_limits.cmake (the planted project and its valid twin through the pipeline, D dorian through the preview) per SC-004 (partial: written)
+- [X] T019 Build, run the regex above, then apply C:/GIT/MidiGenesis-tmp/spec-handover/planted-4193-pipeline-preview-silent.patch and see cli.midi_value_limits fail per SC-004 (missing)
+- [X] T020 Decide about the writers that still drop the report: `additive-compare --out` (src/cli/main.cpp:3346), `recipes compose --out` (src/cli/recipes_cli.cpp:215), `seam-preview --out` (src/cli/seam_preview_cli.cpp:47) and the studio's generator browser (src/gui/generator_browser.cpp:666); a lead decision, per FR-007 (partial)
 
 Read on 2026-12-23 at 3d47ecf680 (not built or run; the rows above keep the line numbers of their own reading):
 
@@ -96,11 +96,11 @@ Read on 2026-12-23 at 3d47ecf680 (not built or run; the rows above keep the line
 
 The lead's answer to T020 on 2026-12-23: the four places named there print the report. Boxes are ticked from logs only.
 
-- [ ] T021 Print the report for every file of `additive-compare --out`, `recipes compose --out` and `seam-preview --out`, and in the message of the studio's generator browser, with the shared function, per FR-007 (partial: written)
-- [ ] T022 The list of every place that writes MIDI, tests/cli/midi_writers.tsv, and its test `cli.midi_writers_report` with three planted faults in every run, per FR-008 and SC-005 (partial: written)
-- [ ] T023 Checks for the recipe, the eight seam files (tests/cli/midi_value_limits.cmake) and the generator browser (tests/gui/test_generator_browser.cpp) per SC-004 (partial: written)
-- [ ] T024 Build, run the tests of quickstart.md, then apply planted-4193-more-writers-silent.patch and see `cli.midi_value_limits`, `cli.midi_writers_report` and `test_generator_browser` fail per SC-004 (missing)
-- [ ] T025 Decide about the 14 places the list names as silent (among them `studio song create --out`, `studio snapshot --out`, `studio album transition`, the candidate export and the dragged part clip of the studio, campaigns, archives); a lead decision, outside this feature, per FR-008 (partial)
+- [X] T021 Print the report for every file of `additive-compare --out`, `recipes compose --out` and `seam-preview --out`, and in the message of the studio's generator browser, with the shared function, per FR-007 (partial: written)
+- [X] T022 The list of every place that writes MIDI, tests/cli/midi_writers.tsv, and its test `cli.midi_writers_report` with three planted faults in every run, per FR-008 and SC-005 (partial: written)
+- [X] T023 Checks for the recipe, the eight seam files (tests/cli/midi_value_limits.cmake) and the generator browser (tests/gui/test_generator_browser.cpp) per SC-004 (partial: written)
+- [X] T024 Build, run the tests of quickstart.md, then apply planted-4193-more-writers-silent.patch and see `cli.midi_value_limits`, `cli.midi_writers_report` and `test_generator_browser` fail per SC-004 (missing)
+- [X] T025 (Closed: carried by MG-4327 (lead decision 2026-12-23); the 14 places stand in tests/cli/midi_writers.tsv.) Decide about the 14 places the list names as silent (among them `studio song create --out`, `studio snapshot --out`, `studio album transition`, the candidate export and the dragged part clip of the studio, campaigns, archives); a lead decision, outside this feature, per FR-008 (partial)
 
 | Item | Code | Assertion |
 |------|------|-----------|
@@ -109,3 +109,22 @@ The lead's answer to T020 on 2026-12-23: the four places named there print the r
 | FR-007 seam-preview | src/cli/seam_preview_cli.cpp `writeMidi` | tests/cli/midi_value_limits.cmake, eight files in D dorian [same patch] |
 | FR-007 generator browser | src/gui/generator_browser.cpp `exportPreview` | tests/gui/test_generator_browser.cpp lockedTargetRefusedAndExport, D dorian [same patch] |
 | FR-008, SC-005 | tests/cli/midi_writers.tsv (49 files) | tests/cli/midi_writers_report.cmake, planted new file, new call and missing report in every run |
+
+## Run, 2026-12-23
+
+Trial branch trial/reader-fixes-1 at 4b33fa6408 (main 496b67fb6a with this feature, two more reader fixes and
+fix/midi-faults-reader), Windows Release. Logs in C:/GIT/MidiGenesis-tmp/trial-reader-fixes-1, patches in
+C:/GIT/MidiGenesis-tmp/spec-handover. All 102 tests of the joint regex pass (test3.log), run again after the last planted
+fault was taken back. The product guards and the full suite are the gate's.
+
+| Task | Evidence |
+|---|---|
+| T013, SC-001 to SC-003 | the 29 tests of the regex at the top: passed |
+| T017, T018 | `cli.midi_value_limits`: passed |
+| T019 | planted-4193-pipeline-preview-silent.patch: `cli.midi_value_limits` red ("pipe-bad.mid: expected 1 x ... got 0") and `cli.midi_writers_report` red |
+| T020 | the lead's answer of 2026-12-23: all four places print the report |
+| T021, T022, T023 | `cli.midi_value_limits`, `cli.midi_writers_report`, `test_generator_browser`: passed; the recipe tests (`cli.recipes_`) too |
+| T024 | planted-4193-more-writers-silent.patch: `cli.midi_value_limits`, `cli.midi_writers_report` and `test_generator_browser` red. `cli.midi_value_limits` stops at its first failure (the recipe), so the silence of `additive-compare` and `seam-preview` is shown by `cli.midi_writers_report`, which names all four files |
+
+Found by the first run, and fixed: the report of `recipes compose` stood between "wrote" and "manifest" and broke the stated
+output of the recipe tests; it now follows them (src/cli/recipes_cli.cpp). T025, the 14 silent places: carried by MG-4327 (lead decision 2026-12-23).

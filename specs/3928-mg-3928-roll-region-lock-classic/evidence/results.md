@@ -51,3 +51,8 @@
 
 `backlog.mg_3928.ac03_planted` holds it: each edit that must be refused is made once more with the region locks taken out of the song, as if the check
 did not exist. The test fails when no lock is broken then. It passed, so the check is what holds the locks.
+
+## Log
+
+`t3928.log` (22 Dec 23:33), copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file. It names the shared build
+`q-try-8aff65a9b8` and holds all 124 tests; every row of the table above was compared with it on 23 December and stands in it.

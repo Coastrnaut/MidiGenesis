@@ -56,6 +56,8 @@ with the recommended defaults (reversible).
 - Q: What happens to the text when a later step of the same command fails with another error (for example the output file is
   already there after the offline fallback)? → A: It is shown all the same, in both modes: `received` in the error result, or
   between the marker lines (FR-007).
+- Q: And after an unexpected failure inside the program (an exception)? → A: That is not covered yet: the command answers
+  `studio.internal` without the text. MG-4363 owns it (lead, 2026-12-23).
 - Q: What is printed when the cut reply has no text? → A: For 0 bytes, one line that says so. For a provider failure
   `response.truncated`, which brings no text to the command, the error message says that the provider returned none.
 
@@ -116,7 +118,7 @@ the text it received and names where it is.
    is read as if it were bare and the result says that a fence was taken off.
 2. **Given** the plan with prose around the fence, or two fences, **When** song create runs, **Then** it is refused as
    today ("not a JSON object").
-3. **Given** a broken plan inside one fence, **When** song create runs, **Then** it gets the plan's own error and the
+3. **Given** a plan that is a JSON object but breaks a rule of the plan, inside one fence, **When** song create runs, **Then** it gets the plan's own error and the
    repair turn, as a bare broken plan does.
 
 ### Edge Cases
@@ -124,7 +126,8 @@ the text it received and names where it is.
 - A reply cut at the output limit that is not JSON at all is reported as cut (the cut is named first), not as malformed.
 - An empty reply with stop reason `max_tokens` is reported as cut with 0 bytes received; without `--json` one line on
   standard output says that the cut reply had no text.
-- An error other than a cut (for example a malformed reply) still prints nothing on standard output without `--json`.
+- An error with no cut reply before it (for example a malformed reply) still prints nothing on standard output without
+  `--json`.
 - A cut reply inside one code fence is reported as cut; the fence is not looked at.
 - Warnings and logs name a cut reply only by stop reason, size and SHA-256, never by its text.
 - A reply whose stop reason is missing or unknown is named as such (`none` or `unknown`) and handled as today.
@@ -141,7 +144,7 @@ the text it received and names where it is.
 - **FR-002**: A reply with stop reason `max_tokens`, and a provider failure with code `response.truncated`, MUST be refused
   as cut (`studio.provider.reply_cut`, exit 10) before any other check of its text, in song create and in provider send;
   it never counts as a finished plan or a sent reply.
-- **FR-003**: The text of a cut reply MUST be returned once and named in the command's result (text, byte count,
+- **FR-003**: The text of a cut reply MUST be returned once and named in the command's result (one exception: FR-007) (text, byte count,
   SHA-256, stop reason); song create's flow record keeps only the facts (cut, stop reason, byte count, SHA-256, turn) and
   never the text; the run record keeps only the content-free fields. With transcripts off, no part of the text is found
   in the song.
@@ -153,8 +156,8 @@ the text it received and names where it is.
   come before any send and are unchanged.
 - **FR-006**: The offline fallback after a cut follows today's rule for a provider failure (only with `--fallback
   offline`, always announced): the run record's outcome `cut` counts as a provider failure for that rule.
-- **FR-007**: When song create or provider send ends with an error after it received a cut reply, whatever that error is, the
-  text MUST be returned: with `--json` as `received` in the error result; without it on standard output, exactly as received,
+- **FR-007**: When song create or provider send ends with an error of its own or of a later step after it received a cut
+  reply, the text MUST be returned (an unexpected failure inside the program, an exception, is not covered yet: MG-4363): with `--json` as `received` in the error result; without it on standard output, exactly as received,
   between a line that says it is cut off, not complete and not used (stop reason, bytes, SHA-256) and a line that says it is
   not stored in the song. The text MUST NOT appear on standard error, and the song MUST NOT hold it (FR-003).
 

@@ -14,6 +14,7 @@ Extends [session-locks.md](../../3947-mg-3947-composer-session-song-locks/contra
 ## Record
 
 - `locked from here on: track 'Lead'; section 'Chorus' (bars 9-16)`
+- `locked from here on: the whole song (its region locks cannot be read)`
 - `nothing is locked any more`
 
 ## Proposals from before the lock

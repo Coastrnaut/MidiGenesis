@@ -8,28 +8,28 @@ Boxes stay open for an independent reader (lead rule for new batch Q specs); the
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs)
-- [ ] Focused on user value and business needs
-- [ ] Written for non-technical stakeholders
-- [ ] All mandatory sections completed
+- [x] No implementation details (languages, frameworks, APIs) (right, rechecks/round3-boxes-l.md: codes are product names; the file and line in the Input tell the finding, no requirement uses them)
+- [x] Focused on user value and business needs (right, rechecks/round3-boxes-l.md: lines 26-27, US1)
+- [x] Written for non-technical stakeholders (right, rechecks/round3-boxes-l.md: US1 to US3 in plain words)
+- [x] All mandatory sections completed (right, rechecks/round3-boxes-l.md: scenarios, edge cases, FRs, entities, SCs, assumptions)
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
-- [ ] Success criteria are measurable
-- [ ] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
-- [ ] Edge cases are identified
-- [ ] Scope is clearly bounded
-- [ ] Dependencies and assumptions identified
+- [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-l.md: none left)
+- [x] Requirements are testable and unambiguous (right, rechecks/round3-boxes-l.md: FR-001 to FR-006 each name code, limit or order; for FR-004 see CHK003 of consent.md)
+- [x] Success criteria are measurable (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
+- [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
+- [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-l.md: US1 2, US2 3, US3 1 scenarios)
+- [x] Edge cases are identified (right, rechecks/round3-boxes-l.md: Edge Cases, lines 81-85)
+- [x] Scope is clearly bounded (right, rechecks/round3-boxes-l.md: FR-005)
+- [x] Dependencies and assumptions identified (right, rechecks/round3-boxes-l.md: lines 127-137)
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
-- [ ] User scenarios cover primary flows
-- [ ] Feature meets measurable outcomes defined in Success Criteria
-- [ ] No implementation details leak into specification
+- [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 US1-AC2, FR-002 and 003 US2, FR-004 US3, FR-005 and 006 carry their own check)
+- [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: recording at once, and refusing)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (undecidable in rechecks/round3-boxes-l.md: SC-001 and SC-004 need the 96 runs on the new build; open until the log of the green run exists)
+- [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
 
 ## Notes
 
