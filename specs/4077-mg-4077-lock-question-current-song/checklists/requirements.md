@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. None was set.
-- [x] Requirements are testable and unambiguous. "Same content" (FR-001) can be compared; FR-005 names the three kinds of change.
+- [ ] Requirements are testable and unambiguous. "Same content" (FR-001) can be compared; FR-005 names the three kinds of change and what holds for unreadable region locks. (Opened again 2026-12-23: same cause as CHK008 in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
 - [x] Success criteria are measurable. SC-001 to SC-003 count songs, versions, edits and questions.
 - [x] Success criteria are technology-agnostic. No program part is named.
 - [x] All acceptance scenarios are defined. All three stories have Given, When and Then.
