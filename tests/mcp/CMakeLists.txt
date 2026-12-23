@@ -188,6 +188,14 @@ mg_apply_flags(lane_id_fields_check)
 add_test(NAME mcp.lane_id_fields COMMAND mg_core_tests lane_id_fields_check)
 set_tests_properties(mcp.lane_id_fields PROPERTIES PASS_REGULAR_EXPRESSION "lane_id_fields_check: OK" TIMEOUT 300)
 
+# MG-4292 (US3): export.midi, export.musicxml and song.export name each muted part in `muted_parts`; every other field is
+# as before. Qt-free, in-process registry and server, temporary folders, no network or provider.
+mg_test_program(mg_core_tests mg4292_muted_part_mcp_check core_standalone/mg4292_muted_part_mcp_check.cpp)
+target_link_libraries(mg4292_muted_part_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(mg4292_muted_part_mcp_check)
+add_test(NAME mcp.mg4292.muted_part COMMAND mg_core_tests mg4292_muted_part_mcp_check)
+set_tests_properties(mcp.mg4292.muted_part PROPERTIES PASS_REGULAR_EXPRESSION "mg4292_muted_part_mcp_check: OK" TIMEOUT 300)
+
 # MG-2366 (extends MG-196): resources are listed only under their read-only grant and read only when listed; the planted
 # MG-196 unfiltered list is caught. Qt-free, in-process servers, no network or provider.
 mg_test_program(mg_core_tests resource_grant_check mcp/resource_grant_check.cpp)
