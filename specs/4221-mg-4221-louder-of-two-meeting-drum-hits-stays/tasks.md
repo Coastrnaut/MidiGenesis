@@ -36,7 +36,7 @@ Planted faults are patches in `C:/GIT/MidiGenesis-tmp/spec-handover/planted-4221
 **Goal**: no byte, count, exit code or record of an existing chart changes. **Independent test**: `core.chart_louder_hit_(bytes|counts)`, `core.chart_rules_versions_*`, `cli.chart_early_note_bytes`.
 
 - [ ] T012 [US2] Red test `bytes` in tests/mgl/chart_louder_hit_check.cpp: the 140 golden rows without the line (ruling test 4, first half)
-- [ ] T013 [US2] Red test `counts` in tests/mgl/chart_louder_hit_check.cpp: every chart fixture in both dialects has the same `accepted`, errors and warnings with and without the note, and the same MIDI errors (ruling test 4, second half, on the fixtures)
+- [ ] T013 [US2] Red test `counts` in tests/mgl/chart_louder_hit_check.cpp: every chart fixture in both dialects has the same `accepted`, errors and warnings with and without the note, and so the same exit code and `--strict-warnings` result (ruling test 4, second half, on the fixtures)
 - [ ] T014 [US2] Red test in tests/core_standalone/chart_rules_versions_check.cpp: 18 versions; a record of each of the 12 older and 6 new ones is proved by its own; a chart with the line refused under `/10` stays refused in the proof; `/22` is unknown
 - [ ] T015 [US2] Add `/16` to `/21` to the table and `CheckRulesVersion::hits`, `CheckOptions::hits` in include/midigenesis/mgl/chart_check.h and src/mgl/chart_check.cpp
 - [ ] T016 [US2] Prove a record by its own `hits` in src/orchestration/factory_reprove.cpp and src/orchestration/factory_post.cpp (check and reading)
