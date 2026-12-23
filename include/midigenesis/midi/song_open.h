@@ -3,6 +3,7 @@
 // programs. The scoring tools keep the plain reader, so their results stay repeatable. Contract:
 // specs/2234-mg-2234-song-import-musician-create-cap-0593/contracts/song-open.md.
 #include <cstdint>
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -45,6 +46,10 @@ int importWarningCount(const ImportReport& report);
 // kTempoInsideBar line becomes one line at the place of the first ("N tempo changes are inside a bar and kept at their
 // ticks; the first: tempo change to ..."). ImportReport::warnings keeps every line (JSON and the program interface).
 std::vector<ImportWarning> importLinesForPeople(const ImportReport& report);
+// MG-4163: the lines of importLinesForPeople as the commands that open a song file print them on the error output
+// (`midigenesis analyze`, `lanes export` and the rest): a loss as "lost: <message>", another open note as "note: <message>",
+// and, when `warnings` is given, every other line as `midigenesis validate` prints it ("warning ...").
+void writeImportLines(const ImportReport& report, std::ostream& notes, std::ostream* warnings = nullptr);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3
 
 struct OpenedSong {

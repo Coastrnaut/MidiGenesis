@@ -96,6 +96,18 @@ expect("analyze ritard.mid" "${aerr}" "lost: 2 bytes after the end mark" 1)
 expect("analyze ritard.mid" "${aerr}" "note: the file has" 0)
 expect("analyze ritard.mid" "${aerr}" "note: 40 tempo changes are inside a bar" 1)
 expect("analyze ritard.mid" "${aerr}" "tempo change to" 1)
+# `lanes export` opens the file through the same lines (one shared writer), so it says the same.
+execute_process(COMMAND "${MG}" lanes export "${WORK}/ritard.mid" --layout general-14 --out "${WORK}/ritard-lanes.mid"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE lout ERROR_VARIABLE lerr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "lanes export ritard.mid ended with ${rc}: ${lerr}")
+endif()
+expect("lanes export ritard.mid" "${lerr}" "lost: the file has 1 more track" 1)
+expect("lanes export ritard.mid" "${lerr}" "lost: 2 bytes after the end mark" 1)
+expect("lanes export ritard.mid" "${lerr}" "lost: release velocity" 1)
+expect("lanes export ritard.mid" "${lerr}" "note: the file has" 0)
+expect("lanes export ritard.mid" "${lerr}" "note: 40 tempo changes are inside a bar" 1)
+expect("lanes export ritard.mid" "${lerr}" "tempo change to" 1)
 
 # AC-2: a note that rings past the requested end and the one-bar ring-out.
 run(o adherence "${WORK}/ring.mgproj" --brief "${WORK}/brief.json" --findings)

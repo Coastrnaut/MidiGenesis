@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <filesystem>
+#include <ostream>
 #include <system_error>
 #include <utility>
 
@@ -106,6 +107,15 @@ std::vector<ImportWarning> importLinesForPeople(const ImportReport& report) {
         out.push_back(std::move(g));
     }
     return out;
+}
+
+void writeImportLines(const ImportReport& report, std::ostream& notes, std::ostream* warnings) {
+    for (const auto& w : importLinesForPeople(report)) {  // MG-2234; MG-4163: losses first, tempo notes grouped
+        if (isImportLoss(w.code)) notes << "lost: " << w.message << "\n";  // a loss is never called a note
+        else if (isOpenNote(w.code)) notes << "note: " << w.message << "\n";
+        else if (warnings && isPlausibilityWarning(w.code)) *warnings << "warning " << describeImportWarning(w) << "\n";  // MG-2742
+        else if (warnings) *warnings << "warning [" << w.code << "] " << w.message << "\n";  // MG-2742: as midigenesis validate prints it
+    }
 }
 
 Result<std::vector<std::uint8_t>> readMidiFile(const std::string& path, std::size_t maxBytes) {
