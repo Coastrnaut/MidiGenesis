@@ -4723,15 +4723,15 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   the project lock.
 - Exit 0 when saving is allowed, 5 when the data is damaged or could not be checked, 7 when saving is refused for
   space or read-only reasons.
-- Every write of `midigenesis_ws` (`command` write requests, `import`) is guarded: the integrity check runs when the
-  workspace is opened for writing, the free space is checked before each write, and a save that failed with disk
+- Every write of `midigenesis_ws` (`command` write requests, `import`) is guarded: the integrity check and the history check run
+  when the workspace is opened for writing, the free space is checked before each write, and a save that failed with disk
   full, an I/O, permission or corruption error stops further saves until the workspace is checked again. A refused
   or failed save never changes the versions already saved. `--min-free-mb N` sets the margin for these commands.
   Each `midigenesis_ws` run checks the workspace again when it opens it, so after fixing the cause you simply run the
   command again.
 - MG-4113: `midigenesis_ws studio` write commands check only the current version of every branch (and any older
-  version or stored object the write itself uses) before they write; `health`, backup and opening the song in the
-  studio check the whole history. So with only an older version damaged, `health` says saving is not allowed (exit 5)
+  version or stored object the write itself uses) before they write; `health` and opening the song in the studio
+  check the whole history; a backup checks the stored objects only (MG-4347). So with only an older version damaged, `health` says saving is not allowed (exit 5)
   and the studio window refuses every edit, while a `studio` command that does not use that version still writes.
 - Disk-full behaviour is tested by simulation (a margin above the drive's free space, and an injected store failure),
   not by filling a real drive.
