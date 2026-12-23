@@ -651,7 +651,7 @@ own `main` branch is never changed; every commit is an `agent_patch` version on 
 - `workspace.create_song` {`session_id`, `title` (1..200), `mgl`, `guard_pad_bass`} compiles the plan
   and commits it as the first revision → `song_id` (`g_` + 32 hex), `revision`, `summary` (title, tracks with note
   counts, total notes). Capabilities `workspace.session`, `candidate.write`. All arguments of one call together may hold
-  524288 bytes, so a plan can be a little under 500 KB here (`mcp.quota.arguments_too_large`).
+  524288 bytes, so a plan can hold a little less than that (`mcp.quota.arguments_too_large`).
   **The pad and bass guard is on.** A pad or bass line that an engine wrote and that stays on one pitch is changed. The
   answer does not say so. Send `guard_pad_bass: false` to keep the notes as the plan gives them.
 - `workspace.open_song` {`session_id`, `song_id`} → `revision`, the plan text `mgl` and the summary (`score.read`).
