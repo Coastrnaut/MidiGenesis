@@ -225155,9 +225155,61 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4209",
+      "name": "The rule for joining pieces counts bars that M lines have already filled",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4209-bar-rule-counts-bars-of-m-lines",
+      "spec_path": "specs/4209-mg-4209-bar-rule-counts-bars-of-m-lines",
+      "scope": "The bar rule of MG-4182 holds two good songs, w391:001 and w740:001: each has M lines for all bars and then BAR lines for single bars (BAR 4 / SWELL ..., BAR 3 / N ...). The rule doesn't count the M lines as bars and thinks a bar is missing (research's check of build-proto-1996e5c352, 2026-12-22)",
+      "acceptance": "AC-1: a pattern whose M lines fill its bars, followed by BAR lines for single bars, is judged complete and the join is taken, marked | AC-2: a bar that is really missing at the cut stays held [planted: M lines counted for every pattern] | AC-3: the damage check's counts of wrong songs don't rise",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:06:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4210",
+      "name": "A planned run reads its songs in the dialect it was planned with",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4210-factory-run-keeps-the-planned-dialect",
+      "spec_path": "specs/4210-mg-4210-factory-run-keeps-the-planned-dialect",
+      "scope": "With a cell list, the dialect given at factory plan isn't used by factory run. Every cut inside a line is then held and the record doesn't say why. Runs from a brief pool name their dialect and aren't affected (research's check of build-proto-1996e5c352, 2026-12-22)",
+      "acceptance": "AC-1: factory plan writes the dialect into the plan, and factory run uses it when none is given | AC-2: a different dialect at factory run is refused with a clear message, because the plan was approved with the other one | AC-3: an old plan without a dialect runs as today, and a held cut says that there is no dialect to read against [planted: today's silent hold]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:06:26+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T01:27:10+00:00",
+  "updated_utc": "2026-12-23T02:07:00+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225433,7 +225485,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2922,
+    "count": 2924,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
