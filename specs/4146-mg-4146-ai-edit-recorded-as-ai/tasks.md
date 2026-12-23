@@ -63,9 +63,12 @@ MVP is US1 (apply names the model). Tests first, then code, one build, then the 
 
 ## Record (T013-T016, branch fix/mg-4146-4147-authorship)
 
-Build: `mg_studio_tests` (Release, slot 4). Green run at 8412157d88: backlog.mg_4146.ac01..ac06 and the targeted areas
-(test_ai_verbs_gui, test_candidate_flow_gui, test_factory_ask, test_simple_mode); logs in MidiGenesis-tmp/slot-4/mg4147/
-(test2.log, test4.log). Planted faults as directed by the lead on 2026-12-23: environment switches (MG_PLANT_<key>) in one
+Build: `mg_studio_tests` (Release, slot 4). Which tests ran on which commit (corrected after the reader's note):
+8ba76b1be2: backlog.mg_4146.*, backlog.mg_4147.* and the targeted areas (test_ai_verbs_gui, test_candidate_flow_gui,
+test_candidate_decisions_panel, test_composer_*, test_factory_ask, test_session_workspace, test_simple_mode): 24 of 28
+passed; the 4 failures were this feature's own two new test slots (test2.log). 8412157d88 (tests only changed since):
+backlog.mg_4146.ac06 and backlog.mg_4147.ac01, 2 of 2 (test4.log). Planted runs at 8412157d88 plus the switches: all 9
+acceptance tests. Logs in MidiGenesis-tmp/slot-4/mg4147/. Planted faults as directed by the lead on 2026-12-23: environment switches (MG_PLANT_<key>) in one
 build, one test run per switch, reverted with no second build; 4146E (T016) in one more switch build. Logs in
 MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch; "none" and "none2" pass).
 

@@ -46,9 +46,12 @@ MVP is US1. Tests first, then code, one build, then one planted-fault build.
 
 ## Record (T007-T009, branch fix/mg-4146-4147-authorship)
 
-Build: `mg_studio_tests` (Release, slot 4). Green run at 8412157d88: backlog.mg_4147.ac01..ac03 and the targeted areas
-(test_candidate_decisions_panel, test_composer_*, test_factory_ask, test_session_workspace, test_simple_mode); logs in
-MidiGenesis-tmp/slot-4/mg4147/ (test2.log, test4.log). T008 as directed by the lead on 2026-12-23: all planted faults in
+Build: `mg_studio_tests` (Release, slot 4). Which tests ran on which commit (corrected after the reader's note):
+8ba76b1be2: backlog.mg_4146.*, backlog.mg_4147.* and the targeted areas (test_ai_verbs_gui, test_candidate_flow_gui,
+test_candidate_decisions_panel, test_composer_*, test_factory_ask, test_session_workspace, test_simple_mode): 24 of 28
+passed; the 4 failures were this feature's own two new test slots (test2.log). 8412157d88 (tests only changed since):
+backlog.mg_4146.ac06 and backlog.mg_4147.ac01, 2 of 2 (test4.log). Planted runs at 8412157d88 plus the switches: all 9
+acceptance tests. Logs in MidiGenesis-tmp/slot-4/mg4147/. T008 as directed by the lead on 2026-12-23: all planted faults in
 one build behind environment switches (MG_PLANT_<key>), one test run per switch, the patch reverted with no second build;
 logs in MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch; "none" passes 9 of 9).
 
@@ -68,3 +71,29 @@ logs in MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch;
 ## Phase 6: Convergence
 
 - [ ] T010 Remove the draft parameter that no caller passes since the composer fix, or record why it stays: `StudioDocument::approve(..., draftRevision)` (src/gui/document.h:143) and `DocumentBridge::approve(..., draftSource)` (include/midigenesis/workspace/document_bridge.h:63) per plan: steps 1-2 (unrequested)
+
+## Record, round 2 (branch fix/mg-4146-4147-locks-merge: merge 8b73d2eeb7 with feat/locks-follow-up, fix 056eeacc6c)
+
+Lock checks of the two ways Approve stores a change from the composer session's window (read from the code at
+8b73d2eeb7; both are commits of kind approval by the person through `WorkspaceService::commit`):
+
+| Check | doc_->approve (music shown) | exact path: acceptStoredCandidate (stored draft) |
+|-------|-----------------------------|--------------------------------------------------|
+| branch the session belongs to | document.cpp:530 requireOrigin; document_bridge.cpp:158 | document.cpp:770; document_bridge.cpp:169 |
+| pending edits stored first | document.cpp:538 flushPending | document.cpp:772 flushPending |
+| base token valid | document_bridge.cpp:159 | document_bridge.cpp:170 |
+| stale version (base != head) | service.cpp:541 | service.cpp:541 (same code) |
+| draft hash | none | workbench_bridge.cpp:123 loadStoredCandidate verifies the hash |
+| locks may not change (track, note, chord, section, region keys) | service.cpp:558-596, lock_rule.cpp:118 | the same code |
+| locked material unchanged (track, note, chord, section, region: orch::lockViolations) | lock_rule.cpp:124-131 ("change alters locked material") | the same code |
+| the song's locks taken over by the change | composer_session.cpp approveRow: withLocksOf(song, change) | the same score, compared before the path is chosen (sameDraft compares the lock summary) |
+| classic song (no folder) | document.cpp:552 checkPersonApproval | not reachable: the exact path needs a song folder |
+
+No check is missing on the exact path; it also checks the draft's hash. It is taken only when the draft was stored on the
+current version (approveRow: draft baseToken == songNow) and its music and locks equal the music shown. Setting any lock
+is its own version (a lock_change commit: revisionToken() stores the pending edit first, document.cpp:140, and the service
+accepts a lock change only as kind lock_change, lock_rule.cpp:118), so after a lock is set the exact path cannot be
+reached; slot lockAfterDraftTakesOtherPath shows this for each lock kind, on a part the draft changes and on one it does
+not, and checks that Approve gives the answer the song's own check of the music shown gives (stage, nothing stored).
+Planted fault 4147H takes the exact path on the music alone (no version and lock comparison).
+
