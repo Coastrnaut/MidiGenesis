@@ -92,3 +92,8 @@ MVP: T001-T006 (the window, most used). Then US2, US3, US4 in order, each a red 
 - [ ] T024 [US1] Red test in tests/gui/test_mg4292_muted_part_window.cpp: Guided export (`w.exportAssistant()`, `run()`) of the song with Pad muted shows the MIDI line in its status text (`planText()`), and with "Leave out muted tracks" ticked the left-out line; the same song unmuted shows neither, per US1/AC2 (missing)
 - [ ] T025 [US1] Name each muted part in the Guided export's status text after a run in src/gui/export_assistant_dialog.cpp (`mutedPartLines(comp, ch.excludeMuted, false)`, one line each after the register check line), per US1/AC2 and FR-002 (missing)
 - [ ] T026 [US1] Extend C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-window-silent.patch with the reverse of T025 and check it with `git apply --check`, per SC-004 (partial)
+- [ ] T027 [US2] tests/cli/ws_provider/test_mg4292_ws_album_export.cpp (backlog.mg_4292.ws_album_export) and src/cli_ws/ws_cli.cpp: `midigenesis_ws album export` names each muted part with the album track id, per US2/AC4 and FR-008 (reader II 1)
+- [ ] T028 [US4] tests/cmake/mg4292_muted_part_cli.cmake (song part) and src/cli/main.cpp: `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline --project --out`, `song-from-source` and `av` name each muted part, per US4/AC2 and AC3 (reader II 2)
+- [ ] T029 docs/cli/README.md: one sentence for these commands and one for `midigenesis_ws album export`
+- [ ] T030 Patches C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-song-commands-silent.patch and planted-4292-ws-album-silent.patch, checked with `git apply --check`, per SC-004
+- [ ] T031 tests/cmake/mg4292_muted_part_cli.cmake: the plan of the mgl part names an engine that exists (`pad_voice_led`)

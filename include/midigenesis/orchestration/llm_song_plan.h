@@ -327,6 +327,9 @@ struct PlanAsk {
     // MG-1982: the refused first answer and why, for the repair report.
     std::string rejectedMgl;
     std::vector<PlanReason> rejectedReasons;
+    // MG-4363: the last reply given to receive() did not pass the plan checks. Set before anything is stored, so it also
+    // holds when receive() fails or throws because the song cannot be written.
+    bool replyRefused = false;
 };
 
 struct LlmPlanOutcome {

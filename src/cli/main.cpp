@@ -1440,6 +1440,12 @@ int cmdExport(const Args& a) {
 }
 
 // MG-296: MG-131 audiovisual package plus the versioned visual feed (visual_feed.json) for an external visualiser.
+// MG-4292: a muted part of the song is in the written MIDI file and plays there; each one is named before the command's
+// summary line (these commands have no --exclude-muted).
+void printMutedParts(const Composition& song) {
+    for (const auto& line : exporter::mutedPartLines(song, false, false)) std::cout << "muted_part: " << line << "\n";
+}
+
 int cmdAv(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     int fps = 30;
@@ -1462,6 +1468,7 @@ int cmdAv(const Args& a) {
     if (!doc) return fail(6, doc.error().message);
     auto sum = exporter::validateVisualFeed(doc.value());
     if (!sum) return fail(6, sum.error().message);
+    printMutedParts(c.value());
     std::cout << "av " << av.value().directory << " feed_frames=" << sum.value().frames << " section_cues=" << sum.value().sectionCues
               << " beat_cues=" << sum.value().beatCues << " fps=" << sum.value().fps << "\n";
     return 0;
@@ -1922,6 +1929,7 @@ int cmdShape(const Args& a) {
         auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+        printMutedParts(comp);
     }
     std::cout << "shaped track=" << track->name << " strategy=" << id << " notes=" << track->notes.size() << " pitches_unchanged=true"
               << " tempo_changes=" << tempos << " controls=" << controls << "\n";
@@ -1944,8 +1952,10 @@ std::vector<std::string> splitOn(const std::string& s, char sep) {
     v.push_back(s.substr(a));
     return v;
 }
-int saveAny(const std::string& out, const Composition& comp) {
-    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+bool isProjectPath(const std::string& out) { return out.size() > 7 && out.substr(out.size() - 7) == ".mgproj"; }
+// nameMuted: false when the command puts the muted parts into its own JSON answer.
+int saveAny(const std::string& out, const Composition& comp, bool nameMuted = true) {
+    if (isProjectPath(out)) {
         auto ps = saveProject(out, comp);
         if (!ps) return fail(3, ps.error().message);
         return 0;
@@ -1954,6 +1964,7 @@ int saveAny(const std::string& out, const Composition& comp) {
     auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) return fail(3, st.error().message);
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    if (nameMuted) printMutedParts(comp);
     return 0;
 }
 }  // namespace
@@ -2171,7 +2182,7 @@ int cmdKickLock(const Args& a) {
         const auto imported = chart::importMidi(bytes, io);
         if (!imported.ok()) return fail(5, "[" + imported.refusalCode + "] " + imported.refusalMessage);
         if (auto st = writeTextAtomic(out, imported.chart, false); !st) return fail(3, st.error().message);
-    } else if (int rc = saveAny(out, comp); rc != 0) {
+    } else if (int rc = saveAny(out, comp, !a.has("json")); rc != 0) {
         return rc;
     }
     if (a.has("json")) {
@@ -2187,6 +2198,11 @@ int cmdKickLock(const Args& a) {
                      {"on_kick_before", Json(static_cast<std::int64_t>(rep.onKickBefore))},
                      {"on_kick_after", Json(static_cast<std::int64_t>(rep.onKickAfter))},
                      {"moved", Json(std::move(moved))}};
+        if (!outChart && !isProjectPath(out)) {  // MG-4292: only a MIDI file plays a muted part
+            JsonArray muted;
+            for (const auto& line : exporter::mutedPartLines(comp, false, false)) muted.push_back(Json(line));
+            if (!muted.empty()) o["muted_parts"] = Json(std::move(muted));
+        }
         std::cout << Json(std::move(o)).dump() << "\n";
     } else {
         std::cout << "kick_lock bass=" << comp.tracks[bi].name << " drums=" << comp.tracks[di].name << " window=" << rep.window
@@ -2401,6 +2417,7 @@ int cmdSongFromSource(const Args& a) {
         auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(song.value(), midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+        printMutedParts(song.value());  // a part of the source keeps its mute
     }
     for (const auto& n : report.notes) std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
@@ -3507,6 +3524,7 @@ int cmdPipeline(const Args& a) {
         midi::SmfExportReport midiReport;
         auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
+        printMutedParts(c);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }

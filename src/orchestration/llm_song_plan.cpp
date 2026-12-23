@@ -940,6 +940,7 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
 
 Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredResponse& reply) {
     if (ask.finished) return fail("orch.llmplan.state", "this plan attempt already has its result");
+    ask.replyRefused = false;
     if (reply.usage.reported) {
         ask.inputTokens += reply.usage.inputTokens;
         ask.outputTokens += reply.usage.outputTokens;
@@ -1015,6 +1016,7 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
         // MG-625: lint errors of a model reply are sent back (kit prompt); kit findings only when enforced.
         auto check = checkLlmPlanReply(replyText, ask.base,
                                        PlanCheckOptions{ask.options.version != kPlanPromptVersionMg593, ask.options.enforceKit, artistDenyList_, ask.options.version});
+        ask.replyRefused = !check.ok;  // MG-4363
         if (check.ok) {
             out.status = LlmPlanStatus::Proposed;
             out.draft = std::move(check.draft);

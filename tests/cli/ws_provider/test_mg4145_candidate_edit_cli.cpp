@@ -14,7 +14,9 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <atomic>
+#include <functional>
 #include <optional>
 #include <sstream>
 #include <string>
@@ -60,8 +62,15 @@ struct Made {
     Composition parentResult;
 };
 
-// The song, then kept candidate P (bars 2-3 of Lead raised a tone, the locked note kept).
-std::optional<Made> makeSong(const std::string& dir) {
+bool inScope(const Note& n) { return n.start >= 1920 && n.start < 3840 && !n.locked; }
+void raiseScope(Composition& c) {
+    for (auto& n : c.tracks[0].notes)
+        if (inScope(n)) n.pitch += 2;
+}
+
+// The song, then kept candidate P: by default bars 2-3 of Lead raised a tone, the locked note kept. `change` makes another
+// candidate; it is kept as the AI verbs keep theirs, which may change controllers and bends too (MG-4133).
+std::optional<Made> makeSong(const std::string& dir, const std::function<void(Composition&)>& change = raiseScope) {
     if (runWs({"create", dir, "--title", "Child"}).code != 0) return std::nullopt;
     auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
     if (!store.ok()) return std::nullopt;
@@ -72,6 +81,7 @@ std::optional<Made> makeSong(const std::string& dir) {
     Track t;
     t.id = c.allocateId();
     t.name = "Lead";
+    t.controls.push_back({1920, ControlType::ControlChange, 11, 100});
     for (int b = 0; b < 16; ++b) {
         Note n{c.allocateId(), b * 480, 400, 60 + b % 5, 90};
         n.locked = n.start == kLockedStart;
@@ -83,25 +93,36 @@ std::optional<Made> makeSong(const std::string& dir) {
     if (!svc->commit(req, ws::Actor::user()).ok()) return std::nullopt;
     head = svc->snapshot("main").value();
     const Composition& base = head.envelope.score;
-    Composition r = base;
-    for (auto& n : r.tracks[0].notes)
-        if (n.start >= 1920 && n.start < 3840 && !n.locked) n.pitch += 2;
-    edit::RegenScope s;
-    s.tracks = {base.tracks[0].id};
-    s.begin = 1920;
-    s.end = 3840;
-    auto p = edit::makeScopedProposal(base, head.token.str(), r, s);
-    if (!p.ok()) return std::nullopt;
+    edit::ScopedProposal p;
+    p.baseToken = head.token.str();
+    p.base = base;
+    p.result = base;
+    change(p.result);
+    p.scope.tracks = {base.tracks[0].id};
+    p.scope.begin = 1920;
+    p.scope.end = 3840;
+    p.report.scope = p.scope;
+    p.report.eventHash = edit::canonicalEventHash(p.result, p.scope.tracks);
     auto flow = orch::CandidateFlow::open(svc.value(), "main");
     if (!flow.ok()) return std::nullopt;
     edit::CandidateDetails d;
     d.tool = "generator.apply";
     d.seed = 1;
-    auto kept = flow->keep(p.value(), d, orch::CandidateSource::Tool);
+    auto kept = flow->keep(p, d, orch::CandidateSource::Tool);
     if (!kept.ok()) return std::nullopt;
     const Composition* res = flow->resultOf(kept.value());
     if (!res) return std::nullopt;
     return Made{kept.value(), *res};
+}
+
+std::optional<Composition> readScore(const std::string& path) {
+    QFile f(QString::fromStdString(path));
+    if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
+    auto j = Json::parse(f.readAll().toStdString());
+    if (!j.ok()) return std::nullopt;
+    auto c = compositionFromJson(j.value());
+    if (!c.ok()) return std::nullopt;
+    return c.value();
 }
 
 std::string writeScore(QTemporaryDir& d, const QString& name, const Composition& c) {
@@ -195,15 +216,6 @@ private slots:
         const std::string dir = d.filePath("song").toStdString();
         const auto m = makeSong(dir);
         QVERIFY(m);
-        auto readScore = [](const std::string& path) -> std::optional<Composition> {
-            QFile f(QString::fromStdString(path));
-            if (!f.open(QIODevice::ReadOnly)) return std::nullopt;
-            auto j = Json::parse(f.readAll().toStdString());
-            if (!j.ok()) return std::nullopt;
-            auto c = compositionFromJson(j.value());
-            if (!c.ok()) return std::nullopt;
-            return c.value();
-        };
         const std::string out = d.filePath("candidate.json").toStdString();
         const Out ex = runWs({"candidate", "export", dir, "--id", m->parent, "--out", out});
         QVERIFY2(ex.code == 0 && ex.out.find("candidate edit " + dir + " --id " + m->parent) != std::string::npos, (ex.out + ex.err).c_str());
@@ -239,6 +251,46 @@ private slots:
         QCOMPARE(dbHash(dir), before);
     }
 
+    // Reader II fault 1: a candidate that only takes notes away, and one that changes only a controller or only a bend,
+    // are told from the song's file too. The song's file with one note changed is refused by name and keeps nothing; the
+    // candidate's own file with the same change is kept, and the child still has what the candidate changed.
+    // Planted: `if (added.empty()) return false;` -> the removed notes come back without a word.
+    void songFileRefusedForEveryChange() {
+        struct Case {
+            const char* name;
+            std::function<void(Composition&)> change;
+        };
+        const std::vector<Case> cases = {
+            {"removes notes", [](Composition& c) { std::erase_if(c.tracks[0].notes, [](const Note& n) { return n.start == 2880 || n.start == 3360; }); }},
+            {"changes a controller", [](Composition& c) { c.tracks[0].controls[0].b = 40; }},
+            {"removes a controller", [](Composition& c) { c.tracks[0].controls.clear(); }},
+            {"adds a bend", [](Composition& c) { c.tracks[0].controls.push_back({2880, ControlType::PitchBend, 0, 2000}); }},
+        };
+        for (const Case& k : cases) {
+            QTemporaryDir d;
+            const std::string dir = d.filePath("song").toStdString();
+            const auto m = makeSong(dir, k.change);
+            QVERIFY2(m, k.name);
+            const std::string song = d.filePath("song.json").toStdString(), own = d.filePath("own.json").toStdString();
+            QCOMPARE(runWs({"export", dir, "--format", "json", "--out", song}).code, 0);
+            QCOMPARE(runWs({"candidate", "export", dir, "--id", m->parent, "--out", own}).code, 0);
+            const auto songScore = readScore(song), ownScore = readScore(own);
+            QVERIFY2(songScore && ownScore, k.name);
+            const Out r = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", writeScore(d, "from-song.json", raised(*songScore, 1920))});
+            QVERIFY2(r.code != 0 && r.err.find("error: candidate.not_from_candidate: ") == 0 && r.err.find("candidate export") != std::string::npos,
+                     (std::string(k.name) + ": " + r.out + r.err).c_str());
+            QCOMPARE(kept(dir).size(), std::size_t(1));
+            const Out e = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", writeScore(d, "from-own.json", raised(*ownScore, 1920)), "--json"});
+            QVERIFY2(e.code == 0, (std::string(k.name) + ": " + e.out + e.err).c_str());
+            const std::string child = d.filePath("child.json").toStdString();
+            QCOMPARE(runWs({"candidate", "export", dir, "--id", e.json()["child"].asString(), "--out", child}).code, 0);
+            const auto childScore = readScore(child);
+            QVERIFY2(childScore && childScore->tracks[0].controls == m->parentResult.tracks[0].controls &&
+                         childScore->tracks[0].notes.size() == m->parentResult.tracks[0].notes.size(),
+                     k.name);
+        }
+    }
+
     // AC-2: locks and scope hold for the child; refusals keep nothing.
     void commandLineLocksScope() {
         QTemporaryDir d;
@@ -264,6 +316,9 @@ private slots:
         const Out nj = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", d.filePath("notjson.json").toStdString()});
         QCOMPARE(nj.code, 2);
         QVERIFY2(nj.err.find("error: ws.cli.usage: ") == 0, nj.err.c_str());
+        // the way it names is one that `candidate edit` takes (reader II fault 2)
+        QVERIFY2(nj.err.find("midigenesis_ws candidate export " + dir + " --id " + m->parent) != std::string::npos, nj.err.c_str());
+        QVERIFY2(nj.err.find("export --format json") == std::string::npos, nj.err.c_str());
         QCOMPARE(QString::fromStdString(headOf(dir)), QString::fromStdString(head));
     }
     // FR-006 and FR-008 (converge, on paper 2026-12-23): the child is recorded as the person's edit from the command

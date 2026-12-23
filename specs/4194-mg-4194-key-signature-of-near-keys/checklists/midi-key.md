@@ -30,10 +30,11 @@ open for the reviewer.
 
 - [ ] CHK011 Can SC-002 (276 keys) be checked against a rule taken from the scale's notes rather than a copied table? [Measurability, Spec §SC-002, quickstart.md]
 - [ ] CHK012 Is "the present choice" planted fault described so that it must fail on exactly the changed scales? [Acceptance Criteria, Spec §US2 scenario 2, quickstart.md PF-1]
-- [ ] CHK013 Does each acceptance criterion (AC-1, AC-2, AC-3) have a test on the user's way, through a command a person runs? [Coverage, quickstart.md]
+- [ ] CHK013 Does each acceptance criterion (AC-1, AC-2, AC-3) have a test on the user's way, through a command a person runs, or is it said why it can't have one? [Coverage, quickstart.md]
 
 ## Dependencies & Assumptions
 
 - [ ] CHK014 Is the list of files that change (AC-3) based on a recorded search, with the searched places and revision named? [Assumption, research.md R3, Spec §FR-008]
 - [ ] CHK015 Is the assumption that recorded runs reproduce with their own binaries stated, so that golden files of recorded runs stay untouched? [Assumption, Spec Assumptions, §SC-005]
 - [ ] CHK016 Is it stated that MGL, its grammar and its schema do not change? [Dependency, Spec Assumptions]
+- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, docs/guides/professional.md, SMF export version 3]

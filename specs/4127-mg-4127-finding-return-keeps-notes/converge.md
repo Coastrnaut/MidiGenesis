@@ -9,7 +9,7 @@ backlog.mg_4127.* unless named; test_finding_audition.cpp holds the slots.
 |---|---|---|---|
 | FR-001 opening a finding remembers the selected notes, replacing earlier ones | src/gui/studio_shell.cpp:2403-2404 showPlace (`visit(here, true)`); src/shell/view_history.cpp:6-9 | ac01_return_keeps_notes; core.view_history (the replacement, c62f5441ae) | the replacement is not built or run yet (T014) |
 | FR-002 back selects the remembered notes that still exist and can be edited | studio_shell.cpp:2386-2390 stepView, pianoroll_raster.cpp:1479 adoptSelection (selectIds over the scene) | ac01, ac02_deleted_note_left_out | none |
-| FR-003 a new choice is kept | studio_shell.cpp:2387-2389 chosenElse | ac02 (ChosenElse), us1_ac3_new_choice_kept | none |
+| FR-003 a new choice is kept | studio_shell.cpp stepView chosenElse (not among the target's notes, nor among those brought back at the view being left) | ac02 (ChosenElse), us1_ac3_new_choice_kept | none |
 | FR-004 a dropped selection is announced | pianoroll_raster.cpp:844 setEditScope | ac03_roll_and_inspector_agree | none |
 | FR-005 no song, undo or redo change | stepView calls no document function | ac01, ac02 (song JSON and canRedo equal, test_finding_audition.cpp:244) | none |
 | FR-006 view state only, never stored | keptNotes is not in ViewSession (src/shell/view_session.cpp encodes no notes) | by reading | none (by reading) |
@@ -27,10 +27,10 @@ backlog.mg_4127.* unless named; test_finding_audition.cpp holds the slots.
 | SC-004 0 song changes, 0 undo steps |  | ac01, ac02 | none |
 | Edge 1 nothing selected, also after earlier notes | as FR-001 | core.view_history (c62f5441ae); planted-4127-old-notes-kept.patch | not run yet (T014) |
 | Edge 2 forward and back again | view_history.cpp back/forward keep keptNotes | core.view_history (view_history_check.cpp:57-58) | no log on this branch (T017) |
-| Edge 3 a second finding from the first, two returns | each showPlace records its place | none | no test (T018) |
-| Edge 4 the notes' track deleted | studio_shell.cpp:2373 setActiveTrack refuses a deleted track; selectIds skips missing ids | none | no test (T019) |
+| Edge 3 a second finding from the first, two returns | each showPlace records its place; ViewHistory::keptHere tells a note that was brought back from a new choice (fault found while writing the test: the second return selected nothing) | edge3_two_findings_two_returns (planted-4127-second-return-forgets), core.view_history (keptHere) | not run yet (T018) |
+| Edge 4 the notes' track deleted | studio_shell.cpp:2373 setActiveTrack refuses a deleted track; selectIds skips missing ids | edge4_deleted_track (planted-4127-deleted-track-view-stays) | not run yet (T019) |
 | Edge 5 undo and redo unchanged | as FR-005 | ac01, ac02 | none |
 | Edge 6 remembered notes stay until a finding is opened again | view_history.cpp:6-9 | core.view_history | not run yet (T014) |
 
 Open: T014 (the reader-W fix, with planted-4127-old-notes-kept.patch), T017 (core.view_history in a named log), T018 and
-T019 (two edge cases without a test). Not met until those runs.
+T019 (two edge cases, their tests are written and not run). Not met until those runs.

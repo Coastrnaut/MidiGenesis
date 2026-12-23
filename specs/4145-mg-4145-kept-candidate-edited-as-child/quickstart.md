@@ -9,6 +9,11 @@ Run: `ctest --preset agent-ninja-release -R "^backlog\.mg_4145\."`
 2. Studio: the tab's Edit as child opens the window on the candidate's track; a note change with the roll's keys and a
    click on Keep as child -> the tab lists the child; the same
    two refusals in the window.
+3. The same with a kept candidate that only removes notes, or changes only a controller or a bend: the song's file is
+   refused, the candidate's own file is kept and the child still has the change (backlog.mg_4145.fr003_song_file_every_change;
+   core.candidate_records).
 Planted: keepEdit not called (child never kept), and the store check bypassed; both fail. planted-4145-song-file-accepted
 (the song's file accepted) fails fr003_export_then_edit; planted-4145-first-track-active fails
-us1_ac1_second_track_keys_and_clicks.
+us1_ac1_second_track_keys_and_clicks. planted-4145-removed-notes-return (a candidate that adds nothing is never told apart)
+fails fr003_song_file_every_change; planted-4145-child-of-ai-edit-refused (the child checked against the song's
+controllers) fails it and core.candidate_records.

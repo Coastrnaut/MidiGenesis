@@ -2706,7 +2706,10 @@ key that hold in them: compiling a plan with another `KEY` over the song is refu
 program change before the locked bars that still holds when they begin is refused as well; set it back before them. `mgl compile --base` keeps only the controllers that a `PATCH` in the plan
 writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
 track that is not locked itself (instrument, channel, mute); lock the track for that. A locked muted track is written with its
-notes, so it plays in the file; `mgl compile --out` names it in a `muted_part:` line before its `wrote` line (MG-4292). Importing,
+notes, so it plays in the file; `mgl compile --out` names it in a `muted_part:` line before its `wrote` line (MG-4292).
+`shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline --project --out`, `song-from-source` and `av` name each
+muted part they write as MIDI in the same line before their summary (`kick-lock --json`: in `muted_parts`); a `.mgproj` keeps
+the mute, so it gets no line. Importing,
 converting and exporting an unchanged song is never refused for its locks.
 
 ### Words fitted to a melody (`studio lyric fit`, MG-4123)
@@ -3529,14 +3532,28 @@ plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and 
 taken off). A plan reply cut at the output limit (stop reason `max_tokens`) is never taken as a finished plan: the
 command exits 10 with `studio.provider.reply_cut`. The result returns the received text once as `received` (`text`,
 `bytes`, `sha256`, `stop_reason`, `turn`); without `--json` the text is printed on standard output between two lines
-that say it is cut off and not used, also when a later step of the command fails with an error of its own. One case is
-not covered yet: after an unexpected internal error the text is lost (MG-4363). Save that output to keep it. The song keeps only the facts as `cut_reply`
+that say it is cut off and not used, also when a later step of the command fails with an error of its own. Save
+that output to keep it. The song keeps only the facts as `cut_reply`
 (`cut`, `stop_reason`, `bytes`, `sha256`, `turn`), which `song status` shows; the raw reply is never stored in the song
 (MG-4131 FR-014; the studio command line has no transcript store). With
 `--fallback offline` the built-in plan follows, announced with the reason `the plan request failed
 (studio.provider.reply_cut)` (MG-4205). A second `song create` of the same brief
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
+From the moment a plan reply has arrived, no way the command ends loses it (MG-4363). Every error after it (an
+unexpected failure, a full disk, a later step) shows each reply that the song did not take up: with `--json` as
+`received` (`text`, `bytes`, `sha256`, `stop_reason`, `turn` and `usable`) and, when there were two (the repair turn),
+the earlier one in `received_earlier`; without `--json` between two marker lines on standard output. `usable` is true
+only for a whole JSON object that could have served as the plan; it is false for a cut reply, for a reply that is not a
+JSON object (prose, shown as it came between lines that say "not a JSON object, not usable", exit 10
+`studio.provider.malformed_reply`, no repair turn) and for a plan the planner refused, with or without a repair turn
+after it (lines that say "refused, not usable"). A refused first reply that the repair reply replaced is not shown once
+the flow has reached the plan step. When the flow has already reached the plan step with the model's plan, the error names the
+draft branch instead (`draft`, or one sentence on standard error), and `studio song status` shows it. A reply is
+booked once and never resent by itself. When the plan, or the refusal of a plan, was stored but the flow record was not, a
+rerun is refused as uncertain (`studio.song.uncertain`, 7) and names `--abandon-uncertain`, which asks again and is paid again; taking the
+stored plan up instead is not possible yet. An exception after a send ends with exit 1 (`studio.internal`), and its
+message says that the reply is returned (or kept on the named draft) and was not resent.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
 When the built-in planner made the plan, `result.unused_words` and a warning ("no effect on this song: tuba, violin") name
 the words of the brief that had no effect.
@@ -4645,7 +4662,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
 | `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186); a child names its parent (`child of ID`, JSON `parent`, MG-4145) | no |
 | `midigenesis_ws candidate export DIR --id ID --out SCORE.json [--branch B] [--overwrite]` | Writes the notes of kept candidate ID as a score file (the same bytes `export --format json` writes for a version), to edit and keep as its child; unknown or damaged id `candidate.unknown` (MG-4145) | no (writes only the file) |
-| `midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch B] [--note TEXT]` | Keeps a score file, written by `candidate export` and then edited, as a child of kept candidate ID; scope and locks are checked against the parent, the parent and the song are not changed; a file that holds the song's notes where the candidate changed them (for example `export --format json` of the song) is refused with `candidate.not_from_candidate`, as the candidate's changes would be lost; the note is stored with the child; refusals keep nothing (MG-4145) | yes (the candidate record) |
+| `midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch B] [--note TEXT]` | Keeps a score file, written by `candidate export` and then edited, as a child of kept candidate ID; scope and locks are checked against the parent, the parent and the song are not changed; a file that holds the song's notes, controllers or bends where the candidate changed them (for example `export --format json` of the song) is refused with `candidate.not_from_candidate`, as the candidate's changes would be lost; the note is stored with the child; refusals keep nothing (MG-4145) | yes (the candidate record) |
 | `midigenesis_ws take-history DIR [--task ID]` | Every request an AI task made, oldest first: each take with its outcome, retry decision, counted cost in millionths and who asked for the retry, then the one candidate and the state of its proposal. Without `--task`: the tasks that made requests. Shows ids and numbers only, never a prompt or an answer, and sends nothing. A task whose records do not agree says so (`ws.take_history.inconsistent`, `ws.take_history.damaged_chain`) instead of naming a candidate | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems, MG-4050). A damaged stored object's line names, after its hash, the newest version that uses it: `; version #N (rev_...) of YYYY-MM-DD HH:MM:SS UTC, named '...', its music` and how many versions use it (MG-4114); every command's refusal for a damaged object adds the same words, with code and exit unchanged, as do the answer of `midigenesis_ws command` and the errors of the `midigenesis_ws_mcp` song tools | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830), and each muted part, which is in the file, in a `muted_part:` line (in `--json` as `muted_parts`; MG-4292). With `--format` the file name must end with that format's extension (`.mid` or `.midi`, `.mgproj`, `.json`), else nothing is written and it exits 2 (MG-1787) | no |
@@ -4797,7 +4814,7 @@ is a 4-track example.
 | `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it; `--motifs` adds whether each song states an album motif | no |
 | `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
 | `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
-| `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |
+| `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json`. Names each muted part, which plays in the `.mid` file, in a `muted_part:` line with the album track's id (in `--json` as `muted_parts`; MG-4292) | no |
 
 - **Arc template `classic-v1`**: the opener has the most energy (within the margin), energy alternates between
   neighbours, the tempo peaks inside the album (not first or last), the closer is calmer than the opener and not
@@ -5126,7 +5143,10 @@ charged as usual. A reply that is exactly one code fence around a JSON object (a
 with one word such as `json`, the object, and a closing line of three backticks) is read as that object, and the run
 file says `fence_removed` true.
 
-The reply must be a JSON object, otherwise the command exits 10 with `studio.provider.malformed_reply`. Each failure
+The reply must be a JSON object, otherwise the command exits 10 with `studio.provider.malformed_reply`, and the reply is
+shown as it came (MG-4363): as `received` with `usable: false` with `--json`, or between two lines that say "not a JSON
+object, not usable" on standard output. Any later error, an unexpected failure included (exit 1, `studio.internal`),
+returns the reply the same way, and the message says so; it was booked once and nothing was resent. Each failure
 exits 10 with `studio.provider.<failure>`, for example `timeout`, `refusal`, `uncertain_delivery`, `rate_limited` or
 `replay_diverged`. The message gives the end state: the attempt state, the delivery (`delivered`, `failed`,
 `uncertain` or `not_sent`) and one provider call, with no other provider tried and nothing resent.
@@ -5139,6 +5159,18 @@ the computer. Its fields are `provider_class`, `provider`, `is_mock`,
 `resent`, `switched`, `fallback`, `request_hash`, `response_hash`, `redaction_altered`, `outcome`, `error_code`,
 `exit` and, for a delivered reply, `stop_reason`, `stop_reason_raw`, `cut`, `fence_removed`, `received_bytes` and
 `received_sha256` (the last two only when the reply was refused). `--dry-run` runs every check and then sends, reserves and writes nothing (outcome `would_send`).
+The place of `--out` is checked before anything is reserved or sent (MG-4363): the folder must exist, the place must
+be outside the project, an existing file needs `--overwrite`, and a file must be possible there (a probe file next to
+the target is made and removed at once). A missing folder or a place where no file can be made exits 3
+(`studio.io.output`), and nothing is sent. When the run file still can't be written after the send, the reply is shown
+as above, standard error names the file and the reason, and the command exits 3, also when the reply was cut or not a
+JSON object (the provider's code follows in the message).
+
+When standard output can't be written (a full disk, a closed pipe), every studio command ends with exit 3 and one
+sentence on standard error, `error: studio.io.stdout: standard output could not be written`; after a reply that was
+neither shown nor kept the sentence goes on with its size and SHA-256 and says that it is not stored. No file is
+written instead (MG-4363). `studio run` and `studio replay` return a reply that one of their lines received the same
+way, in their own result with the line number (`line`); the transcript keeps only the line's result hash.
 
 Later commands that call a provider use the same steps and declare the side effect `provider` in the command catalog.
 The census test `cli.r6_studio_provider_state_census` runs every such command, starting from its first catalog

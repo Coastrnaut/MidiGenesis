@@ -988,6 +988,15 @@ if(TARGET midigenesis_ws)
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
+# MG-4363 FR-011 (reader AA fault 4): Linux and macOS only (Windows reports a closed pipe as a write error already). A
+# studio command writing into a closed pipe ends with exit 3 and its sentence, not by SIGPIPE. The script's exit code
+# is the verdict (no pass pattern).
+if(TARGET midigenesis_ws AND NOT WIN32)
+    add_test(NAME cli.mg4363.stdout_closed_pipe
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/output/stdout_closed_pipe.cmake")
+    set_tests_properties(cli.mg4363.stdout_closed_pipe PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+endif()
 # MG-1631: compose --time-limit takes whole seconds 1..604800; 0 is a usage error before any folder is opened.
 if(TARGET midigenesis_ws)
     add_test(NAME cli.ws_compose_time_limit_usage
@@ -2161,13 +2170,23 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_apply_flags(mg4145_candidate_edit_cli)
     foreach(_ce "ac01_command_line_child;commandLineChild" "ac02_command_line_locks_scope;commandLineLocksScope"
             "fr006_fr008_lock_surface_branch;commandLineLockSurfaceBranch" "us2_ac3_damaged_id_and_guard;commandLineDamagedAndGuard"
-            "fr003_export_then_edit;exportThenEditAndSongFileRefused")
+            "fr003_export_then_edit;exportThenEditAndSongFileRefused" "fr003_song_file_every_change;songFileRefusedForEveryChange")
         list(GET _ce 0 _ce_name)
         list(GET _ce 1 _ce_slot)
         add_test(NAME backlog.mg_4145.${_ce_name} COMMAND mg_qt_tests mg4145_candidate_edit_cli ${_ce_slot})
         set_tests_properties(backlog.mg_4145.${_ce_name} PROPERTIES TIMEOUT 300
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+endif()
+# MG-4292: `midigenesis_ws album export` names each muted part (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4292_ws_album_export cli/ws_provider/test_mg4292_ws_album_export.cpp)
+    target_link_libraries(mg4292_ws_album_export PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4292_ws_album_export PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4292_ws_album_export)
+    add_test(NAME backlog.mg_4292.ws_album_export COMMAND mg_qt_tests mg4292_ws_album_export)
+    set_tests_properties(backlog.mg_4292.ws_album_export PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-4114: damage messages name the version, its date, names and part (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)

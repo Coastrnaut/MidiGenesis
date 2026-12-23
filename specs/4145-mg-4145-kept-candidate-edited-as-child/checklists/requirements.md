@@ -17,13 +17,13 @@ Each item was judged on its own; the note names the section that meets it.
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: Met: no marker.)
-- [x] Requirements are testable and unambiguous (met: Met: each FR names place, action and outcome.)
+- [ ] Requirements are testable and unambiguous (open again: the text changed on 2026-12-23 after reader II; before: each FR names place, action and outcome.)
 - [x] Success criteria are measurable (met: Met: SC-001..003 are counts.)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: Met: SC speak of places, records and bytes.)
 - [x] All acceptance scenarios are defined (met: Met: US1 and US2 have 3 Given/When/Then scenarios each.)
-- [x] Edge cases are identified (met: Met: ten edge cases (unchanged, grandchild, close, copy, one window, after a keep, a file from the song, another track, lock and guard, keyboard only).)
+- [ ] Edge cases are identified (open again: the text changed on 2026-12-23 after reader II; before: twelve edge cases (unchanged, grandchild, close, copy, one window, after a keep, a file from the song, another track, lock and guard, keyboard only).)
 - [x] Scope is clearly bounded (met: Met: AC-3 out (MG-4186); slot 6's files called only.)
-- [x] Dependencies and assumptions identified (met: Met: predecessor MG-3578, MG-4186, slot 6 ownership named.)
+- [ ] Dependencies and assumptions identified (open again: the text changed on 2026-12-23 after reader II; before: predecessor MG-3578, MG-4186, slot 6 ownership named.)
 
 ## Feature Readiness
 

@@ -146,7 +146,7 @@ int hangingRow(const FindingAuditionPanel& p) {
 
 
 // MG-4127: the person selects notes with Ctrl+A in the roll, presses Enter on a finding, then Alt+Left.
-enum class Return { Keeps, Deleted, ChosenElse, Agree, SameTrack, ChosenKept };
+enum class Return { Keeps, Deleted, ChosenElse, Agree, SameTrack, ChosenKept, SecondFinding, DeletedTrack };
 
 std::vector<StableId> sortedIds(std::vector<StableId> v) {
     std::sort(v.begin(), v.end());
@@ -196,6 +196,7 @@ void returnFromFinding(Return mode) {
     else if (mode == Return::ChosenKept) QCOMPARE(chosen.size(), std::size_t(2));
     else QCOMPARE(chosen, sortedIds({doc->comp().tracks[1].notes[0].id, doc->comp().tracks[1].notes[1].id}));
     QCOMPARE(sortedIds(s->selection().notes()), chosen);
+    const auto before = s->captureViewSession();
     const std::string music = toJson(doc->comp()).dump();
     const bool couldRedo = doc->canRedo();
 
@@ -225,6 +226,34 @@ void returnFromFinding(Return mode) {
         }));
         want.erase(want.begin());
     }
+    if (mode == Return::SecondFinding) {  // a note chosen at the first finding, then a second finding opened from there
+        const StableId atFirst = doc->comp().tracks[0].notes[4].id;
+        roll->adoptSelection({atFirst});
+        QVERIFY(agree({atFirst}));
+        const auto firstFinding = s->captureViewSession();
+        const Note& later = doc->comp().tracks[0].notes[80];  // bar 21, one note on every beat
+        analysis::Finding second;
+        second.code = "note.other";
+        second.message = "another place";
+        second.location = analysis::locateNotes(doc->comp(), 0, {later.id}, later.start, later.start + later.duration);
+        panel->setSong(doc->comp(), {second});
+        panel->findingsList()->setFocus();
+        panel->selectFinding(0);
+        QTest::keyClick(panel->findingsList(), Qt::Key_Return);
+        QVERIFY(s->captureViewSession().scrollX != firstFinding.scrollX);
+        QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);  // to the first finding: the note chosen there
+        QCOMPARE(s->captureViewSession().activeTrack, found);
+        QCOMPARE(s->captureViewSession().scrollX, firstFinding.scrollX);
+        QVERIFY2(agree({atFirst}), "back at the first finding the note chosen there is not selected");
+    }
+    if (mode == Return::DeletedTrack) {  // the part with the remembered notes is deleted: none of them, the view returns
+        QVERIFY(doc->apply("Delete a part", [work](Composition& c) {
+            std::erase_if(c.tracks, [work](const Track& t) { return t.id == work; });
+            return okStatus();
+        }));
+        QVERIFY(s->captureViewSession().scrollX != before.scrollX);
+        want.clear();
+    }
     if (mode == Return::ChosenElse) {  // the person chooses notes of the finding's track: their choice is kept
         roll->setFocus();
         QTest::keyClick(roll, Qt::Key_A, Qt::ControlModifier);
@@ -237,10 +266,11 @@ void returnFromFinding(Return mode) {
         want = {other};
     }
     QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);
-    QCOMPARE(s->captureViewSession().activeTrack, same ? found : work);
+    QCOMPARE(s->captureViewSession().activeTrack, same || mode == Return::DeletedTrack ? found : work);
+    QCOMPARE(s->captureViewSession().scrollX, before.scrollX);
     QVERIFY2(agree(want), qPrintable(QString("after Alt+Left the roll holds %1 notes, %2 wanted")
                                          .arg(roll->gesture().selectedIds().size()).arg(want.size())));
-    if (mode != Return::Deleted) {
+    if (mode != Return::Deleted && mode != Return::DeletedTrack) {
         QCOMPARE(toJson(doc->comp()).dump(), music);  // restoring a selection is not an edit
         QCOMPARE(doc->canRedo(), couldRedo);
     }
@@ -510,6 +540,14 @@ private slots:
     // selected and is not replaced by the remembered notes. Planted (spec-handover planted-4127-force.patch, studio_shell.cpp): the
     // remembered notes are always restored and the person's choice is lost.
     void returnKeepsNewChoice() { returnFromFinding(Return::ChosenKept); }
+
+    // MG-4127 edge case 3 (T018): a second finding opened from the first; each of two returns selects what was selected before
+    // that step. Planted (planted-4127-second-return-forgets.patch): the note brought back at the first finding counts as a
+    // new choice, so the second return selects nothing.
+    void twoFindingsTwoReturns() { returnFromFinding(Return::SecondFinding); }
+    // MG-4127 edge case 4 (T019): the part with the remembered notes is deleted while the finding is shown: none of them is
+    // selected and the view returns. Planted (planted-4127-deleted-track-view-stays.patch): the view stays at the finding.
+    void returnWithoutDeletedTrack() { returnFromFinding(Return::DeletedTrack); }
 
     void rollAndInspectorAgree() {
         returnFromFinding(Return::Agree);

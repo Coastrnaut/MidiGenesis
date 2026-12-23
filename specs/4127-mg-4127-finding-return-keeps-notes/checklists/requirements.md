@@ -17,11 +17,11 @@ Each item was judged on its own; the note names the section that meets it.
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none)
-- [ ] Requirements are testable and unambiguous (reader W 2026-12-23: the first and last edge cases contradicted each other; now consistent with FR-001 (a finding opened again with nothing selected replaces the notes); FR-001..008 testable; for the reader)
+- [ ] Requirements are testable and unambiguous (reader W 2026-12-23: the first and last edge cases contradicted each other; now consistent with FR-001 (a finding opened again with nothing selected replaces the notes); FR-001..008 testable; reader II: US2 scenario 1 now names focus mode; for the reader)
 - [x] Success criteria are measurable (met: SC-001..004 give counts)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SCs name outcomes)
 - [x] All acceptance scenarios are defined (met: 4 + 2 scenarios)
-- [x] Edge cases are identified (met: 6 edge cases)
+- [ ] Edge cases are identified (6 edge cases; reopened 2026-12-23: the second finding and the deleted track say more now; for the reader)
 - [x] Scope is clearly bounded (met: selection on return from a finding only)
 - [x] Dependencies and assumptions identified (met: Assumptions name MG-4126 and the user's way)
 

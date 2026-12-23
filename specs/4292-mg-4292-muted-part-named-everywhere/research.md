@@ -1,12 +1,14 @@
 # Research: Every export names the muted parts it writes (MG-4292)
 
-All findings are from reading the code at db4b084728; nothing was run.
+All findings are from reading the code at db4b084728; nothing was run. The rows marked (II) were added on 2026-12-23 after
+reader II found them, from the code at integ/gate-1-ready 98f07900c8.
 
 ## R1 - The export paths and what each gets
 
 | Path (what the person uses) | Code | Muted part written today | Change |
 |---|---|---|---|
-| Window: File > Export bundle (and the export assistant) | src/gui/mainwindow.cpp exportBundleTo (exportBundle at :2030) | yes, unless the assistant's "Leave out muted tracks" | status bar message |
+| Window: File > Export bundle | src/gui/mainwindow.cpp exportBundleTo (exportBundle at :2030) | yes, unless muted parts are left out | status bar message |
+| Window: File > Guided export (the export assistant) | src/gui/export_assistant_dialog.cpp run | yes, unless "Leave out muted tracks" | its status text |
 | Window: Export production MIDI | mainwindow.cpp exportProductionMidiTo (:2287) | yes (default options) | status bar message |
 | Window: Export MIDI file (planned) | mainwindow.cpp exportPlannedMidiTo (:2300) | yes | status bar message |
 | Window: candidate panel export | src/gui/candidate_decisions_panel.cpp exportSelected, orch::exportCandidate (candidate_export.cpp:131) | yes | `CandidateExportResult::mutedParts`, shown in the result text |
@@ -18,8 +20,15 @@ All findings are from reading the code at db4b084728; nothing was run.
 | MCP `export.musicxml` | export_tools.cpp exportMusicXml | yes | `muted_parts` ("the score") |
 | MCP `song.export` | src/mcp/tools/song_workspace_tools.cpp exportSong (:183) | yes | `muted_parts` |
 | `mgl compile --out` | src/cli/mgl_cli.cpp (:638) | only a locked base track (compiler.cpp:1166 copies it whole, mute included) | `muted_part:` lines |
+| `midigenesis_ws album export` (II) | src/cli_ws/ws_cli.cpp cmdAlbum, album::exportBundle | yes | `muted_part:` lines, `muted_parts` with --json, with the album track id |
+| `shape --out X.mid` (II) | src/cli/main.cpp cmdShape | yes | `muted_part:` lines |
+| `beat-feel`, `harmonize`, `restyle` `--out X.mid` (II, 3 paths) | main.cpp saveAny | yes | `muted_part:` lines |
+| `kick-lock --out X.mid` (II) | main.cpp cmdKickLock, saveAny | yes | `muted_part:` lines; with --json `muted_parts` |
+| `pipeline --project P --out X.mid` (II) | main.cpp cmdPipeline | yes; without --project the song is new | `muted_part:` lines |
+| `song-from-source --out X.mid` (II) | main.cpp cmdSongFromSource; the parts of the source keep their mute (song_from_source.cpp emptyLike) | yes | `muted_part:` lines |
+| `av --dir` (II) | main.cpp cmdAv, composition.mid of the package (src/export/visual.cpp) | yes, while its pictures and audio leave the part out | `muted_part:` lines |
 
-Decision: these 12 paths change. Rationale: each writes a muted part with sound and names nothing. Alternative
+Decision: these 22 paths change. Rationale: each writes a muted part with sound and names nothing. Alternative
 considered: one central hook in the MIDI writer; rejected because the writer has no output channel and must not change
 (FR-006).
 
@@ -34,6 +43,16 @@ considered: one central hook in the MIDI writer; rejected because the writer has
   id (lead's choice), named in the report.
 - Lanes export (CLI and MCP `export.lanes`): already names muted parts (lane_export.cpp:730, "muted in the song").
 - WAV, `.mgproj`, `.json` and archive outputs: the mute flag is kept in the file or decided by the renderer.
+- `midigenesis seam-preview` (II): its standard output is byte for byte its report file seam-preview.json, so a line there
+  would change a written file (FR-006). Left for a later id.
+- `campaign` and staged campaigns (best.mid of each job), `studio album boundaries` and `studio album transition` (short
+  excerpts to listen to), `studio lab` and the experiment records (II): unattended or test output, not an export of the
+  person's song. Left for a later id.
+- `generate`, `batch`, `preview`, `additive-compare`, the window's generator preview and `pipeline` without `--project`
+  (II): new material; no generator sets the mute flag.
+- Dragging one part out of the window (part_clip.cpp) (II): the person takes exactly that part.
+- The blind listening pair A.mid and B.mid (audition_pair.cpp) (II): a line would tell the two apart.
+- The MIDI file inside a portable archive (archive_renders.cpp) (II): it lies beside the project, which keeps the flag.
 - `studio metrics --smf-roundtrip` (studio_album_export.cpp:681): builds a MIDI file in memory only, writes nothing.
 
 ## R3 - What studio_album_export.cpp does (read in full, 1661 lines)
@@ -66,6 +85,10 @@ function keeps every path's words equal (FR-001). Alternative: a second function
   `muted_parts` in the object.
 - MCP: `muted_parts` in the structured result, only when not empty; no tool declares an output schema.
 - `mgl compile --out`: `muted_part: <line>` on standard output before the `wrote` line.
+- `midigenesis_ws album export`: as `midigenesis_ws export`, with `<album track id>: ` in front of each line.
+- `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline`, `song-from-source`, `av`: `muted_part: <line>` on
+  standard output just before the summary line. `kick-lock --json` prints one JSON object, so it gets `muted_parts`.
+  `pipeline --json` prints text lines after its JSON today, so its line stands among them.
 - Candidate export: a result member only; the manifest file is unchanged.
 - Album: `<album track id>: <line>`, top-level `muted_parts` of the reply, never in `album` (which goes into the
   manifest).
@@ -73,7 +96,8 @@ function keeps every path's words equal (FR-001). Alternative: a second function
 ## R6 - Public pages
 
 docs/cli/README.md names `muted_part:` for `export` and `midi-export` (MG-4195); it gains sentences for `studio export`,
-`studio snapshot`, `midigenesis_ws export` and `mgl compile`. docs/mcp/README.md (export.midi, export.musicxml,
+`studio snapshot`, `midigenesis_ws export`, `midigenesis_ws album export`, `mgl compile` and one for the commands of
+`midigenesis` that write an existing song as MIDI. docs/mcp/README.md (export.midi, export.musicxml,
 song.export, lines 871-872 and 1017) gains the field. The window's export page, docs/guides/professional.md (File >
 Export production MIDI at :217, File > Export bundle at :365), gains one sentence. No page names this behaviour for those
 paths today, so each sentence is new. Each
@@ -89,4 +113,7 @@ change is named in the checklist item "Which public page names this behaviour".
   tests/core_standalone/mcp_authoring_check.cpp (song.export, the person's approval simulated through the service).
 - ws and mgl: `midigenesis_ws import` of a hand-made .mgproj then `export`; `mgl compile --base` over a project whose
   muted Pad is locked.
+- The other commands of `midigenesis`: the same CMake driver, each command once over a project with PAD muted and once over
+  the same project with nothing muted (output, `.mid` bytes). `midigenesis_ws album export`: in process
+  (backlog.mg_4292.ws_album_export), because only the studio or its service can mute a part of a song that has a plan.
 - Planted faults: one patch per group that removes that group's lines (spec-handover/planted-4292-*.patch).

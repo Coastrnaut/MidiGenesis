@@ -63,8 +63,9 @@ its notes, so it plays there. Exporting a chosen candidate from the candidate pa
 
 ### User Story 2 - The studio and workspace commands name it (Priority: P2)
 
-A person or a script exports with `midigenesis studio export`, `studio snapshot --out`,
-`studio album export` or `midigenesis_ws export`. The reply names each muted part.
+A person or a script exports with `midigenesis_ws studio export`, `midigenesis_ws studio snapshot --out`,
+`midigenesis_ws studio album export`, `midigenesis_ws export` or `midigenesis_ws album export`. The reply names each
+muted part.
 
 **Why this priority**: the next most used ways; scripts read the reply.
 
@@ -79,36 +80,47 @@ A person or a script exports with `midigenesis studio export`, `studio snapshot 
    **Then** the reply (JSON `muted_parts`, or a printed `muted_part:` line in text mode) names it, without the option hint.
 3. **Given** an album whose track "t1" uses that song, **When** `studio album export` runs, **Then** `muted_parts` holds
    `t1: track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there`.
-4. **Given** a copy of a command that leaves the field out, **When** the check runs, **Then** it fails (planted "silent").
+4. **Given** the same album, **When** `midigenesis_ws album export` runs, **Then** it names the same line as in 3: in text
+   as `muted_part: t1: track 2 'Pad' ...` before its `exported` line, with `--json` in `muted_parts`; manifest.json does not
+   change.
+5. **Given** a copy of a command that leaves the field out, **When** the check runs, **Then** it fails (planted "silent").
 
 ### User Story 3 - The MCP tools name it in the reply (Priority: P3)
 
-An assistant exports through MCP `export_midi`, `export_musicxml` or `export_song`. The reply has a new field
+An assistant exports through MCP `export.midi`, `export.musicxml` or `song.export`. The reply has a new field
 `muted_parts`; every field it had before is unchanged.
 
 **Independent Test**: call each tool on a project whose song has a muted part.
 
 **Acceptance Scenarios**:
 
-1. **Given** the muted "Pad", **When** `export_midi` or `export_song` is called, **Then** the reply has `muted_parts`
+1. **Given** the muted "Pad", **When** `export.midi` or `song.export` is called, **Then** the reply has `muted_parts`
    with the MIDI line, and its `base64`, `sha256` and every other field equal the reply for the same song today.
-2. **Given** the same song, **When** `export_musicxml` is called, **Then** `muted_parts` holds `track 2 'Pad' is muted in
+2. **Given** the same song, **When** `export.musicxml` is called, **Then** `muted_parts` holds `track 2 'Pad' is muted in
    the song but is in the score with its 1 note, so it plays there`.
 3. **Given** a song without muted parts, **Then** the reply has no `muted_parts` field.
 
 ### User Story 4 - The remaining writers (Priority: P4)
 
 `mgl compile --base SONG --out OUT.mid` keeps a locked base track as it is, mute included, and writes it with sound. It
-prints the `muted_part:` line before its `wrote` line.
+prints the `muted_part:` line before its `wrote` line. The commands of `midigenesis` that change or show an existing song
+and write it as MIDI do the same: `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline --project --out`,
+`song-from-source` and `av`.
 
 **Acceptance Scenarios**:
 
 1. **Given** a base song whose locked part "Pad" is muted, **When** a plan is compiled over it with `--out`, **Then** the
    output has `muted_part: track N 'Pad' is muted in the song but is in the MIDI files ...` without the option hint.
+2. **Given** a project whose part 2 "PAD" is muted, **When** `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`,
+   `pipeline --project`, `song-from-source` or `av` writes it as MIDI, **Then** the same line stands just before the
+   command's summary line (`song-from-source`: before its notes and summary); `kick-lock --json` has it in `muted_parts` instead, so its output stays one JSON object.
+3. **Given** the same project, **When** one of these commands writes a `.mgproj` (or `kick-lock` a chart), **Then** there is
+   no line: a project keeps the mute.
 
 ### Edge Cases
 
 - Several muted parts: one line each, in the song's track order, as MG-4195.
+- Every part with music muted and the leave-out chosen: refused as today, no line.
 - A muted part without notes says "with no notes" and is not said to play (MG-4195 wording).
 - Outputs that keep the mute flag (`.mgproj`, `.json`, archive) and audio (WAV) get no line: the part does not play there
   or is decided by the renderer; this id covers MIDI and MusicXML only.
@@ -116,7 +128,7 @@ prints the `muted_part:` line before its `wrote` line.
   generator sets a part's mute flag (research.md R2). They get no change. `studio song create --out` is left for a
   later id (Clarifications, research.md R2).
 - A text-mode line goes before the summary line; with `--json` only the `muted_parts` field is added.
-- The lanes export (CLI and MCP `export_lanes`) already names muted parts ("muted in the song", MG-3540) and is left as
+- The lanes export (CLI and MCP `export.lanes`) already names muted parts ("muted in the song", MG-3540) and is left as
   it is.
 - A planned MIDI export split across several files (window or MCP `ports`) names each muted part once, not once per
   file; the part is in whichever file its lane went to.
@@ -129,7 +141,7 @@ prints the `muted_part:` line before its `wrote` line.
 - **FR-001**: Each export path listed in research.md R1 as "changed" MUST name every muted part it writes, with the line
   of MG-4195 (track number from 1, the name or the role name, whether it is in the file, the note count).
 - **FR-002**: In the studio window the lines MUST be part of the status bar message that reports the export (and of the
-  candidate panel's result text), not only of a tool tip.
+  candidate panel's result text, and of the Guided export's status text), not only of a tool tip.
 - **FR-003**: Commands MUST print each line as `muted_part: <line>` in text output and return them as one new array
   field `muted_parts` in JSON and MCP replies. No existing field or line changes; the field is absent when no part is
   muted.
@@ -152,8 +164,9 @@ prints the `muted_part:` line before its `wrote` line.
 
 ### Measurable Outcomes
 
-- **SC-001**: For a song with a muted part with notes, each changed path (window x3, candidate panel, studio export,
-  studio snapshot, ws export, album export, MCP x3, mgl compile) gives exactly one line for it with the FR-001/004/005
+- **SC-001**: For a song with a muted part with notes, each changed path (window x3, Guided export, candidate panel, studio
+  export, studio snapshot, studio album export, ws export, ws album export, MCP x3, mgl compile, shape, beat-feel,
+  kick-lock, harmonize, restyle, pipeline, song-from-source, av: 22 paths) gives exactly one line for it with the FR-001/004/005
   wording.
 - **SC-002**: The written or returned file content of each changed path for the muted song is the same before and after
   this change (0 differing bytes), checked where a test writes it.
