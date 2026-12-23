@@ -526,6 +526,62 @@ private slots:
 #endif
     }
 
+    // MG-4198 (reader's check of 2026-12-22, a30): an extra-usage mark 25 hours old is replaced by the new one, so the
+    // other lanes are held again; a replacement that cannot be written is logged. (Before: the old mark stayed, counted
+    // for nothing, and the write was reported as done.)
+    void expiredExtraUsageMarkIsRenewed() {
+#ifndef _WIN32
+        QSKIP("a file that exists but cannot be opened is planted with a Windows share lock");
+#else
+        for (const bool readOnly : {false, true}) {
+            Rig r;
+            r.open("usage_ok.txt");
+            r.route->setUsageShareFolder(r.tmp.path());
+            r.t = 1797958266 + 10;
+            const QString path = r.tmp.filePath(kOwnState);
+            plant(path, SharedUsage{});
+            const QString mark = path + ".extra-usage";
+            const std::int64_t old = 1797958269 - 25 * 3600;
+            {
+                QFile m(mark);
+                QVERIFY(m.open(QIODevice::WriteOnly));
+                m.write(QByteArray::number(static_cast<qlonglong>(old)) + " 7\n");
+            }
+            if (readOnly) {
+                QVERIFY(QFile::setPermissions(mark, QFileDevice::ReadOwner | QFileDevice::ReadUser));
+                if (QFileInfo(mark).isWritable()) QSKIP("this account can write a read-only file, so the case cannot be planted");
+            }
+            int fd = -1;
+            QCOMPARE(_wsopen_s(&fd, reinterpret_cast<const wchar_t*>(path.utf16()), _O_RDONLY | _O_BINARY, _SH_DENYRW, _S_IREAD), 0);
+            const std::string ev = "{\"type\":\"rate_limit_event\",\"rate_limit_info\":{\"status\":\"allowed\",\"rateLimitType\":"
+                                   "\"seven_day\",\"isUsingOverage\":true,\"unifiedWindows\":{\"seven_day\":{\"utilization\":0.30,"
+                                   "\"status\":\"allowed\"}}},\"written_at\":\"2026-12-22T16:51:09Z\"}\n";
+            auto x = r.route->shareReplyReading(ev);
+            _close(fd);
+            QVERIFY(x && x->usingOverage);
+            QFile m(mark);
+            QVERIFY(m.open(QIODevice::ReadOnly));
+            const QByteArray kept = m.readAll();
+            m.close();
+            if (readOnly) {
+                QVERIFY(kept.startsWith(QByteArray::number(static_cast<qlonglong>(old))));
+                QVERIFY2(r.logLines().join('\n').contains("extra usage could not be written beside the usage state file"),
+                         qPrintable(r.logLines().join('\n')));
+                QVERIFY(QFile::setPermissions(mark, QFileDevice::ReadOwner | QFileDevice::WriteOwner));
+                continue;
+            }
+            QVERIFY2(kept.startsWith("1797958269 "), kept.constData());  // the reply's own time
+            Rig second;
+            second.open("usage_ok.txt");
+            second.route->setUsageShareFolder(r.tmp.path());
+            second.t = r.t + 5;
+            auto s2 = second.route->readUsage();
+            QVERIFY2(s2.ok() && s2.value().usingOverage, s2.ok() ? "no extra usage" : s2.error().message.c_str());
+            QCOMPARE(second.starts().size(), 0);
+        }
+#endif
+    }
+
     // MG-4108 US3/SC-003: a shared file that cannot be written: no start record, so no read starts, for any lane.
     void readOnlySharedFileStartsNothing() {
         QTemporaryDir share;

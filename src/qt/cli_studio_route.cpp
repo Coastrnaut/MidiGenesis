@@ -655,8 +655,16 @@ bool sharedTrusted(const QString& path) { return !QFileInfo::exists(invalidMarke
 // file is removed only when a person clears the stop; the extra-usage file counts for kUsageExtraUsageHoldSeconds.
 QString stopMark(const QString& path) { return path + QStringLiteral(".stop"); }
 QString extraUsageMark(const QString& path) { return path + QStringLiteral(".extra-usage"); }
-bool writeMark(const QString& file, std::int64_t at, std::int64_t lane) {
-    if (QFileInfo(file).isFile()) return true;  // the first one stays
+std::optional<mg::ai::SharedUsage::Stop> readMark(const QString& file);
+// `holdSeconds` > 0: a mark older than that (by its own time, against `at`) or one that cannot be read is replaced by a
+// fresh one (MG-4198, reader's check of 2026-12-22: an expired extra-usage mark held no lane and was never renewed). A
+// mark still in force stays (the first one counts). false: the fresh mark could not be written.
+bool writeMark(const QString& file, std::int64_t at, std::int64_t lane, std::int64_t holdSeconds = 0) {
+    if (QFileInfo(file).isFile()) {
+        if (holdSeconds <= 0) return true;  // the first one stays
+        const auto old = readMark(file);
+        if (old && old->at > 0 && at - old->at <= holdSeconds) return true;
+    }
     QSaveFile f(file);
     const QByteArray b = QByteArray::number(static_cast<qlonglong>(at)) + ' ' + QByteArray::number(static_cast<qlonglong>(lane)) + '\n';
     return f.open(QIODevice::WriteOnly) && f.write(b) == b.size() && f.commit();
@@ -936,7 +944,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     const auto extraUsageBeside = [&]() -> std::optional<UsageReading> {
         if (!got->usingOverage) return std::nullopt;
         const std::int64_t when = got->eventAt > 0 ? got->eventAt : now();
-        if (!writeMark(extraUsageMark(usageStatePath()), when, laneId_))
+        if (!writeMark(extraUsageMark(usageStatePath()), when, laneId_, ai::kUsageExtraUsageHoldSeconds))
             logShareWriteFailure("extra usage could not be written beside the usage state file either: " +
                                      extraUsageMark(usageStatePath()).toStdString(), now());
         UsageReading x = got->reading.value_or(UsageReading{});
