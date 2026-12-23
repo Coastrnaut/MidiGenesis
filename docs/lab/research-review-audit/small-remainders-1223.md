@@ -284,3 +284,5 @@ Because of this check I opened `rp031-report-v2.md`, which I had not read before
 - **Repeated by me:** that `integrate.py` changes no file on the unchanged tree (RP-269). The other checks were read, not repeated.
 - **RP-735:** the licence notes are the new item RP-791. **RP-415:** the three published worked examples stay research's part.
 - Tasks A to D go to engineering.
+
+Engineering ids (lead, 2026-12-23, in the ledger after the gate): A in MG-1914 and MG-1915, B is MG-4388, C in MG-2751, D in MG-2187 AC-3.
