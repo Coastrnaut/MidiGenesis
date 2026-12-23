@@ -12,9 +12,9 @@ or closing the studio while it is open, counts as skipped. Every panel starts wi
 help line saying what it is for.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
-reaches your accepted music without your approval. There are three ways to connect an AI. Claude with an API key is billed to
-your own Anthropic key. A local model in LM Studio runs on this computer. Claude Code uses your own Claude subscription, but
-only for some actions: see [Claude Code (subscription)](privacy-security.md#claude-code-subscription).
+reaches your accepted music without your approval. There are three ways to connect an AI. Claude with an API key is
+billed to your own Anthropic key. A local model in LM Studio runs on this computer. Claude Code uses your own Claude
+subscription, but only for some actions: see [Claude Code (subscription)](privacy-security.md#claude-code-subscription).
 
 ## The AI-first path
 
@@ -313,9 +313,9 @@ help line saying what it is for; the [panel reference](../../tests/resources/gen
 it lives.
 
 What the AI does: it drafts MIDI (plans, parts, changes) that you review and approve. It can be wrong, and nothing
-reaches your accepted music without your approval. There are three ways to connect an AI. Claude with an API key is billed to
-your own Anthropic key. A local model in LM Studio runs on this computer. Claude Code uses your own Claude subscription, but
-only for some actions: see [Claude Code (subscription)](privacy-security.md#claude-code-subscription).
+reaches your accepted music without your approval. There are three ways to connect an AI. Claude with an API key is
+billed to your own Anthropic key. A local model in LM Studio runs on this computer. Claude Code uses your own Claude
+subscription, but only for some actions: see [Claude Code (subscription)](privacy-security.md#claude-code-subscription).
 
 ### The AI-first path
 
