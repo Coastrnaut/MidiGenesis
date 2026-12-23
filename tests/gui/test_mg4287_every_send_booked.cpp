@@ -7,10 +7,11 @@
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTabWidget>
 #include <QtTest>
 
 #include "../support/studio_accounts.h"
-#include "review_hub.h"
+#include "midigenesis/orchestration/role.h"
 #include "studio_shell.h"
 
 using namespace mg;
@@ -148,7 +149,8 @@ void TestMg4287EverySendBooked::sessionCountGoesOnInSong() {
     QCOMPARE(s.songRecord().size(), std::size_t(1));
 }
 
-// Control: without a limit both runs send, and both requests are in the record.
+// Control: without a limit both runs send, and both requests are in the record, each under the role of the composer that
+// asked (MG-833; "composer_session" stands only for a request without a role).
 void TestMg4287EverySendBooked::noLimitRunsBoth() {
     for (const Way way : {Way::Claude, Way::Local}) {
         StudioWindow s;
@@ -160,7 +162,7 @@ void TestMg4287EverySendBooked::noLimitRunsBoth() {
         QCOMPARE(s.requests.count(), 2);
         const auto record = s.songRecord();
         QCOMPARE(record.size(), std::size_t(2));
-        for (const auto& r : record) QCOMPARE(r.role, std::string("composer_session"));
+        for (const auto& r : record) QVERIFY2(orch::findRoleProfile(r.role), r.role.c_str());
     }
 }
 
@@ -250,13 +252,16 @@ void TestMg4287EverySendBooked::costViewNamesBatches() {
     QVERIFY2(s.server.requests.size() == 1, qPrintable(studio->findChild<QLabel*>("studioBatchNote")->text()));
     QCOMPARE(s.songRecord().size(), std::size_t(0));
     auto* shell = s.w->studioShell();
-    QVERIFY(shell && shell->reviewHub());
+    QVERIFY(shell);
     (void)shell->setLevel(mg::shell::Level::Professional);
-    (void)shell->openCataloguePanel(QStringLiteral("tab:dockComposer/cost_tokens"));
+    QVERIFY(shell->openCataloguePanel(QStringLiteral("tab:dockComposer/cost_tokens")));
     QCoreApplication::processEvents();
-    auto* view = shell->reviewHub()->view(QStringLiteral("cost_tokens"));
-    QVERIFY(view);
-    const QString note = view->findChild<QLabel*>("costNote")->text();
+    auto* tabs = s.w->findChild<QTabWidget*>("composerTabs");  // a tab of the AI composer, not a view of the Review page
+    QVERIFY(tabs && tabs->currentWidget());
+    QCOMPARE(tabs->currentWidget()->property("mgTab").toString(), QStringLiteral("cost_tokens"));
+    auto* costNote = tabs->currentWidget()->findChild<QLabel*>("costNote");
+    QVERIFY(costNote);
+    const QString note = costNote->text();
     QVERIFY2(note.contains("Batch requests") && note.contains("not included") && note.contains("Provider studio counts them"), qPrintable(note));
 }
 
