@@ -60,6 +60,8 @@ The ruling of the research session (2026-12-23) keeps both fields. These places 
 | `mgl_editor.cpp`, `mgl_cli.cpp`, `plan_card.cpp`, `ai.cpp`, `genre_specialist.cpp` | the engine of the plan | is the asked engine and called so by its place |
 | `version_diff.cpp`, `chart_refresh.cpp`, `findings_repair.cpp`, `contextual_actions.cpp` | compare or copy the field | no wording |
 | `selective_merge.cpp`, `merge_numbers.cpp`, `variant_jobs.cpp`, `part_proposals.cpp`, `track_ops.cpp`, `edit.cpp`, `stale_edit.cpp`, `revision_arms.cpp` | carry the field along | no wording |
+| mgl/preview.cpp, shown by mgl_editor.cpp | engine of a part that is kept, changed or removed | "engine=": the stored or planned engine; no wording says that it played |
+| album_cues.cpp, chart_patch.cpp, full_song_workflow.cpp, evolution.cpp, metamorphic_relations.cpp, memory_budget.cpp | copy, compare, count or ask it again | no wording |
 | `studio_part.cpp` | an engine that the command runs itself | it did play |
 | `hook_checks.cpp`, `listening.cpp` | slot of an experiment, file of a blind session | no wording |
 

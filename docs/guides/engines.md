@@ -172,7 +172,7 @@ could write a section. The other commands of `studio lab`, `studio analyze seeds
 the last two only for the seeds with a switch, so there a missing `engine_swaps_by_seed` means that nothing was switched.
 An AI role that checks or proposes a draft gets the list too.
 
-In the studio window a switch is named after a plan is applied in the plan editor or loaded in the composer workbench, when the workbench compares a
+In the studio window a switch is named after a plan is applied in the plan editor or loaded in the composer workbench, in the preview of a fix, when the workbench compares a
 proposal, behind the status of a composer session and behind each of its proposals. One message names at most three switches and says how many
 more there are.
 
