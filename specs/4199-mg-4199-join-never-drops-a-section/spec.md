@@ -9,6 +9,22 @@
 **Input**: "Joining a continued song never takes out a section the song repeats on purpose." Ledger row MG-4199; found by the damage
 test of MG-4182, which joined 3 undamaged cuts into a song that was two sections short.
 
+## Clarifications
+
+### Session 2026-12-22
+
+No person was asked. Each answer is the careful and reversible default, or research's ruling where named.
+
+- Q: Must every repeated section be held, or may the runner decide when the lines after it differ? → A: Always held. The text cannot show
+  whether the section was meant twice (FR-001).
+- Q: What counts as "lines that come again" when the repeat is very short? → A: As in MG-3912: fewer than 12 characters in all are no repeat.
+  Then nothing is taken out, both copies stay in the song, and it is not held for this reason (FR-001).
+- Q: Which first line counts for a restart, and may it differ in spaces? → A: The first line with text of the whole answer, equal character
+  by character (FR-005; research's ruling).
+- Q: Is a reply that begins with `SONG` a restart when no earlier reply holds a `SONG` line? → A: No. The cut lies between `CHART` and
+  `SONG`, and the texts are joined (FR-007).
+- Q: Are songs that the earlier rule made corrected? → A: No. They are only listed; a person decides about each (FR-009).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repeated section is never taken for a mistake (Priority: P1)
@@ -86,6 +102,7 @@ The earlier rule was in use. The person who keeps the songs wants to know which 
 ### Edge Cases
 
 - One section alone comes again (Chorus, Chorus): held, like a pair.
+- Only a very short section line comes again (`SECTION A`, 9 characters): no repeat; both lines stay and nothing is taken out.
 - The restart rule and the hold both fit: the restart rule is asked first, because a reply that starts over also repeats its sections.
 - A line of notes that MG-3912 holds is among the lines too: the song is held, and the reason names the first such line.
 - The last line before the cut is an unfinished section line, and the next reply writes that line in full: held. The two copies cannot be
@@ -98,7 +115,8 @@ The earlier rule was in use. The person who keeps the songs wants to know which 
 ### Functional Requirements
 
 - **FR-001**: When a `SECTION` line is among the lines that come again at a seam, the cell MUST be held with `factory.seam_unresolved`, and no
-  line may be taken out. This holds with and without a line break at the cut.
+  line may be taken out. This holds with and without a line break at the cut. Repeated text of fewer than 12 characters in all is no repeat
+  (MG-3912): it stays in the song twice and does not hold the cell for this reason.
 - **FR-002**: The reason MUST name that section line and MUST say that it can be the same section played a second time.
 - **FR-003**: FR-001 MUST hold for every join by the runner, with and without `allow_continuation`.
 - **FR-004**: Repeated lines without a `SECTION` line MUST be joined or held exactly as MG-3912 FR-028 says.
