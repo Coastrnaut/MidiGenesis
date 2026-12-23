@@ -29,8 +29,8 @@ songs was not tested, and the causes were not given per metric.
 - **The causes now account for every move in the four songs tried (ran).** A plain MIDI file loses the part roles, loses the theme tags on
   the notes, and shortens a note when the same pitch starts again on the same track. With all three applied to the plan, its values equal
   the file's values exactly for all 39 metrics. The songs are main-09, main-13, main-15 and main-24.
-- **Role marks alone are not enough (ran).** The check of 22 December worked because every moved song has a lead part. In a song whose
-  melody is known only by its theme tags, 19 and 21 of the 39 still move with `--song-marks`. With `--plan-marks` added, none of all 153
+- **Role marks alone are not enough (ran).** The check of 22 December worked because every moved song has a lead part. With the lead roles
+  taken out of main-24 and main-09, so that only theme tags show the melody, 19 and 21 of the 39 still move with `--song-marks`. With `--plan-marks` added, none of all 153
   metrics moves, including those that E64 set apart as format loss.
 - **The studio route has no `--plan-marks` (ran: refused as unknown option).** MG-3923 adds it to `--song-marks`. It is built on a branch
   and is not in the build used here (read).
