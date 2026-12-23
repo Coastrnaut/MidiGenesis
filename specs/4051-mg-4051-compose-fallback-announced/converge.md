@@ -23,3 +23,5 @@ pre-merge lines 1771/1842, now 1800/1871).
 | Edge: cancel | structured.cpp:491-493 "cancelled" (no "provider " prefix, and the job is not done) | by reading | none |
 | Edge: no provider, success | as SC-003 | noNoticeOnSuccess | none |
 | Constitution II (no silent fallback, no resend) | the fallback is announced; nothing is sent again | as FR-001, FR-004 | none |
+
+Round 2 evidence (2026-12-23, slot 7): the planted fault again, one plant build of 2026-12-23 in slot 7 (patch C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plants-r7-all.patch; results and logs in C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plants-r7-run/plants.txt and plants-<switch>.log; the sources were restored and `git grep MG_PLANT_ -- src include` finds nothing): MG_PLANT_MG4051 fails 5 of the 6 backlog.mg4051 tests (claude_failure_announced, local_failure_announced, claude_not_a_plan_announced, claude_refused_locally_not_counted, local_refused_locally_not_counted); ac02_no_notice_on_success passes under it, as it should. Outcome unchanged: converged.
