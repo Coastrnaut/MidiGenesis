@@ -1,0 +1,58 @@
+# Tasks: A song that did not close normally is asked about from every door (MG-4350)
+
+**Input**: spec.md, plan.md, research.md, data-model.md, contracts/doors.md, quickstart.md
+**Tests**: requested (FR-008): red first on today's code, then the code, then one planted fault per acceptance part.
+**Build and test tasks** (T003, T012, T013, T014, T015) wait for the lead's go (the full test run holds the machine).
+
+## Phase 1: Setup
+
+- [ ] T001 Copy the red probe from the scratch folder into tests/gui/test_mg4350_recovery_every_door.cpp (four cases: startupWorkspace, startScreenRecent, newSongWay, draftBranchClose; messages name what the person loses)
+- [ ] T002 Register test_mg4350_recovery_every_door in tests/qt/CMakeLists.txt beside test_studio_recovery (mg_studio_tests, offscreen, timeout as its neighbours)
+
+## Phase 2: Foundational (red run)
+
+- [ ] T003 Build mg_studio_tests on today's code and run `-R test_mg4350`: startupWorkspace passes; startScreenRecent, newSongWay, draftBranchClose fail with their own messages; log to C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/red.log
+
+## Phase 3: User Story 1 - The question comes however the song is opened (P1)
+
+**Goal**: one question for every door. **Independent test**: startScreenRecent and startupWorkspace.
+
+- [ ] T004 [US1] Move the MG-346 decider out of the constructor into a new private `MainWindow::installRecoveryQuestion()` in src/gui/mainwindow.cpp (declared in src/gui/mainwindow.h), unchanged text and buttons (Recover, Open read-only, Export..., Escape = Open read-only)
+- [ ] T005 [US1] Call `installRecoveryQuestion()` in the constructor whenever `opt_.workspaceRecoveryPrompt` is on, before the start-up open, not only when `workspaceDir` is set, in src/gui/mainwindow.cpp
+
+## Phase 4: User Story 2 - A new song gets the same care as an opened one (P2)
+
+**Goal**: one set of after-open steps for every door. **Independent test**: newSongWay.
+
+- [ ] T006 [US2] Add signal `workspaceAttached()` to src/gui/document.h and emit it once at the end of a successful `StudioDocument::attachWorkspace` in src/gui/document.cpp, after the MG-4049 busy guard's attach (MG-4349's lines above it and its journal clear stay theirs)
+- [ ] T007 [US2] Move the after-open steps (damage notice, plan text, composer session restore, autosave options and checkpoint interval, recovery summary, storage warning, save badge, backups) from `openSongWorkspace` into a new private `MainWindow::afterSongAttached()` in src/gui/mainwindow.cpp/.h; `openSongWorkspace` keeps its progress dialog and messages
+- [ ] T008 [US2] Connect `doc_`'s `workspaceAttached()` to `afterSongAttached()` once in the constructor (before the start-up open) in src/gui/mainwindow.cpp, so every door runs the steps exactly once
+
+## Phase 5: User Story 3 - Closing on a draft branch is a normal close (P2)
+
+**Goal**: open on the branch last worked on. **Independent test**: draftBranchClose.
+
+- [ ] T009 [US3] Add private `StudioDocument::lastWorkedBranch()` in src/gui/document.cpp/.h: the non-archived branch whose `latestCheckpoint` is newest (by createdAt); "main" on a tie, with none, or on any read error
+- [ ] T010 [US3] In `attachImpl` (src/gui/document.cpp) attach that branch with `DocumentBridge::attach(*link->service, lastWorkedBranch())`; a damaged song keeps `attachNewestIntact(..., "main", ...)` (MG-4049)
+- [ ] T011 [US3] Name a non-main branch in the status after the open ("Opened on branch <name>, where you last worked.") in `afterSongAttached()` in src/gui/mainwindow.cpp
+
+## Phase 6: Polish and proof
+
+- [ ] T012 Build mg_studio_tests and mg_qt_tests; run `-R "test_mg4350|test_studio_recovery|test_mg4049|test_studio_backup|test_start_screen|test_quick_start|test_ai_new_song"` (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4350/)
+- [ ] T013 Planted fault US1 (patch C:/GIT/MidiGenesis-tmp/spec-handover/slot7-plant-4350-question.patch, `MG_PLANT_MG4350_QUESTION`: the question installed only with `--workspace`): startScreenRecent fails; restore
+- [ ] T014 Planted fault US2 (`MG_PLANT_MG4350_SIGNAL`: no emit of `workspaceAttached()`): newSongWay fails; restore
+- [ ] T015 Planted fault US3 (`MG_PLANT_MG4350_BRANCH`: `attachImpl` always on main): draftBranchClose fails; restore; `git grep MG_PLANT_ -- src include` finds nothing
+- [ ] T016 Converge: an FR/SC table with file:line or test for each item in specs/4350-mg-4350-recovery-every-door/converge.md
+
+## Dependencies
+
+T001-T002 -> T003 (red) -> US1 (T004-T005), US2 (T006-T008), US3 (T009-T011) in any order (US2's T007 and US3's T011 both
+touch `afterSongAttached`, so T011 after T007) -> T012 -> T013-T015 -> T016.
+
+## Parallel
+
+US1 and US3's document part (T009-T010) touch different files and can be written side by side. Builds are serialized.
+
+## Strategy
+
+MVP: US1 (the question from the start screen). Then US2 and US3, one commit each.
