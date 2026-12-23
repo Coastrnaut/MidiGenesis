@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Requirements are testable and unambiguous (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: )
+- [ ] Requirements are testable and unambiguous (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: ) -> second look, reader GG F7 at cf382a83ee, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: US1 scenario 1 and the Independent Test still lack "and the part has all its bars" (for acd7)
 - [x] Success criteria are measurable (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md
 - [x] All acceptance scenarios are defined (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)

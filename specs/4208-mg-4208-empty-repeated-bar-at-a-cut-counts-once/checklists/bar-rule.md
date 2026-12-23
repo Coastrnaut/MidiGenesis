@@ -27,7 +27,7 @@ write the spec ticks these boxes; `/speckit-implement` reads them and never chan
 ## Dependencies & Assumptions
 
 - [x] CHK009 - Is it stated that fixtures in the repository are made up and real streams are read only outside it, with no live provider? [Assumption, Spec §Assumptions] (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] CHK010 - Are the consistency of MG-4208 with MG-4182's bar rule and the sibling MG-4209 (same function) addressed? [Dependency, Spec §Input, §FR-005] (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: FR-001 says that the second BAR line "is not a problem" when the first is empty. The rule that decides (MG-4250 FR-013) also asks that both lines carry only the number and that the part has all its bars, so a song that m)
+- [x] CHK010 - Are the consistency of MG-4208 with MG-4182's bar rule and the sibling MG-4209 (same function) addressed? [Dependency, Spec §Input, §FR-005] (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: FR-001 says that the second BAR line "is not a problem" when the first is empty. The rule that decides (MG-4250 FR-013) also asks that both lines carry only the number and that the part has all its bars, so a song that m) -> right on second look, reader GG F7 at cf382a83ee (round2/factory-2), C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: FR-001 says what factory_join.cpp:436-459 and :406-411 do
 
 ## Notes
 
