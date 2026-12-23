@@ -15,6 +15,7 @@
 
 #include "composer_session.h"
 #include "document.h"
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -228,10 +229,13 @@ void AiSongFlow::onReply() {
     }
     ask_.reset();
     inFlight_.reset();
-    showOutcome(*step.value().outcome);
+    // MG-4227: how a call ended that the network mode stopped (it may be charged) is told in its own words.
+    const std::string& code = reply.failure.code;
+    const bool told = !reply.ok && (code == "net.uncertain_delivery" || ai::factory::networkHolds(code));
+    showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
 }
 
-void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
+void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out, const QString& detail) {
     refused_ = out.status == orch::LlmPlanStatus::Refused;
     switch (out.status) {
         case orch::LlmPlanStatus::Proposed:
@@ -273,7 +277,8 @@ void AiSongFlow::showOutcome(const orch::LlmPlanOutcome& out) {
             break;
         }
         case orch::LlmPlanStatus::ProviderFailed:
-            announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)));
+            announceFallback(tr("the plan request failed (%1, %2)").arg(qs(out.failureKind), qs(out.failureCode)) +
+                             (detail.isEmpty() ? QString() : QStringLiteral(": ") + detail));
             break;
         default: break;
     }

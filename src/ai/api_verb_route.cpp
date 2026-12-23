@@ -291,7 +291,11 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         const CostEstimate c = estimateCost(r.usage, o_.prices, o_.model);
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
     }
-    if (cancelled_) {
+    // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
+    // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
+    // own Cancel, and any other cancelled call, ends as cancelled.
+    const bool endsCancelled = cancelled_ && (!retired() || (!r.ok && r.failure.kind == FailureKind::Cancelled));
+    if (endsCancelled) {
         out.cancelled = true;
         out.outcome = "cancelled";
         out.failureCode = "route.api.cancelled";

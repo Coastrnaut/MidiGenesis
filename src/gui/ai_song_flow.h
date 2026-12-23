@@ -142,7 +142,7 @@ private:
     void announceFallback(const QString& reason);
     void sendAsync();
     void onReply();
-    void showOutcome(const orch::LlmPlanOutcome& out);
+    void showOutcome(const orch::LlmPlanOutcome& out, const QString& detail = {});  // detail: added to a failed request's reason
     void composerUpdated();
     ws::WorkspaceService* song() const;
     std::string branch() const;
