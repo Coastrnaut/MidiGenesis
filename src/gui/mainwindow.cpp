@@ -2271,6 +2271,13 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
                 named << tr("%1 (%2)").arg(QString::fromStdString(t.name), QString::fromStdString(roleName(t.role)));
         message += tr(" Roles from track names: %1.").arg(named.join(QStringLiteral(", ")));
     }
+    if (!report.drumNamesOffChannel10.empty()) {  // MG-4177 FR-014: a drum role is valid on channel 10 only
+        QStringList kept;
+        for (const Track& t : song.tracks)
+            if (std::find(report.drumNamesOffChannel10.begin(), report.drumNamesOffChannel10.end(), t.id) != report.drumNamesOffChannel10.end())
+                kept << tr("%1 (%2, channel %3)").arg(QString::fromStdString(t.name), QString::fromStdString(roleName(t.role))).arg(t.channel + 1);
+        message += tr(" Named for drums but not on channel 10, so kept as melodic parts: %1. Notes and channels are unchanged.").arg(kept.join(QStringLiteral(", ")));
+    }
     statusBar()->showMessage(message);
     statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));
     return okStatus();

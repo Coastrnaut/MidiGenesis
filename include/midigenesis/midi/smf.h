@@ -197,13 +197,18 @@ struct ImportReport {
     // MG-4177: the parts whose role came from their file track name (RoleReading::NamesV2), in creation order; empty under
     // ProgramV1. A part with a role mark is never here. MG-3974 reports the parts that are neither marked nor here as guessed.
     std::vector<StableId> namedRoles;
+    // MG-4177 (FR-014): the parts whose name says drums or percussion but which play on another channel than 10 (NamesV2
+    // only; same order). A drum role is valid on channel 10 only (validateComposition), so such a part keeps the role of
+    // ProgramV1 and is told to the person; its notes and its channel stay.
+    std::vector<StableId> drumNamesOffChannel10;
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
 // MG-4177 (specs/4177-mg-4177-import-role-from-own-names/contracts/role-reading.md): how a part with notes and no role mark
 // gets its role. ProgramV1 ("program_v1", today's reading and every reader's default): channel and program. NamesV2
 // ("names_v2", only the person's own import in the studio window): the role its file track name says, else as ProgramV1;
-// on channel 10 only a name that says drums or percussion counts. The contract lists every reader and its reading.
+// on channel 10 only a name that says drums or percussion counts, and such a name counts only there. The contract lists
+// every reader and its reading.
 enum class RoleReading { ProgramV1, NamesV2 };
 std::string roleReadingName(RoleReading r);
 // MG-4177: the role a file track name says: after trimming spaces and tabs at both ends and lower-casing the letters A to Z,

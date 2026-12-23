@@ -987,12 +987,19 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
             if (const auto marked = markedRole(smf.tracks[ti], ch)) {
                 tr.role = *marked;  // MG-4177: a mark wins over the name, without a remark
-            } else if (const auto named = options.roleReading == RoleReading::NamesV2 ? roleNamedByTrackName(name) : std::nullopt;
-                       named && (ch != kPercussionChannel || *named == TrackRole::Drums || *named == TrackRole::Percussion)) {
-                tr.role = *named;  // MG-4177: the role the file track name says (channel 10: drums or percussion only)
-                rep.namedRoles.push_back(tr.id);
             } else {
-                tr.role = inferRole(ch, tr.program);
+                // MG-4177: the role the file track name says. Drums and percussion belong to channel 10 and only to it: on
+                // another channel the song would not validate and no workspace would store it, so the part keeps today's
+                // role and is reported.
+                const auto named = options.roleReading == RoleReading::NamesV2 ? roleNamedByTrackName(name) : std::nullopt;
+                const bool saysDrums = named == TrackRole::Drums || named == TrackRole::Percussion;
+                if (named && saysDrums == (ch == kPercussionChannel)) {
+                    tr.role = *named;
+                    rep.namedRoles.push_back(tr.id);
+                } else {
+                    tr.role = inferRole(ch, tr.program);
+                    if (saysDrums) rep.drumNamesOffChannel10.push_back(tr.id);
+                }
             }
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";

@@ -2,24 +2,30 @@
 // is read back with its own track roles when the person's import asks for the names_v2 reading; every other reader keeps
 // program_v1 and reads as today.
 //   - 13 tracks, one per role, each named after its role in another spelling ("Drums", "BASS", "pad 2", "Strings_1", ...)
-//     and each with a program that alone reads as another role: names_v2 gives 13 of 13 and lists them in order;
+//     and each, but the two on channel 10, with a program that alone reads as another role: names_v2 gives 13 of 13 and
+//     lists them in order;
 //     program_v1 and the default give today's roles and list nothing.
 //   - channel 10: "lead" stays drums and is not listed; "percussion" is percussion and is listed.
+//   - "Drums", "percussion" and "Drums 2" on another channel keep the role of program_v1 and are listed as such, "kit" says
+//     nothing: every song that validates under program_v1 (and so can be stored) validates under names_v2, with the same
+//     notes on the same channels.
 //   - a song mark wins over the name, without a remark; a file track on two channels gives two named parts.
 //   - foreign names ("Synth 1", "ARP", "Lead Guitar", "pad 2024", "pad - 2", "Bäss", "MEL"): the same song and report in
 //     both readings.
 //   - openSong: under names_v2 the bass by register does not move a named part (it picks another); under program_v1 it is
 //     as today.
-// judgeNamed() and judgeDefault() are the acceptance. Planted faults: the program-only reading (SC-001) and a names_v2
-// default (SC-004) must fail them. Qt-free, offline.
+// judgeNamed(), judgeDefault() and judgeStorable() are the acceptance. Planted faults: the program-only reading (SC-001), a
+// names_v2 default (SC-004) and a drum role off channel 10 (SC-006) must fail them. Qt-free, offline.
 #include "mg_test_main.h"
 
 #include <algorithm>
 #include <cstdio>
+#include <initializer_list>
 #include <string>
 #include <vector>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/core/validate.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
@@ -41,14 +47,15 @@ struct Part {
     int pitch;
 };
 
-// The 13 roles in kRoleNames order, each named in another spelling.
+// The 13 roles in kRoleNames order, each named in another spelling. The drum parts are on channel 10, as in every song the
+// program stores and exports.
 const std::vector<Part> kOwn = {
-    {"Drums", TrackRole::Drums, 0, 0, 60},          {"BASS", TrackRole::Bass, 81, 1, 40},
+    {"Drums", TrackRole::Drums, 0, kPercussionChannel, 38}, {"BASS", TrackRole::Bass, 81, 1, 40},
     {"piano", TrackRole::Piano, 33, 2, 60},         {"Lead", TrackRole::Lead, 0, 3, 72},
     {"pad 2", TrackRole::Pad, 81, 4, 64},           {"Strings_1", TrackRole::Strings, 0, 5, 67},
     {"arpeggio", TrackRole::Arpeggio, 81, 6, 76},   {"guitar-12", TrackRole::Guitar, 0, 7, 55},
     {" winds\t", TrackRole::Winds, 0, 8, 79},       {"BRASS", TrackRole::Brass, 0, 10, 58},
-    {"Chords", TrackRole::Chords, 0, 11, 62},       {"percussion", TrackRole::Percussion, 0, 12, 50},
+    {"Chords", TrackRole::Chords, 0, 11, 62},       {"percussion", TrackRole::Percussion, 0, kPercussionChannel, 50},
     {"OTHER 7", TrackRole::Other, 0, 13, 65},
 };
 
@@ -172,6 +179,24 @@ const Track* named(const Composition& c, const std::string& name) {
 
 bool listed(const ImportReport& r, StableId id) { return std::find(r.namedRoles.begin(), r.namedRoles.end(), id) != r.namedRoles.end(); }
 
+// FR-014: what the reading must keep of the song every reader gives today: "" when the notes and channels are the same, a
+// song without errors stays without errors (the store takes no other), and each part named for drums off channel 10 has
+// today's role and is reported.
+std::string judgeStorable(const Read& r, const Read& today, const std::vector<StableId>& reported) {
+    if (!r.ok || !today.ok || r.song.tracks.size() != today.song.tracks.size()) return "the file was not read as the same parts";
+    if (edit::canonicalEventHash(r.song) != edit::canonicalEventHash(today.song)) return "the notes changed";
+    for (std::size_t i = 0; i < r.song.tracks.size(); ++i) {
+        const Track &a = r.song.tracks[i], &b = today.song.tracks[i];
+        if (a.channel != b.channel) return "part '" + a.name + "' moved to channel " + std::to_string(a.channel + 1);
+        if (std::find(reported.begin(), reported.end(), a.id) != reported.end() && a.role != b.role)
+            return "part '" + a.name + "' is reported as kept and came back as " + roleName(a.role);
+    }
+    if (hasErrors(validateComposition(today.song))) return "today's reading gives a song with errors";
+    const auto diagnostics = validateComposition(r.song);
+    if (hasErrors(diagnostics)) return "the song can no longer be stored: " + formatDiagnostics(diagnostics);
+    return {};
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4177_import_roles_check) {
@@ -232,6 +257,58 @@ MG_TEST_MAIN(mg4177_import_roles_check) {
         CHECK(r.song.tracks[1].role == TrackRole::Percussion && listed(r.report, r.song.tracks[1].id));
     }
 
+    // Names for drums on and off channel 10 (FR-014, SC-006): off it alone, on it alone, both together.
+    {
+        const std::vector<Part> off = {{"Drums", TrackRole::Other, 0, 0, 38}, {"percussion", TrackRole::Other, 81, 12, 50},
+                                       {"Drums 2", TrackRole::Other, 48, 3, 45}, {"kit", TrackRole::Other, 0, 4, 40}};
+        const std::vector<Part> on = {{"Drums", TrackRole::Drums, 0, kPercussionChannel, 38}, {"percussion", TrackRole::Drums, 0, kPercussionChannel, 50},
+                                      {"kit", TrackRole::Drums, 0, kPercussionChannel, 40}};
+        std::vector<Part> both = off;
+        both.insert(both.end(), on.begin(), on.end());
+        for (const std::vector<Part>* parts : std::initializer_list<const std::vector<Part>*>{&off, &on, &both}) {
+            const auto bytes = bytesOf(songOf(*parts));
+            const Read r = readWith(bytes, &v2), today = readWith(bytes, &v1);
+            why = judgeStorable(r, today, r.report.drumNamesOffChannel10);
+            if (!why.empty()) std::fprintf(stderr, "%s\n", why.c_str());
+            CHECK(why.empty());
+            CHECK(today.report.drumNamesOffChannel10.empty());
+            std::vector<StableId> wantOff, wantNamed;
+            for (const Track& t : r.song.tracks) {
+                const bool drumName = t.name != "kit";
+                if (drumName && t.channel != kPercussionChannel) wantOff.push_back(t.id);
+                if (drumName && t.channel == kPercussionChannel) wantNamed.push_back(t.id);
+                if (t.channel == kPercussionChannel) CHECK(t.role == (t.name == "percussion" ? TrackRole::Percussion : TrackRole::Drums));
+            }
+            CHECK(r.report.drumNamesOffChannel10 == wantOff && r.report.namedRoles == wantNamed);
+            if (parts != &on) {  // planted (SC-006): the name's drum role on another channel, the first form of names_v2
+                Read planted = r;
+                planted.song.tracks[0].role = TrackRole::Drums;
+                CHECK(!judgeStorable(planted, today, {}).empty());
+                planted.song.tracks[0].channel = kPercussionChannel;  // and the part moved without a word
+                CHECK(!judgeStorable(planted, today, {}).empty());
+            }
+        }
+    }
+
+    // One file track named "Drums" that plays on channel 1 and on channel 10: each part by its own channel.
+    {
+        auto f = midi::compositionToSmf(songOf({{"Drums", TrackRole::Other, 0, 0, 60}, {"second", TrackRole::Drums, 0, kPercussionChannel, 38}}));
+        CHECK(f.tracks.size() == 3);
+        for (const auto& e : f.tracks[2].events)
+            if (!e.isMeta()) f.tracks[1].events.push_back(e);
+        f.tracks.pop_back();
+        std::stable_sort(f.tracks[1].events.begin(), f.tracks[1].events.end(), [](const midi::RawEvent& x, const midi::RawEvent& y) {
+            const bool xe = x.isMeta() && x.metaType == 0x2F, ye = y.isMeta() && y.metaType == 0x2F;
+            return x.tick != y.tick ? x.tick < y.tick : (!xe && ye);
+        });
+        const auto bytes = midi::writeSmf(f);
+        const Read r = readWith(bytes, &v2), today = readWith(bytes, &v1);
+        CHECK(judgeStorable(r, today, r.report.drumNamesOffChannel10).empty());
+        const Track *one = named(r.song, "Drums ch1"), *ten = named(r.song, "Drums ch10");
+        CHECK(one && one->role == TrackRole::Piano && r.report.drumNamesOffChannel10 == std::vector<StableId>{one->id});
+        CHECK(ten && ten->role == TrackRole::Drums && r.report.namedRoles == std::vector<StableId>{ten->id});
+    }
+
     // A song mark wins over the name, without a remark (FR-004).
     {
         Composition c = songOf({{"lead", TrackRole::Arpeggio, 81, 0, 76}, {"Strings", TrackRole::Strings, 0, 1, 60}});
@@ -273,6 +350,21 @@ MG_TEST_MAIN(mg4177_import_roles_check) {
         CHECK(byName->report.hasWarning(midi::kBassFromRegister));
         const Track* todayLead = named(today->song, "lead");
         CHECK(todayLead && todayLead->role == TrackRole::Bass && today->report.namedRoles.empty());  // as today: the lowest line
+    }
+
+    // nor does it take a part named for drums off channel 10, however low it plays
+    {
+        const auto bytes = bytesOf(songOf({{"Drums", TrackRole::Other, 0, 0, 36}, {"Low synth", TrackRole::Other, 0, 1, 40}, {"Keys", TrackRole::Piano, 0, 2, 72}}));
+        midi::OpenOptions names;
+        names.roleReading = RoleReading::NamesV2;
+        auto byName = midi::openSong(bytes, "bass.mid", names);
+        auto today = midi::openSong(bytes, "bass.mid");
+        CHECK(byName.ok() && today.ok());
+        const Track *drums = named(byName->song, "Drums"), *low = named(byName->song, "Low synth");
+        CHECK(drums && drums->role == TrackRole::Piano && low && low->role == TrackRole::Bass);
+        const Track* todayDrums = named(today->song, "Drums");
+        CHECK(todayDrums && todayDrums->role == TrackRole::Bass && today->report.drumNamesOffChannel10.empty());
+        CHECK(!hasErrors(validateComposition(byName->song)));
     }
 
     std::printf("mg4177_import_roles_check: OK\n");

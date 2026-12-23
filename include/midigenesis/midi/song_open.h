@@ -45,7 +45,7 @@ struct OpenOptions {
     bool acceptMissingEot = false;  // MG-2742: ReadLimits::acceptMissingEot (the person's own imports only): import.missing_eot
     bool noteDefaults = false;      // MG-2742: add kDefaultsAssumed when tempo, meter or key are not set at tick 0
     // MG-4177: ImportOptions::roleReading. NamesV2 only for the studio window's own import; the bass by register then
-    // leaves the parts whose role came from their name alone.
+    // leaves the parts whose role came from their name, and those named for drums off channel 10, alone.
     RoleReading roleReading = RoleReading::ProgramV1;
 };
 
