@@ -230,7 +230,7 @@ std::vector<std::uint8_t> tempoFile(Tick at) {
     note(n, 0, 62, 4 * 480, 8 * 480);
     return midi::writeSmf(file(1, {conductor({tempo(at, 400000)}), n}));
 }
-Result<midi::OpenedSong> open(const std::vector<std::uint8_t>& bytes) { return midi::openSong(bytes, "planted.mid", {}); }
+Result<midi::OpenedSong> openBytes(const std::vector<std::uint8_t>& bytes) { return midi::openSong(bytes, "planted.mid", {}); }
 int count(const midi::ImportReport& r, const std::string& code) {
     int n = 0;
     for (const auto& w : r.warnings) n += w.code == code ? 1 : 0;
@@ -238,7 +238,7 @@ int count(const midi::ImportReport& r, const std::string& code) {
 }
 
 int caseSplit() {
-    const auto o = open(splitFile(1));
+    const auto o = openBytes(splitFile(1));
     CHECK(o.ok());
     CHECK(count(o->report, midi::kTrackSplitByChannel) == 1);
     for (const auto& w : o->report.warnings)
@@ -249,14 +249,14 @@ int caseSplit() {
     // FR-006: the parts are those of today.
     CHECK(o->song.tracks.size() == 2 && o->song.tracks[0].name == "Keys ch1" && o->song.tracks[1].name == "Keys ch2");
     // Format 0: read per channel by definition, no line.
-    const auto zero = open(splitFile(0));
+    const auto zero = openBytes(splitFile(0));
     CHECK(zero.ok() && count(zero->report, midi::kTrackSplitByChannel) == 0 && zero->song.tracks.size() == 2);
     std::printf("midi_checks_seen_check split: OK\n");
     return 0;
 }
 
 int caseTempo() {
-    const auto o = open(tempoFile(2880));
+    const auto o = openBytes(tempoFile(2880));
     CHECK(o.ok() && count(o->report, midi::kTempoInsideBar) == 1);
     for (const auto& w : o->report.warnings)
         if (w.code == midi::kTempoInsideBar)
@@ -265,9 +265,9 @@ int caseTempo() {
     // FR-006: the tempo stays at its tick.
     CHECK(o->song.timeMap.microsAt(2879) == 500000u && o->song.timeMap.microsAt(2880) == 400000u);
     // On a bar line, and at tick 0: no line.
-    const auto bar = open(tempoFile(1920));
+    const auto bar = openBytes(tempoFile(1920));
     CHECK(bar.ok() && count(bar->report, midi::kTempoInsideBar) == 0);
-    const auto zero = open(tempoFile(0));
+    const auto zero = openBytes(tempoFile(0));
     CHECK(zero.ok() && count(zero->report, midi::kTempoInsideBar) == 0);
     std::printf("midi_checks_seen_check tempo: OK\n");
     return 0;
