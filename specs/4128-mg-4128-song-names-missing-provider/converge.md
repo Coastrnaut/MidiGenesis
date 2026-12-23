@@ -29,7 +29,7 @@ sf2-plant1.log, sf2-plant2.log, sf2-plant3.log (planted faults, each reverted af
 | SC-004 0 refusals with planted key-like text | | ac05; planted-4128-raw-kind fails it (sf2-plant2.log) | none |
 | SC-005 both planted builds caught | | planted-4128-no-read (sf2-plant1.log), planted-4128-raw-kind (sf2-plant2.log) | none |
 
-Planted faults on this branch: 12 patches; 11 caught. The other 11 were 4127-no-kept-notes, 4127-no-scope-emit,
+Planted faults on this branch: 12 patches, 11 caught: 4127-no-kept-notes, 4127-no-scope-emit,
 4127-force, 4128-no-read, 4128-raw-kind, 4128-contact, 4128-no-notice, 4186-fetch, 4186-buttons-enabled,
 4186-restore and 4186-old-stop.
 
