@@ -127,6 +127,17 @@ RP-735, group R63. Plan committed 2026-12-23, before the results. By reading onl
   Then by meaning: the factory part of the CLI page, the rest of ai-composer and professional, then a sample of the review commands. Last the open question about the audit row.
 - **Planted check.** P3 (true) "`midigenesis midi-export FILE --preview` writes no file"; P4 (false) "`midigenesis restyle --out` refuses when the named file already exists".
 
+### Short result of the second part
+
+Sixteen more passages are wrong today: five at rank A, none at rank B, eleven at rank C. Eight of them were right when they were written. Three behaviours at rank A and
+one at rank C are named in no document. Most of the new errors have one cause: a protection was built and tested, and the page describes it, but the program does not
+switch it on. That holds for the removal of old transcripts (A7), the spending limits on Generate > Compose (A8), the sandbox (A10), the audit rows (C12), the project
+transcripts (C13), the audit files (C14) and the stored pauses (C15). For each of these someone must choose: switch it on, or change the text.
+
+**The open question of the first part.** A Claude Code call adds no row to the project's audit. The route builds its request with the program, the privacy filter and
+nothing else (`src/qt/cli_studio_route.cpp:551-556`), and the layer that writes the row is added only when it is asked for (`src/qt/provider_factory.cpp:422-432`). The call leaves
+one line in `calls.jsonl` (`cli_studio_route.cpp:617`). The other studio routes write no audit row either (C12).
+
 ### Rank A of the second part
 
 Each was read a second time at its source before it was written down.
@@ -143,7 +154,7 @@ Each was read a second time at its source before it was written down.
 
 | No. | What no document says | Code | Proposed sentence |
 |---|---|---|---|
-| M3 | The chart commands replace an existing `--out` file without asking: `chart-extract`, `chart-replace`, `chart-write`, `chart-import` (also `--report`), `midi-export CHART` (also `--occurrences`) and `occurrences join --trace`. They refuse only their own input file. `occurrences lock`, `lock-check`, `join --by-position` and an approved `chart-morph` refuse an existing file, so the rule differs inside one family. Belongs to M1. | `src/cli/main.cpp:2426`, `2529`, `2733`, `2766-2768`, `2895-2897`, `3101`; against `2725`, `2930`, `2968`, `3059` | One sentence at the head of the chart chapter: "`--out` replaces an existing file without asking, except in `occurrences lock`, `lock-check`, `join --by-position` and an approved `chart-morph`." |
+| M3 | The chart commands replace an existing `--out` file without asking: `chart-extract`, `chart-replace`, `chart-write`, `chart-import` (also `--report`), `midi-export CHART` (also `--occurrences`) and `occurrences join --trace`. They refuse only their own input file. `occurrences lock`, `lock-check`, `join --by-position` and an approved `chart-morph` refuse an existing file, so the rule differs inside one family. Belongs to M1, like the `--out` and `--project` options of `midigenesis mgl` (`src/cli/mgl_cli.cpp:294-295`, `637`); mgl:210-211 says "to a new file", but an old file is replaced. | `src/cli/main.cpp:2426`, `2529`, `2733`, `2766-2768`, `2895-2897`, `3101`; against `2725`, `2930`, `2968`, `3059` | One sentence at the head of the chart chapter: "`--out` replaces an existing file without asking, except in `occurrences lock`, `lock-check`, `join --by-position` and an approved `chart-morph`." |
 | M4 | `envelope write --dir` replaces an `envelope.json` that is already in the folder, also the one that a factory run wrote; `envelope pool --out` replaces its file. The page stresses that the fields cannot be overridden (CLI:2715-2716), so a reader expects a refusal. | `src/ai/arm_envelope.cpp:395-398`, `src/cli/envelope_cli.cpp:102-104` | "`write` replaces an `envelope.json` that is already in the folder: use a new folder for each arm." |
 | M5 | `factory notes write` replaces `notes.txt` without asking, with everything a person added to it. CLI:2616-2624 says that `check` reports a file edited by hand, not that `write` drops the edits. | `src/orchestration/factory_notes.cpp:183-190` | "`write` replaces the file; text added by hand is lost. Record a remark with `factory record event` instead." |
 
@@ -154,7 +165,7 @@ stand at C. For a reader who relies on the record they matter more than the othe
 
 | No. | The document says | The program does | Verdict | Proposed sentence |
 |---|---|---|---|---|
-| C12 | privacy-security:150-153 "Every exchange through a project adds one row" to the audit; the same at privacy-security:87 and 292 (table), ai-composer:234 and 1189-1195, engines:1766-1767 | No program writes such a row. It is written only by a layer that must be asked for (`src/qt/provider_factory.cpp:422-432`), and nothing in `src` asks for it, only tests and the developer tool `real_validation`. What the studio does write are the budget rows of A8 and, for Claude Code, a line in `calls.jsonl` (A4). | wrong | "The project has a table for audit rows, but the studio does not fill it yet. What is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in `provider/claude-cli/calls.jsonl`." Better: switch the layer on. |
+| C12 | privacy-security:150-153 "Every exchange through a project adds one row" to the audit; the same at privacy-security:87 and 292 (table), ai-composer:234 and 1189-1195 | No program writes such a row. It is written only by a layer that must be asked for (`src/qt/provider_factory.cpp:422-432`), and nothing in `src` asks for it, only tests and the developer tool `real_validation`. What the studio does write are the budget rows of A8 and, for Claude Code, a line in `calls.jsonl` (A4). | wrong | "The project has a table for audit rows, but the studio does not fill it yet. What is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in `provider/claude-cli/calls.jsonl`." Better: switch the layer on. |
 | C13 | privacy-security:113-121 and 302-312, ai-composer:158, 417 and 1207-1237: **Tools > Transcripts** switches on encrypted transcripts for the open project | The dialog never opens: the window has no connection to the project's transcripts (`setTranscriptPort`, `src/gui/mainwindow.h:350`, is called nowhere in `src`), so it answers "no workspace project is open" even when one is (`src/gui/mainwindow.cpp:2904-2908`). No program stores a transcript either (`TranscriptVault::save` has no caller). | wrong | "Not connected yet: **Tools > Transcripts** answers that no workspace project is open, and no transcript is stored in a project." |
 | C14 | ai-composer:1182-1187 "Audits are saved per session as `<session>.mgaudit`"; privacy-security:88 and 293 "Older per-session audit ... files (not saved by default)" | No program saves them, and no setting switches them on (`AuditStore`, `src/qt/auditstore.cpp:103`, is used in tests only). The replay of ai-composer:1174-1181 therefore has no input from the studio. | wrong | Delete, or "for developers: used by tests and `real_validation`". |
 | C15 | ai-composer:168-169, 432-434 and 1243-1256: after a rate limit, a spend limit or overload the work pauses, "the pause is stored in the project" and waits for a choice; ai-composer:884 and 894 "resends a request by itself only after a rate limit" | The layer that stores the pause is never switched on (`failoverPolicy`, `src/qt/provider_factory.cpp:379-392`; set nowhere in `src`), so the request fails with its reason and the list of pauses stays empty. The number of automatic repeats is 0 for every studio route (`provider_factory.cpp:282`, `src/qt/studioprefs.cpp:134`, `src/gui/ai_connection.cpp:301`), so nothing is resent after a rate limit either. | wrong | "After a rate limit, a spend limit or overload the request fails with its reason. The studio repeats nothing by itself; you start it again or continue offline." |
@@ -166,3 +177,27 @@ stand at C. For a reader who relies on the record they matter more than the othe
 | C21 | CLI:2587 (`factory record from-cell`) "Every refusal exits 5 and writes nothing" | A file that cannot be read exits 3, one that is not JSON exits 4 (`src/cli/factory_cli.cpp:333-335`). | wrong (too broad) | "Every refusal writes nothing. Exit 5; 3 for a file that cannot be read, 4 for one that is not valid JSON." |
 | C22 | CLI:2505-2506 (`factory parity`) "in a scratch song folder beside the report" | The folder `REPORT.songs` stays after the run, and the next run with the same report name deletes and rebuilds it (only when it holds the tool's own mark); the report is replaced (`src/orchestration/factory_parity.cpp:351-360`, `543`). | missing | Add "The folder `REPORT.songs` stays; the next run with the same `--out` replaces both." |
 | C23 | ai-composer:1586-1587: a budgeted, resumable run for several briefs with a provider: "no command or studio action runs them yet" | The campaign meant here has no command, but `midigenesis_ws factory run` and the studio's factory page do this for many briefs, with a plan that is approved once, a cap and a resumable folder (CLI:695-763). | was right before (`cea688e223`, 2026-12-17) | Add "For many songs in one run use the song factory (link)." |
+
+### Checked and right in the second part
+
+- **Planted statements.** P3 came out right: with `--preview` the command prints and returns before the export (`src/cli/main.cpp:3179`, `3218-3225`). P4 came out wrong, as it
+  should: `restyle` refuses only its own input file and replaces any other (`main.cpp:2225`, `2278`, `1923-1934`).
+- **Song factory (CLI:2460-2775, 3431-3676).** Briefs, pools and prompts never overwrite; `rebuild` writes nothing when it refuses; `pick` moves earlier files and deletes nothing;
+  `post`, `deliver`, `reprove` and `provenance` write only new folders and files; `interleave` starts a stopped run at the first position without an attempt; the exit codes named
+  there, apart from C21. The repeats after 3, 30 and 60 s are repeats of the usage report, not of a song request.
+- **Review commands (CLI:916-2233, sample).** `memory check` exit 7, `review-stdio` 1 and 2, `review_queue.py` and `calibration_status.py` 2 and 3, `deliver_review.py` refuses an existing
+  folder, an approved `chart-morph` needs an unused path, `occurrences lock` and `lock-check`.
+- **Claude Code.** The usage report runs only after consent and a click on Send. The privacy filter and the checks of an answer apply to this route too.
+- **Workspace.** Backups are thinned as described: only scheduled ones, never the newest, never the only copy of a version. A restore refuses an existing folder. Safety copies before an
+  upgrade are not removed. Storage cleanup removes assistant candidates only. Schema 11, autosave at most 2 s, backups every 24 h, 7 kept.
+- **Lanes, album export, visual export, campaigns.** An existing file or folder is refused, unless `--replace` or `--overwrite` is given where the page says so.
+- **MCP servers.** No tool writes a file; the list of calls holds 256 entries and no arguments.
+
+### Not read, or open, in the second part
+
+- **Only the sentences about files, sending, storing, cost, limits, "never" and "always" were picked out:** MCP from 460, build.md, engines.md, docs/mgl/README.md, docs/architecture/README.md,
+  CONTRIBUTING.md, and CLI:1476-1639, 1691-1964, 2071-2109 and 2141-2194. Of these, only sentences that a reader could be harmed by were followed into the code.
+- **Read whole, but not every sentence compared:** professional from 700 (keys, panels and the musical rules of the lanes), ai-composer from 880 (the numbers of past runs, album steps), CLI:1216-1419.
+- **Open:** what the studio does with a task that was running with a provider when the program stopped ("a propose tool is never run twice", ai-composer:1302-1304) was not followed.
+- **Open:** whether Local only should stop Claude Code (A6), and whether Generate > Compose was left without limits on purpose (A8; a comment in the code says "ledger only").
+- "Nothing in `src` calls it" rests on a search by name over all source files at 86b04d6225, except files whose names this group may not open.
