@@ -885,7 +885,8 @@ if(MIDIGENESIS_BUILD_QT)
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-4146: an AI edit applied in the studio is recorded as the model's work (offscreen, mock backends only).
     foreach(_mg4146 IN ITEMS "ac01:panelApplyNamesModel listApplyNamesModel" "ac02:createNamesModel chartRepairAndMcpPatchNameUnknownModel"
-                             "ac03:exportCarriesMark" "ac04:variantStaysUnmarked" "ac05:oldApprovalsRead")
+                             "ac03:exportCarriesMark" "ac04:variantStaysUnmarked" "ac05:oldApprovalsRead"
+                             "ac06:newSongWindowNamesModel factoryOpenNamesModel")
         string(FIND "${_mg4146}" ":" _mg4146_at)
         string(SUBSTRING "${_mg4146}" 0 ${_mg4146_at} _mg4146_ac)
         math(EXPR _mg4146_at "${_mg4146_at} + 1")
@@ -896,7 +897,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4147: approvals name the draft they came from, and the version shows it (offscreen, offline).
-    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
+    foreach(_mg4147 IN ITEMS "ac01:approveNamesDraft partialNamesDraftEdited composerApproveNamesDraft" "ac02:commandsShowDraft" "ac03:reopenShowsSame")
         string(FIND "${_mg4147}" ":" _mg4147_at)
         string(SUBSTRING "${_mg4147}" 0 ${_mg4147_at} _mg4147_ac)
         math(EXPR _mg4147_at "${_mg4147_at} + 1")

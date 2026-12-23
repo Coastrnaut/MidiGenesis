@@ -3,7 +3,8 @@
 // bass_specialist, model qwen-label, a mock provenance); nothing reaches a model or a network. Slots:
 //   ac01 approveNamesDraft: the document's Approve of a stored draft (the composer session's Approve) names the draft,
 //        edited no. partialNamesDraftEdited: the candidate decisions panel's Accept part (Alt+P, Alt+A) names the draft,
-//        edited yes.
+//        edited yes. composerApproveNamesDraft: Approve in the composer session's window (the usual Approve) names the
+//        stored draft, edited no, and the draft carries the role of the proposal that wrote it (not "composer").
 //   ac02 commandsShowDraft: `studio revision show` and `studio history list` print draft, draft_role, draft_model and
 //        edited for the two approvals and for no other version.
 //   ac03 reopenShowsSame: after the document is closed and a new one attached to the same folder (raw transcripts are
@@ -21,6 +22,7 @@
 #include <vector>
 
 #include "candidate_decisions_panel.h"
+#include "composer_session.h"
 #include "document.h"
 #include "studio_core.h"
 #include "midigenesis/orchestration/candidate_store.h"
@@ -164,6 +166,30 @@ bool namesDraft(const Json& j, const std::string& draft, const std::string& hash
     return j["draft"]["revision"].asString() == draft && j["draft"]["hash"].asString() == hash && j["draft_role"].asString() == "bass_specialist" &&
            j["draft_model"].asString() == "qwen-label" && j["edited"].isBool() && j["edited"].asBool() == edited;
 }
+const char* kSessionPlan =
+    "MGL 1\nCOMPOSITION \"Draft names\"\nPPQ 96\nTEMPO 100\nKEY C_MAJOR\nMETER 4/4\nSECTION A 4 BARS\nSECTION B 4 BARS\n"
+    "HARMONY { C | Am | F | G }\nTRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C5..C6 }\n"
+    "TRACK BASS { ENGINE bass_root_fifth; ROLE bass }\nTRACK DRUMS { ENGINE drums_rock; ROLE drums; CHANNEL 10 }\n";
+void waitIdle(ComposerSessionService& s) {
+    QTRY_VERIFY_WITH_TIMEOUT(!s.isRunning(), 60000);
+    QCoreApplication::processEvents();
+}
+int firstApprovable(const ComposerSessionService& s) {
+    const auto rows = s.proposalRows();
+    for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+        if (rows[static_cast<std::size_t>(i)].approvable) return i;
+    return -1;
+}
+// The stored draft of proposal `id` in the session record the window keeps with the song.
+std::optional<ws::SessionProposalRecord> storedDraft(StudioDocument& doc, const QString& id) {
+    auto draft = doc.draft(QString::fromUtf8(ws::kSessionDraftKey));
+    if (!draft) return std::nullopt;
+    auto rec = ws::parseSessionRecord(draft->toStdString());
+    if (!rec.ok()) return std::nullopt;
+    for (const auto& p : rec->proposals)
+        if (QString::fromStdString(p.id) == id && p.candidateRevision) return p;
+    return std::nullopt;
+}
 bool namesNoDraft(const Json& j) {
     return j.isObject() && !j.contains("draft") && !j.contains("draft_role") && !j.contains("draft_model") && !j.contains("edited");
 }
@@ -198,6 +224,39 @@ private slots:
         QCOMPARE(m.draftSource->revision.str(), d.record.candidateRevision.str());
         QCOMPARE(m.draftSource->hash, s.draftHash(d));
         QVERIFY(m.editedBeforeApproval);
+    }
+
+    void composerApproveNamesDraft() {
+        Song s;
+        QVERIFY(s.ok);
+        ComposerSessionService svc(s.doc.get());
+        svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+        ComposerSessionPanel view(&svc);
+        QVERIFY(view.startFromPlan());
+        waitIdle(svc);
+        int row = firstApprovable(svc);
+        QVERIFY2(row >= 0, "the session staged no change");
+        for (int round = 0; round < 6 && row >= 0; ++round) {
+            const auto r = svc.proposalRows()[static_cast<std::size_t>(row)];
+            const auto stored = storedDraft(*s.doc, r.id);
+            QVERIFY2(stored.has_value(), qPrintable("no stored draft for " + r.id));
+            const std::string before = s.head().revision.id.str();
+            const bool onThisVersion = stored->baseToken == s.head().token.str();
+            QVERIFY2(view.approveRow(row), qPrintable(view.statusText()));
+            QVERIFY(s.head().revision.id.str() != before);
+            const auto m = s.meta(s.head().revision.id.str());
+            QCOMPARE(m.operation, std::string("approval"));
+            QVERIFY2(m.draftSource.has_value(), qPrintable("Approve of " + r.id + " names no draft"));
+            QCOMPARE(m.draftSource->revision.str(), stored->candidateRevision->str());
+            const auto dm = s.meta(stored->candidateRevision->str());
+            // A draft made on the version it is approved on is taken exactly; a later one carries earlier approvals too.
+            QCOMPARE(m.editedBeforeApproval, !onThisVersion);
+            if (!r.role.isEmpty() && r.role != QStringLiteral("composer"))
+                QVERIFY2(dm.role == r.role.toStdString(), qPrintable("the draft of " + r.id + " is stored with role " + QString::fromStdString(dm.role) +
+                                                                     ", not " + r.role));
+            waitIdle(svc);
+            row = firstApprovable(svc);
+        }
     }
 
     void commandsShowDraft() {

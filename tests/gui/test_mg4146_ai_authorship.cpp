@@ -9,6 +9,10 @@
 //   ac03 exportCarriesMark: `studio export --ai-provenance` of the AI-edited song carries the mark naming the model.
 //   ac04 variantStaysUnmarked: an applied offline variant names no model, the roll marks nothing as the model's and the
 //        export carries no mark.
+//   ac06 newSongWindowNamesModel: "New song with AI" (the window's Create and Apply) stores the new song as the person's
+//        approval naming the model: the roll marks every note as the model's and the export carries the mark.
+//        factoryOpenNamesModel: Open in the "ask for N" view stores through the same function with the factory arm's
+//        route and model (driven at that function; the view itself needs a factory run folder).
 //   ac05 oldApprovalsRead: approvals stored the old way (no provider) read as the model's, the person's and unknown from
 //        the kept candidate their reason names; the stored records are the same before and after.
 #include "mg_test_main.h"
@@ -24,6 +28,7 @@
 #include <string>
 #include <vector>
 
+#include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "candidate_flow_panel.h"
@@ -97,6 +102,39 @@ std::map<StableId, Note> notesOf(const Composition& c) {
 }
 
 // One attached studio document (the song workspace in a temporary folder) with its piano roll view and editor.
+// The studio CLI in process on the workspace attached to `doc` (a store opened on this thread).
+int studioCli(StudioDocument& doc, std::vector<std::string> args, Json* env, std::string* text = nullptr) {
+    auto opened = doc.workerStoreFactory()();
+    if (!opened.ok()) return -1;
+    std::shared_ptr<ws::WorkspaceStore> store(std::move(opened).take());
+    st::Host h;
+    h.program = "test_mg4146_ai_authorship";
+    h.openProject = [store](const std::string&, bool, bool) -> Result<st::ProjectAccess> {
+        st::ProjectAccess a;
+        a.store = store;
+        return a;
+    };
+    args.insert(args.begin(), "studio");
+    for (const char* a : {"--project", "song", "--json"}) args.push_back(a);
+    std::ostringstream out, err;
+    std::istringstream in;
+    const int rc = st::run(args, h, out, err, in);
+    if (text) *text = out.str() + err.str();
+    if (env) {
+        auto j = Json::parse(out.str());
+        *env = j.ok() ? j.value() : Json();
+    }
+    return rc;
+}
+Json exportMark(StudioDocument& doc, const QString& out) {
+    QDir().mkpath(out);
+    Json env;
+    std::string text;
+    const int rc = studioCli(doc, {"export", "--format", "mid", "--out", out.toStdString(), "--ai-provenance"}, &env, &text);
+    if (rc != 0) qWarning() << "export" << rc << text.substr(0, 600).c_str();
+    return rc == 0 ? env["result"]["ai_provenance"] : Json();
+}
+
 struct DocSong {
     QTemporaryDir dir;
     StudioDocument doc;
@@ -540,6 +578,55 @@ private slots:
         for (const auto& n : u.score().tracks[0].notes) QVERIFY(whoU.of(n.id) == roll::NoteAuthor::Unknown);
         const Json markU = u.exportMid(u.dir.filePath(QStringLiteral("out")));
         QVERIFY(markU.isObject() && !markU["marked"].asBool());
+    }
+
+    // AC-6: "New song with AI": Create and Apply in the window store the new song as the person's approval naming the
+    // model; the roll marks every note as the model's and the export carries the mark.
+    void newSongWindowNamesModel() {
+        QTemporaryDir songs;
+        QVERIFY(songs.isValid());
+        StudioDocument doc;
+        AiNewSongWindow win(&doc, songs.path());
+        win.panel()->setTransport(mock(fixture("replies/create_valid.txt")));
+        win.prepareCreate(QStringLiteral("an industrial metal song at 140 BPM with a half-time bridge"));
+        QVERIFY(win.panel()->confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!win.panel()->busy() && win.panel()->preview()->applyEnabled(), 10000);
+        QSignalSpy stored(&win, &AiNewSongWindow::songStored);
+        QVERIFY2(win.panel()->applyResult(), qPrintable(win.panel()->statusText()));
+        QCOMPARE(stored.count(), 1);
+        QVERIFY2(doc.workspaceService(), qPrintable(win.statusText()));
+        auto& svc = *doc.workspaceService();
+        const auto head = svc.snapshot("main").value();
+        const auto m = svc.revisionMetadata(head.revision.id.str()).value();
+        QVERIFY(m.authorType == ws::ActorKind::User);
+        QVERIFY2(m.author != ws::kImportAuthor, m.author.c_str());
+        QVERIFY2(m.provider.has_value(), "the AI's new song names no model");
+        QCOMPARE(m.provider->model, std::string("Mock-Claude-Code"));
+        LayeredRollWidget view;
+        LayeredRollEditor editor(&doc, &view);
+        (void)doc.followCommittedHead();
+        QVERIFY(marksFollow(view.noteAuthorship(), Composition{}, head.envelope.score, roll::NoteAuthor::Model, roll::NoteAuthor::Model));
+        const Json mark = exportMark(doc, songs.filePath(QStringLiteral("out")));
+        QVERIFY2(mark.isObject() && mark["marked"].asBool(), mark.dump().c_str());
+        QVERIFY2(mark["text"].asString().find("Mock-Claude-Code") != std::string::npos, mark.dump().c_str());
+    }
+
+    // AC-6: Open in the "ask for N" view stores a delivered song through the same function with the factory arm's route and
+    // model (studio_shell.cpp); it is the model's work, not the person's import.
+    void factoryOpenNamesModel() {
+        QTemporaryDir songs;
+        QVERIFY(songs.isValid());
+        StudioDocument doc;
+        auto stored = AiNewSongWindow::storeChartSong(&doc, songs.path(), QStringLiteral("Factory song"), fixture("industrial-small.mgchart"),
+                                                      chart::Dialect::Industrial, "claude", ws::ProviderRef{"factory.mock", "mock-label"});
+        QVERIFY2(stored.ok(), stored.ok() ? "" : stored.error().message.c_str());
+        auto& svc = *doc.workspaceService();
+        const auto head = svc.snapshot("main").value();
+        const auto m = svc.revisionMetadata(head.revision.id.str()).value();
+        QVERIFY(m.authorType == ws::ActorKind::User && m.author != ws::kImportAuthor);
+        QVERIFY(m.provider.has_value() && m.provider->profile == "factory.mock" && m.provider->model == "mock-label");
+        const Json mark = exportMark(doc, songs.filePath(QStringLiteral("out")));
+        QVERIFY2(mark.isObject() && mark["marked"].asBool(), mark.dump().c_str());
     }
 };
 
