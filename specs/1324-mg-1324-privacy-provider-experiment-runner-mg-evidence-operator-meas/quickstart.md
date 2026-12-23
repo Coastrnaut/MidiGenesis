@@ -3,8 +3,8 @@
 Agent part (planted files only):
 
 ```powershell
-cmake -P cmake/msvc_env.cmake -- cmake -DSLOTS=5 -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release -j 5 --target mg_evidence
-cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -DSLOTS=3 -P cmake/build_token.cmake -- ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^backlog\.cap_0038\.ac01_scan_record_before_leaving_private_r$"
+cmake -P cmake/msvc_env.cmake -- cmake -DSLOTS=5 -P cmake/build_token.cmake -- cmake --build --preset agent-ninja-release -j 5 --target mg_evidence mg_kit_hex2bin
+cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -DSLOTS=3 -P cmake/build_token.cmake -- ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^(backlog\.cap_0038\.ac01_scan_record_before_leaving_private_r|evidence\.record_scan_.*)$"
 ```
 
 Expected: `record scan: OK`. The script plants a folder with one leak of each kind, a clean file, a nested leak, a stored
@@ -13,4 +13,5 @@ kind, that no matched text appears in the output, that file hashes are unchanged
 fault) misses three kinds.
 
 Operator part (never an agent): before copying a record out of MidiGenesis-out, run
-`mg_evidence record-scan <run folder> --personal <own list>`; copy only on exit 0. See contracts/record-scan.md.
+`mg_evidence record-scan <run folder> --personal <own list>`; copy only on exit 0. On
+exit 7 the report names what was not checked: unpack, convert to UTF-8 or remove it, then scan again. See contracts/record-scan.md.

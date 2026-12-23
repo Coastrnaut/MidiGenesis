@@ -18,6 +18,11 @@ long lines), as ne6_operator_scan.cpp does. One cmake-script test on a planted f
 **Operator boundary**: running the scan on real MidiGenesis-out records and copying them out is operator work only; no
 agent task reads MidiGenesis-out.
 
+**Changed on 2026-12-23** (after an independent reading; spec Clarifications of that day, research R8 to R10): the scan
+goes on past a part it cannot read, names it as not checked and exits 7 with the full report. Only files on a closed list
+count as read. Names are checked and hidden, escapes are undone, `file://` and colon paths are found, and the personal
+list may be UTF-16 or start with a byte order mark. The paragraph above holds otherwise.
+
 ## Technical Context
 
 **Language/Version**: C++20 (mg_evidence, Qt-free, network-free)
@@ -41,7 +46,8 @@ tests/evidence/record_scan/record_scan.cmake over `$<TARGET_FILE:mg_evidence>`, 
 **Constraints**: writes nothing, runs no program, opens no connection; never prints matched text; zero outbound
 connections in tests (planted files only, no provider, no mock needed)
 
-**Scale/Scope**: one new source file (~250 lines), a small secret.cpp refactor, one test script, CMake rows
+**Scale/Scope**: one new source file (~550 lines), a small secret.cpp refactor, the byte ranges of a zip's entries in
+zipstore.h (an added field), two test scripts, CMake rows
 
 **Shared with**: sibling experiment-runner ids MG-1322/1323/1326/1341/1350/1351/1352 also add commands to
 tools/evidence/commands.cpp, sources to tools/evidence/CMakeLists.txt and tests to tests/evidence/CMakeLists.txt. This
@@ -78,7 +84,8 @@ tools/evidence/record_scan.cpp             # recordScanCommand(): walk, zip entr
 tools/evidence/commands.cpp                # all.push_back(recordScanCommand()) (shared list, append only)
 tools/evidence/CMakeLists.txt              # record_scan.cpp (shared list, append only)
 tests/evidence/record_scan/record_scan.cmake   # planted folder, every case, planted fault
-tests/evidence/CMakeLists.txt              # backlog.cap_0038.ac01_scan_record_before_leaving_private_r
+tests/evidence/record_scan/not_clean.cmake     # 2026-12-23: every part the scan cannot read completely, by fault group
+tests/evidence/CMakeLists.txt              # backlog.cap_0038.ac01_scan_record_before_leaving_private_r, evidence.record_scan_*
 (no docs file: mg_evidence commands are documented by their --help summary and usage, cli.h Command)
 ```
 
@@ -93,6 +100,8 @@ None (no GUI part; the operator's copy step stays manual).
 None.
 
 ## Results
+
+The results below are those of the first version. The changes of 2026-12-23 are written but not compiled or run yet.
 
 Slot 2 (feat/r7-g011-privacy), 23 December 2026, Release build of mg_evidence only.
 

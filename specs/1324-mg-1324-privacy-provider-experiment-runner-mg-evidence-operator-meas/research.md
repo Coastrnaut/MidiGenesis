@@ -31,7 +31,7 @@
 - Decision: `<letter>:\` or `<letter>:/` not preceded by a letter or digit (so `https://` and `E-12:` do not match),
   `\\name\`, and `/home/`, `/Users/`, `/root/`, `/mnt/<letter>/`, `/<letter>/` followed by a path character, each not
   preceded by a letter, digit, `.` or `:` (so URL paths like `https://x/home/a` do not match: preceded by a host part,
-  handled by skipping text inside `scheme://...` up to the next space or quote).
+  handled by skipping text inside `scheme://...` up to the next space or quote). Changed on 2026-12-23: see R9.
 - Rationale: covers Windows, MSYS and POSIX homes; relative run paths stay legal.
 
 ## R5. Personal strings
@@ -47,7 +47,35 @@
   gzip (`\x1f\x8b`), 7z and other zip-like signatures with compression are exit 7.
 - Rationale: compressed bytes hide text; refusing is the only honest answer (clarification 2).
 
+- Changed on 2026-12-23: see R8 (a compressed file is named as not checked and the scan goes on).
+
 ## R7. Output
 
 - Decision: text lines sorted by file then line then kind; summary `record scan: <n> files, <h> hits`; JSON envelope
   through cli.h with schema `mg.evidence.record_scan/1`.
+
+## R8. A closed list of what counts as read (2026-12-23)
+
+- Decision: a file counts as read only when it is on a closed list (UTF-8 or UTF-16 text, MIDI, WAV, stored zip); all else
+  is named as not checked. Signatures and name endings of compressed formats only give the better reason.
+- Rationale: a list of formats to refuse is never complete (the first version missed .zst, .xz, .bz2 and .rar). With a
+  list of formats to accept, a format nobody thought of fails safely.
+- Alternatives: more signatures (same fault again later); measuring entropy (a threshold, wrong in both directions).
+- UTF-16 without a byte order mark: big-endian ASCII read as little-endian gives valid Chinese characters, so a wrong guess
+  would look like clean text. The order is taken from where the zero bytes stand (at least half of the units, none on the
+  other side), else the file is not checked. A UTF-16 file is also searched with its zero bytes left out, since a program
+  can append plain ASCII to it.
+
+## R9. Paths and escapes (2026-12-23)
+
+- Decision: only web URLs hide their path. A colon before `/` no longer protects it. A letter before `/` protects it
+  (`docs/home/x`) unless the word starts with `-` (`-I/home/x`). Each line is also tested with its escapes undone.
+- Rationale: `cwd:/home/x`, `PATH=a:/home/x` and `file:///C:/Users/x` are ordinary lines of logs; transcripts hold JSON
+  inside JSON strings, where `\n/home/x` has a letter in front of the slash and `\"password\"` has no plain quote.
+
+## R10. Reading a folder (2026-12-23)
+
+- Decision: one `directory_iterator` per folder, its error checked after construction and after every step; the length read
+  is compared with the file size; `symlink_status` decides link or not.
+- Rationale: `recursive_directory_iterator::increment(ec)` turns into the end iterator on an error, so a check inside the
+  loop never runs and everything after the unreadable folder is lost. A read error at the stream buffer sets no `badbit`.
