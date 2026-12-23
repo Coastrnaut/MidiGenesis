@@ -142,9 +142,23 @@ int checkRule() {
 }
 
 // AC-5: the metre of an empty song.
+// The same tracks with notes added (new ids from the song's own counter).
+Composition withNotes(Composition c) {
+    for (auto& t : c.tracks)
+        for (int i = 0; i < 8; ++i) {
+            mg::Note n;
+            n.id = c.allocateId();
+            n.start = i * 960;
+            n.duration = 480;
+            n.pitch = 60 + i;
+            t.notes.push_back(n);
+        }
+    return c;
+}
+
 int checkMetre() {
     const Composition empty = song(false);
-    Composition jig = song();
+    Composition jig = withNotes(empty);
     setMetre(jig, 6, 8);
     const RevisionEnvelope eb = env(empty);
     const auto taken = mergeEnvelopes(&eb, env(empty), env(jig), {});
