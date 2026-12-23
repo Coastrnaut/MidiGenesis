@@ -32,6 +32,14 @@
 - Alternatives: changing both New Song ways to call `openSongWorkspace` (they have no window pointer; more lines in files
   other agents own).
 
+## R6. Export that writes nothing (after the reading of 2026-12-23, fault 9)
+
+- Finding: `attachImpl` ended the open with `ws.recovery.exists` or `ws.recovery.export`, so the person had no song.
+- Decision: keep the refusal to overwrite, open read-only as after a written export, keep the reason in the document and
+  let the window say it. MG-346's contract named the two codes as refusals of the attach: amendment 001 there.
+- Alternatives: asking for another file at once (a loop of dialogs before anything is shown); writing over the file (MG-346
+  forbids it).
+
 ## R4. The draft-branch close
 
 - Finding: `switchBranch` (document.cpp:1047-1077) recreates the checkpoint scheduler on the new branch, so the close
@@ -46,6 +54,15 @@
   the studio (studio_shell.cpp:2451, consent_store.cpp:364 with its own scope; no command or MCP tool writes them).
 - Alternatives: recording the close on main too (two close records, and the plan text still on the draft); changing the
   scan to look across branches (core change, and the scan's reasons would mix branches).
+
+- After the reading of 2026-12-23 (fault 7): a branch opened by `switchBranch` had no start mark, and `scanRecovery` needs a
+  checkpoint to call a session dirty (startup_recovery.cpp:119-137), so a stop there was silent. Decision: the start mark
+  at every branch change, before the branch is remembered. If the mark can't be written, the branch isn't remembered: the
+  song then opens on the branch shown before, which has one.
+- The first open after the update: the window's close holds its draft bundle (checkpoint_scheduler.cpp:55, always), the close
+  of Run controls holds none (session_controls.cpp:294), and `checkpoint.create` holds only what the caller gives. So "the
+  newest record is a close with a draft bundle" tells the window's close from the others. Used only while no branch is
+  remembered.
 
 ## R5. MG-4355
 

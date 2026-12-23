@@ -1766,8 +1766,24 @@ void MainWindow::afterSongAttached() {
         const QString now = statusBar()->currentMessage();
         statusBar()->showMessage(now.isEmpty() ? note : now + QLatin1Char(' ') + note);
     }
+    announceExportFailure();
     updateSaveBadge();
     startBackups();  // MG-348
+}
+
+// MG-4350: Export in the recovery question wrote nothing. The song is open read-only; said in the status bar at once and
+// again once the window is built, and as a warning in the list of notices.
+void MainWindow::announceExportFailure() {
+    if (doc_->recoveryExportFailure().isEmpty()) return;
+    const QString text = tr("The song was not exported: %1. It is open read-only and unchanged; close it and open it again to "
+                            "choose another file.").arg(doc_->recoveryExportFailure());
+    statusBar()->showMessage(text);
+    QTimer::singleShot(0, this, [this, text] {
+        statusBar()->showMessage(text);
+        auto notice = mg::shell::statusNotice(text.toStdString());
+        notice.severity = mg::shell::Severity::Warning;  // after the status line, which posts the same text as information
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(std::move(notice));
+    });
 }
 
 // MG-4049: the integrity report of the opened song found damage (or could not run): the song is read-only and nothing is

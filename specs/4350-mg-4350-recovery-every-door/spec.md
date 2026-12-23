@@ -143,8 +143,9 @@ song again.
   sentence still says that the last session did not close normally, which isn't true there; only the reason below it
   is right. The same holds for a request that waits for a decision. The words are MG-346's, so changing them is left to
   the lead (open).
-- The branch can't be remembered (the song can't be written at that moment) or was archived: the song opens on main, and
-  the question can come although the close was normal. Nothing is lost.
+- The branch can't be remembered (the song can't be written at that moment): the song opens on the branch remembered
+  before, else on main. A remembered branch that was archived: the song opens on main. In both cases the question can come
+  although the close was normal. Nothing is lost.
 - "Save and close" in Run controls writes a close record while the window stays open: MG-4405, not this feature.
 - An edit that is refused at the close still leaves a normal close record: MG-4370, not this feature.
 - The first backup of a new song is made when its folder is attached, before the brief is stored; the next one follows by
