@@ -62,33 +62,54 @@ tests/gui/test_mg4207_session_record.cpp.
 
 | Item | Met by (code) | Met by (test) | Gap |
 |---|---|---|---|
-| FR-001 recorded with the song; read-only records nothing, said once | MW:310 (applySessionRecord; read-only note MW:318), PF:431, PA:221, PA:240 | CS:134, ST:364, ST:415, ST:655 | - |
-| FR-002 kept text redacted as MG-4171, encrypted, expiry | A:311, A:329, MW:333, TV:203 | CS:110, CS:158, ST:443 | - |
-| FR-003 off keeps no text | TV:203 (off returns false before anything) | CS:158, ST:392 | - |
+| FR-001 recorded with the song; read-only records nothing, said once | MW:310 (applySessionRecord; read-only note MW:318), PF:431, PA:221, PA:240 | CS:134, ST:366, ST:417, ST:727 | - |
+| FR-002 kept text redacted as MG-4171, encrypted, expiry | A:311, A:329, MW:333, TV:232 | CS:110, CS:158, ST:451 | - |
+| FR-003 off keeps no text | TV:232 (off returns false before anything) | CS:158, ST:394 | - |
 | FR-004 no new MG-180 writer | no change to any .mgaudit writer | - | by construction |
-| FR-005 Tools > Transcripts for any song, read-only says why | MW:3034, D:659, TV:214 | CS:207, ST:364, ST:415 | - |
-| FR-006 empty list says why | TC:78, TC:193, MW:3058 | ST:392, ST:364 (other platforms) | - |
-| FR-007 expiry at open and hourly, told | MW:356, MW:836, MW:839 | ST:481 | - |
-| FR-008 archive leaves transcripts out | unchanged MG-491 exclusions | ST:514 | - |
-| FR-009 deleting changes no music | unchanged MG-492 dialog | ST:530 | - |
-| FR-010 accepted score only on the exchange the change carries | P:184, PA:239, R:99, R:483, R:519, C:337, CSV:560, CSV:598, MW:374, MW:399, MW:831 | CS:134 (the response names its row), CS:188, ST:559 | known limits named in the spec (saved session, replayed turns, no song record) |
-| FR-011 failures named, never retried | MW:293 (exchange), MW:333 (transcript), MW:374 (score) | CS:134, ST:622, ST:638 | - |
+| FR-005 Tools > Transcripts for any song, read-only says why | MW:3034, D:659, TV (withVault) | CS:207, ST:366, ST:417 | - |
+| FR-006 empty list says why | TC:78, TC:211, MW:3058 | ST:394, ST:366 (other platforms) | - |
+| FR-007 expiry at open and hourly, told | MW:356, MW:836, MW:839 | ST:489 | - |
+| FR-008 archive leaves transcripts and records out | see the table of 2026-12-23 | | |
+| FR-009 deleting changes no music | unchanged MG-492 dialog | ST:555 | - |
+| FR-010 accepted score only on the exchange the change carries | P:184, PA:239, R:99, R:483, R:519, C:337, CSV:560, CSV:598, MW:374, MW:399, MW:831 | CS:134 (the response names its row), CS:188, ST:631 | known limits named in the spec (saved session, replayed turns, no song record) |
+| FR-011 failures named, never retried | MW:293 (exchange), MW:333 (transcript), MW:374 (score) | CS:134, ST:694, ST:710 | - |
 | FR-012 no network | no network code added | - | by construction |
-| Edge: store not writable | MW:293 | ST:622 | - |
-| Edge: transcript save fails | MW:333 | ST:638 | - |
-| Edge: failed or refused exchange; nothing to keep | PA:240, A:338, MW:335 | CS:110, ST:655 | - |
+| Edge: store not writable | MW:293 | ST:694 | - |
+| Edge: transcript save fails | MW:333 | ST:710 | - |
+| Edge: failed or refused exchange; nothing to keep | PA:240, A:338, MW:335 | CS:110, ST:727 | - |
 | Edge: legacy project | MW:3034 (unchanged message) | - | unchanged behaviour, not tested here |
-| SC-001 1 row, 1 kept, 1 listed | as FR-001/002 | ST:364 | - |
-| SC-002 off: 1 row, 0 kept, reason | as FR-003/006 | ST:392 | - |
-| SC-003 0 planted values | A:311 | CS:110, ST:443 (Windows; 0 kept elsewhere, ST:364) | - |
-| SC-004 expired gone at reopen, "1 removed" | MW:356 | ST:481 | - |
-| SC-005 fingerprint and version count unchanged | - | ST:530 | - |
-| SC-006 offline approval links 0, own change links exactly its exchange | as FR-010 | ST:559 | - |
-| AC-1 session run keeps its record (planted: no layer) | PF:431, MW:310 | ST:364 | - |
-| AC-2 off: nothing (no text), list says why | TV:203, TC:193 | ST:392 | reading of "nothing" in Assumptions |
-| AC-3 redacted, encrypted, expires, out of archive | A:311, TV:203, MW:356 | CS:110, CS:158, ST:443, ST:481, ST:514 | - |
-| AC-4 deleting changes no music | - | ST:530 | - |
-| AC-5 accepted score hash stored with its own exchange | as FR-010 | CS:188, ST:559 | - |
+| SC-001 1 row, 1 kept, 1 listed | as FR-001/002 | ST:366 | - |
+| SC-002 off: 1 row, 0 kept, reason | as FR-003/006 | ST:394 | - |
+| SC-003 0 planted values | A:311 | CS:110, ST:451 (Windows; 0 kept elsewhere, ST:366) | - |
+| SC-004 expired gone at reopen, "1 removed" | MW:356 | ST:489 | - |
+| SC-005 fingerprint and version count unchanged | - | ST:555 | - |
+| SC-006 offline approval links 0, own change links exactly its exchange | as FR-010 | ST:631 | - |
+| AC-1 session run keeps its record (planted: no layer) | PF:431, MW:310 | ST:366 | - |
+| AC-2 off: no text, list says why, window tells the record | see the table of 2026-12-23 | | |
+| AC-3 redacted, encrypted, expires (out of archive: table of 2026-12-23) | A:311, TV:232, MW:356 | CS:110, CS:158, ST:451, ST:489 | - |
+| AC-4 deleting changes no music | see the table of 2026-12-23 | | |
+| AC-5 accepted score hash stored with its own exchange | as FR-010 | CS:188, ST:631 | - |
 
 Outcome: converged except the owed run T024. The earlier "newest unlinked exchange" rule (linkLatestOpenExchange, T005,
-T016, T023) is replaced by T030-T033 (lead decision 2026-12-22); its planted fault is today's rule, caught by ST:559.
+T016, T023) is replaced by T030-T033 (lead decision 2026-12-22); its planted fault is today's rule, caught by ST:631.
+
+## Converge table for the record without text (2026-12-23, after an independent reading; written only, T024 and T034-T039 owed)
+
+An independent reader found that the record without text went into the portable archive (AC-3), could not be deleted (AC-4)
+and was not named in the window (AC-2). Further paths: SQ src/workspace_qt/sqlite_store.cpp, ME src/workspace/store.cpp, AR
+src/workspace/archive.cpp, BK src/workspace/backup.cpp, OR src/workspace/archive_open_report.cpp, WS src/cli_ws/ws_cli.cpp,
+PT tests/workspace_qt/test_workspace_portable_transcripts.cpp, TT tests/gui/test_transcript_controls.cpp. Line numbers of
+the commit that adds this table.
+
+| Item | Met by (code) | Met by (test) | Gap |
+|---|---|---|---|
+| FR-008 default archive holds neither text nor record; protected one keeps both; earlier archives open; it is said | AR:386, BK:388, SQ:2341, OR (exchangeRecordsLeftOut), WS:654, MW exportArchive | PT:189, PT:228, PT:290, ST:523 | - |
+| FR-013 the window tells the record, on or off | TC:219 | ST:583 | - |
+| FR-014 all records deleted with their transcripts, no music, no number twice | TV:190, ME:847, SQ:1512, SQ:1684, TC:265 | CS:238, PT:252, ST:583, TT (tab order) | after an import the numbers start again; waiting changes are not saved with their exchange, so none can name an old one |
+| SC-007 | as FR-008 | PT:189, PT:228, ST:523 | - |
+| SC-008 | as FR-014 | CS:238, ST:583 | - |
+| AC-2 off: no text; the list says why; the window says a record without text is kept | TV (keepExchangeTranscript), TC:211, TC:219 | ST:394, ST:583 | - |
+| AC-3 out of the archive, the record too | as FR-008 | PT:189, ST:523 | - |
+| AC-4 deleting, with or without text, changes no music | as FR-014 | ST (deletingAKeptTranscriptChangesNoMusic), CS:238, PT:252, ST:583 | - |
+| US4 AS4 a waiting change is not linked to a later exchange | SQ:1684, ME:847 | CS:238 (link refused), PT:252 (number on a file) | not driven through the window |
+| US4 AS5 read-only song | TV (withVault), TC updateEnabled | CS:238, ST:417 | - |

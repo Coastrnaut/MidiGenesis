@@ -431,13 +431,19 @@ void TestMg4207SessionRecord::readOnlySongRecordsNothing() {
     second.applySpendSafety(o2, "composer_session");
     QApplication::processEvents();
     QCOMPARE(second.sessionRecordNote(), note);  // said once
+    QCOMPARE(int(owner.rows().size()), 0);
+    QVERIFY(ws::ProviderAuditLog(owner.store()).append(plantedRow("earlier session")).ok());  // so there is a record to delete
     bool disabled = false;
+    QString told;
     QVERIFY2(inTranscripts(second, [&](TranscriptControlsDialog& d) {
         disabled = !d.findChild<QPushButton*>("transcriptDeleteAllButton")->isEnabled() &&
+                   !d.findChild<QPushButton*>("transcriptDeleteRecordsButton")->isEnabled() &&
                    !d.findChild<QPushButton*>("transcriptApplyButton")->isEnabled();
+        told = d.findChild<QLabel*>("transcriptRecordsLabel")->text();
     }), "Tools > Transcripts did not open for the read-only song");
     QVERIFY(disabled);
-    QCOMPARE(int(owner.rows().size()), 0);
+    QVERIFY2(told.contains(QStringLiteral("holds 1 of them")), qPrintable(told));
+    QCOMPARE(int(owner.rows().size()), 1);
     QCOMPARE(int(owner.kept().size()), 0);
 }
 

@@ -27,3 +27,16 @@
 
 ## R5 Cipher per platform
 - Decision: `qt::makePlatformTranscriptCipher()`; elsewhere than Windows nothing is kept and the list says so.
+
+## R6 Leaving the records out of an archive
+- Decision: a separate named exclusion, applied to the copy, on unless protected transcripts are kept.
+- Rejected: adding `provider_audit` to `workspaceExportExclusions()`. The report after opening an archive reads that list
+  to decide whether transcripts were left out; every archive made earlier would then count as one that carries them.
+- The build events (MG-2609) name a record by its number, so they leave with it.
+
+## R7 Deleting the records
+- Decision: all of a song's records at once, transcripts first, in one transaction.
+- Rejected: single records. `midigenesis_ws validate` recomputes the hash chain (MG-1718); a gap reads as "broken", and
+  writing the chain again would make the check worthless. An empty table is "empty", and the next record starts a chain.
+- Risk: SQLite numbers an empty table from 1 again (no AUTOINCREMENT), and a change that still waits carries its
+  exchange's number. The last number is therefore kept, and the next record gets the one after it.

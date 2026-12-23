@@ -88,3 +88,12 @@ One commit per phase; no build now.
 - [X] T031 [US5] In R and C, keep the used answer's exchange in `Provenance::exchange` (single request; the tool loop's last answer) and copy it into `ProposalAuthor::exchange` for a provider's change only (FR-010)
 - [X] T032 [US5] In CSV and MW, `ComposerSessionService::approvedAuthor()` (nullopt for a saved session's change); `linkAcceptedScore()` links exactly the carried exchange, links nothing for an offline change, and for a provider's change without a known exchange says "The accepted score is not linked: the AI exchange this change came from is not known." (it replaces T023's rule) (FR-010, FR-011)
 - [X] T033 [US5] Tests: CS `authorCarriesItsOwnExchangeOnly` and the response's row in `recordedHookRunsOncePerAppendedRow` (they replace T005); ST `approvalLinksTheAcceptedScore` rewritten: a paid exchange waits unlinked, an offline change is approved and nothing is linked, then the provider's own change is approved and exactly its exchange is linked (planted fault: the newest-unlinked rule) (US5 AS1-3, SC-006)
+
+## Phase 10: The record without text (independent reading of 2026-12-22, AC-2 to AC-4)
+
+- [ ] T034 [US4] CS `removingRecordsTakesBothKindsAndNoMusic` (planted faults: only transcripts go; a number is given twice; music goes with them) and ST `recordsWithoutTextAreToldAndDeleted` (planted fault: the window neither tells nor deletes) (FR-013, FR-014, SC-008)
+- [ ] T035 [US3] tests/workspace_qt/test_workspace_portable_transcripts.cpp: the finished default archive holds no record (planted fault: today's archive does; control: the protected one), `archiveMadeEarlierStillOpens`, `deletingRecordsOnAFileKeepsEveryVersion`; ST `portableArchiveLeavesTranscriptsOut` looks into the finished file (FR-008, SC-007)
+- [ ] T036 [US3] `kExchangeRecordsExclusion` in include/midigenesis/workspace/backup.h, src/workspace/backup.cpp, src/workspace/archive.cpp and src/workspace_qt/sqlite_store.cpp; the report line in src/workspace/archive_open_report.cpp and src/cli_ws/ws_cli.cpp; the export message in src/gui/mainwindow.cpp (FR-008)
+- [ ] T037 [US4] `eraseProviderAudit` in src/workspace/store.cpp and src/workspace_qt/sqlite_store.cpp; `exchangeRecords` and `removeRecords` in src/workspace/transcripts.cpp (FR-014)
+- [ ] T038 [US2] Label and button in src/gui/transcript_controls.cpp; tab order case in tests/gui/test_transcript_controls.cpp (FR-013, FR-014)
+- [ ] T039 docs/guides/privacy-security.md, docs/guides/ai-composer.md, docs/cli/README.md (FR-008, FR-014)
