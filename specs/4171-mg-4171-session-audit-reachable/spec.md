@@ -16,9 +16,11 @@ No later feature makes the session audit reachable for the person:
   audit port (src/qt/provider_factory.cpp:422-432); no product code sets one.
 - The opt-in audit transcript (MG-180 FR-003) is switched on only by the `auditTranscript` option
   (src/qt/provider_factory.cpp:440-441); no product code sets it.
-- MG-491 (encrypted workspace transcripts) has no writer in the product, so MG-492's Tools > Transcripts lists an empty
+- MG-491 (encrypted workspace transcripts) has no writer in the product (no call of TranscriptVault::save,
+  src/workspace/transcripts.cpp:54, in src/), so MG-492's Tools > Transcripts lists an empty
   vault.
-- MG-180's audit file store (save, purge, delete) and the accepted score hash have no caller in the product.
+- MG-180's audit file store (save, purge, delete) and the accepted score hash (AuditStore, src/qt/auditstore.cpp:105, 127,
+  137 and 142; markAccepted, src/ai/consent/audit.cpp:137) have no caller in src/.
 
 **Split (proposed, reversible lead decision under the standing rule)**: this part A carries AC-1 (this section), AC-3 and
 AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling on which store the person's audit lives

@@ -19,7 +19,7 @@ stay open until a reader who did not write the spec judges them (lead rule 2026-
 
 - [ ] CHK006 - Is "redacted like text" defined as the same redaction the answer text gets, so the two cannot drift? [Clarity, Spec §FR-001]
 - [ ] CHK007 - Is the line form of tool calls and tool results in the kept request text given exactly, including the error mark? [Clarity, Spec §Clarifications, Data model]
-- [ ] CHK008 - Is the flag's meaning defined as one rule (any kept part changed by redaction) rather than a list that could miss a part? [Clarity, Spec §FR-003]
+- [ ] CHK008 - Is the flag's meaning defined as one rule (any part a replay serves back was changed by redaction) rather than a list that could miss a part? [Clarity, Spec §FR-003]
 - [ ] CHK009 - Is "changed by redaction" defined for the request text, given that the kept request text has no unredacted twin stored? [Clarity, Ambiguity, Spec §FR-003]
 
 ## Requirement Consistency
