@@ -136,7 +136,7 @@ using SongFileStatusForTest = std::function<std::filesystem::file_status(const s
 void setSongFileStatusForTest(SongFileStatusForTest fn);
 inline constexpr const char* kSongDatabaseFileName = "workspace.sqlite";  // the same name as ws::kDatabaseFileName (Qt side)
 // An empty folder text, or a folder without the database file: an empty place. A database file whose identity cannot
-// be read: ws.consent.place (callers treat it as no consent).
+// be read, or any file system error other than "not there": ws.consent.place (callers treat it as no consent).
 Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& databaseFileName = kSongDatabaseFileName);
 // MG-4218: why a song shows no consent although its song has one at another place.
 inline constexpr const char* kConsentNoteMoved = "moved";

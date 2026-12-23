@@ -373,7 +373,12 @@ Result<SongPlace> songPlaceOf(const std::string& folderUtf8, const std::string& 
     const std::filesystem::path db = pathFromUtf8(folderUtf8) / pathFromUtf8(databaseFileName);
     std::error_code ec;
     const auto status = fileStatusHook() ? fileStatusHook()(db, ec) : std::filesystem::status(db, ec);
-    if (!std::filesystem::is_regular_file(status)) return SongPlace{};  // no song database here: a song held in memory
+    // Only a file that is not there means "no song database here" (a song held in memory). Any other failure is a place
+    // that cannot be read: an empty place would match the consent of every copy of the song.
+    if (status.type() == std::filesystem::file_type::not_found) return SongPlace{};
+    if (ec || status.type() == std::filesystem::file_type::none || status.type() == std::filesystem::file_type::unknown)
+        return err("ws.consent.place", "the song's database file cannot be read, so no consent can be shown for it");
+    if (!std::filesystem::is_regular_file(status)) return SongPlace{};  // a folder of that name is no song database
     bool complete = false;
     const auto id = fileIdentityHook() ? fileIdentityHook()(db, &complete) : platform::fileIdentity(db, &complete);
     if (!id) return err("ws.consent.place", "the song's database file cannot be identified, so no consent can be shown for it");
