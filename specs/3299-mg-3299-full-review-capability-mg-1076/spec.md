@@ -87,6 +87,12 @@
 - **FR-007 (AC-7)**: `studio analyze --seeds` and `studio metrics --seeds` MUST return a row per seed with its own error and statistics over the realised seeds, with the exit rule of the Clarifications.
 - **FR-008**: Each AC MUST have a test on the user's way (studio offscreen, or the command line) that fails on its planted copy; plants live in the tests only.
 
+### Key Entities
+
+- **Seed outcome** (AC-7): one per listed seed, in seed order: the seed and either its score hash or its error (code, message).
+- **Track style** (AC-4): a track's colour, pattern and number label; colour from the track id, pattern from the same-colour order in the song.
+- **Take quantize options** (AC-5): grid, strength and the new "Quantize ends" choice; a preview option, never stored.
+
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 7 of 7 ACs map to a named test; AC-1's two names pass with no product change.
