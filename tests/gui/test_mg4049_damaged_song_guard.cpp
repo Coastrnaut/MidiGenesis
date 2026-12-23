@@ -34,6 +34,7 @@ MainWindow::Options opts(QTemporaryDir& d, const QString& song) {
     o.autosaveMs = 0;
     o.audioDevice = false;
     o.workspaceDir = song;
+    o.shell = QStringLiteral("studio2");  // the studio the app starts by default; its notice center holds the notice
     return o;
 }
 QString dbOf(const QString& song) { return QDir(song).filePath(QString::fromLatin1(ws::kDatabaseFileName)); }
