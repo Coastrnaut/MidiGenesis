@@ -22,7 +22,7 @@ Independent test: `core.factory_cells` planted run with 2 answers, 1 answer afte
 - [ ] T005 [US1] In `checkBenchCellsJsonl` accept `group` only as `answered_after_safety_stop` or `safety_stop_unknown` (else `factory.cell_incomplete`, line and `group`); count `groups` and `without_groups` {lines, old, states}; add both only when a group count is above zero; with `withCells` add the two cell lists in file order (FR-004..006, FR-013)
 - [ ] T006 [US1] Pass `--json` to the check in src/cli/factory_batch_cli.cpp (`factory cells --check FILE [--json]`; `--json` with `--run` changes nothing) and update the usage line
 - [ ] T007 [P] [US1] Add planted cases to tests/core_standalone/factory_cells_check.cpp: record block, bench mark, accepted retry, unaccepted retry (no group), refusal (no group), and the sha256 of the export of a run without a stop equal before and after (SC-001, SC-002)
-- [ ] T008 [P] [US1] Extend tests/cli/factory_cells.cmake: a list with one group line gives `groups` 1, done 3 with and 2 without; the planted pooled list (mark removed) has no `groups`; `--json` lists `[3]` whose length equals the count; a wrong `group` gives exit 2 `factory.cell_incomplete`; today's good.jsonl output is byte for byte the same with and without `--json` (SC-001, SC-002, SC-006)
+- [ ] T008 [P] [US1] Extend tests/cli/factory_cells.cmake: a list with one group line gives `groups` 1, done 3 with and 2 without; the planted pooled list (mark removed) has no `groups`; `--json` lists `[3]` whose length equals the count; a wrong `group` gives exit 2 `factory.cell_incomplete`; today's good.jsonl output is byte for byte the same with and without `--json` (SC-001, SC-002, SC-006) (written 2026-12-23, not run)
 
 ## Phase 4: User Story 2 - old records decided by their stream (P1)
 
@@ -38,7 +38,7 @@ Independent test: `evidence.cli_backend_fields`, `evidence.cli_backend_check`.
 
 - [ ] T010 [US3] Add `safetyStopGroup` to `CellRecord` (tools/evidence/cli_backend.h) and accept `safety_stop_group` only as `answered_after_safety_stop` or `safety_stop_unknown` in tools/evidence/cli_backend.cpp (else `backend_fields.safety_stop_group`, naming the line); the `backend-fields` report is unchanged (FR-007)
 - [ ] T011 [US3] In tools/evidence/cli_backend_check.cpp parse the unit field `safety_stop_group` (only `included`, else `backend_check.plan`), add the `safety_pooled` rule for every unit after its existing rules, and add `safety_stop_groups` and the two totals in `counts` only when a cell record has the mark (FR-008..010)
-- [ ] T012 [P] [US3] Add fixtures tests/evidence/cli_backend/fixtures/safety-cells.jsonl, plans/safety-mixed.json, plans/safety-included.json, plans/safety-only.json and a bad-safety-group.jsonl; extend tests/evidence/cli_backend/check.cmake (fail `backend_check.safety_pooled`, pass declared with counts, pass group-only, today's report bytes unchanged) and tests/evidence/cli_backend/fields.cmake (refused value) (SC-004)
+- [ ] T012 [P] [US3] Add fixtures tests/evidence/cli_backend/fixtures/safety-cells.jsonl, plans/safety-mixed.json, plans/safety-included.json, plans/safety-only.json and a bad-safety-group.jsonl; extend tests/evidence/cli_backend/check.cmake (fail `backend_check.safety_pooled`, pass declared with counts, pass group-only, today's report bytes unchanged) and tests/evidence/cli_backend/fields.cmake (refused value) (SC-004) (written 2026-12-23, not run; the reports from before the change are plans/split.expected.json and plans/switched.expected.json)
 
 ## Phase 6: Polish
 

@@ -74,4 +74,5 @@ code and the report.
 - "Compared entry" means what the report already counts in `compared.entries`: an entry with a result on at least one
   side.
 - Readers of the outcome that accept only `reproduced` (release assembly, the track labels) treat `nothing_compared` as
-  not reproduced; no reader needs a change.
+  not reproduced. `release check` named the outcomes it reports one by one, so it needed a change: `nothing_compared` is a
+  `reproduce_differs` defect of every release, of record or not, and the release manifest keeps the reason.
