@@ -101,8 +101,9 @@ value, and the existing provider replay checks pass unchanged.
 
 ### Functional Requirements
 
-- **FR-001**: The version-2 request fingerprint MUST cover, for every turn, the tool calls (id, name, input) and the
-  tool results (the call they answer, their content, their error flag), besides everything version 1 covers.
+- **FR-001**: The version-2 request fingerprint MUST cover, for every turn that has them, the tool calls (id, name,
+  input) and the tool results (the call they answer, their content, their error flag), besides everything version 1
+  covers; a turn without tool calls or results is fingerprinted exactly as in version 1.
 - **FR-002**: For a request without tool calls or tool results, the version-2 fingerprint MUST equal the version-1
   fingerprint.
 - **FR-003**: Every new audit record MUST store the fingerprint of version 2 and say so (`request_hash_version`: 2).
@@ -112,7 +113,9 @@ value, and the existing provider replay checks pass unchanged.
   `replay.diverged` on a difference; the message MUST name the record and the version.
 - **FR-006**: The other users of the version-1 fingerprint (provider-run manifests, album bible records, the batch
   fingerprint, the workspace's provider audit rows) MUST keep their values.
-- **FR-007**: The recorded-fields guide MUST list `request_hash_version` with the other audit record fields.
+- **FR-007**: The recorded-fields guide MUST list `request_hash_version` with the other audit record fields. The
+  fingerprint MUST stay a hash: without the transcript switch, a record holds no prompt, answer, tool input or tool
+  result text.
 
 ### Key Entities
 
@@ -128,14 +131,16 @@ value, and the existing provider replay checks pass unchanged.
 - **SC-001**: A replay of a recorded role session after a change to the song stops with the divergence code in 100% of
   runs, and stages 0 proposals.
 - **SC-002**: A replay of the same session on the unchanged song serves every recorded answer (0 divergences).
-- **SC-003**: Audits written before the change are read with 0 errors, and each record reports version 1.
+- **SC-003**: Audits written before the change (records without `request_hash_version`) are read with 0 errors, and
+  each record reports version 1.
 - **SC-004**: The test of SC-001 fails when the fingerprint is planted back to role and text only.
 - **SC-005**: Fingerprints of requests without tools are unchanged (0 differences) for the existing checks.
 
 ## Assumptions
 
 - Replays run only from recorded audits; nothing is sent to a provider and nothing costs money.
-- The role run builds the same first request on replay as when recorded (same role, task, model label and tools).
+- The role run builds the same first request on replay as when recorded (same role, task, model label and tools);
+  the replay on the unchanged song (SC-002) checks this.
 - The audit file format number does not change; the new field is additive.
 - Out of scope: writing, keeping and deleting session audits from the product (MG-4171) and redacting tool calls in a
   transcript (MG-4171 AC-3). This feature only changes how a request is fingerprinted, recorded and compared.
