@@ -130,3 +130,19 @@ steps are accepted; `over` with a KIT pattern in one bar removes that bar's MACH
 are missing; in song 46 one row has 33 steps, which looks like a miscount. With dots up to the bar line all 14 export (`research-r/chk-r48/fix.py`, 40 rows in all; only the first row of each song was read). So the repair "without changing music" holds for
 13 and is a guess for one.
 **For the 20 new songs:** a song refused for this reason counts as refused in the main table. The repaired copy is shown beside it, never instead of it.
+
+## Amendment of 2026-12-22, 23:25 EST (before counting with it)
+
+**Seen when this was written:** the 15 songs that came back were exported and counted with the rules above, and the surprises and endings of all 15 were read. In one song (e27)
+five "sure" rows of rule 9a (bends with no note under them) turned out to have one common cause that no rule names. Nothing was counted for it in any other song, new or old.
+
+**New rule 15, for new and older songs alike.** A `G` line that begins with dashes does not carry on the note of the line before. The note ends at the bar line, and the program gives no remark.
+Tried on a made-up song: `O---` at the end of one line and `----` at the start of the next lasts 4 steps; the same signs inside one long line last 12. (`sheet-marks-audit.md`, row 81, already says so of the program. The sheet only says "- keeps ringing".)
+
+- **15a, sure:** a `G` line begins with a dash, and the line before it in the same pattern ends with a note still ringing (`O` on a guitar, any hit on another lane), and that note sounds in the song. Lines of
+  comment, BEND, SWELL, CC and DIP in between do not count; any other line breaks the link.
+- **15b, look:** a `G` line begins with a dash, but no such note stands before it.
+
+Repair without changing the notes: write both bars in one `G` line. No other rule changes; the 9a rows of e27 stay as they are and are named as one cause.
+
+**A mistake in the counter, no rule:** `run48.py` looks for the program's remarks at the start of a line, but the program writes "line N: warning: ...". The table of remarks therefore came out empty. The remarks are counted from the saved logs instead.
