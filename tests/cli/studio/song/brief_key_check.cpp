@@ -145,7 +145,7 @@ MG_TEST_MAIN_ARGS(studio_song_brief_key_check, int argc, char** argv) {
 
     struct Row { const char* key; const char* tonic; const char* mode; };
     int i = 0;
-    for (const Row& row : {Row{"E", "E", "major"}, Row{"F#m", "F#", "minor"}, Row{"D minor", "D", "minor"}, Row{"B-flat", "Bb", "major"}}) {
+    for (const Row& row : {Row{"E", "E", "major"}, Row{"F#m", "F#", "minor"}, Row{"D minor", "D", "minor"}, Row{"B-flat", "Bb", "major"}, Row{"Em", "E", "minor"}}) {
         fs::remove(plan, ec);
         const auto r = create("read" + std::to_string(i++), row.key, mg::pathToUtf8(plan));
         EXPECT(r.code == 0, std::string("key ") + row.key + ": " + r.describe());

@@ -58,7 +58,9 @@ int registryScan() {
             for (const auto& value : schema.asArray()) walk(tool, value);
         }
     };
-    for (const auto* spec : registry.tools()) walk(spec->name, spec->inputSchema);
+    // The facts given to the critique check carry a track's name as text that the critique is compared with (MG-4291): no track is looked up.
+    for (const auto* spec : registry.tools())
+        if (spec->name != "evaluate.critique_support") walk(spec->name, spec->inputSchema);
     CHECK(missing == 0);
     for (const char* t : {"arrangement.apply", "generator.apply", "rhythm.apply", "evaluate.metrics", "score.notes", "evolve.search", "export.lanes"})
         CHECK(withTrack.count(t) == 1);

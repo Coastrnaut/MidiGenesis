@@ -115,6 +115,7 @@ private slots:
         QVERIFY(m);
         MainWindow w(studio(d, folder));
         w.show();
+        QTest::qWait(0);  // MG-4049 says it again when the window is up, after the line that names the page
         const QString shown = w.statusBar()->currentMessage();
         if (!w.document()->workspaceService()) {  // the song was not opened (the window's open before MG-4049)
             QVERIFY2(shown.contains(QStringLiteral("Song workspace not opened (ws.blob.")), qPrintable(shown));
