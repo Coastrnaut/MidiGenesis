@@ -46,6 +46,15 @@ then one shared build (lead) with the regex of T021.
 - [ ] T021 Ask the lead for the one shared build; targeted regex `^(core\.factory_marks_|cli\.factory_marks|core\.factory_|cli\.factory_|core\.chart_marks_|cli\.chart_marks|governance\.(interface_index|r6_test_honesty))`
 - [ ] T022 Converge: table of each FR/SC/AC with file:line or test
 
+## Phase 7: Reader V repairs (2026-12-23)
+
+- [ ] T023 A copied pattern's notes count once (src/mgl/chart_check.cpp notesOn); record mode: short.mgchart with two copies gives 4, with a plant
+- [ ] T024 On a G line count the names that carry the mark (src/mgl/chart_check.cpp markedGridNames); record mode: a GTL grid with one ' among eight gives 1
+- [ ] T025 Every rebuild event clears the listed entries (src/orchestration/factory_songs.cpp); cli.factory_marks: song 002 rebuilt from its twin lists none
+- [ ] T026 A refused chart gets no entries (src/orchestration/factory_post.cpp); record mode: short.mgchart with one bad grid line, with a plant
+- [ ] T027 tests/core_standalone/order_sites.tsv: the row for the sort of the entry's line numbers; core.unspecified_order in the test pattern
+- [ ] T028 In the merge with MG-4187: entries only when the check reads marks (`o.checkMarks`), so `factory reprove` of a song filed under /3 to /9 is clean; a reprove test (merge-4187-4188.md)
+
 ## Dependencies
 
 T001 before everything (the base changes the same files). T002 before T005/T006. T003-T004 before US1 fixes.
