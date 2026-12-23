@@ -11,6 +11,19 @@
 with a length in bars or minutes (or seconds) gives a plan of that length, within one section's rounding, and the plan names it [planted:
 today's fixed 20 bars]; AC-2 without a length the plan is as today and says that the length is a default. Stored briefs replay unchanged."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
+
+- Q: Which "N bars" phrases state the song's length? → A: "N bars", "N bar" or "N-bar", unless the next word is "of", "each", "per"
+  or a part of a song (intro, verse, chorus, bridge, outro, solo, fill, break, loop, phrase, section, part); N is 1 to 2048.
+- Q: What is "one section's rounding"? → A: at most one bar per section of the plan, counted in bars (a length in seconds is turned into
+  bars at the plan's tempo and metre first).
+- Q: Where does a stored brief's note name the unused length? → A: In the note stored briefs already get (`reading_note`, "read as when
+  it was stored: ..."), as one more difference: `the length "90 seconds" in the text is not used`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A length written in the text is the plan's length (Priority: P1)
@@ -60,7 +73,8 @@ command, and compare the plan's length with the stated one.
 
 ### Edge Cases
 
-- "8 bars of intro", "a 4 bar fill" or "16 bars each": a number of bars for a part of the song is not the song's length.
+- "8 bars of intro", "a 4 bar fill" or "16 bars each": a number of bars for a part of the song is not the song's length (the word
+  rule of the Clarifications).
 - A length outside 1 to 3600 seconds, or more than 2048 bars, is not used; the plan says why and keeps the default.
 - Two lengths in one text: the first one is used, as for the composer's own reading.
 - The length field of the brief, when set, wins over the text.
@@ -73,7 +87,8 @@ command, and compare the plan's length with the stated one.
   length.
 - **FR-002**: With the newest request reading, a length in bars written only in the text MUST become the plan's length in bars, the
   default sections scaled to it in their proportions.
-- **FR-003**: The plan made from such a brief MUST last the stated length within one section's rounding (at most one bar per section).
+- **FR-003**: The plan made from such a brief MUST last the stated length within one section's rounding (at most one bar per section
+  of the plan, counted in bars at the plan's tempo and metre).
 - **FR-004**: The plan's report MUST name the length and that it came from the brief ("length 90 s ... kept", "length 32 bars ... kept").
 - **FR-005**: Without a stated length the plan MUST be as today and its section rows MUST say "default".
 - **FR-006**: Stored briefs (no reading or reading 2) MUST give today's plan draft, byte for byte; their note names the length in the text
