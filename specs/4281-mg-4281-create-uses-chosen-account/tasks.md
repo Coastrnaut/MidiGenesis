@@ -24,7 +24,8 @@
 **Independent Test**: `ctest -R "^backlog\.mg_4281\.(chosen|first|credential|switch)"`
 
 - [ ] T003 [US1] Red tests `chosen_account_used`, `first_account_used`, `credential_manager_choice_used` (control),
-  `switch_holds_for_next_request` (also: the limit's count goes on) in tests/gui/test_mg4281_create_account.cpp
+  `switch_holds_for_next_request` (also: the limit's count goes on), `region_action_uses_chosen_account` (Vary, Regenerate and
+  Revise with AI) in tests/gui/test_mg4281_create_account.cpp
 - [ ] T004 [US1] `ModelManager` gives a key source that follows the choice ("Credential Manager", "Key file", "Unusable") at every
   send, in src/gui/panels.h and src/gui/panels.cpp
 - [ ] T005 [US1] `StudioAiConnection::build` uses it in src/gui/ai_connection.cpp
@@ -36,7 +37,9 @@
 **Independent Test**: `ctest -R "^backlog\.mg_4281\.(missing|empty|account_not|removed)"`
 
 - [ ] T006 [US2] Red tests `missing_key_file_refused` (with and without a picked account), `empty_key_file_refused`,
-  `account_not_in_file_refused`, `rejected_accounts_refused`, `removed_stored_key_refused` in tests/gui/test_mg4281_create_account.cpp
+  `account_not_in_file_refused`, `unreadable_key_file_refused`,
+  `rejected_accounts_refused`, `removed_stored_key_refused` in tests/gui/test_mg4281_create_account.cpp; each also checks that the
+  message holds no key and no full path (FR-007)
 - [ ] T007 [US2] `ModelManager::chosenAccountProblem` names the account, the file by its name and the reason, in src/gui/panels.cpp
 - [ ] T008 [US2] `build` and the kept API session refuse with it before anything is handed out, in src/gui/ai_connection.cpp
 
