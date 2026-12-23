@@ -88,7 +88,7 @@ the lock refuses.
 - **FR-003**: The button MUST start a session over the offered plan by the same way, checks and questions as a start from the plan panel.
 - **FR-004**: Without such a plan the message MUST be word for word that of MG-3947, without a button.
 - **FR-005**: The offer MUST end when the song changes, another song is shown, a start is tried again or a session starts. When the plan text is
-  another one by then, the button MUST start nothing and say so.
+  another one by then, the button MUST start nothing and say so. A message on the screen MUST NOT name a button that is gone.
 - **FR-006**: The button MUST work by keyboard, have a spoken name with the title, and be found from the message, which names it.
 - **FR-007**: The rules MUST be the same in a classic song and in a song folder.
 
