@@ -106,8 +106,11 @@ names it as left out; nothing is dropped without a word.
 - **FR-001**: The version comparison MUST pair a removed note with an added note of equal content and report it as
   renumbered, not as removed and added; `studio branch diff` MUST print `notes_renumbered`.
 - **FR-002**: A note change MUST list `release_velocity` when the release velocities differ (0 counts as 64).
-- **FR-003**: The song changes MUST list `setting:pad_bass_guard` and `setting:pad_bass_one_note_riff` when they differ.
-- **FR-004**: A merge MUST name each chord and section change it leaves outside its scope (`outside_scope`).
+- **FR-003**: The song changes MUST list `setting:<name>` for every stored song setting that differs (the pad and bass
+  guard and its named roles among them), by the merge's rule: entries kept by their own rules (engine records, preview
+  sounds, region locks, merge numbers, the plan copy, the project id) are not settings.
+- **FR-004**: A merge MUST name each chord and section change it leaves outside its scope (`outside_scope`); a whole-song
+  merge takes them like notes (MG-4159, merged into this branch, owns the merge side).
 - **FR-005**: A whole-song merge MUST take a setting only the other version changed; otherwise name it as left out.
 - **FR-006**: Identical versions MUST still give an empty diff; a diff whose only difference is renumbered notes is not
   empty (it lists them, with 0 notes added, removed, changed or moved); merges with no such changes MUST give the same report.
@@ -124,8 +127,8 @@ names it as left out; nothing is dropped without a word.
 - **SC-001**: On the planted pair (one note renumbered with equal content, one renumbered and repitched, one release
   velocity changed) the diff counts 1 added, 1 removed, 1 renumbered, 1 changed note (release velocity), 1 chord,
   1 section and the setting.
-- **SC-002**: The whole-song merge dry run takes 5 note items (1 + 1 + 1 + 2 x 1), the setting, and names the chord and the
-  section as left out.
+- **SC-002**: The whole-song merge dry run takes 5 note items (1 + 1 + 1 + 2 x 1), the setting, the chord and the section;
+  a merge of bars 1-4 takes the chord and names the section of bar 5 as left out.
 - **SC-003**: The existing branch, diff and merge tests pass unchanged.
 
 ## Assumptions
