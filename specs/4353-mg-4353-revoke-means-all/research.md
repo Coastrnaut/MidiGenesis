@@ -42,7 +42,9 @@ yes of each song counts again.
 - **Hazard**: `ConsentStore::notify` calls copies of the listeners (`:199-202`). A listener that destroys a gated provider would leave a call to a dead object. So the
   drop runs from a second kind of listener, called once after all others, and `notify` skips listeners that were removed meanwhile.
 - **Hazard**: `revoked_` is a plain `bool` written on the window's thread and read in the worker. It becomes atomic.
-- **Counts**: a new chain starts with an empty ledger. MG-4280 gave the chain options a way to start from a session's used ledger; the new chain takes the old chain's.
+- **Counts**: a new chain starts with an empty ledger. MG-4280 gave the chain options a way to start from a session's used
+  ledger (`ProviderChainOptions::budgetSession`, for one job at a time, under its lock). The new chain takes the dropped chain's ledger through the same layer; the
+  lock is not held for the life of a kept chain.
 
 ## 4. Running requests
 
