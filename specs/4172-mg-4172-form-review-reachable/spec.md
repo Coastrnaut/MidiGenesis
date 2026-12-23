@@ -26,10 +26,13 @@ Autonomous run: documented reversible defaults, not owner approvals.
   record.
 - Q: Is the MCP result paged like `score.sections`? → A: No. A review is one object per song version (one row per
   section); it is returned whole, and the server's usual response size limit applies unchanged.
-- Q: Which version does the command review? → A: The head of `--branch` (default: the active branch) of the song
-  workspace the studio command is given, read only; a candidate is reviewed over MCP.
-- Q: Must the two routes give byte-identical reviews for the same version? → A: Yes: the `review` member is the same
-  JSON text on both routes and equal to the library's for that version (deterministic, offline).
+- Q: Which version does the command review? → A: The head of `--branch` (default `main`, the studio command family's
+  rule) of the song workspace the studio command is given, read only; a candidate is reviewed over MCP.
+- Q: Must the two routes give byte-identical reviews for the same version? → A: Each route gives the library's review
+  of its own input unchanged. The inputs are the same for a song with plain names and no `form` intent constraint, and
+  then the `review` member is the same JSON text on both routes. Otherwise they may differ by design: MCP answers use
+  the song's plain names (MG-3551) and MCP projects carry no intent constraints, while the command reviews the song
+  version with its own constraints (plan step, research R2).
 
 ## Ownership decision (AC-1)
 
@@ -108,13 +111,13 @@ library's review of the same version and the command's output for it.
 ### Functional Requirements
 
 - **FR-001**: The studio command line MUST offer `studio analyze form-review` for a song workspace (the head of
-  `--branch`, default the active branch), giving `{"schema": "mg.form_review/1", "branch", "revision", "review"}` in the
+  `--branch`, default `main`), giving `{"schema": "mg.form_review/1", "branch", "revision", "review"}` in the
   studio family's JSON output and the text form of the Clarifications.
 - **FR-002**: The MCP server MUST offer a read-only tool `score.form` for an opened project or one of its candidates,
   giving `{"revision", "candidate", "review"}`, not paged.
 - **FR-003**: Both MUST give the library's review unchanged (AC-3): the same fields and values as the library's JSON
   form of the review for that song version. A copy built field by field is not allowed; the `review` member is that
-  JSON, the same text on both routes.
+  JSON. For a song with plain names and no `form` intent constraint the two routes give the same text.
 - **FR-004**: Each section in the output MUST carry its label, first bar (1-based) and number of bars.
 - **FR-005**: The review MUST run offline: no provider is consulted, nothing is sent and no cost is recorded.
 - **FR-006**: Both routes MUST read only: the song, its versions, candidates and settings are unchanged.
@@ -134,8 +137,8 @@ library's review of the same version and the command's output for it.
 
 ### Measurable Outcomes
 
-- **SC-001**: For the same song version, the command's review, the MCP tool's review and the library's review are equal
-  field by field (0 differences).
+- **SC-001**: For the same song version (plain names, no `form` intent constraint), the command's review, the MCP
+  tool's review and the library's review are equal field by field (0 differences).
 - **SC-002**: For the A, B, A song, 3 sections are listed with first bars and bar counts that match the song's sections,
   the roles theme, contrast, return and the scheme `A B A`.
 - **SC-003**: A review run sends 0 requests and changes 0 bytes of the song folder.
@@ -146,8 +149,8 @@ library's review of the same version and the command's output for it.
 
 - "A studio command" in AC-2 means a command of the studio command line family (`midigenesis studio ...`), as every
   other studio analysis is offered; a studio window menu entry is not asked for. Reversible lead decision.
-- The review is the library's offline review with no request constraints (the person's form constraints are not an
-  input of this feature). The MCP name `score.form` sits beside the other `score.*` inspection tools.
+- The review is the library's offline review with no request constraints; the command includes the song's own intent
+  constraints (a `form` letter scheme), as the form specialist role does. The MCP name `score.form` sits beside the other `score.*` inspection tools.
 - The review's commentary comes only from a provider; offline it is empty, and the output keeps the field as the
   library gives it.
 - No new MG id is needed for the tool list or catalogue entries; they are part of this feature.
