@@ -1,12 +1,12 @@
 # Literature review: LLM-driven song and album composition (lab note)
 
-Status: research note, 2026-12-02. Question: what evidence is there for work where an LLM (large language model) plans and critiques (Claude API, local
-Qwen 27B) while MidiGenesis engines (its note writers) and the compiler for MGL (its text language for songs) produce the notes? Can this (a) make a strong full song and
+Status: research note, 2026-12-02. The setting: an LLM (large language model) plans and critiques (Claude API, local
+Qwen 27B). MidiGenesis engines (its note writers) and the compiler for MGL (its text language for songs) produce the notes. Question: what evidence is there that this can (a) make a strong full song and
 (b) make a coherent album of 8-12 tracks? No neural music models or training are proposed. Short forms are explained in the [list at the end](#short-forms-and-terms).
 
 Verification legend:
 - **[V]** verified against the abstract, landing page or full text during this review (URLs below).
-- **[P]** partly verified: the source exists and its main thesis is confirmed, but the specific detail given here
+- **[P]** partly verified: the source exists and its main thesis is confirmed. The specific detail given here
   comes from secondary summaries or memory and should be checked before it is cited in specs.
 - **[U]** not verified: source or claim could not be confirmed; treat as a lead only.
 
@@ -83,8 +83,8 @@ Generation.* ISMIR 2024. arXiv:2407.21531. https://arxiv.org/abs/2407.21531
 ### 1.7 GPT as a judge in music understanding [V]
 Fang, K., Wang, Z., Xia, G., Fujinaga, I. (2025). *Exploring GPT's Ability as a Judge in Music Understanding.*
 arXiv:2501.13261. https://arxiv.org/abs/2501.13261
-- Claims: on symbolic inputs GPT finds annotation errors at ~60-65% (beat, chord, key) - above chance but far from
-  reliable; accuracy rises with the amount of music-concept information in the prompt.
+- Claims: on symbolic inputs GPT finds annotation errors at ~60-65% (beat, chord, key). That is above chance but far from
+  reliable. Accuracy rises with the amount of music-concept information in the prompt.
 - Limitations: three MIR tasks; preprint; model version not stated in the abstract.
 - Relevance: LLM critique improves when we feed it computed facts (metrics, chord labels) rather than raw notes.
 
@@ -105,8 +105,8 @@ https://huggingface.co/papers/2606.22708 (authors not captured in this review - 
   Gates count extreme axes plus genre fit and copy risk. The revision loop raised full-piece gate pass rate from
   62% to 94%; retrieval of reference concepts/examples raised it from 25% to 75%. The authors note that percentiles
   are descriptive: "high or low does not mean good or bad."
-- Limitations: no listening study; only the 6 of 16 full pieces that failed the gate were revised, and 5 of those 6
-  then passed; one calibration corpus;
+- Limitations: no listening study. Only the 6 of 16 full pieces that failed the gate were revised, and 5 of those 6
+  then passed. One calibration corpus. The
   grammar omits velocity, micro-timing, percussion.
 - Relevance: the closest published work to MidiGenesis (text plan + measure + revise). It supports flagging
   extreme, degenerate values rather than optimizing metrics, and revising only after a concrete detected failure.
@@ -152,16 +152,16 @@ Computational Hook Discovery.* ISMIR 2015, 227-233. https://archives.ismir.net/i
   corpus. They explain recognition data. Audio features complement symbolic (FANTASTIC-style) features.
 - Limitations: audio of commercial pop with listeners familiar with the songs; recognition of known songs is not
   the same as first-listen appeal; effect sizes modest (see paper).
-- Relevance: a hook should be both repeated and distinctive relative to the rest of the song/corpus; listeners'
-  (and by extension an LLM's) intuitions about catchiness are unreliable - measure recurrence and distinctiveness.
+- Relevance: a hook should be both repeated and distinctive relative to the rest of the song/corpus. Listeners'
+  (and by extension an LLM's) intuitions about catchiness are unreliable, so measure recurrence and distinctiveness.
 
 ### 2.3 Huron, expectation statistics [P]
 Huron, D. (2006). *Sweet Anticipation: Music and the Psychology of Expectation.* MIT Press.
 https://mitpressbookstore.mit.edu/book/9780262582780
 - Claims (book confirmed; specific statistics from memory, check chapter "Statistical Properties of Music"):
   pitch proximity (small intervals dominate melodies), step declination (descending steps more common than
-  ascending), regression to the mean / post-skip reversal, late-phrase declination, and ITPRA (imagination,
-  tension, prediction, reaction, appraisal) as the account of expectation-driven affect.
+  ascending), regression to the mean / post-skip reversal, and late-phrase declination. ITPRA (imagination,
+  tension, prediction, reaction, appraisal) is the account of expectation-driven affect.
 - Limitations: corpora mainly Western/folk; statistics describe norms, not quality.
 von Hippel, P., Huron, D. (2000). *Why Do Skips Precede Reversals? The Effect of Tessitura on Melodic Structure.*
 Music Perception 18(1), 59-85. https://scilit.com/publications/d61da2e28fb69e0f7a57e22fd7fd1969 [V abstract]
@@ -201,7 +201,7 @@ regularities in music albums.* arXiv:2408.04383 (peer-reviewed version reported 
 Neto, P., Hartmann, M., Luck, G., Toiviainen, P. (2025). *An album is a story: Feature arcs in sequences of
 tracks.* PLOS ONE 20(7): e0316963. https://doi.org/10.1371/journal.pone.0316963
 - Claims: 130 music professionals sequenced 5-track sets. Tempo follows an inverted U (slower opener and closer,
-  faster middle); valence, arousal and loudness follow a U shape (strong opener; closer near the set average in
+  faster middle). Valence, arousal and loudness follow a U shape (strong opener; closer near the set average in
   brightness and loudness, and calmer than the opener, a weak tendency).
   Key dissimilarity between consecutive tracks was mostly indistinguishable from random. Agreement was highest on
   the opener. 84% said sequencing matters, but stated beliefs did not consistently match their actual sequencing.
@@ -215,8 +215,8 @@ Distillation of Stories* / *On the Distillation of Stories for Transferring Narr
 Independent Media.* NeurIPS workshops. arXiv:2211.12423. https://arxiv.org/abs/2211.12423
 Herrmann, V., Ashley, D. R., Schmidhuber, J. (2024). *Automatic Album Sequencing.* ISMIR 2024 LBD.
 arXiv:2411.07772. https://arxiv.org/abs/2411.07772
-- Claims: a learned low-dimensional "narrative essence" per track predicts real album order better than chance;
-  albums follow a small number of prototypical arc templates; a direct transformer orderer beats random but not the
+- Claims: a learned low-dimensional "narrative essence" per track predicts real album order better than chance.
+  Albums follow a small number of prototypical arc templates. A direct transformer orderer beats random but not the
   narrative-essence method.
 - Limitations: learned audio features (out of scope to train); demo paper reports no numbers.
 - Relevance: supports choosing an explicit arc template (a few curves drawn by hand over features a program can compute) and
@@ -276,7 +276,7 @@ Models in Music.* ACM Computing Surveys (accepted). arXiv:2506.05104. https://ar
 - ITU-R BS.1534 (MUSHRA) and BS.1116 recommend blind, randomized presentation [U: not re-checked in this review].
 - Single expert listener: no primary source was found that validates a single-listener protocol. The defensible
   approach is to treat one owner's judgments as a documented, blind, order-balanced preference record with stated
-  n (number of judgments), not as general evidence [U for any published single-rater reliability figure]. Hooked (2.2) shows people
+  n (number of judgments). It is not general evidence [U for any published single-rater reliability figure]. Hooked (2.2) shows people
   mispredict their own recall, so self-reported "catchiness" from one listener is weak evidence.
 
 ---
