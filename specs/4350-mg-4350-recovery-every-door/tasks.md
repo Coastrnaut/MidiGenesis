@@ -6,8 +6,8 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Copy the red probe from the scratch folder into tests/gui/test_mg4350_recovery_every_door.cpp (cases: startupWorkspace; startScreenRecent with Open read-only, then a second open answered with Escape and asked again (SC-002); secondSongInWindow (a crashed song opened into a window that already shows a song, SC-001 door 3); newSongWay (backups scheduled and the save badge set; the storage warning by reading, it needs low space); draftBranchClose (no question, plan text, `activeBranch()` and the status naming the branch); messages name what the person loses)
-- [ ] T002 Register test_mg4350_recovery_every_door in tests/qt/CMakeLists.txt beside test_studio_recovery (mg_studio_tests, offscreen, timeout as its neighbours)
+- [X] T001 Copy the red probe from the scratch folder into tests/gui/test_mg4350_recovery_every_door.cpp (cases: startupWorkspace; startScreenRecent with Open read-only, then a second open answered with Escape and asked again (SC-002); secondSongInWindow (a crashed song opened into a window that already shows a song, SC-001 door 3); newSongWay (backups scheduled and the save badge set; the storage warning by reading, it needs low space); draftBranchClose (no question, plan text, `activeBranch()` and the status naming the branch); messages name what the person loses)
+- [X] T002 Register test_mg4350_recovery_every_door in tests/qt/CMakeLists.txt beside test_studio_recovery (mg_studio_tests, offscreen, timeout as its neighbours)
 
 ## Phase 2: Foundational (red run)
 

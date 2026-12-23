@@ -1550,6 +1550,19 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_dmg_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4350: the recovery question and the after-open steps from every door (tests/gui/test_mg4350_recovery_every_door.cpp,
+    # offscreen; song folders in a temporary directory; the question answered by a timer with Open read-only or Escape).
+    foreach(_door "backlog.mg4350.ac01_start_with_song_asked;startupWorkspace"
+                  "backlog.mg4350.ac02_recent_song_asked;startScreenRecent"
+                  "backlog.mg4350.ac03_second_song_asked;secondSongInWindow"
+                  "backlog.mg4350.ac04_new_song_after_open_steps;newSongWay"
+                  "backlog.mg4350.ac05_draft_branch_close_normal;draftBranchClose")
+        list(GET _door 0 _door_name)
+        list(GET _door 1 _door_slot)
+        add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})
+        set_tests_properties(${_door_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4053: a detached plan stays detached after a kept candidate is applied (tests/gui/test_mg4053_apply_detaches_plan.cpp,
     # offscreen; the song workspace lives in a temporary folder; no provider).
     foreach(_pd "backlog.mg4053.ac01_apply_detaches_plan;applyDetachesPlan"
