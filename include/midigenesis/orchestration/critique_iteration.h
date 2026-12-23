@@ -34,6 +34,13 @@ namespace mg::orch {
 
 inline constexpr int kMaxIterationRounds = 8;
 
+// MG-4237 (specs/4237-mg-4237-flipped-key-estimate-does-not-reject-an-edit/contracts/key-recheck.md): the key rule of
+// the brief re-check. EstimateV1 is the MG-674/MG-1054 rule (the key field breaks when the notes-only estimate names the
+// asked key before an edit and not after); ScaleShareV2 keeps the field, with a warning, when the song declares the same
+// key (or the asked key) before and after and the share of note time inside the asked scale did not fall.
+enum class KeyRecheckRule { EstimateV1, ScaleShareV2 };
+std::string keyRecheckRuleName(KeyRecheckRule r);  // "estimate_v1" | "scale_share_v2"
+
 struct IterationOptions {
     int maxRounds = 3;                  // 1..8
     double margin = 0.01;               // accepted when load_after <= load_before - margin; finite, >= 0
@@ -53,6 +60,8 @@ struct IterationOptions {
     double newFindingSeverity = -1.0;   // -1 off, 0..1: a new finding at or above this severity rejects the round
     bool keepObligations = false;       // findings resolved by accepted rounds may not come back
     bool recordPareto = false;          // record whether the used candidate is non-dominated among the round's candidates
+    // MG-4237: the key rule of the brief re-check (default scale_share_v2; estimate_v1 is the MG-674/MG-1054 rule).
+    KeyRecheckRule keyRecheck = KeyRecheckRule::ScaleShareV2;
 };
 std::optional<std::string> validateIterationOptions(const IterationOptions& options);
 
@@ -152,20 +161,26 @@ std::optional<int> minimalCandidateRound(const IterationResult& result);
 inline constexpr const char* kRecheckBrokenCode = "orch.recheck.broken";
 struct BriefFieldStatus {
     std::string field;   // tempo | metre | key | length | sections
-    std::string status;  // kept | broken | unsatisfied_before | fixed | not_stated
+    std::string status;  // kept | broken | unsatisfied_before | fixed | not_stated | kept_estimate_flipped (MG-4237, key only)
     std::string requested, before, after;  // the instrument's texts
 };
 struct RecheckResult {
     std::vector<BriefFieldStatus> fields;  // fixed order tempo, metre, key, length, sections
     std::vector<std::string> broken;       // same order
+    // MG-4237: set only when the estimate left the asked key under ScaleShareV2 (data-model.md KeyCheck); null otherwise.
+    Json keyCheck;
+    std::vector<std::string> warnings;     // MG-4237: one line when a flipped estimate was kept
     bool refused() const { return !broken.empty(); }
     std::string message() const;           // "the revision breaks satisfied brief constraint(s): tempo, key; nothing was committed"
-    Json toJson() const;                   // {fields:[{field,status,requested,before,after}], broken:[...], refused}
+    // {fields:[{field,status,requested,before,after}], broken:[...], refused}; MG-4237 adds key_check and warnings only when set.
+    Json toJson() const;
 };
 // Errors: adherence.bad_request (the instrument refuses the brief's sections).
-Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after);
+Result<RecheckResult> recheckBriefConstraints(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after,
+                                              KeyRecheckRule rule = KeyRecheckRule::ScaleShareV2);
 // The gate: ok, or kRecheckBrokenCode with message() when the revision breaks a satisfied field.
-Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after);
+Status recheckGate(const analysis::AdherenceTargets& brief, const Composition& before, const Composition& after,
+                   KeyRecheckRule rule = KeyRecheckRule::ScaleShareV2);
 
 IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions& options = {}, const std::atomic<bool>* cancel = nullptr);
 
