@@ -12,6 +12,20 @@ default; AC-4 deleting a record changes no music; AC-5 the hash of the accepted 
 **Lead ruling (2026-12-22)**: the store is the song workspace's provider audit (MG-490), the one durable store; the
 MG-180 audit files get no new writer. Text stays off until the person switches transcripts on.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented, reversible defaults (lead decision under the standing rule), not owner approvals.
+
+- Q: Which session does a recorded exchange belong to? → A: The studio session: the label the studio already uses for
+  the song's spend record (one per studio start), with the role "composer_session" or "ai_song_flow".
+- Q: Where is a failure to record or keep named to the person? → A: On the studio status line, naming what was not
+  kept and the reason code, once per exchange; the exchange's answer is shown unchanged.
+- Q: In what form is the answer kept? → A: The redacted answer text, then one line per tool call,
+  `tool_call <name> <id>: <redacted input>`, the same line form as MG-4171's request text.
+- Q: What does the hourly check do when no song is open? → A: Nothing; it acts on the open song only.
+
 ## What is missing today (by reading main at 837576e347)
 
 - The studio builds its AI chains (composer session, AI song flow) without the song's provider audit, so no exchange is
@@ -155,7 +169,8 @@ session names the accepted score's fingerprint and version.
 - **FR-010**: Approving a composer-session AI change MUST record the accepted score's fingerprint and version on the
   latest exchange of this studio session that has none; when none is left, nothing is linked and the approval proceeds.
 - **FR-011**: A failure to record an exchange, keep its transcript or link an accepted score MUST NOT change the answer
-  or the approval, MUST NOT be retried by itself and MUST be named to the person.
+  or the approval, MUST NOT be retried by itself and MUST be named to the person on the studio status line with its
+  reason code.
 - **FR-012**: No network use is added; the song store and the computer's own encryption are the only things written to.
 
 ### Key Entities
