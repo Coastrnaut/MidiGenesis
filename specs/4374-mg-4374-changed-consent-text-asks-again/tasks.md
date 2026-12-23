@@ -46,6 +46,7 @@
 ## Phase 6: Polish
 
 - [ ] T009 [P] **Your consent** says that a changed text asks again, docs/guides/privacy-security.md
+- [ ] T013 [P] The guide says what the song itself holds of an answer (FR-012), docs/guides/privacy-security.md
 - [ ] T010 [P] The other stored consents are read and listed (FR-010), specs/4374-mg-4374-changed-consent-text-asks-again/research.md
 - [ ] T011 Planted fault `planted-4374-no-comparison.patch` (the text is not compared): exactly the rows of T003 and T007 fail, src/qt/cli_studio_route.cpp
 - [ ] T012 The tests of the changed areas and of lists, guides and rules pass with current programs, tests/qt/CMakeLists.txt

@@ -100,6 +100,8 @@ The send itself checks the consent too, not only the window.
 - **FR-010**: The other stored consents of the program MUST be looked at for the same gap, and what was found MUST be written down in research.md. A
   gap that needs more than this comparison is reported, not repaired here.
 - **FR-011**: The tests MUST use a stand-in for Claude Code; no real program and no provider.
+- **FR-012**: The privacy guide MUST NOT say that answers are not in the song. It MUST say which parts of an answer the song itself holds, and which
+  of them before the person accepts them (the lead, 2026-12-23: the sentence on main was wrong).
 
 ### Key Entities
 
@@ -120,4 +122,5 @@ The send itself checks the consent too, not only the window.
 - The question does not explain that the text has changed; the person reads the new text. An explanation would be a new text for the owner.
 - This feature is about the consent of the studio for single sends with Claude Code. The approval of a song batch is a different record: it
   belongs to one exact plan (MG-4397 keeps approved plans valid).
-- Which public page names this behaviour: `docs/guides/privacy-security.md`, section "Claude Code (subscription)", **Your consent**. It changes.
+- Which public page names this behaviour: `docs/guides/privacy-security.md`, section "Claude Code (subscription)", **Your consent**. It changes, and so do
+  **What is kept** there and the lines about Claude Code in the lists of kept text (FR-012).
