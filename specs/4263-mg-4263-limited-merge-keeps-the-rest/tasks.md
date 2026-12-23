@@ -1,0 +1,119 @@
+# Tasks: A merge limited to a track or bars keeps the rest of the draft mergeable (MG-4263)
+
+**Input**: specs/4263-mg-4263-limited-merge-keeps-the-rest/ (spec.md, plan.md, research.md, data-model.md,
+contracts/merge-rest.md, quickstart.md)
+
+**Tests**: requested (lead, 2026-12-23): tests first, each with its planted fault, on the person's way (command line and
+window). Task boxes stay open until a build has shown the task met.
+
+**Test regex**: `^(backlog\.mg4263\..*|core\.mg4263\..*|core\.r6_studio_branch|gui\.merge\..*|backlog\.mg4159\..*)$` plus the
+storage budget and selective acceptance checks named in T021 and T016.
+
+## Phase 1: Setup
+
+- [ ] T001 Bind MG-4263 with `mg_ledger bind` once batch Q's gate has recorded it (lead, 2026-12-23)
+
+## Phase 2: Foundational (tests first)
+
+- [ ] T002 Write tests/cli/studio/branch/merge_rest.cmake with helpers (import a song without a plan, draft `idea`, commit
+  a note change on track 1, on track 2 and in bars 5-6, a chord, a section energy and a setting; merge with scope; read
+  taken, left_out, rest, partial, earlier_partial, unclear, decided_earlier); register backlog.mg4263.ac01..ac06 in
+  tests/cli/CMakeLists.txt (needs midigenesis_ws)
+- [ ] T003 Write tests/workspace/merge_rest_check.cpp (Qt-free) with a fixture that writes an old-style full-parent limited
+  merge through DocumentBridge::merge (the older program's record) and the new record; register core.mg4263.merge_rest
+
+## Phase 3: User Story 1 - The rest of a draft can still be merged (P1)
+
+**Independent test**: backlog.mg4263.ac01, backlog.mg4263.ac01_window
+
+- [ ] T004 [US1] ac01: `--track 1` then a full merge takes the track 2 note, the chord, the section energy and the setting
+  and nothing of track 1; `--bars 1-2` then a full merge takes bars 5-6; a newer draft version after a limited merge
+  brings both; a draft merged completely is refused `ws.merge.nothing` (AC-1, AC-3). Planted: today's parent rule (the
+  old-style record) loses the rest
+- [ ] T005 [US1] Window case `limitedThenWhole` in tests/gui/test_studio_merge.cpp ("Active track only" then the whole
+  song); register backlog.mg4263.ac01_window in tests/qt/CMakeLists.txt
+- [ ] T006 [US1] D1 in src/workspace/selective_merge.cpp stageMerge: stage again without the scope; StagedMerge::rest in
+  include/midigenesis/workspace/selective_merge.h (every kind the merge knows)
+- [ ] T007 [US1] D2: DocumentBridge::partialMerge in src/workspace/document_bridge.cpp (one parent, scope
+  `partial-merge <draft version> <scope>`); commitMerge (src/workspace/selective_merge.cpp:1071) uses it when the rest is
+  not empty and records the draft version in merge.numbers (as rememberCandidate, src/orchestration/selective_acceptance.cpp:64)
+- [ ] T008 [US1] commitPromotion (src/workspace/candidate_promotion.cpp:71) with a limited scope and a rest: same rule
+
+## Phase 4: User Story 2 - The first merge names what stays in the draft (P1)
+
+**Independent test**: backlog.mg4263.ac02, backlog.mg4263.ac04
+
+- [ ] T009 [US2] ac02: `--track 1` preview and apply list every track 2 note (`note:<id>`, `outside_scope`), the chord,
+  section and setting, and the `rest` summary; `partial: true`. Planted: an empty list fails
+- [ ] T010 [US2] ac04: `--track 99` and `--bars 90-95` refused naming the missing track or bars (`ws.merge.scope`, exit 5);
+  a `--bars 3-3` merge that takes nothing names the notes outside the scope in its `ws.merge.nothing_taken` message and
+  never "it has no change for this target" (FR-014). Planted: today's message
+- [ ] T011 [US2] src/workspace/selective_merge.cpp names each note change outside the scope; src/workspace/merge_action.cpp
+  (:201-210) the reply fields `partial`, `rest`, the scope check (D7) and the corrected nothing_taken message; exit mapping
+  in src/cli/studio/studio_core.cpp
+- [ ] T012 [US2] Window status names the rest (src/gui/merge_dialog.cpp; extends T005's case)
+
+## Phase 5: User Story 3 - What the person decided stays decided (P1)
+
+**Independent test**: backlog.mg4263.ac03
+
+- [ ] T013 [US3] ac03: a conflict answered keep_current in a `--track 1` merge is not asked by the full merge
+  (decided_earlier, main keeps its value); after the draft changes it again, it is asked. Planted: a decided item asked
+  again (merge.decided ignored)
+- [ ] T014 [US3] merge.decided in src/workspace/merge_numbers.cpp and include/midigenesis/workspace/merge_numbers.h:
+  `{"<draft version>": {"<item key>": "<sha256 of the item's stored form>"}}`, "only version, item key and hash", bounded
+  with kMaxRememberedNumbers; written by commitMerge for each conflict kept in a partial merge
+- [ ] T015 [US3] stageMerge reads merge.decided of versions that are ancestors of the incoming one (equal hash: keep the
+  target's value, list decided_earlier)
+- [ ] T016 [US3] Partial acceptance (src/orchestration/selective_acceptance.cpp) writes merge.decided for kept conflicts;
+  its existing tests still pass
+
+## Phase 6: User Story 4 - Workspaces with an earlier limited merge get their rest back (P2)
+
+**Independent test**: core.mg4263.merge_rest, backlog.mg4263.ac05, backlog.mg4263.ac05_window
+
+- [ ] T017 [US4] Cases in tests/workspace/merge_rest_check.cpp: old-style record → earlier_partial lists each left-out item
+  (with the merge's version) before writing and the apply takes it; an item changed on main since is a conflict; a merged
+  value equal to neither side is `unclear` and a conflict; a chain (track 1 old-style, bars new-style, then a newer draft)
+  ends with every change once and none twice. Planted: the older-workspace check switched off loses the rest
+- [ ] T018 [US4] ac05 through the real program on a workspace with the old-style record: preview names earlier_partial,
+  apply takes it
+- [ ] T019 [US4] D4 in src/workspace/selective_merge.cpp stageMerge: find the full-parent non-partial merge M whose merge
+  parent is the common version; classify (rest, decided, unclear); stage on base0; write nothing
+- [ ] T020 [US4] Window: earlier_partial rows with "leave out" recorded as decided (FR-008), src/gui/merge_dialog.cpp;
+  case in tests/gui/test_studio_merge.cpp registered backlog.mg4263.ac05_window
+
+## Phase 7: User Story 5 - A draft with something left over never looks fully merged (P2)
+
+**Independent test**: the storage budget check, backlog.mg4263.ac06
+
+- [ ] T021 [US5] Cleanup case in the storage budget check (tests/workspace): an assistant draft taken in part with a rest
+  is not eligible, reason `rest_not_merged`; also for an old-style record. Planted: a cleanup that ignores the rest
+  offers it
+- [ ] T022 [US5] D8 in src/workspace/storage_budget.cpp evaluate (:122-163): reason `rest_not_merged`; a removal on purpose
+  names the left-over changes and needs its own confirmation (src/workspace/service.cpp:1602)
+- [ ] T023 [US5] ac06: the cleanup preview through the CLI shows `rest_not_merged`; the history shows the partial merge's
+  scope `partial-merge ...`
+
+## Phase 8: Polish & Cross-Cutting
+
+- [ ] T024 D5: src/workspace/plan_bridge.cpp sameMusic leaves merge.decided out; test an attached plan stays attached after
+  a partial merge that only decides; report the merge.numbers detach finding to the lead
+- [ ] T025 D6: merge.decided left out of exported project files; test an exported .mgproj; add merge.decided to MG-4159's
+  non-settings list (src/workspace/selective_merge.cpp:860)
+- [ ] T026 Locks: a rest item in a locked part is refused as in any merge (case in merge_rest_check.cpp)
+- [ ] T027 Regenerate command-catalog.md, cli-reference.md (tests/resources/generated/reference/cli/) and interface-index.json
+  if help or reply fields change; one sentence in docs/cli/README.md
+- [ ] T028 After batch Q's gate: build `midigenesis_ws mg_core_tests mg_studio_tests` (build token, SLOTS=5, -j 5), run the
+  test regex, fill plan Results, delete RESUME.md
+
+## Dependencies
+
+T002-T003 → each story's tests → its code. US1 (T006-T007) before US2's fields, US3 and US4; US5 needs T007.
+Parallel: window tasks T005, T012, T020 are sequential (one file); T014 and T022 can overlap; the cases in merge_rest.cmake
+are sequential.
+
+## Strategy
+
+MVP: US1 + US2. Then US3, US5 (small and important: the cleanup), US4. Each story is checked by its own test with its
+planted fault.
