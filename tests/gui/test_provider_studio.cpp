@@ -545,6 +545,11 @@ void TestProviderStudio::expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange(
     QVERIFY(sessions.front() != "recent");
     QCOMPARE(int(reader.load(sessions.front()).size()), 1);
     QCOMPARE(fileBytes(QDir(dir).filePath("notes.json")), notes);
+    // "Delete all transcripts" deletes the studio's session only and names the file it leaves (US3-AC3).
+    QCOMPARE(ps->deleteAllTranscripts(), 1);
+    QVERIFY(reader.sessions().isEmpty());
+    QCOMPARE(fileBytes(QDir(dir).filePath("notes.json")), notes);
+    QVERIFY2(ps->transcriptNoteText().contains("Not studio transcripts, left in place: notes.json."), qPrintable(ps->transcriptNoteText()));
 
     // Another folder: its expired transcript goes when the studio is pointed at it.
     const QString other = d.filePath("other");

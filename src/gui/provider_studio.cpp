@@ -905,7 +905,16 @@ void ProviderStudio::setTranscriptDirectory(const QString& dir) {
 int ProviderStudio::deleteAllTranscripts() {
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
     const int n = store.deleteAll();
-    transcriptNote_->setText(tr("%1 transcript file(s) deleted.").arg(n));
+    // MG-4173: name what stays: studio transcripts that could not be deleted, and files that are not studio transcripts.
+    QString note = tr("%1 transcript file(s) deleted.").arg(n);
+    QStringList stuck;
+    for (const auto& id : store.sessions()) stuck << id + ".json";
+    const auto rest = store.planExpiry(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    stuck << rest.failed;  // files that could not even be read
+    if (!stuck.isEmpty()) note += " " + tr("Could not be deleted: %1.").arg(stuck.join(", "));
+    if (!rest.foreign.isEmpty()) note += " " + tr("Not studio transcripts, left in place: %1.").arg(rest.foreign.join(", "));
+    expiryNote_ = note;
+    refresh();
     return n;
 }
 
