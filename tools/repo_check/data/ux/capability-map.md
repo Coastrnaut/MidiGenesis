@@ -71,6 +71,13 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `actionSongTuning` | action | Edit > Tuning... | Global | Both | Edit menu > Tuning (Alt+E, G) | 1 | MG-3549: how low the bass and the guitars of the song may play; set from the lowest notes when a song text or MIDI file is opened; one undo step, no note changes |
 | `actionMarkHook` | action | Edit > Mark selection as hook | Edit | Both | Edit menu > Mark selection as hook (Alt+E, K) | 2 | MG-3831: the selected bars of the selected track become the hook of the song; one undo step, no note changes |
 | `actionRemoveHookMark` | action | Edit > Remove hook mark | Edit | Both | Edit menu > Remove hook mark (Alt+E, E) | 2 | MG-3831: names the marked bars and forgets them; one undo step, no note changes |
+| `actionFitLyric` | action | Edit > Fit words to melody | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) | 2 | MG-4123: fits marked words to the notes of one part and keeps them with the song; no note changes |
+| `lyricFitPart` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Part | 2 | MG-4123 the part whose notes take the words |
+| `lyricFitWords` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Words | 2 | MG-4123 the marked words: syllables split by -, a stressed one led by ' |
+| `lyricFitButton` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Fit | 2 | MG-4123 fits the words; changes nothing yet |
+| `lyricFitReport` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) (report) | 2 | MG-4123 the stress share and the syllables left out |
+| `lyricFitSave` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Save | 2 | MG-4123 keeps the fitted words as one undo step, no note changes |
+| `lyricFitClose` | control | Fit words to melody dialog | Edit | Both | Edit menu > Fit words to melody (Alt+E, W) > Close | 2 | MG-4123 closes without keeping anything |
 | `actionPadBassGuard` | action | Generate > Pad and bass guard | Compose | Both | Generate menu > Pad and bass guard (Alt+G, P) | 2 | MG-1544: off at first; repairs stuck pad and bass lines in new music and names each repair |
 | `actionImportArchive` | action | File > Import Portable Archive as New Workspace... | Global | Both | File menu > Import Portable Archive as New Workspace | 2 | MG-354: every entry, name, size, type and hash checked before anything is written; imports into a new folder only, the open song is unchanged |
 | `actionBackupStatus` | action | File > Backup Status... | Global | Both | File menu > Backup Status; backup status label tooltip | 1 | MG-348: last success, sticky failure, next scheduled backup, space |
@@ -1002,6 +1009,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `sessionFindings` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
 | `sessionGenre` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionLog` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
+| `sessionStartOfferedPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 | MG-4045 starts a session over the plan of the open song after a lock refused the brief |
 | `sessionMaxSteps` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionPlan` | control | Composer session dock | Compose | Both | Compose workspace > Session panel | 2 |  |
 | `sessionProposals` | control | Composer session dock | Compose | Both | Compose workspace > Session panel > Review | 2 | Approval required for every change in guided mode |
@@ -1030,6 +1038,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `studioCredentials` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioCurrency` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioDeleteTranscripts` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
+| `studioDeleteKeptTranscripts` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4173 deletes the older transcripts kept because you said no; shown only when there are some |
+| `studioTranscriptExpiryTimer` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | MG-4173 not a visible control: the hourly expiry of old transcripts (local files only) |
 | `studioInputPrice` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
 | `studioKeyFilePath` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 | Primary location for this setting |
 | `studioLastCheck` | control | Provider studio dock | Global | Both | Header provider status > Provider studio; View menu > Provider studio | 3 |  |
@@ -1717,6 +1727,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `proofEResult` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 chart check and the brief comparison beside Apply |
 | `proofEApply` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 the person's Apply of the kept song to the main line |
 | `proofECancel` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 discards the result; the main line is unchanged |
+| `proofEReplyFolder` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-4046 opens the folder of the saved reply; shown only when a reply is saved |
 | `briefEditor` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 the brief: Band, Feel, Form and Sound, marks as text |
 | `briefProfile` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 Band: the genre profile |
 | `briefLanes` | control | Studio 2.0 AI composer dock, tab AI verbs | Compose | Both | View menu > Panels > Composer session, then the AI verbs tab | 2 | MG-3603 Band: lanes with roles and ranges |
