@@ -73,7 +73,8 @@ the three cells keep their attempt numbers, and the run ends `incomplete` naming
 **Acceptance Scenarios**:
 
 1. **Given** the reopened folder, **When** `factory run` starts again, **Then** no send happens for uncertain,
-   incomplete or completed cells, and the result names `factory rerun --cell N` for the open ones.
+   incomplete or completed cells; the run result keeps its message with the count of open cells, and the status of
+   each open cell names `factory rerun --cell N`.
 
 ### Edge Cases
 

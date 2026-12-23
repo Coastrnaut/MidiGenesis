@@ -17,13 +17,13 @@ folder); each makes `core.factory_run` fail. No golden changes.
 
 - [ ] T002 [US1] In `cellStates` (src/ai/factory/factory_run.cpp), after the sending, live and recovery rules: for state `replied` or `held` with a record `reply_sha256`, read `attempt-N/reply.txt`; absent → state `incomplete`, code `factory.reply_missing`, class `incomplete`, next action "the reply file is missing; factory rerun --cell N makes a new attempt"; unreadable or sha256 differs → `factory.reply_differs`, "the reply file was changed; factory rerun --cell N makes a new attempt". No write of any kind.
 - [ ] T003 [US1] End of run: count `incomplete` as open; message "N cells are pending, uncertain, failed or incomplete; rerun them only with `factory rerun`" (state `incomplete`, code `factory.uncertain`, exit 3) in src/ai/factory/factory_run.cpp; `needsPerson` in src/ai/factory/factory_watch.cpp adds `incomplete`; the state comment in include/midigenesis/ai/factory.h names it.
-- [ ] T004 [US1] Cases in tests/core_standalone/factory_run_check.cpp: `reply_missing` (scripted run, cell 1 replied, delete its reply.txt: incomplete with the code and advice, run status not done; planted fault "completed"), `reply_differs` (one byte changed), `reply_present` (stays replied, status bytes equal to the reading before the change); folder file list and mtimes unchanged by the reads.
+- [ ] T004 [US1] Cases in tests/core_standalone/factory_run_check.cpp: `reply_missing` (scripted run, cell 1 replied, delete its reply.txt: incomplete with the code and advice, run status not done; planted fault "completed"), `reply_differs` (one byte changed), `held_missing` (a held record whose reply is deleted is incomplete too), `reply_present` (stays replied, status bytes equal to the reading before the change); folder file list and mtimes unchanged by the reads.
 
 ## Phase 3: User Story 2 - reopening sends nothing (P1)
 
 **Independent test**: SC-002.
 
-- [ ] T005 [US2] Case `reopen_no_send` in factory_run_check.cpp: three cells (one attempt left sending, one replied then its reply deleted, one replied); run the runner again on the folder with the scripted mock; assert 0 sends, attempt numbers unchanged, run `incomplete`, exit 3, the result naming `factory rerun --cell` for cells 1 and 2; planted fault "resend".
+- [ ] T005 [US2] Case `reopen_no_send` in factory_run_check.cpp: three cells (one attempt left sending, one replied then its reply deleted, one replied); run the runner again on the folder with the scripted mock; assert 0 sends, attempt numbers unchanged, run `incomplete`, exit 3, the run message counting 2 open cells, and the status of cells 1 and 2 naming `factory rerun --cell 1` and `--cell 2`; planted fault "resend".
 
 ## Phase 4: Polish
 
