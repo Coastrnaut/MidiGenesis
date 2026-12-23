@@ -52,3 +52,15 @@ c75193a04a60cdef9edd11e8 *songs.py
 325d75fbea640cdfb72a7357 *ranges.json
 ab7ec41221ca387d1089db37 *songs.json
 ```
+
+### Amendment 1, The system cannot accept the date entered.
+Enter the new date: (mm-dd-yy) EST, before any result was read
+
+- **Order changed at the coordinator's wish:** whole lines and whole bars first, then the checks for them, then the real songs, then the table by characters. The coordinator's own quick test
+  (`chk-seam2/damage.py`: 280 cuts, 248 held, 21 right, 11 with a wrong MIDI) is known to me now and is counted again.
+- **New damage (`lines.py`), same songs:** 1, 2, 3, 4 or 5 whole lines lost or repeated from a random line (4 places per song and number), and one whole bar with its "|" lost or repeated inside an
+  M line and inside a grid or drum line (3 places each per song). The line break at the cut is lost too; with the break kept the text is the same as the reading with a break. Every cut counts once here; several cuts of
+  a song are not independent, so intervals draw songs anew.
+- **New checks:** X the part is not 1, 2, 4, 8, 12, 16, 24 or 32 bars long; Y drum rows of one part differ in length; Z a BAR line with nothing under it. A part that is used and not defined needs no check: the program refuses it. A skipped bar number is B2.
+- **Songs that do not export even when whole** cannot be cut. They are skipped and the next in the order is taken until 64 are done. The first is g2001-002: it uses a part it never wrote, and it came in one piece.
+- Repairs: a path in `run.py`; made-up tests are now 68, 0 wrong. New hashes: checks.py 1a774f869b06d008; lines.py f83000ff14bb32ca; run.py 23bbf36ef4b16ad2; analyse.py 73c18083f43a6654; toytest.py 73544800e98f7bcf
