@@ -11,6 +11,7 @@
 //        not kept, the default), both commands print the same bytes.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QPushButton>
 #include <QTemporaryDir>
 #include <QTreeWidget>
@@ -18,6 +19,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <filesystem>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -31,6 +33,7 @@
 #include "document.h"
 #include "studio_core.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/durable_role_loops.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -361,17 +364,17 @@ private slots:
         QVERIFY(exactly >= 1);
     }
 
-    // "Resume interrupted run": the resumed run shows other notes under the same proposal id, role and summary as the
-    // draft kept from before the interruption (planted: the kept record points at a stored draft one note apart). Approve
-    // commits the music shown, never the old notes, and the version names no draft.
+    // "Resume interrupted run": the draft kept from before the resume holds other notes than the resumed run shows, under
+    // the same proposal id, role and summary. An interrupted run is copied while closed: copy A is resumed to learn the
+    // row and its draft; in copy B that draft, one note moved, is kept in the session record (planted), then B is resumed.
+    // Approve in the window commits the music shown, never the old notes, and the version names no draft.
     void resumedOtherNotesNamesNoDraft() {
-        QTemporaryDir dir;
-        QVERIFY(dir.isValid());
+        QTemporaryDir dirA, dirB;
+        QVERIFY(dirA.isValid() && dirB.isValid());
         std::pair<ws::SessionId, ws::TaskId> dt;
-        QString keptId;
         {
             StudioDocument doc;
-            QVERIFY(doc.attachWorkspace(dir.path()).ok());
+            QVERIFY(doc.attachWorkspace(dirA.path()).ok());
             auto made = durableTask(*doc.workspaceService());
             QVERIFY(made.has_value());
             dt = *made;
@@ -379,7 +382,7 @@ private slots:
             const ws::TaskId task = dt.second;
             svc.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
             svc.setDurableLoopSession(dt.first);
-            auto first = std::make_shared<ResumeResponder>(3);  // the first role finishes; the next one is stopped in flight
+            auto first = std::make_shared<ResumeResponder>(2);  // stopped while a turn is in flight
             ComposerSessionService::StartParams p;
             p.useProvider = true;
             p.useTools = true;
@@ -391,20 +394,42 @@ private slots:
             first->release = true;
             waitIdle(svc);
             QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
-            for (const auto& r : svc.proposalRows())
-                if (r.approvable && storedDraft(doc, r.id)) keptId = r.id;
-            QVERIFY2(!keptId.isEmpty(), "the interrupted run kept no draft");
         }  // the studio closes
-
-        StudioDocument doc2;
-        QVERIFY(doc2.attachWorkspace(dir.path()).ok());
-        auto& ws2 = *doc2.workspaceService();
-        // The kept draft, one note moved: the notes the resumed run will not show.
-        const auto kept = storedDraft(doc2, keptId);
-        QVERIFY(kept.has_value());
-        auto old = ws2.snapshotAt(kept->candidateRevision->str());
-        QVERIFY(old.ok());
-        ws::RevisionEnvelope otherNotes = old.value().envelope;
+        std::error_code ec;
+        std::filesystem::copy(pathFromUtf8(dirA.path().toStdString()), pathFromUtf8(dirB.path().toStdString()),
+                              std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing, ec);
+        QVERIFY2(!ec, ec.message().c_str());
+        auto resume = [&](StudioDocument& doc, ComposerSessionService& svc) {
+            const ws::TaskId task = dt.second;
+            svc.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
+            svc.restoreFromWorkspace();
+            if (!svc.resumeInfo().available) return false;
+            if (!svc.resumeRun(std::make_shared<ResumeResponder>(-1))) return false;
+            QElapsedTimer t;
+            t.start();
+            while (svc.isRunning() && t.elapsed() < 120000) QTest::qWait(20);
+            QCoreApplication::processEvents();
+            (void)doc;
+            return !svc.isRunning();
+        };
+        // Copy A: the row the resumed run shows and the draft it stores for it.
+        ws::SessionProposalRecord shown;
+        ws::RevisionEnvelope otherNotes;
+        {
+            StudioDocument docA;
+            QVERIFY(docA.attachWorkspace(dirA.path()).ok());
+            ComposerSessionService svcA(&docA);
+            QVERIFY2(resume(docA, svcA), qPrintable(svcA.statusText()));
+            auto rec = ws::parseSessionRecord(docA.draft(QString::fromUtf8(ws::kSessionDraftKey))->toStdString());
+            QVERIFY(rec.ok());
+            for (const auto& r : svcA.proposalRows())
+                for (const auto& pr : rec.value().proposals)
+                    if (shown.id.empty() && r.approvable && pr.candidateRevision && QString::fromStdString(pr.id) == r.id) shown = pr;
+            QVERIFY2(!shown.id.empty(), "the resumed run stored no draft");
+            auto old = docA.workspaceService()->snapshotAt(shown.candidateRevision->str());
+            QVERIFY(old.ok());
+            otherNotes = old.value().envelope;
+        }
         Note* moved = nullptr;
         for (auto& t : otherNotes.score.tracks)
             if (!moved && !t.notes.empty()) moved = &t.notes.front();
@@ -412,42 +437,45 @@ private slots:
         moved->pitch = static_cast<std::uint8_t>(moved->pitch < 100 ? moved->pitch + 7 : moved->pitch - 7);
         const StableId movedId = moved->id;
         const int movedPitch = moved->pitch;
-        auto planted = ws::saveCandidate(ws2, ws2.snapshot("main").value(), "session/" + keptId.toStdString() + "-old", otherNotes, "bass", "planted old draft");
+
+        // Copy B: the kept record holds that draft with one note moved, under the same id, role and summary.
+        StudioDocument doc2;
+        QVERIFY(doc2.attachWorkspace(dirB.path()).ok());
+        auto& ws2 = *doc2.workspaceService();
+        auto planted = ws::saveCandidate(ws2, ws2.snapshot("main").value(), "session/" + shown.id + "-old", otherNotes, "bass", "planted old draft");
         QVERIFY2(planted.ok(), planted.ok() ? "" : planted.error().message.c_str());
         auto rec = ws::parseSessionRecord(doc2.draft(QString::fromUtf8(ws::kSessionDraftKey))->toStdString());
         QVERIFY(rec.ok());
-        for (auto& pr : rec.value().proposals)
-            if (QString::fromStdString(pr.id) == keptId) {
-                pr.candidateRevision = planted->revision;
-                pr.candidateHash = planted->hash;
-                pr.candidateBranch = planted->branch;
-            }
+        ws::SessionProposalRecord kept = shown;
+        kept.baseToken = ws2.snapshot("main").value().token.str();
+        kept.candidateRevision = planted->revision;
+        kept.candidateHash = planted->hash;
+        kept.candidateBranch = planted->branch;
+        rec.value().proposals.push_back(kept);
         QVERIFY(doc2.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump()), true).ok());
-
         ComposerSessionService svc2(&doc2);
-        const ws::TaskId task = dt.second;
-        svc2.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
-        svc2.restoreFromWorkspace();
-        QVERIFY2(svc2.resumeInfo().available, qPrintable(svc2.resumeInfo().reason));
-        auto second = std::make_shared<ResumeResponder>(-1);
-        QVERIFY2(svc2.resumeRun(second), qPrintable(svc2.statusText()));
-        waitIdle(svc2);
+        QVERIFY2(resume(doc2, svc2), qPrintable(svc2.statusText()));
         ComposerSessionPanel view(&svc2);
         int row = -1;
         const auto rows = svc2.proposalRows();
         for (int i = 0; i < static_cast<int>(rows.size()); ++i)
-            if (rows[static_cast<std::size_t>(i)].id == keptId && rows[static_cast<std::size_t>(i)].approvable) row = i;
-        QVERIFY2(row >= 0, qPrintable("the resumed run does not show " + keptId));
-        const auto still = storedDraft(doc2, keptId);
+            if (rows[static_cast<std::size_t>(i)].id.toStdString() == shown.id && rows[static_cast<std::size_t>(i)].approvable) row = i;
+        QVERIFY2(row >= 0, ("the resumed run does not show " + shown.id).c_str());
+        const auto still = storedDraft(doc2, QString::fromStdString(shown.id));
         QVERIFY2(still && still->candidateRevision->str() == planted->revision.str(), "the resumed run did not reuse the kept draft");
         QVERIFY2(view.approveRow(row), qPrintable(view.statusText()));
         auto head = ws2.snapshot("main").value();
         const auto m = ws2.revisionMetadata(head.revision.id.str()).value();
         QCOMPARE(m.operation, std::string("approval"));
         QVERIFY2(!m.draftSource.has_value(), "the version names the old draft");
+        bool found = false;
         for (const auto& t : head.envelope.score.tracks)
             for (const auto& n : t.notes)
-                if (n.id == movedId) QVERIFY2(n.pitch != movedPitch, "the old draft's notes were committed, not the music shown");
+                if (n.id == movedId) {
+                    found = true;
+                    QVERIFY2(n.pitch != movedPitch, "the old draft's notes were committed, not the music shown");
+                }
+        QVERIFY2(found, "the moved note is not in the approved song");
     }
 
     void commandsShowDraft() {
