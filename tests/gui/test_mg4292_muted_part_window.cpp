@@ -7,10 +7,12 @@
 //   planned     File > Export MIDI file: the same line; a 32-lane song split over files names its muted lane once;
 //   unmuted     the same song with nothing muted: no message names a muted part;
 //   bytes       every written .mid equals the one of the same song unmuted (the mute flag is not written into MIDI);
-//   candidate   the candidate panel's result text names the muted part of the exported candidate.
+//   candidate   the candidate panel's result text names the muted part of the exported candidate;
+//   guided      File > Guided export names it in its status text, as left out when "Leave out muted tracks" is ticked.
 // Planted fault "silent": C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-window-silent.patch makes each check fail.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QCheckBox>
 #include <QDir>
 #include <QFile>
 #include <QLineEdit>
@@ -20,6 +22,7 @@
 #include <QtTest>
 
 #include "candidate_decisions_panel.h"
+#include "export_assistant_dialog.h"
 #include "mainwindow.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/export/package.h"
@@ -152,6 +155,30 @@ private slots:
         QCOMPARE(message(w).count(kAny), 1);
         QVERIFY2(message(w).endsWith(QStringLiteral("; track 3 'Lane 3' is muted in the song but is in the MIDI files with its 1 note, so it plays there")),
                  qPrintable(message(w)));
+    }
+
+    void guided() {
+        QTemporaryDir d, out, out2, out3;
+        MainWindow w(opts(d));
+        w.document()->setComposition(twoParts(true), "seed");
+        auto* dlg = w.exportAssistant();
+        dlg->setFolder(out.path());
+        dlg->prepare();
+        auto* box = dlg->findChild<QCheckBox*>("exportExcludeMuted");
+        QVERIFY(box && !box->isChecked());
+        QVERIFY(dlg->run().ok());
+        QVERIFY2(dlg->planText().contains(kIn), qPrintable(dlg->planText()));
+        QCOMPARE(dlg->planText().count(kAny), 1);
+        box->setChecked(true);
+        dlg->setFolder(out2.path());
+        QVERIFY(dlg->run().ok());
+        QVERIFY2(dlg->planText().contains(kOut), qPrintable(dlg->planText()));
+        box->setChecked(false);
+        w.document()->setComposition(twoParts(false), "seed");
+        dlg->setFolder(out3.path());
+        dlg->prepare();
+        QVERIFY(dlg->run().ok());
+        QVERIFY2(!dlg->planText().contains(kAny), qPrintable(dlg->planText()));
     }
 
     void candidate() {
