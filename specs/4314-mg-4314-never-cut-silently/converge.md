@@ -72,7 +72,7 @@ Why a route cannot go around it:
 
 1. The table test sets the entry and the limit as the routes do; it does not press each button. The buttons are pressed for AI
    verbs, Compose with AI and the three actions of R8.
-2. R14 refuses with its own code (`kBatchPrivacyRefusedCode`) and the words of this feature's message. Today it sends only
+2. R14 refuses with its own code, as FR-002 says (`kBatchPrivacyRefusedCode`) and the words of this feature's message. Today it sends only
    fixed short texts.
 3. Consent wording, usage guard and network rules (FR-015) are compared by file, not by a test of this feature.
 
