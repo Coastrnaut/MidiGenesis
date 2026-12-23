@@ -20,6 +20,7 @@
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
+#include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/qt/providersettings.h"
 #include "panels.h"
 
@@ -417,8 +418,9 @@ private slots:
         }
     }
 
-    // Ledger AC-2, the retry: a rate limit (429) is waited out and sent again by the chain; Offline stored during the wait refuses the
-    // second try before any connection. Unchanged settings: the second try is sent.
+    // Ledger AC-2, the retry: a chain that may retry waits a rate limit (429) out and sends again; Offline stored during the wait
+    // refuses the second try before any connection. Unchanged settings: the second try is sent. The studio's own chains never retry
+    // by themselves (MG-585), so the chain is built here by the factory they share, with the same source of the current settings.
     void retryRefusedAfterOffline() {
         for (const bool offline : {false, true}) {
             QTemporaryDir d;
@@ -427,22 +429,27 @@ private slots:
             lm.body = chatReply("mock reply");
             const QString file = d.filePath("settings.ini");
             storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
-            MainWindow w(opts(d));
-            StudioAiConnection* conn = findStudioAiConnection(&w);
-            QVERIFY(conn);
-            const auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude);
-            QVERIFY2(r.provider, qPrintable(r.unavailable));
+            qt::ProviderChainOptions o;
+            {
+                QSettings s(file, QSettings::IniFormat);
+                o.local = qt::localConfigFrom(qt::loadProviderSettings(s), qt::loadNetworkSettings(s), [] { return true; });
+            }
+            o.liveNetwork = qt::perUserNetworkSettingsSource(file);
+            o.budget = ai::BudgetLimits{};
+            o.budget->maxRateLimitRetries = 1;
+            auto chain = qt::ProviderFactory().build(std::move(o));
+            QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
             ai::StructuredResponse out;
             std::atomic<bool> done{false};
             std::thread sending([&] {  // the wait blocks its thread; the MOCK server answers on this one
-                out = r.provider->send(request());
+                out = chain.value()->send(request());
                 done = true;
             });
             const bool first = QTest::qWaitFor([&] { return lm.requests.size() == 1; }, 10000);
             QTest::qWait(500);  // the 429 has arrived; the two seconds of waiting have begun
             if (offline) storeMode(file, qt::NetworkMode::Offline);
             (void)QTest::qWaitFor([&] { return done.load(); }, 20000);
-            if (!done) r.provider->cancel();
+            if (!done) chain.value()->cancel();
             sending.join();
             QVERIFY(first);
             if (offline) {

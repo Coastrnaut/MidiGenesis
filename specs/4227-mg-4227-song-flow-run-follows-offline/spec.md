@@ -36,6 +36,8 @@ that Offline stopped the run, with the results that arrived kept.
 - Q: What does a call report that Offline stopped after it had left? → A: That it may be charged. A factory song is "uncertain" and
   Rerun asks first; a request over HTTP is net.uncertain_delivery and names net.offline; a Claude Code call is net.offline with the
   words "may be charged". Only a call that never left says that nothing was sent (FR-008).
+- Q: And a request without a body, such as a model list or the key check? → A: It costs nothing, so it stays net.offline; but once it was
+  given to the connection the message says that it may already have been sent (FR-008).
 - Q: Does a running single Claude Code send, or a running usage reading, also stop when another window stores Offline or the
   settings become unreadable? → A: Yes, in the same way and with the same rule for a complete answer (FR-008, FR-010).
 - Q: What does a batch do when a send is refused because of Offline? → A: It pauses there. The songs not yet sent are not marked
@@ -180,6 +182,8 @@ unreadable; program starts and connections are counted.
   left:
   - it had not left (no connection made or no body sent, or no program started): net.offline, and that nothing was sent;
   - an HTTP request whose body had left: net.uncertain_delivery, naming net.offline, and that it may be charged;
+  - an HTTP request without a body (a model list, the key check) that was given to the connection: net.offline, and that it may already
+    have been sent;
   - a Claude Code program that had started: net.offline, and that it may be charged. A factory song is then "uncertain", as after its
     time limit, and Rerun asks first. A usage reading is written to the usage log as a possible send.
 
