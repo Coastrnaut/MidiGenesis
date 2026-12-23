@@ -1022,6 +1022,62 @@ ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, c
     }
     return out;
 }
+
+// MG-4263 (D4): an earlier merge limited to tracks or bars that an older program recorded with the draft as a merge parent.
+// M is the newest full-parent merge on the target's line whose merge parent N is a version of the incoming line and that
+// is not a partial-merge record; P1 its first parent, base0 the common version of P1 and N. Compared item by item:
+// what N changed that M kept as P1 had it, where P1 had the common value, is the rest (taken now, named first); where P1
+// had its own value too, the person decided (kept, not asked again); a merged value of neither side is unclear (asked).
+struct OlderPartial {
+    std::string merge;                       // M
+    std::optional<Snapshot> base0;           // empty: a version could not be read (the item "version:<M>" is unclear)
+    std::set<std::string> rest, decided, unclear;
+    std::map<std::string, MergeConflict> decidedAs;  // the decision's conflict (P1's and N's values)
+};
+std::string itemKey(const MergeConflict& c) { return std::string(mergeItemKindName(c.kind)) + ":" + c.identity; }
+std::optional<OlderPartial> olderPartial(WorkspaceService& service, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
+    const auto records = graph.records();
+    for (auto it = records.rbegin(); it != records.rend(); ++it) {
+        const RevisionRecord& m = *it;
+        if (m.parents.size() != 2 || !graph.isAncestor(m.id, current) || !graph.isAncestor(m.parents[1], incoming)) continue;
+        if (m.scope.rfind(kPartialMergeScope, 0) == 0) continue;
+        const auto base0Id = graph.nearestCommonAncestor(m.parents[0], m.parents[1]);
+        if (!base0Id) return std::nullopt;
+        auto base0 = service.snapshotAt(base0Id->str());
+        auto p1 = service.snapshotAt(m.parents[0].str());
+        auto n = service.snapshotAt(m.parents[1].str());
+        auto merged = service.snapshotAt(m.id.str());
+        OlderPartial out{m.id.str(), {}, {}, {}, {}, {}};
+        if (!base0.ok() || !p1.ok() || !n.ok() || !merged.ok()) {
+            out.unclear.insert("version:" + m.id.str());  // unreadable: asked through the report, base unchanged
+            return out;
+        }
+        MergeScope whole;
+        whole.chords = whole.sections = true;
+        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole);      // base0 -> P1 and N
+        auto sm = mergeEnvelopes(&p1->envelope, merged->envelope, n->envelope, whole);     // P1 -> M and N
+        if (!s0.ok() || !sm.ok()) {
+            out.unclear.insert("version:" + m.id.str());
+            return out;
+        }
+        const std::set<std::string> s0Applied(s0->applied.begin(), s0->applied.end());
+        std::map<std::string, MergeConflict> s0Conflicts;
+        for (const auto& c : s0->conflicts)
+            if (c.kind != MergeItemKind::Plan) s0Conflicts.emplace(itemKey(c), c);
+        for (const std::string& k : sm->applied) {  // M kept P1's value where N changed it
+            if (s0Applied.count(k)) out.rest.insert(k);
+            else if (auto c = s0Conflicts.find(k); c != s0Conflicts.end()) {
+                out.decided.insert(k);
+                out.decidedAs.emplace(k, c->second);
+            }
+        }
+        for (const auto& c : sm->conflicts)  // M holds a value of neither side
+            if (c.kind != MergeItemKind::Plan) out.unclear.insert(itemKey(c));
+        out.base0 = std::move(base0).take();
+        return out;  // O(versions) per stage; bounded by the history length
+    }
+    return std::nullopt;
+}
 }  // namespace
 
 Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view target, std::string_view incoming, const MergeScope& scope) {
@@ -1043,10 +1099,15 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     if (!graph.ok()) return graph.error();
     const RevisionId& c = cur->revision.id;
     const RevisionId& i = inc->revision.id;
-    if (graph->isAncestor(i, c)) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb->name + "'"};
+    // MG-4263 (D4): an older program's record of a limited merge does not hide the rest of the draft.
+    std::optional<OlderPartial> older;
+    if (auto o = olderPartial(service, graph.value(), c, i); o && (!o->rest.empty() || !o->unclear.empty())) older = std::move(o);
+    if (graph->isAncestor(i, c) && !older) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb->name + "'"};
     const auto nca = graph->nearestCommonAncestor(c, i);
     std::optional<Snapshot> base;
-    if (nca) {
+    if (older && older->base0) {
+        base = older->base0;
+    } else if (nca) {
         auto b = service.snapshotAt(nca->str());
         if (b.ok()) base = std::move(b).take();
     }
@@ -1060,6 +1121,20 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope, known);
     if (!merged.ok()) return merged.error();
     StagedMerge out = std::move(merged).take();
+    if (older) {
+        // Decided items stay decided while both sides still hold the values of that decision; anything else is asked.
+        std::erase_if(out.conflicts, [&](const MergeConflict& cf) {
+            auto d = older->decidedAs.find(itemKey(cf));
+            return d != older->decidedAs.end() && cf.current == d->second.current && cf.incoming == d->second.incoming;
+        });
+        for (const std::string& k : older->rest)
+            out.earlierPartial.push_back({k, "left_out_by_earlier_merge", older->merge});
+        for (const std::string& k : older->unclear) {
+            out.unclear.push_back({k, k.rfind("version:", 0) == 0 ? "unreadable" : "neither_side", older->merge});
+            const bool asked = std::any_of(out.conflicts.begin(), out.conflicts.end(), [&](const MergeConflict& cf) { return itemKey(cf) == k; });
+            if (!asked) out.leftOut.push_back({k, "unclear"});  // named; the person decides (never guessed)
+        }
+    }
     // MG-4263: a merge limited to tracks or bars is compared with a whole-song merge of the same versions. What that one
     // takes or asks and this one does not is the rest: it is named, and the merge is recorded with one parent so the rest
     // stays mergeable. A whole-song merge that cannot be prepared counts as a rest (the draft is never lost by guessing).
