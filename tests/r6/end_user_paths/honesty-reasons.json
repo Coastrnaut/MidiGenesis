@@ -3,6 +3,20 @@
   "note": "MG-835 (R6-259, RP-178 L7-04). CTest ignores the exit code of a test with PASS_REGULAR_EXPRESSION. Each such test of the configured suite is covered by exactly one entry here (by test-name pattern, tried first, or by program key: the script after -P for cmake, the first non-option argument for python, otherwise the executable). A new pass-pattern test of a new program needs a reviewed entry; an entry that covers no test is removed. Checked by governance.r6_test_honesty.",
   "reasons": [
     {
+      "id": "mgl-import-abc-end-mg4063",
+      "programs": [
+        "mgl_import_abc_end.cmake"
+      ],
+      "reason": "MG-4063 end of an ABC tune through midigenesis mgl import. A wrong exit code, a missing left-out note, a plan that differs from the plain tune's, a second tune that is not refused or writes a file, or a planted fault the verdict accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
+      "id": "mgl-import-abc-clef-mg4064",
+      "programs": [
+        "mgl_import_abc_clef.cmake"
+      ],
+      "reason": "MG-4064 octave clefs, header places and the size check through midigenesis mgl import. A wrong exit code, a refusal without its line or place, a plan written by a refusal, a plain clef that changes the plan, a 1 MiB file refused by its size, or a planted fault the verdict accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
+    },
+    {
       "id": "analyze-drums-mg2373",
       "programs": [
         "analyze_drums.cmake"

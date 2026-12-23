@@ -1027,6 +1027,7 @@ int cmdImport(Ctx& c, const Args& a) {
 
     // Read and validate every source before the target is touched.
     std::optional<LegacyRead> primary, journal;
+    std::optional<std::string> journalWarning;  // MG-4054: a journal with no complete snapshot beside a primary source
     if (!a.positional.empty()) {
         auto r = readLegacy(a.positional[0], *format, seed, gen::EngineMode::Default, gen::EngineFamily::Declared, open,
                             !a.has("no-guard-pad-bass"));  // MG-1544: the notes of a plan are made here
@@ -1035,8 +1036,13 @@ int cmdImport(Ctx& c, const Args& a) {
     }
     if (a.has("journal")) {
         auto r = readLegacy(a.get("journal"), LegacyFormat::Journal, seed);
-        if (!r.ok()) return refuse(c, r.error());
-        journal = std::move(r).take();
+        // MG-4054 (MG-333 US4/3): beside a project, a journal that holds no complete snapshot is named and the project is
+        // imported alone. A journal alone, or one that cannot be read (ws.import.read), is still refused.
+        if (!r.ok() && primary && r.error().code == "ws.import.journal")
+            journalWarning = pathToUtf8(pathFromUtf8(a.get("journal")).filename()) +
+                             ": the journal holds no complete snapshot; only the project was imported";
+        else if (!r.ok()) return refuse(c, r.error());
+        else journal = std::move(r).take();
     }
     const LegacyRead& mainSrc = primary ? *primary : *journal;
 
@@ -1075,6 +1081,7 @@ int cmdImport(Ctx& c, const Args& a) {
         dropped.insert(dropped.end(), journal->dropped.begin(), journal->dropped.end());
         warnings.insert(warnings.end(), journal->warnings.begin(), journal->warnings.end());
     }
+    if (journalWarning) warnings.push_back(*journalWarning);
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;

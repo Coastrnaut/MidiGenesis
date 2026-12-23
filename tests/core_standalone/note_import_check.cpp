@@ -301,10 +301,124 @@ int checkRefusals() {
     }
     return 0;
 }
+// MG-4063: the first empty line after K: ends the tune (ABC 2.1 section 2.2). Text after it is left out and named, never
+// read as notes; a second X: is refused. kEnd is the tune of the spec's User Story 1 (five notes on line 6).
+const char* const kEnd = "X:1\nT:T\nM:4/4\nL:1/4\nK:C\nC D E F | G4 |]\n";
+
+std::size_t noteCount(const mgl::ImportResult& r) { return r.ok() && !r.song->tracks.empty() ? r.song->tracks[0].notes.size() : 0; }
+std::string planOf(const mgl::ImportResult& r) { return r.ok() ? mgl::formatText(*r.plan).text.value_or(std::string()) : std::string(); }
+// The verdict both the real result and the planted fault go through: five notes and the one named left-out note.
+bool endsTune(std::size_t notes, bool named) { return notes == 5 && named; }
+
+int checkTextAfterTune() {
+    const std::string named = "1 line(s) of text after the tune left out, first in line 8";
+    const auto plain = mgl::importSong(kEnd, ImportFormat::Abc);
+    CHECK(noteCount(plain) == 5);
+    // (a) the tune, an empty line, a line of text.
+    const auto text = mgl::importSong(std::string(kEnd) + "\nLearned at the old band\n", ImportFormat::Abc);
+    if (!text.ok()) print(text);
+    CHECK(endsTune(noteCount(text), reports(text, "mgl.import.left_out", named)));
+    CHECK(planOf(text) == planOf(plain));
+    // (b) the same with Windows line ends: the empty line holds a carriage return.
+    std::string crlf;
+    for (char c : std::string(kEnd) + "\nLearned at the old band\n") crlf += c == '\n' ? std::string("\r\n") : std::string(1, c);
+    const auto windows = mgl::importSong(crlf, ImportFormat::Abc);
+    if (!windows.ok()) print(windows);
+    CHECK(endsTune(noteCount(windows), reports(windows, "mgl.import.left_out", named)));
+    // (c) a comment line inside the tune is not empty and does not end it.
+    const auto remark = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\nC D E F |\n% a remark\nG4 |]\n", ImportFormat::Abc);
+    CHECK(noteCount(remark) == 5);
+    CHECK(!reports(remark, "mgl.import.left_out", "after the tune"));
+    // (d) several lines after the end: a field-like T: line counts as text, %% is a formatting line, the title stays.
+    const auto many = mgl::importSong(std::string(kEnd) + "\nsome text\n\nT:Another title\n%%MIDI program 1\nmore text\n\n", ImportFormat::Abc);
+    if (!many.ok()) print(many);
+    CHECK(noteCount(many) == 5);
+    CHECK(reports(many, "mgl.import.left_out", "3 line(s) of text after the tune left out, first in line 8"));
+    CHECK(many.song->title == "T");
+    // (d2) an empty line inside the header (before K:) is read as today.
+    const auto header = mgl::importSong("X:1\nT:T\n\nM:4/4\nL:1/4\nK:C\nC D E F | G4 |]\n", ImportFormat::Abc);
+    CHECK(noteCount(header) == 5);
+    // (e) an empty line straight after K: ends the tune before any music.
+    const auto early = mgl::importSong("X:1\nT:T\nM:4/4\nL:1/4\nK:C\n\nC D E F | G4 |]\n", ImportFormat::Abc);
+    CHECK(!early.ok() && reports(early, "mgl.import.abc", "the tune has no notes"));
+    // A second tune after the end is refused at its X: line, with or without text before it.
+    const auto second = mgl::importSong(std::string(kEnd) + "\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
+    CHECK(!second.ok() && reports(second, "mgl.import.abc", "line 8") && reports(second, "mgl.import.abc", "a second tune starts here"));
+    const auto secondText = mgl::importSong(std::string(kEnd) + "\nsome text\nX:2\nK:C\nC4 |]\n", ImportFormat::Abc);
+    CHECK(!secondText.ok() && reports(secondText, "mgl.import.abc", "line 9"));
+    // (f) planted text-as-notes: the result the old rule gave for (a), the ten notes of the text read as music
+    // (e a e d a e d b a d) beside the tune's five and no note, is refused by the same verdict.
+    CHECK(!endsTune(15, false));
+    return 0;
+}
+// MG-4064: a V: word ending in +8 or -8 is refused in both spellings, with its line; plain clefs import as before.
+bool refusesOctave(const mgl::ImportResult& r, const std::string& line) {
+    return !r.ok() && reports(r, "mgl.import.abc", "changes the octave the voice sounds in") && reports(r, "mgl.import.abc", line);
+}
+// A refusal of the plan's header checks starts with the place of its input field.
+bool namesPlace(const mgl::ImportResult& r, const std::string& code, const std::string& place) {
+    return !r.ok() && std::any_of(r.diagnostics.begin(), r.diagnostics.end(),
+                                  [&](const mgl::Diagnostic& d) { return d.code == code && d.message.rfind(place, 0) == 0; });
+}
+
+int checkOctaveClefAndHeaderPlace() {
+    const std::string head = "X:1\nT:T\nM:4/4\nL:1/4\nK:C\n";
+    const std::string music = "C D E F | G4 |]\n";
+    // (a) the five octave spellings of SC-001 and an upper-case one, the V: field on line 6.
+    for (const char* word : {"treble-8", "clef=treble-8", "bass+8", "treble+8", "bass-8", "Treble-8"}) {
+        const auto r = mgl::importSong(head + "V:1 " + word + "\n" + music, ImportFormat::Abc);
+        if (!refusesOctave(r, "line 6")) {
+            std::fprintf(stderr, "V:1 %s was not refused at line 6\n", word);
+            print(r);
+            return 1;
+        }
+        CHECK(!r.song);
+    }
+    // (b) plain clefs import with the plan of the same voice without a clef word.
+    const auto bare = mgl::importSong(head + "V:1\n" + music, ImportFormat::Abc);
+    CHECK(bare.ok());
+    for (const char* word : {"treble", "clef=bass"}) {
+        const auto r = mgl::importSong(head + "V:1 " + word + "\n" + music, ImportFormat::Abc);
+        if (!r.ok()) print(r);
+        CHECK(r.ok() && planOf(r) == planOf(bare));
+    }
+    // (c) planted bare-octave-ignored: an accepted import (what the old rule gave for V:1 treble-8) fails the verdict.
+    CHECK(!refusesOctave(bare, "line 6"));
+    // (d) ABC M:4/3 on line 3 (the reader takes it; the plan's metre check refuses it): the refusal names line 3.
+    const auto abcMeter = mgl::importSong("X:1\nT:T\nM:4/3\nL:1/4\nK:C\nC D |]\n", ImportFormat::Abc);
+    if (!namesPlace(abcMeter, "mgl.time.meter_range", "line 3,")) print(abcMeter);
+    CHECK(namesPlace(abcMeter, "mgl.time.meter_range", "line 3,"));
+    // (d2) ABC Q:1/4=2 on line 4 (2 BPM: the reader takes it; the plan's tempo check, under 4 BPM, refuses it): line 4.
+    const auto abcTempo = mgl::importSong("X:1\nT:T\nM:4/4\nQ:1/4=2\nL:1/4\nK:C\nC D E F |]\n", ImportFormat::Abc);
+    if (!namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,")) print(abcTempo);
+    CHECK(namesPlace(abcTempo, "mgl.time.tempo_range", "line 4,"));
+    // (e) a note list with "meter":[4,3]: the refusal names /meter.
+    const std::string note = R"({"tick":0,"dur":480,"pitch":67})";
+    auto list = [&](const std::string& extra) {
+        return R"({"schema":"mg.theory.notes/1","ppq":480,"meter":)" + extra + R"(,"voices":[{"name":"soprano","notes":[)" + note + "]}]}";
+    };
+    const auto listMeter = mgl::importSong(list("[4,3]"), ImportFormat::NoteList);
+    if (!namesPlace(listMeter, "mgl.time.meter_range", "/meter: ")) print(listMeter);
+    CHECK(namesPlace(listMeter, "mgl.time.meter_range", "/meter: "));
+    // (e2) a note list with "tempo": 0, refused by the plan's tempo check (mgl.time.tempo_range, under 4 BPM): /tempo.
+    const auto listTempo = mgl::importSong(list(R"([4,4],"tempo":0)"), ImportFormat::NoteList);
+    if (!namesPlace(listTempo, "mgl.time.tempo_range", "/tempo: ")) print(listTempo);
+    CHECK(namesPlace(listTempo, "mgl.time.tempo_range", "/tempo: "));
+    // (f) planted header-without-place: the old refusal, the message with no place, fails the verdict.
+    mgl::ImportResult old;
+    mgl::Diagnostic d;
+    d.code = "mgl.time.meter_range";
+    d.message = "meter denominator 3 is not a power of two <= 64";
+    old.diagnostics.push_back(d);
+    CHECK(!namesPlace(old, "mgl.time.meter_range", "line 3,"));
+    return 0;
+}
 }  // namespace
 
 MG_TEST_MAIN(note_import_check) {
-    if (checkSongs() || checkNotation() || checkPlanIsTheSong() || checkRefusals() || checkLimits()) return 1;
+    if (checkSongs() || checkNotation() || checkPlanIsTheSong() || checkRefusals() || checkLimits() || checkTextAfterTune() ||
+        checkOctaveClefAndHeaderPlace())
+        return 1;
     std::printf("note_import_check: OK\n");
     return 0;
 }
