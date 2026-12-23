@@ -135,6 +135,15 @@ list(LENGTH _notes _count)
 expect_same("${_count}" 1 "song-from-source, late keys: the number of notes")
 expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists piano, but no note of it sounds there: the source has no note of it there\n"
           "song-from-source: late keys")
+# The lead of this preset is a riser, which only plays before every fourth bar line: a section of three bars has none.
+file(WRITE "${WORK}/short.json" "{\"preset\": \"halftime_bass\", \"seed\": 3, \"sections\": [
+ {\"label\": \"one\", \"type\": \"verse\", \"bars\": 3, \"energy\": 0.6, \"roles\": [\"drums\", \"bass\", \"lead\"], \"carries_source\": true}]}")
+run("song-from-source, short" "${EXE}" song-from-source song.mgproj --plan short.json --out short.mid)
+string(REGEX MATCHALL "arrangement[.]role_missing: " _notes "${out}")
+list(LENGTH _notes _count)
+expect_same("${_count}" 1 "song-from-source, short: the number of notes")
+expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists lead, but no note of it sounds there: its engine wrote no note\n"
+          "song-from-source: an engine without a note")
 run("song-from-source, complete" "${EXE}" song-from-source song.mgproj --plan complete.json --out complete.mid)
 expect_not_in("${out}" "role_missing" "good: song-from-source")
 
@@ -165,6 +174,27 @@ expect_same("${_after}" "${_before}" "mgl fill: the plan file is the old plan")
 run("mgl fill, dry run" ${_fill} --dry-run)
 value(_v "${out}" note)
 expect_same("${_v}" "" "good: mgl fill as a dry run")
+# No bass can be written on one note outside the key, so this fill changes no note, and the plan file misses nothing.
+file(WRITE "${WORK}/silent.mgl" "MGL 1
+COMPOSITION \"Silent\"
+KEY G_MAJOR
+TEMPO 120
+METER 4/4
+SECTION A 4 BARS { TYPE VERSE }
+SECTION B 4 BARS { TYPE CHORUS }
+HARMONY main { G | Em | C | D }
+TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER C#2..C#2 }
+TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }
+")
+run("the song with a silent bass" "${EXE}" mgl compile silent.mgl --seed 1 --out silent.mid --project silent.mgproj)
+run("mgl fill, no note" "${EXE}" mgl fill silent.mgl silent.mgproj --track BASS --before B --seed 3 --strategy bass_root_fifth
+    --out-plan silent2.mgl --out-project silent2.mgproj)
+foreach(_field notesAdded notesRemoved notesModified)
+    value(_v "${out}" ${_field})
+    expect_same("${_v}" 0 "mgl fill, no note: ${_field}")
+endforeach()
+value(_v "${out}" note)
+expect_same("${_v}" "" "good: mgl fill that changes no note")
 execute_process(COMMAND "${EXE}" mgl fill OUTPUT_VARIABLE out ERROR_VARIABLE err)
 expect_in("${out}${err}" "the fill goes into the project only; the plan file stays the plan without it" "mgl fill: help")
 

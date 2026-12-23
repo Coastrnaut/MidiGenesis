@@ -23,6 +23,9 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Does the program write the fill into the plan file from now on? → A: No. The plan language has no place for single notes of an engine part;
   one sentence says it (FR-005).
 - Q: Are unused words listed when a model made the plan? → A: No. The rule only knows what the built-in planner reads (FR-004).
+- Q: May a message hold something about the person or the computer? → A: No, only names and words from the person's own file or request (FR-010).
+- Q: Can a fill change no note, and can an engine write none without a fault? → A: Both. A bass whose range holds no note of the key stays silent, and
+  an engine that only plays before every fourth bar line has nothing in a section of three bars (edge cases).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,6 +124,7 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - A file has hundreds of left-out tracks: 256 are named, and the number of the others is given.
 - A role is listed twice in a section: it is named once.
 - A role sounds in a section only through the fill before the next one: it counts as sounding.
+- An engine of the style writes no note in a section, because the section is too short for it: the part is named, with that reason.
 - A request file made from targets has no words of the person: no list is given.
 - A fill that changes no note: no sentence, because the plan file misses nothing.
 - A score lists a part twice: it is named once. The listed part has no name: it is named by its identifier.
@@ -143,6 +147,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - **FR-007**: Without such a case, every reply MUST be byte for byte the one of before: new fields and lines are absent.
 - **FR-008**: What the commands make (songs, charts, plans, projects) and their exit codes MUST NOT change.
 - **FR-009**: The command pages MUST name each of the five messages: `docs/cli/README.md`, and `docs/mgl/README.md` for `mgl fill`.
+- **FR-010**: No message holds anything but names and words from the person's own file or request, beside the program's own fixed words and numbers:
+  no place on the computer and nothing about the person.
 
 ### Key Entities
 
