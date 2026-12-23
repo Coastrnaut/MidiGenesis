@@ -8,6 +8,19 @@ cli studio album boundaries; MG-1422 split from passed core work 7ba42a2184). AC
 its start to its end only | AC-2: the range matches the core boundary report | AC-3: playback with no audio device is
 refused with a message; offscreen test."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (lead's standing rule: recommended option taken, recorded here, reversible).
+
+- Q: What does the boundary list show before the person selects a track? → A: One line, "Select an album track to list
+  its boundaries."; nothing is chosen for the person and nothing plays.
+- Q: Does every change of the selected boundary row play, including moving through the rows with the arrow keys? → A:
+  Yes: selecting a row (click or keyboard) plays it; Enter on the selected row plays it again from its start.
+- Q: Which clock decides the range's end? → A: The core play range's own times: the length is its end time minus its
+  start time (the song's tempo map), and the excerpt starts at 0, so the stop comes at that length.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hear the bars around a section boundary (Priority: P1)
@@ -63,7 +76,8 @@ status gives the refusal message.
   status adds " (clamped at the song's edge)".
 - A new song version or album change while a range is loaded: the boundary list is rebuilt from the new version and the
   loaded range is released, so a stale range is never resumed.
-- Selecting the same row again plays the range again from its start.
+- Selecting the same row again (Enter) plays the range again from its start.
+- Before a track is selected the list reads "Select an album track to list its boundaries."
 
 ## Requirements *(mandatory)*
 
