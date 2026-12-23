@@ -622,6 +622,46 @@ int checkKeepOnRefusal() {
     return 0;
 }
 
+// MG-4132 FR-007: a save that fails (a full disk) keeps the edits, and so does a refusal after it, whether the person
+// clicked or the timer saved, on this thread and on the writer thread. Before, the timer's next save dropped them all.
+int checkFailedThenRefused() {
+#define CHECK_ROW(x) do { if (!(x)) { std::fprintf(stderr, "failed then refused (%s): ", row.c_str()); CHECK(x); } } while (0)
+    for (const bool background : {false, true})
+        for (const bool clicked : {false, true}) {
+            const std::string row = std::string(background ? "writer thread" : "this thread") + (clicked ? ", a click failed" : ", the timer failed");
+            Fixture f;
+            CHECK(f.init());
+            auto a = EditAutosave::create(*f.bridge, f.tracker);
+            a->setAsyncStore(background);
+            const auto save = [&](std::int64_t now) {
+                if (!background) return a->tick(now);
+                auto job = a->takeDue(now);
+                return job ? a->finishAsync(job->ticket, storeEdit(*f.svc, *job)) : FlushResult{};
+            };
+            a->completed(moved(a->working(), 1, 0), "first", 0);
+            f.store.failNextCommitForTest();
+            a->setKeepOnRefusal(clicked);
+            const auto failed = save(5000);
+            a->setKeepOnRefusal(false);
+            CHECK_ROW(failed.outcome == FlushOutcome::Failed && a->kept() && !a->keptAfterRefusal() && !a->deadline());
+
+            auto other = DocumentBridge::attach(*f.svc);
+            CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+            const std::string theirs = f.headScore();
+            const std::size_t versions = f.versions();
+            const mg::Composition both = moved(a->working(), 1, 2);
+            a->completed(both, "second", 6000);
+            const auto refused = save(11000);
+            CHECK_ROW(refused.outcome == FlushOutcome::Refused && refused.error && refused.error->code == "ws.service.stale");
+            CHECK_ROW(a->pendingSteps() == 2 && a->pendingLabel() == "first; second" && canonical(a->shown()) == canonical(both));
+            CHECK_ROW(a->keptAfterRefusal() && f.headScore() == theirs && f.versions() == versions);
+
+            a->releaseKept();  // the person takes them out: nothing is written
+            CHECK_ROW(a->flush().outcome == FlushOutcome::Refused && !a->hasPending() && !a->kept() && canonical(a->shown()) == theirs);
+        }
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_autosave_core_check) {
@@ -636,6 +676,7 @@ MG_TEST_MAIN(workspace_autosave_core_check) {
     if (checkFlushBeforeUndo()) return 1;
     if (checkSeparateUndoSteps()) return 1;
     if (checkKeepOnRefusal()) return 1;
+    if (checkFailedThenRefused()) return 1;
     std::puts("workspace_autosave_check: OK");
     return 0;
 }

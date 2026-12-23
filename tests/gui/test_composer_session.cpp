@@ -19,6 +19,8 @@
 #include "composer_session.h"
 #include "mainwindow.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/service.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -89,7 +91,54 @@ private slots:
     void mockRemoteConsentGranted();
     void dockInStudio();
     void staleApprovalAndUndo();
+    void approveStopsWhenAnEditIsRefused_data();
+    void approveStopsWhenAnEditIsRefused();
 };
+
+// MG-4132 FR-007: the person's edit waits, another writer stores a version, and the edit's save is refused. Approve writes
+// nothing, the edit stays in the window and the words name it, whether an action was stopped before ("kept", then only
+// the save attempt inside Approve stops it) or Approve is the first to try.
+void TestComposerSession::approveStopsWhenAnEditIsRefused_data() {
+    QTest::addColumn<bool>("kept");
+    QTest::newRow("edit kept before") << true;
+    QTest::newRow("first refused at Approve") << false;
+}
+
+void TestComposerSession::approveStopsWhenAnEditIsRefused() {
+    QFETCH(bool, kept);
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("song.mgworkspace")).ok());
+    QVERIFY(doc.setAutosaveOptions({2000, 10000}).ok());
+    ComposerSessionPanel p(&doc);
+    p.setPlanSupplier([] { return QString::fromUtf8(kPlan); });
+    QVERIFY(p.startFromPlan());
+    WAIT_IDLE(p);
+    const int row = firstRow(p, orch::ProposalStatus::Staged);
+    QVERIFY(row >= 0);
+
+    QVERIFY(doc.apply("name the song", [](Composition& c) {
+        c.title = "Mine";
+        return okStatus();
+    }));
+    QVERIFY(doc.hasPendingEdits());
+    auto other = ws::DocumentBridge::attach(*doc.workspaceService());
+    QVERIFY(other.ok());
+    Composition theirs = other.value().score();
+    theirs.title = "Theirs";
+    QVERIFY(other.value().edit(theirs, "other writer").ok());
+    const auto stored = [&] { return toJson(doc.workspaceService()->snapshot("main").value().envelope.score).dump(); };
+    const std::string before = stored();
+    if (kept) QVERIFY(!doc.storePendingEdits().isEmpty());
+
+    QVERIFY(!p.approveRow(row));
+    const QString said = p.statusText();
+    WAIT_IDLE(p);
+    QCOMPARE(stored(), before);
+    QVERIFY(doc.hasPendingEdits());
+    QCOMPARE(QString::fromStdString(doc.comp().title), QString("Mine"));
+    QVERIFY2(said.contains("(name the song)") && said.contains("still in the window"), qPrintable(said));
+}
 
 void TestComposerSession::staleApprovalAndUndo() {
     StudioDocument doc;

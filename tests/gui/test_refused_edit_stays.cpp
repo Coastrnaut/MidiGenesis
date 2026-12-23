@@ -3,13 +3,15 @@
 // saves first is used once: Save, Retry save, the decisions that write no music (Reject, Restore, Keep as alternative,
 // Reject in the Approvals tab), Redo, another branch, an earlier version, a copy of the song, the compare dock and Undo of
 // a kept candidate. Each time the edit is still shown and the other writer's version is still the stored one, and the
-// words name the edit and the ways out. Undo takes the edit out, and "Save failed" goes away with it. No provider.
+// words name the edit and the ways out. Undo takes the edit out, and "Save failed" goes away with it. An edit whose save
+// failed (a full disk) stays in the same way when the next save is refused. A waiting proposal isn't used up. No provider.
 #include "mg_test_main.h"
 #include <algorithm>
 #include <functional>
 #include <memory>
 #include <optional>
 #include <QAction>
+#include <QPushButton>
 #include <QStatusBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -22,7 +24,9 @@
 #include "candidate_flow_panel.h"
 #include "compare_dock.h"
 #include "composer_tabs.h"
+#include "develop_idea_panel.h"
 #include "document.h"
+#include "editors.h"
 #include "fair_pair_panel.h"
 #include "mainwindow.h"
 #include "midigenesis/generators/edit.h"
@@ -32,6 +36,7 @@
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "panels.h"
 #include "review_hub.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -85,13 +90,33 @@ struct Studio {
         candidate = r.value().recordHash;
         return true;
     }
+    bool soften() {
+        return doc().apply(QStringLiteral("softer"), [](Composition& c) {
+            lastNote(c).velocity = 41;
+            return okStatus();
+        });
+    }
     // The person's edit, not saved yet, and then the other writer's version under it.
-    bool editUnderAnotherWriter() {
-        if (!doc().apply(QStringLiteral("softer"), [](Composition& c) {
-                lastNote(c).velocity = 41;
-                return okStatus();
-            }) || !doc().hasPendingEdits())
-            return false;
+    bool editUnderAnotherWriter() { return soften() && doc().hasPendingEdits() && anotherWriter(); }
+    // The last note is locked in the stored song, so the save of soften() is refused although nobody else changed the song.
+    bool lockTheLastNote() {
+        const bool locked = doc().apply(QStringLiteral("lock"), [](Composition& c) {
+            lastNote(c).locked = true;
+            return okStatus();
+        });
+        if (!locked || !doc().flushAutosave()) return false;
+        theirs = stored();
+        return true;
+    }
+    // Two bars of the bass regenerated beside the song; nothing is changed until the person accepts.
+    bool propose() {
+        w->pianoRoll()->setTrack(doc().comp().tracks[0].id);
+        w->timeline()->setSelection(4 * mgtest::kModeBar, 6 * mgtest::kModeBar);
+        const auto st = w->regenerateSelection(7);
+        if (!st.ok()) qWarning("no proposal: %s", st.error().message.c_str());
+        return st.ok() && w->hasSelectionProposal();
+    }
+    bool anotherWriter() {
         auto other = ws::DocumentBridge::attach(song());
         if (!other.ok()) return false;
         Composition c = other.value().score();
@@ -197,6 +222,19 @@ const std::vector<Way>& ways() {
          [](Studio& s) {
              const auto st = s.doc().load(s.dir.filePath("in.mgproj"));
              return st.ok() ? QStringLiteral("!opened") : QString::fromStdString(st.error().message);
+         }},
+        {"Accept a selection proposal", true, [](Studio& s) { return s.propose(); },
+         [](Studio& s) {
+             s.w->findChild<QPushButton*>("acceptSelectionProposal")->click();
+             if (!s.w->hasSelectionProposal()) return QStringLiteral("!the proposal is used up");
+             return s.w->statusBar()->currentMessage();
+         }},
+        {"Develop idea: Accept", true, [](Studio& s) { return s.w->studioShell()->developIdeaPanel()->accompany(); },
+         [](Studio& s) {
+             auto* panel = s.w->studioShell()->developIdeaPanel();
+             if (panel->acceptProposal()) return QStringLiteral("!accepted");
+             if (panel->proposalState() != "pending") return QStringLiteral("!the proposal is ") + panel->proposalState();
+             return panel->statusLabel()->text();
          }},
         {"Compare dock: accept side B", true, {}, [](Studio& s) {
              auto* dock = s.w->findChild<CompareDock*>();
@@ -403,6 +441,82 @@ private slots:
         QCOMPARE(QString::fromStdString(s.doc().comp().title), QStringLiteral("New title"));
         const QString said = s.doc().storePendingEdits();
         QVERIFY2(said.contains("softer") && said.contains("title"), qPrintable(said));
+    }
+
+    // Approve: the version the result was made on is still the stored one, so only the save attempt inside Approve can stop
+    // it. Without that attempt the result would be written and the refused edit would be left on an old version.
+    void approveTriesTheSaveItself() {
+        Studio s;
+        QVERIFY(s.open());
+        QVERIFY(s.lockTheLastNote());
+        Composition result = s.stored();
+        result.tracks[0].notes[0].pitch += 2;
+        QVERIFY(s.soften());
+        const QString token = s.doc().revisionToken();  // the first attempt: refused, the edit is kept
+        QCOMPARE(token, QString::fromStdString(s.song().snapshot("main").value().token.str()));
+        QString why;
+        QVERIFY(!s.doc().approve(result, token, QStringLiteral("approve"), &why));
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        QVERIFY2(missingWords(why).isEmpty(), qPrintable(missingWords(why)));
+    }
+
+    // The proposal that a refused edit stopped can still be accepted when the edit is taken out.
+    void proposalIsAcceptedAfterwards() {
+        Studio s;
+        QVERIFY(s.open());
+        QVERIFY(s.lockTheLastNote());
+        QVERIFY(s.propose());
+        QVERIFY(s.soften());
+        QVERIFY(!s.w->acceptSelectionProposal().ok());
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        s.doc().undo();
+        QVERIFY(!s.doc().hasPendingEdits());
+        QCOMPARE(json(s.stored()), json(s.theirs));
+        const auto st = s.w->acceptSelectionProposal();
+        QVERIFY2(st.ok(), st.ok() ? "" : st.error().message.c_str());
+        QVERIFY(!s.w->hasSelectionProposal());
+        QVERIFY(json(s.stored()) != json(s.theirs));
+    }
+
+    // A full disk: "They are still in the window". The person goes on, another writer stores a version, and the timer's
+    // save is refused: every edit is still there. Undo costs nothing while the disk is full, and takes them out later.
+    void failedSaveThenRefusedByTheTimer() {
+        Studio s;
+        QVERIFY(s.open());
+        auto* sql = dynamic_cast<ws::SqliteWorkspaceStore*>(&s.song().store());
+        QVERIFY(sql);
+        s.theirs = s.stored();
+        QVERIFY(s.soften());
+        sql->setStatementHookForTest([](const ws::StatementInfo& i) -> std::optional<Error> {
+            if (i.phase == ws::StatementPhase::Before) return Error{"ws.store.io", "database or disk is full"};
+            return std::nullopt;
+        });
+        const QString failed = s.doc().storePendingEdits();
+        s.doc().undo();
+        const bool stillThere = s.doc().hasPendingEdits();
+        sql->setStatementHookForTest({});
+        for (const char* part : {"(softer)", "were not saved", "disk is full", "still in the window", "Retry save", "Save Recovery Copy"})
+            QVERIFY2(failed.contains(QLatin1String(part)), qPrintable(failed));
+        QVERIFY2(!failed.contains("Undo"), qPrintable(failed));
+        QVERIFY(stillThere);
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+
+        QVERIFY(s.anotherWriter());
+        bool started = false;
+        connect(&s.doc(), &StudioDocument::saveStateChanged, this, [&] { started = started || s.doc().storeInFlight(); });
+        QVERIFY(s.doc().apply(QStringLiteral("title"), [](Composition& c) {
+            c.title = "New title";
+            return okStatus();
+        }));
+        QTRY_VERIFY_WITH_TIMEOUT(started && !s.doc().storeInFlight(), 15000);
+        disconnect(&s.doc(), &StudioDocument::saveStateChanged, this, nullptr);
+        QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
+        QCOMPARE(QString::fromStdString(s.doc().comp().title), QStringLiteral("New title"));
+        const QString said = s.doc().storePendingEdits();
+        QVERIFY2(said.contains("softer; title") && said.contains("Undo takes them out"), qPrintable(said));
+        s.doc().undo();
+        QVERIFY(!s.doc().hasPendingEdits());
+        QCOMPARE(json(s.doc().comp()), json(s.theirs));
     }
 
     // The save is under way when an action waits for it: the words name the edit. A second connection holds the
