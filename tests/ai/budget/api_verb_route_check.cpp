@@ -298,7 +298,9 @@ void replyIsNotStoredCase() {
     StructuredResponse broken = failReply(FailureKind::ServerError, "http.500", 500);
     broken.text = "half a chart";
     const std::string privateText = "CHART v1\nmail someone@example.com key sk-ant-api03-abcdefghijklmnopqrstuvwxyz path C:\\Users\\someone\\song.txt\n";
-    p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2")};
+    StructuredResponse refused = failReply(FailureKind::MalformedResponse, "response.encoding", 0);  // as the chain refuses it
+    refused.refusedText = "words that were refused";
+    p->script = {okReply("CHART v1\nEND"), okReply(privateText), broken, okReply(""), okReply("CHART v2"), refused};
     auto r = make(p, options(d));
     const fs::path replies = d / "projects" / projectKey(kProject) / "replies";
     EXPECT(!r->send(kProject, kText).ok && p->seen.empty());  // refused before the send (no consent)
@@ -319,7 +321,11 @@ void replyIsNotStoredCase() {
     SendOutcome f = r->send(kProject, kText);
     EXPECT(f.ok && f.outcome == "ok" && f.reply == "CHART v2" && f.costMicros.has_value());
     EXPECT(onDisk(d, f.callRecordId) && !onDisk(d, "CHART v") && !onDisk(d, "half a chart") && !fs::exists(replies));  // the call records only
-    EXPECT(p->seen.size() == 5 && openCalls(d).empty());
+
+    SendOutcome g = r->send(kProject, kText);  // the person sees it; the record gets the code and not the words
+    EXPECT(!g.ok && g.failureCode == "response.encoding" && g.reply == refused.refusedText);
+    EXPECT(onDisk(d, "response.encoding") && !onDisk(d, "words that were refused"));
+    EXPECT(p->seen.size() == 6 && openCalls(d).empty());
 }
 
 // MG-4105: the studio retires a route session dropped after a network change; a kept preview or Proof E transport that

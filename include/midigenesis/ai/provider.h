@@ -182,6 +182,10 @@ struct StructuredResponse {
     // was stored; nullopt when none was stored. A record annotation, not part of the answer: never sent, hashed, shown or
     // written to a transcript. It lets a result say which exchange it came from.
     std::optional<std::int64_t> recordedExchange;
+    // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), so `text` is empty.
+    // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
+    // written to a record.
+    std::string refusedText;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

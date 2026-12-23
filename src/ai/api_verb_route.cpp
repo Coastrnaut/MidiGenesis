@@ -288,7 +288,8 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
     out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
-    out.reply = r.text;  // MG-4260: also what came with a failure or before a cancel
+    // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
+    out.reply = r.text.empty() ? r.refusedText : r.text;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     if (r.usage.reported) {

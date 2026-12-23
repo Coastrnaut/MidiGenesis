@@ -97,3 +97,8 @@ First User Story 1: paid songs stop being refused for a short row. Then 2 and 3 
 - [ ] T034 Say above Save and in the question whether private parts were found (`src/gui/ai_answer_box.cpp`); test `privatePartsAreOnlyInTheWindow`
 - [ ] T035 Say in the preview of the new-song window that the open song keeps an encrypted copy, and name it (`src/gui/copy_notice.*`, `src/gui/ai_verb_panel.cpp`, `src/gui/brief_editor.cpp`, `src/gui/ai_new_song_window.cpp`); test `newSongWindowNamesTheSongThatKeepsACopy` in `tests/gui/test_verb_api_route_follows_limits.cpp`
 - [ ] T036 Keep a call in the record of the song that is open when it is prepared (`src/gui/ai_connection.*`, `src/ai/api_verb_route.*`, `src/gui/mainwindow.cpp`); the same test covers a song opened after the preview
+
+## Phase 9: One rule with MG-4048 and MG-4131
+
+- [ ] T037 `StructuredResponse::refusedText` (`include/midigenesis/ai/provider.h`), filled by the outermost checks in `src/qt/provider_factory.cpp` together with the row number, read by `src/ai/api_verb_route.cpp`; case in `tests/ai/budget/api_verb_route_check.cpp`; planted fault: the words are dropped (FR-023, FR-025)
+- [ ] T038 Merge 717cfd14e8 and bring `tests/gui/test_mg4048_verb_reply_refused.cpp` up to FR-023 and FR-024; planted faults: the box stays empty; the words are written to a record

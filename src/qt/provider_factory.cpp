@@ -17,7 +17,8 @@ using namespace mg::ai;
 // Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
 // the adapter; a response whose tool calls are malformed is reported as a malformed response; MG-489: every response
 // is isolated as untrusted data (injection, malformed JSON, oversized content, unexpected tools and hidden
-// characters are denied; the content is dropped, usage, model, request id and stop reason are kept).
+// characters are denied; no content reaches `text`, usage, model, request id and stop reason are kept). MG-4260: the words
+// stand in `refusedText`, for showing them to the person only, and the reply still names its row in the song's record.
 class ValidatingProvider : public ModelProvider {
 public:
     ValidatingProvider(ModelProvider& inner, IsolationLimits limits) : inner_(inner), limits_(limits) {}
@@ -42,6 +43,8 @@ public:
                 // still known as truncated (it fails as malformed JSON here) and counted per role.
                 bad.stopReason = r.stopReason;
                 bad.stopReasonRaw = r.stopReasonRaw;
+                bad.recordedExchange = r.recordedExchange;
+                bad.refusedText = std::move(r.text);
                 return bad;
             }
         }

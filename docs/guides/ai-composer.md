@@ -1136,7 +1136,7 @@ chain checks each response before any musical code sees it, and denies it with a
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is dropped. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and

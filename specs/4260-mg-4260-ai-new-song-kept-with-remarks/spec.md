@@ -207,6 +207,21 @@ MG-3939 keeps a paid reply that could not be used. Both features meet in the AI 
   FR-006 of MG-3939 for that route. For Claude Code both stay as they are.
 - **FR-019**: If the song's store can't be opened, an edit MUST NOT be offered for Apply, and its answer is treated as not used (MG-3939).
 
+### One rule with MG-4048 and MG-4131
+
+MG-4048 and MG-4131 record a reply that was cut off or refused with its code and the model that served it, never with its
+words. This feature shows the person every paid answer. Both hold together: the window gets the words, the record doesn't.
+
+- **FR-023**: a reply that is refused after it arrived, because it was cut at the output limit (`route.api.reply_cut_off`) or
+  because the checks of the connection refused it (for example a hidden control character, `response.encoding`), MUST be shown
+  in the answer box as it came. It is never applied. It can be saved, and it is asked about like any unused answer.
+- **FR-024**: the record of that call MUST hold the code, the usage and the served model, and MUST NOT hold any of the words.
+  This is the present record; nothing is added to it. The words are kept only as FR-011 allows (transcripts on, encrypted).
+- **FR-025**: the refused words MUST reach the window apart from the text of a usable reply, so that no other part of the
+  program reads them as an answer. They are shown as plain text.
+- An answer to a question ("Ask") that was cut at the output limit is an answer that was not used, too: it is shown with the
+  reason, not as if it were whole.
+
 ### Who writes to the song's encrypted transcripts
 
 The store is off by default. Checked in the code on 2026-12-23:
@@ -268,6 +283,14 @@ The amendments `001.md` of MG-3939 and MG-4046 say the same. "Only here" stands 
 | `everyReplyOfASendIsListed`, `savedReplyThatIsGone` (`test_proof_e_gui.cpp`) | "The reply could not be saved." when the text came but no file holds it | "only here" |
 | `longPathWraps` (`test_proof_e_gui.cpp`) | compares the two widths | the same comparison; the answer box, which exists only without a file, is hidden before both widths are measured |
 
+One test of MG-4048 and MG-4131 changed with FR-023 and FR-024 (lead, 2026-12-23). It runs with the real connection and a stand-in
+for the AI.
+
+| Test | Before | Now |
+|---|---|---|
+| `test_mg4048_verb_reply_refused`, both rows (`cutOffReplyNotUsed`, `chainRefusedReplyKept`) | the panel says "not resent"; nothing is said about the text | the panel says "nothing is resent" and ends with "only here"; the box shows the whole reply, also the refused one with the hidden character |
+| the same, record | the route's records hold none of the words | no file under the studio's test folder holds them, the song's database included; the code, usage and served model are recorded as before |
+
 Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and every Claude Code row except for the text being shown at once.
 
 ## Success Criteria *(mandatory)*
@@ -282,6 +305,8 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-004**: With transcripts off, no file and no record of the API route holds any line of the answer.
 - **SC-005**: Answers without remarks give the same preview, the same song and the same recorded outcome as before.
 - **SC-006**: In the new-song window, the line of FR-021 is there in every case in which a copy is then found in the open song, and in no other.
+- **SC-007**: For a reply cut at the output limit and for one refused by the connection's checks, the box holds every received
+  character, one request was sent, and no file of the program holds a word of it while transcripts are off.
 
 ### Coverage of the ledger's acceptance
 
