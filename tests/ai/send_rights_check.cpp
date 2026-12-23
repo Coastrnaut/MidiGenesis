@@ -177,6 +177,13 @@ void recordCase(const fs::path& work) {
     const std::string q = sr::questionText(imp, "Claude API", "Song A");
     EXPECT(q.find("song text") != std::string::npos && q.find("Claude API") != std::string::npos && q.find("Song A") != std::string::npos);
     EXPECT(sr::questionText(sr::Material{"smf-import", ""}, "r", "s").find("MIDI file") != std::string::npos);
+    // MG-4036, reader round 3: the last sentences say what the Yes covers: this send (the AI verbs tab), or the song for the
+    // run, where the AI verbs tab still asks.
+    EXPECT(q.find("You are asked again for each send.") != std::string::npos && q.find("until you close MidiGenesis") == std::string::npos);
+    const std::string run = sr::questionText(imp, "Claude API", "Song A", sr::YesCovers::ThisRun);
+    EXPECT(run.find("until you close MidiGenesis") != std::string::npos && run.find("with any AI you connect") != std::string::npos);
+    EXPECT(run.find("The AI verbs tab still asks for each send.") != std::string::npos);
+    EXPECT(run.find("You are asked again for each send.") == std::string::npos);
 }
 
 // ---- MG-4036 ----

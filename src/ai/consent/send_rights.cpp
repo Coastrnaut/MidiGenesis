@@ -166,8 +166,9 @@ std::string questionText(const Material& material, const std::string& routeLabel
            "?\n\nNothing is sent unless you choose Yes. " +
            (covers == YesCovers::ThisSend
                 ? "You are asked again for each send."
-                : "Your Yes covers the AI actions and composer sessions on this song until you close MidiGenesis. You are asked again after "
-                  "another import, and in a version that MidiGenesis cannot match to this import.");
+                : "Your Yes covers this song for the AI actions in the editors and for composer sessions, with any AI you connect, until you "
+                  "close MidiGenesis. The AI verbs tab still asks for each send. You are asked again after another import, and in a version "
+                  "that MidiGenesis cannot match to this import.");
 }
 
 }  // namespace mg::ai::sendrights
