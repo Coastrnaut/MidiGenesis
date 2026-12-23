@@ -1,50 +1,50 @@
 # Engine cookbook (offline sweep, 2026-12-02)
 
-A shortlist of generator engines per role and genre preset, for an AI (or a person) writing an MGL plan or
-choosing `--strategy ROLE=ID`. **These are symbolic-metric rankings, not judgements of musical quality**; no one has
-listened to these results yet. Use the shortlist to pick 2-3 engines to try, then listen.
+A shortlist of generator engines (the program's note writers) per role and genre preset. It is for an AI (or a person) writing a plan in MGL, the program's text language for songs, or
+choosing `--strategy ROLE=ID`. A role is the job of a track, such as bass or lead. **These are symbolic-metric rankings (computed from the notes, not from sound), not judgements of musical quality**; no one has
+listened to these results yet. Use the shortlist to pick 2-3 engines to try, then listen. Special terms are explained in the [list at the end](#short-forms-and-terms).
 
-**How to read the tables (note of 2026-12-12).** The sweep ran once, on the 2026-12-02 build, with three seeds per
-engine, and was not repeated on a later build. Engines have changed since (for example `chord_snap`, MG-621), so treat
+**How to read the tables (note of 2026-12-12).** The sweep (one run over all engines) ran once, on the 2026-12-02 build, with three seeds per
+engine, and was not repeated on a later build. A seed is the start number for the random choices. Engines have changed since (for example `chord_snap`, MG-621), so treat
 the numbers as a starting point. Many differences are below 0.01, which three seeds cannot separate from seed noise.
 "Avoid" lists engines that failed in some seed and then the lowest scores; a low score is not a fault. Four guitar rows had only one
 engine in the sweep, so they compare nothing; they are marked "one engine only".
 
 ## Method
 
-- 15 presets; for each role present in the preset, every engine registered for that role, seeds 1-3:
+- 15 presets were used. For each role present in the preset, every engine registered for that role ran with seeds 1-3:
   `midigenesis generate --preset P --seed S --strategy ROLE=ENGINE --project X.mgproj`, then `midigenesis analyze`.
   10,926 generations, 221 errors, 0 hard-gate failures. Release build, offline, no provider.
-- Score = mean of (a) the song composite with the preset's weight profile (as in `src/analysis/analysis.cpp`;
-  presets without a profile use the common weights, bossa_nova borrows `jazz`, house borrows `techno`) and (b) a
-  role score from role-relevant metrics. Δ is against the preset's own default engines at the same seeds.
+- The score is the mean of two numbers. (a) The song composite with the preset's weight profile (as in `src/analysis/analysis.cpp`);
+  presets without a profile use the common weights, bossa_nova borrows `jazz`, house borrows `techno`. (b) A
+  role score from metrics that matter for the role. Δ is the difference from the preset's own default engines at the same seeds.
 - Scripts: [cookbook/sweep.py](cookbook/sweep.py), [cookbook/score.py](cookbook/score.py) (reproducible; ~10 min
   with 4 processes).
 
 ## Findings worth acting on
 
-1. **Melody metrics can be gamed.** Scored "more is better", the top melodies were L-system and cellular-automaton
-   engines (`lsys_dragon_turns` +0.20): motif recurrence 0.96 and stepwise 0.95, but interval entropy 0.31 and half
-   the range. That is repetitive stepwise noodling. Lead scores below use target bands (heuristic, not calibrated);
+1. **Melody metrics can be gamed.** When they were scored as "more is better", the top melodies were L-system and cellular-automaton
+   engines, two kinds of rule-based pattern makers (`lsys_dragon_turns` +0.20). They had motif recurrence 0.96 and stepwise 0.95, but interval entropy 0.31 and half
+   the range. That is repetitive stepwise noodling. Lead scores below use target bands (a rule of thumb, not calibrated);
    even so `contour_flat` ranks high. Rankings by metric need a listening check before they become advice. This
    supports Round 5 proposal R5-E (song-level metrics) and calibrated melody bands.
 2. **The lead engine is where choice matters most**: lead Δ vs preset defaults reaches +0.06 to +0.19, other roles
    rarely +0.05. Motif recurrence averages 0.58 for preset defaults against 0.87 for `antecedent_consequent` and
    0.81 for `motif_sequence_up` (`phrase_sentence` 0.55). Choosing a phrase- or motif-structured lead engine is the
    cheapest improvement an AI can make today.
-3. **Some engines fail inside whole songs**: algorithmic form engines (`af_*`) need sections of at least 5 bars and
-   fail on short intros (39 errors); `cpx_contrary_motion`, `vl_register_aware`, `vl_contrary_outer`,
-   `cnf_fugal_exposition` and `expect_phrase_arch` hit search or voicing limits in some sections. An AI should
-   avoid them on short sections or give them longer ones. Candidate fix: fall back per section with an announced
+3. **Some engines fail inside whole songs.** Algorithmic form engines (names that start with af_, written `af_*`) need sections of at least 5 bars and
+   fail on short intros (39 errors). `cpx_contrary_motion`, `vl_register_aware`, `vl_contrary_outer`,
+   `cnf_fugal_exposition` and `expect_phrase_arch` found no notes or no chord spacing within their limits in some sections. An AI should
+   avoid them on short sections or give them longer ones. Candidate fix: use another engine for that section, with an announced
    note instead of failing the whole song.
 4. **Bass and harmony gains are small** (mostly under +0.05); drums barely move the scores at all. The current
    metrics don't separate drum grooves well.
 
 ## Shortlists
 
-Lead scores use heuristic target bands (stepwise 0.65, motif recurrence 0.7, interval entropy 0.65, range 0.75, contour variety 0.5, phrase development 0.7), not "more is better".
+Lead scores use target bands set by rule of thumb (stepwise 0.65, motif recurrence 0.7, interval entropy 0.65, range 0.75, contour variety 0.5, phrase development 0.7), not "more is better".
 
-Runs: 10926 generations (221 failed), seeds 1-3, Release CLI, main at the commit of this file.
+Runs: 10926 generations (221 failed), seeds 1-3, Release build of the command-line program (CLI), main at the commit of this file.
 
 ### progressive_trance
 
@@ -216,3 +216,20 @@ Weight profile: `jazz`. Preset defaults composite 0.746.
 | drums | `euclid_drum_layers` 0.734 (+0.010), `drums_four_on_floor` 0.730 (+0.006), `pc_brush_accents` 0.724 (+0.000) | `drums_ambient_pulse`, `pc_call_response` |
 | guitar | `ii_guitar_voicing` 0.834 (+0.012) | one engine only, no comparison |
 | lead | `gc_spanning_tree_form` 0.785 (+0.062), `contour_flat` 0.785 (+0.062), `motif_interpolation` 0.780 (+0.057) | `expect_phrase_arch`, `hocket`, `thue_morse_rhythm` (1 fail to generate in some seed) |
+
+## Short forms and terms
+
+This list was added on 2026-12-22. The definitions of the metrics follow `src/analysis/metric_registry.cpp`.
+
+| Term | Meaning |
+|---|---|
+| composite | one number for a song: the weighted mean of several metrics |
+| weight profile | how much each metric counts for a genre |
+| preset | a named set of start values for one genre |
+| hard gate | the checks a song must pass, for example notes inside the instrument range |
+| stepwise | the share of melody moves of one or two semitones |
+| motif recurrence | the share of short melody patterns (four moves in a row) that occur more than once |
+| interval entropy | how varied the sizes of the melody moves are; low means that a few sizes repeat |
+| contour variety | how often the melody turns from up to down or back |
+| phrase development | how often one two-bar piece of melody is similar to the piece before it but not the same |
+| MG-621, R5-E | an engineering feature; a proposal for a later work period of the project |
