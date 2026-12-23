@@ -602,6 +602,10 @@ std::string AiVerbPanel::headToken() const {
 
 bool AiVerbPanel::applyResult() {
     if (!check_ || !check_->canApply() || !preview_->applyEnabled()) return false;
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was changed; the result stays for Apply.").arg(why));
+        return false;
+    }
     const auto& req = *request_;
     std::string version;
     if (req.verb == v::Verb::Create) {

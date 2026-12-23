@@ -221,6 +221,12 @@ bool ApprovalInboxPanel::decide(orch::DecisionChoice choice) {
         return false;
     }
     const orch::InboxItem item = *i;
+    // MG-4132 FR-007: an approval writes the song, so an edit made just before is stored first and judged with it
+    if (choice != orch::DecisionChoice::Reject)
+        if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+            status_->setText(tr("%1 Nothing was decided.").arg(why));
+            return false;
+        }
     refusal_.clear();  // F4: a new decision of the person replaces an earlier refusal
     auto r = actions_->decide(item, choice, orch::TaskActor::user(), rationale_->text().toStdString());
     if (!r.ok()) {

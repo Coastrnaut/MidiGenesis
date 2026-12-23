@@ -322,6 +322,34 @@ private slots:
 
     // Follow-up F4 (MG-555 journey): a refused approval keeps its reason visible after the list is read again (a
     // programmatic refresh), until the person acts (Refresh, another decision or a comparison).
+    // MG-4132 FR-007: an approval writes the song, so the person's pending edits are stored first; when they cannot be,
+    // nothing is decided and the panel says why. Reject writes no song and does not wait for them.
+    void approvalStoresPendingEditsFirst() {
+        ws::MemoryWorkspaceStore store;
+        ws::IdGenerator ids;
+        auto song = ws::WorkspaceService::create(store, "inbox", ids).take();
+        auto person = ws::DocumentBridge::attach(song).take();
+        QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+        SessionService sessions(store, ids, mgtest::StepClock{});
+        const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+        (void)sid;
+        ApprovalInboxPanel panel(song, sessions);
+        QCOMPARE(panel.itemCount(), 1);
+        panel.setBeforeWrite([] { return QStringLiteral("Your latest edits could not be saved yet; save them first."); });
+        QVERIFY(panel.selectRow(0));
+        QVERIFY(!panel.approveSelected());
+        QCOMPARE(panel.statusText(), QStringLiteral("Your latest edits could not be saved yet; save them first. Nothing was decided."));
+        QCOMPARE(panel.itemCount(), 1);
+        int stored = 0;
+        panel.setBeforeWrite([&stored] {
+            ++stored;
+            return QString();
+        });
+        QVERIFY(panel.selectRow(0) && panel.approveSelected());
+        QCOMPARE(stored, 1);
+        QCOMPARE(panel.itemCount(), 0);
+    }
+
     void refusalReasonStaysUntilThePersonActs() {
         ws::MemoryWorkspaceStore store;
         ws::IdGenerator ids;

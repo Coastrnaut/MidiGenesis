@@ -325,6 +325,50 @@ int beyondTheScore() {
     return 0;
 }
 
+// MG-4132 with MG-4053: a song carrying its plan text ("mgl.plan"). Apply may take the text out of the stored song (as
+// MG-4053's Apply does; here the head is written that way), so Undo at once works; a note edit after Apply is refused
+// "(notes)"; a different plan text is refused "(plan)"; a song applied by an older build (text kept) undoes as well.
+int planText() {
+    for (int c = 0; c < 4; ++c) {
+        Fixture f;
+        CHECK(seed(f));
+        auto& svc = *f.svc;
+        Composition withPlan = svc.snapshot("main").value().envelope.score;
+        withPlan.metadata["mgl.plan"] = "song plan_a { }";
+        CHECK(commitScore(svc, withPlan));
+        auto fl = orch::CandidateFlow::open(svc, "main").value();
+        auto a = fl.keep(proposal(svc, 2), details("generator.apply", 40 + c), orch::CandidateSource::Tool);
+        CHECK(a.ok());
+        CHECK(fl.apply(a.value(), ws::Actor::user(), "raise").ok());
+        Composition head = svc.snapshot("main").value().envelope.score;
+        CHECK(head.metadata.count("mgl.plan") == 1);
+        if (c != 3) {  // the text taken out, as MG-4053's Apply writes it (c == 3: an older build kept it)
+            head.metadata.erase("mgl.plan");
+            CHECK(commitScore(svc, head));
+        }
+        if (c == 1) {
+            head.tracks[0].notes[0].velocity = 33;
+            CHECK(commitScore(svc, head));
+        }
+        if (c == 2) {
+            head.metadata["mgl.plan"] = "song plan_b { }";
+            CHECK(commitScore(svc, head));
+        }
+        auto u = fl.undo(a.value(), ws::Actor::user());
+        if (c == 0 || c == 3) {
+            if (!u.ok()) std::printf("plan text %d: %s %s\n", c, u.error().code.c_str(), u.error().message.c_str());
+            CHECK(u.ok());
+            CHECK(svc.snapshot("main").value().envelope.score.metadata["mgl.plan"] == "song plan_a { }");  // the version before Apply
+        } else {
+            CHECK(CODE(u, "candidate.stale"));
+            const std::string want = c == 1 ? "(notes)" : "(plan)";
+            if (u.error().message.find(want) == std::string::npos) std::printf("plan text %d: %s\n", c, u.error().message.c_str());
+            CHECK(u.error().message.find(want) != std::string::npos);
+        }
+    }
+    return 0;
+}
+
 int everyChange() {
     Fixture f;
     CHECK(seed(f));
@@ -383,6 +427,7 @@ MG_TEST_MAIN(candidate_flow_check) {
     if (int r = contractRows()) return r;
     if (int r = everyChange()) return r;
     if (int r = beyondTheScore()) return r;
+    if (int r = planText()) return r;
     if (int r = reopenAndWindows()) return r;
     if (int r = crashWindow()) return r;
     if (int r = legacyAndOrphan()) return r;
