@@ -1,11 +1,14 @@
-# MG-4263 resume note (2026-12-23, after reader C's six faults)
+# MG-4263 resume note (2026-12-23, builds held by the lead until about 09:30)
 
-Main merged (91927b6bbc, contains 5a4c65af3e) and configured. Reader C's faults 1-6 and the smaller points are written,
-each with a red test first, then the fix (18fa81b02a..b963ec9e65; spec/plan/tasks through the skills: d609b5f840,
-5c8d169498, 284096d405, T030-T037). Build 1 of midigenesis_ws mg_core_tests mg_studio_tests was started after all six.
-Next: fix compile errors, run the test regex below through the test pool, planted faults from patches, tick only from logs.
-Test regex: ^(backlog\.mg4263\..*|core\.mg4263\..*|core\.r6_studio_branch|gui\.merge\..*|backlog\.mg4159\..*)$ plus the
-plan bridge, storage budget, selective acceptance and candidate promotion core checks.
+State at f14ace4e39 (+ includes 9c2e77b685, not rebuilt): reader C's faults 1-6 and smaller points written with red tests
+first, then fixed. Build green; 155/155 targeted tests green at f7bb5c324d (regex
+`^core\.(workspace|selective|mg4263|r6_studio)|merge|promot|backlog\.mg4263|backlog\.mg4159|plan_bridge|storage_budget|candidate`).
+Two existing selective-merge cases changed by the new rule (research.md table). Converge table: tasks.md Phase 10, gaps
+T038-T044 plus open T016, T018, T020, T023, T025-T027, T029. No task box ticked yet.
+
+Plants: 10 run one by one (all red as expected except f3/f6 not run). For one build: the scratch patch
+mg4263_plants.patch (11 switches, MG4263_PLANT=<name>) and plants_once.sh in the agent's scratch folder slot1-g147;
+run plants_once.sh when the lead allows builds, then tick boxes from its logs.
 
 
 Branch fix/mg-4263-limited-merge from 2545c2dbc6 (not merged with main yet). Spec Kit through analyze done; implement
