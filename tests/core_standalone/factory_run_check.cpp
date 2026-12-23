@@ -59,6 +59,7 @@ struct Planted {
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
     std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
+    std::function<std::optional<Error>()> hold;                // MG-4227: why the route can send nothing now
 };
 class PlantedSender : public RouteSender {
 public:
@@ -88,6 +89,7 @@ public:
     bool isMock() const override { return true; }
     bool usesSubscriptionGuard() const override { return p_.subscription; }
     Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::optional<Error> sendHold() const override { return p_.hold ? p_.hold() : std::nullopt; }
     std::unique_ptr<RouteSender> makeSender() override {
         ++p_.senders;
         return std::make_unique<PlantedSender>(p_);
@@ -1695,6 +1697,92 @@ END OF SONG
         }
         fs::resize_file(root / "accept-repeat" / "cells" / "001" / "attempt-1" / "joined.txt", 10);
         check(!offerJoin(root / "accept-repeat", 1).ok(), "a changed joined.txt is not offered");
+    }
+
+    // --- MG-4227: Offline while a batch runs
+    const auto offline = [](bool started) {
+        SendOutcome o = failed(started ? FailureKind::Offline : FailureKind::PolicyRefused, "net.offline", "networking is off");
+        o.reachedModel = started;
+        return o;
+    };
+    {  // a call that Offline stopped after its program had started: it may be charged, and the batch pauses
+        Runner r;
+        r.run = root / "offline_stopped";
+        r.planted.answer = [&](int n) { return n == 2 ? offline(true) : ok("x"); };
+        RunOptions o;
+        o.jobs = 1;  // the default is 8 at once
+        auto res = r.go(arm, pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "uncertain" && rec["class"].asString() == "offline_stopped" && rec["code"].asString() == "net.offline",
+              "MG-4227: a call stopped by Offline after its start is uncertain, not failed: " + rec["state"].asString() + " " + rec["class"].asString());
+        check(rec["next_action"].asString().find("may be charged") != std::string::npos &&
+                  rec["next_action"].asString().find("factory rerun --cell 2") != std::string::npos,
+              "MG-4227: its next action says that it may be charged: " + rec["next_action"].asString());
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.offline" && res.value().exitCode == 4 && r.planted.sends == 2,
+              "MG-4227: the batch pauses at it; sends " + std::to_string(r.planted.sends));
+        const auto s = cellStates(r.run).value();
+        check(s[2].state == "pending" && s[3].state == "pending", "MG-4227: the songs after it are not marked");
+        auto again = r.go(arm, pool(4), o);  // the person starts it again
+        check(again.ok() && r.planted.sends == 4 && cellStates(r.run).value()[1].attempt == 1 && cellStates(r.run).value()[1].state == "uncertain",
+              "MG-4227: a new start sends songs 3 and 4 and never resends song 2");
+    }
+    {  // Offline between the runner's look and the start: nothing was sent, the batch pauses at that song
+        Runner r;
+        r.run = root / "offline_refused";
+        r.planted.answer = [&](int n) { return n == 2 ? offline(false) : ok("x"); };
+        RunOptions o;
+        o.jobs = 1;  // the default is 8 at once
+        auto res = r.go(arm, pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "refused" && rec["class"].asString() == "offline" &&
+                  rec["next_action"].asString().find("may be charged") == std::string::npos,
+              "MG-4227: a send refused before its start is refused and not called charged: " + rec["state"].asString());
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.offline" && r.planted.sends == 2,
+              "MG-4227: the batch pauses at the first refused send; sends " + std::to_string(r.planted.sends));
+        const auto s = cellStates(r.run).value();
+        check(s[2].state == "pending" && s[3].state == "pending", "MG-4227: the remaining songs are not marked failed");
+    }
+    {  // Offline seen by the runner before a send: no song is touched and the usage is not read (a read starts Claude Code)
+        Runner r;
+        r.run = root / "offline_held";
+        r.planted.subscription = true;
+        std::atomic<bool> off{false};
+        r.planted.answer = [&](int) {
+            off = true;  // chosen while song 1 is written; its answer still comes whole
+            return ok("SONG \"x\"\n");
+        };
+        r.planted.hold = [&]() -> std::optional<Error> {
+            if (!off) return std::nullopt;
+            return Error{"net.offline", "networking is off"};
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "MG-4227: consent");
+        RunOptions o;
+        o.jobs = 1;
+        int reads = 0;
+        o.usage = [&]() -> std::optional<UsageReading> {
+            ++reads;
+            if (off) return std::nullopt;  // as the studio's reader: refused while Offline
+            return UsageReading{10, 20, r.clock, "reader"};
+        };
+        auto res = r.go(arm, pool(3), o);
+        const auto s = cellStates(r.run).value();
+        check(s[0].state == "replied", "MG-4227: the answer that came whole is kept: " + s[0].state);
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.offline" && res.value().exitCode == 4 && r.planted.sends == 1,
+              "MG-4227: the batch pauses by name: " + (res.ok() ? res.value().code : res.error().code));
+        check(!fs::exists(r.run / "cells" / "002" / "attempt-1"), "MG-4227: song 2 has no attempt");
+        check(readFile(r.run / "status.json").find("start it again") != std::string::npos, "MG-4227: the pause says that only a new start goes on");
+        const int before = reads;
+        auto still = r.go(arm, pool(3), o);  // started again while still Offline
+        check(still.ok() && still.value().code == "net.offline" && reads == before && r.planted.sends == 1,
+              "MG-4227: while Offline a new start reads no usage and sends nothing");
+        off = false;
+        r.clock += 5;
+        r.planted.answer = [](int) { return ok("x"); };
+        auto on = r.go(arm, pool(3), o);
+        check(on.ok() && r.planted.sends >= 2 && cellStates(r.run).value()[1].state == "replied", "MG-4227: online again, a new start goes on");
     }
 
     // --- join_turns

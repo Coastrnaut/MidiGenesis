@@ -21,6 +21,8 @@
 //                          always kept; Offline just before the start starts nothing
 #include "mg_test_main.h"
 #include <QComboBox>
+#include <QSpinBox>
+#include <QTableWidget>
 #include <QSettings>
 #include <QTemporaryDir>
 #include <QDir>
@@ -472,6 +474,66 @@ private slots:
         QVERIFY2(out.response.failure.message.find("may be charged") != std::string::npos, out.response.failure.message.c_str());
         QVERIFY(out.reachedModel.value_or(false));
         QCOMPARE(starts, 1);  // started once, never again
+    }
+    // The Song factory Run page (FR-008): Offline while song 1 runs. Song 1 is "uncertain" (it may be charged), song 2 is not
+    // touched, the run is paused by name, and Rerun of song 1 asks first; No starts nothing.
+    void runPageStoppedSongAsksBeforeRerun() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::ApprovedRemote);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d, "hang");
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString count = d.filePath("starts.txt"), mark = d.filePath("replayed.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = count.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_REPLAYED"] = mark.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_FIXTURE"] = fixture("truncated.jsonl").toStdString();
+        route->setProgram(prog);
+        auto* panel = w.findChild<FactoryPanel*>();
+        auto* page = w.findChild<FactoryRunPage*>();
+        QVERIFY(panel && page);
+        const QString run = d.filePath("run");
+        panel->setRunDir(run);
+        auto put = [&](const char* name, const QByteArray& text) {
+            QFile f(d.filePath(QString::fromLatin1(name)));
+            return f.open(QIODevice::WriteOnly) && f.write(text) == text.size();
+        };
+        QVERIFY(put("cli-arm.json", QByteArray(R"({"schema":"mg.factory.arm/1","route":"cli","model":"claude-opus-5-5","wall_limit_s":60,"cli_version":")") +
+                                        QByteArray::fromStdString(route->program()->cliVersion) + "\"}"));
+        QVERIFY(put("cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1},
+                                      {"number":2,"title":"Two","brief":"a slow funk song","seed":2}]})"));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryArmFile"))->setText(d.filePath("cli-arm.json"));
+        page->findChild<QLineEdit*>(QStringLiteral("factoryPoolFile"))->setText(d.filePath("cells.json"));
+        page->findChild<QSpinBox*>(QStringLiteral("factoryJobs"))->setValue(1);
+        QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+        QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+        const auto runPath = std::filesystem::path(run.toStdString());
+        QVERIFY(ai::factory::writeUsage(runPath, 10, 20, QDateTime::currentSecsSinceEpoch()).ok());
+        QTest::qWait(1100);  // the send starts at least one second after the reading
+        QSignalSpy ended(page, &FactoryRunPage::finished);
+        QVERIFY2(page->start(), qPrintable(page->runStateText()));
+        for (int i = 0; i < 2000 && !QFileInfo::exists(mark); ++i) QTest::qWait(10);
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        QTRY_VERIFY_WITH_TIMEOUT(ended.count() == 1, 90000);
+        QVERIFY2(QFileInfo::exists(mark), qPrintable(page->runStateText()));
+        QCOMPARE(page->lastCode(), QStringLiteral("net.offline"));
+        QCOMPARE(page->cells()->rowCount(), 2);
+        QCOMPARE(page->cells()->item(0, 3)->text(), QStringLiteral("uncertain"));
+        QVERIFY2(page->cells()->item(0, 5)->text().contains(QStringLiteral("may be charged")), qPrintable(page->cells()->item(0, 5)->text()));
+        QCOMPARE(page->cells()->item(1, 3)->text(), QStringLiteral("pending"));
+        QCOMPARE(linesIn(count), 1);
+        // Rerun, online again: the question comes first; No starts nothing.
+        w.models()->setNetworkMode(NetworkMode::ApprovedRemote);
+        int asked = 0;
+        page->setRerunAsk([&](int cell) {
+            asked += cell == 1 ? 1 : 0;
+            return false;
+        });
+        page->cells()->selectRow(0);
+        QVERIFY(!page->rerunSelected());
+        QCOMPARE(asked, 1);
+        QCOMPARE(page->lastCode(), QStringLiteral("factory.rerun_cancelled"));
+        QCOMPARE(linesIn(count), 1);
     }
     // The reader's fault 1 (lead, 23 December): the whole answer has arrived and the program has not ended yet when Offline is
     // chosen. The program is ended, and the answer, already paid for, is the send's result.

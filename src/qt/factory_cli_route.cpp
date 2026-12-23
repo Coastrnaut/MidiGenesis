@@ -116,6 +116,7 @@ public:
         return Json(JsonObject{{"route", Json("cli")}, {"mock", Json(f_.program.fake)}, {"cli_version", Json(f_.program.cliVersion)},
                                {"program_sha256", Json(cliBinarySha256(f_.program.program))}, {"model", Json(f_.model)}});
     }
+    std::optional<Error> sendHold() const override { return offlineRefusal(f_.offline); }  // MG-4227
     std::unique_ptr<fac::RouteSender> makeSender() override { return std::make_unique<CliSender>(f_); }
 
 private:

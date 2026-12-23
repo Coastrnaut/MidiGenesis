@@ -65,7 +65,9 @@ int attemptCount(const QString& run) {
 
 // The fake Claude Code route; `weekly` is the planted weekly usage percent of every reading.
 // `stream`: a file with the fake program's answer in several replies, for an arm that allows them (MG-3912).
-FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true, const std::string& stream = {}) {
+// `offline`: the studio's Offline check (MG-4227); empty: no check.
+FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true, const std::string& stream = {},
+                            std::function<bool()> offline = {}) {
     FactoryAskView::Env env;
     env.runsFolder = runs;
     env.arm = [several = !stream.empty()]() -> Result<fac::Arm> {
@@ -74,8 +76,10 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool five
         if (several) j["allow_continuation"] = Json(true);
         return fac::parseArm(j, std::filesystem::path());
     };
-    env.resolve = [stream](const fac::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<fac::Route>> {
+    env.resolve = [stream, offline](const fac::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<fac::Route>> {
+        if (auto off = qt::offlineRefusal(offline)) return Result<std::unique_ptr<fac::Route>>::fail(off->code, off->message);  // as the studio's
         qt::FactoryCliRouteFacts f;
+        f.offline = offline;
         f.program.program = QStringLiteral(MG_FAKE_CLAUDE);
         f.program.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
         f.program.fake = true;
@@ -165,6 +169,7 @@ private slots:
     void shellRoutesBatchAndOpensSong();
     void liveCellReadsSending();
     void acceptedJoinOpens();
+    void offlinePausesResumeGoesOn();
 };
 
 // "make 12 funk songs ..." -> plan 12 / pilot 4 with 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more;
@@ -203,6 +208,41 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 12);
     QCOMPARE(attemptCount(v.runDir()), 12);
+}
+
+// MG-4227: Offline chosen after the plan was approved, or while the batch runs, pauses the batch: no song is marked
+// failed, Resume stays pressable, and only the person's Resume goes on once networking is on again.
+void TestFactoryAsk::offlinePausesResumeGoesOn() {
+    QTemporaryDir d;
+    auto off = std::make_shared<std::atomic<bool>>(false);
+    FactoryAskView::Env env = fakeEnv(d.filePath("runs"), 10.0, true, {}, [off] { return off->load(); });
+    // Offline is chosen between the route's making and the first send (the usage reading is what comes between them).
+    auto first = std::make_shared<std::atomic<bool>>(true);
+    env.usage = [read = env.usage, off, first]() -> std::optional<mg::ai::UsageReading> {
+        if (first->exchange(false)) *off = true;
+        if (*off) return std::nullopt;  // as the studio's reader: refused while Offline
+        return read();
+    };
+    FactoryAskView v(env);
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "paused", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("net.offline"));
+    QCOMPARE(attemptCount(v.runDir()), 0);  // no song was touched
+    // Resume while still Offline: refused by name, and still paused.
+    QVERIFY(v.resume());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "paused", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("net.offline"));
+    QCOMPARE(attemptCount(v.runDir()), 0);
+    *off = false;
+    QTest::qWait(1000);
+    QCOMPARE(attemptCount(v.runDir()), 0);  // nothing goes on by itself
+    QVERIFY(v.resume());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+    QCOMPARE(v.sendsTotal(), 3);
 }
 
 void TestFactoryAsk::threeSongsNoRelease() {

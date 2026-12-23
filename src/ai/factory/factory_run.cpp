@@ -217,7 +217,7 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
                            {"max_tokens", Json(arm.maxTokens)}, {"pieces", Json(pieces)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
 }
 
-Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
         return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
@@ -232,6 +232,12 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation) {
     if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
     // MG-4047: the refused cell stays open; only a rerun sends it again.
     const std::string again = "then " + rerun + "; factory run goes on with the cells that were not sent";
+    // MG-4227: Offline pauses the batch. A call that had started may be charged, so it is uncertain and a rerun asks first.
+    if (f.code == "net.offline" && reachedModel)
+        return {"offline_stopped", "uncertain", "pause",
+                "networking was turned off while the call ran, so it was stopped and may be charged; check the account, " + again +
+                    " (a rerun may be charged again)"};
+    if (f.code == "net.offline") return {"offline", "refused", "pause", "nothing was sent; turn networking on again, " + again};
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
@@ -781,6 +787,16 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
     const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
 
+    // MG-4227: the route may send nothing now (Offline in the studio): the batch pauses by that name, never by a missing
+    // usage reading, and goes on only when a person starts it again.
+    auto routeHolds = [&]() -> bool {
+        const auto hold = rt.sendHold();
+        if (!hold) return false;
+        halt = "paused"; haltCode = hold->code;
+        haltMessage = hold->message + "; the batch is paused and no further song was touched; start it again to go on";
+        return true;
+    };
+
     enum Gate { kStop = 0, kGo = 1, kWait = 2 };
     auto gate = [&]() -> int {  // under m: may the next send start?
         if (!halt.empty() || next >= work.size()) return kStop;
@@ -797,6 +813,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
         };
         if (held(run / "STOP")) { halt = "stopped"; haltCode = "factory.stop_file"; haltMessage = "the STOP file is set"; return kStop; }
         if (held(run / "PAUSE")) { halt = "paused"; haltCode = "factory.pause_file"; haltMessage = "the PAUSE file is set"; return kStop; }
+        if (routeHolds()) return kStop;  // MG-4227: before the usage reading, which starts Claude Code
         if (now() < limitHold) {  // MG-4047: the session limit that a reply named has not reset yet
             halt = "paused"; haltCode = "factory.session_limit";
             haltMessage = "a reply named the session limit; it resets " + estTime(limitHold);
@@ -850,6 +867,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             } else {
                 reading = typedInReading(run);
             }
+            if (!reading && routeHolds()) return kStop;  // MG-4227: Offline came while the usage was read
             auto u = checkUsage(reading, arm, now(), lastSend, seq);
             if (!opt.usage && opt.usageHold) {  // MG-3929 amendment 001: typed figures never get past the stored hold
                 std::optional<Error> hold;
@@ -980,6 +998,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                             (facts.textBeforeRetry ? "; text came before the stop, so the second try may repeat or skip something" : "") +
                                             "; read reply.txt, then accept it with factory accept-retry --cell " + std::to_string(cell->number) +
                                             " --author NAME --reply-sha256 SHA, or leave the song out";
+            const bool reachedModel = out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported);  // MG-3526, MG-3719
             const Outcome oc = safetyStopped   ? Outcome{"safety_stop", "held", "", kSafetyStopNext}
                                : safetyRetried ? Outcome{"safety_retried", "held", "", retriedNext}
                                : retryLimit
@@ -992,7 +1011,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                              std::string(resp.text.empty() ? "no text came" : "the text that came is in reply.txt; it is not a song") +
                                                  "; the same settings may well end the same way, so choose a lower effort" +
                                                  (arm.effort.empty() ? std::string() : " than " + arm.effort) + " in a new arm"}
-                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation);
+                                   : classify(resp, cell->number, !signs.empty() && !arm.allowContinuation, reachedModel);
             std::string state = oc.state, code;
             std::string text = resp.text;
             if (text.empty() && oc.cls == "continued")  // MG-3912: the process was ended before a result line
@@ -1187,8 +1206,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 rec["budget"] = b;
             }
             rec["bench"] = benchPart(arm, rt.name(), routeIdentity["cli_version"].asString(arm.cliVersion), opt.programSha256, heldUnsaved ? "failed" : state,
-                                     oc.cls, out.identity,
-                                     out.reachedModel.value_or(!resp.model.empty() || resp.usage.reported));  // MG-3526, MG-3719
+                                     oc.cls, out.identity, reachedModel);
             if (!signs.empty()) rec["bench"]["continued"] = Json(true);  // MG-3912
             if (rec["safety_stop"].isObject()) rec["bench"]["safety_stop"] = Json(true);  // MG-4119: stopped once, whatever the second try did
             const Status saved = writeRecord(dir / "record.json", rec);  // before display (FR-005)
@@ -1209,6 +1227,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
                 } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
+                } else if (code == "net.offline") {  // MG-4227
+                    halt = "paused"; haltCode = code;
+                    haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "
+                                       "were not sent; this one is sent again only by factory rerun";
                 } else if (code == "cli.session_limit") {  // MG-4047: the halt names the limit
                     halt = "paused"; haltCode = "factory.session_limit";
                     haltMessage = at + "; the run pauses" + stays;
@@ -1253,7 +1275,8 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             res.errorKey = errorKey;
             if (!settled) {
                 appendEvent(run, now(), "unsettled", cell->number, attempt, "paused", "factory.usage_unsettled");
-                if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
+                if (halt.empty() && next < work.size() && routeHolds()) {  // MG-4227: Offline, so no reading could be taken
+                } else if (canWait && next < work.size() && !(after && after->neverAskAgain)) {  // MG-3910: the run waits until the figures are back
                     if (halt.empty()) figuresMissing(after);
                 } else if (halt.empty() || shouldWait()) {
                     halt = "paused"; haltCode = "factory.usage_unsettled";
