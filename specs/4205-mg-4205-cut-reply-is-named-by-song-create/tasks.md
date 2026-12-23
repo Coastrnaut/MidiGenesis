@@ -58,7 +58,7 @@ compiled and run in the second shared round.
 
 - [X] T017 [P] docs/cli/README.md: `studio.provider.reply_cut` (exit 10), `stop_reason`, `cut` and `fence_removed` in the run file and results, `received` and `plan.replies`, the fallback after a cut
 - [X] T018 List the records to regenerate for the lead (CLI reference and catalog for the provider send output schema; exit-code docs if their check reads codes)
-- [ ] T019 Converge: specs/4205-mg-4205-cut-reply-is-named-by-song-create/converge.md, a table of each FR, SC and AC to file:line or test, or the gap; send the tip, regex (with the album bible tests as a regression check of the shared dispatch, analyze C2) and "new configure needed" to the second shared round
+- [X] T019 Converge: specs/4205-mg-4205-cut-reply-is-named-by-song-create/converge.md, a table of each FR, SC and AC to file:line or test, or the gap; send the tip, regex (with the album bible tests as a regression check of the shared dispatch, analyze C2) and "new configure needed" to the second shared round
 
 ## Dependencies
 
@@ -74,3 +74,8 @@ compiled and run in the second shared round.
 
 MVP is Phase 2 plus US1 (a cut plan is never taken as finished); US2 and US3 follow in the same change, since all three
 share one test mode and one product gate.
+
+## Phase 7: Convergence
+
+- [ ] T020 Build the branch in the second shared round, run the regex of converge.md, then run each planted fault named in tests/cli/studio/song/song_flow_check.cpp cutMode and see core.mg4205.cut_reply fail per SC-001..SC-004 (missing)
+- [ ] T021 Cover the provider failure `response.truncated` (refused as cut at src/cli/studio/studio_provider.cpp:481) with a test, or record in the spec why a mock cannot give it, per spec Edge Cases (partial)
