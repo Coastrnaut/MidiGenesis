@@ -48,7 +48,7 @@ bars, and read the engine's own notes.
    bars, **When** the engine is run directly, **Then** at each of the 4 declared ends the last note starting in the
    cadence chord has a target note and lasts until the end, for each of 5 seeds.
 2. **Given** the same facts with the phrase ends removed (the engine's rule switched off), **When** the engine is run,
-   **Then** the check reports at least one end that is not closed, over the 5 seeds.
+   **Then** the check reports, for each engine, at least one of its 20 ends (4 ends x 5 seeds) not closed.
 
 ---
 
@@ -72,6 +72,8 @@ A maintainer wants the check to report an engine that is told the phrase ends an
 
 - A declared end where the engine plays no note in the cadence chord counts as not closed and is named.
 - A phrase end that the plan does not declare is not told (MG-2714) and not checked.
+- The engine's notes are moved by octaves into the track's register when it runs; an octave keeps the pitch class, so a
+  moved target still counts as a target.
 - The engine's facts are those the compiler gives it, captured from a real compile, not built by hand.
 
 ## Requirements *(mandatory)*
@@ -79,32 +81,44 @@ A maintainer wants the check to report an engine that is told the phrase ends an
 ### Functional Requirements
 
 - **FR-001**: A check MUST run each phrase engine directly with the facts the compiler gives it and read its own notes.
-- **FR-002**: The check MUST name, per engine, seed and declared end, whether the end is closed: the last note starting
-  in the cadence chord has a target note and lasts until the end.
+- **FR-002**: The check MUST name, per engine, seed and declared end, whether the end is closed: among the engine's
+  notes that start inside the cadence chord, the latest one has the pitch class of one of the end's target notes and
+  sounds until the end of the phrase.
 - **FR-003**: The check MUST report an engine that is told the phrase ends and does not close at them.
-- **FR-004**: The check MUST show that, with the phrase ends removed, at least one end is not closed for each engine
-  (the rule switched off is caught).
+- **FR-004**: The check MUST show, for each engine, that with the phrase ends removed at least one of its 20 ends (4
+  ends x 5 seeds) is not closed (the rule switched off is caught).
 - **FR-005**: One compiled case MUST stay beside the direct check and show that the compiled notes of the ignoring
   engine close at the ends.
 - **FR-006**: No engine, compiler step or musical output changes; MG-2714's tests stay as they are.
 
 ### Key Entities
 
-- **Engine facts**: the section's first bar and length, its place, the declared phrase ends (start, end, target notes).
-- **Closed end**: a declared end where the engine's last note in the cadence chord has a target note and lasts to the end.
+- **Engine facts**: everything the compiler hands an engine for one section, recorded as it is handed over: the
+  section's first bar and length, its place in the form, the register, the chords and the declared phrase ends.
+- **Phrase end**: a declared cadence, with its cadence chord (from the start of the cadence's last chord to the end of
+  the phrase) and its target notes (the notes of the goal chord, for an authentic cadence in C major the C major chord).
+- **Closed end**: a phrase end where the latest engine note starting in the cadence chord has a target pitch class and
+  sounds until the end of the phrase.
 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: 8 of 8 phrase engines close at 4 of 4 declared ends for 5 of 5 seeds when run directly.
-- **SC-002**: for 8 of 8 phrase engines, the run with the phrase ends removed has at least one end not closed.
+- **SC-002**: for 8 of 8 phrase engines, the runs with the phrase ends removed have at least one of their 20 ends not
+  closed.
 - **SC-003**: 1 of 1 engine that ignores the phrase ends is reported by the direct check, while its compiled notes close
   at the ends.
 - **SC-004**: 0 product files change.
 
 ## Assumptions
 
-- "Phrase engine" means the 8 engines of the phrase family (`phrase_*`), the ones whose rule reads the phrase ends.
+- "Phrase engine" means the 8 engines of the phrase family, the ones whose rule reads the phrase ends:
+  `phrase_sentence`, `phrase_contrasting_period`, `phrase_compound_period`, `phrase_rounded`,
+  `phrase_sequence_to_cadence`, `phrase_antecedent_expansion`, `phrase_elision` and `phrase_truncation`.
 - The person reaches these engines only through the compiler: no command, studio window or MCP tool hands phrase ends to
-  an engine directly. The check takes its input from the compiler itself, so a library-level check is the person's way
-  here; no new capability is added (lead ruling 2026-12-22).
-- Seeds 1 to 5 and the plan of MG-2714 (two eight-bar sections in C major, I | IV | V | I with an authentic cadence).
+  an engine directly (search of the command, studio and MCP code on 2026-12-22: none of them sets the phrase ends). The
+  check takes its input from the compiler itself, so a library-level check is the person's way here; no new
+  capability is added (lead ruling 2026-12-22).
+- Seeds 1 to 5 and the plan of MG-2714: two eight-bar sections in C major, one lead in G3..C6, harmony
+  I | IV | V | I with an authentic cadence, repeated, so a phrase end falls every four bars: 4 ends in 16 bars.
+- MG-2714's tests (`backlog.r8_441.ac02`, `.ac03`) and their plan stay as they are (FR-006); this check is added beside
+  them.
