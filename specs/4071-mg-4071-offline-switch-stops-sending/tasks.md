@@ -16,26 +16,26 @@
 
 **Independent test**: offlineFromModelsPanel and offlineWrittenElsewhere.
 
-- [ ] T004 [US1] In `StudioAiConnection::build()` (src/gui/ai_connection.cpp) read the stored network settings before the key and append `networkSettingsKey(net)` to the route key (FR-001)
-- [ ] T005 [US1] Add slot `networkSettingsChanged()` and member `netKey_` in src/gui/ai_connection.h; in src/gui/ai_connection.cpp compare the stored key with `netKey_`, and only when it differs record it and call `configurationChanged()` (FR-002, FR-004); connect `ModelManager::providerChanged` to it in `installStudioAiConnection`, and set `netKey_` there
+- [X] T004 [US1] In `StudioAiConnection::build()` (src/gui/ai_connection.cpp) read the stored network settings before the key and append `networkSettingsKey(net)` to the route key (FR-001) (36f24c043f; src/gui/ai_connection.cpp:261-271)
+- [X] T005 [US1] Add slot `networkSettingsChanged()` and member `netKey_` in src/gui/ai_connection.h; in src/gui/ai_connection.cpp compare the stored key with `netKey_`, and only when it differs record it and call `configurationChanged()` (FR-002, FR-004); connect `ModelManager::providerChanged` to it in `installStudioAiConnection`, and set `netKey_` there (36f24c043f; done with one key per kept chain, `chainNetKey_` and `verbChainNetKey_` at ai_connection.h:169, 174, set ai_connection.cpp:317, 323, instead of one `netKey_`; slot ai_connection.cpp:559-577, connected :880)
 
 ## Phase 4: User Story 2 - A running request is cancelled (P1)
 
 **Independent test**: runningRequestCancelled.
 
-- [ ] T006 [US2] In `networkSettingsChanged()` cancel `chain_`, `verbChain_` and `verbApiRoute_` before `configurationChanged()` drops them (FR-003); nothing is resent
+- [X] T006 [US2] In `networkSettingsChanged()` cancel `chain_`, `verbChain_` and `verbApiRoute_` before `configurationChanged()` drops them (FR-003); nothing is resent (36f24c043f; ai_connection.cpp:564-575)
 
 ## Phase 5: User Story 3 - Removing a host or LAN server drops the kept provider (P2)
 
 **Independent test**: hostAndLanServerRemoved.
 
-- [ ] T007 [US3] Record `verbApiNetKey_` when `buildVerbApiRoute()` creates a session; `verbApiRoute()` returns null and `buildVerbApiRoute()` replaces (cancelling) a session built with another network key (FR-005), in src/gui/ai_connection.h/.cpp
+- [X] T007 [US3] Record `verbApiNetKey_` when `buildVerbApiRoute()` creates a session; `verbApiRoute()` returns null and `buildVerbApiRoute()` replaces (cancelling) a session built with another network key (FR-005), in src/gui/ai_connection.h/.cpp (36f24c043f; ai_connection.cpp:894-903, 925)
 
 ## Phase 6: Polish
 
-- [ ] T008 Add the core-step row for `test_offline_switch_stops_sending` in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it
-- [ ] T009 Build mg_studio_tests, run `^test_offline_switch_stops_sending$` and the neighbouring GUI suites `^(test_ai_connection_e2e|test_declined_consent_offline|test_declined_offer_reopen|test_provider_panel|backlog\.r8_301\..*)$`; keep the passing log as evidence/after-fix.log
-- [ ] T010 Fill plan Results in specs/4071-mg-4071-offline-switch-stops-sending/plan.md (counts, both logs, named places for registration)
+- [X] T008 Add the core-step row for `test_offline_switch_stops_sending` in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it (no row needed: the test is a Qt test, not in the Qt-free core inventory; core.gate_core_step_dropped_list core and release modes OK in batch P)
+- [X] T009 Build mg_studio_tests, run `^test_offline_switch_stops_sending$` and the neighbouring GUI suites `^(test_ai_connection_e2e|test_declined_consent_offline|test_declined_offer_reopen|test_provider_panel|backlog\.r8_301\..*)$`; keep the passing log as evidence/after-fix.log (evidence/after-fix.log: 8 of 8)
+- [X] T010 Fill plan Results in specs/4071-mg-4071-offline-switch-stops-sending/plan.md (counts, both logs, named places for registration)
 
 ## Dependencies
 

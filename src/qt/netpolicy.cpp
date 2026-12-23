@@ -201,6 +201,18 @@ NetworkSettings loadNetworkSettings(QSettings& st) {
     return n;
 }
 
+bool networkModeStored(QSettings& st) { return st.contains("network/mode"); }
+
+void saveNetworkLists(QSettings& st, const NetworkSettings& n) {
+    QJsonArray arr;
+    for (const auto& e : n.allowlist)
+        arr.append(QJsonObject{{"host", normaliseHost(e.host)}, {"port", e.port}, {"label", e.label}, {"known", e.known}});
+    QJsonArray profiles;
+    for (const auto& p : n.localProfiles) profiles.append(QJsonObject{{"host", normaliseHost(p.host)}, {"port", p.port}, {"label", p.label}});
+    st.setValue("network/allowlist", QString::fromUtf8(QJsonDocument(arr).toJson(QJsonDocument::Compact)));
+    st.setValue("network/localProfiles", QString::fromUtf8(QJsonDocument(profiles).toJson(QJsonDocument::Compact)));
+}
+
 void saveNetworkSettings(QSettings& st, const NetworkSettings& n) {
     QJsonArray arr;
     for (const auto& e : n.allowlist)

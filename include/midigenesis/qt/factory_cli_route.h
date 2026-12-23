@@ -18,6 +18,9 @@ struct FactoryCliRouteFacts {
     std::string model, effort;
     int maxTokens = 8192;
     int timeoutMs = 600000;
+    // MG-4227: set by the studio (its stored network mode is Offline); each send refuses net.offline before any program
+    // starts. Unset (the command line): no check, today's behaviour.
+    std::function<bool()> offline;
 };
 
 std::unique_ptr<mg::ai::factory::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts);

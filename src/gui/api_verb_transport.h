@@ -20,7 +20,11 @@ public:
     // Asks the person to allow the Claude API for this song; true = allowed. Called on the GUI thread. Empty: a modal
     // question box.
     using ConsentRunner = std::function<bool(const ai::apiroute::Preview& preview, const QString& songName)>;
-    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {});
+    // The route session that is current now (GUI thread; null when none). MG-4106: when it is not this transport's
+    // session, send() retires that session and refuses with route.api.retired before anything else, so a preview made
+    // before a change of cap, price, model or connection never sends. Empty: no such check.
+    using CurrentRoute = std::function<std::shared_ptr<ai::apiroute::ApiVerbRoute>()>;
+    ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner = {}, CurrentRoute current = {});
 
     QString label() const override;
     bool isMock() const override;
@@ -36,6 +40,7 @@ private:
 
     std::shared_ptr<ai::apiroute::ApiVerbRoute> route_;
     ConsentRunner runner_;
+    CurrentRoute current_;
     mutable std::mutex m_;
     std::string projectId_;
 };
