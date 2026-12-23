@@ -676,9 +676,14 @@ void TestMg4207SessionRecord::approvalLinksTheAcceptedScore() {
     QVERIFY2(own, "the provider's change does not say which exchange it came from");
     QVERIFY(s.rows().size() >= 2);
     QCOMPARE(linkedRows(), 0);
+    // Another call came after it (planted fault: a provider's change links the newest row).
+    const auto newer = ws::ProviderAuditLog(s.store()).append(plantedRow("another call"));
+    QVERIFY(newer.ok() && newer.value() > *own);
     QVERIFY2(svc->approveRow(0), qPrintable(panel->statusText()));
     QTRY_VERIFY_WITH_TIMEOUT(!panel->isRunning(), 60000);
     QApplication::processEvents();
+    const auto unlinked = ws::ProviderAuditLog(s.store()).entry(newer.value());
+    QVERIFY(unlinked.ok() && unlinked->has_value() && !unlinked->value().resultHash && !unlinked->value().revision);
     const auto head = s.svc().snapshot("main").value().revision;
     QCOMPARE(linkedRows(), 1);
     auto linked = ws::ProviderAuditLog(s.store()).entry(*own);
