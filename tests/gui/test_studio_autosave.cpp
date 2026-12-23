@@ -155,7 +155,7 @@ void TestStudioAutosave::newerEditSurvivesRefusal_data() {
     QTest::addColumn<QString>("first");
     QTest::addColumn<bool>("actionWaits");
     QTest::newRow("locked") << QStringLiteral("locked") << false;
-    QTest::newRow("locked, an action waits") << QStringLiteral("locked") << true;
+    QTest::newRow("locked, Undo waits") << QStringLiteral("locked") << true;
     QTest::newRow("changed elsewhere") << QStringLiteral("elsewhere") << false;
     QTest::newRow("nothing to save") << QStringLiteral("nothing") << false;
 }
@@ -202,9 +202,8 @@ void TestStudioAutosave::newerEditSurvivesRefusal() {
     }  // the write lock is given back: the store runs now
     const std::string newer = canon(doc.comp());
     if (actionWaits) {
-        QString why;
-        QVERIFY(!doc.flushAutosave(&why));
-        QVERIFY(!why.isEmpty());
+        doc.undo();  // waits for the save, is stopped by its refusal, and leaves the newer edit to the timer
+        QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.locked"));
         QVERIFY(doc.hasPendingEdits());
     }
     QTRY_VERIFY_WITH_TIMEOUT(!doc.storeInFlight(), 10000);
@@ -216,6 +215,13 @@ void TestStudioAutosave::newerEditSurvivesRefusal() {
         QCOMPARE(doc.saveBadge().state, ws::BadgeState::Failed);
         QCOMPARE(readStored(ws).score, before.score);
         QCOMPARE(readStored(ws).versions, before.versions);
+        // MG-4132: held edits are kept: the words of the next action name them, and Undo takes them out.
+        const QString words = doc.storePendingEdits();
+        QVERIFY2(words.contains("(second)") && words.contains("Undo takes them out"), qPrintable(words));
+        doc.undo();
+        QVERIFY(!doc.hasPendingEdits());
+        QCOMPARE(canon(doc.comp()), before.score);
+        QVERIFY(doc.saveBadge().state != ws::BadgeState::Failed);
         return;
     }
     QTRY_VERIFY_WITH_TIMEOUT(!doc.hasPendingEdits(), 5000);  // saved by the timer, without another step
