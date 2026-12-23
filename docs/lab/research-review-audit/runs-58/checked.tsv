@@ -1,0 +1,38 @@
+lines	quantity	printed	source value	source (under MidiGenesis-tmp unless said otherwise)	verdict
+32-34, 882-891	legacy control lines, charts, by dialect	3,376 / 1,766 / 235 of 386; 402/252/150; 2,974/1,358/1,616	same	research-r/r5codex/a-strata.tsv	equal
+34, 883	replies the legacy checker accepted	382 of 400	382 of 400; 368 of the 386 scanned	f1-corpus/check-400.tsv	equal, but other denominator than the loss
+34, 913-915	scripted control lines	2,184 (1,783 + 331 + 70), none outside scope	same; 55 more lines not simulated (27 tool, 28 Codex)	research-r/r5codex/a-strata.tsv	equal, omission
+37-38, section 4.1	R7 Table 3: shares by seed, failed rows, risers	as printed	same (9,000 rows recomputed)	research-r/r7	equal
+39, 625-627	revocations	180/178/104; 160/158/87; 173/171/100; 181/179/104	same	funk/music-work/ledger/revoked.tsv	equal
+40, 717, 737-738	crossings	8 + 2, later 1 more and 2 splits	8 + 3 + 2 = 13	research-r/velterm/velterm.tsv	equal
+41, 677	mapped hook occurrences kept by the 8	0 of 97	0 of 97	funk/music-work/hookmaps/surv8.txt	equal
+45, 979, 1189	undefined directive ids	17 of 50	16 + take.empty	research-r/nollm-oracle/RESUME.md	equal for 2026-12-17; status replaced by the 12-18 re-derivation
+190	prototype of parity400b	d94d66ce6, "its report carries the build identity"	report says sourceCommit 79f420d9c	f-programme/parity400b/parity-400.json	different
+192	funk 073	differs in its credit text only	outcome "differ" because today's judge holds it (factory.judge.range); the credit note is on all 200 funk songs	f-programme/parity400b/parity-400.json	different
+192-193, 379	parity totals	199/1, 193/7, MIDI 200, 17, 182, 1 not built, 8 held	same	f-programme/parity400b/parity-400.json	equal
+255	seed of the funk briefs	2701	random.Random(2701)	funk/briefs/make_pool.py	equal
+276-283	prompt component hashes	13 prefixes	9 found; 68140447, c1c4fd74, 2f8b42ab, ef42ac07 not on disk	funk/cli, industrial/cli	9 equal, 4 source not found
+section 3.2	P-382, P-384, P-373, 196 funk	as printed	same	f1-corpus/check-400.tsv	equal
+section 3.3	13 re-calls over 9 songs; 18 joined + 7; 92 rebuilds	as printed	same	industrial/cli/replies, industrial/cli/fix-bends.json	equal
+section 3.6	Factory-200 values	as printed	same	research-r/f200-compare	equal
+548-549	family-hold ablation	23 of 23 below 90	same for the rows read	research-r/controls	equal
+551-553	variant C, 141 drafts	141 of 141 under v1, 0 under v2	same	research-r/v2run/numbers.txt	equal
+574-575	v2 bound	9.8 of 13; above 1.9	same	research-r/v2run/reachability.md	equal
+582-583	v2 bound, values left open	[after parity]	87.01 (title 113), median 84.29, 0 of 200	research-r/v2run/reachability.md	value exists on the prototype only
+658-664	S84, S85	84, 77, 78, 70 over 45 titles, 19 revoked	same	funk/music-work/ledger/steps.tsv	equal
+664	verdicts of the 70	none ever received a verdict	0 up to 2026-12-17T20:11:08Z; 50 by now, all NOT-STRICT, the first at 22:54:52Z	funk/music-work/ledger/verdicts.tsv	source replaced by a later one
+700	verdict coverage	44 of 991	44 of 991 at 2026-12-17T20:11:08Z; 308 of 1,088 now	funk/music-work/ledger/verdicts.tsv	equal, but undated
+724-725, 737	three prospective crossings	90.004, 90.001, 90.096; 14 and 5 hooks; 11 and 4 steps	same	funk/music-work/ledger/steps.tsv; hookmaps/index.tsv	equal
+741	crossings with velocity at O	0 of 13	0 of 13	research-r/velterm/velterm.tsv	equal
+749	open titles that could pass	34 and 179 of 193	same	funk/music-work/feasibility-1216.md	equal
+752	withdrawn speed-up	41.14%	not read, closed file	-	source not found (closed)
+756	mixed-step ceiling	48 of 80	same	research-r/ceiling/summary.txt	equal
+786-788	range score at 1.0	161 and 120 of 165	161 and 120 of 165	research-r/epre/run1/ranking.tsv; research-r/epre/c16	equal
+797-799	collisions and fault rules	97.5% of 395; 68, 86, 83%	same	research-r/faultcheck; target-proto/F	equal
+812-813	attempt 1, 936 files	10.9%, 6.0%, 1.5%; 8 of 8 genres fail C7	10.9, 5.98, 1.5; 8 of 8	chart2/s9.json	equal, omission (see O1)
+814-815	gate effect	about two thirds; 32.7%; about 0.45	0.66 to 0.69 for C3, C4, C7, C9; 32.73; median rise 0.4468 (C8)	chart2/s9.json, chart2/v1-chart.json	equal
+819	attempt 2, Rock	C10 still raised it	2.21% on the 936 files, 0 on the 1,013	chart2/s9-attempt2.json	equal, omission (see O1)
+824-825	corrected gate	5 rises; 94.7%	5; 94.67	chart2/s9-mg3716	equal
+834-847	remedy reruns	6.8%; 0.870 to 1.000; 2 of 31; 65 of 165	same	chart2/s9-remedy-caa5967027.json, chart2/s9-remedy2-870bf129b1.json	equal
+893	industrial lines not simulated	46	46	research-r/r5codex/a-strata.tsv	equal
+921-922	joined and repaired texts	164 of 259 in 17; 15 of 23	same; 2 and 3 more lines not simulated	research-r/r5codex/a-strata.tsv	equal, omission
