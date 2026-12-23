@@ -1,7 +1,7 @@
 # Dismissed works, read where a lawful open copy exists (RP-648, RP-649, RP-390)
 
-Groups R121 and R122, 2026-12-23 (R121 to 13:17 EST; R122, branch research-runs122, to about 18:00 EST). Reading only: no paper,
-bibliography or ledger was edited.
+Groups R121 and R122, 2026-12-23 (R121 to 13:17 EST; R122, branch research-runs122, to about 18:15 EST). The reading changed
+nothing; additions 1 to 4 below were applied afterwards, on the same day.
 
 ## Answer
 
@@ -15,8 +15,8 @@ dismissed works still unread after 22 December, and RP-390, Variolite, Verdant a
 - In one audit, missing data stopped more checks than the software environment did (Ikeuchi and Imai 2026; C20-R1).
 - Asking a model to revise did not change a correct answer in any of 63 reviews (Hamidavi 2026; C06-R2). This is weak: nine chains, one question.
 
-**One sentence of the report is out of date:** "no cited study compares pinned with unpinned environments". One such study exists and
-supports pinning in part (Mukherjee and others 2021). The wording for each is under "Proposed additions".
+**One sentence of the report was out of date and is replaced:** "no cited study compares pinned with unpinned environments". One such study
+exists and supports pinning in part (Mukherjee and others 2021).
 
 ## Works read
 
@@ -25,7 +25,7 @@ Works that speak against a statement come first. Page numbers are those of the p
 | Work | Read | For or against | Place and finding |
 |---|---|---|---|
 | C04-067, Wu, Li and Li 2025, arXiv 2511.07784v1, preprint | main text, pp. 2-11, appendix A and B; figures only through their captions and the text | **Against** the remark in C04-R3 (`argument_note`); mixed for the claim | Table 3, p. 6: puzzles solved rose from 17.33 to 69.33% (4 players), 6.00 to 46.67% (6) and 3.33 to 36.00% (8). Page 7 says this is measured by majority vote. On the other side: models facing a wrong majority corrected themselves in only 3.6 to 34.4% of cases (p. 9), and more depth had no significant effect (Table 4, p. 7) |
-| C20-053, Ikeuchi and Imai 2026, preprint of 17 July 2026 (OSF 5cakq) | pp. 1-5, 12-17, 19, 54-55 | **Against** the breadth of "leading cause" in C20-R1; **for** C20-R4 | Of 72 shared packages 56% could not be checked, most often because data were missing (p. 13). Of those that could be checked half reproduced fully or largely (p. 15), although R packages were installed in their current versions (p. 54) |
+| C20-053, Ikeuchi and Imai 2026, preprint, version 2 of 20 July 2026 (OSF 5cakq_v2) | pp. 1-5, 12-17, 19, 54-55 | **Against** the breadth of "leading cause" in C20-R1; **for** C20-R4 | Of 72 shared packages 56% could not be checked, most often because data were missing (p. 13). Of those that could be checked half reproduced fully or largely (p. 15), although R packages were installed in their current versions (p. 54) |
 | C04-022, Bruckner, Vencovský and Svatoš 2027, Acta Informatica Pragensia 16(1) (the listed record is only its software) | whole text, pp. 1-10 | **Against** the breadth of "favour their own outputs" in C04-R3 | In 3,000 blind comparisons Gemini and Mistral preferred their own text, GPT preferred the others', and Claude and Qwen showed no significant preference (p. 7, Table 3). Which text came first mattered more (p. 7). No significant preference is not proof of none. Texts of about 120 words, no music, no people |
 | C06-101, Hamidavi 2026, Research Square rs-10463884/v1, preprint | pp. 1-19, part of 28-29 | **Against** the first half of C06-R2, weakly | In 63 reviews by three models the correct final number never changed (pp. 13-14), even when the model called it wrong. Only nine independent chains and one sum; four refusals counted as "no change". With 0 of 9, a true rate up to about 28% is still possible (our calculation). It fits the low end of our record (0.1%) |
 | C04-052, Emergent Coordination in Multi-Agent Language Models, arXiv 2510.05174v4, ICLR 2026 | pp. 3-9 (method, results); appendix not read | **For** C04-R1 as worded (no accuracy benefit from roles) | Personas made ten agents behave more differently (p. 8), but success did not differ significantly between the prompts (p. 6). Each added agent lowered the odds of success by about 8% (p. 6). The task is guessing a number, and the authors do not test a team against one agent (p. 3) |
@@ -54,28 +54,22 @@ Works that speak against a statement come first. Page numbers are those of the p
 | C20-065, Wang, Kuo, Li and Zeller 2020, ICSE Companion, author's copy | whole text, 2 pp. | **For** the limit in C20-R1; nothing beyond C20-018, same authors and data | Of 936 notebooks that ran, 73% did not simply give the same results; the environment is one of eight causes (pp. 1-2) |
 | C20-073, Mukherjee, Almanza and Rubio-González 2021, ISSTA, public-access copy | pp. 439-442 (442 in part), 445-449 | **For** C20-R1: a direct before-and-after test of pinning; outdates one sentence of ours | Of 2,702 Python builds, 1,921 were flagged as broken by dependencies; added pins restored 859 of them (p. 448). But 16 of 50 checked flags were false alarms (p. 448), and 398 of 2,497 patched packages were pinned already (p. 449). Software projects, not research code |
 
-## Proposed additions (nothing was edited)
+## Additions
 
-1. `technical-report.md:183`, after "self-consistency with an equal number of responses.":
-   > One preprint points the other way: on logic puzzles, debate among three or four agents raised the share solved from 17 to 69% with
-   > four players and from 3 to 36% with eight, against the majority vote on the same agents' first answers. It did not compare debate
-   > with more votes at equal cost, and a stronger model could break ties (Wu, Li and Li 2025).
+1 to 4 are applied; the works are cited or named only, and no link count or contrary count changed. 5 is not applied.
 
-   In `C04.json` (C04-R3): add it as a contrary entry and write "debate gains **often** reduce to voting". Not settled: Table 3 does not
-   say which teams it averages, or how often the stronger model broke a tie.
-2. `C04.json`, C04-R3 (shown in `assertionoutline.md:204` and `:212`): replace "favour their own outputs" by
-   > some favour their own outputs (in one study of five models two did, one did the reverse, and Claude Sonnet 5 and Qwen 3.8 Flash showed
-   > no significant preference), and the order of presentation mattered more there (Bruckner, Vencovský and Svatoš 2027).
-3. `technical-report.md:2077`: replace "no cited study compares pinned with unpinned environments" by a reference to these two sentences,
-   placed after the closing bracket. Lines 862-863 and 1862 use the same "leading cause" and can point here:
-   > In one study of Python builds, adding version pins restored 859 of the 1,921 builds flagged as broken by dependencies, although about
-   > a third of a checked sample of flags were false alarms (Mukherjee, Almanza and Rubio-González 2021). In a preprint that audited 72
-   > shared packages from three sociology journals, 56% could not be checked, most often because data were missing; there missing material,
-   > not an unpinned environment, was the main barrier (Ikeuchi and Imai 2026).
+1. **Applied** (commit caef41ce91). `technical-report.md:182` cites Wu, Li and Li; C04-R3 now says that debate gains "often" reduce to
+   voting. Not settled: Table 3 does not say which teams it averages, or how often the stronger model broke a tie.
+2. **Applied** in `C04.json`, C04-R3: "favour their own outputs" is now "some favour their own outputs". The note names Bruckner and others
+   with their result and limits. No paper has such a sentence, so no paper cites the work.
+3. **Applied.** `technical-report.md:2077` now cites both studies in place of the old sentence:
+   > In one study of Python software projects, pinning dependency versions repaired 859 of the 1,921 builds flagged as broken by
+   > dependencies. In a checked sample 16 of 50 such flags were false alarms (Mukherjee, Almanza and Rubio-González 2021). In a preprint that
+   > audited 72 replication packages from sociology, 40 could not be checked, most often because data were missing (Ikeuchi and Imai 2026).
 
-   In `C20.json` (C20-R1): the first as support, the second as a contrary entry; it tested no pinning.
-4. `C06.json`, C06-R2: Hamidavi 2026 as a contrary entry with the limits in the table. No sentence in the papers is needed.
-5. Optional, `technical-report.md:641`, after "behave as assumed": "and the recovery code itself is correct (Gao et al. 2018)". This is
+   The note of C20-R1 names both. Its wording "no counted link compares pinned with unpinned environments" stays, because it is still true.
+4. **Applied** in `C06.json`, C06-R2: Hamidavi 2026 is named in the note, with its limits. No paper cites it.
+5. **Not applied**, optional: `technical-report.md:641`, after "behave as assumed": "and the recovery code itself is correct (Gao et al. 2018)". This is
    not the Gao et al. (2023b) already cited.
 
 Bibliography, with the sha256 of the copy read:
@@ -86,9 +80,11 @@ Bibliography, with the sha256 of the copy read:
   LLM-as-Judge Pairwise Comparison. Acta Informatica Pragensia 16(1), forthcoming. doi:10.18267/j.aip.336, CC BY.
   6a1de8b700f8fccf7f419c8f1f2a9ade47a3826776f39cf2e51708041ca8c66f
 - Ikeuchi, R., Imai, T. (2026). An Empirical Assessment of Data Sharing and Computational Reproducibility in Sociology. Preprint,
-  doi:10.31222/osf.io/5cakq_v1. eb4d0c5fe19931416dfb0fb491f053763dab1dbb2bae48d655b78f6190567c18. The index also shows a second version and
-  a published one (doi:10.1098/rsos.260949); neither was read, and which version our copy is was not checked. Do this before citing.
-- Mukherjee, S., Almanza, A., Rubio-González, C. (2021). Fixing Dependency Errors for Python Build Reproducibility. ISSTA 2021, 439-451. Copy from par.nsf.gov.
+  doi:10.31222/osf.io/5cakq_v2, CC BY. eb4d0c5fe19931416dfb0fb491f053763dab1dbb2bae48d655b78f6190567c18. Our copy is version 2: the file
+  that OSF serves for it has the same sha256, and version 1 has another. The published article (Royal Society Open Science 13(9),
+  doi:10.1098/rsos.260949) was not read: the publisher's site refuses automated reading. Its abstract gives the same main numbers.
+- Mukherjee, S., Almanza, A., Rubio-González, C. (2021). Fixing Dependency Errors for Python Build Reproducibility. ISSTA 2021, 439-451.
+  doi:10.1145/3460319.3464797. Copy from par.nsf.gov.
   477977b316ef7afb3e52f3000afd9bcba9bb28cc5aab242d60ecedde8e82cf60
 - Hamidavi, A. (2026). When AI Reviews Itself: Zero Answer Changes Across 72 Self-Correction Rounds. Preprint,
   doi:10.21203/rs.3.rs-10463884/v1, CC BY. 23d110032e84c987cdeab09590523794dc3d577fdb29c34b382ac7dd60db2f81
