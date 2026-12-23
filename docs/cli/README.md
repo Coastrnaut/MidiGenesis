@@ -943,12 +943,16 @@ no guess (`continuation.rule`):
   both readings, as sent and with a line break, and turns each whole song into MIDI as `midi-export` does for the run's dialect
   (funk, industrial or mixed; a run with no dialect is not read). A reading counts only when it exports and passes the BAR rule
   above and the repeat and drum-line rules. The only reading that counts is taken; when both give the same MIDI bytes, the text
-  as sent is taken; when both count and the MIDI differs, or neither counts, the cell is held as below. A digit on both sides of
-  the seam is marked `number at the seam`. With more than two replies each seam is decided with the earlier seams as decided and
+  as sent is taken; when both count and the MIDI differs, or neither counts, the cell is held as below. Digits directly on both
+  sides of the cut hold the cell, since a number may be cut in two (research's ruling of 2026-12-22). With more than two replies each seam is decided with the earlier seams as decided and
   the later replies as sent, and the whole song must export at the end. The record names the seam as `inside_line` with its
   `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
   counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
   does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the BAR rule.
+
+- `restart` (MG-4199): the last reply begins with the very first line of the whole reply and holds the whole song, from a
+  `SONG` line to `END OF SONG`. It is taken alone, before repeated lines are looked for, and the earlier replies are set aside;
+  without `END OF SONG` the cell is held.
 
 Every other case is held with `factory.seam_unresolved` (rule `undecided`), with both readings named when the seam is inside a
 line. A person can accept such a join. `factory accept-join --run DIR --cell N` shows each seam's line with the mark `<<SEAM>>` and the sha256 of the

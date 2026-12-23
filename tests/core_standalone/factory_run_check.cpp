@@ -1510,12 +1510,12 @@ END OF SONG
         };
         std::vector<Case> cases{
             {"only the reading as sent reads as a song", pieces(base, "C2 4 E2 8", 1, false), "as_sent", base},
-            {"a number cut in two", pieces(base, "@90 A1", 2, false), "as_sent", base},
             {"a lost line break", pieces(base, "BAR 1\nM @90", 5, true), "with_break", base},
             {"both readings give the same MIDI", pieces(base, "# played", 0, false), "as_sent", base},
             {"a comment would swallow a PAT header (the w486 shape)", pieces(header, "# two bars of bass\nPAT", 18, true), "with_break", header},
             {"a grid of 4 bars, then BAR 4: no gap", pieces(four, grid, 10, false), "as_sent", four},
             {"both export and the MIDI differs", pieces(lanes, "# lanes\nkick", 7, true), "", "the MIDI differs"},
+            {"a number cut in two (research's ruling: held)", pieces(base, "@90 A1", 2, false), "", "digits stand on both sides of the cut"},
             {"neither reads as a song", [&] { auto v = pieces(base, "C2 4 E2 8", 1, false); v[1].text = "Z" + v[1].text.substr(1); return v; }(), "",
              "neither reading reads as a song"},
             {"a grid of 4 bars, then BAR 7 at the seam in a pattern of 8 bars", pieces(seven, grid, 10, false), "", "a bar may be missing at the seam"},
@@ -1535,8 +1535,6 @@ END OF SONG
                       c.replies[0].text.size() >= s->before.size() &&
                       c.replies[0].text.compare(c.replies[0].text.size() - s->before.size(), s->before.size(), s->before) == 0,
                   "taken " + std::string(c.reading) + ": " + tag);
-            check((s && s->reason.find("number at the seam") != std::string::npos) == (std::string(c.what) == "a number cut in two"),
-                  "number at the seam is marked only there: " + tag);
         }
         check(!joinContinued(pieces(base, "C2 4 E2 8", 1, false)).resolved && !joinContinued(pieces(base, "C2 4 E2 8", 1, false), "unknown").resolved,
               "with no dialect nothing is read: held as today");
@@ -1549,6 +1547,24 @@ END OF SONG
             const Join j = joinContinued(v, "funk");
             check(j.resolved && j.text == base && j.seams.size() == 2 && j.seams[0].reading == "with_break" && j.seams[1].reading == "as_sent",
                   "three pieces: each seam is decided: " + j.unresolvedNote);
+        }
+        {  // MG-4199, research's exception: the last piece begins with the very first line of the whole reply and is a whole song
+            const std::string opening = "Here is the groove chart.\n\n";
+            const std::size_t cut = base.find("SECTION \"B\"");
+            std::vector<StreamReply> v(2);
+            v[0].text = opening + base.substr(0, cut + 12);  // its sections come again in the last piece
+            v[1].text = opening + base;
+            const Join again = joinContinued(v, "funk");
+            check(again.resolved && again.rule == "restart" && again.text == v[1].text && again.setAside == std::vector<int>{1} && !again.joined,
+                  "a real restart is taken alone, before the repeated sections are looked at: " + again.unresolvedNote);
+            const Join turns = joinTurns({v[0].text, v[1].text});
+            check(turns.resolved && turns.rule == "restart" && turns.text == v[1].text, "and so in joinTurns: " + turns.unresolvedNote);
+            v[1].text = opening + base.substr(0, base.find("END OF SONG"));  // near miss: no END OF SONG
+            check(!joinContinued(v, "funk").resolved && !joinTurns({v[0].text, v[1].text}).resolved &&
+                      joinContinued(v, "funk").unresolvedNote.find("starts the reply again and is not a whole song") != std::string::npos,
+                  "a restart without END OF SONG is held");
+            v[1].text = "Here is another chart.\n\n" + base;  // the opening line differs: not this exception
+            check(joinContinued(v, "funk").rule != "restart", "a different first line is no restart of the reply");
         }
         {  // 60 whole characters on each side, never half a character
             auto v = pieces(swap(base, "# the groove", "# the gröövé gröövé gröövé gröövé gröövé gröövé gröövé gröövé"), "# played", 0, false);

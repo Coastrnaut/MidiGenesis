@@ -191,6 +191,23 @@ Repeat findRepeat(const std::vector<std::string>& a, const std::vector<std::stri
 
 }  // namespace
 
+namespace {
+// MG-4199 (research's ruling of 2026-12-22): the piece begins with the very first line of the whole reply. 1: and it holds
+// a SONG line and ends with END OF SONG, a real restart; -1: it does not hold the whole song; 0: it does not begin so.
+int restartsReply(const std::string& first, const std::string& piece) {
+    const auto lines = splitLines(piece);
+    const auto firstOf = [](const std::vector<std::string>& ls) {
+        const auto it = std::find_if(ls.begin(), ls.end(), [](const std::string& l) { return !blank(l); });
+        return it == ls.end() ? std::string() : *it;
+    };
+    const std::string opening = firstOf(splitLines(first));
+    if (opening.empty() || firstOf(lines) != opening) return 0;
+    const bool song = std::any_of(lines.begin(), lines.end(), [](const std::string& l) { return l.rfind("SONG ", 0) == 0; });
+    const auto last = std::find_if(lines.rbegin(), lines.rend(), [](const std::string& l) { return !blank(l); });
+    return song && last != lines.rend() && last->rfind("END OF SONG", 0) == 0 ? 1 : -1;
+}
+}  // namespace
+
 Join joinTurns(const std::vector<std::string>& all) {
     Join j;
     std::vector<std::string> turns;  // a turn with no text is not a seam (parity row 91)
@@ -198,6 +215,21 @@ Join joinTurns(const std::vector<std::string>& all) {
         if (!blank(t)) turns.push_back(t);
     if (turns.empty()) return j;
     j.joined = turns.size() > 1;
+    if (turns.size() > 1) {  // MG-4199: a restart of the whole reply is taken alone, before any repeat is looked for
+        const int restart = restartsReply(turns[0], turns.back());
+        if (restart < 0) {
+            j.resolved = false;
+            j.unresolvedNote = "seam " + std::to_string(turns.size() - 1) + ": the last turn starts the reply again and is not a whole song";
+            return j;
+        }
+        if (restart > 0) {
+            j.joined = false;
+            j.rule = "restart";
+            for (std::size_t i = 0; i + 1 < turns.size(); ++i) j.setAside.push_back(static_cast<int>(i + 1));
+            j.text = turns.back();
+            return j;
+        }
+    }
     std::string out = turns[0];
     for (std::size_t n = 1; n < turns.size(); ++n) {
         const std::string& p = turns[n];
@@ -350,6 +382,17 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
         j.text = replies.back().text;
         return j;
     }
+    if (!earlier.empty()) {  // MG-4199: the last reply begins with the very first line of the whole reply
+        const auto first = std::find_if(replies.begin(), replies.end(), [](const StreamReply& r) { return !blank(r.text); });
+        const int restart = restartsReply(first->text, replies.back().text);
+        if (restart < 0) return hold("the last reply starts the reply again and is not a whole song");
+        if (restart > 0) {
+            j.rule = "restart";
+            j.setAside = earlier;
+            j.text = replies.back().text;
+            return j;
+        }
+    }
     std::string out;
     std::vector<const std::string*> texts;  // the texts in order; blank replies (only thinking) are left out
     for (const auto& r : replies)
@@ -372,6 +415,9 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
         } else {
             const std::string shown = "the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text);
             if (dialect != "funk" && dialect != "industrial" && dialect != "mixed") return hold(shown);  // nothing to read against
+            // research's ruling of 2026-12-22: digits directly on both sides of the cut hold the cell (a number may be cut in two)
+            if (std::isdigit(static_cast<unsigned char>(out.back())) && std::isdigit(static_cast<unsigned char>(r.text.front())))
+                return hold(shown + "; digits stand on both sides of the cut, so a number may be cut in two");
             // MG-4182: both readings over the whole text, the earlier seams as decided and the later texts as sent
             std::string rest;
             for (std::size_t m = k + 1; m < texts.size(); ++m) rest += *texts[m];
@@ -400,9 +446,6 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
             else if (a.midi) reading = "as_sent", reason = "only the reading as sent reads as a song (with a break: " + b.why + ")";
             else if (b.midi) reading = "with_break", reason = "only the reading with a line break reads as a song (as sent: " + a.why + ")";
             else return hold(shown + "; neither reading reads as a song (as sent: " + a.why + "; with a break: " + b.why + ")");
-            const bool digits = !out.empty() && !r.text.empty() && std::isdigit(static_cast<unsigned char>(out.back())) &&
-                                std::isdigit(static_cast<unsigned char>(r.text.front()));
-            if (digits) reason += "; number at the seam";
             Seam s{"inside_line", "joined inside a line: " + reason};
             s.reading = reading;
             s.reason = reason;

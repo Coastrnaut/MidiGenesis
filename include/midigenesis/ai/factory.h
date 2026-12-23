@@ -135,7 +135,7 @@ struct Join {
     std::vector<Seam> seams;
     std::string unresolvedNote;
     bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
-    std::string rule;           // joinContinued: one_text | last_alone | joined | one_reading (MG-4182) | undecided
+    std::string rule;           // one_text | last_alone | restart (MG-4199) | joined | one_reading (MG-4182) | undecided
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
     std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
 };
