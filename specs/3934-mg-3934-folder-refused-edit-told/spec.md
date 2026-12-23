@@ -29,8 +29,8 @@ Answered with documented defaults in an autonomous run; each answer is reversibl
 
 - Q: Does Undo go on after the waiting edits were taken back? → A: No. The song on screen just became another one, so undoing a
   further step would hit something the person was not looking at. They can press Undo again.
-- Q: Is an edit in a folder that can only be read refused at once, or after the delay? → A: After the delay, as today, now with
-  the notice. Refusing at once would be a second rule beside the lock rule.
+- Q: Is an edit in a folder that can only be read refused at once, or after the delay? → A: At once, because such a
+  folder has no delay, and with the notice.
 - Q: What does the notice say for a refusal that is neither another writer nor a read-only folder? → A: The names of the edits
   and the words of the folder.
 - Q: How long may the list of names be? → A: 300 characters; then the number of names left out.

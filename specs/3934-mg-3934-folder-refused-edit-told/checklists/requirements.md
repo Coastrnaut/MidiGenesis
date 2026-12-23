@@ -14,8 +14,8 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain. None was set.
-- [ ] Requirements are testable and unambiguous. FR-002 speaks of the edits that FR-001 refuses, FR-003 of those that the folder takes back. FR-003 gives the number of notices, their content, order and greatest length; FR-006 parts the two
-  kinds of answer. (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
+- [x] Requirements are testable and unambiguous. FR-002 speaks of the edits that FR-001 refuses, FR-003 of those that the folder takes back. FR-003 gives the number of notices, their content, order and greatest length; FR-006 parts the two
+  kinds of answer. (Opened again and corrected 2026-12-23; right in the second reading of rechecks/round3-boxes-n.md: FR-002 is limited to edits that FR-001 refuses; FR-003 covers those that the folder takes back.)
 - [x] Success criteria are measurable. SC-001 to SC-004 count edits, versions and notices; SC-005 names three planted faults.
 - [x] Success criteria are technology-agnostic (no implementation details). No tool or code name occurs in them.
 - [x] All acceptance scenarios are defined. Thirteen, each with Given, When and Then.
