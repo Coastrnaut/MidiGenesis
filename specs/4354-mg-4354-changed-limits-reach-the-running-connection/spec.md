@@ -42,6 +42,11 @@ No person was asked by this session. Each answer is the careful and reversible d
   page or elsewhere; the person lowers it or keeps the context. An automatic limit follows the context as before, and the page says from what to what.
 - Q: And when the program itself detects a new context length of a local model? → A: Nothing can be refused there. The limit the person set stays stored; the smaller one is
   used only while it does not fit and is named in the message. This keeps MG-4430's promise that the connection goes on working.
+- Q: May a raised *output* limit enlarge a song that is being made? → A: No. Before the start the person read an estimate made with the output limit of that moment
+  (MG-3538). For the running song the smaller of the two holds; the raised one holds from the next start. A lowered one holds at once.
+- Q: Does a changed limit ask for the consent again? → A: No. The consent is for the recipient and the model, and the limit is the person's own act. The consent sentences stay word for word.
+- Q: What becomes of the song when a lowered limit stops it? → A: What each page does today at a limit: *Compose* finishes the song offline and says why; the Create page keeps
+  the finished parts and says why; the composer's session waits. No new way of ending is added.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -150,6 +155,8 @@ A person lowers the context length of the local model. They had set the output l
   the limits stored at that moment MUST decide: requests, tokens, cost, and output tokens for one request.
 - **FR-002**: A request that these limits do not allow MUST NOT leave the computer. The message MUST name the limit, its value and what was used, and it MUST NOT ask a question.
 - **FR-003**: A request that has left the computer MUST NOT be cancelled, repeated or thrown away because a limit changed. Its answer is kept as usual.
+- **FR-003a**: An output limit raised while a song is being made MUST NOT enlarge the requests of that song.
+- **FR-003b**: A changed limit MUST NOT ask for the consent again, and the consent's text MUST NOT change.
 - **FR-004**: Where two limits exist for the same thing, the stricter one MUST hold, as today.
 - **FR-005**: No layer of the connection may hold a request limit or a count of its own that differs from the person's stored limit and the window's count.
 - **FR-006**: The count of requests, tokens and cost MUST go on when any setting changes, apart for Claude and for the local model, apart for each page, until the window is closed. Unknown costs stay unknown.
@@ -173,11 +180,15 @@ Every test drives the studio window without a screen and with a stand-in for the
 | FR-001, FR-002 (story 1.1, AC-1) | `loweredRequestLimitHoldsAtOnce`: send, limit 1, *Apply*, send | today's comparison of the kept connection |
 | FR-001 (1.3) | `loweredTokenLimitHoldsAtOnce` | the token limit read once |
 | FR-001, FR-003 (1.2) | `limitLoweredWhileASongIsMade`: the change comes while request 1 of 3 runs | limits read at the start of the work |
+| FR-003a | `raisedOutputLimitWaitsForTheNextSong` | the stored output limit taken for every request |
+| FR-003b | `changedLimitAsksNoConsent` | the consent compared with the limit |
+| FR-004 | `stricterOfTwoRequestLimitsHolds`: 5 in the parameters, 1 in the Models panel, and the other way round | only one of the two read live |
 | FR-005 (1.4) | `raisedLimitSendsAgain` | the consent layer keeps its old limit |
 | FR-001 (1.5) | `aiVerbFollowsTheLoweredLimit` | live limits given to the Create page only |
 | FR-006 (2.1, AC-4) | `changedPriceKeepsTheCount`, `changedCacheKeepsTheCount` | the new connection counts from 0 |
 | FR-006 (2.2) | `unknownCostSurvivesTheChange` | the unknown-cost mark is not carried on |
 | FR-006 (2.3) | `claudeCountSurvivesTheLocalModel` | one count thrown away at the change of the way |
+| FR-008 | `appliedOnlyWhenStored`: the settings file cannot be written | the message shown before the save |
 | FR-007 (4.1, AC-2) | `cacheOffHoldsForTheNextRequest` | the switch read once |
 | FR-007 (4.2) | `timeoutAndEffortHoldForTheNextRequest` | both left out of the comparison |
 | FR-009 (3.1, AC-3) | `tableShowsTheLimitAndWhatIsLeft` | today's reading of the record |
