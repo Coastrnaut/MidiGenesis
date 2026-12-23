@@ -56,3 +56,7 @@ Parallel: T004, T007, T008, T010, T012 are the same file (sequential); T002 and 
 ## Strategy
 
 MVP is US1 (apply names the model). Tests first, then code, one build, then the planted-fault builds.
+
+## Phase 8: Convergence
+
+- [ ] T016 Plant a fault for AC-3 alone (the export mark drops the model name of a version with a provider, src/workspace/ai_provenance.cpp `shownModel(m.provider ? m.provider->model : ...)`) and show ac03 exportCarriesMark fails with it and passes without it; 4146a does not reach ac03 because the AC-5 lookup still reads the kept AI candidate per SC-005 / FR-008 (partial)
