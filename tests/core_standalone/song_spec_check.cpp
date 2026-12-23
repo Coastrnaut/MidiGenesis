@@ -158,6 +158,29 @@ int ac05(const std::string& folder) {
     CHECK(contains(ask.system, "mg.song_spec/1") && contains(ask.user, "a calm evening song") && contains(ask.user, "vl_register_aware"));
     CHECK(contains(specRepairPrompt(checkSongSpec(*narrow.spec), false), "spec.engine_limit | parts[1].register"));
     for (const std::string* t : {&plan.system, &plan.user, &ask.system, &ask.user}) CHECK(!t->empty() && !contains(*t, "{{"));
+
+    // MG-3950: text version 2 allows the directions that change the notes, and the check of its answer agrees; version 1 stays.
+    const PromptTexts second = planFromSpecPrompt(spec, 2);
+    CHECK(contains(plan.system, "6. Do not use FOLLOW, VARIATION, DEVELOPMENT or ENERGY ... TO") && plan.system == planFromSpecPrompt(spec, 1).system);
+    CHECK(contains(second.system, "6. You may use FOLLOW HARMONY on a THEME track") && !contains(second.system, "{{") && second.user == plan.user);
+    const SongSpecReading themed = readSongSpec(readText(folder + "/directions.json"));
+    CHECK_MSG(themed.spec.has_value(), lines(themed.findings));
+    const std::string four = readText(folder + "/directions.mgl");  // ENERGY 0.5 TO 0.8, VARIATION, DEVELOPMENT and FOLLOW HARMONY on a theme
+    const auto older = checkPlanAgainstSpec(*themed.spec, four), newer = checkPlanAgainstSpec(*themed.spec, four, 2);
+    CHECK_MSG(older.size() == 4 && std::all_of(older.begin(), older.end(), [](const SpecFinding& f) { return f.rule == "plan.spec.statement"; }), lines(older));
+    CHECK_MSG(newer.empty(), lines(newer));
+    const std::vector<Planted> wrongUses = {
+        {"plan.spec.statement", "FOLLOW HARMONY;", "FOLLOW TRACK BASS;"},
+        {"plan.spec.statement", "VARIATION 0.3", "VARIATION 0.3; FOLLOW HARMONY"},
+        {"plan.spec.follow", "ENERGY 0.5 TO 0.8", "ENERGY 0.2 TO 0.8"},
+    };
+    for (const Planted& p : wrongUses) {
+        const std::string wrong = with(four, p.from, p.to);
+        CHECK_MSG(!wrong.empty(), std::string("the plan has no ") + p.from);
+        CHECK_MSG(has(checkPlanAgainstSpec(*themed.spec, wrong), p.rule), p.to);
+        const auto found = checkPlanAgainstSpec(*themed.spec, wrong, 2);
+        CHECK_MSG(found.size() == 1 && found.front().rule == p.rule, std::string(p.to) + "\n" + lines(found));
+    }
     return 0;
 }
 

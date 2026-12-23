@@ -86,6 +86,17 @@ std::string withoutHarmonies() {  // every section still names one
     return s;
 }
 
+// The kit plan with a theme lead that has `follow`, VARIATION on the bass and an ENERGY that rises (MG-3950).
+std::string withDirections(const std::string& follow) {
+    std::string s = kGood;
+    const auto put = [&s](const std::string& from, const std::string& to) { s.replace(s.find(from), from.size(), to); };
+    put("ENERGY 0.7;", "ENERGY 0.7 TO 0.9;");
+    put("REGISTER E1..G2;", "REGISTER E1..G2; VARIATION 0.3;");
+    put("TRACK LEAD { ENGINE contour_flat;", "THEME TUNE { MOTIF D5 F5 A5 G5 F5 E5 F5 C6; RHYTHM 1/2 1/2 1/2 1/2 1/2 1/2 1/2 1/2; DEVELOPMENT INVERSION }\n"
+        "TRACK LEAD { THEME TUNE; " + follow + ";");
+    return s;
+}
+
 std::string minimalForm() {
     for (const auto& e : mgl::modelExamples())
         if (e.id == "minimal_form") return e.text;
@@ -186,11 +197,71 @@ MG_TEST_MAIN(prompt_kit_plan_check) {
         ++scenarios;
     }
 
+    // ---- MG-3950: the finding "recorded but not realised" agrees with the prompt version that the reply answers ----
+    {
+        const std::vector<std::string> today = {
+            "track 'BASS' uses FOLLOW or VARIATION, which are recorded but not realised | create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead",
+            "track 'LEAD' uses FOLLOW or VARIATION, which are recorded but not realised | create contrast with IN <SECTION> { ENGINE ...; DENSITY ...; MUTE } instead",
+            "section CHORUS uses ENERGY ... TO, which is recorded but not realised | set one ENERGY per section"};
+        const auto unrealised = [](const LlmPlanCheck& c) {
+            std::vector<std::string> out;
+            for (const auto& a : c.advisories)
+                if (a.code == "plan.kit.unrealised") out.push_back(a.message + " | " + a.hint);
+            return out;
+        };
+        const auto others = [](const LlmPlanCheck& c) {
+            std::string out;
+            for (const auto& a : c.advisories)
+                if (a.code != "plan.kit.unrealised") out += a.code + " | " + a.where + " | " + a.message + "\n";
+            return out;
+        };
+        const auto checked = [&](const std::string& plan, int version) {
+            PlanCheckOptions o{true, false};
+            o.promptVersion = version;
+            return checkLlmPlanReply(plan, base, o);
+        };
+        const auto agrees = [&](const LlmPlanCheck& c, int version) { return unrealised(c) == (version >= kPlanPromptVersionKitDirections ? std::vector<std::string>{} : today); };
+        const std::string plan = withDirections("FOLLOW HARMONY"), follow = withDirections("FOLLOW TRACK BASS");
+        PP_CHECK(checked(plan, kPlanPromptVersionKit).ok);
+        for (int v = kPlanPromptVersionMg593; v <= kPlanPromptVersionLast; ++v) {
+            const auto c = checked(plan, v);
+            if (!agrees(c, v))
+                for (const auto& line : unrealised(c)) std::printf("prompt_kit_plan_check: version %d: %s\n", v, line.c_str());
+            PP_CHECK(agrees(c, v));
+            PP_CHECK(others(c) == others(checked(plan, kPlanPromptVersionKit)));
+            // a use without effect keeps its name in the lint report, with every version
+            const auto f = checked(follow, v);
+            PP_CHECK(contains(others(f), "lint.directive.no_effect") && contains(others(f), "track LEAD: FOLLOW TRACK BASS has no effect"));
+            PP_CHECK(agrees(f, v));
+        }
+        // Planted: the finding left on for a version that allows the directions is seen.
+        PP_CHECK(!agrees(checked(plan, kPlanPromptVersionKit), kPlanPromptVersionKitDirections));
+        ++scenarios;
+    }
+
     ws::MemoryWorkspaceStore store;
     ws::IdGenerator ids;
     auto song = ws::WorkspaceService::create(store, "prompt-kit", ids).take();
     SongSessionPlanner planner(song, ids, StepClock{});
     PP_CHECK(planner.promptOptions().version == kPlanPromptVersionKit && !planner.promptOptions().enforceKit);
+
+    // ---- MG-3950: the planner hands the version of its request to the check (kit rules enforced, so the finding refuses) ----
+    for (const int version : {kPlanPromptVersionKit, kPlanPromptVersionKitDirections}) {
+        PlanPromptOptions o;
+        o.version = version;
+        o.enforceKit = true;
+        planner.setPromptOptions(o);
+        const std::string plan = withDirections("FOLLOW HARMONY");
+        auto p = mock({reply(plan), reply(plan)});
+        const auto out = planner.run(*p, base, "brief-hash");
+        PP_CHECK(out.ok());
+        const bool allowed = version == kPlanPromptVersionKitDirections;
+        for (const auto& r : out.value().reasons) std::printf("prompt_kit_plan_check: version %d: %s %s\n", version, r.code.c_str(), r.message.c_str());
+        PP_CHECK(out.value().status == (allowed ? LlmPlanStatus::Proposed : LlmPlanStatus::Refused) && p->calls() == (allowed ? 1 : 2));
+        if (!allowed) PP_CHECK(out.value().reasons.at(0).code == "plan.kit.unrealised");
+        planner.setPromptOptions(PlanPromptOptions{});
+        ++scenarios;
+    }
 
     // ---- mocked run: lint report in the repair turn, then the corrected plan is proposed ----
     {

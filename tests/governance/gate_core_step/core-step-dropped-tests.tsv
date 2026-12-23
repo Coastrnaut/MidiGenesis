@@ -1016,9 +1016,15 @@ cli.mgl_schema_drift	same test, same sources, runs in test-release	yes
 cli.mgl_schema_out	same test, same sources, runs in test-release	yes
 cli.mgl_schema_stdout	same test, same sources, runs in test-release	yes
 cli.mgl_schema_usage	same test, same sources, runs in test-release	yes
+cli.mgl_spec_directions_allowed	same test, same sources, runs in test-release	yes
+cli.mgl_spec_directions_refused	same test, same sources, runs in test-release	yes
 cli.mgl_spec_ok	same test, same sources, runs in test-release	yes
 cli.mgl_spec_other_plan	same test, same sources, runs in test-release	yes
 cli.mgl_spec_prompt	same test, same sources, runs in test-release	yes
+cli.mgl_spec_prompt_default	same test, same sources, runs in test-release	yes
+cli.mgl_spec_prompt_directives	same test, same sources, runs in test-release	yes
+cli.mgl_spec_prompt_version_alone	same test, same sources, runs in test-release	yes
+cli.mgl_spec_prompt_version_unknown	same test, same sources, runs in test-release	yes
 cli.mgl_spec_usage	same test, same sources, runs in test-release	yes
 cli.mgl_usage_no_subcommand	same test, same sources, runs in test-release	yes
 cli.mgl_usage_unknown_option	same test, same sources, runs in test-release	yes
@@ -1196,6 +1202,7 @@ composer.plan_length_default	same test, same sources, runs in test-release	yes
 composer.plan_length_planted	same test, same sources, runs in test-release	yes
 composer.plan_length_replay	same test, same sources, runs in test-release	yes
 composer.plan_length_stated	same test, same sources, runs in test-release	yes
+core.prompt_directives_text	same test, same sources, runs in test-release	yes
 daw.calibration_evidence	same test, same sources, runs in test-release	yes
 daw.calibration_selftest	same test, same sources, runs in test-release	yes
 daw.edit_delta	same test, same sources, runs in test-release	yes

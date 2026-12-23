@@ -108,7 +108,7 @@ void plannerTurn() {
     const LlmPlanCheck check = checkLlmPlanReply("```mgl\n" + kPlan + "```", base, PlanCheckOptions{true, false});
     expect(!check.ok && !check.reasons.empty(), "the planner refuses the plan");
     const PlanRepairPayload payload{check.reasons, check.advisories, check.sentMgl, check.lintText};
-    for (int version = kPlanPromptVersionMg593; version <= 7; ++version) {
+    for (int version = kPlanPromptVersionMg593; version <= kPlanPromptVersionLast; ++version) {
         PlanPromptOptions off;
         off.version = version;
         PlanPromptOptions on = off;

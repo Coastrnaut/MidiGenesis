@@ -230,9 +230,15 @@ MG_TEST_MAIN_ARGS(studio_song_plan_prompt_check, int argc, char** argv) {
            "the recorded request is the version 5 request");
     EXPECT(sentDigest("five") != kit, "version 5 is another request than the default");
 
+    // MG-3950: version 8 is version 5 with the directions that change the notes.
+    const auto r8 = sent("eight", {"--plan-prompt", "8"});
+    EXPECT(r8.result()["plan_prompt"].asInt() == 8 && sentDigest("eight") == mg::orch::llmPlanRequestDigest(expected(mg::orch::kPlanPromptVersionKitDirections)),
+           "the recorded request is the version 8 request");
+    EXPECT(sentDigest("eight") != sentDigest("five") && sentDigest("eight") != kit, "version 8 is another request than version 5 and the default");
+
     // Refusals: nothing saved, nothing sent.
     project("bad");
-    for (const std::string v : {"0", "8", "-1", "four", "2.5"}) {
+    for (const std::string v : {"0", "11", "-1", "four", "2.5"}) {
         const auto r = run(create("bad", script, "plan", {"--plan-prompt", v}));
         EXPECT(r.code == 2, "--plan-prompt " + v + ": " + r.describe());
     }
