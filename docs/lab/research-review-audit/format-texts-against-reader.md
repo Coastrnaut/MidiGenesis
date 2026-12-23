@@ -1,6 +1,6 @@
 # Do the format texts say what the reader does?
 
-Group R60. Plan written 2026-12-23 at 02:19 EST by its own text, before the verdicts were set down (commit 9c3a507c92). By reading only: no program was run and nothing was built. Exploratory.
+Group R60. Plan written 2026-12-23 at 02:17 EST (commit 9c3a507c92; its text says 02:19), before the verdicts were set down. By reading only: no program was run and nothing was built. Exploratory.
 
 ## Short result
 
@@ -160,7 +160,16 @@ Lines with advice on taste (instrument ranges, starting loudness) are not rules 
 
 Counted 2026-12-23 at 02:23 EST in the finished texts of `f200` (last attempt, with END OF SONG): 682 funk and 125 with the industrial lanes (industrial and electronic together). Songs 922 to 941 are in the totals and are not named.
 The counter reads the text by itself. It was tried on two made-up songs that hold 17 of the cases, and found each. It can miss forms it was not taught, and it does not know whether the author minded.
-D7 to D10, D12 and D19 were found in no finished song, so for those the texts are the only thing to fix. Counter: `count.py`, sha256 88e4054c2b8a41f6..., in my scratch folder.
+D7 to D10, D12 and D19 were found in no finished song, so they are gaps in the texts, not faults in songs. Counter: `count.py`, sha256 88e4054c2b8a41f6..., in my scratch folder.
+
+Read by hand, to see whether the counted places are real (seven texts):
+
+- **D3, both songs are real cases.** `f200/e8-funk`, cell 1, "Last drop C", bar 8: `wallEnd over` has a held chord with `SWELL 1 127 > 15 16`, a fade. The replaced pattern `wallC` has `PUMP 75`, and its values
+  75 to 127 on the same controller are still written in that bar. So by the code the fade is broken up. `f200/w510-funk`, cell 4, "Verse 1", bar 8: the new bass note on step 14 has no slide, but gets the old pattern's `BEND 14 -2 > 0 1`.
+- **D4:** `f200/f200-funk`, cell 44: STRINGS swell from 50 to 115; ORGAN, derived from it, does not. Whether the writer wanted that is not known.
+- **D5:** in `e13-funk`, cell 1, the writer put the same DIP into the copy again, so the bar has it twice and sounds the same.
+- **D6:** in `c1958-funk`, cell 2, the bends sit inside held notes; the shift is about 10 ticks at swing 54.
+- **D1:** in 688 of the places one `-` follows, in 271 two or more, up to eleven.
 
 ## What to change first (proposals; engineering and Music decide)
 
