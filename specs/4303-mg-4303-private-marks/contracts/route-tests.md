@@ -4,7 +4,7 @@
 
 **Every test** checks: (1) no canary word, and no figure of the canary, in the bytes the stand-in gets (system text, turns, tools, tool results) or in the answer; (2) canary song and twin give the same bytes; (3) the line for the person is right; (4) on refusal: 0 requests, 0 cost, code as in the contract; (5) a song without marks gives the bytes of today; (6) the local record names the number of parts left out and the mark fingerprint, without content. Each test runs with four songs: parts marked, whole song marked, marks unreadable, no marks. The stored critique is loaded where a route can use one (R1, R2, R8). For R2 the stand-in program also shows that it was started without file tools and outside the song's folder. Tests go the person's way: window offscreen, command line or MCP over stdio.
 
-In stage 1 the expected result is a refusal in every row with a song; stage 2 changes the rows marked with a letter.
+In stage 1 the expected result is a refusal in every row with a song, so points 2 and 6 say only that both songs are refused alike and the refusal is recorded; stage 2 changes the rows marked with a letter.
 
 | Test | Route | End state | Planted fault that must fail |
 |---|---|---|---|
@@ -41,10 +41,12 @@ Both R12 tests and the role-tool test take their list of tools from the running 
 | `private.gate.running` | a mark set during a role's conversation stops it before its next request (AC-14) | the run keeps the marks it read at its start |
 | `private.answer` | an answer, proposal or candidate of an AI can't change a marked part, also when it was sent before the mark was set (AC-6) | the acceptance compares locks only |
 | `private.gate.retry` | a mark set while waiting for a rate limit stops the retry | the second check is missing |
+| `private.gate.other_song` | a request made from song A isn't judged by the marks of song B | the marks of the open song are read |
+| `private.gate.rule` | each case of the rule | a missing statement passes |
 | `private.gate.no_fallback` | a refusal starts nothing else and costs nothing | the refusal counts as a provider failure |
 | `private.window.line` | every place in send-gate.md, by mouse and keyboard | the line is missing in Regenerate |
 | `private.window.marks` | set, see and remove marks (AC-1, AC-3) | removal without the question |
-| `private.window.own_words` | a marked name in the person's sentence (AC-21) | the name of a marked section is missed |
+| `private.window.own_words` (stage 2) | a marked name in the person's sentence (AC-21) | the name of a marked section is missed |
 | `private.window.sent_before` | earlier sends are named (AC-15) | only sends of this program start are named |
 | `private.cli` | list, add, remove | remove without the confirming word |
 | `private.export` | fixed line, message, import question (AC-20) | the formatter drops the line |

@@ -59,7 +59,7 @@ A plan file that was written from a marked song carries a fixed line. The file s
 
 ### Functional Requirements
 
-- **FR-001**: The song server MUST read the present marks before each tool and resource call that uses the bound song, and MUST refuse if there is any mark or the marks can't be read (MG-4303 FR-029).
+- **FR-001**: The song server MUST read the present marks before each tool and resource call that uses the bound song, and MUST refuse if there is any mark or the marks can't be read (MG-4303 FR-031 to FR-033; in stage 1 everything is refused).
 - **FR-002**: The file server MUST NOT open, name or describe a plan file with the fixed line, and MUST refuse a session on it.
 - **FR-003**: Every refusal MUST be the same code and sentence, "This isn't available for this song.", before any other check that could name song content.
 - **FR-004**: A tool that isn't known to hold no song content MUST be treated as one that does.

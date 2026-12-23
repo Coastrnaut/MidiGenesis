@@ -55,9 +55,18 @@
 
 ## Dependencies and open decisions
 
-- [ ] CHK028 Is it clear at the top that implementation waits for the owner's yes, and what happens on a no? [Clarity, Spec §top, §Assumptions]
+- [ ] CHK028 Is it clear at the top what the owner's yes covers and what isn't built now? [Clarity, Spec §top]
 - [ ] CHK029 Are the owner's questions separate from the defaults, each with a recommendation? [Completeness, Spec §Clarifications]
 - [ ] CHK030 Are the neighbouring ids (MG-4314, 4315, 4322, 4323, 4324) named with what is theirs and what is needed first? [Dependency, Spec §Assumptions]
+
+## Points added after the critical reading of 2026-12-23
+
+- [ ] CHK031 Is it stated whose marks count when a request outlives the open song? [Clarity, Spec §Clarifications, §FR-021]
+- [ ] CHK032 Are drafts that wait for a decision covered without breaking their approval? [Coverage, Spec §Clarifications]
+- [ ] CHK033 Are branches, files and songs made from an older version covered? [Coverage, Spec §FR-012]
+- [ ] CHK034 Is it stated that an assistant can't remove a mark, on any way? [Coverage, Spec §FR-003, §Clarifications]
+- [ ] CHK035 Is each requirement clearly in stage 1 or in stage 2? [Clarity, Spec §What stage 1 builds]
+- [ ] CHK036 Which public page names this behaviour, and does it change with this feature? (Table "Public texts"; built in MG-4342) [Completeness, Spec §FR-036]
 
 ## Notes
 

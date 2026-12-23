@@ -131,11 +131,11 @@ Every FR, SC and AC with the tasks and tests that will meet it. Nothing is built
 | FR-022, AC-13 | MG-4338 | `private.gate.saved`, `private.gate.retry` |
 | FR-023 | MG-4338 | `private.gate.no_fallback` |
 | FR-024, AC-14 | MG-4338 | `private.gate.running` |
-| FR-025, AC-4 | MG-4341, T065 | `private.window.line`; needs MG-4323 |
-| FR-026, AC-21 | MG-4341 | `private.window.own_words` |
-| FR-027, AC-6 | MG-4338, T064, T069 | `private.answer`, `private.route.r7_roles_text` |
+| FR-025, AC-4 | MG-4341, T065 | `private.window.line`; stage 2 needs MG-4323 |
+| FR-026, AC-21 | stage 2, with G | `private.window.own_words` |
+| FR-027, AC-6 | MG-4340, T064, T069 | `private.answer`, `private.route.r7_roles_text` |
 | FR-028, AC-22 | MG-4338, T065 | `private.route.r1_ask`, `private.route.r8_critique` |
-| FR-029 | MG-4338 | point 6 of every route test |
+| FR-029 | stage 1: the record names the refusal, MG-4338, MG-4339; counts with G | point 4 of every route test |
 | FR-030, AC-15 | MG-4341 | `private.window.sent_before` |
 | FR-031, FR-032, AC-10, AC-11 | MG-4339, T071, T072, T073 | `private.route.r12_song`, `private.route.r7_role_tools` |
 | FR-033, AC-12 | MG-4339 | `private.route.r12_files` |
