@@ -3,6 +3,7 @@
 // whom" text generated from the payload policy. Detection uses a scripted runner (labelled mock): no LM Studio, no
 // loopback request, never port 1234. Settings go to a temporary INI file. Offscreen; no window is shown on screen.
 #include "mg_test_main.h"
+#include <QCheckBox>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSignalSpy>
