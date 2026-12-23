@@ -298,12 +298,18 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     env.runsFolder = d.filePath("runs");
     env.author = QStringLiteral("tester");
     FactoryAskView v(env);
-    QVERIFY(v.plan(ask("make 3 funk songs")));
+    // The batch sends up to 8 songs at once (RunOptions::jobs), so every pilot song starts before the first reply is in:
+    // the 4 pilot songs go. Their replies share the extra usage; Release then starts nothing.
+    QVERIFY(v.plan(ask("make 12 funk songs")));
     QVERIFY(v.approve());
     QVERIFY(v.waitIdle(120000));
-    QVERIFY2(v.runState() != "done", qPrintable(v.statusText()));
+    QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    QCOMPARE(v.sendsTotal(), 4);
+    QVERIFY(v.release());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() != "done" && v.runState() != "waiting_for_release", qPrintable(v.statusText()));
     QCOMPARE(v.runCode(), QStringLiteral("cli.usage.extra_usage"));
-    QCOMPARE(v.sendsTotal(), 1);
+    QCOMPARE(v.sendsTotal(), 4);
 }
 
 // MG-3907: a planted weekly reading of 99% no longer stops the batch; every song is sent; the plan names the 100% stop.
