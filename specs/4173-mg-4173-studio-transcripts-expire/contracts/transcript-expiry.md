@@ -5,11 +5,12 @@ struct TranscriptExpiry {
     int entriesRemoved = 0, filesDeleted = 0, filesShortened = 0;
     QStringList failed, undated, foreign;   // file names (no folder part), sorted
     QDateTime oldestRemoved, newestRemoved; // dates of the removed entries that have one; invalid when none
+    int entriesHeld; QStringList held;      // expired but dated at or before keepUpTo: kept (the person said no)
     bool changedNothing() const;
     QString text() const;                   // "" when changedNothing()
 };
-TranscriptExpiry TranscriptStore::planExpiry(const QDateTime& now) const;  // deletes and writes nothing
-TranscriptExpiry TranscriptStore::expire(const QDateTime& now);           // deletes and rewrites
+TranscriptExpiry TranscriptStore::planExpiry(const QDateTime& now, const QDateTime& keepUpTo = {}) const;  // deletes nothing
+TranscriptExpiry TranscriptStore::expire(const QDateTime& now, const QDateTime& keepUpTo = {});           // deletes and rewrites
 int TranscriptStore::purgeExpired(const QDateTime& now);                  // = expire(now).entriesRemoved (MG-179 callers)
 bool TranscriptStore::deleteSession(const QString& id);                   // only a studio transcript file
 int TranscriptStore::deleteAll();                                         // only studio transcript files
@@ -29,15 +30,17 @@ enum class RetentionState { Stored, NotStored, UnknownVersion, Damaged, OutOfRan
 struct StoredRetention {
     RetentionState state; int days;               // days only when stored()
     std::optional<int> confirmedDays, declinedDays;  // the person's answer, per setting
+    std::optional<QDateTime> declinedAt;          // the time of the no; nullopt with declinedDays set = unreadable
     bool stored() const; QString reason() const;  // reason "" when stored()
 };
 StoredRetention readStoredRetention(QSettings&);      // never falls back to a default
-void saveRetentionAnswer(QSettings&, int days, bool agreed);  // yes: confirmed, clears declined; no: declined
+void saveRetentionAnswer(QSettings&, int days, bool agreed, const QDateTime& at = {});  // yes: confirmed, clears the no; no: declined at `at`
 void saveStudioProviderPrefs(QSettings&, const StudioProviderPrefs&, bool writeRetention = true);
 ```
 
 Keys in group `studio/`: `transcriptRetentionDays` (0..365), `transcriptRetentionConfirmedDays`,
-`transcriptRetentionDeclinedDays` (0..365; anything else counts as no answer). Stored only when `QSettings::status()` is
+`transcriptRetentionDeclinedDays` (0..365; anything else counts as no answer), `transcriptRetentionDeclinedAt` (ISO 8601
+UTC with milliseconds). Stored only when `QSettings::status()` is
 `NoError`, the settings file (INI) is a readable file or absent, `version` is stored and equals 1, and the retention is a
 whole number in 0..365. `loadStudioProviderPrefs` is unchanged (per-field defaults) and is never used to delete.
 
@@ -58,5 +61,8 @@ deleted." Stored but not confirmed and the preview not empty: declined for this 
 said no ... not asked again until you change the setting."; otherwise the question (entries, files, folder, oldest and
 newest local date; at construction it waits for the event loop) through `confirmDelete_`; the answer is saved; yes →
 expire with the same `now`. Only `setTranscriptRetention` writes the retention; other saves keep the stored value. A
-write reads the stored retention first and is refused ("Transcript not written: ...") when it cannot be used. Transcript note (`studioTranscriptNote`) shows the latest non-empty expiry result
+write reads the stored retention first and is refused ("Transcript not written: ...") when it cannot be used.
+A no holds back only the entries it named (`keepUpTo = declinedAt - days`); `keptTranscriptEntries()` counts them,
+`deleteKeptTranscripts()` and the button `studioDeleteKeptTranscripts` (visible only while some are kept) delete them
+and confirm the setting. `asking_` guards both questions: while one is open, `expireTranscripts()` returns at once. Transcript note (`studioTranscriptNote`) shows the latest non-empty expiry result
 after the retention sentence.

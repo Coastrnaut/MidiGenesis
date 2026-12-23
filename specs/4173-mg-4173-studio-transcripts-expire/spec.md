@@ -136,9 +136,17 @@ answer the real Yes/No box: yes deletes the two old files; no and closing the bo
 2. **Given** that question, **When** the person says yes, **Then** exactly the two old files are deleted and the
    setting counts as confirmed; an entry that expires later under it goes without a question.
 3. **Given** that question, **When** the person says no or closes it, **Then** all three files stay, the note says
-   they were kept and that the question comes again only after the setting changes, and the hourly check asks nothing.
-4. **Given** a no to that question, **When** the person changes the setting, **Then** the question of FR-004 comes for
+   that 2 older transcript entries are kept because the person said no, a "Delete the kept transcripts" control is
+   offered, and the hourly check asks nothing.
+4. **Given** a no to that question, **When** the 1-day-old entry and an entry written after the no pass 7 days,
+   **Then** both are deleted without a question, the two entries named in the question stay, and the note still counts
+   2 kept entries, never 3.
+5. **Given** a no to that question, **When** the person uses "Delete the kept transcripts", **Then** the two kept
+   entries are deleted and the setting counts as confirmed.
+6. **Given** a no to that question, **When** the person changes the setting, **Then** the question of FR-004 comes for
    the new setting.
+7. **Given** a stored no whose time cannot be read, **When** the studio starts and the hourly check runs, **Then**
+   nothing is deleted, nothing is asked, and the note says that the time of the earlier no cannot be read.
 
 ---
 
@@ -174,7 +182,11 @@ used by the other's next expiry, and so is a longer time.
   stay). Under an unconfirmed 0, the person is asked first (FR-012).
 - A 0 that was never really stored (a missing key, a damaged file, an unknown version) is not "off": nothing is
   deleted (FR-011).
-- The question is open when the hourly check or a write comes: no second question and no deletion until it is answered.
+- A question (FR-004 or FR-012) is open when the hourly check or a write comes: no second question and no deletion
+  until it is answered.
+- After a no, an entry that was younger than the retention at the time of the no, or written after it, is not held
+  back: it expires as the setting says.
+- The time of a stored no cannot be read: nothing is deleted (FR-012).
 - A damaged stored answer confirms nothing: the question comes again.
 - An entry dated in the future stays (its end date has not passed).
 - An entry exactly at the cut-off (now minus N days) stays; only entries older than the cut-off go.
@@ -229,9 +241,14 @@ used by the other's next expiry, and so is a longer time.
   Under a stored retention that is not confirmed (the first start after the update, or a value changed outside the
   studio), the studio MUST NOT delete any existing entry without asking: the question MUST name the number of entries
   and files and the oldest and newest entry date, and deletion MUST follow only a yes. No, or closing the question,
-  MUST keep every file and MUST be remembered for that setting: the question MUST NOT come again until the person
-  changes the setting, and the note MUST say so. Only entries that expire later under a confirmed setting go without
-  a question.
+  MUST keep the entries the question named and MUST be remembered for that setting with its time: the question MUST
+  NOT come again for them until the person changes the setting. A no holds back only the entries the question named
+  (those dated at or before the time of the no minus the retention); every newer entry, including one written after
+  the no, MUST expire as the setting says, without a question. When the time of the no cannot be read, nothing MUST be
+  deleted and the note MUST say so. While entries are held back, the note MUST say how many older entries are kept
+  because the person said no (never counting an entry the person was not asked about) and the studio MUST offer a way
+  to delete them, after which the setting counts as confirmed. Only entries that expire later under a confirmed setting
+  go without a question.
 - **FR-013**: Saving any other studio preference MUST keep the stored retention and the person's answers unchanged.
 
 ### Key Entities
@@ -261,8 +278,9 @@ used by the other's next expiry, and so is a longer time.
 - **SC-006**: With two studio windows on one settings file, 100% of expiries in one window use the retention last
   stored by the other, for a shorter and a longer time.
 - **SC-007**: At the first start with older files under an unconfirmed setting, 0 files are deleted before a yes; the
-  question names the exact entry and file counts and the oldest and newest date; after no or closing, 0 files are
-  deleted and 0 further questions come until the setting changes.
+  question names the exact entry and file counts and the oldest and newest date; after no or closing, 0 of the named
+  entries are deleted and 0 further questions come until the setting changes, while 100% of entries not named in the
+  question expire on time; the kept count in the note equals the number of named entries.
 
 ## Assumptions
 

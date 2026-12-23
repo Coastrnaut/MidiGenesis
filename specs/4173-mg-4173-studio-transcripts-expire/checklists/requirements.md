@@ -18,7 +18,7 @@
 - [ ] Success criteria are measurable. Reopened 2026-12-22 (reader a44, lead ruling 3): SC-005..007 added.
 - [x] Success criteria are technology-agnostic (no implementation details). Note: no tool or framework named.
 - [ ] All acceptance scenarios are defined. Reopened 2026-12-22 (reader a44, lead ruling 3): US2-AC5 and AC6 changed or added; US4 and US5 added.
-- [ ] Edge cases are identified. Reopened 2026-12-22 (reader a44, lead ruling 3): new edge cases on 0, the open question and a damaged answer.
+- [ ] Edge cases are identified. Reopened 2026-12-22 (reader a44, lead rulings 3 and 4): new edge cases on 0, an open question of either kind, a damaged answer, entries not named in a no, and an unreadable time of the no.
 - [x] Scope is clearly bounded. Note: non-goals and the MG-180 vault exclusion are stated.
 - [x] Dependencies and assumptions identified. Note: MG-179 predecessor; assumptions on end date, hourly check, 0.
 

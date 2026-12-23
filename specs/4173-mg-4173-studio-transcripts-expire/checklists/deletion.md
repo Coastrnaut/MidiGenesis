@@ -88,6 +88,7 @@ confirmation, and privacy and no-network rules
 - [ ] CHK028 Is the re-read of the stored setting required before every expiry and every write, in both directions of a change? [Coverage, Spec §FR-002, §SC-006, US5]
 - [ ] CHK029 Is "confirmed setting" defined, and is it consistent across FR-002, FR-003, FR-004 and FR-012? [Consistency, Spec §FR-012, Clarifications]
 - [ ] CHK030 Are yes, no and closing the question each given an outcome, and is "not asked again until the setting changes" bounded? [Coverage, Spec §FR-012, US4]
+  - Changed 2026-12-22 (lead ruling 4): FR-012 now holds back only the named entries, with the time of the no, an unreadable time, the kept count and the delete control; US4-AC3..7.
 - [ ] CHK031 Is it stated that saving another preference keeps the stored retention and the answers? [Completeness, Spec §FR-013]
 - [ ] CHK032 Is it stated where the person's answer is kept, and that it holds no transcript content? [Privacy, Spec §Assumptions]
 
