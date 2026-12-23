@@ -356,6 +356,7 @@ SettingsWindow* installSettingsWindow(MainWindow* window) {
             ph->setAccessibleDescription(ph->text());
             dock->setWidget(ph);
             content->setParent(parent);
+            content->show();  // a new parent hides it (Qt); shown with the page, so the moved Models panel is seen (MG-4279)
             return content;
         }
         auto* link = new QWidget(parent);
