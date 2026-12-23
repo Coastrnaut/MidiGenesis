@@ -28,5 +28,6 @@ A = edits of the running save, N = newer edits. "Before an action" means the MG-
 | refused, before an action | unsaved | unsaved | off | unchanged | failed, with the reason |
 | failed | unsaved | unsaved | off | unchanged | failed, with the reason |
 
-"Before an action" also holds for edits that were kept before (`kept_`, MG-4132), and held edits count as kept. A failed
+"Before an action" also holds for edits that were kept before (`kept_`, MG-4132), and held edits count as kept. When a kept save
+turns out to have arrived, the edits that are left stay kept. A failed
 status stays until the edits are stored or gone (MG-4132).

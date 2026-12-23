@@ -92,3 +92,7 @@ Planted faults (T015): filled in from the log of the joint run. Expected:
 | P5 | the window reads the new version under held edits and the timer goes on | changedElsewhere; newerEditSurvivesRefusal (changed elsewhere) |
 | P6 | the timer isn't set again after a stopped action | newerEditSurvivesRefusal (Undo waits) |
 | P7 | the message names the edits before the attempt | messageNamesUnsavedOnly; namesAnEditOnItsWay (MG-4132's P16, the same fault) |
+| P26 | edits left after a save that arrived are no longer kept (the code before today's repair) | arrivedRestStaysKept |
+
+P26 was found by reader Y on 2026-12-23 (way 5): `confirmArrived` cleared the mark for all edits, also for those that weren't stored
+yet. The patch for all faults is now planted-4132-4265-2.patch.

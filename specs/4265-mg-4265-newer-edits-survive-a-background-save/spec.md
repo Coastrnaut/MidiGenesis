@@ -108,11 +108,17 @@ edit, and with and without a later version stored elsewhere.
 - **Several newer edits.** All stay, in the order in which they were made, each still its own undo step.
 - **Several edits in the save that arrived.** They were stored together or not at all; all count as saved.
 - **Two failed answers in a row.** The edits of the save that arrived count as saved, later ones are stored once.
+- **What is left after a save that arrived.** The answer said that the save failed, so every edit was kept from then on (MG-4132
+  FR-007). The edits that turn out to be stored are done; the ones that aren't stay kept. When another version is stored
+  before their own save, they stay in the window, too.
 - **Someone else stored exactly the same music.** As before (MG-563): it counts as saved, nothing is written.
 - **The running save fails** (disk trouble). As before: every edit stays, in order, and waits for the next edit or "Retry save".
 - **The check itself can't read the song.** Then nothing is claimed as saved; the edit follows the rule for a refusal.
-- **Closing while a save runs.** The answer is awaited, then newer edits are saved like any other edit; if that is refused,
-  the closing report says so, as today.
+- **Closing while a save runs.** The answer is awaited, then newer edits are saved like any other edit. If an edit is refused
+  and nothing was kept before, it's taken back, a notice names it, and the window stays open this once (MG-3934). If edits are
+  kept, the window asks first: try again, save a recovery copy, or close anyway (MG-4132).
+- **Windows logs off or shuts down while a save runs.** Nobody is asked then. The answer is awaited and newer edits are saved; one
+  that is refused, or held, is lost. This is a known limit; MG-4370 removes it.
 
 ## Requirements *(mandatory)*
 
@@ -132,7 +138,8 @@ edit, and with and without a later version stored elsewhere.
   that edit is already stored: as the current version, or as the version or versions that directly follow the one it was
   made on. This holds for a save in the background and for one that the person waits for.
 - **FR-006**: Edits found stored MUST count as saved and MUST NOT be stored again. Edits after them stay unsaved and are
-  saved next, on top of the stored ones, when nothing else was stored in between; otherwise they're held (FR-003).
+  saved next, on top of the stored ones, when nothing else was stored in between; otherwise they're held (FR-003). Edits that
+  were kept before the check MUST stay kept after it, whatever a later save answers.
 - **FR-007**: No save MUST ever write a song made on an older version over a version stored since.
 - **FR-008**: The save status MUST NOT say "saved" while an edit is unsaved.
 - **FR-009**: Without a newer edit, a refused save and a save with nothing to save MUST behave as today. When a save runs

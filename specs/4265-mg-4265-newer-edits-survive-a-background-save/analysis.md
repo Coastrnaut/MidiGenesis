@@ -25,4 +25,7 @@ run (T014 to T018), and only then counts as the converge table.
 By reading only: "the check itself can't read the song" (autosave.cpp:155 arrivedSteps returns "none stored" after each read error). No test
 hook makes a single read fail.
 
-Open: the planted faults (T015), the refused edit's name (T017), the merge (T018).
+Added on 2026-12-23 after reader Y: FR-006, edits left after a save that arrived stay kept: src/workspace/autosave.cpp confirmArrived,
+test arrivedRestStaysKept, not built or run yet. Known limit in spec.md: the end of the Windows session (MG-4370).
+
+Open: the planted faults (T015, T021), the refused edit's name (T017), the merge (T018), the kept rest (T019, T020).

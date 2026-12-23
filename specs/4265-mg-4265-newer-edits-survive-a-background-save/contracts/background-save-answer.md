@@ -9,7 +9,7 @@ No function is added or changed in its signature.
 
 1. Error `ws.service.stale` and the edits in flight are stored already (see below): they aren't kept. Nothing newer, or
    nothing stored after them: `Committed`, `confirmed = true`, no `commit`; `newer` stays pending with a deadline.
-   Otherwise rule 3 for `newer`.
+   Otherwise rule 3 for `newer`. Edits that are left keep `kept()` as it was before the answer.
 2. Error `ws.bridge.noop`: `NoChange`. `newer` stays pending with a deadline; the badge is pending.
 3. A refusal (`isRefusal`), keep mode off: `Refused` with the error.
    - `newer` empty: as before.
