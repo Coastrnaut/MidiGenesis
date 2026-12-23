@@ -12,6 +12,7 @@
 
 #include "studio_core.h"
 
+#include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/store.h"
 
@@ -127,7 +128,7 @@ Result<Json> cmdStorageCleanup(Invocation& inv) {
             return out;
         }
     }
-    const auto done = inv.service.cleanupCandidates(chosen, p["confirm"].asString(), ws::Actor::user(), loseUnmerged);
+    const auto done = inv.service.cleanupCandidates(chosen, p["confirm"].asString(), ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()), loseUnmerged);
     if (!done.ok()) return done.error();
     out["plan"] = planJson(done.value());
     out["needs_lose_unmerged"] = Json(!done->losses.empty());

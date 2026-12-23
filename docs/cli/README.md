@@ -4365,6 +4365,9 @@ machine-readable document.
   (`export DIR --revision ID --out FILE`), or recover into a new folder: `restore BACKUP_FOLDER --into NEWDIR` (backups
   are in the workspace's `backups` folder) or `restore FILE.mgarchive --into NEWDIR`; in the studio File > Restore Backup
   as New Workspace or File > Import Portable Archive as New Workspace.
+- An archive and a backup hold every version as it is stored, also the note of which merge questions you have answered
+  (version numbers, item names and checksums, no notes). A project file (`.mgproj`) and an export folder leave that note
+  out.
 - `backup` and `export` to an archive need the song for themselves: while the studio has it open they are refused (exit 7).
   `restore` checks the source completely, never opens the original song and never writes into a folder that exists or
   lies inside the folder of a song. The new

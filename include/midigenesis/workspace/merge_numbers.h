@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 
+#include "midigenesis/core/project.h"
 #include "midigenesis/workspace/envelope.h"
 
 namespace mg::ws {
