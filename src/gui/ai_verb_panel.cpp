@@ -466,7 +466,7 @@ void AiVerbPanel::deleteKeptReply() {
 }
 
 void AiVerbPanel::setStatus(const QString& s) {
-    status_->setText(s);
+    status_->setText(repeatsNote_.isEmpty() ? s : s + QLatin1Char(' ') + repeatsNote_);
     openNetworkMode_->follow(s);
 }
 QString AiVerbPanel::statusText() const { return status_->text(); }
@@ -601,6 +601,7 @@ bool AiVerbPanel::confirmSend() {
     }
     awaitingReply_ = true;
     if (song_) t->setProject(song_->info().id.str(), QString());  // MG-3588: consent and records are per project
+    repeatsNote_.clear();  // MG-4369: a note belongs to one send's result
     setStatus(tr("Sending once to %1...").arg(transport_->label()));
     watcher_->setFuture(QtConcurrent::run([t, req] { return t->send(req); }));
     updateHeader();
@@ -622,6 +623,7 @@ void AiVerbPanel::record(std::string kind, std::string code, std::string version
 void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
     cliVersion_ = r.cliVersion;
+    repeatsNote_ = q(r.repeatsNote);  // MG-4369: shown with every status line of this result
     if (!r.cancelled && !r.reply.empty()) {  // takes the place of an earlier one that was not used
         last_ = Reply{q(r.reply), q(r.replyFile), r.replyFileComplete, r.onlyHere};
         kept_.reset();
