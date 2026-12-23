@@ -258,6 +258,12 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (claudeCheckRefused(f.code))
         return {"other", "refused", "stop", "read the message (a new Claude Code version is a new plan), " + again};
     if (f.code == "cli.login") return {"spend", "refused", "stop", "log in to Claude Code again, " + again};
+    // MG-4369: the connection broke during the send. The request may have been processed (and used allowance), so the cell is
+    // uncertain and is never sent again by itself; the batch pauses as for a rate limit and then goes on with the cells not sent.
+    if (f.code == "cli.network")
+        return {"network", "uncertain", "pause",
+                "the connection broke during the send and the request may have been processed; check the account, " + again +
+                    " (sending it again can cost again)"};
     // MG-4047 FR-017: a rate limit or an overload pauses, whatever its words say
     if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::Overloaded) return {"rate_limit", "refused", "pause", "wait a while, " + again};
     if (spendLike(f)) return {"spend", "refused", "stop", "wait for the limit to reset or raise it, " + again};
@@ -466,7 +472,10 @@ std::string consentStale(const Json& c, const std::string& planSha, const std::s
     if (!cliVersion.empty() && !sameCliVersion(c["cli_version"].asString(), cliVersion)) return "cli_version";
     const std::int64_t at = c["accepted_at"].asInt(0);
     if (at <= 0 || now - at > maxAgeSeconds || at - now > 60) return "age";
-    if (!binarySha256.empty() && c["binary_sha256"].asString() != binarySha256) return "binary";
+    // MG-4369 FR-013: an empty or unreadable sum, on either side, is never a match: the person is asked again.
+    const auto known = [](const std::string& sum) { return !sum.empty() && sum != "unknown"; };
+    const std::string approved = c["binary_sha256"].asString();
+    if (!known(binarySha256) || !known(approved) || approved != binarySha256) return "binary";
     return "";
 }
 
@@ -565,6 +574,10 @@ Result<std::vector<CellState>> cellStates(const fs::path& runDir, bool runnerLiv
             s.cls = r ? (*r)["class"].asString() : "";
             s.nextAction = r ? (*r)["next_action"].asString() : "";
             s.safetyStop = r && (*r)["safety_stop"].isObject();  // MG-4119
+            if (r && (*r)["repeats"].isObject()) {  // MG-4369
+                s.repeats = (*r)["repeats"];
+                s.repeatsNote = cliRepeatsSentence(cliRepeatLinesFromJson(s.repeats));
+            }
             if (r && (*r)["joined"]["seams"].isArray())  // MG-4182: its own group
                 for (const auto& seam : (*r)["joined"]["seams"].asArray()) s.insideLine = s.insideLine || seam["kind"].asString() == "inside_line";
             const bool recovered = fs::exists(attemptDir(runDir, s.number, s.attempt) / "recovery.json");
@@ -608,6 +621,8 @@ Result<Json> runStatus(const fs::path& runDir, std::int64_t now, const Liveness&
         Json line(JsonObject{{"number", Json(s.number)}, {"title", Json(s.title)}, {"attempt", Json(s.attempt)},
                              {"state", Json(s.state)}, {"code", Json(s.code)}, {"class", Json(s.cls)},
                              {"next_action", Json(s.nextAction)}});
+        if (s.repeats.isObject()) line["repeats"] = s.repeats;  // MG-4369: whenever measured
+        if (!s.repeatsNote.empty()) line["repeats_note"] = Json(s.repeatsNote);
         if (s.cls == "safety_stop") line["note"] = Json("stopped by Claude's safety check");
         else if (s.cls == "safety_retried") line["note"] = Json("answered on Claude Code's own second try after Claude's safety check; waits for a person");
         else if (s.safetyStop) line["note"] = Json("answered after Claude's safety check stopped it once (its own group in comparisons)");
@@ -1176,6 +1191,19 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
             if (!signs.empty() && oc.cls != "ok")
                 rec["continuation"]["rule"] = Json(oc.cls == "continued" ? "not_allowed" : oc.cls == "truncated" ? "last_reply_cut_off" : limitReached ? "limit_reached" : "failed");
             rec["class"] = Json(oc.cls);
+            // MG-4369: Claude Code's own repeats, on every route with a stream (absent = not measured); the names of the
+            // person's own repeat variables that were not passed come from the route's cell record.
+            if (out.facts || !out.rawStream.empty()) {
+                const Json& cellRepeats = out.identity["cell"]["repeats"];
+                std::vector<std::string> notPassed;
+                if (cellRepeats["not_passed"].isArray())
+                    for (const auto& n : cellRepeats["not_passed"].asArray()) notPassed.push_back(n.asString());
+                rec["repeats"] = cliRepeatsJson(facts.repeatLines, notPassed);
+            }
+            if (resp.failure.code == "cli.network") {  // MG-4369: what had come back; whether it was processed is unknown
+                const Json& n = out.identity["cell"]["stream"]["network"];
+                rec["network"] = n.isObject() ? n : Json(JsonObject{{"processed", Json("unknown")}});
+            }
             if (!out.limit.isNull()) rec["limit"] = out.limit;  // MG-4047: which limit, and when it resets
             rec["next_action"] = Json(heldUnsaved ? "make room on the disk; the text is in this attempt's record.json (unsaved); factory rerun --cell " +
                                                          std::to_string(cell->number) + " sends the song again and is paid again"
@@ -1266,6 +1294,10 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                 } else if (claudeCheckRefused(code)) {  // MG-4116
                     halt = "stopped"; haltCode = "factory.claude_check";
                     haltMessage = at + "; the run stops" + stays;
+                } else if (code == "cli.network") {  // MG-4369: paused like a rate limit; this cell is never sent again by itself
+                    halt = "paused"; haltCode = "factory.network";
+                    haltMessage = at + "; the run pauses; start it again to go on with the songs that were not sent" + stays +
+                                  " (it may have been processed, so sending it again can cost again)";
                 } else if (code == "cli.overload") {
                     halt = "paused"; haltCode = "factory.overload";
                     haltMessage = at + "; the run pauses; run again later" + stays;

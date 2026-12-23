@@ -20,6 +20,9 @@
 #include "midigenesis/core/platform.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -60,7 +63,7 @@ struct Rig {
         plan.dryRun = true;
         planSha = go(plan).value().planSha256;
     }
-    Status approve() { return writeConsent(run, planSha, clock); }
+    Status approve() { return writeConsent(run, planSha, clock, kTestProgramSha256); }
     Result<RunResult> go(RunOptions o = {});
     Json consent() const { return Json::parse(readFile(run / "consent.json")).value(); }
     Json record(int cell) const {
@@ -98,6 +101,7 @@ private:
 
 Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
+    if (o.programSha256.empty()) o.programSha256 = kTestProgramSha256;  // MG-4369
     o.jobs = 1;
     o.clock = [this] { return clock += 5; };
     if (!o.usage) o.usage = [this]() -> std::optional<UsageReading> { return UsageReading{10, 10, clock, "reader"}; };
