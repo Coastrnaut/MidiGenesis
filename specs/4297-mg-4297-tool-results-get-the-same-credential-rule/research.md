@@ -49,5 +49,5 @@ as MG-1031 did with its own.
 
 ## 6. Musical fields
 
-None of the 14 names is a field of a musical tool's answer. T010 compares all tools' answers for the songs of the tests before and after. `token`
+None of the 14 names is a field of a musical tool's answer. T011 compares all tools' answers for the songs of the tests before and after. `token`
 isn't in the list (MG-660).
