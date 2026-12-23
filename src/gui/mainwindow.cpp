@@ -957,7 +957,8 @@ void MainWindow::buildMenus() {
     // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
     retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
         QString why;
-        if (!doc_->retrySave(&why)) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
+        // MG-3934: edits that the folder took back wait no longer; the notice about them stays.
+        if (!doc_->retrySave(&why) && doc_->hasPendingEdits()) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
     });
     // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
     act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
