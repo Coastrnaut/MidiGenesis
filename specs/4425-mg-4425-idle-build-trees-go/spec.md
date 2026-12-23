@@ -19,6 +19,26 @@ Words used here:
 - **protected name**: a file or folder name that contains "holdout" (upper or lower case), and the work folder names
   `gate`, `reserve-build`, `k4-p1`, `integ-q-merge`, `freeze-mg769` and `rc1-exec`.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: each question was answered with the recommended default, recorded here; the first one was answered by
+the lead.
+
+- Q: A test program's own object folder carries a protected name, so nearly every build tree holds one. Does such a
+  tree stay whole? → A (lead, 2026-12-23): No. The entry with the protected name stays with everything below it,
+  untouched and unopened; the rest of the tree goes; the report gives the number of kept entries and says that the
+  folder therefore still exists. Links are never followed. A work folder itself goes only through Git's own command
+  (FR-010, FR-011, FR-012).
+- Q: How long after a merge does a tree go? → A: After 2 hours without use, because an agent often corrects something
+  right after the merge; 3 days for everything that is not merged (FR-004).
+- Q: Is a branch without any commit of its own "merged"? → A: No, it was only just made; the 3 days hold (FR-004).
+- Q: What if a held build token has no record of its folder (an older copy of the token script)? → A: Nothing is
+  removed until it is free (FR-008).
+- Q: Does the tool's own note file `.specify/feature.json`, which many agents leave changed, count as uncommitted work?
+  → A: Yes. The rule has no exceptions; the line names the file, so it is quickly put back (FR-006).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - See what could go (Priority: P1)
