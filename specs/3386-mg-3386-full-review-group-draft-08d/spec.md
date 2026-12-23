@@ -19,6 +19,22 @@ incomplete and completed takes" (CX004-0004, CX014-0045, CX015-0114, CX016-0058,
   deleted or changed, and the end-of-run count of open cells does not count it. The take history of posted songs
   (MG-3031, `factory takes`) already reports a missing song file; it does not look at replies.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run; each answer is the recorded default (reversible lead-level choice, spec ahead).
+
+- Q: What does a run with incomplete cells end with? → A: as for other open cells: state `incomplete`, code
+  `factory.uncertain`, exit 3; the message counts "pending, uncertain, failed or incomplete" cells.
+- Q: Is the reply's sha256 checked on every status read, or only its presence? → A: both on every read; replies are
+  small text files, and a changed file must not pass as complete.
+- Q: Does a cell a live runner is sending now change? → A: no; it has no reply yet and stays `live` (MG-3772).
+- Q: Do the parity counts (`factory parity`) change? → A: no; they read the records, not the files, and keep their
+  output. Showing incomplete cells there is a later item if wanted.
+- Q: Which readers show the new state? → A: `factory status` (run status) and the cells list that reads the same
+  cell states; nothing else changes.
+
 ## Which source ask each criterion stands for
 
 | AC | Source ask | What it adds | Covered by |
@@ -74,7 +90,8 @@ the three cells keep their attempt numbers, and the run ends `incomplete` naming
 - **FR-001**: A cell whose last attempt is `replied` or `held` and whose record has `reply_sha256` MUST be shown
   `incomplete` when that attempt's `reply.txt` is absent (`factory.reply_missing`) or its sha256 differs
   (`factory.reply_differs`).
-- **FR-002**: An `incomplete` cell MUST count as open at the end of a run and in the status, so the run is not `done`.
+- **FR-002**: An `incomplete` cell MUST count as open at the end of a run and in the status, so the run is not `done`
+  (state `incomplete`, code `factory.uncertain`, exit 3, Clarifications Q1).
 - **FR-003**: The advice of an incomplete cell MUST name `factory rerun --cell N`; nothing is resent automatically.
 - **FR-004**: Starting the runner again on a folder MUST send nothing for a cell that already has an attempt
   (unchanged on main; now also tested with an incomplete cell).
