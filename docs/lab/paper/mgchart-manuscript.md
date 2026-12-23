@@ -3,7 +3,7 @@
 **Status: working draft, unfrozen (owner decision 224, 2026-12-17).** Scope is the three-column claims table
 (research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
 comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
-parity proof on the first gated E1 build (decisions 180, 182, 203). Every number from the parity run over the 400
+parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
 (parity400b) carries "[pending the gated run]" until a gate records it. Cited works were checked against the cached texts
 in docs/lab/pdf and entered in bibliography.bib. "[cite]" marks a reference still missing. Many cited works are
 preprints, and none has been checked against its version of record.
@@ -31,13 +31,13 @@ edits to a chart, and CPU-heavy offline tools compile, score and compare every v
 paper makes two claims, both descriptive. First, translation fidelity: the layer is designed to report what it cannot
 play, and the legacy dialect (CHART 1) measurably did not. In 386 first-reply charts written by one model, a
 simulation of the legacy expansion places 1,766 of 3,376 control lines, in 235 charts, outside any scope where they
-could take effect. The legacy checker accepted 382 of 400 first replies. The same reader drops none of 2,184 control
+could take effect. The legacy checker accepted 382 of 400 first replies, and 368 of these 386. The same reader drops none of 2,184 control
 lines in scripted edits. Second, a metric audit: the symbolic score used to steer the loop, CHART v1, can be raised by
 mechanical edits. In a preregistered counterfactual study on 200 parent charts, pinning one lane to velocity 127 raised
 CHART v1 on 66.0-69.5% of titles on every seed, and this edit passes the pitch guards by construction. A whole-lane
 octave move raised it on 31.5-37.5%. We report the guards, each added after the failure it catches, and the revocations
 as dated cohorts: 180 revocation events over 178 steps and 104 titles. We report threshold crossings only as a
-secondary, stamped result, in two bands that are never merged: 8 grandfathered titles and 2 prospective crossings. Every
+secondary, stamped result, in two bands that are never merged: 8 grandfathered titles and 2 prospective crossings (a third was logged later). In the official reading, with the velocity term held at the parent's value, none of them reaches 90. Every
 one had its lead or hook replaced. We also audit the corpus-derived scores built to replace CHART v1: none is yet
 validated against listening. We make no claim that the LLM improved the songs, about any LLM other than the one we used,
 or that the guards prevent gaming.
@@ -186,10 +186,10 @@ research-r7-d-v2.md §1.1 A5; research-r8-assessment.md Part B R8-2 -->
 Two facts about the layer's history bound what this paper can say. First, the historical 400 were not made by this
 layer. The harness's own Python builder made their MIDI at generation time, and no MidiGenesis binary ran. The product
 port (MG-3571) was checked against the delivered songs later (MG-3572). Second, the layer has been checked against the
-delivered 400 as a whole, on a prototype build. The parity run over the 400 (MG-3666 amendment 002, prototype d94d66ce6,
-report parity400b/parity-400.json, sha256 7853e87f…) was rerun after a counting fix, and its report carries the build
-identity. Every figure from it is [pending the gated run]:
-- Funk: 199 agree and 1 differs (073, in its credit text only). MIDI is equal on 200 of 200.
+delivered 400 as a whole, on a prototype build. The parity run over the 400 (MG-3666 amendment 002, prototype d94d66ce6; the report itself names the earlier commit 79f420d9c,
+report parity400b/parity-400.json, sha256 7853e87f…) was rerun after a counting fix; its log names both
+commits. Every figure from it is [pending the gated run]:
+- Funk: 199 agree and 1 differs (073, which today's judge holds). MIDI is equal on 200 of 200, apart from the credit text.
 - Industrial: 193 agree and 7 are held by today's judge. MIDI is equal on 17, and 182 have equal notes with a different
   conductor track. Industrial 067 was not built: today's chart check refuses its chart, so the port made no MIDI. It is
   a refusal, not a MIDI difference.
@@ -377,7 +377,7 @@ system text and prompt template are to be added to the repository with fingerpri
 
 The harness judge held or passed songs when they were made. A later judge, applied to the same 400 during the parity
 run of the product port (MG-3666), holds 8 of them: funk 073 and industrial 007, 019, 067, 111, 143, 173 and 174
-[pending the gated run]. In the rerun (parity400b), funk 073 differs from the port only in its credit text. For 067 the
+[pending the gated run]. In the rerun (parity400b), funk 073 has equal MIDI, apart from the credit text that differs on every funk song. For 067 the
 hold is a refusal of the chart itself, so it has no MIDI (section 2.2). All 8 stay delivered and are marked "held by
 today's judge-400" (owner decision 219).
 <!-- CT-A9; src: reframe-mgchart-study2.md §49 (parity-400.json; decision 219) and "parity400 rerun after the 067 fix"
@@ -439,7 +439,7 @@ charts were counted at their first reply, with one attempt each and no repair; o
 **Limits.** These outweigh the results. (1) The originals are the published songs: any that failed or were repaired
 before publication are invisible, so the industrial error gap may partly reflect survivorship, and judge-400 was not
 run on the originals here. The originals were not compared byte for byte with their raw replies. (2) The original
-industrial briefs were hand-written and the new ones generated, so length and density may come from the brief rather
+industrial briefs were written by agents, as far as is known (section 3.1), and the new ones generated, so length and density may come from the brief rather
 than the factory. (3) Effort differs: the original runs passed high effort and the new ones did not, so any difference above may come from effort rather than from the factory. The CLI version, plugin setting and dates also differ from the original runs. (4) The protocol fixed a
 hashed, interleaved send order; only positions 1-9 followed it, and the rest ran per genre in cell-number order, so
 time and usage drift can line up with genre and, within a genre, with position in the brief pool. No cell was chosen,
@@ -661,7 +661,7 @@ change in lead interval entropy against O is below -0.2.
 
 - In S84, 77 steps fail E1: 7 of the 8 strict steps plus 70 steps across 45 titles.
 - In S85, 78 fail: all 8 plus the same 70.
-- Of the 70, 19 are revoked, and none ever received a verdict.
+- Of the 70, 19 are revoked. None had a verdict by 2026-12-17 15:11 EST; 50 have been judged since, all "not strict".
 
 <!-- CT-B8 (S84/S85 counts in a gated verdict); 77/78 settled per brief; src: reframe-mgchart-study2.md §49
 "Correction to the 85/78 entry"; research-r8-assessment.md Part B R8-4 -->
@@ -697,7 +697,7 @@ Every row is labelled "lead/hook replaced".
 The surviving record is not a random sample of what the loop produced. Revocation removes the steps that showed a
 problem, so it depends on the outcome. Revocation is somewhat more frequent near the threshold: among strict candidates
 [after parity], against [after parity] below 89. Verdicts were recorded mostly for steps that scored high: the verdict
-logs cover 44 of 991 registered steps, and acceptance ran only on lane replacements or note-count changes. Variant C,
+logs covered 44 of 991 registered steps on 2026-12-17 at 15:11 EST (308 of 1,088 today), and acceptance ran only on lane replacements or note-count changes. Variant C,
 the frozen draft selection, takes the latest surviving step, which is survival selection after revocation. The remedy
 we commit to is one frozen replay of every registered step, revoked steps included, under one rule set on the gated
 build, reported in its own table beside the dated history.
@@ -714,7 +714,7 @@ improving songs. Each of the 8 replaced its lead or hook, each fails E1, and eac
 
 **Two prospective crossings.** Two later steps cross the threshold under E1. Both are provisional: each passes both
 prototype acceptance tools, and each waits for research's reprover and the frozen re-proof on the gated build
-(decision 203). We report them as **8 grandfathered + 2 prospective**, in separate bands that are never merged, each
+(decision 203). A third was logged later (below). We report them as **8 grandfathered + 2 prospective**, in separate bands that are never merged, each
 stamped with its rule version and build.
 
 **Table 5a. The two prospective crossings (prototype values) [after parity].**
@@ -738,7 +738,7 @@ Later log entries, after the handoff check, add a third prospective crossing (02
 moves of backing notes) and two "split" steps that the two prototype tools judge differently (163-s008, 166-s006). Splits
 are never counted. Every step at or above 90 so far loses every hook occurrence, as Music reports; research has not yet
 re-derived that from the hook maps. All counted crossings also depend on the velocity-range term: with that term held at
-O's value, 0 of the 13 steps reach 90 (decision 242).
+O's value, 0 of the 13 steps reach 90. By decision 242 this is the official count of crossings (MG-3702).
 <!-- src: reframe-mgchart-study2.md "Third prospective crossing", split rulings, "CHART v1 velocity-range gaming" (velterm.tsv
 7ab5ea4a) and decision 242 entry. These facts postdate the handoff check's 8 + 2 rule; the 8 + 2 wording above follows
 that rule. -->
@@ -809,14 +809,14 @@ within the human range for the song's genre, in six musical families, with no ve
 gate by the graded mean, and a song passes at 0.90 (decision 271). This is not the O-relative CHART v2 of sections 2.4
 and 4.3, which is a different score with the same name. Before it may be targeted, it must pass the frozen gameability
 check (research-lakh.md §9): on held-out fold 0, damaging edits may raise it on at most 5% of eligible files, and some
-operators on none. Attempt 1 failed. On a sensitivity run over 936 files, a four-bar deletion (C7) raised it on 10.9%,
+operators on none. Attempt 1 failed. The main run over 1,013 files passed when pooled, but failed C7 in 4 of 8 genres; its noise limit came from 77 files with zero-length notes. On a sensitivity run over the other 936 files, a four-bar deletion (C7) raised it on 10.9%,
 operator C8 on 6.0% and operator C10 on 1.5%, against bars of 5%, 5% and 0. All 8 genres failed on C7. The main cause
 was a design error: an absolute song-level gate zeroed about two thirds of real corpus songs and 32.7% of v1 before any
 edit, so a damaging edit that moved a term back inside its range could lift the score from 0 to about 0.45. Attempt 2
 makes the gates relative to the parent and removes terms that damage raises. Its rules were written after attempt 1's
 result was seen, which we disclose, and the owner approved it (decision 274).
 
-Attempt 2 passed in seven genres, and the score was locked for Pop, Metal, Country, Latin, Jazz, Electronic and RnB (funk is graded through RnB). Rock stayed unlocked because operator C10 still raised it.
+Attempt 2 passed in seven genres, and the score was locked for Pop, Metal, Country, Latin, Jazz, Electronic and RnB (funk is graded through RnB). Rock stayed unlocked because operator C10 still raised it on 2.2% of its files in the sensitivity run (0% in the main run).
 
 A six-title exploratory pilot then edited against the locked score. No title passed, and the pilot found a defect in the edit gates: the onset check paired notes by pitch, so a re-pitched note read as a moved one. That defect had also refused most one-tick jitter edits (C6) in the lock's own check.
 
@@ -880,7 +880,7 @@ reply text (P-382's input), so the count is unaffected by hand repairs; joined t
 0 vs 17 CC11 events); research-r8-assessment.md addendum (reply.txt scope; P-350 sensitivity row owed) -->
 
 **Result.** In 386 scanned first-reply charts there are 3,376 control lines. Of these, 1,766 fall outside scope under the
-simulation, in 235 charts. Nothing reported them: the legacy checker accepted 382 of the 400 replies.
+simulation, in 235 charts. Nothing reported them: the legacy checker accepted 382 of the 400 replies. Of the 386 scanned it accepted 368, and 222 of these hold 1,679 of the lines outside scope.
 
 **Table 6. Legacy-dialect control lines simulated outside scope, by dialect (first replies, CHART 1).**
 
@@ -912,7 +912,7 @@ written directives fall outside any scope where they could act, and that neither
 
 The same simulation on charts written by the loop's tools gives zero. Across the 786 ledger steps of the snapshot,
 scripted tools wrote 1,783 control lines in 719 steps, a Codex session 331 lines in 7 steps, and unrecorded writers 70
-lines in 60 steps: 2,184 lines, none outside scope. This is consistent with the loss coming from how the legacy dialect
+lines in 60 steps: 2,184 lines, none outside scope; 55 more lines in copied patterns or the header are not covered by the simulation. This is consistent with the loss coming from how the legacy dialect
 was written in first replies rather than from the reader, within the limits of the control described next. The control has a limit: these charts descend from O charts whose controls
 were already in place, and the tools mostly edit notes, so they are not first replies.
 <!-- CT-A3 (positive control, context of the legacy-loss row); src: research-r/r5codex/answers.md a-strata table and
@@ -961,7 +961,7 @@ named code"), silently lost, or spurious (an extra event on a lane with no direc
 of its own, the record says "no product report" and nothing is guessed. Onsets must match to 0 ticks, and note
 expectations are conditional on the chart being delivered.
 
-**Status.** The oracle (an expander, a decoder and an adjudicator, derived only from the format documents) is built and
+**Status.** The oracle (an expander, a decoder and an adjudicator, first derived only from the format documents) is built and
 passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference (MG-3682) on 2026-12-18. That reference describes the program as it was built, so for the 46 of 50 ids whose expected result now comes from it, agreement would show that the program does what its reference says, not that it is right independently. It is not frozen.
 No study set has been generated or exported, and no conformance result exists yet.
 <!-- CT-C3 (no-LLM companion needs new experiments); src: reframe-mgchart-study2.md §49 (decision 209, MG-3674 boundary,
@@ -1005,7 +1005,7 @@ fidelity on the product export, the no-model conformance rate, and the effect of
 
 ## 6. The planned confirming study R2 (design only)
 
-R2 has not run. The owner chose design (i) below, with a quota cap of about 1,550 USD-equivalent (decision 228a), but
+R2 has not run. The owner chose design (i) below, with a quota cap of about 1,700 USD-equivalent (decision 228a said 1,550; the owner raised it on 2026-12-18), but
 no batch plan is approved yet (decision 201). This section records the design so that the confirmatory question is
 fixed before any data exist. The historical 400 are never R2's control.
 <!-- CT-C2 (CHART 3 / revised-sheet effect needs new experiments); src: research-r7-d-v2.md §2 "Codex (a)";
@@ -1038,9 +1038,9 @@ research-r7-d-v2.md §1.2 (CHART 3 row: "paired risk difference with CI") -->
 (decision 204), and the owner chose (i) (decision 228a):
 
 - **(i) Per-dialect primaries.** Two primary tests, funk and industrial, with Holm's correction at a family-wise rate of
-  0.05: 175 pairs per cell, with one direction-blind look after 40 pairs (floor 120, cap 220). Its expected cost is
-  about 1,229 USD-equivalent. The quota cap is about 1,550, with fixed per-dialect sub-caps of about 525 (funk) and
-  1,020 (industrial), so the 220-pair maximum fits. Research recommended this design because the legacy baselines
+  0.05: 175 pairs per cell, with one direction-blind look after 40 pairs (floor 155, raised from 120 on 2026-12-18; cap 220). Its expected cost is
+  about 1,229 USD-equivalent. The quota cap is about 1,700. Fixed per-dialect sub-caps are still to be derived from it (under 1,550 they were about 525 for funk and
+  1,020 for industrial); the 220-pair maximum costs about 1,545 and fits. Research recommended this design because the legacy baselines
   differ (37.3% against 54.3% of control lines outside scope) and the two dialects are the only replication.
 - **(ii) One dialect-standardised primary.** 74 pairs per cell, about 520 USD-equivalent (cap 650). It supports an
   average gain only, never "in both dialects". Not chosen.
@@ -1051,15 +1051,15 @@ research-r10-assessment.md O-1 and item 141 (1,229 expected; 525 + 1,020 sub-cap
 were tied to the old figure and were not rechecked. -->
 
 **Adaptive look.** A resizing rule that uses only the total number of discordant pairs, not their direction, keeps the
-exact sign test valid: for design (i) the type I error per cell is 0.0186 exact against 0.025, and the Holm family-wise
+exact sign test valid: for design (i), calculated with the earlier floor of 120, the type I error per cell is 0.0186 exact against 0.025, and the Holm family-wise
 rate 0.037. The rule breaks under drift with non-exchangeable order, selective dropping of uncertain pairs, or a
 direction-dependent sample size. The preregistration therefore freezes the lookup from discordant count at 40 to final
 size, the look at pairs 1-40 by enrolment index, randomised arm order, uncertain attempts counted as failures, and no
 adaptation across cells.
 <!-- CT-C2; src: research-r9-assessment.md "The adaptive-test assumptions (R9-37, Part B)" -->
 
-**Prerequisites.** The first gated E1 build, research's scorer parity, the frozen oracle, the per-occurrence trace
-(MG-3649), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan (decision
+**Prerequisites.** A gated E1 build (there since 2026-12-18), research's scorer parity, the frozen oracle, a trace for every directive
+(section 2.2), the in-app factory records, and the owner's one-time approval of each exact recorded batch plan (decision
 201). The oracle has been derived again from MG-3682 and is still to be frozen (decision 230).
 Smoke runs that test routing and accounting are designated as smoke in every record, never use R2's briefs, and never
 count as study outcomes.
@@ -1073,7 +1073,7 @@ We order the threats by how much they could change a reported result.
 coordinating, three workers, B submissions). No per-edit record exists, and no clean build commit can be named (section
 3.5). If V2 was a substantial revision rather than a light clean-up of the reply, the counterfactual parents,
 the v2 bound and every delta against O describe that revision, not the model's draft. A per-title record linking reply,
-factory MIDI and V2 is allocated but not built. A sensitivity analysis with the factory MIDI as parent is possible after
+factory MIDI and V2 exists for new parents (MG-3686); for the historical 400 it says "unknown". A sensitivity analysis with the factory MIDI as parent is possible after
 parity.
 <!-- O definition; src: research-paper-improvements.md A.4, A.7 -->
 
@@ -1093,7 +1093,7 @@ lane replacements and note-count changes; and the verdict records of the prototy
 now exists (MG-3652); the results reported here were credited before it, and the gated replay is planned.
 <!-- CT-B9 (runner and accept.py agreement with rule hashes); src: research-r8-assessment.md Part B R8-2 -->
 
-**Conclusion validity.** All scorer values except R7's are from prototype builds until parity. The attainment result
+**Conclusion validity.** All CHART v1 and O-relative v2 values except R7's are from prototype builds until parity (the corpus-graded score was moved to a gated build on 2026-12-20, with no number changed on 165 titles). The attainment result
 rests on 8 titles, all threshold-adjacent [after parity]. R7's C7 and C8 verdicts are weak because chart-write refused
 many of their rows. Counts such as the family-hold result carry no intervals yet, and steps are nested in titles.
 <!-- CT-B1..B7; src: research-paper-improvements.md A.6, A.7 -->
@@ -1184,8 +1184,8 @@ some visually identical to a correct encoding. Foscarin et al. (2019) compute an
 score files. Raffel and Ellis (2016) measure how reliable the information in MIDI files is against human annotations.
 On the model side, StruSpec validates its own checker with a runtime differential test, metamorphic relations and
 generated oracles (Ding 2026). SeraEdit reports that its round-trip limits rejected 3 of 20 valid controls (Gao 2026).
-*Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle derived only
-from the format documents, with expected outcomes frozen before the export. Preparing it showed that the documents
+*Where we differ.* Our companion (section 5.4) applies the same discipline to a chart language: an oracle written without
+the program's code, from its format documents, with expected outcomes frozen before the export. Preparing it showed that the documents
 leave 17 of 50 directive ids undefined, so part of the conformance question has no written answer yet. Classic work on
 differential and conformance testing of language implementations frames this design; it is not yet registered here
 [cite].
@@ -1256,7 +1256,7 @@ revisers (owner decision 228e).
 | Sent provenance: guide, template, system, example per song; 397/400 residual; 14 early songs with no pinned guide | eng-sent-provenance.tsv 966b9928… and .md | engineering derivation, read by research |
 | 70 industrial twist songs, 24/23/23 | eng-twist-flags.tsv 9b1ff2c5… | engineering derivation, read by research |
 | Rule versions; MG-3676 and MG-3628 0 verdict changes over 1,032 steps; what-if 10 + 68 refused under every version | f-programme/mg3676-rule-version.md; mg3628-t014-side-by-side.md, via reframe-mgchart-study2.md | settled as engineering's side-by-side, read by research |
-| 8 grandfathered + 2 prospective (017-s011 90.004, 124-s004 90.001); hooks 0/14, 0/5; denominators | reframe-mgchart-study2.md "Two prospective crossings"; music-crossing-denominators.tsv 2b8ccd4e… | provisional; [after parity] and the 203 re-proof |
+| 8 grandfathered + 2 prospective (017-s011 90.004, 124-s004 90.001), a third logged later (025-s009 90.096), 0 of 13 in the official reading (velterm.tsv 7ab5ea4a); hooks 0/14, 0/5; denominators | reframe-mgchart-study2.md "Two prospective crossings"; music-crossing-denominators.tsv 2b8ccd4e… | provisional; [after parity] and the 203 re-proof |
 | Corpus 22,202 files, 7,315 groups; Punk descriptive (0.529) | genre-statistics.json fc030899…; genre-concentration.tsv 12f90f37… via research-lakh.md §31-32 | record |
 | Range score 161/165 at 1.0; c16 120/165 | research-r/epre/run1 ranking.tsv 8cc69788 via research-epre.md §9 | record (E-pre cancelled) |
 | Fault rules: stab 68%, clash 86%, clutter 83% of RnB files fire | rules 57a2c2e7…, target-proto/F/report.md via target-dialogue/DIALOGUE.md | engineering's table, not recomputed by research |
@@ -1275,7 +1275,7 @@ revisers (owner decision 228e).
 | 1,192 silent notes in 59 steps | pressure snapshot 328b259a | dated cohort (12-16) |
 | 34/193, 179/193; 7 V3s | Fixed timing limits.csv 56fe4361 | history |
 | 48/80 mixed-step bound | corrected ceiling-vs-measured | optimistic bound only |
-| R2 power and costs; design (i), cap about 1,550 | research-r8-assessment.md Parts D, F; research-r9-assessment.md R9-37; research-r10-assessment.md O-1 (decision 228a) | design chosen; not run |
+| R2 power and costs; design (i), cap about 1,700, floor 155 (owner, 2026-12-18) | research-r8-assessment.md Parts D, F; research-r9-assessment.md R9-37; research-r10-assessment.md O-1 (decision 228a) | design chosen; not run |
 
 ## Appendix B. Planned tables and figures
 

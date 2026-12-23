@@ -97,3 +97,14 @@ contradict the reference (`pattern.grid`, `pattern.melody`, `over`, `min=`). The
 - The model name on all 400 replies, and the run times, because the reply records are closed to this task.
 - Whether a count that matches its file was produced correctly in the first place. Files that a program wrote were read, not made again.
 - 0 of 97 kept hook occurrences was compared with the hook map's own result, not derived again from the MIDI.
+
+## Second reading and corrections (research lead, 2026-12-23, 02:10 EST)
+
+I computed again, with a script of my own: the loss in accepted charts (368, 222, 1,679), the 55 lines, the verdicts of the 70 (50, all not strict), 0 of 13, and
+the two runs of attempts 1 and 2. All agree. D1 to D4 and O1 to O4 are applied, without adding or removing a line.
+
+- D2: the commit in a report is the one of the configure step (MG-4111). 79f420d9c is 39 commits before d94d66ce6, so the paper names both.
+- O1: the noise limit of the main run came from the 77 files with zero-length notes. The paper now says so.
+- The design figures of R2 were the old ones. The owner's answers of 2026-12-18 (cap about 1,700, floor 155) are in. The error rates were calculated with the floor of 120, and the paper says that.
+- Not changed: the two uses of the mark "[after parity]", and the four hash prefixes without a file.
+- Still missing: the four places where the guide that the model was sent differs from the reference. Group R60 is reading both texts.
