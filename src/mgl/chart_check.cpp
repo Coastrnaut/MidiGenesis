@@ -265,6 +265,26 @@ bool controlUnit(const std::string& code) {
     return code == "chart.control.outside" || code == "chart.control.ramp_past_end" || code == "chart.velocity.rest_only";
 }
 
+// MG-4188 (reader V 4188-5): on a G line, the names after the colon that carry one of `marks`; a single name stands for every
+// hit of the line. The reader keeps no marks on guitar mute hits (x and X), so the events cannot tell. Not a G line: none.
+std::optional<int> markedGridNames(const ChartDocument& doc, int line, const std::string& marks, int hits) {
+    if (line < 1 || static_cast<std::size_t>(line) > doc.lines.size()) return std::nullopt;
+    const std::string text = py::strip(py::cutComment(doc.lines[static_cast<std::size_t>(line - 1)]));
+    if (text.rfind("G ", 0) != 0) return std::nullopt;
+    const auto parts = py::partition(std::string_view(text).substr(2), ":");
+    if (parts.sep.empty()) return std::nullopt;
+    std::vector<std::string> names;
+    try {
+        names = py::tokens(py::expandRepeats(py::replaceAll(parts.tail, "|", " ")));
+    } catch (const py::PyError&) {
+        return std::nullopt;
+    }
+    int marked = 0;
+    for (const auto& n : names)
+        if (py::partition(n, "*").head.find_first_of(marks) != std::string::npos) ++marked;
+    return names.size() == 1 ? marked * hits : marked;
+}
+
 // The written notes a remark on `line` concerns: for a mark code the notes on the line that carry the mark, else every
 // note written on the line; a line with no notes (a PAT line) counts the notes of the pattern defined there.
 int notesOn(const ChartDocument& doc, int line, const std::string& code) {
@@ -277,6 +297,8 @@ int notesOn(const ChartDocument& doc, int line, const std::string& code) {
             ++onLine;
             if (!marks.empty() && e.marks.find_first_of(marks) != std::string::npos) ++marked;
         }
+    if (!marks.empty())
+        if (const auto grid = markedGridNames(doc, line, marks, onLine); grid && *grid > 0) return *grid;
     if (!marks.empty() && marked > 0) return marked;
     if (onLine > 0) return onLine;
     for (const auto& p : doc.patterns)

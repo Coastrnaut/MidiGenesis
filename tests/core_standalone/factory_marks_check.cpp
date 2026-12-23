@@ -59,6 +59,11 @@ const std::vector<Case> kCases = {
     {"plain3.mgchart", {}},
 };
 
+// A guitar grid: one ' among eight names, on mute hits (X, x), for which the reader keeps no marks (reader V 4188-5).
+const char* kGuitar =
+    "SONG \"t\"\nTEMPO 100\nMETRE 4/4\nSWING 50\nKEY C D E F G A B\nPAT g GTL\nG X.x.X.x.X.x.X.x. : E2' E2 E2 E2 E2 E2 E2 E2\n"
+    "SECTION \"A\" bars=1\n1-1 g\nEND OF SONG\n";
+
 // Made-up variants of the fixtures, built in the test: a short.mgchart with two copies of its pattern still counts each
 // marked note once (reader V 4188-1).
 std::string withCopies(const std::string& chart) {
@@ -124,6 +129,18 @@ std::string recordProblem(const fs::path& root, const RecordTamper& tamper) {
         if (tamper) tamper("copies", r);
         const std::vector<std::string> want = {"chart.mark.short_ignored: 4 notes on line(s) 7"};
         if (entriesOf(r) != want) return "short.mgchart with copies: entries differ: " + r["remarks"].dump();
+    }
+    // a guitar grid counts the marked names only (reader V 4188-5)
+    {
+        fp::PostOptions o;
+        o.dialect = chart::Dialect::Funk;
+        o.joinedReply = false;
+        auto a = fp::computeAttempt(o, kGuitar, 1, std::nullopt, "001");
+        if (!a.ok()) return "the guitar grid: not computed: " + a.error().message;
+        Json r = a.value().record;
+        if (tamper) tamper("guitar", r);
+        const std::vector<std::string> want = {"chart.mark.short_ignored: 1 notes on line(s) 7"};
+        if (entriesOf(r) != want) return "the guitar grid: entries differ: " + r["remarks"].dump();
     }
     // AC-2: the twin without the marks has the same reasons and state
     std::string marked = slurp(root / "factory_marks" / "short.mgchart"), twin = marked;
