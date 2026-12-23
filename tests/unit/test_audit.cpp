@@ -60,6 +60,20 @@ PrivacyPolicy policy() {
     p.personalTerms = {"Alexandra"};
     return p;
 }
+// MG-4171: a tool call whose input holds a path and a personal name in a nested string and in an array.
+const char* kPlantedPath = "C:/" "Users/x/b.mid";
+ToolCall plantedCall() {
+    return {"call_1", "set_tempo",
+            Json::parse(std::string(R"({"bpm":96,"keep":true,"none":null,"note":{"who":"for Alexandra"},"files":[")") + kPlantedPath +
+                        R"(",3]})")
+                .value()};
+}
+StructuredResponse withCalls(std::vector<ToolCall> calls, const std::string& text = R"({"title":"t"})") {
+    StructuredResponse s = ok(text);
+    s.toolCalls = std::move(calls);
+    return s;
+}
+bool holdsNoPlanted(const std::string& s) { return s.find("Alexandra") == std::string::npos && s.find("Users") == std::string::npos; }
 }  // namespace
 
 class TestAudit : public QObject {
@@ -76,6 +90,9 @@ private slots:
     void recordCapAndTruncatedReplay();
     void acceptedHashAndNondeterminismNote();
     void replayReportsRedactionAlteredAnswers();
+    void toolCallsAreRedactedLikeText();
+    void flagCoversWhatAReplayServes();
+    void nothingKeptWithoutTranscript();
 };
 
 void TestAudit::replayReportsRedactionAlteredAnswers() {
@@ -261,6 +278,103 @@ void TestAudit::acceptedHashAndNondeterminismNote() {
     const auto j = auditToJson(audit);
     QVERIFY(j["nondeterminism"].asString().find("nondeterministic") != std::string::npos);
     QCOMPARE(j["nondeterminism"].asString(), std::string(kNondeterminismNote));
+}
+
+// MG-4171 US1: tool calls in a kept transcript are redacted like the text; name, id, keys and non-strings stay.
+void TestAudit::toolCallsAreRedactedLikeText() {
+    const ToolCall clean{"call_2", "set_tempo", Json::parse(R"({"bpm":120,"mood":"calm"})").value()};
+    ScriptedModelProvider inner("scripted", caps(), {withCalls({plantedCall()}), ok(), withCalls({clean})});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, true, policy());
+    QVERIFY(rec.send(req()).ok);
+    // a request that sends back an earlier tool call and an error result naming a path
+    StructuredRequest back = req();
+    ChatTurn assistant;
+    assistant.role = "assistant";
+    assistant.toolCalls = {plantedCall()};
+    ChatTurn user;
+    user.role = "user";
+    user.toolResults = {{"call_1", std::string("could not open ") + kPlantedPath, true}};
+    back.turns.push_back(assistant);
+    back.turns.push_back(user);
+    QVERIFY(rec.send(back).ok);
+    QVERIFY(rec.send(req()).ok);
+
+    const auto& t0 = *audit.records[0].transcript;
+    QCOMPARE(t0.toolCalls.size(), std::size_t(1));
+    QCOMPARE(t0.toolCalls[0].id, std::string("call_1"));
+    QCOMPARE(t0.toolCalls[0].name, std::string("set_tempo"));
+    const Json& in = t0.toolCalls[0].input;
+    QVERIFY(holdsNoPlanted(in.dump()));
+    QCOMPARE(in["bpm"].asInt(), std::int64_t(96));
+    QVERIFY(in["keep"].asBool() && in["none"].isNull());
+    QVERIFY(in["note"]["who"].asString().find("[personal]") != std::string::npos);
+    QCOMPARE(in["files"].asArray().size(), std::size_t(2));
+    QVERIFY(in["files"].asArray()[0].asString().find("[path]") != std::string::npos);
+    QCOMPARE(in["files"].asArray()[1].asInt(), std::int64_t(3));
+
+    const auto& t1 = *audit.records[1].transcript;
+    QVERIFY(holdsNoPlanted(t1.request));
+    QVERIFY(t1.request.find("  tool_call set_tempo call_1: ") != std::string::npos);
+    QVERIFY(t1.request.find("  tool_result call_1 (error): could not open [path]") != std::string::npos);
+    QCOMPARE(audit.records[1].requestHash, requestHash(back));  // hashes stay over what was sent (FR-005)
+
+    const auto& t2 = *audit.records[2].transcript;
+    QCOMPARE(t2.toolCalls.size(), std::size_t(1));
+    QCOMPARE(t2.toolCalls[0].input.dump(), clean.input.dump());  // nothing to redact: kept exactly
+    QVERIFY(holdsNoPlanted(auditToJson(audit).dump()));
+}
+
+// MG-4171 US2: the flag is set when redaction changed what a replay serves back (answer text or a tool call input).
+void TestAudit::flagCoversWhatAReplayServes() {
+    ScriptedModelProvider inner("scripted", caps(),
+                                {ok(R"(plan by Alexandra)"), withCalls({plantedCall()}), ok(), ok()});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, true, policy());
+    QVERIFY(rec.send(req()).ok);                         // answer text only
+    QVERIFY(rec.send(req()).ok);                         // tool call input only
+    QVERIFY(rec.send(req("for Alexandra")).ok);          // request only
+    QVERIFY(rec.send(req()).ok);                         // nothing
+    QVERIFY(audit.records[0].transcript->redactionAltered);
+    QVERIFY(audit.records[1].transcript->redactionAltered);
+    QVERIFY(!audit.records[2].transcript->redactionAltered);
+    QVERIFY(audit.records[2].transcript->request.find("[personal]") != std::string::npos);
+    QVERIFY(!audit.records[3].transcript->redactionAltered);
+
+    // a replay of the tool-call-only exchange serves the redacted input and says it may differ
+    ScriptedModelProvider inner2("scripted", caps(), {withCalls({plantedCall()})});
+    SessionAudit one;
+    RecordingProvider rec2(inner2, one, true, policy());
+    QVERIFY(rec2.send(req()).ok);
+    ReplayProvider replay(one);
+    QVERIFY(!replay.redactionAltered());
+    const auto r = replay.send(req());
+    QVERIFY(r.ok);
+    QCOMPARE(r.toolCalls.size(), std::size_t(1));
+    QVERIFY(holdsNoPlanted(r.toolCalls[0].input.dump()));
+    QVERIFY(replay.redactionAltered());
+}
+
+// MG-4171 US3: with the transcript off nothing of the exchange is kept, tool calls included.
+void TestAudit::nothingKeptWithoutTranscript() {
+    ScriptedModelProvider inner("scripted", caps(), {withCalls({plantedCall()}, "answer for Alexandra")});
+    SessionAudit audit;
+    RecordingProvider rec(inner, audit, false, policy());
+    StructuredRequest r = req(std::string("for Alexandra from ") + kPlantedPath);
+    ChatTurn assistant;
+    assistant.role = "assistant";
+    assistant.toolCalls = {plantedCall()};
+    ChatTurn user;
+    user.role = "user";
+    user.toolResults = {{"call_1", kPlantedPath, false}};
+    r.turns.push_back(assistant);
+    r.turns.push_back(user);
+    QVERIFY(rec.send(r).ok);
+    QVERIFY(!audit.transcriptIncluded);
+    QVERIFY(!audit.records[0].transcript.has_value());
+    const auto j = auditToJson(audit).dump();
+    QVERIFY(holdsNoPlanted(j));
+    QVERIFY(j.find("answer for") == std::string::npos);
 }
 
 MG_QTEST_GUILESS_MAIN(test_audit, TestAudit)

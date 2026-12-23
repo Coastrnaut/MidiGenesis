@@ -9,6 +9,8 @@
 // own (the Windows DPAPI cipher lives in mg_qtsupport, include/midigenesis/qt/transcript_cipher.h).
 #include <cstdint>
 #include <functional>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -117,6 +119,32 @@ public:
 
 private:
     WriterQueue& queue_;
+};
+
+// MG-4207: keeps the transcript of audit row `auditSeq` when the song's transcripts are on. ok(false): off, nothing
+// written; ok(true): kept. Errors as TranscriptVault::save (ws.transcript.*), ws.store.*.
+Result<bool> keepExchangeTranscript(WorkspaceStore& store, std::int64_t auditSeq, const TranscriptText& text, TranscriptCipher& cipher);
+
+// MG-4207: opens the song store for each call (one connection per call; safe beside the document's own connection).
+// Read-only: settings and list work; configure, remove, removeAll and purgeExpired fail with ws.transcript.read_only.
+class OpenOnUseTranscriptPort final : public TranscriptPort {
+public:
+    using StoreOpener = std::function<Result<std::shared_ptr<WorkspaceStore>>()>;
+    explicit OpenOnUseTranscriptPort(StoreOpener open, bool readOnly = false) : open_(std::move(open)), readOnly_(readOnly) {}
+    bool readOnly() const { return readOnly_; }
+    Result<TranscriptSettings> settings() override;
+    Status configure(bool enabled, int retentionDays) override;
+    Result<std::vector<TranscriptInfo>> list() override;
+    Status remove(std::int64_t seq) override;
+    Result<int> removeAll() override;
+    Result<int> purgeExpired(UtcTime now) override;
+
+private:
+    template <class T, class F>
+    Result<T> withVault(bool change, F&& f);
+    std::mutex m_;
+    StoreOpener open_;
+    bool readOnly_;
 };
 
 // Tables a project export (MG-353 archive) must never include: transcripts and their settings.

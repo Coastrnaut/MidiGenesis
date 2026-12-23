@@ -336,6 +336,7 @@ ProposalAuthor ProposalAuthor::fromProvenance(const Provenance& p) {
     a.provider = p.provider;
     a.model = p.model;
     a.mock = p.source == ProvenanceSource::Mock;
+    a.exchange = p.exchange;  // MG-4207
     return a;
 }
 

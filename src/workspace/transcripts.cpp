@@ -219,6 +219,48 @@ Result<int> QueuedTranscriptPort::purgeExpired(UtcTime at) {
     return queue_.submit<int>([at](WorkspaceService& svc) { return TranscriptVault(svc.store()).purgeExpired(at); }).get();
 }
 
+Result<bool> keepExchangeTranscript(WorkspaceStore& store, std::int64_t auditSeq, const TranscriptText& text, TranscriptCipher& cipher) {
+    TranscriptVault vault(store);
+    auto set = vault.settings();
+    if (!set.ok()) return set.error();
+    if (!set.value().enabled) return false;  // off: nothing is written (MG-4207 FR-003)
+    auto saved = vault.save(auditSeq, text, cipher);
+    if (!saved.ok()) return saved.error();
+    return true;
+}
+
+template <class T, class F>
+Result<T> OpenOnUseTranscriptPort::withVault(bool change, F&& f) {
+    if (change && readOnly_)
+        return Result<T>::fail("ws.transcript.read_only", "this song is open read-only here; transcripts can only be listed");
+    std::lock_guard lock(m_);
+    if (!open_) return Result<T>::fail("ws.store.closed", "no song workspace store is available for transcripts");
+    auto store = open_();
+    if (!store.ok()) return store.error();
+    if (!store.value()) return Result<T>::fail("ws.store.closed", "the song workspace store could not be opened");
+    TranscriptVault vault(*store.value());
+    return f(vault);
+}
+
+Result<TranscriptSettings> OpenOnUseTranscriptPort::settings() {
+    return withVault<TranscriptSettings>(false, [](TranscriptVault& v) { return v.settings(); });
+}
+Status OpenOnUseTranscriptPort::configure(bool enabled, int days) {
+    return withVault<Unit>(true, [&](TranscriptVault& v) { return v.configure(enabled, days); });
+}
+Result<std::vector<TranscriptInfo>> OpenOnUseTranscriptPort::list() {
+    return withVault<std::vector<TranscriptInfo>>(false, [](TranscriptVault& v) { return v.list(); });
+}
+Status OpenOnUseTranscriptPort::remove(std::int64_t seq) {
+    return withVault<Unit>(true, [&](TranscriptVault& v) { return v.remove(seq); });
+}
+Result<int> OpenOnUseTranscriptPort::removeAll() {
+    return withVault<int>(true, [](TranscriptVault& v) { return v.removeAll(); });
+}
+Result<int> OpenOnUseTranscriptPort::purgeExpired(UtcTime at) {
+    return withVault<int>(true, [&](TranscriptVault& v) { return v.purgeExpired(at); });
+}
+
 const std::vector<std::string_view>& workspaceExportExclusions() {
     static const std::vector<std::string_view> tables = {"provider_transcripts", "transcript_settings"};
     return tables;
