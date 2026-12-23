@@ -62,8 +62,9 @@ read-only, an intact version can be exported, and a backup can be restored into 
 
 - A finding that the survey shows on songs that open and save today is not damage: it is not reported as a problem and
   does not stop saving (the survey's result is recorded in research.md; if no such finding exists, every finding counts).
-- The history cannot be read at all (the store refuses the read): reported as a problem with its code; saving stops as
-  for an unknown integrity today.
+- The history cannot be read at all (the store refuses the read): `validate` and `health` report it as a problem with its
+  code (`history: CODE: the history cannot be read ...`), never ok; saving stops as for an unknown integrity today
+  (reader W, 2026-12-23: `health` dropped it).
 - Several findings: all are listed by validate and health; the guard names the first and the count.
 - A damaged song held by another session: health still reports the damage; the read-only cause is unchanged.
 - The check takes time on a long history: validate and health always run it in full; the guard runs it once per writing
@@ -82,7 +83,7 @@ read-only, an intact version can be exported, and a backup can be restored into 
   studio ...` commands, which open the song for writing through their own host: the check runs once when a command opens
   the song, never at each save, so saving does not get slower with every version (MG-4113). (Added 2026-12-23 after the
   independent reading: the studio commands were first left out as MG-4049, whose scope is the studio window.)
-- **FR-004**: The refusal MUST name the first history problem (code, version or branch), the number of problems, and the
+- **FR-004**: The refusal MUST name the first problem (database problems come first, then history; code, version or branch), the number of problems, and the
   ways to get the music out: the song opens read-only, an intact version can be exported, and a backup can be restored
   into a new folder (command line `restore`, studio File > Restore Backup as New Workspace).
 - **FR-005**: A finding that the survey records on songs that open and save today MUST NOT be reported as a problem or
@@ -116,6 +117,8 @@ read-only, an intact version can be exported, and a backup can be restored into 
   window does not run it. The version words beside a hash are MG-4114; the `midigenesis_ws studio` host is covered here
   (FR-003). Backup, whole-song export and restore that call a song
   with a damaged history "checked", and a way to go on with such a song, are MG-4347.
+- The MCP server (`midigenesis_ws_mcp --grant-propose` or `--grant-merge`) opens a song for writing without the integrity
+  or history check; that is older than this feature and is MG-4384, which refuses there with the same code and words.
 - Record checks for the other tables (MG-564 G3) and per-record checksums (MG-2782) are out of scope.
 - The history check itself (what counts as a finding) is not changed, except that survey findings on healthy songs are
   left out of the reports (FR-005).

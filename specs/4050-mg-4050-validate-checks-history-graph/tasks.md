@@ -35,3 +35,8 @@ T002 → T003 → T001 (survey uses validate) → T004, T005 → T006 → T008; 
 - [X] T011 docs/cli/README.md: the short table's `validate DIR` and `health DIR` rows (T007 changed only the long table) name the history check, per FR-001 and FR-002 (done: docs/cli/README.md:2917 and :2929 name the history check)
 - T006 note (2026-12-23): its text says check-archive "still exits 0"; the test rightly expects check-archive to name the damaged commit record in its own report (exit 5), and never the guard's refusal.
 - Open, not in this branch: the studio window's history check, in MG-4049's own check at the merge (spec Assumptions; patch mg4050-window-history-check.patch in spec-handover).
+
+## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T012 src/cli_ws/ws_cli.cpp cmdHealth: a failed WorkspaceService::open is a problem (`history: CODE: the history cannot be read (...)`), never ok; tests/cli/ws_provider/test_mg4050_history_damage.cpp slot healthHistoryUnreadable (backlog.mg_4050.fr002_health_history_unreadable): a song record with a creation time that is no time; planted-4050-health-unopened.patch makes it fail, per FR-002 and the edge case "the history cannot be read at all"
+- [ ] T013 spec FR-004 "the first problem"; Assumptions name MG-4384 (the MCP server writes into a damaged song); CHK017 public page (open)

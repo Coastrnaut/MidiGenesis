@@ -42,3 +42,4 @@
 ## Dependencies & Assumptions
 
 - [x] CHK016 - Are the neighbouring ids (MG-4049 studio guard, MG-4114, MG-564 G3, MG-2782) placed out of scope? [Assumption, Spec §Assumptions] (met: Met: Assumptions name all four.)
+- [ ] CHK017 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md: the validate and health rows of both tables and the health section; they change with this feature)
