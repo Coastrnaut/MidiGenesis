@@ -1,5 +1,5 @@
 """RP-400: which parts of a song survive each export and import, and which losses are named?"""
-import json, sys
+import json, re
 from common import WORK, fresh, midi, read_project, run, song, write_project
 
 WS, MG = "midigenesis_ws.exe", "midigenesis.exe"
@@ -24,7 +24,7 @@ def full_song():
     piano["notes"] = [[10, 0, 480, 60, 80, 1, False, "motif-a"], [11, 960, 1440, 61, 80, 0, True, ""], [12, 2880, 1, 63, 80, 3, False, ""],
                       [13, 3840, 960, 64, 80, 0, False, "", 90], [14, 4320, 960, 64, 70, 0, False, ""], [15, 5760, 480, 65, 1, 0, False, ""],
                       [16, 5793, 157, 69, 80, 0, False, ""]]
-    bass["muted"], bass["locked"] = True, True
+    bass["muted"], bass["locked"], bass["notes"] = True, True, bass["notes"][:7]  # nothing after the last section
     return s
 
 
@@ -53,58 +53,121 @@ def parts(s):
     return out
 
 
-def load(path):
-    if str(path).endswith((".mgproj", ".json")) and not str(path).endswith(".mgproj"):
-        return json.loads(path.read_text(encoding="utf-8"))
-    return read_project(path)
+# What a text must contain so that the loss counts as named. Several parts share one sentence.
+NAMED = {"key changes": "key change|key_change|key signature", "chords": "chord", "chord lock": r"lock\(s\)|locks? (is|are) not", "seed": "seed",
+         "section energy and tension": "energy|tension", "section lock": r"lock\(s\)|locks? (is|are) not", "region lock": r"region lock|lock\(s\)|locks? (is|are) not",
+         "track lock": r"lock\(s\)|locks? (is|are) not", "note lock": r"lock\(s\)|locks? (is|are) not", "motifs": "motif", "note motif": "motif",
+         "comment": "metadata entr|comment", "track engine": "engine\\(s\\)|recorded engine", "mute": "mute", "solo": "solo", "track group": "group",
+         "note length": "instead of|shortened|overlap", "articulation": "articulation", "release loudness": "release",
+         "programme change": "program change", "channel pressure": "pressure", "key pressure": "pressure", "controller": "controller", "pitch bend": "bend|controller events",
+         "track programs": "program", "track channels": "channel", "track roles": "role", "section names and places": "section"}
 
 
-if __name__ == "__main__":
+def verdicts(source, returned, shown):
+    """For each part: kept, named (lost and named in the text) or SILENT."""
+    want, got, out = parts(source), parts(returned), {}
+    for key in want:
+        same = json.dumps(want[key], sort_keys=True) == json.dumps(got[key], sort_keys=True)
+        out[key] = "kept" if same else "named" if key in NAMED and re.search(NAMED[key], shown, re.I) else "SILENT"
+    return out
+
+
+def back(folder, name, file, kind):
+    """Import a file into a new song folder and read the song that is stored. Returns the song and the text shown."""
+    code, text = run(WS, "import", file, "--into", folder / name, "--format", kind)
+    assert code == 0, text
+    return stored(folder, name), text
+
+
+def stored(folder, name):
+    out = folder / (name + ".mgproj")
+    code, text = run(WS, "export", folder / name, "--out", out, "--overwrite")
+    assert code == 0, text
+    return read_project(out)
+
+
+def exported(folder, name, form, *extra):
+    """Export with the studio command. Returns the file, the text shown and the text of the report file."""
+    out = folder / ("out-" + name)
+    out.mkdir()
+    code, text = run(WS, "studio", "export", "--project", folder / "s", "--format", form, *extra, "--out", out)
+    assert code == 0, text
+    report = "".join(p.read_text(encoding="utf-8") for p in out.iterdir() if p.name.endswith("export_report.json"))
+    return next(p for p in out.iterdir() if ".json" not in p.name), text, report
+
+
+def main():
     f = fresh("loss")
     source = full_song()
     write_project(f / "a.mgproj", source)
-    code, text = run(WS, "import", f / "a.mgproj", "--into", f / "s", "--format", "mgproj")
-    print("import exit", code, text)
-
-    def back(name, file, kind):
-        """Import a file into a new song folder and write it as a project file."""
-        code, text = run(WS, "import", file, "--into", f / name, "--format", kind) if kind else (0, "")
-        code2, text2 = run(WS, "export", f / name, "--out", f / (name + ".mgproj"), "--overwrite")
-        return text + text2 + " exits %d %d" % (code, code2)
-
-    routes = {}
-    for name, extra in (("mid", []), ("mid-marks", ["--song-marks"]), ("musicxml", ["--chord-symbols"]), ("mgproj", []), ("archive", [])):
-        out = f / ("out-" + name)
-        out.mkdir()
-        code, text = run(WS, "studio", "export", "--project", f / "s", "--format", name.split("-")[0], *extra,
-                         *(["--export-report"] if name[:3] in ("mid", "mus") else []), "--out", out)
-        files = sorted(p.name for p in out.iterdir())
-        made = [p for p in out.iterdir() if ".json" not in p.name]
-        report = "".join(p.read_text(encoding="utf-8") for p in out.iterdir() if p.name.endswith(".json"))
-        print("=====", name, "exit", code, files, "\nSHOWN AT EXPORT", text, "\nREPORT", report[:6000])
-        if name == "archive":
-            text2 = run(WS, "restore", made[0], "--into", f / "b-archive")[1] + back("b-archive", None, None)
-        elif name == "musicxml":
-            c, t = run(MG, "mgl", "decompile", made[0], "--notes", "--out", f / "x.mgl")
-            text2 = "(no import of a score by midigenesis_ws; see --format list) " + t
-        else:
-            text2 = back("b-" + name, made[0], {"mid": "midi", "mgproj": "mgproj"}[name.split("-")[0]])
-        print("SHOWN AT IMPORT", text2)
-        routes[name] = (text + report, text2)
+    assert run(WS, "import", f / "a.mgproj", "--into", f / "s", "--format", "mgproj")[0] == 0
+    table = {}
+    file, text, _ = exported(f, "mgproj", "mgproj")
+    song_back, seen = back(f, "b-mgproj", file, "mgproj")
+    table["project"] = verdicts(source, song_back, text + seen)
+    file, text, _ = exported(f, "archive", "archive")
+    seen = run(WS, "restore", file, "--into", f / "b-archive")[1]
+    table["archive"] = verdicts(source, stored(f, "b-archive"), text + seen)
     code, text = run(MG, "mgl", "decompile", f / "a.mgproj", "--notes", "--out", f / "plan.mgl")
-    print("===== mgl exit", code, "\nSHOWN AT EXPORT", text)
-    text2 = back("b-mgl", f / "plan.mgl", "mgl")
-    print("SHOWN AT IMPORT", text2)
-    routes["mgl"] = (text, text2)
-    (f / "shown.json").write_text(json.dumps(routes))
-    want = parts(source)
-    for name in routes:
-        path = f / ("b-%s.mgproj" % name)
-        if not path.exists():
-            print("-----", name, "no song came back")
-            continue
-        got = parts(read_project(path))
-        print("-----", name, "changed parts")
-        for key in want:
-            if json.dumps(want[key]) != json.dumps(got[key]):
-                print("   %-28s was %s\n%31s now %s" % (key, json.dumps(want[key])[:260], "", json.dumps(got[key])[:260]))
+    song_back, seen = back(f, "b-mgl", f / "plan.mgl", "mgl")
+    table["MGL"] = verdicts(source, song_back, text + seen)
+    less = "\n".join(line for line in text.splitlines() if "key_change" not in line)
+    table["PLANT: MGL, key line hidden"] = verdicts(source, song_back, less + seen)
+    plain, text, _ = exported(f, "mid", "mid")
+    song_back, seen = back(f, "b-mid", plain, "midi")
+    table["MIDI, no report asked"] = verdicts(source, song_back, text + seen)
+    file, text, report = exported(f, "mid-report", "mid", "--export-report")
+    table["MIDI, with report"] = verdicts(source, song_back, text + report + seen)
+    marked, text, report = exported(f, "mid-marks", "mid", "--export-report", "--song-marks")
+    song_back, seen = back(f, "b-marks", marked, "midi")
+    table["MIDI, song marks, report"] = verdicts(source, song_back, text + report + seen)
+    code, text = run(WS, "export", f / "s", "--out", f / "ws.mid")
+    song_back, seen = back(f, "b-ws", f / "ws.mid", "midi")
+    table["MIDI, midigenesis_ws export"] = verdicts(source, song_back, text + seen)
+    print("midigenesis_ws export shows:\n" + text)
+    code, text = run(MG, "export", f / "a.mgproj", "--dir", f / "bundle", "--no-audio")
+    print("midigenesis export shows:\n" + text)
+
+    # The way back from a music program into the same song. A song with locks is refused, so this one has none.
+    free = json.loads(json.dumps(source))
+    free["metadata"].pop("locks.regions")
+    for item in free["sections"] + free["chords"] + free["tracks"]:
+        item["locked"] = False
+    for t in free["tracks"]:
+        for n in t["notes"]:
+            n[6] = False
+    write_project(f / "free.mgproj", free)
+    assert run(WS, "import", f / "free.mgproj", "--into", f / "free", "--format", "mgproj")[0] == 0
+    run(WS, "export", f / "free", "--out", f / "daw.mid")
+    data = (f / "daw.mid").read_bytes()
+    print("reimport into a locked song:", run(WS, "reimport", f / "s", f / "daw.mid"))
+    assert data.count(b"\x3d\x50") == 1
+    (f / "daw.mid").write_bytes(data.replace(b"\x3d\x50", b"\x3d\x51"))  # one note a little louder, as after an edit
+    code, text = run(WS, "reimport", f / "free", f / "daw.mid")
+    print("reimport shows", code, text)
+    table["MIDI back into the same song"] = verdicts(free, stored(f, "free"), text)
+
+    # Planted fault: one key change, one bend and one note are taken out of the exported file.
+    data = plain.read_bytes()
+    for old, new in ((b"\xff\x59\x02\x00\x01", b"\xff\x7f\x02\x00\x01"), (b"\xe0\x20\x5f", b"\xb0\x5f\x20"), (b"\x90\x3d\x50", b"\x90\x3d\x00")):
+        print("planted", old.hex(), "found", data.count(old), "times")
+        data = data.replace(old, new, 1)
+    bad = f / "planted.mid"
+    bad.write_bytes(data)
+    song_back, seen = back(f, "b-planted", bad, "midi")
+    table["PLANT: MIDI changed by hand"] = verdicts(source, song_back, seen)
+    print("import of the planted file shows:\n" + seen)
+    checked, _, _ = exported(f, "verify", "mid", "--export-report")
+    print("export verify, untouched:", run(WS, "studio", "export", "verify", "--file", checked)[0])
+    checked.write_bytes(data)
+    print("export verify, PLANTED:", run(WS, "studio", "export", "verify", "--file", checked))
+
+    names = list(table)
+    print("\n".join("%d = %s" % (i + 1, n) for i, n in enumerate(names)))
+    print("%-28s" % "part", *("%-7d" % (i + 1) for i in range(len(names))))
+    for key in parts(source):
+        print("%-28s" % key, *("%-7s" % table[n][key] for n in names))
+
+
+if __name__ == "__main__":
+    main()

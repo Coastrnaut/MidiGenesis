@@ -80,13 +80,17 @@ for planted in (False, True):
 
 # A3: the process is stopped during the edit
 many = [{"op": "add", "track": 1, "start": 240 + 30 * i, "duration": 20, "pitch": 72 + i % 12, "velocity": 88} for i in range(500)]
-seen = collections.Counter()
-messages = collections.Counter()
-for step in range(60):
+f = new_song("a3")
+path, base, begin = edits(f, "many", many), head(f), time.perf_counter()
+assert apply(f, path, base)[0] == 0
+usual = time.perf_counter() - begin
+print("    A3 an undisturbed edit takes %.0f ms" % (1000 * usual))
+seen, messages = collections.Counter(), collections.Counter()
+for step in range(80):  # 20 stops in the first half of the edit, 60 around its end
     f = new_song("a3")
     before, base, path = notes(f), head(f), edits(f, "many", many)
     p = start(WS, "studio", "edit", "apply", "--project", f / "s", "--ops", path, "--base-revision", base)
-    time.sleep(0.004 * step)
+    time.sleep(usual * (step / 40 if step < 20 else 0.5 + (step - 20) / 75))
     finished = p.poll() is not None
     p.kill()
     p.communicate()
@@ -102,7 +106,11 @@ for row, n in sorted(seen.items()):
 good = {(0, 2, 0, 500, 3), (500, 3, 7, 500, 3)}
 rows = {(int(r[1].split()[1]), int(r[2].split()[1]), int(r[3].split()[-1]), int(r[4].split()[-1]), int(r[5].split()[1])) for r in seen}
 report("A3 stopped process", [], sorted(rows - good), str(dict(messages)))
-report("A3 stopped process PLANTED stored twice", [], sorted((rows | {(500, 3, 0, 1000, 4)}) - good))
+f = new_song("a3")  # planted: after the stop the edit is sent again on the new base, although it was stored
+before, path = notes(f), edits(f, "many", many)
+apply(f, path, head(f))
+again = apply(f, path, head(f))
+report("A3 stopped process PLANTED stored twice", [], sorted({(500, 3, again[0], sum((notes(f) - before).values()), versions(f))} - good))
 
 # A4: a refused edit in a locked section, then a valid one
 for planted in (False, True):
@@ -129,6 +137,8 @@ for mode in ([], ["--atomic"]):
     script.write_text("\n".join(map(json.dumps, lines)) + "\n")
     code, text = run(WS, "studio", "run", "--script", script, "--transcript", f / "t.jsonl", *mode, "--project", f / "s")
     print("    A4b script", mode, "exit", code, "versions", versions(f), change(before, notes(f)), "\n    shown ", text.strip()[:900])
+    print("    transcript:", [(x.get("line"), x.get("ok"), x.get("exit_code")) for x in map(json.loads, (f / "t.jsonl").read_text().splitlines())]
+          if (f / "t.jsonl").exists() else "none")
 
 # A5: two branches
 for case, right, wanted in (("same note", [{"op": "move", "notes": [11], "delta_pitch": 3}], (7, "gone [(1, 960, 480, 61, 80)] new [(1, 960, 480, 62, 80)]")),
@@ -142,6 +152,9 @@ for case, right, wanted in (("same note", [{"op": "move", "notes": [11], "delta_
         assert apply(f, edits(f, "right", right), head(f, "alt"), "alt")[0] == 0
     code, text = run(WS, "studio", "branch", "merge", "--project", f / "s", "--from", "alt", "--branch", "main", "--base-revision", head(f))
     report("A5 merge, " + case, wanted, (code, change(before, notes(f))), text)
+    if case == "same note":
+        print("    with --json:", run(WS, "studio", "branch", "merge", "--project", f / "s", "--from", "alt", "--branch", "main",
+                                      "--base-revision", head(f), "--json")[1][:1800])
     if case == "other note":
         count = versions(f)
         code, text = run(WS, "studio", "branch", "merge", "--project", f / "s", "--from", "alt", "--branch", "main", "--base-revision", head(f))
