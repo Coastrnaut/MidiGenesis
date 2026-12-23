@@ -458,9 +458,9 @@ int checkAsyncStore() {
     auto st = storeEdit(*f.svc, *job3);
     CHECK(!st.ok() && st.error().code == "ws.service.stale");
     auto fin3 = a->finishAsync(job3->ticket, std::move(st));
-    CHECK(fin3.outcome == FlushOutcome::Refused && !fin3.shownReplaced && a->pendingLabel() == "drag 4" && !a->deadline());
+    CHECK(fin3.outcome == FlushOutcome::Refused && !fin3.shownReplaced && a->pendingLabel() == "drag 3; drag 4" && !a->deadline());
     CHECK(f.versions() == afterOther);
-    CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingLabel() == "drag 4" && f.versions() == afterOther);
+    CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingLabel() == "drag 3; drag 4" && f.versions() == afterOther);
     a->releaseKept();
     auto held = a->flush();
     CHECK(held.outcome == FlushOutcome::Refused && held.shownReplaced && !a->hasPending());

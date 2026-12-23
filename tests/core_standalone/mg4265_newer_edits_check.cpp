@@ -114,7 +114,7 @@ int refusedByLock() {
     const std::size_t before = f.versions();
     const auto r = f.answer(*job);
     CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.locked");
-    CHECK(a.pendingSteps() == 1 && a.pendingLabel() == "second" && canonical(a.shown()) == canonical(newer) && !r.shownReplaced);
+    CHECK(a.pendingSteps() == 1 && a.pendingLabel() == "first; second" && canonical(a.shown()) == canonical(newer) && !r.shownReplaced);
     CHECK(a.deadline() && *a.deadline() == 600 && f.badge() == BadgeState::Pending);
     auto next = a.takeDue(600);  // saved by the timer
     CHECK(next && f.answer(*next).outcome == FlushOutcome::Committed);
@@ -157,7 +157,7 @@ int changedElsewhere() {
     const std::size_t before = f.versions();
     const auto r = f.answer(*job);
     CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.stale" && !r.shownReplaced);
-    CHECK(a.pendingSteps() == 2 && a.pendingLabel() == "second; third" && canonical(a.shown()) == canonical(newest));
+    CHECK(a.pendingSteps() == 2 && a.pendingLabel() == "first; second; third" && canonical(a.shown()) == canonical(newest));
     CHECK(!a.deadline() && !a.takeDue(999999));  // held: the timer doesn't try them
     CHECK(f.badge() == BadgeState::Failed && f.bridge->token() == ownBase);
     CHECK(f.again(false).outcome == FlushOutcome::Refused);  // whoever tries: never over the other version

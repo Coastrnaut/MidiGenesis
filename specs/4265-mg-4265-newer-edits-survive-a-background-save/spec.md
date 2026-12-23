@@ -28,7 +28,7 @@ Answered without the owner, with reversible defaults (standing rule for routine 
 - Q: What does the newer edit's version contain when the edit before it was refused? → A: The whole song as the person sees it, so also what is left of the refused change. No separate version is made for the refused edit.
 - Q: What happens when the newer edit is refused in its own turn? → A: It's then the refused edit and follows the existing rule (taken back with a message; before an action kept in the window). MG-4259 changes that rule.
 - Q: How does the studio know that a version is its own save that arrived, when something else was stored on top? → A: A save is only written directly on the version the edit was made on. So only the versions that directly follow that version are compared, with the full content that the save would have written.
-- Q: What happens to held edits later? → A: They're kept like every refused edit that MG-4132 (FR-007) keeps: refused again at every try and still in the window, until the person takes them out with Undo or closes the window. Then "Save failed" goes away too.
+- Q: What happens to held edits later? → A: They're kept like every refused edit that MG-4132 (FR-007) keeps: refused again at every try and still in the window, until the person takes them out with Undo or closes the window without saving. Then "Save failed" goes away too.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -103,8 +103,8 @@ edit, and with and without a later version stored elsewhere.
   the refused edit itself and follows the rule for refused edits (today: taken back with a message; with MG-4259: kept until
   the person decides).
 - **Changed elsewhere, with newer edits.** They can't be saved without overwriting the other version, so they're held. The
-  next save the person causes (another edit, an action) is refused again and they stay; Undo takes them out, closing the
-  window drops them (MG-4132 FR-007).
+  next save the person causes (another edit, an action) is refused again and they stay; Undo takes them out, and closing the
+  window asks first (MG-4132 FR-007).
 - **Several newer edits.** All stay, in the order in which they were made, each still its own undo step.
 - **Several edits in the save that arrived.** They were stored together or not at all; all count as saved.
 - **Two failed answers in a row.** The edits of the save that arrived count as saved, later ones are stored once.
@@ -118,7 +118,9 @@ edit, and with and without a later version stored elsewhere.
 
 ### Functional Requirements
 
-- **FR-001**: When a running save is refused, every newer edit MUST stay unsaved and shown in the window, in order.
+- **FR-001**: When a running save is refused, every newer edit MUST stay unsaved and shown in the window, in order. What is left
+  of the refused edit is part of the next one, so wherever that one is named (a message, the history), the refused edit MUST be
+  named with it.
 - **FR-002**: When the refusal has another reason than "changed elsewhere", the newer edits MUST be saved next by the save
   timer, without the person doing anything, also when the refusal came while Undo was waiting for the save.
 - **FR-003**: When the song was changed elsewhere, newer edits MUST be held: they keep the version they were made on, the

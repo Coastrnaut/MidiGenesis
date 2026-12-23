@@ -227,7 +227,7 @@ void TestStudioAutosave::newerEditSurvivesRefusal() {
         QCOMPARE(readStored(ws).versions, before.versions);
         // MG-4132: held edits are kept: the words of the next action name them, and Undo takes them out.
         const QString words = doc.storePendingEdits();
-        QVERIFY2(words.contains("(second)") && words.contains("Undo takes them out"), qPrintable(words));
+        QVERIFY2(words.contains("(first; second)") && words.contains("Undo takes them out"), qPrintable(words));
         doc.undo();
         QVERIFY(!doc.hasPendingEdits());
         QCOMPARE(canon(doc.comp()), before.score);

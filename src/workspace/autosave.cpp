@@ -346,6 +346,12 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         // MG-4265: edits made meanwhile stay, each with the whole song. They are stored next; when the song was changed
         // elsewhere they wait on the version they were made on (the head is not re-read), so they never go over it.
         const bool held = e.code == "ws.service.stale";
+        if (e.code != "ws.bridge.noop" && !steps.empty()) {  // what is left of the refused edits is in the next one: its name says so
+            std::vector<std::string> names;
+            for (const auto& s : steps) names.push_back(s.label);
+            names.push_back(pending_.front().label);
+            pending_.front().label = combinedLabel(names);
+        }
         if (held) {
             report(e);  // MG-4132: kept until they are stored or the person takes them out
         } else {

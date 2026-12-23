@@ -17,6 +17,7 @@ No function is added or changed in its signature.
      `keptAfterRefusal()` is true (MG-4132: later refusals keep it too, until `releaseKept()`).
    - any other refusal: `newer` stays pending with a deadline, the badge is pending.
    - `shownReplaced` is false when `newer` isn't empty.
+   - the first edit of `newer` is renamed to the names of the refused edits and its own, joined by "; ".
 4. Keep mode on, and storage failures: as before.
 
 ## `FlushResult EditAutosave::flush()` / `retry()`

@@ -9,6 +9,8 @@ No stored data changes. In memory (existing fields of `EditAutosave`):
 
 ## What the answer of a running save does
 
+"Not kept as a step" means: what is left of it is in the next edit, whose name then says both.
+
 A = edits of the running save, N = newer edits. "Before an action" means the MG-4132 rule is on.
 
 | Answer | A | N | Timer | Base version | Save status |
