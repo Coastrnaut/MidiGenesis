@@ -138,7 +138,8 @@ Stream readCliStream(const std::vector<std::string>& lines, const std::string& p
 }
 
 // MG-4116: the turn limit for a program that has no --max-turns: true at the line that ends the budget's last turn, when
-// every tool call of that turn has its result, or at the first line of a turn beyond it.
+// every tool call of that turn has its result, or at the first line of a turn beyond it. MG-4433: shown() counts the
+// distinct tool uses read within the budget (a line that starts a turn beyond it counts nothing).
 class TurnLimit {
 public:
     explicit TurnLimit(int budget) : budget_(budget) {}
@@ -155,16 +156,22 @@ public:
             open_.clear();
         }
         for (const auto& b : e["message"]["content"].asArray()) {
-            if (b["type"].asString() == "tool_use") open_.insert(b["id"].asString());
+            if (b["type"].asString() == "tool_use") {
+                open_.insert(b["id"].asString());
+                if (seen_.insert(b["id"].asString()).second) ++shown_;
+            }
             if (b["type"].asString() == "tool_result") open_.erase(b["tool_use_id"].asString());
         }
         return type == "user" && turns_ == budget_ && open_.empty();
     }
 
+    int shown() const { return shown_; }
+
 private:
-    int budget_, turns_ = 0;
+    int budget_, turns_ = 0, shown_ = 0;
     std::string message_;
     std::set<std::string> open_;  // tool calls of this turn without a result
+    std::set<std::string> seen_;  // every tool use id read within the budget (MG-4433)
 };
 
 }  // namespace
@@ -240,8 +247,9 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
             p.waitForFinished(5000);
             break;
         }
-        // MG-4116: with the runner's own turn limit, every line that has arrived is read before the bridge is served, so a
-        // tool call sent after the budget's last result is never executed (the process is ended first).
+        // MG-4116: with the runner's own turn limit, every line that has arrived is read before the bridge is served. That
+        // alone orders nothing (the output pipe and the bridge's socket are separate); MG-4433's hold in runCliToolLoop keeps
+        // a call unanswered until the stream has shown it, so a call after the budget's last turn is never executed.
         if (inv.endAfterLine) {
             p.waitForReadyRead(0);
             drain();
@@ -261,8 +269,10 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
     }
     drain();
     if (!out.endedByCaller && !buf.trimmed().isEmpty()) out.lines.push_back(buf.trimmed().toStdString());
-    // A process ended by the caller gets no more answers: a call it sent after the limit stays unexecuted (MG-4116).
-    for (int i = 0; i < 5 && pump && !out.endedByCaller; ++i) pump();
+    // A process ended by the caller gets no more answers: a call it sent after the limit stays unexecuted (MG-4116). Nor
+    // does one ended at its wall-clock limit: the last drain may show more tool uses, and a held call must never be
+    // served once the runner has ended the program (MG-4433).
+    for (int i = 0; i < 5 && pump && !out.endedByCaller && !out.timedOut; ++i) pump();
     out.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
     return out;
 }
@@ -353,7 +363,20 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
         rec["argv"] = argv;
         CliInvocation inv{ro.program, args, dir.path().toStdString(), allowListedEnvironment(ro.extraEnv), prompt, ro.wallClockMs, {}};
         TurnLimit limit(budget);
-        if (!ro.listsMaxTurns) inv.endAfterLine = [&limit](const std::string& line) { return limit.reachedAt(line); };
+        int letThrough = 0;
+        if (!ro.listsMaxTurns) {
+            inv.endAfterLine = [&limit](const std::string& line) { return limit.reachedAt(line); };
+            // MG-4433: the order rule (specs/4433-mg-4433-turn-limit-order/contracts/order-rule.md). The n-th call or refused
+            // tool is answered only once the stream has shown n tool uses within the budget; until then it is held, so a
+            // call that arrives before its line, or after the budget's last turn, never runs. "list" is never held.
+            server.setHold([&limit, &letThrough](const Json& m) {
+                const std::string op = m["op"].asString();
+                if (op != "call" && op != "refused") return false;
+                if (letThrough >= limit.shown()) return true;
+                ++letThrough;  // answered at once by the server
+                return false;
+            });
+        }
         // With the runner's own turn limit the bridge is served in short looks, so the output is read before the next call.
         run = invoker.run(inv, [&, ms = ro.listsMaxTurns ? 5 : 0] { server.poll(ms); });
         s = readCliStream(run.lines, ro.model);
@@ -443,6 +466,7 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
     }
 
     rec["stop"] = stop;
+    rec["calls_held"] = server.callsHeld();  // MG-4433: calls that arrived before the stream had shown them
     if (!rec.contains("final_turn")) rec["final_turn"] = r.limitReached ? "not_sent" : "none";
     rec["session_id"] = s.sessionId;
     rec["cli_version"] = s.cliVersion.empty() ? std::string("not_reported") : s.cliVersion;

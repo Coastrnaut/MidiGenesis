@@ -4,18 +4,24 @@
 // events, calling the bridge for every scripted tool call. Honours --max-turns (error_max_turns) and --resume (one final
 // answer without tools). It reports the names of key variables present in its environment in the init event
 // (`env_key_variables`, names only) so the runner's allow-list can be tested.
+// MG-4433: MG_FAKE_CLAUDE_CALL_FIRST=<ms> (a positive whole number) forces the bad order: during the scripted turns the
+// stream lines are kept back, each tool call is sent on the bridge first, its answer is awaited for <ms>, and only then are
+// the kept-back lines written (then the answer is awaited as usual). Unset, empty or not positive: the order of before.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <cstdio>
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 #include "bridge_protocol.h"
 
@@ -23,10 +29,25 @@ using namespace mg;
 using namespace mg::clibridge;
 
 namespace {
-void emitEvent(const Json& e) {
+void writeEvent(const Json& e) {
     const std::string s = e.dump() + "\n";
     std::fwrite(s.data(), 1, s.size(), stdout);
     std::fflush(stdout);
+}
+// MG-4433: the lines kept back while the call goes first (empty unless MG_FAKE_CLAUDE_CALL_FIRST is set).
+int callFirstMs = 0;
+std::vector<Json> keptBack;
+void flushKeptBack() {
+    for (const auto& e : keptBack) writeEvent(e);
+    keptBack.clear();
+}
+void emitEvent(const Json& e) {
+    flushKeptBack();
+    writeEvent(e);
+}
+void emitTurnEvent(const Json& e) {
+    if (callFirstMs > 0) keptBack.push_back(e);
+    else writeEvent(e);
 }
 Json readJsonFile(const QString& path) {
     QFile f(path);
@@ -49,7 +70,9 @@ public:
         proc_.write(note.data(), static_cast<qint64>(note.size()));
         return true;
     }
-    std::optional<Json> request(const std::string& method, const Json& params) {
+    std::optional<Json> request(const std::string& method, const Json& params) { return await(send(method, params), 150000); }
+    // Writes one request and returns its id (MG-4433: the call can go out before the lines are written).
+    int send(const std::string& method, const Json& params) {
         Json m = Json::object();
         m["jsonrpc"] = "2.0";
         m["id"] = ++id_;
@@ -57,16 +80,24 @@ public:
         m["params"] = params;
         const std::string line = m.dump() + "\n";
         proc_.write(line.data(), static_cast<qint64>(line.size()));
+        proc_.waitForBytesWritten(1000);
+        return id_;
+    }
+    // Reads until the answer with `id` has come or `ms` have passed (nullopt: no answer yet, or the bridge closed).
+    std::optional<Json> await(int id, int ms) {
+        QElapsedTimer t;
+        t.start();
         while (true) {
             const int nl = buf_.indexOf('\n');
             if (nl >= 0) {
                 const QByteArray l = buf_.left(nl);
                 buf_.remove(0, nl + 1);
                 auto parsed = Json::parse(l.toStdString());
-                if (parsed.ok() && parsed.value()["id"].asInt(-1) == id_) return parsed.value();
+                if (parsed.ok() && parsed.value()["id"].asInt(-1) == id) return parsed.value();
                 continue;
             }
-            if (!proc_.waitForReadyRead(150000)) return std::nullopt;
+            const qint64 left = ms - t.elapsed();
+            if (left <= 0 || !proc_.waitForReadyRead(static_cast<int>(left))) return std::nullopt;
             buf_ += proc_.readAllStandardOutput();
         }
     }
@@ -108,6 +139,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
     if (!QCoreApplication::instance()) app = std::make_unique<QCoreApplication>(argc, argv);
     const Json script = readJsonFile(QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_SCRIPT")));
     if (!script.isObject()) return 2;
+    callFirstMs = std::max(0, QProcessEnvironment::systemEnvironment().value(QStringLiteral("MG_FAKE_CLAUDE_CALL_FIRST")).toInt());
     std::string stdinText((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
     const std::string pinned = argAfter(argc, argv, "--model");
     const std::string model = script.contains("model") ? script["model"].asString() : pinned;
@@ -195,13 +227,21 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         }
         m["content"] = c;
         a["message"] = m;
-        emitEvent(a);
+        emitTurnEvent(a);
         Json userContent = Json::array();
         for (const auto& [id, call] : calls) {
             Json params = Json::object();
             params["name"] = call["name"];
             params["arguments"] = call["input"];
-            const auto ans = mcp.request("tools/call", params);
+            std::optional<Json> ans;
+            if (callFirstMs > 0) {  // MG-4433: the call before the lines that come before it
+                const int rpc = mcp.send("tools/call", params);
+                ans = mcp.await(rpc, callFirstMs);
+                flushKeptBack();
+                if (!ans) ans = mcp.await(rpc, 150000);
+            } else {
+                ans = mcp.request("tools/call", params);
+            }
             Json tr = Json::object();
             tr["type"] = "tool_result";
             tr["tool_use_id"] = id;
@@ -219,7 +259,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         Json um = Json::object();
         um["content"] = userContent;
         ue["message"] = um;
-        emitEvent(ue);
+        emitTurnEvent(ue);
     }
     if (turn >= maxTurns) {
         mcp.stop();
@@ -227,6 +267,7 @@ MG_TEST_MAIN_ARGS(cli_bridge_fake_claude, int argc, char** argv) {
         return 0;
     }
     mcp.stop();
+    flushKeptBack();
     if (script["no_result"].asBool(false)) return 0;
     ++turn;
     Json a = Json::object();
