@@ -46,7 +46,7 @@ Not done here: no run of any experiment, no build, no provider call, E43 and E63
 | E | numbers of three or more digits that differ by one digit or a swap, in similar words | 106 | none is a slip |
 | F | different counts out of the same total | 110 | none is a slip |
 
-Lists A to F were judged from the printed excerpts, together with the full reading; the source files behind the numbers were opened only
+Lists A to F were judged from the printed excerpts (cut at about 200 characters), together with the full reading; the source files behind the numbers were opened only
 where this page says so.
 
 ## 2. Method check with planted contradictions (ran)
@@ -75,7 +75,7 @@ The mark says: a value moved when a plan was first exported to MIDI, because the
 
 | Place | Marked metrics | Class |
 |---|---|---|
-| MS 5.6 (line 752), TR 6.6 (line 1066), X6 | five of the X6 metrics and interval entropy, gap fill | carries the limit; also not touched: both sides are project files (read in `exp/x567_run.py`) |
+| MS 5.6 (line 752), TR 6.6 (line 1066), X6 | four of the five passing metrics, and interval entropy and gap fill | carries the limit; also not touched: both sides are project files (read in `exp/x567_run.py`) |
 | MS 6.2 E64 row and line 1110, TR 7.1 | all 39 | is the statement itself |
 | MS 7.2, "five of five testable pitch metrics" | four of the five | carried by the RC1 narrowing in the same paragraph; reworded in pair 5 |
 | MS 5.7, TR 6.7, X7 | motif recurrence | not touched: all candidates are project files (read); limit was not named: pairs 15 and 16 |
@@ -84,7 +84,7 @@ The mark says: a value moved when a plan was first exported to MIDI, because the
 | MS 6.2 and TR 7.1, E02 | `arrangement.polyphony` 0.080 | not touched: full and shortened plan go the same way (read in the entry script); E64's largest move of this metric was 0.017 |
 | E09, E11 | leap recovery, gap fill in the four-metric composite | not touched: all candidates of a comparison go the same way (inferred) |
 | E10, genre share of 84% | motif recurrence, stepwise ratio in the weight-profile composite | not touched, same reason (inferred) |
-| **E59** | motif recurrence, stepwise ratio in the composite | **can be touched**: every item is a re-imported file, so the melody part is inferred, in real songs with more to get wrong than in one-part patterns (inferred). Pair 13. The outcome stays; no direction of the effect is claimed |
+| **E59** | motif recurrence, stepwise ratio in the composite | **can be touched**: every item is a re-imported file, so the melody part is inferred, and a song with several parts leaves more to get wrong than a simple pattern (inferred). Pair 13. The outcome stays; no direction of the effect is claimed |
 | E47 | the critic's metrics | same form before and after the fault (inferred); which metrics the critic reads was not looked up |
 | MS 3.7, engine pairs and re-paired parts; MS 8.2 items 13 and 14 | not listed in the papers | not checked which of the 39 are among them |
 | TR 4 and the merged older reports in the appendices | several | history of other builds, each compared in one form (inferred); not to be edited |
