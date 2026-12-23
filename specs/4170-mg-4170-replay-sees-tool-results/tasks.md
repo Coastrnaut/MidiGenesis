@@ -54,7 +54,7 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 
 ## Phase 7: Polish
 
-- [ ] T013 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
+- [X] T013 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 
 ## Dependencies
 
