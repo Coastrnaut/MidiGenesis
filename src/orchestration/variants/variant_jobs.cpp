@@ -669,6 +669,7 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
         } else if (ir.outcome == IngestOutcome::Summarized || ir.patch.empty()) {
             r.outcome = VariantOutcome::Refused;
             r.code = "ingest.no_change";
+            r.message = refusalText(refusalReasons(work.base.envelope.score, nullptr, {}));  // MG-4131: in words
         } else {
             CandidateStoreOptions opts;
             opts.requireTaskRow = true;

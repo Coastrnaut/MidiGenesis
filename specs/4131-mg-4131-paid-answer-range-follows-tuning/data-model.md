@@ -28,8 +28,9 @@ Subject: the task. Written once per refused answer, never changed.
 
 ## Changed records (new fields only, absent when empty)
 
-- `context.result`: `reason` (words of the first refusal), `refused` (number of answers kept as refused).
-- `revision.result`: `reason`, `kept` (true when the answer is kept).
+- `context.result`: `reason` (words of the first refusal), `refused` (number of answers kept as refused), `refusedWithNotes` (how many
+  of them have readable notes).
+- `revision.result`: `reason`, `kept` (true when the answer is kept), `keptNotes` (true when its notes could be read).
 - variant result: `message` is now also set for a refused variant.
 
 A record without these fields reads as before.

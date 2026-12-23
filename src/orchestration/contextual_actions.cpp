@@ -829,7 +829,10 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                     code = failure;
                 }
             }
-            if (judged == 0 && code.empty()) code = "ctx.empty_reply";
+            if (judged == 0 && code.empty()) {
+                code = "ctx.empty_reply";
+                reason = "the model sent no answer";
+            }
         }
     }
 

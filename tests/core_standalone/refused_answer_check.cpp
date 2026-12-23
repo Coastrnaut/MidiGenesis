@@ -190,6 +190,19 @@ std::string oldSong() {
     T_CHECK(list.ok() && list.value().answers.size() == 1 && list.value().unreadable == 1);
     auto activity = buildAiActivity(*w.song, *w.sessions);
     T_CHECK(activity.ok() && activity.value().refused.size() == 1 && has(activity.value().text(), "1 record of refused answers could not be read"));
+    // Many of them: the newest 20 are listed, older ones are counted and stay stored.
+    for (int i = 1; i <= 20; ++i) {
+        RefusedAnswer more;
+        more.of = v.id;
+        more.task = v.task;
+        more.title = "answer " + std::to_string(i);
+        more.reasons = {"a reason"};
+        T_CHECK(keepRefusedAnswer(*w.song, w.ids, more, ws::UtcTime{1700001000000 + i}).ok());
+    }
+    activity = buildAiActivity(*w.song, *w.sessions);
+    T_CHECK(activity.ok() && activity.value().refused.size() == 20 && activity.value().earlierRefused == 1);
+    T_CHECK(activity.value().refused.front().title == "answer 20" && activity.value().refused.back().title == "answer 1");
+    T_CHECK(has(activity.value().text(), "1 earlier refused answer") && refusedAnswers(w.store).value().answers.size() == 21);
     return {};
 }
 
@@ -239,6 +252,22 @@ std::string words() {
     }, TaskActor::user());
     T_CHECK(ran.ok() && ran.value().rows[0].result && ran.value().rows[0].result->message == kWhy);
     T_CHECK(jobs.load(job.value().id).value().rows[0].result->message == kWhy);
+    // A variant that changes no note, and a model that sent no answer: words too, not only a code.
+    std::string missing;
+    auto same = jobs.request(vs, TaskActor::user());
+    T_CHECK(same.ok());
+    auto unchanged = jobs.run(same.value().id, [](const VariantWork&) -> Result<VariantProduct> {
+        VariantProduct p;
+        p.roleResult = answer(NotePatch{});
+        return p;
+    }, TaskActor::user());
+    T_CHECK(unchanged.ok() && unchanged.value().rows[0].result && unchanged.value().rows[0].result->code == "ingest.no_change");
+    if (unchanged.value().rows[0].result->message != "the answer changes no note") missing += "variant without a change; ";
+    auto silent = w.act(w.request(ContextActionKind::Regenerate), scripted(sent, {}));
+    T_CHECK(silent.ok() && silent.value().state == ContextActionState::Refused && silent.value().code == "ctx.empty_reply");
+    T_CHECK(silent.value().refused == 0);
+    if (!has(silent.value().stateText(), "the model sent no answer")) missing += "no answer; ";
+    if (!missing.empty()) return "without words: " + missing;
     return {};
 }
 

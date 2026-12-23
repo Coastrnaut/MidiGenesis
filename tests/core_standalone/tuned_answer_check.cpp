@@ -88,18 +88,25 @@ std::string standard() {
     Composition plain = songWithGuitar(nullptr);
     Composition low = songWithGuitar("drop_c");
     // Every role and program: without a tuning exactly the usual range, with one never narrower.
+    std::vector<Composition> tunedSongs;
+    for (const auto& t : theory::lowTunings()) tunedSongs.push_back(songWithGuitar(t.id.c_str()));
+    T_CHECK(tunedSongs.size() > 1);
     int judged = 0;
     for (int role = 0; role <= static_cast<int>(TrackRole::Other); ++role)
         for (int program = 0; program < 128; ++program) {
             const auto r = static_cast<TrackRole>(role);
             const auto usual = theory::instrumentForTrack(r, program);
-            const auto a = theory::noteRangeInSong(plain, r, program), b = theory::noteRangeInSong(low, r, program);
+            const auto a = theory::noteRangeInSong(plain, r, program);
             const bool catalogued = r != TrackRole::Drums && usual.source == theory::RangeSource::Program && usual.profile;
-            T_CHECK(a.has_value() == catalogued && b.has_value() == catalogued);
+            T_CHECK(a.has_value() == catalogued);
+            for (const auto& song : tunedSongs) {
+                const auto b = theory::noteRangeInSong(song, r, program);
+                T_CHECK(b.has_value() == catalogued);
+                if (catalogued) T_CHECK(b->low <= usual.profile->low && b->high >= usual.profile->high);
+            }
             if (!catalogued) continue;
             ++judged;
             T_CHECK(a->name == usual.profile->name && a->low == usual.profile->low && a->high == usual.profile->high);
-            T_CHECK(b->low <= a->low && b->high >= a->high);
         }
     T_CHECK(judged > 20);
     // The text and the code of a refusal are those of today.
