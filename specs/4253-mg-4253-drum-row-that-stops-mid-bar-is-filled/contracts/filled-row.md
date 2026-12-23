@@ -5,7 +5,7 @@
 `the drum row stops inside a bar: S steps, bars here have B; filled with R rests to N bars`
 
 With exactly one step over whole bars: `..., bars here have B, 1 step over (maybe a miscount); filled with ...`.
-Numbers are in steps of the pattern. "1 rest" in the singular.
+Numbers are in steps of the pattern. "1 rest" in the singular; "filled with rests" when a bar is no whole number of steps.
 
 ## `midi-export`
 

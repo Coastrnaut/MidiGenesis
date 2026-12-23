@@ -238,7 +238,7 @@ Composition toComposition(const BuiltSong& song, const ChartDocument& doc, std::
 
 Result<CompileOutput> compileChart(std::string_view text, Dialect dialect, const ExpandOptions& options) {
     CompileOutput out;
-    out.doc = readChart(text, dialect);
+    out.doc = readChart(text, dialect, {options.wholeDrumRows});
     auto built = expandChart(out.doc, options);
     if (!built) return built.error();
     out.song = std::move(built).take();

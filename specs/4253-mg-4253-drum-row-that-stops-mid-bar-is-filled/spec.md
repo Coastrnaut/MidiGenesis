@@ -122,8 +122,10 @@ a build from before the change.
 - The pattern's steps are finer than sixteenths, for example half of them: the bar length in the warning is counted in the pattern's own
   steps (32), and the filled row has the length of whole bars of those steps. Today such a row could count one bar less when its extra
   steps are rests; the filled row decides.
-- A step size that was rounded when written, such as 1.3333: a row that differs from whole bars by less than a hundredth of a sixteenth
-  has whole bars. It is not filled, and there is no warning.
+- A step size that was rounded when written, such as 1.3333 or 0.333: a bar that comes to within a twentieth of a step of a whole number
+  of steps has that number (12 and 48 here). A row of 24 steps at 1.3333 has whole bars: it is not filled, and there is no warning.
+- A step size that doesn't divide a bar, such as 0.75: the text gives the bar length with its fraction and says "filled with rests" without
+  a number.
 - Several rows of one song: each row gets its own warning.
 - A row longer than 64 bars is still refused, as is a row with a wrong letter.
 - G, M, S and A lines that don't fill whole bars are still refused; only drum rows have a filling that is always silence.
@@ -142,7 +144,8 @@ a build from before the change.
 - **FR-004**: When the row has exactly one step more than whole bars, the text MUST also say "1 step over" and that this may be a miscount.
 - **FR-005**: The rule MUST be the same in the funk and the industrial dialect and in every chart version.
 - **FR-006**: Every place that refuses a chart only for its errors MUST accept such a row: `midi-export`, the chart check, the export tool
-  for AI clients, and the song factory. A check MUST name its rules by a new version when, and only when, the chart has such a row.
+  for AI clients, and the song factory. A check MUST name its rules by a new version when, and only when, the chart has a row that was
+  refused before and is accepted now.
 - **FR-007**: `midi-export --strict-warnings` MUST refuse such a song and write nothing, as for every other warning.
 - **FR-008**: `factory post` MUST NOT hold a song for such a row. It MUST list each warning in the attempt's record and in the song's event
   log and print it. A record of a song without such a row MUST keep its bytes.
@@ -152,7 +155,7 @@ a build from before the change.
   selected, whatever the song's state.
 - **FR-011**: The reply MUST be stored exactly as it came in. The filling happens only while reading.
 - **FR-012**: Joining several replies MUST be as strict as before: the outcome and the reason of every join MUST be the same as before this
-  feature.
+  feature. A song from several replies that has such a row is also held when it is posted, as before.
 - **FR-013**: Proving an archived song again MUST use the reading rule its record was made with, so that a song archived before this
   feature keeps its verdict and a later one keeps its own.
 - **FR-014**: The chart reference and the command reference MUST describe the filling, the warning and where it is shown.

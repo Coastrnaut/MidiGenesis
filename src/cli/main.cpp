@@ -2825,6 +2825,7 @@ int cmdChartMidiExport(const Args& a) {
                 }
             return fail(4, problem.text());
         }
+        if (problem.code == "chart.count.bar_steps") std::cerr << "warning " << problem.code << ": ";  // MG-4253: a filled drum row
         std::cerr << problem.text() << "\n";
         if (problem.severity == chart::Severity::Warning) ++warnings;
     }

@@ -13,7 +13,8 @@ All measurements: build 9ad061f557 (before this feature), made-up songs, both di
 
 - Finding: with `unit=1.3333` a row of 24 steps is 0.0008 sixteenths short of two bars and is refused today, because only the part over
   a whole bar is compared. With `unit=4/3` the same row is accepted.
-- Decision: under or over by less than 0.01 sixteenth is a whole bar. Without this the row would get a wrong warning.
+- Decision: rows that are accepted today stay untouched. For the others the bar length is rounded to a whole number of steps when it is
+  within 0.05 of one, and the row is counted in steps. Without this the row would get a wrong warning.
 
 ## R3: Error, warning or remark?
 

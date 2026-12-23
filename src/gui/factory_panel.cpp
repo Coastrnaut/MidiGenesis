@@ -477,6 +477,8 @@ void FactoryPanel::refreshSongs() {
         songTable_->insertRow(row);
         QString check = s.problems.empty() ? tr("clean") : qs(s.problems.front().code) + (s.problems.size() > 1 ? tr(" (+%1)").arg(s.problems.size() - 1) : QString());
         if (s.severalReplies) check += tr("; from several replies");  // MG-3912 FR-031: the words of the index note
+        if (s.filledRows.size() == 1) check += tr("; 1 drum row filled with rests");  // MG-4253
+        else if (!s.filledRows.empty()) check += tr("; %1 drum rows filled with rests").arg(s.filledRows.size());
         setRow(songTable_, row, {qs(s.rel), qs(s.title), qs(s.state), QString::number(s.events), check});
         if (s.rel == keepRel) select = row;
     }
@@ -528,7 +530,10 @@ void FactoryPanel::songSelected() {
     }
     const std::string dir = (std::filesystem::path(ss(runDir_->text())) / s.rel).lexically_normal().string();
     auto n = factory::renderNotes(dir);
-    notes_->setPlainText(n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message));
+    QString text = n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message);
+    if (!n)  // MG-4253: the notes list the remarks; a song without notes yet (ready) shows them here
+        for (const auto& r : s.filledRows) text += QLatin1Char('\n') + qs(r);
+    notes_->setPlainText(text);
 }
 
 QString FactoryPanel::notesText() const { return notes_->toPlainText(); }

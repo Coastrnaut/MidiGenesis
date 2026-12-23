@@ -612,6 +612,8 @@ Result<Json> cmdCheckCorpus(Invocation& inv) {
     Json j = Json::object();
     j["schema"] = "mg.chart.check-corpus/1";
     j["rules"] = chart::kCheckRules;
+    for (const auto& r : run.rows)  // MG-4253: a chart was checked with the later version; the table names it in its row
+        if (r.raw.rules != chart::kCheckRules || r.source.rules != chart::kCheckRules) j["rules"] = chart::kCheckRulesFilled;
     j["timing"] = chart::kTimingRules;
     j["totals"] = chart::checkCorpusTotalsJson(run);
     j["table"] = pathToUtf8(pathFromUtf8(out).filename());

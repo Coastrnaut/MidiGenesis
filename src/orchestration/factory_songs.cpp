@@ -55,6 +55,12 @@ void addSong(const fs::path& dir, const fs::path& root, std::vector<SongRow>& ro
         while (std::getline(lines, line)) {
             auto e = Json::parse(line);
             if (e && e.value()["data"]["joined_reply"].asBool(false)) row.severalReplies = true;
+            if (e && e.value()["kind"].asString() == "step" && e.value()["data"]["name"].asString() == "scores") {  // MG-4253
+                row.filledRows.clear();
+                if (e.value()["data"]["remarks"].isArray())
+                    for (const auto& r : e.value()["data"]["remarks"].asArray())
+                        if (r.asString().rfind("chart.count.bar_steps: ", 0) == 0) row.filledRows.push_back(r.asString());
+            }
             if (!e || !e.value()["files"].isArray()) continue;
             for (const auto& f : e.value()["files"].asArray()) {
                 const std::string path = f["path"].asString();

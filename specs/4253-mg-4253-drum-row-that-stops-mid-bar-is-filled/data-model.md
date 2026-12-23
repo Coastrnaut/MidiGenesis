@@ -20,7 +20,7 @@ Other remarks (for example `factory.tempo.felt`, MG-4204) stay in the list. A re
 
 ## Version of the check's rules
 
-| Chart version | without a filled row | with a filled row |
+| Chart version | every other chart | a drum row accepted that was refused before |
 |---|---|---|
 | 1 | `mgchart-check/3` | `mgchart-check/7` |
 | 2 | `mgchart-check/4` | `mgchart-check/8` |
