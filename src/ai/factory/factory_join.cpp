@@ -415,7 +415,8 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines, 
             while (words >> next) copied = copied || next == "=";
             last = length = lastLine = lastBefore = twice = 0;
             patLine = n;
-            notes = empty = seam = startedBefore = false;
+            notes = empty = startedBefore = false;
+            seam = seamLines.count(n) > 0;  // a PAT line on the seam: the first BAR line of the part is judged too
         } else if (word == "SECTION" || word == "END") {
             pattern.clear();
         } else if (word == "BARS") {
