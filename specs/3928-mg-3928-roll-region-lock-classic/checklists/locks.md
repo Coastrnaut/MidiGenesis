@@ -27,8 +27,8 @@ Note: `[x]` means the reviewer judged the requirement-quality item satisfied; it
 
 ## Acceptance Criteria Quality
 
-- [x] CHK010 Are success criteria stated as countable outcomes (cases and expected results)? [Measurability, Spec §SC-001..003] — met: SC-001 (24 cases: 16 refused, 8 allowed), SC-002 (24), SC-003 (1 of 1)
-- [x] CHK011 Is the planted variant's expected failure measurable? [Measurability, Spec §US3, §SC-003] — met: US3 scenario 1 and SC-003 (at least one should-be-refused edit reported as stored)
+- [x] CHK010 Are success criteria stated as countable outcomes (cases and expected results)? [Measurability, Spec §SC-001..003] — met: SC-001 (24 cases: 18 refused, 6 allowed), SC-002 (24), SC-003 (1 of 1)
+- [x] CHK011 Is the planted variant's expected failure measurable? [Measurability, Spec §US3, §SC-003] — met: US3 scenario 1 and SC-003 (the planted run breaks the lock for at least one edit)
 
 ## Scenario and Edge Case Coverage
 
@@ -40,7 +40,7 @@ Note: `[x]` means the reviewer judged the requirement-quality item satisfied; it
 ## Non-Functional, Dependencies and Scope
 
 - [x] CHK016 Is it stated that menus, shortcuts, file formats and stored projects stay unchanged? [Non-Functional, Spec §FR-007] — met: FR-007
-- [x] CHK017 Are the predecessors and the out-of-scope document paths named, with where they will be handled? [Dependency, Spec §Assumptions] — met: header predecessors MG-443, MG-1559, MG-413; Assumptions bullet 2 (separate ledger id)
+- [x] CHK017 Are the predecessors and the out-of-scope document paths named, with where they will be handled? [Dependency, Spec §Assumptions] — met: header predecessors MG-443, MG-1559, MG-413; Assumptions bullet 2 (separate ledger id: MG-3931)
 
 ## Notes
 
