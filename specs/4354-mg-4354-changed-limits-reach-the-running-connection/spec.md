@@ -16,10 +16,12 @@ and MG-463). The lead added: a change of the context size can lower a limit that
 |---|---|
 | the kept connection of the Create page and of the AI verbs, `src/gui/ai_connection.cpp:305-314` | it is reused while model, address, output limit, network settings and the Provider studio's limits are the same. *Requests per session*, *Tokens per session*, *Timeout*, *Effort* and the cache switch are not compared, so the old values go on |
 | the limits themselves, `src/gui/ai_connection.cpp:340-346` | are read once, when the connection is made |
+| *Generate > Compose*, `src/gui/mainwindow.cpp:2235-2256`, and the composer's session, `:650` | take the Provider studio's limits only. *Tokens per session* of the parameters page is never looked at there, and in the composer's session *Requests per session* reaches only the consent layer |
 | the consent layer, `src/qt/consent.cpp:219-258` | has its own count and its own request limit, both from the moment the connection was made |
 | the message, `src/gui/provider_parameters_panel.cpp:233` | "Applied." |
 | a setting that *is* compared (output limit, a price, the cost limit), the same lines | makes a new connection that counts from 0, so a person who changes a price gets all requests again |
 | the cost table, `src/gui/mainwindow.cpp:236-262`, `src/gui/cost_token_panel.cpp:198-207`, `src/workspace/cost_token_view.cpp:121` | the song's record holds no limits by design (it only records); the table reads that as "no limit" |
+| connecting a model, `src/qt/provider_parameters.cpp:104-113` with `:136-145` | writes all limits of that model over the stored ones (decided in MG-4318) and names none of them |
 | a new context length, `src/qt/provider_parameters.cpp:125-128` | where the stored output limit does not fit the new context, it is replaced by the automatic one. The page says "Applied." and no word about the second change |
 
 ## Clarifications
@@ -40,8 +42,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Which limits does the table show for an older period of the studio? → A: None, with the words "not recorded". Nobody knows today which limits held then.
 - Q: What happens to an output limit that does not fit a new context length? → A: The change is refused with both numbers when the limit was set by the person, on this
   page or elsewhere; the person lowers it or keeps the context. An automatic limit follows the context as before, and the page says from what to what.
-- Q: And when the program itself detects a new context length of a local model? → A: Nothing can be refused there. The limit the person set stays stored; the smaller one is
-  used only while it does not fit and is named in the message. This keeps MG-4430's promise that the connection goes on working.
+- Q: And when a model is connected ("Connect AI", "use the local model")? → A: MG-4318 decided that this sets the limits of the model that is connected. That stays. What is missing is
+  the word about it: the message names each limit that changed, from what to what. Whether a lowered limit should outlive a new connection is a question for the lead.
 - Q: May a raised *output* limit enlarge a song that is being made? → A: No. Before the start the person read an estimate made with the output limit of that moment
   (MG-3538). For the running song the smaller of the two holds; the raised one holds from the next start. A lowered one holds at once.
 - Q: Does a changed limit ask for the consent again? → A: No. The consent is for the recipient and the model, and the limit is the person's own act. The consent sentences stay word for word.
@@ -134,7 +136,7 @@ A person lowers the context length of the local model. They had set the output l
 
 1. **Given** the person set an output limit of 16,000, **When** they apply a context length of 8,192, **Then** nothing is stored and the message names both numbers and what to do.
 2. **Given** the output limit is automatic, **When** the same context length is applied, **Then** both are stored and the message names the old and the new output limit.
-3. **Given** a local model is found with a smaller context than before, **When** it is used, **Then** the person's limit stays stored, the smaller limit is used and the message says so.
+3. **Given** the person lowered the requests per session to 3, **When** they connect a model and its limits are set (MG-4318), **Then** the message names 3 and the new value, before anything is sent.
 
 ### Edge Cases
 
@@ -143,6 +145,8 @@ A person lowers the context length of the local model. They had set the output l
 - Another window or program changes the setting: the next request follows it as well.
 - The limit is lowered while a request waits for its automatic pause after "too many requests": the wait ends without a send. The number of automatic repeats stays 0.
 - A limit is lowered and raised again while one request runs: only what is stored at the next request counts.
+- The output limit is lowered while a song is being made and the next request was planned with the larger one: it is refused, not shortened. A shortened request could be cut off and still be paid for.
+- A price changed while a song is being made counts from the next start; the limits count at once.
 - An AI verb whose preview is open when a limit changes: MG-4106 already makes the preview worthless; this stays.
 - A factory batch through Claude Code: untouched. It has no such limits; its own usage guard goes on.
 - A song without a workspace has no cost record. The limits hold, and the table is empty as today.
@@ -168,8 +172,8 @@ A person lowers the context length of the local model. They had set the output l
 - **FR-012**: The song's record MUST stay a record: this feature adds no refusal to it and writes no limit into it.
 - **FR-013**: A context length that does not fit an output limit set by the person MUST be refused with both numbers and the way out. Nothing is stored then.
 - **FR-014**: An automatic output limit MAY follow a new context length. The message MUST then name the old and the new value.
-- **FR-015**: When the program finds a new context length by itself, the person's output limit MUST stay stored; a smaller one is used while it does not fit, and is named.
-- **FR-016**: A limit MUST never be raised by the program.
+- **FR-015**: When connecting a model sets its limits (MG-4318), the message MUST name every limit that changed, with the old and the new value.
+- **FR-016**: Outside of connecting a model and of *Reset to automatic*, the program MUST never change a limit that the person set.
 
 ### Requirement, test on the person's way, planted fault
 
@@ -198,7 +202,8 @@ Every test drives the studio window without a screen and with a stand-in for the
 | FR-012 | `recordHoldsNoLimit`: the stored period before and after | limits written into the record |
 | FR-013 (5.1) | `contextRefusedForAChosenLimit` | today's silent replacement |
 | FR-014 (5.2) | `automaticLimitIsNamed` | "Applied." alone |
-| FR-015, FR-016 (5.3) | `detectedContextKeepsTheChosenLimit` | the chosen limit overwritten |
+| FR-015 (5.3) | `connectingNamesTheChangedLimits` | the message of today, without the limits |
+| FR-016 | `applyLeavesTheOtherLimits`: a new context, a new effort, a new price; every limit read before and after | the silent replacement for a chosen limit |
 
 ### Key Entities
 
@@ -225,7 +230,7 @@ Every test drives the studio window without a screen and with a stand-in for the
 - **MG-4316** (Stop batch): its third criterion is the same as FR-006 for the Create page. MG-4354 builds the count that goes on, MG-4316 only tests it. If MG-4316 is built first, it
   builds the count and this feature uses it. MG-4316 alone names the reason "an earlier request has no known price".
 - **MG-4280, MG-4287** (passed): limits and record of Compose, record of every send. Used, not changed. **MG-4106**: a preview does not outlive its limits. Stays.
-- **MG-4318** (passed): settings pages keep newer values. FR-013 changes only the case it left silent. **MG-4430** (passed): the stored limit keeps the connection. FR-015 keeps its promise.
+- **MG-4318** (passed): settings pages keep newer values. FR-013 changes only the case it left silent; its rule that connecting a model sets that model's limits stays (FR-015 only names them). **MG-4430** (passed): the stored limit keeps the connection. Used, not changed.
 - **MG-4379, MG-4380**: lost limits refuse. **MG-4396**: a typed limit is stored when finished. Both are the entry to this feature and stay as they are.
 - **MG-4321**: the limits of the Claude Code way live in another file and are handled there.
 - The command line and the MCP server keep the limits of one command; they have no window that goes on.
