@@ -931,6 +931,9 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(seen.code == 0 && seen.out.startsWith("held: a line may be missing or doubled at the cut (join check part_length") && seen.out.contains(sha),
                   "accept-join says why it is held: " + (seen.out + seen.err).toStdString());
             const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", sha});
+            const Out post = run(cli, {"factory", "post", dir + "/reply.txt", "--dialect", "funk", "--song", folder + "/songs/001"});
+            check(post.err.contains("warning: join check part_length, line 5") && post.err.contains("accepted by Person"),
+                  "factory post still names the sign, beside the person: " + (post.out + post.err).left(600).toStdString());
             check(yes.code == 0 && read(dir + "/joined.txt") == whole && !QDir(folder + "/cells/001/attempt-2").exists(), "accepted as shown, nothing is sent again: " + yes.err.toStdString());
         }
 

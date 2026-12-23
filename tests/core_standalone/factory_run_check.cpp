@@ -1918,6 +1918,9 @@ END OF SONG
             {"two N lines that differ", sheet(bass + "BAR 1\nN 1:4:A1:90\nN 5:4:A1:90\n" + b2, "1-4 bassA"), "BAR 2", 0, ""},
             {"one drum in two rows of the same bars", sheet("PAT kitA KIT\n" + kick + snare + kick, "1-4 kitA"), "snare", 0, "line_twice"},
             {"a cut in the header", threeBars, "TEMPO", 0, ""},
+            {"a cut inside a section", threeBars, "1-4 bassA", 0, ""},
+            {"a copied part at the cut", sheet(bass + b1 + b2 + b3 + "\nPAT copy = bassA\n", "1-4 bassA\n5-8 copy", 8), "SECTION", 0, ""},
+            {"the same place twice at the cut", sheet(bass + b1 + b2 + b3 + b4, "1-4 bassA\n1-4 bassA"), "1-4 bassA\n1-4 bassA", 10, "line_twice"},
             {"a cut in the header, a part never placed", neverPlaced, "TEMPO", 0, "unplaced_part"},
             {"three signs", sheet(bass + b1 + "BAR 2\n" + b3 + "\nPAT spare BASS\n" + b1, "1-4 bassA"), "BAR 3", 0, "part_length unplaced_part empty_bar"}};
         const auto found = [](const JoinSigns& s) {
@@ -1953,6 +1956,12 @@ END OF SONG
             const Join cut = joinContinued(three, "funk");
             const JoinSigns s = joinSigns(cut, "funk");
             check(cut.resolved && cut.seams.size() == 2 && found(s) == "part_length drum_rows", "a sign at each of two cuts: " + found(s) + " " + cut.unresolvedNote);
+        }
+        {  // a mixed run with a part that only the industrial dialect knows
+            const std::string song = sheet("PAT padA PAD\n" + b1 + b2 + b3, "1-4 padA");
+            const Join cut = joinContinued(pieces(song, "BAR 2", 0, false), "mixed");
+            check(cut.resolved && found(joinSigns(cut, "mixed")) == "part_length" && found(joinSigns(cut, "")) == "part_length" && found(joinSigns(cut, "funk")) == "not checked",
+                  "read as industrial in a mixed run: " + found(joinSigns(cut, "mixed")) + " " + cut.unresolvedNote);
         }
         {
             Join broken = joinContinued(pieces(threeBars, "BAR 2", 0, false), "funk");
@@ -2087,7 +2096,7 @@ END OF SONG
                       what + "the note names the check: " + r["joined"]["note"].asString());
                 made.planted.sends = 0;
                 (void)made.go(chosen, pool(1), o);
-                check(made.planted.sends == 0, what + "not sent again");
+                check(made.planted.sends == 0, what + "nothing is sent again after the hold");
                 const auto offer = offerJoin(made.run, 1);
                 check(offer.ok() && offer.value().text == song && offer.value().why == r["joined"]["note"].asString() && offer.value().seams.size() == 1,
                       what + "the person sees the held text and why: " + (offer.ok() ? offer.value().why : offer.error().message));
@@ -2115,6 +2124,23 @@ END OF SONG
             (void)whole.go(chosen, pool(1), o);
             const Json r = readJson(whole.run / "cells" / "001" / "attempt-1" / "record.json");
             check(r["state"].asString() == "replied" && !r.contains("joined"), "a song in one piece is not checked");
+        }
+        {  // the last answer is the whole song: it stands alone and was not joined
+            Runner again;
+            again.run = root / "sign-last-answer";
+            again.planted.answer = [&](int) {
+                SendOutcome x = ok(threeBars);
+                x.response.stopReason = StopReason::EndTurn;
+                x.rawStream = line("a", threeBars.substr(0, threeBars.find("BAR 2"))) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                              line("b", threeBars) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return x;
+            };
+            Arm chosen = carm;
+            chosen.joinChecks = allChecks;
+            (void)again.go(chosen, pool(1), o);
+            const Json r = readJson(again.run / "cells" / "001" / "attempt-1" / "record.json");
+            check(r["state"].asString() == "replied" && !r.contains("joined") && r["continuation"]["rule"].asString() == "last_alone",
+                  "a last answer that is the whole song is not checked: " + r["state"].asString() + " " + r["continuation"]["rule"].asString());
         }
 
 
