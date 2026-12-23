@@ -143,13 +143,13 @@ every marked pair from the mark alone.
 
 ## Assumptions
 
-- The guard of record is MG-746 `studio album duplicates`; `studio album findings` (MG-1419) shows the same marks
-  because it reads the guard's flags (it lists an honoured mark as a reprise, a not_in_notes mark beside the
-  near_duplicate finding).
+- The guard of record is MG-746 `studio album duplicates`. `studio album findings` (MG-1419) calls the guard without
+  marks and stays unchanged here; showing marks there is a proposed later split.
 - Bars are 1-based and inclusive, as the guard's span references are.
 - The GUI is not part of this feature (studio window slot later; split noted).
 - No metric or CHART reading changes; no provider is called.
 
 ## Notes
 
-- Split proposed: the studio window's "mark as reprise" button is a separate later id for the studio window slot.
+- Splits proposed: the studio window's "mark as reprise" button (studio window slot), and marks in
+  `studio album findings` (MG-1419), each a later id.
