@@ -263,7 +263,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
     }
     const std::string sub = args[0];
     static const std::set<std::string> valued = {"--arm", "--pool", "--run", "--jobs", "--cap-cells", "--cell", "--five-hour",
-                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--pilot", "--purpose", "--author",
+                                                 "--weekly", "--plan-sha256", "--joined-sha256", "--reply-sha256", "--claude", "--cap-usd-eq", "--cell-worst-usd-eq", "--fake-claude", "--fake-wall-limit-ms", "--fake-no-output-ms", "--pilot", "--purpose", "--author",
                                                  "--stall-minutes", "--stall-seconds", "--sentence", "--seed", "--protocol-sha256", "--pin-lock-sha256", "--dialect",
                                                  "--plan", "--out", "--order", "--quiet-dir", "--consent-max-age-hours", "--quiet-poll-ms", "--check", "--gate-ref",
                                                  "--reset-poll-minutes", "--reset-max-wait-hours", "--fake-reset-poll-seconds", "--fake-reset-max-wait-seconds"};
@@ -419,7 +419,10 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
                     << c["attempt"].asInt() << (c["code"].asString().empty() ? "" : " " + c["code"].asString())
                     << (c["class"].asString().empty() || live ? "" : " class " + c["class"].asString()) << "  " << c["title"].asString()
                     << (c["next_action"].asString().empty() ? "" : "  next: " + c["next_action"].asString())
-                    << (c["note"].asString().empty() ? "" : "  (" + c["note"].asString() + ")") << "\n";  // MG-4119
+                    << (c["note"].asString().empty() ? "" : "  (" + c["note"].asString() + ")");  // MG-4119
+                if (const auto version = c["bar_rule_version"].asInt(); version > 0)  // MG-4250 FR-016
+                    out << "  (seam judged by the BAR rule, version " << version << ")";
+                out << "\n";
                 if (!c["repeats_note"].asString().empty()) out << "  " << c["repeats_note"].asString() << "\n";  // MG-4369
             }
             out << "run " << st.value()["state"].asString("planned") << " " << st.value()["code"].asString() << "\n";
@@ -479,7 +482,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (dialect != "unknown") return refuse(err, "cli.usage", "--dialect is for a cell list; a brief pool names its dialect by its profiles");
         static const std::set<std::string> kDialects{"funk", "industrial", "mixed"};
         if (!kDialects.count(opt["--dialect"])) return refuse(err, "cli.usage", "--dialect is funk, industrial or mixed");
-        dialect = opt["--dialect"];
+        dialect = ro.planDialect = opt["--dialect"];  // MG-4210: a new plan keeps it; another one than the plan's is refused
     }
     ro.dialect = dialect;
     ro.programSha256 = mg::envelope::programSha256(factoryProgram());  // MG-3675: also compared with consent.json
@@ -509,7 +512,7 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
             return refuse(err, "factory.route_unavailable", "--detach runs in midigenesis_ws factory (this program starts no runner)");
         // Plan (or check the pin) here, so a wrong folder is refused to the person and the folder exists for runner.log.
         if (auto pin = fac::planRun(arm.value(), pool.value(), poolSha, run, ro.pilot, ro.purpose, ro.poolSchema, ro.protocolSha256, ro.pinLockSha256,
-                                    Json(), ro.caps, false); !pin.ok())
+                                    Json(), ro.caps, false, false, ro.planDialect); !pin.ok())
             return refuse(err, pin.error().code, pin.error().message);
         if (auto s = fac::checkConfigDir(run, arm.value()); !s.ok()) return refuse(err, s.error().code, s.error().message);  // MG-3911
         std::vector<std::string> again{"factory"};
@@ -535,9 +538,12 @@ int runFactoryCommand(const std::vector<std::string>& args, std::ostream& out, s
         if (arm.value().allowContinuation) out << kContinuationLine;
         warnContinuation(err, arm.value());
         if (auto text = mg::platform::readLimited(run / "run.json", std::size_t{64} << 20); text.ok())  // amendment 002
-            if (auto planned = Json::parse(text.value()); planned.ok() && planned.value().contains("caps"))
-                out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
-                    << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
+            if (auto planned = Json::parse(text.value()); planned.ok()) {
+                if (planned.value().contains("dialect")) out << "dialect " << planned.value()["dialect"].asString() << "\n";  // MG-4210
+                if (planned.value().contains("caps"))
+                    out << "cap usd-eq " << planned.value()["caps"]["usd_eq"].dump() << " (worst case "
+                        << planned.value()["caps"]["cell_worst_usd_eq"].dump() << " per cell)\n";
+            }
         if (sub == "plan" && poolSchema == mg::factory::kPoolSchema)  // MG-4204: a pool from before the TEMPO number
             if (auto text = mg::platform::readLimited(pathFromUtf8(opt["--pool"]), std::size_t{64} << 20); text.ok())
                 if (auto doc = Json::parse(text.value()); doc.ok())

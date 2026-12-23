@@ -266,6 +266,28 @@ private slots:
         QVERIFY(!panel.applyButton()->isEnabled());
     }
 
+    // MG-4253: the window names a drum row that was filled with rests before the person decides to keep the song.
+    // Planted fault: the line left out of the result (only the number of warnings is shown).
+    void filledDrumRowIsNamed() {
+        Song s;
+        std::string reply = fixture("write_funk_clean.txt");
+        const std::string row = "snare .... X... .... X...";
+        QVERIFY(reply.find(row) != std::string::npos);
+        reply.insert(reply.find(row) + row.size(), " ....");
+        ProofEPanel panel(*s.svc);
+        panel.setTransport(scripted({fixture("brief_funk.json"), reply}));
+        panel.setSentence(kFunk);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(panel.confirmSend());
+        QVERIFY(panel.write());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("kept"));
+        QVERIFY2(panel.resultText().contains(QStringLiteral("Warning: chart.count.bar_steps: line ")) &&
+                     panel.resultText().contains(QStringLiteral("the drum row stops inside a bar: 20 steps, bars here have 16; filled with 12 rests to 2 bars")),
+                 qPrintable(panel.resultText()));
+        QVERIFY(panel.applyButton()->isEnabled());
+    }
+
     void repairConfirmAndDiscard() {
         Song s;
         const std::string main0 = s.mainRevision();

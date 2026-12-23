@@ -2126,6 +2126,7 @@ int cmdKickLock(const Args& a) {
         if (!built) return fail(4, built.error().message);
         for (const auto& problem : built.value().doc.problems)
             if (problem.severity == chart::Severity::Error) return fail(4, problem.text());
+        for (const auto& row : chart::filledRowWarnings(built.value().doc)) std::cerr << "warning " << row << "\n";  // MG-4253
         auto smf = midi::readSmf(built.value().smf);
         if (!smf) return fail(4, smf.error().message);
         midi::ImportReport report;
@@ -2409,7 +2410,14 @@ int cmdSongFromSource(const Args& a) {
 }
 
 // MG-3750: an edit result on stdout, indented; with --out the file holds the chart, so `source` gives way to `out`.
+// MG-4253: drum rows filled with rests, on standard error as midi-export names them.
+void printFilledRows(const Json& result) {
+    if (!result.contains("warnings")) return;
+    for (const auto& row : result["warnings"].asArray()) std::cerr << "warning " << row.asString() << "\n";
+}
+
 void printEditResult(Json result, const Args& a) {
+    printFilledRows(result);
     if (a.has("out") && result.isObject()) {
         result.mutObject().erase("source");
         result["out"] = a.get("out");
@@ -2449,6 +2457,7 @@ int cmdChartExtract(const Args& a) {
         const auto text = result.value()["request"].dump(2) + "\n";
         if (auto st = midi::writeFileAtomic(path, {text.begin(), text.end()}); !st) return fail(3, st.error().message);
     }
+    printFilledRows(result.value());
     std::cout << result.value().dump(2) << '\n';  // MG-3750: indented, no huge single line
     return 0;
 }
@@ -2777,6 +2786,7 @@ int cmdChartMidiExport(const Args& a) {
                 }
             return fail(4, problem.text());
         }
+        if (problem.code == "chart.count.bar_steps") std::cerr << "warning " << problem.code << ": ";  // MG-4253: a filled drum row
         std::cerr << problem.text() << "\n";
         if (problem.severity == chart::Severity::Warning) ++warnings;
     }

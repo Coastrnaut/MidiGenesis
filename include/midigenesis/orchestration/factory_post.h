@@ -60,6 +60,9 @@ struct PostOptions {
     // an attempt-N folder, one folder up). A compound song that starts at the felt number gets the remark
     // factory.tempo.felt in the record's optional list `remarks`; a remark never holds a song and changes no note.
     std::optional<mg::factory::AskedTempo> asked;
+    // MG-4253: read drum rows as before that feature (chart::ReadOptions::wholeDrumRows): a row that stops inside a bar
+    // holds the song. Set by a re-proof of a record made with that reading. A joined reply is always read so.
+    bool wholeDrumRows = false;
     // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
     // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
     std::string trace;

@@ -251,7 +251,7 @@ MG_TEST_MAIN_ARGS(factory_auto_usage, int argc, char** argv) {
                 linesOk = linesOk && !l.value("ok").toBool(true) && l.value("code").toString() == c.logCode && !l.contains("five_hour_percent");
             check(linesOk, std::string("AC-3 ") + c.name + ": failure lines (three retries for a reader failure), no figure estimated");
             if (QString(c.name) == "apikey")
-                check(lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
+                check(!lines.isEmpty() && lines[0].value("api_key_variables").toArray().contains(QStringLiteral("ANTHROPIC_API_KEY")) &&
                           !read(r + "/usage-log.jsonl").contains("sk-test-not-a-key"),
                       "AC-3 apikey: the variable's name is logged, never its value");
         }

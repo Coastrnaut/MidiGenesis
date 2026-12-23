@@ -20,6 +20,7 @@ struct FactoryCliRouteFacts {
     std::string model, effort;
     int maxTokens = 8192;
     int timeoutMs = 600000;
+    int noOutputMs = static_cast<int>(mg::ai::factory::kNoOutputSeconds) * 1000;  // MG-4200 (a test sets less)
     bool allowContinuation = false;  // MG-3912: the arm's setting; false ends the call when Claude Code continues by itself
     // MG-4227, MG-4279: set by the studio (its stored network mode is Offline or "Local only"); each send is then refused
     // (net.offline, net.local_only) before any program starts. Unset (the command line): no check.

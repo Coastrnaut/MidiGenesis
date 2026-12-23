@@ -134,6 +134,9 @@ const Table kExpected = {
     {"inside, repeated, header", {135, 593, 81, 44}},
     {"inside, repeated, note line", {67, 625, 0, 4}},
     {"inside, repeated, other", {96, 1691, 0, 43}},
+    {"PAT line again, BAR 1 lost, PAT line", {0, 9, 0, 0}},
+    {"PAT line again, no damage, PAT line", {69, 21, 0, 0}},
+    {"line end, BAR 1 lost, PAT line", {0, 3, 0, 0}},
     {"line end, break lost, chord line", {3, 3, 0, 0}},
     {"line end, break lost, comment", {13, 1, 0, 0}},
     {"line end, break lost, drum grid", {19, 0, 0, 0}},
@@ -244,6 +247,20 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
             }
             start = end + 1;
         }
+        // MG-4250: the first bar of a part is lost and the cut falls right after its PAT line. Only the PAT line on the seam shows it;
+        // planted: that line is forgotten.
+        for (std::size_t pat = whole.find("\nPAT "); pat != std::string::npos; pat = whole.find("\nPAT ", pat + 1)) {
+            const std::size_t end = whole.find('\n', pat + 1), part = std::min(whole.find("\n\n", end), whole.size());
+            const std::size_t first = whole.find("\nBAR 1\n", end), second = whole.find("\nBAR 2\n", end);
+            const bool barOne = first < second && second < part;
+            if (barOne) one(whole.substr(0, end), whole.substr(second), "line end, BAR 1 lost, PAT line", 0);
+            // The next reply writes the PAT line again; the first text ends behind the line, behind its line break, or one character earlier.
+            const std::string line = whole.substr(pat + 1, end - pat);
+            for (const std::size_t stop : {end + 1, end, end - 1}) {
+                one(whole.substr(0, stop), line + whole.substr(end + 1), "PAT line again, no damage, PAT line", 0);
+                if (barOne) one(whole.substr(0, stop), line + whole.substr(second + 1), "PAT line again, BAR 1 lost, PAT line", 0);
+            }
+        }
     }
 
     const auto print = [](const std::string& name, const Count& c) {  // the share is of the cuts that were taken
@@ -265,6 +282,23 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
     print("marked: number at the seam", numbers);
     std::printf("\nthe first wrong one of each row\n");
     for (const auto& [row, text] : example) std::printf("  %s\n    %s\n", row.c_str(), text.c_str());
+
+    // MG-4208: BAR 3 written twice at the cut with BAR 2 lost before it. Held only by the count of the bars before the two
+    // lines; the table above never reaches that count, so the planted fault "bar count not asked"
+    // (MidiGenesis-tmp/spec-handover/planted-4250-count.patch) left it unchanged. The cut is inside the second BAR line.
+    {
+        const std::string whole = kBarSong, lost = "BAR 2\nM @88 D5 4 C#5 4 B4 8\n";
+        const std::size_t two = whole.find(lost), three = whole.find("BAR 3\n");
+        std::vector<StreamReply> replies(2);
+        replies[0].text = whole.substr(0, two) + whole.substr(two + lost.size(), three + 6 - two - lost.size()) + "BAR ";
+        replies[1].text = whole.substr(three + 4);
+        const Join j = joinContinued(replies, "funk");
+        const bool taken = j.resolved && (!j.joined || joinedChartProblem(j, "funk").empty());
+        if (taken || j.unresolvedNote.find("stands twice at the seam, after 1 bar") == std::string::npos) {
+            std::printf("FAIL BAR 3 twice with BAR 2 lost before it: %s\n", taken ? "taken" : j.unresolvedNote.c_str());
+            ++failures;
+        }
+    }
 
     for (const auto& [row, c] : table)
         if ((row.find("no damage") != std::string::npos || row.find("break lost") != std::string::npos) && c.title + c.wrong > 0) {

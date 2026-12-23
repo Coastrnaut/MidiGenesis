@@ -27,7 +27,7 @@ the specification judges them.
 ## Acceptance Criteria Quality
 
 - [ ] CHK009 Can each criterion be measured without a wait of minutes? [Measurability, Spec §FR-012, §SC-001..004]
-- [ ] CHK010 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..012]
+- [ ] CHK010 Does each requirement have a scenario or a criterion? [Measurability, Spec §FR-001..013]
 
 ## Scenario and Edge Case Coverage
 
@@ -40,3 +40,7 @@ the specification judges them.
 
 - [ ] CHK015 Is it stated what was not measured about the real program's first line? [Assumption, Spec §Assumptions]
 - [ ] CHK016 Is the unknown cause named and left out of the scope? [Assumption, Spec §Assumptions]
+
+## Public page
+
+- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-011]

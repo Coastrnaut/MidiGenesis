@@ -36,6 +36,7 @@ inline constexpr const char* kRunSchema = "mg.factory.run/1";
 inline constexpr std::int64_t kHeartbeatSeconds = 30;   // MG-3669: the runner refreshes runner.lock and status.tsv
 inline constexpr std::int64_t kTakeoverSeconds = 120;   // MG-3669: a heartbeat older than this frees the lock
 inline constexpr std::int64_t kDefaultStallSeconds = 600;
+inline constexpr std::int64_t kNoOutputSeconds = 300;   // MG-4200: a send that has written nothing for this long is named
 // MG-3669: liveness of a lock holder on this host (test seam; default: platform::processStartTime(pid) == startTime).
 struct Liveness {
     std::function<bool(long long pid, const std::string& startTime)> alive;
@@ -136,6 +137,10 @@ struct Seam {
     std::string before = {};   // inside_line: up to 60 characters before the seam
     std::string after = {};    // inside_line: up to 60 characters after the seam
 };
+// MG-4250: the rule that reads the BAR lines at a seam. 2: bars count as the chart reader counts them. 3: a cut right after a PAT
+// line is a seam of that part too. A record keeps the number it was judged by; one without a number was judged by an earlier rule.
+// Raise it with every change of what the rule takes or holds.
+inline constexpr int kBarRuleVersion = 3;
 struct Join {
     bool resolved = true;     // false: a seam the rule cannot decide (the cell is held, factory.seam_unresolved)
     bool joined = false;      // true when two or more text turns were joined (turns with no text are left out)
@@ -143,6 +148,7 @@ struct Join {
     std::vector<Seam> seams;
     std::string unresolvedNote;
     bool barRule = false;       // joinContinued: joined, and the BAR numbers say nothing against it
+    int barRuleVersion = 0;     // joinContinued: the version of the BAR rule that judged the text, taken or held; 0: not judged
     std::string rule;           // one_text | last_alone | restart (MG-4199) | joined | one_reading (MG-4182) | undecided
     std::vector<int> setAside;  // joinContinued: numbers (from 1) of the replies whose text is not used
     std::vector<int> seamLines;  // joinTurns (MG-3912 FR-030): each seam's line in the joined text, from 1
@@ -249,6 +255,9 @@ public:
     // transcript there).
     virtual SendOutcome send(const StructuredRequest& req, const std::filesystem::path& attemptDir) = 0;
     std::function<void(int number)> onContinuation;  // MG-3930: the route calls it for each continuation, while the call runs
+    // MG-4200: the route calls it with false once when nothing has come for kNoOutputSeconds since the start, and with true once at the
+    // first output after that. A route that does not see its output while it arrives never calls it.
+    std::function<void(bool outputCame)> onNoOutput;
 };
 class Route {
 public:
@@ -312,6 +321,7 @@ struct RunOptions {
     // MG-3679 envelope label and builds: the dialect (funk | industrial | mixed | unknown, from an MG-3653 pool's
     // profiles or --dialect) and the sha256 of the running program file ("unknown" when it cannot be read).
     std::string dialect = "unknown";
+    std::string planDialect;  // MG-4210: --dialect as it was given; "" = not given. A new plan keeps it; the plan's dialect wins over `dialect`
     std::string programSha256 = "unknown";
     // MG-3690: send only this cell, and only when it has no attempt yet (an interleave drives one position at a time).
     std::optional<int> onlyCell;
@@ -357,15 +367,20 @@ struct RunResult {
     std::string errorKey;   // MG-4047: the unknown error with which the last cell ended; "" when it ended otherwise
 };
 
+// MG-4210 FR-010: keeps the dialect that a run was given when its plan names none; later runs use it, another one is refused.
+inline constexpr const char* kRunDialectFile = "dialect.json";  // {schema: mg.factory.run_dialect/1, dialect, kept_at_utc}
+
 // Plans (when new) or checks the pin of a run folder. Errors: factory.mixed, study.unpinned (MG-3679), io.*.
 // MG-3690 amendment 001: purposeGiven (the caller named --purpose) on an interleaved folder with another planned purpose
 // is refused with factory.purpose_changed.
+// MG-4210: dialect (funk | industrial | mixed; "" = not given) is written into a new plan. Another one than the plan's is refused with
+// factory.dialect_changed, and so is one that factory plan (replanCaps) gives for an older plan without a dialect.
 // pilot: the first N cells are the pilot (0 = none); the rest wait for factory release (FR-017).
 Result<Json> planRun(const Arm& arm, const std::vector<Cell>& cells, const std::string& poolSha256,
                      const std::filesystem::path& runDir, int pilot = 0, const std::string& purpose = "dev",
                      const std::string& poolSchema = kCellsSchema, const std::string& protocolSha256 = "",
                      const std::string& pinLockSha256 = "", const Json& interleave = Json(), const Json& caps = Json(),
-                     bool replanCaps = false, bool purposeGiven = false);
+                     bool replanCaps = false, bool purposeGiven = false, const std::string& dialect = "");
 // MG-3656 amendment 002: the caps object for --cap-usd-eq X --cell-worst-usd-eq W, or factory.cap_usd (both needed; finite,
 // > 0, <= 100000, W <= X).
 Result<Json> usdCaps(const std::string& capUsdEq, const std::string& cellWorstUsdEq);
@@ -447,6 +462,8 @@ struct CellState {
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
     Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)
     std::string repeatsNote;  // MG-4369: the plain words when Claude Code repeated the request in spite of the 0, else ""
+    std::int64_t barRuleVersion = 0;  // MG-4250 FR-016: the version of the BAR rule that judged the last attempt; 0: the record names none
+    bool joinNotAccepted = false;  // MG-4250 FR-014: the program joined it from several replies and no person has accepted that
 };
 // MG-3772: runnerLive true (a live runner holds runner.lock) shows a last attempt still sending, with no recovery
 // record, as state sending, class live, with no rerun advice; false (the default) reads it as uncertain, as before.
@@ -457,6 +474,14 @@ Result<std::vector<CellState>> cellStates(const std::filesystem::path& runDir, b
 // model answered. Added to mg.factory.attempt/1 records; no other field changes. A record without it is "old".
 // Contract: specs/3526-mg-3526-cell-charge-settings/contracts/factory-cells.md.
 inline constexpr const char* kBenchCellSchema = "mg.bench_cell/1";
+// What the runner takes from Claude Code's cell record: the estimated cost, the usage limit and the key of an unknown error. The
+// record is only read (a read with [] on a changeable object adds an empty key, and the runner saves this object).
+struct CliCellFacts {
+    std::optional<double> costUsdEq;
+    Json limit;  // null: no limit was reached
+    std::string errorKey;
+};
+CliCellFacts cliCellFacts(const Json& cell);
 // The bench state of an attempt record state (replied, delivered, held, refused, failed, sending, uncertain) and class.
 std::string benchState(const std::string& recordState, const std::string& cls);
 // The bench part for one attempt: `out` is null before the send (state stopped, estimate null, reached_model false).
@@ -478,6 +503,7 @@ constexpr int kTargetUnattendedPercent = 80;
 constexpr int kTargetAttendedPercent = 95;
 struct Completion {
     int delivered = 0;
+    int joinedNotAccepted = 0;  // MG-4250 FR-014: of the delivered ones, those that only the program joined
     int cells = 0;
     double percent = 0.0;
     bool attended = true;
@@ -486,6 +512,7 @@ struct Completion {
 };
 Result<Completion> completion(const std::filesystem::path& runDir);
 std::string completionLine(const Completion& c);  // "completion: delivered D of N (P%); target T% attended: met|below"
+// followed by "; J of them were joined from several replies and not yet accepted by a person" only when J is not 0.
 
 // ---- MG-3669: single runner, restart, events, status table, watch, stall alarm, needs-a-person list -------------------
 // Takes runner.lock (FR-002). Returns the takeover note ({old_pid, reason not_alive|heartbeat_old}) or null.
@@ -507,7 +534,7 @@ std::vector<int> recoverSending(const std::filesystem::path& runDir, std::int64_
 // the runner is gone).
 Json resetWaiting(const std::filesystem::path& runDir, std::int64_t now, const Liveness& live = {});
 // FR-004: one line UTC<TAB>kind<TAB>cell<TAB>attempt<TAB>state<TAB>code; thread safe.
-void appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
+bool appendEvent(const std::filesystem::path& runDir, std::int64_t now, const std::string& kind, int cell = 0,
                  int attempt = 0, const std::string& state = "", const std::string& code = "");
 Status writeStatusTsv(const std::filesystem::path& runDir, bool runnerLive = false);  // MG-3772: true from the runner
 

@@ -5539,6 +5539,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.factory.run_dialect/1",
+      "owner": "MG-3656",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/3656-mg-3656-factory-batch",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.factory.run_id/1",
       "owner": "MG-3656",
       "owner_source": "source-header",

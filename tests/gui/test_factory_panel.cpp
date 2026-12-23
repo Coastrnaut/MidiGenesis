@@ -30,6 +30,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
+#include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -172,11 +173,13 @@ private slots:
     void poolWithProblemsIsNotSaved();
     void promptIsTheOutboundText();
     void songsNotesDecisionsPicks();
+    void rebuildNamesFilledRows();
     void keyboardAndNames();
     void runPlanApproveStartRerun();
     void approvalNamesRestartAndCoversReruns();
     void runRouteUnavailableAndFlags();
     void runPageTypedFiguresHonourTheStoredHold();
+    void runPageUsesThePlannedDialect();
 };
 
 void TestFactoryPanel::briefsBuildCheckSave() {
@@ -355,6 +358,37 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     QCOMPARE(rows->item(3, 4)->text(), QStringLiteral("clean; from several replies"));
     QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean"));
 
+    // MG-4253: drum rows that were filled with rests: counted in the song's row, each named in the notes field, also for a
+    // song that has no notes yet; the newest scores count. Planted fault: the remarks left out of the event or the row.
+    const auto scores = [&](const char* folder, JsonArray remarks) {
+        auto e = ev("step");
+        e.data = JsonObject{{"attempt", 1}, {"name", "scores"}, {"input_sha256", kHash}, {"output_sha256", kHash2}};
+        if (!remarks.empty()) e.data["remarks"] = std::move(remarks);
+        QVERIFY(appendEvent((run / "cells" / folder).string(), e).ok());
+    };
+    const std::string row9 = "chart.count.bar_steps: line 9: the drum row stops inside a bar: 36 steps, bars here have 16; filled with 12 rests to 3 bars";
+    const std::string row12 = "chart.count.bar_steps: line 12: the drum row stops inside a bar: 33 steps, bars here have 16, 1 step over (maybe a miscount); "
+                              "filled with 15 rests to 3 bars";
+    song(run / "cells" / "005", "Fifth", 5, "");
+    song(run / "cells" / "006", "Sixth", 6, "delivered");
+    song(run / "cells" / "007", "Seventh", 7, "delivered");
+    scores("005", {Json(row9)});
+    scores("006", {Json(row9), Json("another remark"), Json(row12)});
+    scores("007", {Json(row9)});
+    scores("007", {});  // a later attempt without such a row
+    panel.refreshSongs();
+    QCOMPARE(rows->rowCount(), 7);
+    QCOMPARE(rows->item(4, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests"));
+    QCOMPARE(rows->item(5, 4)->text(), QStringLiteral("clean; 2 drum rows filled with rests"));
+    QCOMPARE(rows->item(6, 4)->text(), QStringLiteral("clean"));
+    rows->selectRow(4);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("factory.notes_state")) && panel.notesText().contains(QString::fromStdString(row9)),
+             qPrintable(panel.notesText()));
+    rows->selectRow(5);
+    QVERIFY2(panel.notesText().contains(QString::fromStdString(row9)) && panel.notesText().contains(QString::fromStdString(row12)) &&
+                 panel.notesText().count(QStringLiteral("chart.count.bar_steps")) == 2,
+             qPrintable(panel.notesText()));
+
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
     panel.refreshSongs();
@@ -365,6 +399,44 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     QVERIFY(!child<QPushButton>(&panel, "factoryAddListen")->isEnabled());
     QVERIFY(!child<QPushButton>(&panel, "factoryRebuild")->isEnabled());
     QVERIFY(panel.notesText().contains(QStringLiteral("factory.record_mismatch")));
+}
+
+// MG-4253: a rebuild of a song from one reply says in the status and in the notes field which drum row was filled, with its
+// pattern and section. Made-up chart. Planted fault: the rows left out of the panel's text.
+void TestFactoryPanel::rebuildNamesFilledRows() {
+    QTemporaryDir tmp;
+    const fs::path root = fs::path(tmp.path().toStdString());
+    song(root / "run" / "cells" / "001", "First", 1, "");
+    put(root / "reply.txt",
+        "CHART 3\nSONG \"Row Test\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT beat KIT\nsnare ....X.......X......X\n"
+        "PAT low BASS\nN 1:4:E2:100\nSECTION \"Verse\" bars=4\n1-4 low, beat\nEND OF SONG\n");
+    mg::orch::factory::PostOptions post;
+    post.reply = (root / "reply.txt").string();
+    post.songDir = (root / "run" / "cells" / "001").string();
+    post.dialect = chart::Dialect::Funk;
+    QVERIFY(mg::orch::factory::postReply(post).ok());
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();
+    panel.setRunDir(QString::fromStdString((root / "run").string()));
+    auto* rows = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    QCOMPARE(rows->rowCount(), 1);
+    rows->selectRow(0);
+    auto* author = child<QLineEdit>(&panel, "factoryAuthor");
+    author->setText(QStringLiteral("Ann"));
+    QVERIFY(QMetaObject::invokeMethod(author, "editingFinished"));
+    auto* charts = child<QComboBox>(&panel, "factoryRebuildChart");
+    const int chartAt = charts->findText(QStringLiteral("attempt-1/chart.mgchart"));
+    QVERIFY(chartAt >= 0);
+    charts->setCurrentIndex(chartAt);
+    child<QComboBox>(&panel, "factoryRebuildMidi")->setEditText(QStringLiteral("again.mid"));
+    child<QComboBox>(&panel, "factoryRebuildDialect")->setCurrentText(QStringLiteral("funk"));
+    child<QLineEdit>(&panel, "factoryRebuildReason")->setText(QStringLiteral("made-up song"));
+    QVERIFY2(panel.rebuildMidi(), qPrintable(panel.lastStatus()));
+    const QString row = QStringLiteral("chart.count.bar_steps: line 7: the drum row stops inside a bar: 20 steps, bars here have 16; "
+                                       "filled with 12 rests to 2 bars; pattern beat, section \"Verse\"");
+    QVERIFY2(panel.lastStatus().contains(row), qPrintable(panel.lastStatus()));
+    QVERIFY2(panel.notesText().contains(row), qPrintable(panel.notesText()));
+    QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests"));
 }
 
 void TestFactoryPanel::keyboardAndNames() {
@@ -709,6 +781,87 @@ void TestFactoryPanel::runPageTypedFiguresHonourTheStoredHold() {
     QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 1)));  // nothing was sent
     QVERIFY2(page->lastCode() == QStringLiteral("cli.usage.extra_usage") || page->runStateText().contains(QStringLiteral("extra usage")),
              qPrintable(page->lastCode() + " / " + page->runStateText()));
+}
+
+// MG-4210 FR-002, on a person's way: a run planned with `factory plan --dialect funk` is started on the studio's page, which has no
+// field for a dialect. A song that is cut inside a line is joined as funk. Planted: the plan's dialect is not read.
+namespace {
+const std::string kCutSong = "SONG \"Cut\"\nTEMPO 100\nMETRE 4/4\n\nPAT bassA BASS\nM @90 A1 4 C2 4 E2 8\n\nSECTION \"A\" bars=2\n1-2 bassA\n\nEND OF SONG\n";
+class CutRoute : public fac::Route {
+public:
+    std::string name() const override { return "mock"; }
+    bool isMock() const override { return true; }
+    bool usesSubscriptionGuard() const override { return false; }
+    Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::unique_ptr<fac::RouteSender> makeSender() override {
+        struct Sender : fac::RouteSender {
+            fac::SendOutcome send(const mg::ai::StructuredRequest&, const fs::path&) override {
+                const std::size_t cut = kCutSong.find("C2 4") + 1;  // "C" and "2 4 E2 8"
+                fac::StreamFacts facts;
+                facts.synthetic = true;
+                facts.numTurns = 2;
+                facts.replies.resize(2);
+                facts.replies[0].id = "a";
+                facts.replies[0].text = kCutSong.substr(0, cut);
+                facts.replies[0].cutOff = true;
+                facts.replies[1].id = "b";
+                facts.replies[1].text = kCutSong.substr(cut);
+                fac::SendOutcome o;
+                o.response.ok = true;
+                o.response.isMock = true;
+                o.response.text = facts.replies[1].text;
+                o.response.stopReason = mg::ai::StopReason::EndTurn;
+                o.facts = facts;
+                return o;
+            }
+        };
+        return std::make_unique<Sender>();
+    }
+};
+}  // namespace
+void TestFactoryPanel::runPageUsesThePlannedDialect() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","cli_version":"9.9.9","allow_continuation":true})");  // served by the planted route below
+    put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})");
+    const fac::RouteResolver routes = [](const fac::Arm&, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
+        return std::unique_ptr<fac::Route>(std::make_unique<CutRoute>());
+    };
+    for (const bool withDialect : {true, false}) {
+        const fs::path run = root / (withDialect ? "funk" : "none");
+        {  // factory plan, with and without --dialect funk
+            const auto arm = fac::readArm(root / "arm.json");
+            QVERIFY(arm.ok());
+            std::string sha, schema, poolDialect = "unknown";
+            const auto cells = mg::factory::readArmCells(arm.value(), root / "arm.json", root / "cells.json", sha, schema, poolDialect);
+            QVERIFY(cells.ok());
+            fac::RunOptions ro;
+            ro.runDir = run;
+            ro.dryRun = ro.replanCaps = true;
+            ro.poolSchema = schema;
+            ro.planDialect = withDialect ? "funk" : "";
+            QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, routes, ro).ok());
+        }
+        FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+        auto* page = new FactoryRunPage(routes, &panel);
+        page->setSynchronous(true);
+        panel.setRunPage(page);
+        panel.setRunDir(QString::fromStdString(run.string()));
+        child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+        child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+        QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+        QVERIFY2(page->start(), qPrintable(page->runStateText()));
+        const auto states = fac::cellStates(run);
+        QVERIFY(states.ok());
+        const fs::path attempt = fac::attemptFolder(run, 1, 1);
+        const QByteArray record = readAll(QString::fromStdString((attempt / "record.json").string()));
+        QVERIFY2(states.value()[0].state == (withDialect ? "replied" : "held"), record.constData());
+        if (withDialect) QCOMPARE(readAll(QString::fromStdString((attempt / "joined.txt").string())), QByteArray::fromStdString(kCutSong));
+        else QVERIFY2(record.contains("no dialect was given"), record.constData());
+        const QByteArray label = withDialect ? "\"dialect\":\"funk\"" : "\"dialect\":\"unknown\"";
+        QVERIFY2(readAll(QString::fromStdString((run / "envelope.json").string())).replace(": ", ":").contains(label), "the summary file names the dialect");
+    }
 }
 
 #include "test_factory_panel.moc"

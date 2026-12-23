@@ -1256,6 +1256,13 @@
       "reason": "MG-1324 record scan (backlog.cap_0038.ac01): each failed check is collected, and a non-empty list calls message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only as the last statement after every check passed, so the pattern adds nothing to the exit code. Reviewed 2026-12-23 (feat/r7-g011-privacy)."
     },
     {
+      "id": "chart-filled-row-mg4253",
+      "programs": [
+        "chart_filled_row.cmake"
+      ],
+      "reason": "MG-4253 a drum row that stops inside a bar, through midi-export, factory post, rebuild and reprove, and the chart commands that name it. A wrong exit code, a missing or second warning, a MIDI that differs from that of the row written out, a wrong record or index note, or a file written by a refusal ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "auto-revise-start-mg4158",
       "programs": [
         "auto_revise_start.cmake"

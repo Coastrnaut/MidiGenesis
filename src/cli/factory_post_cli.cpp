@@ -169,7 +169,7 @@ int cmdPost(int argc, char** argv) {
     else {
         std::cout << "factory post " << rec["number"].asString() << " attempt " << r.value().attempt << " " << rec["state"].asString()
                   << (r.value().ready ? "" : " " + codes(rec["reasons"])) << "\n";
-        if (rec["remarks"].isArray())  // MG-4204: a remark holds nothing
+        if (rec["remarks"].isArray())  // MG-4204, MG-4253: a remark holds nothing
             for (const auto& m : rec["remarks"].asArray())
                 std::cout << "remark " << m["code"].asString() << ": " << m["message"].asString() << "\n";
     }
