@@ -1,0 +1,124 @@
+# Feature Specification: The critique check compares a sentence with the right finding (MG-4291)
+
+**Feature Branch**: `fix/mg-4291-critique-check`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: Research R67 and R70, 2026-12-23: "`studio critique check` rejects true sentences and passes wrong ones." In the recorded run E48 all 377 sentences
+called contradicted equal one of the critic's own findings. Repeated on main at 49800e2232 with the song main-05: 30 of the critic's 64 own sentences are rejected, and
+"harmony.dissonance_rate is 0.195 in bar 17." is called supported although this value was measured in bar 16.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A true sentence about bars is supported (Priority: P1)
+
+A person has a critique of a song checked. A sentence repeats exactly what was measured: the measure, the value and the bars. Today such a sentence can get the mark
+"contradicted", because the check compares it with another finding of the same measure in the same section, or because the finding reaches across two sections.
+
+**Why this priority**: a mark on a true sentence makes a person distrust a right comment and change music that was judged correctly.
+
+**Independent Test**: write one sentence for each finding of a made-up song and check them all.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song with several findings, **When** one sentence for each finding (measure, value, bars) is checked, **Then** every sentence is supported and none is marked.
+2. **Given** two findings of one measure in one section, **When** a sentence about the second one is checked, **Then** it is supported and the second finding is named as its source.
+3. **Given** one finding that starts in one section and ends in the next, **When** a sentence with its bars is checked, **Then** it is supported.
+4. **Given** two tracks with a finding of the same measure over the same bars, **When** a sentence about each is checked, **Then** both are supported.
+
+---
+
+### User Story 2 - A wrong place is not supported (Priority: P1)
+
+A comment names the right value but a bar where it was not measured. Today it passes when the bar lies in the same section.
+
+**Why this priority**: the check exists to catch such sentences. A person who follows the comment changes the wrong bar.
+
+**Independent Test**: move each sentence of story 1 to bars without that finding and check again.
+
+**Acceptance Scenarios**:
+
+1. **Given** a finding in bar 16 and none in bar 17, **When** the sentence with the same value says bar 17, **Then** it is contradicted with the reason "locator" (wrong place).
+2. **Given** findings of one measure in bar 2 and in bar 7, **When** a sentence gives the value of bar 2 for bar 7, **Then** it is contradicted with the reason "number".
+3. **Given** a finding over a whole track, **When** a sentence gives its value for one bar only, **Then** it is not supported.
+4. **Given** findings of two tracks over the same bars, **When** a sentence gives the value of one track and names the other, **Then** it is not supported.
+
+---
+
+### User Story 3 - The marks on a model's comment follow the same rule (Priority: P1)
+
+The song critic can ask a model for a comment on its findings. The product marks wrong statements in that comment. The person reads the marked text.
+
+**Why this priority**: this is where a person meets the check without asking for it.
+
+**Independent Test**: let a stand-in model answer with one true and one moved sentence and read the marked text.
+
+**Acceptance Scenarios**:
+
+1. **Given** a comment that repeats two findings of one measure in one section, **When** the critic's report is made, **Then** both sentences stay unmarked.
+2. **Given** a comment that puts a finding's value in a bar without that finding, **When** the report is made, **Then** the sentence carries the mark and no text is removed.
+
+---
+
+### User Story 4 - A sentence that names only a section (Priority: P2)
+
+A comment says "in the chorus" and gives no bars. Several findings can lie in that section.
+
+**Why this priority**: less common than sentences with bars, but the same fault rejects them.
+
+**Independent Test**: two findings in one section and one sentence for each that names only the section.
+
+**Acceptance Scenarios**:
+
+1. **Given** two findings of one measure in one section, **When** a sentence names the section and the value of either, **Then** it is supported.
+2. **Given** the same song, **When** the value fits none of the findings in that section, **Then** the sentence is contradicted with the reason "number".
+
+### Edge Cases
+
+- Facts from a file made earlier hold a section but no bars: they are judged as before, by their section.
+- A song without sections: findings still have bars, so sentences about bars can be checked.
+- Two sections with the same name: a finding inside either of them counts for that name.
+- A sentence names a section and bars: both must fit the finding.
+- A sentence names a track that no finding carries: the track is not judged, as today.
+- The measured facts that one check prints are given to the next check as its facts: the labels are the same.
+- A finding across two sections and a sentence that names only one of them: not supported, because the value was measured over both.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: Every finding used as a fact MUST keep its first bar, its last bar and, when it belongs to one track, the name of that track.
+- **FR-002**: For a sentence with bars, the check MUST look at all findings of its measure and choose one whose first and last bar equal the bars of the sentence.
+- **FR-003**: Only then MUST the value be compared. When several findings fit the place, the sentence is supported when its value fits one of them.
+- **FR-004**: When no finding of the measure fits the place, the sentence MUST be contradicted with the reason `locator`; when a finding fits the place but not the value, with the reason `number`.
+- **FR-005**: A sentence that names only a section MUST be compared with every finding whose bars all lie in a section of that name. A sentence that names a section and bars must fit both.
+- **FR-006**: When a sentence names a track that a finding carries, a finding of another track MUST NOT count as its place.
+- **FR-007**: A fact without bars MUST be judged as before: by its section, or by bars inside that section.
+- **FR-008**: The printed facts of a check MUST carry bars and track of each finding, and the check MUST accept them again as given facts, on the command line and through the MCP tool.
+- **FR-009**: The source shown for a sentence MUST name the bars of the finding itself, not those of the section.
+- **FR-010**: All places that use the check MUST follow the same rule: the command, the MCP tool, the marks on a model's comment, the claims of a proposed change, the error rates and the consistency check.
+- **FR-011**: Recorded results MUST NOT be rewritten. A stored critique keeps the labels it was stored with and stays readable.
+- **FR-012**: The labels and counts on the frozen set of 600 labelled statements MUST stay as recorded.
+
+### Key Entities
+
+- **Finding (located fact)**: a measure, its value, its first and last bar, the section it starts in and, for a track finding, the track.
+- **Sentence (statement)**: the measure, value and place that a critique names.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: 0 of the critic's own sentences are rejected, for every finding of the test songs. Research repeats this on the 24 main songs (377 of 709 rejected in E48).
+- **SC-002**: 0 of these sentences are supported after they were moved to a place without that finding.
+- **SC-003**: The 600 labelled statements give the same labels as recorded: 200 of 200 wrong ones caught, 0 of 200 true ones rejected.
+- **SC-004**: A comment that only repeats findings carries 0 marks.
+
+## Assumptions
+
+- "True" means equal to what the critic measured. Whether the critic measures well is not part of this feature.
+- The facts of a song hold only findings, not every bar. A right value for a bar without a finding is therefore still called a wrong place, as before.
+- The check has no version number for its rules; the output forms keep their names, because members are only added.
+- The parent features are MG-741 (matcher), MG-747 (check and marks), MG-749 (consistency) and MG-2705 (sources and rates). All are passed, so this change has its own id.
