@@ -49,7 +49,8 @@ struct PlanView {
 };
 PlanView planViewOf(const RevisionEnvelope& e);
 
-// True when two scores differ only in lock flags (notes, tracks, chords, sections) and the plan mirror metadata.
+// True when two scores differ only in lock flags (notes, tracks, chords, sections), the plan mirror metadata and what the
+// song remembers about earlier merges (merge.numbers, merge.decided; MG-4263).
 bool sameMusic(const Composition& a, const Composition& b);
 
 // The envelope of an explicit compile: `compiled` (the compiler's score over `base`) with the plan attached and the

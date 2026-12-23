@@ -22,6 +22,9 @@ RevisionEnvelope withNumbers(RevisionEnvelope version, const ItemNumbers& number
 using RememberedNumbers = std::map<std::string, ItemNumbers>;  // by version id
 inline constexpr const char* kMergeNumbersKey = "merge.numbers";  // key in the metadata of the song
 inline constexpr std::int64_t kMaxRememberedNumbers = 1000000;    // all entries together
+// MG-4263: the conflicts the person decided in a merge limited to tracks or bars: draft version id -> item key -> sha256 of
+// the draft's stored form of that item. Only ids, keys and hashes, never notes or text; never written into exported files.
+inline constexpr const char* kMergeDecidedKey = "merge.decided";
 // An entry that cannot be read or cannot be right is left out: a number twice, or one that the song has not given yet.
 RememberedNumbers rememberedNumbers(const Composition& song);
 void rememberNumbers(Composition& song, const RememberedNumbers& numbers);
