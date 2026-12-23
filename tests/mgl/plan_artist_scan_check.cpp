@@ -95,6 +95,17 @@ MG_TEST_MAIN(plan_artist_scan_check) {
     // Whole words only: "unsounds like" and "Quib Ferros" are not hits.
     PA_CHECK(orch::scanPlanForArtists("unsounds like\nQuib Ferros\n", list).empty());
 
+    // MG-4149: a letter with an accent, a Greek or a Cyrillic letter next to a match belongs to the word, so there is no hit...
+    for (const char* longer : {"Vel\xC3\xA9z", "\xC3\x89vel", "\xC3\x89" "vel", "Vel\xCC\x81", "Vel\xCE\xB1", "\xD0\xBCVel", "Vel\xE1\xBA\xBF"})
+        PA_CHECK(orch::scanPlanForArtists(longer, list).empty());
+    // ... but curly quotation marks, a long dash, a no-break space, the marks of old printed text and a script without
+    // blanks between words end a word.
+    for (const char* beside : {"\xE2\x80\x9CVel\xE2\x80\x9D", "\xE2\x80\x94Vel\xE2\x80\x94", "\xC2\xA0Vel\xC2\xA0", "\xC2\xABVel\xC2\xBB",
+                               "\xE6\x9B\xB2Vel\xE3\x81\xAE", "\xF0\x9F\x8E\xB5Vel\xF0\x9F\x8E\xB5"}) {
+        const auto found = orch::scanPlanForArtists(beside, list);
+        PA_CHECK(found.size() == 1 && found[0].matched == "Vel");
+    }
+
     // US3: the owner's list text.
     const auto read = orch::artistDenyListFromText("# private\n\n  Zorblax Quintet \r\nQuib Ferro\nX\n");
     PA_CHECK(read == (std::vector<std::string>{"Zorblax Quintet", "Quib Ferro"}));

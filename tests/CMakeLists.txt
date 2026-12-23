@@ -285,6 +285,8 @@ mg_finalize_test_runners()
 get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
 if(_mg_all_tests)
     set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+    # MG-4149: no test uses the private name list of the person whose computer it runs on.
+    set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_NAME_LIST=none")
     # MG-896: every test gets its own consent store file, so no test reads or writes the person's real store (and tests
     # do not see each other's grants). Song grants are bound to a random per-song anchor, so repeated runs are independent.
     foreach(_mg_t IN LISTS _mg_all_tests)
