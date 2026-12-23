@@ -20,6 +20,8 @@
 - Q: What does "shown" mean for a Solo control? → A: For every track row, the whole Solo control lies inside the visible part of the Tracks dock with its horizontal scroll at the start, it is enabled, and pressing it (pointer or keyboard) solos that track.
 - Q: Which song changes keep a held drag? → A: Lead ruling 2026-12-22: a change that leaves the edit scope's identity (focus or multi-track, and its tracks), the notes and lock state of every track in scope unchanged keeps the drag. Our addition, not the source's (kept by the lead 2026-12-23): a change of the tempo or metre map also ends the drag, since it moves where the notes are drawn. Every other change ends it as MG-421 says.
 - Q: Does a change of an in-scope track's other settings (mute, solo, name, program, channel) end the drag? → A: No. Only its notes and its lock state count, with the scope and the tempo and metre map; hiding the track or making it not editable changes the scope and so ends the drag.
+- Q: Which values of a note count as "its notes changed"? → A: Those the roll draws and the drag uses: start, length, pitch, velocity and lock, and which notes there are. A change of articulation only keeps the drag. (Builder's choice 2026-12-23, open to the lead.)
+- Q: And the folded drum view (MG-1503)? → A: When another track brings a new drum row or removes one, the notes move under the pointer, so the drag ends, like a tempo change. (Builder's choice 2026-12-23, open to the lead.)
 - Q: What happens when a kept drag is released? → A: It is applied to the song as it is then, as one edit and one undo step, exactly as a drag without the change in between.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -57,6 +59,8 @@ A musician holds a note drag on the active track while another track changes (fo
 - Muting, soloing, renaming or changing the program or channel of the dragged track keeps the drag; hiding it or making it not editable ends it.
 - Undo or redo pressed during a drag is a song change like any other: it keeps or ends the drag by the same rule.
 - Isolated bars (MG-1562): a change of the isolated bars ends the drag, since it changes which notes are drawn; a song change that leaves them as they are is judged by the rule above.
+- Storing the song (autosave) replaces the song object with an equal one: the drag is kept.
+- A lasso or a note being drawn is no held drag: it ends with every song change, as before.
 - A song with a duplicate note id, where the scene cannot be rebuilt, ends the drag.
 - At the compact size, the Track column may shorten its names (with the full name in the tooltip and the spoken description), but Solo, Mute and Lock are never cut.
 
@@ -66,7 +70,7 @@ A musician holds a note drag on the active track while another track changes (fo
 
 - **FR-001**: At 1280x720 and 1920x1080 with the default layout, every Tracks dock row MUST show its Solo control wholly inside the dock's visible area without sideways scrolling, enabled, and usable by pointer and keyboard.
 - **FR-002**: A test on the user's way (studio offscreen) MUST check FR-001 for a song of 13 tracks and fail, naming the row, when a Solo control is outside the visible area.
-- **FR-003**: A song change that leaves the scope's identity and the notes and lock state of every track in scope unchanged, and leaves the tempo and metre map and the isolated bars unchanged, MUST keep a held piano-roll drag, its preview and its selection.
+- **FR-003**: A song change that leaves the scope's identity and the notes and lock state of every track in scope unchanged, and leaves the tempo and metre map, the isolated bars and the rows of the folded drum view unchanged, MUST keep a held piano-roll drag, its preview and its selection.
 - **FR-004**: Every other song change MUST end a held drag as MG-421 says (selection from before the press restored, nothing applied).
 - **FR-005**: Releasing a kept drag MUST apply it to the current song as one edit and one undo step.
 - **FR-006**: Tests on the user's way MUST cover FR-003 to FR-005 (kept case, each ending case of US2 scenarios 2 and 3) and fail under the planted fault of US2 scenario 4. Planted faults are patch files outside the repository, never a switch in the code.

@@ -98,6 +98,11 @@ private:
     mg::roll::AuthorshipTracker authorship_;  // MG-1567: who wrote each note, from the stored history
     mg::roll::TrackLayerModel layers_;
     std::shared_ptr<const mg::roll::Scene> scene_;
+    // MG-2432: a held note drag outlives a refresh that leaves the notes it may change, and where they are drawn, as they
+    // were (a change of another track, a stored autosave). `before` is the scene shown until now.
+    bool dragMayGoOn(const mg::roll::Scene* before, const mg::roll::Scene& now, const Composition& song) const;
+    std::optional<mg::TimeMap> shownTime_;  // of the song last shown
+    std::vector<BarRange> shownBars_;       // the isolated bars last shown
     mg::roll::EditMode mode_ = mg::roll::EditMode::Focus;
     std::vector<StableId> chosen_;
     std::string confirmed_;

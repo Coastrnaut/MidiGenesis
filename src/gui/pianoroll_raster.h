@@ -83,8 +83,10 @@ class LayeredRollWidget : public QWidget {
 public:
     explicit LayeredRollWidget(QWidget* parent = nullptr);
     // `whole` (MG-1562): the scene of the whole song when `scene` holds only isolated bars; proposals compare with it.
+    // `keepDrag` (MG-2432, here and in the two calls below): a held note drag goes on. Only for a refresh after which the
+    // same tracks can be edited, with the same notes at the same places; every other refresh ends the drag (MG-421).
     void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr,
-                  std::shared_ptr<const mg::roll::Scene> whole = nullptr);
+                  std::shared_ptr<const mg::roll::Scene> whole = nullptr, bool keepDrag = false);
     // MG-423 companion views (velocity lane): the current scene and theme, and the single edit path. submitEdit hands a
     // NoteEdit made elsewhere to the same handling as a roll gesture (EditSink -> one undo step; status and signals).
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
@@ -104,7 +106,7 @@ public:
     void setTheme(const mg::roll::RenderTheme& theme);
     // MG-411: the view consumes the MG-409 layer model (render order: visibility, order, active) and the MG-410 palette
     // theme. Neither call changes the song or persists anything.
-    void setLayerModel(const mg::roll::TrackLayerModel& model);
+    void setLayerModel(const mg::roll::TrackLayerModel& model, bool keepDrag = false);
     void setTrackPalette(const mg::roll::TrackPalette& palette, mg::roll::Theme theme,
                          const mg::roll::TrackLayerModel* layers = nullptr);
     // MG-1558: the system high-contrast pairs, applied after the token theme of every later setTrackPalette call
@@ -118,7 +120,7 @@ public:
 
     // MG-413 editing.
     void setEditSink(mg::roll::EditSink* sink) { sink_ = sink; }
-    void setEditScope(const mg::roll::EditScope& scope);  // updates the gesture scope and the mode text
+    void setEditScope(const mg::roll::EditScope& scope, bool keepDrag = false);  // updates the gesture scope and the mode text
     mg::roll::RollGesture& gesture() { return gesture_; }
     const mg::roll::RollGesture& gesture() const { return gesture_; }
     // e.g. "Focus mode: editing track 6 only; other tracks are context." plus the MG-426 lane mode and channel notice.
@@ -442,7 +444,7 @@ private:
     bool drumFold_ = false;                        // MG-1503
     std::vector<int> addedDrumRows_;
     std::optional<mg::roll::Viewport> unfolded_;   // the view from before folding
-    void refreshDrumRows();
+    void refreshDrumRows(bool keepDrag = false);
     mg::roll::VelocityAudition audition_;          // MG-1560
     bool hearMoves_ = false;
     int heardPitch_ = -1;
