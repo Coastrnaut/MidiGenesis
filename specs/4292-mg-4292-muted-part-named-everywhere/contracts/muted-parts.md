@@ -16,6 +16,10 @@ Song used below: track 2 "Pad" muted with 1 note; no other muted track.
 | MCP `export.midi`, `song.export` | `structuredContent.muted_parts[0]` | `track 2 'Pad' ... MIDI files ..., so it plays there` |
 | MCP `export.musicxml` | `structuredContent.muted_parts[0]` | `track 2 'Pad' is muted in the song but is in the score with its 1 note, so it plays there` |
 | `mgl compile --base B --out X.mid` | standard output, before `wrote` | `muted_part: track N 'Pad' ... so it plays there` |
+| `midigenesis_ws album export` (text) | standard output, before `exported N track(s)` | `muted_part: <track id>: track 2 'Pad' ... so it plays there` |
+| `midigenesis_ws album export --json` | `muted_parts[0]` | `<track id>: track 2 'Pad' ... so it plays there` |
+| `shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline`, `song-from-source` with `--out X.mid`; `av` | standard output, just before the summary line (`song-from-source`: before its first `note:` line) | `muted_part: track 2 'Pad' ... so it plays there` |
+| `kick-lock --json --out X.mid` | `muted_parts[0]` | `track 2 'Pad' ... so it plays there` |
 
 Rules: no `muted_parts` field and no line when no part is muted; every other field and line unchanged; written and
 returned file bytes unchanged; the field is not part of any written manifest.

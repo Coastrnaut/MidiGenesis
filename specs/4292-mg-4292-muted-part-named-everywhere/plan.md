@@ -10,7 +10,9 @@ MG-4195's `exporter::mutedPartLines` gives the words; this id calls it from ever
 score: the studio window (status bar), the candidate panel, `studio export`, `studio snapshot --out`, `studio album
 export`, `midigenesis_ws export`, the MCP tools `export.midi`, `export.musicxml` and `song.export`, and `mgl compile
 --out`. The function gains one argument for where the part is ("the MIDI files" by default, "the score" for a score
-alone); its MG-4195 callers stay as they are. The lines go only into printed output, the window's message and a new
+alone); its MG-4195 callers stay as they are. After reader II (2026-12-23) `midigenesis_ws album export` and the commands of `midigenesis` that write an existing song as
+MIDI (`shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline`, `song-from-source`, `av`) call it too. The
+lines go only into printed output, the window's message and a new
 `muted_parts` reply field. No writer, file or manifest changes.
 
 ## Technical Context
@@ -35,7 +37,7 @@ as a patch in C:/GIT/MidiGenesis-tmp/spec-handover/.
 today's output (FR-007); mg_core stays Qt-free; no MGL or schema change; files of other agents untouched
 (candidate_flow.cpp, candidate_record.cpp, service.cpp, ai_connection.cpp, song_session_workspace.cpp).
 
-**Scale/Scope**: 12 export paths in 10 source files, 4 test files, 3 public pages.
+**Scale/Scope**: 22 export paths in 12 source files, 5 test files, 3 public pages.
 
 ## Constitution Check
 
@@ -81,13 +83,15 @@ include/midigenesis/orchestration/candidate_export.h, src/orchestration/candidat
 src/gui/candidate_decisions_panel.cpp          the result text
 src/cli/studio/studio_album_export.cpp         cmdExport and cmdAlbumExport: `muted_parts`
 src/cli/studio/studio_commands.cpp             cmdSnapshot --out: `muted_parts`
-src/cli_ws/ws_cli.cpp                          export: printed lines and `muted_parts`
+src/cli_ws/ws_cli.cpp                          export, album export: printed lines and `muted_parts`
+src/cli/main.cpp                               shape, saveAny's commands, pipeline, song-from-source, av: printed lines
 src/mcp/tools/export_tools.cpp                 export.midi, export.musicxml: `muted_parts`
 src/mcp/tools/song_workspace_tools.cpp         song.export: `muted_parts`
 src/cli/mgl_cli.cpp                            mgl compile --out: printed lines
 tests/gui/test_mg4292_muted_part_window.cpp    (new, Qt offscreen)
 tests/cli/studio/mg4292/mg4292_muted_part_studio_check.cpp  (new, in process, registered in tests/core/CMakeLists.txt)
 tests/core_standalone/mg4292_muted_part_mcp_check.cpp       (new, Qt-free, tests/mcp/CMakeLists.txt)
+tests/cli/ws_provider/test_mg4292_ws_album_export.cpp       (new, in process, tests/cli/CMakeLists.txt)
 tests/cmake/mg4292_muted_part_cli.cmake        (new, tests/generators/CMakeLists.txt; honesty reason)
 docs/cli/README.md, docs/mcp/README.md, docs/guides/professional.md
 ```

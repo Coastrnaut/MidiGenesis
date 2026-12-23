@@ -2,9 +2,9 @@
 
 From the shared build (resume-2100.md, Tests from the shared build), with the drop that holds this branch:
 
-    ctest -N -R "^test_mg4292_|^core\.mg4292\.|^cli\.mg4292\.|^mcp\.mg4292\."
+    ctest -N -R "^test_mg4292_|^(core|cli|mcp)\.mg4292\.|^backlog\.mg_4292\."
 
-The four tests (names in tasks.md) must be listed, then run with the same regex. Expected: each prints its OK line.
+The five tests (names in tasks.md) must be listed, then run with the same regex. Expected: each prints its OK line.
 
 By hand: open a song in the studio, mute a part with notes, File > Export bundle: the status bar message ends with
 "track N 'Name' is muted in the song but is in the MIDI files with its K notes, so it plays there". Unmute it and export

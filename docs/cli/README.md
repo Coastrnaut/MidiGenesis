@@ -2696,7 +2696,10 @@ key that hold in them: compiling a plan with another `KEY` over the song is refu
 program change before the locked bars that still holds when they begin is refused as well; set it back before them. `mgl compile --base` keeps only the controllers that a `PATCH` in the plan
 writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
 track that is not locked itself (instrument, channel, mute); lock the track for that. A locked muted track is written with its
-notes, so it plays in the file; `mgl compile --out` names it in a `muted_part:` line before its `wrote` line (MG-4292). Importing,
+notes, so it plays in the file; `mgl compile --out` names it in a `muted_part:` line before its `wrote` line (MG-4292).
+`shape`, `beat-feel`, `kick-lock`, `harmonize`, `restyle`, `pipeline --project --out`, `song-from-source` and `av` name each
+muted part they write as MIDI in the same line before their summary (`kick-lock --json`: in `muted_parts`); a `.mgproj` keeps
+the mute, so it gets no line. Importing,
 converting and exporting an unchanged song is never refused for its locks.
 
 ### Words fitted to a melody (`studio lyric fit`, MG-4123)
@@ -4765,7 +4768,7 @@ is a 4-track example.
 | `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it; `--motifs` adds whether each song states an album motif | no |
 | `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
 | `midigenesis_ws album history DIR` | Every album revision, oldest first | no |
-| `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json` | no |
+| `midigenesis_ws album export DIR --out FOLDER [--overwrite]` | Writes `NN-title.mid` and `NN-title.mgl` per track plus `manifest.json`. Names each muted part, which plays in the `.mid` file, in a `muted_part:` line with the album track's id (in `--json` as `muted_parts`; MG-4292) | no |
 
 - **Arc template `classic-v1`**: the opener has the most energy (within the margin), energy alternates between
   neighbours, the tempo peaks inside the album (not first or last), the closer is calmer than the opener and not
