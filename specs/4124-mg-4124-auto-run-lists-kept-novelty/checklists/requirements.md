@@ -16,7 +16,7 @@ Ownership: `[x]` means a reviewer who did not write the spec found the item met.
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-m.md: none)
-- [ ] Requirements are testable and unambiguous (wrong in rechecks/round3-boxes-m.md: FR-001 did not name its exceptions; the text is corrected 2026-12-23, a reader judges it again)
+- [x] Requirements are testable and unambiguous (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: FR-001 names both exceptions, and they agree with the Edge Cases; first reading wrong: FR-001 did not name them)
 - [x] Success criteria are measurable (right, rechecks/round3-boxes-m.md: SC-001 1 row, SC-002 different revisions, SC-003 named tests)
 - [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-m.md: SC-003 names tests, which CLAUDE.md allows)
 - [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-m.md: US1 AC1-AC4, US2 AC1-AC3)

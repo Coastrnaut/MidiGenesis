@@ -22,11 +22,11 @@ not mean the work is done. `/speckit-implement` reads these boxes and does not c
 ## Requirement Consistency
 
 - [x] CHK006 - Is the row's meaning consistent with a row of a built archive, including the case where the recurrence guard rejects the song? [Consistency, Spec §Clarifications, Edge Cases] (right, rechecks/round3-boxes-m.md: Clarifications Q5, Edge Cases, a song over the ceiling gives no row as in a built archive)
-- [ ] CHK007 - Do the line references in the Background match the branch tip, and is the older reference in the Input line marked as the ledger's wording? [Consistency, Spec §Background, Input] (wrong in rechecks/round3-boxes-m.md: the lines fit fb5dd0b012 only; the text names that commit since 2026-12-23, a reader judges it again)
+- [ ] CHK007 - Do the line references in the Background match the revision the Background names, and is the older reference in the Input line marked as the ledger's wording? [Consistency, Spec §Background, Input] (wrong in rechecks/round3-boxes-m.md: the lines fit fb5dd0b012 only; the text names that commit since 2026-12-23; wrong again in its second reading: the question itself still asked for the branch tip; corrected again 2026-12-23, another reader judges it)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK008 - Does each ledger AC (AC-1, AC-2, AC-3) map to a requirement and a success criterion with a number or a named value? [Traceability, Spec §FR-003..FR-005, SC-001..SC-002] (wrong in rechecks/round3-boxes-m.md: AC-3 had no success criterion; SC-004 added 2026-12-23, a reader judges it again)
+- [x] CHK008 - Does each ledger AC (AC-1, AC-2, AC-3) map to a requirement and a success criterion with a number or a named value? [Traceability, Spec §FR-003..FR-005, SC-001..SC-002] (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: AC-1 FR-001/004 and SC-001; AC-2 FR-005 and SC-002; AC-3 FR-003, Background 3 and SC-004; the core test compares the row's novelty with the measure, auto_novelty_guard_check.cpp:95; first reading wrong: AC-3 had no success criterion)
 - [x] CHK009 - Is each planted fault (today's empty list; the option's wiring taken out) named with the result that shows the test catches it? [Measurability, Spec §US1 scenario 4, US2 scenario 3, FR-004, FR-005] (right, rechecks/round3-boxes-m.md: US1 AC4 0 rows, US2 AC3 the first song stays, FR-004, FR-005)
 
 ## Dependencies & Assumptions
