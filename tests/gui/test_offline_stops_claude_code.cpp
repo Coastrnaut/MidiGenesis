@@ -390,7 +390,11 @@ private slots:
         QCOMPARE(QString::fromStdString(s.out.callRecord["failure_code"].asString()), QString("net.offline"));
         QCOMPARE(s.starts, 1);  // nothing resent
         // FR-004: what arrived is kept: the stream is in the song's provider folder and the call record names it.
-        QVERIFY2(s.stream.contains("fake-session-0001"), "the stream that arrived before Offline was chosen was not kept");
+        // truncated.jsonl (its init line, session "fake-s", and its unfinished assistant message msg_f) was all written before
+        // Offline was chosen; both lines must be in the kept stream. (The check looked for success.jsonl's session id, which
+        // this stand-in never writes.)
+        QVERIFY2(s.stream.contains("\"session_id\":\"fake-s\"") && s.stream.contains("\"id\":\"msg_f\""),
+                 "the stream that arrived before Offline was chosen was not kept");
     }
     // MG-4227 (lead, 23 December): the whole answer had come when Offline was chosen: it is the send's result.
     void runningCompleteAnswerKept() {
