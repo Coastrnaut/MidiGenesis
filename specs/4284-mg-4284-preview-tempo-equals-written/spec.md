@@ -23,6 +23,18 @@ Tried on 2026-12-23 with a build of commit 62e1f66360 (the code at fault is the 
 | upbeat techno | 135 | 130 |
 | mid-tempo house | 124 | 124 |
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Which side is changed when the preview and the song differ? → A: the preview (FR-001, FR-005).
+- Q: What does the line say for a word with a fixed range? → A: `inferred from "slow", the 60-80 BPM range, preset progressive_trance`, the same
+  words as the line that `generate` prints (FR-002).
+- Q: Does the JSON answer get new fields for the range? → A: no; its schema stays `mg.brief_readback/1` (FR-004).
+- Q: Is the ignored length in words repaired here too? → A: no; it is reported to the lead (Assumptions).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The preview shows the tempo I will get (Priority: P1)

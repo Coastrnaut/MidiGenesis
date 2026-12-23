@@ -14,6 +14,18 @@ away and sends `mcp.tool.timeout`, "retry with a smaller request". A tool that s
 its search at the time limit on purpose, stores the best versions it has and answers with their ids. That answer always comes after the
 limit, so it is always lost. The AI client tries again, and stored versions nobody knows of fill the session's 32 places.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Name what was stored, or undo it? → A: name it: the tool's own answer already does (FR-001).
+- Q: Does a late refusal of a storing tool stay as it is? → A: yes; it can say what was kept, for example after a part of a draft was stored
+  (FR-001).
+- Q: May a storing tool start when no time is left? → A: no; then nothing is stored and the answer says so (FR-002).
+- Q: Does the answer get a new field "late"? → A: no; `evolve.search` already reports `stop_reason` "deadline" (FR-005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A search that ran out of time still gives its result (Priority: P1)

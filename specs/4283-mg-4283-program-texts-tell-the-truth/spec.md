@@ -14,12 +14,27 @@ Checked on main 8e4407646f; what was run is in [research.md](research.md).
 | No | Text | What is wrong |
 |----|------|---------------|
 | 1 | exit codes in the usage of `midigenesis` | says 2 for every unknown name; an unknown preset, strategy, role, key or instrument ends with 5; code 1 is missing |
-| 2 | first line and exit codes in the usage of `midigenesis_ws` | says "offline", but `factory` can start Claude Code and `studio critique s5a` asks a local model server; code 9 is missing |
+| 2 | first line and exit codes in the usage of `midigenesis_ws` | says "offline", but `factory` can start Claude Code and `studio critique` can ask a local model server; code 9 is missing |
 | 3 | usage of `midigenesis_ws_mcp` | leaves out `song.export` and `song.compose_draft` and the general tools |
 | 4 | advice for a rate limit | says that MidiGenesis waits and retries; the studio sets no retries |
 | 5 | Tools > Transcripts | says that no workspace project is open, as if one could be opened; the studio never connects one |
 | 6 | the `approval` sentence in the answer of `edit.apply` | says the person applies the candidate in the studio; the studio cannot see it |
 | 7 | the warning about a SOUND line in a CHART 3 chart | says that SOUND writes nothing; with `--sound-programs` its program number is written |
+
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the careful and reversible default.
+
+- Q: Change the text or the behaviour? → A: only the text (Assumptions, SC-003).
+- Q: Which commands of `midigenesis_ws` can contact a model? → A: `factory`, which can start Claude Code, and `studio critique` with its
+  `s5a` form, which can ask a model server on this computer (FR-002).
+- Q: Does `export.midi` save a file? → A: no; it returns the MIDI content to the AI client, so the sentence says "returns" (FR-006).
+- Q: What does the SOUND warning say when the option is on and another line gives the track's program? → A: that this line's program number is
+  not used, without advice to use the option (FR-007).
+- Q: Are the same wrong claims in tool descriptions and guides for AI clients changed? → A: no; they are texts sent to an AI and are listed for
+  the lead (FR-008).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -92,7 +107,7 @@ A person or a script relies on the exit codes, the word "offline" and the list o
 - **FR-005**: Tools > Transcripts MUST say that a song keeps no transcripts and name the Provider studio panel and its group "Transcripts and
   sharing".
 - **FR-006**: The `approval` sentence of `edit.apply` MUST say that the candidate ends with the session, that the studio cannot see it, that
-  `export.midi` keeps it as a file when the person granted `export.render`, and that no tool changes the project or its file.
+  `export.midi` returns its MIDI content when the person granted `export.render`, and that the project and its file are unchanged.
 - **FR-007**: The SOUND warning MUST say both cases of User Story 3 and MUST keep its beginning and its code `chart.directive.no_effect`.
 - **FR-008**: The consent wording, the texts sent to an AI and the documents under `docs/` MUST NOT change. Wrong copies found there are listed
   in [research.md](research.md) for the lead.
