@@ -402,7 +402,17 @@ void correctionTable(const Reader& read) {
         {"drum and bass at 174 bpm, actually 172.", "172", "tempo 174 corrected to 172"},
         {"lofi at 80 bpm, actually 85 bpm with vinyl crackle", "85", "tempo 80 corrected to 85"},
         {"120 bpm, no, 126!", "126", "tempo 120 corrected to 126"},
-        {"disco at 118 bpm, sorry, 122; four on the floor", "122", "tempo 118 corrected to 122"}};
+        {"disco at 118 bpm, sorry, 122; four on the floor", "122", "tempo 118 corrected to 122"},
+        // the second reader's texts of 23 December: a word after the number, a bracket or a dash before "no", "why not"
+        {"120 bpm, no, 126 instead", "126", "tempo 120 corrected to 126"},
+        {"120 bpm, make that 126 please", "126", "tempo 120 corrected to 126"},
+        {"120 bpm, actually 126 is better", "120", "\"actually 126\" is not read as a new tempo, so the tempo stays 120"},
+        {"120 bpm (no, 126)", "126", "tempo 120 corrected to 126"},
+        {"120 bpm \xE2\x80\x94 no, 126", "126", "tempo 120 corrected to 126"},
+        {"120 bpm\nno, 126", "126", "tempo 120 corrected to 126"},
+        {"house at 124 bpm, no 140 bpm", "140", "tempo 124 corrected to 140"},
+        {"why not 120 bpm with a funky bass?", "120", ""},
+        {"hundred and twenty bpm, deep house", "120", ""}};
     for (const auto& [text, want, line] : rows) {
         const auto c = read(text);
         const int corrected = linesWith(c, " corrected to ");
@@ -417,6 +427,11 @@ void correctionTable(const Reader& read) {
         if (*line) check(linesWith(c, "several tempi") == 0, std::string("'") + text + "': a correction is not several tempi");
     }
     check(linesWith(read("100 bpm then 120 bpm"), "several tempi") == 1, "'100 bpm then 120 bpm' keeps the several-tempi line");
+    // the second reader: "120 bpm, no, let's do 126 bpm" keeps 120, and the request notes (read-back, brief ways) say so
+    const auto lets = read("120 bpm, no, let's do 126 bpm");
+    const auto notes = ai::requestNoteLines(lets);
+    check(tempoOf(lets) == "120" && std::any_of(notes.begin(), notes.end(), [](const std::string& n) { return n.rfind("several tempi stated", 0) == 0; }),
+          "'120 bpm, no, let's do 126 bpm': the request notes name the several tempi");
 }
 
 const std::vector<std::string>& tempoRequests() {
