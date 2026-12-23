@@ -248,6 +248,7 @@ struct Individual {
     mgl::Transaction tx;
     std::vector<std::string> alarms;  // MG-622 soft guard alarms
     bool gatePassed = false;
+    bool carriedOut = false;             // MG-4274: the edit was applied, so its swaps are known
     std::vector<gen::EngineSwap> swaps;  // MG-4274: regions that another engine wrote, or that are silent
 };
 
@@ -397,6 +398,7 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
         ind.tx = transactionOf(genes, ind.genome, baseRevision);
         mgl::Project copy = base;
         const auto receipt = mgl::applyTransaction(copy, ind.tx);
+        ind.carriedOut = receipt.ok;
         ind.swaps = receipt.engineSwaps;
         if (receipt.ok && !orch::checkLocksBeforeSaving(base.score, copy.score).ok()) {
             ind.rejected = "locks.refused";  // MG-3558: turned down here, so the search can go on with others
@@ -587,10 +589,11 @@ ToolOutcome search(const Json& a, ToolContext& ctx) {
                 x["from_bar"] = Json(genes[i].from);
                 x["to_bar"] = Json(genes[i].to);
             }
-            const auto swaps = swapsOfGene(genes[i], ind.swaps);  // MG-4274: `strategy` was asked for, these engines played
-            const auto told = lineageSwaps > kMostEngineSwaps ? onePerPlayer(swaps) : swaps;
-            noteEngineSwaps(x, told);
-            if (told.size() < swaps.size()) x["engine_swaps_total"] = Json(static_cast<std::int64_t>(swaps.size()));
+            if (ind.carriedOut) {  // MG-4274: `strategy` was asked for, these engines played
+                const auto swaps = swapsOfGene(genes[i], ind.swaps);
+                noteEngineSwaps(x, lineageSwaps > kMostEngineSwaps ? onePerPlayer(swaps) : swaps);
+                x["engine_swap_count"] = Json(static_cast<std::int64_t>(swaps.size()));  // of all, also when the list is shortened
+            }
             gj.push_back(std::move(x));
         }
         e["genome"] = Json(std::move(gj));

@@ -1813,7 +1813,7 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
                 for (const auto& w : warnings) list.push(Json(w));
                 j["warnings"] = list;
             }
-            gen::addEngineSwaps(j, read->engineSwaps);
+            gen::addEngineSwapList(j, read->engineSwaps);
             j["revision"] = albumRevisionJson(added->album);
             j["branch"] = added->branch.name;
             j["branchId"] = added->branch.id.str();

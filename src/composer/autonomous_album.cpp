@@ -205,7 +205,7 @@ Json AlbumRun::toJson() const {
             Json texts = Json::array();
             for (const auto& w : t.warnings) texts.push(Json(w));
             e["warnings"] = texts;
-            gen::addEngineSwaps(e, t.engineSwaps);
+            gen::addEngineSwapList(e, t.engineSwaps);
             list.push(e);
         }
         j["track_warnings"] = list;

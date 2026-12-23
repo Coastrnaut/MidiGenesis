@@ -1,7 +1,7 @@
 // MG-4274 Qt-free check: when the asked engine cannot write a part, the answer names the engine that played (or says that the
-// part is silent), the part, the section, the bars and the reason. Without a swap no answer has the field.
+// part is silent), the part, the section, the bars and the reason. Every answer that looked says how many swaps there are, also 0.
 // Contract: specs/4274-mg-4274-engine-that-played/contracts/engine-swaps.md. One case per run:
-//   list, song_report, tools_song, tools_project, tools_silent, tools_plain, search_tool, evolution, benchmark
+//   list, song_report, one_section, tools_song, tools_project, tools_silent, tools_plain, search_tool, evolution, benchmark
 #include "mg_test_main.h"
 
 #include <chrono>
@@ -59,7 +59,7 @@ std::string regenerate(const std::string& revision, const std::string& where, in
 // The one entry an answer must have; nullptr when there is another number of entries.
 const Json* only(const Json& answer) {
     const Json& list = answer["engine_swaps"];
-    if (!list.isArray() || list.size() != 1) {
+    if (!list.isArray() || list.size() != 1 || answer["engine_swap_count"].asInt(-1) != 1) {
         std::fprintf(stderr, "want one entry: %s\n", answer.dump().substr(0, 1200).c_str());
         return nullptr;
     }
@@ -78,22 +78,24 @@ bool isBassSwap(const Json* e, const std::string& section, int from, int to) {
 }
 bool bothSections(const Json& answer) {
     const Json& list = answer["engine_swaps"];
-    if (!list.isArray() || list.size() != 2) {
+    if (!list.isArray() || list.size() != 2 || answer["engine_swap_count"].asInt(-1) != 2) {
         std::fprintf(stderr, "want two entries: %s\n", answer.dump().substr(0, 1200).c_str());
         return false;
     }
     return isBassSwap(&list.asArray()[0], "A", 1, 4) && isBassSwap(&list.asArray()[1], "B", 5, 8);
 }
-bool hasField(const Json& j) {  // anywhere in the answer
+bool hasField(const Json& j, const std::string& name = "engine_swaps") {  // anywhere in the answer
     if (j.isObject()) {
         for (const auto& [k, v] : j.asObject())
-            if (k == "engine_swaps" || k == "engine_swaps_total" || hasField(v)) return true;
+            if (k == name || hasField(v, name)) return true;
     } else if (j.isArray()) {
         for (const auto& v : j.asArray())
-            if (hasField(v)) return true;
+            if (hasField(v, name)) return true;
     }
     return false;
 }
+// The answer looked for swaps and found none: the number is there and 0, the list is not there.
+bool saysNone(const Json& answer) { return answer["engine_swap_count"].asInt(-1) == 0 && !hasField(answer); }
 
 // ---------------- the list ----------------
 int list() {
@@ -106,17 +108,23 @@ int list() {
     Json plain = Json::object();
     plain["ok"] = true;
     const std::string before = plain.dump();
-    gen::addEngineSwaps(plain, {});
-    CHECK(plain.dump() == before);  // no swap, no change
+    gen::addEngineSwapList(plain, {});
+    CHECK(plain.dump() == before);  // a pinned result without a swap does not change
+    Json none = plain;
+    gen::addEngineSwaps(none, {});
+    CHECK(none.dump() == R"({"engine_swap_count":0,"ok":true})");  // an answer without a swap: this number and nothing else
+    Json pinned = plain;
+    gen::addEngineSwapList(pinned, {bass});
+    CHECK(pinned["engine_swaps"].size() == 1 && !pinned.contains("engine_swap_count"));
 
     Json told = plain;
     gen::addEngineSwaps(told, {bass, silent});
-    CHECK(told["engine_swaps"].size() == 2 && !told.contains("engine_swaps_total"));
+    CHECK(told["engine_swaps"].size() == 2 && told["engine_swap_count"].asInt() == 2);
     CHECK(!told["engine_swaps"].asArray()[1].contains("played") && told["engine_swaps"].asArray()[1]["silent"].asBool());
     CHECK((gen::engineSwapsFromJson(told["engine_swaps"]) == std::vector<gen::EngineSwap>{bass, silent}));
     Json capped = plain;
     gen::addEngineSwaps(capped, {bass, silent}, 1);
-    CHECK(capped["engine_swaps"].size() == 1 && capped["engine_swaps_total"].asInt() == 2);
+    CHECK(capped["engine_swaps"].size() == 1 && capped["engine_swap_count"].asInt() == 2);
 
     // Bars 2-3 are written again without trouble: bars 1 and 4 still have the other engine.
     std::vector<gen::EngineSwap> swaps{bass, silent};
@@ -163,6 +171,48 @@ int songReport() {
 // ---------------- the tools ----------------
 mgtest::ToolCall compileInto(mgtest::McpWorkspaceFixture& f, const std::string& session, const std::string& source) {
     return f.call("mgl.compile_candidate", args({{"source", Json(source)}, {"session_id", Json(session)}}));
+}
+
+// One song with a swap in section B only (af_ground_bass needs five bars), one without. Each route says the same about them, and both
+// songs have the revision that the program before MG-4274 gave them (build of 9ad061f557, seed 1).
+int oneSection() {
+    struct Case {
+        const char* title;
+        const char* bars;
+        const char* project;
+        const char* song;
+        bool swapped;
+    };
+    for (const Case& c : {Case{"one", "2", "r1-3b32b7f5a940f10aa4365b83fb242f308ff0f100a988000c59a3a418a51ebe3c",
+                               "w1-2-f481b7e41e3cb33fd7466453a7337343c2e81c1a57dfd3b20fc1e1d9b93a9b69", true},
+                          Case{"none", "8", "r1-9cd04806eb08ccefaa17986bfdeab431bd387a29e35835cfd42d9b54d58e1664",
+                               "w1-2-b7c2090b9afdb02a56d20436d020127c412eea78a6792551a30f46e2dbc09192", false}}) {
+        const std::string source = "MGL 1\nCOMPOSITION \"One section\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 8 BARS\nSECTION B " +
+                                   std::string(c.bars) + " BARS\nHARMONY main { [I | vi | IV | V] }\n"
+                                   "TRACK BASS { ENGINE af_ground_bass; ROLE bass; REGISTER C2..C4 }\n"
+                                   "TRACK LEAD { ENGINE contour_arch; ROLE lead; REGISTER C4..C6 }\n";
+        mgtest::McpWorkspaceFixture f({{"one.mgl", source}});
+        const auto o = f.open("one.mgl");
+        const auto opened = f.call("workspace.open_project", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}}));
+        const auto made = f.call("workspace.create_song", args({{"session_id", Json(o.session)}, {"title", Json(c.title)}, {"mgl", Json(source)}}));
+        const auto compiled = compileInto(f, o.session, source);
+        CHECK(!opened.isError && !made.isError && !compiled.isError);
+        if (o.revision != c.project || made.structured["revision"].asString() != c.song)
+            std::fprintf(stderr, "revisions: %s %s\n", o.revision.c_str(), made.structured["revision"].asString().c_str());
+        CHECK(o.revision == c.project && made.structured["revision"].asString() == c.song);
+        for (const Json* answer : {&opened.structured, &made.structured, &compiled.structured}) {
+            if (!c.swapped) {
+                CHECK(saysNone(*answer));
+                continue;
+            }
+            const Json* e = only(*answer);
+            CHECK(e);
+            CHECK((*e)["track"].asString() == "BASS" && (*e)["section"].asString() == "B" && (*e)["from_bar"].asInt() == 9 && (*e)["to_bar"].asInt() == 10);
+            CHECK((*e)["asked"].asString() == "af_ground_bass" && (*e)["played"].asString() == "bass_root_fifth");
+            CHECK(e->dump() == only(opened.structured)->dump());  // the same words on every route
+        }
+    }
+    return 0;
 }
 
 int toolsSong() {
@@ -214,7 +264,16 @@ int toolsProject() {
     // An edit that writes nothing new has nothing to tell, whatever the opened song has.
     const Json louder = Json("{\"mgl_patch\":1,\"base_revision\":\"" + o.revision + "\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"LEAD\",\"transpose\":-12}]}");
     const auto quiet = f.call("edit.preview", with({{"patch", louder}}));
-    CHECK(!quiet.isError && quiet.structured["ok"].asBool() && !hasField(quiet.structured));
+    CHECK(!quiet.isError && quiet.structured["ok"].asBool() && saysNone(quiet.structured));
+    // A refused edit looked at nothing, so it gives no number.
+    const Json noTrack = Json("{\"mgl_patch\":1,\"base_revision\":\"" + o.revision + "\",\"ops\":[{\"op\":\"adjust_track\",\"track\":\"NOBODY\",\"transpose\":-12}]}");
+    const auto refused = f.call("edit.preview", with({{"patch", noTrack}}));
+    CHECK(!refused.isError && !refused.structured["ok"].asBool(true) && !hasField(refused.structured, "engine_swap_count"));
+    // Reading the music around the region runs the named engine itself, or fails.
+    const auto around = f.call("generator.apply", with({{"base_revision", Json(o.revision)}, {"track", Json("BASS")}, {"strategy", Json("tresillo_bass")},
+                                                        {"seed", Json(5)}, {"section", Json("B")}, {"context", Json(true)}}));
+    if (around.isError) std::fprintf(stderr, "%s\n", around.text.c_str());
+    CHECK(!around.isError && saysNone(around.structured));
 
     CHECK(isBassSwap(only(f.call("generator.apply", with({{"base_revision", Json(o.revision)}, {"track", Json("BASS")}, {"strategy", Json("bass_walking")},
                                                           {"seed", Json(5)}, {"section", Json("B")}}))
@@ -257,13 +316,14 @@ int toolsPlain() {
         calls.emplace_back(tool, f.call(tool, a));
     }
     for (const auto& [name, r] : calls) {
-        if (r.isError || hasField(r.structured)) std::fprintf(stderr, "%s: %s\n", name, r.isError ? r.text.c_str() : "names a swap that did not happen");
-        CHECK(!r.isError && !hasField(r.structured));
+        if (r.isError || !saysNone(r.structured)) std::fprintf(stderr, "%s: %s\n", name, r.isError ? r.text.c_str() : "does not say that there is no swap");
+        CHECK(!r.isError && saysNone(r.structured));
     }
     // Every tool of the feature describes the field, so a client knows it before it comes.
     for (const char* tool : {"workspace.open_project", "workspace.create_song", "workspace.revise_song", "workspace.commit_song", "candidate.create", "edit.preview",
                              "edit.apply", "generator.apply", "rhythm.apply", "mgl.compile_candidate"})
-        CHECK(f.registry().find(tool)->outputSchema["properties"].contains("engine_swaps"));
+        CHECK(f.registry().find(tool)->outputSchema["properties"].contains("engine_swaps") &&
+              f.registry().find(tool)->outputSchema["properties"].contains("engine_swap_count"));
     return 0;
 }
 
@@ -288,13 +348,13 @@ int searchTool() {
             swapped[ind["id"].asString()] = true;
             ++walking;
         } else {
-            CHECK(!hasField(gene));
+            CHECK(saysNone(gene));
             ++own;
         }
     }
     for (const Json& s : r.structured["stored"].asArray()) {
         const bool other = swapped.count(s["individual"].asString()) > 0;
-        CHECK(other ? isBassSwap(only(s), "B", 5, 8) : !hasField(s));
+        CHECK(other ? isBassSwap(only(s), "B", 5, 8) : saysNone(s));
         kept += other ? 1 : 0;
     }
     std::printf("search: %d walking, %d tresillo, %d kept with a swap\n", walking, own, kept);
@@ -319,9 +379,10 @@ int searchTool() {
     CHECK(!many.isError && many.structured["individuals"].size() == 40);
     for (const Json& ind : many.structured["individuals"].asArray()) {
         const Json& gene = ind["genome"].asArray().front();
-        CHECK(isBassSwap(only(gene), "A", 1, 4) && gene["engine_swaps_total"].asInt() == 8);
+        CHECK(gene["engine_swaps"].size() == 1 && isBassSwap(&gene["engine_swaps"].asArray().front(), "A", 1, 4) && gene["engine_swap_count"].asInt() == 8);
     }
-    CHECK(many.structured["stored"].asArray().front()["engine_swaps"].size() == 8);  // a kept version has all of them
+    const Json& all = many.structured["stored"].asArray().front();
+    CHECK(all["engine_swaps"].size() == 8 && all["engine_swap_count"].asInt() == 8);  // a kept version has all of them
     return 0;
 }
 
@@ -415,6 +476,7 @@ int evolution() {
     CHECK(swap.value()["engine_swaps"].size() == 1 && swap.value()["engine_swaps"].asArray()[0]["asked"].asString() == "af_ground_bass");
     CHECK(!hasField(plain.value()));
     CHECK(first.value()["engine_swaps"].size() == 1);
+    for (const Json* record : {&swap.value(), &plain.value(), &first.value()}) CHECK(!hasField(*record, "engine_swap_count"));  // campaign records are pinned
     return 0;
 }
 
@@ -440,7 +502,7 @@ int benchmark() {
     report.cells.push_back(quiet);
     const Json written = bench::reportToJson(report);
     CHECK(written["cells"].asArray()[0].contains("engine_swaps") && written["cells"].asArray()[1].contains("engine_swaps"));
-    CHECK(!written["cells"].asArray()[2].contains("engine_swaps"));
+    CHECK(!written["cells"].asArray()[2].contains("engine_swaps") && !hasField(written, "engine_swap_count"));  // cells are pinned
     const auto again = bench::reportFromJson(written);  // a report read again keeps the list
     if (!again.ok()) std::fprintf(stderr, "%s\n", again.error().message.c_str());
     CHECK(again.ok() && again.value().cells[0].engineSwaps == report.cells[0].engineSwaps && again.value().cells[2].engineSwaps.empty());
@@ -459,13 +521,15 @@ int benchmark() {
         q.genreHint = "techno";
         const auto plain = labcmd::runArm(q);
         CHECK(plain.ok() && !hasField(plain.value().result));
+        // Registered experiments read this result: the list alone.
+        CHECK(!hasField(r.value().result, "engine_swap_count") && !hasField(plain.value().result, "engine_swap_count"));
     }
     return 0;
 }
 }  // namespace
 
 MG_TEST_MAIN_ARGS(engine_that_played_check, int argc, char** argv) {
-    const std::map<std::string, int (*)()> cases{{"list", list},           {"song_report", songReport},   {"tools_song", toolsSong},
+    const std::map<std::string, int (*)()> cases{{"list", list},           {"song_report", songReport},   {"one_section", oneSection}, {"tools_song", toolsSong},
                                                  {"tools_project", toolsProject}, {"tools_silent", toolsSilent}, {"tools_plain", toolsPlain},
                                                  {"search_tool", searchTool},     {"evolution", evolution},      {"benchmark", benchmark}};
     const auto it = cases.find(argc > 1 ? argv[1] : "");

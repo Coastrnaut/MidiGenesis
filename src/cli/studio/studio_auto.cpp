@@ -401,6 +401,7 @@ R cmdAutoRun(Invocation& inv) {
     o.stop = &rulePolicy;
     o.selector = &archive;
     std::vector<Json> candidates;  // best-of-n records
+    std::optional<std::uint64_t> bestSeed;  // best-of-n only: a version was made
     if (arm == "greedy") o.selector = &greedy;
     else if (arm == "resample") o.arm = orch::LoopArm::Resample;
     else if (arm == "single") o.stop = &single;
@@ -409,7 +410,6 @@ R cmdAutoRun(Invocation& inv) {
         // through a single-arm run at its seed.
         const std::string text = script ? planTextOfScript(*script) : planText;
         auto parsed = mgl::parseText(text);
-        std::optional<std::uint64_t> bestSeed;
         std::optional<orch::LoopEvaluation> bestEval;
         if (parsed.ok()) {
             analysis::AdherenceTargets targets;
@@ -454,6 +454,11 @@ R cmdAutoRun(Invocation& inv) {
 
     // ---- closing record: best-of-n candidates, then run_end ----
     const auto counts = runFaultCounts(lr);
+    // MG-4262: the swaps of the final song, in every arm. MG-4274 gives best-of-n their number too, also 0; the other arms keep their bytes without a swap.
+    const auto addSwaps = [&](Json& j) {
+        if (bestSeed) gen::addEngineSwaps(j, lr.engineSwaps);
+        else gen::addEngineSwapList(j, lr.engineSwaps);
+    };
     if (lr.logRun > 0) {
         int seq = static_cast<int>(lr.steps.size());
         for (const auto& c : candidates) {
@@ -479,7 +484,7 @@ R cmdAutoRun(Invocation& inv) {
         Json summary = runResult(n, arm, lr, outcome, branch);
         summary["faults"] = orch::faultCountsJson(counts);
         summary["curve"] = curveJson(lr);
-        gen::addEngineSwaps(summary, lr.engineSwaps);  // MG-4262: of the final song, in every arm
+        addSwaps(summary);
         end.evaluation = summary;
         if (auto a = S.log->append(session, lr.logRun, end, lr.providerLabel,
                                    Json(JsonObject{{"evaluations", Json(lr.evaluations)}, {"provider_requests", Json(lr.providerRequests)}, {"cost_micros", Json(0)}}));
@@ -512,7 +517,7 @@ R cmdAutoRun(Invocation& inv) {
         for (auto& c : candidates) cj.push(c);
         out["candidates"] = cj;
     }
-    gen::addEngineSwaps(out, lr.engineSwaps);
+    addSwaps(out);
     for (auto& w : lr.songWarnings()) inv.warnings.push_back(std::move(w));
     return out;
 }

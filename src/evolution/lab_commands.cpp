@@ -264,7 +264,7 @@ Result<ArmOutput> runArm(const ArmRequest& q) {
     j["bars"] = comp.value().totalBars();
     j["tracks"] = static_cast<std::uint64_t>(comp.value().tracks.size());
     j["notes"] = noteCount(comp.value());
-    gen::addEngineSwaps(j, cell.engineSwaps);  // MG-4274
+    gen::addEngineSwapList(j, cell.engineSwaps);  // MG-4274
     if (q.keyReport) j["key_report"] = keyReportJson(cs, comp.value());
     Json m = Json::object();
     m["arm"] = q.arm;

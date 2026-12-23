@@ -11,11 +11,25 @@ Read on main at 496b67fb6a. The places come from the research session's pages `e
 - **Alternatives considered**: reading the warning text (breaks with every change of words); passing on all warnings (an answer without a swap
   would change, and other warnings are not false success).
 
-## Decision 2: the field is absent without a swap
+## Decision 2: the list is absent without a swap, the number is always there
 
-- **Decision**: one writer adds `engine_swaps` only when the list is not empty.
-- **Rationale**: old answers and records stay byte for byte the same. The fields `heard` and `flags` do the same.
-- **Alternatives considered**: always an empty list (changes every answer and record).
+- **Decision**: the writer adds `engine_swap_count` always, and `engine_swaps` only when the list is not empty (ruling of the research session,
+  2026-12-23). A caller uses it only where it looked for swaps.
+- **Rationale**: with an absent list alone, "no swap" and "not reported" look the same. One small number costs less than an empty list.
+- **Alternatives considered**: no number (the earlier default, refused by the ruling); the separate total for a shortened list
+  (`engine_swaps_total`, dropped, because the number already says it).
+
+## Decision 2b: pinned results keep the list alone
+
+| Result | Why it does not get the number |
+| --- | --- |
+| cells of the offline benchmark (`mg-comparative-benchmark/1`) | the committed report is written again from itself and compared; frozen cells |
+| `jobs/<id>/result.json` of a campaign | campaign record |
+| `jobs/<id>/evolve.json` of a staged campaign | campaign record; a stage reads it again |
+| result of `studio lab arm` | read by the registered experiments E57 and E63 |
+
+- The run log of `studio auto` is not on this list: no test and no experiment pins a log of best of n (E29 uses single runs and says why).
+  The other kinds of autonomous runs get no number, because they do not look for swaps (MG-4262).
 
 ## Decision 3: an edit owns only the bars it wrote
 
@@ -34,8 +48,11 @@ Read on main at 496b67fb6a. The places come from the research session's pages `e
 ## Decision 5: what is saved in a song stays
 
 - **Decision**: the song's own text `engine.<track>` keeps the asked engine. The report's `engines` names the one that played.
-- **Rationale**: the text is part of the hash of a saved song. A change needs a ruling of the research session. The report is not saved.
-- **Alternatives considered**: changing the text, or adding a second one (both change the hash of new songs with a swap). Reported as open.
+- **Rationale**: the text is part of the hash of a saved song. The report is not saved. The research session confirmed this on 2026-12-23: the
+  text stays and means the asked engine.
+- **Alternatives considered**: changing the text, or adding a second one (both change the hash of new songs with a swap).
+- **Pinned**: two plans, one with a swap in section B only (`af_ground_bass`, two bars) and one without, were made with the program of 9ad061f557,
+  twice each with the same result. Their song hashes are in the tests.
 
 ## Decision 6: which places are real
 
