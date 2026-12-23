@@ -396,11 +396,7 @@ void TestMglEditor::regionLockStopsThePlan() {
         p.setPlanText(otherPad);
         QVERIFY2(p.previewPlan(), qPrintable(p.statusText()));
         QVERIFY(p.applyButton()->isEnabled());
-        if (doc == &folder) {  // the lock was set by hand, so a song folder asks for a second Apply (MG-464)
-            QVERIFY(!p.applyPlan());
-            QVERIFY2(p.statusText().contains("Press Apply again"), qPrintable(p.statusText()));
-            QCOMPARE(dump(doc->comp()), locked);
-        }
+        // One Apply in both: a song folder asks for a second one after notes were edited by hand (MG-464), and a lock edits none.
         QVERIFY2(p.applyPlan(), qPrintable(p.statusText()));
         QVERIFY(dump(doc->comp()) != locked);
         QVERIFY(lockedNotes(doc->comp()) == riff);
