@@ -200,7 +200,8 @@ struct Studio {
             if (t.name == "Guitar")
                 for (const auto& n : t.notes)
                     if (n.start >= 4 * kModeBar && n.start < 6 * kModeBar) notes.push_back(n.id);
-        if (!w->studioShell()->selection().setNotes(notes)) return QStringLiteral("nothing selected");
+        *created = false;
+        (void)w->studioShell()->selection().setNotes(notes);  // false when they are selected already
         ContextActionDialog* dlg = acts->openAction(w->studioShell()->layeredRoll(), kind, ContextTargetKind::Selection);
         if (!dlg) return QStringLiteral("no dialog");
         dlg->routeBox()->setCurrentIndex(1);

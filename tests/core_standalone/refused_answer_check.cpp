@@ -85,13 +85,14 @@ std::string kept() {
     // The largest answer: 512 changes. The notes are complete, the lines are shortened.
     World big;
     NotePatch many;
-    for (int i = 0; i < static_cast<int>(kMaxPatchOps); ++i) many.add.push_back(NoteAdd{"Guitar", 30, kFree + i, 10, 80});
+    for (int i = 0; i < static_cast<int>(kMaxPatchOps); ++i) many.add.push_back(NoteAdd{"Guitar", 10 + i % 25, kFree + i, 10, 80});
     int one1 = 0;
     auto b = big.act(big.request(ContextActionKind::Regenerate), scripted(one1, {answer(many)}));
     T_CHECK(b.ok() && b.value().refused == 1);
     auto large = refusedAnswers(big.store).take();
     T_CHECK(large.answers.size() == 1 && large.answers[0].notes && large.answers[0].notes->size() == kMaxPatchOps);
     T_CHECK(!large.answers[0].lines.empty() && large.answers[0].lines.size() <= kMaxRefusedNoteLines);
+    // A sentence is said once: 25 different ones, of which 20 are kept and three are shown.
     T_CHECK(large.answers[0].reasons.size() == kMaxRefusalReasons && has(refusalText(large.answers[0].reasons), "and 17 more"));
     return {};
 }
