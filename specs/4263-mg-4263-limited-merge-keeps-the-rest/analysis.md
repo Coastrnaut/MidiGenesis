@@ -53,6 +53,11 @@ Unmapped tasks: T001 (bind), T027 (generated references), T028 (build and run): 
 
 14 FR, 8 SC, 5 stories, 28 tasks. Coverage 13 of 14 FR (93%), 8 of 8 SC. Ambiguities 1, duplications 0, critical 0.
 
+## Folded (2026-12-23, after this pass)
+
+C1: task T029. C2: plan D2 takes `approval` (service.cpp:550-555 refuses `merge` without merge parents). U1: plan D4 checks
+every full-parent merge of a version of the draft, newest first.
+
 ## Next
 
 No critical findings. Before implement: settle C2 in plan D2, add C1's task, word U1 into D4. Then implement after

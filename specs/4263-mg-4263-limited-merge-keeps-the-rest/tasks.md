@@ -101,6 +101,8 @@ storage budget and selective acceptance checks named in T021 and T016.
   a partial merge that only decides; report the merge.numbers detach finding to the lead
 - [ ] T025 D6: merge.decided left out of exported project files; test an exported .mgproj; add merge.decided to MG-4159's
   non-settings list (src/workspace/selective_merge.cpp:860)
+- [ ] T029 FR-011: a case in tests/workspace/merge_rest_check.cpp that a new-style partial merge needs no new table or
+  schema version (one parent, plain metadata) and opens and merges with the store code of 2545c2dbc6 unchanged
 - [ ] T026 Locks: a rest item in a locked part is refused as in any merge (case in merge_rest_check.cpp)
 - [ ] T027 Regenerate command-catalog.md, cli-reference.md (tests/resources/generated/reference/cli/) and interface-index.json
   if help or reply fields change; one sentence in docs/cli/README.md

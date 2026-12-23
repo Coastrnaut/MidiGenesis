@@ -79,16 +79,17 @@ tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft wit
 
 - **D1 Rest test**: the same versions are staged once more without the scope; the limited merge is complete when every
   item that stage takes or asks is taken or asked by the limited one. Otherwise the items it misses are the rest.
-- **D2 Record**: a merge with a rest is committed by a new `DocumentBridge::partialMerge` (one parent, `ChangeKind::Merge`
-  is not used because it needs merge parents; the kind is `Approval` as in MG-508 or a manual-edit kind, chosen in
-  implement after reading `WorkspaceService::commit`'s rules), scope `partial-merge <draft version> <scope text>`. The draft
+- **D2 Record**: a merge with a rest is committed by a new `DocumentBridge::partialMerge` (one parent; kind `Approval` with
+  an Approve decision as in MG-508, because the service refuses `merge` without merge parents and other kinds with them,
+  src/workspace/service.cpp:550-555), scope `partial-merge <draft version> <scope text>`. The draft
   version gets an entry in merge.numbers (as `rememberCandidate` does, selective_acceptance.cpp:64-77) even when no number
   changed.
 - **D3 Decided**: `merge.decided` = `{"<draft version>": {"<item key>": "<sha256 of the item's stored form>"}}`. A later
   stage reads every entry of a version that is an ancestor of the incoming one: an item whose incoming value hash equals the
   recorded one keeps the target's value and is listed as `decided_earlier`; otherwise it is staged as usual.
-- **D4 Older workspaces**: when the common version N of target and draft is the merge parent of a merge M on the
-  target's line and M is not a `partial-merge`, the stage computes base0 = common version of M's first parent and N, and
+- **D4 Older workspaces**: each full-parent merge M on the target's line between the common version and the target head
+  whose merge parent is a version N of that draft is checked, newest first (a chain of older limited merges is covered);
+  for each such M that is not a `partial-merge`, the stage computes base0 = common version of M's first parent and N, and
   for each item: J changed (N≠base0), M kept its first parent's value (M=P1) and P1=base0 → rest, listed `earlier_partial`;
   N≠base0, P1≠base0, P1≠N, M=P1 → decided; M equal to neither P1 nor N, or a version unreadable → `unclear`, asked. If any
   rest or unclear exists, the stage uses base0 as base and these classes. Nothing is written by the check.
