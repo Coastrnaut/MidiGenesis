@@ -146,6 +146,12 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     check(one.code == 4 && (one.out.contains("factory.usage_stale") || one.out.contains("factory.usage_unsettled")),
           "one typed-in reading, one send; the parallel start is refused stale (MG-3675: by send count)");
     check(!r1.value("budget").toObject().value("settled").toBool(true), "the receipt records settled false");
+    {  // a normal record has no empty keys for a limit, an error or a safety stop that never came
+        const QJsonObject cell = r1.value("send_identity").toObject().value("cell").toObject(), stream = cell.value("stream").toObject();
+        check(!stream.isEmpty() && stream.contains("cost_estimate_usd") && !cell.contains("cost_estimate_usd") && !stream.contains("limit") && !stream.contains("error_key") &&
+                  !r1.contains("limit_text") && !r1.contains("safety_stop") && !r1.contains("limit"),
+              "the record of a normal song names no limit, no error and no safety stop: " + QJsonDocument(r1).toJson(QJsonDocument::Compact).toStdString());
+    }
     check(r1.value("state").toString() == "replied" && r1.value("mock").toBool() && r1.value("route_actual").toString() == "cli",
           "cell 1 replied through the cli route, recorded as a mock");
     check(!QDir(run1 + "/cells/002/attempt-1").exists(), "cell 2 not started on the stale reading");
