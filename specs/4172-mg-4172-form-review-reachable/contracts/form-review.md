@@ -7,7 +7,8 @@
   - one line per section: `<label>  bar <bar>, <bars> bars: <role>` plus ` of <reference>` for return and development;
   - `scheme: <scheme>`; `climax: <section>` or `climax: none`;
   - one line per finding: `<severity> <code> bar <bar> <section>: <explanation>`.
-- Failures: `orch.form.no_sections` (exit 5); the studio family's usual song and branch errors.
+- Failures: `orch.form.no_sections` (exit 5); an unknown branch `ws.service.branch` (exit 2); a missing folder,
+  or a path that is a file, `ws.cli.not_found`, and a folder without a song workspace `ws.cli.not_workspace` (both exit 3).
 
 ## MCP `score.form` (read only)
 - Arguments: `session_id`, `project_id`, optional `candidate_id` (as `score.sections`).

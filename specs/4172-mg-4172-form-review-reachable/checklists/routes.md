@@ -32,13 +32,13 @@ Boxes are left open for a reader (lead ruling).
 
 ## Failure codes
 
-- [ ] CHK012 - Is a stable code given for every failure each route can report (no sections, unknown song, project, candidate, unopened project)? [Completeness, Spec §FR-007] (wrong in rechecks/round3-boxes-l.md: "the studio family's usual codes"; the text is corrected 2026-12-23 from the code, a real run is to confirm the codes, then a reader judges it again)
+- [x] CHK012 - Is a stable code given for every failure each route can report (no sections, unknown song, project, candidate, unopened project)? [Completeness, Spec §FR-007] (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: by reading only, at acc3e44409 studio_host.cpp:74 `ws.cli.not_found` and :76 `ws.cli.not_workspace`, exit 3; service.cpp:56 `ws.service.branch`, exit 2; no run has confirmed the three codes yet; first reading wrong: "the studio family's usual codes")
 - [x] CHK013 - Is it stated that no partial review is returned with any failure? [Clarity, Spec §FR-007] (right, rechecks/round3-boxes-l.md: last sentence of FR-007)
 - [x] CHK014 - Is the command's exit code class for a song with no sections specified? [Gap, Spec §FR-007] (right, rechecks/round3-boxes-l.md: FR-007 "exit code 5")
 
 ## Output shape and catalogue
 
-- [ ] CHK015 - Are both result envelopes specified member by member? [Completeness, Spec §FR-001, §FR-002] (wrong in rechecks/round3-boxes-l.md: the fifth member `text` was missing; the text is corrected 2026-12-23, a reader judges it again)
+- [x] CHK015 - Are both result envelopes specified member by member? [Completeness, Spec §FR-001, §FR-002] (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: five members in FR-001 and Clarifications 1, as the command writes them; three in FR-002, as in inspection_tools.cpp:561; first reading wrong: the fifth member `text` was missing)
 - [x] CHK016 - Is the command's text form specified line by line, and is it marked a reading aid rather than the record? [Clarity, Spec §Clarifications] (right, rechecks/round3-boxes-l.md: Clarifications 2, "a reading aid only")
 - [x] CHK017 - Is each section's first bar stated as 1-based in both routes? [Clarity, Spec §FR-004] (right, rechecks/round3-boxes-l.md: FR-004, which covers both routes)
 - [x] CHK018 - Do the requirements say where the command and the tool are listed, with input and output descriptions? [Completeness, Spec §FR-009] (right, rechecks/round3-boxes-l.md: FR-009)

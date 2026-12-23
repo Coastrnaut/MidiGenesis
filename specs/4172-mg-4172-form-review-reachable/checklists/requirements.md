@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-l.md: no marker)
-- [ ] Requirements are testable and unambiguous (wrong in rechecks/round3-boxes-l.md: four members or five in FR-001, "usual codes" in FR-007; the text is corrected 2026-12-23, a reader judges it again)
+- [x] Requirements are testable and unambiguous (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: FR-001 and FR-007, both repaired; first reading wrong: four members or five in FR-001, "usual codes" in FR-007)
 - [x] Success criteria are measurable (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
 - [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
 - [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-l.md: US1 3, US2 3 scenarios)
