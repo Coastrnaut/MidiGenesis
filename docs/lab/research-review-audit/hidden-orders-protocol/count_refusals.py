@@ -12,7 +12,7 @@ from pathlib import Path
 root = Path(sys.argv[1])
 closed = re.compile("holdout|steer|codex|wire|prompt|reply|transcript", re.I)
 names = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, check=True).stdout.splitlines()
-files = [n for n in names if n.endswith("/result.json") and not closed.search(n) and not n.startswith("rc1/offline/")]
+files = [n for n in names if n.endswith("/result.json") and not closed.search(n)]
 
 calls, with_list, mocks, doubles = {}, 0, 0, 0
 for name in files:
