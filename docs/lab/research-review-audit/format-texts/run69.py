@@ -198,6 +198,17 @@ item("E5b", "PART: kit= is read for drums only, open= for a guitar or without pr
      "ctl": chart("PAT k mine\nkick X...\n" + sec(1, "1 k\n"), extra="PART mine drums kit=16\n")},
      lambda r: r["kit"].rc == r["open"].rc == 0 and all(r[k].rc and r[k].says("cannot read this line") for k in ("pan", "openonly", "drums", "guitar")),
      lambda r: bool(r["kit"].rc and r["open"].rc), lambda r: r["ctl"].rc == 0)
+# fourth set
+chug = lambda g, m: "".join(f"PAT {l}g {l}\nG {g} : C2{m[0]} C2{m[1]} C2{m[2]} C2{m[3]}\n" for l in ("GTR", "GTW", "GTS")) + sec(1, "1 GTRg, GTWg, GTSg\n")
+item("D2b", "the same on GTR, GTW and GTS, with x", {"x": chart(chug("x... x... x... x...", "'/\\~")), "plain": chart(chug("x... x... x... x...", [""] * 4)), "O": chart(chug("O--- O--- O--- O---", "'/\\~"))},
+     lambda r: r["x"].m.sha == r["plain"].m.sha, lambda r: all(r["x"].b(t) for t in (13, 14, 15)), lambda r: all(r["O"].b(t) and r["O"].c(t, 1) for t in (13, 14, 15)))
+item("D5c", "PUMP written under the notes holds after CLEAR of its bar", {"a": chart("PAT a SEQ\nM C2 16\nPUMP 50\nM D2 16\nCLEAR 2\nBAR 2\nM G2 16\n" + sec(2, "1-2 a\n")), "ctl": chart("PAT a SEQ\nM C2 16\nM G2 16\n" + sec(2, "1-2 a\n"))},
+     lambda r: r["a"].p(SEQ) == [36, 43] and len([x for x, y in r["a"].c(SEQ) if x >= 17]) == 16, lambda r: not [x for x, y in r["a"].c(SEQ) if x >= 17], lambda r: r["ctl"].p(SEQ) == [36, 43] and not r["ctl"].c(SEQ))
+LY = lambda layer, notes, bars=1: chart(f"{layer}\nPAT a {layer.split()[3]}\n{notes}\n" + sec(bars, f"1-{bars} a\n"))
+item("D13b", "D13, D14 and D15 with LAYER lines, and the edge of min=3 at 2.6 steps", {
+     "min": LY("LAYER ARP from LEAD min=3", "M C4' 3 D4 3 E4 10"), "later": LY("LAYER ARP from SEQ later=3", "M r 14 C4 2", 2), "sub": LY("LAYER SUB from BASS up=-12", "M E1 16"),
+     "edge": LY("LAYER ARP from LEAD min=3", "N 1:2.6:C4:100 9:2.59:D4:100"), "ctl": LY("LAYER ARP from LEAD", "M C4' 3 D4 3 E4 10")},
+     lambda r: r["min"].p(ARP) == [62, 64] and r["later"].at(ARP) == [18] and r["sub"].p(SUB) == [28] and r["edge"].p(ARP) == [60], lambda r: r["min"].p(ARP) == [60, 62, 64], lambda r: r["ctl"].p(ARP) == [60, 62, 64])
 # the same charts as funk, without a CHART line, as the funk sheet sends them: SEQ -> SYNB, ARP -> FX, LEAD stays, BASS stays
 FUNK_TRACK = {SEQ: 9, ARP: 27, LEAD: 22, BASS: 8, KICK: 1, SNARE: 2}
 for no, what, ch, *tests in list(ITEMS):
