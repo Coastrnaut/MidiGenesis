@@ -55,6 +55,10 @@ Unattended run: each question was answered with the careful default (lead's stan
 - Q: Does Approve change? → A: No. Approving is the person's acceptance that the rule asks for, and it works today.
 - Q: Which answers does the store still refuse? → A: All that it refuses for another reason (locks, a song open read-only, a full disk). The answer is then
   kept as the other refused answers are (MG-4131), and it is said in words.
+- Q: Does a dry run of `song create` say it too? → A: Yes. A dry run answers whether the call would work, so it ends with the same refusal.
+- Q: What does `song create` do in such a song when it asks no provider and stops before generate? → A: It works as today: it is free and shows a plan.
+- Q: What happens to an alternative of Vary that was left "interrupted" by this fault before the repair? → A: It stays as it is. Continue asks the person first that
+  it may have been charged, as today; nothing is asked by itself.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -140,6 +144,8 @@ version, through the MCP server, and as a command.
 - A role only adds a track and leaves the AI notes as they are: it was never refused, and nothing changes.
 - The song changes while an AI step runs: the proposal is stored for the version it was made for, and Approve treats it as outdated, as today.
 - An empty draft line that an older program left behind has the name of the new proposal: it has no mark, so a new line is made and the old one stays.
+- A dry run of song create in a song that holds AI notes: the same refusal; nothing is asked or booked anyway.
+- song create with `--until plan` and no provider: works as today and changes no note.
 - The song is open read-only: as today, nothing is asked where the step has to be recorded first.
 - The song is not in a folder: the rule applies to song folders only; the answers stay in the window as today (MG-4399).
 - Two proposals of one step: each has its own line, so the second never writes over the first.
@@ -162,7 +168,7 @@ version, through the MCP server, and as a command.
 - **FR-006**: An answer that the store refuses all the same MUST be kept as a refused answer is kept today (MG-4131), with the reason in words, MUST count as answered and
   as paid, and MUST NOT leave a state in which it is asked for again by itself or offered as "interrupted".
 - **FR-007**: `studio song create` MUST check, before it asks, books or saves anything, whether the line it starts from holds AI notes. If it does, a call
-  that would ask a provider or would reach generate MUST end with exit code 7 and `ws.service.ai_notes_protected`, with 0 requests, 0 booked attempts and no new branch.
+  that would ask a provider (a dry run included) or would reach generate MUST end with exit code 7 and `ws.service.ai_notes_protected`, with 0 requests, 0 booked attempts and no new branch.
 - **FR-008**: The message of FR-007 MUST say in plain words that the song holds notes an AI wrote, that nothing was sent or booked, and the ways on: a new
   song folder, `--branch` with a line without AI notes, or the studio's AI song flow, where each change waits for approval. When the flow already holds a plan by a
   model, it MUST also say that the plan is kept and how to write it to a file.
