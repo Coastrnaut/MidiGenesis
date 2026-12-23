@@ -8,7 +8,7 @@
 
 **Input**: Ledger MG-4251 (predecessor MG-4199). Research cut songs that had joined correctly. With one line lost, 25 of 40 were accepted with a wrong
 MIDI file; with one line repeated, none. In 158 real joined songs no such loss was found. Five checks, written as a script, caught 56% of the
-wrong songs (55% on songs that were not used to choose them), for one needless hold in 158 real songs.
+wrong songs (55% on songs that were not used to choose them), for one needless hold in 158 real songs. The set was adjusted after the first results and then tested on fresh songs.
 Source: docs/lab/research-review-audit/seam-damage-test.md on the branch research/paper.
 
 ## Clarifications
