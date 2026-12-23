@@ -291,15 +291,20 @@ Join joinTurns(const std::vector<std::string>& all) {
 }
 
 namespace {
-// Does the text begin with the song header? Blank lines, "#" lines and a CHART line may stand before SONG.
+// MG-4221: exactly the header line `HITS louder`. Any other HITS line is no line of a chart.
+bool hitsLine(std::string_view line) {
+    constexpr std::string_view kLine = "HITS louder";
+    return line.substr(0, kLine.size()) == kLine && line.find_first_not_of(" \t\r", kLine.size()) == std::string_view::npos;
+}
+// Does the text begin with the song header? Blank lines, "#" lines, a CHART line and a HITS louder line may stand before SONG.
 bool startsSong(const std::string& text) {
     for (const auto& line : splitLines(text))
-        if (!blank(line) && line[0] != '#' && line.rfind("CHART ", 0) != 0) return line.rfind("SONG ", 0) == 0;
+        if (!blank(line) && line[0] != '#' && line.rfind("CHART ", 0) != 0 && !hitsLine(line)) return line.rfind("SONG ", 0) == 0;
     return false;
 }
 // Does the line begin like a line of a chart?
 bool startsChartLine(const std::string& text) {
-    if (startsStatement(text) || startsBars(text)) return true;
+    if (startsStatement(text) || startsBars(text) || hitsLine(splitLines(text).front())) return true;
     static const std::set<std::string> words{"BAR", "BARS", "CLEAR", "DROP", "BEND", "DIP", "SWELL", "CC", "PROGRAM", "PUMP",
                                              "SEED", "SWING", "CHORDS"};
     const std::string word = text.substr(0, text.find_first_of(" \t\r\n"));
@@ -314,17 +319,22 @@ std::string seamShown(const std::string& before, const std::string& after) {
     return (left.size() > 200 ? left.substr(left.size() - 200) : left) + " <<SEAM>> " + right.substr(0, 200);
 }
 
-// Where the chart of a reply begins: at the SONG line, or at a CHART line above it with only blank and comment lines
-// between them, as midi-export reads the file.
+// Where the chart of a reply begins: at the SONG line, or at a CHART or HITS louder line above it with only blank and comment
+// lines (and the other of the two) between them, as midi-export reads the file.
 std::optional<std::size_t> chartStart(std::string_view text) {
     std::size_t at = text.rfind("SONG ", 0) == 0 ? 0 : text.find("\nSONG ");
     if (at == std::string_view::npos) return std::nullopt;
     if (text[at] == '\n') ++at;
+    bool chartLine = false;
     for (std::size_t lineStart = at; lineStart > 0;) {  // lineStart - 1 is the line break that ends the line above
         const std::size_t breakBefore = lineStart >= 2 ? text.rfind('\n', lineStart - 2) : std::string_view::npos;
         const std::size_t from = breakBefore == std::string_view::npos ? 0 : breakBefore + 1;
         const std::string_view above = text.substr(from, lineStart - 1 - from);
-        if (above.rfind("CHART ", 0) == 0) return from;
+        if ((!chartLine && above.rfind("CHART ", 0) == 0) || hitsLine(above)) {
+            chartLine = chartLine || above.front() == 'C';
+            at = lineStart = from;
+            continue;
+        }
         const bool blankOrComment = above.find_first_not_of(" \t\r") == std::string_view::npos || above.front() == '#';
         if (!blankOrComment) break;
         lineStart = from;

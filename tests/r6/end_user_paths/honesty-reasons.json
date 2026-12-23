@@ -73,6 +73,34 @@
       "reason": "MG-4136 cli.plan_length and cli.plan_length_planted: midigenesis_ws studio song create --brief --until plan --json on made-up briefs naming 90 seconds, 3 minutes or 32 bars, a brief without a length, bar counts that are no length and the stored fixture main-08; PLANT=ON checks the output against the fixed 20 bars and the missing word about the default length. The script exits 0 whatever it finds (only a missing argument, a failed setup command or an unknown case end it with message(FATAL_ERROR)); each expectation that misses prints a FAIL line and is counted, and the last line is 'plan_length: OK' only when none missed, otherwise 'plan_length: N failures'. So the pattern is the verdict: the normal test needs the OK line, and the planted test needs the failure count, so a planted run that misses no expectation prints OK and fails."
     },
     {
+      "id": "chart-check-corpus-rules-mg4187",
+      "programs": [
+        "chart_check_corpus_rules.cmake"
+      ],
+      "reason": "MG-4187 FR-014 cli.chart_check_corpus_rules and cli.chart_check_corpus_rules_planted through midigenesis_ws studio chart check-corpus. A non-zero exit of the command, a version-1 table or JSON answer that differs from the goldens, a mixed-corpus row that names other rules, a rules value other than mixed or a rules_used list other than the two ids end the script with message(FATAL_ERROR) (non-zero exit, no OK line); a version-1 corpus with one note of MG-4187 or MG-4221 whose table differs from the golden or whose marks_notes is not raw 1, source 1, and in the planted run fewer than 6 caught faults fail it the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "chart-louder-hit-mg4221",
+      "programs": [
+        "chart_louder_hit.cmake"
+      ],
+      "reason": "MG-4221 cli.chart_louder_hit through midigenesis midi-export and midigenesis_ws studio chart check. An export whose exit code, MIDI SHA-256, standard output or standard error differs from the program before MG-4221, a HITS louder line that changes no byte, a wrong word that is not refused with exit 4, a chart not accepted, or a missing or extra note ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "chart-marks-mg4187",
+      "programs": [
+        "chart_marks.cmake"
+      ],
+      "reason": "MG-4187 cli.chart_marks and cli.chart_marks_planted through midigenesis midi-export, chart lint and midigenesis_ws studio chart check. A failed export, a MIDI SHA-256 that differs from the base table, a missing note line, a warning count or --strict-warnings exit code that differs between a fire chart and its twin without the mark, a wrong unplayed-control count, a chart not accepted, or findings that differ from expected.tsv end the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every twin without its mark must miss its expectations or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
+      "id": "factory-marks-mg4188",
+      "programs": [
+        "factory_marks.cmake"
+      ],
+      "reason": "MG-4188 cli.factory_marks and cli.factory_marks_planted through midigenesis factory record init, post, rebuild and status on mock song folders. A failed command, a missing remark or warning line, a wrong post.json entry, a rebuild event without the entry, a status without the song lines or the run total, a remark that changes the exit code or state, or a remarks list for a song without remarks ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss on the twins without the marks or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"

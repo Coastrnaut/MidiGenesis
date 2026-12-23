@@ -293,6 +293,11 @@ earlier section (`notes_cross_section`), and markers on one bar line merge into 
 `midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
 output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
 `chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
+The notes of MG-4187 (`chart.note.over_kit`, `chart.note.layer_skipped`, `chart.mark.exact_ignored`,
+`chart.option.len_unused`, `chart.option.copy_unused`, `chart.swing.compound_metre`, `chart.velocity.late_at`) are printed
+but never counted, so no exit code changes.
+The chart check's note `chart.note.louder_hit_lost` (MG-4221: a softer drum hit replaces a louder one at the same place) is
+listed by `studio chart check` and not printed here.
 `--strict-warnings` makes any warning exit 5 before a file is written. A drum row longer than one bar that stops inside a
 bar is filled with rests and named on standard error with its line, its steps and the steps of a bar
 (`warning chart.count.bar_steps: line 10: ...`, MG-4253). `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`,
@@ -4072,6 +4077,15 @@ midigenesis factory takes DIR [--json]
   `factory notes` and the studio's song list show it. reply.txt keeps the row as it came. A reply joined from several parts is
   held for such a row (`factory.check.error`), because text may be lost at the join. `factory reprove` reads an older record
   by the rule it was made with.
+- Marks and options that have no effect (the unplayed-control warnings of `chart lint`, MG-4188) never hold the song and
+  add no reason; they are notes, never warnings. `post` prints `note <code>: <count> notes|controls on line(s) L, ...`,
+  one line per code; `post.json` lists them under `remarks` {code, lines, count, unit, message} after the drum-row
+  remarks, the `scores` step event and a `rebuild` event carry `<code>: <message>`, `rebuild` prints them as `note`
+  lines, the delivery index note adds
+  "marks with no effect: ...", and `factory status --run` prints `marks with no effect: <song>  <title>  <code>: ...` per
+  song and `marks with no effect in this run: <code>: <count> <unit> in <n> song(s)` per code (`--json`:
+  `ignored_marks` {songs, totals}). A song without such a remark gets no `remarks` list, and a run without one prints
+  no such line.
 - `--keymap KIT.json` (the render setup's `mg.kit.keymap/1`, MG-3678) checks each note's own key state, as
   `studio sound check` does without a parent: `post.json` and the `scores` step event carry `sound` {status
   pass|fail|pending, keymap_sha256, silent, unknown, lanes}. A note the kit does not sound holds the song

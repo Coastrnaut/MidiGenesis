@@ -580,7 +580,22 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
             for (const auto& m : post["remarks"].asArray())
                 if (m["code"].asString() == "factory.tempo.felt")
                     o.asked = mg::factory::AskedTempo{static_cast<int>(m["felt"].asInt()), m["metre"].asString(), m["request_sha256"].asString()};
-        o.wholeDrumRows = !chart::rulesFillDrumRows(post["check"]["rules"].asString());  // MG-4253: the reading of the archive
+        // MG-4253, MG-4187 and MG-4221: the reading and the check of the archive, by its own rules; an id this build does not
+        // know is refused by name, never read as the newest
+        if (post["check"].isObject() && post["check"].contains("rules")) {
+            const std::string rulesId = post["check"]["rules"].asString();
+            const chart::CheckRulesVersion* v = chart::findCheckRules(rulesId);
+            if (!v) {
+                addCode(r, "reprove.input_mismatch", "post.json names the check rules '" + rulesId + "', which this build does not know");
+                results.push(r);
+                continue;
+            }
+            o.wholeDrumRows = !v->fillsDrumRows;
+            o.checkMarks = v->marks;
+            o.checkHits = v->hits;
+        } else {
+            o.wholeDrumRows = true;  // no check ran (no chart in the reply): read as before MG-4253
+        }
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;

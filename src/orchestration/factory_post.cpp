@@ -423,6 +423,35 @@ Json filledRowRemarks(const chart::ChartCheck& check) {
     return remarks;
 }
 
+// MG-4188: one remark for each unplayed-control code of the chart check (marks and options with no effect), with its
+// lines, count and unit; never a reason, so it never holds a song. Empty when there is none.
+Json unplayedRemarks(const chart::ChartCheck& check) {
+    Json remarks = Json::array();
+    for (const auto& u : check.unplayed) {
+        Json r = Json::object();
+        r["code"] = u.code;
+        Json lines = Json::array();
+        for (const int l : u.lines) lines.push(Json(l));
+        r["lines"] = lines;
+        r["count"] = u.count;
+        r["unit"] = u.unit;
+        r["message"] = u.message();
+        remarks.push(r);
+    }
+    return remarks;
+}
+
+// MG-4188: the index note of a delivered song with such remarks, "" without any.
+std::string unplayedNote(const Json& record) {
+    std::string parts;
+    if (record["remarks"].isArray())
+        for (const auto& m : record["remarks"].asArray()) {
+            if (!chart::isUnplayedControlCode(m["code"].asString())) continue;
+            parts += (parts.empty() ? "" : ", ") + m["code"].asString() + " " + std::to_string(m["count"].asInt()) + " " + m["unit"].asString();
+        }
+    return parts.empty() ? std::string() : "; marks with no effect: " + parts;
+}
+
 // MG-4253: the index note of a delivered song with filled drum rows, "" without any.
 std::string filledRowNote(const Json& record) {
     int rows = 0;
@@ -556,6 +585,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
 
     std::string midiSha;
     Json filledRows = Json::array();  // MG-4253: remarks
+    Json unplayed = Json::array();    // MG-4188: remarks after those
     Json soundAbs;  // MG-3678: the absolute sound check of the built MIDI (null when not built or no key map)
     if (!hasChartStatement(chartText)) {
         reasons.push(reason("factory.reply.no_chart", "the reply holds no chart (no SONG or PAT line)"));
@@ -564,8 +594,13 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         const bool wholeDrumRows = o.wholeDrumRows || joinedReply;
         chart::CheckOptions checkOptions;
         checkOptions.wholeDrumRows = wholeDrumRows;
+        checkOptions.marks = o.checkMarks;  // MG-4187
+        checkOptions.hits = o.checkHits;    // MG-4221
         const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
         filledRows = filledRowRemarks(check);
+        // a refused chart gets no entries (reader V 4188-7), nor a check that reads no marks: a song filed under /3 to /9 is
+        // re-proved by its own rules as it was filed (reader V 4188-3)
+        if (o.checkMarks && check.accepted) unplayed = unplayedRemarks(check);
         Json c = Json::object();
         c["accepted"] = check.accepted;
         c["errors"] = check.errors;
@@ -592,6 +627,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
             chart::ExpandOptions eo;
             eo.credit = o.credit.empty() ? "MG Chart" : o.credit;
             eo.wholeDrumRows = wholeDrumRows;
+            eo.hitsLine = check.hits;
             auto built = chart::compileChart(chartText, o.dialect, eo);
             if (!built.ok()) {
                 reasons.push(reason("factory.build.failed", built.error().code + ": " + built.error().message));
@@ -756,6 +792,11 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         for (const auto& m : filledRows.asArray()) remarks.push(m);
         record["remarks"] = remarks;
     }
+    if (unplayed.size() > 0) {  // MG-4188: after MG-4253's; adds no reason
+        Json remarks = record.contains("remarks") ? record["remarks"] : Json::array();
+        for (const auto& m : unplayed.asArray()) remarks.push(m);
+        record["remarks"] = remarks;
+    }
     record["inputs"] = inputs;
     record["outputs"] = outputs;
     record["files"] = files;
@@ -887,6 +928,8 @@ Result<PostResult> postReply(const PostOptions& o) {
             Json texts = Json::array();
             for (const auto& m : record["remarks"].asArray())
                 if (m["code"].asString() == kFilledRowCode) texts.push(m["code"].asString() + ": " + m["message"].asString());
+                else if (chart::isUnplayedControlCode(m["code"].asString()))  // MG-4188
+                    texts.push(m["code"].asString() + ": " + m["message"].asString());
             if (texts.size() > 0) d["remarks"] = texts;
         }
         if (!step.empty()) {
@@ -1227,6 +1270,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                     note += "; likeness exemption: " + e["reason"].asString();
             if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
             note += filledRowNote(rec);  // MG-4253
+            note += unplayedNote(rec);   // MG-4188
             const Json& facts = rec["judge"]["facts"];
             std::map<std::string, std::string> cells = {
                 {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},

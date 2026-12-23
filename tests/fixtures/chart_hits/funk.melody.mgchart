@@ -1,0 +1,14 @@
+SONG "Meeting Hits"
+TEMPO 100
+METRE 4/4
+SEED 1
+# made up for MG-4221: a melody lane and a drum lane; two bass notes of one pitch meet, the drums do not
+PAT low BASS
+N 1:4:E1:110 9:4:E1:110
+PAT low2 BASS
+N 1:4:E1:60 9:4:E1:60
+PAT foot KICK
+kick X... .... X... ....
+SECTION "Verse" bars=2
+1-2 low, low2, foot
+END OF SONG

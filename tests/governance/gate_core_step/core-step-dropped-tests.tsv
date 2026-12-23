@@ -944,6 +944,8 @@ cli.catalog_seed_sensitive	same test, same sources, runs in test-release	yes
 cli.chart_accept	same test, same sources, runs in test-release	yes
 cli.chart_bytes_mg3527	same test, same sources, runs in test-release	yes
 cli.chart_calibrate	same test, same sources, runs in test-release	yes
+cli.chart_check_corpus_rules	same test, same sources, runs in test-release	yes
+cli.chart_check_corpus_rules_planted	same test, same sources, runs in test-release	yes
 cli.chart_control_warnings	same test, same sources, runs in test-release	yes
 cli.chart_diagnostics	same test, same sources, runs in test-release	yes
 cli.chart_edit_trace	same test, same sources, runs in test-release	yes
@@ -953,6 +955,9 @@ cli.chart_identity	same test, same sources, runs in test-release	yes
 cli.chart_import	same test, same sources, runs in test-release	yes
 cli.chart_lead_title	same test, same sources, runs in test-release	yes
 cli.chart_legacy_reader	same test, same sources, runs in test-release	yes
+cli.chart_louder_hit	same test, same sources, runs in test-release	yes
+cli.chart_marks	same test, same sources, runs in test-release	yes
+cli.chart_marks_planted	same test, same sources, runs in test-release	yes
 cli.chart_midi_analysis	same test, same sources, runs in test-release	yes
 cli.chart_noop_receipt	same test, same sources, runs in test-release	yes
 cli.chart_patch_profile	same test, same sources, runs in test-release	yes
@@ -985,6 +990,8 @@ cli.factory_cells	same test, same sources, runs in test-release	yes
 cli.factory_compound_tempo	same test, same sources, runs in test-release	yes
 cli.factory_deliver	same test, same sources, runs in test-release	yes
 cli.factory_from_cell	same test, same sources, runs in test-release	yes
+cli.factory_marks	same test, same sources, runs in test-release	yes
+cli.factory_marks_planted	same test, same sources, runs in test-release	yes
 cli.factory_notes	same test, same sources, runs in test-release	yes
 cli.factory_parity	same test, same sources, runs in test-release	yes
 cli.factory_pick	same test, same sources, runs in test-release	yes

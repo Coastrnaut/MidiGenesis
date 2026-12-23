@@ -450,6 +450,48 @@ add_test(NAME cli.chart_control_warnings
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_control_warnings"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_control_warnings.cmake")
 set_tests_properties(cli.chart_control_warnings PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_control_warnings: OK" TIMEOUT 300)
+# MG-4187: the remarks on the user's way (midi-export bytes and lines, chart lint, studio chart check) and the planted twins.
+set(_mg4187_ws "")
+if(TARGET midigenesis_ws)
+    set(_mg4187_ws "-DWS=$<TARGET_FILE:midigenesis_ws>")
+endif()
+foreach(_mg4187 0 1)
+    set(_mg4187_name cli.chart_marks)
+    set(_mg4187_pass "cli\\.chart_marks: .*OK")
+    if(_mg4187)
+        set(_mg4187_name cli.chart_marks_planted)
+        set(_mg4187_pass "cli\\.chart_marks planted: .*OK")
+    endif()
+    add_test(NAME ${_mg4187_name}
+        COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" ${_mg4187_ws} "-DPLANT=${_mg4187}"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/${_mg4187_name}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_marks.cmake")
+    set_tests_properties(${_mg4187_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4187_pass}"
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
+endforeach()
+# MG-4187 FR-014: studio chart check-corpus names the rules each row used; a version-1 corpus answers byte for byte as before.
+if(TARGET midigenesis_ws)
+    foreach(_mg4187 0 1)
+        set(_mg4187_name cli.chart_check_corpus_rules)
+        set(_mg4187_pass "cli[.]chart_check_corpus_rules: .*OK")
+        if(_mg4187)
+            set(_mg4187_name cli.chart_check_corpus_rules_planted)
+            set(_mg4187_pass "cli[.]chart_check_corpus_rules planted: .*OK")
+        endif()
+        add_test(NAME ${_mg4187_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DPLANT=${_mg4187}" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/${_mg4187_name}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_check_corpus_rules.cmake")
+        set_tests_properties(${_mg4187_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4187_pass}"
+                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
+    endforeach()
+endif()
+# MG-4221: a softer hit that replaces a louder one: export bytes and exit codes as before, the check's note, and HITS louder.
+add_test(NAME cli.chart_louder_hit
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" ${_mg4187_ws}
+            "-DFIXTURES=${MG_FIXTURE_DIR}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_louder_hit"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_louder_hit.cmake")
+set_tests_properties(cli.chart_louder_hit PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_louder_hit: OK"
+                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
 add_test(NAME cli.chart_filled_row
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
@@ -523,6 +565,19 @@ add_test(NAME cli.factory_status_live
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/factory_status_live"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_status_live.cmake")
 set_tests_properties(cli.factory_status_live PROPERTIES PASS_REGULAR_EXPRESSION "cli.factory_status_live: OK" TIMEOUT 300)
+# MG-4188: factory post, rebuild and status name the marks that had no effect (specs/4188-*); the planted run uses the twins.
+foreach(_mg4188 0 1)
+    set(_mg4188_name cli.factory_marks)
+    set(_mg4188_pass "cli\\.factory_marks: .*OK")
+    if(_mg4188)
+        set(_mg4188_name cli.factory_marks_planted)
+        set(_mg4188_pass "cli\\.factory_marks planted: .*OK")
+    endif()
+    add_test(NAME ${_mg4188_name}
+             COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>" "-DPLANT=${_mg4188}" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                     "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/${_mg4188_name}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/factory_marks.cmake")
+    set_tests_properties(${_mg4188_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4188_pass}" TIMEOUT 300)
+endforeach()
 # MG-3663: per-song listening notes (specs/3663-*).
 add_test(NAME cli.factory_notes
          COMMAND "${CMAKE_COMMAND}" "-DEXE=$<TARGET_FILE:midigenesis>"

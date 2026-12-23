@@ -1652,6 +1652,25 @@ END OF SONG
                       !chartMidi("CHART 2\nTEMPO 90\n" + chords, "funk"),
                   "chartMidi starts at a CHART line above SONG, with only blank and comment lines between them");
         }
+        {  // MG-4221: so is a HITS louder line there: a joined song that lost it would play the softer hits again
+            const std::string meet = "SONG \"Meet\"\nTEMPO 100\nMETRE 4/4\nSEED 1\nPAT hard SNARE\nsnare ....X... ....X...\nPAT ghost SNARE\n"
+                                     "snare ....g... ....g...\nSECTION \"A\" bars=2\n1-2 hard, ghost\nEND OF SONG\n";
+            const auto plain = chartMidi(meet, "funk"), louder = chartMidi("HITS louder\n" + meet, "funk");
+            check(plain && louder && *plain != *louder && chartMidi("Here it is:\nHITS louder\n\n# the accents\n" + meet, "funk") == louder,
+                  "chartMidi keeps a HITS louder line above SONG");
+            const auto declared = chartMidi("CHART 2\n" + meet, "funk"), both = chartMidi("Here:\nCHART 2\nHITS louder\n" + meet, "funk");
+            check(declared && both && *both != *declared && chartMidi("Here:\nHITS louder\nCHART 2\n" + meet, "funk") == both,
+                  "and a CHART line beside it");
+            check(chartMidi("Words about\nHITS softer\n" + meet, "funk") == plain, "any other line above SONG is no part of the chart, as before");
+            std::vector<StreamReply> v(2);
+            v[0].text = "CHART 2\n";
+            v[1].text = "HITS louder\n" + meet;
+            const Join seam = joinContinued(v, "funk");
+            check(seam.resolved && seam.text == v[0].text + v[1].text && chartMidi(seam.text, "funk") == both, "a cut before the line is a line end: " + seam.unresolvedNote);
+            v[0].text = "Some words.\n";
+            const Join alone = joinContinued(v, "funk");
+            check(alone.resolved && alone.rule == "last_alone" && alone.text == v[1].text, "a last reply that begins with the line begins the song: " + alone.unresolvedNote);
+        }
         const std::string grid = "pedal .... x... .... x... | .... x... .... x... | ";
         const std::string four = swap(swap(base, "BARS 8\nkick", "BARS 4\nkick"), "bars=8\n1-8 kitB", "bars=4\n1-4 kitB");
         const std::string seven = swap(base, "BAR 4\nN 13", "BAR 7\nN 13");

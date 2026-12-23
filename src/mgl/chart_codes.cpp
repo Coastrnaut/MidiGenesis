@@ -117,6 +117,8 @@ constexpr Rule kRead[] = {
 
 // Expansion wordings (src/mgl/chart_expand.cpp): the builder's remarks; it built the song anyway.
 constexpr Rule kExpand[] = {
+    {Match::Prefix, "note: KIT over removes ", "chart.note.over_kit", N},  // MG-4187, before the generic "note: " row
+    {Match::Prefix, "note: LAYER into ", "chart.note.layer_skipped", N},  // MG-4187
     {Match::Prefix, "note: ", "chart.note.overlap", N},
     {Match::Contains, " sixteenths, the section ", "chart.count.metre_mismatch", W},
     {Match::Contains, ": no notes start in bar ", "chart.note.empty_bars", N},

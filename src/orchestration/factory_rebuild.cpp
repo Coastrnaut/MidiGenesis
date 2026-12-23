@@ -148,6 +148,11 @@ Result<RebuildResult> rebuildMidi(const std::string& dir, const RebuildInput& in
                 out.filledRows.push_back(p.code + ": line " + std::to_string(row.line) + ": " + p.message + "; " + placeOf(doc, row));
                 break;
             }
+    {  // MG-4188: the marks and options of the rebuilt chart that have no effect (information only)
+        chart::CheckOptions co;
+        co.wholeDrumRows = opt.wholeDrumRows;
+        for (const auto& u : chart::checkChart(chartText, *dialect, co).unplayed) out.unplayed.push_back(u.code + ": " + u.message());
+    }
     out.changed = !had || old != bytes;
     if (out.changed) {
         fs::create_directories((d / fs::path(in.midi)).parent_path(), ec);
@@ -162,9 +167,10 @@ Result<RebuildResult> rebuildMidi(const std::string& dir, const RebuildInput& in
     e.data["dialect"] = in.dialect;
     e.data["changed"] = out.changed;
     e.data["warnings"] = warnings;
-    if (!out.filledRows.empty()) {  // MG-4253: the record keeps what was filled in
+    if (!out.filledRows.empty() || !out.unplayed.empty()) {  // MG-4253: the record keeps what was filled in; MG-4188 after it
         Json rows = Json::array();
         for (const auto& row : out.filledRows) rows.push(Json(row));
+        for (const auto& u : out.unplayed) rows.push(Json(u));
         e.data["remarks"] = rows;
     }
     auto ev = appendEvent(dir, e);

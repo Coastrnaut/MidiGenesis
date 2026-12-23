@@ -40,7 +40,8 @@ A chart has three places: the header, a pattern and a section.
    The funk dialect, and every chart with CHART 3, add `SWING`. A header word is read as a header line wherever it
    stands, with one exception: inside a section, `TEMPO`, `METRE` and `SWING` (where `SWING` is a header word) are
    section lines.
-2. `CHART` is read as the version line only before the first `PAT` or `SECTION` line.
+2. `CHART` is read as the version line only before the first `PAT` or `SECTION` line, and so is `HITS` (see "Drum hits
+   that meet").
 3. A `PAT` line starts a pattern and a `SECTION` line starts a section. Each ends the pattern or section before it.
    This happens even when the `PAT` or `SECTION` line itself is refused, so the lines under a refused `PAT` or
    `SECTION` line are outside any pattern or section.
@@ -239,7 +240,10 @@ When two directives act on the same notes, these rules decide:
    3. Pattern uses, with their controller events.
    4. Derived lanes (`<lane> from <lane>` lines, in line order).
    5. LAYER lines (in header order). A LAYER is skipped in a section where a pattern use already placed notes on its
-      target lane. A derived lane or layer can copy the output of one written before it.
+      target lane; the check names each such section where the LAYER's source lane plays, the LAYER's line and the use that
+      leaves it out (`chart.note.layer_skipped`, MG-4187): one use on the lane, even a short one, leaves the layer out of the
+      whole section. A derived lane or layer can
+      copy the output of one written before it.
    6. Mutes, in line order. They remove notes from steps 3 to 5 but no controller events.
    7. Notes are written to the lanes, with looseness, spread and the marks' bends and controllers.
    8. TAKE lines, in the alphabetical order of their lane codes. A TAKE replaces that lane's notes of this section,
@@ -290,11 +294,53 @@ directive entries name.
 | `chart.write.zero_length_note` | warning | a lane writes verbatim (TAKE) notes of length 0; one per lane with the count and first tick (MG-3726) |
 | `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI, except that `midi-export --sound-programs` writes the program number of a SOUND line |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
+| `chart.mark.exact_ignored` | note | `!` or `'` on an `N` line; an `N` line takes its loudness and length from its own fields (MG-4187) |
+| `chart.option.len_unused` | note | `len=` on a pattern whose lines are only `M`, `N` or drum rows; `len=` reaches only `G` hits and `S` lines (MG-4187) |
+| `chart.option.copy_unused` | note | `vel=` or `len=` on a copy (`PAT b = a vel=-8`) with no line of its own; the copied notes keep their values (MG-4187) |
+| `chart.swing.compound_metre` | note | a header, section or pattern SWING other than 50 that reaches only music in 6/8, 9/8 or 12/8, where swing is not played (MG-4187) |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.early_start`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
+| `chart.note.over_kit` | note | a KIT use with `over` removes the notes of patterns on other drum lanes (CONGA, PERC and the like) written above it in the section; one note per use names each pattern, lane and count (MG-4187) |
+| `chart.note.layer_skipped` | note | a LAYER is left out of a section because a pattern already plays on its target lane there; it names the LAYER's line, the section and the use that leaves it out (MG-4187) |
+| `chart.note.louder_hit_lost` | note | two drum hits meet at one place and the softer one is in the MIDI, so a louder one is not; one note per drum and pair of lines lists every section, bar and step for the chart's SEED (MG-4221, see "Drum hits that meet") |
+| `chart.velocity.late_at` | note | before CHART 3: an `M` line whose own `@` stands after its first note, so those first notes play at 100 after an earlier `@` (MG-4187) |
+
+MG-4187's seven notes describe the chart and change nothing in it: no note, no byte, no count of errors or warnings, no
+exit code and no `--strict-warnings` result. They came with check rules versions `mgchart-check/10`, `/11` and `/12`
+(`/13`, `/14` and `/15` when a drum row is filled, MG-4253); a record made under an older version (`/3`, `/4`, `/6`,
+`/7`, `/8`, `/9`) is re-proved by its own version, and `factory reprove` refuses a record that names a version this
+build does not know. `studio chart check-corpus` names in each row the version that row was checked under; its JSON
+`rules` is that version when every row used one, the filled version when rows of one chart version differ only in a
+filled drum row, and `mixed` for rows of several chart versions; only then does `rules_used` list every version that
+occurs. On a CHART 1 chart the table's `raw_notes` and `source_notes` leave out the seven notes of MG-4187 and MG-4221's
+`chart.note.louder_hit_lost`, so an older corpus table keeps its bytes; the JSON names their sum in `marks_notes` (`raw`,
+`source`) when there are any.
+
+MG-4221's note `chart.note.louder_hit_lost` also changes nothing in the chart, no count of errors or warnings, no
+exit code and no `--strict-warnings` result. Only the chart check lists it; `midi-export` does not print it. It came with check rules
+versions `/16`, `/17` and `/18` (`/19`, `/20` and `/21` when a drum row is filled). A record made under `/3` to `/15` is
+re-proved without the note, and with `HITS` as the unknown line it was then.
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.
+
+## Drum hits that meet
+
+Two hits meet when they strike the same drum on the same drum lane (industrial `KICK` `SNARE` `HATS` `CYM` `TOMS` `MACH`;
+funk `KICK` `SNARE` `HATS` `CYM` `TOMS` `CONGA` `PERC`) at the same tick after swing and `late=`, before the small random
+timing shift of SEED. A MIDI file can hold only one of them:
+
+- **Without a `HITS` line** the hit that starts later after the random shift stays. That can be the softer one. The chart
+  check then gives `chart.note.louder_hit_lost` (note).
+- **With the header line `HITS louder`** the hit with the highest written loudness stays (after `vel=` and `fade=`, before the
+  random spread), with its own length. Of equally loud hits the one placed first stays. SEED does not decide.
+- A TAKE note always stays, also when it is the softer one; with `HITS louder` the pattern hit at its place gives way, and the
+  check gives the note when that hit was louder.
+
+`HITS louder` stands in the header, before the first `PAT` or `SECTION` line, in both dialects and in every chart version. Any
+other word is refused with `chart.syntax.option` (error). Hits at different places, for example a flam made with `late=20`, both
+sound, and pitched lanes stay as they are. Two hits less than 9 ticks apart but not at one place do not meet: the later one
+stays there, with the line too. Programs from before MG-4221 refuse a chart with the line.
 
 ## Header directives
 
@@ -671,8 +717,9 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
     `chart.syntax.melody` (error).
   - A mark after a length in industrial charts before CHART 3 gives `chart.dialect.funk_only` (error).
   - Not filling whole bars gives `chart.count.bar_fill` (error).
-  - Before CHART 3 there are two warnings: `chart.velocity.not_carried` for a later M line that plays at 100 after
-    an earlier `@`, and `chart.velocity.rest_only` for an `@` on a line of rests only.
+  - Before CHART 3 there are two warnings: `chart.velocity.not_carried` for a later M line without an `@` that plays at
+    100 after an earlier `@`, and `chart.velocity.rest_only` for an `@` on a line of rests only. A later M line whose own
+    `@` stands after its first note gets the note `chart.velocity.late_at` (its first notes play at 100; MG-4187).
 
 ### `pattern.stream`
 
@@ -879,6 +926,8 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
 - **Units and ranges**: the words `over`, `loop` and `once`.
 - **Effect**:
   - `over` first removes the notes already placed on the pattern's lanes (all drum lanes for KIT) inside the place.
+    For KIT this includes patterns of their own drum lanes (CONGA, PERC and the like) written above the KIT use; the
+    check names them and their removed notes (`chart.note.over_kit`, MG-4187). Write them after the KIT use to keep them.
   - `loop` lays the whole pattern end to end in time from the place's first bar, ignoring section bar lines, and
     stops at the end of the place's last bar. It always starts at the pattern's bar 1; `from=` and `once` have no
     effect with it.

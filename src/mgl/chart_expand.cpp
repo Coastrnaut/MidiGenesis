@@ -34,6 +34,9 @@ struct Placed {  // [lane, tick, length, pitches, vel, voice, marks] of the buil
     // MG-4037: ticks the note sounds ahead of its written step by its own negative late (0 otherwise), and its pattern
     double early = 0;
     std::string pattern;
+    // MG-4221: the place of a hit (HitPlace) before rounding
+    double place = 0, written = 0;
+    int loud = 0, line = 0;
 };
 
 struct Gesture {
@@ -186,7 +189,8 @@ private:
             NoteTrace tr = src.trace;
             tr.part = static_cast<int>(pi);
             tr.key += "/p" + std::to_string(pi);
-            l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId, std::move(tr)});
+            l.notes.push_back({std::max(0, pyInt(t + dt)), std::max(20, pyInt(steps * kStep)), p, v, src.eventId, src.useId, std::move(tr), false,
+                               {std::max(0, pyInt(src.place)), clampInt(src.loud, 1, 127), src.line, src.written}});
         }
     }
     void cc(int li, double t, int number, double value, const std::string& placement = {}, int repeat = -1) {
@@ -265,6 +269,7 @@ private:
         return out;
     }
     void writeBends();
+    void keepLouderHits();
     void doSection(std::size_t si, std::set<std::string>& used);
 };
 
@@ -299,9 +304,29 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         used.insert(p.name);
         const auto cov = info_.covers(p.part);
         if (u.over) {
+            // MG-4187: a KIT `over` also clears the lanes of drum patterns of their own placed above it (CONGA, PERC, ...);
+            // the note names them and their removed notes. The notes go exactly as before.
+            std::map<std::pair<std::string, std::string>, int> lost;  // (pattern, lane) -> notes removed
+            std::vector<std::pair<std::string, std::string>> lostOrder;
             std::erase_if(placed, [&](const Placed& x) {
-                return std::find(cov.begin(), cov.end(), x.lane) != cov.end() && inside(x.at, u, starts, ends);
+                const bool gone = std::find(cov.begin(), cov.end(), x.lane) != cov.end() && inside(x.at, u, starts, ends);
+                if (gone && p.part == "KIT") {
+                    const Pattern* from = d_.pattern(x.pattern);
+                    if (from && from->part != "KIT" && lost[{x.pattern, x.lane}]++ == 0) lostOrder.emplace_back(x.pattern, x.lane);
+                }
+                return gone;
             });
+            if (!lostOrder.empty()) {
+                std::string what;
+                for (std::size_t k = 0; k < lostOrder.size(); ++k)
+                    what += std::string(k == 0 ? "" : k + 1 == lostOrder.size() ? " and " : ", ") + std::to_string(lost[lostOrder[k]]) +
+                            " note(s) of pattern " + lostOrder[k].first + " on " + lostOrder[k].second;
+                const std::string where = u.a == u.b ? "bar " + std::to_string(u.a + 1)
+                                                     : "bars " + std::to_string(u.a + 1) + "-" + std::to_string(u.b + 1);
+                say(u.line, "note: KIT over removes " + what + " in " + where +
+                                ": over clears every drum lane, and these patterns stand above the KIT use in this section, so they do not "
+                                "play there. Write them after the KIT use to keep them.");
+            }
         } else if (p.kind != "drums" && p.kind != "anvil" &&
                    std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == p.part && inside(x.at, u, starts, ends); })) {
             say(u.line, "note: " + p.part + " already plays here, both sound together (write 'over' to replace)");
@@ -350,13 +375,17 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 if (e.bar != sp.b) continue;
                 double at = sp.t + e.step * kStep;
                 if (at >= stop - 1 || !inside(at, u, starts, ends)) continue;
-                if ((info_.funk() || d_.version >= 3) && !grid_) at = sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100;
-                const double f = (u.fade0 + (u.fade1 - u.fade0) * (at - lo) / std::max(1, hi - lo)) / 100;
+                const double writtenAt = at;  // MG-4221: the step, the place and the loudness there, on the written grid too
+                const double place = info_.funk() || d_.version >= 3 ? sp.t + swung(e.step, sw) * kStep + p.late * kStep / 100 : at;
+                if (!grid_) at = place;
+                const auto fadeAt = [&](double x) { return (u.fade0 + (u.fade1 - u.fade0) * (x - lo) / std::max(1, hi - lo)) / 100; };
+                const double f = fadeAt(at);
                 std::vector<int> ps = e.pitches;
                 if (p.kind != "drums" && p.kind != "anvil")
                     for (int& x : ps) x += u.up;
                 if (std::any_of(ps.begin(), ps.end(), [](int x) { return x < 0 || x > 127; })) continue;
                 const int v = clampInt(pyInt((e.vel + u.vel) * f), 1, 127);
+                const int loud = grid_ ? clampInt(pyInt((e.vel + u.vel) * fadeAt(place)), 1, 127) : v;
                 NoteTrace tr;
                 tr.event = e.id;
                 tr.placement = u.id;
@@ -372,8 +401,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 };
                 if (p.kind == "anvil") {
                     std::size_t j = 0;
-                    for (const auto& layer : anvilLayers(e.voice))
+                    for (const auto& layer : anvilLayers(e.voice)) {
                         placed.push_back({layer.lane, at, static_cast<double>(layer.length), {layer.pitch}, pyInt(layer.vel * v / 100.0), "", e.id, u.id, voiced(j++)});
+                        placed.back().loud = pyInt(layer.vel * loud / 100.0);
+                    }
                 } else if (p.kind == "drums") {
                     for (std::size_t j = 0; j < ps.size(); ++j) {
                         const int q = ps[j];
@@ -390,6 +421,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 for (std::size_t k = firstPlaced; k < placed.size(); ++k) {
                     placed[k].early = early;
                     placed[k].pattern = p.name;
+                    placed[k].place = place;
+                    placed[k].written = writtenAt;
+                    placed[k].line = e.line;
+                    if (p.kind != "anvil") placed[k].loud = loud;
                 }
             }
             for (const auto& c : p.controls)
@@ -427,8 +462,28 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
         jobs.push_back({sec.derived[j].a, sec.derived[j].b, &sec.derived[j].derive, true, "s" + std::to_string(si) + ".d" + std::to_string(j)});
     for (std::size_t j = 0; j < d_.layers.size(); ++j) {
         const auto& l = d_.layers[j];
-        if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end())
+        if (!l.sections || std::find(l.sections->begin(), l.sections->end(), sec.name) != l.sections->end()) {
             jobs.push_back({0, sec.bars - 1, &l.derive, !own.count(l.derive.to), "L" + std::to_string(j)});
+            // MG-4187: name the LAYER this section leaves out, and the use that cancels it (MG-4268); only when its source lane
+            // plays in the section, since otherwise nothing is lost
+            const bool sourcePlays = std::any_of(placed.begin(), placed.end(), [&](const Placed& x) { return x.lane == l.derive.from; });
+            if (!jobs.back().go && sourcePlays) {
+                std::string who, where;
+                for (const auto& x : placed)
+                    if (x.lane == l.derive.to) {
+                        who = x.pattern;
+                        for (const Use& u : sec.uses)
+                            if (u.id == x.useId && u.line > 0)
+                                where = " (its use on line " + std::to_string(u.line) + ", bar" +
+                                        (u.a == u.b ? " " + std::to_string(u.a + 1) : "s " + std::to_string(u.a + 1) + "-" + std::to_string(u.b + 1)) + ")";
+                        break;
+                    }
+                say(l.line, "note: LAYER into " + l.derive.to + " on line " + std::to_string(l.line) + " is left out of section \"" + sec.name +
+                                "\": pattern " + who + where + " already plays on " + l.derive.to +
+                                " there, and one use on the lane leaves the layer out of the whole section. To hear both, write the derived line in the section (" +
+                                l.derive.to + " from " + l.derive.from + ") or move that pattern to another lane.");
+            }
+        }
     }
     std::map<std::string, int> children;  // MG-3595: children made so far per parent key in this section
     for (const auto& job : jobs) {
@@ -459,6 +514,10 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
                 // MG-4037: the parent's push, less any later shift; an earlier shift is not the note's own late
                 placed.back().early = o.get("later", 0) >= 0 ? std::max(0.0, x.early - o.get("later", 0) * kStep) : x.early;
                 placed.back().pattern = x.pattern;
+                placed.back().place = x.place + o.get("later", 0) * kStep;  // MG-4221
+                placed.back().written = x.written + o.get("later", 0) * kStep;
+                placed.back().loud = clampInt(pyInt(x.loud + o.get("vel", 0)), 1, 127);
+                placed.back().line = x.line;
             }
         }
     }
@@ -526,7 +585,8 @@ void Builder::doSection(std::size_t si, std::set<std::string>& used) {
             trace.event = "take:" + code + "#" + std::to_string(++index);
             trace.placement = placement;
             trace.key = trace.event + "@" + placement + "/r0/p0";
-            notes.push_back({at, n.duration, n.pitch, n.velocity, trace.event, placement, trace, true});
+            notes.push_back({at, n.duration, n.pitch, n.velocity, trace.event, placement, trace, true,
+                             {at, n.velocity, take.line, static_cast<double>(at)}});
             barsUsed.insert(static_cast<int>(std::upper_bound(starts.begin(), starts.end(), at) - starts.begin()) - 1);
             ++literalCount;
         }
@@ -627,9 +687,41 @@ void Builder::writeBends() {
     }
 }
 
+// MG-4221: `HITS louder`. Of the hits of one drum of a drum lane that meet at one place (after swing and late=, before the
+// random shift) the one with the highest written loudness stays, of equal ones the first placed; a TAKE note always stays.
+// Runs after every random draw, so every other note keeps its time and loudness.
+void Builder::keepLouderHits() {
+    for (const auto& code : info_.drumLanes) {
+        auto& notes = song_.lanes[static_cast<std::size_t>(lane(code))].notes;
+        std::map<std::pair<int, int>, std::vector<std::size_t>> places;  // (tick, pitch) -> its notes in placing order
+        for (std::size_t i = 0; i < notes.size(); ++i) places[{notes[i].hit.tick, notes[i].pitch}].push_back(i);
+        std::vector<bool> gone(notes.size(), false);
+        for (const auto& [at, group] : places) {
+            if (group.size() < 2) continue;
+            std::size_t stays = group.front();
+            for (const std::size_t i : group) {
+                const BuiltNote &a = notes[i], &b = notes[stays];
+                if (a.literal != b.literal ? a.literal : a.hit.loud > b.hit.loud) stays = i;
+            }
+            LouderHitLost lost{code, at.second, {}, notes[stays].hit, notes[stays].literal};
+            for (const std::size_t i : group) {
+                if (i == stays || notes[i].literal) continue;
+                gone[i] = true;
+                if (notes[i].hit.loud > lost.stays.loud) lost.lost.push_back(notes[i].hit);
+            }
+            if (!lost.lost.empty()) song_.takeWins.push_back(std::move(lost));
+        }
+        std::vector<BuiltNote> kept;
+        for (std::size_t i = 0; i < notes.size(); ++i)
+            if (!gone[i]) kept.push_back(std::move(notes[i]));
+        notes = std::move(kept);
+    }
+}
+
 BuiltSong Builder::build() {
     std::set<std::string> used;
     for (std::size_t si = 0; si < d_.sections.size(); ++si) doSection(si, used);
+    if (d_.hitsLouder) keepLouderHits();  // before the check of overlapping TAKE notes below
     for (const auto& [end, line] : takeEnds_)  // MG-3729: MAP charts bound TAKE notes at the song end + 4 quarters
         if (end > static_cast<std::int64_t>(song_.now) + 4LL * d_.ppq)
             py::raise("ValueError", "TAKE exceeds section at line " + std::to_string(line));

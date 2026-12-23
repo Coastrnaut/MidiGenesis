@@ -594,6 +594,13 @@ void Reader::line(int n, const std::string& ln) {
         importLine(n, word, rest);
         return;
     }
+    // MG-4221: of two drum hits that meet at one place the louder stays. A header line like CHART, in every version; an
+    // unknown line anywhere else, as it always was.
+    if (word == "HITS" && options_.hitsLine && d_.patterns.empty() && d_.sections.empty()) {
+        if (rest != "louder") bad("unknown option '" + rest + "' on the HITS line (known: louder)");
+        d_.hitsLouder = true;
+        return;
+    }
     static const std::vector<std::string> headInd = {"SONG", "TEMPO", "METRE", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     static const std::vector<std::string> headFunk = {"SONG", "TEMPO", "METRE", "SWING", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     const auto& head = funk || v3() ? headFunk : headInd;

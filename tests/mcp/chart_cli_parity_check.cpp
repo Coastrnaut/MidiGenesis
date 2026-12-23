@@ -137,7 +137,7 @@ int run(const fs::path& root, const fs::path& work, const fs::path& fixture) {
                std::string("and names it, ") + dialect);
         const auto checked = call("chart.check", JsonObject{{"dialect", dialect}, {"source", song("")}});
         expect(!checked.isError && checked.structured["accepted"].asBool() && checked.structured["counts"]["warning"].asInt() == 1 &&
-                   checked.structured["rules"].asString() == "mgchart-check/9",
+                   checked.structured["rules"].asString() == "mgchart-check/21",
                std::string("chart.check accepts it with a warning, ") + dialect);
         // The tools that read or write such a chart name the row in their result, and say nothing about a chart without one.
         const auto one = [](const Json& where) {
