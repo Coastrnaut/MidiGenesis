@@ -168,6 +168,9 @@ public:
 
     std::uint64_t writesAttempted() const { return writes_; }  // commit attempts (oracle: no write per preview)
     std::string pendingLabel() const;                          // pending steps' labels, combined and bounded (display)
+    // MG-4370: for the file that keeps the unsaved edits.
+    std::vector<std::string> pendingLabels() const;            // every edit not stored yet, oldest first
+    std::optional<Error> keptReason() const { return kept_ ? reported_ : std::nullopt; }  // why the last save did not store them
 
 private:
     EditAutosave(DocumentBridge& bridge, SaveTracker& tracker, AutosaveOptions options)
