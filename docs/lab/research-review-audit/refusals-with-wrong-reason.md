@@ -167,3 +167,8 @@ I found no id for the other faults of list 1. That is a search by words, so "not
 `python -I -X utf8 docs/lab/research-review-audit/refusals-with-wrong-reason/cases83.py WORKDIR BINDIR` (about 30 seconds). It writes every input to
 `WORKDIR/t` and the answers to `WORKDIR/result83.json`. It also lists cases whose answers differ between the two runs; those are successful repairs only
 (they carry times or new ids).
+
+## Second reading by the research lead (2026-12-23, 06:13 EST)
+
+- C3, C4 and C11 (tab, small letters, byte order mark) were repeated with my own charts on a newer build (751711186f): the same misleading text. T5 was read in the code. The other rows rest on the first reading.
+- How often it matters for paid songs: one of 1,624 stored result files of the song batches holds "line outside a PAT or SECTION". So this is a help for people who write charts by hand, not a cause of lost songs.
