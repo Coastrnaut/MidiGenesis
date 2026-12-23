@@ -642,9 +642,9 @@ R cmdSongCreate(Invocation& inv) {
                 }
                 fallbackReason = "the plan request failed (" + failure.code + ")";
                 if (inv.arrived && !inv.arrived->unaccounted().empty()) {  // MG-4205, MG-4363: the reply stays named
+                    // The runner puts it into whichever result the command ends with (this one, or a later error's), so
+                    // it is not marked as in this result.
                     const bool wasCut = inv.arrived->unaccounted().back()->kind == "cut";
-                    inv.arrived->fill(out);
-                    inv.arrived->markInResult();
                     inv.warnings.push_back(wasCut ? "the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song"
                                                   : "the plan reply was not used; its text is in this result as received.text and is not kept in the song");
                 } else if (received.isObject()) {  // MG-4205: called without a runner
