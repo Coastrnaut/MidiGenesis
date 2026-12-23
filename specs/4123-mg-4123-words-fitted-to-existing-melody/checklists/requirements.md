@@ -18,7 +18,7 @@
 - [x] Success criteria are measurable (right, rechecks/round3-boxes-m.md: SC-001 to SC-006 have counts, exact texts or byte comparison)
 - [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-m.md: they name outputs, not code)
 - [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-m.md: US1 to US5 cover fit, dry run, no marks, window, reopen, export, metres, compile, moved notes)
-- [ ] Edge cases are identified (wrong in rechecks/round3-boxes-m.md: 12/8 and other metres were not covered; the text is corrected 2026-12-23, a reader judges it again)
+- [x] Edge cases are identified (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: FR-006 names 12/8, eighths 1 and 7, and every other metre, first eighth, the same as lyric_prosody.cpp; first reading wrong: 12/8 and other metres were not covered)
 - [x] Scope is clearly bounded (right, rechecks/round3-boxes-m.md: Clarifications, no MCP tool, no carrying over; last edge case; the missing names are CHK022's point)
 - [x] Dependencies and assumptions identified (right, rechecks/round3-boxes-m.md: Input, MG-1476; Assumptions)
 

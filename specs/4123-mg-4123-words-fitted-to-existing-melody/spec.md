@@ -169,7 +169,8 @@ which, and where they still are.
 - An export that gives no export report today (`studio snapshot --out FILE.mid`) gives none for the words either.
 - Other ways to get a new song from a plan are not part of this id: the approval of a composer session, which starts from
   its own compile, the song proposals of the MCP tools, and the commands and windows that write a new song to a draft
-  branch (`studio song create`, `studio auto run`, a song from one sentence): the song they start from keeps its words on
+  branch (`studio song create`, `studio auto run`, `studio auto album` and the studio's album loop, a song from one
+  sentence): the song they start from keeps its words on
   its own branch.
 
 ## Requirements *(mandatory)*

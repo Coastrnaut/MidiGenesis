@@ -49,7 +49,7 @@ Boxes are left open by the author (lead ruling 2026-12-22).
 
 ## Words that a compile or an export loses (US5, added 2026-12-23)
 
-- [ ] CHK022 Is every way that compiles a plan over a song listed, with "asks before" or "says it after" for each, and are the ways left out named? [Completeness, Spec §FR-007, Edge Cases] (wrong in rechecks/round3-boxes-m.md: three ways to a new song were not named; the text is corrected 2026-12-23, a reader judges it again)
+- [ ] CHK022 Is every way that compiles a plan over a song listed, with "asks before" or "says it after" for each, and are the ways left out named? [Completeness, Spec §FR-007, Edge Cases] (wrong in rechecks/round3-boxes-m.md: three ways to a new song were not named; wrong again in its second reading: `studio auto album` and the album loop were missing; corrected again 2026-12-23, another reader judges it)
 - [x] CHK023 Is what the message must hold (part, words, where they stay) stated so that a text can be checked against it? [Measurability, Spec §FR-007, contract] (right, rechecks/round3-boxes-m.md: FR-007 part and words, the version before keeps them; the contract gives the sentences)
 - [x] CHK024 Is it defined what the question says when hand edits and words are lost together? [Coverage, Spec §Edge Cases] (right, rechecks/round3-boxes-m.md: Edge Cases "names both losses in one message"; contract has the joined sentence)
 - [x] CHK025 Is it stated that a song without fitted words sees no other question or message than before? [Consistency, Spec §FR-007, US5 AC4] (right, rechecks/round3-boxes-m.md: last sentence of FR-007, US5 AC4)
