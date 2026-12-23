@@ -131,8 +131,8 @@ BudgetLimits stricterLimits(const BudgetLimits& a, const BudgetLimits& b) {
 }
 
 std::string limitsUnconfirmedText(const std::string& unconfirmed) {
-    return unconfirmed + " cannot be read from the settings, so it is not known how much you allow; check the limits in the Provider studio "
-                         "(Cost and budget) and press \"Use these limits\"; nothing was sent";
+    return unconfirmed + " cannot be read from the settings; check the limits in the Provider studio (Cost and budget) and press "
+                         "\"Use these limits\"; nothing was sent";  // short: the Composer session's log keeps 300 bytes a line
 }
 
 Result<bool> validateLimits(const BudgetLimits& l) {

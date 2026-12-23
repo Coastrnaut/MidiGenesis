@@ -16,6 +16,7 @@
 #include "composer_session.h"
 #include "document.h"
 #include "midigenesis/mgl/editor.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/orchestration/coordinator.h"
 #include "midigenesis/orchestration/guided_mode.h"
@@ -243,7 +244,8 @@ void AiSongFlow::onReply() {
     inFlight_.reset();
     // MG-4227: how a call ended that the network mode stopped (it may be charged) is told in its own words.
     const std::string& code = reply.failure.code;
-    const bool told = !reply.ok && (code == "net.uncertain_delivery" || ai::factory::networkHolds(code));
+    // MG-4379: and so is a lost limit, with the way to confirm it.
+    const bool told = !reply.ok && (code == "net.uncertain_delivery" || code == ai::kLimitsUnconfirmedCode || ai::factory::networkHolds(code));
     showOutcome(*step.value().outcome, told ? qs(reply.failure.message) : QString());
 }
 

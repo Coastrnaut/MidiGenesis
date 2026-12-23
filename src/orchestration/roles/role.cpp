@@ -122,12 +122,16 @@ private:
     std::string lastStopRaw_;
 };
 
+// MG-4379: a lost limit is named in the run log with the way to confirm it, not only by its code.
+std::string lostLimitReason(const ai::ProviderFailure& f) { return f.code == ai::kLimitsUnconfirmedCode ? ": " + f.message : std::string(); }
+
 // MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
 std::string providerFailureReason(const ai::ProviderFailure& f) {
     if (f.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(f))
         return "cancelled in flight: outcome unknown (may be charged); not resent";
     return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")") +
-           (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "");  // MG-4227
+           (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "") +  // MG-4227
+           lostLimitReason(f);
 }
 
 }  // namespace
@@ -488,7 +492,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 // MG-1141: a tool.truncated loop failure is classified by the last turn's stop reason.
                 const std::string code = failureCode(r.failure, guard.sent() > 0 ? guard.lastStop() : ai::StopReason::None);
                 const std::string reason = "tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
-                                std::to_string(guard.sent()) + " call(s)";
+                                std::to_string(guard.sent()) + " call(s)" + lostLimitReason(r.failure);
                 failWith(reason);
                 prov.fallbackCode = code;
                 return out;
