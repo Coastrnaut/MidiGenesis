@@ -61,4 +61,4 @@ MVP: US1 (T007-T009) with the US2 default (reading 1 for unmarked briefs), which
 
 - [x] T016 Add an MCP case to tests/core_standalone/adherence_reading_check.cpp (mode mcp): evaluate.adherence with `{"prompt": "jazz in C sharp minor"}` and no mark names reading 1 and carries reading_note, with a planted fault (the note left out) per US3/AC1 (partial)
 - [x] T017 Name the brief field `reading` (2..3, absent = 1) in the `midigenesis adherence` usage text in src/cli/adherence_cli.cpp:27, as docs/cli/README.md does, per FR-008 (partial)
-- [ ] T018 Ask the lead for a wording note (or amendment) on FR-001 and SC-005: through MCP a mark outside 2..3 is refused by the listed schema bound with mcp.tool.invalid_arguments before the brief reader's adherence.brief.value (tests/core_standalone/adherence_reading_check.cpp mode mcp) per FR-001 (partial)
+- [x] T018 Ask the lead for a wording note (or amendment) on FR-001 and SC-005: through MCP a mark outside 2..3 is refused by the listed schema bound with mcp.tool.invalid_arguments before the brief reader's adherence.brief.value (tests/core_standalone/adherence_reading_check.cpp mode mcp) per FR-001 (partial)
