@@ -1029,8 +1029,13 @@ A send that writes nothing (MG-4200). When Claude Code has written nothing at al
 At the first output after that the run prints one more line, `events.log` gets a line `first_output`, and the status no longer shows it.
 Text on the error channel is not output. The message changes nothing: the program is not stopped before the time limit, no exit code
 changes and nothing is sent again by itself, because the request may have gone out. You can wait, or end that one Claude Code program
-yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The `STOP` file prevents new
-sends; it does not end a running one.
+yourself; the run then records how the send ended, and only `factory rerun --cell N` sends the song again. The first request may already
+have been counted, so `factory rerun` can cost the song a second time. The `STOP` file prevents new sends; it does not end a running one.
+Other Claude Code programs may be running on the same computer, for example your own sessions, and the run doesn't print the number of
+its own one. The right one is a child process of the run: its parent process number is the `pid` in `runner.lock`, and it began right after
+the `started_at_utc` of the attempt's `record.json` (that time is UTC, Windows shows local time). In Windows PowerShell this command lists the children of the run, with PID in place
+of that number: `Get-CimInstance Win32_Process -Filter "ParentProcessId=PID" | Select-Object ProcessId, Name, CreationDate`. With more than
+one song at a time there are several; take the one with the start time of the silent song. If you are not sure, wait: the time limit ends it.
 
 A send the runner is still making (MG-3772). While a live runner holds `runner.lock` (the rule above: on this host its
 process with the same start time and a fresh heartbeat; on another host a fresh heartbeat; an unreadable lock counts as
