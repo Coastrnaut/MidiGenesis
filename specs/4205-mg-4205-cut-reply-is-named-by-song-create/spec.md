@@ -143,7 +143,7 @@ the text it received and names where it is.
 - **FR-002**: A reply with stop reason `max_tokens`, and a provider failure with code `response.truncated`, MUST be refused
   as cut (`studio.provider.reply_cut`, exit 10) before any other check of its text, in song create and in provider send;
   it never counts as a finished plan or a sent reply.
-- **FR-003**: The text of a cut reply MUST be returned once and named in the command's result (text, byte count,
+- **FR-003**: The text of a cut reply MUST be returned once and named in the command's result (one exception: FR-007) (text, byte count,
   SHA-256, stop reason); song create's flow record keeps only the facts (cut, stop reason, byte count, SHA-256, turn) and
   never the text; the run record keeps only the content-free fields. With transcripts off, no part of the text is found
   in the song.

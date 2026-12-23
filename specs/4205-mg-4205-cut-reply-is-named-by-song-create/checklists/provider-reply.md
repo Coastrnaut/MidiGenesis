@@ -54,7 +54,7 @@ stop reasons, exits, planted-fault tests).
 ## Non-Functional Requirements
 
 - [x] CHK022 Are no-resend, no-continuation and no-switch-to-another-provider stated for every cut case, with one call per turn? [Non-Functional, Spec §FR-005, §SC-004, §Edge Cases] (right, rechecks/round3-boxes-m.md: FR-005, SC-004, last edge case)
-- [ ] CHK023 Is the privacy of the kept text stated (in the command's output only, never in the song; logs, flow record and run record keep size and hash)? [Non-Functional, Spec §FR-003] (wrong in rechecks/round3-boxes-m.md: the question asked for the old rule; the question is corrected 2026-12-23, a reader judges it again)
+- [x] CHK023 Is the privacy of the kept text stated (in the command's output only, never in the song; logs, flow record and run record keep size and hash)? [Non-Functional, Spec §FR-003] (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: the question asks what FR-003, FR-007 and the Edge Cases say; first reading wrong: the question asked for the old rule)
 - [x] CHK024 Are the exit codes of every outcome named (10 cut or malformed, 0 with fallback, 8 and 9 unchanged)? [Non-Functional, Spec §US1, §US2, contracts/cut-reply.md] (right, rechecks/round3-boxes-m.md: US1 AC1 and US2 AC1 10, Clarifications 0, FR-005 8 and 9, the contract)
 
 ## Dependencies & Assumptions
