@@ -542,6 +542,15 @@ bool AiVerbPanel::confirmSend() {
         setStatus(tr("Nothing was sent: whether the open song keeps a copy has changed since this preview. Read the lines above Send again, then press Send."));
         return false;
     }
+    // MG-4260 (reader AA fault 3): the request was made from the song as the preview showed it. When the song changed
+    // since, its answer could not be applied, so nothing is sent or booked; the person prepares a new preview.
+    if (song_ && headToken() != preparedToken_) {
+        request_.reset();
+        if (outbound_) outbound_->clear();
+        setStatus(tr("Nothing was sent: the song changed after this preview, so its answer could not be applied. Press Prepare for a new preview."));
+        updateHeader();
+        return false;
+    }
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
         setStatus(tr("Nothing was sent. The earlier reply is kept above."));
         return false;
@@ -793,6 +802,7 @@ bool AiVerbPanel::applyResult() {
             record("refused", r.error().code);
             notUsed(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
             check_.reset();
+            request_.reset();  // MG-4260 (reader AA fault 3): one outcome per call; Send stays off until a new preview
             updateHeader();
             return false;
         }

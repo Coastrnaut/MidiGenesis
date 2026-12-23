@@ -388,6 +388,9 @@ private slots:
     void briefPartStoresTheNewSong();
     void storedSongKeepsTheWindowForOtherAnswers();
     void stoppedWholeAnswerThatWasNotSaved();
+    // MG-4260 (reader AA fault 3)
+    void refusedApplyLeavesSendOff();
+    void songChangedAfterThePreviewSendsNothing();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -1408,6 +1411,81 @@ void TestVerbReplyKept::stoppedWholeAnswerThatWasNotSaved() {
     QVERIFY2(panel.proofE()->statusText().endsWith(QStringLiteral(" The reply could not be saved. ") + kOnlyHere), qPrintable(panel.proofE()->statusText()));
     QCOMPARE(panel.proofE()->findChild<AiAnswerBox*>("proofEAnswerBox1")->shownText().toStdString(), reply);
     QCOMPARE(dumpOf(*s.svc), before);
+}
+
+namespace {
+// Every file below `folder` with its size and time: a send that books or records anything changes this.
+QStringList filesOf(const QString& folder) {
+    QStringList out;
+    for (QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();) {
+        const QFileInfo f(it.next());
+        out << f.filePath() + " " + QString::number(f.size()) + " " + QString::number(f.lastModified().toMSecsSinceEpoch());
+    }
+    out.sort();
+    return out;
+}
+// A lock on a track outside the drums of the selection: the song's head changes, the section stays editable.
+bool lockAnotherTrack(ws::WorkspaceService& svc) {
+    auto head = svc.snapshot("main").value();
+    Composition c = head.envelope.score;
+    bool done = false;
+    for (auto it = c.tracks.rbegin(); it != c.tracks.rend() && !done; ++it) {
+        const QString name = QString::fromStdString(it->name).toLower();
+        if (name.contains("kick") || name.contains("snare") || name.contains("hat")) continue;
+        it->locked = done = true;
+    }
+    if (!done) return false;
+    ws::ChangeRequest r{"main", head.token.str(), ws::envelopeFromScore(c).value(), ws::ChangeKind::LockChange, "lock", "lock", {}};
+    return svc.commit(r, ws::Actor::user()).ok();
+}
+}  // namespace
+
+// [planted: applyResult's edit branch without request_.reset() (src/gui/ai_verb_panel.cpp)]
+void TestVerbReplyKept::refusedApplyLeavesSendOff() {
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    Api api(tmp.path(), {answer(sectionReply(*s.svc, "section_valid.txt"))});
+    Person person;
+    AiVerbPanel panel(*s.svc, "main");
+    person.answers(panel);
+    panel.setTransport(api.transport);
+    auto* send = child<QPushButton>(panel, "aiVerbSend");
+    QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    QVERIFY2(panel.preview()->applyEnabled(), qPrintable(panel.statusText()));
+    QVERIFY(s.lockSnare());
+    QVERIFY(!panel.applyResult());
+    QVERIFY2(panel.statusText().startsWith("Apply refused ("), qPrintable(panel.statusText()));
+    QVERIFY(!send->isEnabled());  // one outcome per call: no second send for the old song
+    QVERIFY(!panel.confirmSend());
+    QVERIFY(person.asked.isEmpty());  // nothing to send, so nothing is asked
+    QCOMPARE(api.provider->calls(), 1);
+}
+
+// [planted: confirmSend without the comparison of headToken() and preparedToken_ (src/gui/ai_verb_panel.cpp)]
+void TestVerbReplyKept::songChangedAfterThePreviewSendsNothing() {
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    const std::string good = sectionReply(*s.svc, "section_valid.txt");
+    Api api(tmp.path(), {answer(good), answer(good)});
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(api.transport);
+    auto* send = child<QPushButton>(panel, "aiVerbSend");
+    QVERIFY(prepareSection(panel, *s.svc));
+    QVERIFY(send->isEnabled());
+    QVERIFY(lockAnotherTrack(*s.svc));
+    const QStringList files = filesOf(tmp.path());
+    QVERIFY(!panel.confirmSend());
+    QVERIFY2(panel.statusText().startsWith("Nothing was sent: the song changed after this preview") && panel.statusText().contains("Prepare"),
+             qPrintable(panel.statusText()));
+    QCOMPARE(api.provider->calls(), 0);
+    QCOMPARE(filesOf(tmp.path()), files);  // nothing booked or recorded
+    QVERIFY(!send->isEnabled() && panel.outboundText().isEmpty());
+    // A new preview of the song as it is now can be sent.
+    QVERIFY2(prepareSection(panel, *s.svc), qPrintable(panel.statusText()));
+    QVERIFY(sendAndWait(panel));
+    QCOMPARE(api.provider->calls(), 1);
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)
