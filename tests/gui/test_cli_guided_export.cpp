@@ -224,11 +224,12 @@ private slots:
         QCOMPARE(files(dir), marked);
         for (const QByteArray& answer : {QByteArray(), QByteArray("\n"), QByteArray("n\n"), QByteArray("no\n")}) {
             CliRun again = runGuided(proj, dir, defaults(answer));
+            // The bytes first: they are what the person loses when the default is wrong.
+            QVERIFY2(files(dir) == marked, qPrintable("answer '" + QString::fromUtf8(answer).trimmed() + "' changed an existing file"));
             QVERIFY2(again.exit == 1, qPrintable(QString::fromUtf8(answer) + ": " + again.out + again.err));
             QVERIFY2(again.out.contains("will replace "), qPrintable(again.out));
             QVERIFY2(again.out.contains("existing files? [y/N]"), qPrintable(again.out));
             QVERIFY2(again.out.contains("cancelled: nothing was written"), qPrintable(again.out));
-            QVERIFY2(files(dir) == marked, qPrintable("answer '" + QString::fromUtf8(answer).trimmed() + "' changed an existing file"));
         }
         // With yes the marked files are replaced by the export's bytes (the first export's, as the answers are the same).
         CliRun yes = runGuided(proj, dir, defaults("y\n"));
