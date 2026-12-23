@@ -24,7 +24,7 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 
 ### Session 2026-12-23
 
-- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the slot oneSongPerWindow, backlog.mg_4128.fr009_one_song_per_window). The line in MainWindow::announceSongProvider that resolves the notice when the opened song needs none (`hub->center().resolve("song.provider")`, src/gui/mainwindow.cpp) is a safety net without a test; for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
+- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the slot oneSongPerWindow, backlog.mg_4128.fr009_one_song_per_window). The line that clears the notice when the opened song needs none is a safety line without a test (converge.md names it); for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -135,5 +135,8 @@ kind, id or address of a recorded provider.
 
 - "Set up here" means the studio's provider profiles on this computer contain the recorded identifier.
 - The command line does not read the studio's per-user provider settings; it names the recorded provider only.
+- The notice is worked out when a song opens. Setting the provider up as it asks, or giving the roles another provider,
+  does not clear it until the song is opened again, and a person cannot dismiss it for good or record a new choice; that
+  is MG-4385 (reader W, 2026-12-23). FR-009 (the notice stays with the window's song) is not broken by it.
 - The text of the action reuses the existing missing-profile wording (MG-483) so the person sees one wording.
 - Tests use made-up providers at loopback or example addresses; no key is planted except a made-up key-like string.

@@ -46,3 +46,7 @@ T002-T003 before everything; T005/T007 (mainwindow.cpp) in order; T008 independe
 ## Phase 8: Convergence
 
 - [X] T016 tests/gui/test_song_provider_notice.cpp: a slot that exports a song whose recorded choice is damaged (`{"schema":` cut) as an archive and imports it in the studio: the import message names it as unreadable with its code (composer.provider.json) and the action, never the stored text, and the song is imported; register it as backlog.mg_4128.ac04_damaged_choice_imported in tests/qt/CMakeLists.txt, per SC-003 and US3/AC1 (partial) (done: passes, C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-t016.log, 6 of 6; planted-4128-no-notice fails it, sf2-plant4.log)
+
+## Phase 8: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T017 docs/cli/README.md: both `info` rows and both `restore` rows name the `provider` line and the JSON field `recorded_provider`; spec without internal names (the safety line named in converge.md); MG-4385 in Assumptions; CHK005 text; requirements counts FR-001..009; CHK018 public page (open), per FR-006 and FR-009

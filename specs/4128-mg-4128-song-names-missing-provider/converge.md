@@ -38,3 +38,5 @@ no notice (`hub->center().resolve("song.provider")`, mainwindow.cpp:2518). It is
 window belongs to one song folder and a second open is refused (FR-009). For this reason planted-4128-keep, which
 removes that line, is not caught, and it is not counted among the caught plants (11 of 12). If MG-4349 or a later id
 lets a window change songs, the case comes back and must be tested there.
+
+Note (reader W, 2026-12-23): the safety line of FR-009 is `hub->center().resolve("song.provider")` in MainWindow::announceSongProvider (src/gui/mainwindow.cpp); planted-4128-keep removes it and is not caught. The README info and restore rows name the `provider` line and `recorded_provider` (T017). The notice that does not react to a change of the provider settings is MG-4385.
