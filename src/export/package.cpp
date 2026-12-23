@@ -923,7 +923,7 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
     bool deterministic = request != nullptr;
     std::vector<std::string> missing;
     for (const auto& t : c.tracks) {
-        engines[t.name] = t.engine;
+        engines[t.name] = t.engine;  // the asked engine
         if (t.engine.rfind("neural:", 0) == 0 || t.engine.rfind("llm:", 0) == 0 || t.engine.find("mock") != std::string::npos) deterministic = false;
         else if (!reg.contains(t.engine) && t.engine != "import") missing.push_back(t.engine);
     }

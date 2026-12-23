@@ -370,7 +370,7 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
         guardWrittenNotes(p, t, firstNew, fromBar, toBar, guard, made1);
         if (repairs) repairs->insert(repairs->end(), made1.begin(), made1.end());
     }
-    // MG-2232: these bars now come from the engines of the plan.
+    // MG-2232: these bars were now asked from the engines of the plan (the receipt names another one that played).
     const Track& written = *scoreTrack(p.score, op.track);
     std::vector<EngineBars> now;
     for (const EngineBars& b : plannedEngineBars(p.plan, t.name))
@@ -414,7 +414,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         st->channel = *op.channel - 1;
     }
     if (op.engine) {
-        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that wrote them
+        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that was asked for them
         if (op.engine->empty()) t.engine.reset();
         else t.engine = *op.engine;
         st->engine = *op.engine;
