@@ -128,6 +128,9 @@ struct ProposalAuthor {
     std::string provider;  // provider name (provider kind only)
     std::string model;     // model label reported by the role step ("" = not reported)
     bool mock = false;     // a scripted mock provider (protocol test, not a real model)
+    // MG-4207: the song record row of the exchange this proposal's content came from (provider kind only; nullopt when
+    // not known). Not in the JSON record.
+    std::optional<std::int64_t> exchange;
     std::string label() const;  // "offline engine" | "person" | "<provider> <model or unreported>"
     Json toJson() const;
     static ProposalAuthor person();

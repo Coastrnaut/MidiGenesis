@@ -183,6 +183,15 @@ struct StructuredResponse {
     // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
     // Copied into the audit record; never serialised to a provider, hashed or shown as model text.
     std::string sentEffort;
+    // MG-4207: the song record row of this exchange (the MG-490 audit seq), set by the song record layer after the row
+    // was stored; nullopt when none was stored. A record annotation, not part of the answer: never sent, hashed, shown or
+    // written to a transcript. It lets a result say which exchange it came from.
+    std::optional<std::int64_t> recordedExchange;
+    // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
+    // came before its stream broke, so `text` is empty.
+    // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
+    // written to a record; with transcripts on it is in the song's encrypted copy.
+    std::string refusedText;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);

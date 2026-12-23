@@ -92,6 +92,7 @@ std::string responseHash(const StructuredResponse& r);      // {"stop_reason","t
 struct AuditTranscript {
     std::string request;       // redacted system + turns (with their tool calls and tool results, MG-4171), for review
     std::string responseText;  // redacted answer text (what replay serves)
+    std::string partText;      // MG-4260: redacted refusedText; for the song's encrypted copy, never serialised or replayed
     std::vector<ToolCall> toolCalls;  // MG-4171: every string value of each input redacted like the text (replay serves these)
     std::string stopReason;
     TokenUsage usage;
@@ -229,6 +230,17 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices);
 // no reasoning text): "" when effortSent is empty; "off" -> honoured when the breakdown is reported with 0 reasoning
 // tokens, ignored when above 0; low | medium | high -> honoured when reported above 0; every other case unknown.
 std::string reasoningVerdict(const std::string& effortSent, const TokenUsage& usage);
+
+// MG-4207: the kept transcript of one exchange, redacted as RecordingProvider redacts it (MG-4171): the request text with
+// its tool calls and tool results, the answer text and every string value of each tool call input. One builder for the
+// session audit and the song's encrypted transcripts.
+AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& resp, const PrivacyPolicy& policy);
+// MG-4207: the answer as the song keeps it: the redacted answer text (or the part of it that came, MG-4260), then one line per tool call,
+// "tool_call <name> <id>: <redacted input>".
+std::string keptAnswerText(const AuditTranscript& t);
+// MG-4207: false when the exchange has neither request nor answer text (no system text, no turn text, tool call or tool
+// result, no answer text or tool call); such an exchange keeps no transcript.
+bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp);
 
 class RecordingProvider : public ModelProvider {
 public:

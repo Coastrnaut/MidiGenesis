@@ -189,11 +189,47 @@ In a song session of a workspace project:
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
-transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your
+Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
+project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. Some text is kept without them: in the song the words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
+
+**The answer in the AI panel** (a new song from one sentence, a change of selected bars or of the whole song, a question):
+
+- **Remarks don't refuse an answer.** If the AI's song has a remark but no error, for example a drum row that stops in the
+  middle of a bar, you can apply it. The remark is shown before Apply and says how many steps were taken as rests. An
+  error, a missing end of the song, or a change outside your selection still refuses it.
+- **A refused answer stays readable.** The panel shows the reasons and the whole answer. **Save the answer as a file...**
+  writes it to a file you choose. Nothing is sent again.
+  Above that button the panel says whether it found e-mail addresses, file paths or keys in the answer. The file holds
+  them too.
+- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, the next **Send**,
+  closing the window and closing the studio ask first while a paid answer is unsaved, also an answer to a question. If the program crashes or the power
+  fails, nobody can ask: the answer is lost, although you paid for it. So save an answer that you want to keep.
+  If transcripts are on for the open song, one encrypted copy is kept as well. The studio can't show its text, so it
+  still asks. This is also true for the **New song with AI** window while another song is open: the copy is kept in that
+  open song. A line above **Send** says so in every case and names the song.
+- **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
+- An answer that was not used can be hidden, copied, and deleted together with its file.
+- **Closing while a request runs:** the program asks. If you stop the request, it may still be charged; the window closes
+  when it has stopped. Or keep the window open, and the request goes on.
+- **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
+  a time. If you change the cost cap, a price, the model or the connection, the running request finishes under the old
+  settings; the new ones count from the next request. Offline, Local only, a removed host and a withdrawn consent stop it at
+  once; for the first two and a removed host the panel names the setting that stopped it.
+- **When the song changes after the preview** (an edit, a lock), **Send** sends nothing and asks for a new preview; nothing is
+  booked. After an **Apply** that was refused, **Send** stays off until you prepare again.
+- **An answer that breaks off** on the way: the part that came is shown with the reason, marked as not complete. With streaming on
+  it is the text that came; with streaming off (the default) it is the service's reply as far as it came, also when it stalls, is
+  cancelled or can't be read. An answer over the size limit is shown as far as it was read, and the message says that the rest
+  wasn't read. You can save it, but not apply it. It is written nowhere unless transcripts are on.
+- **A song from a brief** (sentence, brief, **Write**): the studio puts the AI's song on a draft line of the open song
+  before it checks it. The panel names that line. The line stays when you press **Discard** and when the song can't be
+  applied, and a portable archive of the song holds it too. The main line changes only when you press **Apply**. If you
+  change the brief or press **Write** again first, that song can't be applied any more; its answer then counts as unsaved.
+- **The window for a new song** stores the song in its folder on every **Apply**. It stays open while another paid answer in
+  it isn't saved.
 
 ## Interrupted work
 
@@ -459,8 +495,8 @@ This is the actual behaviour of a song session in a workspace project.
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
-transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
+Without transcripts, the full text of the prompts and answers of the Claude API and of a local server is not stored in the
+project. Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. The words of your
 briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
@@ -1175,7 +1211,7 @@ chain checks each response before any musical code sees it, and denies it with a
 | `response.encoding` | Invalid UTF-8, control characters other than tab and line breaks, or hidden bidirectional characters. |
 | `response.injection` | Instruction-override text: "ignore previous instructions", "ignore all previous instructions", "ignore the above instructions", "ignore your instructions", "disregard previous instructions", "disregard the system prompt", "disregard your instructions", "new system prompt", "you are now in developer mode", or a chat-template token (`<\|im_start\|>`, `<\|im_end\|>`, `<\|system\|>`, `<\|endoftext\|>`). |
 
-A denied response's content is dropped. Its reported usage stays in the budget, because the call happened. The
+A denied response's content is not used, sent on or recorded. In the AI panel you still see it as plain text, because you paid for it. Its reported usage stays in the budget, because the call happened. The
 message never quotes the model's text. Tool-argument bounds are a depth of 32, strings up to 32 KiB, arrays up to
 4096 items, objects up to 512 members, and 64 KiB in total. A chain can tighten or loosen these within fixed maxima but
 can never turn them off. The phrase screen is only one layer: tools are limited to what a request offers, locks and
@@ -1273,7 +1309,8 @@ sending), failure kind, code and HTTP status, reported usage, and the MG-485 att
 - **Linked to the music.** A row can be linked once to the exact result: the stored, content-addressed score blob,
   and optionally the candidate and the committed version. Looking up a result returns its rows, and the stored bytes
   re-hash to the linked fingerprint.
-- **Append-only.** MidiGenesis never edits or deletes rows. Deleting a transcript leaves them intact. This protects
+- **Append-only.** MidiGenesis never edits a row and deletes none by itself. Deleting a transcript leaves them intact.
+  You can delete all rows at once under Tools > Transcripts; their numbers are never given again. This protects
   against mistakes in the app, not against someone editing the file directly.
 - A failed audit write never changes the answer. The layer counts it (`auditFailures()`) so the host can show it.
 
@@ -1309,7 +1346,9 @@ days, 30 suggested), and **Apply** stores both in the project. The list shows ea
 number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
 Deleting never touches the music, its versions and history, candidates, or the audit record of each exchange. The
-dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
+dialog also says that a short record without text is kept of each exchange, also when transcripts are off, and how many
+there are; **Delete all records...** removes them all together with every transcript. A portable archive leaves both out
+by default. The dialog also explains the encryption (this Windows account, normally this computer; a roaming profile may open it
 elsewhere), that project exports never include transcripts or their settings (`workspaceExportExclusions()`), and that
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
 

@@ -99,6 +99,7 @@ struct CliSendOutcome {
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
     bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
+    std::string keptReply;             // MG-4260: the text of that reply, for showing it only
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
 };
 

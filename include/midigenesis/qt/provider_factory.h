@@ -145,6 +145,11 @@ struct ProviderChainOptions {
         std::string sessionLabel;
         std::string role;
         std::string providerProfile;
+        // MG-4207: called after each recorded row with its seq, the exchange as the audit layer saw it (above the
+        // privacy layer: not yet redacted) and the chain's privacy policy, so the caller can keep a redacted transcript.
+        std::function<void(std::int64_t seq, const mg::ai::StructuredRequest&, const mg::ai::StructuredResponse&,
+                            const mg::ai::PrivacyPolicy&)>
+            onRecorded;
     };
     std::optional<PersistentAudit> persistentAudit;
     // MG-493: provider failover policy. When set, layer "failover_policy" sits between "budget" and "persistent_budget":

@@ -1318,13 +1318,14 @@ void StudioShell::consolidateDocks() {
                         connect(newSong_, &AiNewSongWindow::songKept, this, &StudioShell::tellSongKept);  // MG-4349
                     }
                     newSong_->prepareCreate(sentence);
-                    return QString();
+                    return newSong_->panel()->busy() ? AiVerbPanel::busyText() : QString();  // MG-4260 FR-030
                 }
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
+                if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
                 verbs->setVerb(ai::verbs::Verb::Create);
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();

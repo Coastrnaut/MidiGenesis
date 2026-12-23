@@ -33,15 +33,19 @@
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
-#include "ai_verb_panel.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/qt/studioprefs.h"            // MG-833
 #include "midigenesis/workspace/provider_budget.h"  // MG-833
+#include "midigenesis/ai/audit.h"                    // MG-4207
+#include "midigenesis/qt/transcript_cipher.h"        // MG-4207
+#include "midigenesis/workspace/provider_audit.h"    // MG-4207
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/orchestration/role_configuration.h"  // MG-611
 #include "theme_palette.h"
 #include "play_status.h"  // MG-2300
@@ -254,6 +258,120 @@ void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::strin
         pb.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
         o.persistentBudget = std::move(pb);
     }
+    applySessionRecord(o, role);  // MG-4207
+}
+
+namespace {
+// MG-4207: names a failed append of the session record (FR-011); the exchange's answer is unchanged, nothing retried.
+class TellingAuditPort final : public ws::ProviderAuditPort {
+public:
+    TellingAuditPort(std::shared_ptr<ws::OpenOnUseAuditPort> inner, std::function<void(QString)> tell)
+        : inner_(std::move(inner)), tell_(std::move(tell)) {}
+    Result<std::int64_t> append(const ws::ProviderAuditRecord& e) override {
+        auto r = inner_->append(e);
+        if (!r.ok())
+            tell_(QCoreApplication::translate("MainWindow", "Not kept with the song: the exchange (%1)").arg(QString::fromStdString(r.error().code)));
+        return r;
+    }
+
+private:
+    std::shared_ptr<ws::OpenOnUseAuditPort> inner_;
+    std::function<void(QString)> tell_;
+};
+}  // namespace
+
+void MainWindow::applySessionRecord(qt::ProviderChainOptions& o, const std::string& role) const {
+    QPointer<MainWindow> guard(const_cast<MainWindow*>(this));
+    std::function<void(QString)> tell = [guard](QString text) {  // from any thread, shown on the GUI thread
+        QMetaObject::invokeMethod(qApp, [guard, text] { if (guard) guard->noteSessionRecord(text); }, Qt::QueuedConnection);
+    };
+    auto open = doc_->workerStoreFactory();
+    if (!open) {
+        if (doc_->workspaceService() && doc_->workspaceReadOnly() && !readOnlyRecordNoted_) {
+            readOnlyRecordNoted_ = true;
+            tell(tr("Not kept with the song: it is open read-only here, so AI exchanges are not recorded."));
+        }
+        return;
+    }
+    auto inner = std::make_shared<ws::OpenOnUseAuditPort>([open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+        auto st = open();  // the calling (worker) thread's own connection
+        if (!st.ok()) return st.error();
+        return std::shared_ptr<ws::WorkspaceStore>(std::move(st).take());
+    });
+    qt::ProviderChainOptions::PersistentAudit pa;
+    pa.port = std::make_shared<TellingAuditPort>(inner, tell);
+    pa.sessionLabel = spendPeriod_.toStdString();
+    pa.role = role;
+    pa.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
+    pa.onRecorded = [inner, tell](std::int64_t seq, const mg::ai::StructuredRequest& req, const mg::ai::StructuredResponse& resp,
+                                  const mg::ai::PrivacyPolicy& policy) {
+        if (!mg::ai::exchangeHasText(req, resp)) return;  // nothing to keep (Edge Cases)
+        auto cipher = qt::makePlatformTranscriptCipher();
+        if (!cipher || cipher->scheme() == "unavailable") return;  // nothing is kept; the list says why (US2 AS4)
+        auto store = inner->open();
+        if (!store.ok()) {
+            tell(QCoreApplication::translate("MainWindow", "Not kept with the song: the transcript (%1)").arg(QString::fromStdString(store.error().code)));
+            return;
+        }
+        const auto t = mg::ai::keptTranscript(req, resp, policy);  // the MG-4171 redaction, tool calls included
+        auto kept = ws::keepExchangeTranscript(*store.value(), seq, ws::TranscriptText{t.request, mg::ai::keptAnswerText(t)}, *cipher);
+        if (!kept.ok())
+            tell(QCoreApplication::translate("MainWindow", "Not kept with the song: the transcript (%1)").arg(QString::fromStdString(kept.error().code)));
+    };
+    o.persistentAudit = std::move(pa);
+}
+
+void MainWindow::noteSessionRecord(const QString& text) {
+    sessionRecordNote_ = text;
+    statusBar()->showMessage(text);
+}
+
+int MainWindow::expireWorkspaceTranscripts() {
+    auto open = doc_->workerStoreFactory();
+    if (!open) return 0;  // no writable song open: nothing to do
+    auto st = open();
+    if (!st.ok()) {
+        noteSessionRecord(tr("Expired transcripts were not removed (%1).").arg(QString::fromStdString(st.error().code)));
+        return 0;
+    }
+    auto n = ws::TranscriptVault(*st.value()).purgeExpired(ws::utcNow());
+    if (!n.ok()) {
+        noteSessionRecord(tr("Expired transcripts were not removed (%1).").arg(QString::fromStdString(n.error().code)));
+        return 0;
+    }
+    if (n.value() > 0)
+        noteSessionRecord(tr("%1 expired transcript(s) removed; the music and the record of each exchange are kept.").arg(n.value()));
+    return n.value();
+}
+
+void MainWindow::linkAcceptedScore() {
+    // MG-4207 FR-010: the accepted score is linked only to the exchange the approved change came from. An offline or
+    // person's change links nothing (its version already names the offline engine, MG-834); a change whose exchange is
+    // not known (restored from a saved session, or no song record when it was made) links nothing and says so.
+    if (!session_) return;
+    const auto& author = session_->service()->approvedAuthor();
+    if (author && author->kind != orch::ProposalAuthorKind::Provider) return;
+    if (!author || !author->exchange) {
+        noteSessionRecord(tr("The accepted score is not linked: the AI exchange this change came from is not known."));
+        return;
+    }
+    auto* svc = doc_->workspaceService();
+    auto open = doc_->workerStoreFactory();
+    if (!svc || !open) return;
+    auto snap = svc->snapshot(doc_->activeBranch().toStdString());
+    if (!snap.ok()) {
+        noteSessionRecord(tr("Not kept with the song: the accepted score (%1)").arg(QString::fromStdString(snap.error().code)));
+        return;
+    }
+    auto st = open();
+    if (!st.ok()) {
+        noteSessionRecord(tr("Not kept with the song: the accepted score (%1)").arg(QString::fromStdString(st.error().code)));
+        return;
+    }
+    const ws::ResultLink link{snap->revision.scoreHash, std::nullopt, snap->revision.id};
+    auto linked = ws::ProviderAuditLog(*st.value()).link(*author->exchange, link);
+    if (!linked.ok())
+        noteSessionRecord(tr("Not kept with the song: the accepted score (%1)").arg(QString::fromStdString(linked.error().code)));
 }
 
 QString MainWindow::spendSafetyKey() const {
@@ -264,7 +382,9 @@ QString MainWindow::spendSafetyKey() const {
         .arg(p.budgetMaxRequests)
         .arg(p.budgetMaxTotalTokens)
         .arg(QString::number(p.budgetMaxCost, 'g', 17), p.priceModel, num(p.inputPerMTok), num(p.outputPerMTok), p.currency)
-        .arg(doc_->workerStoreFactory() ? QString::number(quintptr(doc_->workspaceService()), 16) : QStringLiteral("none"))
+        .arg(doc_->workerStoreFactory()  // the id too (MG-4260): a song opened later can get the address of a closed one
+                 ? QString::number(quintptr(doc_->workspaceService()), 16) + QLatin1Char(' ') + QString::fromStdString(doc_->workspaceService()->info().id.str())
+                 : QStringLiteral("none"))
         .arg(p.allowUnpricedBillable ? 1 : 0)  // RP-179 C12-R1
         + p.unconfirmed.join(QLatin1Char('+')) + QLatin1Char('|')  // MG-4379: a lost or confirmed limit makes a new chain
         + num(p.cacheWritePerMTok) + QLatin1Char('|') + num(p.cacheReadPerMTok);  // MG-1330
@@ -695,7 +815,20 @@ void MainWindow::build() {
         connect(svc, &ComposerSessionService::aiChangeDecided, alerts_, [this](bool, const QString& text) {
             if (aiChangeAnnouncements_) alerts_->post(AlertKind::AiChange, AlertLevel::Polite, text);  // MG-2430
         });
+        // MG-4207: the accepted score is stored with the exchange the approved change came from, and with no other.
+        connect(svc, &ComposerSessionService::aiChangeDecided, this, [this](bool applied, const QString&) {
+            if (applied) linkAcceptedScore();
+        });
     }
+    // MG-4207: expired song transcripts go when a song is opened, once the window runs (a song attached at start) and
+    // every 60 minutes.
+    connect(doc_, &StudioDocument::projectOpened, this, [this] { expireWorkspaceTranscripts(); });
+    workspaceTranscriptExpiryTimer_ = new QTimer(this);
+    workspaceTranscriptExpiryTimer_->setObjectName("workspaceTranscriptExpiryTimer");
+    workspaceTranscriptExpiryTimer_->setInterval(60 * 60 * 1000);
+    connect(workspaceTranscriptExpiryTimer_, &QTimer::timeout, this, [this] { expireWorkspaceTranscripts(); });
+    workspaceTranscriptExpiryTimer_->start();
+    QTimer::singleShot(0, this, [this] { expireWorkspaceTranscripts(); });
 
     // MG-382: the active branch, as text (never colour only); shown for song workspaces.
     branchBadge_ = new QLabel(this);
@@ -2848,7 +2981,7 @@ QString MainWindow::exportArchive(const QString& target) {
     if (!r.ok())
         return tr("The archive was not written (%1): %2 The open song is unchanged.")
             .arg(QString::fromStdString(r.error().code), QString::fromStdString(r.error().message));
-    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts excluded). "
+    QString text = tr("Exported the song with %1 versions into one verified portable archive (%2 bytes; transcripts and the records of AI exchanges are left out). "
                       "The open song is unchanged.")
                        .arg(static_cast<qulonglong>(r.value().snapshot.snapshot.revisions.size()))
                        .arg(static_cast<qulonglong>(r.value().bytes));
@@ -3257,10 +3390,15 @@ Status MainWindow::newSongCommand() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
-    // MG-3939: a paid AI reply that only this window holds. Asked before anything is closed, so that No leaves everything open.
+    // MG-3939, MG-4260: a paid AI reply that only this window holds. Asked before anything is closed, so that "Go back" leaves
+    // everything open.
     for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
         if (!panel->mayLoseReply()) {
-            statusBar()->showMessage(tr("Not closed: an AI reply is only in this window."));
+            if (panel->closesWhenStopped())  // the person stopped a running request: close again when it has ended
+                connect(panel, &AiVerbPanel::readyToClose, this, &QWidget::close,
+                        static_cast<Qt::ConnectionType>(Qt::QueuedConnection | Qt::UniqueConnection | Qt::SingleShotConnection));
+            statusBar()->showMessage(panel->closesWhenStopped() ? tr("The studio closes when the AI request has stopped.")
+                                                                : tr("Not closed: an AI request is running, or an AI reply is only in this window."));
             e->ignore();
             return;
         }
@@ -3335,11 +3473,31 @@ void MainWindow::closeEvent(QCloseEvent* e) {
 }
 
 void MainWindow::openTranscriptControls() {
-    if (!transcriptPort_) {
-        statusBar()->showMessage(tr("A song keeps no AI transcripts. The transcript settings and the deletion are in View > Panels > Provider studio, under \"Transcripts and sharing\"."));
+    std::shared_ptr<ws::TranscriptPort> port = transcriptPort_;
+    bool readOnly = false;
+    if (!port) {  // MG-4207: a port over the open song, built on demand
+        auto shared = [](StudioDocument::WorkerStoreFactory f) {
+            return [f]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
+                auto st = f();
+                if (!st.ok()) return st.error();
+                return std::shared_ptr<ws::WorkspaceStore>(std::move(st).take());
+            };
+        };
+        if (auto w = doc_->workerStoreFactory()) {
+            port = std::make_shared<ws::OpenOnUseTranscriptPort>(shared(w));
+        } else if (auto r = doc_->readStoreFactory()) {
+            port = std::make_shared<ws::OpenOnUseTranscriptPort>(shared(r), true);
+            readOnly = true;
+        }
+    }
+    if (!port) {
+        statusBar()->showMessage(tr("A song keeps no AI transcripts. The transcript settings and the deletion are in View > Panels > Provider studio, under \"Transcripts and sharing\"."));  // MG-4283 (no song is open)
         return;
     }
-    TranscriptControlsDialog dlg(*transcriptPort_, this);
+    TranscriptControlsDialog dlg(*port, this);
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    dlg.setEncryptionAvailable(cipher && cipher->scheme() != "unavailable");
+    if (readOnly) dlg.setReadOnly(true, tr("This song is open read-only here (another window or program edits it); transcripts can only be listed."));
     dlg.exec();
 }
 

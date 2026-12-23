@@ -152,6 +152,9 @@ public:
     // persistent_budget layer to this window's record-only budget period in the song's provider ledger (every request
     // recorded before sending, settled after; shown in the Cost and tokens panel). Call after o.claude/o.local are set.
     void applySpendSafety(qt::ProviderChainOptions& o, const std::string& role, std::optional<mg::ai::BudgetLimits> derived = std::nullopt) const;
+    // MG-4207: binds the song's provider audit (one row per exchange) and keeps each exchange's redacted, encrypted
+    // transcript when the song's transcripts are on. Called by applySpendSafety; nothing for a read-only or legacy song.
+    void applySessionRecord(qt::ProviderChainOptions& o, const std::string& role) const;
     // Changes whenever applySpendSafety would build a different chain (limits, prices, attached workspace).
     QString spendSafetyKey() const;
     const QString& spendPeriod() const { return spendPeriod_; }
@@ -361,8 +364,14 @@ public:
 
     // MG-492: the open workspace's transcript port (writer-queue path); null while no workspace project is open.
     void setTranscriptPort(std::shared_ptr<mg::ws::TranscriptPort> port) { transcriptPort_ = std::move(port); }
-    // Tools > Transcripts: the controls dialog for the open workspace, or a status message that names the Provider studio (MG-4283).
+    // Tools > Transcripts: the controls dialog for the open song (read-only for a song opened read-only here; MG-4207),
+    // or a status message when no song workspace is open.
     void openTranscriptControls();
+    // MG-4207: removes the open song's expired transcripts now (also at song open and hourly, workspaceTranscriptExpiryTimer)
+    // and says how many on the status line; returns the count. Nothing when no writable song is open.
+    int expireWorkspaceTranscripts();
+    // MG-4207: the last status-line message about what was or was not kept with the song (tests).
+    QString sessionRecordNote() const { return sessionRecordNote_; }
 
     // MG-397: provider-backed compose jobs (Claude, local model) that are queued or running now (actual job states).
     int providerJobsActive() const;
@@ -433,6 +442,11 @@ private:
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;
     std::shared_ptr<mg::ws::TranscriptPort> transcriptPort_;  // MG-492
+    void noteSessionRecord(const QString& text);  // MG-4207: status line (GUI thread)
+    void linkAcceptedScore();                     // MG-4207: on an approved composer-session AI change
+    QString sessionRecordNote_;
+    QTimer* workspaceTranscriptExpiryTimer_ = nullptr;
+    mutable bool readOnlyRecordNoted_ = false;
     StudioDocument* doc_;
     TimelineWidget* timeline_;
     PianoRollWidget* roll_;

@@ -10,8 +10,6 @@
 #include <sstream>
 
 #include "midigenesis/ai/budget_journal.h"
-#include "midigenesis/ai/privacy.h"
-#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -199,12 +197,19 @@ void ApiVerbRoute::cancel() {
     provider_->cancel();
 }
 
-void ApiVerbRoute::retire() {
+void ApiVerbRoute::retire(std::string why) {
     {
         std::lock_guard<std::mutex> l(m_);
-        retired_ = true;
+        if (retiredWhy_.empty()) retiredWhy_ = std::move(why);
+        retiredStop_ = true;  // merge note "Meaning" 1: only retire() stops the running call; refuseNewSends() doesn't
     }
+    refuseNewSends();
     cancel();
+}
+
+void ApiVerbRoute::refuseNewSends() {
+    std::lock_guard<std::mutex> l(m_);
+    retired_ = true;
 }
 
 bool ApiVerbRoute::retired() const {
@@ -293,8 +298,10 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     out.callRecordId = id;
     out.providerCalled = true;
     const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
-    out.reply = r.text;  // MG-3939: shown in the window, never stored by this route
+    out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
+    // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
+    out.reply = r.text.empty() ? r.refusedText : r.text;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     if (r.usage.reported) {
@@ -304,11 +311,25 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
     // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
     // own Cancel, and any other cancelled call, ends as cancelled.
-    const bool endsCancelled = cancelled_ && (!retired() || (!r.ok && r.failure.kind == FailureKind::Cancelled));
+    // Merge with MG-4260: refuseNewSends() (a changed cap, say) marks the route retired too, but lets the call go on; the
+    // person's Cancel after it is still a Cancel, so only a stop by retire() is asked here.
+    bool stoppedBySettings = false;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        stoppedBySettings = retiredStop_;
+    }
+    const bool endsCancelled = cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
     if (endsCancelled) {
         out.cancelled = true;
         out.outcome = "cancelled";
         out.failureCode = "route.api.cancelled";
+        {
+            std::lock_guard<std::mutex> l(m_);
+            if (!retiredWhy_.empty()) {  // MG-4260: stopped by a setting, not by the person
+                out.failureCode = "route.api.stopped_by_settings";
+                out.failureText = retiredWhy_;
+            }
+        }
         settle = SettleOutcome::Uncertain;  // it may have reached the provider: held, never resent
     } else if (r.ok && r.stopReason == StopReason::MaxTokens) {
         // MG-4048 x MG-4131: a reply cut at the output limit was received and paid for, but it is not used (the words of
@@ -337,7 +358,20 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;
         }
-        if (settle == SettleOutcome::SpendRefused) {
+        // MG-4260 FR-032 (converge T065): a setting retired the route with its reason (Offline, Local only, a host taken off
+        // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
+        // (net.uncertain_delivery): the window names the setting, with the transport's words after it. Booked as before.
+        std::string why;
+        if (stoppedBySettings && settle != SettleOutcome::SpendRefused) {
+            std::lock_guard<std::mutex> l(m_);
+            why = retiredWhy_;
+        }
+        if (!why.empty()) {
+            out.cancelled = true;
+            out.outcome = "cancelled";
+            out.failureText = r.failure.message.empty() ? why : why + " (" + out.failureCode + ": " + r.failure.message + ")";
+            out.failureCode = "route.api.stopped_by_settings";
+        } else if (settle == SettleOutcome::SpendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);
             stopped_ = true;

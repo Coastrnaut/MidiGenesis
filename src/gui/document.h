@@ -205,6 +205,9 @@ public:
     // read-only.
     using WorkerStoreFactory = std::function<Result<std::unique_ptr<ws::WorkspaceStore>>()>;
     WorkerStoreFactory workerStoreFactory() const;
+    // MG-4207: a read-only connection per call to the open song's database (also for a song opened read-only here);
+    // empty when no song workspace is open.
+    WorkerStoreFactory readStoreFactory() const;
 
     // MG-329: commits exactly the stored workbench candidate (hash-verified) as the person's approval, prepared against
     // the preview's base token. Refusals: ws.workbench.*, ws.service.{stale,locked,read_only}; doc.ws.no_workspace.

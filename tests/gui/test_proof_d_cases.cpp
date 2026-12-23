@@ -6,6 +6,7 @@
 // then "proof_d: 24/24 cases, round_trip: 2/2, real_calls: 0". The fake only; never the real program.
 #include "mg_test_main.h"
 #include <QApplication>
+#include <QDir>
 #include <QDoubleSpinBox>
 #include <QFileInfo>
 #include <QPushButton>
@@ -17,6 +18,7 @@
 #include <filesystem>
 #include <memory>
 
+#include "ai_answer_box.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "claude_cli_test_util.h"
@@ -321,6 +323,13 @@ private slots:
         QVERIFY(QTest::qWaitFor([&] { return !panel.busy() && panel.preview()->applyEnabled(); }, 30000));
         const auto kept = panel.keptCandidate();
         QVERIFY(kept.has_value());
+        // MG-4260 FR-012: the panel names the file in which the route stored the answer.
+        const QString replies = CliStudioRoute::providerFolder(transport->projectDir()) + "/replies";
+        const QStringList files = QDir(replies).entryList({"call-*.txt"}, QDir::Files);
+        QCOMPARE(files.size(), 1);
+        QVERIFY2(panel.answerBox()->whereText().contains("The full reply is saved in") && panel.answerBox()->whereText().contains(files.front()),
+                 qPrintable(panel.answerBox()->whereText()));
+        QCOMPARE(readAll(replies + "/" + files.front()).toStdString(), panel.answerBox()->bytes());
         QVERIFY(panel.outcomes().empty());  // shown, not decided yet
         QVERIFY(panel.prepare());           // the person prepares something else
         QCOMPARE(panel.outcomes().size(), std::size_t(1));

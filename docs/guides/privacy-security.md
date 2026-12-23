@@ -157,9 +157,10 @@ the text without saying so.
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
+| Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
@@ -283,7 +284,7 @@ This tab has its own consent and its own cost limit.
 - **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
   booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
-  it is lost. The studio asks in most cases; copy an answer that you want to keep.
+  it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
 
 ## What providers say they keep
 
@@ -302,15 +303,18 @@ Sources, quotes and what you can do for each recipient: [provider privacy notice
 
 Both transcript mechanisms are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
-is open, and no transcript is stored in a project. This is how they are built:
+**Workspace transcripts**: Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. This is how they work:
 
 - Switched on, the project keeps the redacted request and answer text of each exchange for 1 to 365 days (30
   suggested). Each transcript's expiry is fixed when it is saved.
+- When an answer broke off, the part that came is kept, redacted and encrypted in the same way.
 - Text is encrypted with the Windows data protection API for your Windows account. If encryption is unavailable,
   nothing is saved; there is no plaintext path.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** ask
   first. Deleting overwrites the ciphertext and never touches the music, versions, candidates, history or audit.
+- **Delete all records...** removes the short record without text of
+  every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
 
 **Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
 **Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
@@ -322,9 +326,10 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 ## Archives, backups and exports
 
-- A **portable archive** (`.mgarchive`) carries no transcripts by default. A **protected** archive keeps transcripts
-  as ciphertext that opens only for the same Windows account.
-- **Backups** exclude transcripts unless you include them. **Project exports** never include them.
+- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. A **protected**
+  archive keeps both; its transcripts are ciphertext that opens only for the same Windows account. Archives made before
+  this rule can hold the records (never their text) and still open.
+- **Backups** exclude transcripts unless you include them and keep the records without text. **Project exports** never include them.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths; the workspace stores only opaque
   provider profile ids.
 - An archive is written to a temporary name, verified, then renamed. An existing file is refused; on the command line
@@ -525,9 +530,9 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers; the answer itself is only in the AI panel's window until you save it as a file | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
@@ -537,8 +542,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 There are two transcript mechanisms. Both are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
-is open, and no transcript is stored in a project. This is how they are built and tested:
+**Workspace transcripts**: Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. This is how they work:
 
 - When you switch them on, the project keeps the redacted request and answer text of each exchange, for a retention
   you choose from 1 to 365 days (30 suggested). The expiry of each transcript is fixed when it is saved; changing the
@@ -549,6 +553,9 @@ is open, and no transcript is stored in a project. This is how they are built an
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** each ask
   first, with No as the default. Deleting overwrites the ciphertext with zeros and removes the row, and the database
   runs with secure delete on. It never touches the music, versions, candidates, history or the audit record.
+- The window says how many records without text the song holds. **Delete all records...** removes the short record without text of
+  every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
@@ -572,9 +579,11 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 ### Archives, backups and exports
 
 - A **portable archive** (`.mgarchive`) is one file with a verified snapshot of the project. By default it carries no
-  transcripts: the transcript tables and transcript settings are removed from the copy. A **protected** archive keeps
-  transcripts as ciphertext only; it opens only for the same Windows account.
-- **Backups** follow the same rule: transcripts are excluded unless you include them for that backup.
+  transcripts and no records of AI exchanges: the transcript tables, the transcript settings and the audit rows are
+  removed from the copy. A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
+  for the same Windows account. Archives made before this rule can hold the rows (never their text) and still open.
+- **Backups** follow the same rule: transcripts are excluded unless you include them for that backup. A backup stays with
+  you and keeps the audit rows, so that restoring it loses nothing.
 - **Project exports** never include transcripts or their settings.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths. The workspace itself stores only
   opaque provider profile ids, never credentials.
@@ -605,7 +614,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.
 - A row can be linked to the exact stored result, and the stored bytes re-hash to that fingerprint.
-- MidiGenesis never edits or deletes audit rows; deleting transcripts leaves them intact. This protects against
+- MidiGenesis never edits an audit row and deletes none by itself; deleting transcripts leaves them intact. You can
+  delete all of them at once (Tools > Transcripts, **Delete all records...**). This protects against
   mistakes in the app, not against someone editing the file directly.
 
 ### Recorded fields

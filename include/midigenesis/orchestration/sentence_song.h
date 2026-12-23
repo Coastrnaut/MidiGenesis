@@ -42,7 +42,6 @@ struct Run {
     int sends = 0;
     std::string chart;      // the kept chart text ("" until kept)
     std::string candidate;  // the kept repair candidate on the draft branch ("" when the chart needed no repair)
-    bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found
     chart::Dialect dialect = chart::Dialect::Funk;
     Json check;       // chart check of the written chart (mg.chart.check/1)
     Json repair;      // the F2 record (mg.chart.repair/1), null when no repair ran
@@ -50,6 +49,8 @@ struct Run {
     std::string outcome = "open";  // open | kept | refused | declined | failed | uncertain | cancelled
     std::string code;              // the refusal or failure code
     std::string mainToken;         // MG-3603: main's head when the result was kept (Apply is stale after it moves)
+    bool songOnDraft = false;      // MG-4260: the draft branch holds the writer's song, whatever the check found
+    bool briefStored = false;      // MG-4260: the draft branch holds the brief's text, not only its hash
     // MG-3450: the sentence sha256 values the person kept after seeing their personal details (this run only).
     std::vector<std::string> personalKept;
 };
@@ -115,6 +116,9 @@ Result<Json> closeSend(ws::WorkspaceService& service, const OpenSend& send, cons
 // moved after the result was shown, or `current` differs from the brief the run wrote from); nothing is written then.
 inline constexpr const char* kApplyEvent = "proof_e.apply";
 Result<ws::CommitResult> applyKept(ws::WorkspaceService& service, const Run& run, const ai::brief::Brief& current, const ws::Actor& caller);
+
+// MG-4260: the brief the run wrote from, as an event on `main` of another song (the new-song window stores the song there).
+Status recordBrief(ws::WorkspaceService& service, const Run& run);
 
 // MG-3603: Cancel of a run: main gets nothing; the draft branch keeps the send records. Marks the run cancelled.
 void cancelRun(Run& run);

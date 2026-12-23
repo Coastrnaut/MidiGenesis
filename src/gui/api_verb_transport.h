@@ -28,6 +28,8 @@ public:
 
     QString label() const override;
     bool isMock() const override;
+    bool keptInSongRecord() const override;
+    bool replaced() const override;
     VerbSendResult send(const ai::verbs::VerbRequest& request) override;
     void cancel() override;
     void recordOutcome(const ai::verbs::VerbOutcome& outcome) override;

@@ -872,6 +872,18 @@ StudioDocument::WorkerStoreFactory StudioDocument::workerStoreFactory() const {
     };
 }
 
+StudioDocument::WorkerStoreFactory StudioDocument::readStoreFactory() const {
+    if (!ws_ || ws_->dbPath.empty()) return {};
+    const std::string db = ws_->dbPath;
+    return [db]() -> Result<std::unique_ptr<ws::WorkspaceStore>> {
+        ws::SqliteOptions o;
+        o.readOnly = true;  // never modifies the file
+        auto s = ws::SqliteWorkspaceStore::open(db, o);
+        if (!s.ok()) return s.error();
+        return std::unique_ptr<ws::WorkspaceStore>(std::move(s).take());
+    };
+}
+
 bool StudioDocument::acceptWorkbenchPreview(const ws::WorkbenchPreview& preview, const QString& label, QString* error) {
     if (!ws_) return fail(QStringLiteral("doc.ws.no_workspace"), tr("No song workspace is open."), error);
     if (!flushKeeping(error)) return false;

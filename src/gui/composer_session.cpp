@@ -807,6 +807,7 @@ bool ComposerSessionService::approveRow(int row) {
         note_ = tr("The change is in the song (undo is available), but the session could not record it: %1.").arg(q(res.error.code + " " + res.error.message));
         docBase_.clear();  // the session no longer matches the song: its next approval is refused as out of date
     }
+    approvedAuthor_ = p.author;  // MG-4207: the exchange this change came from, when known
     if (aiChange) emit aiChangeDecided(true, aiText);  // before the count announcement that afterDecision() leads to
     afterDecision();
     return true;
@@ -844,6 +845,7 @@ bool ComposerSessionService::approveRestored(int row) {
     {
         const bool offline = rec.providerMode.empty() || rec.providerMode == "offline";
         const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
+        approvedAuthor_.reset();  // MG-4207: a saved session does not carry the exchange of its proposals (known limit)
         emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(
                                        songBefore, doc_->comp(), aiRole, shell::aiChangeAuthorLabel(offline, rec.providerMode, "", false),
                                        token.ok() ? token.value().sequence : 0))));

@@ -75,6 +75,17 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     table_->setObjectName(QStringLiteral("transcriptTable"));
     describe(table_, tr("Stored transcripts"), tr("Metadata only: the text is never shown here"));
     layout->addWidget(table_);
+    empty_ = new QLabel(this);  // MG-4207: why the list is empty
+    empty_->setObjectName("transcriptEmptyLabel");
+    empty_->setAccessibleName(tr("Why the transcript list is empty"));
+    empty_->setWordWrap(true);
+    layout->addWidget(empty_);
+
+    records_ = new QLabel(this);  // MG-4207: the record without text is told, also when transcripts are off
+    records_->setObjectName(QStringLiteral("transcriptRecordsLabel"));
+    records_->setAccessibleName(tr("Records of AI exchanges without text"));
+    records_->setWordWrap(true);
+    layout->addWidget(records_);
 
     auto* buttons = new QHBoxLayout();
     deleteOne_ = new QPushButton(tr("&Delete selected"), this);
@@ -89,6 +100,11 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     buttons->addWidget(deleteOne_);
     buttons->addWidget(deleteAll_);
     buttons->addWidget(purge_);
+    deleteRecords_ = new QPushButton(tr("Delete all re&cords..."), this);
+    deleteRecords_->setObjectName(QStringLiteral("transcriptDeleteRecordsButton"));
+    describe(deleteRecords_, tr("Delete all records of AI exchanges"),
+             tr("Asks first; removes every record and every transcript; keeps music, history, candidates and what was spent"));
+    buttons->addWidget(deleteRecords_);
     buttons->addStretch(1);
     layout->addLayout(buttons);
 
@@ -106,6 +122,7 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     connect(deleteOne_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteSelected);
     connect(deleteAll_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteAll);
     connect(purge_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteExpired);
+    connect(deleteRecords_, &QPushButton::clicked, this, &TranscriptControlsDialog::deleteRecords);
     connect(close, &QDialogButtonBox::rejected, this, &QDialog::reject);
     connect(table_, &QTableWidget::itemSelectionChanged, this, &TranscriptControlsDialog::updateEnabled);
 
@@ -115,6 +132,7 @@ TranscriptControlsDialog::TranscriptControlsDialog(mg::ws::TranscriptPort& port,
     setTabOrder(table_, deleteOne_);
     setTabOrder(deleteOne_, deleteAll_);
     setTabOrder(deleteAll_, purge_);
+    setTabOrder(purge_, deleteRecords_);
     refresh();
 }
 
@@ -123,8 +141,9 @@ QString TranscriptControlsDialog::infoText() const {
               "your Windows account before it is saved; nothing is ever saved unencrypted. Normally only you, on this computer, "
               "can open them (a roaming Windows profile may open them on other computers of your network); they do not move "
               "with the project to another account or computer. Project exports never include transcripts or their settings, "
-              "but copies in backups or exports made earlier can remain. Deleting transcripts never changes the music, its "
-              "versions and history, candidates, or the short audit record of each exchange.");
+              "and a portable archive leaves out the records without text as well, but copies in backups or exports made earlier "
+              "can remain. Deleting transcripts never changes the music, its versions and history, candidates, or the short "
+              "audit record of each exchange.");
 }
 
 QString TranscriptControlsDialog::statusText() const { return status_->text(); }
@@ -149,6 +168,7 @@ void TranscriptControlsDialog::updateEnabled() {
     deleteOne_->setEnabled(!readOnly_ && rows && table_->currentRow() >= 0 && !table_->selectedItems().isEmpty());
     deleteAll_->setEnabled(!readOnly_ && rows);
     purge_->setEnabled(!readOnly_ && rows);
+    deleteRecords_->setEnabled(!readOnly_ && recordCount_ > 0);
 }
 
 void TranscriptControlsDialog::refresh() {
@@ -175,7 +195,31 @@ void TranscriptControlsDialog::refresh() {
         table_->setAccessibleDescription(list.value().empty() ? tr("No transcripts are stored")
                                                               : tr("%1 transcripts stored; metadata only").arg(list.value().size()));
     }
+    auto records = port_.exchangeRecords();
+    recordCount_ = records.ok() ? records.value() : 0;
+    records_->setText(records.ok() ? recordsText() : tr("Could not count the records of AI exchanges (%1).").arg(qs(records.error().code)));
+    empty_->setText(emptyReasonText());
+    empty_->setVisible(!empty_->text().isEmpty());
     updateEnabled();
+}
+
+void TranscriptControlsDialog::setEncryptionAvailable(bool available) {
+    canEncrypt_ = available;
+    refresh();
+}
+
+QString TranscriptControlsDialog::emptyReasonText() const {
+    if (table_->rowCount() > 0) return {};
+    if (!keep_->isChecked())
+        return tr("No transcripts: transcripts are off for this song. Switch on Keep encrypted transcripts to keep new AI exchanges.");
+    if (!canEncrypt_) return tr("No transcripts: this computer cannot encrypt transcripts, so none are kept.");
+    return tr("No transcripts kept yet: none since they were switched on, or kept ones expired or were deleted.");
+}
+
+QString TranscriptControlsDialog::recordsText() const {
+    return tr("A short record without text is kept of each AI exchange, also when transcripts are off: time, model, token counts "
+              "and fingerprints, none of the words. This song holds %1 of them.")
+        .arg(qulonglong(recordCount_));
 }
 
 void TranscriptControlsDialog::applySettings() {
@@ -215,6 +259,22 @@ void TranscriptControlsDialog::deleteAll() {
     }
     auto r = port_.removeAll();
     setStatus(r.ok() ? tr("%1 transcripts were deleted.").arg(r.value()) : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
+    refresh();
+}
+
+void TranscriptControlsDialog::deleteRecords() {
+    if (readOnly_ || recordCount_ == 0) return;
+    const int transcripts = table_->rowCount();
+    if (!confirm_(tr("Delete all %1 records of AI exchanges and all %2 transcripts? The music, its history, candidates and what was "
+                     "spent are kept. The song then no longer tells which AI exchange an accepted score came from.")
+                      .arg(qulonglong(recordCount_))
+                      .arg(transcripts))) {
+        setStatus(tr("Nothing was deleted."));
+        return;
+    }
+    auto r = port_.removeRecords();
+    setStatus(r.ok() ? tr("%1 records and %2 transcripts were deleted.").arg(r.value()).arg(transcripts)
+                     : tr("Nothing was deleted (%1).").arg(qs(r.error().code)));
     refresh();
 }
 

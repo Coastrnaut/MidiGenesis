@@ -783,7 +783,7 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
 // ---------------- backup, whole-song archive, restore (MG-1644) ----------------
 // What a copy of a song does not hold (ArchiveTranscripts::Excluded and BackupRequest::includeTranscripts = false).
 constexpr const char* kLeftOutOfBackup = "stored AI transcripts";
-constexpr const char* kLeftOutOfArchive = "stored AI transcripts and AI drafts that were refused or not accepted";
+constexpr const char* kLeftOutOfArchive = "stored AI transcripts, the records of AI exchanges, and AI drafts that were refused or not accepted";
 
 // True when a folder above `target` is a song folder: a restored song never lies inside another one.
 bool insideAnySong(const fs::path& target) {
@@ -908,6 +908,7 @@ int cmdRestore(Ctx& c, const Args& a) {
             opened = rd.error();
         } else {
             opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
+            if (opened.ok()) opened.value().exchangeRecordsLeftOut = exchangeRecordsLeftOut(report.manifest);  // MG-4207
         }
         if (store.ok())
             if (auto opened2 = WorkspaceService::open(*store.value()); opened2.ok())

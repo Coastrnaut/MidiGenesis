@@ -203,6 +203,9 @@ public:
     QString providerNotice() const { return providerNotice_; }
     // Read the coordinator and state only while !isRunning(): a run changes them on its own thread.
     const orch::Coordinator* coordinator() const { return coordinator_.get(); }
+    // MG-4207: the author of the change approved last (with the exchange it came from, when known), set before
+    // aiChangeDecided(true, ...); nullopt for a change restored from a saved session (its exchange is not carried).
+    const std::optional<orch::ProposalAuthor>& approvedAuthor() const { return approvedAuthor_; }
     const orch::CompositionState* state() const { return state_.get(); }
 
     // MG-330 durable session. While a run is in flight: the rows taken when it started, none approvable.
@@ -258,6 +261,7 @@ private:
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
     QString providerNotice_;  // MG-537
+    std::optional<orch::ProposalAuthor> approvedAuthor_;  // MG-4207
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     Composition docBaseScore_;  // MG-1623: the song at docBase_ (running session only), read for the harmony warning

@@ -27,6 +27,7 @@
 #include <set>
 #include <sstream>
 
+#include "ai_answer_box.h"
 #include "ai_verb_panel.h"
 #include "brief_editor.h"
 #include "composer_tabs.h"
@@ -156,7 +157,11 @@ private:
     std::set<int> on_;
 };
 QString savedIn(const QString& file) { return QStringLiteral("The reply is saved in %1.").arg(QDir::toNativeSeparators(file)); }
-const QString kUnsaved = QStringLiteral("The reply could not be saved.");
+// MG-4260: no file holds the reply, but its song is on the draft line.
+QString textUnsaved(const QString& draft) {
+    return QStringLiteral("The song of this answer is the draft line %1 of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.").arg(draft);
+}
+const QString kUnsaved = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");  // MG-4260: the text came, no file holds it
 
 struct Song {
     ws::MemoryWorkspaceStore store;
@@ -525,9 +530,15 @@ private slots:
                 QVERIFY(panel.write());
                 QVERIFY(!panel.confirmSend());
                 QCOMPARE(t->calls, declined ? 2 : 3);
-                const QString first = firstSaved ? savedIn(t->file(2)) : kUnsaved, last = declined ? first : savedIn(t->file(3));
-                QVERIFY2(panel.statusText().startsWith("Nothing was kept (") && panel.statusText().endsWith(' ' + last), qPrintable(panel.statusText()));
-                QVERIFY(panel.resultText().contains("Nothing was kept"));  // the check stays in the result text
+                const QString draft = QString::fromStdString(panel.run()->branch);
+                const QString first = firstSaved ? savedIn(t->file(2)) : textUnsaved(draft), last = declined ? first : savedIn(t->file(3));
+                // MG-4260: the song is stored on the draft line, and both texts say so. Planted fault: "Nothing was kept".
+                QVERIFY2(panel.statusText().startsWith("The song cannot be applied (") && panel.statusText().endsWith(' ' + last), qPrintable(panel.statusText()));
+                for (const QString& said : {panel.statusText(), panel.resultText()}) {
+                    QVERIFY2(said.contains(QStringLiteral("The AI's song is stored on the draft line %1 of the open song. A portable archive of the song holds it too.").arg(draft)), qPrintable(said));
+                    QVERIFY(!said.contains("Nothing was kept"));
+                }
+                QVERIFY(s.svc->snapshot(draft.toStdString()).ok());
                 QCOMPARE(panel.resultText().contains("Reply 1: " + first), !declined);
                 QCOMPARE(panel.resultText().contains("Reply 2: " + last), !declined);
                 QVERIFY(!panel.resultText().contains("Reply 3"));
@@ -650,6 +661,7 @@ private slots:
             QVERIFY(!panel.confirmSend());
             QCOMPARE(panel.statusText().contains("folder-number-5"), saved);
             panel.replyFolderButton()->hide();  // the text is what is measured
+            for (auto* box : panel.findChildren<AiAnswerBox*>()) box->hide();  // MG-4260: it is there only when no file is
             width[saved] = panel.minimumSizeHint().width();
         }
         QVERIFY2(width[1] <= width[0], qPrintable(QStringLiteral("%1 > %2").arg(width[1]).arg(width[0])));

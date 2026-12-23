@@ -18,10 +18,12 @@
 
 #include "accessible_alerts.h"
 #include "accessible_naming.h"
+#include "ai_verb_panel.h"
 #include "connect_claude_dialog.h"
 #include "connection_status_indicator.h"
 #include "consentdialog.h"
 #include "context_ai_actions.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "provider_parameters_panel.h"
 #include "provider_studio.h"
@@ -32,6 +34,7 @@
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
+#include "midigenesis/workspace/service.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -624,29 +627,55 @@ QString StudioAiConnection::storedNetworkKey() const {
 void StudioAiConnection::networkSettingsChanged() {
     const QString now = storedNetworkKey();
     bool stale = false;
-    // A request still running on a provider built with other network settings is cancelled: what arrived is kept by its
+    // A request still running on the compose chain built with other network settings is cancelled: what arrived is kept by its
     // caller, and nothing is resent (MG-585).
     if (chain_ && chainNetKey_ != now) {
         chain_->cancel();
         stale = true;
     }
-    if (verbChain_ && verbChainNetKey_ != now) {
-        verbChain_->cancel();
-        stale = true;
-    }
+    if (verbChain_ && verbChainNetKey_ != now) stale = true;
     // MG-4105, MG-4106: other network settings, or another model or output limit chosen in the Models panel: a preview or
     // Proof E run still holding the session can never send through it again.
-    if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) {
-        verbApiRoute_->retire();
-        stale = true;
-    }
+    if (verbApiRoute_ && !verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, now, storedVerbApiLimitsKey())) stale = true;
     if (stale) configurationChanged();
+    else stopForbiddenVerbApiSends();  // no kept session is old, but one that was left before may still be sending
+}
+
+void StudioAiConnection::leaveVerbApiRoute() {
+    if (!verbApiRoute_) return;
+    verbApiRoute_->refuseNewSends();
+    leftVerbApiRoutes_.push_back({verbApiRoute_, verbApiEndpoint_});
+    verbApiRoute_.reset();
+}
+
+void StudioAiConnection::stopForbiddenVerbApiSends() {
+    std::erase_if(leftVerbApiRoutes_, [](const LeftSession& l) { return l.route.expired(); });
+    if (leftVerbApiRoutes_.empty()) return;
+    auto s = openSettings(settingsFile_);
+    const qt::NetworkSettings net = qt::loadNetworkSettings(*s);
+    const bool offline = providerSettings().provider == qt::ProviderChoice::Offline;
+    for (const LeftSession& l : leftVerbApiRoutes_)
+        if (offline || !qt::evaluateEndpoint(l.endpoint, net).allowed)
+            if (const auto route = l.route.lock())  // MG-4260: the panel names the setting, never "Cancelled"
+                route->retire(offline || net.mode == qt::NetworkMode::Offline
+                                  ? "the AI connection was set to Offline"
+                                  : net.mode == qt::NetworkMode::LocalOnly
+                                        ? "the network was set to Local only"
+                                        : "the network settings no longer allow this host (it was taken off the list)");
+}
+
+void StudioAiConnection::tellSendsAboutNewSettings() const {
+    if (!window_) return;
+    for (AiVerbPanel* panel : window_->findChildren<AiVerbPanel*>()) panel->settingsChanged();
 }
 
 bool StudioAiConnection::retireStaleVerbApiRoute() {
-    if (!verbApiRoute_ || verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return false;
-    verbApiRoute_->retire();
-    verbApiRoute_.reset();
+    if (!verbApiRoute_) return false;
+    const bool settings = !verbApiSettingsCurrent();
+    if (!settings && verbApiSongKey_ == openSongKey()) return false;  // MG-4260 FR-022: its calls go to the record of the song of then
+    leaveVerbApiRoute();
+    stopForbiddenVerbApiSends();
+    if (settings) tellSendsAboutNewSettings();
     return true;
 }
 
@@ -663,8 +692,9 @@ void StudioAiConnection::configurationChanged() {
     verbChainKey_.clear();
     verbChainRoute_ = {};
     // MG-4106: a preview still holding the old session can never send through it (the next click builds a new one).
-    if (verbApiRoute_) verbApiRoute_->retire();
-    verbApiRoute_.reset();
+    leaveVerbApiRoute();
+    stopForbiddenVerbApiSends();
+    tellSendsAboutNewSettings();
     verbApiProblem_.clear();
     if (MainWindow* w = window_.data())
         if (ModelManager* m = w->models()) m->reloadProviderSettings();  // the Models panel shows what was connected
@@ -1039,10 +1069,7 @@ std::shared_ptr<mg::ai::apiroute::ApiVerbRoute> StudioAiConnection::verbApiRoute
     if (!accountProblem().isEmpty()) return nullptr;  // MG-4281: a kept session is not handed out either
     // MG-4071, MG-4106: a session built with other network settings or other limits is not handed out (the next click builds a
     // new one).
-    return claudeApiChosen() && verbApiRoute_ &&
-                   verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())
-               ? verbApiRoute_
-               : nullptr;
+    return claudeApiChosen() && verbApiRoute_ && verbApiSettingsCurrent() && verbApiSongKey_ == openSongKey() ? verbApiRoute_ : nullptr;
 }
 
 QString StudioAiConnection::accountProblem() const {
@@ -1053,12 +1080,9 @@ QString StudioAiConnection::accountProblem() const {
 QString StudioAiConnection::buildVerbApiRoute() {
     if (const QString why = claudeApiChosen() ? accountProblem() : QString(); !why.isEmpty()) return verbApiProblem_ = why;  // MG-4281
     if (!claudeApiChosen()) return verbApiProblem_ = tr("the Claude API is not the chosen AI");
-    if (verbApiRoute_) {
-        if (verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey())) return QString();
-        verbApiRoute_->retire();  // MG-4071, MG-4105, MG-4106: built with other network settings or limits; replaced below and never
-                                  // sends again
-        verbApiRoute_.reset();
-    }
+    // MG-4071, MG-4105, MG-4106, MG-4260: a session built with other network settings or limits, or for another open song, is
+    // replaced below and never sends again.
+    if (verbApiRoute_ && !retireStaleVerbApiRoute()) return QString();
     MainWindow* w = window_.data();
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
     Route r = route(qt::ProviderEntryPoint::StudioVerbApi);
@@ -1081,7 +1105,9 @@ QString StudioAiConnection::buildVerbApiRoute() {
     auto made = mg::ai::apiroute::ApiVerbRoute::create(r.provider, std::move(o));
     if (!made.ok()) return verbApiProblem_ = QString::fromStdString(made.error().message);
     verbApiRoute_ = made.value();
+    verbApiEndpoint_ = qt::claudeConfigFrom(ps, {}, {}, {}).baseUrl;
     verbApiNetKey_ = storedNetworkKey();
+    verbApiSongKey_ = openSongKey();
     verbApiLimitsKey_ = verbApiLimitsKey(prefs, ps);  // the values `o` was just built from
     verbApiProblem_.clear();
     return QString();
@@ -1090,6 +1116,18 @@ QString StudioAiConnection::buildVerbApiRoute() {
 QString StudioAiConnection::storedVerbApiLimitsKey() const {
     auto s = openSettings(settingsFile_);
     return verbApiLimitsKey(qt::loadStudioProviderPrefs(*s), providerSettings());
+}
+
+bool StudioAiConnection::verbApiSettingsCurrent() const {
+    return verbApiSessionCurrent(verbApiNetKey_, verbApiLimitsKey_, storedNetworkKey(), storedVerbApiLimitsKey());
+}
+
+QString StudioAiConnection::openSongKey() const {
+    MainWindow* w = window_.data();
+    StudioDocument* d = w ? w->document() : nullptr;
+    if (!d || !d->workerStoreFactory()) return {};  // none, or read-only: no record is kept
+    ws::WorkspaceService* song = d->workspaceService();
+    return QStringLiteral("%1 %2").arg(QString::fromStdString(song->info().id.str())).arg(quintptr(song), 0, 16);
 }
 
 QString verbApiLimitsKey(const qt::StudioProviderPrefs& p, const qt::ProviderSettings& ps) {

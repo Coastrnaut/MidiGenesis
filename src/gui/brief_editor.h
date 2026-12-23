@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "ai_verb_transport.h"
+#include "copy_notice.h"
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/service.h"
@@ -27,8 +28,11 @@ class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
+class QVBoxLayout;
 
 namespace mg::gui {
+
+class AiAnswerBox;
 
 class BriefEditor : public QWidget {
     Q_OBJECT
@@ -122,19 +126,23 @@ public:
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
     QPushButton* replyFolderButton() const { return openReplyFolder_; }
-    // MG-3939: an unused reply that no route stored is shown in the result and held only by this window.
-    bool holdsUnsavedReply() const { return unusedHere_; }
-    // Asked before the next send, an offline Write or Discard would drop such a reply; false = nothing changes. Unset: nothing
-    // is asked. `draftLine`: the draft line that keeps the reply's song ("" when none), so only the full text would be lost.
-    void setMayLoseReply(std::function<bool(const QString& draftLine)> ask) { mayLoseReply_ = std::move(ask); }
-    QString unusedReplyDraftLine() const { return unusedDraftLine_; }
-    // The song lives only in memory (the window for a new song): a draft line of it is no safe place either.
-    void setSongInMemory(bool on) { songInMemory_ = on; }
+    CopyNotice* copyNotice() const { return copyNotice_; }  // MG-4260
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
+    // MG-4260: one box for each reply of the last send, and one for the AI brief in the editor.
+    void setReplyQuestionRunner(std::function<bool(const QString&)> runner);
+    void setSongInMemory(bool on) { songInMemory_ = on; }  // the new-song window: only a stored folder makes a reply safe
+    bool sending() const { return sending_; }
+    void settingsChanged(const QString& note);  // MG-4260 FR-032: a send that still runs on the old AI settings says so
+    bool paidSend() const { return sending_ && runTransport_ && !runTransport_->isMock(); }
+    void resultStored(bool briefToo);            // the window stored the applied song in a folder, with its brief or without
+    void resultNotStored(const QString& reason);  // it could not
+
 signals:
     void songChanged();
+    void applied(const QString& sentence, bool offline);  // before songChanged; the new-song window stores the song now
+    void sendEnded();
 
 private:
     std::shared_ptr<VerbTransport> backend() const;
@@ -142,26 +150,36 @@ private:
     orch::sentence::Transport dispatcher(const std::string& sentence);
     // MG-3450: asks about the sentence's personal details; Go = prepare it, Sanitised = prepare `*sanitised`, Stop = nothing.
     enum class PersonalOutcome { Go, Sanitised, Stop };
-    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised);
+    // `keptSha`: the sentence's hash when the person pressed Keep now, for a run that starts after the question (MG-4260:
+    // the question comes before a new run, so its Cancel leaves the earlier song's Apply in place).
+    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised, std::string* keptSha = nullptr);
+    void carryKept(const std::string& keptSha);
+    bool runStaysOpen() const;  // ensureRun() keeps the current run
     QString personalNote(const ai::personal::Review& review) const;  // " The brief holds 2 personal details: ...; kept."
     // MG-4046: a reply of the send that runs or ran last, and where the backend saved it ("" when it could not). Only the
     // window knows the path; it goes into no record.
     struct SavedReply {
         QString file;
         bool complete = false;  // the file equals the reply; otherwise private parts were removed
-        QString text;           // MG-3939: the reply itself, shown when the route stores none (onlyHere)
-        bool onlyHere = false;  // the route stores no text by itself (Claude API): this window holds the only copy
+        std::string text;       // MG-4260: "" when only the backend knows that there was one
+        std::string callId;
+        bool notSaved = false;  // MG-4260: the backend tried to save it and could not
     };
+    std::vector<AiAnswerBox*> answerBoxes_;  // MG-4260: the replies of the last send; hidden while the backend's file holds one
+    AiAnswerBox* briefBox_ = nullptr;        // MG-4260: the reply that became the brief in the editor
+    std::function<bool(const QString&)> replyQuestion_;
+    QString notStored_;  // resultNotStored's reason while apply() runs
+    bool songInMemory_ = false;
+    QVBoxLayout* answers_ = nullptr;
+    AiAnswerBox* addBox(const SavedReply& reply, const QString& name);
+    void addBoxes();
+    void dropBoxes();
+    QString songGone();
+    QString draftText() const;  // where the song of the run is stored, "" when nowhere
     void noteUnusedReplies(const QString& reason, QStringList lines = {});
     void openReplyFolder();
     std::vector<SavedReply> replies_;
     QStringList repeatsNotes_;  // MG-4369: Claude Code's own repeats in the sends of the running send, in plain words
-    std::function<bool(const QString&)> mayLoseReply_;
-    void setResult(const QString& text);  // replaces the result text, and with it a shown unused reply
-    QString unusedDraftLine_;
-    bool unusedHere_ = false;
-    bool songInMemory_ = false;
-    bool mayDropUnusedReply(const QString& nothingDone);  // MG-3939: asks before a shown, unused, unstored reply is replaced  // MG-3939: an unused reply is shown below and only this window holds it
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;
 
@@ -169,6 +187,7 @@ private:
     void setStatus(const QString& s);
     void updateButtons();
     void clearPreview();
+    CopyNotice* copyNotice_ = nullptr;
 
     ws::WorkspaceService* song_;
     std::shared_ptr<VerbTransport> transport_;
@@ -188,7 +207,7 @@ private:
         std::string mainToken;
     };
     std::optional<Offline> offline_;
-    bool sending_ = false;
+    bool sending_ = false, stopped_ = false;
 
     QLabel* route_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;
