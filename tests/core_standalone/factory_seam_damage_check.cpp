@@ -134,6 +134,8 @@ const Table kExpected = {
     {"inside, repeated, header", {135, 593, 81, 44}},
     {"inside, repeated, note line", {67, 625, 0, 4}},
     {"inside, repeated, other", {96, 1691, 0, 43}},
+    {"PAT line again, BAR 1 lost, PAT line", {0, 9, 0, 0}},
+    {"PAT line again, no damage, PAT line", {69, 21, 0, 0}},
     {"line end, BAR 1 lost, PAT line", {0, 3, 0, 0}},
     {"line end, break lost, chord line", {3, 3, 0, 0}},
     {"line end, break lost, comment", {13, 1, 0, 0}},
