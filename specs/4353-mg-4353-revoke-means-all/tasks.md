@@ -12,7 +12,7 @@ Claude Code stand-in.
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce the three faults of research.md on the version before this change: one test per fault, seen red, tests/gui/test_mg4353_revoke.cpp
-- [ ] T002 Register the named tests `backlog.mg_4353.*`, tests/gui/CMakeLists.txt
+- [ ] T002 Register the named tests `backlog.mg_4353.*`, tests/qt/CMakeLists.txt
 
 ## Phase 2: Foundational
 

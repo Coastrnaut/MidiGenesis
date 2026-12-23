@@ -11,7 +11,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce on the version before this change, seen red: a comment with `accessToken`, one with a number under `password`, one with `password` inside a text; each reaches the scripted provider, tests/gui/test_mg4297_tool_answer_credential.cpp
-- [ ] T002 Register the named tests `backlog.mg_4297.*`, tests/gui/CMakeLists.txt, tests/core_standalone/CMakeLists.txt
+- [ ] T002 Register the named tests `backlog.mg_4297.*`, tests/qt/CMakeLists.txt, tests/core/CMakeLists.txt
 
 ## Phase 2: Foundational
 

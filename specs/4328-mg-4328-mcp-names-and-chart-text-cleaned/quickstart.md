@@ -3,7 +3,7 @@
 The real servers over their normal connection, with songs of the test. No provider.
 
 ```powershell
-ctest --preset agent-ninja-release -R "^(backlog\.mg_4328\..*|core\.mcp_sent_names|core\.mcp_song_workspace|mcp\.chart_cli_parity|test_mcp_permissions|test_mcp_role_tools)$"
+ctest --preset agent-ninja-release -R "^(backlog\.mg_4328\..*|backlog\.mg_3551\..*|mcp\.(end_to_end|ws_stdio_flow|chart_cli_parity)|test_mcp_permissions|test_mcp_role_tools)$"
 ```
 
 Expected: all pass. Planted faults:

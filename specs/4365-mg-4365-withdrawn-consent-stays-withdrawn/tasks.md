@@ -12,7 +12,7 @@ own in a temporary folder.
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce on the version before this change, seen red: the sleeper brings a withdrawn provider consent back; two windows do the same for Claude Code without a sleep; a waking writer removes another's lock, tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_claude_cli_studio_route.cpp
-- [ ] T002 Register the named tests `backlog.mg_4365.*`, tests/core_standalone/CMakeLists.txt, tests/qt/CMakeLists.txt
+- [ ] T002 Register the named tests `backlog.mg_4365.*`, tests/core/CMakeLists.txt, tests/qt/CMakeLists.txt
 
 ## Phase 2: Foundational
 

@@ -11,7 +11,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce on the version before this change, seen red: yes, **Replace key**, send: the second key is used without a question, tests/gui/test_mg4337_account_consent.cpp
-- [ ] T002 Register the named tests `backlog.mg_4337.*`, tests/gui/CMakeLists.txt
+- [ ] T002 Register the named tests `backlog.mg_4337.*`, tests/qt/CMakeLists.txt
 
 ## Phase 2: Foundational
 

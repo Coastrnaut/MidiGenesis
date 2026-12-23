@@ -11,7 +11,7 @@
 ## Phase 1: Setup
 
 - [ ] T001 Reproduce on the version before this change, seen red: the chart with only `mgl.read`; the raw title of `workspace.open_project`; a comment with an address from `chart.from_score`, tests/core_standalone/mg4328_mcp_cleaned_check.cpp
-- [ ] T002 Register the named tests `backlog.mg_4328.*`, tests/core_standalone/CMakeLists.txt, tests/mcp/CMakeLists.txt
+- [ ] T002 Register the named tests `backlog.mg_4328.*`, tests/workspace_bridges.cmake, tests/mcp/CMakeLists.txt
 
 ## Phase 2: Foundational
 
