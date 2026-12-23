@@ -17,8 +17,8 @@
 
 **Goal**: one question for every door. **Independent test**: startScreenRecent and startupWorkspace.
 
-- [ ] T004 [US1] Move the MG-346 decider out of the constructor into a new private `MainWindow::installRecoveryQuestion()` in src/gui/mainwindow.cpp (declared in src/gui/mainwindow.h), unchanged text and buttons (Recover, Open read-only, Export..., Escape = Open read-only)
-- [ ] T005 [US1] Call `installRecoveryQuestion()` in the constructor whenever `opt_.workspaceRecoveryPrompt` is on, before the start-up open, not only when `workspaceDir` is set, in src/gui/mainwindow.cpp
+- [X] T004 [US1] Move the MG-346 decider out of the constructor into a new private `MainWindow::installRecoveryQuestion()` in src/gui/mainwindow.cpp (declared in src/gui/mainwindow.h), unchanged text and buttons (Recover, Open read-only, Export..., Escape = Open read-only)
+- [X] T005 [US1] Call `installRecoveryQuestion()` in the constructor whenever `opt_.workspaceRecoveryPrompt` is on, before the start-up open, not only when `workspaceDir` is set, in src/gui/mainwindow.cpp
 
 ## Phase 4: User Story 2 - A new song gets the same care as an opened one (P2)
 

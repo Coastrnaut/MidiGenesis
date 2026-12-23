@@ -145,30 +145,8 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     build();
     resize(1400, 900);
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
+    if (opt_.workspaceRecoveryPrompt) installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
     if (!opt_.workspaceDir.isEmpty()) {
-        if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
-            doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
-                QMessageBox box(QMessageBox::Warning, tr("Recover song"),
-                                tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
-                QString details;
-                for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
-                if (!doc_->recoveryTakeText().isEmpty()) details += doc_->recoveryTakeText() + "\n";  // MG-3816
-                box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
-                box.setDetailedText(doc_->recoveryTakeDetails());  // no "Show Details..." button when empty
-                auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
-                auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
-                auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
-                box.setDefaultButton(recover);
-                box.setEscapeButton(readOnly);  // MG-1632: Escape and the close button open read-only, which writes nothing
-                box.exec();
-                if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
-                if (box.clickedButton() == exportBtn) {
-                    const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
-                    if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
-                    return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
-                }
-                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
-            });
         (void)openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
     }
     // ---- end MG-327 ----
@@ -1570,6 +1548,34 @@ bool MainWindow::songCheckWait(std::unique_ptr<QProgressDialog>& progress, const
     // is hidden (Escape with no Cancel button) only paint events run, so no other window takes input meanwhile.
     QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
     return cancellable && progress->wasCanceled();
+}
+
+// MG-346, MG-4350: the question about a song whose last session did not close normally, installed once per window, so that
+// every way a song folder reaches this window's document asks it (a start with the song, the start screen's recent songs,
+// a second song, the New Song ways). Keyboard-accessible standard dialog with mnemonics.
+void MainWindow::installRecoveryQuestion() {
+    doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
+        QMessageBox box(QMessageBox::Warning, tr("Recover song"),
+                        tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
+        QString details;
+        for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+        if (!doc_->recoveryTakeText().isEmpty()) details += doc_->recoveryTakeText() + "\n";  // MG-3816
+        box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+        box.setDetailedText(doc_->recoveryTakeDetails());  // no "Show Details..." button when empty
+        auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
+        auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
+        auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
+        box.setDefaultButton(recover);
+        box.setEscapeButton(readOnly);  // MG-1632: Escape and the close button open read-only, which writes nothing
+        box.exec();
+        if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+        if (box.clickedButton() == exportBtn) {
+            const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
+            return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+        }
+        return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+    });
 }
 
 Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
