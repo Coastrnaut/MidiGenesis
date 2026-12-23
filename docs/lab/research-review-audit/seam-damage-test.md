@@ -64,3 +64,14 @@ Enter the new date: (mm-dd-yy) EST, before any result was read
 - **New checks:** X the part is not 1, 2, 4, 8, 12, 16, 24 or 32 bars long; Y drum rows of one part differ in length; Z a BAR line with nothing under it. A part that is used and not defined needs no check: the program refuses it. A skipped bar number is B2.
 - **Songs that do not export even when whole** cannot be cut. They are skipped and the next in the order is taken until 64 are done. The first is g2001-002: it uses a part it never wrote, and it came in one piece.
 - Repairs: a path in `run.py`; made-up tests are now 68, 0 wrong. New hashes: checks.py 1a774f869b06d008; lines.py f83000ff14bb32ca; run.py 23bbf36ef4b16ad2; analyse.py 73c18083f43a6654; toytest.py 73544800e98f7bcf
+
+## Interim results, 20:25 EST (run once; the repeat is not finished, so nothing here is confirmed)
+
+- **Whole lines and bars, 64 songs, 3,124 cuts:** held 48% [46, 50], right 7% [6, 8], **accepted with another MIDI 45% [43, 47]**. One line lost: 67% [65, 69]; two lines lost 58% [53, 62]; five lines lost 27% [23, 30];
+  one line again 51% [48, 54]; one bar lost 66% [59, 72]; one bar again 55% [48, 61]. So the rule does not protect against the loss of a whole line or bar.
+- **Repeats** are nearly all found by one check: the last 8 characters come again. **Losses** are harder. The set of checks is **open**: my first count gave the check "the program warns" no price, but about half
+  of the undamaged songs have warnings. It is being counted again.
+- **The bar-number rule of the branch** objects at about 5% of undamaged cuts (4.6% inside a line). It does not count a first bar written without a BAR line, or bars written as M lines. (My Python copy of the rule, not the C++.)
+- **Real songs in two pieces, 137, one cut each:** 125 cuts inside a line: 114 taken as sent, 10 with a break, 1 held (the reply was begun again). No sign of lost text found. In 5 songs the part at the cut is never
+  played; in the 4 of them read closely enough to tell, a new version follows, or the text says so. In one, a BAR line stands twice.
+- **Not done:** the table by characters and kind of line, the repeat of every run, the check of the coordinator's quick test.
