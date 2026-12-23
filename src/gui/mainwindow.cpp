@@ -1772,13 +1772,13 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
-                                                                 factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); default budget = ledger only, no automatic retries.
         qt::ProviderChainOptions o;
-        o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
+        o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
         o.claude = jc;
         o.accounts = pool;
@@ -1851,9 +1851,9 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     applyStudioPricing(pricing);
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
-        o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
+        o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
         o.prices = pricing.prices;  // RP-179 C12-R1: a non-loopback endpoint is billable
