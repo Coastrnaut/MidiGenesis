@@ -92,7 +92,11 @@ stays the same when the album is renamed or reordered. A song without an album s
 tempo, key and title per song, the key relation per join) beside what each stored song holds (tempo, keys, programs, album motifs found,
 fingerprints of its hooks). Per join it says whether the album's tempo band and the declared key relation hold. What the album does not
 declare is `undeclared`, a song without a version is `missing`; neither counts as kept. `studio album stage --help` explains every field.
-The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/2`.
+The command changes nothing, makes no quality claim and refuses paths inside the sealed holdout. The record is `mg.album.stage/3`
+(MG-4117): each song names the version that was measured (`song_version`, always the song's newest version, also with `--album` of an
+older revision, which the answer's `songs_note` says) and the bible of the album revision that stored that version (or `unknown`).
+`studio album stage --check FILE` reads a written record of version 1, 2 or 3 without opening a project: exit 0 when readable, exit 5
+with `album_stage.<reason>` when refused, exit 3 when the file cannot be read.
 
 ## What an album slot wants of its song (MG-3826)
 
