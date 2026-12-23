@@ -222,6 +222,9 @@ the title". The lower cost limit stays.
 
 - Within one program, AI settings, the Models panel, the provider parameters and Connect AI store the same settings. A second program
   of the same person stores them too.
+- Storing an output limit that doesn't fit the local model's context resets that connection's other settings (context,
+  timeout and switches), also when another window or program stored it. This fault is older than MG-4318 and is carried
+  by MG-4430.
 - When the studio starts with the local server as the stored provider, the Models panel's own local address is empty until the first
   change, as today: nothing is contacted from it before.
 - Two saves of two programs in the same instant are not covered; the person presses one button at a time.

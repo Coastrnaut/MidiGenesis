@@ -9,7 +9,7 @@ Everything not named in a row stays as it is stored at the press.
 | AI settings, Remove local connection | address, model and values of the local model, its token; the provider becomes Offline only if it was the local server |
 | AI settings, Use detected model | provider, address, model and values of the local model; the output limit unless it was changed elsewhere since the page opened and fits the context |
 | AI settings, Replace key | the stored key and the choice of it (MG-4286) |
-| Models panel, a limit | this limit |
+| Models panel, a limit | this limit; an output limit that doesn't fit the local model's context also resets that connection's other settings (MG-4430) |
 | Models panel, model or address | that of the provider the panel showed |
 | Models panel, any other provider control | its own setting; Stop using key file also drops an account chosen from the file |
 | Models panel, network mode | the mode; with no mode chosen yet the lists are stored without one (MG-4110) |
