@@ -45,6 +45,11 @@ No critical issue: proceed to implement; fold U1 into T012.
 | SC-002 | AC-2 | as FR-003 | test_candidate_every_change_gui.cpp:133 |
 | SC-003 | AC-1, AC-3, AC-4 | planted P1, P2, P4 (research.md R5, R6) | P1: core.candidate_records:321, core.candidate_flow:301, GUI tempo case; P2: applyUsesTheSameRule; P4: candidate_record_check.cpp:386 |
 | SC-004 | AC-4 | as FR-005 | candidate_record_check.cpp:369 |
+| FR-001 (plan, intent constraints; reader 2026-12-22) | AC-1 | src/orchestration/candidates/candidate_flow.cpp:496-508 (the head against what Apply wrote: plan state, detach reason, plan hash, constraints), refused with the kinds at :511-525 | tests/core/test_candidate_flow.cpp:290 beyondTheScore (constraints refused and kept; with a tempo change both named; both taken back: Undo works); tests/gui/test_candidate_every_change_gui.cpp:304 undoSeesConstraints |
+| FR-002 (plan, intent constraints) | AC-1 | candidate_flow.cpp:515 (score kinds first, then plan, intent constraints) | test_candidate_flow.cpp:290 "(tempo or metre, intent constraints)" |
+| FR-007 | AC-1, AC-3 | src/gui/candidate_flow_panel.cpp:165 editsStored, :174 (Apply), :196 (Undo); Discard writes no song (:184); src/gui/studio_shell.cpp:1341 (stores via revisionToken, compares displayToken and committedRevisionToken, as the compare dock :1490) | tests/gui/test_candidate_every_change_gui.cpp:210 editJustBeforeTheClickIsKept (studio window, 2 s pause: Undo, Apply, Discard); :276 notRunWhenEditsCannotBeStored |
+| SC-005 | AC-1 | as FR-007 | test_candidate_every_change_gui.cpp:210 (1 of 1 for Undo and for Apply) |
+| Edge: Undo after a change that was taken back | AC-2 | candidate_record.cpp:292 (compares the current song, not the history); candidate_flow.cpp:496 (compares content, the detach reason is kept once detached) | test_candidate_flow.cpp:290 (tempo and constraints taken back, then Undo works) |
 
 Gaps and open points: AC-5's command-line part has no Apply or Undo command to test (no such command exists, MG-3590);
 the command line meets the shared rule where it keeps candidates (`studio chart patch`). The lead decides whether a
