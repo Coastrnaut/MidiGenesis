@@ -16,7 +16,7 @@ A reader who did not write the spec judges these items. The author leaves every 
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
-- [ ] Requirements are testable and unambiguous (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: US2 sc. 1 and FR-002 ask for the code `privacy.text_too_long` on "any route of the list". Three listed routes refuse with another code: R3 `cli.request_too_large` and R12 `studio.critique.plan_too_long` (contract "Other)
+- [ ] Requirements are testable and unambiguous (wrong, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md: US2 sc. 1 and FR-002 ask for the code `privacy.text_too_long` on "any route of the list". Three listed routes refuse with another code: R3 `cli.request_too_large` and R12 `studio.critique.plan_too_long` (contract "Other) -> second look, reader GG F5 at fdb27e3879, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: the four codes right now; US2 sc. 2 still wrong for Claude Code's message (for a438)
 - [x] Success criteria are measurable (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
 - [x] Success criteria are technology-agnostic (no implementation details) -> right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md
 - [x] All acceptance scenarios are defined (right, reader FF at 16f97cb950, C:/GIT/MidiGenesis-tmp/rechecks/read-ff-waiting.md)
