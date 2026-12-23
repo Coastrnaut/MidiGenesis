@@ -62,7 +62,7 @@ Result<NameList> readNameList(const std::string& settingsFileUtf8) {
 
     std::string_view text = bytes;
     if (text.substr(0, 3) == "\xEF\xBB\xBF") text.remove_prefix(3);  // the mark some editors put before UTF-8 text
-    if (text.find('\0') != std::string_view::npos || !isValidUtf8(text))
+    if (text.find('\0') != std::string_view::npos || !mg::text::isValidUtf8(text))
         return unreadable(path, "it is not plain UTF-8 text (save it as UTF-8)");
 
     NameList list;
