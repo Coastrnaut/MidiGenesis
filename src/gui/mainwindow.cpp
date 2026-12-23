@@ -2402,10 +2402,15 @@ Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBac
         // about that one (as in MG-4077).
         if (doc_->revisionToken() != asked) continue;
         if (answer == QMessageBox::Discard) return okStatus();
-        const bool saved = saveCommand();
-        if (saved && doc_->revisionToken() == asked) return okStatus();
-        QString reason = saved ? tr("The song changed while you chose the file; the song shown now was saved.") : statusBar()->currentMessage();
-        if (!saved && !reason.startsWith(tr("Not saved"))) reason = tr("Not saved: %1").arg(reason);
+        // The file is chosen first and the song compared before anything is written: a song that came meanwhile is not saved by
+        // this answer and keeps its star, so the next way asks again.
+        const QString file = doc_->path().isEmpty() ? askSavePath() : doc_->path();
+        QString reason;
+        if (doc_->revisionToken() != asked) reason = tr("Not saved: the song changed while you chose the file.");
+        else if (file.isEmpty()) reason = tr("Not saved: no file was chosen.");
+        else if (saveProjectAs(file).ok()) return okStatus();
+        else reason = statusBar()->currentMessage();
+        if (!reason.startsWith(tr("Not saved"))) reason = tr("Not saved: %1").arg(reason);
         if (!reason.endsWith(QLatin1Char('.'))) reason += QLatin1Char('.');
         return keep("doc.open.not_saved", tr("%1 Nothing was opened.").arg(reason));
     }
