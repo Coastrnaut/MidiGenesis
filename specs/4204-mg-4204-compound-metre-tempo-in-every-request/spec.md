@@ -138,14 +138,14 @@ plans have the fault too.
   new one (make or import the pool again), when there is at least one. It changes nothing in the plan and the exit code.
 - **FR-009**: Posting a reply MUST add a remark with the code `factory.tempo.felt` when all of these hold: the request
   is known, it asks for a compound metre, the chart builds, its first metre is compound, and its first TEMPO equals the
-  felt number asked for. The remark names the felt number, the number
-  expected, the metre and the sha256 of the request.
+  felt number asked for. The remark names the felt number, the number expected, the metre and the sha256 of the
+  request.
 - **FR-010**: The remark MUST stay a remark: chart, MIDI, state, reasons, first-pass mark and exit code are those of the
   same post without a request. It is printed by `factory post`, and it is in the attempt record and in `--json`.
 - **FR-011**: The request is taken from the pinned prompt (`--pin prompt=FILE`) when there is one, else from the
   `request.txt` in the reply's folder, else from `request.txt` one folder up when the reply's folder is named
-  `attempt-…`. An absent, unreadable or larger than 1 MiB file, or one without exactly one asked tempo and metre, means
-  the request isn't known; that is no error.
+  `attempt-…`. The first of these files that exists decides. When there is none, or when it can't be read, is larger than
+  1 MiB or doesn't give exactly one asked tempo and metre, the request isn't known; that is no error.
 - **FR-012**: An attempt record without a remark MUST have the same bytes as before this change. Proving an archived
   song again MUST compare against the remark it was archived with, so that songs from before this change still pass.
 - **FR-013**: The regeneration of requests sent by the old harness (`factory prompt --x1-brief-sha256`) MUST keep giving

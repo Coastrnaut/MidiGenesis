@@ -22,7 +22,7 @@
 
 - [ ] T004 [US1] Set version 2 for compound metres when a brief is built or a pool is imported in `src/orchestration/factory_brief.cpp` (FR-001)
 - [ ] T005 [US1] Write the longer tempo line in the brief text and use the one compound rule in `src/orchestration/factory_prompt.cpp` (FR-002, FR-003)
-- [ ] T006 [P] [US1] Extend `tests/core/test_factory_prompt.cpp` and `tests/core/test_factory_brief.cpp`: the line for 6/8, 9/8 and 12/8, the rounding of 101, equal numbers in both places of a fresh sheet, a built and an imported brief; planted: a version 1 brief has no number
+- [ ] T006 [P] [US1] Extend `tests/core/test_factory_prompt.cpp` and `tests/core/test_factory_brief.cpp`: the line for 6/8, 9/8 and 12/8, the rounding of 101, equal numbers in both places of a fresh sheet, a built and an imported brief, and a pool of 200 funk briefs in which every compound request of both harness texts and of the short create request names its number (SC-001); planted: a version 1 brief has no number
 - [ ] T007 [US1] Write `tests/cli/factory_compound_tempo.cmake` part 1 and register `cli.factory_compound_tempo` in `tests/cli/CMakeLists.txt`: both harness sheets and the planned create request name 132 for a felt 88 (AC-1); planted: the same brief without the field gives today's request
 
 ## Phase 4: User Story 2 - Everything already made keeps its bytes (P1)
