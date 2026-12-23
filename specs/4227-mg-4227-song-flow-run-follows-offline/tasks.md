@@ -79,3 +79,9 @@ MG-4227 is recorded only when both layers are gated.
 - T014: no switch set: the 4 programs pass, test_offline_switch_stops_sending included (evidence/green.log).
 - T015: `MG_PLANT_4227_OVERRIDE_OPEN=1`: offlineEndsHandedInRun and otherChangeEndsHandedInRun fail
   (evidence/planted-override-open.log); SC-006 1 of 1.
+
+## Phase 7: Convergence
+
+- [ ] T018 Build fix/mg-4227-live-network and run test_studio_chain_live_network red (liveNetwork removed) and green per FR-005, SC-004 (missing)
+- [ ] T019 Add a Run page case to tests/gui/test_offline_stops_claude_code.cpp: a send of the studio_shell.cpp resolver's route after Offline is refused net.offline per FR-006 (partial)
+- [ ] T020 Add a resumed-run case (resumeRun with a handed-in provider, then Offline) to tests/gui/test_running_work_follows_offline.cpp per FR-001 (partial)
