@@ -1,6 +1,6 @@
 # Converge: MG-4349, another song asks first
 
-Line numbers are those of commit d3f7afb6c1. Tests are slots of tests/gui/test_other_song_asks.cpp ("ways" = all 8 ways of FR-001);
+Line numbers are those of commit 4aaa3dca4d. Tests are slots of tests/gui/test_other_song_asks.cpp ("ways" = all 8 ways of FR-001);
 they run as `test_other_song_asks` and `backlog.mg_4349.ac01` to `ac05`. Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/mg4349/.
 
 | Item | Met by | Test |
@@ -35,3 +35,12 @@ they run as `test_other_song_asks` and `backlog.mg_4349.ac01` to `ac05`. Logs: C
 - A song text (File > Import, song text) with the question is read, not tested here; it calls the same function as Import MIDI.
 - A song folder that opens read-only, or an AI song while a song folder is open, behaves as before; the second is another id.
 - Linux and macOS runs: by CI.
+- Four tests of the touched areas fail on this branch: test_mg4177_import_roles, test_develop_idea_task_path, test_verb_reply_kept and
+  ux.inventory_drift. The first three have their repair on integ/round3-small (4f568a1a03, e16ba99584, 52c08a933b, fd41692173), the
+  inventory was regenerated there (0d003ea710).
+
+## Findings
+
+None open. Checked: 14 FR, 5 SC, 8 acceptance scenarios, the plan's decisions, and the constitution's rule that only the document opens a
+song folder (governance.architecture). During the check one gap was found and closed: File > New after a saved song asked about an empty
+song (T019).

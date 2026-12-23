@@ -60,15 +60,17 @@
 - [X] T013 `load` in a song folder uses `loadSong` in src/gui/document.cpp (FR-009; tests from T001)
 - [X] T014 [P] Guide: docs/guides/quickstart.md and docs/guides/troubleshooting.md (FR-014)
 - [X] T015 Register backlog.mg_4349.ac01 to ac05 in tests/qt/CMakeLists.txt
-- [ ] T016 Targeted run: the new test, every test that opens a song in a window, and the CLI and MCP suites are not touched; log named here
+- [X] T016 Targeted run: the new test, every test that opens a song in a window, and the CLI and MCP suites are not touched. Done 09:01 on
+  the final code: 82 of 86 passed (18-touched-final.log); the other 4 are not from this feature (converge.md, Not covered)
 - [X] T017 Planted faults, each as a patch and each shown red: today's `load` without the door; `attachWorkspace` without the door; the
   words always promising Undo; the save result ignored; the AI's song stored after the question; the journal cleared on Cancel; the
   bundle not asking; the answer used for a changed song; the folder song by `commitEdit`; another window's
-  journal deleted; the journal kept after Discard. Done 08:18 to 08:33: 11 of 11 red (10-plants.log, plant-<name>.log)
-- [ ] T019 The empty song of File > New after a saved song is not asked about; after Discard it is (FR-007), in
+  journal deleted; the journal kept after Discard. Done 08:18 to 08:33: 11 of 11 red (10-plants.log, plant-<name>.log); 09:03: 2 of 2 for T019 red
+  (19-plants-new-song.log)
+- [X] T019 The empty song of File > New after a saved song is not asked about; after Discard it is (FR-007), in
   src/gui/mainwindow.h, src/gui/mainwindow.cpp and tests/gui/test_other_song_asks.cpp (found by test_studio, which opens a project
   after File > New)
-- [ ] T018 Converge table in specs/4349-mg-4349-another-song-asks-first/converge.md
+- [X] T018 Converge table in specs/4349-mg-4349-another-song-asks-first/converge.md
 
 ## Dependencies
 
