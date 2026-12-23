@@ -17,7 +17,7 @@
 
 **Independent test**: midi-export of A minor_pentatonic and A blues projects; FF 59 bytes and the remark.
 
-- [ ] T004 [US1] Write tests/cmake/mg4194_key_signature_cli.cmake: hand-written .mgproj files (key {tonic 9, scale minor_pentatonic} and {9, blues}), `midigenesis midi-export --dir`, the song file must hold FF 59 02 00 01 and stderr "written as a minor key signature (A minor, no sharps or flats)"; `midigenesis import` of the written file gives the key back; PF-1: its byte check must refuse FF 59 02 03 00
+- [ ] T004 [US1] Write tests/cmake/mg4194_key_signature_cli.cmake: hand-written .mgproj files (key {tonic 9, scale minor_pentatonic} and {9, blues}), `midigenesis midi-export --dir`, the song file must hold FF 59 02 00 01 and stderr "written as a minor key signature (A minor, no sharps or flats)"; a second midi-export from the written .mid names "key A minor_pentatonic" again (the key was read back); PF-1: its byte check must refuse FF 59 02 03 00
 - [ ] T005 [US1] Register cli.mg4194.key_signature in tests/generators/CMakeLists.txt beside midi_export_exclude_muted (CLI, WORK, PASS_REGULAR_EXPRESSION "mg4194_key_signature_cli: OK")
 
 ## Phase 4: User Story 2 - Every scale follows one rule (P1)
