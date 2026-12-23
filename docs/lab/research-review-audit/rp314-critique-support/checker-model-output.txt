@@ -1,0 +1,10 @@
+Control: one finding per section, own sentences (all true)
+  harmony is 0.300 in bars 2-2: supported
+  harmony is 0.600 in bars 12-12: supported
+Two findings of one metric in section A, own sentences (all true)
+  harmony is 0.300 in bars 2-2: supported
+  harmony is 0.500 in bars 7-7: contradicted: number
+A finding about a whole track, own sentence (true)
+  harmony is 0.400 in bars 1-16: contradicted: place
+A false sentence: bar 7 measures 0.500, not 0.300
+  harmony is 0.300 in bars 7-7: supported

@@ -1,0 +1,39 @@
+no	candidate	statement	verdict	test
+1	c01_lead_pop_bands-024	the cycle was not successful	supported	not r['successful']
+2	c01_lead_pop_bands-024	inside the leap-ratio band	supported	inside(v[1], t[1])
+3	c01_lead_pop_bands-024	pitch range 0.4833	supported	round(v[0], 4) == 0.4833
+4	c01_lead_pop_bands-024	range below the pop_rock range band	supported	v[0] < t[0]['low'] and t[0]['origin'] == 'calibrated:pop_rock'
+5	c01_lead_pop_bands-024	the band comes from whole arrangements	supported	t[0]['scope'] == 'whole_piece'
+6	c02_bass_common_practice-006	the cycle was not successful	supported	not r['successful']
+7	c02_bass_common_practice-006	bass lines alone have a chord-tone ratio of 1.0 or about 0.75	contradicted	all(round(x['values'][1], 2) in (1.0, 0.75) for x in valid)
+8	c02_bass_common_practice-006	these ratios are outside the whole-piece band	supported	not any(inside(x['values'][1], t[1]) for x in valid)
+9	c03_drums_electronic-030	the cycle was not successful	supported	not r['successful']
+10	c03_drums_electronic-030	syncopation 0.4545, just above the band	supported	round(v[0], 4) == 0.4545 and v[0] > t[0]['high']
+11	c03_drums_electronic-030	patterns inside the syncopation band have onset entropy below its band	supported	all(x['values'][1] < t[1]['low'] for x in valid if inside(x['values'][0], t[0]))
+12	c04_sequence_stepwise-012	rank 1	supported	c['rank'] == 1
+13	c04_sequence_stepwise-012	inside both explicit bands	supported	c['insideAll'] and all(b['origin'] == 'explicit' for b in t)
+14	c04_sequence_stepwise-012	a stepwise mapping	supported	v[0] == 1.0
+15	c04_sequence_stepwise-039	inside both bands	supported	c['insideAll']
+16	c04_sequence_stepwise-039	range 0.2000	supported	round(v[1], 4) == 0.2
+17	c04_sequence_stepwise-039	the range sits on the lower band edge	supported	round(v[1], 4) == round(t[1]['low'], 4)
+18	c05_arpeggio_register-000	rank 1	supported	c['rank'] == 1
+19	c05_arpeggio_register-000	inside both explicit bands	supported	c['insideAll'] and all(b['origin'] == 'explicit' for b in t)
+20	c05_arpeggio_register-000	default parameters	supported	c['params'] == next(x for x in r['candidates'] if x['strategy'] == c['strategy'])['params']
+21	c05_arpeggio_register-059	inside both bands	supported	c['insideAll']
+22	c06_lead_leap_band-022	rank 1	supported	c['rank'] == 1
+23	c06_lead_leap_band-022	inside the pop_rock leap-ratio band	supported	inside(v[0], t[0]) and t[0]['origin'] == 'calibrated:pop_rock'
+24	c06_lead_leap_band-022	density and rest probability are not the defaults	supported	all(c['params'][k] != next(x for x in r['candidates'] if x['strategy'] == c['strategy'])['params'][k] for k in ('density', 'rest'))
+25	c06_lead_leap_band-057	on the shortlist	supported	c['id'] in r['shortlist']
+26	c06_lead_leap_band-057	outside the band	supported	not c['insideAll']
+27	c06_lead_leap_band-057	value 0.1273	supported	round(v[0], 4) == 0.1273
+28	c06_lead_leap_band-057	upper limit 0.1226	supported	round(t[0]['high'], 4) == 0.1226
+29	c07_bass_interval_band-006	rank 1	supported	c['rank'] == 1
+30	c07_bass_interval_band-006	inside the common_practice mean-interval band	supported	inside(v[0], t[0]) and t[0]['origin'] == 'calibrated:common_practice'
+31	c07_bass_interval_band-006	default parameters	supported	c['params'] == {}
+32	c07_bass_interval_band-010	inside the band	supported	c['insideAll']
+33	c07_bass_interval_band-010	a walking bass	supported	c['strategy'] == 'bass_walking'
+34	c08_drums_syncopation_band-012	rank 1	supported	c['rank'] == 1
+35	c08_drums_syncopation_band-012	inside the electronic syncopation band	supported	inside(v[0], t[0]) and t[0]['origin'] == 'calibrated:electronic'
+36	c08_drums_syncopation_band-012	default energy	supported	c['params'] == next(x for x in r['candidates'] if x['strategy'] == c['strategy'])['params']
+37	c08_drums_syncopation_band-024	inside the band	supported	c['insideAll']
+38	c08_drums_syncopation_band-024	Euclidean layers	supported	c['strategy'] == 'euclid_drum_layers'

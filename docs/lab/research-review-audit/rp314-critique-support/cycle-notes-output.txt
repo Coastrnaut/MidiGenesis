@@ -1,0 +1,12 @@
+statements 38 supported 37 notes 13
+hand verdict and test differ: []
+  c01_lead_pop_bands 5 of 5
+  c02_bass_common_practice 2 of 3
+  c03_drums_electronic 3 of 3
+  c04_sequence_stepwise 6 of 6
+  c05_arpeggio_register 4 of 4
+  c06_lead_leap_band 7 of 7
+  c07_bass_interval_band 5 of 5
+  c08_drums_syncopation_band 5 of 5
+mean share over 8 cycles 0.958, 95% interval 0.875 to 1.000
+second look at: [1, 8, 12, 13, 15, 19, 30, 38]
