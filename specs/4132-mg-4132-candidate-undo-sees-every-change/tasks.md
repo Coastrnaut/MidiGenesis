@@ -43,7 +43,7 @@
 - [X] T014 Build `mg_core_tests` then `test_candidate_every_change_gui` and `test_candidate_flow_gui` (named one after another, -DSLOTS=6, -j 5); check the exe times are newer than the sources
 - [X] T015 Run `^(core\.candidate_records|core\.candidate_flow|test_candidate_every_change_gui|test_candidate_flow_gui|core\.chart_patch|cli\.studio\.chart_patch)$` and the candidate tests of the touched folders (`candidate`); record results in research.md
 - [X] T016 Planted faults P1 (undo by note hash), P2 (check by note hash, today's words), P4 (recordText always writes result-content): each makes its tests fail; reverted; clean rebuild passes; recorded in research.md R5
-- [X] T017 Update contracts/candidate-store-whole-song.md if a word changed; write analysis.md (FR/SC/AC table with file:line)
+- [X] T017 Update contracts/candidate-store-whole-song.md if a word changed; write analysis.md (now converge.md; FR/SC/AC table with file:line)
 
 ## Dependencies
 
