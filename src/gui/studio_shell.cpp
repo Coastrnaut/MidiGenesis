@@ -1,4 +1,6 @@
 #include "studio_shell.h"
+
+#include "marked_tabs.h"
 #include "ai_verb_panel.h"
 #include "brief_editor.h"
 #include "candidate_flow_panel.h"
@@ -947,7 +949,12 @@ void StudioShell::buildShellDocks() {
     auto* manager = new TrackManagerPanel(w_->document(), &layers_, w_);
     trackManager_ = manager;
     connect(manager, &TrackManagerPanel::layersChanged, this, [this] {
-        if (rollEditor_) rollEditor_->setLayers(layers_);
+        if (rollEditor_) {
+            // MG-4126: the Track manager hands over colours, visibility and order; the active track stays the person's. Its
+            // setActive is refused when that track was deleted or is hidden, and the model's own next track stands then.
+            if (const StableId active = rollEditor_->layers().active(); active != 0) (void)layers_.setActive(active);
+            rollEditor_->setLayers(layers_);
+        }
         applyTheme(theme_);  // MG-403: custom track colours reach the roll palette too
         scheduleViewSave();  // MG-404: track visibility is part of the song's view
         for (ArrangementTimelineView* tl : {arrangeTimeline_.data(), editTimeline_.data()})
@@ -1072,13 +1079,16 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         if (arm.route != "cli")
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
+        std::optional<Error> offline;
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
+            if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
+        if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
         if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
             return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
@@ -1097,10 +1107,11 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
 void StudioShell::consolidateDocks() {
     // MG-399: one AI providers dock (Models setup + Provider studio) and one AI composer dock (Composer session +
     // workbench) holding the existing widgets; the old docks keep a placeholder and are never shown in this shell.
-    auto* providers = new QTabWidget(w_);
+    // MG-2557: both docks' bars mark the current tab (the composer bar showed none selected in the light theme).
+    auto* providers = new MarkedTabWidget(w_);
     providers->setObjectName(QStringLiteral("providersTabs"));
     providers->setAccessibleName(tr("AI providers"));
-    auto* composer = new QTabWidget(w_);
+    auto* composer = new MarkedTabWidget(w_);
     composer->setObjectName(QStringLiteral("composerTabs"));
     composer->setAccessibleName(tr("AI composer"));
     for (const auto& panel : shell::mergedPanels()) {
@@ -1231,6 +1242,10 @@ void StudioShell::consolidateDocks() {
                         auto* inbox = new ApprovalInboxPanel(s.song, s.sessions, p);
                         // F6: an approval commits through the workspace service; the studio shows the new version at once.
                         connect(inbox, &ApprovalInboxPanel::decided, this, [this](bool) { followStoredSong(); });
+                        // MG-2522: a refused decision is announced (focus stays in the inbox).
+                        connect(inbox, &ApprovalInboxPanel::refused, this, [this](const QString& text) {
+                            if (auto* alerts = w_->alertCenter()) alerts->post(AlertKind::Approval, AlertLevel::Assertive, text);
+                        });
                         return inbox;
                     }),
                "approvals", tr("Approvals"));

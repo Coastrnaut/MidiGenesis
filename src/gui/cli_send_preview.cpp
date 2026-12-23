@@ -156,7 +156,7 @@ void CliSendPreviewDialog::refreshReading() {
     }
     const qint64 age = std::max<qint64>(0, QDateTime::currentSecsSinceEpoch() - reading_->readAt);
     reading_label_->setText(tr("Five-hour usage %1, weekly usage %2 (source: %3, %4 s old; valid for 10 minutes, not after "
-                               "a send). Pause at %5 five-hour, stop at 79% weekly.")
+                               "a send). Pause at %5 five-hour, stop at 100% weekly.")
                                 .arg(pct(reading_->fiveHourPercent), pct(reading_->weeklyPercent),
                                      QString::fromStdString(reading_->source))
                                 .arg(age)

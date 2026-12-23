@@ -212,6 +212,19 @@ bool ContextActionDialog::refreshPreview() {
     return true;
 }
 
+// MG-4048: the status after a stored action; names an early end (stored of asked, the failure, nothing sent again).
+QString ContextActionDialog::storedStatusText(const orch::ContextActionView& view) const {
+    const int n = int(view.candidates.size());
+    if (view.failure.empty())
+        return tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, n);
+    return tr("%1 of %2 alternatives stored; they wait in Approvals. The rest stopped: %3 after %4 request(s); nothing was sent again. "
+              "The song has not changed.")
+        .arg(n)
+        .arg(view.count)
+        .arg(QString::fromStdString(view.failure))
+        .arg(view.requests);
+}
+
 bool ContextActionDialog::createCandidates() {
     if (!preview_) return false;
     SessionService sessions(song_->store());
@@ -225,7 +238,7 @@ bool ContextActionDialog::createCandidates() {
     create_->setEnabled(false);
     const auto& view = v.value();
     if (view.state == ContextActionState::Stored) {
-        status_->setText(tr("%n candidate(s) stored; they wait in Approvals. The song has not changed.", nullptr, int(view.candidates.size())));
+        status_->setText(storedStatusText(view));
         approvals_->setEnabled(true);
     } else {
         status_->setText(QString::fromStdString(view.stateText()));

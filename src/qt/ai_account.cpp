@@ -15,7 +15,7 @@ QString keyStateText(KeyState s) {
     switch (s) {
         case KeyState::None: return QStringLiteral("No Claude key is stored. Claude stays off until you add one.");
         case KeyState::Stored: return QStringLiteral("A Claude key is stored in Windows Credential Manager. It is never shown.");
-        case KeyState::Invalid: return QStringLiteral("The stored Claude key is not in a valid format. Replace or remove it.");
+        case KeyState::Invalid: return QStringLiteral("The stored value is not a usable Claude key and is never sent. Replace or remove it.");
     }
     return {};
 }
@@ -24,34 +24,30 @@ AiAccountService::AiAccountService(std::shared_ptr<CredentialStore> store, QStri
     : store_(store ? std::move(store) : makePlatformCredentialStore()), target_(std::move(target)) {}
 
 KeyState AiAccountService::keyState() const {
-    const auto v = store_->read(target_);
-    if (!v || v->isEmpty()) return KeyState::None;
-    return validateApiKey(*v).ok() ? KeyState::Stored : KeyState::Invalid;
+    const auto v = readClaudeKey(*store_, target_);
+    if (v.ok()) return KeyState::Stored;
+    return v.error().code == "cred.none" ? KeyState::None : KeyState::Invalid;
 }
 
 QString AiAccountService::backendName() const { return store_->backendName(); }
 
 Result<bool> AiAccountService::replaceKey(const QString& key) {
-    auto v = validateApiKey(key);
-    if (!v.ok()) return Result<bool>::fail(v.error().code, v.error().message);
-    mg::ai::registerSessionSecret(v.value().toStdString());
-    auto w = store_->write(target_, v.value());
-    if (!w.ok())
-        return Result<bool>::fail("cred.write", redactSecrets(QString::fromStdString(w.error().message), {v.value()}).toStdString());
-    return true;
+    return writeClaudeKey(*store_, target_, key);
 }
 
 KeyTestResult AiAccountService::testKey(const KeyTester& tester) const {
-    const auto v = store_->read(target_);
-    if (!v || v->isEmpty()) return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
-    if (!validateApiKey(*v).ok())
-        return {false, QStringLiteral("key.invalid_format"), QStringLiteral("The stored key is not in a valid format; replace it.")};
+    const auto v = readClaudeKey(*store_, target_);
+    if (!v.ok() && v.error().code == "cred.none")
+        return {false, QStringLiteral("key.missing"), QStringLiteral("No Claude key is stored; add one first.")};
+    if (!v.ok())
+        return {false, QStringLiteral("key.invalid_format"),
+                QStringLiteral("The stored key is not usable (%1); nothing was sent. Replace or remove it.").arg(QString::fromStdString(v.error().message))};
     if (!tester)
         return {false, QStringLiteral("key.no_tester"),
                 QStringLiteral("The key check with Claude is not available in this build; the key is stored but untested.")};
-    KeyTestResult r = tester(*v);
-    r.message = redactSecrets(r.message, {*v});
-    r.code = redactSecrets(r.code, {*v});
+    KeyTestResult r = tester(v.value());
+    r.message = redactSecrets(r.message, {v.value()});
+    r.code = redactSecrets(r.code, {v.value()});
     return r;
 }
 

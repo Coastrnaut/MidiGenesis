@@ -114,15 +114,6 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
     if (!c.metadata.empty())
         for (std::size_t i = 0; i < c.metadata.size(); ++i) count("mgl.decompile.metadata", "/metadata");
 
-    // meters
-    for (const auto& m : tm.meters()) {
-        MeterStmt ms;
-        ms.numerator = m.numerator;
-        ms.denominator = m.denominator;
-        if (m.bar > 0) ms.bar = m.bar + 1;
-        d.meters.push_back(ms);
-    }
-
     // extent of the piece in score bars
     Tick lastTick = 0;
     for (const auto& t : c.tracks) {
@@ -132,6 +123,59 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
     for (const auto& ch : c.chords) lastTick = std::max(lastTick, ch.start + ch.duration);
     int totalBars = std::max(1, barsToCover(tm, lastTick));
     for (const auto& s : c.sections) totalBars = std::max(totalBars, s.startBar + s.bars);
+
+    // MG-2628: a pickup bar 0 is read back as PICKUP (plan bar = score bar) when a PICKUP rebuilds exactly the same
+    // meter map and nothing in bar 0 needs a section; any other score keeps the old mapping (plan bar = score bar + 1).
+    const bool pickup = [&] {
+        const auto& ms = tm.meters();
+        if (!options.readPickup || ms.size() < 2 || ms[0].bar != 0 || ms[1].bar != 1 || totalBars < 2) return false;
+        const Tick bar0 = tm.barToTick(1);
+        if (bar0 <= 0 || bar0 >= tm.barToTick(2) - bar0) return false;
+        for (const auto& s : c.sections)
+            if (s.startBar <= 0) return false;
+        for (const auto& ch : c.chords)
+            if (ch.start < bar0) return false;
+        auto len = encodeDuration(bar0, ppq);
+        if (!len) return false;
+        Document probe;
+        if (ppq != kDefaultPpq) probe.ppq = ppq;
+        probe.pickup = *len;
+        for (std::size_t i = 1; i < ms.size(); ++i) {
+            MeterStmt m;
+            m.numerator = ms[i].numerator;
+            m.denominator = ms[i].denominator;
+            if (i > 1) m.bar = ms[i].bar;
+            probe.meters.push_back(m);
+        }
+        SectionStmt one;
+        one.name = "P";
+        one.bars = totalBars - 1;
+        probe.sections.push_back(one);
+        auto built = buildTimeline(probe);
+        if (!built.ok()) return false;
+        const TimeMap rebuiltMap = built.timeline->timeMap();  // keep the map alive: meters() is a reference into it
+        const auto& rebuilt = rebuiltMap.meters();
+        if (rebuilt.size() != ms.size()) return false;
+        for (std::size_t i = 0; i < ms.size(); ++i)
+            if (rebuilt[i].bar != ms[i].bar || rebuilt[i].numerator != ms[i].numerator || rebuilt[i].denominator != ms[i].denominator) return false;
+        return true;
+    }();
+    const int firstBar = pickup ? 1 : 0;  // first score bar that a plan section covers
+
+    // meters
+    if (pickup) d.pickup = encodeDuration(tm.barToTick(1), ppq);
+    for (std::size_t i = pickup ? 1 : 0; i < tm.meters().size(); ++i) {
+        const auto& m = tm.meters()[i];
+        MeterStmt ms;
+        ms.numerator = m.numerator;
+        ms.denominator = m.denominator;
+        if (pickup) {
+            if (i > 1) ms.bar = m.bar;
+        } else if (m.bar > 0) {
+            ms.bar = m.bar + 1;
+        }
+        d.meters.push_back(ms);
+    }
 
     // names
     Names sectionNames, trackNames;
@@ -158,7 +202,7 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
         std::iota(order.begin(), order.end(), 0);
         std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b) { return c.sections[a].startBar < c.sections[b].startBar; });
         bool valid = true;
-        int pos = 0;
+        int pos = firstBar;
         for (std::size_t k : order) {
             const auto& s = c.sections[k];
             if (s.bars <= 0 || s.startBar < pos) { valid = false; count("mgl.decompile.sections", idx("sections", k)); }
@@ -176,10 +220,10 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
                 out.sectionNames.assign(c.sections.size(), std::string());
                 sectionNames = Names();
             }
-            filler("ALL", 0, totalBars);
+            filler("ALL", firstBar, totalBars - firstBar);
         } else {
             int gap = 0;
-            pos = 0;
+            pos = firstBar;
             for (std::size_t k : order) {
                 const auto& s = c.sections[k];
                 if (s.startBar > pos) filler("GAP_" + std::to_string(++gap), pos, s.startBar - pos);
@@ -454,8 +498,8 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
         });
         PatchStmt ps;
         ps.track = ts.name;
-        ps.from = 1;
-        ps.to = totalBars;
+        ps.from = pickup ? 0 : 1;  // plan bars: score bar + 1, or score bar with a pickup (MG-2628)
+        ps.to = pickup ? totalBars - 1 : totalBars;
         for (auto& o : ops) ps.ops.push_back(std::move(o.op));
         d.patches.push_back(std::move(ps));
     }
@@ -469,8 +513,8 @@ static DecompileResult decompileImpl(const Composition& c, const DecompileOption
         out.overflowLanes.push_back(OverflowLane{ls.name, lane.track});
         PatchStmt ps;
         ps.track = ls.name;
-        ps.from = 1;
-        ps.to = totalBars;
+        ps.from = pickup ? 0 : 1;
+        ps.to = pickup ? totalBars - 1 : totalBars;
         ps.ops = std::move(lane.ops);
         d.patches.push_back(std::move(ps));
     }

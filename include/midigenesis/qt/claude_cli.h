@@ -125,6 +125,10 @@ public:
     // ("" when it did not start or reported none; never the pinned model). Reset at the start of every send.
     bool lastStarted() const { return lastStarted_; }
     const std::string& lastStreamModel() const { return lastStreamModel_; }
+    // MG-4067: the raw standard output of the last started run, and the text of a complete reply that a Cancel after its
+    // result line left unused ("" otherwise). The studio route saves them in the song's provider folder.
+    const std::string& lastRawStream() const { return lastRawStream_; }
+    const std::string& lastKeptReply() const { return lastKeptReply_; }
     const ClaudeCodeCliConfig& config() const { return cfg_; }
 
 private:
@@ -133,6 +137,7 @@ private:
     Json lastRecord_;
     bool lastStarted_ = false;
     std::string lastStreamModel_;
+    std::string lastRawStream_, lastKeptReply_;  // MG-4067
 };
 
 // The cell record of one run (spec 1208 FR-007). No prompt, reply or credential text.

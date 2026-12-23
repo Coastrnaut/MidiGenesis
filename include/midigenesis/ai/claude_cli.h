@@ -64,8 +64,15 @@ Json flagReportJson(const CliFlagReport& report);
 struct CliOptionalSupport {
     bool maxTurns = false;
     bool effort = false;
+    // MG-3915: the effort levels the CLI's help lists after --effort, e.g. "(low, medium, high, xhigh, max)"; empty when
+    // the help names none. Only the factory reads it (it refuses an arm level the CLI does not list).
+    std::vector<std::string> effortLevels;
 };
 CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);
+// MG-3915: the levels listed for --effort: the first parenthesised, comma-separated list on the --effort line or the
+// line after it ("--effort <level>   Effort level for the current session" / "(low, medium, high, xhigh, max)").
+// Only the five known levels are kept, in help order. Starts nothing, contacts nothing.
+std::vector<std::string> cliEffortLevels(std::string_view helpText);
 
 inline constexpr std::size_t kCliMaxSystemPromptBytes = 24000;  // Windows command line limit is 32,767 characters
 

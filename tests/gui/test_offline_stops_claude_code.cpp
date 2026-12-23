@@ -1,0 +1,210 @@
+// MG-4104: with Offline chosen in the Models panel, the Claude Code route starts no program: compose and the verbs refuse
+// before the preview, a preview made earlier refuses at Send, and the factory view refuses before any plan; a program that
+// is running when Offline is chosen is ended. The refusal is net.offline and says how to go online again. Offscreen; the
+// stand-in claude program only (never the real one); no key; no network.
+// Cases:
+//   refusesBeforePreview   compose/verbs (prepare and the verb transport), Send of an earlier preview, the factory arm
+//   runningProgramEnded    a hanging stand-in is ended when Offline is chosen; nothing is resent
+//   noStoredModeOldRoute   a window that never stored a mode keeps the old route (prepare succeeds); picking the Offline
+//                          entry the panel already shows stores it, and Claude Code then refuses net.offline
+//   plantedModeNotRead     planted fault: a route whose check never reads the mode is caught by the same check
+#include "mg_test_main.h"
+#include <QComboBox>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <atomic>
+#include <map>
+#include <thread>
+
+#include "ai_connection_wiring.h"
+#include "claude_cli_test_util.h"
+#include "cli_verb_transport.h"
+#include "factory_ask_view.h"
+#include "mainwindow.h"
+#include "midigenesis/ai/verbs.h"
+#include "midigenesis/qt/cli_studio_route.h"
+#include "midigenesis/qt/netpolicy.h"
+#include "panels.h"
+
+using namespace mg;
+using namespace mg::qt;
+using namespace mg::gui;
+using namespace mg::test::cli;
+
+namespace {
+
+class MemoryStore : public CredentialStore {
+public:
+    std::optional<QString> read(const QString&) const override { return std::nullopt; }
+    Result<bool> write(const QString&, const QString&) override { return true; }
+    Result<bool> remove(const QString&) override { return false; }
+    QString backendName() const override { return "memory (test)"; }
+};
+
+MainWindow::Options opts(QTemporaryDir& d) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = d.filePath("offline-cli.mgworkspace");
+    o.credentialStore = std::make_shared<MemoryStore>();
+    return o;
+}
+void storeMode(QTemporaryDir& d, NetworkMode m) {
+    QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+    NetworkSettings n = loadNetworkSettings(s);
+    n.mode = m;
+    saveNetworkSettings(s, n);
+    s.sync();
+}
+CliProgram stand_in(const QString& record, const char* mode) {
+    CliProgram p;
+    p.program = fakeProgram();
+    p.prefixArgs = {fakeName()};
+    p.cliVersion = "0.0.0-fake (Claude Code fake)";
+    p.fake = true;
+    p.environmentSource = cleanEnvironment;
+    p.extraEnv = {{"FAKE_CLAUDE_RECORD", record.toStdString()}, {"FAKE_CLAUDE_FIXTURE", fixture("success.jsonl").toStdString()},
+                  {"FAKE_CLAUDE_MODE", mode}};
+    p.timeoutMs = 60000;
+    p.idleTimeoutMs = 60000;
+    return p;
+}
+AiConnectionWiring* wiringOf(MainWindow& w) {
+    return w.findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly);
+}
+// The studio's route, chosen and connected to the stand-in.
+std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d, const char* mode = "replay") {
+    AiConnectionWiring* wiring = wiringOf(w);
+    if (!wiring) return nullptr;
+    auto route = wiring->cliRoute();
+    if (!route || !route->choose(true).ok()) return nullptr;
+    auto s = route->state().settings;
+    s.model = "claude-opus-5-5";  // entered by the person; the product holds no model id
+    if (!route->setSettings(s).ok()) return nullptr;
+    route->setProgram(stand_in(d.filePath("rec.json"), mode));
+    return route;
+}
+// The check under test: with Offline stored, prepare refuses net.offline, says how to go online, and starts no program.
+bool refusesOffline(CliStudioRoute& route, QString* why) {
+    const int starts = route.programStarts();
+    auto p = route.prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+    if (p.ok()) {
+        *why = "prepare succeeded with Offline stored";
+        return false;
+    }
+    *why = QString::fromStdString(p.error().code + ": " + p.error().message);
+    return p.error().code == "net.offline" && p.error().message.find("Models > Network mode") != std::string::npos &&
+           route.programStarts() == starts;
+}
+ai::UsageReading reading() { return ai::UsageReading{40, 30, QDateTime::currentSecsSinceEpoch(), "entered"}; }
+
+}  // namespace
+
+class TestOfflineStopsClaudeCode : public QObject {
+    Q_OBJECT
+private slots:
+    void refusesBeforePreview() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route);
+        // A preview made while networking is on.
+        auto early = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+        QVERIFY2(early.ok(), early.ok() ? "" : early.error().code.c_str());
+        // The person chooses Offline in the Models panel.
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        QString why;
+        QVERIFY2(refusesOffline(*route, &why), qPrintable(why));  // compose and verbs: before the preview
+        // The verbs' transport meets the same refusal and opens no preview.
+        CliRouteVerbTransport verbs(route, d.filePath("data"), [](CliSendPreviewDialog&) -> std::optional<CliSendOutcome> {
+            qWarning("a preview opened while Offline");
+            return std::nullopt;
+        });
+        ai::verbs::VerbRequest req;
+        req.verb = ai::verbs::Verb::Ask;
+        req.text = "make the chorus brighter";
+        const VerbSendResult vr = verbs.send(req);
+        QCOMPARE(QString::fromStdString(vr.failureCode), QString("net.offline"));
+        // Send of the earlier preview starts nothing.
+        QVERIFY(route->recordConsent("proj-1").ok());
+        const CliSendOutcome out = route->send(early.value(), reading());
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("net.offline"));
+        QVERIFY(!out.started);
+        // The factory view refuses before any plan.
+        auto env = FactoryAskView::envFor(&w);
+        QVERIFY(env && env->arm);
+        auto arm = env->arm();
+        QVERIFY(!arm.ok());
+        QCOMPARE(QString::fromStdString(arm.error().code), QString("net.offline"));
+        QCOMPARE(route->programStarts(), 0);
+        QVERIFY(!QFileInfo::exists(d.filePath("rec.json")));
+        qInfo("Offline: prepare, verbs, Send and the factory arm refused net.offline; %d programs started (%s)", route->programStarts(),
+              qPrintable(why));
+    }
+    void runningProgramEnded() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::LocalOnly);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d, "hang");
+        QVERIFY(route);
+        QVERIFY(route->recordConsent("proj-1").ok());
+        auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
+        std::atomic<bool> done{false};
+        CliSendOutcome out;
+        std::thread sender([&] {
+            out = route->send(p.value(), reading());
+            done = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(route->programStarts() == 1, 20000);
+        QTest::qWait(200);
+        w.models()->setNetworkMode(NetworkMode::Offline);
+        bool ended = false;
+        for (int i = 0; i < 500 && !(ended = done.load()); ++i) QTest::qWait(20);
+        if (!ended) route->cancel();  // do not leave the stand-in hanging when the check fails
+        sender.join();
+        QVERIFY2(ended, "the running Claude Code program was not ended when Offline was chosen");
+        QVERIFY(out.started);
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.callRecord["run_end"].asString()), QString("cancelled"));
+        QCOMPARE(route->programStarts(), 1);  // nothing resent
+    }
+    void noStoredModeOldRoute() {
+        QTemporaryDir d;  // no network mode stored: the old route
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route);
+        auto p = route->prepare("proj-1", QString(), "ask", std::string(), "make the chorus brighter");
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
+        // The panel shows Offline with nothing stored; the person picks that same entry: it is stored and Claude Code refuses.
+        auto* box = w.findChild<QComboBox*>(QStringLiteral("networkMode"));
+        QVERIFY(box);
+        QCOMPARE(box->currentData().toInt(), int(NetworkMode::Offline));
+        emit box->activated(box->currentIndex());
+        QString why;
+        QVERIFY2(refusesOffline(*route, &why), qPrintable(why));
+    }
+    void plantedModeNotRead() {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::Offline);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d);
+        QVERIFY(route);
+        QString why;
+        QVERIFY2(refusesOffline(*route, &why), qPrintable(why));
+        // Planted fault: the route never reads the stored mode (the fault this feature removes).
+        route->setOfflineCheck([] { return false; });
+        QVERIFY2(!refusesOffline(*route, &why), "planted fault (the mode not read) not caught");
+        qInfo("planted fault (the network mode not read by the Claude Code route): caught (%s)", qPrintable(why));
+    }
+};
+
+MG_QTEST_MAIN(test_offline_stops_claude_code, TestOfflineStopsClaudeCode)
+#include "test_offline_stops_claude_code.moc"

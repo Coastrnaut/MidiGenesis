@@ -483,7 +483,8 @@ std::string ContextActionView::stateText() const {
         case ContextActionState::Uncertain:
             return "uncertain: a provider request may have been sent (and charged); it is never resent automatically";
         case ContextActionState::Stored:
-            return "stored: " + std::to_string(candidates.size()) + " candidate" + (candidates.size() == 1 ? "" : "s") + " waiting for approval";
+            return "stored: " + std::to_string(candidates.size()) + " candidate" + (candidates.size() == 1 ? "" : "s") + " waiting for approval" +
+                   (failure.empty() ? std::string() : "; stopped early (" + failure + "), nothing was sent again");
         case ContextActionState::Refused: return "refused (" + code + "): no candidate was stored";
         case ContextActionState::Failed: return "failed (" + code + "): no candidate was stored";
     }
@@ -668,6 +669,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     std::vector<std::string> stored;
     std::string code;
     std::string outcome = "stored";
+    std::string failure;  // MG-4048: the code that ended a stored action early
     std::int64_t requests = 0;
     std::int64_t tokens = 0;
     bool tokensKnown = true;
@@ -723,7 +725,32 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
         if (auto s = append(kContextDispatchEvent, d); !s.ok()) return s.error();
         ContextProviderCall call{std::string(contextActionName(req.action)), p.role, req.providerProfile, req.model, req.mock, p.payload, p.payloadHash,
                                  req.count, req.seed};
+        // MG-4048: each answer is judged and stored as it arrives, before the seam sends the next request, so an answer
+        // already paid for survives a later failure or a stop of the program. A store error stops the sending.
+        std::optional<Error> storeError;
+        std::size_t judged = 0;
+        auto judge = [&](const Json& rr, const std::string& served) -> Status {
+            ++judged;
+            IngestResult r = ingestRoleResultJson(base, scope, rr);
+            if (r.outcome == IngestOutcome::Accepted && !instruction.notes.empty()) r = checkInstructionPatch(base, instruction, r.patch);
+            if (r.outcome != IngestOutcome::Accepted || !r.candidate) {
+                if (code.empty()) code = r.issues.empty() ? "ingest.refused" : r.issues.front().code;
+                return okStatus();
+            }
+            CandidateStoreOptions o;
+            o.requireTaskRow = true;
+            auto stored1 = storeIngestedCandidate(*song_, *ids_, tid, withServedModel({p.role, req.providerProfile, req.model, req.mock}, served), snap.value(),
+                                                  r, now(), o);
+            if (!stored1.ok()) {
+                storeError = stored1.error();
+                return stored1.error();
+            }
+            keep(stored1.value().recordHash);
+            return okStatus();
+        };
+        call.onAnswer = judge;
         auto reply = seam(call);
+        if (storeError) return *storeError;
         if (!reply.ok()) {
             outcome = "failed";
             code = reply.error().code;
@@ -732,24 +759,20 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             requests = reply.value().requests;
             tokensKnown = reply.value().tokens.has_value();
             tokens = reply.value().tokens.value_or(0);
+            // Seams that do not use onAnswer return every answer here; they are judged now, as before.
             for (std::size_t i = 0; i < reply.value().roleResults.size(); ++i) {
-                const Json& rr = reply.value().roleResults[i];
                 const std::string served = i < reply.value().servedModels.size() ? reply.value().servedModels[i] : std::string();
-                IngestResult r = ingestRoleResultJson(base, scope, rr);
-                if (r.outcome == IngestOutcome::Accepted && !instruction.notes.empty())
-                    r = checkInstructionPatch(base, instruction, r.patch);
-                if (r.outcome != IngestOutcome::Accepted || !r.candidate) {
-                    if (code.empty()) code = r.issues.empty() ? "ingest.refused" : r.issues.front().code;
-                    continue;
-                }
-                CandidateStoreOptions o;
-                o.requireTaskRow = true;
-                auto c = storeIngestedCandidate(*song_, *ids_, tid, withServedModel({p.role, req.providerProfile, req.model, req.mock}, served), snap.value(),
-                                                r, now(), o);
-                if (!c.ok()) return c.error();
-                keep(c.value().recordHash);
+                (void)judge(reply.value().roleResults[i], served);
+                if (storeError) return *storeError;
             }
-            if (reply.value().roleResults.empty() && code.empty()) code = "ctx.empty_reply";
+            if (reply.value().failure) {
+                failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
+                if (stored.empty()) {
+                    outcome = "failed";
+                    code = failure;
+                }
+            }
+            if (judged == 0 && code.empty()) code = "ctx.empty_reply";
         }
     }
 
@@ -773,6 +796,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     for (const auto& h : stored) cands.push(Json(h));
     res["candidates"] = cands;
     res["code"] = Json(code);
+    if (!failure.empty() && outcome == "stored") res["failure"] = Json(failure);  // MG-4048; absent in older records
     res["requests"] = Json(requests);
     res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (auto s = append(kContextResultEvent, res); !s.ok()) return s.error();
@@ -883,6 +907,7 @@ Result<std::vector<ContextActionView>> ContextActionService::list() {
             for (const auto& c : j["candidates"].asArray()) st->candidates.push_back(c.asString());
         st->code = j["code"].asString();
         st->requests = j["requests"].asInt(0);
+        st->failure = j["failure"].asString();  // MG-4048; "" when absent
         if (j["tokens"].isNull()) st->tokens.reset();
         else st->tokens = j["tokens"].asInt(0);
     }

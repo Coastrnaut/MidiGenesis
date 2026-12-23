@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstring>
 
+#include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
@@ -68,17 +69,8 @@ bool splitOneLine(std::string_view line, std::string_view* email, std::string_vi
 std::string lineText(int line) { return "line " + std::to_string(line); }
 }  // namespace
 
-Result<std::string> validateApiKeyShape(std::string_view raw) {
-    const std::string_view key = trim(raw);
-    if (key.empty()) return Result<std::string>::fail("cred.empty", "the API key is empty");
-    if (key.size() < kMinApiKeyChars) return Result<std::string>::fail("cred.too_short", "the API key is too short to be valid");
-    if (key.size() > kMaxApiKeyChars) return Result<std::string>::fail("cred.too_long", "the API key is too long to be valid");
-    for (char c : key) {
-        const auto u = static_cast<unsigned char>(c);
-        if (u < 0x21 || u > 0x7e) return Result<std::string>::fail("cred.bad_chars", "the API key contains spaces or characters that are not allowed");
-    }
-    return std::string(key);
-}
+// MG-4060: the one shape check of a Claude key; no second list here.
+Result<std::string> validateApiKeyShape(std::string_view raw) { return validateClaudeKey(raw); }
 
 bool looksLikeEmail(std::string_view t) {
     if (t.empty() || t.size() > 254) return false;
