@@ -943,6 +943,23 @@ add_test(NAME composer.plan_length_replay COMMAND mg_core_tests plan_length_chec
 add_test(NAME composer.plan_length_planted COMMAND mg_core_tests plan_length_check planted "${PROJECT_SOURCE_DIR}/tests/cli/studio/song/briefs/main-08.json")
 set_tests_properties(composer.plan_length_stated composer.plan_length_default composer.plan_length_replay composer.plan_length_planted
                      PROPERTIES PASS_REGULAR_EXPRESSION "plan_length_check: OK" TIMEOUT 300)
+# MG-4183: a setting that leaves a part without notes is named (compile and the shared check of validate, MCP and the
+# studio); the notes stay; rest cases are not named; the planted mode proves today's silence is caught.
+mg_test_program(mg_core_tests setting_silences_check core_standalone/setting_silences_check.cpp)
+target_link_libraries(setting_silences_check PRIVATE mg_core)
+mg_apply_flags(setting_silences_check)
+foreach(_mode named same rest planted)
+    add_test(NAME core.setting_silences_${_mode} COMMAND mg_core_tests setting_silences_check ${_mode})
+    set_tests_properties(core.setting_silences_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "setting_silences_check: OK" TIMEOUT 300)
+endforeach()
+# MG-4184: the value-range command tries REGISTER and names the settings it never tries (checked against docs/mgl/grammar.md).
+mg_test_program(mg_core_tests value_ranges_register_check core_standalone/value_ranges_register_check.cpp)
+target_link_libraries(value_ranges_register_check PRIVATE mg_core)
+mg_apply_flags(value_ranges_register_check)
+foreach(_mode register nottried same planted)
+    add_test(NAME core.value_ranges_register_${_mode} COMMAND mg_core_tests value_ranges_register_check ${_mode} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(core.value_ranges_register_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "value_ranges_register_check: OK" TIMEOUT 600)
+endforeach()
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
 target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)

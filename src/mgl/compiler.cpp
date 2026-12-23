@@ -34,6 +34,7 @@
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/mgl/pickup.h"
+#include "midigenesis/mgl/silent_cells.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/mgl/theme_follow.h"
 #include "midigenesis/mgl/timeline.h"
@@ -723,6 +724,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
     append(ds, themeLoopDiagnostics(doc, a, motifs, tl));  // MG-620
     append(ds, directiveNoEffectDiagnostics(doc, a, motifs, tl));  // MG-637
     append(ds, pickupDiagnostics(doc, a, motifs, tl));  // MG-831, MG-1478: a silent pickup or upbeat is warned in compile and validation alike
+    append(ds, silencedCellDiagnostics(doc, a));  // MG-4183: a DENSITY 0 engine cell is named in compile and validation alike
     if (doc.sections.empty()) note(ds, "mgl.compile.no_sections", "the plan has no sections, so no notes are generated", "/sections", doc.loc,
                                    "add SECTION statements to give tracks bars to play in");
 
@@ -806,16 +808,9 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
         const Tick s0 = sec.startTick, s1 = sec.endTick;
         if (!cell.engine.empty()) {
             // MG-3756 ARRANGE ENERGY: a support role (or a track with PARAM energy_entry) rests in a section whose ENERGY is below its entry.
-            if (doc.arrangeEnergy && cell.energyStart) {
-                std::optional<double> entry;
-                if (auto ee = cell.params.find(kEnergyEntryParam); ee != cell.params.end()) entry = ee->second;
-                else if (at.role == TrackRole::Pad || at.role == TrackRole::Strings || at.role == TrackRole::Arpeggio || at.role == TrackRole::Winds ||
-                         at.role == TrackRole::Brass || at.role == TrackRole::Percussion)
-                    entry = 0.4;
-                if (entry && *cell.energyStart < *entry) {
-                    ++energyRested;
-                    continue;
-                }
+            if (energyRests(doc, cell, at.role)) {  // MG-4183: the rule is shared with the silenced-cell check (same values)
+                ++energyRested;
+                continue;
             }
             // MG-897: the engine family picks the realising engine (Declared: the plan's engine, unchanged).
             ++out.familyCounts.engineCells;
@@ -920,6 +915,8 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                 n.locked = false;
                 out1.notes.push_back(n);
             }
+            const std::size_t engineNotes = out1.notes.size();  // MG-4183: what the engine wrote in the section, before any thinning
+            std::string silencedBy;
             if (cell.density) {
                 const std::size_t strongBefore = (at.role == TrackRole::Drums || at.role == TrackRole::Percussion) ? 0 : strongBeatOnsets(out1.notes, c.timeMap);
                 thinByDensity(out1.notes, *cell.density, sustain, s1);  // MG-164 arrangement density; MG-621 sustain mode
@@ -927,6 +924,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                     note(ds, "mgl.compile.density_strong_beats",  // a note: shipped corpus plans thin arpeggios this way on purpose
                             "track " + at.name + " in section " + sec.name + ": DENSITY " + fmtDensity(*cell.density) + " leaves no note on a strong beat", tpath,
                             ts.loc, "raise DENSITY, or use an engine with notes on the beat (the kept notes are evenly spaced, not metrically chosen)");
+                if (engineNotes > 0 && out1.notes.empty()) silencedBy = "DENSITY " + fmtDensity(*cell.density);
             }
             // MG-3756 ARRANGE ENERGY: below 0.5 pitched cells keep the share 0.4 + 1.2 e of their notes (the DENSITY thinning); from 0.7
             // pitched cells other than the bass double their strong-beat notes an octave up where the register has room.
@@ -936,6 +934,7 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                     const std::size_t before = out1.notes.size();
                     thinOnsets(out1.notes, 0.4 + 1.2 * e);
                     if (out1.notes.size() < before) ++energyThinned;
+                    if (engineNotes > 0 && before > 0 && out1.notes.empty()) silencedBy = "ARRANGE ENERGY " + fmtDensity(e);
                 } else if (e >= 0.7 && at.role != TrackRole::Bass) {
                     std::vector<Note> added;
                     for (const auto& n : out1.notes) {
@@ -952,6 +951,9 @@ CompileResult compileDocument(const Document& doc, const CompileOptions& options
                     }
                 }
             }
+            // MG-4183: a cell that its own setting left without notes is named (DENSITY 0 already by silencedCellDiagnostics).
+            if (!silencedBy.empty() && !(cell.density && *cell.density == 0.0))
+                ds.push_back(settingSilencesNote(doc, cell.track, sec.name, silencedBy, engineNotes));
             // MG-637: VARIATION moves a seeded share of the engine notes to neighbouring chord tones (drums: velocity spread).
             if (cell.variation && *cell.variation > 0.0)
                 applyVariation(out1.notes, *cell.variation, at.role == TrackRole::Drums || at.role == TrackRole::Percussion, c.chords, c.key, in.low, in.high,

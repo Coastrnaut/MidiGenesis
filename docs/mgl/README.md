@@ -214,6 +214,8 @@ Lint errors exit 5, warnings alone exit 0, and lint never changes the plan. Rule
 (`song.one_pitch_class`). Such a song is kept and the exit code stays 0, but it does not count as a success.
 `song.pitched_drum_on_bass` is a hint: a tuned drum sounds on the bass note or one of its harmonics. No flag is no proof of a
 good song. `validate --value-ranges` lists numbers of the plan whose neighbours give the same notes, so a change has no effect.
+It also moves each track's `REGISTER` by every semitone from -6 to +6, and its last line, `not tried:`, names the settings
+it never tries.
 
 `import` (MG-1600) turns an ABC notation tune or a JSON note list (`mg.theory.notes/1`) into a plan of exact notes, checks and
 compiles it like any other plan and writes the plan (`--out`, else standard output) and the song (`--project`). A value
@@ -437,7 +439,9 @@ built-in sketch sound plays the notes with the sound of each track and no contro
 - `PARAM density_mode = 1` on a track (or an `IN` block) with `DENSITY` below 1 keeps the same thinned notes but holds
   each one until the next kept note instead of leaving gaps; without `DENSITY` it warns `mgl.sem.density_mode_unused`.
   When `DENSITY` removes every strong-beat note of a pitched track in a section, the compiler reports the note
-  `mgl.compile.density_strong_beats`.
+  `mgl.compile.density_strong_beats`. When a cell's own `DENSITY` (or the `ARRANGE ENERGY` thinning) leaves an ENGINE cell
+  without any note, the note `mgl.compile.setting_silences` names the track, the section and the setting; `DENSITY 0` is
+  named by `mgl validate` as well. A muted, rested or unplayed section is not named.
 
 ### Section tension and cadences
 

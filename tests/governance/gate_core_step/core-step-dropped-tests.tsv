@@ -1250,6 +1250,14 @@ composer.plan_length_default	same test, same sources, runs in test-release	yes
 composer.plan_length_planted	same test, same sources, runs in test-release	yes
 composer.plan_length_replay	same test, same sources, runs in test-release	yes
 composer.plan_length_stated	same test, same sources, runs in test-release	yes
+core.setting_silences_named	same test, same sources, runs in test-release	yes
+core.setting_silences_planted	same test, same sources, runs in test-release	yes
+core.setting_silences_rest	same test, same sources, runs in test-release	yes
+core.setting_silences_same	same test, same sources, runs in test-release	yes
+core.value_ranges_register_nottried	same test, same sources, runs in test-release	yes
+core.value_ranges_register_planted	same test, same sources, runs in test-release	yes
+core.value_ranges_register_register	same test, same sources, runs in test-release	yes
+core.value_ranges_register_same	same test, same sources, runs in test-release	yes
 daw.calibration_evidence	same test, same sources, runs in test-release	yes
 daw.calibration_selftest	same test, same sources, runs in test-release	yes
 daw.edit_delta	same test, same sources, runs in test-release	yes
