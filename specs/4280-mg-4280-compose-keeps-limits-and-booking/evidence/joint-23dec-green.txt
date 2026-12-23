@@ -1,0 +1,17 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Green: the 183 joint tests on cef5a4eaf1 (this feature's programs listed).
+Excerpt of <tmp>/spec6-logs/offline-cost/joint-183-green-cef5a4eaf1.log (ctest summary and failure lines; the full log stays outside the repository).
+
+  6/183 Test #1489: test_mg4280_compose_limits ..........................   Passed   22.19 sec
+ 70/183 Test #1860: backlog.mg_4280.request_limit_over_two_composes .....   Passed    4.98 sec
+ 80/183 Test #1865: backlog.mg_4280.record_unwritable_sends_nothing .....   Passed    3.29 sec
+102/183 Test #1863: backlog.mg_4280.no_limit_sends_both .................   Passed    3.34 sec
+146/183 Test #1861: backlog.mg_4280.request_limit_stops_repair ..........   Passed    2.93 sec
+148/183 Test #1858: backlog.mg_4280.cost_limit_without_price ............   Passed    3.00 sec
+149/183 Test #1856: backlog.mg_4280.token_limit .........................   Passed    2.24 sec
+153/183 Test #1864: backlog.mg_4280.record_before_and_after .............   Passed    3.07 sec
+154/183 Test #1862: backlog.mg_4280.cancelled_wait_sends_nothing ........   Passed    2.09 sec
+156/183 Test #1857: backlog.mg_4280.cost_limit ..........................   Passed    2.53 sec
+158/183 Test #1859: backlog.mg_4280.token_limit_without_workspace .......   Passed    1.91 sec
+100% tests passed out of 183
+rc=0 Wed Dec 23 06:46:07 EST 2026
