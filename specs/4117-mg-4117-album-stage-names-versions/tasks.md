@@ -47,11 +47,12 @@ batch gate's `gate.lock` is gone; one build for the branch (shared with MG-4154)
 
 - [ ] T014 Register album_versions_check (mg_core_tests, link mg_studio_cli mg_core) and cli.studio.album_versions_{bible,versions,check,old} in tests/core/CMakeLists.txt
 - [ ] T015 Update the help text of album stage (v3 fields and the sentence on song_version and bible_sha256) in src/cli/studio/studio_album_stage.cpp; regenerate the catalog pages with the MG-4154 T015 build
-- [ ] T016 After gate.lock is gone: the shared build (MG-4154 T015), then `ctest -R "album_versions|album_stage|album_planned|catalog"` through the test pool; record results in specs/4117-mg-4117-album-stage-names-versions/quickstart.md
+- [ ] T016 Update MG-3823's test to the new version, in tests/cli/studio/reports/album_stage_command_check.cpp: the written record is version 3 (line 119 `read->version == 2`), and fullRecord() also gets addStageVersions so help and record agree field by field (helpDefect)
+- [ ] T017 After gate.lock is gone: the shared build (MG-4154 T015), then `ctest -R "album_versions|album_stage|album_planned|catalog"` through the test pool; record results in specs/4117-mg-4117-album-stage-names-versions/quickstart.md
 
 ## Dependencies
 
-T001 → T002-T005 → US1 (T006-T007) → US2 (T008-T009) → US3 (T010-T012) → US4 (T013) → T014-T016. US3 and US4 depend
+T001 → T002-T005 → US1 (T006-T007) → US2 (T008-T009) → US3 (T010-T012) → US4 (T013) → T014-T017. US3 and US4 depend
 only on the reader (T004). Parallel: T012 with T007 (different files).
 
 ## Implementation strategy
