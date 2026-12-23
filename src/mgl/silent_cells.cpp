@@ -5,6 +5,8 @@
 
 namespace mg::mgl {
 
+const char* const kSettingSilencesCode = "mgl.compile.setting_silences";
+
 std::optional<double> energyEntry(const ArrangementCell& cell, TrackRole role) {
     if (auto ee = cell.params.find(kEnergyEntryParam); ee != cell.params.end()) return ee->second;
     if (role == TrackRole::Pad || role == TrackRole::Strings || role == TrackRole::Arpeggio || role == TrackRole::Winds || role == TrackRole::Brass ||
