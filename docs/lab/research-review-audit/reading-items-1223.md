@@ -15,3 +15,11 @@ Branch research-runs127, from origin/research/paper at 5752e5fe50; engineering's
 | RP-657 | Has each of the eight designs a home? | **Yes**, the last one too: writing freely first and encoding later is an arm of RP-334, whose acceptance names it | table below |
 | RP-787 | Where are the ten asks of RP-701? | The last one without a home is now MG-4383 | `named-follow-ups.md` ("RP-787"); main's ledger: MG-4383 pending, "Closes RP-787 on research's side" |
 
+
+## RP-314: rate of unsupported statements in stored critiques (plan, 18:50 EST, before the sample was drawn)
+
+The page `rp314-critique-support.md` found no stored critique under `docs/lab` and had not opened the private output repository. There
+are some: folder `midi-production/P1` holds 909 comments of a real model on 189 songs (counted by file form; I had read the start of
+five comments of one song, which is left out). Sample: the 17 songs in which no proposal was applied, so that every comment is about
+the final notes; one comment per song, drawn with seed 314. Rule, verdicts and numbers: section 1 of that page, unchanged, except for
+the files that are open. Every number and bar is checked against the notes of the kept MIDI file. No comment text is copied here.
