@@ -695,9 +695,8 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
                            j.value()["messages"].asArray()[0]["content"].asString() != c.request.system ||
                            j.value()["messages"].asArray()[1]["content"].asString() != c.request.turns.front().text;
     };
-    // The default privacy layer cuts a turn at 20000 characters, which would drop the end of a long plan and the facts
-    // behind it. The cap here is the longest text this command builds: the plan limit plus the facts limit, as the consent
-    // text says; the redaction of names, paths and e-mail addresses stays on.
+    // The privacy layer refuses a longer text (MG-4314). The limit here is the longest text this command builds: the plan
+    // limit plus the facts limit, as the consent text says; the redaction of names, paths and e-mail addresses stays on.
     ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
     privacy.maxTurnChars = orch::kS5aUserTextBound;
     o.privacy = privacy;

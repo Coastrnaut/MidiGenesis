@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 
 namespace mg::orch {
@@ -53,6 +54,9 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_.refusalBeforeSend(req);
+    }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse refused;
         refused.ok = false;
@@ -517,7 +521,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const std::int64_t t0 = clockMs(budget);
     const ai::StructuredResponse resp = provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
-    ++prov.calls;
+    if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
     // MG-1141: count an answer stopped at the output limit (with or without text) and keep the last raw stop reason.
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
         if (resp.stopReason == ai::StopReason::MaxTokens) ++prov.truncatedResponses;

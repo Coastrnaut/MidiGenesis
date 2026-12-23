@@ -299,6 +299,7 @@ R cmdRoleRun(Invocation& inv) {
             line["is_error"] = e.isError;
             line["note"] = e.note.substr(0, 200);
             if (auto it = readFrom.find(e.toolUseId); it != readFrom.end()) line["read_from"] = it->second;  // MG-4150
+            if (e.shortenedFrom > 0) line["shortened_from_bytes"] = Json(static_cast<std::int64_t>(e.shortenedFrom));  // MG-4314
             *inv.err << line.dump() << "\n";
         }
     if (inv.params["events"].asBool(false) && inv.err && loop.limitReached) {

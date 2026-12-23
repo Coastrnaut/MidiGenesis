@@ -199,6 +199,10 @@ public:
     // MG-832 (R6-256): the cancel was consumed by the request it stopped (or refused); the next request may be sent.
     // Decorators forward it to their inner provider; adapters clear their own cancel flag. Never sends anything.
     virtual void resetCancel() {}
+    // MG-4314: the refusal that send() is sure to give before anything leaves or is booked (a text that is too long, raw
+    // media), or nothing. Budgets, consent questions and call records outside the privacy step ask this first. Decorators
+    // forward it to their inner provider. It sends, books and changes nothing; nothing also means "not known here".
+    virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
 };
 
 // Response skeleton carrying the provider identity and a failure.

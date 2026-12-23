@@ -2,6 +2,8 @@
 // visible local-only fallback. Core module: no Qt, no network.
 #include "midigenesis/ai/resilience.h"
 
+#include "midigenesis/ai/privacy.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -102,6 +104,12 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         // MG-1293: no cause asserted here; the failure message carries the reasoning share only when it was reported.
         a.remediation = "The output limit was used up before any answer: raise the output limit. The message says how many "
                         "output tokens were reasoning tokens when the provider reported it.";
+        a.userAction = true;
+        return a;
+    }
+    if (f.code == kPrivacyTextTooLong) {  // MG-4314: refused on this computer; no provider or address is at fault
+        a.title = "Text too long";
+        a.remediation = "Nothing was sent. Choose fewer tracks or bars, or write a shorter text.";
         a.userAction = true;
         return a;
     }

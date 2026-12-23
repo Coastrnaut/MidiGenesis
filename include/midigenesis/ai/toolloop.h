@@ -100,6 +100,7 @@ struct ToolLoopEvent {
     bool executed = false;
     bool isError = false;
     std::string note;  // e.g. "ok", "invalid input: /x: ...", "unknown tool"
+    std::size_t shortenedFrom = 0;  // MG-4314: the answer's full bytes when it was cut to maxResultChars; 0: sent whole
 };
 
 struct ToolLoopResult {

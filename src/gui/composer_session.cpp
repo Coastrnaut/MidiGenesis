@@ -152,6 +152,9 @@ public:
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_->refusalBeforeSend(req);
+    }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         {
             std::lock_guard lock(m_);

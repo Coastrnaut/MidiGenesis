@@ -239,6 +239,7 @@ ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const
                                                true});
                 continue;
             }
+            if (res.content.size() > opts.maxResultChars) ev.shortenedFrom = res.content.size();  // MG-4314: the record says so
             out.log.push_back(ev);
             if (opts.stopAfterTool && opts.stopAfterTool(c, res)) stopNow = true;
             results.toolResults.push_back({c.id, clipUtf8(res.content, opts.maxResultChars), !res.ok});

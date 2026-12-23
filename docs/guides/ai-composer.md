@@ -143,7 +143,7 @@ session, or per role in the Roles panel. Changes that touch a locked track, chor
 - **Never on your behalf:** reopening a project, resuming a task, switching provider or choosing "retry" never grants
   consent.
 - **Seeing the text:** the tab **AI verbs** shows it before you press **Send**. With the Claude API, the text can still change
-  after that: private parts are replaced and a long text is cut. **Show the payload before sending** in the
+  after that: private parts are replaced. A text that is too long is refused, never cut. **Show the payload before sending** in the
   provider studio covers only **Check status** and the test batch of the same window. What each action sends is in
   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
 
@@ -612,9 +612,9 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
    answer are reported as a malformed response.
 2. **Audit (MG-180).** A hash-only record of every exchange (provider, model, request/response hashes, usage,
    failure code). The redacted text is kept only when you enable transcripts.
-3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is cut at 20,000
-   bytes, except with Claude Code, in song batches and in `studio critique s5a`. You are not told at the send; see
-   [the privacy guide](privacy-security.md#what-is-sent-and-what-is-not).
+3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted. A text that is too long is
+   refused before anything is booked or sent (`privacy.text_too_long`); it is never cut. The limits are in
+   [the privacy guide](privacy-security.md#long-texts).
    This now also applies to Compose and to the composer session.
 4. **Budget (MG-176).** Session limits where you set them. Where none are set, the layer only keeps the ledger:
    it never retries a rate-limited request automatically, so no feature sends more requests than before.

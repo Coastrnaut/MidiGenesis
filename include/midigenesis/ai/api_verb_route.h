@@ -94,7 +94,10 @@ public:
     bool isMock() const { return provider_->isMock(); }
     std::string armLabel() const;
 
-    // route.api.unpriced when the model has no complete price.
+    // MG-4314: the refusal that send() would give for this text before anything else (a text that is too long), or nothing.
+    std::optional<ProviderFailure> refusalBeforeSend(const std::string& text) const;
+
+    // route.api.unpriced when the model has no complete price; a text that is too long gives its refusal.
     Result<Preview> preview(const std::string& text) const;
 
     // Per-song consent: covers a send only when model, cap and key label all match.

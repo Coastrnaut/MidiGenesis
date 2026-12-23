@@ -191,3 +191,13 @@ add_test(NAME backlog.r8_242.ac01 COMMAND mg_core_tests r8_242_role_model_change
 set_tests_properties(backlog.r8_242.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "r8_242_role_model_change_check ac01: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_242.ac02 COMMAND mg_core_tests r8_242_role_model_change_check ac02)
 set_tests_properties(backlog.r8_242.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "r8_242_role_model_change_check ac02: OK" TIMEOUT 300)
+
+# MG-4314: a text for an AI goes out whole or the request is refused before the send, with nothing booked. Scripted answers
+# only. The chains, the send report and the studio's messages: test_mg4314_never_cut* in tests/qt/CMakeLists.txt.
+mg_test_program(mg_core_tests never_cut_check ai/privacy/never_cut_check.cpp)
+target_link_libraries(never_cut_check PRIVATE mg_core)
+mg_apply_flags(never_cut_check)
+foreach(_never_cut IN ITEMS whole refused verbs budgets later records)
+    add_test(NAME core.never_cut.${_never_cut} COMMAND mg_core_tests never_cut_check ${_never_cut})
+    set_tests_properties(core.never_cut.${_never_cut} PROPERTIES PASS_REGULAR_EXPRESSION "never_cut_check ${_never_cut}: OK" TIMEOUT 300)
+endforeach()

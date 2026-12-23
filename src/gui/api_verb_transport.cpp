@@ -73,6 +73,14 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         out.failureText = rights.error().message;
         return out;
     }
+    if (!route_->stopped()) {
+        // MG-4314: asked first, so a text that is too long leaves no consent question, rights record or call record behind.
+        if (const auto refusal = route_->refusalBeforeSend(request.text)) {
+            out.failureCode = refusal->code;
+            out.failureText = refusal->message;
+            return out;
+        }
+    }
     if (!route_->stopped() && !route_->consentCovers(project)) {
         auto pv = route_->preview(request.text);
         if (!pv.ok()) {

@@ -264,7 +264,7 @@ void ProviderStudio::build() {
 
     auto* sentBox = new QGroupBox(tr("Requests since the program started"), this);  // MG-3799
     auto* sentForm = new QFormLayout(sentBox);
-    sendReport_ = named(new QLabel(sentBox), "studioSendReport", tr("What was replaced, cut and sent, for each route"));
+    sendReport_ = named(new QLabel(sentBox), "studioSendReport", tr("What was replaced, refused and sent, for each route"));
     sendReport_->setWordWrap(true);
     sendReport_->setTextFormat(Qt::PlainText);
     sentForm->addRow(sendReport_);

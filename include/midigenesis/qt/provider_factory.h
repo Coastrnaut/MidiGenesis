@@ -196,6 +196,8 @@ public:
     bool isMock() const override;
     mg::ai::ProviderCapabilities capabilities() const override;
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
+    // MG-4314: what this chain's privacy step would refuse; asks no other layer and sends nothing.
+    std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override;
     void cancel() override;
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;

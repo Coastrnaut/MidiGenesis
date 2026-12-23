@@ -216,8 +216,12 @@ PersistentAuditProvider::PersistentAuditProvider(mg::ai::ModelProvider& inner, P
 
 mg::ai::StructuredResponse PersistentAuditProvider::send(const mg::ai::StructuredRequest& req) {
     lastSeq_.reset();
+    // MG-4314: the source names the last attempt. A request that was refused before the budget made none, so an attempt that is
+    // the same before and after belongs to an earlier request and is not linked.
+    const std::optional<ProviderAttemptId> before = attemptSource_ ? attemptSource_() : std::nullopt;
     mg::ai::StructuredResponse r = inner_.send(req);
-    const std::optional<ProviderAttemptId> attempt = attemptSource_ ? attemptSource_() : std::nullopt;
+    std::optional<ProviderAttemptId> attempt = attemptSource_ ? attemptSource_() : std::nullopt;
+    if (attempt == before) attempt.reset();
     auto seq = port_.append(auditEntryFromExchange(binding_, inner_, req, r, attempt, utcNow()));
     if (seq.ok()) {
         lastSeq_ = seq.value();

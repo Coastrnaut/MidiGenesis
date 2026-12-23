@@ -584,7 +584,7 @@ const std::vector<Guide>& guides() {
                            "## Archives, backups and exports", "## Credentials", "## Audit records",
                            "## Threat model alignment", "## Limitations", "## Related documents", "## Source facts"},
                           30,
-                          {"privacy.raw_media", "payload.mismatch", "response.injection", "response.unexpected_tool",
+                          {"privacy.raw_media", "privacy.text_too_long", "payload.mismatch", "response.injection", "response.unexpected_tool",
                            "consent.revoked", "net.offline"},
                           {threatRule, retentionRule},
                           {{"threat", [](const std::string& t) { return replaceFirst(t, "| T26 |", "| T99 |"); }},

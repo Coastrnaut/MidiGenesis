@@ -3892,7 +3892,7 @@
     },
     {
       "kind": "schema",
-      "name": "mg.ai.send_report/1",
+      "name": "mg.ai.send_report/2",
       "owner": "MG-3799",
       "owner_source": "source-header",
       "registry": "source",

@@ -132,7 +132,12 @@ Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<Model
 
 std::string ApiVerbRoute::armLabel() const { return apiroute::armLabel("api", o_.sheet, o_.model); }
 
+std::optional<ProviderFailure> ApiVerbRoute::refusalBeforeSend(const std::string& text) const {
+    return provider_->refusalBeforeSend(requestFor(o_, text));
+}
+
 Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
+    if (const auto refusal = refusalBeforeSend(text)) return bad(refusal->code, refusal->message);  // MG-4314
     const StructuredRequest req = requestFor(o_, text);
     TokenUsage worst;
     worst.inputTokens = estimateInputTokensUpperBound(req);
@@ -238,6 +243,8 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         return refuse("route.api.retired",
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
 
+    // MG-4314: a text that is too long is refused before the consent, the reservation and the call record.
+    if (const auto refusal = refusalBeforeSend(text)) return refuse(refusal->code, refusal->message);
     if (!consentCovers(projectId))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
