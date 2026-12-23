@@ -9,7 +9,7 @@ work is done.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are all pages that send requests listed, and are those left out named with a reason? [Completeness, Spec FR-001 to FR-003, FR-008, Assumptions]
+- [x] CHK001 Are all pages that send requests listed, and are those left out named with a reason? [Completeness, Spec FR-001 to FR-003, FR-008, Assumptions] (right, C:/GIT/MidiGenesis-tmp/rechecks/round2-read-g.md re-check of reader G at a1920f44bd: "4287 CHK001 right"; since then only one data-model row changed (who a composer-session request is booked to), not the list of pages)
 - [ ] CHK002 Is it stated for each page which limits hold and since when they count? [Completeness, Spec FR-001, FR-003]
 - [ ] CHK003 Is it stated when an entry is written and when it is completed? [Completeness, Spec FR-002, FR-003]
 - [ ] CHK004 Is it specified what the person reads for a limit and for an entry that cannot be written? [Completeness, Spec FR-004, FR-005]
