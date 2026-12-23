@@ -3,7 +3,8 @@
 //           same sentence moved to bars without that finding is not; two findings of one measure in one section, one finding
 //           over two sections, two tracks over the same bars, section names without bars; the source names the finding's bars;
 //           the marks on a scripted model's comment, the claims of a proposed change and the consistency check; a track without
-//           bars or a section is not checkable; the answers with labels name the checker's version.
+//           bars or a section is not checkable; the answers with labels name the checker's version; a range of bars in
+//           every spelling (long dash, minus sign, spaces, "to", "through", "and").
 //   mcp     mcp.critique_right_finding: evaluate.critique_support accepts the bars and the track of a fact and labels alike.
 //   studio  core.studio_critique_right_finding: `studio critique check --project` through the command, and its printed facts
 //           given back with --facts; a critique stored before the checker had a version is shown as it was stored.
@@ -104,12 +105,16 @@ std::string number(double v) {
     std::snprintf(b, sizeof b, "%.3f", v);
     return b;
 }
-std::string place(int first, int last) {
-    return first == last ? "bar " + std::to_string(first) : "bars " + std::to_string(first) + "-" + std::to_string(last);
+std::string place(int first, int last, const std::string& join = "-") {
+    return first == last ? "bar " + std::to_string(first) : "bars " + std::to_string(first) + join + std::to_string(last);
 }
+// The other spellings of a range of bars. The dashes are UTF-8: the long dash, the longest dash, the minus sign and two hyphens.
+const std::string kLongDash = "\xE2\x80\x93";
+const std::vector<std::string> kRangeJoins = {" - ", " -", kLongDash, " " + kLongDash + " ", "\xE2\x80\x94", "\xE2\x88\x92", " \xE2\x88\x92 ",
+                                              "\xE2\x80\x90", "\xE2\x80\x91", " to ", " through ", " Through "};
 int lastBar(const orch::CriticFinding& f) { return f.bar + std::max(1, f.bars) - 1; }
 std::string sentence(const std::string& metric, double value, const std::string& where) { return metric + " is " + number(value) + " in " + where + "."; }
-std::string sentence(const orch::CriticFinding& f) { return sentence(f.metric, f.value, place(f.bar, lastBar(f))); }
+std::string sentence(const orch::CriticFinding& f, const std::string& join = "-") { return sentence(f.metric, f.value, place(f.bar, lastBar(f), join)); }
 
 // The same sentence at the next bars that hold no finding of this measure.
 std::string movedSentence(const orch::CriticFinding& f, const std::vector<orch::CriticFinding>& all) {
@@ -182,6 +187,11 @@ void songCases() {
         expect("In " + where + (f.track.empty() ? "" : " on track " + f.track) + ", " + f.metric + " is " + number(f.value) + ".", facts, "supported", id);
         expect(f.text, facts, "supported", id);
         expect(movedSentence(f, all), facts, "contradicted:locator");
+        if (f.bars < 2) continue;
+        for (const std::string& join : kRangeJoins) {
+            expect(sentence(f, join), facts, "supported", id);
+            expect("In " + place(f.bar, lastBar(f), join) + ", " + f.metric + " is " + number(f.value) + ".", facts, "supported", id);
+        }
     }
 
     // The value of one bar said for the other: a finding is there, with another value.
@@ -285,6 +295,40 @@ void plantedCases() {
     if (rates.ok()) check(orch::critiqueErrorRatesJson(rates.value())["checker_version"].asInt() == 2, "the error rates name checker version 2");
 }
 
+// ---------------- the spellings of a range of bars ----------------
+void rangeSpellingCases() {
+    const auto facts = orch::critiqueFactSetFromJson(Json::parse(kPlanted).value());
+    std::vector<std::string> joins = kRangeJoins;
+    joins.push_back(" and ");  // two bars that follow each other
+    for (const std::string& join : joins) {
+        const std::string right = place(3, 4, join);
+        expect("song.hook_recurrence is 0.50 in " + right + ".", facts, "supported", "F2");
+        expect("In " + right + ", song.hook_recurrence is 0.50.", facts, "supported", "F2");  // the 4 is not the value
+        expect("In " + right + ", song.hook_recurrence is 0.90.", facts, "contradicted:number", "F2");
+        // Wrong bars are still marked.
+        expect("song.hook_recurrence is 0.50 in " + place(4, 5, join) + ".", facts, "contradicted:locator");
+        expect("song.hook_recurrence is 0.30 in " + place(2, 3, join) + ".", facts, "contradicted:locator");  // F1 is bar 2 alone
+        expect("song.hook_recurrence is 0.70 in " + place(4, 5, join) + ".", facts, "unsupported:no_finding_at_place");
+    }
+    for (const std::string& join : kRangeJoins) {
+        expect("song.section_contrast is 0.40 in " + place(7, 10, join) + ".", facts, "supported", "F3");
+        expect("song.section_contrast is 0.40 in " + place(7, 9, join) + ".", facts, "contradicted:locator");
+    }
+    // A number after a dash that is no bar: bar 2 stays, and the value is read.
+    for (const char* text : {"In bar 2 - 0.30 is measured for song.hook_recurrence.", "In bar 2 \xE2\x80\x93 0.30 is measured for song.hook_recurrence.",
+                             "In bar 2 to 0.30 rises song.hook_recurrence.", "song.hook_recurrence is 0.30 in bar 2 \xE2\x80\x94 5 notes repeat."})
+        expect(text, facts, "supported", "F1");
+    // "And" between two bars joins them; between two sentences it still separates.
+    const auto two = orch::checkCritique("song.hook_recurrence is 0.50 in bars 3 and 4 and song.section_contrast is 0.40 in bars 7 to 10.", facts);
+    check(two.matches.size() == 2 && two.matches[0].label == "supported" && two.matches[0].factId == "F2" && two.matches[1].label == "supported" &&
+              two.matches[1].factId == "F3",
+          "two sentences joined by \"and\" stay two");
+    // Two single bars are no range: read as before, the first bar only (a known limit).
+    const auto single = orch::checkCritique("song.hook_recurrence is 0.30 in bars 2 and 7.", facts);
+    check(single.matches.size() == 2 && single.matches[0].label == "supported" && single.matches[0].factId == "F1" && single.matches[1].reason == "unknown_metric",
+          "bars 2 and 7 are not bars 2 to 7");
+}
+
 // ---------------- a track without bars or a section ----------------
 // "On track BASS" alone does not say whether the song or one finding of that track is meant, so nothing is compared.
 void trackWithoutPlaceCases() {
@@ -347,10 +391,10 @@ void sourceCases() {
 
 // ---------------- the marks on a model's comment ----------------
 // True sentences for as many findings as a comment of at most 600 characters can hold.
-std::string trueComment(const std::vector<orch::CriticFinding>& all) {
+std::string trueComment(const std::vector<orch::CriticFinding>& all, const std::string& join = "-") {
     std::string text;
     for (const auto& f : all)
-        if (text.size() + sentence(f).size() < 500) text += (text.empty() ? "" : " ") + sentence(f);
+        if (text.size() + sentence(f, join).size() < 500) text += (text.empty() ? "" : " ") + sentence(f, join);
     return text;
 }
 
@@ -381,6 +425,12 @@ void commentCases() {
     const auto faithful = reportWith(good);
     check(faithful.commentary == good && faithful.commentaryCheck.state == "checked", "the comment is kept and checked");
     check(faithful.commentaryCheck.check.outcome == "all_supported" && faithful.commentaryCheck.marked == good, "no mark on true sentences: " + faithful.commentaryCheck.marked);
+    std::vector<orch::CriticFinding> longOnes;
+    for (const auto& f : all)
+        if (f.bars > 1) longOnes.push_back(f);
+    const std::string dashed = trueComment(longOnes, kLongDash);
+    check(dashed.find(kLongDash) != std::string::npos, "the comment names a range of bars");
+    check(reportWith(dashed).commentaryCheck.marked == dashed, "no mark on true sentences with a long dash");
     const auto wrong = reportWith(good + " " + moved);
     check(wrong.commentaryCheck.marked == good + " " + moved + " [contradicted: locator]", "only the moved sentence is marked: " + wrong.commentaryCheck.marked);
     check(reportWith(kRightButNotFound).commentaryCheck.marked == kRightButNotFound + " [unsupported: no_finding_at_place]", "a value without a finding is marked as unsupported");
@@ -502,9 +552,10 @@ void studioCases(const std::filesystem::path& dir) {
     };
 
     const auto all = critiqueOf(song()).findings;
-    std::string own, moved;
+    std::string own, moved, dashed;
     for (const auto& f : all) {
         own += sentence(f) + "\n";
+        dashed += sentence(f, kLongDash) + "\n";
         moved += movedSentence(f, all) + "\n";
     }
     const auto n = static_cast<std::int64_t>(all.size());
@@ -515,6 +566,9 @@ void studioCases(const std::filesystem::path& dir) {
           "the critic's own sentences are all supported: " + a.result["counts"].dump() + " " + a.out.substr(0, 300));
     check(a.result["marked"].asString() == own, "nothing is marked");
     check(a.result["checker_version"].asInt() == 2, "the command names checker version 2");
+    const Answer d = run({"--critique", write("dashed.txt", dashed), "--project", "p"});
+    check(d.code == 0 && dashed != own && d.result["counts"]["supported"].asInt() == n && d.result["marked"].asString() == dashed,
+          "the same sentences with a long dash are all supported: " + d.result["counts"].dump());
     const Answer b = run({"--critique", movedFile, "--project", "p"});
     check(b.code == 0 && b.result["counts"]["contradicted"].asInt() == n, "every moved sentence is contradicted: " + b.result["counts"].dump());
 
@@ -581,6 +635,7 @@ MG_TEST_MAIN_ARGS(critique_right_finding_check, int argc, char** argv) {
     if (mode == "core") {
         songCases();
         plantedCases();
+        rangeSpellingCases();
         trackWithoutPlaceCases();
         sourceCases();
         commentCases();
