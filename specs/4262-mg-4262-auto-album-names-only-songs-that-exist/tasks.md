@@ -33,6 +33,7 @@
 **Goal**: four commands pass on the warnings. **Independent test**: cases 3 to 6 of the script.
 
 - [ ] T009 [US3] Test: a silent bass and a replaced bass through `album add-track` (JSON and text), `studio album add-track`, `studio auto run` and `studio auto album`; the same commands with a good text have no new field and no warning, in tests/cli/studio/auto_album/album_names_real_songs.cmake
+- [ ] T018 [US3] Test: a repair of the loop that replaces the silent part takes its warning away, and a kept song keeps it, in tests/r6/autonomy/album/album_missing_track_check.cpp
 - [ ] T010 [US3] Take over the shared list of MG-4274 by merging feat/mg-4274-engine-that-played once its code is committed
 - [ ] T011 [US3] Swaps of a read song text in include/midigenesis/workspace/legacy_import.h and src/workspace/legacy_import.cpp; warnings and swaps in src/cli/studio/studio_album_export.cpp and src/cli_ws/ws_cli.cpp
 - [ ] T012 [US3] Warnings and swaps of the final song in the loop, following the repairs, in include/midigenesis/orchestration/autonomy_loop.h and src/orchestration/autonomy/autonomy_loop.cpp
