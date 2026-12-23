@@ -9,6 +9,7 @@
 #include <QByteArray>
 #include <QUrl>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -105,6 +106,8 @@ NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile = {});
 // admits only the official origin before any mode is chosen): an explicitly stored Offline (or settings that cannot be read)
 // stops them, before or while they run; any other stored mode, or none stored, leaves `setup` as it is.
 NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup);
+// The same for a program that is not the studio (the command line) and opens the studio's settings itself.
+NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings>()> open, NetworkSettings setup);
 PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live);
 
 }  // namespace mg::qt

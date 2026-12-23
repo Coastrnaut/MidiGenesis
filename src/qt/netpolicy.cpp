@@ -261,8 +261,13 @@ NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile) {
 }
 
 NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup) {
-    return [settingsFile, setup]() -> std::optional<NetworkSettings> {
-        std::unique_ptr<QSettings> st(settingsFile.isEmpty() ? new QSettings() : new QSettings(settingsFile, QSettings::IniFormat));
+    return offlineStopsSource(
+        [settingsFile] { return settingsFile.isEmpty() ? std::make_unique<QSettings>() : std::make_unique<QSettings>(settingsFile, QSettings::IniFormat); },
+        std::move(setup));
+}
+NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings>()> open, NetworkSettings setup) {
+    return [open = std::move(open), setup = std::move(setup)]() -> std::optional<NetworkSettings> {
+        const std::unique_ptr<QSettings> st = open();
         if (st->status() != QSettings::NoError) return std::nullopt;
         if (networkModeStored(*st) && loadNetworkSettings(*st).mode == NetworkMode::Offline) return NetworkSettings{};
         return setup;

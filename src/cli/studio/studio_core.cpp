@@ -115,6 +115,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.critique.reply_not_json", kExitProvider},    // MG-1196: the reply is written but is not one JSON object
         {"studio.host.no_local_model", kExitRefused},         // MG-1196: this host has no network code
         {"studio.provider.not_loopback", kExitRefused},       // MG-1196: exact code ahead of studio.provider.*
+        {"studio.provider.offline", kExitRefused},          // MG-4227: Offline is stored in the studio; nothing was sent
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
@@ -167,6 +168,7 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
             code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
             code == "studio.host.no_local_model" || code == "studio.provider.not_loopback" ||
+            code == "studio.provider.offline" ||  // MG-4227
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
         if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039

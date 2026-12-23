@@ -246,7 +246,7 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
     LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
         if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; stop(); }
-        else if (live.refused(out)) stop();
+        else if (!done && live.refused(out)) stop();  // an answer that is complete is kept
     });
     QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { socket.write(request); });
     QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
@@ -354,6 +354,12 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         const HostResolver resolve = r.resolver ? r.resolver : systemHostResolver();
         out.decision = checkResolvedAddresses(out.decision, resolve(out.decision.url.host()));
         if (!out.decision.allowed) return out;
+        // MG-4227: a name lookup can take seconds; Offline chosen meanwhile refuses the request before any connection.
+        if (r.liveNetwork)
+            if (const PolicyDecision now = evaluateAtSendTime(r.url, r.network, r.liveNetwork); !now.allowed) {
+                out.decision = now;
+                return out;
+            }
     }
     if (plantedResolver && refuseLiveCall(out)) return out;
     detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
@@ -402,7 +408,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
         if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; reply->abort(); }
-        else if (live.refused(out)) reply->abort();
+        else if (!reply->isFinished() && live.refused(out)) reply->abort();  // MG-4227: an answer that is complete is kept
     });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
     QTimer idle;
