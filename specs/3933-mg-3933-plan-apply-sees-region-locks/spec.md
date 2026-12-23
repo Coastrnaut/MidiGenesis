@@ -134,7 +134,6 @@ As a musician whose song has no locks, or only locked tracks, notes or chords, I
   MUST give the same music as before.
 - **FR-008**: The proposals that the workbench offers MUST NOT include one that the comparison would refuse for a lock.
 - **FR-009**: The preview of a plan fix MUST use the question of FR-001 and keep its present answers.
-
 - **FR-010**: In a song folder, a change that only sets, changes or removes a region lock MUST leave the plan attached to the
   song, as every other lock change does (MG-328, FR-004). Changed notes still detach it.
 
