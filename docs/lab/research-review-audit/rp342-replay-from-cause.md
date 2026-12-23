@@ -65,3 +65,21 @@ for new briefs; the number of different briefs is given. Everything is run twice
 **Script.** `C:/GIT/MidiGenesis-tmp/research-r/runs-34/replay.py`, sha256 `707dbf0d08a751da710d65e61666a9c33efd620518474aa52a82e04412c4299d`. The planted cases came out as planned (6 of 6,
 and the wrong hash stopped the run). `mg_real_run.exe` needs `Qt6Multimedia.dll`, which the drop does not hold; it was
 started with the installed Qt 6.11.1 on the path.
+
+## Results so far (20:25; not finished, the older-build check is still open)
+
+**Script changes after the first start.** Two fixes, made before any count was read: a run that ends earlier than the record
+is now kept as a result instead of stopping the script, and controls with a repair may use more answers than one loop
+allows. The planted cases passed again after the first fix. Script used: sha256 `51a7280b4a5686fdbb37d4fe326082ccd2d9918e38d51f7bc7d27255427b6db1`.
+Counting script `count.py`: `9df531a4f32d75d8626aaaaffe62b2cccfbc3bb1c526098b793ad54ed8e85345`.
+
+2,346 replays, run twice, no difference. No request reached a provider.
+
+- R: the recorded failure came back in 304 of 304 cells. W: it stayed in 282 of 282.
+- C2 at limit 6: the correction at the named step cured 2 of 72 cells (0.3% to 9.7%). In 16 more a later step cured it, in 36
+  only the last request held an accepted draft, in 18 no draft was ever accepted.
+- C2 at limit 2: 0 of 14 at the named step; 8 had an accepted draft on the last request, 6 had none.
+- C4 at limit 2: the one draft was accepted in 12 of 136 cells (4.6% to 14.9%) and refused in 124.
+- N: with limit L the added step was never asked for (136 of 136 same); with limit L+1, 12 of 136 were cured.
+- Controls: all 494 recorded good ends are still good. Of 115 recorded compiler refusals, 112 are still refused and 3 are now
+  accepted, because instrument names were added after the runs. So "gone" can be slightly too high.
