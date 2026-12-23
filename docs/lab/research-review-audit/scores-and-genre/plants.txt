@@ -10,3 +10,6 @@ coverage at true share 0.6: songs drawn again 0.838, F interval 0.944 (1,000 set
 coverage at true share 0.9: songs drawn again 0.748, F interval 0.951 (1,000 sets)
 5a more songs of the high genre: all pairs 0.750, genre fixed 0.500
 5b true difference under large genre steps: all pairs 0.537, genre fixed 0.796
+preset number + little noise: preset 0.998, request 0.000, rest 0.002
+request number + little noise: preset 0.000, request 1.000, rest 0.000
+noise: preset 0.008, request 0.015, rest 0.977

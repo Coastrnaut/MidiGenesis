@@ -68,3 +68,17 @@ Labels, briefs' first lines, field names of the records, the published numbers a
 Script: `scores-and-genre/share.py`.
 
 Corrected at 08:20 EST, still before any value was read: the first version said that the second number would fall if the first came from genre alone. In a balanced set it cannot. The clock time in line 3 was also wrong (08:15 for 08:10).
+
+## Addition, 08:18 EST, after sets A to C were counted and before any value of this set was compared
+
+The side count for E65 came out differently from what was expected: each request gave a different file for each of the 57 presets. So E65 holds the cleaner design that the 24 songs lack. The program wrote
+the same request (key, tempo, metre, length, seed) under every preset. Only the program's own genre recipe changes. No metric was recorded there, so set D is measured:
+
+- **Set D:** 24 requests x 8 presets = 192 files, read by `studio analyze` (build 751711186f), one at a time. The presets are those that E10 fixed for the eight labels: pop, rock, jazz, singer_songwriter, ambient, house,
+  boom_bap, classical. The files carry no preset name, so all are scored under the one default profile.
+- **Measure:** two-way analysis of variance, preset x request. Share of the preset = its variance part / (preset + request + rest). About 0 with no effect; parts below 0 count as 0. Interval: requests drawn again, 2,000 times;
+  the 8 presets are a fixed set. Chance: presets shuffled inside each request, 1,000 times.
+- **Limit:** this is the program's recipe for a genre, not the genre. A preset picks the engines. All files come from one seed.
+- **Plants:** a value that is the preset number plus little noise: near 1; the request number plus little noise: near 0; noise: near 0.
+- One file (`main-01-jazz`) was analysed to time the call; its values were not looked at.
+- The reading rules above hold for the composite of set D as well.
