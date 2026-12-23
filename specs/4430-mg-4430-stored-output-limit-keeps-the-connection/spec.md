@@ -20,6 +20,19 @@ back. The next request is then sent without a check of its length, with tools th
 After this feature a stored limit changes the limit and nothing else. That the two numbers do not fit is said in words, and a request that does
 not fit is refused before anything is sent.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults, reversible)
+
+- Q: Is a limit that does not fit refused, or stored and marked? → A: stored and marked. The limit is shared by all providers, and 9000 can be
+  right for Claude.
+- Q: Does the note stop all requests to the local model? → A: no. Many requests ask for less than the whole limit and do fit; each request is
+  checked on its own, as before.
+- Q: Where is the note shown? → A: in the status line of the Models panel, instead of "Ready". When requests are not possible for another reason,
+  that reason stays there: it comes first.
+- Q: Is the output limit lowered by itself when it does not fit? → A: no, except where it is today: when the person changes the context length
+  in the provider parameters, or uses a detected model.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My local connection stays as I set it (Priority: P1)
