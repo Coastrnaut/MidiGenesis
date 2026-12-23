@@ -341,7 +341,7 @@ Json call(mcp::McpServer& server, Json arguments) {
     msg["method"] = Json("tools/call");
     msg["params"] = std::move(params);
     const auto reply = server.handle(msg);
-    return reply ? (*reply)["result"] : Json();
+    return reply ? *reply : Json();
 }
 
 void toolCases() {
@@ -354,7 +354,8 @@ void toolCases() {
     Json args = Json::object();
     args["critique"] = Json(text);
     args["facts"] = orch::critiqueFactSetJson(facts);
-    const Json answer = call(server, args);
+    const Json reply = call(server, args);
+    const Json& answer = reply["result"];
     check(!answer["isError"].asBool(false), "the tool accepts the facts a song gives: " + answer.dump().substr(0, 400));
     const Json& got = answer["structuredContent"];
     const auto n = static_cast<std::int64_t>(report.findings.size());
@@ -362,7 +363,9 @@ void toolCases() {
     check(got["matches"].dump() == orch::critiqueCheckJson(orch::checkCritique(text, facts), text)["matches"].dump(), "the tool labels as the core does");
     // A bar below 1 is refused, not read as "no bars".
     args["facts"]["facts"] = Json::parse(R"J([{"id": "F1", "kind": "located", "metric": "song.hook_recurrence", "value": 0.3, "first_bar": 0}])J").value();
-    check(call(server, args).dump().find("first_bar") != std::string::npos, "a first bar of 0 is refused by name");
+    const Json refused = call(server, args);
+    check((refused.contains("error") || refused["result"]["isError"].asBool(false)) && refused.dump().find("first_bar") != std::string::npos,
+          "a first bar of 0 is refused by name: " + refused.dump().substr(0, 400));
 }
 
 // ---------------- the studio command ----------------
