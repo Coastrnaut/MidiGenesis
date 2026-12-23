@@ -18,31 +18,31 @@ None.
 
 **Goal**: each refusal of contracts/refusals.md is reached. **Independent test**: `backlog.r8_225.ac01`.
 
-- [ ] T001 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: the walk was started before the lock; stale with all and with some changes
+- [x] T001 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: the walk was started before the lock; stale with all and with some changes
   accepted; nothing written (scenario 3)
-- [ ] T002 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, the stored version has the lock and changed notes in the locked
+- [x] T002 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, the stored version has the lock and changed notes in the locked
   track; `ws.service.locked` with "alters locked material"; nothing written (scenario 1, first way)
-- [ ] T003 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, the stored version is without the lock; `ws.service.locked` with
+- [x] T003 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, the stored version is without the lock; `ws.service.locked` with
   "lock_change"; nothing written (scenario 1, second way)
-- [ ] T004 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, some changes accepted; `review.walk.revalidate` with `ingest.lock`;
+- [x] T004 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: up to date, some changes accepted; `review.walk.revalidate` with `ingest.lock`;
   nothing written (scenario 2)
-- [ ] T005 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: a lock on another track; the walk is applied (edge case)
-- [ ] T006 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: read-only, all and some accepted, `ws.service.read_only`, nothing written; then
+- [x] T005 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: a lock on another track; the walk is applied (edge case)
+- [x] T006 [US1] Case in `tests/core_standalone/change_walk_check.cpp`: read-only, all and some accepted, `ws.service.read_only`, nothing written; then
   writable again, applied (scenarios 4 and 5)
 
 ## Phase 4: User Story 2 - The table says truthfully whether something checks it (Priority: P2)
 
 **Goal**: no claim of a check that is not run. **Independent test**: reading.
 
-- [ ] T007 [P] [US2] Note and the rows `governance.r8_dispositions` and `governance.r8_dispositions_selftest` in `tests/governance/dispositions.json` by
+- [x] T007 [P] [US2] Note and the rows `governance.r8_dispositions` and `governance.r8_dispositions_selftest` in `tests/governance/dispositions.json` by
   data-model.md; first comment of `tools/repo_check/checks/dispositions.cpp`
-- [ ] T008 [P] [US2] Comparison of the table with the registered governance tests, by name, with the counts, in
+- [x] T008 [P] [US2] Comparison of the table with the registered governance tests, by name, with the counts, in
   `specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/dispositions-comparison.md`
 
 ## Phase 5: Polish
 
-- [ ] T009 Run the test of quickstart.md; it passes
-- [ ] T010 Plant the faults 4203a to 4203c of quickstart.md, note what fails, take each back; write
+- [x] T009 Run the test of quickstart.md; it passes
+- [x] T010 Plant the faults 4203a to 4203c of quickstart.md, note what fails, take each back; write
   `specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/results.md`
 
 ## Dependencies
