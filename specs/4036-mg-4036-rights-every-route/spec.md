@@ -18,12 +18,13 @@ notes, its chart or plan text kept with the song, a region payload, or findings 
 | W2 | Contextual AI actions (the region action dialog) on Claude or a local model | yes: the region's notes | none | asks once per song, then the common check |
 | W3 | Composer session on an open song (plan text kept with the song, role requests) | yes, when the open song is imported | none | asks once per song, then the common check |
 | W4 | `studio critique --critic role --provider local:qwen` (the local model on this computer) | yes: findings of the song's notes | none | refused unless `--send-rights-confirmed` is given for an imported song |
-| W5 | `studio critique s5a` with `--song` | no: it sends an MGL plan file, and the MGL compiler never marks a plan with an import source, so its material is always the person's own | none | none needed (own material) |
+| W5 | `studio critique s5a` with `--song` | possibly: it sends an MGL plan file. The compiler never marks a plan with an import source, and a plan made from an imported file with `mgl decompile` no longer says it was imported (reader 2026-12-23) | none | cannot ask today; declared `unmarked-plan`, listed by the source check, named in the notice; MG-4320 adds the mark |
 | W6 | The song-workspace MCP host (`midigenesis_ws_mcp --workspace DIR`), whose client is an AI that reads the song's notes | yes | none | refuses to start for an imported song unless `--send-rights-confirmed` is given, and refuses each request while a head imported after its start is not covered |
 | W7 | Compose with Claude or a local model, the brief editor's Create | no: the brief and the model's own plan only | n/a | declared "no opened song"; the common check passes |
 | W7a | The AI song flow's generation (reader finding 2026-12-22) | possibly: it runs through the composer session, whose plan compile reads a guard from the open song (`padBassGuardFor(&doc_->comp())`), so nothing proves that no part of the open song reaches a request | none | asks as W3 does when the open song is imported (kept on purpose: no test can show the request free of the open song) |
 | W8 | The song factory: Run page, Factory Ask, factory command line (Claude Code CLI) | no: pool briefs and prompt sheets only | n/a | declared "no opened song" |
 | W9 | Connection checks (Provider Studio check, Models "Test", batch status check) | no: fixed check text | n/a | declared "no opened song" |
+| W11 | The older MCP server `midigenesis_mcp --root DIR` (workspace.open_project, score.notes and every tool on an opened project) | possibly: it opens only the `.mgl` plans under its roots (src/mcp/workspace.cpp listProjects), and such a plan carries no import mark, so a plan decompiled from an imported file reaches the connected AI unmarked (reader 2026-12-23) | none | cannot ask today, as W5: declared `unmarked-plan`, listed by the source check, named in the notice; MG-4320 adds the mark |
 | W10 | Studio command-line provider commands (role tasks, album bible, mgl, auto, provider send), the workbench, the full-song workflow, the older `midigenesis` command line | no real provider: mock, replay or offline only, or no provider at all | n/a | unchanged; nothing leaves the machine |
 
 Every real provider connection (Claude API, Claude Code CLI, a local server) is made only through the one provider
@@ -212,11 +213,15 @@ nothing is sent later by itself.
 - **FR-010**: No way MAY resend a refused request by itself, or switch to another route or provider in its place. The
   composer session keeps its existing announced behaviour for a refused connection: its status says "Offline: ... nothing
   is sent" with the refusal code, and it runs on the offline engine, which sends nothing.
-- **FR-011**: A source check MUST list every source file that builds a provider chain or sends through one, and fail
-  when such a file neither attaches song material nor carries the declaration that it sends no opened song (with its
-  reason). It MUST find a planted way without either.
-- **FR-012**: The privacy notice's `send_rights` line (MG-2356) MUST say that every way that sends an imported song asks
-  first, and no more than that.
+- **FR-011**: A source check MUST list every source file that builds a provider chain or sends through one, starts an
+  MCP server for a connected AI, or sends through the studio host's local model, and fail when such a file neither
+  attaches song material nor carries a declaration with its reason: that it sends no opened song, or that it hands out
+  only song plans, which carry no import mark today (`unmarked-plan`, W5 and W11). It MUST list every `unmarked-plan`
+  way with its reason, and it MUST find a planted way, server or command without a declaration.
+- **FR-012**: The privacy notice's `send_rights` line (MG-2356) MUST say that every way that sends an imported song (from
+  a MIDI file, a MusicXML file or a song text) asks first, and no more than that: it MUST name the gap in plain words,
+  that a song plan made from an imported file with `mgl decompile` no longer carries the note that it was imported, so
+  the ways that read song plans (W5, W11) cannot ask for it (lead ruling C, 2026-12-23; MG-4320 closes it).
 - **FR-013**: For the person's own songs, request text, call records and consent records MUST stay byte-identical, and
   stored projects MUST replay unchanged.
 - **FR-014**: A confirmation MUST cover one import only. Every import in the studio window (File > Import MIDI, Open
@@ -257,8 +262,9 @@ nothing is sent later by itself.
 - A confirmation per song per run is the conservative reading of "asks before its first send"; remembering it across
   restarts would need a durable per-song grant and is left out.
 - The workspace song id identifies a song across its edits; a song known only by its score is identified by the
-  hash of its notes, so an edit asks again. W5 reads an MGL plan, which never carries an import source (implementation
-  finding, 2026-12-22), so it needs no question.
+  hash of its notes, so an edit asks again. W5 and W11 read MGL plans, which never carry an import source (implementation
+  finding, 2026-12-22). A plan decompiled from an imported file is therefore not recognised (reader 2026-12-23); the
+  notice names this gap and MG-4320 adds a mark that survives in the plan.
 - The MCP host may open the song read-only, so its confirmation line goes to its log (standard error), not into the
   song folder.
 - Tests use stand-in providers and stand-in local servers only: no real model, key or network, no spend.

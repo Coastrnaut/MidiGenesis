@@ -2,12 +2,15 @@
 // specs/4036-mg-4036-rights-every-route/contracts/send-rights-routes.md).
 //   mg_repo_check send-rights-routes [--root DIR] [--files LIST] [--self-test]
 // Every source file that builds a provider chain (names ProviderChainOptions; src/qt/provider_factory.cpp, which holds the
-// common check, and headers excepted) says how an imported song is kept from leaving without the person's confirmation,
-// in at least one line
+// common check, and headers excepted), starts an MCP server for a connected AI (`McpServer server(`) or sends through the
+// studio host's local model (`localModel(`) says how an imported song is kept from leaving without the person's
+// confirmation, in at least one line
 //   // MG-4036 send-rights: <kind>: <reason>
 // kind `material`: the file puts the song's material on its requests (it uses `sendrights::` or assigns `.material =`);
 // kind `checked-by <path>`: another file asks first (that file exists and uses `sendrights::`);
-// kind `no-opened-song`: the way never sends an opened song.
+// kind `no-opened-song`: the way never sends an opened song;
+// kind `unmarked-plan`: the way hands out only song plans (MGL), and a plan made from an imported file with `mgl decompile`
+// carries no import mark today (MG-4320), so it cannot ask; the check lists every such way with its reason.
 // A marker line with another kind or no reason is a defect too. Text rules cannot prove behaviour: the tests per way
 // (test_send_rights_routes, cli.studio_critique.local_qwen, cli.ws_mcp_send_rights) are the behavioural proof.
 #include <iostream>
@@ -41,9 +44,19 @@ bool inScope(std::string_view path) {
 bool usesRule(std::string_view text) { return contains(text, "sendrights::"); }
 
 // Checks one file's text; `exists` and `read` look up the file a checked-by marker names.
+// Why a file is a way to an AI: it builds a provider chain, starts an MCP server, or sends through the host's local model.
+std::string routeKind(std::string_view text) {
+    if (contains(text, "ProviderChainOptions")) return "builds a provider chain (ProviderChainOptions)";
+    if (contains(text, "McpServer server(")) return "starts an MCP server that hands songs to a connected AI (McpServer)";
+    if (contains(text, "localModel(")) return "sends through the studio host's local model (localModel)";
+    return {};
+}
+
 template <typename Read>
-void checkFile(const std::string& path, const std::string& text, Read read, Reporter& rep, int* routes) {
-    if (!contains(text, "ProviderChainOptions")) return;
+void checkFile(const std::string& path, const std::string& text, Read read, Reporter& rep, int* routes,
+               std::vector<std::string>* unasked) {
+    const std::string why = routeKind(text);
+    if (why.empty()) return;
     ++*routes;
     int n = 0, markers = 0;
     for (const auto& raw : splitLines(text)) {
@@ -67,17 +80,19 @@ void checkFile(const std::string& path, const std::string& text, Read read, Repo
                 rep.defect(path, n, "marker 'checked-by' names a missing file: " + other);
             else if (!usesRule(*otherText))
                 rep.defect(path, n, "marker 'checked-by " + other + "' but that file never uses sendrights::");
+        } else if (kind == "unmarked-plan") {
+            unasked->push_back(path + ": " + reason);
         } else if (kind != "no-opened-song") {
-            rep.defect(path, n, "unknown marker kind '" + kind + "' (material, checked-by <path> or no-opened-song)");
+            rep.defect(path, n, "unknown marker kind '" + kind + "' (material, checked-by <path>, no-opened-song or unmarked-plan)");
         }
     }
-    if (markers == 0)
-        rep.defect(path, 0, "builds a provider chain (ProviderChainOptions) but holds no '// MG-4036 send-rights:' marker");
+    if (markers == 0) rep.defect(path, 0, why + " but holds no '// MG-4036 send-rights:' marker");
 }
 
 int run(const Context& ctx) {
     Reporter rep;
     int routes = 0, files = 0;
+    std::vector<std::string> unasked;
     auto read = [&](const std::string& rel) { return readText(ctx.root / pathFromUtf8(rel)); };
     for (const auto& path : listFiles(ctx.root, ctx.files)) {
         if (!inScope(path)) continue;
@@ -87,8 +102,9 @@ int run(const Context& ctx) {
             rep.defect(path, 0, "cannot be read");
             continue;
         }
-        checkFile(path, *text, read, rep, &routes);
+        checkFile(path, *text, read, rep, &routes, &unasked);
     }
+    for (const auto& u : unasked) std::cout << "send-rights-routes: does not ask (unmarked plans, MG-4320): " << u << "\n";
     if (rep.count() == 0) std::cout << "send-rights-routes: OK files=" << files << " routes=" << routes << "\n";
     return rep.finish();
 }
@@ -123,6 +139,15 @@ void selfTest(Cases& cs, const Context&) {
     cs.expect("unknown-kind", kind.exit == kExitDefects && kind.contains("unknown marker kind 'trusted'"));
     const auto reason = tree("srr_reason", {{"src/gui/c.cpp", "// MG-4036 send-rights: no-opened-song\n" + chain}});
     cs.expect("no-reason", reason.exit == kExitDefects && reason.contains("marker without a reason"));
+    // MG-4036 (reader 2026-12-23): servers and host commands are ways too; an unmarked-plan way is listed with its reason.
+    const auto server = tree("srr_server", {{"src/mcp/m.cpp", "mcp::McpServer server(registry, options);\n"}});
+    cs.expect("server-without-marker", server.exit == kExitDefects && server.contains("src/mcp/m.cpp") && server.contains("starts an MCP server"));
+    const auto command = tree("srr_command", {{"src/cli/c.cpp", "answer = inv.host->localModel(call);\n"}});
+    cs.expect("command-without-marker", command.exit == kExitDefects && command.contains("src/cli/c.cpp") && command.contains("local model"));
+    const auto listed = tree("srr_listed", {{"src/mcp/m.cpp", "// MG-4036 send-rights: unmarked-plan: it opens plan files only.\n"
+                                                              "mcp::McpServer server(registry, options);\n"}});
+    cs.expect("unmarked-plan-listed", listed.exit == kExitOk && listed.contains("does not ask (unmarked plans, MG-4320): src/mcp/m.cpp: it opens plan files only.") &&
+                                          listed.contains("routes=1"));
     cs.expect("scope", inScope("src/gui/a.cpp") && !inScope("src/qt/provider_factory.cpp") && !inScope("include/x.h") &&
                            !inScope("tests/gui/a.cpp") && !inScope("src/gui/a.h"));
 }

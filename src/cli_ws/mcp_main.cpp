@@ -298,6 +298,8 @@ int main(int argc, char** cargv) {
     auto say = [&](mcp::LogLevel level, const std::string& text) {
         if (static_cast<int>(level) <= static_cast<int>(options.logLevel)) logLine(level, text);
     };
+    // MG-4036 send-rights: material: an imported song is refused unless --send-rights-confirmed is given.
+    // The host checks every head of the song before each request (checkHeads).
     mcp::McpServer server(std::move(registry), options);
     say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
                                        (mergeTarget ? ", merges into " + *mergeTarget + " granted" : std::string()) + ")");

@@ -189,12 +189,21 @@ void ac02() {
     }
     // The rights line promises only what is enforced. MG-4036: every AI request asks, once per song and run (the provider
     // chain refuses otherwise). Planted faults: the wording before the 2026-12-22 review (a confirmation on every send) and
-    // the MG-3449 wording that only AI actions ask (no longer true, and it would understate the rule).
+    // the MG-3449 wording that only AI actions ask (no longer true, and it would understate the rule). Reader 2026-12-23
+    // (lead ruling C): the line names MusicXML imports and the gap of the plan ways (decompiled plans carry no import
+    // mark, MG-4320); planted: the line without that sentence.
     auto honestRightsLine = [](const std::string& t) {
         return t.find("any AI request") != std::string::npos && t.find("once per song") != std::string::npos &&
-               t.find("do not ask") == std::string::npos && t.find("is sent only after") == std::string::npos &&
-               t.find("each time") == std::string::npos;
+               t.find("MusicXML") != std::string::npos && t.find("`mgl decompile`") != std::string::npos &&
+               t.find("studio critique s5a") != std::string::npos && t.find("midigenesis_mcp") != std::string::npos &&
+               t.find("cannot ask for it") != std::string::npos && t.find("do not ask") == std::string::npos &&
+               t.find("is sent only after") == std::string::npos && t.find("each time") == std::string::npos;
     };
+    const bool gapCaught = !honestRightsLine(
+        "Before any AI request sends imported material (from a MIDI file, a MusicXML file or a song text), you confirm once per song and "
+        "run that you may send it; without your confirmation nothing is sent.");
+    check(gapCaught, "planted rights line without the decompiled-plan gap is rejected");
+    std::printf("planted fault (rights line hides the decompiled-plan gap): %s\n", gapCaught ? "caught" : "MISSED");
     const bool narrowCaught = !honestRightsLine(
         "Before an AI action sends imported material (from a MIDI file or a song text), it asks you to confirm you may send it. "
         "Other AI requests do not ask this yet.");

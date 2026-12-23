@@ -65,6 +65,7 @@ public:
         call.endpoint = endpoint_;
         call.timeoutSeconds = timeout_;
         call.request = req;
+        // MG-4036 send-rights: material: every request carries the song's material (imported: --send-rights-confirmed).
         if (material) call.request.material = material;  // MG-4036: the song's material travels with every request
         last_ = host_.localModel(call);
         ++sends_;

@@ -24,9 +24,13 @@ prefixed `send-rights: `.
 
 ## Source marker
 
-Each `src/**/*.cpp` file that names `ProviderChainOptions` (except src/qt/provider_factory.cpp) holds at least one line
+Each `src/**/*.cpp` file that names `ProviderChainOptions` (except src/qt/provider_factory.cpp), starts an MCP server
+(`McpServer server(`) or sends through the studio host's local model (`localModel(`) holds at least one line
 `// MG-4036 send-rights: <kind>: <reason>` with kind `material` (the file must use `sendrights::` or assign `.material =`), `checked-by <path>`
-(that file must use `sendrights::`) or `no-opened-song`.
+(that file must use `sendrights::`), `no-opened-song`, or `unmarked-plan` (the way hands out only song plans, which
+carry no import mark today; MG-4320). Every `unmarked-plan` way is printed as
+`send-rights-routes: does not ask (unmarked plans, MG-4320): <path>: <reason>` (today src/cli/studio/studio_critique_s5a.cpp
+and src/mcp/main.cpp).
 
 ## Unchanged
 
