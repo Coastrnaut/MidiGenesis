@@ -159,5 +159,6 @@ from now on, and it is.
 - The rule and the sentence are those of MG-4281; this feature applies them to the remaining pages.
 - The e-mail address of the account may be shown to the person: the Models panel shows it already.
 - The Claude Code routes use the person's subscription and have their own guard; they are not changed.
-- The guides describe today's behaviour in several places; another branch is rewriting them, so this feature only names the
-  sentences that change.
+- Public pages that name this behaviour: the AI composer guide ("Which key is used", Retry in "Connection status", "AI settings
+  page") and the page on privacy and security ("Which key is used"). Another branch is rewriting them, so this feature names the
+  sentences that change and does not edit them.
