@@ -49,11 +49,20 @@ MainWindow::Options opts(QTemporaryDir& d) {
     o.libraryPath = d.filePath("library.sqlite");
     o.autosaveMs = 0;
     o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");  // the person's studio: its notification centre holds the notice
+    o.workspaceDir = d.filePath("compose.mgworkspace");
     o.credentialStore = std::make_shared<MemoryStore>();
     o.credentialTarget = "MidiGenesis/test-mg4051-memory";
     return o;
 }
-void settle() { for (int i = 0; i < 5; ++i) QCoreApplication::processEvents(); }
+// The finished handler runs on the window's thread after the job thread ends (a queued signal): wait for its status line.
+bool composeShown(MainWindow& w) {
+    for (int i = 0; i < 500; ++i) {
+        if (w.statusBar()->currentMessage().startsWith(QStringLiteral("Compose done"))) return true;
+        QTest::qWait(20);
+    }
+    return false;
+}
 
 // MOCK adapter: every request fails with the scripted failure; it counts the requests that reached it.
 struct FailingMock : ai::ModelProvider {
@@ -72,6 +81,35 @@ struct FailingMock : ai::ModelProvider {
     ai::ProviderFailure failure;
     std::atomic<int>& sends;
 };
+
+// MOCK adapter (T013): every request is answered, but with text that is not a plan; it counts the requests.
+struct NotAPlanMock : ai::ModelProvider {
+    NotAPlanMock(ai::ProviderCapabilities c, std::atomic<int>& n) : caps(c), sends(n) {}
+    std::string name() const override { return "mock-not-a-plan"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return caps; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        ++sends;
+        ai::StructuredResponse r;
+        r.ok = true;
+        r.isMock = true;
+        r.model = req.model;
+        r.providerKind = caps.kind;
+        r.text = "Sure! An ambient piece in C major sounds lovely (mock prose, not a plan).";
+        r.stopReason = ai::StopReason::EndTurn;
+        return r;
+    }
+    ai::ProviderCapabilities caps;
+    std::atomic<int>& sends;
+};
+
+void installNotAPlan(MainWindow& w, std::atomic<int>& sends) {
+    w.providerFactory().setAdapterBuilder([&sends](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
+        auto caps = spec.kind == ai::ProviderKind::Claude ? ai::claudeCapabilities() : ai::localCompatibleCapabilities(false);
+        caps.maxOutputTokens = spec.claude ? spec.claude->maxTokens : spec.local->maxTokens;
+        return std::make_unique<NotAPlanMock>(caps, sends);
+    });
+}
 
 void installFailing(MainWindow& w, ai::ProviderFailure f, std::atomic<int>& sends) {
     w.providerFactory().setAdapterBuilder([f, &sends](const qt::AdapterSpec& spec) -> std::unique_ptr<ai::ModelProvider> {
@@ -105,7 +143,7 @@ std::vector<std::string> planFallbackNotices(MainWindow& w) {
     if (!hub) return out;
     for (const auto& n : hub->center().notices()) {
         const std::string t = noticeText(n);
-        if (t.find("AI plan failed") != std::string::npos) out.push_back(t);
+        if (t.find("Compose: the AI plan failed") != std::string::npos) out.push_back(t);  // not the status-line copy
     }
     return out;
 }
@@ -125,7 +163,7 @@ private slots:
         const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
         QVERIFY(id > 0);
         QVERIFY(w.jobs()->waitFor(id, 60000));
-        settle();
+        QVERIFY(composeShown(w));
         QCOMPARE(w.jobs()->state(id), QString("done"));
         QCOMPARE(sends.load(), 1);  // never sent again
         const auto notes = planFallbackNotices(w);
@@ -135,6 +173,36 @@ private slots:
         const QString status = w.statusBar()->currentMessage();
         QVERIFY2(status.contains("made offline: the AI plan failed"), qPrintable(status));
         qInfo("mg4051 claude: 1 MOCK request (timeout), 1 notice: %s", notes[0].c_str());
+    }
+
+    // T013 (US1 AC2): Claude answers with text that is not a plan; the bounded repair may ask again, then the song is
+    // made offline. One notice names the rejected plan with its code, the requests really sent, the offline making and
+    // that nothing was sent again after that. MG_PLANT_MG4051 (no notice) fails it.
+    void claudeNotAPlanAnnounced() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        std::atomic<int> sends{0};
+        installNotAPlan(w, sends);
+        readyForClaude(w.models());
+        w.setConsentPrompter([](const qt::ConsentRequest&) { return qt::ConsentScope::Session; });
+        const int id = w.composeWithProvider("ambient at 70 bpm in C major, 1 minute", 3);
+        QVERIFY(id > 0);
+        QVERIFY(w.jobs()->waitFor(id, 60000));
+        QVERIFY(composeShown(w));
+        QCOMPARE(w.jobs()->state(id), QString("done"));
+        QVERIFY(sends.load() >= 1);
+        const auto notes = planFallbackNotices(w);
+        QCOMPARE(notes.size(), std::size_t(1));
+        const std::string& n = notes[0];
+        const auto at = n.find("plan rejected (");
+        QVERIFY2(at != std::string::npos, n.c_str());
+        const auto codeEnd = n.find(',', at);
+        QVERIFY2(codeEnd != std::string::npos && codeEnd > at + 15, n.c_str());  // a code names the rejection
+        const std::string sent = std::to_string(sends.load()) + " request(s)";
+        QVERIFY2(has(n, sent.c_str()), n.c_str());  // the count is the number of requests the model received
+        QVERIFY2(has(n, "made offline") && has(n, "nothing was sent again"), n.c_str());
+        QVERIFY2(w.statusBar()->currentMessage().contains("made offline: the AI plan failed"), qPrintable(w.statusBar()->currentMessage()));
+        qInfo("mg4051 claude not-a-plan: %d MOCK request(s), 1 notice: %s", sends.load(), n.c_str());
     }
 
     void localFailureAnnounced() {
@@ -147,7 +215,7 @@ private slots:
         const int id = w.composeWithLocalLlm("ambient at 70 bpm in C major, 1 minute", 3);
         QVERIFY(id > 0);
         QVERIFY(w.jobs()->waitFor(id, 60000));
-        settle();
+        QVERIFY(composeShown(w));
         QCOMPARE(w.jobs()->state(id), QString("done"));
         QCOMPARE(sends.load(), 1);
         const auto notes = planFallbackNotices(w);
@@ -165,6 +233,7 @@ private slots:
         for (const auto& [prov, note] : std::vector<std::pair<std::string, std::string>>{
                  {"llm:mock (nondeterministic)", "structured plan from llm:mock after 1 attempt(s)"},
                  {"algorithmic", "no provider configured; algorithmic planner"}}) {
+            w.statusBar()->clearMessage();
             const int id = w.startComposeJob("Compose", [prov = prov, note = note](JobContext) -> Result<Composition> {
                 gen::ComposeRequest req;
                 req.seed = 5;
@@ -177,7 +246,7 @@ private slots:
             });
             QVERIFY(id > 0);
             QVERIFY(w.jobs()->waitFor(id, 60000));
-            settle();
+            QVERIFY(composeShown(w));
             QCOMPARE(w.jobs()->state(id), QString("done"));
             QVERIFY(!w.statusBar()->currentMessage().contains("made offline"));
         }

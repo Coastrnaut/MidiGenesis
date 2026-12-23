@@ -58,6 +58,8 @@ public:
     bool resume();
     bool stop();
     bool openDelivered(int cell);  // T006
+    // MG-3914: re-reads the song list from the run folder (the MG-3772 liveness rule applies), outside a run step.
+    void refreshSongList() { refreshSongs(); }
 
     bool running() const;
     bool waitIdle(int ms);  // test seam: waits for the worker, processing events

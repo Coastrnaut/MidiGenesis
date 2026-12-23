@@ -45,9 +45,9 @@ inline constexpr const char* kKeyRolloverEvent = "provider.key_rollover";
 // 1..32 characters of A-Z a-z 0-9 . _ -, not starting with "sk-" (a pasted key is never a label). keyring.bad_label.
 Status validateKeyLabel(std::string_view label);
 
-// Key shape check (Qt-free twin of mg::qt::validateApiKey, same codes): trimmed of surrounding white space, 20..512
-// printable ASCII characters without spaces. Errors: cred.empty, cred.too_short, cred.too_long, cred.bad_chars. The
-// messages never contain key text. Returns the trimmed key.
+// MG-4060: the shape check of a Claude key, the same as validateClaudeKey (claude_connect.h): 20..512 printable ASCII
+// characters without spaces, no key of another provider, no web address. Codes cred.*; the messages never contain key
+// text. Returns the trimmed key.
 Result<std::string> validateKeySecret(std::string_view raw);
 
 // True when `utcNow` ("YYYY-MM-DDTHH:MM:SS[.mmm]Z") is at or after kKeyRingHardStopUtc. Fails closed: text that is

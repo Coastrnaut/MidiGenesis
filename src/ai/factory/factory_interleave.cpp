@@ -265,6 +265,20 @@ Result<InterleaveResult> runInterleave(const Interleave& plan, const RunLoader& 
         return res;
     }
 
+    // MG-3915 FR-003: every run with a cell still to send resolves its route (and so its effort check) before the first
+    // position, so a refused arm stops the interleave before any cell of any run is sent.
+    for (std::size_t r = 0; r < runs.size(); ++r) {
+        bool open = false;
+        for (const auto& p : order)
+            if (static_cast<std::size_t>(p.run) == r && !attempted(r, p.cell).first) {
+                open = true;
+                break;
+            }
+        if (!open) continue;
+        auto checked = resolve(runs[r].arm, plan.runs[r].run);
+        if (!checked.ok()) return R::fail(checked.error().code, "run " + plan.runs[r].name + ": " + checked.error().message);
+    }
+
     std::string halt;
     for (const auto& p : order) {
         const std::size_t r = static_cast<std::size_t>(p.run);
