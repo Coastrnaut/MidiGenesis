@@ -40,8 +40,8 @@ None: MG-3931 and MG-3934 are on the branch.
 
 ## Phase 6: Polish
 
-- [ ] T007 Build and run the tests of quickstart.md
-- [ ] T008 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [X] T007 Build and run the tests of quickstart.md
+- [X] T008 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
 
 ## Dependencies
 

@@ -1,8 +1,9 @@
 # MG-3931: test run and planted faults
 
-22 December 2026, Windows, Release. The programs were built from a local test branch: main, the lock features of the same day and switches for the
+22 and 23 December 2026, Windows, Release. The programs were built from a local test branch: main, the lock features of the same day and switches for the
 planted faults (`MG_PLANT`), which are not on this branch. Without a switch the programs run as built from the branches. feat/locks-central was in
-it at ae6205cfea, feat/locks-follow-up at df8baf8c6c.
+it at ae6205cfea, feat/locks-follow-up at df8baf8c6c. The composer workbench, the plan editor and the plan bridge were built and run again with
+feat/locks-central at 10296d666f.
 
 ## Tests
 
@@ -35,3 +36,11 @@ test function that failed; the first failing assertion is quoted.
 | 3931b | the same | AC-2 | `approval` | '!doc->approve(changed, doc->revisionToken(), "approve", &why)' was false |
 | 3931c | the comparison loads its two songs like an edit, with the lock rule | AC-3 | `comparingSongsWithDifferentLocks` | 'panel.afterView()->axisEnd() > panel.beforeView()->axisEnd()' was false |
 | 3931d | an earlier version is taken back by undo instead of as an edit that the rule judges | AC-4 | `undoInPassage` (2 rows: section; region) | '!doc.undoScoped(scope, &why)' was false |
+
+## The wide run
+
+350 tests that load a song or use locks ran in the shared build of batch Q at 8aff65a9b8 on 22 December. 336 passed. Twelve of the 14 failures are
+tests that were corrected afterwards on this branch or on feat/locks-follow-up: that build holds an older state of both. With the corrections these
+twelve pass in the local build. The other two belong to other features: `backlog.mg4053.ac03_apply_rule_core` (an old test, corrected on the branch
+of MG-4053) and `gui.zoom_frame_budget` (time per picture: at best 35.24 ms
+in the wide run where 33 ms are allowed, on a machine at full load; a run of this test alone was still to come when this was written).

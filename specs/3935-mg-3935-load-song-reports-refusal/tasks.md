@@ -54,8 +54,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T012 Configure, build and run the tests of quickstart.md and the tests that call `loadSong`
-- [ ] T013 Plant the fault of quickstart.md, note which tests fail, take it back; write `evidence/results.md`
+- [X] T012 Configure, build and run the tests of quickstart.md and the tests that call `loadSong`
+- [X] T013 Plant the fault of quickstart.md, note which tests fail, take it back; write `evidence/results.md`
 
 ## Dependencies
 
