@@ -1697,7 +1697,7 @@
   {
    "id": "C04-R3",
    "text": "Because independent critics expose inconsistencies.",
-   "revised_text": "Because a separate check grounded in a sound external signal (tests, verifiers, deterministic analyzers) exposes errors the generator misses (Stechly, where the gain came from the sound signal plus resampling rather than critique content; Olausson, where stronger-model feedback was written from failing-test output; with RoCo as a qualifier from robotics, where detailed failure reasons raised success in 5 of 6 tasks with validation kept in both arms), and critics trained for critique help human reviewers rather than drive automatic repair (CriticGPT, whose human-plus-critic teams were more comprehensive than humans alone but not shown to be more comprehensive than the critic; Saunders et al.); same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own outputs.",
+   "revised_text": "Because a separate check grounded in a sound external signal (tests, verifiers, deterministic analyzers) exposes errors the generator misses (Stechly, where the gain came from the sound signal plus resampling rather than critique content; Olausson, where stronger-model feedback was written from failing-test output; with RoCo as a qualifier from robotics, where detailed failure reasons raised success in 5 of 6 tasks with validation kept in both arms), and critics trained for critique help human reviewers rather than drive automatic repair (CriticGPT, whose human-plus-critic teams were more comprehensive than humans alone but not shown to be more comprehensive than the critic; Saunders et al.); same-model critics often do not, and LLM critics, including stronger or different models, detect real errors at low recall and favour their own outputs. The rule-based critic of MidiGenesis names a planted place more often than a random pick, but it named 161 of its 213 hits with the fault removed too, so this does not show that it finds faults (RC1 entry E47, exploratory).",
    "status": "narrowed",
    "links": [
     {
@@ -3313,7 +3313,8 @@
   "2026-12-12 ruling 192 item 2: C04-R3 doi:10.1109/icra57147.2024.10610855 verdict partial recorded (review-round18-lint.json); review_status was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[2] doi:10.18653/v1/2024.acl-long.331 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[2].contrary[7] doi:10.18653/v1/2024.acl-long.826 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[0].links[5] arxiv:2010.05388 venue: was 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here)'; now 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here); Zenodo record doi:10.5281/zenodo.4245529 (DataCite)'",
-  "2026-12-22 R26 literature leftovers: reasons[0].contrary gained arxiv:2610.19999 (Bansal, Jindal and Wang 2026); no wording change."
+  "2026-12-22 R26 literature leftovers: reasons[0].contrary gained arxiv:2610.19999 (Bansal, Jindal and Wang 2026); no wording change.",
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 7): text brought in line with the papers after RC1; no link and no count changed."
  ],
  "round5_review_response": [
   {

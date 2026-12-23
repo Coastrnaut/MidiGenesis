@@ -124,7 +124,7 @@ from the feature backlog renders it.
 | Build | Frozen commit 3190b5597; 46 program files matched the frozen manifest (`cddd8b152`) at 13:35 EST that day. | rulings §177 |
 | Inventory, offline | 42 registered entries: 25 ran, 10 not estimable, 7 not run. Of the 25: 18 recorded as support (15 met a registered criterion), 3 null, 4 contrary. | `experiments.md`; xc08-10-checks.md |
 | Inventory, paid | 1,064 counted cells; 736 gave no accepted plan or song. | `manuscript.md` Slot C; the units per block are in `experiments.md` Section 6 |
-| Claim table | 6 of 17 contrasts count as newly backed, equal to the threshold of 6, with no margin. Exploratory. | rulings §188, §193 |
+| Claim table | 6 of 17 contrasts count as newly backed, equal to the threshold of 6, with no margin. Exploratory. Two of the six are narrowed since 2026-12-23: C04-R3 (E47) and C02-R1 (E02). | rulings §188, §193, §258, §259 |
 | Paid study RP-031 | Arm C higher than A (fewer failed plans) and B (which failed everywhere); no difference shown against D. | rulings §200; `v2/rp031-report-v2.md` |
 | Grades | One claim fell: C13, B to C. No claim rose. | `technical-report.md` Section 7.2 |
 | Spend | 934.212748 USD billed; 939.321898 USD in the run logs. The first count (933.622328 and 938.731478) missed one log because its file name differs (the MG-642 rerun of 2026-12-08, `wire-claude.jsonl`). That log adds 0.590420 USD to both totals. Both totals are sums over the request logs; see the first gap added after the sign-off. | rulings §177; xc08-10-checks.md, annotation |

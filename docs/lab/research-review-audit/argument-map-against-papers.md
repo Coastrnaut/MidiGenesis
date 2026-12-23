@@ -390,7 +390,7 @@ NEW: (no engine realised our TENSION at the pin; the RC1 build does)
 
 ```text
 OLD: X4, X5, X7 not bearing.
-NEW: X4, X5, X7 not bearing. RC1 E03: measured tension followed the TENSION setting (median rho 0.993). E17: the boundary-aware engine scored the same on all 24 songs, so a benefit at section ends is unmeasured.
+NEW: X4, X5, X7 not bearing. RC1 E03: measured tension followed the TENSION setting (median rho 0.993), but TENSION and ENERGY do not act apart on loudness. E17: the boundary-aware engine scored the same on all 24 songs, so a benefit at section ends is unmeasured.
 ```
 
 **39. C17, `evidence/literature/C17.json`**
@@ -418,7 +418,7 @@ NEW: so tension as a control was untested at that commit; RC1 entry E03 later te
 
 ```text
 OLD: `energy` weak, thresholded.
-NEW: `energy` weak, thresholded. RC1 E03, later build (exploratory): density, energy, velocity and TENSION followed their settings (median rho 0.993 or more); registered outcome null, because some swing settings had no effect.
+NEW: `energy` weak, thresholded. RC1 E03, later build (exploratory): density, energy, velocity and TENSION followed their settings (median rho 0.993 or more); registered outcome null, because some swing settings had no effect. TENSION and ENERGY do not act apart on loudness (E03's registered interaction).
 ```
 
 **43. C06, `argument-nodes/C06.md`**
@@ -488,7 +488,7 @@ NEW: "Because canonical music-aware forms (bar trees, canonicalised MusicXML, on
 
 ```text
 OLD: No gain; R3, R4 untested.
-NEW: No gain; R3, R4 untested. RC1 E11: four rankers chose different first picks in 24 of 48 pools; their pass value cannot differ, by construction.
+NEW: No gain; R3, R4 untested. RC1 E11: four rankers chose different first picks in 24 of 48 pools, 13 of them through ties broken by name; their pass value cannot differ, by construction.
 ```
 
 **53. C20, `evidence/literature/C20.json`**
@@ -563,3 +563,14 @@ NEW: None for X1-X8. RC1 entry E03 later varied TENSION on the RC1 build (median
   inferred from the entry's code.
 - `trace.md`, `experiments.md` and the per-claim review files were not compared.
 - Two folder listings were made without a name filter first. No closed name appeared and nothing closed was opened.
+
+## Second reading by the research lead (2026-12-23, 07:56 EST)
+
+- **Applied:** all 61 pairs, each changed `C##.json` with its own `wording_log` line, then `integrate.py`. Run on the unchanged tree first, it changed no file.
+- **Checked by me:** every number with a decimal, a thousands comma or "x of y" that a pair adds stands in the papers. Two did not in that form: "8 of 825" (E41: 817 held, 8
+  violated, 73 not checked) and "24 of 48" (E11). Both agree with the record. I did not repeat the 80 verdicts, and I read no code for C10-R2 and C12-R1.
+- **Changed by me:** pair 52 now says that 13 of the 24 different first picks came from ties broken by name. Pairs 38 and 42 name the interaction below.
+- **The unreported interaction of E03 is now reported** in both papers. It is a registered secondary result, so leaving it out was an omission, whatever it says. By the code
+  (`tools/evidence/entries/e03.cpp:459`) 1.62 is a quarter of a difference of differences: from TENSION 0 to 1, mean note velocity changes by about 6.5 steps more at ENERGY 1
+  than at ENERGY 0 (4 x 1.62; interval 5.6 to 7.7). So the two settings do not act apart on loudness. It is the product's own output, not a listening result.
+- **Word limit:** the 275 words for a node are given up. Most nodes were over it before, and cutting limits to save words would be the wrong saving.

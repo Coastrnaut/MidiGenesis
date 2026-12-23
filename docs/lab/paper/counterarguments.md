@@ -620,7 +620,7 @@
 - C19-R4 contrary: Familiarity and Novelty in Aesthetic Preference: The Effects of the Properties of the Artwork and the Beholder (Abstract; Behavioral Results (p. 7: content main effect F(2,40)=8.02, p<0.005, partial eta2=0.29; complexity F(1,20)=10.80, p<0.01; one-sample tests per condition; art-experience correlations r=0.46 and r=-0.53)): Whether the novel or the familiar painting was preferred depended on content and complexity: familiar preferred for simple portraits, novel for complex landscapes and for abstract paintings; for simple abstract paintings the novelty preference varied with the viewer's art experience (r=0.46 and r=-0.53 by subscale). Bearing: Whether the novel or the familiar painting was preferred depended on content, complexity and the viewer's art experience, so novelty and judged preference are related, but not in a fixed direction.
 
 ## C20
-- **Strongest counterargument:** Strongest counterargument (red team RP-157): the platform is reproducible exactly where nothing of research interest happens. The questions it serves concern what LLMs write as plans, and those outputs cannot be re-run: temperature 0 does not give identical outputs (Ouyang et al. 2025: no equal test output across five requests in 75.76% of CodeContests tasks; Atil et al., preprint: accuracy varied up to 15% across runs), and hosted versions drift (Chen, Zaharia and Zou 2024: 84% to 51% on one task within three months). What remains reproducible is the deterministic path, whose repeatability has been measured only on one machine and one build (X1), and computational reproducibility does not make a result correct (Kapoor and Narayanan 2023). Response: conceded in scope, not rebutted. The claim is narrowed to a recording and re-execution facility for the deterministic path; LLM results are recorded, not reproducible; cross-machine repeatability is a proposed experiment; and re-execution is not presented as correctness or robustness. What the claim still asserts is that the deterministic half (engines, compiler, metrics) on which LLM plans are realised and scored can be re-run and inspected, so that differences between LLM runs can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs, not recorded LLM plans); no cross-machine test exists.
+- **Strongest counterargument:** Strongest counterargument (red team RP-157): the platform is reproducible exactly where nothing of research interest happens. The questions it serves concern what LLMs write as plans, and those outputs cannot be re-run: temperature 0 does not give identical outputs (Ouyang et al. 2025: no equal test output across five requests in 75.76% of CodeContests tasks; Atil et al., preprint: accuracy varied up to 15% across runs), and hosted versions drift (Chen, Zaharia and Zou 2024: 84% to 51% on one task within three months). What remains reproducible is the deterministic path, whose repeatability has been measured only on one machine and one build (X1), and computational reproducibility does not make a result correct (Kapoor and Narayanan 2023). Response: conceded in scope, not rebutted. The claim is narrowed to a recording and re-execution facility for the deterministic path; LLM results are recorded, not reproducible; cross-machine repeatability is a proposed experiment; and re-execution is not presented as correctness or robustness. What the claim still asserts is that the deterministic half (engines, compiler, metrics) on which LLM plans are realised and scored can be re-run and inspected, so that differences between LLM runs can be separated from realisation, to the extent the plans take the deterministic path X1 tested (one machine, one build; fixtures and briefs; X8 adds 183 recorded LLM plans); no cross-machine test exists.
 - **Reviewer:** Round 5: round-4 fixes and the b58910aa code alignment verified. Counts unchanged (simulated): R1 4/3, R2 4/4, R3 4/4, R4 6/2; every reason has at least 2 counted links. Required fixes: W1-W2 (Kapoor model info sheets argued, not shown to detect), W4-W6 (stale gaps label, line cite, deviation item). Optional: W3, W7 (bookkeeping), W8. Closure: C20 can close once W1, W2 and W4-W6 are applied. These are wording and pointer fixes on a contrary entry and the gaps field. No reason is replaced or materially reworded, so no new red team is needed. A lead check of the applied text is enough; a further full review round is not required.
 - C20-R1 contrary: Accounting for Variance in Machine Learning Benchmarks (Abstract; Sec 2, Fig. 1): Variance from data sampling, initialization and hyperparameter choice markedly changes benchmark conclusions; fixed seeds still leave numerical noise. Bearing: Replicating one pinned run does not show that a conclusion is robust; seeds must be varied.
 - C20-R1 contrary: Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments (Atil et al.; Eval4NLP 2025, pp. 135-148; arXiv 2408.04667) (Sec 4 Methods and Sec 5 Experimental Conditions; Sec 6.1; Sec 7 and 7.1 (published numbering; arXiv v5 Sec 5, 7.1, 8 and 8.1)): Five LLMs run 10 times at temperature 0, top-p 1 and a fixed seed showed accuracy swings of up to about 15% between runs and rarely identical output strings; a local Llama-3-8B run without serving optimizations was deterministic, suggesting hosted-serving optimizations as one source. Bearing: Pinning cannot make hosted-LLM outputs repeatable; model-dependent results fall outside the reproducibility claim. Read in full in arXiv v5 (cache sha256 8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056); published at Eval4NLP 2025, quoted findings re-checked in the published PDF (sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5), all same.
@@ -660,23 +660,23 @@
 
 | Claim | Contrary (claim/reason/displaced) | Reviewed by a review file | Red-team a/b/c/d/none | Review a/b/c/d/none | CL- a/b/c/d/none | Wording log |
 |---|---|---|---|---|---|---|
-| C01 | 41 (0/37/4) | 25 | 9/49/70/5/0 | 0/0/2/0/0 | 2/8/8/1/0 | 116 |
-| C02 | 22 (0/22/0) | 12 | 2/13/31/0/0 | 0/1/15/0/0 | 0/0/0/0/0 | 89 |
+| C01 | 41 (0/37/4) | 25 | 9/49/70/5/0 | 0/0/2/0/0 | 2/8/8/1/0 | 117 |
+| C02 | 22 (0/22/0) | 12 | 2/13/31/0/0 | 0/1/15/0/0 | 0/0/0/0/0 | 90 |
 | C03 | 32 (5/26/1) | 26 | 3/23/62/2/0 | 0/0/0/0/0 | 0/4/14/0/0 | 102 |
-| C04 | 36 (0/36/0) | 23 | 0/20/29/4/0 | 0/9/17/0/0 | 0/1/2/0/0 | 147 |
-| C05 | 33 (0/33/0) | 29 | 3/21/27/1/0 | 1/11/16/0/0 | 0/0/0/0/0 | 195 |
+| C04 | 36 (0/36/0) | 23 | 0/20/29/4/0 | 0/9/17/0/0 | 0/1/2/0/0 | 148 |
+| C05 | 33 (0/33/0) | 29 | 3/21/27/1/0 | 1/11/16/0/0 | 0/0/0/0/0 | 196 |
 | C06 | 31 (0/31/0) | 20 | 4/22/48/0/0 | 0/0/2/0/0 | 0/3/5/0/0 | 129 |
-| C07 | 32 (0/29/3) | 16 | 2/20/44/4/0 | 0/0/0/0/0 | 0/8/9/1/0 | 105 |
-| C08 | 24 (0/24/0) | 17 | 1/25/22/2/0 | 0/5/3/0/0 | 0/2/1/0/0 | 103 |
-| C09 | 24 (0/24/0) | 21 | 0/22/30/4/0 | 0/0/0/0/0 | 0/2/1/0/0 | 118 |
-| C10 | 26 (0/26/0) | 21 | 2/23/26/0/0 | 0/8/10/0/0 | 0/2/1/0/0 | 155 |
+| C07 | 32 (0/29/3) | 16 | 2/20/44/4/0 | 0/0/0/0/0 | 0/8/9/1/0 | 106 |
+| C08 | 24 (0/24/0) | 17 | 1/25/22/2/0 | 0/5/3/0/0 | 0/2/1/0/0 | 104 |
+| C09 | 24 (0/24/0) | 21 | 0/22/30/4/0 | 0/0/0/0/0 | 0/2/1/0/0 | 119 |
+| C10 | 26 (0/26/0) | 21 | 2/23/26/0/0 | 0/8/10/0/0 | 0/2/1/0/0 | 156 |
 | C11 | 23 (0/23/0) | 14 | 0/20/31/0/0 | 0/0/0/0/0 | 0/8/7/0/0 | 145 |
-| C12 | 33 (0/33/0) | 25 | 1/12/35/0/0 | 0/0/0/0/0 | 0/2/2/0/0 | 169 |
-| C13 | 22 (0/22/0) | 14 | 7/21/33/0/0 | 0/1/13/0/0 | 0/2/3/0/0 | 130 |
+| C12 | 33 (0/33/0) | 25 | 1/12/35/0/0 | 0/0/0/0/0 | 0/2/2/0/0 | 170 |
+| C13 | 22 (0/22/0) | 14 | 7/21/33/0/0 | 0/1/13/0/0 | 0/2/3/0/0 | 131 |
 | C14 | 17 (0/17/0) | 12 | 2/24/22/0/0 | 0/3/5/0/0 | 0/0/0/0/0 | 94 |
-| C15 | 20 (0/20/0) | 12 | 5/20/32/2/0 | 0/0/0/0/0 | 1/2/0/0/0 | 108 |
-| C16 | 25 (0/25/0) | 20 | 1/20/61/1/0 | 0/0/0/0/0 | 0/3/4/0/0 | 95 |
-| C17 | 27 (0/27/0) | 16 | 2/23/24/0/0 | 0/4/5/3/0 | 0/2/2/0/0 | 129 |
+| C15 | 20 (0/20/0) | 12 | 5/20/32/2/0 | 0/0/0/0/0 | 1/2/0/0/0 | 109 |
+| C16 | 25 (0/25/0) | 20 | 1/20/61/1/0 | 0/0/0/0/0 | 0/3/4/0/0 | 96 |
+| C17 | 27 (0/27/0) | 16 | 2/23/24/0/0 | 0/4/5/3/0 | 0/2/2/0/0 | 130 |
 | C18 | 20 (0/20/0) | 15 | 1/20/36/0/0 | 0/0/0/0/0 | 0/5/2/0/0 | 101 |
 | C19 | 27 (0/27/0) | 19 | 4/20/32/0/0 | 0/10/50/0/0 | 0/2/2/0/0 | 112 |
-| C20 | 32 (0/32/0) | 21 | 3/17/54/3/0 | 0/2/51/1/0 | 0/2/5/0/0 | 121 |
+| C20 | 32 (0/32/0) | 21 | 3/17/54/3/0 | 0/2/51/1/0 | 0/2/5/0/0 | 122 |

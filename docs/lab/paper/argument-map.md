@@ -2,7 +2,7 @@
 
 Status: skeleton, 2026-12-03. A claim node is the page that argues one claim (C01 to C20). It is filled by its argument task once its four tasks for reasons and evidence
 (RP-038..RP-117) are done. Evidence counts come only from `claim-evidence-matrix.csv` (counted links) and the paper's
-own experiments (X1-X7, and X8 on recorded LLM plans). Nothing here is a quality or listening claim. Short forms are explained in the [list at the end](#short-forms-and-terms).
+own experiments (X1-X7, X8 on recorded LLM plans, and the exploratory RC1 entries, E and two digits, of manuscript Section 6). Nothing here is a quality or listening claim. Short forms are explained in the [list at the end](#short-forms-and-terms).
 
 ## Combined thesis
 Replaced 2026-12-03 (RP-165 pass 2) to match the manuscript's thesis sentence (Section 1) after X8. The older wording (RP-002 T060a)
@@ -51,7 +51,7 @@ on both sides with inverse labels, and every non-inferential link uses "relates 
 - **P1 + P4 → re-execution:** the deterministic offline path is seeded generation, MGL compilation, export and metrics (X1).
   With pinned artifacts (C20, on which C03 depends) it gave byte-identical output for a fixed plan and seed on one machine
   and one build. X8 adds the 183 LLM-written plans an earlier build had accepted: their output is identical to that build's hashes. C20 claims re-execution and inspection of that path only; LLM results are recorded, not
-  reproducible. No cross-machine test exists. Repetition is not replication, robustness or correctness.
+  reproducible. A repeat on Linux on the same computer gave the same 1,670 songs; no cross-machine test exists. Repetition is not replication, robustness or correctness.
 - **P3 needs P4:** revision is bounded because state is versioned and edits follow fixed rules. C06 depends on C09; C04
   and C05 depend on C07; C07 supports C06; each is stated on both sides.
 - **P3 needs P5:** diagnoses rest on metrics that are diagnostics, not quality (C13 qualifies C05 and C06; both nodes say so). C14
@@ -156,7 +156,7 @@ Check line.
 | C01 | RP-118 | A validated plan realised deterministically should meet explicit constraints better than direct note writing, mainly on validity and bar bookkeeping (the lengths and number of bars). The compiler's advantage is untested; two preprints | checked: review-round8-C01 (pass; adversarial-review.md Round 2) |
 | C02 | RP-119 | In trained generators, explicit structure is associated with better measured structure. This rests on few studies, and they are unreplicated | red team answered; lead check completed (review rounds 3-5, latest review-round5-C02) |
 | C03 | RP-120 | Procedural generators that need no training can realise an LLM's plan. How well the two complement each other is unmeasured | see node |
-| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several. Separate agents gained only under some conditions | checked: review-round6-C04 (pass; adversarial-review.md Round 2) |
+| C04 | RP-121 | Roles, plans, checks and scopes structure a task in one agent or several. Separate agents gained only under some conditions. Our own rule-based critic names planted places more often than a random pick, but it named most of them without the fault too, so this does not show that it finds faults (E47) | checked: review-round6-C04 (pass; adversarial-review.md Round 2) |
 | C05 | RP-122 | In text and code agents, fact-returning tools and validators are associated with fewer hallucinated (invented) facts. Musical diagnoses are untested | round-5 review applied |
 | C06 | RP-123 | With a sound check that the reviser cannot edit, bounded revision can raise how well the checked constraints are met. Musical quality is untested | see node |
 | C07 | RP-124 | Edit contracts (fixed rules for edits) can keep accepted state unchanged when a proposal is stale (made from an older version) or touches something locked. This holds at the checked granularity | see node |
@@ -165,25 +165,25 @@ Check line.
 | C10 | RP-127 | Design rationale: explicit boundaries between offline and remote work can reduce unnecessary disclosure. There is no privacy guarantee | checked: review-round5-C10 (revise, applied; adversarial-review.md Round 2) |
 | C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency is not recorded) and failure categories can make comparisons of stated configurations more interpretable. This is untested | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
 | C12 | RP-129 | The layer can reserve budget before a call and bound the calls (at the pin the studio saves no reservation and sets no money cap). Where a limit is set, this limits by construction the requests and, with max_tokens set, the output tokens (money is only estimated). It also exposes incompleteness. No net gain in predictability is claimed | round-6 re-review applied |
-| C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
+| C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures. After RC1 this holds only for metrics whose declared relations hold (E41, E64), and the composite score is not used in quality wording (E59) | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
 | C14 | RP-131 | Nondominated selection with diversity can retain trade-offs that a fixed weighted sum discards, under conditions that X7 did not meet | see node |
-| C15 | RP-132 | Harmony and motif plans make measures of melody structure settable and checkable. These measures are guards, not quality scores | see node |
-| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable (velocity through MGL is untested) | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
+| C15 | RP-132 | Harmony and motif plans make measures of melody structure settable and checkable. These measures are guards, not quality scores. At its shipped threshold, a hit of the motif finder does not tell a planted theme from chance (E04) | see node |
+| C16 | RP-133 | Explicit timing, density and velocity parameters make these attributes settable and measurable. RC1 E03 (later build) set velocity through MGL on drum tracks only; its registered outcome is null, because some swing settings had no effect | checked: review-round8-C16 (revise, applied; adversarial-review.md Round 2) |
 | C17 | RP-134 | Section plans state full-song targets that can be checked outside the generator | review rounds 3-6 applied; red team answered |
 | C18 | RP-135 | A shared album plan could state and check album-level constraints. The album layer is merged but not evaluated. Coherence and diversity are not claimed | checked: review-round6-C18 (revise, applied; adversarial-review.md Round 2) |
 | C19 | RP-136 | Provenance (the record of where material comes from) makes the deterministic part auditable. A library screen flags near-literal overlap at an unmeasured error rate. It is not an assessment of overlap risk | checked: review-round5-C19 (pass; adversarial-review.md Round 2) |
 | C20 | RP-137 | Pinned artifacts, stable interfaces and recorded trails can make the deterministic offline path (seeded generation, MGL compilation, export, metrics) re-executable and inspectable (X1: one machine, one build; X8: 183 recorded LLM plans identical across two builds). LLM results are recorded, not reproducible. Repetition is not replication, robustness or correctness | RP-157 answered; round-5 review confirmed |
 
 ## Known weak points the evidence work must address
-- **C04-R4:** blocked, with no study.
-- **Thin reasons:** 36 reasons have only 2 verified links, and C04-R4 has none.
-- **No direct evidence:** 35 reasons have no direct link. Their support is by analogy from databases, code agents,
+- **C04-R4:** three counted studies, none about music.
+- **Thin reasons:** C14-R1 has only 2 verified links, and 13 reasons have 3 (matrix, read 2026-12-23).
+- **No direct evidence:** 8 reasons have no direct link (C03-R4, C07-R3, C09-R1, C09-R4, C12-R2, C12-R3, C18-R3, C19-R1). Their support is by analogy from databases, code agents,
   reproducibility and privacy research.
 - **Counterevidence:**
   - C04: single strong agents match role ensembles at equal budget.
   - C06: intrinsic self-critique is unreliable.
   - C14: in X7 the composite score was no better than a random ranking.
-- **Experiments against the thesis:** the fallback to the default genre in X2, the overlapping notes dropped in X5 and the parameter mapping in X3. These are
+- **Experiments against the thesis:** the fallback to the default genre in X2, the overlapping notes dropped in X5 and the parameter mapping in X3. In RC1, E41, E49, E59 and E64 did not meet their criterion, and E02 and E47 met theirs but narrow C02-R1 and C04-R3. These are
   limits of the current system, not of the design argument, and must be stated as such.
 
 ## Short forms and terms
