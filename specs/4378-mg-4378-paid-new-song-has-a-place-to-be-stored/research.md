@@ -32,7 +32,8 @@ are free" lets any agent write over AI notes); a new kind of change (every reade
 - Vary: `finish` returns before the result row is written (variant_jobs.cpp:678). The row has a start and no result, so it reads "interrupted", and Continue with the person's
   acknowledgement sends it again (:593).
 
-**Decision**: a refusal is an outcome (MG-4131's record), a store error stops. `ws::isRefusal` already draws that line for the window.
+**Decision**: a refusal is an outcome (MG-4131's record), a store error stops. `ws::isRefusal` (autosave.cpp:38) can't draw that line here: it doesn't
+know `ws.service.ai_notes_protected`, and it decides what autosave drops (MG-4259's place), so it isn't changed. Every code but `ws.store.*`, `ws.blob.*` and `ws.id.*` counts as a refusal.
 
 ## R4. Why is song create refused and not repaired?
 

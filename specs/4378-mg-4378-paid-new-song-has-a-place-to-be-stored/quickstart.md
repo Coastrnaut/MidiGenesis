@@ -2,9 +2,8 @@
 
 By program (stand-ins only, no provider), from the slot root after a build of `mg_core_tests`, `mg_studio_tests` and the studio command:
 
-    ctest --preset agent-ninja-release -R "^(core\.chart_project|core\.mg4378_.*|test_ai_answer_in_ai_song|core\.studio_song_flow.*|backlog\.mg_4378\.ac0[1-3])$"
+    ctest --preset agent-ninja-release -R "^(core\.chart_project|ws\.mg4378_proposal_in_ai_song|test_ai_answer_in_ai_song|cli\.r6_studio_song|cli\.studio_song_launch|backlog\.mg_4378\.ac0[1-3])$"
 
-The names of the song flow's tests are read from its CMake file at the build.
 
 By hand, with a stand-in or the offline engine:
 

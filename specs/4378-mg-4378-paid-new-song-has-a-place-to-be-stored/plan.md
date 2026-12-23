@@ -53,7 +53,7 @@ After the design: no change, no violation.
 4. **Who gives the step**: `composer_session.cpp` at both places (the session's id, `ws::Actor::user()`); `contextual_actions.cpp` for the provider and the offline route (the action's id) and
    `variant_jobs.cpp` (the job's id). Both take the person from the window's request (`ContextActionRequest`, `VariantRunOptions`), not from the task's actor, because the
    task's actor can't tell a program from a person. `context_action_dialog`, `context_ai_actions` and `variant_generation_panel` set it.
-5. **Refused all the same**: `contextual_actions.cpp`: when the store refuses an answer (`ws::isRefusal`, not a store error), it goes through `keepRefused` with the refusal's code and
+5. **Refused all the same**: `contextual_actions.cpp`: when the song refuses an answer (every code but those of the store itself: `ws.store.*`, `ws.blob.*`, `ws.id.*`), it goes through `keepRefused` with the refusal's code and
    sentence, and the next alternative goes on. A store error stops as today. `variant_jobs.cpp` `finish`: the same refusal becomes a result row (Refused, code, words, requests and
    tokens counted) and a kept refused answer, instead of returning before the row is written.
 6. **song create** (`src/cli/studio/studio_song.cpp`): `chartproj::holdsAiNotes(score)` (new, `chart_project.h/.cpp`, the first half of `checkAiChartNotes`). After the flow record is read
