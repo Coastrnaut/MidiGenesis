@@ -70,6 +70,13 @@ parent; the parent and the song are unchanged.
 - The window never edits the song: its notes are a copy.
 - One edit window at a time; Edit as child for another candidate while it is open opens nothing and names the open one.
 - After a keep the window stays open on its notes and names the new child.
+- A score file written from the song (`export --format json`), not from the candidate: `candidate edit` refuses it with
+  `candidate.not_from_candidate` and names `candidate export` (FR-003).
+- A candidate for another track than the song's first: the window opens with that track active; after Alt+Up or Alt+Down
+  to a track outside the scope, Keep as child is refused and the window names the keys (FR-002, FR-005).
+- The song is open in another session, or its history is damaged: `candidate edit` is refused with `ws.cli.in_use` or
+  `ws.health.corrupt` and keeps nothing (FR-008).
+- Keyboard only: Edit as child, Keep as child and Close are reached by Tab and their mnemonics (FR-009).
 
 ## Requirements *(mandatory)*
 
