@@ -185,6 +185,27 @@ private slots:
         QVERIFY(!QString::fromStdString(n->happened).contains(QString::fromStdString(damaged)));
     }
 
+    // SC-003 and US3/AC1 (converge T016): a damaged choice in an imported archive is named in the import message by its
+    // code and the action, never by its stored text, and the song is imported.
+    void damagedChoiceImported() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song"), archive = d.filePath("song.mgarchive");
+        const std::string damaged = "{\"schema\":";
+        QVERIFY(makeSong(song, damaged));
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(song).ok());
+            QVERIFY(doc.exportArchive(archive).ok());
+            QVERIFY(doc.shutdown().ok());
+        }
+        QTemporaryDir other;
+        MainWindow w(studio(other, QString()));
+        const QString message = w.importArchive(archive, other.filePath("received"));
+        QVERIFY2(message.startsWith(QStringLiteral("Imported")), qPrintable(message));
+        QVERIFY2(message.contains(QStringLiteral("composer.provider.json")), qPrintable(message));
+        QVERIFY2(!message.contains(QString::fromStdString(damaged)), qPrintable(message));
+    }
+
     // FR-009 in one window (recheck q-read-privacy 2026-12-22): a window's document holds one song folder; opening
     // another one there, as the start screen's recent list does, is refused (doc.ws.attached), so the first song and
     // its notice stay, which is right because that song is still the one shown. The case FR-009 names (another song

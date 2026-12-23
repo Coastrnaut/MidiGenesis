@@ -1491,7 +1491,8 @@ if(MIDIGENESIS_BUILD_QT)
     endforeach()
     # MG-4128: opening or importing a song names its recorded provider when it is not set up here.
     foreach(_sp "backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider" "backlog.mg_4128.ac02_import_names_provider;importNamesProvider"
-            "backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens" "backlog.mg_4128.fr009_one_song_per_window;oneSongPerWindow")
+            "backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens" "backlog.mg_4128.fr009_one_song_per_window;oneSongPerWindow"
+            "backlog.mg_4128.ac04_damaged_choice_imported;damagedChoiceImported")
         list(GET _sp 0 _sp_name)
         list(GET _sp 1 _sp_slot)
         add_test(NAME ${_sp_name} COMMAND mg_studio_tests test_song_provider_notice ${_sp_slot})
