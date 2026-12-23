@@ -27,7 +27,7 @@
 
 - [X] T009 Register backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged and ac02_damaged_not_applied;damagedNotApplied in tests/qt/CMakeLists.txt
 - [X] T011 [US1] Recheck q-read-saving 2026-12-22: tests/core_standalone/damaged_candidate_check.cpp `fetchAndRestore`: a parent whose blob is corrupted (ws.blob.corrupt) and a record blob never stored (ws.blob.not_found), both "cannot be fetched"; a record under its own id whose content does not match it (the restore refuses, candidate.altered); the child of the damaged parent (keepEdit) is listed; nothing written. Planted behind switches in candidate_flow.cpp: MG_PLANT_4186_FETCH and MG_PLANT_4186_RESTORE (the old stop).
-- [ ] T010 Build only the targets, run `^backlog\.mg_4186\.` and core.candidate_flow / gui candidate flow tests, plant each fault and record the failing test
+- [X] T010 Build only the targets, run `^backlog\.mg_4186\.` and core.candidate_flow / gui candidate flow tests, plant each fault and record the failing test (done 2026-12-23 on 64b271354a: C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-clean.log 18/18; planted-4186-fetch and planted-4186-buttons-enabled fail ac03 (damaged_candidate_check) and ac02_damaged_not_applied/test_damaged_candidate (sf2-plant1.log), planted-4186-restore fails ac03 line 179 (sf2-plant2.log), planted-4186-old-stop fails ac03 line 139 and ac04 namesDamaged/branchScoped (sf2-plant3.log))
 
 ## Dependencies
 
@@ -36,5 +36,5 @@ MVP: T001-T006.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Test `midigenesis_ws candidates DIR --branch B --json` on a song whose damaged record is on a second branch: only that branch's candidates and damaged entries are listed, exit 0, in tests/cli/ws_provider/test_mg4186_candidates_cli.cpp per FR-007 (partial: only the default branch is tested)
-- [ ] T013 Test that a failure to read the store as a whole (not one record) still fails CandidateFlow::open and `midigenesis_ws candidates` with its code and exit value, in tests/core_standalone/damaged_candidate_check.cpp and the command-line test, per FR-008 (missing: no test)
+- [X] T012 Test `midigenesis_ws candidates DIR --branch B --json` on a song whose damaged record is on a second branch: only that branch's candidates and damaged entries are listed, exit 0, in tests/cli/ws_provider/test_mg4186_candidates_cli.cpp per FR-007 (partial: only the default branch is tested) (done 2026-12-23: slot branchScoped passes in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log; the old-stop plant fails it, C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant3.log)
+- [X] T013 Test that a failure to read the store as a whole (not one record) still fails CandidateFlow::open and `midigenesis_ws candidates` with its code and exit value, in tests/core_standalone/damaged_candidate_check.cpp and the command-line test, per FR-008 (missing: no test) (done 2026-12-23: core storeWideFailure (damaged_candidate_check: OK) and slot storeUnreadable pass in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log)
