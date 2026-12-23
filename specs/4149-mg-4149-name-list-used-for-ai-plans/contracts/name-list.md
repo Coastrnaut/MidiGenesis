@@ -8,7 +8,7 @@ text, not there.
 status text of the question ends with "N name(s) of your list are checked." The repair field: an unreadable list gives "Not saved" with the
 message; a listed name gives `plan.artist_reference (line N)`.
 
-**`studio song create`** with a provider: an unreadable list ends with `studio.validation.name_list` (exit 4) before the request is recorded,
+**`studio song create`** with a provider: an unreadable list ends with `studio.validation.name_list` (exit 5) before the request is recorded,
 0 calls. With a list the result, and the error result of a refused plan, hold `names_checked` (a number). Without a list the field is absent.
 Offline the list is not read.
 

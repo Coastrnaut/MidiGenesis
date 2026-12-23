@@ -39,7 +39,7 @@ src/cli/studio/studio_song.cpp                                            studio
 tests/mgl/name_list_check.cpp, tests/mgl/plan_artist_scan_check.cpp       ai.name_list, ai.plan_artist_scan
 tests/cli/studio/song/name_list_check.cpp                                 cli.studio_song_name_list
 tests/gui/test_refused_plan_view.cpp                                      the window: refused, repaired, unreadable
-docs/cli/README.md, docs/user-guide/README.md                            where the list goes
+docs/cli/README.md, docs/guides/ai-composer.md                          where the list goes
 ```
 
 Not changed on purpose: the offline planner, the recorded experiments (`plan_rule_arms.cpp`), the plan editor.
