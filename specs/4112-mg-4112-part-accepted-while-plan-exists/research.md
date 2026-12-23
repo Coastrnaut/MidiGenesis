@@ -62,3 +62,16 @@ On a fresh import (p4112b) the step 4 code at selective_merge.cpp:821-829 is unc
 (`plan` / `plan_not_merged`, error ws.merge.conflicts). A stale `--base` on `studio proposals accept` gives exit 7,
 ws.service.stale, nothing changed (analysis C1). The part alternative's result names the track (`track`, `name`) and the
 proposal (`versions[0].id`, `candidate_branch`); the test picks the last track with notes from `snapshot.read` (U1).
+
+## R8 How the proposal is marked accepted (T011)
+
+src/cli/studio/studio_proposals.cpp:270-273: after the written merge succeeds, `cmdProposalsAccept` appends the
+`kProposalAcceptedEvent` record with the new revision and sets the state to "accepted"; `studio proposals list` rebuilds
+each proposal from those events (studio_proposals.cpp:98-108). No change is needed: once the plan question is gone the
+existing path lists the proposal as accepted, which `backlog.mg4112.ac01_accept_on_command_line` reads.
+
+## R9 Planted fault (T002)
+
+`slot7-plant-4112.patch` in the slot's scratch folder (not committed): under `MG_PLANT_MG4112` the three keys are set back
+to the shown values "<state>:<hash>", which is today's comparison. Expected with it: the three ac01 slots and case (a)/(d)
+of the core check fail.
