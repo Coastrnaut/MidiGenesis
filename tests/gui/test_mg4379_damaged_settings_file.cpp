@@ -7,7 +7,8 @@
 //   everythingLostAfterDamage after the file was written anew: Offline, limits lost, payload shown, retention deletes nothing
 //   toldBeforeAnythingIsWritten the start tells while the damaged file is still untouched and its copy exists
 //   smokeStartLeavesFileAlone a smoke start tells nothing and neither copies nor writes
-//   toldWhileRunning          damage met while the window is open becomes a notice of that window
+//   toldWhileRunning          damage met while the window is open becomes a notice of that window, and both pages show their notes
+//   lossSeenWhenPageIsShown   a limit lost while the window is open: the page shows the note and the value it still knows
 //   limitsPutRight            "Use these limits" and a changed limit make limits known again; other changes do not
 //   payloadPutRight           the person's own choice for the payload counts again
 //   modePutRight              only choosing a mode makes it known again; editing a host does not
@@ -20,6 +21,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSettings>
+#include <QShowEvent>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -187,6 +189,30 @@ private slots:
         for (const auto& n : hub->center().notices()) found += n.title.find("settings.ini.damaged-1") != std::string::npos;
         QCOMPARE(found, 1);
         QCOMPARE(Store4379::read(d.filePath("settings.ini.damaged-1")), kDamaged);
+        QVERIFY(!w.providerStudio()->findChild<QLabel*>("studioLimitsLost")->isHidden());
+        auto* modeNote = w.models()->findChild<QLabel*>("networkModeUnchosen");
+        QVERIFY(!modeNote->isHidden() && modeNote->text().contains("cannot be read"));
+    }
+    void lossSeenWhenPageIsShown() {
+        QTemporaryDir d;
+        const auto o = opts(d);
+        {
+            QSettings s(o.settingsFile, QSettings::IniFormat);
+            qt::StudioProviderPrefs p;
+            p.budgetMaxCost = 5.0;
+            qt::saveStudioProviderPrefs(s, p);
+        }
+        MainWindow w(o);
+        auto* page = w.providerStudio();
+        auto* note = page->findChild<QLabel*>("studioLimitsLost");
+        QVERIFY(note->isHidden());
+        lose(o.settingsFile, "studio/budgetMaxCost");
+        QShowEvent shown;
+        QCoreApplication::sendEvent(page, &shown);
+        QVERIFY(!note->isHidden() && note->text().contains("the cost limit"));
+        page->findChild<QPushButton*>("studioConfirmLimits")->click();
+        QVERIFY(note->isHidden() && !prefsIn(o.settingsFile).limitLost());
+        QCOMPARE(prefsIn(o.settingsFile).budgetMaxCost, 5.0);
     }
     void limitsPutRight() {
         QTemporaryDir d;

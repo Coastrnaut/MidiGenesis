@@ -1657,6 +1657,7 @@ if(MIDIGENESIS_BUILD_QT)
                 "mg_studio_tests;test_mg4379_damaged_settings_file;told_before_anything_is_written;toldBeforeAnythingIsWritten"
                 "mg_studio_tests;test_mg4379_damaged_settings_file;smoke_start_leaves_file_alone;smokeStartLeavesFileAlone"
                 "mg_studio_tests;test_mg4379_damaged_settings_file;told_while_running;toldWhileRunning"
+                "mg_studio_tests;test_mg4379_damaged_settings_file;loss_seen_when_page_is_shown;lossSeenWhenPageIsShown"
                 "mg_studio_tests;test_mg4379_damaged_settings_file;limits_put_right;limitsPutRight"
                 "mg_studio_tests;test_mg4379_damaged_settings_file;payload_put_right;payloadPutRight"
                 "mg_studio_tests;test_mg4379_damaged_settings_file;mode_put_right;modePutRight"

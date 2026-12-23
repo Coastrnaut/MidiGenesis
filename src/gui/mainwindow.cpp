@@ -1391,6 +1391,8 @@ void MainWindow::saveLayout() {
 }
 
 void MainWindow::tellSettingsDamage(const QString& text) {
+    if (models_) models_->reloadProviderSettings();  // both pages show what has to be chosen or confirmed again
+    if (providerStudio_) providerStudio_->readLostSettings();
     if (auto* hub = findChild<NotificationHub*>()) {
         auto n = mg::shell::statusNotice(text.toStdString());
         n.severity = mg::shell::Severity::Warning;

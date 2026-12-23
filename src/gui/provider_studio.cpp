@@ -743,7 +743,16 @@ QString ProviderStudio::stopBatches() {
 
 void ProviderStudio::showEvent(QShowEvent* e) {
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
+    readLostSettings();
     QWidget::showEvent(e);
+}
+
+void ProviderStudio::readLostSettings() {
+    const QStringList lost = qt::loadStudioProviderPrefs(*openSettings(settingsFile_)).unconfirmed;
+    if (lost == prefs_.unconfirmed) return;
+    prefs_.unconfirmed = lost;
+    if (lost.contains(qt::kLostPayload)) prefs_.inspectPayload = true;
+    refresh();
 }
 
 void ProviderStudio::refresh() {

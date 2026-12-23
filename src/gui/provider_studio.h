@@ -91,6 +91,8 @@ public:
     // MG-4379: the person's "Use these limits": the limits shown count as theirs (0 = no limit), also those that were lost.
     void confirmLimits();
     QString lostLimitsNote() const;  // empty while every limit is known
+    // Settings that were lost while this window was open: the page then shows its notes, and beside them the values it still knows.
+    void readLostSettings();
     // 0 (off) .. 365. MG-4173: a lower value that would delete transcripts asks first (see below); false when invalid or
     // declined, and the old value stays.
     bool setTranscriptRetention(int days);
