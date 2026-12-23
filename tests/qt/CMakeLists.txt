@@ -1851,7 +1851,9 @@ if(MIDIGENESIS_BUILD_QT)
                 "backlog.mg4399.ac06_closing_asks_without_a_place;closingAsksWithoutAPlaceToSave"
                 "backlog.mg4399.ac07_start_keeps_the_answer;startKeepsTheAnswer"
                 "backlog.mg4399.ac08_closing_during_a_run;closingDuringARun"
-                "backlog.mg4399.ac09_closing_during_a_paid_request;closingDuringAPaidRequest")
+                "backlog.mg4399.ac09_closing_during_a_paid_request;closingDuringAPaidRequest"
+                "backlog.mg4399.ac10_stopping_keeps_what_arrived;stoppingKeepsWhatArrived"
+                "backlog.mg4399.ac11_decided_plan_is_not_unsaved;decidedPlanIsNotUnsaved")
         list(GET _ua 0 _ua_name)
         list(GET _ua 1 _ua_slot)
         add_test(NAME ${_ua_name} COMMAND mg_studio_tests test_unsaved_answer_kept ${_ua_slot})

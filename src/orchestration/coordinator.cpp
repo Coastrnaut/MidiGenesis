@@ -908,6 +908,13 @@ SessionStatus Coordinator::finish(SessionStatus s) {
     return s;
 }
 
+// MG-4399: answers that arrived before the stop were asked for and may be paid, so they are reviewed and listed like those of a run
+// that went to its end. An offline run makes the same changes again, so it lists nothing.
+SessionStatus Coordinator::finishCancelled() {
+    if (usage_.providerCalls > 0 && !queued_.empty()) review(followLocks(SessionStage::Review));
+    return finish(SessionStatus::Cancelled);
+}
+
 SessionStatus Coordinator::run() {
     if (status_ == SessionStatus::Completed || status_ == SessionStatus::BudgetExhausted || status_ == SessionStatus::Cancelled ||
         status_ == SessionStatus::Failed)
@@ -936,7 +943,7 @@ SessionStatus Coordinator::run() {
         const std::string role = order_[next_];
         const SessionStage stage = *coordinatorStage(role);
         if (role == kReviewerRole) break;
-        if (cancelled(role, stage)) return finish(SessionStatus::Cancelled);
+        if (cancelled(role, stage)) return finishCancelled();
         if (usage_.steps >= config_.budget.maxSteps) {
             usage_.skippedRoles.push_back(role);
             budgetHit_ = true;
@@ -987,6 +994,12 @@ SessionStatus Coordinator::run() {
         }
         attachTools(role, stage, snap, ctx);
         StepOutput out = runRole(role, snap, ctx);
+        // MG-4399: stopped before any answer of this role arrived: what the offline engine put in its place isn't an answer.
+        if (ctx.provider && cancelRequested_.load() &&
+            std::none_of(out.provenance.begin(), out.provenance.end(), [](const auto& pv) { return pv.source != ProvenanceSource::Offline; })) {
+            out.proposals.clear();
+            out.authors.clear();
+        }
         if (ctx.tools) {  // MG-611: proposals staged through the propose tool join the role's proposals
             auto staged = ctx.tools->takeProposals();
             // Count successful staging before review drops or combines any proposals.
@@ -1036,7 +1049,7 @@ SessionStatus Coordinator::run() {
             return run();  // no plan staged: continue on the current score
         }
     }
-    if (cancelled(kReviewerRole, SessionStage::Review)) return finish(SessionStatus::Cancelled);
+    if (cancelled(kReviewerRole, SessionStage::Review)) return finishCancelled();
     const auto snap = followLocks(SessionStage::Review);
     usage_.startedRoles.emplace_back(kReviewerRole);
     log_.add(kReviewerRole, "review", "start", "merging " + std::to_string(queued_.size()) + " proposal(s) on sequence " + std::to_string(snap->sequence));

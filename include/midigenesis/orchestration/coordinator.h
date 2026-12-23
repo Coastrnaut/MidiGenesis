@@ -279,6 +279,7 @@ private:
     void review(const SnapshotPtr& snap);
     void stageKept(SessionProposal& p);
     SessionStatus finish(SessionStatus s);
+    SessionStatus finishCancelled();  // MG-4399: lists what arrived first
     bool keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base);  // MG-4103
 
     CompositionState& state_;

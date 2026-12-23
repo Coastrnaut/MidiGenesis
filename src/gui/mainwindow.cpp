@@ -3205,8 +3205,12 @@ Status MainWindow::newSongCommand() {
 // window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
 bool MainWindow::mayStopSessionRequest() {
     auto* session = session_ ? session_->service() : nullptr;
-    if (std::exchange(closesWhenRunEnds_, false)) return true;  // pressed again while it stops: closes at once
-    if (!session || !session->paidRequestRuns()) return true;
+    if (!session || !session->isRunning()) return true;
+    if (closesWhenRunEnds_) {  // pressed again while it stops: the window waits, as the other AI windows do
+        statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+        return false;
+    }
+    if (!session->paidRequestRuns()) return true;
     QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
                     tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not "
                        "arrive. You will be asked about every answer that has arrived."), QMessageBox::NoButton, this);

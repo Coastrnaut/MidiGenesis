@@ -15,6 +15,7 @@
    before anything is closed.
 5. **During a run.** The hook of MG-4103 (`SessionConfig::keepAnswer`) is set for every run with an AI connection that can't be resumed,
    and the coordinator calls it for roles with tools too. `arrivedUnsaved_` counts what arrived and isn't stored; the close reads it.
+   A cancelled run reviews what had arrived before it ends (`Coordinator::finishCancelled`), so it is listed.
    `mayStopSessionRequest()` asks about a paid request under way and closes the window once the run has ended.
 6. **Starting.** `mayReplaceRestored()` becomes `mayReplaceSession()` and refuses while an answer is unsaved.
 

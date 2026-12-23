@@ -37,4 +37,6 @@ running." or "The studio closes when the AI request has stopped."
 | 10 | start with an unsaved answer | refused, nothing sent, answer listed | startKeepsTheAnswer |
 | 11 | close during a run, song folder, tools on | no question for a stand-in; the answer is listed on reopening | closingDuringARun |
 | 12 | close during a run, no song folder, tools on or off | the question comes; Go back leaves the run going | closingDuringARun |
-| 13 | close during a paid request | "The AI is still working"; stop closes the window when the run has ended | closingDuringAPaidRequest |
+| 13 | close during a paid request | "The AI is still working"; stop closes the window when the run has ended, after the question about an answer that had arrived | closingDuringAPaidRequest |
+| 14 | Cancel or going offline during a run, no song folder | what had arrived is listed; the close asks | stoppingKeepsWhatArrived |
+| 15 | close while the run goes on after the plan was decided | no question about the plan | decidedPlanIsNotUnsaved |

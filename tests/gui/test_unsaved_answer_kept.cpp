@@ -11,11 +11,15 @@
 //   closingAsksWithoutAPlaceToSave  another branch is shown, or the song has no folder: the question comes too
 //   closingDuringARun   an answer arrived and the next request is under way: with a song folder it is stored already (tools on or
 //                       off), without one the question comes
-//   closingDuringAPaidRequest  a request that costs money is under way: the close asks whether to stop it
+//   closingDuringAPaidRequest  a request that costs money is under way: the close asks whether to stop it; an answer that had arrived
+//                       in a song without a folder is asked about before the window closes
+//   stoppingKeepsWhatArrived  Cancel, and going offline, in a song without a folder: what had arrived is listed, and the close asks
+//   decidedPlanIsNotUnsaved   the plan was rejected and the run goes on: the close doesn't call the decided plan unsaved
 //   startKeepsTheAnswer a new session doesn't replace the unsaved answer
 #include "mg_test_main.h"
 #include <QAction>
 #include <QApplication>
+#include <QCheckBox>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -40,10 +44,12 @@
 #include "mainwindow.h"
 #include "mgl_editor.h"
 #include "midigenesis/ai/provider.h"
+#include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "panels.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -120,6 +126,7 @@ struct Answers {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || !box->isVisible() || box == last) return;
             last = box;
+            QObject::connect(box, &QDialog::finished, &timer, [this] { last = nullptr; });  // the next one may get the same address
             defaults << (box->defaultButton() ? box->defaultButton()->text().remove(QLatin1Char('&')) : QString());
             texts << box->windowTitle() + QLatin1Char('\n') + box->text() + QLatin1Char('\n') + box->informativeText();
             const QString press = next.isEmpty() ? QStringLiteral("Discard the answer") : next.takeFirst();
@@ -131,8 +138,6 @@ struct Answers {
         });
         timer.start();
     }
-    // A new question may get the address of the old one.
-    void forget() { last = nullptr; }
 };
 
 // The studio window over a song folder ("" = no folder), with its composer panel.
@@ -224,7 +229,11 @@ private slots:
     void closingAsksWithoutAPlaceToSave();
     void closingDuringARun_data();
     void closingDuringARun();
+    void closingDuringAPaidRequest_data();
     void closingDuringAPaidRequest();
+    void stoppingKeepsWhatArrived_data();
+    void stoppingKeepsWhatArrived();
+    void decidedPlanIsNotUnsaved();
     void startKeepsTheAnswer();
 };
 
@@ -468,7 +477,6 @@ void TestUnsavedAnswerKept::closingAsksWithoutAPlaceToSave() {
         Answers stay({QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
         QVERIFY(!st.window->close());
         QCOMPARE(stay.texts.size(), 1);
-        stay.forget();
         QVERIFY(st.window->close());
         QCOMPARE(stay.texts.size(), 2);
     }
@@ -501,7 +509,6 @@ void TestUnsavedAnswerKept::closingDuringARun() {
             QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
             QCOMPARE(answers.defaults, QStringList(QStringLiteral("Go back")));
             QVERIFY(st.session().isRunning());  // Go back leaves the run going
-            answers.forget();
         }
         QVERIFY(st.window->close());
         QCOMPARE(answers.texts.size(), folder ? 0 : 2);
@@ -509,14 +516,22 @@ void TestUnsavedAnswerKept::closingDuringARun() {
     if (folder) QVERIFY2(listedOnReopening(song) >= 1, "the answer that had arrived is not in the song");
 }
 
+void TestUnsavedAnswerKept::closingDuringAPaidRequest_data() {
+    QTest::addColumn<bool>("arrived");
+    QTest::newRow("song folder, nothing arrived") << false;
+    QTest::newRow("no song folder, an answer arrived") << true;
+}
 void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
+    QFETCH(bool, arrived);
     QTemporaryDir dir;
     auto model = std::make_shared<StandIn>();
     model->stepwise = true;
     model->paid = true;
-    Studio st(dir.filePath("song.mgworkspace"));
+    Studio st(arrived ? QString() : dir.filePath("song.mgworkspace"));
     QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), withModel(true), model), qPrintable(st.shown()));
     QTRY_COMPARE_WITH_TIMEOUT(model->sent.load(), 1, 60000);
+    if (arrived) QVERIFY(answerArrived(st, *model, [&] { return st.session().unsavedAnswers() > 0; }));
+    const int sent = model->sent;
     {
         Answers escape({QString()});
         QVERIFY2(!st.window->close(), "the window closed although a paid request is under way");
@@ -526,12 +541,69 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
         QVERIFY(st.session().isRunning() && !model->stopped);
         QVERIFY(st.window->isVisible());
     }
-    Answers stop({QStringLiteral("Stop the request and close")});
+    Answers stop({QStringLiteral("Stop the request and close"), QStringLiteral("Go back"), QStringLiteral("Discard the answer")});
     (void)st.window->close();
-    QTRY_VERIFY_WITH_TIMEOUT(!st.window->isVisible(), 60000);  // by itself, when the run has ended
+    if (arrived) {  // the promise of the question: "You will be asked about every answer that has arrived."
+        QTRY_COMPARE_WITH_TIMEOUT(stop.texts.size(), 2, 60000);
+        QVERIFY2(stop.texts.last().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(stop.texts.last()));
+        waitIdle(st.session());
+        QVERIFY(st.window->isVisible());
+        QVERIFY2(waiting(st.session()) >= 1, qPrintable(st.shown()));  // Go back: it is listed for approval
+        QVERIFY(st.window->close());
+    }
+    QTRY_VERIFY_WITH_TIMEOUT(!st.window->isVisible(), 60000);  // without an answer by itself, when the run has ended
     QVERIFY(model->stopped);
-    QCOMPARE(model->sent.load(), 1);
-    QCOMPARE(stop.texts.size(), 1);
+    QCOMPARE(model->sent.load(), sent);
+    QCOMPARE(stop.texts.size(), arrived ? 3 : 1);
+}
+
+void TestUnsavedAnswerKept::stoppingKeepsWhatArrived_data() {
+    QTest::addColumn<bool>("offline");
+    QTest::newRow("Cancel") << false;
+    QTest::newRow("going offline") << true;
+}
+void TestUnsavedAnswerKept::stoppingKeepsWhatArrived() {
+    QFETCH(bool, offline);
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    Studio st{QString()};
+    st.window->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY2(st.session().startFromPlanText(QString::fromUtf8(kPlan), withModel(false), model), qPrintable(st.shown()));
+    QVERIFY(answerArrived(st, *model, [&] { return st.session().unsavedAnswers() > 0; }));
+    const int sent = model->sent;
+    if (offline) st.window->models()->setNetworkMode(qt::NetworkMode::Offline);
+    else st.press("sessionCancel");
+    waitIdle(st.session());
+    QCOMPARE(model->sent.load(), sent);
+    QVERIFY2(waiting(st.session()) >= 1, qPrintable(st.shown()));
+    QVERIFY2(st.shown().contains(QStringLiteral("await your approval")), qPrintable(st.shown()));
+    Answers discard({QStringLiteral("Discard the answer")});
+    QVERIFY(st.window->close());
+    QCOMPARE(discard.texts.size(), 1);
+}
+
+void TestUnsavedAnswerKept::decidedPlanIsNotUnsaved() {
+    auto model = std::make_shared<StandIn>();
+    model->stepwise = true;
+    Studio st{QString()};
+    st.session().setProviderSupplier([model]() -> ComposerSessionService::ProviderAccess { return {model, {}, {}}; });
+    st.window->composerSession()->findChild<QCheckBox*>("sessionUseProvider")->setChecked(true);
+    st.window->composerSession()->findChild<QCheckBox*>("sessionUseTools")->setChecked(false);
+    st.press("sessionStartBrief");
+    QVERIFY(!answerArrived(st, *model, [] { return false; }));  // until the run waits for the person
+    waitIdle(st.session());
+    QCOMPARE(st.session().coordinator()->status(), orch::SessionStatus::AwaitingApproval);
+    QVERIFY(st.session().unsavedAnswers() > 0);  // the plan waits and is nowhere else
+    int row = -1;
+    const auto rows = st.session().proposalRows();
+    for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+        if (rows[static_cast<std::size_t>(i)].approvable) row = i;
+    const int sent = model->sent;
+    QVERIFY(st.session().rejectRow(row));
+    QTRY_VERIFY_WITH_TIMEOUT(model->sent.load() > sent && st.session().isRunning(), 60000);
+    Answers none({});
+    QVERIFY(st.window->close());
+    QCOMPARE(none.texts, QStringList());
 }
 
 void TestUnsavedAnswerKept::startKeepsTheAnswer() {

@@ -410,8 +410,8 @@ void TestComposerSessionExt::pendingAfterCancel() {
 
     // Cancel while roles are still to run: the mock provider holds the independent critic's request (the last request
     // of the plan) until Cancel is pressed. The roles after it never run and nothing is sent after the cancel. The
-    // coordinator stages role proposals only at the review step (coordinator.cpp review()), so a cancel before it leaves
-    // nothing staged: the document stays unchanged, nothing is applied, and the status does not claim staged changes.
+    // changes of the answers that had arrived are listed for approval (MG-4399): the document stays unchanged and nothing is
+    // applied.
     // Staged changes that stay pending and decidable after a cancel are the idle case above.
     StudioDocument doc3;
     ComposerSessionPanel p3(&doc3);

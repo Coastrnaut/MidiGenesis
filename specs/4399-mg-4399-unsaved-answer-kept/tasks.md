@@ -36,6 +36,10 @@
   src/gui/mainwindow.h and src/gui/mainwindow.cpp
 - [ ] T018 [US2] Write closingDuringARun, closingDuringAPaidRequest and the row "tools on" of closingAsks in
   tests/gui/test_unsaved_answer_kept.cpp; register them in tests/qt/CMakeLists.txt
+- [ ] T019 [US2] List what had arrived when a run is cancelled or goes offline: `finishCancelled()` in src/orchestration/coordinator.cpp;
+  tests closingDuringAPaidRequest (row "an answer arrived") and stoppingKeepsWhatArrived (reader HH, 2026-12-23)
+- [ ] T020 [US2] A decided plan isn't counted while the run goes on: `runAsync()` in src/gui/composer_session.cpp; test
+  decidedPlanIsNotUnsaved
 
 ## Phase 5: User Story 3 - A new session doesn't replace the answer (P2)
 
@@ -53,7 +57,7 @@
 
 ## Dependencies
 
-T001, T002 -> T004, T008, T010 -> T003 -> T005 to T007, T009, T011 -> T013 -> T014 -> T015. T012 at any time. T016 to T018 (reader FF, 2026-12-23) before T013. The stories share T003; the
+T001, T002 -> T004, T008, T010 -> T003 -> T005 to T007, T009, T011 -> T013 -> T014 -> T015. T012 at any time. T016 to T020 (readers FF and HH, 2026-12-23) before T013. The stories share T003; the
 rest of each can be built and tested alone.
 
 ## Parallel example

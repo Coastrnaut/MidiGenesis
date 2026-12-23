@@ -577,7 +577,6 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
         };
     runKept_.clear();
     notKept_.clear();
-    arrivedUnsaved_ = 0;
     recordSaved_ = true;
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
@@ -629,6 +628,7 @@ void ComposerSessionService::showSongToRun() {
 void ComposerSessionService::runAsync() {
     if (!coordinator_ || isRunning()) return;
     showSongToRun();
+    arrivedUnsaved_ = unsavedAnswers();  // MG-4399: a run that goes on after a decision keeps only what still waits unsaved
     setStatus(tr("Running (%1)...").arg(providerMode_));
     orch::Coordinator* c = coordinator_.get();
     // While the run is in flight its thread owns the coordinator (log, findings, proposals grow there): the views show
@@ -901,12 +901,16 @@ void ComposerSessionService::finishRefresh() {
             setStatus(tr("Session %1 (%2): %3 change(s) await your approval.").arg(q(orch::sessionStatusName(c.status())), providerMode_).arg(waiting));
             break;
         }
-        case orch::SessionStatus::Cancelled:
-            setStatus(runGate_ && runGate_->stoppedInFlight()
-                          ? tr("Cancelled: no further role runs. The request in flight was stopped: its outcome is unknown, it may be "
-                               "charged, and it is not resent.")
-                          : tr("Cancelled: no further role runs."));
+        case orch::SessionStatus::Cancelled: {
+            int waiting = 0;  // MG-4399: what arrived before the stop
+            for (const auto& p : c.proposals()) waiting += awaiting(p.status) ? 1 : 0;
+            setStatus((runGate_ && runGate_->stoppedInFlight()
+                           ? tr("Cancelled: no further role runs. The request in flight was stopped: its outcome is unknown, it may be "
+                                "charged, and it is not resent.")
+                           : tr("Cancelled: no further role runs.")) +
+                      (waiting > 0 ? tr(" %n change(s) await your approval.", nullptr, waiting) : QString()));
             break;
+        }
         case orch::SessionStatus::Failed: setStatus(tr("Failed: %1").arg(q(c.error()))); break;
         default: break;
     }
@@ -1186,7 +1190,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     }
     if (auto st = persistRunning(); !st.ok()) return st.error().code + ": " + st.error().message;
     notKept_.clear();
-    arrivedUnsaved_ = 0;
+    arrivedUnsaved_ -= static_cast<int>(answer.size());
     QString status = tr("Running (%1): %n proposal(s) stored so far (%2 answered last", nullptr, static_cast<int>(runKept_.size()))
                          .arg(providerMode_, q(role));
     status += tr(", %n stored from this answer", nullptr, static_cast<int>(storedNow));

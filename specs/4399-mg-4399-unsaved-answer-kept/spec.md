@@ -120,7 +120,10 @@ refused with the reason. Rejecting the change is the way to drop it.
 - A run that can be resumed (from a plan, with a song session): its own records hold what arrived, so only the question of scenario 7
   comes.
 - A stand-in or a run without AI has no paid request, so scenario 7 doesn't come for it.
-- The person closes again while the stopped run is still ending: the window closes at once, after the question about an unsaved answer.
+- The person closes again while the stopped run is still ending: the window waits and says so, as the other AI windows do (MG-4260).
+- Cancel, or going offline, during a run: what had arrived is listed for approval, also in a song without a song folder. The change that
+  an offline engine makes in place of the stopped answer isn't an answer and isn't listed.
+- A plan that the person approved or rejected isn't unsaved any more while the run goes on.
 - The song itself can't be saved either: the question about the answer comes first, then today's question about the song.
 - Several unsaved changes: one question for all of them; the question names their number.
 - Resuming an interrupted run isn't a new session: it goes on from the run's own records and isn't refused.
@@ -139,7 +142,8 @@ refused with the reason. Rejecting the change is the way to drop it.
   without growing at each try.
 - **FR-004**: At the close of the window the studio MUST try once more, and when a change from an AI connection is still
   not stored it MUST ask before anything is closed, also while a run is under way. The default and Escape MUST leave the window open
-  with nothing lost. While a request that costs money is under way, the studio MUST ask first whether to stop it.
+  with nothing lost. While a paid request is under way, the studio MUST ask first whether to stop it. When
+  a run is stopped, by the close, by Cancel or by going offline, what had arrived MUST be listed for approval.
 - **FR-005**: The question about an unsaved answer MUST have the title "The AI's answer isn't saved" and the buttons "Discard the
   answer" and "Go back". The question about a running request MUST have the title "The AI is still working" and the buttons "Stop the
   request and close" and "Keep the window open". These are the words that MG-4260 gives the other AI windows (MG-3939), so once both
@@ -149,11 +153,12 @@ refused with the reason. Rejecting the change is the way to drop it.
 - **FR-007**: The studio MUST NOT send anything to a model by any of this.
 - **FR-008**: The status after a run that could not store an answer MUST NOT say that something is listed or saved when the
   answer brought nothing that can be approved.
-- **FR-009**: Runs, approvals, rejections, locks and refusals of outdated changes MUST behave as today.
+- **FR-009**: Apart from that, runs, approvals, rejections, locks and refusals of outdated changes MUST behave as today.
 - **FR-010**: The user guide MUST say when an unsaved answer is tried again and what the closing question does.
 
 ### Key Entities
 
+- **Paid request**: a request to any real AI, also a local model or one that a subscription covers. A stand-in isn't one.
 - **Unsaved answer**: a change from a session that used an AI connection, waiting for a decision, that would not be listed after
   the song is opened again: it has no stored copy in the song, or the session's list couldn't be written.
 
