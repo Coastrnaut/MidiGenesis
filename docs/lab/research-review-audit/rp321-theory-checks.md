@@ -1,6 +1,6 @@
 # RP-321: are the music-theory checks right on hand-made cases?
 
-Protocol written on 2026-12-22 at 18:57 EST, before any hand case was run. Results follow below once they exist.
+Protocol written on 2026-12-22 at 18:57 EST, before any hand case was run (commit `06a26f97cc`). Results: sections 7 to 11.
 Everything here is exploratory. No registered entry, no claim about any song, and nothing was listened to.
 The older page (reading only, with the full check list, the references and the recorded error counts) is this file at
 commit `f4a853ac6f`. Its section numbers are used below as "old section N".
@@ -66,7 +66,7 @@ estimate got a third (N15b, minor).
 | CP, IC | MCP `melody.counterpoint` with `show_rejects`: was this step refused, and by which rule? Seeds 1 to 80 until the step is visited |
 | CP16 to CP18 | The same tool, seeds 1 to 60: its count of soft remarks against an own count, line by line |
 | CA01 to CA06 | MCP `mgl.validate` with each of the four cadence goals; the accepted goal is the product's name |
-| FN | MCP `harmony.progression`, six styles, three scales, 36 calls per style; the function it prints |
+| FN | MCP `harmony.progression`, six styles, three scales, 18 calls per style (the protocol said 36 by mistake); the function it prints |
 
 No command reaches CP12, CP13, CP19, CP20, CA08 to CA10, FN05, IN07, IN08 and the two articulation cases (N19, N20).
 
@@ -91,3 +91,118 @@ Five figures are run and described, not scored: a dominant-seventh vamp (FK1), s
 guitar riff in octaves (FK3), sliding power chords (FK4) and a two-chord dorian vamp (FK5). Common-practice rules forbid
 most of what is in them. A mark there is not a fault of the music. No held source describes funk part-writing, so the
 statement that these figures are ordinary funk practice is general knowledge, not a cited fact.
+
+## 7. Results, run on 2026-12-22, 18:58 to 19:05 EST
+
+**Answer: 14 of the 36 checks are right on both a planted fail and a planted pass. Eight give at least one wrong answer.**
+Four naming checks have no fault shown. Four are tested on one side only or only by counting. Six have no command.
+
+The two runs gave 72 identical files each. The run three semitones up gave the same verdict on every scored row it held.
+Both planted wrong answers were caught. Every observed value is in `rp321-theory-cases-run.tsv`.
+
+| Kind of row | n | Right | Second answer | Wrong | Not reached | Share right, exact 95% interval |
+|---|---:|---:|---:|---:|---:|---|
+| Planted fail | 37 | 30 | 2 | 4 | 1 | 0.81 [0.65, 0.92] |
+| Planted pass | 28 | 19 | 1 | 7 | 1 | 0.68 [0.48, 0.84] |
+| Name | 25 | 17 | 4 | 3 | 1 | 0.68 [0.46, 0.85] |
+| No source decides | 2 | - | - | - | - | - |
+
+These are the counts of the frozen score. The cases were chosen, not drawn at random, and some use one input twice. So
+the intervals say how small the set is, not how often the product errs on songs.
+
+**Three "wrong" rows are faults of my cases, not of the product:**
+
+- N11: I wrote the two places as ticks 480 and 960. With half notes they are 960 and 1920, which is what the product
+  gave. With that corrected, planted fails are 31 of 37, 0.84 [0.68, 0.94].
+- CA09x and CA10x, notes only: two chords alone (G, C) also fit G major, and the product read them so. With six bars in
+  C major first, it gives PAC and IAC, as expected (section 9).
+
+### Each check
+
+"Right" means right on the cases run. Numbers are those of the old section 2.
+
+| Check | Planted fail | Planted pass | Note |
+|---|---|---|---|
+| 1 `vl.parallel_fifths` | right | right | |
+| 2 `vl.parallel_octaves_unisons` | right | right | |
+| 3 `vl.hidden_outer` | right | right | |
+| 4 `vl.voice_crossing` | right | right | |
+| 5 `vl.spacing_upper` | right | right | Gap of exactly 12 passes |
+| 6 `vl.range` | right | right | After the correction of N11 |
+| 7 `vl.unresolved_leading_tone` | right | **version 2 wrong**, version 1 right | LT01 |
+| 8 `vl.unresolved_seventh` | right | right | |
+| 9 `vl.dim_to_perfect_fifth` | right | right, 3 of 3 | Also reports DP02, which no source decides |
+| 10 `cad.type` | - | - | Names: PAC and IAC right with the chord map. vii half-diminished to I is "none" (second answer) |
+| 11 Chord labeller | - | - | Names: 4 of 5. **vi7 is "unknown"** |
+| 12 `key.estimate` | - | - | Names: 3 of 3, both profiles. Equal notes give "undefined" |
+| 13 Section cadence | no command | no command | |
+| 14 `classifyCadence` | - | - | Names: 6 of 7. Minor v to i is "authentic" (second answer) |
+| 15 `functionOf` | - | - | Names: ii and iii right; bVII is "predominant" (second answer); bII and bad text: no command |
+| 16 `metric.voice.parallel_fifths` | right, 2 of 2 | **wrong** | MV02. Also reports fifths across a rest (MV04, undecided) |
+| 17 `metric.voice.parallel_octaves_unisons` | right | right | |
+| 18 `metric.voice.crossing` | right | no case | |
+| 19 `metric.voice.spacing_wide` | right | right | Two gaps in one chord give one report (second answer) |
+| 20 `metric.voice.unresolved_leading_tone` | right | **wrong, 3 of 3** | MV09, MV10, MV11 |
+| 21 `metric.voice.unresolved_seventh` | right | **wrong** | MV13 |
+| 22, 23, 25 `length`, `voice-crossing`, `range` | no command | no command | The generator never makes such a line |
+| 24 `dissonance` | right, 3 of 3 | right, 2 of 2 | |
+| 26 `leap` | right over an octave; **sevenths and tritones accepted** | right | CP07, CP08. A soft `big-leap` remark only |
+| 27 `parallel-perfect` | right, 4 of 4 | right | Direct octaves have no rule (CP05, second answer) |
+| 28 `perfect-start` | right | right | |
+| 29 `perfect-end` | **wrong** | right | CP11: a fifth at the end is accepted |
+| 30 `out-of-scale` | right | right | Refuses the raised leading tone in `minor` (CP15, second answer) |
+| 31 `big-leap` | no case | no case | Same count as my own code on 180 lines |
+| 32 `repeated-note` | right | no case | The same |
+| 33 `parallel-imperfect-run` | not reached | not reached | The same, but none of the 180 lines had such a run; see section 9 |
+| 34 `range` of `checkInstrument` | right, 3 of 3 | **2 of 3** | Trumpet, IN01. Table reached through `vl.range`, not through `checkInstrument` itself |
+| 35, 36 `articulation`, `polyphony` | no command | no command | |
+
+The planted pass for the hard rules 24, 26 and 28 to 30 includes the clean five-note line CP01.
+
+## 8. Faults seen in the runs
+
+Lines are at `37b6567bed`. Each was seen in both runs and, except the trumpet, also three semitones up.
+
+1. `src/analysis/metric_voice_findings.cpp:81-86`: two parts that cross in contrary motion are called parallel fifths (MV02).
+2. `metric_voice_findings.cpp:191-193` and `:203`: a repeated tendency tone counts as unresolved; the leading tone is
+   judged over any chord; key changes are ignored (MV09, MV10, MV11, MV13).
+3. `src/theory/checkers_voice.cpp:494-512`: version 2 reports an inner leading tone that falls to degree 5 before the
+   chord changes (LT01). The product's tests already list this as an accepted difference from amendment A2.
+4. `src/theory/voice_counterpoint_instruments.cpp:291`: the trumpet starts at 54, so 52 and 53 are out of range. The table says
+   "sounding", and 54 is the written low note. We hold no published range table, so the musical half of this is open.
+5. `src/theory/checkers_harmony.cpp:55-64`: no name for vi7 (CL05), nor for i7, I7 and IV7 (section 9).
+6. `voice_counterpoint_instruments.cpp:110` and `:122`: melodic sevenths and tritones and a closing fifth are accepted. The held
+   2013 paper forbids all three in strict style. This may be a choice; the tool should then say so.
+
+Command for 1 to 5: `midigenesis_ws studio theory check --input a1/in/MV02.mgproj --details --json` (or MV09, LT01, IN01,
+CL05) in the work folder. For 6: MCP `melody.counterpoint` with cantus [60, 59, 60], C major, low 48, high 84, seed 2.
+All predictions of the old section 6 that could be run came true. Items 13, 35 and 36 still rest on reading.
+
+## 9. Not planned: looks added after the first results
+
+Two runs, identical. (a) The two closes with six bars in C major first: PAC and IAC, right. (b) i7 in A minor, and I7 and IV7 in C
+major, each after four bars that set the key: all three "unknown". (c) Trumpet 53 is reported and 54 is not. (d) 240 more counterpoint
+lines: all soft counts equal my own, and 7 lines had a `parallel-imperfect-run`. So check 33 counts as written, on 7 lines.
+
+## 10. Funk: where a mark is not a fault
+
+| Figure | What the product marks |
+|---|---|
+| FK1 Dominant-seventh vamp | `metric.voice.unresolved_seventh`, 2 times. The `vl` rule is silent, because the chord never changes |
+| FK2 Sliding ninth chords | `vl` and `metric` parallel fifths, 2 each, and one unresolved leading tone. `--style power_chords` does not excuse them |
+| FK3 Bass and guitar riff in octaves | `vl` and `metric` parallel octaves, 3 each: every move of the riff |
+| FK4 Sliding power chords | `vl` and `metric` parallel fifths and octaves, 3 each. `--style power_chords` clears the `vl` marks, not the `metric` ones |
+| FK5 Two-chord dorian vamp, Em7 to A7 | One unresolved seventh. Both chords are "unknown". The key is E minor or D major, by profile |
+
+So the parallel, seventh, leading-tone, cadence and chord-name checks should not count against funk, nor against any style
+built on vamps, riffs and seventh chords. Temperley 2011 reports bVII to I as common in rock, where the product calls bVII
+predominant. We hold no source on funk itself, so for funk this is a reasoned warning, not a measured one.
+
+## 11. Papers, and what was not checked
+
+- **No sentence in `manuscript.md` or `technical-report.md` is contradicted.** Searched for theory check, voice leading, cadence,
+  counterpoint, key estimate and trumpet. Line 1353 of the manuscript corrects my older page: E51 did hold passages built
+  to catch false alarms, but the analysis counted none of them. "It held no such material" was wrong.
+- Not checked: 12 cases without a command; whole songs, so there is no error rate; the three textbooks themselves; a
+  published range table; any other build. DP02 and MV04 need a decision, not a run.
+- RP-321 is answered for the cases a command can reach. It stays open for the six checks without one.
