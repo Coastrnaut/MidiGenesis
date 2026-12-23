@@ -123,7 +123,10 @@ field and no new event, and each song's state, reasons and counts equal those of
   of the filed chart: `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only`,
   `chart.control.outside` and `chart.control.ramp_past_end` (the same list the export's `unplayed_controls` counts).
 - **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on,
-  the count and its unit (`notes`, or `controls` for the control codes), as defined in Clarifications.
+  the count and its unit (`notes`, or `controls` for the control codes), as defined in Clarifications. A written note counts
+  once: a copy (`PAT b = a`) does not count its base's notes again. On a G line a mark's count is the names after the colon
+  that carry it (one name for all hits counts every hit), guitar mute hits included. A refused chart gets no entries, and a
+  rebuild replaces a song's entries with those of the rebuilt chart (none when it has none).
 - **FR-003**: The run's summary (the run folder's song list and the factory command's `note <code>: ...` lines) MUST list,
   for every song with at least one entry, the song's name, each code and its count, and MUST give a run total per code.
 - **FR-004**: Entries MUST be written into the "remarks" list of the post step's post.json, after the remarks already
