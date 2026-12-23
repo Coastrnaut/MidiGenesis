@@ -16,9 +16,13 @@ Autonomous run (lead's standing rule: recommended option taken, recorded here, r
 
 - Q: What does the panel show when the candidate's proposal detail cannot be read (no record of what made it)? → A: No
   line and no gate: the core gives no comparison then, and the panel never guesses one; the send behaves as before.
-- Q: Which side counts as "the request" for a new request: the panel's fields or the saved request? → A: The saved
-  request (the one about to be dispatched), so a new request and a resend follow one rule; for a new request it equals
-  the panel's fields at the moment it is saved.
+- Q: Which side counts as "the request" at a send? → A: The request about to be sent: for a new request the panel's
+  profile, model and mock flag (exactly what would be saved); for a resend the saved request's own profile, model and
+  mock flag, which may differ from the panel's.
+- Q: What counts as "shown"? (checklist review) → A: The change area's text at the moment the person asks for the send,
+  before any refresh that the send itself makes; a refresh made by the send never counts as shown.
+- Q: Is a new request that the gate refuses saved? (checklist review) → A: No. The gate runs before saving, like the
+  "no provider" refusal, so the next send does not leave a duplicate saved request.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,12 +88,18 @@ shows the line; the second send calls the sender once.
   model and mock flag; with no difference, or on the offline route, or with no candidate, the area MUST be empty.
 - **FR-002**: The line MUST be the core's text unchanged: it names the role, the side that made the proposal and the side
   the request goes to.
-- **FR-003**: Before any provider send (a new request or a resend), the panel MUST compute the change line for the
-  saved request being sent (its profile, model and mock flag against the candidate's proposal detail). When that line is not empty and differs from the text in the change area, the panel MUST put the
-  line in the area, set the status to "Not sent yet: the model for role <role> changed. Check the line above, then send
-  again.", and send nothing (no consent question, no dispatch record, no sender call).
-- **FR-004**: When the line is empty or equals the text in the change area, the send MUST go on exactly as before this
-  feature.
+- **FR-003**: Before any provider send, the panel MUST compute the change line for the request about to be sent (a new
+  request: the panel's profile, model and mock flag; a resend: the saved request's) against the candidate's proposal
+  detail, and compare it with the change area's text as it was when the send was asked for (before any refresh the send
+  makes). When the line is not empty and differs from that text, the panel MUST put the line in the area, set the status
+  to "Not sent yet: the model for role <role> changed. Check the line above, then send again.", and stop: no request is
+  saved, no consent question is asked, no dispatch is recorded and the sender is not called.
+- **FR-003a**: Order of refusals: the existing "select a candidate first" and "no provider" refusals of a new request come
+  first and are unchanged; the gate comes next, before saving a new request; for a resend the gate comes after the saved
+  request is read and before the question about an uncertain earlier send and the busy check.
+- **FR-004**: When the line is empty or equals the change area's text, the send MUST go on exactly as before this
+  feature. After a gate refusal the area holds the line, so the next send of the same request (with no change in
+  between) passes the gate: the refusal happens once.
 - **FR-005**: The feature MUST send, switch and resend nothing itself; the offline route and every other refusal behave
   as before.
 

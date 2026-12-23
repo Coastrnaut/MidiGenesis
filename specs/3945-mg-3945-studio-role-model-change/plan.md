@@ -8,8 +8,10 @@
 The revision request panel (MG-505) asks the core for the selected candidate's proposal detail (MG-455
 `proposalDetail`) and words the difference to the request's side with MG-2515 `roleModelChange`. The line is shown in a
 new "Role model change" area above the payload preview whenever the preview refreshes on the provider route. Before
-every provider send (new or resend) the panel computes the line for the saved request (`loadRevisionRequest`); when it
-is not empty and not the text on screen, it shows it, says so in the status and sends nothing. No core change.
+every provider send the panel computes the line for the request about to be sent (the panel's fields for a new
+request, before saving; the saved request from `loadRevisionRequest` for a resend) and compares it with the area's
+text from before the send's own preview refresh; when it is not empty and not that text, it shows it, says so in the
+status, and saves and sends nothing. No core change.
 
 ## Technical Context
 

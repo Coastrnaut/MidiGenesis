@@ -5,6 +5,8 @@
 - `previewText()`: provider route with a candidate whose detail can be read -> area = core line or ""; offline route or
   no candidate -> "".
 - `modelChangeText() const` (new, read-only): the area text.
-- Send (from `submit()` on the provider route, and `resend()`): line for the saved request; not empty and not equal to the
-  area -> area = line, status = the gate wording, return false, no consent call, no dispatch, no sender call.
-  Otherwise unchanged behaviour.
+- `submit()` on the provider route: after the existing no-candidate and no-sender refusals, and before its own preview
+  refresh and the save, line for the panel's side; not empty and not equal to the area -> area = line, status = the gate
+  wording, return false; nothing saved, no consent call, no dispatch, no sender call.
+- `resend(id)`: after reading the saved request, line for its side, same rule, before the uncertain-send question.
+- Otherwise unchanged behaviour.
