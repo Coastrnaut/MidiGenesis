@@ -15,7 +15,7 @@
 ## Phase 3: User Story 1 - A length in the text is the plan's length (P1)
 
 - [ ] T004 [US1] Fill `targetSeconds` from a stated length in seconds or minutes when the brief has no duration field, in toPlanBrief in src/composer/brief.cpp
-- [ ] T005 [US1] Scale the draft's sections to a stated length in bars (proportions kept, the last takes the rest) and set `statedBars` and `defaults.sections = false`, in planDraftFromBrief in src/composer/brief.cpp
+- [ ] T005 [US1] Scale the draft's sections to a stated length in bars (proportions kept, the last takes the rest) and set `defaults.statedBars` (`defaults.sections` keeps the value it had before the scaling), in planDraftFromBrief in src/composer/brief.cpp
 - [ ] T006 [US1] Add the "length" row in bars (kept within one bar per plan section) to planTranslation in src/orchestration/plan_report.cpp, and clear `statedBars` where the studio's given sections replace them in src/cli/studio/studio_song.cpp
 - [ ] T007 [US1] Write the stated check (90 seconds, 3 minutes, 32 bars through planDraftFromBrief and SongSessionPlanner-free offline planning: lead composer on the draft's length; the row texts; the bar phrases that are no song length) in tests/core_standalone/plan_length_check.cpp
 - [ ] T008 [US1] Write the person's-way script (`midigenesis_ws studio song create --brief FILE --until plan --json`, the translation's length row for the three briefs; planted fixed 20 bars) in tests/cli/plan_length.cmake
@@ -46,3 +46,10 @@ First delivery: US1. Then the default check, then replay.
 
 - [ ] T014 Add the rows of composer.plan_length_*, cli.plan_length and cli.plan_length_planted to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
 - [ ] T015 Run the targeted tests and the planted runs from the batch Q try build and record their summary lines per SC-001..SC-005 (partial)
+
+## Phase: the reader's findings of 22 December
+
+- [ ] T016 [US1] Write the red rows first: 20 typed texts (with "a 12-bar blues, 3 minutes", "change the chord every 4 bars", "drums enter after 8 bars") and the note in tests/core_standalone/plan_length_check.cpp, the note on the person's way in tests/cli/plan_length.cmake
+- [ ] T017 [US1] Read bars as the song's length only in the forms of the Clarifications (barsPhrases, statedBars in src/composer/brief.cpp)
+- [ ] T018 [US2] Add lengthNote (include/midigenesis/composer/brief.h, src/composer/brief.cpp) and show it with the stored brief's note on `studio song create --brief` (src/cli/studio/studio_song.cpp) and as `length_note` of `midigenesis_ws compose` (src/cli_ws/ws_cli.cpp)
+- [ ] T019 Build once with every fix of the branch and run composer.plan_length_* and cli.plan_length(_planted)
