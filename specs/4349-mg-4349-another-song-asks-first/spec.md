@@ -152,11 +152,12 @@ recent songs and compare it with the reply.
   NOT be shown, the state MUST be as for Cancel, and the window MUST say why it was not saved.
 - **FR-005**: The question MUST say whether Undo brings the song back after Discard, and this MUST be true for the way taken.
 - **FR-006**: Save MUST be the default button and Escape MUST answer Cancel.
-- **FR-007**: No question MUST be asked when the song has no unsaved changes, when it is in a song folder, or when the other song
-  cannot be read.
+- **FR-007**: The studio MUST NOT ask when the song has no unsaved changes, when it is in a song folder, or when the project file or
+  library entry to open cannot be read. A song folder is asked about before it is touched, so the question can come for a folder that
+  then turns out to be damaged; the song in the window is not lost by that (Edge Cases).
 - **FR-008**: When the song shown changes while the question or the choice of a file is open, the answer MUST NOT be used for the
   other song: the studio asks again, or stops with the reason.
-- **FR-009**: For a song in a song folder, edits that wait MUST be stored before a project file is added as a new version. If they
+- **FR-009**: For a song in a song folder (which is never asked about), edits that wait MUST be stored before a project file is added as a new version. If they
   cannot be stored, the project file MUST NOT be added or shown.
 - **FR-010**: A new AI song MUST be complete in its own song folder before the question is asked. After Cancel or a failed Save it
   MUST stay there, the window MUST name the folder, and the recent songs MUST list it.
@@ -164,7 +165,9 @@ recent songs and compare it with the reply.
 - **FR-012**: After Discard on a way that ends the Undo history, the recovery journal that this window wrote MUST be deleted, but
   only after the other song is shown. A journal of another window MUST NOT be deleted.
 - **FR-013**: Cancel in File > New song... MUST make no folder and keep the typed text.
-- **FR-014**: The user guide MUST say what the question does and when Undo can bring the song back.
+- **FR-014**: The user guide MUST say what the question does and when Undo can bring the song back. The pages are the quickstart ("Where
+  your song is", docs/guides/quickstart.md, which names File > Open... and the recent songs) and troubleshooting (the recovery journal of
+  classic projects, docs/guides/troubleshooting.md, which must also say that Discard deletes this window's journal).
 
 ### Key Entities
 
