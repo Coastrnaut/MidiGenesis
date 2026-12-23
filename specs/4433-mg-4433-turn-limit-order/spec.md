@@ -43,6 +43,13 @@ Autonomous run (lead's standing rule): each answer is the recommended default, r
 - Q: How is the bad order tested? → A: The stand-in for Claude Code gets a setting that sends each tool call on the bridge
   first and writes the stream lines before it only afterwards. That order is always the same, not a matter of load or luck.
   The test is not marked to run alone as a cure.
+- Q: Should the loop record say that a call waited for its stream line? → A: Yes: the loop record gets `calls_held`, the
+  number of tool calls that arrived before the stream had shown them (0 in the usual order). The forced-order test checks
+  that it is above 0, so the test proves the bad order really happened and did not pass by luck.
+- Q: How long does the stand-in wait before it writes the held-back lines? → A: It sends the call, waits up to 1 second for
+  the answer, and then writes the stream lines before that call; then it waits for the answer as usual. A runner that
+  serves the call without its line answers within that second (the fault is seen every time); a runner that holds the call
+  answers only after the lines.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,9 +119,13 @@ before: the same tool calls, the same records.
   limit is never run and the loop record says `stop` `timeout` (`cli.timeout`).
 - **FR-005**: When Claude Code keeps the limit itself (`--max-turns` confirmed), the bridge MUST be served as before.
 - **FR-006**: The stand-in for Claude Code MUST offer a setting that sends each tool call on the bridge before it writes the
-  stream lines before that call, so the bad order happens every time; the setting is off by default.
+  stream lines before that call, so the bad order happens every time: it sends the call, waits up to 1 second for the
+  answer, then writes the lines, then waits for the answer as usual. The setting is off by default.
 - **FR-007**: A test MUST run the loop with that setting for a budget of 1 and of 3 and for a session within its budget, and
-  compare with the API loop; it MUST fail when the hold of FR-001 is taken out (one planted fault).
+  compare with the API loop, and check that the record's `calls_held` is above 0; it MUST fail when the hold of FR-001 is
+  taken out (one planted fault).
+- **FR-008**: The loop record MUST hold `calls_held`: how many tool calls arrived on the bridge before the stream had shown
+  them (0 when none did, and 0 when Claude Code keeps the limit itself).
 
 ### Key Entities
 
@@ -126,7 +137,7 @@ before: the same tool calls, the same records.
 ### Measurable Outcomes
 
 - **SC-001**: With the bad order forced, the CLI loop runs the same number of tool calls as the API loop in 100% of the
-  test's runs (budgets 1 and 3, and a session within its budget).
+  test's runs (budgets 1 and 3, and a session within its budget), and its record shows `calls_held` above 0.
 - **SC-002**: With the hold taken out (planted fault), the same test fails (more tool calls run than the API loop's).
 - **SC-003**: Every existing tool loop test passes unchanged.
 
