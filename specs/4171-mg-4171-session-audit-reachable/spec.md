@@ -25,6 +25,19 @@ AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling
 in: the MG-490 workspace rows (one durable store for the song, Round 3 rule) or the MG-180 audit files. Part B is not
 built here.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: documented, reversible defaults (lead decision under the standing rule), not owner approvals.
+
+- Q: How are tool calls and tool results written into the kept request text? → A: After their turn's line, one
+  indented line each: `  tool_call <name> <id>: <redacted input as compact JSON>` and
+  `  tool_result <id>: <redacted content>` (with ` (error)` after the id for an error result).
+- Q: Are the answer's thinking blocks kept? → A: No. They are never logged, hashed or written (MG-1214); unchanged.
+- Q: What does a replay serve for a redacted tool call? → A: The redacted input, as it already serves the redacted
+  text; the flag (FR-003) makes the replay say its answers may differ.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tool calls in a kept transcript hold no private text (Priority: P1)
@@ -102,7 +115,8 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
   with the same text redaction as the answer's text; tool names, tool call ids, object keys and non-string values MUST
   stay unchanged.
 - **FR-002**: When the audit transcript is on, the kept request text MUST also list each tool call and each tool result
-  sent in the request turns, redacted the same way (a tool result keeps its error mark).
+  sent in the request turns, redacted the same way, in the line form of the Clarifications (a tool result keeps
+  its error mark).
 - **FR-003**: The kept transcript's redaction flag MUST be true when redaction changed the answer's text, any kept tool
   call input, or any part of the kept request text, and false otherwise.
 - **FR-004**: With the audit transcript off, no request text, answer text, tool call input or tool result MUST be kept
