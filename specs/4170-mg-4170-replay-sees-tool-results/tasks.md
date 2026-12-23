@@ -45,7 +45,13 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 
 - [ ] T012 [P] [US3] Add a core step to tests/core_standalone/provider_ops_check.cpp: for the tool-free request(), requestHash(r, 2) == requestHash(r, 1) == requestHash(r); the existing replay and divergence steps stay as they are
 
-## Phase 6: Polish
+## Phase 6: The divergence message names its cause (FR-008, lead 22 December)
+
+- [ ] T014 [US1] In include/midigenesis/ai/audit.h add `AuditRecord::requestHashV1` and `request_hash_v1` to kAuditRecordFields; in src/ai/consent/audit.cpp write and read it (absent = empty), store `requestHash(req, 1)` in RecordingProvider, and in ReplayProvider::send choose the message by comparing `requestHash(req, 1)` with it
+- [ ] T015 [P] [US1] Add `request_hash_v1` to the kAuditRecordFields row of docs/guides/privacy-security.md
+- [ ] T016 [US1] Assert both messages in tests/core_standalone/provider_ops_check.cpp (tool result only; changed text; legacy record without the field) and the tool-result message in tests/cli/studio/roles/replay_tool_results_check.cpp
+
+## Phase 7: Polish
 
 - [ ] T013 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 

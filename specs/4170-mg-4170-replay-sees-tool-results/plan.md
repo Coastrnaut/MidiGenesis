@@ -70,9 +70,12 @@ Post-design re-check: pass.
    - `auditFromJson`: an absent field reads as 1; a value that is not the integer 1 or 2 fails with `audit.format`,
      naming the record.
    - The RecordingProvider record (line 371) stores version 2.
-   - `ReplayProvider::send` (line 425) compares with `requestHash(req, rec.requestHashVersion)`. The message becomes
-     "the request differs from record N (request hash mismatch, fingerprint version V); replay stopped", keeping the
-     substring an existing check reads.
+   - The record also stores `request_hash_v1` (the version-1 value, FR-008), written always and read as empty when
+     absent.
+   - `ReplayProvider::send` (line 425) compares with `requestHash(req, rec.requestHashVersion)`. On a difference the
+     message names the cause: only a tool call or result (version-1 values equal; a fresh id or revision causes this),
+     or the prompt, text, model or tools. Both keep "request hash mismatch, fingerprint version V", the substring an
+     existing check reads.
 3. **docs/guides/privacy-security.md** "Recorded fields": add `request_hash_version` to the `kAuditRecordFields` row,
    with one sentence on versions 1 and 2.
 
