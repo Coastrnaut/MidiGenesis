@@ -168,7 +168,8 @@ SHA-256.
   `received_earlier` (a list of such objects) when there were several, and never as loose text beside the envelope.
   Without `--json` it goes on standard output between two marker lines. MG-4205's object and lines for a cut reply stay
   as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply that was not refused (a
-  plan the planner refused after its repair turn is `usable: false`, each of its replies); `received_earlier` is
+  plan the planner refused is `usable: false`: a turn 0 answered with a repair turn, and a repair reply the planner
+  refused too); `received_earlier` is
   absent when only one reply is shown. A song create that succeeds after an announced offline fallback also returns
   such a reply as `received` in its result (as MG-4205 does for a cut reply), so no success path loses one either.
   `studio run` and `studio replay` hand each such reply of their lines on in their own result (`received`,

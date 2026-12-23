@@ -5,14 +5,19 @@
 // stored by itself (MG-4131 FR-014): no file and no record gets it, only its stop reason, length and SHA-256.
 // Qt-free checks on in-memory songs (a test host maps a project name to a store), modes:
 //   throw   core.mg4363.answer_after_exception: provider send and song create wrapped so that they throw after the
-//           real command has received its answer; also executeRequest (studio script, album panel).
+//           real command has received its answer; also executeRequest (studio script, album panel) and studio run,
+//           which hands a line's reply on (reader AA 1); and FR-013: a kept plan's draft is named after a later
+//           error (T020).
 //   sweep   core.mg4363.answer_after_write_failure: every store write N of provider send and song create fails from N
 //           on (a full disk) or throws at N; for each N after the send the answer is shown or kept, one attempt is
 //           booked, and a rerun sends nothing.
 //   out     core.mg4363.answer_after_out_failure: provider send --out: a missing folder is refused before the send;
-//           a write that still fails after it prints the text, names the file on standard error and exits 3.
+//           a write that still fails after it prints the text, names the file on standard error and exits 3, also
+//           beside a prose reply (reader AA 7).
 //   prose   core.mg4363.prose_answer_shown: a reply that is not a JSON object (prose) is shown as it came, marked as not
-//           usable, booked once, and stored nowhere (provider send, song create; with and without --json).
+//           usable, booked once, and stored nowhere (provider send, song create; with and without --json); a plan
+//           refused after its repair turn, and a refused turn 0 with a cut repair reply (received_earlier, T021),
+//           each not usable (reader AA 6).
 //   stdout  core.mg4363.answer_stdout_fails: a failed standard output gives exit 3 and one sentence on standard error
 //           that says the answer could not be shown anywhere; no file is written.
 // Each block names the fault it catches as [planted: ...]; on the code before MG-4363 every mode fails.
@@ -391,6 +396,33 @@ void throwMode() {
     }
 }
 
+// T020 (FR-013): song create fails at a later step after the flow reached the plan step with the model's plan (an
+// existing --plan-out at generate). The plan is kept, so no received; the error names the draft: `draft` in the result
+// with --json, else one sentence on standard error. [planted: emit without the FR-013 sentence]
+void keptDraftCase() {
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "kept-draft-json" : "kept-draft";
+        project(name);
+        consentAndBudget(name);
+        const std::string existing = writeFile(name + ".plan.mgl", "already here\n");
+        auto args = create(name, mockScript(name, {planReply("MG4363-KEPT")}), "generate");
+        args.push_back("--plan-out");
+        args.push_back(existing);
+        auto r = run(args, json);
+        EXPECT(r.code == 7 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later step fails: " + describe(r) + " " + r.err);
+        auto s = run({"song", "status", "--project", name, "--brief", brief("01")});
+        const std::string draft = s.result()["draft"].asString();
+        EXPECT(!draft.empty() && s.result()["plan"]["source"].asString() == "model", name + ": song status shows the model's plan: " + s.out);
+        if (json)
+            EXPECT(r.result()["draft"].asString() == draft && !r.result().contains("received"), name + ": draft in the result, no received: " + r.out);
+        else
+            EXPECT(r.err.find("the plan made from the provider's reply is kept in the song on draft branch " + draft) != std::string::npos &&
+                       r.out.find("MG4363-KEPT") == std::string::npos,
+                   name + ": the sentence names the draft: " + r.err);
+        EXPECT(storedNowhere(name, "MG4363-KEPT") && attempts(name).size() == 1, name + ": the raw text is not stored, booked once");
+    }
+}
+
 // ---------------- sweep ----------------
 // Runs `args` once without a fault to count W writes, then for N = 1..W with each fault. For every run that ended in an
 // error after the send: shown or kept, one attempt, no second call on a rerun.
@@ -517,6 +549,11 @@ void outMode() {
         }
         EXPECT(!fs::exists(mg::pathFromUtf8(target)), name + ": no file was written");
         EXPECT(attempts(name).size() == 1, name + ": booked once");
+        // The probe really ran here (the place is fine) and was removed (reader AA: the probe-file check was empty).
+        // [planted: the probe not removed -> a .mg-probe- file left]
+        std::size_t left = 0;
+        for (const auto& e : fs::directory_iterator(g_work)) left += e.path().filename().string().find(name + ".run.json.mg-probe-") == 0 ? 1 : 0;
+        EXPECT(left == 0, name + ": no probe file is left beside the target");
     }
     // The run file fails beside a prose reply (reader AA fault 7): the run file wins (FR-007): named on standard error,
     // exit 3, and the prose is still shown. [planted: the warning only -> exit 10 and no file name]
@@ -604,6 +641,33 @@ void proseMode() {
         }
         EXPECT(attempts(name).size() == 2, name + ": the plan request and its one repair turn, each booked once");
     }
+    // T021: a refused turn 0, then a repair reply cut at the output limit. received is turn 1 (cut), received_earlier holds
+    // turn 0 (refused, not usable); without --json both blocks stand in turn order.
+    // [planted: fill() without received_earlier -> turn 0 missing] [planted: add() leaves turn 0 whole -> usable true]
+    for (const bool json : {true, false}) {
+        const std::string name = json ? "repair-cut-json" : "repair-cut";
+        project(name);
+        consentAndBudget(name);
+        const std::string bad = R"({"mgl":"MG4363-TURN0 this is not a plan"})";
+        const std::string cutText = R"({"mgl":"MG4363-TURN1 cut off)";
+        auto r = run(create(name, mockScript(name, {bad, cutText}, {"end_turn", "max_tokens"})), json);
+        EXPECT(r.code == 10 && r.err.find("studio.provider.reply_cut") != std::string::npos, name + ": the cut repair reply, exit 10: " + r.err);
+        if (json) {
+            const Json& last = r.result()["received"];
+            const Json& earlier = r.result()["received_earlier"];
+            EXPECT(last["text"].asString() == cutText && last["turn"].asInt() == 1 && !last["usable"].asBool(), name + ": received is turn 1: " + last.dump());
+            EXPECT(earlier.isArray() && earlier.size() == 1 && earlier.asArray().at(0)["text"].asString() == bad &&
+                       earlier.asArray().at(0)["turn"].asInt() == 0 && !earlier.asArray().at(0)["usable"].asBool(),
+                   name + ": received_earlier holds turn 0, not usable: " + earlier.dump());
+        } else {
+            const auto first = r.out.find("\n" + bad + "\n");
+            const auto second = r.out.find("\n" + cutText + "\n");
+            EXPECT(r.out.find("----- start of the provider's reply: refused, not usable (stop reason end_turn") == 0 && first != std::string::npos &&
+                       second != std::string::npos && first < second && r.out.find("----- start of the cut-off reply") != std::string::npos,
+                   name + ": both blocks, turn 0 first: " + r.out);
+        }
+        EXPECT(attempts(name).size() == 2, name + ": both turns booked once each");
+    }
 }
 
 // ---------------- stdout ----------------
@@ -666,6 +730,7 @@ MG_TEST_MAIN_ARGS(mg4363_paid_answer_check, int argc, char** argv) {
     fs::create_directories(g_work, ec);
     if (mode == "throw") {
         throwMode();
+        keptDraftCase();
     } else if (mode == "sweep") {
         sweepMode();
     } else if (mode == "out") {
