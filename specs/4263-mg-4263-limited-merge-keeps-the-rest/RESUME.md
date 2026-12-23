@@ -1,4 +1,4 @@
-# MG-4263 resume note (2026-12-23 ~01:25 EST)
+# MG-4263 resume note (2026-12-23 ~01:35 EST)
 
 Branch fix/mg-4263-limited-merge from 2545c2dbc6 (not merged with main yet). Spec Kit through analyze done; implement
 started. Nothing is built or run yet (batch Q's gate). Every task box is still open.
@@ -25,6 +25,9 @@ Written, not compiled:
 - Reply fields earlier_partial and unclear (5625c9a6c8).
 - T005/T012 (92964fb5ba): the window names the rest, the earlier-partial and unclear items before Merge; window test
   limitedThenWhole registered as backlog.mg4263.ac01_window (tests/qt/CMakeLists.txt).
+- T013-T015 (114af68d30): mergeValueFingerprint, StagedMerge::keptHashes and decidedEarlier, merge.decided written by a
+  partial merge and read by stageMerge, reply field decided_earlier, merge.decided excluded from settings;
+  checkDecidedStays in merge_rest_check.cpp.
 
 Next, in order:
 1. After batch Q's gate: `git merge main` (one go), configure (CMake files changed), build
@@ -33,10 +36,8 @@ Next, in order:
 2. Run: backlog.mg4263.*, the plan bridge and storage budget core checks, backlog.mg4159.*, core.r6_studio_branch,
    gui.merge.*, the selective acceptance and candidate promotion checks. Watch for: tests that expect two parents after a
    --track/--bars merge (now one parent when a rest stays), and MG-4159 reports that now also name notes outside_scope.
-3. Remaining code: T013-T016 merge.decided. resolveConflicts (src/workspace/merge_conflicts.cpp:288) clears the conflicts,
-   so it must keep, for each keep_current answer, the key and the sha256 of the incoming value's stored form (a new
-   StagedMerge field); commitMerge writes them under merge.decided for a partial merge; stageMerge reads the entries of
-   ancestor versions of the incoming one and drops a conflict whose incoming value hash is unchanged (decided_earlier).
-   Then T018 (ac05 CLI), T020 (window: leaving an earlier_partial item out again = decided), T023, T025, T026, T027, T029.
-   Known limit of T019 to check in the run: an old whole-song merge answered take_base would show as unclear (asked).
+3. Remaining code: T016 (partial acceptance writes merge.decided for kept conflicts, selective_acceptance.cpp), T018
+   (ac05 CLI on an old-style workspace), T020 (window: leaving an earlier_partial item out again = decided), T023, T025
+   (merge.decided out of exported .mgproj), T026, T027, T029. Known limit of T019 to check in the run: an old whole-song
+   merge answered take_base would show as unclear (asked).
 4. Bind MG-4263 (T001) when the lead says; tick a task only after a build has shown it.
