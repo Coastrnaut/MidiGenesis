@@ -6,6 +6,6 @@
 | `--bars` | in the region: taken / conflict; outside: `outside_scope` | `outside_scope` | `outside_scope` |
 | `--track` | `outside_scope` | `outside_scope` | `outside_scope` |
 
-Refusal: a merge (not a promotion) with `taken` empty and no conflict: error `ws.merge.nothing_taken` (exit 7), message
+Refusal: a merge (not a promotion) with `taken` empty, no conflict and no answered conflict (an answer, "keep current" included, is a decision and is written): error `ws.merge.nothing_taken` (exit 7), message
 "the merge takes nothing from <from>; left out: <items>; nothing was written", the report beside the error
 (`nothing_taken: true`). The preview (`--dry-run`) and the apply give the same report.
