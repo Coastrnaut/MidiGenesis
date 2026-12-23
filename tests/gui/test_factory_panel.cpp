@@ -764,7 +764,7 @@ void TestFactoryPanel::runPageUsesThePlannedDialect() {
     QTemporaryDir tmp;
     const fs::path root(tmp.path().toStdString());
     runFixtures(root);
-    put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"mock-model","mock":"mock.json","allow_continuation":true})");
+    put(root / "arm.json", R"({"schema":"mg.factory.arm/1","route":"cli","model":"m","cli_version":"9.9.9","allow_continuation":true})");  // served by the planted route below
     put(root / "cells.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a fast funk song","seed":1}]})");
     const fac::RouteResolver routes = [](const fac::Arm&, const fs::path&) -> Result<std::unique_ptr<fac::Route>> {
         return std::unique_ptr<fac::Route>(std::make_unique<CutRoute>());
