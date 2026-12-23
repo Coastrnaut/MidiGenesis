@@ -433,6 +433,13 @@ bool ComposerWorkbench::compareSelected() {
             preview_ = wsPreview_->preview;
         } else {
             preview_ = wb::preview(doc_->comp(), proposal);  // shows the refusal diagnostics
+            if (preview_->ok) {  // MG-3933: refused only for the song folder: approval needs the stored candidate, so say why there is none
+                preview_->ok = false;
+                mgl::Diagnostic why;
+                why.code = r.error().code;
+                why.message = r.error().message;
+                preview_->diagnostics.assign(1, why);
+            }
         }
     } else {
         preview_ = wb::preview(doc_->comp(), proposal);
