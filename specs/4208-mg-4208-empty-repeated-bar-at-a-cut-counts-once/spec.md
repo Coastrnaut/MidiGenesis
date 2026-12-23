@@ -43,13 +43,13 @@ join, so no person has to accept it by hand.
 
 **Why this priority**: it is the case that held w2063:001; the doubled empty line changes nothing in the MIDI.
 
-**Independent Test**: a made-up song cut so that `BAR 3` stands alone at the seam and `BAR 3` follows with its notes; the
-join is taken, marked, and its MIDI equals the MIDI of the same song with the empty line taken out.
+**Independent Test**: a made-up song, whose part has all its bars (FR-001), is cut so that `BAR 3` stands alone at the seam
+and `BAR 3` follows with its notes; the join is taken, marked, and its MIDI equals the MIDI of the same song with the empty line taken out.
 
 **Acceptance Scenarios**:
 
-1. **Given** a joined song whose seam leaves `BAR 3` with no note line under it, directly followed by `BAR 3` with note
-   lines, **When** the factory joins the pieces, **Then** the song is taken and the seam record names the empty `BAR`
+1. **Given** a joined song whose part has all its bars (FR-001) and whose seam leaves `BAR 3` with no note line under it,
+   directly followed by `BAR 3` with note lines, **When** the factory joins the pieces, **Then** the song is taken and the seam record names the empty `BAR`
    line that was counted once (AC-1).
 2. **Given** the same cut but blank lines stand between the two `BAR 3` lines, **When** joined, **Then** it is taken and
    marked as in 1.
