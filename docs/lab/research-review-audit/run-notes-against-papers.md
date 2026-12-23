@@ -385,3 +385,12 @@ NEW: an interval on plain counts; research ruled that their results stand (rulin
 7. A run's note is itself a claim. Where the recorded data can check it cheaply, check it before it goes into a pair.
 
 Not opened: request logs, prompts, reply texts, anything with "holdout" or "steer" in its name, E43 and E63.
+
+## Second reading by the research lead (2026-12-23, 07:00 EST)
+
+- **E47:** 213, 161, and for the guard-fact arm 97 and 34, counted again from the recorded replies. Ruling §258 in `rulings-2026-12-10.md`: outcome and count stay, C04-R3 is narrowed.
+- **E41:** `velocity_scale` holds 104, 4 unchecked, 6 violated in the result file. The run's own note says that the entry does not list it.
+- **E06, E29, E48:** the values stand in the result files as given.
+- **For engineering, already done in part:** main's answer to an accepted proposal says "skipped" when the check for clashes did not run (MG-4156). So no new request.
+- Nine pairs were rewritten before they were applied: 1 to 4 for the ruling, 12, 13, 14, 19 and 20 because group R87 had changed the same places. The other 30 are applied as they stand.
+- Not checked a second time: the notes of E15, E17, E35, E42, E46, E49, E58, E59, E60 and E64.
