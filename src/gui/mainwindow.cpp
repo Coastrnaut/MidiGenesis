@@ -1556,6 +1556,20 @@ QString MainWindow::announcePlanFallback(const Composition& song) {
 // the start screen): the open with its progress dialog, then the damage notice, the restored drafts and session, autosave,
 // the recovery summary, the storage warning and backups. A second open while one runs is refused; the progress dialog is
 // modal to the whole program and the integrity check lets no input through, so no click reaches another window.
+// MG-4049 (FR-007, SC-003): one wait step of the open's integrity check. After 500 ms the open's progress dialog shows
+// "Checking the song file" with Cancel (none for the check after an upgrade); the person's input is handled in it (it is
+// modal to the whole program). Returns true when Cancel was pressed.
+bool MainWindow::songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+                               const std::function<void()>& show, bool cancellable) {
+    if (!progress && clock.elapsed() >= 500) show();
+    if (!progress) return false;
+    progress->setLabelText(tr("Checking the song file..."));
+    progress->setValue(int(ws::openPhaseFraction(ws::OpenPhase::Database) * 100.0));
+    progress->setCancelButtonText(cancellable ? tr("Cancel") : QString());
+    QCoreApplication::processEvents();
+    return cancellable && progress->wasCanceled();
+}
+
 Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
     if (openingSong_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
     openingSong_ = true;
@@ -1568,16 +1582,23 @@ Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
     QElapsedTimer openClock;
     openClock.start();
     std::unique_ptr<QProgressDialog> progress;
+    auto showProgress = [&] {
+        progress = std::make_unique<QProgressDialog>(this);
+        progress->setWindowTitle(tr("Opening song workspace"));
+        progress->setAccessibleName(tr("Opening song workspace"));
+        progress->setRange(0, 100);
+        progress->setMinimumDuration(0);
+        progress->setWindowModality(Qt::ApplicationModal);  // MG-4049: no other window takes input meanwhile
+        progress->show();
+    };
+    // MG-4049 (FR-007): while the song file is checked the dialog shows "Checking the song file" and answers input.
+    struct WaitDone {
+        StudioDocument* doc;
+        ~WaitDone() { doc->setOpenWait({}); }
+    } waitDone{doc_};
+    doc_->setOpenWait([&](bool cancellable) { return songCheckWait(progress, openClock, showProgress, cancellable); });
     auto st = doc_->attachWorkspace(dir, title, [&](ws::OpenPhase phase) {
-        if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) {
-            progress = std::make_unique<QProgressDialog>(this);
-            progress->setWindowTitle(tr("Opening song workspace"));
-            progress->setAccessibleName(tr("Opening song workspace"));
-            progress->setRange(0, 100);
-            progress->setMinimumDuration(0);
-            progress->setWindowModality(Qt::ApplicationModal);  // MG-4049: no other window takes input meanwhile
-            progress->show();
-        }
+        if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) showProgress();
         if (progress) {
             progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
             progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));

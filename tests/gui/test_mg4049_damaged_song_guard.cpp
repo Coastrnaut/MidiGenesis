@@ -8,16 +8,23 @@
 // old file that is also damaged is refused, neither upgraded nor changed (ac06). A recent song opened from the start
 // screen takes the same way and shows the same notice, and a second open while one runs is refused (ac07).
 #include "mg_test_main.h"
+#include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QListWidget>
+#include <QProgressDialog>
+#include <QPushButton>
 #include <QSqlDatabase>
 #include <QSettings>
 #include <QSqlQuery>
 #include <QStatusBar>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QtTest>
 #include <algorithm>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
 
 #include "document.h"
 #include "mainwindow.h"
@@ -403,6 +410,87 @@ private slots:
             qInfo("mg4049 ac07: start screen open: %s; second open: %s", notes[0].c_str(), second.error().message.c_str());
         }
         QCOMPARE(songBytes(song), before);
+    }
+
+    // ac08 (FR-007, SC-003, Clarification 1): while the check runs (held open by the test) the window answers: after
+    // 500 ms the open's progress dialog shows "Checking the song file" with Cancel, events keep being handled, a second
+    // open is refused (doc.open.busy), and Cancel pressed during the check ends the open as cancelled: the song file's
+    // bytes and the folder's files are unchanged (no safety copy) and the window has no song attached.
+    void checkShowsProgress() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        makeSong(d, song);
+        const QByteArray before = songBytes(song);
+        auto files = [&] {
+            QStringList out;
+            for (const QString& n : QDir(song).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden))
+                if (!n.contains(QStringLiteral("lock"), Qt::CaseInsensitive)) out << n;
+            return out;
+        };
+        const QStringList filesBefore = files();
+        std::mutex m;
+        std::condition_variable cv;
+        bool release = false;
+        auto letGo = [&] {
+            {
+                std::lock_guard<std::mutex> g(m);
+                release = true;
+            }
+            cv.notify_all();
+        };
+        StudioDocument::setSongCheckHoldForTest([&] {
+            std::unique_lock<std::mutex> l(m);
+            cv.wait_for(l, std::chrono::seconds(20), [&] { return release; });
+        });
+        struct Unhold {
+            ~Unhold() { StudioDocument::setSongCheckHoldForTest({}); }
+        } unhold;
+        MainWindow w(opts(d, QString()));
+        settle();
+        QVERIFY(!w.document()->attached());
+        QString label;
+        QString cancelText;
+        int ticks = 0;
+        bool clicked = false;
+        Status second = okStatus();
+        QTimer poll;
+        poll.setInterval(50);
+        QObject::connect(&poll, &QTimer::timeout, &w, [&] {
+            ++ticks;  // the window keeps handling events while the check runs
+            if (clicked) return;
+            for (QWidget* top : QApplication::topLevelWidgets()) {
+                auto* dlg = qobject_cast<QProgressDialog*>(top);
+                if (!dlg || !dlg->isVisible()) continue;
+                label = dlg->labelText();
+                QPushButton* cancel = dlg->findChild<QPushButton*>();
+                if (!cancel || !cancel->isVisible()) continue;
+                cancelText = cancel->text();
+                second = w.openSongWorkspace(d.filePath("second-open"), QStringLiteral("x"));
+                QTest::mouseClick(cancel, Qt::LeftButton);  // the person presses Cancel while the check still runs
+                clicked = true;
+                letGo();
+                return;
+            }
+        });
+        poll.start();
+        const Status st = w.openSongWorkspace(song, QStringLiteral("Song"));
+        poll.stop();
+        letGo();
+        QVERIFY2(clicked, "no progress dialog with Cancel appeared during the check");
+        QVERIFY2(label.contains(QStringLiteral("Checking the song file")), qPrintable(label));
+        QCOMPARE(cancelText, QStringLiteral("Cancel"));
+        QVERIFY(ticks >= 10);  // at least 500 ms of events handled during the check
+        QVERIFY(!second.ok());
+        QCOMPARE(QString::fromStdString(second.error().code), QStringLiteral("doc.open.busy"));
+        QVERIFY(!QFileInfo::exists(d.filePath("second-open")));
+        QVERIFY(!st.ok());
+        QCOMPARE(QString::fromStdString(st.error().code), QStringLiteral("doc.open.cancelled"));
+        QVERIFY(!w.document()->attached());
+        QVERIFY2(w.statusBar()->currentMessage().contains(QStringLiteral("cancelled")), qPrintable(w.statusBar()->currentMessage()));
+        QCOMPARE(songBytes(song), before);
+        QCOMPARE(files(), filesBefore);
+        qInfo("mg4049 ac08: during the check: '%s' [%s], %d event ticks, second open: %s; open: %s", qPrintable(label),
+              qPrintable(cancelText), ticks, second.error().code.c_str(), st.error().code.c_str());
     }
 };
 

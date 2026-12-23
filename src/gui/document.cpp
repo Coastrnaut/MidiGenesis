@@ -10,6 +10,7 @@
 #include <chrono>
 #include <future>
 #include <map>
+#include <mutex>
 #include <thread>
 
 #include "midigenesis/export/package.h"
@@ -1094,6 +1095,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     // The check is part of the database phase, reported once before it (MG-550: each phase once, in order).
     if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
+    if (damage_.cancelRequested) return cancelled;  // Cancel during the check: nothing was stored (the link releases the lock)
     if (!damage_.problems.isEmpty() && damage_.beforeUpgrade) return oldDamagedRefusal(damage_);
     if (!damage_.problems.isEmpty() && link->lock) {
         link->lock->release();
@@ -1235,7 +1237,7 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
 // MG-4049: a file that needed its schema upgrade was checked without it; after the upgraded open the whole report runs
 // again. Damage found then closes the writable open and opens the song read-only, before anything else is stored.
 Status StudioDocument::recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer) {
-    damage_ = checkSongFile(link.dbPath, observer);
+    damage_ = checkSongFile(link.dbPath, observer, false);  // after the upgrade: no Cancel (the file was written)
     if (damage_.problems.isEmpty()) return okStatus();
     link.store.reset();
     if (link.lock) {
@@ -1258,7 +1260,28 @@ Status StudioDocument::oldDamagedRefusal(const SongDamage& damage) {
                                                  .toStdString());
 }
 
-StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const {
+namespace {
+std::mutex& songCheckHoldMutex() {
+    static std::mutex m;
+    return m;
+}
+std::function<void()>& songCheckHoldSlot() {
+    static std::function<void()> hold;
+    return hold;
+}
+std::function<void()> songCheckHold() {
+    std::lock_guard<std::mutex> g(songCheckHoldMutex());
+    return songCheckHoldSlot();
+}
+}  // namespace
+
+void StudioDocument::setSongCheckHoldForTest(std::function<void()> hold) {
+    std::lock_guard<std::mutex> g(songCheckHoldMutex());
+    songCheckHoldSlot() = std::move(hold);
+}
+
+StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer,
+                                                         bool cancellable) const {
     SongDamage out;
     if (!QFileInfo::exists(QString::fromStdString(dbPath))) {
         out.checkRan = true;
@@ -1272,9 +1295,11 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         bool beforeUpgrade = false;
     };
     const auto windowThread = std::this_thread::get_id();
-    auto task = std::async(std::launch::async, [dbPath, windowThread]() {
+    const std::function<void()> hold = songCheckHold();
+    auto task = std::async(std::launch::async, [dbPath, windowThread, hold]() {
         Report r;
         r.offThread = std::this_thread::get_id() != windowThread;
+        if (hold) hold();
         ws::SqliteOptions ro;
         ro.readOnly = true;
         ro.integrityCheckOnly = true;  // an old or empty file is checked as it is; the real open upgrades it
@@ -1293,12 +1318,17 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         r.ran = true;
         return r;
     });
-    // The window keeps painting (the open's progress dialog too) but takes no input meanwhile, so no second click
-    // starts a second open; the phase was reported once before the check (the observer is not called again here).
+    // The window keeps painting; the phase was reported once before the check (the observer is not called again here).
+    // FR-007: the open's wait callback shows the progress ("Checking the song file", Cancel) and handles the person's
+    // input in its modal dialog, so the window answers while the check runs; a second open is refused (doc.open.busy).
     (void)observer;
-    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
+    bool cancel = false;
+    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready) {
         QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+        if (openWait_ && openWait_(cancellable) && cancellable) cancel = true;
+    }
     Report r = task.get();
+    out.cancelRequested = cancel;
     out.checkRan = r.ran;
     out.beforeUpgrade = r.beforeUpgrade;
     out.checkedOffWindowThread = r.offThread;

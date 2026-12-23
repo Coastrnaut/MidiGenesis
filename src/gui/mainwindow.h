@@ -53,6 +53,8 @@
 
 class QLabel;
 class QTimer;
+class QProgressDialog;
+class QElapsedTimer;
 
 namespace mg::gui {
 
@@ -400,6 +402,8 @@ private:
     // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
     void announceSongDamage();
     void announceOpenRefused(const QString& status);  // MG-4049
+    bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+                       const std::function<void()>& show, bool cancellable);  // MG-4049
     bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;

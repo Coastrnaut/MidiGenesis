@@ -131,8 +131,16 @@ public:
         // The file still needed its schema upgrade (or had no tables yet): only the checks that need no schema ran, and
         // the whole report runs again after the upgrade, before anything else is stored.
         bool beforeUpgrade = false;
+        bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
     };
     const SongDamage& songDamage() const { return damage_; }
+    // MG-4049 (FR-007): called about every 20 ms while the open's integrity check runs; the window shows its progress
+    // ("Checking the song file", Cancel) and handles input there. Returning true asks to cancel: the open ends after the
+    // check as doc.open.cancelled, nothing stored. The open phases are still reported once each (MG-550).
+    using OpenWait = std::function<bool(bool cancellable)>;  // cancellable: false for the check after an upgrade
+    void setOpenWait(OpenWait wait) { openWait_ = std::move(wait); }
+    // Test seam: runs on the check's own thread before the check (a test holds the check open with it).
+    static void setSongCheckHoldForTest(std::function<void()> hold);
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
     QString revisionToken() const;
     // Token of what comp() shows WITHOUT storing pending edits (MG-342 x MG-392): the committed token, plus
@@ -376,11 +384,12 @@ private:
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
+    OpenWait openWait_;  // MG-4049
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
-    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const;  // MG-4049
+    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true) const;  // MG-4049
     Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
     static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
     Status recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision);  // MG-4112
