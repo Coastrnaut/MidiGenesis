@@ -99,6 +99,9 @@ the plan, stores 114 as the song's value, and the add-track result says: tempo 1
   track's key; that last one is marked `key_source: planned` when a plan is there, so `album order`, `album arc` and
   `album sequence` never call the planned key measured. Older albums and readings keep their bytes (the field is written
   only then).
+- Named change (lead 2026-12-22): an auto-album plan without KEY whose score declares no key now reads as
+  `key_source: planned` in `album order`, `album arc` and `album sequence` (before: the planned key passed as measured).
+  This is the one existing case whose readings gain a field; cli.album_song_values_hold covers it.
 - A track that is new to the album (no planned slot before): its planned values are the song's (there was no plan);
   the song values are stored too, so later views do not call the plan unknown.
 - Energy: the song's energy is an estimate from its plan (sections without ENERGY count 0.5); it is stored and shown

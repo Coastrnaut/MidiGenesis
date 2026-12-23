@@ -139,6 +139,27 @@ foreach(_case "harm;E_HARMONIC_MINOR;120;E harmonic_minor;120;key;key E harmonic
     endif()
 endforeach()
 
+# ---- 1b. a plan without KEY and a score that declares no key (named change): t2's key is the planned one, so
+# `album order` marks it key_source planned ----
+write_brief("nokey" "E_MINOR" 120)
+file(READ "${WORK}/nokey.json" _nk)
+string(REPLACE "KEY E_MINOR\\n" "" _nk "${_nk}")
+file(WRITE "${WORK}/nokey.json" "${_nk}")
+make_project("${WORK}/ws-nokey")
+run(o rc err studio auto album --project "${WORK}/ws-nokey" --album-brief "${WORK}/nokey.json" --provider offline
+    --stop "{\"max_iterations\":2}" --seed 1 --clock 2026-01-01T00:00:00Z --json)
+run(ord rc2 err2 studio album order --project "${WORK}/ws-nokey" --json)
+set(_ks "missing t2")
+foreach(_i RANGE 1)
+    string(JSON _id ERROR_VARIABLE _e GET "${ord}" result sequence arc tracks ${_i} track)
+    if(_id STREQUAL "t2")
+        string(JSON _ks ERROR_VARIABLE _e GET "${ord}" result sequence arc tracks ${_i} key_source)
+    endif()
+endforeach()
+if(NOT rc STREQUAL "0" OR NOT rc2 STREQUAL "0" OR NOT _ks STREQUAL "planned")
+    fail("nokey: exit ${rc}/${rc2}, t2 key_source '${_ks}', want planned: ${o}${err}${ord}${err2}")
+endif()
+
 # ---- 2. a song without a plan in a planned slot ----
 set(_p "${WORK}/ws-slot")
 make_project("${_p}")
