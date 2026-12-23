@@ -52,3 +52,8 @@ nothing runs in parallel.
 ## Implementation strategy
 
 First delivery: T001 to T005 (the command line). Then the studio's reader, then the stored briefs.
+
+## Phase 8: Convergence
+
+- [ ] T012 Add the rows of the new tests (ai.prompt_metre, ai.prompt_metre_agree, ai.prompt_metre_replay) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
+- [ ] T013 Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-004 (partial)

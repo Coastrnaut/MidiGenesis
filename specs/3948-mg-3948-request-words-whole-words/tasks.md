@@ -55,3 +55,8 @@ the checks share one file.
 ## Implementation strategy
 
 First delivery: T001 to T005 (the planner). Then the read-back, then the stored briefs.
+
+## Phase 8: Convergence
+
+- [ ] T015 Add the rows of the new tests (ai.prompt_whole_words, ai.prompt_readback_same_words, ai.prompt_whole_words_replay, ai.prompt_words_planted, cli.request_reading_whole_words(_planted), cli.request_reading_brief_mark(_planted)) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
+- [ ] T016 Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-004 (partial)

@@ -64,3 +64,8 @@ All checks share tests/core_standalone/prompt_words_check.cpp and tests/cli/requ
 ## Implementation strategy
 
 First delivery: US1 (the tempo a hundred off). Then refusals and corrections, then the studio reader and stored briefs, then the docs.
+
+## Phase 10: Convergence
+
+- [ ] T019 Add the rows of the new tests (ai.prompt_tempo, ai.prompt_refusal, ai.prompt_correction, ai.prompt_tempo_agree, ai.prompt_tempo_replay, cli.request_reading_spoken_tempo(_planted)) to tests/test-audit.tsv (test_audit.cmake -DBLESS=ON after the build) per plan: Testing (partial)
+- [ ] T020 Run the new checks, their planted runs and the existing prompt, brief, read-back and composer tests from the batch Q try build, and record the summary lines per SC-001..SC-006 (partial)
