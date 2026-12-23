@@ -1123,13 +1123,13 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         u.model = "claude-opus-5-5";
         u.timeoutMs = 60000;
         auto updatingInner = mg::qt::makeFactoryCliRoute(std::move(u));
-        const auto three = fac::parsePool(mg::Json::parse(R"({"schema":"mg.factory.cells/1","cells":[)"
+        const auto threeSongs = fac::parsePool(mg::Json::parse(R"({"schema":"mg.factory.cells/1","cells":[)"
                                                           R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                                                           R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
                                                           R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})")
                                               .value());
         o.runDir = std::filesystem::path((d + "/runUpdated").toStdWString());
-        const auto updated = fac::runFactory(arm.value(), three.value(), "pool-sha",
+        const auto updated = fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
                                              [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
                                                  return std::unique_ptr<fac::Route>(new UpdatingRoute(*updatingInner, copy));
                                              }, o);
