@@ -7,6 +7,8 @@
 //   plan_length_check planted FILE.json the planted faults (today's fixed 20 bars, a stored brief read the new way) are caught
 #include "mg_test_main.h"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>

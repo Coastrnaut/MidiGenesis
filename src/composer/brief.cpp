@@ -489,7 +489,7 @@ std::optional<std::pair<std::size_t, StatedLength>> statedBars(const std::string
                                                                   "bridge", "bridges", "outro", "outros", "solo", "solos", "fill", "fills", "break",
                                                                   "breaks", "loop", "loops", "phrase", "phrases", "section", "sections", "part", "parts"};
     for (std::size_t i = 0; i < s.size(); ++i) {
-        if (!std::isdigit(static_cast<unsigned char>(s[i])) || (i > 0 && (std::isalnum(static_cast<unsigned char>(s[i - 1])) || s[i - 1] == '.'))) continue;
+        if (!std::isdigit(static_cast<unsigned char>(s[i])) || (i > 0 && (std::isalnum(static_cast<unsigned char>(s[i - 1])) || s[i - 1] == '.' || s[i - 1] == '/'))) continue;
         std::size_t j = i;
         while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
         const std::size_t digits = j;

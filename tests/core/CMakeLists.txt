@@ -932,6 +932,17 @@ add_test(NAME composer.brief_genre_one_list COMMAND mg_core_tests brief_genre_ch
 add_test(NAME composer.brief_genre_planted COMMAND mg_core_tests brief_genre_check planted)
 set_tests_properties(composer.brief_genre_accepted composer.brief_genre_unknown composer.brief_genre_one_list composer.brief_genre_planted
                      PROPERTIES PASS_REGULAR_EXPRESSION "brief_genre_check: OK" TIMEOUT 300)
+# MG-4136: the offline way from a brief to a plan follows a length given in the text; the planted mode proves each planted
+# fault is caught. The replay modes read a stored fixture brief whose text says 52 bars.
+mg_test_program(mg_core_tests plan_length_check core_standalone/plan_length_check.cpp)
+target_link_libraries(plan_length_check PRIVATE mg_core)
+mg_apply_flags(plan_length_check)
+add_test(NAME composer.plan_length_stated COMMAND mg_core_tests plan_length_check stated)
+add_test(NAME composer.plan_length_default COMMAND mg_core_tests plan_length_check default)
+add_test(NAME composer.plan_length_replay COMMAND mg_core_tests plan_length_check replay "${PROJECT_SOURCE_DIR}/tests/cli/studio/song/briefs/main-08.json")
+add_test(NAME composer.plan_length_planted COMMAND mg_core_tests plan_length_check planted "${PROJECT_SOURCE_DIR}/tests/cli/studio/song/briefs/main-08.json")
+set_tests_properties(composer.plan_length_stated composer.plan_length_default composer.plan_length_replay composer.plan_length_planted
+                     PROPERTIES PASS_REGULAR_EXPRESSION "plan_length_check: OK" TIMEOUT 300)
 # MG-3841: hand-worked calibration examples for the derived and neutral analysis profiles, with a planted weight change.
 mg_test_program(mg_core_tests profile_calibration_examples_check core_standalone/profile_calibration_examples_check.cpp)
 target_link_libraries(profile_calibration_examples_check PRIVATE mg_core)
