@@ -27,6 +27,7 @@
 #include "midigenesis/ai/factory.h"
 #include "midigenesis/qt/cli_studio_route.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/factory_cli_route.h"
 
 using namespace mg;
 using namespace mg::qt;
@@ -228,6 +229,14 @@ private slots:
         const auto route = env->resolve(s.arm("max"), std::filesystem::path(s.runDir().toStdString()));
         QVERIFY(!route.ok());
         QCOMPARE(QString::fromStdString(route.error().code), QString("factory.cli_effort_unavailable"));
+        // Both pages say what the command line says: the words of the one shared check for the same program.
+        CliProgram program = *s.route->program();
+        const auto shared = factoryProgramRefusal(program, program.cliVersion, "max");
+        QVERIFY(shared && !shared->message.empty());
+        const QString words = QString::fromStdString(shared->message);
+        QCOMPARE(s.page()->runStateText(), QStringLiteral("factory.cli_effort_unavailable: ") + words);
+        QCOMPARE(QString::fromStdString(arm.error().message), words);
+        QCOMPARE(QString::fromStdString(route.error().message), words);
         QVERIFY(s.nothingSent());
     }
     void findKeepsTheWindowAlive() {
