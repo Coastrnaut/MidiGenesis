@@ -59,10 +59,21 @@
 - [X] T019 [US4] `songReplies()` and the strict reading for several or unknown replies in `src/orchestration/factory_rebuild.cpp` and for later attempts in `src/orchestration/factory_post.cpp`; tests in `tests/core/test_factory_rebuild.cpp` and `tests/cli/chart_filled_row.cmake`; planted fault: the old reading left out (FR-012, FR-016)
 - [X] T020 [US4] The warning with pattern and sections from `factory rebuild` in `src/cli/factory_cli.cpp`, in the event, and in `src/gui/factory_panel.cpp`; tests in the same files and in `tests/gui/test_factory_panel.cpp`; planted fault: the warning not printed (FR-016)
 
+## Phase 9: Every other command that accepts such a chart (after the second review)
+
+- [X] T021 [US3] One text for all of them: `filledRowWarnings()` in `include/midigenesis/mgl/chart.h` and `src/mgl/chart_reader.cpp` (FR-017)
+- [X] T022 [US3] Print it in `kick-lock`, `chart-extract`, `chart-write`, `chart-morph`, `chart-replace` (`src/cli/main.cpp`), `chart lint` and `chart check --identity` (`src/cli/chart_identity_cli.cpp`), `target` (`src/cli/target_cli.cpp`, `src/analysis/v4_target.cpp`) and `suggest` (`src/cli/suggest.cpp`) (FR-006, FR-017)
+- [X] T023 [US3] List it in the results: `src/mgl/chart_writer.cpp`, `src/mgl/chart_identity.cpp`, `src/mcp/tools/mgl_tools.cpp`, `src/orchestration/chart_patch.cpp` (FR-017)
+- [X] T024 [US3] Show it in the sentence window, `src/gui/brief_editor.cpp` (FR-018)
+- [X] T025 [US3] Tests: `tests/cli/kick_lock.cmake` (planted fault: the warning not printed), `tests/cli/chart_filled_row.cmake` part 5 (planted fault: the warning left out of one command), `tests/mcp/chart_cli_parity_check.cpp`, `tests/mgl/chart_patch_check.cpp`, `tests/core/test_proof_e_flow.cpp`, `tests/gui/test_proof_e_gui.cpp` (planted fault: the line left out of the window)
+- [X] T026 [US4] The two join cases that only asked whether the song is held ask for the reason word for word in `tests/core_standalone/factory_filled_row_check.cpp` (FR-012)
+- [X] T027 [US3] Describe it in `docs/cli/README.md` (FR-014)
+
 ## Dependencies & Execution Order
 
 - T001 first. T002 to T004 block all stories. T005 needs T002; T006 needs T005.
 - T018 is placed in its story and needs T002 to T004. T007 needs T004. T012 needs T007 (same file). T013 needs T012. T014 and T015 need T012 and T013.
+- T021 needs T002; T022 to T024 need T021; T025 needs all of them. T017 is still last.
 - T016 can be written beside any other task. T017 is last and needs a free build slot.
 
 ## Implementation Strategy

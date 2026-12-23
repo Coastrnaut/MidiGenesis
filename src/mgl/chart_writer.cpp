@@ -160,6 +160,15 @@ std::multiset<std::pair<std::string, std::string>> checkerErrors(std::string_vie
 Json legacyRecord(std::size_t tolerated) {
     return JsonObject{{"mode", "legacy"}, {"amendment", "MG-3683/001"}, {"tolerated_errors", static_cast<std::int64_t>(tolerated)}};
 }
+// MG-4253: drum rows filled with rests are named in the result, as `warnings`; a chart without such a row gives the result
+// it always gave.
+void nameFilledRows(Json& result, const ChartDocument& doc) {
+    const auto rows = filledRowWarnings(doc);
+    if (rows.empty()) return;
+    Json list = Json::array();
+    for (const auto& row : rows) list.push(Json(row));
+    result["warnings"] = std::move(list);
+}
 // The candidate's checker errors (code and line text) must all be errors of the base: the legacy reader tolerates the
 // archive's own errors, never a new one.
 Status noNewErrors(std::string_view base, std::string_view candidate, Dialect dialect, const char* code) {
@@ -467,6 +476,7 @@ Result<Json> extractChart(const Json& input) {
                            {"track_id",static_cast<std::int64_t>(score.tracks[target].id)},
                            {"ppq",480},{"begin_tick",begin},{"end_tick",end},{"has_take",sec.takes.count(lane.code) != 0}};
     if (legacy) extracted["reader"] = legacyRecord(checkerErrors(source, *dialect).size());
+    nameFilledRows(extracted, doc);
     return extracted;
 }
 
@@ -1298,6 +1308,7 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
     if (legacy) out["reader"] = legacyRecord(checkerErrors(base, *dialect).size());
+    nameFilledRows(out, built->doc);
     {  // MG-3649: the write's trace (one `write` directive; notes paired by the events pairing)
         TraceRequest t;
         t.dialect = *dialect;
@@ -1658,6 +1669,7 @@ Result<Json> replaceChart(const Json& request) {
     Json replaced = JsonObject{{"schema", "mg.chart.replace.result/1"}, {"source", text}, {"source_sha256", sha256Hex(text)},
                            {"base_sha256", sha256Hex(base)}, {"midi_tracks", midiTracks}, {"scopes", std::move(written)}};
     if (legacy) replaced["reader"] = legacyRecord(checkerErrors(base, *dialect).size());
+    nameFilledRows(replaced, readChart(text, *dialect));
     return replaced;
 }
 }  // namespace mg::chart

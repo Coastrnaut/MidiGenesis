@@ -516,6 +516,10 @@ VerifiedPair verifyPair(const std::string& source,const std::vector<std::uint8_t
     auto built=chart::compileChart(source,d,p.options);
     check(built && built->doc.finished && !built->smf.empty(),"Incomplete or invalid chart");
     p.built=std::move(built.value());
+    // MG-4253: a drum row filled with rests is named once for each chart of the run, with the chart's SHA-256.
+    static std::set<std::string> named;
+    if (named.insert(p.chartHash).second)
+        for (const auto& row:chart::filledRowWarnings(p.built.doc)) std::cerr<<"warning "<<row<<" (chart "<<p.chartHash.substr(0,12)<<")\n";
     bool withPrograms=false;
     if (ref && p.built.smf!=*ref) {
         // MG-3747: the chart export now writes the chart's SOUND programs by default; such a reference is the same

@@ -85,6 +85,29 @@ if(back_before LESS chart_after)
     message(FATAL_ERROR "the locked chart reads back with fewer onsets on a kick (${back_before} < ${chart_after})")
 endif()
 
+# MG-4253: a chart whose kick row stops inside bar 2 (20 steps) is locked like the chart with the row written out, and the
+# warning names code, line and steps as `midi-export` does; the full row gives no warning. Planted fault: the warning not
+# printed (kick-lock wrote the song without a word).
+function(row_chart file rests)
+    file(WRITE "${DIR}/${file}" "CHART 3\nSONG \"Test Row\"\nTEMPO 100\nMETRE 4/4\nPAT low BASS\nN 1:4:E2:100 5:4:G2:90\nPAT beat KIT\nkick X...X...X...X...X..x${rests}\nSECTION \"Groove\" bars=4\n1-4 low, beat\nEND OF SONG\n")
+endfunction()
+row_chart(row20.mgchart "")
+row_chart(row32.mgchart "............")
+foreach(ext mid mgchart)
+    run(0 kick-lock "${DIR}/row20.mgchart" --dialect funk --bass BASS --drums KICK --out "${DIR}/row20-out.${ext}")
+    expect_match("${LAST_ERR}" "^warning chart\\.count\\.bar_steps: line 8: the drum row stops inside a bar: 20 steps, bars here have 16. filled with 12 rests to 2 bars" "filled row, ${ext}")
+    expect_match("${LAST_OUT}" "bass_notes=8 " "filled row, ${ext}")
+    run(0 kick-lock "${DIR}/row32.mgchart" --dialect funk --bass BASS --drums KICK --out "${DIR}/row32-out.${ext}")
+    if(LAST_ERR MATCHES "warning")
+        message(FATAL_ERROR "a row of whole bars gives a warning: ${LAST_ERR}")
+    endif()
+    file(SHA256 "${DIR}/row20-out.${ext}" h1)
+    file(SHA256 "${DIR}/row32-out.${ext}" h2)
+    if(NOT h1 STREQUAL h2)
+        message(FATAL_ERROR "the filled row and the row written out give different ${ext} files")
+    endif()
+endforeach()
+
 # Refusals write nothing.
 run(5 kick-lock "${DIR}/groove.mid" --bass NOPE --drums DRUMS --out "${DIR}/r1.mid")
 expect_match("${LAST_ERR}" "kick_lock.no_track" "missing track")

@@ -197,6 +197,13 @@ std::string Diagnostic::text() const {
     return "line " + std::to_string(span.line) + ": " + message + "   [" + excerpt + "]";
 }
 
+std::vector<std::string> filledRowWarnings(const ChartDocument& doc) {
+    std::vector<std::string> out;
+    for (const auto& p : doc.problems)
+        if (p.code == "chart.count.bar_steps" && p.severity == Severity::Warning) out.push_back(p.code + ": " + p.text());
+    return out;
+}
+
 bool DeclaredChord::tone(int pitch) const {
     const int pc = ((pitch % 12) + 12) % 12;
     return pc == bass || std::find(pitchClasses.begin(), pitchClasses.end(), pc) != pitchClasses.end();
