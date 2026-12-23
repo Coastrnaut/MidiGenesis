@@ -53,8 +53,7 @@ c75193a04a60cdef9edd11e8 *songs.py
 ab7ec41221ca387d1089db37 *songs.json
 ```
 
-### Amendment 1, The system cannot accept the date entered.
-Enter the new date: (mm-dd-yy) EST, before any result was read
+### Amendment 1, 19:56 EST (time of its commit 7b296d1fd1), before any result was read
 
 - **Order changed at the coordinator's wish:** whole lines and whole bars first, then the checks for them, then the real songs, then the table by characters. The coordinator's own quick test
   (`chk-seam2/damage.py`: 280 cuts, 248 held, 21 right, 11 with a wrong MIDI) is known to me now and is counted again.
