@@ -69,7 +69,7 @@
 ## Phase 6: Polish
 
 - [X] T012 Register the three slots in tests/qt/CMakeLists.txt (RESOURCE_LOCK qt-offscreen, TIMEOUT 300, offscreen env)
-- [ ] T013 Plant patch `slot7-plant-4103.patch` (scratch, `MG_PLANT_MG4103`: the hook stores nothing)
+- [X] T013 Plant patch `slot7-plant-4103.patch` (scratch, `MG_PLANT_MG4103`: the hook stores nothing)
 - [ ] T014 Build, run `^backlog\.mg4103\.` and the neighbours (test_composer_session, the MG-611 durable loop tests,
   core.orchestration coordinator tests); apply the plant, confirm ac01 and ac02 fail, revert
 
