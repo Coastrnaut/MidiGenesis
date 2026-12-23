@@ -19,6 +19,10 @@ the first version in one write transaction, used by `saveCandidate` when it make
 3. src/workspace/workbench_bridge.cpp: the new-draft path calls `commitOnNewBranch`; the leftover path (MG-560) keeps
    `commit` on the existing draft. The early checks stay.
 
+A failed id is covered by construction: `writeBranch` and `writeCommit` take their ids before any write of the one
+transaction, and an error returns before the store commit (analysis U1). The same-named lock case reaches the version
+check only through a caller that hands in its own lock list (analysis I1); every current door rebuilds the list.
+
 The service file is shared: another agent (a907, slot 4) owns the approval part of service.cpp. This change touches only
 the branch part (`branchAt` and a new function after it) and the private declarations; the lead is told the lines.
 

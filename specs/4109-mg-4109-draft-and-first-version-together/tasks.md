@@ -22,8 +22,8 @@ record more (core) or that the second reader sees the draft without a version be
 
 ## Phase 3: User Story 1 - a refused suggestion leaves nothing (P1)
 
-- [ ] T006 [P] [US1] tests/core_standalone/mg4109_draft_together_check.cpp: two tracks named "Guitar" (the first locked), a candidate moving the lock to the second (summary by name unchanged) -> `saveCandidate` refused `ws.service.not_permitted`, branch and event counts unchanged; the same for two sections named "verse"; PF-1 with the old two steps: +1 branch, +1 event
-- [ ] T007 [P] [US1] tests/core_standalone/mg4109_draft_together_mcp_check.cpp: MCP `song.propose` (permission `candidate.write`) with the score JSON of that candidate -> an error naming `ws.service.not_permitted`, counts unchanged; a valid score -> stored, one branch and two records more
+- [ ] T006 [P] [US1] tests/core_standalone/mg4109_draft_together_check.cpp: two tracks named "Guitar" (the first locked), a candidate that also marks the second locked while its envelope keeps the head's lock list (the early check passes, the version check refuses) -> `saveCandidate` refused `ws.service.not_permitted`, branch and event counts unchanged; the same for two sections named "verse"; PF-1 with the old two steps: +1 branch, +1 event
+- [ ] T007 [P] [US2] tests/core_standalone/mg4109_draft_together_mcp_check.cpp: MCP `song.propose` (permission `candidate.write`) with a valid score JSON and `failNextCommitForTest()` planted -> an error naming `ws.store`, counts unchanged; the same score again -> stored, one branch and two records more
 
 ## Phase 4: User Story 2 - a storage failure leaves nothing (P1)
 

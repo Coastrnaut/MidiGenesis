@@ -22,23 +22,26 @@ nothing behind), MG-560 (a draft left by a stopped process is reused).
 
 ### User Story 1 - A refused suggestion leaves nothing (Priority: P1)
 
-The person's song has two tracks called "Guitar", one locked. An assistant proposes a version in which the lock has moved to
-the other "Guitar". Only the person may lock or unlock, so the suggestion is refused; the list of branches and the song's
-history look exactly as before.
+A suggestion whose lock marks in the music differ from the lock list it carries (the second of two tracks called "Guitar"
+marked locked while the list still names one "Guitar") is refused by the version check, because only the person may lock or
+unlock. The list of branches and the song's history look exactly as before. Re-reading the code (analysis I1): every door
+today rebuilds the lock list from the music (document_bridge.cpp:56, envelope.cpp:264, workbench_bridge.cpp:135) and the
+early check refuses any lock moved or removed (state.cpp:447-476), so such a suggestion reaches the version check only
+through a caller of the saving step that hands in its own lock list; the story guards that step for every caller.
 
 **Why this priority**: every refused suggestion today leaves an empty draft branch in the person's branch list, and the
 history records a branch that holds nothing.
 
-**Independent Test**: count the branches and the history records, offer the suggestion through the assistant's way into the
-song (MCP `song.propose`), see it refused, count again: the same numbers. With the old order planted back (branch first,
-version second), one branch and one record more (caught).
+**Independent Test**: count the branches and the history records, offer the suggestion to the saving step, see it refused,
+count again: the same numbers. With the old order planted back (branch first, version second), one branch and one record
+more (caught). The assistant's way (MCP `song.propose`) is tested with the storage failure of Story 2, which every door meets.
 
 **Acceptance Scenarios**:
 
-1. **Given** a song with two same-named tracks, one locked, **When** a suggestion moves the lock to the other track,
-   **Then** it is refused as a lock change by someone other than the person (`ws.service.not_permitted`), and the number of
-   branches and of history records is unchanged.
-2. **Given** a song with two same-named sections, one locked, **When** a suggestion moves the lock to the other section,
+1. **Given** a song with two same-named tracks, one locked, **When** a suggestion marks the other one locked as well while its
+   lock list still names one, **Then** it is refused as a lock change by someone other than the person
+   (`ws.service.not_permitted`), and the number of branches and of history records is unchanged.
+2. **Given** a song with two same-named sections, one locked, **When** a suggestion marks the other one locked the same way,
    **Then** the same holds.
 
 ---
@@ -120,7 +123,7 @@ new suggestion on the same version is stored on it; a refused one leaves it as i
 
 ### Measurable Outcomes
 
-- **SC-001**: 2 of 2 refused lock-mark suggestions (track, section) leave the branch and record counts unchanged; with the
+- **SC-001**: 2 of 2 refused lock-mark suggestions (track, section; the lock list as the caller handed it) leave the branch and record counts unchanged; with the
   old order planted back, 1 branch and 1 record more are found (caught).
 - **SC-002**: 1 of 1 planted storage failures leaves the counts unchanged and returns an error; with the old order planted
   back, 1 branch and 1 record more (caught).
