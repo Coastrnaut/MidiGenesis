@@ -685,7 +685,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             request_.reset();
             notKept_ = true;
             preview_->show(c, tr("Not kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)), false);
-            setStatus(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
+            notUsed(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
                           .arg(q(kept.error().code), q(kept.error().message)));
             updateHeader();
             return;
