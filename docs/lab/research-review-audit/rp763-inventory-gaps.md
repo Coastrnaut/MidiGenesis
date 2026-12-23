@@ -21,7 +21,7 @@ different words. An item may still name the idea; then it is said below.
 3. **Write down which defaults stay, and why (R-IDEA-5309, 5310, 5311, 22718).** Three choices were to be made
    "after the experiment". E11: the pass result differed in 0 of 48 pools, by construction (`manuscript.md:1091`). E29: no
    brief gave a difference, 0 of 24 (`:1148`). E48: the part with stored critiques was not run (`:1097`). *Gain:* a reader
-   learns that the default ranker, the limit of 3 critique turns and the optional critique guard are choices, not
+   learns that the default ranker, the limit of 3 critique turns and the critique guard (not optional, see `rp779-defaults.md`) are choices, not
    measured results. *Destination:* one new RP item that records the three choices in one table.
 4. **Let album songs point to the album's motif (R-IDEA-30102).** Each song file still holds its own copy of the
    motif; the plan language has no word for "take it from the album" (`src/mgl/parser.cpp:19-26`). The album check only
