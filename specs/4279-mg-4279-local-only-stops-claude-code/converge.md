@@ -15,8 +15,8 @@ Test names are cases of tests/gui/test_local_only_stops_claude_code.cpp unless a
 | FR-006 | docs/guides/ai-composer.md:20; tooltip src/gui/panels.cpp:560 | none (text) | written |
 | FR-007 | the stand-in program in every case; MidiGenesis-tmp/spec-handover/planted-4279.patch | refusesEveryRoute and the core cases must fail with it | red run open (T012) |
 | FR-003, "nothing resent, no other AI" | src/qt/cli_studio_route.cpp and factory_cli_route.cpp return the refusal and hold no second route | starts counted in the four running cases and in refusesEveryRoute | written |
-| FR-008 | src/gui/ai_connection.cpp:208 (which question), :216 (stores only an agreed mode), :651 (the words), :761-782 (asked again after a change) | tests/gui/test_local_offer_asks_first.cpp: saysThatItSetsLocalOnly, claudeCodeUsersAsked, eachAnswerStored, otherModesKept, turnedOnWhileOpen | written |
-| FR-009 | src/gui/network_mode_link.cpp; used at src/gui/cli_send_preview.cpp:121, factory_ask_view.cpp:64, factory_run_page.cpp:198, ai_verb_panel.cpp:167, cli_route_settings_panel.cpp:100, ai_song_flow.cpp:600 | refusalLeadsToSetting | written |
+| FR-008 | src/gui/ai_connection.cpp:208 (which question), :216 (stores only an agreed mode), :651 (the words), :761-782 (asked again after a change) | tests/gui/test_local_offer_asks_first.cpp: saysThatItSetsLocalOnly, claudeCodeUsersAsked, eachAnswerStored, otherModesKept, turnedOnWhileOpen; turnedOffSongNamed in tests/gui/test_local_only_stops_claude_code.cpp (T019) | written |
+| FR-009 | src/gui/network_mode_link.cpp; used at src/gui/cli_send_preview.cpp:121, factory_ask_view.cpp:64, factory_run_page.cpp:198, ai_verb_panel.cpp:167, cli_route_settings_panel.cpp:100, ai_song_flow.cpp:600 | refusalLeadsToSetting (all six places since T020) | written |
 | US3 scenario 3 | the command line sets no check (src/cli_ws/factory_host.cpp) | cli.factory_cli_route, cli.factory_auto_usage (existing) | written; no test runs a batch while "Local only" is stored |
 | SC-001 | as FR-001 | as FR-001, starts counted | not run |
 | SC-002 | as FR-003 | the four running cases, limit 8 s, starts counted | not run |

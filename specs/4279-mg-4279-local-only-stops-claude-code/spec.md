@@ -25,6 +25,8 @@ No question was put to the person. The lead decided the behaviour; the rest are 
   by itself. It asks which one they want: the model on this computer only, or that model and Claude Code (lead decision, FR-008).
 - Q: What does that question say about a Claude Code song that is running? → A: That it ends when "only" is chosen, that it may be
   charged and that it is not sent again; said before the person agrees (lead decision, FR-008).
+- Q: And when Claude Code was turned off while its song is still running? → A: The question about the model names that song too, and
+  Enter does not agree (lead decision, FR-008).
 - Q: How does a refused person get on? → A: The refusal has a button that leads straight to the setting. It never changes the mode; only
   the person does (lead decision, FR-009).
 - Q: Is another AI used in place of a refused or stopped Claude Code? → A: No (FR-003).
@@ -114,9 +116,12 @@ answers of the question and the stored mode are read; each refusal's button is p
    charged.
 3. **Given** that question, **When** "only" is chosen, **Then** "Local only" is stored; **When** both are chosen, **Then** "Approved
    remote" is stored.
-4. **Given** "Local only" or "Approved remote" is stored, **When** a model is offered, **Then** the question says nothing about the mode
+4. **Given** the mode was never chosen and Claude Code was turned off while a song or request of it still runs, **When** the model is
+   offered, **Then** the question also says that this then ends, may be charged and is not sent again, and Enter does not agree;
+   **When** the person agrees, **Then** the song ends with `net.local_only`.
+5. **Given** "Local only" or "Approved remote" is stored, **When** a model is offered, **Then** the question says nothing about the mode
    and the mode stays.
-5. **Given** Claude Code was refused because of "Local only", **When** the person presses the button beside the refusal, **Then** the
+6. **Given** Claude Code was refused because of "Local only", **When** the person presses the button beside the refusal, **Then** the
    network mode setting is shown and has the keyboard focus, and the stored mode is unchanged.
 
 ### Edge Cases
@@ -153,7 +158,8 @@ answers of the question and the stored mode are read; each refusal's button is p
   sets "Local only" and that Claude Code is then not used until the person allows it. If the person has turned on Claude Code, the studio
   MUST NOT set a mode by itself: it MUST ask whether they want that model only ("Local only") or that model and Claude Code ("Approved
   remote"), with neither as the default, and say that a Claude Code song or request that is running ends with the first, may be charged
-  and is not sent again. No mode is stored without an answer that named it.
+  and is not sent again. If Claude Code is turned off but a song or request of it is still running, the question MUST say the same of it,
+  and Enter MUST NOT agree. No mode is stored without an answer that named it.
 - **FR-009**: Every place that shows the `net.local_only` refusal of Claude Code (the send preview, the Ask view, the Run page, the verb
   panel, the Claude Code settings and the song flow) MUST show a button that leads to the network mode setting. It is there only with
   that refusal, and it MUST NOT change the mode.
@@ -169,7 +175,8 @@ answers of the question and the stored mode are read; each refusal's button is p
 - **SC-004**: With no stored mode and with "Approved remote", a send can be prepared (each 1 of 1).
 - **SC-005**: The planted fault of FR-007 is caught (1 of 1).
 - **SC-006**: The question names the mode it sets and Claude Code before any mode is stored; each of its answers stores exactly the mode
-  it named, and Cancel stores none (each 1 of 1).
+  it named, and Cancel stores none (each 1 of 1). A song still running after Claude Code was turned off is named before the person agrees
+  (1 of 1), and nothing is said of a song when none runs (1 of 1).
 - **SC-007**: In each of the six places of FR-009 one click on the button shows the setting, and the stored mode is unchanged (6 of 6).
 
 ## Assumptions

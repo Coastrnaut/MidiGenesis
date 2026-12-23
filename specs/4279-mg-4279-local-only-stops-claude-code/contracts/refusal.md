@@ -15,6 +15,7 @@ The question that offers a model on this computer, while the mode is Offline or 
 | Claude Code | The question says | Answers |
 |---|---|---|
 | not turned on | using the model sets "Local only"; Claude Code is not used until the person allows it | the model (stores "Local only"); Cancel (stores nothing) |
+| turned off, but a song or request of it is still running | the same as not turned on; the running song or request then ends, may be charged and is not sent again | the model (stores "Local only"); Cancel, the default (stores nothing) |
 | turned on | which one do you want; with "only", a Claude Code song or request that is running ends, may be charged and is not sent again | the model only ("Local only"); the model and Claude Code ("Approved remote"); Cancel, the default (stores nothing) |
 
 The Offline refusal (`net.offline`) advises Approved remote only. A complete answer that had arrived is kept and shown as usual.

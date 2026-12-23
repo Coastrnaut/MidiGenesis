@@ -69,3 +69,10 @@ it is written and not built.
 T001 and T002 first; T003 before T004 and T005; T006 before T007; T009 with T004 (the old setups fail once the check knows "Local only");
 T011, T012 and T018 last. Stories 1 to 3 share the one check, so they are delivered together. T013 before T014, T015 before T016. MVP:
 Phase 3. Parallel: T010, and T013 beside T015.
+
+## Phase 8: Convergence
+
+- [ ] T019 Build and run turnedOffSongNamed in tests/gui/test_local_only_stops_claude_code.cpp (Claude Code turned off while its song runs: the
+  question names the song, Enter does not agree, the song ends with the answer) per FR-008, SC-006 (partial)
+- [ ] T020 Build and run the "song" case of refusalLeadsToSetting (the song flow, the sixth place) per FR-009, SC-007 (partial)
+- [ ] T021 Red run of T019 with C:/GIT/MidiGenesis-tmp/spec-handover/planted-4279-turned-off-song-not-named.patch per FR-007 (missing)
