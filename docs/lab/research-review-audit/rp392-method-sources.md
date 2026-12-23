@@ -171,3 +171,54 @@ Melkonian and "open copy, blocked for programs" for Palantir. The HCI and versio
 The third paper, `mgchart-manuscript.md`, and its own list. Wording of tool summaries by eye. Whether each of the other 121 list entries
 supports its sentence (other groups did that). Titles and authors of table 1 against the publishers. Two index queries were refused (429)
 and not repeated. Copies fetched by the page reader stayed in the session's own folder and were not put in the repository.
+
+## What was left, 2026-12-23
+
+Group R56, started 01:30 EST. Documents only: no web, no product program, no test. Read at 10dd006da9. The papers, the register and
+the tools were not edited; every text below is a proposal. The six works of table 1, and Fagerland and two more, are in the list now.
+
+### Step 3 again: what today's sentences still need
+
+| Row of step 3 | Today | Verdict |
+|---|---|---|
+| Exact McNemar is cautious | ms:530 says "known to be conservative (Fagerland et al. 2013)"; entry at ms:2369 | Already there |
+| Percentile intervals, few groups | ms:1423 still ends "but their coverage was not checked." | **Still useful**, text below |
+| Rank-biserial formula | tr:702 | Already there |
+| Test drops zeros, shift keeps them | ms:1262, 1269, 1281 | Already there, all three |
+| "(Wilson 1927)" | ms:531, no citation | Not needed: the name says which formula, and the printed values follow from it. It could be added with the list change below, because no copy may be archived |
+| Kappa 0.44 on Cohen's scale | tr:1455 | Already there |
+
+**Proposed, ms:1423.** Old: "Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked."
+New: "Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few
+briefs such percentile intervals can be too narrow (Cameron et al. 2006, a study of regression with 5 to 30 groups)."
+The same sentence without the source is at tr:1597-1598; one place is enough. New entry, before the entries on "Ce": "A. Colin Cameron, Jonah B. Gelbach
+and Douglas L. Miller (2006). Bootstrap-Based Improvements for Inference with Clustered Errors. Working paper 06-21, Department of Economics, University of
+California, Davis." The order of the names differs between step 2 and step 3 above; check it on the title page before use.
+
+Sources of table 2 with no row in step 3 (Holm and Benjamini-Hochberg through Dey, Koo and Li, McHugh, Nosek, Gelman and Loken, Hollis and Campbell,
+Dekoninck): no sentence of today's papers says more than "this method was used" or "this is our rule", so none needs a citation.
+
+### SeraEdit and M6(GPT)3 against the texts we hold
+
+Held: the author's R1 manuscript of SeraEdit and its detection report (deposit 23117392), read here whole apart from its reference list; and the
+arXiv v3 text of M6(GPT)3, read here in Sections 3.1 and 7, in the conclusions, and by word search elsewhere. **The published versions are not held,
+so the comparison with them stays open.** SeraEdit's source code was not opened.
+
+Agree with the texts, all numbers included: SeraEdit's 180 of 180 invalid patches after one detector fix, 9 fault families, 20 scores, 20 of 20 stale and
+20 of 20 protected, 3 of 20 valid controls, 0 of 73 scores with a side change, 34 of 110 refused (tr:205-209, tr:1894-1895, ms:234);
+fingerprint, scopes, rollback, undo by revision and user review (tr:200-204); the plan only mentioned (tr:138). M6(GPT)3's template fields, revision
+by the user, 23 listeners, five best pieces of each system, hand-picked, no significance test, no seed named (ms:199-201, ms:229, tr:107-113, tr:233).
+
+Four places can be more exact. None is a wrong number.
+
+| Where | Today | What the text says | Proposed |
+|---|---|---|---|
+| tr:208-209 | None of 73 scores had a side change, but 34 of 110 tasks were refused | The main result is missing: strict success was 63 of 110 for the full pipeline, 65 for patches alone, 72 for rewriting the whole score (Section 3.1) | After "erroneously refused 34 of 110 executable tasks." add: "It completed 63 of 110 tasks, against 72 when the model rewrote the whole score, and the author claims no gain in editing success." |
+| tr:206, tr:1895 | "But 3 of 20 valid controls were also rejected."; "false refusals: ... 3 of 20 valid controls" | The author says this is a limit of the MusicXML export (grace-note dynamics change), not false alarms of the checker alone (Section 3.2). `mgchart-manuscript.md:1186` already says so | tr:206: "But 3 of 20 valid controls were also rejected, because grace-note dynamics changed in the MusicXML round trip." tr:1895: "and 3 of 20 valid controls, the latter from an export limit" |
+| ms:234, tr:310 | "LLM path not replayed" | Saved model answers were run again with repair switched off (62 of 120 correct, against 73), and all 360 metric rows were computed again with the same result. No test asks whether the model path repeats exactly | "no repeat test of the LLM path" |
+| tr:233 | "(23 listeners comparing it with ComposerX and another model)" | A second part asked how well five generated songs fit their descriptions: 3.80 of 5 overall, against 4.06 for the real songs (Table 6). This is close to what we call adherence | "(23 listeners comparing it with ComposerX and another model, and rating how well five songs fit their descriptions)" |
+
+Also for M6(GPT)3: the printed average scores are 3.29, 3.20 (MMT) and 2.97 (ComposerX), each with a 95% interval of about 0.09 to 0.10 either way. The lead over MMT
+is inside the intervals; "no significance test" is right, and intervals are given. The row order was worked out from the averages, because the
+extracted text mixes the lines. The text says that code is published, but the only address in it is a demo page, so "Released" at ms:229 does not rest on this text alone.
+The published paper has 6 pages and arXiv v3 has 9, so the two may differ in what they report.
