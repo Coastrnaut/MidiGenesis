@@ -30,10 +30,10 @@ ac02_no_paid_route, ac03_reason_shown and ac04_local_only pass, with backlog.mg4
 
 ## Round 3 (reader K, C:/GIT/MidiGenesis-tmp/rechecks/round3-read-k.md), at combo/slot7-r2
 
-Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Until then each result reads "pending".
+Results are filled in from the round-3 run (logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/round3/: targeted-clean.log, neighbours-clean.log, plant-<switch>.log, plants.txt). Run 2026-12-23 on combo/slot7-r2 b96424f2be: clean build rc=0, targeted 79 of 79, neighbours 66 of 66, five plants each red only where expected, restored build rc=0, `git grep MG_PLANT_` rc=1.
 
 | Point | Met by (code / test) | Evidence | Result |
 |---|---|---|---|
-| US3/AC1 (how to connect a model) | src/gui/ai_connection.cpp:333 (peek gives route's sentence: Compose with AI or File > Connect AI...) | reasonShown asserts "Connect AI" in the route item and the status line (tests/gui/test_mg4165_local_context_actions.cpp:364-365) | pending |
+| US3/AC1 (how to connect a model) | src/gui/ai_connection.cpp:333 (peek gives route's sentence: Compose with AI or File > Connect AI...) | reasonShown asserts "Connect AI" in the route item and the status line (tests/gui/test_mg4165_local_context_actions.cpp:364-365) | pass: ac03_reason_shown passed (targeted-clean.log) |
 | FR-005 as built | spec.md FR-005, US3 and contracts/context-route.md row 3: an unreachable local server is not checked before sending; the reason comes with the failed request (MG-4048: not resent) | text | done (T015) |
-| SC-005 plant for the reason text | MG_PLANT_MG4165_REASON (slot7-plants-r3-all.patch): peek() gives the short text | reasonShown red expected | pending |
+| SC-005 plant for the reason text | MG_PLANT_MG4165_REASON (slot7-plants-r3-all.patch): peek() gives the short text | reasonShown red expected | pass: MG_PLANT_MG4165_REASON fails only ac03_reason_shown (the route item lacks "Connect AI") (plants.txt) |
