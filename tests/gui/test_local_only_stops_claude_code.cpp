@@ -265,7 +265,16 @@ private:
             list = s.w->models()->findChild<QComboBox*>(QStringLiteral("networkMode"));
             if (list && list->isVisible() && list->window()->focusWidget() == list) break;
         }
-        if (!list || !list->isVisible()) return "the network mode list is not shown";
+        if (!list) return "the Models panel has no network mode list";
+        if (!list->isVisible()) {  // which window holds it, and what hides it (the joint run of 23 December)
+            QWidget* win = list->window();
+            QString hidden;
+            for (QWidget* p = list; p && p != win; p = p->parentWidget())
+                if (p->isHidden()) hidden += QString::fromLatin1(p->metaObject()->className()) + "(" + p->objectName() + ") ";
+            return QString::fromLatin1("the network mode list is not shown (in %1 %2, window %3; hidden: %4)")
+                .arg(QString::fromLatin1(win->metaObject()->className()), win->objectName(),
+                     win->isVisible() ? QStringLiteral("visible") : QStringLiteral("not visible"), hidden);
+        }
         if (list->window()->focusWidget() != list) return "the network mode list does not have the keyboard";
         if (list->visibleRegion().isEmpty()) return "the network mode list is scrolled out of sight";
         QSettings st(s.d.filePath("settings.ini"), QSettings::IniFormat);
