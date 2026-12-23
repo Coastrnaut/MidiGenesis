@@ -4,6 +4,8 @@
 - Decision: rely on `edit::CandidateStore::edit` (candidate_record.cpp:100: the scoped proposal's scope and lock check,
   against the parent's scope and protected notes), reached through `CandidateFlow::keepEdit`.
 - Rationale: one rule for every child; slot 6 owns it; no second check that could disagree.
+- Coordination (T001, 2026-12-22 ~20:30 EST): slot 6 (a930828fd382f1d73) was told the calls (keepEdit, list, find, resultOf,
+  damaged) and asked to reply only if a signature or the check changes; its earlier answer: keepEdit and list() unchanged.
 
 ## R2 The window's document
 - Decision: a private `StudioDocument` without a workspace, loaded with a copy of the candidate's notes; the roll and its
