@@ -155,5 +155,7 @@ before: the same tool calls, the same records.
 - Only the bridge's tools run in a tool loop (Claude Code's own tools are off), so every tool use of the stream belongs to
   a bridge call or a refused tool.
 - The tool loop runs only in mg_real_run's lanes and their tests; the studio and the factory have no tool loop on this path.
-- Public page: none of the guides names how the runner keeps the turn limit, so no guide changes. specs/4116 (the limit
+- Public page: none of the guides names how the runner keeps the turn limit, so no guide changes (checked 2026-12-23 with
+  `git grep -n -i "max-turns\|enforced_by_parent\|turn budget\|loop_turn_budget" HEAD -- docs/cli docs/guides docs/mcp
+  docs/architecture`: no hit; docs/cli/README.md:768 names the tool loop only for MG-4369's repeats, unchanged here). specs/4116 (the limit
   enforced by the parent) stays as it is: this feature adds the order rule and names MG-4116 as its predecessor.
