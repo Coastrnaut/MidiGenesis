@@ -175,10 +175,10 @@ the test fails.
   removed. A use that removes none of them gets no note.
 - **FR-002**: The chart check MUST note each N line that carries `!` or `'` on a note: both do nothing there.
 - **FR-003**: The chart check MUST note a PAT with `len=` that has at least one note line and whose note lines are only M lines,
-  only drum rows, N lines, or a mix of them (no G or S line): `len=` reaches only G hits and S lines; M and N lines carry
-  their own lengths, drum rows theirs.
-- **FR-004**: The chart check MUST note a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
-  its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
+  only drum rows, N lines, A lines (industrial), or a mix of them (no G or S line): `len=` reaches only G hits and S lines;
+  the other lines carry their own lengths.
+- **FR-004**: The chart check MUST note a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N, industrial A or
+  drum row) of its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
 - **FR-005**: The chart check MUST note where swing is asked for and nothing it reaches can swing: a header or section SWING when
   every pattern it reaches is in 6/8, 9/8 or 12/8 (a pattern with its own `swing=` decides for itself and is not counted; a
   header SWING reaches the sections without a SWING of their own), and `swing=` on a PAT whose metre is one of them. No note for
@@ -199,6 +199,8 @@ the test fails.
 - **FR-009**: Each remark MUST have a stable code, start with "line N: ", and say what to write instead where the format has a
   way (as the existing reader diagnostics do); the check's rules versions MUST change, since the finding list changes:
   `mgchart-check/10`, `/11`, `/12` (versions 1, 2, CHART 3) and `/13`, `/14`, `/15` with a filled drum row (MG-4253).
+  MG-4221, merged with this feature, adds six versions (`/16` to `/21`) that new checks name; `/10`, `/12` and `/13` in SC-008
+  then read `/16`, `/18` and `/19`, and the table has eighteen rows.
 - **FR-013**: The rules versions MUST be one table of twelve, each with its id, chart version, whether a drum row is filled and
   whether MG-4187's notes are made (`/3`, `/4`, `/6`, `/7`, `/8`, `/9` before it; `/10` to `/15` with it); whether a version
   fills drum rows MUST be read from that table (true for `/7` to `/9` and `/13` to `/15` only). `factory reprove` MUST re-prove
@@ -210,7 +212,7 @@ the test fails.
   versions; only for rows of several chart versions MUST `rules_used` list each id that occurs, in the table's order. A corpus
   whose rows are all of one chart version MUST keep the bytes of its table and of its whole JSON answer apart from the new
   version ids. On a CHART 1 chart the seven notes of MG-4187 do not count in `raw_notes` and `source_notes` (lead, 23 December),
-  so a version-1 corpus keeps its table's bytes and SHA-256; they stay in the check's own findings and text, and the JSON answer
+  so a version-1 corpus keeps its table's bytes and SHA-256 (MG-4221's note is treated the same, its FR-007); they stay in the check's own findings and text, and the JSON answer
   names their sum in a field of its own, `marks_notes` (`raw`, `source`), only when there are any. When the raw reply and the
   source of a row are of different chart versions, the row names one id: the source's when only it fills a drum row, else the
   raw reply's (as checked).
@@ -247,7 +249,7 @@ the test fails.
 - **SC-005**: Each remark's test has a planted fault it must catch: the KIT-over count that also counts KIT notes, a LAYER note
   for a played LAYER, each note made also without its mark, the late-`@` line not listed, one note turned back into a warning (a count changes), the
   table with `/7` to `/9` read as MG-4187's or `/10` to `/12` as filling a row, and records of `/10` to `/12` named `/7` to `/9`
-  or `/13` to `/15`; every planted fault fails its test.
+  or `/13` to `/15`; every planted fault fails its test. SC-002 needs none: a changed byte changes the hash.
 - **SC-006**: Every chart of the test data, read as funk and as industrial, has the same acceptance, counts of errors and
   warnings, unplayed authored controls and `--strict-warnings` result with and without MG-4187's notes (0 differences).
 - **SC-007**: A song record of each of the twelve rules versions, and a joined reply held for a cut row, re-proves without a

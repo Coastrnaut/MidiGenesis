@@ -15,7 +15,7 @@
 - [ ] CHK003 - Is the content of the KIT-over remark fully specified (use line, removed patterns, lanes, note counts)? [Completeness, Spec §FR-001]
 - [ ] CHK004 - Is the content of the LAYER remark specified (LAYER line, section, the pattern that keeps it out)? [Completeness, Spec §FR-007]
 - [ ] CHK005 - Does each note say what to write instead wherever the format has a way? [Completeness, Spec §FR-009]
-- [ ] CHK006 - Are the outputs that show the remarks named (check JSON, export summary, chart lint)? [Completeness, Spec §FR-012, contracts]
+- [ ] CHK006 - Are the outputs that show the remarks named (check JSON, export summary, chart lint, the MCP tool `chart.check`, `chart format`, `patch`, `from-score` and `analyze`)? [Completeness, Spec §FR-012, contracts]
 
 ## Requirement Clarity
 
@@ -29,7 +29,7 @@
 
 - [ ] CHK012 - Are the severities consistent between the clarifications, FR-001/FR-007 and the contract table? [Consistency, Spec §Clarifications]
 - [ ] CHK013 - Is the unplayed-control list consistent between FR-012 and the contract (unchanged from main, none of the seven notes in it)? [Consistency, Spec §FR-012]
-- [ ] CHK014 - Do the rules versions in FR-009 match the contract and the plan (7, 8, 9, none reused)? [Consistency, Spec §FR-009]
+- [ ] CHK014 - Do the rules versions in FR-009 match the contract and the plan (`/10` to `/15`, none reused)? [Consistency, Spec §FR-009]
 - [ ] CHK015 - Is the per-version applicability consistent between the edge cases (CHART 3) and the contract's Versions column? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
@@ -37,7 +37,7 @@
 - [ ] CHK016 - Can "no note may change" be measured objectively (byte comparison against a named base revision)? [Measurability, Spec §SC-002]
 - [ ] CHK017 - Is the pass rule of the taught-mark comparison stated as a decidable condition? [Measurability, Spec §FR-010, data-model.md]
 - [ ] CHK018 - Is each ledger AC (AC-1, AC-2, AC-3) traced to a requirement or an explicit open item? [Traceability, Spec §FR-010, FR-011, Assumptions]
-- [ ] CHK019 - Does each acceptance criterion name a planted fault that its test must catch? [Completeness, Spec §User Story 4, Gap]
+- [ ] CHK019 - Does each acceptance criterion name a planted fault that its test must catch, or say why it needs none? [Completeness, Spec §User Story 4, Gap]
 
 ## Scenario and Edge Case Coverage
 
@@ -48,7 +48,7 @@
 
 ## Non-Functional, Dependencies and Assumptions
 
-- [ ] CHK024 - Is it stated and tested that the notes leave every count, exit code and `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5]
+- [ ] CHK024 - Is it stated and tested that the notes leave the counts of errors and warnings, every exit code and the `--strict-warnings` result of existing charts unchanged? [Assumption, research.md R5]
 - [ ] CHK025 - Is it stated that stored records keep their old rules version (AC-3)? [Consistency, Spec §FR-011, research.md R6]
 - [ ] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7]
 - [ ] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions]

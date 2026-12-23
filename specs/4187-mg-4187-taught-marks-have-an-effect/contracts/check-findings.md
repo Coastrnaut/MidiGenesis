@@ -2,7 +2,10 @@
 
 All findings come out of `midigenesis_ws studio chart check FILE --dialect funk|industrial --json` (field `findings`), the export
 summary of `midigenesis midi-export` (stderr lines and `warnings=`/`unplayed_controls=`), and `midigenesis chart lint` (warnings
-marked "unplayed" only). Messages start with `line N: `. Every finding is a note (lead's decision 1 of 23 December): for every
+marked "unplayed" only). They also stand in the findings of the MCP tool `chart.check` (an AI that calls it reads the notes) and
+in `diagnostics` of `studio chart format`, `studio chart patch` and `studio chart from-score`; the `diagnostics` number of
+`studio chart analyze` rises with the two notes of the expander (`chart.note.over_kit`, `chart.note.layer_skipped`). No request
+text to an AI changes. Messages start with `line N: `. Every finding is a note (lead's decision 1 of 23 December): for every
 existing chart `accepted`, the counts of errors and warnings, `warnings=`, `unplayed_controls=`, the exit codes and the
 `--strict-warnings` result are unchanged.
 
@@ -14,7 +17,7 @@ existing chart `accepted`, the counts of errors and warnings, `warnings=`, `unpl
 | `chart.option.len_unused` | note | no | 1, 2, 3 | `line N: len=<x> on pattern <p> has no effect: len= sets the length of G hits and S lines only, and this pattern has none (M and N lines carry their own lengths, drum rows theirs). Write the lengths on its lines instead, or leave len= out.` |
 | `chart.option.copy_unused` | note | no | 1, 2, 3 | `line N: <opts> on the copy <p> = <base> has\|have no effect: the copied notes keep the loudness and the length they have in <base>, and the copy has no lines of its own. Write vel= on the section's use instead (as in 1 <p> vel=-8), or write new lines in the copy.` |
 | `chart.swing.compound_metre` | note | no | funk 1, 2, 3; industrial 3 (where swing is read) | `line N: <what> has no effect: swing is not played in 6/8, 9/8 or 12/8, and the music it reaches here is in <metres>. Leave it out, or write the music in a metre that swings, such as 3/4 or 4/4.` |
-| `chart.velocity.late_at` | note | no | 1, 2 | `line N: pattern '<p>': line(s) <list> have their @ after their first note, so the notes before it play at 100; an @ on an earlier M line (last @<v> on line <L>) lasts only to the end of that line. If they should play at that loudness, put the @ at the start of each of them, for example @<v>.` (the carrier named is the last `@` before the first listed line) |
+| `chart.velocity.late_at` | note | no | 1, 2 | `line N: pattern '<p>': line(s) <list> have their @ after their first note, so the notes before it play at 100; an @ on an earlier M line (last @<v> on line <L>) lasts only to the end of that line. If they should play at that loudness, put the @ at the start of each of them, for example @<v>.` (the `@` named is the first one on the pattern's last earlier M line with an `@`, FR-006) |
 | `chart.velocity.not_carried` | warning | yes | 1, 2 | unchanged from main (lines without `@`) |
 
 Rules versions (one table, `checkRulesVersions()`; FR-013):
@@ -26,7 +29,8 @@ Rules versions (one table, `checkRulesVersions()`; FR-013):
 | `mgchart-check/10`, `/11`, `/12` | 1, 2, 3 | no | yes |
 | `mgchart-check/13`, `/14`, `/15` | 1, 2, 3 | yes | yes |
 
-A check from now on names `/10` to `/15`. `factory reprove` re-proves a record by its own version (the reading and the notes of
+A check from now on names `/10` to `/15`. MG-4221, merged with this feature, adds six versions (`/16` to `/21`) that new checks name; `/10`,
+`/12` and `/13` in SC-008 then read `/16`, `/18` and `/19`, and the table has eighteen rows. `factory reprove` re-proves a record by its own version (the reading and the notes of
 that version) and refuses a record whose `check.rules` this build does not know: `reprove.input_mismatch` "post.json names the
 check rules '<id>', which this build does not know". `factory rebuild` reads a song from one reply only for a version that
 fills rows; an unknown id is read strictly.

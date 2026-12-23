@@ -28,23 +28,23 @@ copy at MidiGenesis-tmp/agent-alias-scratch/marks-audit.md). The code facts belo
   <lane> is left out of section <name>: pattern <p> already plays on <lane> there")`, naming the first pattern found on the lane.
 - Rationale: the same condition that skips the LAYER makes the remark, so remark and behaviour cannot drift apart.
 
-## R4. The five warnings and where they hold
+## R4. The five no-effect notes and where they hold (notes since 23 December, R5)
 
 - Decision: in `readerDiagnostics` (src/mgl/chart_diagnose.cpp), placed before the CHART 3 `continue` for the cases that CHART 3
   keeps (N marks, `len=`, copies, SWING), and after it for the late `@` (version 1 and 2 only, as `chart.velocity.not_carried`):
   - N lines: `Reader::exact` writes the velocity and length from the N fields; marks are kept only for ornaments, so `!` and `'`
     change nothing (chart_reader.cpp, exact). Code `chart.mark.exact_ignored`.
   - `len=`: `p.length` is read only for G hits and S lines (chart_reader.cpp: the grid path when ring is 0 and S lines); M lines
-    use their own lengths and drum rows their own. Warn on a PAT with `len=` whose lines are only M lines and drum rows. Code
+    use their own lengths and drum rows their own. Note on a PAT with `len=` whose lines are none of these two. Code
     `chart.option.len_unused`.
   - Copies: `PAT b = a vel=... len=...` copies a's events, already put with a's values; `p.vel` and `p.length` reach only lines
-    the copy adds. Warn on a copy with `vel=` or `len=` and no lines of its own. Code `chart.option.copy_unused`.
+    the copy adds. Note on a copy with `vel=` or `len=` and no lines of its own. Code `chart.option.copy_unused`.
   - SWING: the expander sets swing to 50 when the pattern's metre is n/8 with n a multiple of 3 (chart_expand.cpp, the `sw`
-    rule). Warn on a SWING header or section line, or `swing=` on a PAT, whose metre is 6/8, 9/8 or 12/8. Code
+    rule). Note on a SWING header or section line, or `swing=` on a PAT, whose metre is 6/8, 9/8 or 12/8. Code
     `chart.swing.compound_metre`.
-  - Late `@`: today the M-line scan takes the first `@` anywhere in the line as the line's own. Change: a line counts as carrying
-    its own `@` only when the `@` comes before its first note; otherwise, after an earlier `@` at least 10 away from 100, the line
-    is listed in the existing `chart.velocity.not_carried` warning. No new code.
+  - Late `@`: the M-line scan takes the first `@` anywhere in the line as the line's own, so `chart.velocity.not_carried` never
+    lists such a line. When that `@` comes after the line's first note, after an earlier `@` at least 10 away from 100, the line is
+    listed in a note of its own. Code `chart.velocity.late_at`.
 - Rationale: each condition is the exact condition under which the reader or expander ignores the mark; each is checked by a
   with/without MIDI comparison in the tests (the MIDI is the same, the remark differs).
 - Each case is verified per version in the tests before it is relied on; where a case turns out to work in a version, the remark

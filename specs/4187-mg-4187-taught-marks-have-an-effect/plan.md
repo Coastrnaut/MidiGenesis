@@ -81,7 +81,7 @@ src/mgl/
 ├── chart_codes.cpp      # kExpand rows for the two notes, placed before the generic "note: " row
 ├── chart_diagnose.cpp   # the five notes (N marks, len= unused, copy options unused, compound SWING, late @)
 include/midigenesis/mgl/
-└── chart_check.h        # kCheckRules /7, kCheckRulesV2 /8, kCheckRulesV3 /9
+└── chart_check.h        # the rules versions /10 to /15 (MG-4221 adds /16 to /21)
 
 tests/mgl/
 ├── chart_marks_check.cpp  # new: remarks, MIDI byte guard, taught-mark comparison, planted faults
@@ -97,6 +97,11 @@ known only while notes are placed, so the expander says them through its existin
 into findings. Mark facts (an N line's `!`, a PAT's `len=`, a copy's options, SWING with a metre, an `@` position) are visible in
 the read chart, so the reader diagnostics add them, as they already do for `chart.mark.short_ignored`. Neither path touches the
 notes the expander writes.
+
+## Public pages
+
+`docs/mgl/chart.md` (the codes, the rules versions, `check-corpus`) and `docs/cli/README.md` (`midi-export` and its count of
+unplayed controls) name this behaviour; both change with this feature.
 
 ## Complexity Tracking
 
