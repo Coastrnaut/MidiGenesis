@@ -938,16 +938,24 @@ Status ComposerSessionService::persist() {
     if (bridge->token() == docBase_.toStdString()) {
         for (const auto& p : coordinator_->proposals()) {
             if (!awaiting(p.status) || p.pendingId.empty()) continue;
-            if (auto it = saved_.find(p.id); it != saved_.end()) {
-                // MG-611 follow-up: a candidate carried over from before a resume is reused only for the same proposal.
-                if (it->second.role.empty() || (it->second.role == p.role && it->second.summary == p.summary.substr(0, ws::kMaxSessionText))) continue;
-                saved_.erase(it);
-            }
             auto result = state_->pendingResult(p.pendingId);
             if (!result) continue;
-            const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
             // MG-3947, MG-4044: with the locks of the song as they are, as an approval would store it.
-            auto env = ws::envelopeWithScore(bridge->head().envelope, orch::withLocksOf(doc_->comp(), result->project.score), reason);
+            const Composition music = orch::withLocksOf(doc_->comp(), result->project.score);
+            if (auto it = saved_.find(p.id); it != saved_.end()) {
+                // MG-611 follow-up: a candidate carried over from before a resume is reused only for the same proposal.
+                const bool same = it->second.role.empty() || (it->second.role == p.role && it->second.summary == p.summary.substr(0, ws::kMaxSessionText));
+                // MG-4147: and only while it was made on this version and holds this change's music. Otherwise (an earlier
+                // approval moved the song on, a resumed run shows other notes) it is stored again, so every Approve names its
+                // draft and a reopened session holds the music shown.
+                if (same && it->second.baseToken == docBase_.toStdString() && it->second.candidateRevision) {
+                    const auto stored = svc->snapshotAt(it->second.candidateRevision->str());
+                    if (stored.ok() && sameDraft(stored.value().envelope.score, music)) continue;
+                }
+                saved_.erase(it);
+            }
+            const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
+            auto env = ws::envelopeWithScore(bridge->head().envelope, music, reason);
             if (!env.ok()) continue;
             auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), draftRole(p.role), reason,  // MG-4147
                                            "composer session proposal " + p.id,
