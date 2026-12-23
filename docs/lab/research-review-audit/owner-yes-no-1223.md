@@ -10,7 +10,7 @@ Yes: engineering builds the control and the check. No: the promise and the unuse
 Recommended: **yes**.
 
 **2. May the two song-format comparisons (X3 and X4) be sent, 76 songs in all?**
-X3 asks how many first replies are valid charts. X4 compares two versions of the chart format. They run on the subscription account with Opus 5.6, effort "high", with your weekly stop of 100%. The caps stay at 71 and 60 USD of usage value; no API money is spent. Nobody has measured time or cost at this setting, so a cap may stop a run early.
+X3 asks how many first replies are valid charts. X4 compares two versions of the chart format. They run on the subscription account with Opus 5.6, effort "high", with your weekly stop of 100%. The caps stay at 71 and 60 USD of usage value; no API money is spent. Nobody has measured time or cost at this setting. If a song costs nearly as much as at "max", a funk part stops after five or six of its songs, and that part then answers little; the first song of each part shows the cost before more are sent. The exact steps are in `x3-x4-start-sheet.md`.
 Yes: they start on Thursday 24 December at 16:00 EST at the earliest, after Music's songs, and only if a dry run gives the same four plan hashes. No: both stay unsent and the papers say so.
 Recommended: **yes**.
 

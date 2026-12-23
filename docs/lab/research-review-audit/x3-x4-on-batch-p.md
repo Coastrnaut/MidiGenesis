@@ -1,5 +1,7 @@
 # Can X3 and X4 run on batch P?
 
+**Since 2026-12-23 the page to work from is `x3-x4-start-sheet.md`.** It corrects three points here: this build sets no limit for repeats, a usage limit ends the batch, and `limit_reached` is a length cut too.
+
 Research group R47, 2026-12-22 (EST). Nothing was sent, no product program was run, no frozen file was edited.
 
 **Answer: yes, but not yet.** Batch P sends the same request text as 954f71a85c, and it is the better base, because it

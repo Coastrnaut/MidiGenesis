@@ -96,7 +96,7 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 | an `api_retry` line, also with a reply | `uncertain` | no | reply judged | L67-69, L77 |
 | time limit, no result line, server or network error | `uncertain` | no | only replies kept after the limit are judged | L67-69 |
 | pieces that could not be joined (`factory.seam_unresolved`) | `invalid` | no | the same | L80-81 |
-| empty reply; another model; a loaded plugin | `invalid` (proposed) | no, the last two stop the batch | none | L71, L80-81, L959 |
+| empty reply; another model; a loaded plugin | `invalid` (ruling 263) | no, the last two stop the batch | none | L71, L80-81, L959 |
 | joined reply | `ok` | judged | no | L297 |
 | one-piece reply | `ok` | X3: accepted by the check. X4: also no export error | the same | L297, L728-732 |
 
@@ -108,7 +108,7 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 
 **Missing:**
 1. The script that writes the two tables and the second readings by part 3. It should be written and tried on made-up records before the first song.
-2. What counts as an "export error" in X4 (L732): no record field has that name. Proposed: `factory post` gives `factory.build.failed` or `factory.build.nothing_written`; the judge's reasons don't count. Research must settle it before the first song.
+2. Settled in ruling 263: an "export error" in X4 (L732) is `factory.build.failed` or `factory.build.nothing_written` from `factory post`, or any export message with the severity "error". The judge's reasons don't count.
 3. `factory record from-cell` for X4 needs `--pool x4-pool.json` and copies of `x4-chart2.json` and `x4-chart3.json` in `runs/`. It can't read X3's stored ideas (MG-4228 is open); X3 needs only the check.
 
 ## 5. Disagreements, and what is not confirmed
@@ -116,5 +116,5 @@ The first line that fits decides. "No" means: not accepted, stays in the denomin
 - **Model, version, 79%:** the frozen text (L63, L71, L357, L388, L569) against plan and page; settled by the addendum. L920 says that a new version needs no new consent; the ruling of 23 December is stricter, and this program refuses another version anyway.
 - **After a usage limit:** the page says that the run goes on with the songs not sent. L64-65 say they are "not run". The protocol wins.
 - **`limit_reached`** is missing on the page as a length cut. It has happened to other songs. **System text:** L384-385 name 557edda8 and 1ee6769d, the plan has 157e4026 and b298ac24: the same text without its last line break (checked).
-- **Time and cost:** X4 sends one song at a time, not four (L533: 86 minutes). The caps allow 1.50 per funk and 2.92 per industrial song on average. For scale: Opus 5.6 at "max" took 36 minutes and 6.34 per funk song (median of 531), without an effort setting 4 minutes and 0.64 (5 songs). "High" is unknown. **At a cost near "max" a funk part would end after five or six songs.** X4 can take from about 3 hours to a whole day.
+- **Time and cost:** X4 sends one song at a time, not four (L533: 86 minutes). The caps allow 1.50 per funk and 2.92 per industrial song on average. For scale: Opus 5.6 at "max" took 36 minutes and 6.34 per funk song (median of 531), without an effort setting 4 minutes and 0.64 (5 songs). Claude Code's guide gives "medium" as the default for Opus 5.6 (read in a summary of the page), so "high" lies probably between the two. It is not measured. **At a cost near "max" a funk part would end after five or six songs.** X4 can take from about 3 hours to a whole day.
 - **Not confirmed:** the commands were read in the code, not run; whether `--auto-usage` works on the day; whether shared figures from finished songs keep it going; that Music is done by then. Work files: `C:/GIT/MidiGenesis-tmp/research-r/runs113/`. The check script was tried on old records only: it finds the 3 known repeats among 100 songs.
