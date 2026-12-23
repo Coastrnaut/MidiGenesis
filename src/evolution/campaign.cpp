@@ -43,6 +43,13 @@ std::string utcNow() {
 
 std::string profileName(const CampaignJob& j) { return j.weightProfile.empty() ? j.request.preset : j.weightProfile; }
 
+// MG-4138: the request as campaign.json and every result.json store it; version 2 has no job seed, so none is written.
+Json storedRequest(const CampaignConfig& cfg, const CampaignJob& job) {
+    Json r = exporter::requestToJson(job.request);
+    if (cfg.version == 2) r.mutObject().erase("seed");
+    return r;
+}
+
 Json jobResultToJson(const JobResult& r) {
     Json j = Json::object();
     j["id"] = r.id; j["bestMidiSha256"] = r.bestMidiSha256; j["bestScore"] = r.bestScore;
@@ -180,7 +187,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
             Json rj = jobResultToJson(res);
             rj["guard"] = guard.toJson(er.best.id, selected);
             rj["schema"] = "midigenesis.campaign-job";
-            rj["request"] = exporter::requestToJson(job.request);
+            rj["request"] = storedRequest(cfg, job);  // MG-4138: no request seed in version 2, also for a rejected job
             rj["evolutionSeed"] = job.evolutionSeed;
             rj["weightProfile"] = profileName(job);
             std::error_code dirErr;
@@ -209,8 +216,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         Json rj = jobResultToJson(res);
         rj["guard"] = guard.toJson(er.best.id, selected);
         rj["schema"] = "midigenesis.campaign-job";
-        rj["request"] = exporter::requestToJson(job.request);
-        if (cfg.version == 2) rj["request"].mutObject().erase("seed");  // MG-4138: version 2 has no job seed
+        rj["request"] = storedRequest(cfg, job);
         rj["evolutionSeed"] = job.evolutionSeed;
         rj["weightProfile"] = profileName(job);
         rj["bestCandidateId"] = er.best.id;
@@ -273,8 +279,7 @@ Json campaignToJson(const CampaignConfig& cfg) {
     for (const auto& job : cfg.jobs) {
         Json o = Json::object();
         o["id"] = job.id; o["evolutionSeed"] = job.evolutionSeed; o["weightProfile"] = job.weightProfile;
-        o["request"] = exporter::requestToJson(job.request);
-        if (cfg.version == 2) o["request"].mutObject().erase("seed");  // MG-4138: version 2 has no job seed
+        o["request"] = storedRequest(cfg, job);
         if (job.recurrenceCeiling) o["theme"] = themeJson(*job.recurrenceCeiling);  // MG-671: only when set
         jobs.push(o);
     }
@@ -322,12 +327,17 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
             if (o.contains("tempo")) job.request.tempo = o["tempo"].asDouble();
         }
         // MG-4138: the evolution reseeds every candidate from evolutionSeed, so a job's seed has no effect.
-        const bool givesSeed = o["request"].isObject() ? o["request"].contains("seed") : o.contains("seed");
+        // A seed counts wherever it stands: the job's own `seed` (also beside a `request` object) and `request.seed`.
+        std::vector<std::string> given;
+        if (o.contains("seed")) given.push_back(std::to_string(static_cast<std::uint64_t>(o["seed"].asInt(1))));
+        if (o["request"].isObject() && o["request"].contains("seed")) given.push_back(std::to_string(job.request.seed));
+        const bool givesSeed = !given.empty();
         if (givesSeed && cfg.version == 2)
             return R::fail("campaign.seed_ignored", "job '" + job.id + "': campaign version 2 has no job seed; remove 'seed' (or request.seed): "
                                                     "evolutionSeed sets this job's songs");
         if (givesSeed)
-            cfg.seedNotes.push_back("job '" + job.id + "': seed " + std::to_string(job.request.seed) + " has no effect; evolutionSeed " +
+            cfg.seedNotes.push_back("job '" + job.id + "': " + (given.size() == 1 ? "seed " + given[0] + " has" : "seeds " + given[0] + " and " + given[1] + " have") +
+                                    " no effect; evolutionSeed " +
                                     std::to_string(job.evolutionSeed) + " sets this job's songs (campaign version 1)");
         auto jc = parseThemeCeiling(o["theme"], "job '" + job.id + "'");
         if (!jc) return jc.error();
