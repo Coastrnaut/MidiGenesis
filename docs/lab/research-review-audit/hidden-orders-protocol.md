@@ -246,3 +246,11 @@ provider refuses them), so it is not worth a send.
   reply checks, the Claude Code route and the CLI options of `real_validation`.
 - Not checked: no request was built, so the table in section 2 is read from the code, not seen in a request; step 0 will show it. AI
   Regenerate, Vary and Revise were not read again. The size and the weekly use of a send are unknown. E43 and E63 were not touched.
+
+## Second reading by the research lead (2026-12-23, 08:24 EST)
+
+- **Read in the code (c5a5429958):** `mapsText` (`src/ai/verbs.cpp`) writes each track's own name into the request of the three verbs. The pair is applied. The person sees the whole text before each send,
+  so this is no hidden transfer, but the "share names" setting does not act there.
+- **Not read by me:** the other rows of section 2, the count of 22,716 calls.
+- **Order:** the test waits for the three tools and for the owner's yes. It is not urgent: section 9 can be repaired without it.
+- RP-789 is closed as "not measurable". RP-784 stays open.

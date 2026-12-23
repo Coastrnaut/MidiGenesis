@@ -124,3 +124,10 @@ NEW: so the random-notes interval may be off; the random-notes figure is 1.00 in
 Listed only, not changed: the sentence after "Consequences fixed before the runs" (`manuscript.md`) and the narrowing after E59.
 
 **RP-785** can be closed: share per metric and for the composites, one comparison with and without genre held fixed, a planted genre-only metric caught.
+
+## Second reading by the research lead (2026-12-23, 08:24 EST)
+
+- **Checked by hand:** the per-genre values of E59 fit the published figure: six times 1.00, 0.48 and 0.56 give 0.88 within genre, beside 0.869 over all pairs. The other figures were read, not repeated.
+- **How to read the 84%:** the program follows a genre preset closely and a request hardly at all in this set. That is partly the purpose of a preset. It says that the composite must not be compared
+  across genres; it does not say that the score is useless within one genre.
+- All six pairs are applied. RP-785 is closed.
