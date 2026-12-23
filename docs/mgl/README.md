@@ -135,6 +135,9 @@ midigenesis mgl diff A B
     compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
     [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]
+    [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]
+    --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
+    with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
     --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
     --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)
     --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure

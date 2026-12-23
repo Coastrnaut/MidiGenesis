@@ -131,6 +131,7 @@ public:
     Status closeSession(const std::string& sessionId);
     Session* session(const std::string& sessionId);  // nullptr when unknown
     std::size_t sessionCount() const { return sessions_.size(); }
+    std::vector<std::string> sessionIds() const;  // MG-4285: of every open session
 
     // Lists *.mgl files under the roots (no symlink or junction escapes) and assigns per-session ids.
     Result<std::vector<const ProjectEntry*>> listProjects(const std::string& sessionId);

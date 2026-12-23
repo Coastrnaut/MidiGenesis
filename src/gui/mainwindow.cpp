@@ -3133,7 +3133,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
 
 void MainWindow::openTranscriptControls() {
     if (!transcriptPort_) {
-        statusBar()->showMessage(tr("Transcripts belong to workspace projects; no workspace project is open."));
+        statusBar()->showMessage(tr("A song keeps no AI transcripts. The transcript settings and the deletion are in View > Panels > Provider studio, under \"Transcripts and sharing\"."));
         return;
     }
     TranscriptControlsDialog dlg(*transcriptPort_, this);

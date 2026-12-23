@@ -459,7 +459,7 @@ Status extractContainerEntry(const std::string& path, const ContainerEntry& entr
         return okStatus();
     }
     if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize)
-        return failStatus("ws.archive.method", "only stored archive entries are supported");
+        return failStatus("ws.archive.method", "only stored and DEFLATE archive entries are supported");
     const fs::path t = pathFromUtf8(target);
     std::error_code ec;
     if (fs::exists(t, ec) || fs::is_symlink(t, ec)) return failStatus("ws.archive.exists", "an extracted file already exists; nothing is overwritten");
@@ -504,7 +504,7 @@ Status extractContainerEntry(const std::string& path, const ContainerEntry& entr
 Result<std::string> readContainerEntry(const std::string& path, const ContainerEntry& entry, std::size_t limit) {
     using R = Result<std::string>;
     if (entry.method == 8) return inflateEntry(path, entry, limit);  // MG-3851
-    if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize) return R::fail("ws.archive.method", "only stored archive entries are supported");
+    if (entry.method != 0 || entry.compressedSize != entry.uncompressedSize) return R::fail("ws.archive.method", "only stored and DEFLATE archive entries are supported");
     if (entry.uncompressedSize > limit) return R::fail("ws.archive.limit", "an archive entry is larger than allowed");
     std::ifstream in(pathFromUtf8(path), std::ios::binary);
     std::string data(static_cast<std::size_t>(entry.uncompressedSize), '\0');

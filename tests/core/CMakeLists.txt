@@ -922,6 +922,9 @@ add_test(NAME backlog.mg3329.ac05_no_send COMMAND mg_core_tests brief_readback_c
 set_tests_properties(backlog.mg3329.ac01_word_tempo_span backlog.mg3329.ac02_omitted_fields_default backlog.mg3329.ac03_edit_one_field
                      backlog.mg3329.ac04_equivalent_phrasings backlog.mg3329.ac05_no_send
                      PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: OK" TIMEOUT 300)
+# MG-4284: the preview's tempo and its reason for each kind of tempo word.
+add_test(NAME backlog.mg4284.tempo_line COMMAND mg_core_tests brief_readback_check tempo-line)
+set_tests_properties(backlog.mg4284.tempo_line PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: OK" TIMEOUT 300)
 add_test(NAME backlog.mg3329.planted_span_caught COMMAND mg_core_tests brief_readback_check planted-span)
 add_test(NAME backlog.mg3329.planted_edit_caught COMMAND mg_core_tests brief_readback_check planted-edit)
 set_tests_properties(backlog.mg3329.planted_span_caught backlog.mg3329.planted_edit_caught PROPERTIES PASS_REGULAR_EXPRESSION "brief_readback_check: [0-9]+ failures" TIMEOUT 300)

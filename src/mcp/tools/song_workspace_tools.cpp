@@ -342,7 +342,8 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
               "summary":{"type":"object"},"score":{"type":"string"}}})J"),
             {"score.read"}, SideEffect::ReadOnly, read);
     addTool(r, "song.history", "List song versions",
-            "Newest-first versions of a branch with author, reason and revision token. Read only.",
+            "Newest-first versions of a branch with author, reason, scope, times, revision token and the build that made each "
+            "version. Read only.",
             objectSchema({{"branch", branch}, {"limit", intSchema(1, 200, "number of versions (default 20)")}}, {}),
             parse(R"J({"type":"object","required":["history"],"properties":{"history":{"type":"object"}}})J"),
             {"score.read"}, SideEffect::ReadOnly, history);
@@ -410,7 +411,8 @@ void registerSongMergeTools(ToolRegistry& r) {
     addTool(r, "song.merge", "Merge a branch into the granted branch",
             "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "
             "items taken, the conflicts (locked material and plan changes are conflicts) and the target token. With apply it "
-            "commits as the person against base_revision (the target token you read): a moved target is refused "
+            "changes the granted branch at once, against base_revision (the target token you read). The person is not asked again "
+            "and is named as the author. Show the preview to the person first. A moved target is refused "
             "(ws.service.stale), conflicts are refused (ws.merge.conflicts), and nothing is written on a refusal. Available "
             "only when the person started the server with --grant-merge naming `into` (project.mutate).",
             objectSchema({{"from", stringSchema(1, 160, "source: branch name, revision id or named version")},
@@ -421,8 +423,9 @@ void registerSongMergeTools(ToolRegistry& r) {
             out, {"project.mutate"}, SideEffect::ProjectMutation, mergeTool);
     addTool(r, "song.promote", "Promote an assistant candidate into the granted branch",
             "Verifies that candidate_revision is an assistant's version with content candidate_hash, stages it against `into` "
-            "like the studio's Promote candidate and reports the changes and conflicts. With apply it commits as the person "
-            "(kind merge, decision promote) against base_revision; stale targets, conflicts, a wrong hash "
+            "like the studio's Promote candidate and reports the changes and conflicts. With apply it changes the granted "
+            "branch at once, against base_revision (the target token you read). The person is not asked again and is named as "
+            "the author. Show the preview to the person first. Stale targets, conflicts, a wrong hash "
             "(ws.promote.hash) or a non-assistant version (ws.promote.candidate) are refused with nothing written. Available "
             "only when the person started the server with --grant-merge naming `into` (project.mutate).",
             objectSchema({{"candidate_revision", parse(R"J({"type":"string","minLength":40,"maxLength":40,"pattern":"^rev_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","description":"candidate revision"})J")},

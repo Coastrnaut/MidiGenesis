@@ -22,8 +22,10 @@ using namespace support;
 constexpr std::size_t kMaxIds = 256;
 constexpr std::size_t kMaxPlanPaths = 100;
 constexpr const char* kApproval =
-    "The candidate is temporary and lives only in this session. Applying it to the project is a user action in the MidiGenesis "
-    "studio; no tool changes the project or its file.";
+    "The candidate is temporary: it lives only in this session, is gone when the session closes, and the MidiGenesis studio cannot "
+    "see it. To keep the music, call export.midi before the session closes; that needs the permission export.render, which the "
+    "person gives when starting the server; or work in a song workspace with the server midigenesis_ws_mcp. The project and its "
+    "file are unchanged.";
 
 Json patchSchema() {
     return stringSchema(2, 262144, transactionOpsDoc());  // MG-626: operations and fields documented
@@ -252,8 +254,8 @@ void registerEditTools(ToolRegistry& r) {
     addTool(r, "edit.apply", "Apply a patch as a new candidate",
             "Applies an MGL patch all-or-nothing to a copy of an opened project or of one of its candidates and stores the result "
             "as exactly one new temporary candidate. If any operation fails, material is locked, the base revision is stale or "
-            "candidate storage is full, nothing is stored. The project and its file are never changed; applying a candidate to "
-            "the project is a user action in the studio.",
+            "candidate storage is full, nothing is stored. The project and its file are never changed. The candidate is gone when "
+            "the session closes, and the studio cannot see it; the field approval of the answer says how the music can be kept.",
             objectSchema({{"session_id", sid}, {"project_id", pid}, {"candidate_id", cid}, {"patch", patchSchema()}}, {"session_id", "project_id", "patch"}),
             std::move(applyOut), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 

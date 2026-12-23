@@ -312,13 +312,14 @@ void registerWorkspaceTools(ToolRegistry& r) {
            "limits":{"type":"object","properties":{"max_open_projects":{"type":"integer"},"max_candidates":{"type":"integer"}}}}})",
         {"workspace.session"}, SideEffect::CandidateWrite, openSession);
     add("workspace.close_session", "Close a workspace session",
-        "Closes a session and discards its open projects and temporary candidates. Project files are never modified.",
+        "Closes a session and discards its open projects, its temporary candidates and the songs written in it. Those songs "
+        "cannot be got back. Project files are never modified.",
         inputSchema({{"session_id", kSessionId}}, {"session_id"}),
         R"({"type":"object","required":["closed","discarded_candidates"],"properties":{"closed":{"type":"boolean"},"discarded_candidates":{"type":"integer","minimum":0}}})",
         {"workspace.session"}, SideEffect::CandidateWrite, closeSession);
     add("workspace.list_projects", "List workspace projects",
-        "Lists MGL projects (*.mgl) under the configured roots as opaque project ids with root-relative names. Ids are valid "
-        "only in the given session.",
+        "Lists MGL projects (*.mgl) under the configured roots as opaque project ids with root-relative names. The names of all "
+        "projects and folders below the roots are returned. Ids are valid only in the given session.",
         inputSchema({{"session_id", kSessionId}}, {"session_id"}),
         R"({"type":"object","required":["projects","truncated"],"properties":{"truncated":{"type":"boolean"},
            "projects":{"type":"array","items":{"type":"object","required":["project_id","root_id","name"],"properties":{

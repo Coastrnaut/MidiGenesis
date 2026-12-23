@@ -738,6 +738,10 @@ foreach(_case text json nofile needs_prompt edit)
         -DCASE=${_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
     set_tests_properties(${_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
 endforeach()
+# MG-4284: the preview shows the tempo that the written file has, for a slow, a fast, an "upbeat" and a moderate word.
+add_test(NAME cli.mg4284.preview_tempo_equals_file COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/brief_read_back" -DCASE=tempo -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
+set_tests_properties(cli.mg4284.preview_tempo_equals_file PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
 # MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band (MG-1405: new briefs clamp it
 # into a fixed range per word: slow 60-80, fast 130-160, upbeat 110-130 BPM), the metre and the length
 # get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
@@ -1300,6 +1304,12 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp)
                 "-DDEPLOYED=${MG_WS_QT_DEPLOY}" "-DQT_BIN=${MG_QT_BIN_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_qt_path_project"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/core/qt_path_test.cmake")
     set_tests_properties(cli.r6_ws_starts_without_qt_path PROPERTIES PASS_REGULAR_EXPRESSION "qt_path: OK")
+    # MG-4283: the help of both workspace programs against what they do: the network, exit 9 and the song tools offered.
+    add_test(NAME cli.mg4283.ws_help
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWS_MCP=$<TARGET_FILE:midigenesis_ws_mcp>"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/ws_usage_truth" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/ws_usage_truth.cmake")
+    set_tests_properties(cli.mg4283.ws_help PROPERTIES PASS_REGULAR_EXPRESSION "ws_usage_truth: OK" TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-668: `studio adherence` on both studio hosts (golden reports for the baseline and planted cases, negative

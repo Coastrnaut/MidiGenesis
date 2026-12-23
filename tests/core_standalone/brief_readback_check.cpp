@@ -4,6 +4,7 @@
 //   brief_readback_check edits        AC-3 one edit changes only its field (and the sections for a length edit)
 //   brief_readback_check equivalent   AC-4 equivalent tempo phrasings read the same apart from the span
 //   brief_readback_check nosend       AC-5 the read-back makes no provider contact
+//   brief_readback_check tempo-line   MG-4284: the tempo of each kind of tempo word is a new song's, with the true reason
 //   brief_readback_check planted-span | planted-edit   the planted faults (exit 1 is the expected result)
 #include "mg_test_main.h"
 
@@ -88,7 +89,7 @@ int fieldsMode() {
         const auto* t = get(r, "tempo");
         check(t && t->source == "inferred" && t->span == "slow" && t->preset == "lofi_hiphop", "tempo word inferred from 'slow', band of lofi_hiphop");
         const auto text = mg::ai::readBackText(r);
-        check(text.find("(inferred from \"slow\", low end of preset lofi_hiphop)") != std::string::npos, "tempo word text line: " + text);
+        check(text.find("(inferred from \"slow\", the 60-80 BPM range, preset lofi_hiphop)") != std::string::npos, "tempo word text line: " + text);
     }
     {  // stated metre, length and instruments; inferred sections
         const auto r = readBack("upbeat pop song in D minor at 3/4, 100 seconds with piano");
@@ -119,6 +120,37 @@ int fieldsMode() {
         const auto text = mg::ai::readBackText(r);
         check(text.find("read-back tempo: 90 BPM (stated \"ninety beats a minute\")\n") != std::string::npos, "text tempo line: " + text);
     }
+    return failures;
+}
+
+// MG-4284: the preview reads a tempo word as a new song does (MG-1405 ranges) and names the range, not an end of the band.
+int tempoLineMode() {
+    struct Case { const char* brief; const char* word; const char* range; };
+    const Case cases[] = {{"slow trance", "slow", "60-80"}, {"fast lofi hip hop", "fast", "130-160"}, {"upbeat techno", "upbeat", "110-130"}, {"mid-tempo house", "mid-tempo", ""}};
+    for (const auto& c : cases) {
+        auto song = mg::ai::compilePrompt(c.brief);
+        mg::ai::applyTempoWords(song, c.brief, mg::ai::TempoWordRoute::Ranges);  // as `generate --prompt` reads a new brief
+        const auto r = readBack(c.brief);
+        const auto* t = get(r, "tempo");
+        const std::string bpm = song.tempo ? mg::ai::formatBpm(*song.tempo) + " BPM" : "none";
+        check(t && t->value == bpm && t->source == "inferred" && t->span == c.word, std::string(c.brief) + ": the song has " + bpm + ", the preview " + (t ? t->value : "none"));
+        const std::string range = c.range, preset = song.tempoResolution.wordPreset;
+        const std::string want = "read-back tempo: " + bpm + " (inferred from \"" + c.word + "\", " +
+                                 (range.empty() ? "default of preset " + preset : "the " + range + " BPM range, preset " + preset) + ")\n";
+        const auto text = mg::ai::readBackText(r);
+        check(text.find(want) != std::string::npos, std::string(c.brief) + ": wanted '" + want + "' in: " + text);
+        const auto first = mg::ai::readBackJson(r)["fields"].asArray().at(0);
+        check(first.asObject().size() == 5 && first["preset"].asString() == preset, std::string(c.brief) + ": the JSON field keeps its five members");
+    }
+    // A tempo in numbers beside a word wins, and so does an edited one.
+    const auto stated = readBack("slow house at 124 bpm");
+    const auto* s = get(stated, "tempo");
+    check(s && s->value == "124 BPM" && s->source == "stated", "a tempo in numbers wins over the word");
+    mg::ai::ReadBackEdits e;
+    e.tempo = 90;
+    const auto edited = readBack("slow trance", e);
+    const auto* x = get(edited, "tempo");
+    check(x && x->value == "90 BPM" && x->source == "edited", "an edited tempo wins over the word");
     return failures;
 }
 
@@ -206,7 +238,7 @@ int nosendMode() {
 
 MG_TEST_MAIN_ARGS(brief_readback_check, int argc, char** argv) {
     if (argc < 2) {
-        std::printf("usage: brief_readback_check fields|edits|equivalent|nosend|planted-span|planted-edit\n");
+        std::printf("usage: brief_readback_check fields|edits|equivalent|nosend|tempo-line|planted-span|planted-edit\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -216,6 +248,7 @@ MG_TEST_MAIN_ARGS(brief_readback_check, int argc, char** argv) {
     else if (mode == "edits") editsMode();
     else if (mode == "equivalent") equivalentMode();
     else if (mode == "nosend") nosendMode();
+    else if (mode == "tempo-line") tempoLineMode();
     else { std::printf("unknown mode %s\n", mode.c_str()); return 2; }
     if (failures) { std::printf("brief_readback_check: %d failures\n", failures); return 1; }
     std::printf("brief_readback_check: OK\n");
