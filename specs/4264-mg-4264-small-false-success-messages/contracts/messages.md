@@ -25,10 +25,10 @@ it, as before.
 One line on standard output for each section and part, in the order of the plan, before the `wrote` line:
 
 ```text
-note: arrangement.role_missing: section "bridge" lists Strings, but no note of it sounds there: neither the source nor the preset pop has this part
-note: arrangement.role_missing: section "intro" lists Piano, but no note of it sounds there: the part comes from the source, and the section does not carry the source
-note: arrangement.role_missing: section "outro" lists Lead, but no note of it sounds there: the source has no note of it there
-note: arrangement.role_missing: section "outro" lists Pad, but no note of it sounds there: its engine wrote no note
+note: arrangement.role_missing: section "bridge" lists strings, but no note of it sounds there: neither the source nor the preset pop has this part
+note: arrangement.role_missing: section "intro" lists piano, but no note of it sounds there: the part comes from the source, and the section does not carry the source
+note: arrangement.role_missing: section "outro" lists lead, but no note of it sounds there: the source has no note of it there
+note: arrangement.role_missing: section "outro" lists pad, but no note of it sounds there: its engine wrote no note
 ```
 
 A part that sounds in the section only as the fill before the next section counts as sounding.

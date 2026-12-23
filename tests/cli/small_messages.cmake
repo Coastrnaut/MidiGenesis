@@ -116,9 +116,9 @@ run("song-from-source, missing" "${EXE}" song-from-source song.mgproj --plan mis
 string(REGEX MATCHALL "arrangement[.]role_missing: " _notes "${out}")
 list(LENGTH _notes _count)
 expect_same("${_count}" 2 "song-from-source: the number of notes")
-expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists Strings, but no note of it sounds there: neither the source nor the preset pop has this part\n"
+expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists strings, but no note of it sounds there: neither the source nor the preset pop has this part\n"
           "song-from-source: strings")
-expect_in("${out}" "note: arrangement.role_missing: section \"two\" lists Piano, but no note of it sounds there: the part comes from the source, and the section does not carry the source\n"
+expect_in("${out}" "note: arrangement.role_missing: section \"two\" lists piano, but no note of it sounds there: the part comes from the source, and the section does not carry the source\n"
           "song-from-source: piano")
 # The keys of the source start in bar 5, so section "one" has none. The drums of "two" are only the fill at its end: they sound.
 file(READ "${WORK}/song.mgl" _late)
@@ -133,7 +133,7 @@ run("song-from-source, late keys" "${EXE}" song-from-source late.mgproj --plan f
 string(REGEX MATCHALL "arrangement[.]role_missing: " _notes "${out}")
 list(LENGTH _notes _count)
 expect_same("${_count}" 1 "song-from-source, late keys: the number of notes")
-expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists Piano, but no note of it sounds there: the source has no note of it there\n"
+expect_in("${out}" "note: arrangement.role_missing: section \"one\" lists piano, but no note of it sounds there: the source has no note of it there\n"
           "song-from-source: late keys")
 run("song-from-source, complete" "${EXE}" song-from-source song.mgproj --plan complete.json --out complete.mid)
 expect_not_in("${out}" "role_missing" "good: song-from-source")
