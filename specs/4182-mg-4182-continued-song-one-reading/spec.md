@@ -113,6 +113,7 @@ records carry the seam, the reading and its reason; the raw replies stay beside 
 
 - Research's "clean" is export to MIDI; the factory uses the same reading and export path as `midi-export`.
 - Mixed runs try funk, then industrial.
+- Tests use made-up charts only; no text from real streams or real songs is committed (FR-009, SC-002).
 - Earlier records are never rewritten; the rule applies to joins made by this build.
 - The acceptance is the ledger row continued-song-one-reading in C:/GIT/MidiGenesis-tmp/alloc-4167.tsv, AC-1 to AC-6
   (AC-1 planted: the first reading taken when both are clean and differ).
