@@ -108,5 +108,13 @@ Folder `C:/GIT/MidiGenesis-tmp/spec-handover/`, each `planted-4303-<name>.patch`
 | `route-r12-list` | private.route.r12_song |
 | `cli-line` | private.route.r8_critique |
 | `docs-old-sentence` | private.docs |
+| `text-words` | private.gate.rule, private.route.pasted_text |
+| `text-create` | private.route.pasted_text |
+| `text-tool-answer` | private.gate.rule |
+| `no-song-new-caller` | policy.private_no_song |
+| `no-song-other-words` | policy.private_no_song |
+| `text-nothing-leaves` | test_provider_studio |
+| `text-introduction` | mcp_texts_check and the interop tests |
+| `text-consent` | test_consent_dialog |
 
 A planted fault is a small change made in a working copy, run, saved as a log and taken back. The log and its line are named in the task.
