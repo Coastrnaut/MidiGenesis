@@ -84,7 +84,8 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget and audit rows; transcript text only if switched on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions, budget and audit rows; the words of your briefs and refused plans; transcript text only if switched on, encrypted | You |
+| The folder `provider/claude-cli` of the song | Only with Claude Code: every answer as plain text, and one record line per call | You |
 | Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
@@ -92,6 +93,63 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 
 The in-app "What is sent and to whom" notice repeats the last column for the recipient you chose, in a line that starts
 "Who controls what it keeps" (MG-2355).
+
+### Text that is kept without transcripts
+
+Transcripts are off by default, but some text is kept all the same. It is plain text, not encrypted.
+
+- **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
+  the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
+  entry; the song does not change.
+- **Refused plans.** When an AI's song plan is refused, its text is kept in the song so that you can repair it with
+  **Show refused plan**.
+- **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
+- **Claude Code.** Every answer is kept as a file; see the next section.
+
+### Claude Code (subscription)
+
+The studio can use the Claude Code program on this computer, with your own Claude subscription, instead of an API key. It
+is off by default. You turn it on in **AI settings** with **Use Claude Code (subscription) for the studio's AI actions**.
+**Find Claude Code** only asks the program for its version. You enter the full model name yourself.
+
+**What is sent.** The instructions and the song text of the action you chose. Before every send a window shows exactly this
+text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows your five-hour and weekly usage and the
+calls left. Nothing goes out until you press **Send**; **Cancel** is the default. Claude Code then sends the text to
+Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
+these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
+
+**Your consent.** Before the first send for a song you are asked once. The answer holds for this song, this version of
+Claude Code and this model, also after a restart. **Withdraw consent** in AI settings withdraws it for all songs.
+
+**Limits.** You set them in AI settings.
+
+- Sending pauses at 95 % of your five-hour usage. You can set it lower, not higher.
+- Sending stops at 100 % of your weekly usage. This is fixed.
+- **Your call cap** limits the number of calls (0 means no cap). **Largest request** limits the size of one request.
+- Sending needs a usage reading that is less than 10 minutes old and was taken after the last send. The studio reads it
+  from Claude Code's own report, or you type it in.
+- If an API key for Claude is set in the environment of the computer, nothing is sent (`cli.api_key_env`).
+
+**How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
+place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
+(`net.offline`). **Local only** does not: Claude Code still sends to Anthropic in that mode.
+
+**What is kept.** The song folder gets a folder `provider/claude-cli`:
+
+| File | Holds |
+|---|---|
+| `replies/call-N.txt` | The answer of call N, as plain text |
+| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed call |
+| `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text |
+| `refusals.jsonl` | One line per send that was refused before it started |
+| `outcomes.jsonl` | One line per result: used, refused or failed; no text |
+
+If the song has no folder of its own yet, these files are under `projects` in your application data folder. No setting turns
+them off, and they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An
+archive (`.mgarchive`) and a backup do not hold them. A plain copy of the song folder does.
+
+**Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
+plan, not before every send. It keeps the text of each request and each answer in its run folder.
 
 ## What providers say they keep
 
@@ -157,9 +215,10 @@ answer names no model, that is said too; the requested name is never shown as th
 
 ## Recorded fields
 
-The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
-and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
-fields written, checked against the code.
+The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. These
+records hold prompt and answer text only when you switch transcripts on, and then redacted. The lists below are the exact
+JSON fields written, checked against the code. Other files of the song do hold text; see
+[Text that is kept without transcripts](#text-that-is-kept-without-transcripts).
 
 | List | Fields | Stored |
 |---|---|---|
@@ -473,7 +532,11 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 ### Before you enable a provider
 
 - MidiGenesis makes no outbound connection before you accept. No provider is contacted until you configure one, assign it to a role and
-  approve the request (consent gate and payload preview, see [provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit)).
+  give your consent for that provider and model (see [provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit)).
+- That consent covers later requests to the same provider and model, for this session or until you withdraw it (as you
+  chose); there is no question before each request. If
+  you want to see and approve every request, tick **Show the payload before sending** in the provider studio (off by
+  default). Claude Code is different: it shows a preview and asks before every send.
 - Each provider is a separate recipient with its own terms. MidiGenesis makes no privacy promise on behalf of any
   provider and does not know how long a provider keeps a given request.
 - Your song, history and decisions are saved by MidiGenesis on your computer; deleting provider data does not
@@ -485,15 +548,15 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 agreement with Anthropic. MidiGenesis is not a party to that agreement. As with any internet service, Anthropic
 also sees connection metadata such as your IP address.
 
-**What is sent:** for each approved request: the role instructions, the brief or region instructions you typed,
+**What is sent:** with each request, once you have given consent: the role instructions, the brief or region instructions you typed,
 a minimal musical summary (tempo, meter, key, sections, chords, track roles, note counts and ranges; the song title
 and track names only if you opt in), the structured-output schema and tool definitions, the model name and limits.
 Text passes the redaction filter first: recognised file paths, e-mail addresses, key-like secrets and your Windows
-user and computer names are replaced. The filter is pattern-based and can miss unusual formats, so read the payload
-preview. Your API key travels to `api.anthropic.com` in a request header (not in the body) and to no other host.
+user and computer names are replaced. The filter is pattern-based and can miss unusual formats, so switch the payload
+preview on if you want to check the text yourself. Your API key travels to `api.anthropic.com` in a request header (not in the body) and to no other host.
 
 **What is never sent:** audio, MIDI or project files, your raw transcripts, the API key inside the request body, and
-requests you did not approve.
+anything to a provider or model you did not give consent for.
 
 **What the provider says:**
 - Anthropic states that conversation content is not retained by default, except for the models it designates as Covered Models, which require 30-day retention (S414, checked 2026-11-30).
@@ -508,8 +571,8 @@ is a Covered Model at the time of the request, whether a request was flagged, an
 a given request: retention is unknown to MidiGenesis. The two Anthropic pages above word the default differently
 (S414 versus S415); both are shown so you can judge.
 
-**What you can do:** keep the provider off (the default); assign it only to the roles you want; read the payload
-preview before approving; leave song title and track names unshared; check your organization's data retention
+**What you can do:** keep the provider off (the default); assign it only to the roles you want; tick **Show the payload
+before sending** to read and approve every request; leave song title and track names unshared; check your organization's data retention
 settings and contract with Anthropic; choose models with their retention requirements in mind; remove the key from
 Windows Credential Manager when you stop using Claude.
 
@@ -523,8 +586,9 @@ verify which program answers on that address.
 **What is sent:** the same request content as for Claude (instructions, brief, redacted musical summary, schema),
 over plain HTTP on the loopback interface; a server token only if you configured one.
 
-**What is never sent:** audio, MIDI or project files, raw transcripts, your Anthropic key, and requests you did not
-approve.
+**What is never sent:** audio, MIDI or project files, raw transcripts and your Anthropic key. A server on this computer
+needs no consent: by default you are not asked before a request goes to it. Tick **Ask before contacting model servers
+on this computer** in the Models panel to be asked.
 
 **What the provider says:**
 - LM Studio states that with downloaded models what you type in chats stays on the device, and that its local server works without internet (S417, checked 2026-11-30).
@@ -560,8 +624,8 @@ compatible HTTPS endpoint) and whoever operates it. Requests leave this computer
 
 **What is sent:** the same request content as above; any token you configured for that server.
 
-**What is never sent:** audio, MIDI or project files, raw transcripts, your Anthropic key, and requests you did not
-approve.
+**What is never sent:** audio, MIDI or project files, raw transcripts, your Anthropic key, and anything before you gave
+consent for that server and model.
 
 **What the provider says:** for LM Studio on another machine, LM Studio states that a server served on the network is reachable by other devices and recommends authentication (S418). For any other server MidiGenesis has no provider statement; read its operator's terms.
 

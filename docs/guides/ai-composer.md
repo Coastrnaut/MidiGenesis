@@ -158,7 +158,10 @@ In a song session of a workspace project:
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
 
-Prompt and answer text is not stored unless you switch encrypted transcripts on (Tools > Transcripts, off by default).
+The full text of the prompts and answers of the Claude API and of a local server is not stored unless you switch
+encrypted transcripts on (Tools > Transcripts, off by default). Some text is kept without that switch: the words of your
+briefs, the text of a refused plan, and every answer of Claude Code. The
+[privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
 ## Interrupted work
@@ -418,7 +421,10 @@ This is the actual behaviour of a song session in a workspace project.
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 
-Prompt and answer text is not stored unless you switch encrypted transcripts on (Tools > Transcripts, off by default).
+The full text of the prompts and answers of the Claude API and of a local server is not stored unless you switch
+encrypted transcripts on (Tools > Transcripts, off by default). The words of your briefs, the text of a refused plan and
+every answer of Claude Code are kept without that switch; see
+[text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
 ### Interrupted work
@@ -1151,7 +1157,10 @@ up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours
 depend on your own agreement: check the source. A local server keeps data on this computer under its
 own settings; for another approved server MidiGenesis cannot know its retention.
 
-**What MidiGenesis keeps.** Nothing by default. If you enable transcripts (1 to 365 days), each
+**What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs,
+refused plans and Claude Code's answers are kept in the song all the same; see
+[text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
+If you enable transcripts (1 to 365 days), each
 session is stored as redacted JSON in your application data folder (`transcripts/`), entries older
 than the retention are purged, and you can delete a session or everything at any time.
 

@@ -2,11 +2,18 @@
 
 What this is: the reference for the three MidiGenesis command lines (`midigenesis`, `midigenesis_ws` and the studio
 commands).
-How to run it: build the Release preset, then run the programs from `build/windows-msvc/Release`; every command below
-works offline.
+How to run it: build the Release preset, then run the programs from `build/windows-msvc/Release`; the commands below
+work offline, except the few named here.
 
-MidiGenesis has three command lines. All of them work offline: they make no network connections and never contact
-a model.
+MidiGenesis has three command lines. By themselves they make no network connection and contact no model.
+`midigenesis` never sends anything to a model. `midigenesis_ws` sends something only with these commands, and only after
+you agreed:
+
+- `factory run`, `factory rerun` and `factory interleave` with a Claude Code arm. They start the Claude Code program on
+  this computer, and that program sends the song request to Anthropic. You approve the plan first with
+  `factory consent`. With `--auto-usage` they also ask Claude Code for its usage report, before and after each send.
+- `studio critique s5a`, and `studio critique run --provider local:qwen`. They send the song's plan to a model server on
+  this computer (a loopback address). Your consent must have been recorded in the studio first.
 
 | Program | What it is for |
 |---|---|
@@ -3217,7 +3224,8 @@ described here and in the [command catalog](../../tests/resources/generated/refe
   written. Locks are kept unless you add `--allow-lock-override`.
 - **Providers.** Offline is the default. Nothing is contacted unless a command names `--provider`. On the command line
   only the in-process mock (`--provider mock:FILE`, labelled mock, 0 USD) and replay (`replay:FILE`) run; a local or
-  cloud provider is refused (`studio.provider.unavailable_in_cli`, 7). Consent (8) and budget (9) are checked before any
+  cloud provider is refused (`studio.provider.unavailable_in_cli`, 7). The one exception is the critic: `critique s5a`
+  and `critique run --provider local:qwen` use a model server on this computer. Consent (8) and budget (9) are checked before any
   send. A failed provider call exits 10; nothing switches to another provider and nothing is resent by itself.
 - **Scripts.** `studio run --script FILE.jsonl --transcript OUT.jsonl` runs many requests in one call; a line takes a
   value from an earlier line with `{"$ref": "N.revision"}`, which is how a step uses a revision id that is not known
@@ -4146,8 +4154,9 @@ quality judgements.
 ## Reference: Studio command line (`studio` command family, `mg.studio.cli/1`)
 
 The studio command family is one fixed, deterministic JSON interface to a song workspace without the desktop studio.
-Scripts, agents and experiment runners call it; every Round 6 instrument adds one command to it. It works offline:
-it makes zero outbound connections, contacts no provider and spends nothing.
+Scripts, agents and experiment runners call it; every Round 6 instrument adds one command to it. It works offline and
+spends nothing. Two commands contact a model, on this computer only and after your consent: `studio critique s5a` and
+`studio critique run --provider local:qwen`.
 
 Two programs run the same command table, envelope and exit codes:
 
@@ -4313,7 +4322,9 @@ Qt bin folder on PATH.
 
 MG-332. A separate program from the legacy `midigenesis` command line, which stays unchanged and Qt-free (it keeps
 reading and writing `.mgproj`, MIDI and JSON files). `midigenesis_ws` opens song workspace directories through the
-same workspace service, project lock and command format as the studio. It makes no network connections.
+same workspace service, project lock and command format as the studio. The song commands on this page make no network
+connections. Of the other commands of this program, only a `factory` run with Claude Code and the local critic of the
+`studio` commands contact a model; see [the first section](#command-line-reference).
 
 How a workspace is stored (folder, schema by migration, versions, recovery, backups, portable archive, upgrades)
 and the restore procedure are in the [workspace format guide](../architecture/README.md#reference-song-workspace-format).
@@ -4513,8 +4524,8 @@ the options above win over it. What to expect:
   with `--json`). Mood words are among them: the offline composer writes no other notes for them.
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
-needs an existing workspace: create it first (on a folder without a workspace it stops with `ws.service.no_workspace` and
-leaves `workspace.sqlite` and `workspace.lock` behind; delete that folder and run `create`).
+needs an existing workspace: create it first. On a missing folder (`ws.cli.not_found`) or a folder without a workspace
+(`ws.cli.not_workspace`) it stops with exit 3 and leaves the folder as it was.
 
 `compose` writes a whole new song, so on a song with locked material (a locked chord, track, note, section or region)
 it stops before writing anything with `ws.service.locked` (exit 7). The message names the first locked item the new
@@ -4589,10 +4600,11 @@ only into the branch you named (`mcp.song.merge_target` otherwise) and store the
 ## Reference: Provider state from the command line
 
 The studio command family can set and show the provider state of a song: which provider a command uses, whether
-consent is recorded and how much budget is left. It is offline by default. From the command line it can call only
-two providers, and both run in the same process: a scripted mock and the replay of a recorded session. Nothing
-connects to a network. Claude and local models are not available here. Selecting them exits 7 with
-`studio.provider.unavailable_in_cli`.
+consent is recorded and how much budget is left. It is offline by default. The commands in this section can call only
+two providers, and both run in the same process: a scripted mock and the replay of a recorded session. They
+connect to no network. Claude and local models are not available here. Selecting them exits 7 with
+`studio.provider.unavailable_in_cli`. The local critic (`studio critique s5a`, and `studio critique run --provider
+local:qwen`) is separate: it contacts a model server on this computer, after your consent.
 
 Exit codes follow the one studio table ([README](#exit-codes)): 8 means consent is required, 9 means the
 budget refused the request and 10 means the provider failed. A command never falls back to another provider, never
