@@ -183,6 +183,10 @@ maximum wait.
   folder limit of MG-4108, `cli.usage.folder_limit`), the next poll MUST be at that time instead, whether it is sooner or later than one interval;
   no program was started for the poll before it. `cli.usage.start_record_unwritable` names no time, so it is asked again one interval later. The status MUST show the reason, how
   many polls in a row gave no figures, and no figures; unknown figures MUST never be shown or used as 0%.
+  A rejection or extra usage that Claude Code names without a weekly figure is such a case: the figure is null with `weekly_reported` false
+  in the status, the attempt's record, the usage log, `usage.json` and the login's shared reading, `weekly=unknown` in the event log and
+  "unknown" on the studio's run page. The rejection still holds the run. A reading with no weekly figure and nothing that holds the run
+  is no valid reading.
 - **FR-016**: The wait MUST follow what Claude Code itself reports (MG-3929, MG-4047). A window with status "rejected" counts as reached
   whatever its figure says. A cell refused by the session limit or the weekly limit begins a wait like the older wording, when the
   reading after it shows a reached limit or no figures. A session limit's own reset time MUST be waited for before the next reading, also

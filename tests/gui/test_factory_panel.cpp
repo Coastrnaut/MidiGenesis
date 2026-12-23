@@ -600,6 +600,12 @@ void TestFactoryPanel::runRouteUnavailableAndFlags() {
     QVERIFY(fs::exists(run2 / "usage.json"));
     const QString reading = child<QLabel>(page, "factoryReading")->text();
     QVERIFY2(reading.contains(QStringLiteral("12.5")) && reading.contains(QStringLiteral("entered")), qPrintable(reading));
+    // MG-3910 FR-015: a figure that the reading does not have is shown as unknown, never as 0 %.
+    QVERIFY(fac::writeUsage(run2, 0, 0, 1800000000, false, false).ok());
+    panel.setRunDir(QString::fromStdString(root.string()));
+    panel.setRunDir(QString::fromStdString(run2.string()));
+    const QString missing = child<QLabel>(page, "factoryReading")->text();
+    QVERIFY2(missing.contains(QStringLiteral("five-hour unknown, weekly unknown")) && !missing.contains(QStringLiteral("0.0")), qPrintable(missing));
 
     // Keyboard and names on the Run page.
     for (auto* b : page->findChildren<QPushButton*>()) {

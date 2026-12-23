@@ -892,7 +892,8 @@ Without it a run ends when weekly usage is at 100% (`cli.usage.weekly_stop`) or 
   attempt or a send. During a quiet window (`QUIET`, `gate.lock`) no reading starts.
 - While the usage figures are missing (a slow, failed or empty report) the run stays `paused` with `factory.usage_unknown`,
   sends nothing and asks again at the next interval. While the login's failed reads hold every read
-  (`cli.usage.folder_limit`), it asks again when that hold ends. `status.json` counts these readings in `waiting.figures_missing`. This
+  (`cli.usage.folder_limit`), it asks again when that hold ends. When Claude Code names a limit without a weekly figure, the figure is
+  unknown: `weekly_percent` is null with `weekly_reported` false, the event says `weekly=unknown`, and nothing is sent on it. `status.json` counts these readings in `waiting.figures_missing`. This
   also covers a run that was refused at the limit and got no report after it.
 - An answer that looks like a model reply, or a set API-key variable, ends the wait at once: `factory.usage_unknown`, exit 4.
   The run does not ask again.
