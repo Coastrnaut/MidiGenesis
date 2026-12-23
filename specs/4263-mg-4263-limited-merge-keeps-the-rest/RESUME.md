@@ -14,6 +14,7 @@ Written, not compiled:
   ..."), merge.numbers entry for the draft, reply field `partial`, cleanup reason rest_not_merged.
 - T021 core part (112f5a8c8b): checkPartialMergeKeepsDraft in tests/core_standalone/workspace_storage_budget_check.cpp.
 - T011 (158f75f112): ws.merge.scope for a missing track or bars (exit 2, existing usage mapping), names it.
+- T008 (f193b47c16): a limited promotion with a rest uses partialMerge too (candidate_promotion.cpp).
 
 Next, in order:
 1. After batch Q's gate: `git merge main` (one go), configure (CMake files changed), build
@@ -24,5 +25,5 @@ Next, in order:
    --track/--bars merge (now one parent when a rest stays), and MG-4159 reports that now also name notes outside_scope.
 3. Remaining code: T014/T015/T016 merge.decided (write the sha256 of the draft's stored form for each conflict kept in a
    partial merge; read it in stageMerge, list decided_earlier), T013 test; T017-T020 older workspaces (D4) with T003's
-   old-style fixture; T005/T012/T020 window; T008 limited promotion; T023, T025, T026, T027, T029.
+   old-style fixture; T005/T012/T020 window; T023, T025, T026, T027, T029.
 4. Bind MG-4263 (T001) when the lead says; tick a task only after a build has shown it.
