@@ -1,0 +1,40 @@
+# Convergence: MG-4128 a song names a provider that is not set up here
+
+Run 2026-12-23 on fix/studio-faults-2 at 44b96a8f58 (FR-009 reworded the same day by the lead's decision). Logs in
+C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/: sf2-clean.log (18 of 18), sf2-quick.log (the quickstart regex, 17 of 17), sf2-verbose.log (slot names),
+sf2-plant1.log, sf2-plant2.log, sf2-plant3.log (planted faults, each reverted afterwards).
+
+| Item | Where it is met | Test (backlog.mg_4128.* unless named) | Gap |
+|---|---|---|---|
+| FR-001 read the shown branch's choice | src/gui/mainwindow.cpp:148 (projectOpened), :2509-2516 announceSongProvider, active branch | ac01_studio_open_names_provider | none |
+| FR-002 notice names kind, address, model, id, action | src/composer/quickstart.cpp:329-362; mainwindow.cpp:2521-2530 (key song.provider) | ac01 (namesProvider on the notice and banner); core.song_provider_notice | none |
+| FR-003 the song opens as usual | announceSongProvider runs after the open and never refuses it | ac01, ac04 (tracks shown) | none |
+| FR-004 no contact, no setting changed | the reader reads the song's drafts only | ac01 and ac02_import: MockHttpServer connections 0 (test_song_provider_notice.cpp:122, :158), provider settings unchanged | none |
+| FR-005 import message | mainwindow.cpp:2496-2506 importArchive | ac02_import_names_provider | none |
+| FR-006 info and restore, text and JSON | src/cli_ws/ws_cli.cpp:306, :338 (info), :844, :854 (restore) | ac02_command_line_names_provider (infoAndRestoreNameProvider) | none |
+| FR-007 damaged choice named by code, never its text | quickstart.cpp (unreadable state) | ac04_damaged_choice_opens (studio open), damagedAndAbsent (info); core check | partial: the studio import of a damaged choice has no test (T016) |
+| FR-008 no recorded text in refusals | src/ai/provider/provider_profile.cpp:221 (no kind text) | ac05_no_key_like_text (song_provider_notice_check.cpp:117) | none |
+| FR-009 one song folder per window; the notice stays | document.cpp attach refuses doc.ws.attached | fr009_one_song_per_window (oneSongPerWindow) | none; see the note below |
+| US1/AC1 notice and music | as FR-001, FR-002 | ac01 | none |
+| US1/AC2 no connection, settings unchanged | as FR-004 | ac01 | none |
+| US1/AC3 set up or offline: no notice | quickstart.cpp states set_up and none; mainwindow.cpp:2517 returns without a notice | core.song_provider_notice (set_up, none, offline); the window by reading | none (the window part by reading) |
+| US1/AC4 a build that does not read the choice fails | | planted-4128-no-read: ac01, ac04, fr009 fail (sf2-plant1.log) | none |
+| US2/AC1 import names the provider | as FR-005 | ac02_import | none |
+| US2/AC2 info and restore name it | as FR-006 | ac02_command_line | none |
+| US3/AC1 damaged: told, song opens (opened, imported, command line) | as FR-007 | ac04, damagedAndAbsent | partial: imported (T016) |
+| US3/AC2 key-like kind text never repeated | as FR-008 | ac05 | none |
+| SC-001 3 of 3 places name the provider | | ac01, ac02_import, ac02_command_line | none |
+| SC-002 0 connections, 0 setting changes | | ac01 and ac02_import (connections 0); planted-4128-contact gives 1 (sf2-plant2.log) | none |
+| SC-003 damaged choice named in 3 of 3 places | | studio open and command line | partial: 2 of 3, the import has no test (T016) |
+| SC-004 0 refusals with planted key-like text | | ac05; planted-4128-raw-kind fails it (sf2-plant2.log) | none |
+| SC-005 both planted builds caught | | planted-4128-no-read (sf2-plant1.log), planted-4128-raw-kind (sf2-plant2.log) | none |
+
+Planted faults on this branch: 12 patches; 11 caught. The other 11 were 4127-no-kept-notes, 4127-no-scope-emit,
+4127-force, 4128-no-read, 4128-raw-kind, 4128-contact, 4128-no-notice, 4186-fetch, 4186-buttons-enabled,
+4186-restore and 4186-old-stop.
+
+The line that removes the notice: MainWindow::announceSongProvider resolves song.provider when the opened song needs
+no notice (`hub->center().resolve("song.provider")`, mainwindow.cpp:2518). It is a safety net without a test, since a
+window belongs to one song folder and a second open is refused (FR-009). For this reason planted-4128-keep, which
+removes that line, is not caught, and it is not counted among the caught plants (11 of 12). If MG-4349 or a later id
+lets a window change songs, the case comes back and must be tested there.

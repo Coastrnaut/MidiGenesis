@@ -42,3 +42,7 @@ T002-T003 before everything; T005/T007 (mainwindow.cpp) in order; T008 independe
 ## Phase 7: Convergence
 
 - [X] T015 Assert 0 outbound connections while the studio opens and imports the song with a recorded provider (a connection counter or refusing network seam in tests/gui/test_song_provider_notice.cpp opensAndNamesProvider and importNamesProvider) per SC-002 (partial: unchanged provider settings and no question are asserted, connections are not) (done 2026-12-23: opensAndNamesProvider and importNamesProvider assert recorded.connections == 0 with mgtest::MockHttpServer, pass in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log; planted-4128-contact gives connections 1, test_song_provider_notice.cpp:122 (C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant2.log))
+
+## Phase 8: Convergence
+
+- [ ] T016 tests/gui/test_song_provider_notice.cpp: a slot that exports a song whose recorded choice is damaged (`{"schema":` cut) as an archive and imports it in the studio: the import message names it as unreadable with its code (composer.provider.json) and the action, never the stored text, and the song is imported; register it as backlog.mg_4128.ac04_damaged_choice_imported in tests/qt/CMakeLists.txt, per SC-003 and US3/AC1 (partial)
