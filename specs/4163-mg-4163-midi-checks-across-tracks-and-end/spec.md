@@ -8,6 +8,19 @@
 
 **Input**: User description: "Four of twelve planted files pass the MIDI checks without a word: the same pitch overlapping in two tracks on one channel, a note that rings past the requested end, one file track on two channels split into two parts, a tempo change inside a bar. AC-1 overlaps are remembered per channel across tracks and named with both tracks [planted: memory per track]; AC-2 a note past the requested end gives form.extra_bars with a stated ring-out tolerance [planted: start only]; AC-3 one line says that a track was split by channel (with MG-1606); AC-4 a tempo change inside a bar is a note, not a warning; AC-5 the ten checks that work stay as they are, no value the CHART reads changes, warnings on committed plans are listed before and after."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run (spec-ahead agent): documented reversible defaults under the owner's standing authorization, not owner
+approvals.
+
+- Q: Should overlaps on the percussion channel (channel 10) be reported across tracks? → A: No. General MIDI drum sounds ignore note-off, so the overlap changes nothing heard; channel 10 is left out (Edge Cases, FR-001).
+- Q: How long may a last note ring past the requested end before form.extra_bars names it? → A: One bar: the length of the bar after the requested end (FR-003). A note that ends at or before that bar line passes.
+- Q: When a note overlaps notes of several other tracks, which track does the warning name? → A: One warning per note, naming the note's own track and the first other track in song order whose note still sounds.
+- Q: Does a format 0 file get the split line? → A: No. A format 0 file has one track by definition, and reading it per channel is the documented way (MG-1606 AC-1); the line is for format 1 and 2 files only (FR-004).
+- Q: How are the warnings on committed plans listed before and after (SC-004)? → A: Every committed plan under tests/fixtures (`*.mgl`) is compiled to MIDI with `midigenesis mgl compile` and checked with `midigenesis validate`, once by the base programs of fb5dd0b012 and once by this branch's build; both lists go to checks/committed-plans.md in this folder. The base list can be made now; the second waits for the combined build.
+
 ## Background
 
 Research (RP-221, RP-729, 2026-12-22) planted twelve faulty MIDI files; four passed without a word on 37b6567bed. Re-read on fb5dd0b012 (the base of this branch), none is cured:
@@ -78,7 +91,7 @@ A person opens a format 1 MIDI file whose one track plays on two channels, or wh
 
 ### Functional Requirements
 
-- **FR-001**: The song check MUST remember, per MIDI channel (other than channel 10), the notes of every sounding track, and MUST give one warning `score.overlap_across_tracks` for each note that starts while a note of the same key from another track on that channel still sounds, naming the key, the channel and both tracks.
+- **FR-001**: The song check MUST remember, per MIDI channel (other than channel 10), the notes of every sounding track, and MUST give one warning `score.overlap_across_tracks` for each note that starts while a note of the same key from another track on that channel still sounds, naming the key, the channel, the note's own track and the first other track in song order whose note still sounds.
 - **FR-002**: That warning MUST be a warning whatever the overlap policy, so that no song that passes today fails.
 - **FR-003**: The brief check MUST give form.extra_bars for a note that ends more than one bar (the length of the bar after the requested end) after the requested end, located at the note that ends last; when a note starts at or after the requested end, the finding is today's.
 - **FR-004**: Opening a format 1 or 2 file MUST add one note line `import.track_split_by_channel` for each file track whose events became more than one part, naming the file track and the parts.
@@ -97,7 +110,7 @@ A person opens a format 1 MIDI file whose one track plays on two channels, or wh
 - **SC-001**: Each of the four planted cases gives exactly one named line; each of their clean twins gives none.
 - **SC-002**: Both planted checks are rejected by the tests.
 - **SC-003**: All existing tests of the song check, the brief check and the import pass unchanged.
-- **SC-004**: The warnings on the committed plans are listed before and after the change; the only new lines are `score.overlap_across_tracks`.
+- **SC-004**: The warnings of `midigenesis validate` on the MIDI of every committed plan under tests/fixtures are listed before (base programs of fb5dd0b012) and after the change in checks/committed-plans.md; the only new lines are `score.overlap_across_tracks`.
 
 ## Assumptions
 
