@@ -61,7 +61,7 @@ Parallel: T006, T010, T012 are one new file (written together); roles_check.cpp 
 
 US1 first (the fault), then US2 and US3 in the same new test, then US4. One build after the gate.
 
-## Phase 7: Convergence
+## Phase 8: Convergence
 
 - [ ] T018 In tests/cli/studio/roles/roles_check.cpp mode merge_stale, accept a freshly staged proposal against the
   unmoved head without `--merge-stale` and check exit 0, applied, and no `stale_check` object in the answer (the second
