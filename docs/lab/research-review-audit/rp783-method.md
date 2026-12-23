@@ -191,7 +191,7 @@ the steps. There the categories did better than SNAP in all four rows. SNAP that
 
 **What speaks against the notation.** One line of letters, with every up and down kept, fits between 60 and 210 thousand million different tunes (6.1e10 to 2.1e11). The letters say what job a note has, not
 which note it is. A hook is a hook because of its notes, and the program would choose them, not the assistant. Two further costs are in the sources. Vasileva2026large: many rules at once are rarely all met
-(5.7% at eight rules in its example). Ding2026executable: a structure given before the first try lowered success at the first try (by 4.5 points there, for programs, not music).
+(5.7% at eight rules in its example). Ding2026executable: a structure given before the first try lowered success at the first try (23.17% to 18.67%, on music requests).
 
 **TRANSPOSE is treated unfairly here.** It is meant for a theme over one chord; my tune has its own chords.
 
