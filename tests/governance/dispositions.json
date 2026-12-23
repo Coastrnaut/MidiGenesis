@@ -1519,6 +1519,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r6_gate_temp",
+      "invariant": "MG-4426: the test steps of a gate get one temporary folder of their own, removed after a pass; a later gate removes only the folders of ended gates, and never an entry with a protected name or a work folder of Git.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted folders in tests/r6/gate_workflow/temp_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r6_gate_redact_home",
       "invariant": "Gate step logs are committed evidence: cmake/gate.cmake redacts the home folder to %USERPROFILE% (lead chore 2026-12-05, after gate AQ's configure logs carried it).",
       "consumers": [
@@ -5063,7 +5074,7 @@
     },
     {
       "test": "governance.temp_leak_extended",
-      "invariant": "MG-1199: research.r6_e51 (extended tier) leaves nothing in its temporary folder; extended-tier copy of governance.temp_leak",
+      "invariant": "MG-1199, MG-4426: research.r6_e51 and research.r7_equiv_e04, e50, e56 and e58 (extended tier) leave nothing in its temporary folder; extended-tier copy of governance.temp_leak",
       "consumers": [
         "gate",
         "ci",

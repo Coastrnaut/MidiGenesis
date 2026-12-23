@@ -65,9 +65,10 @@ and kills skip it; the next start does the work.
 `QtTestIsolation` removes the user data folders with exactly these names.
 
 **Gate.** After `_gate_prepare`, the gate makes `mgg-<time>` in its temporary folder and holds `gate-run` with
-`file(LOCK ... GUARD PROCESS)`; each workflow step holds it again and touches it. Earlier `mgg-*` folders go when the lock is free
-and the note is an hour old. After the manifest of a pass is written, the folder goes. `cmake/msvc_env.cmake`, through
-which the build steps run, would set the variables back, so it leaves them alone when they already point into `<main>-tmp`.
+`file(LOCK ... GUARD PROCESS)`; each workflow step holds it again and touches it. Only the test steps get it, innermost in
+their command (`cmake -E env TEMP=...`): the job runner and the build steps start the compiler cache server, which lives on
+and keeps the temporary folder it was started with, and `cmake/msvc_env.cmake` sets the variables further out. Earlier `mgg-*` folders go when the lock is free
+and the note is an hour old. After the manifest of a pass is written, the folder goes.
 The removal of old `mg*` entries skips the gate folders, entries with a `.git`, and names with a protected name.
 
 ## Project Structure
@@ -87,9 +88,9 @@ specs/4426-mg-4426-tests-and-gate-clean-temp-folders/
 tests/support/mg_temp_root.h                   # new: run folder, hold, sweep
 tests/support/mg_test_runner_main.cpp          # makes it before the program starts
 tests/support/mg_test_main.h                   # QtTestIsolation removes the user data of swept runs
-tests/core_standalone/temp_root_probe.cpp      # new: planted program (leaves files, waits, starts a child, exits)
+tests/core_standalone/temp_root_probe.cpp, tests/qt/temp_root_qt_probe.cpp   # new: planted programs
 tests/governance/temp_root_test.cmake          # new: core.test_temp_root
-cmake/gate.cmake, cmake/msvc_env.cmake         # gate run folder
+cmake/gate.cmake                               # gate run folder
 tests/r6/gate_workflow/temp_test.cmake         # new: governance.r6_gate_temp
 tests/r6/e04|e50|e56|e58/test_*_entry.py       # old side removed
 docs/guides/build.md                           # Tests under load

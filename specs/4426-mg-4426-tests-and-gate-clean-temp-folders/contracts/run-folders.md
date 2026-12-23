@@ -11,5 +11,7 @@
 | Gate fails | its folder stays; output has `[gate] run temp folder kept: <path>` |
 | Gate starts | earlier gate folders that are free and an hour old go; `MG_GATE_PRUNE_TEMP=0` and `-DGATE_PRUNE_TEMP=OFF` switch this off |
 | Entry older than 24 hours with a `.git` or a protected name | stays |
+| Entry with a protected name inside a folder that goes | stays unopened; the rest goes; the output says how many stay |
+| Build and other steps of a gate | keep the shared temporary folder |
 
 A removal that fails prints a warning and changes no result. `--list` and `--planted-marker` make no folder.

@@ -429,6 +429,12 @@ add_test(NAME governance.r6_gate_known_flaky
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/known_flaky_test.cmake")
 set_tests_properties(governance.r6_gate_known_flaky PROPERTIES TIMEOUT 120
                      PASS_REGULAR_EXPRESSION "r6_gate_known_flaky: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
+# MG-4426: the temporary folder of a gate's test steps, and what a later gate removes. Planted gates and folders only.
+add_test(NAME governance.r6_gate_temp
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_gate_temp"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/gate_workflow/temp_test.cmake")
+set_tests_properties(governance.r6_gate_temp PROPERTIES TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "r6_gate_temp: OK" FAIL_REGULAR_EXPRESSION "FAIL ")
 # MG-842: warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")

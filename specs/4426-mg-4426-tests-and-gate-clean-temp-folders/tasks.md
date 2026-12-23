@@ -31,7 +31,7 @@ test in its own work folder; a protected name is put together at run time. A box
 
 - [ ] T005 [US2] Cases: after `die` the next run removes the folder; a run that still holds keeps its folder; a dead parent with a running child keeps it, and the run after the child's end removes it; the left-over of another program, a folder without a note, a folder whose note names another program, and a plain folder with a similar name stay; eight runs started at the same moment all succeed; the run folder lies in the folder the caller set
 - [ ] T006 [US2] tests/support/mg_temp_root.h: sweep (FR-003, FR-004, FR-005)
-- [ ] T007 [US2] tests/support/mg_test_main.h: `QtTestIsolation` removes the Qt user data folders of swept runs by their exact names; case in tests/qt/test_temp_root_qt.cpp (FR-009)
+- [ ] T007 [US2] tests/support/mg_test_main.h: `QtTestIsolation` removes the Qt user data folders of swept runs by their exact names; planted program tests/qt/temp_root_qt_probe.cpp, case in tests/governance/temp_root_test.cmake (FR-009)
 
 ## Phase 5: User Story 3 - The gate leaves nothing behind (Priority: P2)
 
@@ -41,7 +41,7 @@ test in its own work folder; a protected name is put together at run time. A box
 
 - [ ] T008 [US3] Cases in tests/r6/gate_workflow/temp_test.cmake: passing gate (its step sees the run folder, afterwards gone); failing gate (kept); earlier gate folder free and 2 hours old (gone); free and new (stays); 2 hours old and held (stays); without a note (stays); 25 hours old `mg` entry (gone), the same with a `.git` or a protected name (stays); `MG_GATE_PRUNE_TEMP=0` and `MG_KEEP_TEMP=1`
 - [ ] T009 [US3] cmake/gate.cmake: make, hold, use and remove the run folder; remove those of earlier gates; the two exceptions of the 24 hour rule (FR-010 to FR-014)
-- [ ] T010 [US3] cmake/msvc_env.cmake: leave the temporary folder alone when it already lies in `<main>-tmp`
+- [ ] T010 [US3] The other tests of the gate still pass with the changed script (tests/r6/gate_workflow/, tests/governance/gate_*_test.cmake)
 
 ## Phase 6: User Story 4 - The comparison tests stop leaving one folder per run (Priority: P2)
 

@@ -37,6 +37,11 @@ Autonomous run: each question was answered with the recommended default.
   runner ends such programs together with the test (FR-004).
 - Q: Does the 24 hour rule of the gate, which once removed folders of other sessions, stay? → A: Yes, but it leaves work
   folders of Git and protected names alone (FR-013).
+- Q: Which steps of a gate use the run folder? → A: The test steps. A build starts helper programs that live on after the
+  gate (compiler cache, debug information); they would lose their temporary folder with it (FR-010).
+- Q: What if a folder that may go has an entry with a protected name inside? → A: That entry stays unopened, the rest goes,
+  and the output says how many stayed. Only a run that ends normally removes everything that it made itself (FR-005, FR-012,
+  FR-013).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -83,7 +88,7 @@ killed run, of another program and of a run that is still going on.
 
 ### User Story 3 - The gate leaves nothing behind (Priority: P2)
 
-A gate gives all its steps one run folder. After a pass the folder is gone. The folder of a gate that failed or was
+A gate gives its test steps one run folder. After a pass the folder is gone. The folder of a gate that failed or was
 broken off is removed by a later gate.
 
 **Why this priority**: it covers what does not run through a test runner: scripts, compilers, the command line programs.
@@ -92,7 +97,7 @@ broken off is removed by a later gate.
 
 **Acceptance Scenarios**:
 
-1. **Given** a gate whose step writes into the temporary folder, **When** the gate passes, **Then** the file was written
+1. **Given** a gate whose test step writes into the temporary folder, **When** the gate passes, **Then** the file was written
    inside the gate's run folder and the folder is gone.
 2. **Given** a gate that fails, **When** it ends, **Then** its run folder is still there for a look.
 3. **Given** the run folder of an earlier gate that nobody has used for an hour, **When** a new gate starts, **Then** it is
@@ -140,19 +145,22 @@ every run (117 folders named `r7_e04_old_...` and alike on 2026-12-23).
 - **FR-004**: A run folder MUST NOT be removed by another run while the run that made it, or a test program started by
   it, is still running.
 - **FR-005**: A folder MUST count as a left-over only when its name has the form of a run folder of this program and its
-  owner note names this program. Everything else MUST stay untouched.
+  owner note names this program. Everything else MUST stay untouched. An entry with a protected name inside a left-over
+  MUST stay, unopened; the rest goes.
 - **FR-006**: A test program started by another one MUST use the run folder of the starting run and MUST NOT remove it.
 - **FR-007**: `MG_KEEP_TEMP=1` MUST switch off every removal by test programs and print the run folder that is kept.
 - **FR-008**: When no run folder can be made, the program MUST run as before; a removal that fails MUST NOT change the
   result of the test.
 - **FR-009**: The settings folders of a killed Qt test outside the temporary folder (Qt's test area in the user's data)
   MUST be removed together with its left-over, and only those that carry the unique name of that run.
-- **FR-010**: A gate MUST make one run folder in its temporary folder and use it as the temporary folder of all its steps.
+- **FR-010**: A gate MUST make one run folder in its temporary folder and use it as the temporary folder of its test steps.
+  Other steps MUST keep the shared temporary folder.
 - **FR-011**: The gate MUST remove its run folder after a pass, and keep it after a failure.
 - **FR-012**: A gate MUST remove at its start the run folders of earlier gates that no gate holds and that were last used
   an hour ago or earlier; it MUST NOT remove others.
 - **FR-013**: The gate's removal of old entries (24 hours) MUST leave entries that are work folders of Git and entries
-  with a protected name, without opening the latter.
+  with a protected name, without opening the latter. Inside a folder that goes, also an earlier gate's run folder, entries
+  with a protected name stay unopened, the rest goes, and the output says so.
 - **FR-014**: `MG_KEEP_TEMP=1`, `MG_GATE_PRUNE_TEMP=0` and `-DGATE_PRUNE_TEMP=OFF` MUST switch off the removal of
   earlier gates' folders as they do for old entries today; `MG_KEEP_TEMP=1` also keeps the gate's own folder.
 - **FR-015**: The comparison tests of E04, E50, E56 and E58 MUST remove the folder of the old side in every case.

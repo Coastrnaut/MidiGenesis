@@ -627,3 +627,9 @@ the registered inputs. If an approved move changes spec references, record the o
   `mgtest::cleanupTemp()`. Repository checks can use `TempTree` or the job driver's scratch directory when
   exiting between rounds. Python drivers can use `tempfile.TemporaryDirectory`. Use the build tree for CMake
   scratch files. Set `MG_KEEP_TEMP=1` only to debug a failure. It disables leak counting.
+- Each run of a test program (`mg_core_tests`, `mg_qt_tests`, `mg_studio_tests`) has a temporary folder of its own,
+  `mgt-<code>-<process>`, and removes it at the end. After a kill or crash, the next run of the same program removes the
+  folder that was left; it never touches a folder that is in use or belongs to another program. With `MG_KEEP_TEMP=1` the
+  folder stays and its path is printed.
+- The test steps of a gate share one folder, `mgg-<time>`. It goes after a pass and stays after a failure; the output
+  names it. A later gate removes it when nobody has used it for an hour. `-DGATE_PRUNE_TEMP=OFF` switches that off.
