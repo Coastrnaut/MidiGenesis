@@ -183,8 +183,10 @@ before you decide, type it in from Claude Code. Claude Code sends the text to
 Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
 these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
-**Your consent.** Before the first send for a song you are asked once. The answer holds for this song, this version of
-Claude Code and this model, also after a restart. **Withdraw consent** in AI settings withdraws it for all songs.
+**Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
+(**What is kept** below). Your consent holds for this song, this version of
+Claude Code and this model, also after a restart. When an update of the studio changes the text of the question, you are asked
+again. **Withdraw consent** in AI settings withdraws it for all songs.
 
 **Limits.** You set them in AI settings.
 
@@ -201,8 +203,12 @@ Claude Code and this model, also after a restart. **Withdraw consent** in AI set
 **How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
 place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
 (`net.offline`), and so does **Local only** (`net.local_only`), because Claude Code sends to Anthropic. Both also stop a send that
-is running; it may still be charged. Choose **Approved remote** to use Claude Code. If you never chose a network mode, Claude
-Code is not stopped, although the mode shown is **Offline**; the last window before **Send** says so.
+is running; it may still be charged. Song batches that you start in the studio are stopped too. Choose **Approved remote** to use
+Claude Code. If you never chose a network mode, Claude Code is not stopped, although the mode shown is **Offline**; the last
+window before **Send** says so.
+
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder.
 
 **What is kept.** The answers are kept in your Windows user account, not in the song. SONG-ID is the internal id of the song:
 
@@ -218,7 +224,7 @@ Code is not stopped, although the mode shown is **Offline**; the last window bef
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
-They stay when you delete the song. No setting turns them off, and they have no expiry date. Delete the files yourself when
+They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and they have no expiry date. Delete the files yourself when
 you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
 them.
 
@@ -227,7 +233,10 @@ the right to send it. The answer is **No** unless you choose **Yes**. A yes is w
 fingerprints, without text. This also holds for the Claude API.
 
 **Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
-plan, not before every send. It keeps the text of each request and each answer in its run folder.
+plan, not before every send. It keeps the text of each request and each answer in its run folder. When you start the batch
+again, only songs that were not tried yet are sent. A rerun of one song sends it again and costs again under the same approval.
+The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
+approve.
 
 ### The tab AI verbs with the Claude API
 

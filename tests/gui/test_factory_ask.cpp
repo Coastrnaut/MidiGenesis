@@ -185,6 +185,14 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY(v.planText().contains("Songs: 12 (funk)"));
     QVERIFY(v.planText().contains("Pilot: 4 songs first; the other 8 wait for Release"));
     QVERIFY(v.planText().contains("Guard: pauses at"));
+    // MG-4397: before the approval the person reads what starting again, a rerun and a new plan send and cost.
+    const QString again = QStringLiteral(
+        "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, "
+        "failed or uncertain song is not sent again by itself. If you rerun a song, or make the batch again as a "
+        "new plan, songs are sent again and cost again; an uncertain song may already have cost once. This "
+        "approval covers reruns as long as it holds; a new plan needs its own.");
+    QCOMPARE(v.planText().split(QLatin1Char('\n')).count(again), 1);
+    QVERIFY2(!v.planText().contains("nothing is resent"), qPrintable(v.planText()));
     QVERIFY(!v.approveButton()->isDefault() && !v.approveButton()->autoDefault());
     QVERIFY(!v.approveButton()->accessibleName().isEmpty() && !v.releaseButton()->accessibleName().isEmpty());
     QCOMPARE(attemptCount(v.runDir()), 0);

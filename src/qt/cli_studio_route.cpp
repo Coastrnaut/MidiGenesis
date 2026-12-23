@@ -403,21 +403,31 @@ QString CliStudioRoute::consentWording(const QString& cliVersion, const QString&
                "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage "
                "guard pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is "
                "sent without your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads "
-               "Claude Code's sign-in.")
-        .arg(cliVersion, model);
+               "Claude Code's sign-in. %3")
+        .arg(cliVersion, model, QString::fromUtf8(kAnswersKeptText));
 }
+
+namespace {
+std::string consentFingerprint(const std::string& cliVersion, const std::string& model) {
+    return sha256(CliStudioRoute::consentWording(QString::fromStdString(cliVersion), QString::fromStdString(model)).toStdString());
+}
+// MG-4374: a stored consent counts only for the text that the studio shows today. The version and model of the entry are part of
+// that text, and are compared with those of the program elsewhere.
+bool consentFitsText(const CliConsentEntry& c) {
+    return c.wordingSha256 == consentFingerprint(c.cliVersion, c.model);
+}
+}  // namespace
 
 bool CliStudioRoute::hasConsent(const std::string& projectId) const {
     auto it = state_.consents.find(projectId);
-    if (it == state_.consents.end() || it->second.withdrawn || !program_) return false;
+    if (it == state_.consents.end() || it->second.withdrawn || !consentFitsText(it->second) || !program_) return false;
     return ai::sameCliVersion(it->second.cliVersion, program_->cliVersion) && it->second.model == state_.settings.model;
 }
 
 Status CliStudioRoute::recordConsent(const std::string& projectId) {
     if (!program_) return Error{"cli.not_connected", kCliNotConnectedText};
-    const QString wording = consentWording(QString::fromStdString(program_->cliVersion), QString::fromStdString(state_.settings.model));
     state_.consents[projectId] = CliConsentEntry{program_->cliVersion, state_.settings.model, isoTime(now()),
-                                                 sha256(wording.toStdString()), false};
+                                                 consentFingerprint(program_->cliVersion, state_.settings.model), false};
     return save();
 }
 
@@ -502,7 +512,7 @@ SendFacts CliStudioRoute::facts(const CliSendPreview& p, const std::optional<Usa
                                 const std::vector<std::string>& args, const std::vector<std::string>& apiKeyNames) const {
     SendFacts f;
     auto it = state_.consents.find(p.projectId);
-    if (it != state_.consents.end())
+    if (it != state_.consents.end() && consentFitsText(it->second))
         f.consent = CliConsentRecord{true, it->second.withdrawn, it->second.cliVersion, it->second.model};
     f.cliVersion = program_ ? program_->cliVersion : std::string{};
     f.apiKeyVariables = apiKeyNames;

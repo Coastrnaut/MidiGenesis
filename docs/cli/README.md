@@ -742,13 +742,19 @@ labels are not experiment arms: songs of two labels become two experiment arms (
 hash), prints cell 1's bytes and the plan sha256, and sends nothing. A `note:` line counts the pool's compound briefs whose
 request has only the felt tempo (`tempo_text` absent, see `factory pool`). `consent` approves that exact plan once (owner
 decision 201); any change to the plan needs a new approval. A song that you rerun is sent again
-with the same text and uses your Claude usage again; the approval covers it as long as it holds. `--cap-cells N` counts the
+with the same text and uses your Claude usage again; the approval covers it as long as it holds. When you start `run` again, it
+sends only songs that were not tried yet. The same songs in a new run folder are a new plan: it needs its own approval, and
+every song is sent and costs again. `ask`, `plan`, `run --dry-run`, `interleave --dry-run`, `consent` and the help say this
+before you approve. `--cap-cells N` counts the
 sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
 `factory.usage_stale`, `cli.usage.five_hour_pause`, `cli.usage.weekly_stop` at 100%, MG-3907). A spend, usage-limit or login
 refusal stops the run; a rate limit and the session limit (below) pause it; nothing is retried, resent or switched.
+
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder.
 
 When Claude Code itself ends a reply with a usage limit, no further cell starts (MG-4047). The run and the attempt's record
 (`limit`: `kind`, `source`, `words`, `model`, `reset_text`, `resets_at`) name the limit. `source` is `event` when the reply held
