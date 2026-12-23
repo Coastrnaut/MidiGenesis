@@ -513,6 +513,54 @@ private slots:
         QVERIFY(!QFileInfo::exists(s.journal));
     }
     // AC-2: a Save that fails, or without a file, stops the way.
+    // The file to open is the file that Save writes: the song just saved is shown, not the version read before the question.
+    void sameFileShowsTheSavedSong_data() {
+        QTest::addColumn<int>("way");
+        QTest::addColumn<bool>("ownFile");
+        for (const int way : {0, 1, 3}) {
+            QTest::addRow("%s, the song's own file", kWays[way]) << way << true;
+            QTest::addRow("%s, the file chosen in the Save dialog", kWays[way]) << way << false;
+        }
+    }
+    void sameFileShowsTheSavedSong() {
+        QFETCH(int, way);
+        QFETCH(bool, ownFile);
+        Stage s;
+        QVERIFY(s.ready);
+        if (ownFile) {
+            QVERIFY(s.doc()->save(s.otherFile).ok());
+            QVERIFY(s.doc()->apply("edit", [](Composition& c) {
+                c.tracks[0].notes[1].pitch = 74;
+                return okStatus();
+            }));
+        }
+        const std::string mine = s.shown();
+        s.w->setSavePathProvider([&s] { return s.otherFile; });
+        Answers answers(QMessageBox::Save);
+        const QString problem = s.go(way);
+        QVERIFY2(problem.isEmpty(), qPrintable(problem));
+        QCOMPARE(answers.asked, 1);
+        const auto saved = loadProject(s.otherFile.toStdString());
+        QVERIFY(saved.ok());
+        QCOMPARE(toJson(saved.value()).dump(), mine);
+        QCOMPARE(s.shown(), mine);
+        QVERIFY(!s.doc()->dirty());
+        QCOMPARE(QFileInfo(s.doc()->path()).canonicalFilePath(), QFileInfo(s.otherFile).canonicalFilePath());
+    }
+    void fileUnreadableAfterTheQuestionKeepsTheSong() {
+        for (const bool gone : {true, false}) {
+            Stage s;
+            QVERIFY(s.ready);
+            Answers answers(QMessageBox::Discard);
+            answers.whileAsked = [&](int) { QVERIFY(gone ? QFile::remove(s.otherFile) : write(s.otherFile, "{ not a project")); };
+            const QString problem = s.go(0);
+            QVERIFY2(problem.isEmpty(), qPrintable(problem));
+            QCOMPARE(answers.asked, 1);
+            const QString changed = s.changedHere();
+            QVERIFY2(changed.isEmpty(), qPrintable(changed));
+            QVERIFY2(s.words().contains("Could not open project"), qPrintable(s.words()));
+        }
+    }
     void failedSaveStopsTheWay_data() { addWays(); }
     void failedSaveStopsTheWay() {
         QFETCH(int, way);
