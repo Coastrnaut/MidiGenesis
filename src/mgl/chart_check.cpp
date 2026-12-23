@@ -272,7 +272,8 @@ int notesOn(const ChartDocument& doc, int line, const std::string& code) {
     int onLine = 0, marked = 0;
     for (const auto& p : doc.patterns)
         for (const auto& e : p.events) {
-            if (e.line != line) continue;
+            // a copy (PAT b = a) takes over its base's events with their lines: count each written note once, in its base
+            if (e.line != line || e.line < p.line) continue;
             ++onLine;
             if (!marks.empty() && e.marks.find_first_of(marks) != std::string::npos) ++marked;
         }

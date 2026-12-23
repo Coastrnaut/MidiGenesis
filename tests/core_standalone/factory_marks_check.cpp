@@ -59,6 +59,17 @@ const std::vector<Case> kCases = {
     {"plain3.mgchart", {}},
 };
 
+// Made-up variants of the fixtures, built in the test: a short.mgchart with two copies of its pattern still counts each
+// marked note once (reader V 4188-1).
+std::string withCopies(const std::string& chart) {
+    std::string out = chart;
+    const auto at = out.find("SECTION ");
+    out.insert(at, "PAT b = a\nPAT c = a\n");
+    const auto use = out.find("1-1 a");
+    out.replace(use, 5, "1-1 a, b, c");
+    return out;
+}
+
 std::vector<std::string> entriesOf(const Json& record) {
     std::vector<std::string> out;
     if (!record.contains("remarks")) return out;
@@ -101,6 +112,18 @@ std::string recordProblem(const fs::path& root, const RecordTamper& tamper) {
         for (const auto& reason : r["reasons"].asArray())
             if (chart::isUnplayedControlCode(reason["code"].asString()) || reason["message"].asString().find("no effect") != std::string::npos)
                 return std::string(c.file) + ": a remark became a reason: " + reason.dump();
+    }
+    // a copied pattern is not counted again (reader V 4188-1)
+    {
+        fp::PostOptions o;
+        o.dialect = chart::Dialect::Funk;
+        o.joinedReply = false;
+        auto a = fp::computeAttempt(o, withCopies(slurp(root / "factory_marks" / "short.mgchart")), 1, std::nullopt, "001");
+        if (!a.ok()) return "short.mgchart with copies: not computed: " + a.error().message;
+        Json r = a.value().record;
+        if (tamper) tamper("copies", r);
+        const std::vector<std::string> want = {"chart.mark.short_ignored: 4 notes on line(s) 7"};
+        if (entriesOf(r) != want) return "short.mgchart with copies: entries differ: " + r["remarks"].dump();
     }
     // AC-2: the twin without the marks has the same reasons and state
     std::string marked = slurp(root / "factory_marks" / "short.mgchart"), twin = marked;
@@ -235,6 +258,15 @@ MG_TEST_MAIN_ARGS(factory_marks_check, int argc, char** argv) {
                        reasons.push(JsonObject{{"code", "chart.mark.short_ignored"}, {"message", "a mark has no effect"}});
                        r["reasons"] = reasons;
                        r["state"] = "held";
+                   }));
+        expectFail("a copied pattern counted again", recordProblem(fixtures, [](const std::string& f, Json& r) {
+                       if (f != "copies" || !r.contains("remarks")) return;
+                       Json kept = Json::array();
+                       for (auto m : r["remarks"].asArray()) {
+                           if (m["code"].asString() == "chart.mark.short_ignored") m["message"] = "12 notes on line(s) 7";
+                           kept.push(m);
+                       }
+                       r["remarks"] = kept;
                    }));
         expectFail("an empty remarks list for a song without remarks", recordProblem(fixtures, [](const std::string& f, Json& r) {
                        if (f == "plain1.mgchart" && !r.contains("remarks")) r["remarks"] = Json::array();
