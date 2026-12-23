@@ -22,7 +22,7 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: Which version is "the newest" when several use the object? → A: The one with the highest number (latest commit), whatever its branch.
 - Q: Which date and which name are shown? → A: The commit date in UTC, written `YYYY-MM-DD HH:MM:SS UTC`; every name the person gave that version, in the order given, quoted; no name part when there is none.
 - Q: When does a version "use" an object? → A: When the object is the version record itself or one of the parts it names (music, plan, intent constraints, locks); the part shown is the one that matches.
-- Q: Which MCP replies carry the words? → A: Every workspace tool reply whose error code starts with `ws.blob.` or comes from reading a damaged version; the reply's code and existing text stay, the words are appended to its message.
+- Q: Which MCP replies carry the words? → A: The MCP studio tools working on a stored song (`--project`), whose error code starts with `ws.blob.` or `ws.envelope.`; MCP's in-memory songs cannot hold stored damage. The reply's code and existing text stay; the words are appended to its message.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -38,9 +38,9 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 1. **Given** that song, **When** `validate DIR` runs, **Then** the problem line keeps the code and the hash and adds
    "version #N (rev_...) of <date UTC>, named '<name>', its <part>" and the exit stays 5.
-2. **Given** that song, **When** the studio opens it (or a version of it), **Then** the message shown names the same version,
+2. **Given** that song, **When** the studio window opens it, **Then** the message shown names the same version,
    date, name and part beside the hash.
-3. **Given** that song, **When** an MCP workspace tool reads the damaged version, **Then** its error keeps its code and adds
+3. **Given** that song, **When** an MCP studio tool (or the `studio` command) works on it with `--project`, **Then** its error keeps its code and adds
    the same words.
 
 ### User Story 2 - Several versions share the damaged object (Priority: P2)
@@ -64,9 +64,9 @@ named it, and what part is damaged (the music, the plan, the intent constraints,
 
 ### Functional Requirements
 
-- **FR-001**: Every report of a damaged stored object (code `ws.blob.*`, or a version's decode failure caused by one) on
-  the command line (`validate`, `health`, and any command refusal carrying such an error), in the studio (opening a song
-  or a version) and in MCP (workspace tool errors) MUST add, next to the hash, the newest version that uses the object:
+- **FR-001**: Every report of a damaged stored object (codes starting `ws.blob.` or `ws.envelope.` whose message names the
+  object's hash) on the command line (`validate`, `health`, and any command refusal carrying such an error), in the studio
+  window (opening a song) and in MCP (the studio tools on a stored song, which share the `studio` command's core) MUST add, next to the hash, the newest version that uses the object:
   its number (place in history, from 1), id, commit date (`YYYY-MM-DD HH:MM:SS UTC`), every name it was given, and the
   damaged part (the version record, or the music, plan, intent constraints or locks it names).
 - **FR-002**: When more than one version uses the object, the message MUST name the newest (highest number) and the number of versions; when

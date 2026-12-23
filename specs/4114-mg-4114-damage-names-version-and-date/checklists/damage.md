@@ -9,36 +9,36 @@ Defaults (no interaction): depth Standard, audience reviewer, focus wording and 
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are all places that show stored-object damage listed (command line, studio command/MCP, studio window)? [Completeness, Spec §FR-001]
-- [ ] CHK002 - Is every field of the added words named (number, id, date, names, part, count)? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK003 - Are the damage codes the feature applies to defined? [Gap, Contract]
-- [ ] CHK004 - Is the case of an object no version uses specified? [Completeness, Spec §US2]
+- [x] CHK001 - Are all places that show stored-object damage listed (command line, studio command/MCP, studio window)? [Completeness, Spec §FR-001] (met: Met after fix: FR-001 now lists the command line, the studio window (opening a song; "or a version" removed, it had no plan) and MCP via the studio tools.)
+- [x] CHK002 - Is every field of the added words named (number, id, date, names, part, count)? [Completeness, Spec §FR-001, §FR-002] (met: Met: FR-001 names number, id, date, names and part; FR-002 the count.)
+- [x] CHK003 - Are the damage codes the feature applies to defined? [Gap, Contract] (met: Met after fix: FR-001 now names the codes (`ws.blob.`, `ws.envelope.` with a hash), as the contract does.)
+- [x] CHK004 - Is the case of an object no version uses specified? [Completeness, Spec §US2] (met: Met: US2 scenario 2 and FR-002 ("no version uses it").)
 
 ## Requirement Clarity
 
-- [ ] CHK005 - Is "version number" defined so the same version always gets the same number? [Clarity, Spec §Clarifications]
-- [ ] CHK006 - Is "newest" defined unambiguously across branches? [Clarity, Spec §FR-002]
-- [ ] CHK007 - Is the date format and time zone fixed? [Clarity, Spec §FR-001]
-- [ ] CHK008 - Are the part names fixed words, with an order when one version uses the object twice? [Clarity, Data model]
-- [ ] CHK009 - Is "uses" defined (which links count)? [Clarity, Spec §Clarifications]
+- [x] CHK005 - Is "version number" defined so the same version always gets the same number? [Clarity, Spec §Clarifications] (met: Met: clarification fixes the stored sequence number (research R1).)
+- [x] CHK006 - Is "newest" defined unambiguously across branches? [Clarity, Spec §FR-002] (met: Met: clarification and FR-002 say highest number, any branch.)
+- [x] CHK007 - Is the date format and time zone fixed? [Clarity, Spec §FR-001] (met: Met: `YYYY-MM-DD HH:MM:SS UTC` in FR-001 and the data model.)
+- [x] CHK008 - Are the part names fixed words, with an order when one version uses the object twice? [Clarity, Data model] (met: Met: data model lists the five part words and their order.)
+- [x] CHK009 - Is "uses" defined (which links count)? [Clarity, Spec §Clarifications] (met: Met: clarification defines uses (the version record or the parts it names).)
 
 ## Requirement Consistency
 
-- [ ] CHK010 - Do spec, data model and contract give the same word shape? [Consistency]
-- [ ] CHK011 - Is the MCP place consistent with how MCP reaches stored songs (in-memory songs vs studio tools)? [Consistency, Research R6]
-- [ ] CHK012 - Does FR-003 (append only) agree with the contract's `; <words>` placement? [Consistency, Spec §FR-003]
+- [x] CHK010 - Do spec, data model and contract give the same word shape? [Consistency] (met: Met: spec, data model and contract share the shape "version #N (rev) of DATE UTC, named ..., its PART; n versions use it".)
+- [x] CHK011 - Is the MCP place consistent with how MCP reaches stored songs (in-memory songs vs studio tools)? [Consistency, Research R6] (met: Met after fix: US1 scenario 3 and the clarification now name the MCP studio tools on a stored song, matching research R6.)
+- [x] CHK012 - Does FR-003 (append only) agree with the contract's `; <words>` placement? [Consistency, Spec §FR-003] (met: Met: FR-003 appends; contract places the words after "; ".)
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK013 - Are SC-001..SC-003 countable without reading code? [Measurability, Spec §SC]
-- [ ] CHK014 - Does each place have a named planted fault (hash only) that its test must catch? [Acceptance, Spec §SC-004]
+- [x] CHK013 - Are SC-001..SC-003 countable without reading code? [Measurability, Spec §SC] (met: Met: SC-001..003 are counts of places and changed codes.)
+- [x] CHK014 - Does each place have a named planted fault (hash only) that its test must catch? [Acceptance, Spec §SC-004] (met: Met: SC-004 and the quickstart name the planted fault (hash only) for each test.)
 
 ## Non-Functional
 
-- [ ] CHK015 - Is content excluded from the words stated (no score or plan text; names are the person's own)? [Privacy, Spec §FR-004]
-- [ ] CHK016 - Is read-only behaviour stated, including that finding versions writes nothing? [Spec §FR-005]
-- [ ] CHK017 - Is the cost bound of finding the versions stated? [Performance, Spec §Edge Cases, Plan]
-- [ ] CHK018 - Is the failure to list versions specified with fixed words? [Edge Case, Spec §Edge Cases]
+- [x] CHK015 - Is content excluded from the words stated (no score or plan text; names are the person's own)? [Privacy, Spec §FR-004] (met: Met: FR-004.)
+- [x] CHK016 - Is read-only behaviour stated, including that finding versions writes nothing? [Spec §FR-005] (met: Met: FR-005 and the contract's last line.)
+- [x] CHK017 - Is the cost bound of finding the versions stated? [Performance, Spec §Edge Cases, Plan] (met: Met: edge cases and plan state one pass per report.)
+- [x] CHK018 - Is the failure to list versions specified with fixed words? [Edge Case, Spec §Edge Cases] (met: Met: edge case "the versions using it could not be listed".)
 
 ## Notes
 
