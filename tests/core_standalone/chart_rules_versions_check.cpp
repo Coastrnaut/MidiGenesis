@@ -7,7 +7,10 @@
 //            build does not know is refused by name, never read as the newest;
 //   planted  each check catches its fault: the table with /7 to /9 read as MG-4187's (its notes) or /10 to /12 as filling a
 //            row; and records of /10 to /12 named as 4187 would have named them with the clash (/7 to /9) or as filling
-//            (/13 to /15).
+//            (/13 to /15);
+//   corpus   (FR-014) `studio chart check-corpus`'s rules: a CHART 3 corpus alone, a corpus of CHART 3 and version-1 rows and a
+//            version-1 corpus of plain and filled rows each name the rules their rows were checked under;
+//   corpus_planted  the same checks with today's summary line (any row other than /10 gives /13) fail the first two corpora.
 // Made-up charts; nothing is sent.
 #include "mg_test_main.h"
 
@@ -21,6 +24,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/mgl/chart_check.h"
@@ -180,6 +184,85 @@ std::map<std::string, Json> reproveAll(const fs::path& root, const std::vector<M
 
 bool clean(const Json& r) { return r["state"].asString() == "reproved" && r["codes"].size() == 0; }
 
+// ---- FR-014: the rules `studio chart check-corpus` names ----
+// A corpus of funk charts (chart version, a cut drum row) read as `studio chart check-corpus` reads its manifest rows.
+chart::CheckCorpusRun corpus(const fs::path& root, const std::string& name, const std::vector<std::pair<int, bool>>& charts) {
+    std::vector<chart::CorpusManifestRow> rows;
+    for (std::size_t i = 0; i < charts.size(); ++i) {
+        const fs::path p = root / name / ("c" + std::to_string(i) + ".txt");
+        write(p, song(charts[i].first, charts[i].second));
+        chart::CorpusManifestRow m;
+        m.row.id = "funk-" + std::to_string(101 + i);
+        m.row.dialect = "funk";
+        m.row.rawReply = m.row.effectiveSource = pathToUtf8(p);
+        m.rawFrom = "source";
+        rows.push_back(m);
+    }
+    return chart::runCheckCorpus(rows);
+}
+
+// The rules cell of each row of the table the command writes.
+std::vector<std::string> tableRules(const chart::CheckCorpusRun& run) {
+    std::vector<std::string> out;
+    std::istringstream in(chart::checkCorpusTableText(run));
+    std::string line;
+    std::getline(in, line);  // the header
+    while (std::getline(in, line)) {
+        std::istringstream cells(line);
+        std::string cell;
+        for (int k = 0; k < 5 && std::getline(cells, cell, '\t'); ++k) {
+        }
+        out.push_back(cell);
+    }
+    return out;
+}
+
+// The summary line before FR-014 (any row other than the version-1 id named the whole corpus as filled) in place of `rules`;
+// rules_used as now.
+chart::CheckCorpusRules todaysRules(const chart::CheckCorpusRun& run) {
+    chart::CheckCorpusRules out = chart::checkCorpusRules(run);
+    out.rules = chart::kCheckRules;
+    for (const auto& r : run.rows)
+        if (r.raw.rules != chart::kCheckRules || r.source.rules != chart::kCheckRules) out.rules = chart::kCheckRulesFilled;
+    return out;
+}
+
+using RulesOf = chart::CheckCorpusRules (*)(const chart::CheckCorpusRun&);
+
+// The number of the three corpora whose rows or summary name rules other than the ones used (printed when loud).
+int corpusFaults(const fs::path& root, RulesOf rulesOf, bool loud) {
+    struct Case {
+        const char* name;
+        std::vector<std::pair<int, bool>> charts;
+        std::vector<std::string> rows, used;
+        std::string rules;
+    };
+    const std::vector<Case> cases = {
+        {"chart3", {{3, false}, {3, false}}, {"mgchart-check/12", "mgchart-check/12"}, {}, "mgchart-check/12"},
+        {"mixed", {{3, false}, {1, false}}, {"mgchart-check/12", "mgchart-check/10"}, {"mgchart-check/10", "mgchart-check/12"}, "mixed"},
+        // version 1 as today: the rows and `rules` keep the bytes they had apart from the version ids
+        {"version1", {{1, false}, {1, true}}, {"mgchart-check/10", "mgchart-check/13"}, {"mgchart-check/10", "mgchart-check/13"}, "mgchart-check/13"},
+    };
+    int faults = 0;
+    for (const auto& c : cases) {
+        const auto run = corpus(root, c.name, c.charts);
+        const auto got = rulesOf(run);
+        std::string why;
+        if (tableRules(run) != c.rows) why = "the rows name other rules";
+        else if (got.rules != c.rules) why = "rules is " + got.rules + ", not " + c.rules;
+        else if (got.used != c.used) why = "rules_used lists " + std::to_string(got.used.size()) + " ids";
+        if (std::string(c.name) == "version1" && why.empty()) {
+            if (got.rules != todaysRules(run).rules) why = "rules differs from the value before FR-014";
+            for (const auto& r : run.rows)
+                if (chart::checkCorpusRowRules(r) != (r.raw.rules != chart::kCheckRules ? r.raw.rules : r.source.rules)) why = "a row differs from before FR-014";
+        }
+        if (why.empty()) continue;
+        ++faults;
+        if (loud) std::printf("FAIL corpus %s: %s\n", c.name, why.c_str());
+    }
+    return faults;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(chart_rules_versions_check, int argc, char** argv) {
@@ -200,6 +283,16 @@ MG_TEST_MAIN_ARGS(chart_rules_versions_check, int argc, char** argv) {
         return failures == 0 ? 0 : 1;
     }
     const fs::path root = fs::temp_directory_path() / ("mg_rules_versions_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (mode == "corpus" || mode == "corpus_planted") {
+        if (mode == "corpus")
+            check(corpusFaults(root, &chart::checkCorpusRules, true) == 0, "every corpus names the rules its rows used");
+        else  // today's summary line fails the CHART 3 corpus and the mixed corpus
+            check(corpusFaults(root, &todaysRules, false) == 2, "planted: today's summary line is caught in the CHART 3 and the mixed corpus");
+        std::error_code ec;
+        fs::remove_all(root, ec);
+        if (failures == 0) std::printf("chart_rules_versions_check %s: OK\n", mode.c_str());
+        return failures == 0 ? 0 : 1;
+    }
     const auto songs = makeSongs(root);
     if (mode == "reprove") {
         auto results = reproveAll(root, songs, {});

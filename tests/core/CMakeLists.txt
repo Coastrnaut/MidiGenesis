@@ -2459,7 +2459,7 @@ set_tests_properties(core.factory_filled_row PROPERTIES PASS_REGULAR_EXPRESSION 
 mg_test_program(mg_core_tests chart_rules_versions_check core_standalone/chart_rules_versions_check.cpp)
 target_link_libraries(chart_rules_versions_check PRIVATE mg_core)
 mg_apply_flags(chart_rules_versions_check)
-foreach(_mg4187 table reprove planted)
+foreach(_mg4187 table reprove planted corpus corpus_planted)
     add_test(NAME core.chart_rules_versions_${_mg4187} COMMAND mg_core_tests chart_rules_versions_check ${_mg4187})
     set_tests_properties(core.chart_rules_versions_${_mg4187} PROPERTIES PASS_REGULAR_EXPRESSION "chart_rules_versions_check ${_mg4187}: OK" TIMEOUT 300)
 endforeach()
