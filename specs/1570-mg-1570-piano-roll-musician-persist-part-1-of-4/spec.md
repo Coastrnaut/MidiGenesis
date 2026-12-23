@@ -19,6 +19,8 @@
 - Q: How does Ctrl-drag tell a copy from a Ctrl-click? → A: (our reading) A Ctrl press on a selected note that moves past the drag threshold copies the selection to where it is dropped; a Ctrl press and release without movement still toggles the selection as today. The drop follows the same grid snapping as a move; the notes' relative ticks stay exact.
 - Q: What is "several times"? → A: (our reading) "Duplicate several times..." in the note menu asks for a count from 2 to 64 and places that many copies back to back after the phrase, as one edit. Ctrl+D stays one copy.
 - Q: Which rows does the scale fold show when the key changes during the song? → A: (our reading) The rows of every key's scale in the song, plus every pitch that holds a note in a visible track (borrowed notes stay visible), highest first. Fold off shows all 128 rows.
+- Q: Do scale fold and scale snap change the song or only the view? → A: Only the view and the drawing tool: they are kept with the roll's other view settings, the way the drum fold is, and never change a stored note.
+- Q: Where does a Ctrl-drag copy go in pitch and track? → A: Like a move: the copy shifts by the drag's time and pitch offset in the same tracks; with scale snap on, the copied pitches snap as moved notes do.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -71,6 +73,7 @@
 - **FR-003**: A Ctrl-drag of selected notes past the drag threshold copies them to the drop place as one edit and leaves the originals; a Ctrl click without movement toggles selection.
 - **FR-004**: Scale fold shows the rows of every key's scale in the song plus every pitch with a note in a visible track; off shows all 128.
 - **FR-005**: With scale snap on, a drawn or moved note's pitch goes to the nearest scale pitch of the key at its bar.
+- **FR-006**: Scale fold and scale snap are view settings; turning them on or off changes no stored note.
 
 ## Success Criteria *(mandatory)*
 
