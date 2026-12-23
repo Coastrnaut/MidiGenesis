@@ -238,6 +238,7 @@ void addBuiltinCommands(Registry& r) {
     addPlanCommands(r);      // MG-686
     addEditCommands(r);      // MG-689
     addPartCommands(r);      // MG-3521, MG-1663
+    addMotifCommands(r);     // MG-4151
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757
