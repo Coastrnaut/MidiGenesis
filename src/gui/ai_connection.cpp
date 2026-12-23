@@ -15,6 +15,7 @@
 #include <QSettings>
 #include <QVBoxLayout>
 #include <algorithm>
+#include <chrono>
 
 #include "accessible_alerts.h"
 #include "accessible_naming.h"
@@ -23,6 +24,7 @@
 #include "consentdialog.h"
 #include "context_ai_actions.h"
 #include "mainwindow.h"
+#include "off_ui_thread.h"
 #include "provider_parameters_panel.h"
 #include "provider_studio.h"
 #include "midigenesis/ai/budget.h"
@@ -351,6 +353,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
         return r;
     }
     chain_ = c;
+    chainTurn_ = std::make_shared<std::timed_mutex>();
     chainKey_ = key;
     chainNetKey_ = netKey;
     chainRoute_ = r;
@@ -419,9 +422,55 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
     return build(ps, entry == qt::ProviderEntryPoint::StudioVerbApi ? entry : entryFor(ps.provider));
 }
 
+namespace {
+// MG-4443: "Compose with AI" and the AI actions use one chain, so that the person's limits count both. The chain takes one
+// request at a time and its cancel() ends whichever runs. Each of the two asks through an object of this class: it waits for its
+// turn, and its cancel() ends its own request only.
+class OneAtATime final : public mg::ai::ModelProvider {
+public:
+    OneAtATime(std::shared_ptr<mg::ai::ModelProvider> chain, std::shared_ptr<std::timed_mutex> turn) : chain_(std::move(chain)), turn_(std::move(turn)) {}
+    std::string name() const override { return chain_->name(); }
+    bool isMock() const override { return chain_->isMock(); }
+    mg::ai::ProviderCapabilities capabilities() const override { return chain_->capabilities(); }
+    mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override {
+        std::unique_lock<std::timed_mutex> turn(*turn_, std::defer_lock);
+        while (!turn.try_lock_for(std::chrono::milliseconds(50)))
+            if (cancelled_.exchange(false)) return neverSent();
+        {
+            std::lock_guard lock(m_);
+            if (cancelled_.exchange(false)) return neverSent();
+            sending_ = true;
+        }
+        mg::ai::StructuredResponse r = chain_->send(req);
+        std::lock_guard lock(m_);
+        sending_ = false;
+        // A cancel that came when this request had just ended must not refuse the next request of the other.
+        if (cancelled_.exchange(false)) chain_->resetCancel();
+        return r;
+    }
+    void cancel() override {
+        std::lock_guard lock(m_);
+        cancelled_ = true;
+        if (sending_) chain_->cancel();
+    }
+    void resetCancel() override { cancelled_ = false; }
+
+private:
+    mg::ai::StructuredResponse neverSent() const {
+        return mg::ai::failedResponse(*this, mg::ai::makeFailure(mg::ai::FailureKind::Cancelled, "budget.cancelled",
+                                                                 "cancelled while another AI request was running; nothing was sent"));
+    }
+    std::shared_ptr<mg::ai::ModelProvider> chain_;
+    std::shared_ptr<std::timed_mutex> turn_;
+    std::mutex m_;
+    bool sending_ = false;
+    std::atomic<bool> cancelled_{false};
+};
+}  // namespace
+
 AiSongFlow::Connection StudioAiConnection::songConnection() {
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
-    AiSongFlow::Connection c{r.provider, r.unavailable, r.model};
+    AiSongFlow::Connection c{r.provider ? std::make_shared<OneAtATime>(r.provider, chainTurn_) : nullptr, r.unavailable, r.model};
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
     if (r.provider) c.maxTokens = std::max(1, providerSettings().limits.maxOutputTokens);
@@ -483,6 +532,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
     const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
+    const auto model = std::make_shared<OneAtATime>(r.provider, chainTurn_);  // MG-4443
     orch::ContextProviderReply reply;
     reply.requests = 0;
     std::int64_t tokens = 0;
@@ -497,7 +547,12 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         req.turns.push_back(mg::ai::ChatTurn{"user", call.payload, {}, {}});
         req.outputSchema = orch::roleResultSchema();
         req.maxTokens = std::max(1, ps.limits.maxOutputTokens);
-        const mg::ai::StructuredResponse resp = r.provider->send(req);
+        // MG-4443: the transport refuses a request on the window's thread, so each one runs on a worker.
+        if (call.onRequest && !call.onRequest(i + 1, n, [model] { model->cancel(); })) {
+            reply.failure = orch::ContextProviderFailure{orch::kContextCancelled, "cancelled; this alternative was not asked for"};
+            break;
+        }
+        const auto resp = runOffUiThread<mg::ai::StructuredResponse>([&] { return model->send(req); }, QEventLoop::AllEvents);
         // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
         // was never sent (the same rule as the plan notice of MG-4051).
         if (resp.ok || !mg::ai::failedBeforeSending(resp.failure)) ++reply.requests;

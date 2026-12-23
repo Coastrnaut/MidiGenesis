@@ -38,6 +38,7 @@
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace_qt/project_lock.h"
+#include "off_ui_thread.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
 #include "start_screen.h"
 #include "studio_shell.h"
@@ -93,7 +94,8 @@ struct MockModels : ai::ClaudeModelsPort {  // scripted MOCK: never a real conne
     bool isMock() const override { return true; }
 };
 
-// Scripted MOCK Claude: every answer adds one Bass note inside bars 5-6. `arrives(n)` runs before answer n is handed over.
+// Scripted MOCK Claude: every answer adds one Bass note inside bars 5-6. `arrives(n)` runs before answer n is handed over; the
+// tests let it run on the window's thread (MG-4443: the request itself is on a worker), where the other program's connection lives.
 class VaryMock : public ai::ModelProvider {
 public:
     std::function<void(int)> arrives;
@@ -256,11 +258,11 @@ void TestMg4400EarlierAnswersListed::laterStoreFails() {
     if (QTest::currentTestFailed()) return;
     const std::string head = song_->snapshot("main").value().revision.id.str();
     bool planted = false;
-    model_->arrives = [&](int n) {
+    model_->arrives = onThreadOf(w_.get(), std::function<void(int)>([&](int n) {
         if (n == 3)
             planted = other_->run(QStringLiteral("CREATE TRIGGER full BEFORE INSERT ON events WHEN NEW.kind = 'candidate.stored' "
                                                  "BEGIN SELECT RAISE(ABORT, 'no space left'); END"));
-    };
+    }));
     // The Approvals tab is already open and empty: it must show the answers without a press on Refresh.
     emit w_->findChild<ContextAiActions*>("contextAiActions")->approvalsRequested();
     QTRY_VERIFY(approvals());
@@ -298,9 +300,9 @@ void TestMg4400EarlierAnswersListed::handOverFails() {
     openVary();
     if (QTest::currentTestFailed()) return;
     bool locked = false;
-    model_->arrives = [&](int n) {
+    model_->arrives = onThreadOf(w_.get(), std::function<void(int)>([&](int n) {
         if (n == 3) locked = other_->run(QStringLiteral("BEGIN IMMEDIATE"));
-    };
+    }));
     dlg_->createButton()->click();
     QVERIFY(locked);
     QCOMPARE(model_->calls.load(), 3);
