@@ -1,0 +1,114 @@
+# Feature Specification: a campaign job's seed is named as having no effect, or refused (MG-4138)
+
+**Feature Branch**: `fix/album-job-faults` (no branch of its own)
+
+**Created**: 2026-12-22
+
+**Status**: Draft
+
+**Input**: MG-4138 (re-check on 37b6567bed): seeds 11 and 12 with the same `evolutionSeed` give the same file; only
+`evolutionSeed` counts. Confirmed by reading at fb5dd0b012: the campaign runner gives each job's `evolutionSeed` to the
+evolution (src/evolution/campaign.cpp:153), and the evolution replaces the job's request seed by its own seed for every
+candidate (src/evolution/evolution.cpp:35), so a job's `seed` never counts. docs/guides/build.md:454-461 shows both fields
+without saying so. Lead ruling (2026-12-22): version 1 files run as today, byte for byte, and say that `seed` has no effect;
+version 2 refuses `seed` beside `evolutionSeed`. Today a campaign file of any version other than 1 is refused
+(campaign.cpp:250: `campaign.bad_version`, exit 4), so version 2 is new.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A version 1 file says that `seed` has no effect (Priority: P1)
+
+A person runs `midigenesis campaign FILE --dir DIR` with a version 1 file whose job gives `seed` and `evolutionSeed`. The
+run goes as today (same files, same bytes), and both the run's output and `campaign_report.json` say, per job, that `seed`
+has no effect and that `evolutionSeed` sets the job's songs.
+
+**Why this priority**: today the field is silent; the person believes the seed counts.
+
+**Independent Test**: a version 1 file with one job (`seed` 5, `evolutionSeed` 11) is run; the standard error output has the
+note and the report's `notes` list names the job, seed 5 and evolutionSeed 11.
+
+**Acceptance Scenarios**:
+
+1. **Given** that file, **When** it is run, **Then** exit 0, the note is on standard error and in the report's `notes`.
+2. **Given** a report of that run with `notes` removed (planted fault: today's silent field), **Then** the test rejects it.
+3. **Given** a version 1 job without `seed`, **Then** there is no note for it.
+
+### User Story 2 - A version 2 file refuses `seed` (Priority: P1)
+
+A person writes `"version": 2`. A job that gives `seed` (the shorthand field or `request.seed`) is refused before anything
+runs, with a message that names `evolutionSeed`.
+
+**Independent Test**: a version 2 file with `seed` beside `evolutionSeed` exits 5 with `campaign.seed_ignored` and a message
+naming evolutionSeed; no output folder content is written.
+
+**Acceptance Scenarios**:
+
+1. **Given** a version 2 job with `seed` 5 and `evolutionSeed` 11, **When** it is run, **Then** exit 5, code
+   `campaign.seed_ignored`, the message names `evolutionSeed`, and the folder holds no campaign.json.
+2. **Given** a version 2 job with `request.seed`, **Then** the same refusal.
+3. **Given** the answer of a version 2 run that accepted `seed` silently (planted fault: today's silent field), **Then** the
+   test rejects it.
+4. **Given** a version 2 file without `seed`, **When** it is run, interrupted with `--max-jobs 1` and resumed, **Then** both
+   runs succeed: its copy campaign.json says version 2 and holds no `seed`.
+
+### User Story 3 - A job without `seed` gives the same bytes (Priority: P2)
+
+**Independent Test**: the same job without `seed` in a version 1 and a version 2 file gives the same best.mid; the MG-986
+pins of campaign_small (a version 1 file) are unchanged.
+
+**Acceptance Scenarios**:
+
+1. **Given** one job without `seed`, **When** it is run as version 1 and as version 2, **Then** the two best.mid files are
+   byte for byte the same.
+2. **Given** tests/fixtures/campaign_small.json, **Then** core.r7_campaign_identity passes with its pins unchanged.
+
+### User Story 4 - build.md says what each field does (Priority: P2)
+
+**Independent Test**: docs/guides/build.md says that `evolutionSeed` sets a job's songs, that `seed` has no effect in a
+campaign (version 1 says so in the run; version 2 refuses it), and describes version 2.
+
+### Edge Cases
+
+- Resume of a version 1 campaign reads the copy campaign.json, which (as today) holds each job's request with its seed; the
+  resumed run therefore names the note for every job. The note is true for each of them.
+- Version 3 or any other unknown version stays refused as today (`campaign.bad_version`, exit 4).
+- A version 2 job without `evolutionSeed` uses evolutionSeed 1 as in version 1; it may still not give `seed`.
+- The checkpoint and the report keep their schemas and versions; only the report gains `notes`, written only when there is
+  a note.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001** (AC-1): For a version 1 file, each job that gives `seed` MUST get the note "job 'ID': seed S has no effect;
+  evolutionSeed E sets this job's songs (campaign version 1)", on standard error and in `notes` of campaign_report.json.
+- **FR-002** (AC-1): For a version 1 file, every output other than `notes` in the report MUST be the same bytes as today.
+- **FR-003** (AC-1): A version 2 file MUST refuse a job's `seed` (shorthand or `request.seed`) with `campaign.seed_ignored`
+  (exit 5), before any file is written, with a message that names `evolutionSeed`.
+- **FR-004**: A version 2 file MUST be written to the copy campaign.json and each job's result.json without a request seed,
+  so that its resume reads it back.
+- **FR-005** (AC-2): A job without `seed` MUST give the same best.mid in version 1 and version 2.
+- **FR-006** (AC-3): docs/guides/build.md MUST say what `seed` and `evolutionSeed` do in each version.
+- **FR-007**: Each acceptance test MUST reject its planted fault: version 1, a report without the note; version 2, a run that
+  accepted `seed` silently.
+- **FR-008**: The tests run the `midigenesis campaign` command line offline on small synthetic campaign files.
+
+### Key Entities
+
+- **Campaign file version**: 1 (as today) or 2 (no job seed).
+- **notes**: list of sentences in campaign_report.json, present only when not empty.
+
+## Success Criteria *(mandatory)*
+
+- **SC-001**: A version 1 file with `seed` gives 1 note per job that gives it, on both channels; 0 notes without `seed`.
+- **SC-002**: 2 of 2 version 2 spellings of a seed are refused with a message naming evolutionSeed; 0 files written.
+- **SC-003**: The 10 MG-986 pins stay unchanged; version 1 and version 2 best.mid of a job without seed are equal.
+- **SC-004**: 2 of 2 planted faults are rejected.
+
+## Assumptions
+
+- The seed has no effect because the evolution reseeds every candidate (evolution.cpp:35); making it count would change the
+  pinned version 1 bytes, which the ruling keeps.
+- Campaign kinds covered: every campaign file run with `midigenesis campaign` (run and `--resume`). Staged campaigns
+  (src/evolution/staged_campaign.cpp, their own `seed`) are not part of this.
+- No provider, no network; the MGL schema and grammar are not changed.
