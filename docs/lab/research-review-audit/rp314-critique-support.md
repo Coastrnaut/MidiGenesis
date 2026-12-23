@@ -151,7 +151,8 @@ requests with RP-212 (312 local requests planned) if that study keeps its replie
 
 - Closed or outside the brief, not opened: request logs, checkpoints, reply texts of the factory 400, everything in the
   private output repository, including the 24 recorded E48 calls.
-- Candidate files were found by name and by word search in 5,351 file names, not by reading every file. A critique
-  that uses none of the search words could be missed.
+- Candidate files were found by name and by a word search over the 5,351 open files of `docs/lab`, not by reading every file.
+  Some result lists were cut at 60 to 150 lines, and the idea inventory, the source register and the old review folders were
+  left out of the lists. A critique hidden there, or one that uses none of the search words, could be missed.
 - Nothing was built or run except the three scripts in `rp314-critique-support/`.
 - Whether a real model comment ever got a wrong mark in the product was not measured.
