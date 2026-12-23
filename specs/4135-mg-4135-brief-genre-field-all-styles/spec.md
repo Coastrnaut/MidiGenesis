@@ -10,6 +10,19 @@
 and plays it. Seen on fb5dd0b012 (the brief's genre check, the studio's brief genre list and the command line's brief option read the ten
 earliest presets only). Source: research page rp409-rp760-briefs-and-workflows.md, ledger row MG-4135 (AC-1..AC-3).
 
+## Clarifications
+
+### Session 2026-12-22
+
+Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
+
+- Q: Which list is "the program's style list"? → A: The genre profiles the program plays and reports as "available" (59 ids, the ten
+  earliest first, each once).
+- Q: Does the refusal list every accepted id, even if the line is long? → A: Yes, every id, separated by ", " (FR-004); a shortened list
+  would hide the styles a person is looking for.
+- Q: Do the other style lists of the program (the simple compose page, the composer session window, the planner's prompt, the song
+  templates) change too? → A: No; this fault is the brief's field. They are named as out of scope in the Assumptions.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A listed style works in a brief (Priority: P1)
@@ -63,7 +76,7 @@ the studio's list.
 - **FR-001**: A brief's genre MUST be accepted when it is, ignoring letter case, the id of any style in the program's style list.
 - **FR-002**: The studio's brief genre list MUST show every style of that list, in its order, after "Not set".
 - **FR-003**: The command line's brief option MUST accept every style of that list as the brief's genre.
-- **FR-004**: An unknown style MUST be refused with a message that names it and lists the accepted ids.
+- **FR-004**: An unknown style MUST be refused with a message that names it and lists every accepted id, separated by ", ".
 - **FR-005**: The brief check, the studio's brief list, the command line's brief option and the song flow's "available" list MUST read the
   one style list.
 - **FR-006**: Stored briefs and their requests MUST keep their bytes. Nothing is sent and no provider is contacted.
@@ -83,6 +96,7 @@ the studio's list.
 
 ## Assumptions
 
-- The style list is the one the program already plays and reports as available; no style is added or removed.
+- The style list is the one the program already plays and reports as available (59 ids); no style is added or removed.
+- Out of scope: the style lists of the simple compose page, the composer session window, the planner's prompt and the song templates.
 - Display names in the studio are the styles' own names; the stored value stays the id.
 - Predecessor MG-3948 on the same branch (same files); no reading mark is needed, because no stored brief changes.
