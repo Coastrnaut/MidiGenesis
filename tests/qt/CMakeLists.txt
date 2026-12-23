@@ -1629,6 +1629,7 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4379: a lost or damaged protective setting is never read as permission. The stores are a text file and, on Windows, a
     # registry key of the test's own (tests/support/mg4379_stores.h); no network, no provider, MOCK models only.
     foreach(_ls "mg_qt_tests;test_mg4379_lost_network_mode;lost_mode_counts_as_stored;lostModeCountsAsStored"
+                "mg_qt_tests;test_mg4379_lost_network_mode;refusal_names_lost_mode;refusalNamesLostMode"
                 "mg_qt_tests;test_mg4379_lost_network_mode;lost_mode_stops_key_check;lostModeStopsKeyCheck"
                 "mg_qt_tests;test_mg4379_lost_network_mode;damaged_text_stops_key_check;damagedTextStopsKeyCheck"
                 "mg_qt_tests;test_mg4379_lost_network_mode;damaged_text_is_offline;damagedTextIsOffline"

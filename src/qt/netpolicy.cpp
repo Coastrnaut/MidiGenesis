@@ -127,7 +127,9 @@ PolicyDecision evaluateEndpoint(const QString& raw, const NetworkSettings& s) {
     if (raw.isEmpty() || !u.isValid() || u.host().isEmpty()) return refuse("net.bad_url", "endpoint URL is empty or invalid");
     const QString scheme = u.scheme().toLower();
     if (scheme != "http" && scheme != "https") return refuse("net.scheme", "only http(s) endpoints are supported");
-    if (s.mode == NetworkMode::Offline) return refuse("net.offline", "networking is off (offline mode); choose a network mode in the Models panel");
+    if (s.mode == NetworkMode::Offline)
+        return refuse("net.offline", s.modeLost ? networkModeLostText()  // MG-4379
+                                                : QStringLiteral("networking is off (offline mode); choose a network mode in the Models panel"));
     if (!u.userInfo().isEmpty()) return refuse("net.userinfo", "credentials in the URL are not allowed");
     const QString host = aceHost(u.host());
     const QString written = rawHostOf(raw);

@@ -263,6 +263,9 @@ private slots:
         auto* note = w.findChild<QLabel*>("networkModeUnchosen");
         QVERIFY(note && !note->isHidden());
         QVERIFY2(note->text().contains("cannot be read") && note->text().contains("Claude Code too"), qPrintable(note->text()));
+        w.models()->setProvider(qt::ProviderChoice::Claude);
+        QVERIFY(w.models()->setProviderModel("test-model"));
+        QVERIFY2(w.models()->providerGateReason().contains("cannot be read"), qPrintable(w.models()->providerGateReason()));
         const auto lost = [&o] {
             QSettings s(o.settingsFile, QSettings::IniFormat);
             return qt::networkModeLost(s);

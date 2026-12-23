@@ -4,6 +4,7 @@
 // person's settings are never opened. No network, no provider.
 // Cases:
 //   lostModeCountsAsStored       (red before) the line network/mode is gone: a mode was still chosen, and Offline is used
+//   refusalNamesLostMode         (red before) the refusal says that the stored mode cannot be read and where to choose it
 //   lostModeStopsKeyCheck        (red before) the same for the live check of the Claude key check
 //   damagedTextStopsKeyCheck     (red before) a damaged text file stops it for the first and every later reader
 //   damagedTextIsOffline         (red before) a damaged text file is never judged by the mode that is left in it
@@ -54,6 +55,17 @@ private slots:
             QVERIFY2(networkModeStored(*s), "a lost network mode reads as 'never chosen', so Claude Code goes online");
             QVERIFY(loadNetworkSettings(*s).mode == NetworkMode::Offline);
         }
+    }
+    void refusalNamesLostMode_data() { Store4379::rows(); }
+    void refusalNamesLostMode() {
+        QFETCH(bool, registry);
+        Store4379 store(registry);
+        chooseMode(*store.open(), NetworkMode::ApprovedRemote);
+        store.lose("network/mode");
+        const auto d = evaluateEndpoint("https://api.anthropic.com/v1/messages", loadNetworkSettings(*store.open()));
+        QVERIFY(!d.allowed);
+        QCOMPARE(d.code, QString("net.offline"));
+        QVERIFY2(d.reason.contains("network mode cannot be read") && d.reason.contains("Models > Network mode"), qPrintable(d.reason));
     }
     void lostModeStopsKeyCheck_data() { Store4379::rows(); }
     void lostModeStopsKeyCheck() {

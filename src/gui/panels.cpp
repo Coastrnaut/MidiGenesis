@@ -931,6 +931,7 @@ QString ModelManager::llmGateReason() const {
     if (url.isEmpty()) return tr("no local LLM endpoint configured");
     auto v = qt::validateLoopbackUrl(url);
     if (!v) return QString::fromStdString(v.error().message);
+    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline mode); choose Local only in the Models panel");
     return QString();
 }
@@ -1223,6 +1224,7 @@ QString ModelManager::providerGateReason() const {
         case qt::ProviderChoice::Claude: break;
     }
     if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
     const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
     const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);

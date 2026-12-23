@@ -5,7 +5,7 @@
 | Where | Code | Text holds |
 |---|---|---|
 | Claude Code (send, preview, usage reading, factory in the studio) | `net.offline` | "the stored network mode cannot be read, so it counts as Offline until you choose it again in Models > Network mode", "nothing was sent" |
-| a request judged while it runs (key check, providers) | `net.offline` | the same sentence |
+| any address judged by the network rule (key check, providers, also while they run), and the reasons in the Models panel and in Compose | `net.offline` | the same sentence |
 | paid request with a lost limit | `budget.limits_unconfirmed` | the limits by name, "Provider studio (Cost and budget)", "Use these limits", "nothing was sent" |
 | batch offer | `budget.limits_unconfirmed` | the same sentence |
 | start with a damaged file | none | the file, the copy, the four things to set again |
@@ -38,4 +38,5 @@ Three files conflict (tried with `git merge-tree` on dda768a3fd and 282f16b38b);
    shown limits and takes the three names out.
 
 Everything else of MG-4318 works unchanged: `edit` reads the stored settings first, so lost names are read and written back with them.
+`readLostSettings` (called when the page is shown and after damage in an open window) merges by itself and stays.
 `limitsPutRight`, `payloadPutRight` and `modePutRight` fail when one of these lines is forgotten.
