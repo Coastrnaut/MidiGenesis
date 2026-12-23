@@ -207,7 +207,8 @@ private slots:
         QVERIFY(m);
         QVERIFY(damageBlob(dir, m->music));
         QProcess p;
-        p.start(QStringLiteral(MG_WS_MCP_EXE), {QStringLiteral("--workspace"), QString::fromStdString(dir)});
+        // MG-4036 FR-008: a song with a version that cannot be read is served only after the person's confirmation.
+        p.start(QStringLiteral(MG_WS_MCP_EXE), {QStringLiteral("--workspace"), QString::fromStdString(dir), QStringLiteral("--send-rights-confirmed")});
         QVERIFY2(p.waitForStarted(20000), qPrintable(p.errorString()));
         for (const char* line : {R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"t","version":"1"}}})",
                                  R"({"jsonrpc":"2.0","method":"notifications/initialized"})",
