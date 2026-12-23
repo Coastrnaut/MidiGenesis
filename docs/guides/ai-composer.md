@@ -20,7 +20,8 @@ still be found when you look for it.
 **Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
 is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
 remote provider, and stops it when it is running (a request it had already been given is shown as possibly charged and is
-never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, Claude Code works until you do.
+never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, the list
+shows "Not chosen yet": Claude Code works until you choose one, and the other AI providers are not contacted.
 The message that refuses Claude Code has a button, **Open the network mode setting**; it takes you there and changes nothing itself.
 Using a model on this computer while the mode is Offline or was never chosen sets the mode to Local only, and the question says so
 before you accept. If you have turned on Claude Code, the studio asks which one you want: the model on this computer only (a Claude

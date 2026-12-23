@@ -223,7 +223,7 @@ Result<qt::ProviderSettings> StudioAiConnection::useLocalOffer(const qt::LocalMo
         qt::NetworkSettings net = qt::loadNetworkSettings(*s);
         const bool needsMode = net.mode == qt::NetworkMode::Offline;  // stored, or no mode stored
         if (needsMode && (!agreed || *agreed == qt::NetworkMode::Offline))
-            return Error{"connect.network_mode", "the network mode is Offline and no other mode was agreed to; nothing was changed"};
+            return Error{"connect.network_mode", "the network mode is Offline or was not chosen yet, and no other mode was agreed to; nothing was changed"};
         const qt::ProviderSettings ps = qt::applyLocalOffer(qt::loadProviderSettings(*s), offer);
         qt::saveProviderSettings(*s, ps);
         if (needsMode) {

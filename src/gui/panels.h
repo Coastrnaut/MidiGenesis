@@ -265,6 +265,7 @@ private:
     bool modeStored_ = false;            // MG-4110: the settings file holds a network mode
     QLabel* modeUnchosen_ = nullptr;     // MG-4110: the note while none is stored
     void refreshModeNote();
+    void showMode();                     // MG-4436: the list shows the chosen mode, or "Not chosen yet"
     void persistNetwork();
     void refreshAllowlist();
     // MG-4318: another page or another program may have stored newer settings. Every change here reads them, changes only what
