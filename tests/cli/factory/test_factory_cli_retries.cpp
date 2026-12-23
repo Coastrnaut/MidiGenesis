@@ -1,10 +1,12 @@
 // MG-4369 cli.factory_cli_retries: Claude Code repeats no request by itself unnoticed. Through the real
 // `midigenesis_ws factory run` path with the fake claude only (made-up streams, tests/fixtures/claude_cli/README.md): no
 // model, no connection, nothing billable.
-//   (a) each `system/api_retry` line is counted in the attempt record by error and status (two lines: 2; none: 0);
+//   (a) each `system/api_retry` line is counted in the attempt record's `repeats` by error and status (two lines: 2; none: 0),
+//       with the number asked for (0) and limit_confirmed false;
 //   (b) the program gets CLAUDE_CODE_MAX_RETRIES=0, also when the person set a value of their own, which is not passed and
-//       is named (name only) in the record; (c) a network fault is its own class and says what had come back (nothing,
-//       part of the text, usage figures), never "replied" and never sent again; 429 and 529 stay refused.
+//       is named (name only) in the record; (c) a network fault, found by the stream's structure and never by its words
+//       alone, is its own class and says what had come back (nothing, part of the text, usage figures), never "replied" and
+//       never sent again; 429 and 529 stay refused.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -108,22 +110,23 @@ MG_TEST_MAIN_ARGS(factory_cli_retries, int argc, char** argv) {
     // (a) two repeat lines: 2, each with its error and status; the answer itself is kept
     const Cell two = oneCell(base, "two", "api_retry_two.jsonl");
     check(two.record["state"].toString() == "replied", "two repeats: the answer is kept (" + two.err.left(300).toStdString() + ")");
-    const QJsonObject rt = two.record["cli_retries"].toObject();
-    check(rt["count"].toInt(-1) == 2, "two repeats: cli_retries.count 2");
+    const QJsonObject rt = two.record["repeats"].toObject();
+    check(rt["count"].toInt(-1) == 2, "two repeats: repeats.count 2");
     const QJsonArray lines = rt["lines"].toArray();
     check(lines.size() == 2 && lines[0].toObject()["error"].toString() == "unknown" && lines[0].toObject()["status"].isNull() &&
               lines[1].toObject()["error"].toString() == "rate_limit" && lines[1].toObject()["status"].toInt() == 429,
           "two repeats: error and status of each line");
-    check(rt["allowed"].toInt(-1) == 0, "the record names the number allowed: 0");
+    check(rt["limit_requested"].toInt(-1) == 0 && rt["limit_confirmed"].isBool() && !rt["limit_confirmed"].toBool(true),
+          "the record names the number asked for (0), not confirmed");
     // none: 0 (measured); an old record without the field stays as it is and reads as not measured
     const Cell one = oneCell(base, "none", "success.jsonl");
-    check(one.record["cli_retries"].toObject()["count"].toInt(-1) == 0, "no repeat line: cli_retries.count 0");
+    check(one.record["repeats"].toObject()["count"].toInt(-1) == 0, "no repeat line: repeats.count 0");
 
     // (b) the number reaches the program; the person's own value does not, and is named
     check(one.env["CLAUDE_CODE_MAX_RETRIES"].toString() == "0", "CLAUDE_CODE_MAX_RETRIES=0 reaches Claude Code");
     const Cell own = oneCell(base, "own", "success.jsonl", {"CLAUDE_CODE_MAX_RETRIES=7"});
     check(own.env["CLAUDE_CODE_MAX_RETRIES"].toString() == "0", "a value of the person's own is not passed on");
-    check(own.record["cli_retries"].toObject()["not_passed"].toArray().contains(QStringLiteral("CLAUDE_CODE_MAX_RETRIES")),
+    check(own.record["repeats"].toObject()["not_passed"].toArray().contains(QStringLiteral("CLAUDE_CODE_MAX_RETRIES")),
           "the record names the variable that was not passed (name only)");
     check(!QJsonDocument(own.record).toJson().contains("CLAUDE_CODE_MAX_RETRIES=7"), "the person's value is not written");
 
@@ -137,6 +140,9 @@ MG_TEST_MAIN_ARGS(factory_cli_retries, int argc, char** argv) {
         check(n.record["network"].toObject()["came_back"].toString() == back, f + ": came_back " + back);
         check(n.attempts == 1 && n.record["attempt"].toInt() == 1, f + ": one attempt, nothing sent again");
     }
+    // the words alone are no network fault (no guess): the class it had before
+    const Cell words = oneCell(base, "words", "net_fault_words_only.jsonl");
+    check(words.record["class"].toString() != "network" && words.record["network"].isUndefined(), "words only: no network class");
     // 429 and 529 are refusals of the server (as before)
     for (const char* file : {"rate_429.jsonl", "overloaded.jsonl"}) {
         const Cell n = oneCell(base, QString::fromLatin1(file).section('.', 0, 0), QString::fromLatin1(file));

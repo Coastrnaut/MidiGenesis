@@ -128,7 +128,7 @@ private slots:
         };
         c.extraEnv["GITHUB_API_KEY"] = "x-extra";            // a caller cannot add one either
         c.extraEnv["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] = "0";  // nor override an isolation variable
-        c.extraEnv["CLAUDE_CODE_MAX_RETRIES"] = "7";          // MG-4369: nor the number of Claude Code's own repeats
+        c.extraEnv["CLAUDE_CODE_MAX_RETRIES"] = "5";          // MG-4369: nor the number of Claude Code's own repeats
         c.maxOutputTokens = 4096;
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
         QVERIFY2(r.failure.kind == FailureKind::None, r.failure.code.c_str());

@@ -332,6 +332,14 @@ private slots:
         // The planted fake (the test runner carries the marker) still runs: runnerOptions uses it everywhere above.
     }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
+    // MG-4369: the tool loop's environment gets the number of Claude Code's own repeats from the same function as every other
+    // route, not from a copy of a list: 0 also when the caller's variables say 5.
+    void toolLoopEnvironmentAsksForNoRepeats() {
+        const auto env = allowListedEnvironment({{"CLAUDE_CODE_MAX_RETRIES", "5"}});
+        QVERIFY(env.count("CLAUDE_CODE_MAX_RETRIES") == 1);
+        QCOMPARE(QString::fromStdString(env.at("CLAUDE_CODE_MAX_RETRIES")), QString("0"));
+        QVERIFY(allowListedEnvironment().count("CLAUDE_CODE_MAX_RETRIES") == 1);
+    }
     void runnerSeamAdapter() {
         auto inv = std::make_shared<RecordingInvoker>();
         Json seen;

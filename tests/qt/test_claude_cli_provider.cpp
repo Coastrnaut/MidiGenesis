@@ -98,6 +98,10 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["auth_mode"].asString()), QString("subscription (no API-key variables set)"));
         QCOMPARE(rec["isolation"]["flags"].size(), std::size_t(10));
         QCOMPARE(rec["isolation"]["variables"].size(), std::size_t(4));
+        // MG-4369: beside isolation, the repeats asked for and seen; confirmed only after a real, approved start has shown it
+        QCOMPARE(rec["repeats"]["limit_requested"].asInt(-1), std::int64_t(0));
+        QVERIFY(rec["repeats"]["limit_confirmed"].isBool() && !rec["repeats"]["limit_confirmed"].asBool(true));
+        QCOMPARE(rec["repeats"]["count"].asInt(-1), std::int64_t(0));
         QCOMPARE(rec["argv_sha256"].asString().size(), std::size_t(64));
         QCOMPARE(rec["stdout_sha256"].asString().size(), std::size_t(64));
         QCOMPARE(QString::fromStdString(rec["max_turns_control"].asString()), QString("not_controlled_by_cli"));
