@@ -907,6 +907,15 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
     return st;
 }
 
+Status StudioDocument::writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write) {
+    auto opened = ws::openWorkspaceDirectory(QDir(dir).absolutePath().toStdString(), MIDIGENESIS_VERSION);
+    if (!opened.ok()) return opened.error();
+    if (opened->readOnly) return Status::fail("ws.lock.held", opened->diagnosis.message);
+    auto service = ws::WorkspaceService::create(*opened->store, title.toStdString());
+    if (!service.ok()) return service.error();
+    return write(service.value());
+}
+
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {
     if (!ws_) {
         fail(QStringLiteral("doc.ws.no_workspace"), tr("Merging needs a song workspace."), error);

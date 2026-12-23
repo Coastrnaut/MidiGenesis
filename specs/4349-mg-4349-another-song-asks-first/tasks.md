@@ -42,7 +42,7 @@
 
 **Goal**: the AI's song is on disk before the question. **Independent test**: slot keptAiSongCanBeOpened.
 
-- [ ] T009 [US4] `storeChartSong` writes with `ws::openWorkspaceDirectory`, closes, then opens; `StoredSong`, signal `songKept` in
+- [ ] T009 [US4] `StudioDocument::writeSongFolder` in src/gui/document.h and src/gui/document.cpp; `storeChartSong` writes with it, then opens; `StoredSong`, signal `songKept` in
   src/gui/ai_new_song_window.h and src/gui/ai_new_song_window.cpp
 - [ ] T010 [US4] Recent songs, status bar and notice for a kept song, both AI ways, in src/gui/studio_shell.h and src/gui/studio_shell.cpp
 - [ ] T011 [US4] Tests in tests/gui/test_other_song_asks.cpp: after Cancel the folder holds every note of the reply and names the model, the

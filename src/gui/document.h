@@ -87,6 +87,9 @@ public:
     // sets the question (Save, Discard, Cancel). Unset (a document without a window): not asked.
     using OtherSongQuestion = std::function<Status()>;
     void setOtherSongQuestion(OtherSongQuestion question) { otherSongQuestion_ = std::move(question); }
+    // MG-4349: makes the song workspace `title` in the existing folder `dir`, lets `write` store its first version and closes
+    // it again; no document is involved. The studio opens workspaces only here and in attachWorkspace.
+    static Status writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write);
     // Replaces the whole song as one step, checked against the locks like apply(); false when refused.
     bool setComposition(const Composition& c, const QString& label);
     // For the private copies of the comparison panel only (legacy mode): shows `c` whatever is locked in the copy shown

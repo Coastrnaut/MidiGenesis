@@ -2505,7 +2505,7 @@
         "function:CliSendPreviewDialog::pressSend",
         "function:ExportAssistantDialog::askReplace",
         "function:MainWindow::MainWindow",
-        "function:MainWindow::askAboutUnsavedSong",
+        "function:MainWindow::askBeforeOtherSong",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::build",
         "function:MainWindow::exportBundleTo",

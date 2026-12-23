@@ -57,6 +57,10 @@ After the design: no change, no violation.
 - `attachWorkspace`: the door, then `attachImpl` unchanged, then `clearJournal()` when it opened and changes were given up. With no
   question set (a document without a window) everything is as today, the journal included.
 
+- Static `writeSongFolder(dir, title, write)`: opens the folder with `ws::openWorkspaceDirectory` (lock and store), makes the workspace, calls
+  `write(service)` and closes. It is in the document because only the document may open workspaces in the studio (architecture rule
+  `workspace-open-hosts-only`).
+
 ### The question (`src/gui/mainwindow.h`, `mainwindow.cpp`)
 
 - `askBeforeOtherSong(title, undoBringsItBack)`: today's box with true words, in a loop: when `revisionToken()` differs from the one
@@ -71,7 +75,7 @@ After the design: no change, no violation.
   MG-4049's one-line change there merges.
 - `quick_start_wizard.cpp`: does not make the folder itself any more (`attachWorkspace` does, after the door); `ws.lock.dir` keeps
   today's words; a kept song says so and keeps the draft.
-- `ai_new_song_window.*`: `storeChartSong` writes the song with the existing `ws::openWorkspaceDirectory` (lock and store), closes it and then opens with `attachWorkspace`. It returns
+- `ai_new_song_window.*`: `storeChartSong` writes the song with `StudioDocument::writeSongFolder` and then opens with `attachWorkspace`. It returns
   `StoredSong{folder, notOpened}`; `notOpened` is the reason when the song is stored but the window kept its own. New signal
   `songKept(folder, text)`; the window closes, because the reply is a complete song on disk.
 - `studio_shell.*`: for a kept song: recent songs, status bar and one notice; also for Open in the view for several songs.
