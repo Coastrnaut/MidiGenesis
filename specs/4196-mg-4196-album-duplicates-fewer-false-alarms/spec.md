@@ -84,7 +84,7 @@ the output names schema `mg.album.duplicates/2`.
   `worth_a_look`; the hit stays shown beside it.
 - An album with only worth-a-look pairs has the album verdict `worth_a_look`; one flagged pair makes it `flagged`.
 - The guard controls (`--controls`) count a probe as caught when its pair has any flag, as today; the baseline over
-  unrelated pairs counts `clear` pairs and now also `worth_a_look` pairs, so its numbers stay as today.
+  unrelated pairs keeps counting only pairs without any flag (`clear`), so its numbers stay as today.
 - A bent use is found only from a bible motif's own occurrences in a song (no new search over songs without a declared
   motif).
 
