@@ -274,6 +274,7 @@ StudioAiConnection::Route StudioAiConnection::build(const qt::ProviderSettings& 
     const bool verb = entry == qt::ProviderEntryPoint::StudioVerbApi;  // MG-3655: its own cache beside the compose chain
     if (verb ? (verbChain_ && key == verbChainKey_) : (chain_ && key == chainKey_)) return verb ? verbChainRoute_ : chainRoute_;
     qt::ProviderChainOptions o;
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = entry;
     if (r.kind == mg::ai::ProviderKind::Claude) {
         if (const auto k = qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)); !k.ok()) {

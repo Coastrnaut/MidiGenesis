@@ -525,6 +525,7 @@ void MainWindow::build() {
         const auto ps = models_->providerSettings();
         const QString why = models_->providerGateReason();
         qt::ProviderChainOptions o;
+        o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::ComposerSession;
         if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) {
             auto cfg = models_->approvedLlm();
@@ -1777,6 +1778,7 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
         // GUI-thread store); default budget = ledger only, no automatic retries.
         qt::ProviderChainOptions o;
+        o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
         o.claude = jc;
         o.accounts = pool;
@@ -1851,6 +1853,7 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
+        o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
         o.prices = pricing.prices;  // RP-179 C12-R1: a non-loopback endpoint is billable

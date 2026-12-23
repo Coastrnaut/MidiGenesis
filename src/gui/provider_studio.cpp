@@ -984,6 +984,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     // Consent stays the embedded check for this exact destination and model (asked for above, stricter than the
     // adapter minimum).
     qt::ProviderChainOptions o;
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ProviderStudioCheck;
     o.privacy = policy;
     o.budget = call;
