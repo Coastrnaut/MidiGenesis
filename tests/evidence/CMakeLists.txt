@@ -774,3 +774,10 @@ foreach(_mg_sc dryrun pair nolock refusal repair records safety)
                      -P "${CMAKE_CURRENT_LIST_DIR}/kit/scoped.cmake")
     set_tests_properties(evidence.r8_kit_scoped_${_mg_sc} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+# MG-1352 (CAP-0066): a content refusal is counted only from the provider's stop reason; HTTP failures and timeouts are
+# provider failures; one outcome per song; a dispatch after a refusal is refused. Planted wire logs only.
+add_test(NAME backlog.cap_0066.ac01_classify_content_refusal_api_stop_re
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0066_refusal"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/refusal_classes/refusal_classes.cmake")
+set_tests_properties(backlog.cap_0066.ac01_classify_content_refusal_api_stop_re PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "refusal classes: OK")

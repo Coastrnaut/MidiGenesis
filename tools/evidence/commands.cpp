@@ -66,6 +66,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(attemptLedgerListCommand());                              // MG-2092 (attempt_ledger.cpp)
     all.push_back(compositeRankCommand());                                  // MG-1900 (composite_rank.cpp)
     all.push_back(backupCommand());                                         // MG-1807 (backup.cpp)
+    all.push_back(refusalClassesCommand());  // MG-1352 (refusal_classes.cpp)
     return all;
 }
 
