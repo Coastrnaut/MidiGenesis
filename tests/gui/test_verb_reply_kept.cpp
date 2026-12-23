@@ -23,6 +23,7 @@
 #include <sstream>
 
 #include "accessible_naming.h"
+#include "ai_answer_box.h"
 #include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
@@ -292,6 +293,7 @@ private slots:
     void briefReplyIsNamed();
     void unsavedBriefReply();
     void stoppedCodeSendKeepsThePlace();
+    void unusedBriefReplyIsOffered();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -740,6 +742,50 @@ void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
         QVERIFY2(text.endsWith(end), qPrintable(text));
         QCOMPARE(panel.replyFolderButton()->isHidden(), !saved);
     }
+}
+
+// MG-4260: no file holds the unused reply of the brief part, so the panel offers it. The stand-in counts as paid; nothing real is
+// called. Planted fault: noteUnusedReplies makes no box.
+void TestVerbReplyKept::unusedBriefReplyIsOffered() {
+    class PaidStub : public Stub {
+    public:
+        using Stub::Stub;
+        bool isMock() const override { return false; }
+    };
+    QTemporaryDir tmp;
+    Song s;
+    auto stub = std::make_shared<PaidStub>(kProse);
+    AiVerbPanel panel(*s.svc, "main");
+    panel.setTransport(stub);
+    ProofEPanel* brief = panel.proofE();
+    brief->setSentence(kBand);
+    QVERIFY(brief->prepareAiBrief());
+    QVERIFY(!brief->confirmSend());
+    auto* box = brief->findChild<AiAnswerBox*>("proofEAnswerBox1");
+    QVERIFY2(box, qPrintable(brief->statusText()));
+    QCOMPARE(box->shownText().toStdString(), kProse);
+    QVERIFY2(brief->statusText().endsWith("This answer is only in this window. Save it as a file to keep it."), qPrintable(brief->statusText()));
+    int asked = 0;
+    auto choice = AiAnswerBox::Choice::GoBack;
+    box->setDropRunner([&] {
+        ++asked;
+        return choice;
+    });
+    QVERIFY(!panel.mayLoseReply());  // closing
+    QCOMPARE(asked, 1);
+    QVERIFY(brief->prepareAiBrief());
+    QVERIFY(!brief->confirmSend());  // the next send
+    QCOMPARE(asked, 2);
+    QCOMPARE(stub->sends, 1);
+    QCOMPARE(box->shownText().toStdString(), kProse);
+    const QString file = tmp.filePath("brief.txt");
+    box->setSavePathRunner([&](const QString&) { return file; });
+    choice = AiAnswerBox::Choice::Save;
+    QVERIFY(panel.mayLoseReply());
+    QCOMPARE(asked, 3);
+    QCOMPARE(cli::readAll(file).toStdString(), kProse);
+    QVERIFY(panel.mayLoseReply());  // saved: no second question
+    QCOMPARE(asked, 3);
 }
 
 MG_QTEST_MAIN(test_verb_reply_kept, TestVerbReplyKept)

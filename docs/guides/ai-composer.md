@@ -168,10 +168,11 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
   error, a missing end of the song, or a change outside your selection still refuses it.
 - **A refused answer stays readable.** The panel shows the reasons and the whole answer. **Save the answer as a file...**
   writes it to a file you choose. Nothing is sent again.
-- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, a new **Prepare send...**,
+- **Claude API:** the answer is only in this window until you apply or save it. **Cancel result**, the next **Send**,
   closing the window and closing the studio ask first while a paid answer is unsaved. If transcripts are on for the song,
   one encrypted copy is kept as well. The studio can't show its text, so it still asks.
 - **Claude Code:** the answer is stored in a file on this computer, and the panel names that file.
+- An answer that was not used can be hidden, copied, and deleted together with its file.
 
 ## Interrupted work
 

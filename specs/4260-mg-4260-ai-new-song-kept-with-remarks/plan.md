@@ -57,13 +57,13 @@ Claude Code route passes on the file it already writes. The API route passes on 
 5. **Answer box** (new `src/gui/ai_answer_box.h/.cpp`): the text in a read-only field, the line that says where it is stored, the button
    "Save the answer as a file...", and `mayDrop(leaving)`. State and rules: [data-model.md](data-model.md). The save dialog and the question
    can be replaced in tests.
-6. **Panel** (`ai_verb_panel.*`): gives every answer to the box. Prepare and Cancel call `mayDrop(false)` first. After any refusal, also a
+6. **Panel** (`ai_verb_panel.*`): gives every answer to the box. Cancel, Send, and a Prepare that drops a usable result call `mayDrop` first. After any refusal, also a
    refused Apply, the box opens the text. A change of the kind of request or of the selection doesn't clear the box.
-7. **New-song window**: `reject()` asks `mayDrop(true)`; the Close button, Escape and the window's X all come through it. If the song can't
+7. **New-song window**: `reject()` asks `mayLoseReply()`; the Close button, Escape and the window's X all come through it. If the song can't
    be stored after Apply, the window gives the answer back to the panel as not applied. A second Create on the main page asks before it
    replaces the sentence.
 8. **Main window**: `closeEvent` asks every AI panel first, before anything is saved or stopped.
-9. **Transports**: `VerbSendResult::answerFile` (Claude Code: the reply file the route wrote, also after a failed or cancelled call) and
+9. **Transports**: `VerbSendResult::replyFile` of MG-3939 (Claude Code: the reply file the route wrote, also after a failed or cancelled call) and
    `VerbSendResult::exchange` (API: the audit data of this call, without text). `ApiVerbRoute` passes on text that arrived with a failure or
    before a cancel, and shows its provider so that the audit data can be built.
 10. **Encrypted copy** (`ws::keepExchange` in `transcripts.*`): does nothing when transcripts are off. Otherwise it removes secrets, adds

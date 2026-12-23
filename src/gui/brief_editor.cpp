@@ -826,7 +826,7 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
         const bool there = !replies_[i].file.isEmpty() && file.isFile();
         if (there) replyFolder_ = file.absolutePath();
         const QString path = QDir::toNativeSeparators(replies_[i].file);
-        if (!there && !replies_[i].text.empty()) {  // MG-4260: nothing stored it by itself, so the person can
+        if (!(there && replies_[i].complete) && !replies_[i].text.empty()) {  // MG-4260: no file holds all of it
             auto* box = new AiAnswerBox(this);
             box->setObjectName(QStringLiteral("proofEAnswerBox%1").arg(i + 1));
             answers_->addWidget(box);

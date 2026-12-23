@@ -17,16 +17,18 @@
 | call id | for the suggested file name |
 | music | the answer is for a song or an edit, or holds chart lines |
 | paid | the transport isn't a stand-in |
-| route file | the file that the route wrote, or none |
+| route file | the file that the route wrote and that holds the whole answer, or none |
+| not used | refused, not storable, or not applied after all (MG-3939); Show, Copy and Delete are offered |
 | kept in the song | the edit is a kept candidate |
 | applied, saved | set by Apply and by Save |
 | copy note | what the encrypted store did: off, kept, or the reason why not |
 
 ### May the answer be dropped?
 
-1. No answer, not music, not paid, applied, saved, or a route file exists: yes, without a question.
+1. No answer, applied, or a file (saved, or the route's) that still exists: yes, without a question.
 2. The person leaves (closes) and the edit is kept in the song: yes, without a question.
-3. Otherwise ask. Save: yes if the file was written. Discard: yes. Go back, Escape, or a failed save: no.
+3. Not a paid song or edit: yes without a question on Cancel; on Send and on closing only if it doesn't count as "not used".
+4. Otherwise ask. Save: yes if the file was written. Discard: yes. Go back, Escape, or a failed save: no.
 
 ### Changes of state
 
@@ -35,4 +37,7 @@
 - Apply succeeds: applied. Apply is refused: not kept in the song any more, text opened.
 - new-song window can't store the applied song: applied is taken back, text opened.
 - Save writes the file: saved. A failed save changes nothing.
-- the next Prepare or Cancel, after the rule above said yes: the box is emptied.
+- Cancel, or a Prepare that drops a usable result, after the rule above said yes: the box is emptied.
+- Prepare after a refusal: the box stays. Send asks; the next answer that arrives takes the place of the old one.
+- another kind of request or selection closes the preview: a paid answer stays as "not used", any other goes.
+- Delete, after its question: the box is emptied and the route's file removed; if that fails, both stay.

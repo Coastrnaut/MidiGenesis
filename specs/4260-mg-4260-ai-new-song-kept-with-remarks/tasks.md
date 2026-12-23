@@ -15,7 +15,7 @@
 ## Phase 2: Foundational
 
 - [ ] T002 Add `VerbCheck::warnings` and `holdsChartText` to `include/midigenesis/ai/verbs.h` and `src/ai/verb_reply.cpp`
-- [ ] T003 Add `answerFile` and `exchange` to `VerbSendResult` in `src/gui/ai_verb_transport.h`
+- [ ] T003 Add `exchange` to `VerbSendResult` (the file is `replyFile` of MG-3939) in `src/gui/ai_verb_transport.h`
 - [ ] T004 Write the answer box with text, place line, Save and `mayDrop` in `src/gui/ai_answer_box.h` and `src/gui/ai_answer_box.cpp` (rules in data-model.md)
 
 ## Phase 3: User Story 1 - A new song with only remarks can be used (P1)
@@ -47,13 +47,13 @@
 
 **Independent Test**: stand-ins for both routes; close the window.
 
-- [ ] T014 [US3] Test `droppingAsksBeforePaidAnswerIsLost` in `tests/gui/test_ai_verbs_gui.cpp`: Cancel and Prepare ask; go back, save, failed save, discard; no question for a stand-in, a saved, an applied and a filed answer
+- [ ] T014 [US3] Test `droppingAsksBeforePaidAnswerIsLost` in `tests/gui/test_ai_verbs_gui.cpp`: Cancel, Send and a Prepare that drops a usable song ask; go back, save, failed save, discard; no question for a stand-in, a saved, an applied and a filed answer
 - [ ] T015 [US3] Test `closingAsksBeforePaidAnswerIsLost` in `tests/gui/test_simple_mode.cpp`: the new-song window by Close, Escape and X, and the studio window; an applied song whose folder can't be made counts as unsaved again
 - [ ] T016 [US3] Test `routeFileIsNamed` in `tests/gui/test_ai_verbs_gui.cpp` and the route's own file in `tests/gui/test_proof_d_cases.cpp`
 - [ ] T017 [US3] Test `apiAnswerIsNotStoredByItself` and `transcriptsOnKeepEncryptedCopy` in `tests/gui/test_api_verb_route.cpp`; also `partOfAnAnswerIsShown` for a call that failed on the way
 - [ ] T018 [US3] Add `ws::keepExchange` in `include/midigenesis/workspace/transcripts.h` and `src/workspace/transcripts.cpp`
-- [ ] T019 [US3] Fill `exchange` in `src/gui/api_verb_transport.cpp` and `answerFile` in `src/gui/cli_verb_transport.cpp`
-- [ ] T020 [US3] Ask in Prepare and Cancel, keep the encrypted copy and say so in `src/gui/ai_verb_panel.cpp`
+- [ ] T019 [US3] Fill `exchange` in `src/gui/api_verb_transport.cpp` and the text of a cancelled call in `src/gui/cli_verb_transport.cpp`
+- [ ] T020 [US3] Ask in Send, Cancel and a Prepare that drops a usable result, keep the encrypted copy and say so in `src/gui/ai_verb_panel.cpp`
 - [ ] T021 [US3] Ask on closing, give the answer back after a failed store, and ask before a second Create in `src/gui/ai_new_song_window.h` and `src/gui/ai_new_song_window.cpp`
 - [ ] T022 [US3] Ask every AI panel first in `closeEvent` of `src/gui/mainwindow.cpp`
 
@@ -85,3 +85,11 @@
 ## Strategy
 
 First User Story 1: paid songs stop being refused for a short row. Then 2 and 3 together, then 4.
+
+## Phase 8: One rule with MG-3939
+
+- [ ] T028 Merge 5d5cefd573: the answer box takes over Show, Copy, Delete and the question of MG-3939 (`src/gui/ai_answer_box.*`, `src/gui/ai_verb_panel.*`)
+- [ ] T029 No automatic file on the API route (`src/ai/api_verb_route.cpp`); unused API answers of the brief part are offered in `src/gui/brief_editor.cpp`
+- [ ] T030 Tests for the brief part: an unused API answer is shown, can be saved, and is asked about before the next Send and before closing, in `tests/gui/test_verb_reply_kept.cpp`; planted fault: the box isn't made
+- [ ] T031 After the lead's decision, bring the expectations of MG-3939 for the API route up to the merged rule (`tests/gui/test_verb_reply_kept.cpp`, `tests/ai/budget/api_verb_route_check.cpp`, `tests/gui/test_proof_e_gui.cpp`), then drop `replyFile` from `SendOutcome`
+- [ ] T032 When MG-4207 is merged: one writer for transcripts (FR-020)

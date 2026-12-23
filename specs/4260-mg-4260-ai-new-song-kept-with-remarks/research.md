@@ -37,7 +37,7 @@
 
 ### Where to ask
 
-- **Decision**: one function decides; Prepare, Cancel, the new-song window and the main window call it.
+- **Decision**: one function decides; Send, Cancel, a Prepare that drops a usable result, the new-song window and the main window call it.
 - **Rationale**: an attached song can't be exchanged in the same window (`doc.ws.attached`), so there is no other way out.
 - **Alternatives considered**: a question in the widget's destructor. Rejected: too late to go back.
 

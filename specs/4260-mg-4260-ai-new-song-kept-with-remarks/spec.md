@@ -87,8 +87,8 @@ the Claude Code route, receive the same song: the panel names the file.
 
 **Acceptance Scenarios**:
 
-1. **Given** an unsaved paid answer that wasn't applied, **When** the person presses Cancel, closes the new-song window, prepares another
-   request or closes the studio, **Then** the program asks: save the answer, discard it, or go back. "Go back" is the
+1. **Given** an unsaved paid answer that wasn't applied, **When** the person presses Cancel, closes the new-song window, sends another
+   request, prepares one while a song or an edit could still be applied, or closes the studio, **Then** the program asks: save the answer, discard it, or go back. "Go back" is the
    default.
 2. **Given** that question, **When** the person goes back, **Then** nothing is closed and the answer is still shown.
 3. **Given** that question, **When** the person chooses to save and the file is written, **Then** the action goes on; **When** the person
@@ -131,8 +131,12 @@ change can be applied, and the remark is shown first.
 - The request was cancelled or failed and no text came back: nothing is shown, saved or asked. If a part of the text came back, it is
   treated as a refused answer. If the Claude Code route kept a file, the panel names it.
 - A request is still running when the window closes: it is cancelled, as before, without this question.
-- The person changes the kind of request or the selection while an answer is shown: the answer stays readable until the next Prepare, which
+- The person changes the kind of request or the selection while an answer is shown: the answer stays readable until the next Send, which
   asks first.
+- The answer was refused and the person prepares another request: nothing is lost, so there is no question. The answer stays until Send.
+- The answer belongs to the brief part of the panel (sentence, brief, song): if it can't be used and no file holds it, it is offered there
+  in the same way, one box for each answer, and closing asks.
+- The file that Claude Code wrote was removed since: the window holds the only copy again, so the question comes.
 - Transcripts are on, but the encryption fails or this computer has none: nothing is stored, and the panel says that the answer is only in
   this window, with the reason.
 - The answer file of Claude Code couldn't be written: the panel treats the answer like one of the API: only in this window, with a question.
@@ -161,8 +165,8 @@ change can be applied, and the remark is shown first.
 - **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
 - **FR-009**: Before a paid answer with a song or an edit is dropped, the program MUST ask, unless the answer was applied, was saved, or is
-  stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Prepare, closing the new-song
-  window by any means, and closing the studio. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
+  stored in a readable file, or its edit stays in the song as a kept candidate. This covers Cancel, the next Send, a Prepare that drops a
+  result that could be applied, closing the new-song window by any means, and closing the studio. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
 - **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
   window.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
@@ -180,6 +184,32 @@ change can be applied, and the remark is shown first.
 - **Answer**: the text of one reply, exactly as it came, with the place where it is stored (none, a file of the route, a file the person
   saved) and whether it was applied.
 - **Remark**: a finding of the chart reader that isn't an error, with its line and text.
+
+### One rule with MG-3939
+
+MG-3939 keeps a paid reply that could not be used. Both features meet in the AI panel, and the stricter promise holds:
+
+- **FR-016**: There MUST be one place for an answer (the answer box), one saving action ("Save the answer as a file") and one question before
+  an answer is lost. An answer that was not used can also be hidden, shown, copied and, after a question, deleted with its file (MG-3939).
+- **FR-017**: An answer that was not used MUST be asked about before the next Send and before closing, even if it is not a song or an edit.
+- **FR-018**: A file MUST count only while it exists and holds the whole answer. The API route writes no such file; this replaces FR-001 and
+  FR-006 of MG-3939 for that route. For Claude Code both stay as they are.
+- **FR-019**: If the song's store can't be opened, an edit MUST NOT be offered for Apply, and its answer is treated as not used (MG-3939).
+
+### Who writes to the song's encrypted transcripts
+
+The store is off by default. Checked in the code on 2026-12-23:
+
+| Feature | Writes there? |
+|---|---|
+| MG-4131 (audit rows of the candidates) | No. Its FR-014 only says that raw answers aren't stored. |
+| MG-3939 | No. |
+| MG-4207 (at fef635768e, not in this branch) | Yes: `ws::keepExchangeTranscript`, called for each exchange of a chain that `MainWindow::applySpendSafety` built, when transcripts are on. These are the composer session, the AI song flow, and also the chain of the Claude API route of this panel (`StudioAiConnection::route`, entry `StudioVerbApi`). |
+| MG-4260 (this feature) | Yes: `ws::keepExchange`, for the Claude API answers of this panel, when transcripts are on. |
+
+With both in one program an API answer of this panel would get two rows and two transcripts. **FR-020**: one exchange MUST give at most one
+row and one transcript. When MG-4207 and this feature meet, MG-4207's writer stays, because it covers every chain; `ws::keepExchange`, the
+`exchange` field and the panel's own writing go, and the panel only reports whether that copy was kept.
 
 ## Success Criteria *(mandatory)*
 
@@ -205,9 +235,9 @@ change can be applied, and the remark is shown first.
 ## Assumptions
 
 - MG-4253 gives the filling rule and the warning's text. This feature changes neither.
-- MG-3939 (backlog) asks for a part of this: keeping a paid reply that can't be used. This feature covers its AC-1 to AC-3 for the AI panel.
-  Its demand to store the text before any check is replaced by the lead's ruling of 2026-12-22: nothing is stored by itself on the API
-  route. The lead decides what is left of MG-3939.
+- MG-3939 is finished on its own branch (5d5cefd573) and goes into the same round. The two are merged into one rule (FR-016 to FR-019). Its
+  demand to store the text of an API answer before any check is replaced by the lead's ruling of 2026-12-22: nothing is stored by itself on
+  the API route.
 - Whether answers of the API should be stored by default is a question for the owner. Until then they aren't.
 - "Paid" means every answer of a real AI, also one that a subscription covers.
 - An open song can't be exchanged for another in the same window, so closing the studio is the only way to leave it.
