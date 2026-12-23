@@ -520,10 +520,13 @@ StatedLength lengthFromText(std::string_view t, ai::RequestReading reading) {
     std::string s = original;
     for (char& ch : s) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
     std::optional<std::pair<std::size_t, StatedLength>> timed;
-    const ai::ConstraintSet c = ai::compilePrompt(original, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, reading);
+    ai::ConstraintSet c = ai::compilePrompt(original, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, reading);
+    ai::readAsNewBrief(c);  // a length in words ("three minutes", MG-3385) counts too
     if (c.durationSeconds && std::isfinite(*c.durationSeconds) && !c.durationText.empty()) {
         const long secs = std::lround(*c.durationSeconds);
-        const std::size_t at = s.find(c.durationText);
+        std::string phrase = c.durationText;
+        for (char& ch : phrase) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        const std::size_t at = s.find(phrase);
         if (secs >= 1 && secs <= 3600 && at != std::string::npos) {
             StatedLength len;
             len.seconds = static_cast<int>(secs);
