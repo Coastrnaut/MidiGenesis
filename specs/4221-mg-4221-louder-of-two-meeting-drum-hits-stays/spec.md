@@ -147,6 +147,10 @@ and both lines; the number of steps equals the number of loud hits missing in th
   under each older version MUST be proved by that version: without this note, and with `HITS` read as the unknown line it was.
   An unknown version MUST be refused by name. Stored results MUST NOT be rewritten.
 - **FR-009**: Song sheets, request texts and frozen hashes MUST NOT change, and no text of the program MUST ask for the line.
+  One exception, by FR-001: the error for a wrong word on a `HITS` line names the known one ("unknown option 'softer' on the
+  HITS line (known: louder)"). The repair request sends a refused chart's errors to the AI, so an AI that wrote a `HITS`
+  line itself can read the word there. Nothing sent to an AI asks for `HITS louder`: no sheet, prompt or request names it,
+  and an AI sees the error only after writing such a line.
 - **FR-010**: Joining the parts of a reply MUST keep a `HITS louder` line, and a `CHART` line above it, that stand before `SONG`.
 
 ### Key Entities
