@@ -32,6 +32,7 @@
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/orchestration/role_output_budget.h"
 #include "midigenesis/orchestration/routing.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/request_journal.h"
@@ -376,6 +377,19 @@ int budgets() {
         check(guard.refusalBeforeSend(r).has_value(), "the role output budget passes the question on");
         check(guard.send(r).failure.code == kCode && guard.sent() == 0 && guard.remaining("bass_specialist") == 50 && k.seen.empty(),
               "role output budget: nothing reserved");
+    }
+    {
+        // The paragraph about locked music counts too: the question is answered for the text that would go out.
+        Keeper k;
+        PrivacyFilteredProvider p(k, smallLimit(1000));
+        orch::LockNotedProvider noted(p, " locked");  // 7 bytes
+        StructuredRequest r = requestOf("short");
+        r.system = textOf(994);
+        const auto asked = noted.refusalBeforeSend(r);
+        check(asked && asked->message.find("1001 bytes") != std::string::npos, "the locked-music paragraph is measured with the instructions");
+        check(noted.send(r).failure.code == kCode && k.seen.empty(), "and the send refuses the same");
+        r.system = textOf(993);
+        check(!noted.refusalBeforeSend(r) && noted.send(r).ok && k.seen.size() == 1, "one byte less goes out");
     }
     {
         Keeper k;

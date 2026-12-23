@@ -6,6 +6,7 @@
 // result may be stored is not decided here but by the lock rule (lock_check.h, workspace/lock_rule.h). Part of mg_core: no Qt,
 // no files, no network.
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -35,10 +36,12 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override;
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override;  // MG-4314: with the paragraph
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }
 
 private:
+    ai::StructuredRequest noted(ai::StructuredRequest req) const;
     ai::ModelProvider& inner_;
     std::string note_;
 };

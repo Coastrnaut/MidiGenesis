@@ -66,10 +66,15 @@ std::string lockNote(const Composition& song) {
     return locked.empty() ? std::string() : before + locked + after;
 }
 
-ai::StructuredResponse LockNotedProvider::send(const ai::StructuredRequest& req) {
-    ai::StructuredRequest noted = req;
-    noted.system += note_;
-    return inner_.send(noted);
+ai::StructuredRequest LockNotedProvider::noted(ai::StructuredRequest req) const {
+    req.system += note_;
+    return req;
+}
+
+ai::StructuredResponse LockNotedProvider::send(const ai::StructuredRequest& req) { return inner_.send(noted(req)); }
+
+std::optional<ai::ProviderFailure> LockNotedProvider::refusalBeforeSend(const ai::StructuredRequest& req) const {
+    return inner_.refusalBeforeSend(noted(req));
 }
 
 Composition withLocksOf(const Composition& song, Composition result) {
