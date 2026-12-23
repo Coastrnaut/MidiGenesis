@@ -241,6 +241,15 @@ MG_TEST_MAIN_ARGS(factory_cli_effort, int argc, char** argv) {
     armFile(g + "/high.json", "high");
     write(g + "/pool.json", R"({"schema":"mg.factory.cells/1","cells":[{"number":1,"title":"One","brief":"a short funk song","seed":1},)"
                             R"({"number":2,"title":"Two","brief":"a second funk song","seed":2}]})");
+    {  // MG-4116 FR-007: a run that does not use Claude Code is not stopped by a program whose help cannot be read, and sends it nothing
+        write(g + "/mock.json", R"({"schema":"mg.factory.mock/1","default":{"text":"SONG \"m\"\nEND OF SONG\n"}})");
+        write(g + "/mockarm.json", R"({"schema":"mg.factory.arm/1","route":"mock","model":"m","mock":"mock.json"})");
+        const QString sent = g + "/mock-fake-record.json";
+        const Out r = run(ws, {"factory", "run", "--arm", g + "/mockarm.json", "--pool", g + "/pool.json", "--run", g + "/mockRun", "--fake-claude", fake},
+                          {"FAKE_CLAUDE_HELP=fail", "FAKE_CLAUDE_RECORD=" + sent});
+        check(r.code == 0 && !(r.err + r.out).contains("cli.flags_missing"), "a run without Claude Code goes on: " + (r.err + r.out).left(600).toStdString());
+        check(QDir(g + "/mockRun/cells/002/attempt-1").exists() && !QFile::exists(sent), "both songs are answered and none goes to Claude Code");
+    }
     {  // before consent: a planned run without consent is refused for its effort, not asked for consent
         const QString runDir = g + "/noConsent";
         check(run(ws, {"factory", "plan", "--arm", g + "/max.json", "--pool", g + "/pool.json", "--run", runDir}).code == 0, "before consent: plan");

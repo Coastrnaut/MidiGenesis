@@ -2952,6 +2952,18 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     if (c.support.helpRead && c.loopProgram.isEmpty() && qt::cliBinarySha256(c.program) != c.support.programSha256) {
         halted.ok = false;
         halted.failure = ai::cliProgramChangedRefusal(true);
+        Json rec = Json::object();  // the refused loop is in the records, as a refused request is
+        rec["kind"] = "loop";
+        rec["key"] = key;
+        rec["ok"] = false;
+        rec["failure_code"] = halted.failure.code;
+        rec["started"] = false;
+        appendCliCell(rec);
+        std::lock_guard<std::mutex> lk(wire->m);
+        if (!wire->halted) {  // the run stops with this reason (exit 3); the parts before it are kept
+            wire->halted = true;
+            wire->haltReason = halted.failure.code;
+        }
         return halted;
     }
     std::optional<double> reading;
