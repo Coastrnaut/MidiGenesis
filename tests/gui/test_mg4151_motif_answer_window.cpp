@@ -168,6 +168,8 @@ private slots:
         QVERIFY(win.open(false));
         for (QWidget* x : std::vector<QWidget*>{win.from, win.to, win.at, win.interval, win.answer}) {
             QVERIFY2(!x->accessibleName().isEmpty(), qPrintable(x->objectName()));
+            // The description says what the field does, not only its name (test_round4_accessibility_gate).
+            QVERIFY2(!x->accessibleDescription().isEmpty() && x->accessibleDescription() != x->accessibleName(), qPrintable(x->objectName()));
             QVERIFY2(tabTo(x) >= 0, qPrintable(x->objectName()));
         }
         // A label speaks its own text (exposeLabelText): its name moves to the description.

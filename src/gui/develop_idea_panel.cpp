@@ -74,19 +74,29 @@ DevelopIdeaPanel::DevelopIdeaPanel(MainWindow* window, QWidget* parent) : QWidge
     status_->setTextInteractionFlags(Qt::TextSelectableByKeyboard | Qt::TextSelectableByMouse);  // FR-010: Tab reaches it
     status_->setFocusPolicy(Qt::StrongFocus);
     // MG-4151: answer a motif (bars of the selected track at a later bar, semitones away), as a pending proposal.
-    auto spin = [this](const char* object, const QString& name, int low, int high, int value) {
+    auto spin = [this](int low, int high, int value) {
         auto* b = new QSpinBox(this);
-        b->setObjectName(QString::fromLatin1(object));
         b->setRange(low, high);
         b->setValue(value);
-        b->setAccessibleName(name);
         b->setFocusPolicy(Qt::StrongFocus);
         return b;
     };
-    answerFrom_ = spin("developAnswerFrom", tr("Answer from bar"), 1, 9999, 1);
-    answerTo_ = spin("developAnswerTo", tr("Answer to bar"), 1, 9999, 1);
-    answerAt_ = spin("developAnswerAt", tr("Answer at bar"), 1, 9999, 3);
-    answerInterval_ = spin("developAnswerInterval", tr("Answer interval in semitones"), -24, 24, 5);
+    answerFrom_ = spin(1, 9999, 1);
+    answerFrom_->setObjectName(QStringLiteral("developAnswerFrom"));
+    answerFrom_->setAccessibleName(tr("Answer from bar"));
+    answerFrom_->setAccessibleDescription(tr("First bar of the selected track that the answer repeats"));
+    answerTo_ = spin(1, 9999, 1);
+    answerTo_->setObjectName(QStringLiteral("developAnswerTo"));
+    answerTo_->setAccessibleName(tr("Answer to bar"));
+    answerTo_->setAccessibleDescription(tr("Last bar of the selected track that the answer repeats, counted with the first"));
+    answerAt_ = spin(1, 9999, 3);
+    answerAt_->setObjectName(QStringLiteral("developAnswerAt"));
+    answerAt_->setAccessibleName(tr("Answer at bar"));
+    answerAt_->setAccessibleDescription(tr("Bar where the answer starts; the answer may not overlap the repeated bars"));
+    answerInterval_ = spin(-24, 24, 5);
+    answerInterval_->setObjectName(QStringLiteral("developAnswerInterval"));
+    answerInterval_->setAccessibleName(tr("Answer interval in semitones"));
+    answerInterval_->setAccessibleDescription(tr("How far the answer is moved up (positive) or down (negative), in semitones"));
     answer_ = panelButton(this, tr("Answer motif"));
     answer_->setObjectName(QStringLiteral("developAnswer"));
     answer_->setAccessibleDescription(tr("Answers the chosen bars of the selected track at a later bar, a number of semitones away, as a proposal; nothing is changed until you accept it"));
