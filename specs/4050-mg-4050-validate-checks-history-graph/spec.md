@@ -80,9 +80,10 @@ read-only, an intact version can be exported, and a backup can be restored into 
   saving (`can save no`) and end with exit 5.
 - **FR-003**: The write guard of every writing command that rechecks integrity today MUST also run the history check and
   refuse with `ws.health.corrupt` when it finds damage, before anything is written. This includes the `midigenesis_ws
-  studio ...` commands, which open the song for writing through their own host: the check runs once when a command opens
-  the song, never at each save, so saving does not get slower with every version (MG-4113). (Added 2026-12-23 after the
-  independent reading: the studio commands were first left out as MG-4049, whose scope is the studio window.)
+  studio ...` commands, which open the song for writing through their own host. Each of them opens the song for one save, so
+  they check the current version of every branch and its commit record, not the older versions: a save must not get slower
+  with the history (MG-4113, FR-002). (Joined with MG-4113 on 2026-12-23: a damaged older version is named by health, backups
+  and the studio window, and does not stop a studio command that does not use it.)
 - **FR-004**: The refusal MUST name the first problem (database problems come first, then history; code, version or branch), the number of problems, and the
   ways to get the music out: the song opens read-only, an intact version can be exported, and a backup can be restored
   into a new folder (command line `restore`, studio File > Restore Backup as New Workspace).
@@ -111,10 +112,8 @@ read-only, an intact version can be exported, and a backup can be restored into 
 
 ## Assumptions
 
-- Open: the history check in the studio window. It goes in MG-4049's own check, at the merge (the lead, 2026-12-23): the
-  off-thread check at opening adds ws::historyProblems after its integrity check, once, with no second check
-  (C:/GIT/MidiGenesis-tmp/spec-handover/mg4050-window-history-check.patch, made against 59120f8df3). Until then the
-  window does not run it. The version words beside a hash are MG-4114; the `midigenesis_ws studio` host is covered here
+- The history check in the studio window is part of MG-4049's own check: once at the opening, off the window's thread, after
+  its integrity check. The version words beside a hash are MG-4114; the `midigenesis_ws studio` host is covered here
   (FR-003). Backup, whole-song export and restore that call a song
   with a damaged history "checked", and a way to go on with such a song, are MG-4347.
 - The MCP server (`midigenesis_ws_mcp --grant-propose` or `--grant-merge`) opens a song for writing without the integrity
