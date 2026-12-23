@@ -166,6 +166,8 @@ int newSongWithRemarks() {
             CHECK(cut.value().diagnostics.size() == 1 && holds(cut.value().diagnostics, "cut off"));
         }
         CHECK(v::holdsChartText(bare) && !v::holdsChartText("I can't write this SONG today.\nPlease ask for a PATtern."));
+        const auto pattern = v::checkVerbReply(req, nullptr, "PAT hook LEAD\nM A4 4 r 12\n");  // no first line of a song: as before, a decline
+        CHECK(pattern.ok() && pattern.value().kind == v::ReplyKind::Decline);
     }
     return 0;
 }
@@ -174,7 +176,7 @@ int newSongWithRemarks() {
 // locks refuse as before. Planted fault: the number of findings is compared.
 int editsWithRemarks(const std::string& chartText) {
     const std::string says = "the drum row stops inside a bar: 20 steps, bars here have 16; filled with 12 rests to 2 bars";
-    const std::string shortBeat = "PAT beatShort KIT\nkick  X... .... .... ....\nsnare .... .... X... .... ....\nhat   (x.x.)x4\n";
+    const std::string shortBeat = "PAT beatShort KIT\nkick  X... .... .... ....\nsnare .... .... X... .... ....\nhat   (x.x.)x8\n";
     auto baseOf = [](const std::string& text) { return cp::chartEnvelope(text, chart::Dialect::Industrial, "claude-test"); };
     auto edit = [](const v::VerbRequest& r, const std::string& pattern) {
         return "BEGIN EDIT " + r.placements.front().substr(0, r.placements.front().find(' ')) + "\n" + pattern + "END EDIT\n" + contextBlock(r) + "\nREMOVED none\n";
@@ -185,6 +187,7 @@ int editsWithRemarks(const std::string& chartText) {
     const auto req = requestOf(editInput(base, "w1-2-test"));
     {
         const auto got = v::checkVerbReply(req, &base, edit(req, shortBeat));
+        if (!got.ok()) std::printf("refused: %s: %s\n", got.error().code.c_str(), got.error().message.c_str());
         CHECK(got.ok() && got.value().kind == v::ReplyKind::Fragment);
         for (const auto& d : got.value().diagnostics) std::printf("refused: %s\n", d.c_str());
         CHECK(got.value().canApply() && holds(got.value().warnings, says));

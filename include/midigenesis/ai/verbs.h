@@ -181,7 +181,8 @@ struct VerbCheck {
 Result<VerbCheck> checkVerbReply(const VerbRequest& request, const Composition* base, std::string_view reply,
                                  chart::Dialect createDialect = chart::Dialect::Industrial);
 
-// MG-4260: a line that starts with "SONG " or "PAT ": the text holds (a part of) a chart, also when its markers are missing.
+// MG-4260: a line that starts with "SONG ": the text holds the first line of a song, also when its markers are missing. A
+// single pattern is no song.
 bool holdsChartText(std::string_view text);
 
 // The dialect the sentence's genre names (industrial or funk), if any.

@@ -588,8 +588,7 @@ edit::ScopedProposal VerbCheck::proposal(const VerbRequest& request, const Compo
 
 bool holdsChartText(std::string_view text) {
     for (const auto& line : splitLines(text)) {
-        const std::string l = trimmed(line);
-        if (l.rfind("SONG ", 0) == 0 || l.rfind("PAT ", 0) == 0) return true;
+        if (trimmed(line).rfind("SONG ", 0) == 0) return true;
     }
     return false;
 }
