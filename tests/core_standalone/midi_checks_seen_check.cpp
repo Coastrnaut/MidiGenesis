@@ -5,6 +5,8 @@
 //            start-only rule of today finds nothing);
 //   split    one file track of a format 1 file on two channels: one import.track_split_by_channel note;
 //   tempo    a tempo change inside a bar: one import.tempo_inside_bar note, never a warning;
+//   people   a ritardando with three real losses: losses first, one tempo line, only warnings counted, the loss codes
+//            stay warnings (PF-5: the lines as before; PF-6: every open note as a note);
 //   write D  the planted files for tests/cli/midi_checks_seen.cmake: overlap.mid, split.mid, tempo.mid, ring.mgproj,
 //            brief.json (and their clean twins overlap_clean.mid, split_format0.mid, tempo_bar.mid, ring_out.mgproj).
 // Qt-free (mg_core only), offline, synthetic songs. specs/4163-mg-4163-midi-checks-across-tracks-and-end.
@@ -230,6 +232,38 @@ std::vector<std::uint8_t> tempoFile(Tick at) {
     note(n, 0, 62, 4 * 480, 8 * 480);
     return midi::writeSmf(file(1, {conductor({tempo(at, 400000)}), n}));
 }
+// Reader a44: a ritardando (40 tempo changes, none on a bar line) and the three real losses: a note-off velocity that is
+// not kept, two bytes after the end mark of track 2, and a third track the header does not name.
+std::vector<std::uint8_t> ritardWithLosses() {
+    std::vector<midi::RawEvent> tempos;
+    for (int k = 0; k < 40; ++k) tempos.push_back(tempo(480 * k + 120, 500000 + 2000 * k));
+    midi::RawTrack n;
+    n.events.push_back(name("Lead"));
+    note(n, 0, 60, 0, 40 * 480);
+    n.events.push_back(channelEvent(40 * 480, 0x90, 62, 90));
+    n.events.push_back(channelEvent(41 * 480, 0x80, 62, 30));  // release velocity 30: not kept
+    std::vector<std::uint8_t> b = midi::writeSmf(file(1, {conductor(tempos), n}));
+    // Two bytes after the end mark of the last track: its chunk length grows by two.
+    std::size_t at = 0;
+    for (std::size_t i = 0; i + 4 <= b.size(); ++i)
+        if (b[i] == 'M' && b[i + 1] == 'T' && b[i + 2] == 'r' && b[i + 3] == 'k') at = i;
+    std::uint32_t len = (std::uint32_t(b[at + 4]) << 24) | (std::uint32_t(b[at + 5]) << 16) | (std::uint32_t(b[at + 6]) << 8) | b[at + 7];
+    len += 2;
+    b[at + 4] = static_cast<std::uint8_t>(len >> 24);
+    b[at + 5] = static_cast<std::uint8_t>(len >> 16);
+    b[at + 6] = static_cast<std::uint8_t>(len >> 8);
+    b[at + 7] = static_cast<std::uint8_t>(len);
+    b.push_back(0x00);
+    b.push_back(0x00);
+    // A third track chunk; the header still names two tracks.
+    const std::vector<std::uint8_t> extra = {'M', 'T', 'r', 'k', 0, 0, 0, 13, 0x00, 0x90, 64, 90, 0x83, 0x60, 0x80, 64, 0, 0x00, 0xFF, 0x2F};
+    b.insert(b.end(), extra.begin(), extra.end());
+    b.push_back(0x00);
+    return b;
+}
+// PF-5: the lines as readers showed them before (every report line in its order).
+std::vector<midi::ImportWarning> asBefore(const midi::ImportReport& r) { return r.warnings; }
+
 Result<midi::OpenedSong> openBytes(const std::vector<std::uint8_t>& bytes) { return midi::openSong(bytes, "planted.mid", {}); }
 int count(const midi::ImportReport& r, const std::string& code) {
     int n = 0;
@@ -284,6 +318,44 @@ int caseTempo() {
     return 0;
 }
 
+int casePeople() {
+    const auto o = openBytes(ritardWithLosses());
+    CHECK(o.ok());
+    const auto& r = o->report;
+    CHECK(count(r, midi::kTempoInsideBar) == 40);  // the full list stays in the report
+    CHECK(count(r, midi::kTracksLeftOut) == 1 && count(r, midi::kBytesLeftOut) == 1 && count(r, midi::kReleaseVelocity) == 1);
+    const auto lines = midi::importLinesForPeople(r);
+    CHECK(lines.size() >= 4);
+    // Losses first, in their order; then one tempo line at the place of the first.
+    CHECK(lines[0].code == midi::kTracksLeftOut && lines[1].code == midi::kBytesLeftOut && lines[2].code == midi::kReleaseVelocity);
+    int tempoLines = 0;
+    for (const auto& w : lines)
+        if (w.code == midi::kTempoInsideBar) {
+            ++tempoLines;
+            CHECK(w.tick == 120 && w.message.rfind("40 tempo changes are inside a bar and kept at their ticks; the first: tempo change to 120 BPM at bar 1 beat 1 (tick 120)", 0) == 0);
+        }
+    CHECK(tempoLines == 1);
+    // PF-5: the lines as before give 40 tempo lines and put the losses after them.
+    const auto before = asBefore(r);
+    int beforeTempo = 0;
+    for (const auto& w : before) beforeTempo += w.code == midi::kTempoInsideBar ? 1 : 0;
+    CHECK(beforeTempo == 40 && before[0].code != midi::kTracksLeftOut && tempoLines != beforeTempo);
+    // Only warnings are counted: the three losses count, the 40 notes do not.
+    CHECK(midi::importWarningCount(r) == static_cast<int>(r.warnings.size()) - 40);
+    // The three loss codes stay warnings; only the two MG-4163 codes are notes (PF-6: every open note as a note).
+    for (const char* loss : {midi::kTracksLeftOut, midi::kBytesLeftOut, midi::kReleaseVelocity}) {
+        CHECK(midi::isImportLoss(loss) && !midi::isNothingLostNote(loss));
+        CHECK(midi::isOpenNote(loss));  // PF-6 would print these as notes
+    }
+    CHECK(midi::isNothingLostNote(midi::kTempoInsideBar) && midi::isNothingLostNote(midi::kTrackSplitByChannel));
+    CHECK(!midi::isNothingLostNote(midi::kBassFromRegister) && !midi::isNothingLostNote(midi::kDefaultsAssumed));
+    // One tempo note alone keeps its own text.
+    const auto one = openBytes(tempoFile(2880));
+    CHECK(one.ok() && midi::importLinesForPeople(one->report).size() == one->report.warnings.size());
+    std::printf("midi_checks_seen_check people: OK\n");
+    return 0;
+}
+
 bool save(const fs::path& p, const std::vector<std::uint8_t>& b) {
     std::ofstream out(p, std::ios::binary);
     out.write(reinterpret_cast<const char*>(b.data()), static_cast<std::streamsize>(b.size()));
@@ -298,6 +370,7 @@ int write(const fs::path& dir) {
     CHECK(save(dir / "split_format0.mid", splitFile(0)));
     CHECK(save(dir / "tempo.mid", tempoFile(2880)));
     CHECK(save(dir / "tempo_bar.mid", tempoFile(1920)));
+    CHECK(save(dir / "ritard.mid", ritardWithLosses()));
     CHECK(saveProject((dir / "ring.mgproj").string(), ringSong(7 * kBar)).ok());
     CHECK(saveProject((dir / "ring_out.mgproj").string(), ringSong(4 * kBar + 960)).ok());
     std::ofstream(dir / "brief.json", std::ios::binary) << R"({"sections":[{"label":"a","bars":4}]})";
@@ -314,6 +387,7 @@ MG_TEST_MAIN_ARGS(midi_checks_seen_check, int argc, char** argv) {
     if (which == "all" || which == "ring") rc |= caseRing();
     if (which == "all" || which == "split") rc |= caseSplit();
     if (which == "all" || which == "tempo") rc |= caseTempo();
+    if (which == "all" || which == "people") rc |= casePeople();
     if (rc == 0 && which == "all") std::printf("midi_checks_seen_check: OK\n");
     return rc;
 }

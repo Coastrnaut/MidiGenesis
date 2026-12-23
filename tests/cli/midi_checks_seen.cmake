@@ -69,6 +69,21 @@ expect("tempo.mid" "${o}" "warning [import.tempo_inside_bar]" 0)
 run(o validate "${WORK}/tempo_bar.mid")
 expect("tempo_bar.mid" "${o}" "import.tempo_inside_bar" 0)
 
+# Reader a44: a ritardando with three real losses. The losses stay warnings and come first; the 40 tempo notes are one
+# note line (PF-4: the output as before, one line per tempo change after the losses' place, is rejected by the counts).
+run(o validate "${WORK}/ritard.mid")
+expect("ritard.mid" "${o}" "warning [import.tracks_left_out] " 1)
+expect("ritard.mid" "${o}" "warning [import.bytes_left_out] " 1)
+expect("ritard.mid" "${o}" "warning [import.release_velocity] " 1)
+expect("ritard.mid" "${o}" "note [import.tracks_left_out]" 0)
+expect("ritard.mid" "${o}" "import.tempo_inside_bar" 1)
+expect("ritard.mid" "${o}" "note [import.tempo_inside_bar] 40 tempo changes are inside a bar and kept at their ticks; the first: tempo change to 120 BPM at bar 1 beat 1 (tick 120)" 1)
+string(FIND "${o}" "warning [import.release_velocity]" lossAt)
+string(FIND "${o}" "note [import.tempo_inside_bar]" tempoAt)
+if(lossAt LESS 0 OR tempoAt LESS 0 OR NOT lossAt LESS tempoAt)
+    message(FATAL_ERROR "ritard.mid: the losses must come before the tempo line (${lossAt}, ${tempoAt})\n${o}")
+endif()
+
 # AC-2: a note that rings past the requested end and the one-bar ring-out.
 run(o adherence "${WORK}/ring.mgproj" --brief "${WORK}/brief.json" --findings)
 expect("ring.mgproj" "${o}" "a note from bar 4 rings to bar 7, past the requested 4 bars and the one-bar ring-out" 1)
