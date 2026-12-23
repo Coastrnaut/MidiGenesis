@@ -58,6 +58,9 @@ Autonomous run (lead brief): answered with the recommended defaults.
   same inputs, with the same messages as the command line. No tool schema changes.
 - Q: Does `midi-export --lineage-sidecar` (a lineage file that is not JSON exits 3, src/cli/main.cpp:2809) change? → A:
   No. midi-export is not a listed command of MG-3749; it is reported to the lead as an open point.
+- Q: Is a morph strategy that is empty or not a string (`"strategy": 5`) an unknown name or a rule refusal? → A: An
+  unknown name: it matches no catalog id, so it exits 2 with `chart.morph.strategy_name` and the message shows the value
+  as written in the request.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -156,6 +159,7 @@ that branches on them, and record the search.
 ### Edge Cases
 
 - `--melody-track ""` (empty) names nothing: exit 2.
+- A morph strategy that is empty or not a string matches no catalog id: exit 2 with `chart.morph.strategy_name`.
 - A track name that differs only in case (`14 Electric Piano` for `14 Electric piano`) matches nothing: exit 2.
 - A chart-write request without a `dialect` field exits 2 ("Specify funk or industrial"), the same code as an unknown
   dialect.
