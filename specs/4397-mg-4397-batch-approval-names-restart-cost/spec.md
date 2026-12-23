@@ -78,7 +78,7 @@ again, rerun, and plan again.
 
 ### User Story 3 - Nothing that was approved changes (Priority: P1)
 
-A person who approved a plan before this change goes on without a new approval.
+This text never costs a person who approved a plan a new approval.
 
 **Why this priority**: batches are running; a changed plan or request would stop them.
 
@@ -88,7 +88,8 @@ A person who approved a plan before this change goes on without a new approval.
 
 1. **Given** the same songs and settings, **When** they are planned before and after the change, **Then** the plan, its fingerprint and every request
    are equal byte for byte.
-2. **Given** an approval recorded before the change, **When** the batch is started after it, **Then** the approval counts as before.
+2. **Given** an approval recorded before the change, **When** the batch is started after it, **Then** the rules that decide whether it counts are the
+   same as before: the plan's fingerprint, Claude Code's version, the approval's age and the program that recorded it.
 
 ### Edge Cases
 
@@ -96,6 +97,8 @@ A person who approved a plan before this change goes on without a new approval.
   text (MG-3912). It isn't a restart.
 - A batch that waits for a new usage period (`--wait-for-reset`) sends only songs that it has not sent; the help says so already.
 - The approval has expired: a rerun is refused until the plan is approved again.
+- The program itself was replaced by a newer one: Claude Code sends of that run are refused with `consent.stale` until the same plan is approved
+  again. This rule is older (MG-3675), holds for every new program and is not changed here; "as long as it holds" in the text covers it.
 - A finished song can be rerun on the command line; the window offers a rerun only for held, failed, refused and uncertain songs.
 - A song that Claude's safety check stopped is not rerun with the same text; the program refuses. The text says "if you rerun"; the refusal costs nothing.
 - A test route or a model on this computer costs no money; the text says "cost again", which is then again nothing.
@@ -110,7 +113,8 @@ A person who approved a plan before this change goes on without a new approval.
   print it when the approval is recorded.
 - **FR-004**: The words "nothing is resent" MUST be gone from the two texts that show the worst case of a batch before the approval.
 - **FR-005**: Every statement of the text MUST match what the program does for finished, held, refused, failed, uncertain and not yet tried songs.
-- **FR-006**: Plans, prompts, requests, the plan's fingerprint and the approval file MUST keep every byte, and approvals given before MUST stay valid.
+- **FR-006**: Plans, prompts, requests, the plan's fingerprint and the approval file MUST keep every byte, and the rules
+  that decide whether an approval counts MUST stay as they are. The text MUST NOT be one of them.
 - **FR-007**: What is sent, when, and what a rerun does MUST NOT change.
 - **FR-008**: The lines that other programs read (`plan sha256 ...`, the approval command, "nothing was sent", the cell lines, the text between the
   lines of dashes) MUST stay as they are.
@@ -128,7 +132,8 @@ A person who approved a plan before this change goes on without a new approval.
 - **SC-001**: 8 of 8 places (2 windows, 5 outputs, the help) hold the text once.
 - **SC-002**: Of 6 songs (finished, held, refused, failed, uncertain, not tried), a second start sends exactly 1; a rerun sends exactly 1; a new
   plan sends all 6.
-- **SC-003**: 0 changed bytes in the plan, the requests and the fingerprint for the same input; an approval from before counts.
+- **SC-003**: 0 changed bytes in the plan, the requests and the fingerprint for the same input; 0 changed rules for when an
+  approval counts.
 
 ## Assumptions
 

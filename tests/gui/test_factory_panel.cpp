@@ -406,6 +406,7 @@ void TestFactoryPanel::approvalNamesRestartAndCoversReruns() {
     panel.setRunDir(QString::fromStdString(run.string()));
     child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
     child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    const int width = page->minimumSizeHint().width();
     QVERIFY2(page->plan(), qPrintable(page->runStateText()));
     const QString again = QStringLiteral(
         "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, "
@@ -414,6 +415,8 @@ void TestFactoryPanel::approvalNamesRestartAndCoversReruns() {
         "approval covers reruns as long as it holds; a new plan needs its own.");
     const QString shown = child<QLabel>(page, "factoryPlanSha")->text();
     QVERIFY2(shown.split(QLatin1Char('\n')).count(again) == 1, qPrintable(shown));
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    QVERIFY2(page->minimumSizeHint().width() <= width + 100, "the long text wraps and does not widen the window");
     QVERIFY(!fs::exists(run / "consent.json"));
 
     QVERIFY2(page->approve(), qPrintable(page->runStateText()));

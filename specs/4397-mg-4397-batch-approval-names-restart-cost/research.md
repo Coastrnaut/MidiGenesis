@@ -36,6 +36,9 @@
 
 ## 3. Why approved plans stay valid
 
+The text is not part of the plan, so it can't make an approval invalid. An older rule still applies: an approval also names the program file
+(`consentStale`, src/ai/factory/factory_run.cpp:466), so every new program, with or without this text, asks once more for a Claude Code run.
+
 - The approval file holds the plan's fingerprint, the time, the program and the login (`src/ai/factory/factory_run.cpp:511-529`), not a text of the
   window. The plan holds the requests' fingerprints. The new text enters neither.
 - **Decision**: the text is not stored anywhere.

@@ -121,7 +121,7 @@ string(REGEX MATCH "plan sha256 ([0-9a-f]+)" _ "${out}")
 set(sha5 "${CMAKE_MATCH_1}")
 # US3: the fingerprint of this plan as the program from before MG-4397 (commit e16ba99584) made it.
 if(NOT sha5 STREQUAL "@SHA@")
-    message(FATAL_ERROR "MG-4397: the plan changed, so approvals given before would no longer count: ${sha5}")
+    message(FATAL_ERROR "MG-4397: the plan changed, so an approval given before would no longer count: ${sha5}")
 endif()
 run(0 factory run ${five} "${F}" --dry-run)
 says_again(dry-run "plan sha256 ")

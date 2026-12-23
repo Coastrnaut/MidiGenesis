@@ -152,6 +152,7 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
     v->addWidget(request_);
     sha_ = named(new QLabel(this), QStringLiteral("factoryPlanSha"), tr("Plan sha256"));
     sha_->setTextFormat(Qt::PlainText);
+    sha_->setWordWrap(true);  // MG-4397: the text about a restart is a long line
     sha_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     v->addWidget(sha_);
     approve_ = makeButton(this, tr("App&rove this plan"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
