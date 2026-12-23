@@ -21,3 +21,11 @@ result is reported and counted once as the worst and once as the best case.
   conflict), or outcome 2 near 0 (the sum finds the same songs).
 - **C. A palette baseline (RP-375).** Program numbers of main-01 to main-24 (one author, 24 separate briefs, no album meant). Of every four songs, one is
   tested against the programs of the other three. *If more than 1 in 20 passes*, a pass of the palette check does not tell an album from loose songs of one author.
+
+**D. Roles (RP-332), added at 10:20 EST, before its count.** Question: in the recorded songs made with model roles, how
+often does each role that may propose a change stage none, and do fixed shares (4 calls per role) leave calls unused while
+another role of the same song stops at its limit? Data: the `generation` block of each song's `result.json` in the run
+folders of the evidence and MIDI lanes (counts only; no request log is opened). Songs without role calls and copied folders are left out. No seeds.
+Per role: songs, calls used, stops at the call limit, staged changes. Per song: unused calls and roles stopped at the limit.
+Against "fixed shares waste budget": fewer than 1 in 10 stops at the limit happen in a song with an unused call.
+This can bound what a shared pool could give; it cannot show what an adaptive split would have achieved.
