@@ -1082,6 +1082,62 @@ std::optional<OlderPartial> olderPartial(WorkspaceService& service, const Revisi
 }
 }  // namespace
 
+std::string partialScopeText(const MergeScope& scope) {
+    std::string what;
+    if (!scope.tracks.empty()) {
+        what = "tracks";
+        for (StableId t : scope.tracks) what += " " + std::to_string(t);
+    }
+    if (scope.begin && scope.end)
+        what += (what.empty() ? "" : "; ") + std::string("ticks ") + std::to_string(*scope.begin) + "-" + std::to_string(*scope.end);
+    if (scope.chords) what += "; chords";
+    if (scope.sections) what += "; sections";
+    if (scope.constraints) what += "; constraints";
+    return what;
+}
+
+std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope) {
+    const std::string_view prefix = kPartialMergeScope;
+    if (recordScope.substr(0, prefix.size()) != prefix) return std::nullopt;
+    std::string_view rest = recordScope.substr(prefix.size());
+    const auto space = rest.find(' ');
+    std::pair<std::string, MergeScope> out{std::string(rest.substr(0, space)), MergeScope{}};
+    if (space == std::string_view::npos) return std::nullopt;
+    rest = rest.substr(space + 1);
+    bool any = false;
+    while (!rest.empty()) {
+        const auto end = rest.find("; ");
+        const std::string_view part = rest.substr(0, end);
+        rest = end == std::string_view::npos ? std::string_view() : rest.substr(end + 2);
+        if (part.substr(0, 7) == "tracks ") {
+            std::string_view ids = part.substr(7);
+            while (!ids.empty()) {
+                const auto sp = ids.find(' ');
+                const std::string id(ids.substr(0, sp));
+                if (id.empty() || id.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+                out.second.tracks.push_back(static_cast<StableId>(std::stoull(id)));
+                ids = sp == std::string_view::npos ? std::string_view() : ids.substr(sp + 1);
+            }
+            any = true;
+        } else if (part.substr(0, 6) == "ticks ") {
+            const std::string range(part.substr(6));
+            const auto dash = range.find('-');
+            if (dash == std::string::npos || dash == 0 || range.find_first_not_of("0123456789-") != std::string::npos) return std::nullopt;
+            out.second.begin = static_cast<Tick>(std::stoll(range.substr(0, dash)));
+            out.second.end = static_cast<Tick>(std::stoll(range.substr(dash + 1)));
+            any = true;
+        } else if (part == "chords") {
+            out.second.chords = true;
+        } else if (part == "sections") {
+            out.second.sections = true;
+        } else if (part == "constraints") {
+            out.second.constraints = true;
+        }  // other parts (the semantic note, a promotion's hash) are not part of the scope
+    }
+    if (!any || !validateMergeScope(out.second).ok()) return std::nullopt;
+    return out;
+}
+
 std::string mergeValueFingerprint(const MergeValue& v) {
     Composition one;  // the item alone in an otherwise empty song: its stored form, position included
     if (v.note) {
@@ -1131,6 +1187,22 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     } else if (nca) {
         auto b = service.snapshotAt(nca->str());
         if (b.ok()) base = std::move(b).take();
+    }
+    // MG-4263 fault 1 (lead rule 2026-12-23): what a limited merge took counts as merged. For the parts that merge was
+    // allowed to take, the common value is the draft's value at that merge (oldest merge first), so a later change or
+    // deletion on main stands and a later draft change is taken or asked; the rest keeps the old common value.
+    if (base) {
+        for (const RevisionRecord& r : graph->records()) {
+            if (r.scope.rfind(kPartialMergeScope, 0) != 0 || !graph->isAncestor(r.id, c)) continue;
+            const auto taken = parsePartialRecord(r.scope);
+            if (!taken) continue;
+            const auto n = RevisionId::parse(taken->first);
+            if (!n.ok() || !graph->isAncestor(n.value(), i) || graph->isAncestor(n.value(), base->revision.id)) continue;
+            auto at = service.snapshotAt(taken->first);
+            if (!at.ok()) continue;
+            auto moved = mergeEnvelopes(&base->envelope, base->envelope, at->envelope, taken->second);
+            if (moved.ok()) base->envelope.score = moved->proposed.score;
+        }
     }
     KnownNumbers known;
     known.incomingVersion = i.str();
@@ -1249,11 +1321,7 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
             decided[staged.incomingRevision.str()] = std::move(items);
             proposed.score.metadata[kMergeDecidedKey] = decided.dump();
         }
-        std::string what = staged.scope.tracks.empty() ? std::string() : "tracks";
-        for (StableId t : staged.scope.tracks) what += " " + std::to_string(t);
-        if (staged.scope.begin || staged.scope.end)
-            what += (what.empty() ? "" : "; ") + std::string("ticks ") + std::to_string(staged.scope.begin.value_or(0)) + "-" +
-                    (staged.scope.end ? std::to_string(*staged.scope.end) : std::string("end"));
+        std::string what = partialScopeText(staged.scope);
         if (scope != "merge") what += "; " + scope;
         return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
     }

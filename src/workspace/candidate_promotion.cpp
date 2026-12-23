@@ -81,7 +81,7 @@ Result<CommitResult> commitPromotion(DocumentBridge& person, const StagedPromoti
         numbers.emplace(staged.candidate.str(), ItemNumbers{});
         rememberNumbers(proposed.score, numbers);
         return person.partialMerge(std::move(proposed), staged.merge.currentToken, staged.candidate,
-                                   "promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
+                                   partialScopeText(staged.merge.scope) + "; promotion of " + staged.candidateHash, std::move(label), staged.merge.target.id);
     }
     return person.promote(staged.merge.proposed, staged.merge.currentToken, staged.candidate, staged.candidateHash, std::move(label),
                           staged.merge.target.id);

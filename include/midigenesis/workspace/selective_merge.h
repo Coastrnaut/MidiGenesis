@@ -118,6 +118,12 @@ struct StagedMerge {
     bool clean() const { return conflicts.empty(); }
 };
 
+// MG-4263: the scope of a partial merge as written in its revision scope ("tracks 3 4; ticks 0-960; chords; sections"),
+// and the draft version and scope read back from a revision scope "partial-merge <version> <scope>" (nullopt: not one, or
+// unreadable).
+std::string partialScopeText(const MergeScope& scope);
+std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope);
+
 // MG-4263: the sha256 of an item's stored form (the song text of just that item, position included); "" for none.
 std::string mergeValueFingerprint(const MergeValue& value);
 
