@@ -1,0 +1,9 @@
+963 result files, 958 with a call list; 468 mock rows and 2116 second copies left out; 22564 calls
+first 2026-12-08T01:12:34.597Z last 2026-12-11T18:13:31.932Z
+21358 Claude answered None
+757 local answered None
+222 Claude response.truncated 200
+202 local response.truncated 200
+23 Claude refused: credit used up 400
+1 Claude refused: spending limit 400
+1 Claude http.503 503
