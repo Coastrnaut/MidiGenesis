@@ -986,7 +986,7 @@ its precedence over kick lanes undefined.
 This is a result in its own right. A model is asked to write a format that is only partly specified, and a checker
 cannot judge fidelity on the undefined parts, because "what this directive should do" has no written answer. The
 companion therefore reports undefined directives as "format undefined", never as conformance failures, and its
-denominator is defined ids only, stated in every table. A normative format reference now exists (`docs/mgl/chart.md`, MG-3682). Its
+denominator is defined ids only, stated in every table. A normative format reference now exists (`docs/mgl/chart.md`, MG-3682). On 2026-12-23 it was read against the program: 29 of its 50 entries agree fully, eleven places are wrong, and the guides sent to the model promise things the program does not do, for example that a guitar chug keeps ringing (`research-review-audit/format-texts-against-reader.md`; eleven differences shown with charts). Its
 acceptance test is that research can re-derive the oracle from that document alone. Research did
 so on 2026-12-18; the oracle is still to be frozen (owner decision 230).
 The count of 17 describes the documents as they stood on 2026-12-17, so the frozen oracle
