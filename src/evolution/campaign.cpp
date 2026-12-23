@@ -48,6 +48,10 @@ Json jobResultToJson(const JobResult& r) {
     j["id"] = r.id; j["bestMidiSha256"] = r.bestMidiSha256; j["bestScore"] = r.bestScore;
     j["generationsRun"] = r.generationsRun; j["stopReason"] = r.stopReason; j["wallSeconds"] = r.wallSeconds;
     j["guard"] = r.guard; j["flagged"] = r.flagged;
+    if (r.status == "rejected") {  // MG-4180: only then, so every other checkpoint and report keeps its bytes
+        j["status"] = r.status;
+        Json codes = Json::array(); for (const auto& c : r.codes) codes.push(c); j["codes"] = codes;
+    }
     return j;
 }
 JobResult jobResultFromJson(const Json& j) {
@@ -55,6 +59,8 @@ JobResult jobResultFromJson(const Json& j) {
     r.id = j["id"].asString(); r.bestMidiSha256 = j["bestMidiSha256"].asString(); r.bestScore = j["bestScore"].asDouble();
     r.generationsRun = static_cast<int>(j["generationsRun"].asInt()); r.stopReason = j["stopReason"].asString(); r.wallSeconds = j["wallSeconds"].asDouble();
     r.guard = j["guard"].asString("on"); r.flagged = static_cast<int>(j["flagged"].asInt(0));
+    r.status = j["status"].asString("done");  // MG-4180
+    if (j["codes"].isArray()) for (const auto& c : j["codes"].asArray()) r.codes.push_back(c.asString());
     return r;
 }
 Json sessionToJson(const SessionUsage& s) {
@@ -348,7 +354,9 @@ Result<CampaignCheckpoint> loadCheckpoint(const std::string& dir) {
     if (stored.empty() || sha256Hex(checkpointBody(cp).dump()) != stored) return corrupt("integrity hash mismatch (edited or damaged)");
     std::set<std::string> ids;
     for (const auto& r : cp.completed) {
-        if (!safeId(r.id) || !ids.insert(r.id).second || r.bestMidiSha256.size() != 64) return corrupt("invalid completed job entry '" + r.id + "'");
+        const bool rejected = r.status == "rejected" && r.bestMidiSha256.empty();  // MG-4180: a rejected job has no song
+        if (r.status != "done" && !rejected) return corrupt("invalid completed job entry '" + r.id + "'");
+        if (!safeId(r.id) || !ids.insert(r.id).second || (!rejected && r.bestMidiSha256.size() != 64)) return corrupt("invalid completed job entry '" + r.id + "'");
     }
     return cp;
 }
