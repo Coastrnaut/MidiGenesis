@@ -56,7 +56,7 @@ Abbreviations: CK = `tests/core_standalone/mg4172_form_review_check.cpp` (Qt-fre
 - [X] T017 [P] Add one line for `studio analyze form-review` to docs/cli/README.md and one for `score.form` to docs/mcp/README.md
 - [ ] T018 Regenerate in the shared build with each list's own write command (never by hand): tests/cli/studio/toolsafety/census.golden.json (`mg_core_tests r6_toolsafety_audit_check census tests/cli/studio/toolsafety/census.golden.json --write`), tests/fixtures/mcp/interop/tools.catalog.txt (tests/cmake/mcp_stdio_test.cmake `-DWRITE_TOOLS=`), tests/resources/generated/reference/cli/command-catalog.md (`mg_core_tests r6_studio_catalog_check docs tests/resources/generated/reference/cli/command-catalog.md --write`) and cli-reference.md (its generator)
 - [ ] T019 Owed run (shared build, new configure): `ctest -N -R "mg4172|r7_form_score|toolsafety|studio_catalog|interop"` first (an empty match is not a pass), then `ctest -R "^(core\.mg4172_form_review|cli\.mg4172_form_review|core\.r7_form_score|cli\.r7_form_score)$" --timeout 900`, the census, catalogue and MCP interop checks that list tools and commands, and `ctest --preset agent-ninja-product` (tests/ and CMake changed); the regenerated census diff adds only the `score.form` row and changes no role subset (FR-009)
-- [ ] T020 Converge table in specs/4172-mg-4172-form-review-reachable/analysis.md (each FR, SC and AC with file and line or test, or the gap); restore .specify/feature.json to main's value
+- [X] T020 Converge table in specs/4172-mg-4172-form-review-reachable/analysis.md (each FR, SC and AC with file and line or test, or the gap); restore .specify/feature.json to main's value
 
 ## Dependencies
 
@@ -72,3 +72,7 @@ Abbreviations: CK = `tests/core_standalone/mg4172_form_review_check.cpp` (Qt-fre
 ## Implementation strategy
 
 MVP is US1 (the command); US2 follows in the same branch. Both are small; one shared run covers both.
+
+## Phase 6: Convergence
+
+- [X] T021 Add CK case `commandReviewsLockedSong`: the A, B, A song with section B and track LD locked (committed by the person) reviews with exit 0 and the same review as the unlocked song; planted fault: a handler that refuses locked songs per spec Edge Cases "a song locked by another writer can still be reviewed" (missing)

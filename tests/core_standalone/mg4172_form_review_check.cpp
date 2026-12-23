@@ -371,6 +371,23 @@ void commandReadsOnly() {  // T008
         EXPECT(text.out.find(line) != std::string::npos, std::string("text line: ") + line);
 }
 
+void commandReviewsLockedSong() {  // T021, Edge Cases: a locked song is still reviewed (reading only)
+    auto c = abaSong();
+    if (!c) return;
+    mg::Composition locked = *c;
+    locked.sections[1].locked = true;
+    for (auto& t : locked.tracks)
+        if (t.name == "LD") t.locked = true;
+    g_stores["aba_locked"] = store(locked);
+    EXPECT(g_stores["aba_locked"] != nullptr, "locked store built");
+    if (!g_stores["aba_locked"]) return;
+    const RunOut r = studio("aba_locked");
+    EXPECT(r.code == 0, "a locked song is reviewed: " + r.out);
+    EXPECT(r.env["result"]["review"]["scheme"].asString() == "A B A", "same form as the unlocked song");
+    const auto h = head(*g_stores["aba_locked"]);
+    if (h) EXPECT(sameReview(r.env["result"]["review"], oracle(h->score, h->constraints)), "equals the library's review");
+}
+
 void mcpEqualsLibraryAndCommand() {  // T012, SC-001
     auto c = abaSong();
     if (!c) return;
@@ -459,6 +476,7 @@ MG_TEST_MAIN(mg4172_form_review_check) {
     commandKeepsSongConstraints();
     commandRefusesNoSections();
     commandReadsOnly();
+    commandReviewsLockedSong();
     mcpEqualsLibraryAndCommand();
     mcpCandidateIsReviewed();
     mcpFailures();
