@@ -52,6 +52,7 @@ constexpr std::array kEntries{
     Entry{"net.method", RecoveryFocus::None},
     Entry{"net.uncertain_delivery", RecoveryFocus::None},
     Entry{"net.unreachable", RecoveryFocus::None},
+    Entry{"net.relay_endpoint", RecoveryFocus::None},
 };
 
 // MG-3461: the fixed sentences of the network refusals (cause, action); no fact is ever inserted.
@@ -95,6 +96,8 @@ constexpr std::array kNetTexts{
             "Check the provider's usage before you send again, because the studio does not resend it."},
     NetText{"net.unreachable", "The model server could not be reached.",
             "Check that the server is running and the address is right, then try again."},
+    NetText{"net.relay_endpoint", "The model address belongs to a public relay that passes requests on to an unknown computer, so nothing was sent.",
+            "Use the provider's own address, or a server on this computer."},
 };
 
 bool startsWith(std::string_view s, std::string_view p) { return s.substr(0, p.size()) == p; }

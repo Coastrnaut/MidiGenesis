@@ -33,7 +33,7 @@ bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0
 
 MG_TEST_MAIN(shell_recovery_check) {
     const auto& codes = knownRecoveryCodes();
-    CHECK(codes.size() == 46);  // MG-3461: 18 network refusals added
+    CHECK(codes.size() == 47);  // MG-3461: 18 network refusals added; MG-1358: net.relay_endpoint
     std::set<std::string> unique;
     int brief = 0, exportCodes = 0, wizard = 0, net = 0;
     for (auto c : codes) {
@@ -55,7 +55,7 @@ MG_TEST_MAIN(shell_recovery_check) {
         wizard += startsWith(code, "composer.");
         net += isNet;
     }
-    CHECK(brief == 7 && exportCodes == 16 && wizard == 5 && net == 18);
+    CHECK(brief == 7 && exportCodes == 16 && wizard == 5 && net == 19);
     CHECK(recoveryText(recoveryMessage("bundle.injected")) == recoveryText(recoveryMessage("bundle.io")));
     CHECK(recoveryText(recoveryMessage("bundle.io")) == recoveryText(recoveryMessage("production.io")));
     // generic fallback
