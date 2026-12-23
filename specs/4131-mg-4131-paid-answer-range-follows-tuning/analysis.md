@@ -36,3 +36,33 @@ Read: spec.md, plan.md, tasks.md, data-model.md, contracts/, constitution 3.1.0.
 
 Constitution: no conflict. Tasks without a requirement: none (T001, T020 are records). Requirements 14 and criteria 6, tasks 22, coverage 20 of 20,
 open findings 0 (critical 0).
+
+## Converge (2026-12-22)
+
+First pass: 5 gaps (FR-006 for a variant without a change and for a missing answer, SC-004 for every tuning, a test for the newest 20,
+two fields of the data model). They became T023 to T027; both FR-006 gaps were seen to fail first. Second pass, after them:
+
+| Item | Met by | Test (`backlog.mg_4131.*` unless named in full) |
+|---|---|---|
+| FR-001, SC-001, US1/1, US1/2 | src/theory/low_tuning.cpp:144 `noteRangeInSong`, src/orchestration/result_ingestion.cpp:519 | ac01_every_route, ac01_studio_tuned_notes_accepted |
+| US1/3 | `noteRangeInSong` with `openedSynthBass` | ac03_opened_song |
+| FR-002, SC-003, SC-004, US1/5 | low_tuning.cpp:149, the wider end of both ranges | ac02_ranges_as_before (every role and program, no tuning and all three tunings) |
+| FR-003, US2/1 | result_ingestion.cpp:523 | ac02_ranges_as_before, ac05_reason_in_words, ac05_studio_refused_answer_kept |
+| FR-004, US1/6 | one check for all routes, result_ingestion.cpp:519 | ac01_every_route (action, revision, variant, part of a full song), ac01_later_checks |
+| FR-005, US1/4 | the same check in `checkWindowDraft` | ac04_no_repair_request |
+| FR-006, US2/2 to US2/4 | src/orchestration/refused_answer.cpp `refusalReasons`, `refusalText`; contextual_actions.cpp `keepRefused` and `ctx.empty_reply`; revision_request.cpp `recordRefusedAnswer`; variants/variant_jobs.cpp `message`; src/gui/variant_generation_panel.cpp:41 | ac05_reason_in_words, ac05_refused_revision, ac05_studio_refused_revision, ac01_later_checks (doubled note) |
+| FR-007, US3/1, US3/2 | contextual_actions.cpp `keepRefused` inside `judge`, before the seam goes on; revision_request.cpp:209 before the result | ac05_refused_kept, ac05_refused_revision |
+| FR-008 | src/orchestration/ai_activity.cpp:280, src/gui/ai_activity_view.cpp "Refused AI answers", src/gui/context_action_dialog.cpp `storedStatusText` | ac05_studio_refused_answer_kept, ac05_refused_kept |
+| FR-009, SC-005, US3/3 | nothing sends on opening; the view only reads | ac05_studio_refused_answer_kept (3 answers scripted for 2 actions, still 3 calls after a new window) |
+| FR-010, US3/4 | contextual_actions.cpp `storeError` | ac05_store_failure_stops |
+| FR-011, US2/5 | result_ingestion.cpp `written` | ac01_later_checks |
+| FR-012, US1/7 | src/composer/album_bible_guard.cpp:94 | ac01_later_checks |
+| FR-013, SC-006 | `theory::instrumentForTrack` is not changed | `core.r6_mgl_version_corpus` (26 committed plans, same MIDI bytes), `mgl.tuning_table.no_table_same_bytes` |
+| FR-014, US3/6 | refused_answer.cpp `describeRefusedAnswer`, `shortName`, `kUnknownTrack` | ac05_no_model_words |
+| SC-002 | planted fault 1 in tasks.md | 11 tests of this feature fail |
+| US3/5, damaged record, newest 20 | refused_answer.cpp `refusedAnswers`, ai_activity.cpp:283 | ac05_old_song |
+| Edge: unreadable answer, 512 changes, a sentence said once | refused_answer.cpp | ac05_refused_kept |
+
+Not reachable by a person yet, as the spec's Assumptions say: a provider for the revision panel, variants from a provider, and a full song
+written by a model. Their tests go through the panel or the service with a scripted sender.
+Gaps left: 0.
