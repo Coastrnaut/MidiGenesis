@@ -2,6 +2,7 @@
 #include "plan_editor_panel.h"
 
 #include <algorithm>
+#include <set>
 
 #include <QCheckBox>
 #include <QComboBox>
@@ -19,10 +20,12 @@
 #include <QVBoxLayout>
 
 #include "accessible_naming.h"
+#include "midigenesis/composer/ai_song_flow.h"
 
 namespace mg::gui {
 
 namespace {
+constexpr int kPlannedName = Qt::UserRole;  // MG-3986: on a name cell, the name of the section in the AI's plan
 QString q(const std::string& s) { return QString::fromStdString(s); }
 std::string s(const QString& t) { return t.toStdString(); }
 const orch::TaskKind kKinds[8] = {orch::TaskKind::Form, orch::TaskKind::Harmony, orch::TaskKind::Motif, orch::TaskKind::Review,
@@ -256,7 +259,10 @@ orch::PlanDraft PlanEditorPanel::draft() const {
     for (int r = 0; r < sections_->rowCount(); ++r) {
         auto* l = sections_->item(r, 0);
         auto* b = sections_->item(r, 1);
-        d.sections.push_back({l ? s(l->text().trimmed()) : std::string(), b ? b->text().toInt() : 0});
+        orch::PlanSection sec{l ? s(l->text().trimmed()) : std::string(), b ? b->text().toInt() : 0};
+        const std::string planned = l ? s(l->data(kPlannedName).toString()) : std::string();
+        if (planned != sec.label) sec.from = planned;  // MG-3986: renamed; an unedited row says nothing
+        d.sections.push_back(std::move(sec));
     }
     for (int i = 0; i < 8; ++i)
         if (kinds_[i]->isChecked()) (orch::isSongKind(kKinds[i]) ? d.songKinds : d.sectionKinds).push_back(kKinds[i]);
@@ -282,10 +288,17 @@ void PlanEditorPanel::setDraft(const orch::PlanDraft& d) {
     for (const auto& c : d.brief.constraints) cons << q(c);
     constraints_->setPlainText(cons.join("\n"));
     sections_->setRowCount(0);
+    std::set<std::string> renamed;  // names that other rows had before their rename
+    for (const auto& sec : d.sections) renamed.insert(sec.from);
     for (const auto& sec : d.sections) {
         const int r = sections_->rowCount();
         sections_->insertRow(r);
-        sections_->setItem(r, 0, new QTableWidgetItem(q(sec.label)));
+        auto* label = new QTableWidgetItem(q(sec.label));
+        // MG-3986: the name in the AI's plan goes along with the cell. A row that has the old name of a renamed section is a new
+        // section, so it gets none: a later rename must not claim the other section's details.
+        if (!sec.from.empty()) label->setData(kPlannedName, q(sec.from));
+        else if (!renamed.count(sec.label)) label->setData(kPlannedName, q(sec.label));
+        sections_->setItem(r, 0, label);
         sections_->setItem(r, 1, new QTableWidgetItem(QString::number(sec.bars)));
     }
     for (int i = 0; i < 8; ++i) {
@@ -451,8 +464,13 @@ void PlanEditorPanel::refreshPlans() {
 void PlanEditorPanel::addSection() {
     int r = sections_->currentRow();
     r = r < 0 ? sections_->rowCount() : r + 1;
+    std::vector<std::string> taken;
+    for (const auto& sec : draft().sections) {
+        taken.push_back(sec.label);
+        taken.push_back(sec.from);  // MG-3986: not the old name of a renamed section either
+    }
     sections_->insertRow(r);
-    sections_->setItem(r, 0, new QTableWidgetItem(tr("section %1").arg(sections_->rowCount())));
+    sections_->setItem(r, 0, new QTableWidgetItem(q(composer::allowedSectionName("section_" + std::to_string(sections_->rowCount()), taken))));
     sections_->setItem(r, 1, new QTableWidgetItem("4"));
     sections_->setCurrentCell(r, 0);
     markEdited();

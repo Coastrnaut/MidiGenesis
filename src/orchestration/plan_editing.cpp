@@ -99,9 +99,11 @@ void textRules(const PlanDraft& d, std::vector<PlanDiagnostic>& out) {
         checkLine(out, b.constraints[i], kMaxPlanConstraintBytes, true, "plan.constraints", "brief.constraints[" + std::to_string(i) + "]",
                   "A constraint");
     if (d.sections.size() > kMaxPlanSections) add(out, "plan.sections", "sections", "A plan has at most 64 sections");
-    for (std::size_t i = 0; i < d.sections.size() && i < kMaxPlanSections; ++i)
-        checkLine(out, d.sections[i].label, kMaxRegionLabelBytes, false, "plan.section_label", "sections[" + std::to_string(i) + "].label",
-                  "A section name");
+    for (std::size_t i = 0; i < d.sections.size() && i < kMaxPlanSections; ++i) {
+        const std::string f = "sections[" + std::to_string(i) + "]";
+        checkLine(out, d.sections[i].label, kMaxRegionLabelBytes, false, "plan.section_label", f + ".label", "A section name");
+        checkLine(out, d.sections[i].from, kMaxRegionLabelBytes, false, "plan.section_label", f + ".from", "A section's earlier name");  // MG-3986
+    }
 }
 
 int totalBarsOf(const PlanDraft& d) {
@@ -488,6 +490,7 @@ Json planDraftToJson(const PlanDraft& d) {
         Json o = Json::object();
         o["label"] = Json(s.label);
         o["bars"] = Json(s.bars);
+        if (!s.from.empty() && s.from != s.label) o["from"] = Json(s.from);  // MG-3986: other plans keep their bytes
         secs.push(o);
     }
     j["sections"] = secs;
@@ -534,7 +537,8 @@ Result<PlanDraft> planDraftFromJson(const Json& j) {
     }
     for (const auto& s : j["sections"].asArray()) {
         if (!s.isObject() || !s["label"].isString() || !s["bars"].isInt()) return R::fail("orch.plan.record", "a section is malformed");
-        d.sections.push_back({s["label"].asString(), toInt(s["bars"])});
+        if (s.contains("from") && !s["from"].isString()) return R::fail("orch.plan.record", "a section's earlier name is not text");
+        d.sections.push_back({s["label"].asString(), toInt(s["bars"]), s["from"].asString()});
     }
     for (const char* f : {"songKinds", "sectionKinds"})
         for (const auto& v : j[f].asArray()) {

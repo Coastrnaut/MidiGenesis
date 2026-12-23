@@ -8,6 +8,7 @@
 // - generationPlanText() turns the reviewed (possibly edited) plan back into the MGL plan the roles generate from: the
 //   proposed MGL with the person's title, key, tempo, metre and sections; it must validate (mgl::checkPlan), otherwise
 //   the reasons are returned and nothing is generated.
+// - MG-3986: an edited key or section name is used in full or refused; a renamed section keeps its details and its tracks.
 // Part of mg_core: no Qt, no network.
 #include <optional>
 #include <string>
@@ -15,6 +16,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/mgl/ast.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/workspace/service.h"
@@ -62,8 +64,17 @@ struct PlanSectionState {
 };
 std::vector<PlanSectionState> planSectionStates(const orch::PlanDraft& plan, const orch::SessionView* session, bool planApproved);
 
-// Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.plan (the edited plan does not validate;
-// message lists the first reason codes).
+// MG-3986: the whole text read as one key: a note with any mode of theory::builtinScales ("D minor", "D:minor", "E minor
+// pentatonic") or any form ai::statedKeysInPrompt reads ("F#m", "B-flat"); a note alone is major. Error composer.flow.key; its
+// message repeats the text and gives examples, the caller puts the name of its field before it.
+Result<mgl::KeySpec> planKeyFromText(std::string_view text);
+// MG-3986: a section name a plan can have, made from `wanted` ("my verse" -> my_verse), and none of `taken` (capitals ignored).
+std::string allowedSectionName(std::string_view wanted, const std::vector<std::string>& taken = {});
+
+// Which section of the proposed plan a row of `reviewed` stands for: the one named by PlanSection::from, else the one with its
+// label if no other row has it; other rows are new (name and bars only). Tracks follow a rename.
+// Errors: composer.flow.mgl (the proposed MGL no longer loads), composer.flow.key, composer.flow.section (equal, empty or
+// impossible names), composer.flow.plan (the edited plan does not validate; message lists the first reason codes).
 Result<std::string> generationPlanText(std::string_view proposedMgl, const orch::PlanDraft& reviewed);
 
 }  // namespace mg::composer

@@ -533,9 +533,12 @@ void AiSongFlow::refreshAdoptedPlan(bool showPlan) {
                     }
                 }
                 if (planSectionsNote_.isEmpty()) planSections_ = composer::planSectionStates(draft, session ? &*session : nullptr, approved);
-                if (showPlan)
+                if (showPlan) {
                     if (auto text = composer::generationPlanText(v.mgl, draft); text.ok())
                         emit adoptedPlanReady(qs(text.value()), tr("the approved plan"));
+                    else if (planSectionsNote_.isEmpty())  // MG-3986: said, not dropped
+                        planSectionsNote_ = tr("The approved plan can't be shown: %1").arg(qs(text.error().message));
+                }
             }
         }
     }

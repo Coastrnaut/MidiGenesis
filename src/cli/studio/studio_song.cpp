@@ -117,7 +117,20 @@ Result<BriefInput> readBriefFile(const Json& params) {
         in.brief = b.value();
         in.source = "brief";
     } else if (d["schema"].isString() && d["schema"].asString() == kSidecarSchema) {
-        auto targets = analysis::adherenceTargetsFromJson(d);
+        // MG-3986: the key is read as the plan will read it, before anything is asked or saved. The reader of the targets knows
+        // fewer ways to write a key ("F#m" is none), so it gets the plain form then; the brief keeps the person's text.
+        Json plain = d;
+        if (d["key"]["value"].isString()) {
+            const std::string text = d["key"]["value"].asString();
+            auto k = composer::planKeyFromText(text);
+            if (!k.ok()) return RB::fail("studio.validation.brief", "key.value: " + k.error().message + "; nothing was saved");
+            if (!analysis::adherenceTargetsFromJson(d).ok()) {
+                Json key = d["key"];
+                key["value"] = Json(k.value().tonic + " " + k.value().mode);
+                plain["key"] = key;
+            }
+        }
+        auto targets = analysis::adherenceTargetsFromJson(plain);
         if (!targets.ok()) return RB::fail("studio.parse.brief", "[" + targets.error().code + "] " + targets.error().message + "; nothing was saved");
         const auto& tg = targets.value();
         in.source = "brief_targets";

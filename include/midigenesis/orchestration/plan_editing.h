@@ -59,6 +59,9 @@ struct PlanBrief {
 struct PlanSection {
     std::string label;
     int bars = 4;
+    // MG-3986: the name this section has in the AI's plan, set only when the person renamed it (stored only then), so the section
+    // keeps its type, energy, harmony and tracks. "" = matched by its label.
+    std::string from = {};
     bool operator==(const PlanSection&) const = default;
 };
 
