@@ -97,6 +97,11 @@ struct StagedMerge {
     // "motif:<name>" in `applied`); metre and region locks never. Every part of the other version not taken is named here, sorted.
     // MG-4120: "title" as tempo and key; "metre" when the current song has no notes.
     std::vector<MergeLeftOut> leftOut;
+    // MG-4263: for a merge limited to tracks or bars, every "<kind>:<identity>" that a whole-song merge of the same versions
+    // takes or asks and this one does not (sorted). Not empty: the merge is recorded with one parent, so the rest of the
+    // other version stays mergeable; each of these is also named in leftOut (outside_scope).
+    std::vector<std::string> rest;
+    bool partial() const { return !rest.empty(); }
     bool clean() const { return conflicts.empty(); }
 };
 

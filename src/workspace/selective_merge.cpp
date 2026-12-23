@@ -1060,6 +1060,36 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope, known);
     if (!merged.ok()) return merged.error();
     StagedMerge out = std::move(merged).take();
+    // MG-4263: a merge limited to tracks or bars is compared with a whole-song merge of the same versions. What that one
+    // takes or asks and this one does not is the rest: it is named, and the merge is recorded with one parent so the rest
+    // stays mergeable. A whole-song merge that cannot be prepared counts as a rest (the draft is never lost by guessing).
+    if (!scope.tracks.empty() || scope.begin || scope.end) {
+        MergeScope whole;
+        whole.chords = whole.sections = true;
+        whole.constraints = scope.constraints;
+        auto all = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, whole, known);
+        const auto keysOf = [](const StagedMerge& m) {
+            std::set<std::string> k(m.applied.begin(), m.applied.end());
+            for (const auto& c : m.conflicts) k.insert(std::string(mergeItemKindName(c.kind)) + ":" + c.identity);
+            return k;
+        };
+        std::set<std::string> rest;
+        if (all.ok()) {
+            const std::set<std::string> here = keysOf(out);
+            for (const std::string& k : keysOf(all.value()))
+                if (!here.count(k)) rest.insert(k);
+        } else {
+            rest.insert("rest:" + all.error().code);
+        }
+        out.rest.assign(rest.begin(), rest.end());
+        std::set<std::string> named;
+        for (const auto& l : out.leftOut) named.insert(l.part);
+        for (const std::string& k : out.rest)
+            if (!named.count(k)) out.leftOut.push_back({k, k.rfind("rest:", 0) == 0 ? "whole_song_merge_refused" : "outside_scope"});
+        std::sort(out.leftOut.begin(), out.leftOut.end(), [](const MergeLeftOut& a, const MergeLeftOut& b) {
+            return a.part != b.part ? a.part < b.part : a.reason < b.reason;
+        });
+    }
     out.target = *tb;
     out.baseRevision = base->revision.id;  // set: mergeEnvelopes refuses without a base
     out.currentRevision = c;
@@ -1084,6 +1114,21 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         }
         scope = "merge; accept_semantic=" + std::to_string(findings.size()) + ": " + keys;
         if (scope.size() > kMaxScopeBytes) scope.resize(kMaxScopeBytes);
+    }
+    if (staged.partial()) {
+        // MG-4263: one parent, and the song remembers the other version (MG-3559) so its items are known when the rest is
+        // merged later, also when no number changed.
+        RevisionEnvelope proposed = staged.proposed;
+        auto numbers = rememberedNumbers(proposed.score);
+        numbers.emplace(staged.incomingRevision.str(), ItemNumbers{});
+        rememberNumbers(proposed.score, numbers);
+        std::string what = staged.scope.tracks.empty() ? std::string() : "tracks";
+        for (StableId t : staged.scope.tracks) what += " " + std::to_string(t);
+        if (staged.scope.begin || staged.scope.end)
+            what += (what.empty() ? "" : "; ") + std::string("ticks ") + std::to_string(staged.scope.begin.value_or(0)) + "-" +
+                    (staged.scope.end ? std::to_string(*staged.scope.end) : std::string("end"));
+        if (scope != "merge") what += "; " + scope;
+        return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
     }
     return person.merge(staged.proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
                         std::move(scope));

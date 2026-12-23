@@ -7,6 +7,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/revision_graph.h"
 
 namespace mg::ws {
@@ -124,6 +125,29 @@ std::vector<CleanupCandidate> evaluate(const Facts& f) {
     for (const auto& r : f.revisions) byId[r.id] = &r;
     std::uint64_t newest = 0;
     for (const auto& r : f.revisions) newest = std::max(newest, r.sequence);
+    // MG-4263 (FR-013): versions that a merge limited to tracks or bars took in part. Such a version, and every later
+    // version of its draft, still holds changes that were not merged, so the cleanup never offers it.
+    std::set<std::string> takenInPart;
+    const std::string partial = kPartialMergeScope;
+    for (const auto& r : f.revisions)
+        if (r.scope.compare(0, partial.size(), partial) == 0) {
+            const std::string rest = r.scope.substr(partial.size());
+            takenInPart.insert(rest.substr(0, rest.find(' ')));
+        }
+    const auto hasRest = [&](const RevisionRecord& head) {
+        std::vector<RevisionId> todo{head.id};
+        std::set<RevisionId> seen;
+        while (!todo.empty()) {
+            const RevisionId id = todo.back();
+            todo.pop_back();
+            if (!seen.insert(id).second) continue;
+            if (takenInPart.count(id.str())) return true;
+            auto at = byId.find(id);
+            if (at == byId.end() || at->second->branch != head.branch) continue;  // only the draft's own versions
+            for (const auto& p : at->second->parents) todo.push_back(p);
+        }
+        return false;
+    };
     std::vector<CleanupCandidate> out;
     for (const auto& b : f.branches) {
         if (b.kind == BranchKind::Main || !b.head) continue;
@@ -154,6 +178,7 @@ std::vector<CleanupCandidate> evaluate(const Facts& f) {
         if (f.modeRejected.count(v.id)) c.rejected = true;
         if (f.named.count(v.id)) reasons.insert("named");
         if (f.checkpointed.count(b.id)) reasons.insert("checkpoint");
+        if (!takenInPart.empty() && hasRest(v)) reasons.insert("rest_not_merged");
         // The newest version keeps the workspace sequence counter (sequences are never reused).
         if (v.sequence == newest) reasons.insert("newest_version");
         c.reasons.assign(reasons.begin(), reasons.end());

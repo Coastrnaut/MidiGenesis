@@ -25,6 +25,9 @@ inline constexpr std::int64_t kMaxRememberedNumbers = 1000000;    // all entries
 // MG-4263: the conflicts the person decided in a merge limited to tracks or bars: draft version id -> item key -> sha256 of
 // the draft's stored form of that item. Only ids, keys and hashes, never notes or text; never written into exported files.
 inline constexpr const char* kMergeDecidedKey = "merge.decided";
+// MG-4263: the revision scope of a merge limited to tracks or bars that left part of the other version behind; the other
+// version's id follows, then what was taken. The draft cleanup keeps every version named so (rest_not_merged).
+inline constexpr const char* kPartialMergeScope = "partial-merge ";
 // An entry that cannot be read or cannot be right is left out: a number twice, or one that the song has not given yet.
 RememberedNumbers rememberedNumbers(const Composition& song);
 void rememberNumbers(Composition& song, const RememberedNumbers& numbers);

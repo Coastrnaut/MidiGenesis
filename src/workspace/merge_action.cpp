@@ -53,6 +53,7 @@ Json mergeActionReport(const StagedMerge& s, const StagedPromotion* promotion, b
         left.push_back(std::move(o));
     }
     j["left_out"] = Json(std::move(left));
+    j["partial"] = Json(s.partial());  // MG-4263: part of the other version stays mergeable (one parent)
     if (!promote) {  // MG-745
         JsonArray sem;
         for (const auto& f : semanticFindings(s)) sem.push_back(semanticFindingJson(f));

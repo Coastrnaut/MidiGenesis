@@ -89,6 +89,11 @@ public:
     // version, its content hash and `selection` (bars, tracks, preview hash), the candidate's provider label; prepared
     // against `baseToken`; `origin` is the branch the preview was made for (MG-382). Errors: ws.bridge.branch,
     // ws.bridge.token, ws.bridge.noop, ws.service.*.
+    // MG-4263: a merge limited to tracks or bars that leaves part of `incoming` behind: one parent (kind approval, as
+    // acceptPartial), so `incoming` is not recorded as merged; scope "partial-merge <incoming> <what>" and a merge decision.
+    // Errors: as merge.
+    Result<CommitResult> partialMerge(RevisionEnvelope merged, std::string_view baseToken, const RevisionId& incoming, const std::string& what,
+                                      std::string label, const std::optional<BranchId>& origin = std::nullopt);
     Result<CommitResult> acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
                                        const std::string& candidateHash, const std::string& selection, std::string label,
                                        const std::optional<BranchId>& origin = std::nullopt,
