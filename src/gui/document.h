@@ -136,6 +136,29 @@ public:
     Status attachWorkspace(const QString& dir, const QString& title = QStringLiteral("Untitled"), ws::OpenObserver observer = {});
     bool attached() const;
     bool workspaceReadOnly() const;
+    // MG-4049: the integrity report of the song file, taken at the open before anything is stored. With problems (or when
+    // the report could not run) the song is opened read-only and nothing is stored into it in this session.
+    struct SongDamage {
+        QStringList problems;               // the report's lines (or the error that stopped the report); empty when clean
+        bool checkRan = false;              // the report ran to its end
+        bool checkedOffWindowThread = false;  // it ran on a thread other than the window's
+        bool damagedNewest = false;         // the newest version did not read; `shownRevision` is shown instead
+        QString shownRevision;
+        // The file still needed its schema upgrade (or had no tables yet): only the checks that need no schema ran, and
+        // the whole report runs again after the upgrade, before anything else is stored.
+        bool beforeUpgrade = false;
+        bool cancelRequested = false;  // Cancel was pressed while the check ran (the open then ends, nothing stored)
+    };
+    const SongDamage& songDamage() const { return damage_; }
+    // MG-4049 (FR-007): called about every 20 ms while the open's integrity check runs; the window shows its progress
+    // ("Checking the song file", Cancel) and handles input there. Returning true asks to cancel: the open ends after the
+    // check as doc.open.cancelled, nothing stored. The open phases are still reported once each (MG-550).
+    using OpenWait = std::function<bool(bool cancellable)>;  // cancellable: false for the check after an upgrade
+    void setOpenWait(OpenWait wait) { openWait_ = std::move(wait); }
+    // MG-4049: false once the open in progress has upgraded the song file (the window then offers no Cancel).
+    bool openCancelAllowed() const { return !upgradedInOpen_; }
+    // Test seam: runs on the check's own thread before the check (a test holds the check open with it).
+    static void setSongCheckHoldForTest(std::function<void()> hold);
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
     QString revisionToken() const;
     // Token of what comp() shows WITHOUT storing pending edits (MG-342 x MG-392): the committed token, plus
@@ -239,6 +262,11 @@ public:
     // The person's acceptance of a clean staged promotion on the active branch (pending edit stored first).
     // Refusals: ws.merge.conflicts, ws.bridge.*, ws.service.{stale,locked,read_only}.
     bool acceptPromotion(const ws::StagedPromotion& staged, const QString& label, QString* error = nullptr);
+    // MG-4112 (reader K): after an accepted promotion, a sentence for the person when the proposal's accepted record could
+    // not be written (the music is stored; the proposal is still listed as staged); empty when it was written.
+    QString lastPromotionNote() const { return promotionNote_; }
+    // Test seam: the next accepted records fail to be written while set.
+    static void setAcceptedRecordFailsForTest(bool fails);
 
     // ---- MG-328 plan semantics ----
     struct PlanStatus {
@@ -394,12 +422,21 @@ private:
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
+    OpenWait openWait_;  // MG-4049
+    bool opening_ = false;         // MG-4049: an open runs (a second one is refused, doc.open.busy)
+    bool upgradedInOpen_ = false;  // MG-4049: this open upgraded the song file; Cancel is no longer offered
+    QString promotionNote_;        // MG-4112: the last promotion's unwritten accepted record, said to the person
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
     bool locksAllow(const Composition& next, QString* error);  // MG-3931
     void takeClassic(Composition c, const QString& label);     // legacy mode: `c` is the song now, one undo step
+    SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer, bool cancellable = true) const;  // MG-4049
+    Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
+    static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
+    Status recordProposalAccepted(const std::string& candidate, const std::string& acceptedRevision);  // MG-4112
+    std::optional<Error> damageRefusal() const;                                                   // MG-4049
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head
     // MG-4132 FR-007: flushPending for everything the person clicks: refused or failed edits stay pending and shown, and `error`
@@ -438,6 +475,7 @@ private:
     bool loadingSong_ = false;  // MG-4044: see otherSongComing()
     std::map<int, std::shared_ptr<const midi::ImportReport>> importReports_;  // MG-3794: by song number
     std::unique_ptr<WorkspaceLink> ws_;
+    SongDamage damage_;  // MG-4049: the integrity report of the attached song
     RecoveryDecider recoveryDecider_;                 // MG-346
     QString recoveryTake_, recoveryTakeNotes_;        // MG-3816
     std::shared_ptr<const ws::RecoveryScan> scan_;    // MG-346: the last startup scan

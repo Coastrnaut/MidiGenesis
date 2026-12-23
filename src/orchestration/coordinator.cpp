@@ -875,6 +875,22 @@ void Coordinator::review(const SnapshotPtr& snap) {
     }
 }
 
+// MG-4103: hands the proposals one answer added to the caller, which stores them before the next request is sent.
+bool Coordinator::keepAnswer(const std::string& role, SessionStage stage, std::size_t queuedBefore, const Snapshot& base) {
+    if (!config_.keepAnswer || queued_.size() <= queuedBefore) return true;
+    const std::vector<SessionProposal> answer(queued_.begin() + static_cast<std::ptrdiff_t>(queuedBefore), queued_.end());
+    if (auto why = config_.keepAnswer(role, base, answer)) {
+        error_ = "orch.coord.keep: " + *why;
+        log_.add(role, sessionStageName(stage), "error",
+                 "the answer's " + std::to_string(answer.size()) + " proposal(s) could not be stored; nothing more is sent: " + *why);
+        return false;
+    }
+    // Reader C 3: the caller stores what the session's state accepts and says the count; here only the hand-over is true.
+    log_.add(role, sessionStageName(stage), "note",
+             std::to_string(answer.size()) + " proposal(s) of the answer handed over to be stored before the next request");
+    return true;
+}
+
 SessionStatus Coordinator::finish(SessionStatus s) {
     status_ = s;
     std::size_t staged = 0;
@@ -997,7 +1013,16 @@ SessionStatus Coordinator::run() {
                 out.authors.push_back(model);
             }
         }
+        const std::size_t queuedBefore = queued_.size();
+        const bool withTools = static_cast<bool>(ctx.tools);
         collect(role, stage, std::move(out));
+        if (!withTools && !keepAnswer(role, stage, queuedBefore, *snap)) {
+            // MG-4103 (reader K 1, 2): the answer that could not be stored (a busy song file, a changed branch) is reviewed
+            // with the others before the run ends, so it is listed for approval and the session's save stores it once the
+            // song file takes writes again; nothing more is sent.
+            review(snap);
+            return finish(SessionStatus::Failed);
+        }
         ++next_;
         if (role == kLeadComposerRole) {
             review(followLocks(SessionStage::Review));

@@ -172,10 +172,17 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     auto hold = std::make_shared<WriteHold>();
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);
-    auto problems = hold->opened.store->integrityProblems();
+    // MG-4113: the write check reads the current versions only (its cost does not grow with the history); the whole
+    // history is checked by `midigenesis_ws health`, backups and the studio's opening (MG-4049).
+    auto scope = checkWriteScope(*hold->opened.store);
     const IntegrityState integrity =
-        !problems.ok() ? IntegrityState::Unknown : problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    if (auto refusal = hold->guard->recheck(integrity); !refusal.ok()) return refusal.error();
+        !scope.ok() ? IntegrityState::Unknown : scope->problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
+    if (scope.ok() && !scope->problems.empty()) hold->guard->setIntegrity(IntegrityState::Problems, scope->problems);
+    if (auto refusal = hold->guard->recheck(integrity); !refusal.ok()) {
+        Error e = refusal.error();
+        if (scope.ok() && !scope->problems.empty()) e.message += "; first problem: " + scope->problems.front();
+        return e;
+    }
     // Non-owning store pointer: the hold owns guard, store and lock.
     access.store = std::shared_ptr<WorkspaceStore>(hold, hold->guard.get());
     access.hold = hold;

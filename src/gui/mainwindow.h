@@ -53,6 +53,8 @@
 
 class QLabel;
 class QTimer;
+class QProgressDialog;
+class QElapsedTimer;
 
 namespace mg::gui {
 
@@ -285,6 +287,9 @@ public:
     void announceSongProvider();
     bool checkRecovery();
     Status openProject(const QString& path);
+    // MG-4049: opens the song folder `dir` the one way (progress, damage notice, restored drafts, autosave, backups);
+    // doc.open.busy while another open runs.
+    Status openSongWorkspace(const QString& dir, const QString& title);
     QString statusText() const;
 
     // File actions without dialogs (the menu actions call these after asking for a location).
@@ -401,6 +406,12 @@ private:
     QStringList fallbackNotices_;
     // MG-4051: a Compose plan that failed on a provider and fell back offline posts one notice; returns the status suffix.
     QString announcePlanFallback(const Composition& song);
+    // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
+    void announceSongDamage();
+    void announceOpenRefused(const QString& status);  // MG-4049
+    bool songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+                       const std::function<void()>& show, bool cancellable);  // MG-4049
+    bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;

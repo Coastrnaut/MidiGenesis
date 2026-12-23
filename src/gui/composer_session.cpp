@@ -16,11 +16,14 @@
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTableWidget>
+#include <QThread>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <QDateTime>
 #include <atomic>
+#include <chrono>
+#include <future>
 #include <mutex>
 #include <set>
 
@@ -224,6 +227,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
     connect(watcher_, &QFutureWatcher<void>::finished, this, [this] {
         finishRefresh();
         persist();  // MG-330: outcomes are saved before they are listed as approvable in a later panel or session
+        noteUnsavedAnswer();  // MG-4103 (reader K 1)
         settleResumeRecord();  // MG-611 follow-up
         emit updated();
     });
@@ -231,6 +235,7 @@ ComposerSessionService::ComposerSessionService(StudioDocument* doc, QObject* par
 }
 
 ComposerSessionService::~ComposerSessionService() {
+    closing_ = true;  // MG-4103: a run waiting for its answer to be stored stops instead of waiting for this thread
     if (coordinator_) coordinator_->cancel();
     if (runSignal_) runSignal_->cancel();  // MG-832: closing stops the provider request in flight instead of waiting for it
     watcher_->waitForFinished();
@@ -244,7 +249,14 @@ void ComposerSessionService::releaseRunProvider() {
 }
 
 bool ComposerSessionService::isRunning() const { return watcher_->isRunning(); }
-void ComposerSessionService::waitForRun() { watcher_->waitForFinished(); }
+void ComposerSessionService::waitForRun() {
+    // MG-4103: the run hands each answer to this thread to be stored, so the wait keeps processing events.
+    while (isRunning()) {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(2);
+    }
+    watcher_->waitForFinished();
+}
 
 bool ComposerSessionService::startFromBrief(const StartParams& p) {
     if (isRunning()) {
@@ -530,6 +542,12 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     toolPolicy_.reset();
     if (!resuming_) runId_ = newRunId(runId_);  // MG-611 follow-up: a resumed run keeps its id (and so its loop records)
     if (cfg.provider && params_.useTools) cfg.tools = toolPolicy_ = buildToolPolicy();  // MG-611
+    // MG-4103: tools off with a provider: every answer's proposals are stored before the next request is sent.
+    if (cfg.provider && !params_.useTools)
+        cfg.keepAnswer = [this](const std::string& role, const orch::Snapshot& base, const std::vector<orch::SessionProposal>& answer) {
+            return keepAnswerFromRun(role, base, answer);
+        };
+    runKept_.clear();
     cfg.armNote = params_.useTools ? "arm: tool use, up to " + std::to_string(params_.toolTurns) + " turns per role"
                                    : std::string("arm: tools off (no tool definitions, one turn per role)");  // MG-1593
     if (auto bad = orch::validateSessionConfig(cfg)) {
@@ -586,6 +604,8 @@ void ComposerSessionService::runAsync() {
     // the rows taken here, while idle, and nothing in them is approvable until the run ends.
     runRows_ = proposalRows();
     for (auto& r : runRows_) r.approvable = false;
+    runBase_.reset();  // MG-4103: the version this run's answers are made from (stored there if the song moves on)
+    if (auto* bridge = doc_->bridge(); bridge && bridge->token() == docBase_.toStdString()) runBase_ = bridge->head();
     watcher_->setFuture(QtConcurrent::run([c] { c->run(); }));
     emit updated();
 }
@@ -641,6 +661,8 @@ QString ComposerSessionService::harmonyNoteRestored(const ws::RevisionId& candid
 
 bool ComposerSessionService::approveRow(int row) {
     if (!coordinator_ && restored_) return approveRestored(row);
+    if (coordinator_ && !isRunning() && row >= static_cast<int>(coordinator_->proposals().size()))  // MG-4103
+        return decideKept(row - static_cast<int>(coordinator_->proposals().size()), true);
     if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
         setStatus(tr("Select a staged change first."));
         emit updated();
@@ -805,6 +827,8 @@ bool ComposerSessionService::rejectRow(int row) {
         emit updated();
         return true;
     }
+    if (coordinator_ && !isRunning() && row >= static_cast<int>(coordinator_->proposals().size()))  // MG-4103
+        return decideKept(row - static_cast<int>(coordinator_->proposals().size()), false);
     if (!coordinator_ || isRunning() || row < 0 || row >= static_cast<int>(coordinator_->proposals().size())) {
         setStatus(tr("Select a staged change first."));
         emit updated();
@@ -872,6 +896,12 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
                           q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)), awaiting(p.status)};
             rows.push_back(std::move(r));
         }
+        for (std::size_t i : keptOnly()) {  // MG-4103: stored during a run that ended without listing them
+            const auto& p = runKept_[i];
+            const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
+            rows.push_back({q(p.id), q(p.role), tr("stored"), QString(), q(p.status), QString(),
+                            p.candidateRevision ? tr("candidate %1").arg(q(p.candidateBranch)) : tr("no saved candidate"), q(p.summary), open});
+        }
     } else if (restored_) {
         for (const auto& p : restored_->proposals) {
             const bool open = (p.status == "staged" || p.status == "restaged") && p.candidateRevision.has_value();
@@ -917,9 +947,20 @@ ws::SessionRecord ComposerSessionService::buildRecord() const {
             pr.candidateHash = it->second.candidateHash;
             pr.candidateBranch = it->second.candidateBranch;
             pr.baseToken = it->second.baseToken;
+            // MG-4103 (analysis U1): stored during the run, then not kept by the review: withdrawn with its reason. An
+            // applied or rejected proposal keeps its own status (reader C 1).
+            if (!isRunning() && (p.status == orch::ProposalStatus::NotStaged || p.status == orch::ProposalStatus::Withdrawn)) {
+                pr.status = "withdrawn";
+                if (!p.reason.empty()) pr.summary = (p.summary + " | " + p.reason).substr(0, ws::kMaxSessionText);
+            }
         }
         r.proposals.push_back(std::move(pr));
     }
+    // MG-4103: the proposals stored during the run that the coordinator does not list (before the review, or after a
+    // cancel or a storing failure, which end the run without one), each id once (reader C 2 and 4).
+    for (const auto& k : runKept_)
+        if (std::none_of(r.proposals.begin(), r.proposals.end(), [&](const ws::SessionProposalRecord& x) { return x.id == k.id; }))
+            r.proposals.push_back(k);
     if (r.proposals.size() > ws::kMaxSessionProposals) r.proposals.resize(ws::kMaxSessionProposals);
     if (r.tasks.size() > ws::kMaxSessionTasks) r.tasks.resize(ws::kMaxSessionTasks);
     return r;
@@ -983,6 +1024,167 @@ Status ComposerSessionService::persist() {
     return st;
 }
 
+// ---------------------------------------------------------------- MG-4103: answers kept as they arrive
+
+// The run's thread: hands the answer to the window's thread and waits until it is stored there. Closing the session
+// ends the wait at once with a reason, so the run sends nothing more.
+std::optional<std::string> ComposerSessionService::keepAnswerFromRun(const std::string& role, const orch::Snapshot& base,
+                                                                     const std::vector<orch::SessionProposal>& answer) {
+    auto done = std::make_shared<std::promise<std::optional<std::string>>>();
+    auto kept = done->get_future();
+    const orch::Snapshot* basePtr = &base;  // valid while this thread waits below
+    QMetaObject::invokeMethod(
+        this, [this, done, role, basePtr, answer] { done->set_value(keepAnswerNow(role, *basePtr, answer)); }, Qt::QueuedConnection);
+    while (kept.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
+        if (closing_) return std::string("the session closed before the answer was stored");
+    return kept.get();
+}
+
+// The window's thread (the run's thread waits): one candidate per proposal of the answer, scored as the review would
+// stage it on the run's base, then the session record. A reason ends the run; nothing is stored for a proposal the
+// session's state refuses (the review would not keep it either).
+std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::string& role, const orch::Snapshot& base,
+                                                                 const std::vector<orch::SessionProposal>& answer) {
+    auto* bridge = doc_->bridge();
+    auto* svc = doc_->workspaceService();
+    if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
+    // Reader C 3: the session's record lives on its branch; with another branch active nothing of it can be written, so
+    // the run stops before the next request instead of saying the answer was stored.
+    if (!persistsHere())
+        return std::string("the song's branch changed during the run; the answer could not be stored on the session's branch, "
+                           "so nothing more is sent");
+    // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
+    // one later is refused as stale, as for any proposal prepared on an older version).
+    const ws::Snapshot* at = bridge->token() == docBase_.toStdString() ? &bridge->head() : (runBase_ ? &*runBase_ : nullptr);
+    if (!at) return std::string("the song changed during the run and the version the run was made from is not known, so nothing more is sent");
+    std::vector<std::string> notStored;
+    auto scratch = orch::CompositionState::create(base.project, base.constraints);
+    if (!scratch.ok()) return "orch.state: " + scratch.error.message;
+    std::size_t storedNow = 0;
+    for (const auto& p : answer) {
+        auto staged = scratch.state->stage(p.request);
+        if (!staged.ok()) {
+            notStored.push_back(p.id + " (" + staged.error.code + ")");
+            continue;
+        }
+        auto result = scratch.state->pendingResult(staged.pending->id);
+        if (!result) {
+            notStored.push_back(p.id + " (no result)");
+            continue;
+        }
+        const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
+        auto env = ws::envelopeWithScore(at->envelope, result->project.score, reason);
+        if (!env.ok()) {
+            notStored.push_back(p.id + " (" + env.error().code + ")");
+            continue;
+        }
+        auto saved = ws::saveCandidate(*svc, *at, "session/" + p.id, env.value(), kSessionAgentRole, reason,
+                                       "composer session proposal " + p.id,
+                                       orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));
+        if (!saved.ok()) return saved.error().code + ": " + saved.error().message;
+        ws::SessionProposalRecord pr;
+        pr.id = p.id;
+        pr.role = p.role;
+        pr.summary = p.summary.substr(0, ws::kMaxSessionText);
+        pr.status = "staged";
+        pr.candidateRevision = saved->revision;
+        pr.candidateHash = saved->hash;
+        pr.candidateBranch = saved->branch;
+        pr.baseToken = docBase_.toStdString();
+        saved_[p.id] = pr;
+        runKept_.push_back(pr);
+        ++storedNow;
+    }
+    if (auto st = persistRunning(); !st.ok()) return st.error().code + ": " + st.error().message;
+    QString status = tr("Running (%1): %n proposal(s) stored so far (%2 answered last", nullptr, static_cast<int>(runKept_.size()))
+                         .arg(providerMode_, q(role));
+    status += tr(", %n stored from this answer", nullptr, static_cast<int>(storedNow));
+    if (!notStored.empty()) {
+        QStringList ids;
+        for (const auto& n : notStored) ids << q(n);
+        status += tr("; not stored, the session's state refuses them as the review would: %1").arg(ids.join(QStringLiteral(", ")));
+    }
+    setStatus(status + QStringLiteral(")."));
+    return std::nullopt;
+}
+
+std::vector<std::size_t> ComposerSessionService::keptOnly() const {
+    std::vector<std::size_t> out;
+    if (!coordinator_ || isRunning()) return out;
+    const auto& listed = coordinator_->proposals();
+    for (std::size_t i = 0; i < runKept_.size(); ++i)
+        if (std::none_of(listed.begin(), listed.end(), [&](const orch::SessionProposal& p) { return p.id == runKept_[i].id; }))
+            out.push_back(i);
+    return out;
+}
+
+// Reader C 2: a proposal stored during a run that ended without a review (cancel, storing failure) is decided through its
+// stored candidate, as a restored one is; the decision is saved in the session's record.
+bool ComposerSessionService::decideKept(int keptRow, bool approve) {
+    const auto only = keptOnly();
+    if (keptRow < 0 || keptRow >= static_cast<int>(only.size())) {
+        setStatus(tr("Select a staged change first."));
+        emit updated();
+        return false;
+    }
+    auto& p = runKept_[only[static_cast<std::size_t>(keptRow)]];
+    if ((p.status != "staged" && p.status != "restaged") || !p.candidateRevision) {
+        setStatus(tr("%1 is not awaiting approval.").arg(q(p.id)));
+        emit updated();
+        return false;
+    }
+    const QString id = q(p.id);
+    if (!approve) {
+        p.status = "rejected";  // the candidate version stays stored (never deleted here)
+        setStatus(QString());
+        const Status st = persist();
+        setStatus(st.ok() ? tr("Rejected %1. The decision is saved in the song.").arg(id)
+                          : tr("Rejected %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+        emit updated();
+        return true;
+    }
+    const std::string aiRole = p.role;
+    QString why;
+    if (!doc_->acceptStoredCandidate(QString::fromStdString(p.candidateRevision->str()), QString::fromStdString(p.candidateHash),
+                                     QString::fromStdString(p.baseToken), tr("Composer session: approve %1 (%2)").arg(id, q(p.role)), &why,
+                                     docBranch_)) {
+        emit aiChangeDecided(false, q(shell::aiChangeRefusedText(aiRole, doc_->lastErrorCode().toStdString(), why.toStdString())));
+        setStatus(tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why));
+        emit updated();
+        return false;
+    }
+    p.status = "applied";
+    for (auto& other : runKept_)  // the other stored proposals were prepared against the replaced version
+        if (&other != &p && (other.status == "staged" || other.status == "restaged")) other.status = "withdrawn";
+    // docBase_ stays: any change the coordinator still lists was prepared on the replaced version and is refused as stale.
+    setStatus(QString());
+    const Status st = persist();
+    setStatus(st.ok() ? tr("Approved %1; the composition was updated (undo is available). The decision is saved in the song.").arg(id)
+                      : tr("Approved %1, but the decision could not be saved (%2).").arg(id, q(st.error().code)));
+    emit updated();
+    return true;
+}
+
+// MG-4103 (reader K 1): a run that ended because an answer could not be stored lists that answer for approval; the status
+// says whether its proposals are saved yet (the run's own save may have succeeded) and that a later save tries again.
+void ComposerSessionService::noteUnsavedAnswer() {
+    if (!coordinator_ || isRunning() || coordinator_->status() != orch::SessionStatus::Failed) return;
+    if (coordinator_->error().rfind("orch.coord.keep", 0) != 0) return;
+    int unsaved = 0;
+    for (const auto& p : coordinator_->proposals())
+        if (awaiting(p.status) && !saved_.count(p.id)) ++unsaved;
+    if (unsaved > 0)
+        setStatus(status_ + tr(" The answer that could not be stored is listed for approval: %n proposal(s) are not saved yet; the "
+                               "session's next save tries again.", nullptr, unsaved));
+    else
+        setStatus(status_ + tr(" The answer that could not be stored then is listed for approval and saved now."));
+}
+
+Status ComposerSessionService::persistRunning() {
+    const auto rec = buildRecord();
+    return doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec).dump()), true);
+}
+
 bool ComposerSessionService::noteSaveOutcome(const Status& st) {
     if (st.ok()) return true;
     setStatus(status_ + tr(" (session not saved: %1)").arg(q(st.error().code)));
@@ -1022,6 +1224,8 @@ bool ComposerSessionService::restoreFromWorkspace() {
                   .arg(q(restored_->status))
                   .arg(open));
     if (resumeInfo().available) setStatus(status_ + tr(" The AI run was interrupted: choose Resume interrupted run to continue it."));
+    else if (restored_->status == "interrupted")  // MG-4103: a tools-off run stopped mid-way; its stored answers are listed
+        setStatus(status_ + tr(" The AI run was interrupted; the answers stored before it stopped are listed and nothing was sent again."));
     emit updated();
     return true;
 }

@@ -301,12 +301,16 @@ void ComposerWorkbench::refreshPlan() {
             setStatus(tr("The plan is detached (%1), so there are no proposals to make; the song keeps your edits. Load the plan "
                          "again to compile it as a new version and work from it.")
                           .arg(ps.detachReason));
+            detachedShown_ = true;
         } else {
             setStatus(tr("No plan is stored with this piece; load a plan to get proposals."));
         }
         return;
     }
     planView_->setPlainText(qs(doc_->comp().metadata.at(wb::kPlanMetadataKey)));
+    if (detachedShown_) {  // MG-4053: Undo (or another step) brought the attached plan back; the old status no longer holds
+        setStatus(tr("The plan is attached again; proposals can be made from it."));
+    }
     const auto& plan = st.project->plan;
     const auto& c = doc_->comp();
     auto* secs = new QTreeWidgetItem(outline_, {tr("Sections")});
@@ -369,6 +373,7 @@ bool ComposerWorkbench::generateProposals() {
     if (proposals_.empty()) {
         if (const auto ps = doc_->planStatus(); ps.state == "detached") {  // MG-328: say why there is no plan to work from
             refuse("workbench.plan_detached", tr("the plan is detached (%1); compile or re-attach it first").arg(ps.detachReason));
+            detachedShown_ = true;
             return false;
         }
         refuse("workbench.no_proposals", qs(set.note));
@@ -727,7 +732,10 @@ void ComposerWorkbench::refuse(const QString& code, const QString& message) {
     setStatus(QString("%1: %2").arg(code, message));
 }
 
-void ComposerWorkbench::setStatus(const QString& s) { status_->setText(s); }
+void ComposerWorkbench::setStatus(const QString& s) {
+    status_->setText(s);
+    detachedShown_ = false;  // MG-4053: set again by the callers that say the plan is detached
+}
 
 void ComposerWorkbench::dropCandidateAudio() {
     if (transport_) transport_->renderCache()->invalidatePrefix("candidate:");

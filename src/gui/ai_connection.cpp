@@ -358,7 +358,8 @@ StudioAiConnection::Route StudioAiConnection::peek(qt::ProviderEntryPoint entry)
     const qt::ProviderSettings ps = providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline) {
         Route r;
-        r.unavailable = tr("no AI model is connected");
+        // MG-4165 (US3 scenario 1, reader K): the same sentence as route(), so the action window says how to connect one
+        r.unavailable = tr("no AI model is connected; choose Compose with AI on the start screen or File > Connect AI... to connect one");
         return r;
     }
     (void)entry;
@@ -524,7 +525,7 @@ void StudioAiConnection::bindContextActions(ContextAiActions* actions) {
     // MG-4281: with a chosen account that cannot be used the AI stays offered, so the action itself says why (and works again
     // once the key file is loaded).
     if (!r.provider && (r.kind != mg::ai::ProviderKind::Claude || accountProblem().isEmpty())) {
-        actions_->setProviderSeam({}, {}, {}, false);  // unavailable: the offline engine is offered
+        actions_->setProviderSeam({}, {}, {}, false, r.unavailable);  // the offline engine is offered; MG-4165: with the reason
         return;
     }
     QPointer<StudioAiConnection> self(this);
