@@ -26,7 +26,7 @@ no `--cli-help` file is given. A Claude Code that lacks a flag we rely on (for e
 
 These answers follow an independent reader's findings. Nobody was asked; the recommended answers were taken.
 
-- Q: Which places start a factory run on Claude Code, and does the same check hold for all of them? → A: Three: the command line (`midigenesis_ws factory`), the studio's Run page and the studio's Ask view. One shared check serves all three, before consent. The Ask view makes the check before it shows a plan. A test lists every place that starts Claude Code, and a new place turns it red.
+- Q: Which places start a factory run on Claude Code, and does the same check hold for all of them? → A: Three: the command line (`midigenesis_ws factory`), the studio's Run page and the studio's Ask view. One shared check serves all three, before anything is sent. The Ask view makes the check before it shows a plan; the Run page and the command line make it when the run is started, and the plan may have been approved before that (FR-002). A test lists every place that starts Claude Code, and a new place turns it red.
 - Q: How long does the answer of a help hold? → A: For the exact program file it came from (its SHA-256; for a launcher script also the version the program names). When that changes, the version and the help are asked again before the next call. A changed version between the studio's preview and Send refuses that send, because the consent and the preview name the version.
 - Q: What happens to a factory run when Claude Code changes in the middle? → A: The check is made again before every song. When it refuses, that song is not sent, the run stops with `factory.claude_check` and the songs left stay open.
 - Q: What does a tool loop of mg_real_run do when nothing confirms `--max-turns` or `--resume`? → A: Neither is passed. The runner ends the program itself after the last turn of the budget and records `enforced_by_parent`. The final turn without tools needs `--resume`; when that is not confirmed it is refused with `cli.flags_missing`.
@@ -39,7 +39,7 @@ These answers follow an independent reader's findings. Nobody was asked; the rec
 
 A person chooses the Claude Code backend in the studio, or starts a factory batch on a CLI arm. The installed Claude Code's
 help does not list one of the flags the backend needs. The studio or the factory refuses with `cli.flags_missing`, names
-the missing flag, and does so before the consent question and the preview, so no call starts.
+the missing flag before anything is sent (when exactly: FR-002), so no call starts.
 
 **Why this priority**: a missing isolation flag would run a cell without the rules the owner approved (CLAUDE.md CLI
 exception).
@@ -53,8 +53,8 @@ the flag's name; the stand-in's call counter shows no start other than `--versio
    and a send is prepared, **Then** it refuses with `cli.flags_missing` naming `--no-session-persistence`, before consent
    and preview, and starts no call (AC-1).
 2. **Given** the same stand-in, **When** a factory batch starts on a CLI arm from the command line, from the studio's Run
-   page or from the studio's Ask view, **Then** each refuses with `cli.flags_missing` naming the flag before consent and
-   before the first send (AC-1).
+   page or from the studio's Ask view, **Then** each refuses with `cli.flags_missing` naming the flag
+   before the first send, the Ask view already before it shows the plan (AC-1).
 3. **Given** a stand-in whose help cannot be read (exits non-zero, times out or prints nothing) twice, and no earlier help
    of the same program file is stored, **When** a send starts, **Then** it refuses with `cli.flags_missing` naming each needed
    flag that could not be confirmed, and starts no call; **Given** the same with a stored help of that program file that lists
@@ -127,8 +127,11 @@ it is a table row, and every required row is on it (AC-5).
   check reports a missing required flag for the call they will make; the message names each missing flag in table order
   and says that nothing was sent.
 - **FR-002**: The refusal of FR-001 comes when the send is prepared, before the consent question, before the preview and
-  before any call other than `--version` and `--help`, and again at Send. In the factory it comes before consent from each
-  of the three starting places (command line, Run page, Ask view), through one shared check.
+  before any call other than `--version` and `--help`, and again at Send. In the factory one shared check
+  serves the three starting places (command line, Run page, Ask view), always before anything is sent. The Ask view makes it before it
+  shows the plan, so before the person can approve. On the Run page and on the command line, making the plan starts no program, and the
+  person may approve the plan first; the check comes at Start (`factory run`), and when it refuses, nothing is sent and the approval is
+  not used.
 - **FR-003** (lead ruling 2026-12-23): When the help cannot be read (no normal exit, exit code not 0, time-out, empty
   output), it is read once more. If it still cannot be read, the last help read in full from the same program file (same
   SHA-256 and version), stored when it was read, confirms the flags. A call is refused with `cli.flags_missing` only when a

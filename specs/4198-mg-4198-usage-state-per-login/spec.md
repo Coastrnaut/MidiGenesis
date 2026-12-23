@@ -179,7 +179,9 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
   only, and MUST NOT be written when that file cannot be read.
 - **FR-010** (reader's check of round 2): Extra usage that the login's own file cannot take MUST be written into the file
   beside it, `<state file>.extra-usage` (one line: the time and the lane number), and MUST stop every lane of the login
-  for 24 hours from that time (`cli.usage.extra_usage`); an expired note is replaced by a new one. A note whose time cannot
+  for 24 hours from that time (`cli.usage.extra_usage`); an expired note is replaced by a new one. The one exception is a run of
+  the command line's factory that goes by figures typed in (without `--auto-usage`): it looks at no stored hold, this note included,
+  as MG-3929 amendment 001 decided (the factory command line behaves as before). A note whose time cannot
   be read counts for as long as the file is there: the pause MUST name the file and say that a person can look at it and
   remove it, and no time made up for it is written into the state file. If the note cannot be written, the lane that saw
   the extra usage MUST still stop, and the usage log gets one line that names the file.
