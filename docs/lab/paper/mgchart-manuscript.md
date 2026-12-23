@@ -962,7 +962,7 @@ of its own, the record says "no product report" and nothing is guessed. Onsets m
 expectations are conditional on the chart being delivered.
 
 **Status.** The oracle (an expander, a decoder and an adjudicator, derived only from the format documents) is built and
-passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference (MG-3682) on 2026-12-18. It is not frozen.
+passes its self-checks and a synthetic adjudicator sweep. It was derived again from the format reference (MG-3682) on 2026-12-18. That reference describes the program as it was built, so for the 46 of 50 ids whose expected result now comes from it, agreement would show that the program does what its reference says, not that it is right independently. It is not frozen.
 No study set has been generated or exported, and no conformance result exists yet.
 <!-- CT-C3 (no-LLM companion needs new experiments); src: reframe-mgchart-study2.md §49 (decision 209, MG-3674 boundary,
 plan, dev set, oracle built; decision 230, R11 answers); research-r8-assessment.md Part B R8-3; research-paper-improvements.md A.3 -->
