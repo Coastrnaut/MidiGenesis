@@ -340,8 +340,8 @@ counts are marked as such below (manuscript Section 8.2, limitation 8).
 
 The core library is free of Qt and of networking by design (an architecture decision record). It holds the plan
 language, engines, analysis, evolution and export. A separate service layer holds provider transport. The MCP tool
-server runs as its own process. The command line, the desktop studio, the workspace command line and the MCP server
-all act on one durable song workspace, which is the single authority for the score.
+server runs as its own process. The workspace command line, and the desktop studio when a workspace is open, act on one durable song workspace,
+which is then the single authority for the score. The `midigenesis` command line works on project files, and the stand-alone MCP server on read-only copies in memory.
 
 The AI song flow has these steps:
 1. A brief (prose, optionally with structured fields) is turned into plan-prompt text.
@@ -389,7 +389,7 @@ the compiled notes, 9 are validated only, and 16 are recorded only. The first fi
 (`tension.curve_correlation`). But no engine reads it, so it changes no notes. Recorded constructs are kept in the plan
 but do not change notes. Examples are energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing. Explicit
 theme transforms such as TRANSFORM and THEME B FROM A do change notes, on engine-less theme tracks. Cadence goals are
-only validated against a harmony's last two chords. In the pinned build the written grammar contract (MG-149) named 32
+only validated, against the last two chords up to the goal's bar, and only when both are roman numerals. In the pinned build the written grammar contract (MG-149) named 32
 of the 53 lexer keywords. So there was no single written grammar of the accepted language. A validator checks
 semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
 is written as explicit notes, and the decompiler reports it. Same-pitch overlapping notes are dropped with a counted
@@ -685,7 +685,7 @@ layer was merged after the pin rather than fixed.
 | (reproducibility) X1 census in CI | X1 kept booleans, not output hashes, for the fixture compiles; running the census in CI was future work (Section 11) | abe6b4e4: CTest `regression.x1_census` and a negative test pin 132 output hashes (20 fixtures by seeds 1-3 compiled, 24 briefs by seeds 1-3 generated) for the current main build, not the pinned one; the seed-1 compile outputs equal the recorded renders | None for the pinned X1 counts; the table pins a later build |
 | (manuscript limitation 10) library transcendental functions | The Gaussian sampler and four chaotic engines called the C math library (`log`, `sin`, `cos`), whose results can differ between runtime versions, so X1 identity held for one runtime library (manuscript Section 5.1, manuscript limitation 10) | b9fd5893: a portable implementation (fdlibm/musl algorithms, no fused multiply-add, error at most 2.3e-16) replaces `sin`, `cos`, `log` and the Box-Muller step in the Gaussian sampler and the four chaotic engines, checked against 600 reference values and bit-exact goldens (`core.portable_math`); `ds_ikeda_dynamics` output changed and was re-pinned as version 2. Other generator files that call the C library were not part of this change | None for the pinned results; the X1 scope statement describes the pinned build |
 | (manuscript limitation 3) unknown genre name | Fell back to the default preset without notice | MG-634 and MG-3743: the fallback is announced and a listed unmatched genre word is named | None: X2 and X8 describe the pinned parser |
-| (manuscript limitation 9) tuning | No tuning table; only hand-drawn pitch bend left twelve-tone equal temperament | MG-1424: a plan may name a tuning (`TUNING`); the exported MIDI bends each note to it; score and engines keep the usual keys | None |
+| (manuscript limitation 9) tuning | No tuning table; only hand-drawn pitch bend left twelve-tone equal temperament | MG-1424: a plan may name a tuning (`TUNING`); the exported MIDI bends each pitched note to it, as far as the 15 melodic channels reach (on main since 1882d9f309, 2026-12-21); score and engines keep the usual keys | None |
 
 ---
 
@@ -2055,7 +2055,7 @@ The notes below give the evidence behind some of these items. They are kept from
 ### 9.5 Conclusion (first revision)
 
 MidiGenesis is designed so that a language model writes a plan in a schema- and range-validated language. Seeded
-engines write the notes. Every change goes through one revisioned workspace. This paper tested the deterministic
+engines write the notes. Changes made in a workspace are revisioned and checked. This paper tested the deterministic
 substrate of that design, offline, at one pinned build on one machine, with no language model. On that path, X1 found
 byte-identical repetition (same machine and build) for fixed inputs and seeds. X4 found that the command line refused
 every injected stale-token, locked-flag and invalid whole-score edit. It accepted one kind of valid edit, made before

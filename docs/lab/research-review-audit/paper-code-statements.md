@@ -170,3 +170,9 @@ templates, 70 MCP tools, and the numbers of registered tests (78, 13, 5).
   Section 7 was read except for the tables it points to; the manuscript has no section called conclusion. Section 10 was not read.
 - In the technical report only Table T2, the count tables, T336-350 and the conclusion (Section 9.5) were read. Its Sections 9.1 to 9.4 were not.
 - The parser's silent genre fallback, the refusal of cut role answers and the retry rule were not opened again.
+
+## Second reading of the third part (research lead, 2026-12-23, 01:38 EST)
+
+I read the code for W9 to W15 and U5 again, at the commits the table names. All seven are wrong as stated, U5 is now precise, and all were corrected in the papers
+without adding or removing a line. In W9 the MCP server is called "stand-alone": the song tools of `src/mcp/song_workspace_tools.cpp` do act on a workspace when a program binds
+one to them, but the server program (`src/mcp/main.cpp`) binds none. Over all parts, 142 statements were checked: 122 right, 15 wrong and 5 unclear.

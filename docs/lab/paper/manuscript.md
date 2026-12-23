@@ -73,7 +73,7 @@ score, or a song plan that other engines expand into notes. These choices bear o
 reproducibility and edit safety, but in the sixteen systems we compared (Section 2) none reports a replay test of the LLM's output path, and most report some objective or task check apart from listening, but with different measures (Table 1).
 
 MidiGenesis takes one position in that space. The model writes a plan in a schema- and range-validated language (MGL), seeded non-neural
-engines write the notes, and one revisioned workspace is designed to guard every change, whether it comes from a person, a script
+engines write the notes, and one revisioned workspace is designed to guard the changes made in it, whether they come from a person, a script
 or a model. Reasons from the literature motivate the design: explicit intermediate attributes give a generator
 checkable targets (Lu et al. 2023; von Rütte et al. 2023), grammar or parse checks expose malformed (unparseable, unresolved or out-of-range) model output, though not semantic errors
 (Yuan et al. 2024; Scholak et al. 2021), and commit-time revision checks detect edits invalidated by intervening
@@ -247,8 +247,8 @@ them; technical report Section 2 gives that provenance, the repository gate and 
 ### 3.1 Architecture
 
 The core library (plan language, engines, analysis, evolution, export) is free of Qt and networking by design;
-provider transport and the MCP (Model Context Protocol) server live outside it. Every front end acts on one durable song workspace, the single
-authority for the score. In the AI song flow, a brief becomes plan-prompt text; the selected
+provider transport and the MCP (Model Context Protocol) server live outside it. The workspace command line, and the studio when a workspace is open, act on one durable song workspace, the single
+authority for the score; the `midigenesis` command line works on project files, and the stand-alone MCP server on read-only copies in memory. In the AI song flow, a brief becomes plan-prompt text; the selected
 provider writes an MGL plan; the plan is validated, with one repair turn and then refusal (no silent offline
 fallback); seeded engines compile it; role tasks may stage proposals; and accepted changes are committed as new
 revisions.
@@ -1578,7 +1578,7 @@ requested key and time signature on every valid output, and the key significantl
 by a trained decoder, but wrote valid ABC for only half the prompts. Ding (2026; a counted link under C02, C05 and C06, cited here as context, not as C01 support) reports that 81.03% of
 LLM-written music programs compiled and 15.98% met
 every hard constraint. Neither tests an LLM plan compiled by seeded engines. *Product test:* the validator rejects by
-construction plans with syntax, name or range errors, and checks nothing more (Section 3.2). *Observed:* 183 of 229
+construction plans with syntax, name or range errors and some contradictions inside the plan; it does not check musical quality or the brief (Section 3.2). *Observed:* 183 of 229
 recorded cells produced an accepted plan, after up to two repair turns where the product allows one; of the 46
 failures, 37 (all Qwen) ended with no compiler diagnostic, on the output budget or the tool protocol by their lost
 error strings, and 9 on a compiler diagnostic at a repair turn (4 syntax, 3 unknown names, 2 other checks). In 79 of 183 plans the compiler validated constructs it does not generate (Section 5.8). In per-protocol
@@ -1755,7 +1755,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 8. **Untested:** the direct-notes path, 11 of 20 roles and every human-facing property; some inventory counts come from
    an unpinned binary (technical report Section 2.1), and much of the design rationale is literature by analogy (technical report Section 3).
 9. **Musical scope:** the 52 genre profiles are Western popular, art and jazz idioms; scales are twelve-tone
-   equal-tempered pitch-class sets; the key and chord-tone metrics assume functional tonality; the pinned build has no tuning table or microtonal engine (a later build can write a tuning table into the MIDI file, technical report Table T2). Results and metrics say nothing about other traditions.
+   equal-tempered pitch-class sets; the key and chord-tone metrics assume functional tonality; the pinned build has no tuning table or microtonal engine (a later build can bend the notes of the MIDI file to a named tuning, technical report Table T2). Results and metrics say nothing about other traditions.
 10. **Platform dependence of determinism:** the Gaussian sampler, the four chaotic maps and at least six further
    generator files call the C math library (for example `log`, `exp`, `pow`, `sin`, `cos`), whose results can differ between runtime versions; these calls reach default humanisation and
    `contour_wave`, so X1's `generate` pairs and X8's plans depend on them. X1's identity holds for one machine at
@@ -1790,7 +1790,7 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    (`research-review-audit/rp211-metric-falsification-residue.md`): 18 metrics moved as planned. `arrangement.section_contrast` did not, because it compares
    only section averages and misses changes inside a section. One pair each shows a reaction, not validity. Apart from these made-up pairs, every metric check so far used the system's own outputs, with no outside reference material. On the pinned and the RC1 build our MIDI export does not write the chord
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
-   lose or change their input after export and re-import. After re-import every section has the default planned
+   lose or change their input after export and re-import. On the pinned build a re-imported file has no sections, and the energy-fit metric is unknown. On the RC1 build every section has the default planned
    energy, so the energy-fit metric returns a known middle value (0.5) instead of unknown, and the composite counts it;
    metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence. No listening study was run. The owner's one blind session (protocol O amendments O4 and O8) has not been held, and none is planned before the 400 USD study (owner, 2026-12-12):
    it cannot start until its listening packet tool exists and passes its own tests (rulings §66, §67). If it runs, it
@@ -2311,7 +2311,7 @@ field for the 600 s request timeout, so that part of the paid provenance check r
 ## Ethical considerations
 
 MidiGenesis is meant for people who write music and want a model to draft or revise a symbolic plan that they then
-edit; by design and in repository tests it is offline by default (no traffic was captured; Section 3.4), sends nothing until the person consents, and keeps the person's edits and locks
+edit; by design and in repository tests it is offline by default (no traffic was captured; Section 3.4), sends nothing to another computer until the person consents, and keeps the person's edits and locks
 authoritative over model proposals, though locks bind roles, not callers (Section 3.6). Three effects lie outside what we tested. First, a studio that
 drafts whole songs and albums can substitute for paid arranging and composing work as well as assist it; we measured
 neither. Second, exported MIDI and MusicXML carry no mark that a model took part, so labelling AI involvement for
