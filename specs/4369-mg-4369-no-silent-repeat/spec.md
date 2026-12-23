@@ -162,8 +162,9 @@ of the model's text and after usage figures only; one with the same words but wi
   asked for; JSON outputs hold it whenever it was measured and leave it out when not.
 - **FR-008**: A network fault MUST end the send with its own failure (`cli.network`) and factory class network, state
   uncertain, never retryable by itself, with `network.came_back` "nothing", "text" or "usage".
-- **FR-009**: A network fault MUST be found by the stream's structure only: (A) Claude Code's error mark (an `error` on its
-  own message, or `terminal_reason` "api_error" on the result) without an HTTP status; or (B) a stream that began but has no
+- **FR-009**: A network fault MUST be found by the stream's structure only: (A) Claude Code's error mark on its own message
+  with the error class `unknown` (the field `error`, not the words), and no HTTP status on that message or the result (another
+  class, such as `max_output_tokens`, and `terminal_reason` "api_error" alone are known endings and keep today's outcome); or (B) a stream that began but has no
   result line, from a program that ended by itself with a non-zero exit (not the product's wall limit, cancellation or
   Offline). Words may be recorded as a supporting note but never decide alone; any other shape keeps the outcome it has today.
 - **FR-010**: 429 and 529 MUST stay refusals of the server (class rate_limit, state refused), as today.

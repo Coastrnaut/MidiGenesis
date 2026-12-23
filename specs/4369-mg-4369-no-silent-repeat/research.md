@@ -23,6 +23,9 @@
   `api_error_status` when the server answered (weekly_limit_shape.jsonl is in the shape of a real limit of 2026-12-22). No
   status means no HTTP answer.
 - Alternatives: matching words such as "Connection error"; rejected (lead's point 2).
+- Narrowed while coding (2026-12-23): the error mark counts only with the class `unknown`. The recorded output-limit shape
+  (tests/fixtures/claude_cli/factory_limit_error_thinking.jsonl) carries `"error":"max_output_tokens"` and
+  `terminal_reason` "api_error" without a status, and must stay the output-limit ending (MG-3912 FR-019).
 
 ## R4. What "came back" means
 

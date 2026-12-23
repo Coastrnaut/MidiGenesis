@@ -286,8 +286,9 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
             const Json& msg = ev["message"];
             std::string m = msg["model"].asString();
             const bool own = m == kCliSyntheticModel;
-            // MG-4369: Claude Code's error mark (an `error` on its own message) and any HTTP status it names
-            if (own && ev.contains("error") && !ev["error"].isNull()) ownErrorMark = true;
+            // MG-4369: Claude Code's error mark on its own message with the error class "unknown" (the class it gives when no
+            // HTTP answer came; another class, e.g. max_output_tokens, is a known ending), and any HTTP status it names
+            if (own && ev["error"].asString() == "unknown") ownErrorMark = true;
             if (ev["api_error_status"].isNumber()) errorStatusSeen = true;
             if (own) m.clear();  // MG-3912: Claude Code's own message; no model served it
             if (!m.empty() && !contains(rec.servedModels, m)) rec.servedModels.push_back(m);
@@ -340,8 +341,7 @@ CliStreamRecord parseCliStream(std::string_view stream, const CliExpectations& e
 
     // Result facts (recorded even when a rule below refuses the cell).
     if (rec.sawResult) {
-        if (result["terminal_reason"].asString() == "api_error") ownErrorMark = true;  // MG-4369
-        if (result["api_error_status"].isNumber()) errorStatusSeen = true;
+        if (result["api_error_status"].isNumber()) errorStatusSeen = true;  // MG-4369
         if (result["is_error"].asBool() && result["stop_reason"].asString() == "refusal") {  // MG-4119
             rec.safetyStop = true;
             if (rec.safetyCategory.empty()) rec.safetyCategory = "unknown";
