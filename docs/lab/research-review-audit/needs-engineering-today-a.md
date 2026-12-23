@@ -233,3 +233,9 @@ No verdict changed; two texts did.
 - A gap can have an id under words that I did not try.
 
 Scripts and lists: `C:/GIT/MidiGenesis-tmp/research-r/runs105/` (not in the repository).
+
+## Second reading by the research lead (2026-12-23)
+
+I read on main c5a5429958: the columns of the listening sheet and the sentence that allows replays (RP-377), the draw that skips a used row without a record (RP-378), the plan reader of the model comparison (RP-553, `src/evolution/comparative_benchmark.cpp`), and the empty table of human bands (RP-533). The human song statistics have no value for five chord measures, one more than the page looked up: 0 known of 22,202. The acceptance text of MG-1140 names neither replays nor the order heard. MG-1126 itself says that the live test for the document count is not registered. I did not count the 534 documents again, and the other rows rest on the helper's reading.
+
+Decisions: replays and order go to engineering as an addition to MG-1140. The three small parts without an id are not worth building now, as the page advises.
