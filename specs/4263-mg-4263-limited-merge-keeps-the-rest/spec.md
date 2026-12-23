@@ -31,6 +31,14 @@ Resolved with documented defaults (autonomous run; the lead's defaults of 2026-1
   it too; the rest keeps the old common value (lead rule, 2026-12-23, after reader C's fault 1).
 - Q: Where does the memory of decided items travel? → A: In the song's stored versions only; it is left out of every exported file (project file, MIDI, MusicXML). The existing memory of merged versions travels in the exported project file today; that is named in the plan and left unchanged.
 
+Second round, after the code of T016, T020, T025 and T038 to T046 (documented defaults; reversible; the lead may overrule):
+
+- Q: Do a portable archive, a backup and the canonical JSON output hold the memory of decided items? → A: Yes. Archive and backup hold every stored version unchanged, and the canonical JSON is the stored version byte for byte (its hash names the version). It is only version ids, item names and hashes. Project files and export folders leave it out.
+- Q: Does leaving an item out again hold after a merge that completes the draft? → A: Yes. An item that an earlier limited merge left behind and the person leaves out again counts as decided, also when that later merge is recorded as complete; it is asked again only when the draft changes it.
+- Q: What do a merge of the song back into its draft, and an undone limited merge, do to the rest? → A: Neither loses anything. A merge of the song into the draft keeps the draft's left-over changes; after an undo the parts that merge took no longer count as taken, and a later merge brings all.
+- Q: What does the cleanup do when it cannot tell whether a draft still has something left over? → A: It protects the draft with the reason `rest_unknown`, exactly as with a known rest.
+- Q: How does a person remove a draft with something left over on the command line? → A: With the confirmation code of the preview and a second flag, `--lose-unmerged`; without it the removal is refused with `ws.cleanup.left_over`, naming the changes, and nothing is removed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The rest of a draft can still be merged (Priority: P1)
@@ -161,7 +169,7 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - A limited merge that takes nothing is still refused as taking nothing (MG-4159); a limited merge that takes everything
   is recorded as a complete merge.
 - The memory of decided items holds only the version, the item and a fingerprint of the draft's value: no notes, no text.
-  It is never written into exported files, does not detach a plan and does not count as a musical change.
+  It is never written into project files, export folders, MIDI or MusicXML, does not detach a plan and does not count as a musical change.
 - A draft whose limited merge is undone or restored away: the memory goes with the version it was written in.
 
 ## Requirements *(mandatory)*
@@ -195,20 +203,26 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   version) in the preview and the reply before writing, and take them on apply; an item the person changed on the target
   since is a conflict; an item the three versions do not settle (the merge's value is neither its first parent's nor the
   draft's, or a version cannot be read) is listed in `unclear` and asked.
-- **FR-008**: In the window, an `earlier_partial` item the person leaves out again MUST count as decided (FR-006).
+- **FR-008**: In the window, an `earlier_partial` item the person leaves out again MUST count as decided (FR-006), also
+  when that merge is recorded as complete.
 - **FR-009**: Every place that shows or uses whether a draft is merged (branch lists, ahead/behind, history view,
   promotion, deleting and archiving a draft) MUST treat a draft with something left over as not fully merged; deleting or
   archiving it MUST NOT be offered as safe.
 - **FR-010**: Locks MUST stay strict: a left-over change in a locked part of the target is refused as in any other merge.
 - **FR-011**: Workspaces written with this rule MUST still open and merge in older versions of the program (no new
   storage format; nothing existing is rewritten).
-- **FR-012**: The memory of decided items MUST NOT appear in exported files, MUST NOT detach the song's plan and MUST NOT
-  count as a musical change. The existing memory of merged versions (merge.numbers) MUST NOT detach the plan either: a
+- **FR-012**: The memory of decided items MUST NOT appear in exported project files, export folders, MIDI or MusicXML,
+  MUST NOT detach the song's plan and MUST NOT count as a musical change. Portable archives, backups and the canonical
+  JSON output hold the stored versions unchanged, this memory included. The existing memory of merged versions (merge.numbers) MUST NOT detach the plan either: a
   merge that changes no music keeps an attached plan attached (lead ruling, 2026-12-23); merge.numbers stays in exported
   project files as today.
 - **FR-013**: The cleanup of assistant drafts MUST never remove a draft version that still has something left over (a
-  version the target took only in part, by the new record or by an older full-parent limited merge); it MUST name that
-  reason. Removing such a draft on purpose MUST name what would be lost and need a separate yes from the person.
+  version the target took only in part, by the new record, by an older full-parent limited merge or by the acceptance of
+  selected parts); it MUST name that reason (`rest_not_merged`, or `rest_unknown` when it cannot be told). Removing such a
+  draft on purpose MUST name what would be lost and need a separate yes from the person, in the window and on the command
+  line.
+- **FR-015**: A merge of the song back into its draft MUST keep the draft's left-over changes. After a limited merge is
+  undone, a later merge MUST bring the parts it took as well.
 
 ### Key Entities
 

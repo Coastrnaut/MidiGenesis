@@ -131,6 +131,41 @@ tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft wit
   merge.decided entries of that draft; a locked item's only answer is not stored as decided; US4 scenario 1 uses the
   reason `left_out_by_earlier_merge`.
 
+## Decisions of the last tasks (2026-12-23, written before any build)
+
+- **D15 What the cleanup protects (T038, T039; replaces D8's rule)**: `leftOverOf` (src/workspace/storage_budget.cpp)
+  follows every record on another branch that took a version of the draft in part (`partial-merge <version>`, the
+  acceptance record `partial <version>` of MG-508, or an older program's full merge parent whose song differs) to the
+  newest version of that branch and stages the draft against it (`draftRest`). Nothing left over in one of them: no
+  reason. A rest: `rest_not_merged`. A version that cannot be read or compared: `rest_unknown`, protected in the same way.
+  So a later complete merge clears the reason by itself; nothing is stored. Cost: one stage per draft taken in part, only
+  when the cleanup list is opened or a removal is previewed (the budget figure does not compare).
+- **D16 A yes of its own (T040)**: `previewCleanup` refuses such a draft with `ws.cleanup.left_over` unless
+  `loseLeftOver` is set; the plan then names each loss (`CleanupPlan::losses`) and its code covers them. The studio asks a
+  second question whose default is No. The command line gets `studio storage cleanup` (new; the window had no counterpart
+  there): list, preview with `--drafts`, removal with `--confirm CODE`, and `--lose-unmerged` as the second yes.
+- **D17 Leaving out again (T020)**: the window turns each `earlier_partial` item into a question (`askLeftBehind`, reason
+  `left_behind_earlier`) whose preset answer is Take incoming. Keep current is stored in merge.decided. A complete merge
+  after an older record (`StagedMerge::afterOlderMerge`) therefore keeps the draft's merge.decided entries instead of
+  dropping them; otherwise the item would return at every merge. The command line and MCP take the items as before.
+- **D18 The song merged back into its draft (T045)**: after an older program's limited merge the draft version it joined
+  is the common version, so the song's old value of a left-out item looked like a change and replaced the draft's without
+  a word. `stageMerge` now runs `olderPartial` in that direction too and compares from its older base. A new-style record
+  has one parent and needs nothing here. A merge that is already part of both sides is skipped, so a branch made after it
+  is not asked again.
+- **D19 Undone limited merge (T046)**: a `partial-merge` record counts only while the target's current song still
+  remembers that draft version in merge.numbers; after an undo or a restore to before it the song does not, the parts it
+  took count as not taken, and a later merge brings all.
+- **D20 Partial acceptance (T016)**: `acceptSelection` refuses every preview with a conflict, so no answer exists that it
+  could store. No code; the tests prove the refusal and that earlier answers survive an acceptance.
+- **D21 Export (T025, completes D6)**: every project-file writer goes through `projectTextWith` (src/core/project.cpp),
+  which leaves merge.decided out; the export folder's composition.json does the same. The portable archive and backups are
+  a copy of the database, and `--format json` is the stored version byte for byte (its hash is the version's score hash),
+  so both hold it.
+- Known limits: after a partial acceptance (MG-508) a part the person set back on the target is taken again by a later
+  whole merge (D9 reads only `partial-merge` records; nothing is lost, the change is named in `taken`); a left-over item
+  that gets another number later is offered again; a large rest gives the window as many rows.
+
 ## Results
 
 Not built or run yet (batch Q's gate holds the machine). Filled after the build.

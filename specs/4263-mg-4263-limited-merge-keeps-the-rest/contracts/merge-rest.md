@@ -12,6 +12,22 @@ Merge reply (`studio branch merge --json`, ws CLI merge, MCP merge tools; the wi
 - Refusal for a missing scope: error `ws.merge.scope` (exit 2, its existing usage mapping in src/cli/studio/studio_core.cpp:237): "track 99 is not in the song" / "bars 90-95 are past the
   end (the song has 8 bars)"; nothing written.
 
-Cleanup (`studio storage cleanup` preview and the studio's cleanup list): reason `rest_not_merged` on a draft whose
-version holds changes not merged anywhere; such a draft is never eligible. A removal on purpose names the left-over
-changes and needs its own confirmation.
+  The entry with `track` 0 and empty `bars` counts what is no note: tracks, chords, sections, settings, tempo, key.
+
+Merge window only: an `earlier_partial` item is a row of its own (conflict reason `left_behind_earlier`) with the preset
+answer Take incoming; Keep current is remembered as decided. The command line and the MCP tools take these items.
+
+Cleanup (`studio storage cleanup` and the studio's cleanup list): reason `rest_not_merged` on a draft that was taken only
+in part and holds changes the taking branch does not have, `rest_unknown` when that cannot be told; such a draft is never
+eligible.
+
+`studio storage cleanup [--drafts REV|NAME,... [--confirm CODE [--lose-unmerged]]]`:
+
+- result `drafts`: [{revision, branch, role, rejected, removable, reasons, left_over?}]; `left_over`: {not_in, items,
+  parts: [{track, bars, changes}], text, unknown?}; `removed`: boolean.
+- with `--drafts`, also `plan`: {revisions, branches, content_items, freed_bytes, losses: [{revision, branch,
+  left_over}], code} and `needs_lose_unmerged`. Nothing is removed without `--confirm`.
+- `--confirm CODE` removes exactly the previewed drafts. With losses and without `--lose-unmerged`: refused
+  `ws.cleanup.left_over` (exit 7), the message names the changes, nothing removed. A changed workspace:
+  `ws.cleanup.changed` (exit 7). An unknown draft, or `--confirm` without `--drafts`: `studio.usage.cleanup` (exit 2).
+- Only assistants' drafts are listed; a person's branch is never offered.
