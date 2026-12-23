@@ -1,6 +1,7 @@
 // What a tool call over MCP answers when it finishes late, with the real McpServer and real tool calls (Qt-free, no network).
 //   mcp_late_answer_check late      MG-4285: a late answer names what was stored, or nothing was stored
 //   mcp_late_answer_check approval  MG-4283: what edit.apply tells a person about keeping the music is true
+//   mcp_late_answer_check storage   MG-4283: full storage names what can be done, and that works
 #include "mg_test_main.h"
 #include "mcp_fuzz.h"
 #include "mcp_workspace_fixture.h"
@@ -165,13 +166,45 @@ int approval() {
     const std::string said = r.result["approval"].asString();
     std::printf("approval: %s\n", said.c_str());
     CHECK(!has(said, "user action"));  // the studio cannot apply this candidate: it never sees it
-    for (const char* part : {"is gone when the session closes", "the MidiGenesis studio cannot see it", "export.midi", "export.render", "The project and its file are unchanged"}) CHECK(has(said, part));
+    for (const char* part : {"is gone when the session closes", "the MidiGenesis studio cannot see it", "export.midi", "export.render", "midigenesis_ws_mcp", "The project and its file are unchanged"}) CHECK(has(said, part));
     // The way out that it names works before the session closes, and not after.
     Json a = songOf(o);
     a["candidate_id"] = r.result["candidate_id"];
     CHECK(!callTool(f.ws(), f.registry(), kPlenty, "export.midi", a).refused);
     CHECK(!callTool(f.ws(), f.registry(), kPlenty, "workspace.close_session", mgtest::args({{"session_id", Json(o.session)}})).refused);
     CHECK(callTool(f.ws(), f.registry(), kPlenty, "export.midi", a).refused);
+    return 0;
+}
+// MG-4283: storage full of proposals. No tool discards a proposal, so the message may not only say "discard candidates".
+int storage() {
+    mgtest::McpWorkspaceFixture f({{"a.mgl", mgtest::kSmallPlan}});
+    const auto o = f.open("a.mgl");
+    const auto call = [&](const char* tool, const Json& a) { return callTool(f.ws(), f.registry(), kPlenty, tool, a); };
+    const auto made = call("workspace.create_song", mgtest::args({{"session_id", Json(o.session)}, {"title", Json("Song")}, {"mgl", Json(mgtest::kSmallPlan)}}));
+    CHECK(!made.refused);
+    Json song = mgtest::args({{"session_id", Json(o.session)}, {"song_id", made.result["song_id"]}, {"base_revision", made.result["revision"]}});
+    Json revise = song;
+    revise["transaction"] = Json(R"({"mgl_patch":1,"base_revision":"r1-x","ops":[{"op":"adjust_track","track":"BASS","transpose":2}]})");
+    std::string proposal;
+    Answer full;
+    for (int i = 0; i < 100 && !full.refused; ++i) {
+        full = call("workspace.revise_song", revise);
+        if (!full.refused) proposal = full.result["proposal_id"].asString();
+    }
+    std::printf("full: %s\n", full.text.c_str());
+    CHECK(full.refused && startsWith(full.text, "mcp.workspace.too_many_candidates: ") && !proposal.empty());
+    for (const char* part : {"candidate.discard", "workspace.commit_song", "a proposal cannot be discarded"}) CHECK(has(full.text, part));
+    // The same words when a candidate finds no room.
+    CHECK(has(call("edit.apply", withPatch(o, "BASS")).text, "workspace.commit_song"));
+    // What it names works: a committed proposal makes room for one candidate, and a discarded candidate for the next.
+    Json commit = song;
+    commit["proposal_id"] = Json(proposal);
+    CHECK(!call("workspace.commit_song", commit).refused);
+    const auto kept = call("edit.apply", withPatch(o, "BASS"));
+    CHECK(!kept.refused);
+    CHECK(call("edit.apply", withPatch(o, "BASS")).refused);
+    CHECK(!call("candidate.discard", mgtest::args({{"session_id", Json(o.session)}, {"candidate_id", kept.result["candidate_id"]}})).refused);
+    CHECK(!call("edit.apply", withPatch(o, "BASS")).refused);
     return 0;
 }
 }  // namespace
@@ -185,8 +218,10 @@ MG_TEST_MAIN_ARGS(mcp_late_answer_check, int argc, char** argv) {
             if (a || b) return 1;
         } else if (mode == "approval") {
             if (approval()) return 1;
+        } else if (mode == "storage") {
+            if (storage()) return 1;
         } else {
-            std::fprintf(stderr, "usage: mcp_late_answer_check late|approval\n");
+            std::fprintf(stderr, "usage: mcp_late_answer_check late|approval|storage\n");
             return 2;
         }
     } catch (const std::exception& e) {

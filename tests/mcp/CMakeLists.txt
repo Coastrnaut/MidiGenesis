@@ -189,14 +189,15 @@ add_test(NAME mcp.lane_id_fields COMMAND mg_core_tests lane_id_fields_check)
 set_tests_properties(mcp.lane_id_fields PROPERTIES PASS_REGULAR_EXPRESSION "lane_id_fields_check: OK" TIMEOUT 300)
 
 # MG-4285: a storing tool that finishes after its time limit names what it stored; a refusal at the time limit stored nothing.
-# MG-4283: the approval sentence of edit.apply says how the music is kept, and that way works.
+# MG-4283: the approval sentence of edit.apply says how the music is kept, and that way works; full storage names what can be done.
 mg_test_program(mg_core_tests mcp_late_answer_check core_standalone/mcp_late_answer_check.cpp)
 target_link_libraries(mcp_late_answer_check PRIVATE mg_mcp)
 target_include_directories(mcp_late_answer_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
 mg_apply_flags(mcp_late_answer_check)
 add_test(NAME mcp.mg4285.late_answers COMMAND mg_core_tests mcp_late_answer_check late)
 add_test(NAME mcp.mg4283.approval_sentence COMMAND mg_core_tests mcp_late_answer_check approval)
-set_tests_properties(mcp.mg4285.late_answers mcp.mg4283.approval_sentence PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
+add_test(NAME mcp.mg4283.full_storage COMMAND mg_core_tests mcp_late_answer_check storage)
+set_tests_properties(mcp.mg4285.late_answers mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
 
 # MG-2366 (extends MG-196): resources are listed only under their read-only grant and read only when listed; the planted
 # MG-196 unfiltered list is caught. Qt-free, in-process servers, no network or provider.

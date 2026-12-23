@@ -154,7 +154,7 @@ bool leftovers() {
     return false;
 }
 
-int expectRefused(const std::string& label, const std::string& bytes, const char* code, const ImportLimits& limits = {}) {
+int expectRefused(const std::string& label, const std::string& bytes, const char* code, const ImportLimits& limits = {}, const char* says = "") {
     const fs::path file = g_root / "case.mgarchive";
     {
         std::ofstream out(file, std::ios::binary | std::ios::trunc);
@@ -167,6 +167,10 @@ int expectRefused(const std::string& label, const std::string& bytes, const char
     if (r.ok() || r.error().code != code) {
         std::fprintf(stderr, "case %s: expected %s, got %s (%s)\n", label.c_str(), code, r.ok() ? "ok" : r.error().code.c_str(),
                      r.ok() ? "" : r.error().message.c_str());
+        return 1;
+    }
+    if (r.error().message.find(says) == std::string::npos) {
+        std::fprintf(stderr, "case %s: the message lacks '%s': %s\n", label.c_str(), says, r.error().message.c_str());
         return 1;
     }
     if (r.error().message.find(u8(g_root)) != std::string::npos) {
@@ -242,6 +246,8 @@ int checkHostile() {
         bzip2.method = 12;
         bzip2.declaredUncompressed = 300;
         run("bzip2", validWith({bzip2}, false), "ws.archive.method");
+        // MG-4283: the message names both kinds of entries that are imported.
+        if (!rc) rc = expectRefused("bzip2 message", craft(validWith({bzip2}, false)), "ws.archive.method", {}, "only stored and DEFLATE entries are imported");
         Raw bomb{"assets/x", std::string(1024, 'z')};
         bomb.method = 8;
         bomb.declaredUncompressed = 1024ll * 1024 * 1024;

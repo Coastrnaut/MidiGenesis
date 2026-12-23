@@ -66,4 +66,13 @@ foreach(part "2 bad argument (unknown option or value, unknown lane or weights p
         message(FATAL_ERROR "the usage lacks '${part}': ${line}")
     endif()
 endforeach()
+# MG-4283: `mgl compile` takes these three options, and the usage of `midigenesis mgl` names them.
+execute_process(COMMAND "${EXE}" mgl OUTPUT_QUIET ERROR_VARIABLE mgl)
+string(REGEX MATCH "midigenesis mgl compile PLAN.*midigenesis mgl inspect" compile "${mgl}")
+foreach(option --guard-pad-bass --no-guard-pad-bass --one-note-riff)
+    string(FIND "${compile}" "${option}" at)
+    if(at EQUAL -1)
+        message(FATAL_ERROR "the usage of mgl compile lacks ${option}")
+    endif()
+endforeach()
 message(STATUS "exit_codes: OK")
