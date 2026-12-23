@@ -1,0 +1,300 @@
+strategy	category	genre_words	profiles_that_pick_it	proposed_tag	basis
+contour_ascending	melody			neutral	no genre word
+contour_descending	melody		bossa_nova,lofi_hiphop	neutral	no genre word
+contour_arch	melody		folk_waltz,piano_solo,progressive_trance	neutral	no genre word
+contour_inverted_arch	melody		slip_jig,trap	neutral	no genre word
+contour_wave	melody		chiptune,synthwave	neutral	no genre word
+contour_flat	melody			neutral	no genre word
+motif_repetition	motif		boom_bap,industrial_metal,march,pop	neutral	no genre word
+motif_sequence_up	motif		classical,progressive_rock	neutral	no genre word
+motif_sequence_down	motif		jazz_waltz	neutral	no genre word
+motif_inversion_answer	motif		baroque_fugue	neutral	no genre word
+motif_retrograde_answer	motif			neutral	no genre word
+motif_augmentation_cycle	motif		cinematic	neutral	no genre word
+call_response	phrase		jazz_blues,rock,uk_two_step	neutral	no genre word
+antecedent_consequent	phrase		singer_songwriter	neutral	no genre word
+question_answer	phrase		country_shuffle	neutral	no genre word
+ornamented_phrase	melody		celtic_jig,nocturne,rnb	neutral	no genre word
+beam_search_melody	search			neutral	no genre word
+markov_order1	stochastic			neutral	no genre word
+markov_order2	stochastic			neutral	no genre word
+first_species_counterpoint	counterpoint		renaissance_polyphony	neutral	no genre word
+comp_block	accompaniment		boom_bap,cinematic,march,minuet,progressive_rock,progressive_trance,serial_twelve_tone,uk_two_step	neutral	no genre word
+comp_broken	accompaniment		ambient,downtempo,nocturne,pop,slip_jig	neutral	no genre word
+comp_ostinato	accompaniment		bossa_nova,celtic_jig,house,industrial_metal,latin_jazz,metal,rock,trap	neutral	no genre word
+comp_comping	accompaniment		bebop,country_shuffle,deep_house,jazz,jazz_blues,lofi_hiphop,synthwave	neutral	no genre word
+comp_alberti	accompaniment	classical	classical,piano_solo	classical	genre word
+pad_voice_led	texture		ambient,ambient_piano,breakbeat,cinematic,classical,house,minuet,pop,progressive_trance,rnb,sonata_allegro,synthwave,trip_hop	neutral	no genre word
+pad_evolving_sparse	texture		dark_ambient,deep_house,progressive_trance	neutral	no genre word
+bass_root_fifth	bass		bluegrass_breakdown,boom_bap,classical,country_shuffle,folk_waltz,march,metal,minuet,pop,singer_songwriter,sonata_allegro	neutral	no genre word
+bass_walking	bass	jazz	baroque_fugue,jazz,jazz_waltz,modal_jazz	jazz	word "walking"; baroque fugue picks it too, so a warning must be mild
+bass_pedal	bass		cinematic,drum_and_bass,industrial_metal,minimalist_process,renaissance_polyphony,slip_jig,techno,trap	neutral	no genre word
+bass_syncopated	bass		funk,halftime_bass,house	neutral	no genre word
+bass_arpeggiated	bass		chiptune,electro	neutral	no genre word
+bass_octave	bass		progressive_trance,rock,synthwave	neutral	no genre word
+arp_up	arpeggio		chiptune,synthwave	neutral	no genre word
+arp_down	arpeggio			neutral	no genre word
+arp_updown	arpeggio		electro,progressive_trance	neutral	no genre word
+arp_downup	arpeggio			neutral	no genre word
+arp_converge	arpeggio			neutral	no genre word
+arp_diverge	arpeggio			neutral	no genre word
+arp_random	arpeggio		halftime_bass	neutral	no genre word
+arp_evolving	arpeggio			neutral	no genre word
+drums_four_on_floor	drums		deep_house,house,industrial_metal,progressive_trance,techno	dance	kick on every beat
+drums_breakbeat	drums	breakbeat	drum_and_bass,funk,lofi_hiphop	breakbeat	genre word
+drums_half_time	drums		cinematic,halftime_bass,trap	neutral	half time is used in many styles
+drums_rock	drums	rock	country_shuffle,metal,pop,progressive_rock,rock,synthwave	rock	genre word
+drums_broken_beat	drums		rnb,uk_two_step	dance	picked by two-step garage, a club style
+drums_ambient_pulse	drums	ambient	bebop,downtempo,jazz,jazz_waltz,modal_jazz	neutral	the word misleads: jazz profiles pick it and no ambient profile does
+euclidean_melody	rhythm		electro,techno	neutral	no genre word
+euclid_drum_layers	drums		chiptune,electro,experimental,industrial_metal,polymetric_additive	neutral	no genre word
+polyrhythm_layers	rhythm			neutral	no genre word
+additive_meter_riff	rhythm		metal,polymetric_additive,progressive_rock	neutral	no genre word
+clave_son	rhythm	latin	latin_jazz	latin	genre word
+tresillo_bass	bass	latin	bossa_nova,breakbeat,latin_jazz,progressive_rock	latin	genre word
+cantor_rhythm	rhythm			neutral	no genre word
+fibonacci_degrees	sequence			neutral	no genre word
+lucas_degrees	sequence			neutral	no genre word
+tribonacci_degrees	sequence			neutral	no genre word
+pell_rhythm	sequence			neutral	no genre word
+padovan_rhythm	sequence			neutral	no genre word
+catalan_contour	sequence			neutral	no genre word
+prime_degrees	sequence			neutral	no genre word
+collatz_melody	sequence			neutral	no genre word
+thue_morse_rhythm	sequence			neutral	no genre word
+rudin_shapiro_accents	sequence			neutral	no genre word
+kolakoski_rhythm	sequence			neutral	no genre word
+golomb_durations	sequence			neutral	no genre word
+recaman_melody	sequence		experimental	neutral	no genre word
+van_der_corput_melody	sequence			neutral	no genre word
+fibonacci_word_rhythm	sequence			neutral	no genre word
+stern_diatomic_melody	sequence			neutral	no genre word
+norgard_infinity_series	sequence			neutral	no genre word
+look_and_say_density	sequence			neutral	no genre word
+ca_rule30_rhythm	automata		techno	neutral	no genre word
+ca_rule90_texture	automata		experimental	neutral	no genre word
+ca_rule110_melody	automata			neutral	no genre word
+ca_rule184_pulse	automata			neutral	no genre word
+life_texture	automata		experimental,generative_ambient	neutral	no genre word
+lorenz_melody	chaos		experimental	neutral	no genre word
+lorenz_two_voice	chaos			neutral	no genre word
+rossler_melody	chaos			neutral	no genre word
+logistic_melody	chaos			neutral	no genre word
+tent_map_rhythm	chaos			neutral	no genre word
+henon_melody	chaos			neutral	no genre word
+lsys_algae_rhythm	lsystem			neutral	no genre word
+lsys_koch_melody	lsystem		fractal_lsystem	neutral	no genre word
+lsys_dragon_turns	lsystem		fractal_lsystem	neutral	no genre word
+lsys_plant_branching	lsystem		fractal_lsystem	neutral	no genre word
+lsys_sierpinski_arrowhead	lsystem			neutral	no genre word
+fractal_subdivision_rhythm	fractal			neutral	no genre word
+fractal_self_similar_melody	fractal			neutral	no genre word
+random_walk_melody	stochastic			neutral	no genre word
+gaussian_brownian_melody	stochastic			neutral	no genre word
+pink_noise_melody	stochastic		ambient,downtempo	neutral	no genre word
+zipf_melody	stochastic		generative_ambient	neutral	no genre word
+poisson_onsets	stochastic		stochastic_sieve	neutral	no genre word
+levy_flight_melody	stochastic		stochastic_sieve	neutral	no genre word
+chord_tone_weighted	stochastic		bluegrass_breakdown,jazz	neutral	no genre word
+brownian_bridge_melody	stochastic		dark_ambient	neutral	no genre word
+twelve_tone_row	serial	serial	serial_twelve_tone	serial	genre word
+twelve_tone_retrograde_inversion	serial		serial_twelve_tone	neutral	no genre word
+isorhythm	serial			neutral	no genre word
+canon_at_octave	canon		renaissance_polyphony	neutral	no genre word
+mirror_canon	canon			neutral	no genre word
+crab_canon	canon			neutral	no genre word
+tintinnabuli	technique		ambient_piano	neutral	no genre word
+additive_process	minimalism		minimalist_process	neutral	no genre word
+phasing_process	minimalism		minimalist_process	neutral	no genre word
+hocket	technique			neutral	no genre word
+harmonic_series_melody	spectral		drone_meditation	neutral	no genre word
+xenakis_sieve	serial		stochastic_sieve	neutral	no genre word
+shepard_ascent	spectral		spectral_drift	neutral	no genre word
+fourier_contour	math		spectral_drift	neutral	no genre word
+lissajous_two_voice	math			neutral	no genre word
+mandelbrot_escape_melody	fractal			neutral	no genre word
+ambient_texture	ambient	ambient	ambient,cinematic,drum_and_bass,spectral_drift	neutral	a held texture; also picked by drum and bass and film music
+drone_fifths	ambient		ambient,celtic_jig,dark_ambient,drone_meditation,generative_ambient,techno	neutral	no genre word
+riser_build	transition		halftime_bass	neutral	no genre word
+groove_swing_riff	groove	jazz	breakbeat	neutral	swing is a feel of several styles
+search_dp_smooth	search			neutral	no genre word
+search_forward_check	search			neutral	no genre word
+search_bidirectional_phrase	search			neutral	no genre word
+search_cadence_target	search		chorale	neutral	no genre word
+search_exact_endpoint	search			neutral	no genre word
+search_interval_budget	search			neutral	no genre word
+search_rhythm_conditioned	search			neutral	no genre word
+motif_interval_expansion	motif		modal_jazz	neutral	no genre word
+motif_interval_contraction	motif			neutral	no genre word
+motif_pitch_rotation	motif			neutral	no genre word
+motif_rhythm_rotation	motif		bebop	neutral	no genre word
+motif_fragmentation	motif		drum_and_bass	neutral	no genre word
+motif_recombination	motif			neutral	no genre word
+motif_interpolation	motif			neutral	no genre word
+motif_metric_displacement	motif		latin_jazz	neutral	no genre word
+motif_rational_augmentation	motif			neutral	no genre word
+motif_rational_diminution	motif			neutral	no genre word
+motif_progressive_rhythm	motif			neutral	no genre word
+motif_metric_reinterpretation	motif			neutral	no genre word
+phrase_sentence	phrase		minuet	neutral	no genre word
+phrase_contrasting_period	phrase		cool_jazz	neutral	no genre word
+phrase_compound_period	phrase		sonata_allegro	neutral	no genre word
+phrase_rounded	phrase			neutral	no genre word
+phrase_sequence_to_cadence	phrase			neutral	no genre word
+phrase_antecedent_expansion	phrase			neutral	no genre word
+phrase_elision	phrase			neutral	no genre word
+phrase_truncation	phrase			neutral	no genre word
+expect_implication_realization	expectation			neutral	no genre word
+expect_leap_compensation	expectation			neutral	no genre word
+expect_phrase_arch	expectation		trip_hop	neutral	no genre word
+expect_controlled_surprise	expectation			neutral	no genre word
+expect_repetition_avoidance	expectation			neutral	no genre word
+vl_shortest_path	voice_leading			neutral	no genre word
+vl_assignment_motion	voice_leading			neutral	no genre word
+vl_common_tone	voice_leading		modal_jazz	neutral	no genre word
+vl_contrary_outer	voice_leading		chorale	neutral	no genre word
+vl_register_aware	voice_leading		sonata_allegro	neutral	no genre word
+vl_spacing_targets	voice_leading			neutral	no genre word
+hp_circle_of_fifths	progression			neutral	no genre word
+hp_descending_thirds	progression			neutral	no genre word
+hp_ascending_fifths	progression			neutral	no genre word
+hp_pedal_point	progression			neutral	no genre word
+hp_modal_interchange	progression			neutral	no genre word
+hp_secondary_dominant_chain	progression			neutral	no genre word
+hp_deceptive_cadence	progression			neutral	no genre word
+hp_chromatic_approach	progression			neutral	no genre word
+tm_pivot_modulation	tonal			neutral	no genre word
+tm_common_tone_modulation	tonal			neutral	no genre word
+tm_direct_modulation	tonal			neutral	no genre word
+tm_sequential_modulation	tonal			neutral	no genre word
+tm_tonicization	tonal			neutral	no genre word
+tm_return_to_tonic	tonal			neutral	no genre word
+cpx_second_species	counterpoint			neutral	no genre word
+cpx_third_species	counterpoint			neutral	no genre word
+cpx_fourth_species	counterpoint			neutral	no genre word
+cpx_florid	counterpoint			neutral	no genre word
+cpx_invertible_octave	counterpoint			neutral	no genre word
+cpx_contrary_motion	counterpoint			neutral	no genre word
+cpx_rhythmic_imitation	counterpoint			neutral	no genre word
+cnf_delayed_canon	canon			neutral	no genre word
+cnf_interval_canon	canon			neutral	no genre word
+cnf_diminution_canon	canon			neutral	no genre word
+cnf_augmentation_canon	canon			neutral	no genre word
+cnf_stretto	canon			neutral	no genre word
+cnf_fugal_exposition	canon		baroque_fugue	neutral	no genre word
+rg_additive_grouping	rhythm		polymetric_additive	neutral	no genre word
+rg_metric_displacement	rhythm			neutral	no genre word
+rg_complementary	rhythm		funk	neutral	no genre word
+rg_hocket	rhythm			neutral	no genre word
+rg_hemiola	rhythm		trap	neutral	no genre word
+rg_cross_rhythm	rhythm			neutral	no genre word
+rg_alternating_density	rhythm			neutral	no genre word
+gv_accent_redistribution	groove			neutral	no genre word
+gv_correlated_timing	groove			neutral	no genre word
+gv_laid_back_bass	groove		deep_house,lofi_hiphop	neutral	no genre word
+gv_push_pull	groove		uk_two_step	neutral	no genre word
+gv_swing_curve	groove	jazz		neutral	swing is a feel of several styles
+gv_ghost_variation	groove		funk,rnb	neutral	no genre word
+pc_call_response	drums		jazz_blues	neutral	no genre word
+pc_tom_fill	drums			neutral	no genre word
+pc_brush_accents	drums		bossa_nova,cool_jazz,singer_songwriter	jazz	brushes and a ride on the beat; the complaint of RP-721 names it
+pc_breakbeat_variation	drums	breakbeat	boom_bap,breakbeat	breakbeat	genre word
+pc_ostinato_development	drums		trip_hop	neutral	no genre word
+pc_phrase_boundary_fills	drums		march	neutral	no genre word
+bi_contrary_to_lead	bass		chorale	neutral	no genre word
+bi_syncopated_anticipation	bass		rnb,trip_hop	neutral	no genre word
+bi_chromatic_walk	bass	jazz	bebop	jazz	genre word
+bi_delayed_root	bass		downtempo	neutral	no genre word
+bi_pedal_to_walking	bass	jazz	cool_jazz	jazz	genre word
+bi_call_response	bass		jazz_blues	neutral	no genre word
+at_stride	accompaniment	jazz		jazz	genre word
+at_ragtime_alternating	accompaniment	jazz	bluegrass_breakdown	jazz	genre word
+at_waltz	accompaniment	waltz	folk_waltz,jazz_waltz	waltz	genre word
+at_ostinato_development	accompaniment			neutral	no genre word
+at_broken_contrary	accompaniment		singer_songwriter	neutral	no genre word
+at_sparse_comping_response	accompaniment		cool_jazz	neutral	no genre word
+ax_pendulum_skip	arpeggio			neutral	no genre word
+ax_alternating_inversion	arpeggio			neutral	no genre word
+ax_rhythmic_mask	arpeggio			neutral	no genre word
+ax_register_exchange	arpeggio			neutral	no genre word
+ax_interleaved_sets	arpeggio			neutral	no genre word
+ax_phase_shift	arpeggio		generative_ambient	neutral	no genre word
+is_prime_gap_rhythm	sequence			neutral	no genre word
+is_golomb_staircase	sequence			neutral	no genre word
+is_vdc_fill	sequence			neutral	no genre word
+is_beatty_hocket	sequence			neutral	no genre word
+is_stern_brocot_polyrhythm	sequence		polymetric_additive	neutral	no genre word
+is_rudin_shapiro_walk	sequence			neutral	no genre word
+ds_rossler_spikes	chaos			neutral	no genre word
+ds_thomas_rotation	chaos			neutral	no genre word
+ds_ikeda_dynamics	chaos			neutral	no genre word
+ds_tent_rational_rhythm	chaos			neutral	no genre word
+ds_circle_map_lock	chaos			neutral	no genre word
+ds_standard_map_two_voice	chaos			neutral	no genre word
+ra_gray_scott_rhythm	automata			neutral	no genre word
+ra_excitable_ring	automata			neutral	no genre word
+ra_reversible_palindrome	automata			neutral	no genre word
+ra_cyclic_waves	automata			neutral	no genre word
+ra_coupled_cells	automata			neutral	no genre word
+gc_degree_walk	graph			neutral	no genre word
+gc_chord_graph	graph	jazz		jazz	genre word
+gc_path_motif	graph			neutral	no genre word
+gc_eulerian_phrase	graph			neutral	no genre word
+gc_spanning_tree_form	graph			neutral	no genre word
+sp_constrained_first_order	stochastic			neutral	no genre word
+sp_renewal_rhythm	stochastic			neutral	no genre word
+sp_correlated_walk	stochastic			neutral	no genre word
+sp_weighted_grammar	stochastic			neutral	no genre word
+sp_duration_conditioned	stochastic			neutral	no genre word
+sa_partial_ranking	spectral			neutral	no genre word
+sa_inharmonic_partials	spectral			neutral	no genre word
+sa_modal_contour	spectral			neutral	no genre word
+sa_interference_rhythm	spectral			neutral	no genre word
+sa_beat_accents	spectral			neutral	no genre word
+mp_additive_process	minimalism			neutral	no genre word
+mp_subtractive_process	minimalism			neutral	no genre word
+mp_phase_shift	minimalism			neutral	no genre word
+mp_rhythmic_permutation	minimalism			neutral	no genre word
+mp_register_accumulation	minimalism			neutral	no genre word
+af_rondo	form			neutral	no genre word
+af_variation_set	form			neutral	no genre word
+af_arch	form			neutral	no genre word
+af_sonata	form			neutral	no genre word
+af_passacaglia	form			neutral	no genre word
+af_ground_bass	form			neutral	no genre word
+ne_piecewise_target	energy			neutral	no genre word
+ne_density_staging	energy			neutral	no genre word
+ne_delayed_climax	energy			neutral	no genre word
+ne_multiple_climaxes	energy			neutral	no genre word
+ne_controlled_release	energy			neutral	no genre word
+ot_register_partition	orchestration			neutral	no genre word
+ot_timbral_handoff	orchestration			neutral	no genre word
+ot_octave_doubling	orchestration			neutral	no genre word
+ot_antiphonal	orchestration			neutral	no genre word
+ot_sparse_to_dense	orchestration			neutral	no genre word
+ot_melody_foreground	orchestration			neutral	no genre word
+ii_piano_hands	idiom			neutral	no genre word
+ii_string_divisi	idiom			neutral	no genre word
+ii_guitar_voicing	idiom			neutral	no genre word
+ii_wind_breath	idiom			neutral	no genre word
+ii_brass_call_response	idiom			neutral	no genre word
+ex_phrase_crescendo	expression			neutral	no genre word
+ex_cadence_ritardando	expression			neutral	no genre word
+ex_articulation_contrast	expression			neutral	no genre word
+ex_accent_shaping	expression			neutral	no genre word
+ex_rubato_compensation	expression			neutral	no genre word
+ex_ensemble_timing	expression			neutral	no genre word
+tr_pivot_bridge	transition			neutral	no genre word
+tr_rhythmic_thinning	transition			neutral	no genre word
+tr_motif_pickup	transition			neutral	no genre word
+tr_drum_fill	transition			neutral	no genre word
+tr_dropout	transition			neutral	no genre word
+tr_register_sweep	transition			neutral	no genre word
+tr_energy_ramp	transition			neutral	no genre word
+seq_recurrence	melody			neutral	no genre word
+ii_brass_chorale	technique	classical		classical	genre word
+ii_brass_section_hits	technique			neutral	no genre word
+ii_picked_guitar	technique			neutral	no genre word
+ii_strummed_guitar	technique			neutral	no genre word
+ii_wind_runs	technique			neutral	no genre word
+ii_wind_thirds	technique			neutral	no genre word

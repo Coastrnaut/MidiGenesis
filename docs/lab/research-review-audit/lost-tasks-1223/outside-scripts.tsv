@@ -1,0 +1,31 @@
+script	on_disk	sha256_lf	same_bytes_in_repository	same_bytes_in_MidiGenesis-out	named_in_files	first_page
+MidiGenesis-tmp/addon-block2.sh	yes	8d3ed20403ee7a9f2ea1ac2f3a3d3ad2a00ebef67f60ed5caf2cdf2a0b2975a2			2	docs/lab/paper/deviations.md
+MidiGenesis-tmp/e44-analysis.sh	yes	5a6d767b000b9cc4506715e651a5f4a2ea678a9347cad25f685b500545c6fe58			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/ks.sh	yes	68489d6ee76b1ad578ebd5c51e26a0c93b40b3c7a08b95c244b8be4cd0a8194a			1	docs/lab/engineering/runs/o-run.sh
+MidiGenesis-tmp/m0.sh	yes	94f1e75bb0898d8d2dd835b9fde4b1f133963367e6a08c3569cdee50a19f9eae			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/m3-after-m2.sh	yes	93615c0f270bffb55dbcd0f05260c9be40c7f16f0fd764f271a78f3539d31312			1	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md
+MidiGenesis-tmp/mrun.sh	yes	ae64dbe570b47c6f9de022bf768fa665fba8dafe37b722cd1376efc63e0bb8a5			1	docs/lab/research-review-audit/agents-1210b/b12-o-stated-form-table.md
+MidiGenesis-tmp/mwt2.sh	yes	759b4d30f94523b74bea371624a10e15b50f13a59fa5454fda4b332edf939d3d			2	docs/lab/research-review-audit/agents-1210b/b30-o-wrapper-review-checklist.md
+MidiGenesis-tmp/o-run.sh	yes	480fd08ed95fd1a662fcd1c6f41f462ab1df9352ff2783a68eb57b0182e7ef2b	docs/lab/engineering/runs/o-run.sh		1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/o-wrap.sh	yes	56c45c5979ead6aece10fd4e3fb82c4be4aaf48bf1b166298748b985d0d74f50	docs/lab/engineering/runs/o-wrap.sh		2	docs/lab/engineering/runs/o-run.sh
+MidiGenesis-tmp/p1-run.sh	yes	3c5af55f0f067d2d85f7f08a1acc455c244500496c5aecb2f61faf69b74cdfdd			2	docs/lab/paper/deviations.md
+MidiGenesis-tmp/p1b-run.sh	yes	6bb5a8f6e04ae88ff29d987c396eaa6a74eb9a4d91ed1e65eb2f36d737f37ec4			2	docs/lab/paper/deviations.md
+MidiGenesis-tmp/p1b2-run.sh	yes	cd9a6a2726672a3c5177a842b9d7297dfaf496a208bd02b4b181a9f45f1964c3			2	docs/lab/paper/deviations.md
+MidiGenesis-tmp/p1b4-run.sh	yes	9b2cec329bcfb899844bf05386533bca3622ffdb0f83cc44271cfd5419a683a6			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/p2-run.sh	yes	c63e14ec5c3532ab4a4c98994d609de93bca94adac3f89cf64420fcabb5133c3			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/p5-run.sh	yes	dd9ba63ca577b49ff94b96fcf9eb099b68d09b6770b8abcaf8289be84af5b6b1			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/research-r/r7/r7_ops.py	yes	bec5ac4d05a0f4bc7600269728c110176669bb4364fcf8d785cde2e76a97ec68			1	docs/lab/research-review-audit/checks-that-cannot-fail.md
+MidiGenesis-tmp/research-r/runs-2/p768.py	yes	3d950433f2729a39edb7d4a9fa8136eacbe8426437002f503670f3cb105f9628			1	docs/lab/research-review-audit/rp582-rp768-rp539-runs.md
+MidiGenesis-tmp/research-r/runs-34/replay.py	yes	51a7280b4a5686fdbb37d4fe326082ccd2d9918e38d51f7bc7d27255427b6db1			1	docs/lab/research-review-audit/rp342-replay-from-cause.md
+MidiGenesis-tmp/rlib2.sh	yes	5ea7f180df3411d8cfe5f7efa8324e0837b84906bdad574fbdfed8f2eed6dae8			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/rp031-s2.sh	yes	cd2c32c4daf09447508517a4bcc4813f975dae19aca4409965aaa94a898051de		MidiGenesis-out/rp031/stage2/drivers/rp031-s2.sh	1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/t1run.sh	yes	55446b74da1de38505f6f9e2152702020dce00142b1135fbf407531bf45ffb4f			1	scripts/experiments/study400/rc1_lanes.json
+MidiGenesis-tmp/t2run.sh	yes	611ed1830cd760160492fb07d6ac5d1ddf2aae8b20df604d1655db06074e6e51			3	docs/lab/research-review-audit/agents-1210b/b41/README.md
+out/claude-code-arm/tcrit/join.py	yes	7f5b9ed1237b36be6254a75fc86dfd3d918a266f21a75c39ae1dcf114d27d891			1	docs/lab/claude-code-arm/tcrit/SHA256SUMS-out.txt
+out/research-tools/nopeek2.py	yes	7e3f237929224b42d215033031b3c7f63b5c4342b3e117c557a9dd6bc94ff914			1	docs/lab/eng-support/redteam-verification.md
+out/rp178/area6/drive.py	no				1	docs/lab/eng-support/bug-audit/area-6-cli-mcp.md
+out/rp178/area8/links.py	no				1	docs/lab/eng-support/bug-audit/area-8-docs.md
+out/rp181/rp181_classify.py	no				1	docs/lab/process/stale-script-refs-rp181.md
+out/rp183/keycalc.py	no				2	docs/lab/eng-support/theory-definitions/README.md
+out/standin.py	no				4	docs/lab/engineering/rounds/round7/equivalence/e43.md
+out/x38-tools/attempts.py	yes	fcc6c59c61a3aa553aed32f9ca86af82e1991e22234ccec93a7368a859d8e61c			2	docs/lab/engineering/rounds/round6/x38/finalize.sh
