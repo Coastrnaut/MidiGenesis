@@ -6,13 +6,13 @@ marked "unplayed" only). Messages start with `line N: `. No finding is an error;
 
 | Code | Severity | Unplayed control | Versions | Message (shape) |
 |---|---|---|---|---|
-| `chart.note.over_kit` | note | no | 1, 2, 3 (funk) | `KIT over removes <n> note(s) of pattern <p> on <lane>[; ...] in bars <a>-<b>; the hand drums placed above it in this section do not play there. Place <p> after the KIT use to keep them.` |
-| `chart.note.layer_skipped` | note | no | 1, 2, 3 | `LAYER into <lane> is left out of section <s>: pattern <p> already plays on <lane> there.` |
-| `chart.mark.exact_ignored` | warning | yes | 1, 2, 3 | `<mark> has no effect on an N line; the loudness and the length are the N line's own fields (N bar:step:notes:vel).` |
-| `chart.option.len_unused` | warning | yes | 1, 2, 3 | `len=<x> on PAT <p> has no effect: it reaches only G hits and S lines, and this pattern has only M lines and drum rows.` |
-| `chart.option.copy_unused` | warning | yes | 1, 2, 3 | `<opt> on the copy <p> = <base> has no effect: the copied notes keep <base>'s loudness and length. Use vel= on the section's use, or add lines to the copy.` |
-| `chart.swing.compound_metre` | warning | yes | funk 1, 2, 3; industrial 3 (where swing is read) | `swing is not played in <metre>; SWING here has no effect.` |
-| `chart.velocity.not_carried` | warning | yes (unchanged) | 1, 2 | unchanged text; now also lists an M line whose own `@` comes after its first note |
+| `chart.note.over_kit` | note | no | 1, 2, 3 (funk; industrial own drum lanes too) | `note: KIT over removes <n> note(s) of pattern <p> on <lane>[, ... and ...] in bar <n>\|bars <a>-<b>: over clears every drum lane, and these patterns stand above the KIT use in this section, so they do not play there. Write them after the KIT use to keep them.` |
+| `chart.note.layer_skipped` | note | no | 1, 2, 3 | `note: LAYER into <to> is left out of section "<s>": pattern <p> already plays on <to> there. To hear both, write the derived line in the section (<to> from <from>) or move that pattern to another lane.` |
+| `chart.mark.exact_ignored` | warning | yes | 1, 2, 3 | `line N: <mark> has no effect on an N line: an N line plays the length and the loudness written in its own fields (step:length:notes:loudness). Write a higher loudness in the last field or a shorter length in the second instead.` |
+| `chart.option.len_unused` | warning | yes | 1, 2, 3 | `line N: len=<x> on pattern <p> has no effect: len= sets the length of G hits and S lines only, and this pattern has none (M and N lines carry their own lengths, drum rows theirs). Write the lengths on its lines instead, or leave len= out.` |
+| `chart.option.copy_unused` | warning | yes | 1, 2, 3 | `line N: <opts> on the copy <p> = <base> has\|have no effect: the copied notes keep the loudness and the length they have in <base>, and the copy has no lines of its own. Write vel= on the section's use instead (as in 1 <p> vel=-8), or write new lines in the copy.` |
+| `chart.swing.compound_metre` | warning | yes | funk 1, 2, 3; industrial 3 (where swing is read) | `line N: <what> has no effect: swing is not played in 6/8, 9/8 or 12/8, and the music it reaches here is in <metres>. Leave it out, or write the music in a metre that swings, such as 3/4 or 4/4.` |
+| `chart.velocity.not_carried` | warning | yes (unchanged) | 1, 2 | as before, but now also lists an M line whose own `@` comes after its first note, names the carrier before the first listed line and says "no @ of their own before their first note" |
 
 Rules versions: version-1 charts `mgchart-check/7`, version-2 `mgchart-check/8`, CHART 3 `mgchart-check/9`.
 
