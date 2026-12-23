@@ -906,7 +906,10 @@ or candidate; nothing in the session changes.
   `mcp.evaluate.brief`. A third argument, `plan` (the song's MGL plan), can stand alone or beside the brief. It adds `instrument`:
   the plan against the brief, the song against the plan, the key found from the notes, and how well each track fits the
   chords. With `baseline: true` it also counts apart the targets that a song meets without being asked, because they are the
-  defaults (120 BPM, 4/4, C major). Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
+  defaults (120 BPM, 4/4, C major). With `segments: true` `instrument.chord_fit.segments` lists each part of each note under
+  its own chord (a held note is cut where the chord changes), and each track also has the share of parts on a chord tone,
+  `span_chord_tone_count`, beside the share of time (MG-3375); `segments` without `plan` is refused with
+  `mcp.evaluate.brief`. Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
   prints; bad brief values are refused with `adherence.brief.*`.
 - Reject invalid score: measuring tools validate the score first and refuse a score with structural errors
   (`mcp.evaluate.invalid_score`, e.g. `score.invalid_pitch`); invalid objectives are refused (`mcp.evaluate.bad_objective`,

@@ -30,6 +30,14 @@ mg_apply_flags(chord_fit_span_check)
 add_test(NAME evaluation.chord_fit_span COMMAND mg_core_tests chord_fit_span_check)
 set_tests_properties(evaluation.chord_fit_span PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_span_check: OK" TIMEOUT 300)
 
+# MG-3375: the parts of each note under its own chord, the person's way: `studio adherence --segments` with and without
+# --json on saved songs (mg_studio_cli, in process) and MCP evaluate.adherence `segments: true`.
+mg_test_program(mg_core_tests chord_fit_segments_check core_standalone/chord_fit_segments_check.cpp)
+target_link_libraries(chord_fit_segments_check PRIVATE mg_studio_cli mg_mcp)
+mg_apply_flags(chord_fit_segments_check)
+add_test(NAME evaluation.chord_fit_segments COMMAND mg_core_tests chord_fit_segments_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/chord_fit_segments")
+set_tests_properties(evaluation.chord_fit_segments PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_segments_check: OK" TIMEOUT 300)
+
 # MG-2035: local-key section cadences, three-voice counterpoint review, distinct voicing modes. Qt-free.
 mg_test_program(mg_core_tests harmony_create_check core_standalone/harmony_create_check.cpp)
 target_link_libraries(harmony_create_check PRIVATE mg_core)

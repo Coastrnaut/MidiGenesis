@@ -9,6 +9,8 @@
 // without the flag the result is unchanged.
 // MG-2632: --baseline adds `baseline`, the omitted-target baseline (analysis::adherenceBaselineJson); without it the
 // result is unchanged.
+// MG-3375: --segments adds each part of each note under its own chord (chord_fit.segments), the share by count beside the
+// one by time, and `text` (one line per track, printed when --json is not given); without it the result is unchanged.
 #include <optional>
 #include <string>
 #include <vector>
@@ -16,6 +18,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/brief_adherence.h"
+#include "midigenesis/analysis/chord_fit_span.h"
 #include "midigenesis/analysis/findings.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -76,6 +79,10 @@ Result<Json> cmdAdherence(Invocation& inv) {
     Json j = std::move(report).take();
     // MG-2632: --baseline adds the omitted-target baseline, computed from the report fields only.
     if (inv.params["baseline"].asBool()) j["baseline"] = analysis::adherenceBaselineJson(j);
+    if (inv.params["segments"].asBool()) {
+        analysis::addChordFitSegments(j, snap->envelope.score);
+        j["text"] = analysis::chordFitSegmentsText(j);
+    }
     j["inputs"] = std::move(inputs);
     if (inv.params["findings"].asBool()) {
         std::vector<analysis::Finding> all;
@@ -118,6 +125,7 @@ CatalogInfo adherenceCatalog() {
                   "description": "brief JSON file: a midigenesis.r6.brief_targets.v1 sidecar or a midigenesis.brief/1 object"},
         "findings": {"type": "boolean", "description": "MG-1055: add located findings (midigenesis.findings/1)"},
         "baseline": {"type": "boolean", "description": "MG-2632: add the omitted-target baseline (defaults 120 BPM, 4/4, C major; passes on default-valued targets counted apart)"},
+        "segments": {"type": "boolean", "description": "MG-3375: list each part of each note under its own chord, with the share of chord tones by count and by time"},
         "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan (.mgl or MGL .json)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "outcome", "failed_fields", "score_vs_plan",
         "realised_key", "shipped", "declared_key", "chord_fit", "inputs", "note"], "properties": {
@@ -133,10 +141,11 @@ CatalogInfo adherenceCatalog() {
         "realised_key": {"type": "object", "description": "evidence notes_only, key, confidence, rule"},
         "shipped": {"type": "object", "description": "evidence notes_and_final_chord, key, confidence, label shipped"},
         "declared_key": {"type": "string"},
-        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks"},
+        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks; with --segments (MG-3375) each track also has track_index and span_chord_tone_count, and segments [{track, track_index, note, pitch, start, end, ticks, chord {symbol, start} or null, chord_tone true, false or null}] lists each part of each note"},
         "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
         "findings": {"type": "object", "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}"},
         "baseline": {"type": "object", "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}"},
+        "text": {"type": "string", "description": "with --segments: the outcome and one line per track, printed when --json is not given"},
         "note": {"type": "string"}}})js");
     c.outcomes = {"pass", "fail"};
     c.sideEffect = "read";  // reads the plan, brief and song; writes nothing
@@ -144,6 +153,8 @@ CatalogInfo adherenceCatalog() {
                    "per-field adherence of a song realised from its own plan (outcome pass)"},
                   {{"studio", "adherence", "--plan", "{song}", "--score", "{song}", "--baseline", "--json"}, 0,
                    "MG-2632: the same report with the omitted-target baseline (passes on default tempo, metre and key counted apart)"},
+                  {{"studio", "adherence", "--plan", "{song}", "--score", "{song}", "--segments", "--json"}, 0,
+                   "MG-3375: each part of each note under its own chord, and the share of chord tones by count beside the one by time"},
                   {{"studio", "adherence", "--score", "{song}", "--json"}, 2, "without --plan the command is refused with studio.usage.params"}};
     return c;
 }
@@ -154,6 +165,7 @@ void addAdherenceCommand(Registry& r) {
     CommandRow row{"adherence", "per-field adherence: plan vs brief and song vs plan, notes-only key, chord fit (--plan FILE [--brief FILE] --score FILE)",
                    nullptr, false, {0, 1, 2, 3, 4, 5, 7}, cmdAdherence};
     row.catalog = adherenceCatalog();
+    row.printsText = true;  // only a run with --segments sets result.text
     r.add(std::move(row));
 }
 
