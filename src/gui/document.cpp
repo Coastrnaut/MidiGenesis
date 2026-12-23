@@ -1091,13 +1091,14 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     }
     // MG-4049: the song file's integrity report, before anything is stored; damage opens the song read-only. An old
     // file that is damaged cannot be shown read-only (that needs the upgrade): it is refused, neither upgraded nor changed.
+    // The check is part of the database phase, reported once before it (MG-550: each phase once, in order).
+    if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
     if (!damage_.problems.isEmpty() && damage_.beforeUpgrade) return oldDamagedRefusal(damage_);
     if (!damage_.problems.isEmpty() && link->lock) {
         link->lock->release();
         link->lock.reset();
     }
-    if (!proceed(ws::OpenPhase::Database)) return cancelled;  // the link releases the lock
     ws::SqliteOptions opt;
     opt.readOnly = link->lock == nullptr;  // another instance holds the project: read-only second opener (MG-325)
     auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), opt);
@@ -1292,10 +1293,11 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         r.ran = true;
         return r;
     });
-    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready) {
-        if (observer) (void)observer(ws::OpenPhase::Database);  // the open's progress dialog processes events
-        else QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);  // no second click starts a second open
-    }
+    // The window keeps painting (the open's progress dialog too) but takes no input meanwhile, so no second click
+    // starts a second open; the phase was reported once before the check (the observer is not called again here).
+    (void)observer;
+    while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready)
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     Report r = task.get();
     out.checkRan = r.ran;
     out.beforeUpgrade = r.beforeUpgrade;

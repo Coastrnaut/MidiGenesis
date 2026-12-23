@@ -353,6 +353,13 @@ private slots:
             const QString status = w.statusBar()->currentMessage();
             QVERIFY2(status.contains(QStringLiteral("ws.health.corrupt")) && status.contains(QStringLiteral("neither upgraded nor changed")),
                      qPrintable(status));
+            bool noticed = false;  // and one notice in the window's notice center says the same
+            if (auto* hub = w.findChild<NotificationHub*>())
+                for (const auto& n : hub->center().notices()) {
+                    const std::string t = n.title + " " + n.happened + " " + n.safe + " " + n.notSaved + " " + n.details;
+                    noticed = noticed || (has(t, "ws.health.corrupt") && has(t, "neither upgraded nor changed"));
+                }
+            QVERIFY(noticed);
             qInfo("mg4049 ac06: %s", qPrintable(status));
         }
         QCOMPARE(songBytes(song), before);
