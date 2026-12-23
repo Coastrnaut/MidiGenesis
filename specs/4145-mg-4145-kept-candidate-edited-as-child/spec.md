@@ -81,6 +81,8 @@ parent; the parent and the song are unchanged.
   `command line`, and no other content.
 - **FR-007**: Edit as child MUST NOT be offered for damaged (MG-4186) or legacy candidates or on a read-only song.
 - **FR-008**: The command MUST take the song's lock and pass the write guard like every writing command; `--branch` defaults to `main`.
+- **FR-009**: "Edit as child", "Keep as child" and "Close" MUST be reachable by keyboard (focus order and a mnemonic) and carry
+  accessible names; notes in the window are edited with the roll's existing keyboard editing.
 
 ### Key Entities
 
