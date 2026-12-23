@@ -53,3 +53,56 @@ Small public files of the repository at `c1605ffea8`, except `planted.mgl`, whic
 4. RP-553: the research comparison's reader has no shipped command. The same three wrappings were sent to `song create`.
 5. RP-717: the control (a malformed time is refused) already failed in the trial; the case is kept as it is.
 6. RP-524: the workspace program cannot read MusicXML, so the classic program was added.
+
+## Results
+
+Counted runs a and b, 2026-12-22, 20:12 to 20:14 EST; 17 cases, each twice in fresh folders. After random ids and clock
+times are taken out, 16 cases are equal line by line. The 17th (`provider send`) differs only in the hash of a file that
+holds a random attempt id; the files are equal without that id. The owner's own consent file was not touched (last
+changed 18:53, before this work). Text written 20:15 EST.
+
+All commands start with `midigenesis_ws studio` unless another program is named. `P` is a song folder made by
+`midigenesis_ws import main-01.mgl --into P --seed 1`. Mock cases need `consent record --scope mock --i-agree` and
+`budget set --session studio --max-requests 20` first.
+
+| Item | Verdict | Shown by | Owner |
+|---|---|---|---|
+| RP-742 a, model wrote the plan | **happens** | `song create --project P --brief brief01.json --provider mock:plan.mock.json --until approve --approve --seed 7`, then `export --project P --branch song-e07910f0b9b7 --format mid --ai-provenance --out X`: `marked: false, no_model_written_version`, although the plan's source is `model` | MG-3997 (pending) |
+| RP-742 a, accepted role proposal | does not happen on the command line | `role run bass_specialist`, `proposals accept`, the same export: marked | the studio's own route: MG-3998, MG-4146 (code only) |
+| RP-742 b, offline work marked | **happens** | `auto revise --project P --plan main-01.mgl --constraint max-pitch.json --arm located-repair --rounds 4 --seed 1` and `part add --role pad` with `proposals accept`: both export as "AI-assisted; models=unknown model". `auto run --arm single` is not marked | MG-3997 |
+| RP-524 | **happens** | `export --input song.mid --format mid --ai-provenance` on a marked file: `no_model_written_version`, mark gone. Also `midigenesis export song.mid --out O.mid`, `midigenesis midi-export song.mid --dir D`, and both from a marked MusicXML file. No warning. The imported project still holds the text; the exporter does not use it | MG-4000 (pending) |
+| RP-522 | **happens** | `export --format musicxml`: planted song 3 of 5 rests and 1 of 13 notes wrong (a rest of 3.5 quarters is written as a half rest); main-07: 71 of 730 rests, 0 of 1,579 notes; control main-01: 0 of 1,545. The MIDI export names no lost plan data | MG-4003, MG-4004, MG-4005 (pending) |
+| RP-553 | in the comparison tool: **cannot be reached**; the same fault **happens** in `song create` | `song create ... --until plan`: bare JSON accepted; fenced, with prose, and both: exit 10 `studio.provider.malformed_reply`. A broken plan is refused bare and fenced, but only the bare one gets the plan's own error and a repair turn | MG-3966 for the comparison tool; none for `song create` |
+| RP-434 | **happens** in the summary; that the studio stores 0 ms is code only | `audit export with0.json --out O`: one refusal before sending (0 ms) and one answer (900 ms) give 2 known times; without the time: 1 | MG-3995 AC-3 (pending) |
+| RP-468 | **happens** | `song create` with a plan cut at `max_tokens` and the rest ready as reply 2: 1 call, exit 10, "not a JSON object". Nothing says that the reply was cut | none for the continuation; MG-2979 (pending) for the words |
+| RP-470 | **cannot be reached** (studio window) | the command line is clear: `role run` with a cut reply gives exit 7 and `tool.truncated ... cut off (max_tokens)` | MG-4002 (pending) |
+| RP-593 | AI panel: **cannot be reached**; the same fault **happens** in `provider send` | cut reply that is still whole JSON: exit 0, outcome `sent`, no stop reason in result or run file. Empty reply: refused, but called "not a JSON object" | MG-3996 for the panel; none for the command line |
+| RP-665 | **happens** in two of three places | `midigenesis midi-export funk.mgchart --dialect funk --reader-check` and `midigenesis factory post reply.txt --dialect funk --song S --json`: hash, no writer version in the answer or the five stored files. `lab arm --arm A0 --prompt P01 --seed 1` does name it (`midi_hash_basis: smf_v1`) | MG-3967 (pending) |
+| RP-671 | **happens** (a missing field) | the result of `song create`, `history list` and `song sections` for the RP-742 a song: source and fallback for the whole song, nothing per section | none; MG-2187 asks only for a label on the song |
+| RP-681 | tool side **happens**; page side read from the program file | `role run melody_specialist --task "work on the lead only" --content-scope literal-notes --events`, mock asks for the notes of KEYS: `executed: true`. The page text in `midigenesis_studio.exe` names a "musical summary ... note count and pitch range". With `statistics-only` the call is refused | MG-3991 (text), MG-3993 (limit), both pending |
+| RP-717, times | **happens**, wider than claimed | `mg_evidence attempt-ledger append --run-dir D --stage s --cell c --attempt 1 --status started --backend none --now yesterday`: exit 0, stored as `"utc": "yesterday"`. Also a time in 2031, a time without a zone and one with -05:00 | MG-2110 AC-5 (pending) asks for a zone at start; none for a future or unreadable time |
+| RP-717, range | does not happen in the factory | `midigenesis_ws factory run ... --cap-cells 1` with 3 planned: exit 4, "delivered 1 of 3", envelope `open` | n/a |
+
+### Faults not in the claims
+
+- **A cut plan can pass as a finished one.** `song create` with a whole plan text and stop reason `max_tokens`: exit 0,
+  source `model`, no word about the cut. `dispatchProvider` (`src/cli/studio/studio_provider.cpp:441-474`) hands on
+  the text and drops the stop reason; so RP-468, RP-593 and this have one cause on the command line. Only the mock and
+  replay run there, so no paid call is affected. No MG id found.
+- `attempt-ledger append --now` takes any text (above). This record is used by paid lines.
+
+### Limits
+
+- The model is always the mock. That a real Claude plan is also left unmarked follows from the code (the rule reads only
+  author and provider), not from a run. MG-3997 says that the mock should *not* count, so its test needs another source.
+- **Not tested:** anything in the studio window: the AI panel (RP-593), the last session message (RP-470), the applied
+  candidate (RP-742), what the studio stores for a refused call (RP-434), and the settings page as shown (RP-681). That
+  the studio never turns on the plan continuation was seen by a search only (`setContinuation` has no caller in `src/`).
+- For RP-681 the program says that the notes tool ran. The text that the "model" got back was not seen.
+- RP-717: approval times quoted in documents against commit times, and the missing report hash, have no command to test.
+- One small song per case; the counts for RP-522 agree with `rp522-rp629-rp357-runs.md` (main-07: 71) on an older program.
+
+### Sentences in the papers
+
+None is contradicted. `manuscript.md:415` ("in the frozen build ... no provenance") speaks of the frozen build. A sentence
+about the current program must not say that the mark is reliable: it is missing for a model's plan and set for offline work.
