@@ -45,7 +45,7 @@ storage budget and selective acceptance checks named in T021 and T016.
 
 - [ ] T009 [US2] ac02: `--track 1` preview and apply list every track 2 note (`note:<id>`, `outside_scope`), the chord,
   section and setting, and the `rest` summary; `partial: true`. Planted: an empty list fails
-- [ ] T010 [US2] ac04: `--track 99` and `--bars 90-95` refused naming the missing track or bars (`ws.merge.scope`, exit 5);
+- [ ] T010 [US2] ac04: `--track 99` and `--bars 90-95` refused naming the missing track or bars (`ws.merge.scope`, exit 2 as mapped today);
   a `--bars 3-3` merge that takes nothing names the notes outside the scope in its `ws.merge.nothing_taken` message and
   never "it has no change for this target" (FR-014). Planted: today's message
 - [ ] T011 [US2] src/workspace/selective_merge.cpp names each note change outside the scope; src/workspace/merge_action.cpp

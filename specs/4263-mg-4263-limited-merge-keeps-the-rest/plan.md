@@ -102,7 +102,7 @@ tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft wit
   in exported .mgproj files today (named, unchanged); merge.decided is removed before export. MIDI and MusicXML write only
   declared song marks (src/midi/song_marks.cpp:16-99), so neither key appears there.
 - **D7 Scope check (AC-4)**: a track id not in the target or draft, or bars beyond both songs' ends, is refused before
-  staging with `ws.merge.scope` naming it (exit 5).
+  staging with `ws.merge.scope` naming it (exit 2, its existing usage mapping).
 - **D8 Cleanup**: `evaluate` (src/workspace/storage_budget.cpp:122-163) adds the reason `rest_not_merged` for a draft head
   whose version is remembered by any song as taken in part with a rest, or found by D4 as an earlier partial merge; a
   removal on purpose goes through the same plan with the lost items named and a separate confirmation code.

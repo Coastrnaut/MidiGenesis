@@ -9,7 +9,7 @@ Merge reply (`studio branch merge --json`, ws CLI merge, MCP merge tools; the wi
 - `earlier_partial`: [{"item": key, "reason": "left_out_by_earlier_merge", "merge": <version of that merge>}] taken on
   apply, named in the preview first.
 - `unclear`: [{"item": key, "reason": "neither_side" | "unreadable", "merge": <version>}]; each is also a conflict row.
-- Refusal for a missing scope: error `ws.merge.scope` (exit 5): "track 99 is not in the song" / "bars 90-95 are past the
+- Refusal for a missing scope: error `ws.merge.scope` (exit 2, its existing usage mapping in src/cli/studio/studio_core.cpp:237): "track 99 is not in the song" / "bars 90-95 are past the
   end (the song has 8 bars)"; nothing written.
 
 Cleanup (`studio storage cleanup` preview and the studio's cleanup list): reason `rest_not_merged` on a draft whose

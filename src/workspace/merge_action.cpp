@@ -10,6 +10,7 @@
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/stale_parts.h"
+#include "midigenesis/workspace/version_diff.h"
 
 namespace mg::ws {
 
@@ -149,6 +150,30 @@ MergeActionOutcome runMergeAction(WorkspaceService& svc, const MergeActionReques
             scope.begin = map.barToTick(r.bars->first - 1);
             scope.end = map.barToTick(r.bars->second);
             scope.chords = scope.sections = true;
+        }
+        // MG-4263 (FR-005): a track or bars that neither song has are refused with that reason, before anything else.
+        if (r.track || r.bars) {
+            auto target = svc.snapshot(r.into);
+            auto other = resolveVersionRef(svc, r.from);
+            if (target.ok() && other.ok()) {
+                const Composition& a = target->envelope.score;
+                const Composition& b = other->envelope.score;
+                const auto hasTrack = [](const Composition& c, StableId id) {
+                    return std::any_of(c.tracks.begin(), c.tracks.end(), [&](const Track& t) { return t.id == id; });
+                };
+                if (r.track && !hasTrack(a, *r.track) && !hasTrack(b, *r.track)) {
+                    out.error = Error{"ws.merge.scope", "track " + std::to_string(*r.track) + " is in neither song; nothing was written"};
+                    return out;
+                }
+                if (r.bars) {
+                    const Tick end = std::max(a.endTick(), b.endTick());
+                    if (*scope.begin >= end) {
+                        out.error = Error{"ws.merge.scope", "bars " + std::to_string(r.bars->first) + "-" + std::to_string(r.bars->second) +
+                                                                " are past the end of both songs; nothing was written"};
+                        return out;
+                    }
+                }
+            }
         }
         auto s = stageMerge(svc, r.into, r.from, scope);
         if (!s.ok()) {
