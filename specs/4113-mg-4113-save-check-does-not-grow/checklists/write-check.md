@@ -44,6 +44,7 @@ history elsewhere, refusal, one rule with MG-4049)
 - [x] CHK018 - Is the person's-way test named (the `midigenesis_ws studio` and `health` command lines on folders the test makes)? [Traceability, Spec §FR-007, Quickstart]
 - [x] CHK019 - Is exactly one planted fault named with the test it must fail? [Traceability, Spec §FR-007, Quickstart]
 - [x] CHK020 - Is the Qt-free placement of the check stated? [Constitution II, Plan]
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 
