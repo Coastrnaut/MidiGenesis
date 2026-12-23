@@ -73,3 +73,4 @@ US1 is a useful first step alone. Then US2 with US3, because a rename without th
 ## Phase 8: Convergence
 
 - [ ] T023 Test that a brief file with two sections of one name keeps the plan's sections and that the warning gives this reason, in `tests/cli/studio/song/brief_key_check.cpp`, per Edge Cases (partial)
+- [ ] T024 [US3] Compare a row's name with every row before it (`sectionNameProblem` in `src/composer/ai_song_flow.cpp`), so that a third row beside the plan's own `Verse` and `VERSE` is refused with the name and both numbers; four cases in `tests/core_standalone/plan_edit_check.cpp` (case `section`), per FR-008

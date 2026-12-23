@@ -123,6 +123,8 @@ A person starts `studio song create` with a brief file that has a key.
   because that is what its key field says. If the text can't be read, the reason is shown. Music that was made from it doesn't change.
 - A section name with a space or another character that a plan can't have, such as `my verse`: refused with the row number and a name that
   works (`my_verse`). A name can have letters, digits and `_`, and it can't start with a digit.
+- The AI's plan has the sections `Verse` and `VERSE`, and a third row gets the name `VERSE`: refused with the name and the numbers of the
+  two rows called `VERSE`. A row is compared with every row before it.
 - A row without a name: refused with the row number.
 - A brief file has two sections with the same name: the plan's own sections are kept as before, and the warning gives this reason.
 - The button for a new row suggests a name that is allowed and not yet used.
