@@ -15,8 +15,8 @@
 | 1 | After a stop the command prints the parts that are missing and ends. No command takes the list or the draft; the next `compose` starts from the beginning and writes new drafts | `src/cli_ws/ws_cli.cpp:2499-2508`, `:2529`; every start composes and stores a new plan draft: `src/orchestration/full_song_workflow.cpp:625-652` |
 | 2 | The list and the request (style, seed, form, brief) exist only in the output of the command. The song folder keeps the notes that were written, but not what is missing or what was asked for | `TimeStop`, `include/midigenesis/orchestration/full_song_workflow.h:216-222`; the record is formed at `src/orchestration/full_song_workflow.cpp:888-918` and is not stored |
 
-**What the row does not say, and what matters for this feature: this command sends nothing.** `compose` works with the built-in engines only (`src/cli_ws/ws_cli.cpp:2358`: "no provider: the product route is offline only"), and so does its twin for AI clients, `song.compose_draft`. The
-whole-song workflow knows ways that ask an AI, but no program that a person has calls them (the only callers are `src/cli_ws/ws_cli.cpp:2461` and `src/mcp/tools/song_workspace_tools.cpp:312`). Making the missing parts therefore costs nothing and needs no new text for an AI. What a
+**What the row does not say, and what matters for this feature: this command sends nothing.** `compose` works with the built-in engines only (`src/cli_ws/ws_cli.cpp:2365`: "no provider: the product route is offline only"), and so does its twin for AI clients, `song.compose_draft`. The
+whole-song workflow knows ways that ask an AI, but nothing in the studio or the commands calls them (the only callers in `src` are `src/cli_ws/ws_cli.cpp:2461` and `src/mcp/tools/song_workspace_tools.cpp:312`). Making the missing parts therefore costs nothing and needs no new text for an AI. What a
 person would have to approve if this becomes possible with an AI is written down in [contracts/approval.md](contracts/approval.md); until then such a draft is refused and nothing is sent.
 
 **The order in which a song is written.** The parts are written stage by stage (chords and lead, bass and drums, all others), and in each stage first every second block of 8 bars, then the blocks between them. So the sections do not become complete from left to right, and "missing"
@@ -34,6 +34,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: The person has edited the draft since the stop. → A: Their edits stay. A missing part is only written where that track is still empty in these bars; elsewhere it is left out and named. If the sections, tracks, tempo or metre were changed, the command is refused, because the list no longer fits the song.
 - Q: The normal `compose` ends with a review that may rewrite passages, also finished ones. Does it run here? → A: Not by itself, because it could change the finished sections. With `--rounds N` it runs, on a draft of its own; the continued song without it stays beside it.
 - Q: Where does the result go? → A: To a new draft. The stopped draft and the main version stay as they are.
+- Q: The list cannot be stored at the stop (full disk), or the request cannot be stored without loss. → A: The draft stays as today, and the output says that this song cannot be continued, instead of showing a command that would fail later.
+- Q: Which other missing parts does the command try? → A: None. A part that was held back because it clashes would clash again; it stays named as missing.
 - Q: The song was continued already. → A: Nothing is written; the command names the draft that it made then.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -109,7 +111,7 @@ A stopped draft whose missing parts would come from an AI.
 
 ### Functional Requirements
 
-- **FR-001**: When a time limit stops a compose, the song folder MUST keep, together with the draft: the request, the missing parts, and a fingerprint of the whole planned song. The output MUST show the command that continues it.
+- **FR-001**: When a time limit stops a compose, the song folder MUST keep, together with the draft: the request, the missing parts, and a fingerprint of the whole planned song. The output MUST show the command that continues it, or say why the song cannot be continued.
 - **FR-002**: `compose DIR --continue BRANCH` MUST write the missing parts and no other part.
 - **FR-003**: Every note, chord and marking that was in the draft MUST be in the result unchanged; a section that was complete MUST have the same hash.
 - **FR-004**: The result MUST be a new draft; the stopped draft and the main version MUST stay as they are.
@@ -129,7 +131,7 @@ A stopped draft whose missing parts would come from an AI.
 
 | Requirement | Test on the person's way | Planted fault that turns exactly this test red |
 |---|---|---|
-| FR-001 | `stopKeepsRequestAndList` (the folder is opened again by a new process), `stopPrintsTheNextCommand` | the list is kept in memory only (today); the line is not printed |
+| FR-001 | `stopKeepsRequestAndList` (the folder is opened again by a new process), `stopPrintsTheNextCommand`, `unsavedListIsSaid` | the list is kept in memory only (today); the line is not printed; the line is printed although nothing was stored |
 | FR-002, FR-003 (1.1, AC-1) | `twoOfFourSectionsAreCompleted`: 16 bars each; hashes of sections 1 and 2 before and after | section 2 is made again with another seed |
 | FR-003 (1.4) | `stopBeforeAnySectionKeepsAllParts` | the first stage is written again |
 | FR-004 | `stoppedDraftAndMainStay` | the result is written onto the stopped draft |
