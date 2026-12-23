@@ -31,6 +31,7 @@
 #include "promotion_notice.h"
 #include "button_space_guard.h"
 #include "shortcut_help.h"
+#include "context_action_dialog.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 #include "ai_verb_panel.h"
@@ -3203,14 +3204,52 @@ Status MainWindow::newSongCommand() {
 
 // MG-4399: a paid request of the composer session is under way. The question of the other AI windows (MG-4260). After "stop" the
 // window closes when the run has ended, so what arrived is stored or asked about first. True: nothing (more) to wait for.
+// MG-4443: the same for an AI action on a selection that asks a model, in one question. A stand-in is waited for without one.
 bool MainWindow::mayStopSessionRequest() {
     auto* session = session_ ? session_->service() : nullptr;
-    if (!session || !session->isRunning()) return true;
+    if (session && !session->isRunning()) session = nullptr;
+    QPointer<ContextActionDialog> action;
+    for (auto* dlg : findChildren<ContextActionDialog*>())
+        if (dlg->requestRuns()) action = dlg;
+    if (!session && !action) return true;
     if (closesWhenRunEnds_) {  // pressed again while it stops: the window waits, as the other AI windows do
         statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
         return false;
     }
-    if (!session->paidRequestRuns()) return true;
+    const bool paid = (session && session->paidRequestRuns()) || (action && action->paidRequestRuns());
+    if (!paid && !action) return true;
+    if (paid && !askToStopRequests()) {
+        statusBar()->showMessage(tr("Not closed: an AI request is running."));
+        return false;
+    }
+    if (!paid || (session && !session->isRunning())) session = nullptr;  // a stand-in's run ends with the song, as before
+    if (!session && !action) return true;
+    closesWhenRunEnds_ = true;
+    auto* waiting = new QObject(this);
+    const auto closeWhenEnded = [this, waiting, session, action] {
+        if (!closesWhenRunEnds_ || (session && session->isRunning()) || (action && action->requestRuns())) return;
+        waiting->deleteLater();
+        closesWhenRunEnds_ = false;
+        close();
+    };
+    if (session) connect(session, &ComposerSessionService::updated, waiting, closeWhenEnded, Qt::QueuedConnection);
+    if (action)
+        connect(action, &ContextActionDialog::requestEnded, waiting, [this, waiting, closeWhenEnded](bool answersKept) {
+            if (answersKept) {
+                closeWhenEnded();
+                return;
+            }
+            waiting->deleteLater();
+            closesWhenRunEnds_ = false;
+            statusBar()->showMessage(tr("Not closed: an AI answer isn't saved in the song."));
+        }, Qt::QueuedConnection);
+    if (session) session->cancel();
+    if (action) action->cancelRequest();
+    statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
+    return false;
+}
+
+bool MainWindow::askToStopRequests() {
     QMessageBox box(QMessageBox::Warning, tr("The AI is still working"),
                     tr("A paid request to the AI is still running. If you stop it, it may be charged all the same, and its answer may not "
                        "arrive. You will be asked about every answer that has arrived."), QMessageBox::NoButton, this);
@@ -3220,22 +3259,7 @@ bool MainWindow::mayStopSessionRequest() {
     box.setDefaultButton(keep);
     box.setEscapeButton(keep);
     box.exec();
-    if (box.clickedButton() != stop) {
-        statusBar()->showMessage(tr("Not closed: an AI request is running."));
-        return false;
-    }
-    if (!session->isRunning()) return true;
-    closesWhenRunEnds_ = true;
-    auto* waiting = new QObject(this);
-    connect(session, &ComposerSessionService::updated, waiting, [this, session, waiting] {
-        if (session->isRunning() || !closesWhenRunEnds_) return;
-        waiting->deleteLater();
-        closesWhenRunEnds_ = false;
-        close();
-    }, Qt::QueuedConnection);
-    session->cancel();
-    statusBar()->showMessage(tr("The studio closes when the AI request has stopped."));
-    return false;
+    return box.clickedButton() == stop;
 }
 
 // MG-4399: a paid answer of the composer session that the song does not hold. One more try to save it, then the question of the
