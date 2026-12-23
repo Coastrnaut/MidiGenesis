@@ -17,6 +17,7 @@ No shared step; the five stories are independent of each other.
 **Goal**: number, name and place of each track that the header does not count. **Independent test**: part 1 of the script.
 
 - [ ] T002 [US1] Test: `chart-import` and `studio album add-track --song` with a file whose header counts two tracks too few, one of them without a name; the same file with a right header gives no new field and no warning, in tests/cli/small_messages.cmake
+- [ ] T017 [US1] Test: a left-out track that is damaged or cut off keeps its place in the list, 300 left-out tracks give 256 names and the number of the others, and a name with unreadable letters is shown as readable text, in tests/core_standalone/song_open_check.cpp
 - [ ] T003 [US1] The reader keeps "at most 256 entries" of left-out tracks with number and readable name (empty when it cannot be read), and one function makes the sentence, in include/midigenesis/midi/smf.h and src/midi/smf.cpp
 - [ ] T004 [US1] The sentence in the import note in src/midi/song_open.cpp and in the workspace import in src/workspace/legacy_import.cpp
 - [ ] T005 [US1] The loss in src/mgl/chart_import.cpp, the warning in src/cli/main.cpp, the warning in src/cli/studio/studio_album_export.cpp
@@ -54,6 +55,7 @@ No shared step; the five stories are independent of each other.
 - [ ] T014 The five messages in docs/cli/README.md and docs/mgl/README.md, and the catalog files under tests/resources/generated/reference/, confirmed by the catalog tests
 - [ ] T015 Planted faults outside the repository, one for each message: the message is not made. Each must make a named part of the script fail
 - [ ] T016 Run the script red on a program from before the change and green after it, then the tests listed in quickstart.md
+- [ ] T018 Compare the replies, exit codes and files of the good cases with those of a program from before the change; keep the log
 
 ## Dependencies
 
