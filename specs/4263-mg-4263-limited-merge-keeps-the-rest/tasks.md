@@ -143,3 +143,60 @@ are sequential.
 
 MVP: US1 + US2. Then US3, US5 (small and important: the cleanup), US4. Each story is checked by its own test with its
 planted fault.
+
+## Phase 10: Convergence
+
+Assessed on paper at 9c2e77b685 (2026-12-23; builds held by the lead). Evidence: 155/155 targeted tests green at
+f7bb5c324d (scratch log mg4263_test5.log); plants 10 of 11 run from patches (f3 and f6 still to run). "met" means met by
+the named code and a test that ran green; nothing here ticks a box.
+
+| Item | Met by (file or test) | Gap |
+|---|---|---|
+| FR-001 | selective_merge.cpp stageMerge whole-song comparison and commitMerge partialMerge; backlog.mg4263.ac01, ac02; core.workspace_storage_budget_standalone (checkPartialMergeKeepsDraft) | none |
+| FR-002 | stageMerge taken-parts base (D9), olderPartial (D10, D11); checkTakenStaysTaken, checkRestBack, checkOldChain, checkOldNewNotes; ac01 | none |
+| FR-003 | stageMerge rest filtered by decisions (D13); checkDecidedOnlyLeft | none |
+| FR-004 | leftOut outside_scope, reply `rest` (merge_action.cpp), merge_dialog.cpp status; ac01, ac02, backlog.mg4263.ac01_window | partial: no test reads the reply's `rest` summary |
+| FR-005 | merge_action.cpp ws.merge.scope before staging; ac04 | none |
+| FR-014 | nothing_taken names outside_scope; ac04 (`--bars 3-3`) | none |
+| FR-006 | merge.decided (rememberDecided), fingerprint incl. `absent`; checkDecidedStays, checkRemovedKept, checkPromotionRemembers | partial: partial acceptance (selective_acceptance.cpp) writes none (T016) |
+| FR-007 | olderPartial rest, decided, unclear (asked); checkRestBack, checkChangedSinceIsAsked, checkUnclearIsAsked | partial: no CLI case on a real old-style workspace (T018) |
+| FR-008 | none | missing: window leave-again = decided (T020) |
+| FR-009 | one parent keeps the draft ahead (research.md point 6) | partial: no test for delete/archive or ahead/behind after a partial merge |
+| FR-010 | locks unchanged in mergeEnvelopes | missing: the locks case (T026) |
+| FR-011 | plain metadata, one parent, no new format | missing: the case with the old store code (T029) |
+| FR-012 | plan stays attached: checkMergeMemoryKeepsAttached; settings exclusion | missing: merge.decided left out of exported files (T025) |
+| FR-013 | storage_budget.cpp rest_not_merged for partial-merge records; checkPartialMergeKeepsDraft | partial: an older full-parent limited merge is not protected; a later complete merge does not clear the reason; the separate yes for a deliberate removal is not built |
+| SC-001 | ac01 | none |
+| SC-002 | checkOldChain (old + old) | partial: no chain with old and new records mixed |
+| SC-003 | ac01, ac02 left names | none |
+| SC-004 | checkDecidedStays (0, then 1 after a change) | none |
+| SC-005 | checkRestBack, checkOldChain, checkOldNewNotes | none |
+| SC-006 | as FR-009 | partial (FR-009) |
+| SC-007 | plants: parent rule, empty names, older check off, decided asked again, cleanup ignores rest all red | partial: f3 and f6 plants not run yet |
+| SC-008 | checkPartialMergeKeepsDraft | partial (FR-013) |
+| US1/AC1 | ac01 | none |
+| US1/AC2 | ac01 bars mode | none |
+| US1/AC3 | backlog.mg4263.ac01_window | none |
+| US1/AC4 | checkTakenStaysTaken (draft changes A again) | none |
+| US1/AC5 | ac01 (all inside: refused as nothing) | none |
+| US1/AC6 | checkTakenStaysTaken | none |
+| US2/AC1 | ac02 | none |
+| US2/AC2 | backlog.mg4263.ac01_window | none |
+| US2/AC3 | ac04 | none |
+| US3/AC1 | checkDecidedStays | none |
+| US3/AC2 | checkDecidedStays (72) | none |
+| US4/AC1 | checkRestBack | partial: CLI on a real old-style workspace (T018) |
+| US4/AC2 | checkChangedSinceIsAsked | none |
+| US4/AC3 | checkUnclearIsAsked | none |
+| US4/AC4 | none | missing (T020) |
+| US5/AC1 | design (one parent) | partial: no test |
+| US5/AC2 | design | partial: no test |
+| US5/AC3 | checkPartialMergeKeepsDraft | partial: CLI preview (T023) |
+
+- [ ] T038 Protect the rest of an older full-parent limited merge in the cleanup (olderPartial's rest for each draft version) in src/workspace/storage_budget.cpp, with a case in tests/core_standalone/workspace_storage_budget_check.cpp, per FR-013 (partial)
+- [ ] T039 Clear rest_not_merged once a later complete merge of the draft holds every change (src/workspace/storage_budget.cpp), case in workspace_storage_budget_check.cpp, per FR-013 (partial)
+- [ ] T040 A deliberate removal of a draft with a rest names what would be lost and needs a separate yes (src/workspace/storage_budget.cpp and its CLI and window callers), per FR-013 (missing)
+- [ ] T041 A test that reads the reply's `rest` summary (track, bars, changes) in tests/cli/studio/branch/merge_rest.cmake ac02, per FR-004 (partial)
+- [ ] T042 A chain with old and new records mixed (old track merge, new bars merge, newer draft) in tests/core_standalone/merge_rest_check.cpp, per SC-002 (partial)
+- [ ] T043 Tests for branch list ahead/behind and delete/archive after a partial merge (tests/cli/studio/branch/merge_rest.cmake), per FR-009 and US5/AC1-AC2 (partial)
+- [ ] T044 Run the f3 (numbers) and f6 (promotion forgets) plants from patches, per SC-007 (partial)
