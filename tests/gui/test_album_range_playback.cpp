@@ -2,7 +2,8 @@
 // core MG-1422 boundary report entry by entry; selecting a row loads the core excerpt of that boundary's play range into
 // the studio transport (logical playback, no sound) as the "album-boundary" audition, plays it from 0 and stops at the
 // range's length; losing the transport ends the watch in words; with no audio output nothing is loaded and the refusal
-// is stated. The focus alone, by Tab or when the window opens, chooses no track and plays nothing. The song is an original MGL plan written here; no provider, no network, nothing written to the album.
+// is stated. The focus alone, by Tab or when the window opens, chooses no track and plays nothing.
+// The song is an original MGL plan written here; no provider, no network, nothing written to the album.
 // The album header comes first: it uses the word "slots", which Qt's headers define as a keyword macro.
 #include "midigenesis/workspace/album_store.h"
 
