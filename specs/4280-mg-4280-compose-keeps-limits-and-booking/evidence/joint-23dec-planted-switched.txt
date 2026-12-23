@@ -1,0 +1,42 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Switched plants: one build of e5f6daf824 with planted-joint-switched-all.patch (spec-handover, never committed); each switch set alone with its named tests.
+With no switch set: 182 of 183 joint tests passed (switched/no-switch-183.log); the one red, test_claude_cli_flags everyPlaceThatStartsClaudeCodeIsKnown, is a source scan that counted the switched lines; they were hidden behind two local macros in the patch, rebuilt, and the 4 programs over those files passed 4 of 4 with no switch (switched/no-switch-after-source-scan-fix.log). A switch that only a source scan would see is therefore not shown here; the plants in their own rounds show those.
+
+== MG_PLANT_4280_NO_BOOKING=1
+Excerpt of <tmp>/spec6-logs/offline-cost/switched/MG_PLANT_4280_NO_BOOKING.log (ctest summary and failure lines; the full log stays outside the repository).
+
+# switched plant MG_PLANT_4280_NO_BOOKING=1 alone; build of e5f6daf824 + planted-joint-switched-all.patch; tests: ^(test_mg4280_compose_limits|backlog\.mg_4280\..*)$
+ 1/11 Test #1489: test_mg4280_compose_limits ........................***Failed   21.64 sec
+********* Start testing of TestMg4280ComposeLimits *********
+FAIL!  : TestMg4280ComposeLimits::recordBeforeAndAfter() 'onTheWay.size() == 1' returned FALSE. (Claude: 0 entries when the request reached the model)
+FAIL!  : TestMg4280ComposeLimits::recordUnwritableSendsNothing() Compared values are not the same
+   Actual   (mock.sends.load()): 1
+   Expected (0)                : 0
+Totals: 10 passed, 2 failed, 0 skipped, 0 blacklisted, 21432ms
+********* Finished testing of TestMg4280ComposeLimits *********
+ 2/11 Test #1860: backlog.mg_4280.request_limit_over_two_composes ...   Passed    3.74 sec
+ 3/11 Test #1863: backlog.mg_4280.no_limit_sends_both ...............   Passed    2.85 sec
+ 4/11 Test #1864: backlog.mg_4280.record_before_and_after ...........***Failed    1.15 sec
+********* Start testing of TestMg4280ComposeLimits *********
+FAIL!  : TestMg4280ComposeLimits::recordBeforeAndAfter() 'onTheWay.size() == 1' returned FALSE. (Claude: 0 entries when the request reached the model)
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 975ms
+********* Finished testing of TestMg4280ComposeLimits *********
+ 5/11 Test #1865: backlog.mg_4280.record_unwritable_sends_nothing ...***Failed    1.83 sec
+********* Start testing of TestMg4280ComposeLimits *********
+FAIL!  : TestMg4280ComposeLimits::recordUnwritableSendsNothing() Compared values are not the same
+   Actual   (mock.sends.load()): 1
+   Expected (0)                : 0
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1526ms
+********* Finished testing of TestMg4280ComposeLimits *********
+ 6/11 Test #1861: backlog.mg_4280.request_limit_stops_repair ........   Passed    2.35 sec
+ 7/11 Test #1858: backlog.mg_4280.cost_limit_without_price ..........   Passed    2.93 sec
+ 8/11 Test #1862: backlog.mg_4280.cancelled_wait_sends_nothing ......   Passed    1.84 sec
+ 9/11 Test #1856: backlog.mg_4280.token_limit .......................   Passed    2.20 sec
+10/11 Test #1857: backlog.mg_4280.cost_limit ........................   Passed    2.43 sec
+11/11 Test #1859: backlog.mg_4280.token_limit_without_workspace .....   Passed    1.72 sec
+73% tests passed, 3 tests failed out of 11
+The following tests FAILED:
+	1489 - test_mg4280_compose_limits (Failed)               tier_gate
+	1864 - backlog.mg_4280.record_before_and_after (Failed)  tier_gate
+	1865 - backlog.mg_4280.record_unwritable_sends_nothing (Failed) tier_gate
+rc=8 Wed Dec 23 08:00:26 EST 2026

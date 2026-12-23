@@ -1,0 +1,9 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Green: the 183 joint tests on cef5a4eaf1 (this feature's programs listed).
+Excerpt of <tmp>/spec6-logs/offline-cost/joint-183-green-cef5a4eaf1.log (ctest summary and failure lines; the full log stays outside the repository).
+
+  9/183 Test #2793: cli.factory_auto_usage ..............................   Passed  109.57 sec
+ 27/183 Test #1135: test_claude_cli_usage_reader ........................   Passed  166.25 sec
+141/183 Test  #473: core.cli_usage_reader ...............................   Passed    0.29 sec
+100% tests passed out of 183
+rc=0 Wed Dec 23 06:46:07 EST 2026

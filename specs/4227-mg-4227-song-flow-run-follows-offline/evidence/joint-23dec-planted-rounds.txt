@@ -1,0 +1,27 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Planted faults in their own rounds: patch applied, built, the tests run, the patch reverted (one patch per file and per test program in a round).
+
+== planted-joint-a4f4-fixes.patch, MG_PLANT_JOINT_STREAM_DROPPED (what arrived before Offline is dropped at the stop)
+Excerpt of <tmp>/spec6-logs/offline-cost/oc_pA2_stream.log (ctest summary and failure lines; the full log stays outside the repository).
+
+1/1 Test #1507: test_offline_stops_claude_code ...***Failed   27.86 sec
+********* Start testing of TestOfflineStopsClaudeCode *********
+FAIL!  : TestOfflineStopsClaudeCode::runningProgramEnded() 's.stream.contains("\"session_id\":\"fake-s\"") && s.stream.contains("\"id\":\"msg_f\"")' returned FALSE. (the stream that arrived before Offline was chosen was not kept)
+FAIL!  : TestOfflineStopsClaudeCode::runningCompleteAnswerKept() 's.out.response.ok' returned FALSE. (net.offline)
+FAIL!  : TestOfflineStopsClaudeCode::factoryCompleteAnswerKeptOnOffline() 'out.response.ok' returned FALSE. (net.offline)
+Totals: 17 passed, 3 failed, 0 skipped, 0 blacklisted, 27736ms
+********* Finished testing of TestOfflineStopsClaudeCode *********
+0% tests passed, 1 tests failed out of 1
+The following tests FAILED:
+	1507 - test_offline_stops_claude_code (Failed)           tier_gate
+rc=8 Wed Dec 23 06:53:02 EST 2026
+
+== planted-4227-sites.patch (a source scan; no build)
+Excerpt of <tmp>/spec6-logs/offline-cost/plants-4227-sites.log (ctest summary and failure lines; the full log stays outside the repository).
+
+# planted-4227-sites on e5f6daf824 (source scan, no build)
+1/1 Test #2103: governance.connection_sites ......***Failed    1.48 sec
+0% tests passed, 1 tests failed out of 1
+The following tests FAILED:
+	2103 - governance.connection_sites (Failed)              governance tier_fast tier_gate
+rc=8 Wed Dec 23 07:28:56 EST 2026

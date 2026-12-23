@@ -1,0 +1,115 @@
+Joint branch trial/offline-cost, 23 December 2026, Windows x64 Release (Ninja, MSVC), QT_QPA_PLATFORM=offscreen; fakes and loopback only, no provider, no spend.
+Switched plants: one build of e5f6daf824 with planted-joint-switched-all.patch (spec-handover, never committed); each switch set alone with its named tests.
+With no switch set: 182 of 183 joint tests passed (switched/no-switch-183.log); the one red, test_claude_cli_flags everyPlaceThatStartsClaudeCodeIsKnown, is a source scan that counted the switched lines; they were hidden behind two local macros in the patch, rebuilt, and the 4 programs over those files passed 4 of 4 with no switch (switched/no-switch-after-source-scan-fix.log). A switch that only a source scan would see is therefore not shown here; the plants in their own rounds show those.
+
+== MG_PLANT_4286_SILENT_FALLBACK=1
+Excerpt of <tmp>/spec6-logs/offline-cost/switched/MG_PLANT_4286_SILENT_FALLBACK.log (ctest summary and failure lines; the full log stays outside the repository).
+
+# switched plant MG_PLANT_4286_SILENT_FALLBACK=1 alone; build of e5f6daf824 + planted-joint-switched-all.patch; tests: ^(test_mg4286_every_page_account|backlog\.mg_4286\..*)$
+ 1/13 Test #1491: test_mg4286_every_page_account .................***Failed   56.91 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::composeRefused(file missing, account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored, stored)
+FAIL!  : TestMg4286EveryPageAccount::composeRefused(file missing, no account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored, stored)
+FAIL!  : TestMg4286EveryPageAccount::composeRefused(account not in the file) 's.requests.list().isEmpty()' returned FALSE. (billed: <account>, <account>)
+FAIL!  : TestMg4286EveryPageAccount::sessionRefused(file missing, account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::sessionRefused(file missing, no account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::sessionRefused(account not in the file) 's.requests.list().isEmpty()' returned FALSE. (billed: <account>)
+FAIL!  : TestMg4286EveryPageAccount::statusCheckRefused(file missing, account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::statusCheckRefused(file missing, no account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::statusCheckRefused(account not in the file) 's.requests.list().isEmpty()' returned FALSE. (billed: <account>)
+FAIL!  : TestMg4286EveryPageAccount::batchRefused(file missing, account picked) 's.server.requests.isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::batchRefused(file missing, no account picked) 's.server.requests.isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::batchRefused(account not in the file) 's.server.requests.isEmpty()' returned FALSE. (billed: <account>)
+FAIL!  : TestMg4286EveryPageAccount::batchResultsRefused() 's.server.requests.size() == 1' returned FALSE. (asked with the keys of: <account>, stored)
+FAIL!  : TestMg4286EveryPageAccount::removedStoredKeyRefused() 's.requests.list().isEmpty()' returned FALSE. (billed: <account>, <account>, <account>, <account>)
+Totals: 10 passed, 14 failed, 0 skipped, 0 blacklisted, 56704ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+ 2/13 Test #1890: backlog.mg_4286.chosen_account_used ............   Passed    3.74 sec
+ 3/13 Test #1880: backlog.mg_4286.session_refused ................***Failed    3.50 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::sessionRefused(file missing, account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::sessionRefused(file missing, no account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::sessionRefused(account not in the file) 's.requests.list().isEmpty()' returned FALSE. (billed: <account>)
+Totals: 2 passed, 3 failed, 0 skipped, 0 blacklisted, 3337ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+ 4/13 Test #1882: backlog.mg_4286.batch_refused ..................***Failed    2.17 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::batchRefused(file missing, account picked) 's.server.requests.isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::batchRefused(file missing, no account picked) 's.server.requests.isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::batchRefused(account not in the file) 's.server.requests.isEmpty()' returned FALSE. (billed: <account>)
+Totals: 2 passed, 3 failed, 0 skipped, 0 blacklisted, 2003ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+ 5/13 Test #1881: backlog.mg_4286.status_check_refused ...........***Failed    2.05 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::statusCheckRefused(file missing, account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::statusCheckRefused(file missing, no account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored)
+FAIL!  : TestMg4286EveryPageAccount::statusCheckRefused(account not in the file) 's.requests.list().isEmpty()' returned FALSE. (billed: <account>)
+Totals: 2 passed, 3 failed, 0 skipped, 0 blacklisted, 1812ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+ 6/13 Test #1884: backlog.mg_4286.retry_refused ..................   Passed    2.84 sec
+ 7/13 Test #1888: backlog.mg_4286.replaced_key_is_used ...........   Passed    3.19 sec
+ 8/13 Test #1879: backlog.mg_4286.compose_refused ................***Failed    3.43 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::composeRefused(file missing, account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored, stored)
+FAIL!  : TestMg4286EveryPageAccount::composeRefused(file missing, no account picked) 's.requests.list().isEmpty()' returned FALSE. (billed: stored, stored)
+FAIL!  : TestMg4286EveryPageAccount::composeRefused(account not in the file) 's.requests.list().isEmpty()' returned FALSE. (billed: <account>, <account>)
+Totals: 2 passed, 3 failed, 0 skipped, 0 blacklisted, 3209ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+ 9/13 Test #1887: backlog.mg_4286.rejected_accounts_refused ......   Passed    6.80 sec
+10/13 Test #1886: backlog.mg_4286.removed_stored_key_refused .....***Failed    2.91 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::removedStoredKeyRefused() 's.requests.list().isEmpty()' returned FALSE. (billed: <account>, <account>, <account>, <account>)
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 2664ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+11/13 Test #1885: backlog.mg_4286.retry_uses_chosen_account ......   Passed    2.59 sec
+12/13 Test #1883: backlog.mg_4286.batch_results_refused ..........***Failed    0.88 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::batchResultsRefused() 's.server.requests.size() == 1' returned FALSE. (asked with the keys of: <account>, stored)
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 772ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+13/13 Test #1889: backlog.mg_4286.replace_keeps_other_settings ...   Passed    0.85 sec
+46% tests passed, 7 tests failed out of 13
+The following tests FAILED:
+	1491 - test_mg4286_every_page_account (Failed)           tier_gate
+	1879 - backlog.mg_4286.compose_refused (Failed)          tier_gate
+	1880 - backlog.mg_4286.session_refused (Failed)          tier_gate
+	1881 - backlog.mg_4286.status_check_refused (Failed)     tier_gate
+	1882 - backlog.mg_4286.batch_refused (Failed)            tier_gate
+	1883 - backlog.mg_4286.batch_results_refused (Failed)    tier_gate
+	1886 - backlog.mg_4286.removed_stored_key_refused (Failed) tier_gate
+rc=8 Wed Dec 23 08:04:37 EST 2026
+
+== MG_PLANT_4286_REPLACE_OLD_COPY=1
+Excerpt of <tmp>/spec6-logs/offline-cost/switched/MG_PLANT_4286_REPLACE_OLD_COPY.log (ctest summary and failure lines; the full log stays outside the repository).
+
+# switched plant MG_PLANT_4286_REPLACE_OLD_COPY=1 alone; build of e5f6daf824 + planted-joint-switched-all.patch; tests: ^(test_mg4286_every_page_account|backlog\.mg_4286\..*)$
+ 1/13 Test #1491: test_mg4286_every_page_account .................***Failed   18.96 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::replaceKeepsOtherSettings() Compared values are not the same
+   Actual   (s.stored().limits.maxRequestsPerSession): 50
+   Expected (3)                                      : 3
+Totals: 23 passed, 1 failed, 0 skipped, 0 blacklisted, 18726ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+ 2/13 Test #1890: backlog.mg_4286.chosen_account_used ............   Passed    3.27 sec
+ 3/13 Test #1880: backlog.mg_4286.session_refused ................   Passed    2.96 sec
+ 4/13 Test #1882: backlog.mg_4286.batch_refused ..................   Passed    2.39 sec
+ 5/13 Test #1881: backlog.mg_4286.status_check_refused ...........   Passed    5.71 sec
+ 6/13 Test #1884: backlog.mg_4286.retry_refused ..................   Passed    3.75 sec
+ 7/13 Test #1887: backlog.mg_4286.rejected_accounts_refused ......   Passed    1.60 sec
+ 8/13 Test #1888: backlog.mg_4286.replaced_key_is_used ...........   Passed    1.80 sec
+ 9/13 Test #1879: backlog.mg_4286.compose_refused ................   Passed    5.42 sec
+10/13 Test #1885: backlog.mg_4286.retry_uses_chosen_account ......   Passed    2.09 sec
+11/13 Test #1886: backlog.mg_4286.removed_stored_key_refused .....   Passed    1.75 sec
+12/13 Test #1883: backlog.mg_4286.batch_results_refused ..........   Passed    1.44 sec
+13/13 Test #1889: backlog.mg_4286.replace_keeps_other_settings ...***Failed    1.40 sec
+********* Start testing of TestMg4286EveryPageAccount *********
+FAIL!  : TestMg4286EveryPageAccount::replaceKeepsOtherSettings() Compared values are not the same
+   Actual   (s.stored().limits.maxRequestsPerSession): 50
+   Expected (3)                                      : 3
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 1157ms
+********* Finished testing of TestMg4286EveryPageAccount *********
+85% tests passed, 2 tests failed out of 13
+The following tests FAILED:
+	1491 - test_mg4286_every_page_account (Failed)           tier_gate
+	1889 - backlog.mg_4286.replace_keeps_other_settings (Failed) tier_gate
+rc=8 Wed Dec 23 08:05:44 EST 2026

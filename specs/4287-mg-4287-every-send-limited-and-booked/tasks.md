@@ -11,12 +11,12 @@ MG-4286 (tests/support/studio_accounts.h)
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the named tests `backlog.mg_4287.*` in tests/qt/CMakeLists.txt after the MG-4286 block
+- [X] T001 Register the named tests `backlog.mg_4287.*` in tests/qt/CMakeLists.txt after the MG-4286 block
 
 ## Phase 2: Foundational
 
-- [ ] T002 A way to make the song's cost record refuse new entries (a trigger in the test database) in tests/support/studio_accounts.h
-- [ ] T003 The part of `applySpendSafety` that adds the song's record becomes a function of its own, and the window hands it to the Models
+- [X] T002 A way to make the song's cost record refuse new entries (a trigger in the test database) in tests/support/studio_accounts.h
+- [X] T003 The part of `applySpendSafety` that adds the song's record becomes a function of its own, and the window hands it to the Models
   panel and the Provider studio, in src/gui/mainwindow.h, src/gui/mainwindow.cpp, src/gui/panels.h and src/gui/provider_studio.h
 
 ## Phase 3: User Story 1 - My limit holds over all runs of the Composer session (P1)
@@ -25,10 +25,10 @@ MG-4286 (tests/support/studio_accounts.h)
 
 **Independent Test**: `ctest -R "^backlog\.mg_4287\.(session|no_limit)"`
 
-- [ ] T004 [US1] Red tests `session_limit_over_runs` (Claude and local model; two runs, then the limit raised by one, then the other way
+- [X] T004 [US1] Red tests `session_limit_over_runs` (Claude and local model; two runs, then the limit raised by one, then the other way
   with its own count) and `session_cancelled_run_counts`, and the control `no_limit_runs_both`, in
   tests/gui/test_mg4287_every_send_booked.cpp
-- [ ] T005 [US1] A kept count per way; a run starts from it and stores it back when the session lets go of its provider, in
+- [X] T005 [US1] A kept count per way; a run starts from it and stores it back when the session lets go of its provider, in
   src/gui/mainwindow.h and src/gui/mainwindow.cpp
 
 ## Phase 4: User Story 2 - The status check is entered in the song's cost record (P1)
@@ -37,8 +37,8 @@ MG-4286 (tests/support/studio_accounts.h)
 
 **Independent Test**: `ctest -R "^backlog\.mg_4287\.status"`
 
-- [ ] T006 [US2] Red tests `status_check_entered` and `status_check_unwritable` in tests/gui/test_mg4287_every_send_booked.cpp
-- [ ] T007 [US2] The status check adds the entry with the role `status_check` and says when it cannot be written, in
+- [X] T006 [US2] Red tests `status_check_entered` and `status_check_unwritable` in tests/gui/test_mg4287_every_send_booked.cpp
+- [X] T007 [US2] The status check adds the entry with the role `status_check` and says when it cannot be written, in
   src/gui/provider_studio.cpp
 
 ## Phase 5: User Story 3 - The connection test follows my limits too (P2)
@@ -47,9 +47,9 @@ MG-4286 (tests/support/studio_accounts.h)
 
 **Independent Test**: `ctest -R "^backlog\.mg_4287\.(connection|no_song)"`
 
-- [ ] T008 [US3] Red tests `connection_test_limited` (also: a cost limit and no price), `connection_test_entered`, `connection_test_unwritable` and the control
+- [X] T008 [US3] Red tests `connection_test_limited` (also: a cost limit and no price), `connection_test_entered`, `connection_test_unwritable` and the control
   `no_song_no_entry` in tests/gui/test_mg4287_every_send_booked.cpp
-- [ ] T009 [US3] The connection test takes the limits, a kept count and the entry with the role `connection_test`; "Not contacted" when
+- [X] T009 [US3] The connection test takes the limits, a kept count and the entry with the role `connection_test`; "Not contacted" when
   nothing was sent, in src/gui/panels.h and src/gui/panels.cpp
 
 ## Phase 6: User Story 4 - The cost view says what it does not include (P2)
@@ -58,12 +58,12 @@ MG-4286 (tests/support/studio_accounts.h)
 
 **Independent Test**: `ctest -R "^backlog\.mg_4287\.cost_view"`
 
-- [ ] T010 [US4] Red test `cost_view_names_batches` (also: a sent batch adds no entry) in tests/gui/test_mg4287_every_send_booked.cpp
-- [ ] T011 [US4] The sentence in the note of src/gui/cost_token_panel.cpp
+- [X] T010 [US4] Red test `cost_view_names_batches` (also: a sent batch adds no entry) in tests/gui/test_mg4287_every_send_booked.cpp
+- [X] T011 [US4] The sentence in the note of src/gui/cost_token_panel.cpp
 
 ## Phase 7: Polish
 
-- [ ] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4287-session-counts-anew.patch,
+- [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4287-session-counts-anew.patch,
   planted-4287-check-not-entered.patch, planted-4287-test-unlimited.patch; each makes its tests in quickstart.md fail
 - [ ] T013 Red on the commit "MG-4287 tests only": every `backlog.mg_4287.*` test but `no_limit_runs_both` and `no_song_no_entry` fails
 - [ ] T014 Green on the fix: `^backlog\.mg_(428[01367])\.` and the neighbours listed in quickstart.md
@@ -79,7 +79,7 @@ Stories 1 and 2 cover the paid requests and are the smallest delivery. Stories 3
 
 ## Phase 8: Convergence
 
-- [ ] T015 Test `session_count_goes_on_in_song`: a song is opened after a run without one; the count goes on and the next request is
+- [X] T015 Test `session_count_goes_on_in_song`: a song is opened after a run without one; the count goes on and the next request is
   entered in that song, in tests/gui/test_mg4287_every_send_booked.cpp per FR-001 and Edge Cases (partial)
-- [ ] T016 `status_check_entered` also shows that a check approved above a limit is entered, in
+- [X] T016 `status_check_entered` also shows that a check approved above a limit is entered, in
   tests/gui/test_mg4287_every_send_booked.cpp per FR-002 and Edge Cases (partial)
