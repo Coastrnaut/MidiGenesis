@@ -342,12 +342,34 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
         result["isError"] = Json(true);
         return result;
     }
+    // MG-4384: a song-writing tool runs only when the host's check before a write passes (midigenesis_ws_mcp on a damaged
+    // song: refused with the check's code and words, the same as midigenesis_ws gives); reading tools are not checked.
+    const bool songWrite = spec->name.rfind("song.", 0) == 0 &&
+                           (spec->sideEffect == SideEffect::CandidateWrite || spec->sideEffect == SideEffect::ProjectMutation);
+    if (songWrite && options_.songWriteCheck) {
+        if (auto check = options_.songWriteCheck(); !check.ok()) {
+            audit.decision = "denied";  // the audit schema's closed list (permissions.cpp:135)
+            audit.outcome = "not_run";
+            audit_.record(std::move(audit));
+            log(LogLevel::Info, "refused " + spec->name + " (" + check.error().code + ")");
+            Json result = Json::object();
+            JsonArray content;
+            Json text = Json::object();
+            text["type"] = Json("text");
+            text["text"] = Json(check.error().code + ": " + check.error().message + ". Nothing was run.");
+            content.push_back(std::move(text));
+            result["content"] = Json(std::move(content));
+            result["isError"] = Json(true);
+            return result;
+        }
+    }
     audit.decision = "allowed";
     ToolContext ctx;
     ctx.deadline = std::chrono::steady_clock::now() + options_.toolBudget;
     ctx.workspace = options_.workspace;
     ctx.songWorkspace = options_.songWorkspace;  // MG-331
     ctx.songMergeTarget = options_.songMergeTarget;  // MG-654
+    if (options_.songSaveState) ctx.songSavingStopped = options_.songSaveState();  // MG-4384
     ctx.aiRole = true;  // MG-3579: the stdio client is an AI (Claude Code); host controls need the person's --grant-merge
     ctx.exportAllowed = options_.permissions.granted("export.render") && (!restriction || restriction->count("export.render"));
     ctx.permissions = &options_.permissions;

@@ -58,6 +58,7 @@ struct ToolContext {
     ws::WorkspaceService* songWorkspace = nullptr;  // MG-331: song workspace bound by the host (null = not available)
     std::optional<std::string> songMergeTarget;     // MG-654: branch named by the person's --grant-merge (empty = none)
     bool aiRole = false;  // MG-3579: set for AI callers (role tool loops, stdio MCP); host controls refused unless granted
+    std::optional<Error> songSavingStopped;  // MG-4384: the host's last save check failed (song.info names it)
     bool expired() const { return std::chrono::steady_clock::now() > deadline; }
 };
 

@@ -51,6 +51,11 @@ struct ServerOptions {
     // MG-1713: the sentence a permission refusal for candidate.write ends with (how to grant it). Empty = the general
     // server's sentence (midigenesis_mcp --grant CAP); the song workspace host names --grant-propose instead.
     std::string permissionHint;
+    // MG-4384: the host's check before a write to its song (midigenesis_ws_mcp: ws::recheckBeforeWrite). When set, it runs
+    // before every song.* tool of class candidate_write or project_mutation; a failure refuses the call with the check's
+    // code and words and "Nothing was run.". songSaveState returns the last result (empty = saving works) for song.info.
+    std::function<Status()> songWriteCheck;
+    std::function<std::optional<Error>()> songSaveState;
 };
 
 class McpServer {
