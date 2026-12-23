@@ -90,3 +90,4 @@ MVP is US1 (refusal in the studio and the factory). US2 narrows it for tool flag
 ## Phase 8: Convergence
 
 - [ ] T035 Test in tests/qt/test_real_validation_cli.cpp that a tool loop of mg_real_run starts nothing when the program file changed since the run's start (the check stands in tests/tools/real_validation.cpp runCliLoopCell; only the single request has a test so far) per FR-009 (partial)
+- [ ] T036 Test in tests/cli/factory/test_factory_cli_effort.cpp that a factory run without Claude Code is not stopped by a Claude Code whose help cannot be read, and sends it nothing per FR-007 (partial)

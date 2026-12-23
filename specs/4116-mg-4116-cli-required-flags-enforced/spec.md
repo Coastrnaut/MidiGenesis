@@ -30,6 +30,7 @@ These answers follow an independent reader's findings. Nobody was asked; the rec
 - Q: How long does the answer of a help hold? → A: For the exact program file it came from (its SHA-256; for a launcher script also the version the program names). When that changes, the version and the help are asked again before the next call. A changed version between the studio's preview and Send refuses that send, because the consent and the preview name the version.
 - Q: What happens to a factory run when Claude Code changes in the middle? → A: The check is made again before every song. When it refuses, that song is not sent, the run stops with `factory.claude_check` and the songs left stay open.
 - Q: What does a tool loop of mg_real_run do when nothing confirms `--max-turns` or `--resume`? → A: Neither is passed. The runner ends the program itself after the last turn of the budget and records `enforced_by_parent`. The final turn without tools needs `--resume`; when that is not confirmed it is refused with `cli.flags_missing`.
+- Q: Does that final turn work with the real Claude Code? → A: No. Its help says that a session started with `--no-session-persistence` cannot be resumed, and every tool loop is started with that flag. The final turn works only with the stand-in.
 - Q: May the studio's window stand still while Claude Code is searched for? → A: No. "Find Claude Code" waits beside the window. Asking an updated or unreadable program again when a send is prepared may still hold the window, for at most 60 s (the version and two reads of the help, 20 s each).
 
 ## User Scenarios & Testing *(mandatory)*
@@ -138,14 +139,17 @@ it is a table row, and every required row is on it (AC-5).
 - **FR-005**: `mg_real_run` without `--cli-help` passes no optional flag, in a single request and in a tool loop, and
   records the flag source as "no help read"; with `--cli-help` it keeps today's check and passes only what that help
   lists. In a tool loop without a confirmed `--max-turns` the runner keeps the turn budget itself; a final turn that needs
-  an unconfirmed `--resume` is refused with `cli.flags_missing`.
+  an unconfirmed `--resume` is refused with `cli.flags_missing`. Known limit: every tool loop is started with
+  `--no-session-persistence`, and Claude Code cannot resume such a session, so the final turn works only with the stand-in.
 - **FR-006**: A test compares the fullest command line with the flag table in both directions (AC-5).
 - **FR-007**: The API and offline paths are unchanged; no provider is contacted by any check.
 - **FR-008**: The command-line builder refuses with `cli.flags_missing` any flag it would pass that the program's help
   report marks missing (last safety check for every path). A call that comes without any help report is refused too, unless
   the caller says openly that no help was asked for (only `mg_real_run` without `--cli-help`).
 - **FR-009**: A help report counts only for the program file it was read from (SHA-256; for a launcher script also the
-  version). No call starts from another file on it; the version and the help are asked again first.
+  version). No call starts from another file on it; the version and the help are asked again first. `mg_real_run` asks
+  nothing: a changed program file is refused with `cli.flags_missing`, the refused request or tool loop is in the run's
+  records, and nothing more starts.
 - **FR-010**: The factory makes the check again before every song. A refusal there sends nothing, stops the run with
   `factory.claude_check` and leaves the songs that are left untouched.
 - **FR-011**: While "Find Claude Code" waits for the program, the studio's window goes on working.
