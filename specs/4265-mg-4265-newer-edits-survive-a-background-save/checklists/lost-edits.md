@@ -48,7 +48,7 @@
 
 ## Public pages
 
-- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004] (wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: professional.md:160-161 "stays and is saved next" is untrue when another version was stored meanwhile (FR-003), and :173; correction in HH) -> repaired as reader HH wrote: professional.md:161 and the automatic-save line; open for a second look (second look, reader GG round 2 at 96d06b42c9, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md: :161 right; the automatic-save line wrong when a newer edit exists; GG's words applied; open for a further look)
+- [x] CHK021 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-001..FR-004] (wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: professional.md:160-161 "stays and is saved next" is untrue when another version was stored meanwhile (FR-003), and :173; correction in HH) -> repaired as reader HH wrote: professional.md:161 and the automatic-save line; open for a second look (second look, reader GG round 2 at 96d06b42c9, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md: :161 right; the automatic-save line wrong when a newer edit exists; GG's words applied; open for a further look) -> right on reader GG round 2 at 598f8f157d, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md; I read professional.md:159-174, spec.md:100-102 and autosave.cpp:366-390 myself
 
 ## Notes
 
