@@ -2828,6 +2828,14 @@ foreach(_mg_case ac01 ac02)
     add_test(NAME backlog.mg3482.${_mg_case} COMMAND mg_core_tests mg3482_part_clip_check ${_mg_case})
     set_tests_properties(backlog.mg3482.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg3482_part_clip_check ${_mg_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-4254: the adherence check reads a brief's prompt with its reading mark; a typed text with the newest reading.
+mg_test_program(mg_core_tests adherence_reading_check core_standalone/adherence_reading_check.cpp)
+target_link_libraries(adherence_reading_check PRIVATE mg_core)
+mg_apply_flags(adherence_reading_check)
+foreach(_mg4254 reading stored report planted)
+    add_test(NAME core.adherence_reading_${_mg4254} COMMAND mg_core_tests adherence_reading_check ${_mg4254} "${MG_FIXTURE_DIR}")
+    set_tests_properties(core.adherence_reading_${_mg4254} PROPERTIES PASS_REGULAR_EXPRESSION "adherence_reading_check ${_mg4254}: OK" TIMEOUT 300)
+endforeach()
 # R7-G146 album checks (MG-1419, MG-1415, MG-3107, MG-1421): one in-process driver on a memory workspace (mg_studio_cli, Qt-free, every preset;
 # synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g146.
 mg_test_program(mg_core_tests album_g146_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g146/album_g146_check.cpp")

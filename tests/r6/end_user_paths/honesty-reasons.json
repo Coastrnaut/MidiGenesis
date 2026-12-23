@@ -17,6 +17,13 @@
       "reason": "MG-4037 byte identity of every chart fixture's export against the table of main 9a930de72b. Fewer than 200 rows or any export whose exit code, MIDI SHA-256 or standard-error SHA-256 differs ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every row matched, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "adherence-reading-mg4254",
+      "programs": [
+        "adherence_reading.cmake"
+      ],
+      "reason": "MG-4254 cli.adherence_reading and cli.adherence_reading_planted through midigenesis generate and adherence --prompt and --brief on made-up texts. A failed command, a wrong reading, an arpeggio, horn, lead or mood asked for by a typed text, a stored brief that no longer asks what it asked before or has no note, a wrong mark accepted or reported, or a reading named for a brief without a prompt ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); in the planted run every expectation must miss or the script fails the same way. The OK line is printed only at the end, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "network-census-mg3303",
       "programs": [
         "network_census.cmake"

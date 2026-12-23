@@ -1689,6 +1689,18 @@ add_test(NAME cli.control_change_same_seed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TAR
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/control_change" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/control_change/control_change.cmake")
 set_tests_properties(cli.control_change_same_seed PROPERTIES TIMEOUT 120)
 
+# MG-4254: typed texts are read with the newest reading, stored briefs by their mark; the report names the reading.
+foreach(_mg4254 0 1)
+    set(_mg4254_name cli.adherence_reading)
+    set(_mg4254_pass "adherence_reading: .*OK")
+    if(_mg4254)
+        set(_mg4254_name cli.adherence_reading_planted)
+        set(_mg4254_pass "adherence_reading planted: .*OK")
+    endif()
+    add_test(NAME ${_mg4254_name} COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DPLANT=${_mg4254}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg4254_name}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_reading.cmake")
+    set_tests_properties(${_mg4254_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4254_pass}" TIMEOUT 300)
+endforeach()
 # MG-1445: the adherence report lists every brief ask as met, not_met or unmeasured; unmeasured asks are never met.
 add_test(NAME cli.adherence.unmeasured_listed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_unmeasured" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_unmeasured.cmake")

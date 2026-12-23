@@ -782,6 +782,8 @@ chart.early_note_fixtures_identical	same test, same sources, runs in test-releas
 cli.additive_compare	same test, same sources, runs in test-release	yes
 cli.adherence	same test, same sources, runs in test-release	yes
 cli.adherence.unmeasured_listed	same test, same sources, runs in test-release	yes
+cli.adherence_reading	same test, same sources, runs in test-release	yes
+cli.adherence_reading_planted	same test, same sources, runs in test-release	yes
 cli.aliases	same test, same sources, runs in test-release	yes
 cli.aliases_options_exclusive	same test, same sources, runs in test-release	yes
 cli.aliases_page	same test, same sources, runs in test-release	yes
