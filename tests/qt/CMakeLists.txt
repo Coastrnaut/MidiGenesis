@@ -1481,6 +1481,15 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_fa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4128: opening or importing a song names its recorded provider when it is not set up here.
+    foreach(_sp "backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider" "backlog.mg_4128.ac02_import_names_provider;importNamesProvider"
+            "backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens")
+        list(GET _sp 0 _sp_name)
+        list(GET _sp 1 _sp_slot)
+        add_test(NAME ${_sp_name} COMMAND mg_studio_tests test_song_provider_notice ${_sp_slot})
+        set_tests_properties(${_sp_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3808: the page Originality in the studio window, and the screen file of the window's bundle export.
     foreach(_op "backlog.r8_360.ac10_studio_reference_picker;referencePicker" "backlog.r8_360.ac11_studio_export_screen_file;exportScreenFile")
         list(GET _op 0 _op_name)
