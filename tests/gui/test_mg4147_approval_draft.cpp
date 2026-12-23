@@ -16,7 +16,12 @@
 #include <QTreeWidget>
 #include <QtTest>
 
+#include <atomic>
+#include <chrono>
 #include <memory>
+#include <mutex>
+#include <set>
+#include <thread>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -25,11 +30,15 @@
 #include "composer_session.h"
 #include "document.h"
 #include "studio_core.h"
+#include "midigenesis/ai/provider.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/durable_role_loops.h"
+#include "midigenesis/orchestration/specialist_stage.h"
 #include "midigenesis/orchestration/candidate_branch.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/workbench_bridge.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -193,6 +202,90 @@ std::optional<ws::SessionProposalRecord> storedDraft(StudioDocument& doc, const 
 bool namesNoDraft(const Json& j) {
     return j.isObject() && !j.contains("draft") && !j.contains("draft_role") && !j.contains("draft_model") && !j.contains("edited");
 }
+
+// A scripted tool-use provider for a durable composer run (as in test_composer_resume_run): a read tool, then once the
+// propose tool (the bass program), then the role's answer. With `blockAfter` >= 0 the next tool send waits until
+// released and is reported cancelled before the request (the person stopped the run; nothing was sent).
+class ResumeResponder final : public ai::ModelProvider {
+public:
+    explicit ResumeResponder(int blockAfter) : blockAfter_(blockAfter) {}
+    std::string name() const override { return "scripted-draft-mock"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+    void cancel() override {}
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        std::unique_lock<std::mutex> lock(mutex_);
+        ai::StructuredResponse r;
+        r.isMock = true;
+        r.providerName = name();
+        r.ok = true;
+        r.usage = {10, 5, 0, 0, true};
+        if (!req.tools.empty()) {
+            ++sends_;
+            if (blockAfter_ >= 0 && sends_ == blockAfter_ + 1) {
+                --sends_;
+                blocked = true;
+                lock.unlock();
+                while (!release.load()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+                r.ok = false;
+                r.failure = ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled before request");
+                return r;
+            }
+            int rounds = 0;
+            for (const auto& t : req.turns) rounds += t.role == "assistant" ? 1 : 0;
+            std::set<std::string> offered;
+            for (const auto& t : req.tools) offered.insert(t.name);
+            const std::string id = "t" + std::to_string(++serial_);
+            auto tool = [&](const std::string& n, const Json& in) {
+                r.toolCalls = {ai::ToolCall{id, n, in}};
+                r.stopReason = ai::StopReason::ToolUse;
+                r.stopReasonRaw = "tool_use";
+                return r;
+            };
+            if (rounds == 0 && offered.count("song_summary")) return tool("song_summary", Json::parse("{}").value());
+            if (rounds == 1 && !proposed_ && offered.count("song_propose_change")) {
+                proposed_ = true;
+                Json in = Json::object();
+                in["kind"] = Json("transaction");
+                in["change"] = Json(R"({"ops":[{"op":"adjust_track","track":"BASS","program":40}]})");
+                in["reason"] = Json("draft-check bass colour");
+                return tool("song_propose_change", in);
+            }
+        }
+        r.text = R"({"commentary":"Checked the song."})";
+        r.stopReason = ai::StopReason::EndTurn;
+        r.stopReasonRaw = "end_turn";
+        return r;
+    }
+    std::atomic<bool> blocked{false}, release{false};
+
+private:
+    std::mutex mutex_;
+    int blockAfter_;
+    int sends_ = 0, serial_ = 0;
+    bool proposed_ = false;
+};
+
+// One durable session with one task on the song's main branch; every role loop of a run is recorded on it.
+std::optional<std::pair<ws::SessionId, ws::TaskId>> durableTask(ws::WorkspaceService& svc) {
+    auto head = svc.snapshot("main");
+    if (!head.ok()) return std::nullopt;
+    ws::IdGenerator& g = ws::processIdGenerator();
+    auto tx = svc.store().write();
+    if (!tx.ok()) return std::nullopt;
+    const ws::UtcTime t = ws::utcNow();
+    ws::WorkspaceSessionRecord s{g.next<ws::IdKind::Session>().value(), head->branch.id, ws::SessionMode::Guided, std::nullopt, "{}",
+                                 ws::SessionStatus::Active, t, t};
+    ws::TaskRecord tr;
+    tr.id = g.next<ws::IdKind::Task>().value();
+    tr.session = s.id;
+    tr.role = "composer";
+    tr.baseRevision = head->revision.id;
+    tr.providerProfile = "pp_00112233aabbccdd";
+    tr.createdAt = tr.updatedAt = t;
+    if (!tx.value()->insertSession(s).ok() || !tx.value()->insertTask(tr).ok() || !tx.value()->commit().ok()) return std::nullopt;
+    return std::make_pair(s.id, tr.id);
+}
 }  // namespace
 
 class Mg4147ApprovalDraft : public QObject {
@@ -234,7 +327,7 @@ private slots:
         ComposerSessionPanel view(&svc);
         QVERIFY(view.startFromPlan());
         waitIdle(svc);
-        int row = firstApprovable(svc);
+        int row = firstApprovable(svc), exactly = 0;
         QVERIFY2(row >= 0, "the session staged no change");
         for (int round = 0; round < 6 && row >= 0; ++round) {
             const auto r = svc.proposalRows()[static_cast<std::size_t>(row)];
@@ -246,17 +339,115 @@ private slots:
             QVERIFY(s.head().revision.id.str() != before);
             const auto m = s.meta(s.head().revision.id.str());
             QCOMPARE(m.operation, std::string("approval"));
+            // A draft made on the version it is approved on, with the music shown, is taken exactly and named; a draft
+            // made before an earlier approval is not the music shown, so the shown music is committed and no draft named.
+            if (!onThisVersion) {
+                QVERIFY2(!m.draftSource.has_value(), qPrintable("Approve of " + r.id + " names a draft that is not the music shown"));
+                waitIdle(svc);
+                row = firstApprovable(svc);
+                continue;
+            }
+            ++exactly;
             QVERIFY2(m.draftSource.has_value(), qPrintable("Approve of " + r.id + " names no draft"));
             QCOMPARE(m.draftSource->revision.str(), stored->candidateRevision->str());
+            QVERIFY(!m.editedBeforeApproval);
             const auto dm = s.meta(stored->candidateRevision->str());
-            // A draft made on the version it is approved on is taken exactly; a later one carries earlier approvals too.
-            QCOMPARE(m.editedBeforeApproval, !onThisVersion);
             if (!r.role.isEmpty() && r.role != QStringLiteral("composer"))
                 QVERIFY2(dm.role == r.role.toStdString(), qPrintable("the draft of " + r.id + " is stored with role " + QString::fromStdString(dm.role) +
                                                                      ", not " + r.role));
             waitIdle(svc);
             row = firstApprovable(svc);
         }
+        QVERIFY(exactly >= 1);
+    }
+
+    // "Resume interrupted run": the resumed run shows other notes under the same proposal id, role and summary as the
+    // draft kept from before the interruption (planted: the kept record points at a stored draft one note apart). Approve
+    // commits the music shown, never the old notes, and the version names no draft.
+    void resumedOtherNotesNamesNoDraft() {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        std::pair<ws::SessionId, ws::TaskId> dt;
+        QString keptId;
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path()).ok());
+            auto made = durableTask(*doc.workspaceService());
+            QVERIFY(made.has_value());
+            dt = *made;
+            ComposerSessionService svc(&doc);
+            const ws::TaskId task = dt.second;
+            svc.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
+            svc.setDurableLoopSession(dt.first);
+            auto first = std::make_shared<ResumeResponder>(3);  // the first role finishes; the next one is stopped in flight
+            ComposerSessionService::StartParams p;
+            p.useProvider = true;
+            p.useTools = true;
+            p.providerCalls = 32;
+            p.roles = orch::aiSongSessionRoles();
+            QVERIFY2(svc.startFromPlanText(QString::fromUtf8(kSessionPlan), p, first), qPrintable(svc.statusText()));
+            QTRY_VERIFY_WITH_TIMEOUT(first->blocked.load(), 120000);
+            svc.cancel();
+            first->release = true;
+            waitIdle(svc);
+            QVERIFY2(svc.resumeInfo().available, qPrintable(svc.resumeInfo().reason));
+            for (const auto& r : svc.proposalRows())
+                if (r.approvable && storedDraft(doc, r.id)) keptId = r.id;
+            QVERIFY2(!keptId.isEmpty(), "the interrupted run kept no draft");
+        }  // the studio closes
+
+        StudioDocument doc2;
+        QVERIFY(doc2.attachWorkspace(dir.path()).ok());
+        auto& ws2 = *doc2.workspaceService();
+        // The kept draft, one note moved: the notes the resumed run will not show.
+        const auto kept = storedDraft(doc2, keptId);
+        QVERIFY(kept.has_value());
+        auto old = ws2.snapshotAt(kept->candidateRevision->str());
+        QVERIFY(old.ok());
+        ws::RevisionEnvelope otherNotes = old.value().envelope;
+        Note* moved = nullptr;
+        for (auto& t : otherNotes.score.tracks)
+            if (!moved && !t.notes.empty()) moved = &t.notes.front();
+        QVERIFY(moved);
+        moved->pitch = static_cast<std::uint8_t>(moved->pitch < 100 ? moved->pitch + 7 : moved->pitch - 7);
+        const StableId movedId = moved->id;
+        const int movedPitch = moved->pitch;
+        auto planted = ws::saveCandidate(ws2, ws2.snapshot("main").value(), "session/" + keptId.toStdString() + "-old", otherNotes, "bass", "planted old draft");
+        QVERIFY2(planted.ok(), planted.ok() ? "" : planted.error().message.c_str());
+        auto rec = ws::parseSessionRecord(doc2.draft(QString::fromUtf8(ws::kSessionDraftKey))->toStdString());
+        QVERIFY(rec.ok());
+        for (auto& pr : rec.value().proposals)
+            if (QString::fromStdString(pr.id) == keptId) {
+                pr.candidateRevision = planted->revision;
+                pr.candidateHash = planted->hash;
+                pr.candidateBranch = planted->branch;
+            }
+        QVERIFY(doc2.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump()), true).ok());
+
+        ComposerSessionService svc2(&doc2);
+        const ws::TaskId task = dt.second;
+        svc2.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
+        svc2.restoreFromWorkspace();
+        QVERIFY2(svc2.resumeInfo().available, qPrintable(svc2.resumeInfo().reason));
+        auto second = std::make_shared<ResumeResponder>(-1);
+        QVERIFY2(svc2.resumeRun(second), qPrintable(svc2.statusText()));
+        waitIdle(svc2);
+        ComposerSessionPanel view(&svc2);
+        int row = -1;
+        const auto rows = svc2.proposalRows();
+        for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+            if (rows[static_cast<std::size_t>(i)].id == keptId && rows[static_cast<std::size_t>(i)].approvable) row = i;
+        QVERIFY2(row >= 0, qPrintable("the resumed run does not show " + keptId));
+        const auto still = storedDraft(doc2, keptId);
+        QVERIFY2(still && still->candidateRevision->str() == planted->revision.str(), "the resumed run did not reuse the kept draft");
+        QVERIFY2(view.approveRow(row), qPrintable(view.statusText()));
+        auto head = ws2.snapshot("main").value();
+        const auto m = ws2.revisionMetadata(head.revision.id.str()).value();
+        QCOMPARE(m.operation, std::string("approval"));
+        QVERIFY2(!m.draftSource.has_value(), "the version names the old draft");
+        for (const auto& t : head.envelope.score.tracks)
+            for (const auto& n : t.notes)
+                if (n.id == movedId) QVERIFY2(n.pitch != movedPitch, "the old draft's notes were committed, not the music shown");
     }
 
     void commandsShowDraft() {

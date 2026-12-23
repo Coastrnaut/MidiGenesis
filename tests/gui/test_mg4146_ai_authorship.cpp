@@ -11,12 +11,14 @@
 //        export carries no mark.
 //   ac06 newSongWindowNamesModel: "New song with AI" (the window's Create and Apply) stores the new song as the person's
 //        approval naming the model: the roll marks every note as the model's and the export carries the mark.
-//        factoryOpenNamesModel: Open in the "ask for N" view stores through the same function with the factory arm's
-//        route and model (driven at that function; the view itself needs a factory run folder).
+//        factoryOpenNamesModel: Open in the "ask for N" view names the route and model the run was made with, through
+//        the view, after the chosen model changes and after Claude Code is disconnected (mock route only).
 //   ac05 oldApprovalsRead: approvals stored the old way (no provider) read as the model's, the person's and unknown from
 //        the kept candidate their reason names; the stored records are the same before and after.
 #include "mg_test_main.h"
 #include <QDir>
+#include <QFile>
+#include <QPlainTextEdit>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -33,6 +35,13 @@
 #include "ai_verb_preview.h"
 #include "candidate_flow_panel.h"
 #include "document.h"
+#include "factory_ask_view.h"
+#include "mainwindow.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
+#include "ai_verb_transport.h"
+#include "midigenesis/ai/factory.h"
+#include "midigenesis/core/fs.h"
 #include "pianoroll_edit.h"
 #include "pianoroll_raster.h"
 #include "studio_core.h"
@@ -613,20 +622,79 @@ private slots:
 
     // AC-6: Open in the "ask for N" view stores a delivered song through the same function with the factory arm's route and
     // model (studio_shell.cpp); it is the model's work, not the person's import.
+    // Through the "ask for N" view: the run is planned and made with one model; before Open the chosen model changes,
+    // then Claude Code is disconnected. Each opened song still names the model that made it.
     void factoryOpenNamesModel() {
-        QTemporaryDir songs;
-        QVERIFY(songs.isValid());
-        StudioDocument doc;
-        auto stored = AiNewSongWindow::storeChartSong(&doc, songs.path(), QStringLiteral("Factory song"), fixture("industrial-small.mgchart"),
-                                                      chart::Dialect::Industrial, "claude", ws::ProviderRef{"factory.mock", "mock-label"});
-        QVERIFY2(stored.ok(), stored.ok() ? "" : stored.error().message.c_str());
-        auto& svc = *doc.workspaceService();
-        const auto head = svc.snapshot("main").value();
-        const auto m = svc.revisionMetadata(head.revision.id.str()).value();
-        QVERIFY(m.authorType == ws::ActorKind::User && m.author != ws::kImportAuthor);
-        QVERIFY(m.provider.has_value() && m.provider->profile == "factory.mock" && m.provider->model == "mock-label");
-        const Json mark = exportMark(doc, songs.filePath(QStringLiteral("out")));
+        QTemporaryDir d, songs;
+        QVERIFY(d.isValid() && songs.isValid());
+        QFile mockFile(d.filePath("mock.json"));
+        QVERIFY(mockFile.open(QIODevice::WriteOnly));
+        mockFile.write(Json(JsonObject{{"schema", Json("mg.factory.mock/1")}, {"default", Json(JsonObject{{"text", Json(fixture("replies/create_valid.txt"))}})}})
+                           .dump()
+                           .c_str());
+        mockFile.close();
+        auto chosen = std::make_shared<std::string>("maker-model");  // "" = disconnected
+        const QString runs = d.filePath("runs"), base = d.path();
+        FactoryAskView::setEnvSource([runs, base, chosen](QWidget*) -> std::optional<FactoryAskView::Env> {
+            FactoryAskView::Env env;
+            env.runsFolder = runs;
+            env.arm = [base, chosen]() -> Result<ai::factory::Arm> {
+                if (chosen->empty()) return Result<ai::factory::Arm>::fail("factory.cli_missing", "not connected");
+                Json j(JsonObject{{"schema", Json(ai::factory::kArmSchema)}, {"route", Json("mock")}, {"model", Json(*chosen)}, {"mock", Json("mock.json")}});
+                return ai::factory::parseArm(j, pathFromUtf8(base.toStdString()));
+            };
+            env.resolve = [](const ai::factory::Arm& arm, const std::filesystem::path&) { return ai::factory::makeMockRoute(arm); };
+            return env;
+        });
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        MainWindow w(o);
+        w.studioShell()->setNewSongFolder(songs.path());
+        VerbRoute route;
+        route.chosen = [] { return true; };
+        route.transport = [] { return std::static_pointer_cast<VerbTransport>(mock("unused")); };
+        setVerbRoute("api", route);
+        SimpleComposePage* page = w.studioShell()->composePage();
+        page->promptEdit()->setPlainText(QStringLiteral("make 5 funk songs"));
+        QVERIFY(page->create());
+        FactoryAskView* view = w.studioShell()->factoryAskView();
+        QVERIFY(view && view->isVisible());
+        QVERIFY(view->approve());
+        QVERIFY(view->waitIdle(60000));
+        QVERIFY2(view->runState() == "waiting_for_release", qPrintable(view->statusText()));
+        auto openedModel = [&]() -> std::optional<ws::ProviderRef> {
+            auto* svc = w.document()->workspaceService();
+            if (!svc) return std::nullopt;
+            const auto head = svc->snapshot("main").value();
+            const auto m = svc->revisionMetadata(head.revision.id.str()).value();
+            if (m.author == ws::kImportAuthor) return std::nullopt;
+            return m.provider;
+        };
+        *chosen = "other-model";  // the person picks another model before Open
+        QVERIFY2(view->openDelivered(1), qPrintable(view->statusText()));
+        QTRY_VERIFY(w.document()->workspaceService() != nullptr);
+        auto first = openedModel();
+        QVERIFY(first.has_value());
+        QCOMPARE(QString::fromStdString(first->profile), QStringLiteral("factory.mock"));
+        QCOMPARE(QString::fromStdString(first->model), QStringLiteral("maker-model"));
+        QCOMPARE(QDir(songs.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 1);
+        const Json mark = exportMark(*w.document(), d.filePath(QStringLiteral("export")));
         QVERIFY2(mark.isObject() && mark["marked"].asBool(), mark.dump().c_str());
+        chosen->clear();  // then Claude Code is disconnected
+        QVERIFY2(view->openDelivered(1), qPrintable(view->statusText()));
+        QTRY_COMPARE(QDir(songs.path()).entryList(QDir::Dirs | QDir::NoDotAndDotDot).size(), 2);  // the second song is open
+        auto second = openedModel();
+        QVERIFY(second.has_value());
+        QCOMPARE(QString::fromStdString(second->model), QStringLiteral("maker-model"));
+        QVERIFY(second->model != ws::kUnknownModel);
+        clearVerbRoute("api");
+        FactoryAskView::setEnvSource({});
     }
 };
 
