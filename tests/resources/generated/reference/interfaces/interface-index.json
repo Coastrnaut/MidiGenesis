@@ -6,9 +6,9 @@
     "matcher": 3,
     "mcp": 108,
     "mcp-route": 3,
-    "schema": 422,
+    "schema": 423,
     "sidecar": 1,
-    "studio": 199,
+    "studio": 200,
     "trace": 2
   },
   "generated_by": "mg_repo_check interface-index --write (MG-3694); do not edit",
@@ -5556,6 +5556,15 @@
     },
     {
       "kind": "schema",
+      "name": "mg.form_review/1",
+      "owner": "MG-4172",
+      "owner_source": "source-header",
+      "registry": "source",
+      "spec_path": "specs/4172-mg-4172-form-review-reachable",
+      "support": "supported"
+    },
+    {
+      "kind": "schema",
       "name": "mg.form_score/1",
       "owner": "MG-920",
       "owner_source": "source-header",
@@ -7884,6 +7893,15 @@
       "owner_source": "spec",
       "registry": "parity-map",
       "spec_path": "specs/667-mg-667-registry-wide-metric-report-engine-and-seed-vari",
+      "support": "supported"
+    },
+    {
+      "kind": "studio",
+      "name": "analyze form-review",
+      "owner": "MG-4172",
+      "owner_source": "spec",
+      "registry": "parity-map",
+      "spec_path": "specs/4172-mg-4172-form-review-reachable",
       "support": "supported"
     },
     {

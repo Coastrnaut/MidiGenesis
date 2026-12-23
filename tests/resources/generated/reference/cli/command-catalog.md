@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 199
+Catalog version: mg.studio.catalog/1 minor 200
 
-Commands: 199. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 200. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -21779,6 +21779,75 @@ Output schema (`result`):
     "labels_text",
     "parameters",
     "input"
+  ],
+  "type": "object"
+}
+```
+
+## studio analyze form-review
+
+the MG-214 form review of a branch head: sections with first bar and bars, roles, scheme, climax and findings (offline, read only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze form-review --project {project} --json` -> exit 0: the form review of the head of main: sections with first bar and bars, roles, scheme, climax and findings
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is reviewed (default main)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "review": {
+      "description": "the MG-214 form review unchanged: sections (label, 1-based bar, bars, energy, density, similarities, role, reference, letter, exact_return), scheme, climax, constraints, findings, metrics, summary, commentary, provenance, error",
+      "type": "object"
+    },
+    "revision": {
+      "description": "the reviewed version",
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.form_review/1"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "reading aid: one line per section, the scheme, the climax and one line per finding",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "branch",
+    "revision",
+    "review",
+    "text"
   ],
   "type": "object"
 }

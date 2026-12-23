@@ -69,6 +69,17 @@
         }
       ]
     },
+    "analyze form-review": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_form_review.cpp",
+          "calls": [
+            "orch::analyseForm("
+          ]
+        }
+      ]
+    },
     "audit export": {
       "kind": "cli_only",
       "cli": [
