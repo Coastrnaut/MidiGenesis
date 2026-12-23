@@ -35,6 +35,7 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Is the song's usage then treated as known? → A: No. The song's record keeps "not settled", and the next song needs a fresh reading, as today. An unknown figure is never taken as 0 %.
 - Q: What if **Offline** was chosen and taken back before the batch looks? → A: The reading is missing for a reason that no longer holds; the ending is today's `factory.usage_unsettled`.
 - Q: What if the person presses Cancel and the network mode is **Offline** too? → A: The network mode is named: it alone would have refused the next request. The request is not made either way.
+- Q: Does the message of the ended wait still tell why the program waited? → A: Yes: the provider had refused the first request because of its rate limit. The person can then see that this request was refused, not lost.
 - Q: Does a wait end early when another window stores **Offline**? → A: No; it ends in its time and the next request is refused by name, as today (MG-4227).
 - Q: Does a batch from the command line change? → A: No. It has no such check and goes on (MG-4331).
 
@@ -101,7 +102,7 @@ A connection waits before its next request. The person chooses **Offline**. The 
 - **FR-003**: The song that arrived MUST be kept as today; its record MUST keep "not settled", and no figure may be put in place of the missing one.
 - **FR-004**: Starting the batch again after such a pause MUST send 0 songs when none was left, and end as today ("done", or waiting for the release).
 - **FR-005**: Without such a network mode, and after a stronger ending, everything MUST stay as today, `factory.usage_unsettled` included.
-- **FR-006**: When a wait before a request ends by a cancel, and the network mode refuses the address at that moment, the answer MUST carry the code and the name of the mode and say that nothing more was sent. Otherwise it stays as today.
+- **FR-006**: When a wait before a request ends by a cancel, and the network mode refuses the address at that moment, the answer MUST carry the code and the name of the mode and say why the program had waited and that nothing more was sent. Otherwise it stays as today.
 - **FR-007**: The number of allowed automatic repeats MUST NOT change, and no request may be made after the wait.
 - **FR-008**: A test MUST choose **Offline** while `studio critique s5a` runs. The test of a command-line batch while **Local only** is stored MUST stay.
 
