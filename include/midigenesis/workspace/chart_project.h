@@ -59,7 +59,9 @@ Result<CommitResult> commitChartEdit(WorkspaceService& service, std::string_view
 // The owner's rule: ok, or ws.service.ai_notes_protected when the change alters, moves or removes a note the AI wrote
 // (motif id "chart:..." in a score with mgchart.writer) and is none of: the person's approval or merge; undo, redo or
 // restore; the person's chart edit (the new score keeps chart provenance with a different source hash); an
-// interactive person's manual or lock edit.
-Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller);
+// interactive person's manual or lock edit; MG-4447: the agent_patch of the run writer that stores its first song on the
+// person's run's own draft line (`ownRunsFirstSong`, decided by the workspace service).
+Status checkAiChartNotes(const Composition& base, const Composition& proposed, ChangeKind kind, const Actor& caller,
+                         bool ownRunsFirstSong = false);
 
 }  // namespace mg::ws::chartproj
