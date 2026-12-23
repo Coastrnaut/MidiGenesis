@@ -193,19 +193,12 @@ int modeMode(const fs::path& fixtures) {
     return 0;
 }
 
-// Four uses of `pitches` in the bible motif's rhythm, every two bars from 1-based `bar` on track "motif", shifted 0, +2,
-// 0, -3 semitones.
-void plantUses(Composition& c, const std::vector<int>& pitches, int bar) {
-    const int ppq = c.timeMap.ppq();
-    const Tick barLen = c.timeMap.barToTick(1);
-    const int shifts[] = {0, 2, 0, -3};
-    for (int i = 0; i < 4; ++i) {
-        std::vector<int> p = pitches;
-        for (auto& x : p) x += shifts[i];
-        auto notes = motiffix::motifNotes(ppq, p);
-        for (auto& n : notes) n.start += i * 2 * barLen;
-        motiffix::plant(c, "motif", notes, bar);
-    }
+// Two uses of `pitches` as quarters, one after the other (16 notes: four bars each), from 1-based `bar` on track "motif":
+// together they fill one eight-bar section. `drop`: the note left out of each use (-1: none).
+void plantUses(Composition& c, const std::vector<int>& pitches, int bar, int drop = -1) {
+    auto notes = motiffix::motifNotes(c.timeMap.ppq(), pitches, std::vector<int>(pitches.size(), 2));
+    if (drop >= 0) notes.erase(notes.begin() + drop);
+    for (int use = 0; use < 2; ++use) motiffix::plant(c, "motif", notes, bar + 4 * use);
 }
 
 std::size_t bentEntries(const Json& rep, const std::string& song) {
@@ -214,9 +207,9 @@ std::size_t bentEntries(const Json& rep, const std::string& song) {
     return n;
 }
 
-// AC-3 on the report of the bent album: four bent entries in song "four" and the pair clear. Empty = no defect.
+// AC-3 on the report of the bent album: two bent entries in song "four" and the pair clear. Empty = no defect.
 std::string bentDefect(const Json& rep) {
-    if (bentEntries(rep, "four") != 4) return std::to_string(bentEntries(rep, "four")) + " bent entries in four, expected 4";
+    if (bentEntries(rep, "four") != 2) return std::to_string(bentEntries(rep, "four")) + " bent entries in four, expected 2";
     if (rep["pairs"].asArray().size() != 1 || rep["pairs"].asArray()[0]["verdict"].asString() != "clear") return "the pair is not clear";
     if (rep["detector"]["hints_version"].asString() != kAlbumDupHintsVersion) return "detector.hints_version missing";
     return {};
@@ -227,11 +220,15 @@ int modeBent(const fs::path& fixtures) {
     EXPECT(songs.size() == 4, "frozen songs compile");
     if (songs.size() != 4) return 1;
     const int ppq = songs[1].timeMap.ppq();
-    const AlbumMotifInput hook{"HOOK", motiffix::motifNotes(ppq)};  // C4 E4 D4 G4 F4
-    // The reprise as FOLLOW HARMONY leaves it: the first three notes kept, G4 up 1 and F4 down 2 (3 of 5 exact).
-    const std::vector<int> bent = {60, 64, 62, 68, 63};
+    // The motif: the direction pattern of the planted lines in whole tones. It is long enough for a span to be compared: a
+    // span needs 8 different windows of 6 steps, which a motif of 5 notes, repeated, never gives.
+    const std::vector<int> tune = {60, 62, 64, 62, 64, 62, 60, 62, 64, 66, 64, 62, 64, 62, 64, 62};
+    const AlbumMotifInput hook{"HOOK", motiffix::motifNotes(ppq, tune, std::vector<int>(tune.size(), 2))};
+    // The reprise as FOLLOW HARMONY leaves it: four notes moved by one or two semitones, 12 of 16 exact, each step still in
+    // its direction, so that without the motif the contour gives the pair away.
+    const std::vector<int> bent = {60, 63, 64, 62, 64, 62, 58, 62, 64, 68, 64, 62, 65, 62, 64, 62};
     Composition a = songs[1], b = songs[3];
-    plantUses(a, motiffix::kPitches, 5);
+    plantUses(a, tune, 5);
     plantUses(b, bent, 13);
     auto declared = albumDuplicates({{"two", &a}, {"four", &b}}, {hook});
     EXPECT(declared.ok(), "the guard runs");
@@ -242,7 +239,7 @@ int modeBent(const fs::path& fixtures) {
     const std::string d = bentDefect(rep);
     EXPECT(d.empty(), "bent reprise: " + d);
     for (const auto& m : rep["masked"].asArray())
-        if (m["kind"].asString() == "bent") EXPECT(m["notes"].asInt() == 5 && m["track"].asString() == "motif", "a bent use masks its 5 notes");
+        if (m["kind"].asString() == "bent") EXPECT(m["notes"].asInt() == 16 && m["track"].asString() == "motif", "a bent use masks its 16 notes");
 
     // Without the bible motif the pair is not clear: the mask is what clears it.
     auto undeclared = albumDuplicates({{"two", &a}, {"four", &b}}, {});
@@ -259,9 +256,9 @@ int modeBent(const fs::path& fixtures) {
     // Near misses: a note moved by 3 semitones, and a note left out. Neither is masked as bent.
     for (int miss = 0; miss < 2; ++miss) {
         Composition c = songs[3];
-        auto notes = motiffix::motifNotes(ppq, miss == 0 ? std::vector<int>{60, 64, 62, 70, 65} : bent);
-        if (miss == 1) notes.erase(notes.begin() + 3);
-        motiffix::plant(c, "motif", notes, 13);
+        auto pitches = bent;
+        if (miss == 0) pitches[3] = tune[3] - 3;
+        plantUses(c, pitches, 13, miss == 1 ? 3 : -1);
         auto r = albumDuplicates({{"two", &a}, {"four", &c}}, {hook});
         EXPECT(r.ok(), "the guard runs on a near miss");
         if (r.ok())

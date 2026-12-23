@@ -414,15 +414,18 @@ private slots:
         const FlowResult r = c.runById();
         QVERIFY2(r.ok, (r.step + ": " + r.reason).c_str());
         // Planted: a base revision the song never had, and a server that answers the proposal with an error.
-        FlowChecker stale(real(dir), dir);
-        const FlowResult s = stale.runById("w1-1-" + std::string(64, '0'));
+        FlowResult s;
+        {
+            FlowChecker stale(real(dir), dir);
+            s = stale.runById("w1-1-" + std::string(64, '0'));
+        }  // the refused server ends here: only one writer can hold the song, and the next one needs it
         QVERIFY(!s.ok);
         QCOMPARE(QString::fromStdString(s.step), QString("song.propose"));
         QVERIFY2(s.reason.find("ws.service.stale") != std::string::npos, s.reason.c_str());
         FlowChecker broken(standin(dir, "relay-error=song.propose"), dir);
         const FlowResult b = broken.runById();
         QVERIFY(!b.ok);
-        QCOMPARE(QString::fromStdString(b.step), QString("song.propose"));
+        QVERIFY2(b.step == "song.propose", (b.step + ": " + b.reason).c_str());
     }
 
     // US2 control: the faithful relay passes, so a planted failure comes from the planted mode only.

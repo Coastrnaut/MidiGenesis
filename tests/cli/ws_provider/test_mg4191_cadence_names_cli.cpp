@@ -117,5 +117,5 @@ private slots:
     }
 };
 
-MG_QTEST_MAIN(test_mg4191_cadence_names_cli, TestMg4191CadenceNames)
+MG_QTEST_MAIN(mg4191_cadence_names_cli, TestMg4191CadenceNames)
 #include "test_mg4191_cadence_names_cli.moc"

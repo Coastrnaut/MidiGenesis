@@ -8,6 +8,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
@@ -67,6 +68,13 @@ private slots:
         dir_ = std::make_unique<QTemporaryDir>();
         store_ = std::make_shared<MemoryStore>();
         policy_ = defaultPrivacyPolicy();
+        // A local server is chosen: offline, the notice says only that nothing is sent, so no choice of content can change it.
+        ProviderSettings chosen;
+        chosen.provider = ProviderChoice::LocalCompatible;
+        QSettings ini(dir_->filePath("settings.ini"), QSettings::IniFormat);
+        saveProviderSettings(ini, chosen);
+        ini.sync();
+        QCOMPARE(ini.status(), QSettings::NoError);
         posts_.clear();
         detects_ = 0;
         keyTests_ = 0;

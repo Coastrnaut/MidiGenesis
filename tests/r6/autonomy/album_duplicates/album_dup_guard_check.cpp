@@ -81,8 +81,9 @@ MG_TEST_MAIN_ARGS(album_dup_guard_check, int argc, char** argv) {
     // ---- unplanted album ----
     // The frozen songs hold one pre-existing near-copy: main-02's TUNE (F#4 A4 B4 A4 F#4 E4 D4) and main-03's VERSE_LINE
     // (B3 D4 E4 D4 B3 A3 G3) share the interval sequence +3 +2 -2 -3 -2 -2 in quarters. Pair (two, three) is flagged on
-    // LEAD verse spans by interval and contour; every other pair is clear. Declaring TUNE does not mask it: under
-    // FOLLOW HARMONY the motif map finds only fragmented uses of TUNE, and fragments are not uses (FR-002).
+    // LEAD verse spans by interval and contour; every other pair is clear. Under FOLLOW HARMONY the motif map finds only
+    // fragmented uses of TUNE. Since MG-4196 (FR-005) a fragmented use that is the whole motif with single notes moved to a
+    // chord tone is masked as "bent", so declaring TUNE clears the pair (User Story 3 of MG-4196); see below.
     double secs = 0.0;
     auto clean = run(base, &secs);
     CHECK_MSG(clean.ok(), clean.ok() ? "" : clean.error().message);
@@ -138,14 +139,22 @@ MG_TEST_MAIN_ARGS(album_dup_guard_check, int argc, char** argv) {
     }
     CHECK(clean->verdict == "flagged");
     {
-        // Declaring TUNE masks nothing (fragmented uses only) and leaves the pre-existing flag.
+        // Declaring TUNE masks its 12 statements in main-02 as bent (LEAD, two bars each, bars 5 to 28: VERSE_1, CHORUS_1
+        // and VERSE_2 play THEME TUNE with FOLLOW HARMONY) and nothing else, and the pair that is flagged without the
+        // declaration (above) is clear. Without the bent rule nothing is masked and the flag stays, so both checks fail.
         std::vector<AlbumSongInput> in;
         for (std::size_t i = 0; i < base.size(); ++i) in.push_back({ids[i], &base[i]});
         const AlbumMotifInput tune{"TUNE", motiffix::motifNotes(base[0].timeMap.ppq(), {66, 69, 71, 69, 66, 64, 62}, {2, 2, 2, 2, 2, 2, 4})};
         auto t = albumDuplicates(in, {tune});
         CHECK(t.ok());
         std::printf("TUNE declared: verdict %s, masked %zu\n", t->verdict.c_str(), t->masked.size());
-        CHECK(t->masked.empty() && t->verdict == "flagged");
+        for (std::size_t i = 0; i < t->masked.size(); ++i) {
+            const MaskedSpan& m = t->masked[i];
+            CHECK_MSG(m.kind == "bent" && m.song == "two" && m.track == "LEAD" && m.motif == "TUNE" && m.notes == 7 &&
+                          m.bar == 5 + 2 * static_cast<int>(i),
+                      m.song + " " + m.track + " bar " + std::to_string(m.bar) + " " + m.kind + " " + std::to_string(m.notes) + " notes");
+        }
+        CHECK(t->masked.size() == 12 && t->verdict == "clear");
         // Without main-03 the unplanted album is clear with 0 flags (SC-002).
         std::vector<AlbumSongInput> three = {{"one", &base[0]}, {"two", &base[1]}, {"four", &base[3]}};
         auto c3 = albumDuplicates(three, {});
