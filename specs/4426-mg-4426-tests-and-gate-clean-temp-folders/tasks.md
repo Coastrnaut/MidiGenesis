@@ -29,7 +29,7 @@ test in its own work folder; a protected name is put together at run time. A box
 
 **Independent Test**: tests/governance/temp_root_test.cmake, part 2.
 
-- [ ] T005 [US2] Cases: after `die` the next run removes the folder; a run that still holds keeps its folder; a dead parent with a running child keeps it, and the run after the child's end removes it; the left-over of another program, a folder without a note, a folder whose note names another program, and a plain folder with a similar name stay
+- [ ] T005 [US2] Cases: after `die` the next run removes the folder; a run that still holds keeps its folder; a dead parent with a running child keeps it, and the run after the child's end removes it; the left-over of another program, a folder without a note, a folder whose note names another program, and a plain folder with a similar name stay; eight runs started at the same moment all succeed; the run folder lies in the folder the caller set
 - [ ] T006 [US2] tests/support/mg_temp_root.h: sweep (FR-003, FR-004, FR-005)
 - [ ] T007 [US2] tests/support/mg_test_main.h: `QtTestIsolation` removes the Qt user data folders of swept runs by their exact names; case in tests/qt/test_temp_root_qt.cpp (FR-009)
 
