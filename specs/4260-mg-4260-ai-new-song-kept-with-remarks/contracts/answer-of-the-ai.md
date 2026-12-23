@@ -7,6 +7,7 @@
 | remarks, answer usable | `Remarks (the result can be applied):`, then one line for each |
 | remarks beside errors | `Other remarks:`, then one line for each |
 | filled drum row | `line N: the drum row stops inside a bar: S steps, bars here have B; filled with R rests to K bars   [excerpt]` (MG-4253) |
+| the call failed, was cut at the output limit or was refused by the connection's checks | `The AI call did not complete (CODE): REASON. The song is unchanged; nothing is resent.`; the words that arrived are in the box, never in the record |
 | refused by a rule | `The reply was refused (CODE): REASON. The song is unchanged.` |
 | not stored | `This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.` |
 | Claude Code, stored | `The full reply is saved in FILE.`; for an answer that was not used also `You can show or copy it below.` (MG-3939) |

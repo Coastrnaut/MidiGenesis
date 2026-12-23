@@ -7,8 +7,10 @@
 //                        model that served it;
 //   chainRefusedReplyKept the reply holds a hidden control character: the chain refuses it (response.encoding), the panel
 //                        names that code, and the call record keeps it with the usage and the served model.
-// In both, exactly one request reaches the adapter and the song is unchanged. The reply's own words are not written to the
-// record. Not a real model.
+// In both, exactly one request reaches the adapter and the song is unchanged. One rule with MG-4260 (its spec, FR-023 to
+// FR-025): the person sees the whole paid reply in the panel, and no file under the studio's folder holds its words, the
+// song's database included (transcripts are off). Planted faults: the box stays empty (the checks drop the words); the words
+// are written to a record. Not a real model.
 #include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
@@ -43,6 +45,8 @@ namespace ar = mg::ai::apiroute;
 namespace {
 
 constexpr const char* kServed = "claude-test-model-served-by-mock";
+constexpr const char* kWords = "secret-words-of-the";
+const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
 
 qt::StudioProviderPrefs prefs() {
     qt::StudioProviderPrefs p;
@@ -78,6 +82,11 @@ public:
 };
 
 enum class Reply { CutOff, HiddenCharacter };
+std::string replyText(Reply kind) {
+    if (kind == Reply::CutOff) return "CHART (mock) secret-words-of-the-re";
+    std::string whole = "CHART (mock) secret-words-of-the-reply";
+    return whole.insert(6, "\x07");
+}
 class ScriptedClaude : public ai::ModelProvider {  // scripted MOCK adapter behind the real chain
 public:
     explicit ScriptedClaude(Reply kind) : kind_(kind) {}
@@ -92,13 +101,8 @@ public:
         out.isMock = true;
         out.model = kServed;
         out.stopReason = ai::StopReason::EndTurn;
-        out.text = "CHART (mock) secret-words-of-the-reply";
-        if (kind_ == Reply::CutOff) {
-            out.text = "CHART (mock) secret-words-of-the-re";
-            out.stopReason = ai::StopReason::MaxTokens;
-        } else {
-            out.text.insert(6, "\x07");
-        }
+        out.text = replyText(kind_);
+        if (kind_ == Reply::CutOff) out.stopReason = ai::StopReason::MaxTokens;
         out.usage.reported = true;
         out.usage.inputTokens = 100;
         out.usage.outputTokens = 1000;
@@ -141,14 +145,15 @@ Json lastClose(const QString& root) {
     }
     return last;
 }
-QByteArray allRecords(const QString& root) {
-    QByteArray all;
-    QDirIterator it(root + "/claude-api", QDir::Files, QDirIterator::Subdirectories);
+QStringList filesHolding(const QString& root, const char* words) {
+    QStringList found;
+    QDirIterator it(root, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
     while (it.hasNext()) {
-        QFile f(it.next());
-        if (f.open(QIODevice::ReadOnly)) all += f.readAll();
+        const QString path = it.next();
+        QFile f(path);
+        if (f.open(QIODevice::ReadOnly) && f.readAll().contains(words)) found << path.mid(root.size());
     }
-    return all;
+    return found;
 }
 
 struct Studio {
@@ -227,7 +232,12 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QTest::qWait(200);  // nothing more is sent later either
     QCOMPARE(s.adapter->calls(), 1);
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("not resent")), qPrintable(status));
+    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere),
+             qPrintable(status));
+    // The person sees what was paid for, whole, and no file holds it.
+    QVERIFY(s.panel->hasKeptReply());
+    QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(kind));
+    QVERIFY2(s.panel->keptReplyFile().isEmpty(), qPrintable(s.panel->keptReplyFile()));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);  // the reply was not applied
     const Json close = lastClose(s.d.path());
     QVERIFY2(close.isObject(), "the call record has a closing line");
@@ -236,7 +246,9 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QCOMPARE(QString::fromStdString(close["model_served"].asString()), QString::fromLatin1(kServed));
     QCOMPARE(close["input_tokens"].asInt(), std::int64_t(100));
     QCOMPARE(close["output_tokens"].asInt(), std::int64_t(1000));
-    QVERIFY2(!allRecords(s.d.path()).contains("secret-words-of-the"), "the reply's own words are not in the records");
+    QVERIFY(!filesHolding(s.d.path(), kServed).isEmpty());  // control: the search finds what a record holds
+    const QStringList leaked = filesHolding(s.d.path(), kWords);
+    QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
     qInfo("mg4048 verb route: %s kept as %s, 1 request, usage 100/1000, served %s; status: %s", kind == Reply::CutOff ? "cut-off reply" : "hidden character",
           code, kServed, qPrintable(status));
 }
