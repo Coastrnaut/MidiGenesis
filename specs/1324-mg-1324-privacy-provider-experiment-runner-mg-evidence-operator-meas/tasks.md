@@ -49,3 +49,20 @@ Parallel: T007 and T008 touch the same file (sequential); T009's fixture files [
 ## Strategy
 
 MVP is US1 (AC-1 with the planted fault). US2 closes the "scan passes by seeing less" holes. No splits.
+
+## Phase 7: Convergence
+
+The code and tests of T013 to T021 are written (commit 5da2599d08) but were never compiled or run. A box is ticked only after the
+build and the named test have passed. The tests are new, so configure first; targets `mg_evidence mg_kit_hex2bin`.
+
+- [ ] T013 Name every folder and file that cannot be read, go on with the rest and exit 7 (tools/evidence/record_scan.cpp `Scan::folder`, `Scan::file`); `evidence.record_scan_unreadable` per FR-007 (contradicts)
+- [ ] T014 Read a personal list with a byte order mark or in UTF-16 and refuse one that is no text (`readPersonal`, `readText`); `evidence.record_scan_personal_list` per FR-005, FR-007 (contradicts)
+- [ ] T015 Search UTF-16 files, with and without a byte order mark (`readText`, `fromUtf16`); `evidence.record_scan_utf16` per FR-001, FR-010 (missing)
+- [ ] T016 Name compressed, damaged and unknown files as not checked, also inside a stored zip (`compressed`, `Scan::zip`, `Scan::entry`; tools/evidence/zipstore.cpp `spans`); `evidence.record_scan_compressed` per FR-010 (contradicts)
+- [ ] T017 Find `file://` URLs and paths after a colon or an option, without hits on web URLs and relative paths (`findUrls`, `afterOption`, `absolutePath`); `evidence.record_scan_paths` per FR-004 (partial)
+- [ ] T018 Find keys, request ids and personal strings in escaped text and single quotes (`unescapeOnce`, `requestId`, tools/evidence/secret.cpp `namedValue`); `evidence.record_scan_secrets` per FR-002, FR-003 (partial)
+- [ ] T019 Check file and folder names and hide a name that holds a leak (`Scan::shownName`); `evidence.record_scan_names` per FR-006 (contradicts)
+- [ ] T020 Name links and junctions as not checked and do not follow them (`Scan::folder`); `evidence.record_scan_links` per FR-007 (missing)
+- [ ] T021 Run the changed `backlog.cap_0038.ac01_scan_record_before_leaving_private_r` (a deflated zip is now named as not checked) per FR-010, SC-001 (partial)
+- [ ] T022 Show that each planted fault of C:/GIT/MidiGenesis-tmp/spec-handover/planted-1324-*.patch turns its test red, on a scratch copy only per SC-006 (missing)
+- [ ] T023 Measure a scan of 1,000 small files again and write it into plan.md Results per SC-005 (partial)

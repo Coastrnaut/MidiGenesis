@@ -54,3 +54,14 @@ T005's folder and T008. T011..T013 last. T002 [P] beside T003.
 MVP is US1 (resume without replay). US2 adds the check and caps, US3 the planted restart. No splits.
 
 Run note (23 December 2026): T001 RESUME.md was never written, because the work ran in one sitting. T013 deleted nothing. The definition (T002) has two mock_reply arms and one seed, because kit plan needs 2 to 16 arms. It is still 6 cells.
+
+## Phase 7: Convergence
+
+The code and tests of T014 to T017 are written (commit e9673d8547) but were never compiled or run. A box is ticked only after the
+build and the named test have passed. Two tests are new, so configure first; target `mg_evidence`.
+
+- [ ] T014 Do not start a rerun cell whose preparation failed; record it as attempt 2 with `rerun_of` (tools/evidence/kit/run/run.cpp, preparation loop); `evidence.campaign_rerun_prepare` per FR-010 (missing)
+- [ ] T015 Two seeds and two different arms in tests/evidence/campaign/mock-campaign.json (12 cells), every resumed output compared with an uninterrupted run; `evidence.campaign_seeds`, `backlog.cap_0036.ac01_resume_without_replay`, `backlog.cap_0036.ac03_planted_full_restart` per US1/AC1, SC-001 (partial)
+- [ ] T016 Test rule C7 on a plan with a budget and a right plan_sha256 (tests/evidence/campaign/campaign.cmake MODE caps); `backlog.cap_0036.ac02_campaign_caps` per SC-003 (missing)
+- [ ] T017 Call a cell replayed when it is started after any finish line but the interrupted record (tools/evidence/kit/run/campaign.cpp); `backlog.cap_0036.ac02_campaign_caps` per FR-001 (partial)
+- [ ] T018 Show that each planted fault of C:/GIT/MidiGenesis-tmp/spec-handover/planted-1322-*.patch turns its test red, on a scratch copy only per SC-003 (missing)
