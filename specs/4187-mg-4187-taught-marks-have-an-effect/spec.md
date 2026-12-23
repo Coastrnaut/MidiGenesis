@@ -179,12 +179,15 @@ the test fails.
   their own lengths, drum rows theirs.
 - **FR-004**: The chart check MUST note a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
   its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
-- **FR-005**: The chart check MUST note where swing is asked for where the metre is 6/8, 9/8 or 12/8: a header SWING line when the
-  song's metre is one of them, a section's SWING when that section's metre is, and `swing=` on a PAT whose metre is. No note
-  for a swing of 50 (no swing).
+- **FR-005**: The chart check MUST note where swing is asked for and nothing it reaches can swing: a header or section SWING when
+  every pattern it reaches is in 6/8, 9/8 or 12/8 (a pattern with its own `swing=` decides for itself and is not counted; a
+  header SWING reaches the sections without a SWING of their own), and `swing=` on a PAT whose metre is one of them. No note for
+  a swing of 50 (no swing). The note names the metres of the patterns reached.
 - **FR-006**: The chart check MUST note (`chart.velocity.late_at`) an M line whose own `@` comes after its first note (a rest
-  before the `@` is not a note), when an earlier `@` of the pattern differs from 100 by 10 or more (as for lines without `@`),
-  naming the last `@` before the first such line. `chart.velocity.not_carried` stays as on main (lines without `@`).
+  before the `@` is not a note), when the `@` of the pattern's last earlier M line with an `@` differs from 100 by 10 or more (as
+  for lines without `@`). That `@` is the first one on that earlier line, as `chart.velocity.not_carried` reads it on main; the
+  note names it and its line ("last @60 on line 4"). So for an earlier line `M @60 C4 8 @90 E4 8` the note names @60, and an
+  earlier line `M @100 C4 8 @60 E4 8` gives no note. `chart.velocity.not_carried` stays as on main (lines without `@`).
 - **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
   naming the LAYER's line, the section and the use that leaves it out (pattern, line, bars). It gives no note when the LAYER's
   source lane plays nothing in that section, since then nothing is lost.
