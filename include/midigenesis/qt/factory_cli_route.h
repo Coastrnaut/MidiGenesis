@@ -19,9 +19,9 @@ struct FactoryCliRouteFacts {
     int maxTokens = 8192;
     int timeoutMs = 600000;
     bool allowContinuation = false;  // MG-3912: the arm's setting; false ends the call when Claude Code continues by itself
-    // MG-4227: set by the studio (its stored network mode is Offline); each send refuses net.offline before any program
-    // starts. Unset (the command line): no check, today's behaviour.
-    std::function<bool()> offline;
+    // MG-4227, MG-4279: set by the studio (its stored network mode is Offline or "Local only"); each send is then refused
+    // (net.offline, net.local_only) before any program starts. Unset (the command line): no check.
+    NetworkCheck offline;
 };
 
 std::unique_ptr<mg::ai::factory::Route> makeFactoryCliRoute(FactoryCliRouteFacts facts);

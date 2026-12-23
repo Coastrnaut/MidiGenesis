@@ -290,7 +290,7 @@ bool CliStudioRoute::probeHelp(CliProgram& prog) {
 
 bool CliStudioRoute::ensureProgram() {
     if (!state_.chosen) return false;
-    if (!program_ && offlineChosen()) return false;  // MG-4104: looking for the program starts it (--version, --help)
+    if (!program_ && networkHold()) return false;  // MG-4104, MG-4279: looking for the program starts it (--version, --help)
     if (!program_) setProgram(findProgram(state_.programPath));
     return program_.has_value();
 }
@@ -332,21 +332,32 @@ Status CliStudioRoute::withdrawAllConsent() {
     return save();
 }
 
-std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
-    if (!offline || !offline()) return std::nullopt;
-    return Error{"net.offline",
-                 "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
-                 "Local only or Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
+namespace {
+
+// MG-4279: the code of a mode that keeps Claude Code from running, and how a stop by it is told.
+const char* holdCode(NetworkHold by) { return by.reason == NetworkHold::LocalOnly ? "net.local_only" : "net.offline"; }
+std::string holdChosen(NetworkHold by) {
+    return by.reason == NetworkHold::LocalOnly ? "the network mode Local only was chosen (Claude Code sends to Anthropic)"
+                                               : "networking was turned off (or its settings could no longer be read)";
 }
 
-ProviderFailure offlineStopped(bool started) {
-    return started ? makeFailure(FailureKind::Offline, "net.offline",
-                                 "networking was turned off (or its settings could no longer be read) while Claude Code ran, so the "
-                                 "program was stopped before its whole answer came; the request had been given to it, so it may be "
-                                 "charged; what arrived is kept and nothing is resent")
-                   : makeFailure(FailureKind::Offline, "net.offline",
-                                 "networking was turned off (or its settings could no longer be read) before Claude Code started; "
-                                 "nothing was sent");
+}  // namespace
+
+std::optional<Error> offlineRefusal(const NetworkCheck& check) {
+    const NetworkHold by = check ? check() : NetworkHold();
+    if (!by) return std::nullopt;
+    const std::string why = by.reason == NetworkHold::LocalOnly
+                                ? "the network mode is Local only and Claude Code sends to Anthropic"
+                                : "networking is off (offline mode)";
+    return Error{holdCode(by), why + ", so Claude Code was not started and nothing was sent; to use it choose "
+                                     "Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
+}
+
+ProviderFailure offlineStopped(bool started, NetworkHold by) {
+    return makeFailure(FailureKind::Offline, holdCode(by),
+                       started ? holdChosen(by) + " while Claude Code ran, so the program was stopped before its whole answer came; the "
+                                                  "request had been given to it, so it may be charged; what arrived is kept and nothing is resent"
+                               : holdChosen(by) + " before Claude Code started; nothing was sent");
 }
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
@@ -466,12 +477,13 @@ void CliStudioRoute::cancel() {
     if (current_) current_->cancel();
 }
 
-void CliStudioRoute::stopForOffline() {
+void CliStudioRoute::stopForOffline(NetworkHold by) {
     std::lock_guard lock(m_);
     auto* chain = dynamic_cast<ProviderChain*>(current_.get());
     auto* cli = chain ? dynamic_cast<ClaudeCodeCliProvider*>(&chain->adapter()) : nullptr;
-    if (!cli) return;
-    offlineStop_ = true;
+    if (!cli || !by) return;
+    auto none = NetworkHold::None;
+    (void)stoppedBy_.compare_exchange_strong(none, by.reason);  // the first stop names the mode
     cli->stopForOffline();
 }
 
@@ -620,7 +632,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     {
         std::lock_guard lock(m_);
         current_ = live;
-        offlineStop_ = false;
+        stoppedBy_ = NetworkHold::None;
     }
     StructuredRequest req;
     req.model = state_.settings.model;
@@ -630,7 +642,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     {
         // MG-4227: another window may store Offline, or the settings may become unreadable, while Claude Code runs; nobody
         // tells this window, so the check is read about every 250 ms.
-        OfflineWatch watch(offline_, [this] { stopForOffline(); });
+        OfflineWatch watch(offline_, [this](NetworkHold by) { stopForOffline(by); });
         out.response = live->send(req);
     }
     {
@@ -638,7 +650,8 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         current_.reset();
     }
     // An answer that arrived whole is paid for and stays the result; only a send that Offline really stopped reports it.
-    if (offlineStop_ && !out.response.ok && out.response.failure.code == "cli.cancelled") out.response.failure = offlineStopped(started);
+    if (const NetworkHold by = stoppedBy_.load(); by && !out.response.ok && out.response.failure.code == "cli.cancelled")
+        out.response.failure = offlineStopped(started, by);
     out.started = started;
     if (!started) {
         if (out.decision.allow) {  // refused inside the provider (consent, preflight, flags) before the start
@@ -1071,7 +1084,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
     std::optional<UsageReading> sharedUse;  // MG-3929
     bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
-    bool offlineStop = false;               // MG-4227: Offline ended a reading that had started
+    NetworkHold offlineStop;                // MG-4227: the mode that ended a reading that had started
     // MG-3908 FR-003: with no program a set API-key variable is still named, so the line says api_key_set, not subscription.
     if (!program_) names = apiKeyVariables(noProgramEnv_ ? noProgramEnv_() : processEnvironmentMap(), EnvMap{});
     if (auto off = offlineRefusal(offline_)) {
@@ -1285,8 +1298,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     if (left <= 0) return false;
                     if (p.waitForFinished(static_cast<int>(std::min<qint64>(left, kOfflineWatchMs)))) break;
                     // waitForFinished(0): a report that came while the check was read is kept.
-                    if (p.state() != QProcess::NotRunning && offlineChosen() && !p.waitForFinished(0)) {
-                        offlineStop = true;
+                    const NetworkHold by = p.state() != QProcess::NotRunning ? networkHold() : NetworkHold();
+                    if (by && !p.waitForFinished(0)) {
+                        offlineStop = by;
                         return false;
                     }
                 }
@@ -1316,9 +1330,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             } else if (!reportCame()) {
                 p.kill();  // never left running (FR-011)
                 p.waitForFinished(5000);
-                if (offlineStop) r = Error{"net.offline", "networking was turned off (or its settings could no longer be read) while Claude "
-                                                          "Code read the usage, so the program was stopped; that reading may be charged, although "
-                                                          "a usage report normally is not; nothing is read again"};
+                if (offlineStop) r = Error{holdCode(offlineStop), holdChosen(offlineStop) + " while Claude Code read the usage, so the program was "
+                                                                  "stopped; that reading may be charged, although a usage report normally is "
+                                                                  "not; nothing is read again"};
                 else r = Error{"cli.usage.reader_failed",
                           "Claude Code's usage report gave no answer within " + std::to_string(usageTimeoutMs_ / 1000) + " seconds"};
             } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {

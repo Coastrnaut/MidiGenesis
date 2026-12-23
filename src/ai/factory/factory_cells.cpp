@@ -227,8 +227,8 @@ std::string unfinishedAnswer(const Json& r) {
                            "accepted it (factory accept-retry)"},
         {"refused_by_model", "the model declined the request"},
         {"timeout", "the call passed its wall limit"},
-        {"offline_stopped", "networking was turned off while the call ran, so it was stopped before its whole answer came"},
-        {"offline", "networking was off, so nothing was sent"},
+        {"offline_stopped", "the network mode was changed to Offline or Local only while the call ran, so it was stopped before its whole answer came"},
+        {"offline", "the network mode was Offline or Local only, so nothing was sent"},
         {"malformed", "no usable answer came"}};
     if (cls == "ok") return "class ok, state " + state + (state == "held" ? ": the answer waits for a person (" + r["code"].asString() + ")" : ": no finished reply");
     if (cls.empty()) return "no class (state " + (state.empty() ? "unknown" : state) + "): the attempt did not end";

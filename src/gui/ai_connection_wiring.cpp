@@ -160,13 +160,20 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
         (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
-        // MG-4104: Claude Code honours the window's stored network mode, read at the start of every send. A window that has
-        // never stored a mode keeps the old route (Claude Code chosen in AI settings sets none).
-        cliRoute_->setOfflineCheck([file = settingsFile_] {
+        // MG-4104, MG-4279: Claude Code honours the window's stored network mode, read at the start of every send: Offline and
+        // "Local only" (it sends to Anthropic, so it is remote) both refuse it. A window that has never stored a mode keeps the
+        // old route (Claude Code chosen in AI settings sets none).
+        cliRoute_->setOfflineCheck([file = settingsFile_]() -> qt::NetworkHold {
             std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
             // MG-4227: settings that cannot be read count as Offline (unknown is never "allowed"), as in the transport.
-            if (s->status() != QSettings::NoError) return true;
-            return s->contains(QStringLiteral("network/mode")) && qt::loadNetworkSettings(*s).mode == qt::NetworkMode::Offline;
+            if (s->status() != QSettings::NoError) return qt::NetworkHold::Offline;
+            if (!qt::networkModeStored(*s)) return qt::NetworkHold::None;
+            switch (qt::loadNetworkSettings(*s).mode) {
+                case qt::NetworkMode::ApprovedRemote: return qt::NetworkHold::None;
+                case qt::NetworkMode::LocalOnly: return qt::NetworkHold::LocalOnly;
+                case qt::NetworkMode::Offline: break;
+            }
+            return qt::NetworkHold::Offline;
         });
         // MG-4110: the send preview says when no mode was chosen (the same file, read at every prepare).
         cliRoute_->setModeChosenCheck([file = settingsFile_] {

@@ -70,11 +70,11 @@ public:
         // program (own PID only; what arrived stays, nothing is resent). An answer that arrived whole, or that ended by
         // itself at the same moment, is paid for and stays the result; only a call that Offline really stopped reports it.
         auto* running = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
-        OfflineWatch watch(f_.offline, running ? std::function<void()>([running] { running->stopForOffline(); }) : nullptr);
+        OfflineWatch watch(f_.offline, running ? std::function<void(NetworkHold)>([running](NetworkHold) { running->stopForOffline(); }) : nullptr);
         o.response = chain.value()->send(req);
-        const bool offlineStop = watch.end();
-        if (offlineStop && !o.response.ok && o.response.failure.code == "cli.cancelled")
-            o.response.failure = offlineStopped(running->lastStarted());
+        const NetworkHold stoppedBy = watch.end();
+        if (stoppedBy && !o.response.ok && o.response.failure.code == "cli.cancelled")
+            o.response.failure = offlineStopped(running->lastStarted(), stoppedBy);
         Json cell;
         if (auto* cli = running) {
             cell = cli->lastCellRecord();

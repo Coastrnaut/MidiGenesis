@@ -235,8 +235,8 @@ void FactoryAskView::finishStep() {
     const auto res = worker_.result();
     if (!res.ok()) {
         code_ = QString::fromStdString(res.error().code);
-        // MG-4227: Offline only pauses the batch; Resume goes on with it once networking is on again.
-        state_ = code_ == QLatin1String("net.offline") ? QStringLiteral("paused") : QStringLiteral("refused");
+        // MG-4227, MG-4279: Offline and "Local only" only pause the batch; Resume goes on with it once the mode allows it.
+        state_ = fac::networkHolds(res.error().code) ? QStringLiteral("paused") : QStringLiteral("refused");
         showError(code_, QString::fromStdString(res.error().message));
     } else {
         const auto& r = res.value();

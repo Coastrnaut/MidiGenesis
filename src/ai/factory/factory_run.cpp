@@ -217,6 +217,8 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
                            {"max_tokens", Json(arm.maxTokens)}, {"pieces", Json(pieces)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
 }
 
+bool networkHolds(const std::string& code) { return code == "net.offline" || code == "net.local_only"; }
+
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
@@ -232,12 +234,17 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
     // MG-4047: the refused cell stays open; only a rerun sends it again.
     const std::string again = "then " + rerun + "; factory run goes on with the cells that were not sent";
-    // MG-4227: Offline pauses the batch. A call that had started may be charged, so it is uncertain and a rerun asks first.
-    if (f.code == "net.offline" && reachedModel)
+    // MG-4227, MG-4279: Offline and "Local only" pause the batch. A call that had started may be charged, so it is uncertain and a
+    // rerun asks first.
+    if (networkHolds(f.code)) {
+        const bool local = f.code == "net.local_only";
+        const std::string online = local ? "choose Approved remote in Models > Network mode, " : "turn networking on again, ";
+        if (!reachedModel) return {"offline", "refused", "pause", "nothing was sent; " + online + again};
         return {"offline_stopped", "uncertain", "pause",
-                "networking was turned off while the call ran, so it was stopped and may be charged; check the account, " + again +
+                std::string(local ? "the network mode Local only was chosen" : "networking was turned off") +
+                    " while the call ran, so it was stopped and may be charged; check the account, " + (local ? online : std::string()) + again +
                     " (a rerun may be charged again)"};
-    if (f.code == "net.offline") return {"offline", "refused", "pause", "nothing was sent; turn networking on again, " + again};
+    }
     if (f.code == "cli.session_limit") return {"rate_limit", "refused", "pause", "wait until the session limit resets, " + again};
     if (f.code == "cli.model_limit")
         return {"spend", "refused", "stop", "wait until the limit of this model resets, " + again + "; runs of other models can go on"};
@@ -787,7 +794,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
     Json budget(JsonObject{{"receipt_id", Json("none")}, {"usage_source", Json("none")}});
     const std::int64_t limitHold = std::max(opt.holdUntil, sessionLimitUntil(run, now()));  // MG-4047
 
-    // MG-4227: the route may send nothing now (Offline in the studio): the batch pauses by that name, never by a missing
+    // MG-4227: the route may send nothing now (Offline or "Local only" in the studio): the batch pauses by that name, never by a missing
     // usage reading, and goes on only when a person starts it again.
     auto routeHolds = [&]() -> bool {
         const auto hold = rt.sendHold();
@@ -1227,7 +1234,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                     if (halt.empty()) reachLimit(*after);  // MG-3910: this cell stays refused; the wait is for the others
                 } else if (canWait && more && loginLimit && !settled && !(after && after->neverAskAgain)) {
                     if (halt.empty()) figuresMissing(after);
-                } else if (code == "net.offline") {  // MG-4227
+                } else if (networkHolds(code)) {  // MG-4227, MG-4279
                     halt = "paused"; haltCode = code;
                     haltMessage = at + "; the batch is paused and no further song was touched; start it again to go on with the songs that "
                                        "were not sent; this one is sent again only by factory rerun";

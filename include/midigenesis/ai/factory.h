@@ -414,8 +414,10 @@ struct Outcome {
     std::string runEffect;   // "" | stop | pause
     std::string nextAction;  // one line for the person
 };
+// MG-4227, MG-4279: true for the refusals of the stored network mode, net.offline and net.local_only. They pause a batch.
+bool networkHolds(const std::string& code);
 // heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912). reachedModel: the request had
-// been given to the model's program, so a call that Offline ended may be charged (MG-4227).
+// been given to the model's program, so a call that the network mode ended may be charged (MG-4227).
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false);
 // MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
 // Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.

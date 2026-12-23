@@ -891,11 +891,11 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
         wiring->setClaudeChecker(c->claudeChecker());
         wiring->setKeyTester(c->keyTester());
         wiring->setCredentialStore(c->credentialStore());
-        // MG-4104, MG-4227: Offline chosen in the Models panel ends a Claude Code program that is running, at once. An answer
+        // MG-4104, MG-4227, MG-4279: Offline or "Local only" chosen in the Models panel ends a Claude Code program that is running, at once. An answer
         // that arrived whole is kept as the send's result; otherwise the send says that it may be charged. Nothing is resent.
         if (ModelManager* m = window->models())
             QObject::connect(m, &ModelManager::providerChanged, wiring, [wiring] {
-                if (auto route = wiring->cliRoute(); route && route->offlineChosen()) route->stopForOffline();
+                if (auto route = wiring->cliRoute()) route->stopForOffline(route->networkHold());  // nothing held back: no stop
             });
         QObject::connect(wiring, &AiConnectionWiring::providerSettingsChanged, c, &StudioAiConnection::configurationChanged);
     }

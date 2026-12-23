@@ -556,6 +556,9 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
                              "computer can still be found when you look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
+    // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
+    mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
+                             "when it is running, because it sends to Anthropic."), Qt::ToolTipRole);
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
     mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });

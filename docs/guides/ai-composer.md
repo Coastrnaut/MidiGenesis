@@ -17,6 +17,12 @@ and a request whose outcome is uncertain is never resent by itself.
 stopped (a request that had already been sent is shown as possibly charged and is never resent). A model on this computer can
 still be found when you look for it.
 
+**Local only.** When you choose Local only in the Models panel, only a model on this computer, or on a local server you approved,
+is used. Claude Code runs on this computer but sends your request to Anthropic, so Local only refuses it like every other
+remote provider, and stops it when it is running (a request it had already been given is shown as possibly charged and is
+never resent). Choose Approved remote to use Claude Code. If you never chose a network mode, Claude Code works until you do.
+When you accept a model on this computer while the mode is Offline or was never chosen, the studio sets the mode to Local only.
+
 **Start screen.** With no song open, the studio offers **Compose with AI (recommended)**, **Compose offline** and
 **Open recent** (up to 8 songs), with the connection state in words. Compose offline is one key away (Alt+O).
 Choosing offline is announced and remembered (`ai/onlineOffer/choice`); **Don't show this again** skips the screen on
