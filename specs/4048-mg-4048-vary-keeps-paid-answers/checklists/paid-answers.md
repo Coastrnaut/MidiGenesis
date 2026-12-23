@@ -8,41 +8,42 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfactory, no
 
 ## Requirement Completeness
 
-- [x] CHK001 Is the order "store each answer before the next request" stated as a requirement, not only as a goal? [Completeness, Spec §FR-001]
-- [x] CHK002 Are all three ways a later request can end the action (failure, cut off, not one object) named? [Completeness, Spec §FR-002]
-- [x] CHK003 Is the behaviour after a store failure specified (no further request, which error is reported)? [Completeness, Spec §FR-005]
-- [x] CHK004 Is the crash case specified with what must be true before the next send and on reopening? [Completeness, Spec §US2]
-- [x] CHK005 Is the AC-4 audit required as a deliverable with file and line for each place? [Completeness, Spec §FR-007]
+- [x] CHK001 Is the order "store each answer before the next request" stated as a requirement, not only as a goal? [Completeness, Spec §FR-001] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK002 Are all three ways a later request can end the action (failure, cut off, not one object) named? [Completeness, Spec §FR-002] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK003 Is the behaviour after a store failure specified (no further request, which error is reported)? [Completeness, Spec §FR-005] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK004 Is the crash case specified with what must be true before the next send and on reopening? [Completeness, Spec §US2] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK005 Is the AC-4 audit required as a deliverable with file and line for each place? [Completeness, Spec §FR-007] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Requirement Clarity
 
-- [x] CHK006 Is "the record states the requests really sent" defined so that the failed request counts? [Clarity, Spec §FR-003]
-- [x] CHK007 Is the record shape for a partly stored action (outcome and the failure field) unambiguous? [Clarity, Spec §Clarifications]
-- [x] CHK008 Is the dialog wording requirement specific (stored count, asked count, the failure named)? [Clarity, Spec §FR-004]
-- [x] CHK009 Is it clear which answers stop the action and which (refused by the role-result checks) do not? [Clarity, Spec §Clarifications]
+- [x] CHK006 Is "the record states the requests really sent" defined so that the failed request counts? [Clarity, Spec §FR-003] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK007 Is the record shape for a partly stored action (outcome and the failure field) unambiguous? [Clarity, Spec §Clarifications] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK008 Is the dialog wording requirement specific (stored count, asked count, the failure named)? [Clarity, Spec §FR-004] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK009 Is it clear which answers stop the action and which (refused by the role-result checks) do not? [Clarity, Spec §Clarifications] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Requirement Consistency
 
-- [x] CHK010 Do FR-002 and the edge case "refused answers do not stop" agree? [Consistency, Spec §FR-002, §Edge Cases]
-- [x] CHK011 Do the contract's codes match the spec's named codes (`ctx.reply_malformed`, a cut-off code)? [Consistency, contracts/context-provider-seam.md]
-- [x] CHK012 Is the unchanged count-1 behaviour consistent with "requests 1, not 0" for a first failure? [Consistency, Spec §Edge Cases]
+- [x] CHK010 Do FR-002 and the edge case "refused answers do not stop" agree? [Consistency, Spec §FR-002, §Edge Cases] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK011 Do the contract's codes match the spec's named codes (`ctx.reply_malformed`, a cut-off code)? [Consistency, contracts/context-provider-seam.md] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [ ] CHK012 Is the unchanged count-1 behaviour consistent with "requests 1, not 0" for a first failure? [Consistency, Spec §Edge Cases] (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd): "requests 1 (not 0)" is untrue when the first request is refused on this computer; the edge case is repaired as the reader wrote, open until a reader has seen the new text)
 
 ## Acceptance Criteria Quality
 
-- [x] CHK013 Are SC-001..SC-004 measurable with counts a test can read (candidates, provider requests)? [Measurability, Spec §SC]
-- [x] CHK014 Is the planted fault named so that it fails the person's-way test? [Measurability, Spec §FR-008]
+- [x] CHK013 Are SC-001..SC-004 measurable with counts a test can read (candidates, provider requests)? [Measurability, Spec §SC] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK014 Is the planted fault named so that it fails the person's-way test? [Measurability, Spec §FR-008] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Scenario Coverage
 
-- [x] CHK015 Is the person's way (studio window, dialog, MOCK behind the real chain) required for the acceptance test? [Coverage, Spec §FR-008]
-- [x] CHK016 Is the all-good path required to stay unchanged? [Coverage, Spec §US1/3]
-- [x] CHK017 Are hosts whose seam ignores the per-answer step covered? [Coverage, Spec §Edge Cases, plan]
+- [x] CHK015 Is the person's way (studio window, dialog, MOCK behind the real chain) required for the acceptance test? [Coverage, Spec §FR-008] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK016 Is the all-good path required to stay unchanged? [Coverage, Spec §US1/3] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK017 Are hosts whose seam ignores the per-answer step covered? [Coverage, Spec §Edge Cases, plan] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
 
 ## Non-Functional, Privacy and No-Resend
 
-- [x] CHK018 Is "nothing is sent again by itself" stated for both the failed request and reopening? [Spec §FR-006]
-- [x] CHK019 Are consent, budget and audit layers stated as unchanged, and no provider spend outside MOCK tests? [Assumption, Spec §Assumptions]
-- [x] CHK020 Is the new record field stated as new-songs-only, with old records reading as before? [Assumption, Spec §Assumptions, data-model]
+- [x] CHK018 Is "nothing is sent again by itself" stated for both the failed request and reopening? [Spec §FR-006] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK019 Are consent, budget and audit layers stated as unchanged, and no provider spend outside MOCK tests? [Assumption, Spec §Assumptions] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [x] CHK020 Is the new record field stated as new-songs-only, with old records reading as before? [Assumption, Spec §Assumptions, data-model] (right, C:/GIT/MidiGenesis-tmp/rechecks/read-dd-other-song.md (reader DD at f63fba4fdd))
+- [ ] CHK021 Which public page names this behaviour, and does it change with this feature? (open; the reader's answer: docs/guides/ai-composer.md, changes)
 
 ## Notes
 
