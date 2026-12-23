@@ -1810,9 +1810,9 @@ END OF SONG
             const Json cell = Json::parse(text).value();
             const std::string before = cell.dump();
             const CliCellFacts told = cliCellFacts(cell);
-            const Json& stream = cell["stream"];
-            check(cell.dump() == before && told.costUsdEq.has_value() == stream["cost_estimate_usd"].isNumber() && told.costUsdEq.value_or(0.25) == 0.25 &&
-                      told.limit.isObject() == stream["limit"].isObject() && told.errorKey == stream["error_key"].asString(),
+            const Json& cellStream = cell["stream"];
+            check(cell.dump() == before && told.costUsdEq.has_value() == cellStream["cost_estimate_usd"].isNumber() && told.costUsdEq.value_or(0.25) == 0.25 &&
+                      told.limit.isObject() == cellStream["limit"].isObject() && told.errorKey == cellStream["error_key"].asString(),
                   std::string("the facts of a cell record, and no key is added: ") + text);
         }
 
