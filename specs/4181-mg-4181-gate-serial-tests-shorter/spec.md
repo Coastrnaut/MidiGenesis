@@ -8,6 +8,17 @@
 
 **Input**: User description: "MG-4181: for each test the gate runs one at a time, record why. Tests that only share files get their own folder or a lock with the tests they really collide with. Long tests with one timing part are split so that only that part stays one at a time. The benchmark tests stay. No test, assertion, size or limit is dropped or weakened."
 
+## Clarifications
+
+### Session 2026-12-22
+
+Settled with defaults under the owner's standing rule to work autonomously; each can be reversed.
+
+- Q: What is a "busy machine" in the proof runs? → A: 24 test places are in use for the whole run, as in the gate; the run's start and end time and what else ran are written down.
+- Q: Which tests are the neighbours? → A: every parallel test of the same areas (core experiment, evidence, workspace, storage and crash tests), and the changed tests themselves, in the same call.
+- Q: What counts as a failure? → A: any failure of a changed test, also one that ends at a time limit or passes on a rerun. Reruns are off in the proof runs.
+- Q: May a changed test become serial again later without a new feature? → A: yes; if it fails beside others in a gate, the lead puts it back with the failure as the reason.
+
 ## User Scenarios & Testing *(mandatory)*
 
 **Words used**: a *serial* test runs alone: the gate starts no other test beside it. A *parallel* test may run beside others.
@@ -83,7 +94,7 @@ The lead reads one list with each serial test of the gate, its reason and what w
 - **FR-005**: Tests that judge a time or measure one MUST stay serial, among them cli.r6_bench_smoke, ux.usability_baseline, gui.zoom_frame_budget and the million-notes test.
 - **FR-006**: cli.experiment_atomic_bundles and cli.morph_score_deep MUST stay serial in this feature. The first depends on the product's 90 s limit for each choice, the second asserts that up to 200 settings finish within the default 300 s.
 - **FR-007**: No test, assertion, test size or time limit may be removed or changed; a comparison of the changed files before and after MUST show it.
-- **FR-008**: Each changed test MUST pass five times in a row beside its neighbours on a busy machine, without a rerun. One failure MUST put it back to serial with the failure as its reason.
+- **FR-008**: Each changed test MUST pass five times in a row beside its neighbours on a busy machine (both as defined in Clarifications), with reruns off. One failure MUST put it back to serial with the failure as its reason.
 - **FR-009**: The reason written next to each changed test MUST say why it may run beside others. A reason that no longer holds MUST be removed.
 - **FR-010**: This feature MUST replace FR-005 of MG-1198 (the two evidence tests stay serial), because the behaviour behind it was fixed on 2026-12-09; the MG-1198 folder itself stays unchanged.
 
