@@ -4,6 +4,7 @@
 // address, model and the action and the song is open; the provider settings are unchanged. Planted: a window that does
 // not read the choice shows no notice, and these slots fail.
 #include "mg_test_main.h"
+#include "../support/mock_http_server.h"
 #include <QDir>
 #include <QMessageBox>
 #include <QSettings>
@@ -11,6 +12,8 @@
 #include <QtTest>
 #include <map>
 #include <optional>
+#include <string>
+#include <utility>
 
 #include "document.h"
 #include "mainwindow.h"
@@ -25,10 +28,11 @@ using namespace mg::gui;
 
 namespace {
 
-ai::ProfileReference madeUp() {
+// `origin` defaults to a closed port; SC-002 tests pass a loopback stand-in that counts connections.
+ai::ProfileReference madeUp(std::string origin = "http://127.0.0.1:1") {
     ai::ProfileReference r;
     r.kind = ai::ProviderKind::LocalCompatible;
-    r.origin = "http://127.0.0.1:1";
+    r.origin = std::move(origin);
     r.model = "made-up-model";
     r.id = ai::deriveProfileId(r.kind, r.origin, r.model);
     return r;
@@ -93,9 +97,12 @@ class TestSongProviderNotice : public QObject {
     Q_OBJECT
 private slots:
     // AC-1 and AC-3.
+    // SC-002: the recorded provider is a loopback stand-in that counts connections; opening reaches it 0 times.
+    // Planted (MG_PLANT_4128_CONTACT in mainwindow.cpp): the studio contacts the recorded provider while opening.
     void opensAndNamesProvider() {
         QTemporaryDir d;
-        const ai::ProfileReference ref = madeUp();
+        mgtest::MockHttpServer recorded;
+        const ai::ProfileReference ref = madeUp("http://127.0.0.1:" + std::to_string(recorded.server.serverPort()));
         const QString song = d.filePath("song");
         QVERIFY(makeSong(song, composer::providerChoiceText(ref)));
         const auto before = providerSettings(d.filePath("settings.ini"));
@@ -111,6 +118,8 @@ private slots:
             QVERIFY(w.studioShell()->banner()->bodyLabel()->text().contains(QString::fromStdString(ref.model)) ||
                     w.studioShell()->banner()->titleLabel()->text().contains(QStringLiteral("not set up")));
             QVERIFY(!QApplication::activeModalWidget());  // nothing asks to connect
+            QTest::qWait(500);  // a connection started while opening would have arrived by now
+            QCOMPARE(recorded.connections, 0);  // SC-002: nothing contacted
         }
         QCOMPARE(providerSettings(d.filePath("settings.ini")), before);  // AC-3: no provider setting changed
 
@@ -130,7 +139,8 @@ private slots:
     // AC-2 (studio): the import message names the provider.
     void importNamesProvider() {
         QTemporaryDir d;
-        const ai::ProfileReference ref = madeUp();
+        mgtest::MockHttpServer recorded;  // SC-002 for the import, as in opensAndNamesProvider
+        const ai::ProfileReference ref = madeUp("http://127.0.0.1:" + std::to_string(recorded.server.serverPort()));
         const QString song = d.filePath("song"), archive = d.filePath("song.mgarchive");
         QVERIFY(makeSong(song, composer::providerChoiceText(ref)));
         {
@@ -144,6 +154,8 @@ private slots:
         const QString message = w.importArchive(archive, other.filePath("received"));
         QVERIFY2(message.startsWith(QStringLiteral("Imported")), qPrintable(message));
         QVERIFY2(namesProvider(message, ref), qPrintable(message));
+        QTest::qWait(500);
+        QCOMPARE(recorded.connections, 0);  // SC-002: importing contacts nothing
         // a song made offline says nothing more
         const QString offlineSong = d.filePath("offline"), offlineArchive = d.filePath("offline.mgarchive");
         QVERIFY(makeSong(offlineSong, std::nullopt));
