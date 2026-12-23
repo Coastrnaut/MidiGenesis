@@ -28,6 +28,32 @@ it.
 - **Leave out**: the route works on the cleaned copy, and the person is told so before the send.
 - **Refuse**: nothing is sent, nothing is counted as cost, and the person is told why.
 
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked. Each answer is the most careful one for privacy that the sources allow; the owner's own questions are in
+the list below.
+
+- Q: Requests and MCP answers hold fingerprints and version tokens that are calculated from the full song. May they go out for a song with marks? → A: No. A fingerprint of the full song lets someone test a guess and shows when a private part changed. Fingerprints that go out are those of the cleaned copy; an assistant gets a neutral version handle that the program translates back.
+- Q: The chord line belongs to the song, not to a track. What happens to it when only a track is marked? → A: Chord symbols are left out wherever a marked track sounds, guessed or entered, because they can describe exactly that part.
+- Q: What does an assistant or role learn when it tries to change a marked place? → A: One fixed sentence without name or place, the same each time. The person sees the attempt and the place in the local record.
+- Q: From when does a mark count? → A: From the moment it is set. It is stored at once, not at the next save. Another program with the same song open uses it from its next send on.
+- Q: May a refusal because of a mark lead to another way, for example the offline composer, another provider or a retry? → A: No. It is a final answer for this request. The person chooses what to do; nothing else starts by itself.
+
+### Questions only the owner can answer
+
+| No. | Question | Recommended answer |
+|---|---|---|
+| O1 | Build real marks, or remove the unused code? | **Build.** The promise was public, and unfinished songs are what people most want to protect. |
+| O2 | Does a mark also hold for a model on this computer? | **Yes.** One meaning is easy to trust. A weaker second mark can come later if people ask for it. |
+| O3 | May the first version refuse every AI feature for a song with any mark, and learn to leave parts out route by route afterwards? | **Yes.** It is smaller, easy to prove, and safe from the first day. The table below is the goal; a route refuses until its "leave out" is built and tested. |
+| O4 | Section edit and Global change stay refused for a chart song with a marked part. Acceptable? | **Yes.** The model must return the whole chart. A chart with a part taken out needs an id of its own. |
+| O5 | Older program versions can't open a song with a mark. Acceptable? | **Yes.** An older version would send the part without a word. Songs without marks aren't affected. |
+| O6 | May the AI be told that something is private, without what or where? | **Yes.** Otherwise it takes the gap as silence and writes over it. |
+| O7 | Are chord symbols left out where a marked track sounds, although this makes answers about harmony weaker? | **Yes** for the first version. |
+| O8 | An assistant that can read files or run commands can read the song file itself. Is a clear sentence enough, or must the command line also hide marked parts when an assistant runs it? | **A clear sentence now**, and a separate id for the command line. The file itself stays readable in either case. |
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Mark a part and trust it (Priority: P1)
@@ -175,7 +201,8 @@ A person with hundreds of songs updates the program. Nothing changes until they 
 ## What each route does
 
 "Part" is a mark on a track, section or bars. A mark on the whole song, and a mark that can't be read, make every route
-that uses the song refuse.
+that uses the song refuse. The table is the goal. A route whose "leave out" isn't built and tested yet refuses for every song with
+a mark (owner question O3).
 
 | Route | What it sends today | With a marked part |
 |---|---|---|
@@ -213,12 +240,13 @@ that uses the song refuse.
 **What a mark covers**
 
 - **FR-005**: A mark covers all notes that sound in its place, also partly; controller and text events in it; the names and
-  settings of a marked track; the name, kind, energy and tension of a marked section; chords in bars marked on all
-  tracks; and everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords,
+  settings of a marked track; the name, kind, energy and tension of a marked section; chord symbols
+  in bars marked on all tracks and wherever a marked track sounds; and everything worked out from these: note counts, ranges, measured values, findings, motifs, guessed chords,
   chart and plan text, engine records, locks and their reasons, version reasons and scopes, stored critiques and
   summaries, comments and text events.
 - **FR-006**: Anything that a route sends about a song MUST be worked out from the cleaned copy. It isn't enough to remove
-  names or numbers from a text that was made from the full song.
+  names or numbers from a text that was made from the full song. This includes fingerprints and version tokens: a
+  fingerprint of the full song never goes out for a song with marks.
 - **FR-007**: The numbering of nameless tracks ("bass 1", "bass 2"), note numbers and counts in an AI text MUST NOT have
   gaps or totals that show how many parts or notes were left out.
 - **FR-008**: What an AI may still learn MUST be limited to this, and the guide says so: that something in the song is private;
@@ -229,7 +257,7 @@ that uses the song refuse.
 
 **Storage and life of a mark**
 
-- **FR-010**: Marks MUST be stored inside the song, so that saving, autosave, recovery, backup, archive, song folder and
+- **FR-010**: Marks MUST be stored inside the song, at the moment they are set, so that saving, autosave, recovery, backup, archive, song folder and
   song-file export and import carry them without a separate file.
 - **FR-011**: Undo, redo and restore MUST never remove a mark. A mark that exists now and also in the version returned to takes
   that version's place in the music; a mark that exists only now stays; a mark that exists only in that version comes back.
@@ -264,7 +292,7 @@ that uses the song refuse.
   request and batches, at the moment of the send. A saved request made before a mark was set is refused, stays saved and
   can be written again.
 - **FR-023**: A refusal by the check MUST send nothing, count no cost and no call, keep the person's work, and name the reason
-  with a stable code.
+  with a stable code. It never starts the offline composer, another provider or a retry by itself.
 - **FR-024**: Setting a mark MUST stop a running conversation with an AI on this song before its next request, because
   earlier turns can hold the part. A request already on its way can't be called back; the program says so.
 - **FR-025**: Before each send the person MUST see the line about private parts (story 2) on every route that has a window, also
@@ -285,7 +313,8 @@ that uses the song refuse.
 - **FR-031**: Both MCP servers MUST read songs only through the cleaned copy. This holds for tools, resources, lists,
   comparisons, error texts and refusals.
 - **FR-032**: For a song with a mark, whole score, stored chart text, plan text, exports and whole-song proposals MUST be
-  refused with one fixed sentence without a name or place. History gives only version numbers and times.
+  refused with one fixed sentence without a name or place. A change to a marked place gets the same sentence each time; the
+  person can see the attempt and the place in the local record. History gives only neutral version handles and times.
 - **FR-033**: A song private as a whole, or whose marks can't be read, MUST NOT be opened or listed by name. Stored notes on its
   title aren't given.
 - **FR-034**: The MCP guide, the server's introduction and the place where marks are set MUST say that an assistant with its own
@@ -323,12 +352,12 @@ that uses the song refuse.
 - **SC-007**: A person can mark a track in at most 3 steps by mouse and by keyboard, and can tell from the window alone, before
   the send, which parts are left out.
 - **SC-008**: Two songs that differ only inside their marked parts give the same request text and the same tool answers on every
-  route (apart from times and version numbers).
+  route (apart from times and neutral version handles).
 - **SC-009**: The check before a send adds at most 50 ms for a song of 10,000 notes.
 
 ## Assumptions
 
-- "AI" includes models on this computer. A mark has one meaning everywhere; a weaker mark for local models is a question for the owner.
+- "AI" includes models on this computer (owner question O2).
 - MidiGenesis protects what it sends itself. It can't protect a file that a person gives away or that another program reads.
 - The faults in MG-4314 (nothing cut silently), MG-4315 (names and title follow their settings), MG-4322 (whole score over
   MCP), MG-4323 (shown text is the sent text) and MG-4324 (settings text) have ids of their own. This feature needs MG-4323 and
