@@ -34,6 +34,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: What if the withdrawal cannot be stored? → A: This window behaves as if it had been stored, and says clearly that other programs and the next start may not
   (FR-004, FR-005).
 - Q: Does a new yes start refused work again? → A: No, as today: the person starts it (FR-009).
+- Q: A paid batch is still with the provider when the person revokes. What now? → A: It stays open and listed. Asking for its answers, or stopping it, contacts the
+  provider, so each asks the consent question first. Today both only fail with "consent required" (FR-014).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,6 +100,7 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - No consent exists: the window says that there was none to take back; nothing is an error.
 - The withdrawal is stored, but old entries could not be cleared from the files: it counts. The message adds that an older version of the program could still read them.
 - The person revokes twice: the second one says the same, and does no harm.
+- A paid batch is open at the provider: Revoke does not contact the provider to stop it. The message names it, and the two buttons for it ask first (FR-014).
 - Several withdrawals in this window were not stored; the person gives a new yes for one provider: only that one counts again.
 - A request is refused because of Revoke while its question is open: a yes given after the withdrawal counts; the order is that of the person's clicks.
 - The rights answer for an imported song stays. It never lets anything out by itself.
@@ -126,6 +129,9 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - **FR-012**: The guides MUST name what Revoke all covers, what happens when it cannot be stored, and that a new yes works at once.
 - **FR-013**: The tests MUST contact no provider and start no real Claude Code.
 
+- **FR-014**: When a paid batch is open at the provider, the message after **Revoke all** and **Revoke consent** MUST say so and that its answers can still be asked for.
+  **Ask for the results** and **Stop the batch** MUST ask the consent question first when there is no consent; after a no nothing is contacted and the batch stays open.
+
 ### Key Entities
 
 - **Consent**: a stored or remembered yes for one way: provider with address and model; song with AI verbs; song with Claude Code; song batch.
@@ -140,7 +146,8 @@ A person sends, revokes, changes their mind, says yes in the question of the nex
 - **SC-002**: With a withdrawal that cannot be stored, 3 of 3 buttons say so, and 0 requests leave the window without a new yes.
 - **SC-003**: Send, revoke, yes, send gives the second answer on 3 of 3 surfaces that keep a connection; with a no instead of the yes 0 requests are sent.
 - **SC-004**: The session's counts after the second answer are those of both requests together.
-- **SC-005**: 0 changed words in the consent questions.
+- **SC-005**: After Revoke, a yes in the question of **Ask for the results** brings the answers of an open batch; 0 paid answers become unreachable.
+- **SC-006**: 0 changed words in the consent questions.
 
 ## Assumptions
 
