@@ -130,7 +130,7 @@ What only listening could tell stays open: "the best groove" (e19), "so heavy th
 ## Checks
 
 - All 15 songs were exported and judged twice in new folders. All MIDI files and logs are the same byte for byte. Two of 15 result files (e11, e17) differ only in the order of a list of lane names. The 80 older songs: the same (13 files, order only).
-- Rule 16 was tried on 9 made-up cases first (9 of 9). The repaired copies were exported twice, byte for byte the same.
+- Rule 16 was tried on 9 made-up cases first (9 of 9). The final repaired copies were exported twice (`run2-fixed/`, `run3-fixed/`), byte for byte the same. `run1-fixed/` is an earlier try: its e27.mid lacks part of the repair (found by Music). Do not use it.
 - Work folder `C:/GIT/MidiGenesis-tmp/research-r/runs-48/`: songs `new/`, results `run1-new/`, `run2-new/`, older `run2-old/`, `run3-old/`, repaired copies `new-fixed/`. sha256 (first 16): `new.json` e778f786189b2075, `amend48.py` edfe2f923fc4dc6d,
   `read48.py` 17dd6a05311cc214, `fixnew48.py` ad945023dc274459. All scripts named in the plan are unchanged.
 
