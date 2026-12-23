@@ -11,9 +11,10 @@ you agreed:
 
 - `factory run`, `factory rerun` and `factory interleave` with a Claude Code arm. They start the Claude Code program on
   this computer, and that program sends the song request to Anthropic. You approve the plan first with
-  `factory consent`. With `--auto-usage` they also ask Claude Code for its usage report, before and after each send.
-- `studio critique s5a`, and `studio critique run --provider local:qwen`. They send the song's plan to a model server on
-  this computer (a loopback address). Your consent must have been recorded in the studio first.
+  `factory consent`. With `--auto-usage` they also ask Claude Code for its usage report, before each send, and
+  after it when the reply does not say.
+- `studio critique s5a`, and `studio critique run --provider local:qwen`. `s5a` sends the whole song plan, `run` sends
+  its findings with the real track names, to a model server on this computer (a loopback address). Your consent must have been recorded in the studio first.
 
 | Program | What it is for |
 |---|---|
@@ -122,7 +123,7 @@ Consent and a budget are needed as for `studio provider send`. No real model can
 The chart commands replace an existing `--out` file without asking: `chart-extract`, `chart-replace`, `chart-write`,
 `chart-import` (also `--report`), `midi-export` with a chart (also `--occurrences`) and `occurrences join --trace`. They
 refuse only their own input file. `occurrences lock`, `occurrences lock-check`, `occurrences join --by-position` and an
-approved `chart-morph` refuse a file that exists.
+approved `chart-morph` refuse a file that exists. A `chart-morph` without `--lane`, policy and approval replaces it too.
 
 To review an existing performance, extract the complete section first.
 Use a 1-based section ordinal. Select by lane code or by the exact track
@@ -722,8 +723,9 @@ labels are not experiment arms: songs of two labels become two experiment arms (
 
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
 hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
-decision 201); any change to the plan needs a new approval. `run` sends each song once. A song that you rerun is sent again with the
-same text and costs again; the approval covers it as long as it holds. `--cap-cells N` counts the sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
+decision 201); any change to the plan needs a new approval. A song that you rerun is sent again
+with the same text and uses your Claude usage again; the approval covers it as long as it holds. `--cap-cells N` counts the
+sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
@@ -4640,8 +4642,9 @@ other parts, as `generate --drums-follow-parts` does. Without the grant it opens
 you start the host with `--grant-merge BRANCH` does it also open as the writer and offer `song.merge` and
 `song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge
 only into the branch you named (`mcp.song.merge_target` otherwise). You are not asked again before each merge. The version is
-stored with you as the author; only its label says "(MCP, launch grant)". With `--grant-propose` as well, the assistant can merge
-its own proposals, also ones that you have not seen. The legacy `midigenesis_mcp` server is unchanged.
+stored with you as the author; only its label says "(MCP, launch grant)". The flag alone lets the assistant
+merge every branch and every stored proposal of the song into that branch, also those that you have not approved or seen. With
+`--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. The legacy `midigenesis_mcp` server is unchanged.
 
 ## Reference: Provider state from the command line
 

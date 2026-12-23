@@ -210,8 +210,8 @@ on, for example to the provider of its model, is decided by its own program. Wha
 
 Many tools replace file paths and e-mail addresses in names. These give the text as it is:
 
-- `workspace.list_projects` gives the names of all projects and folders below your roots, before you choose a song (up to 500
-  projects, four folder levels). `workspace.open_session` gives the name of each root folder. If you name your home folder, that
+- `workspace.list_projects` gives the names of all `.mgl` projects below your roots, with the folders they are in, before you
+  choose a song (up to 500 projects, four folder levels). `workspace.open_session` gives the name of each root folder. If you name your home folder, that
   is your user name.
 - `workspace.open_project` gives the title and the file name. `candidate.create`, `edit.preview`, `edit.apply` and
   `edit.compare` give the names of changed tracks and sections. `score.motifs` gives the theme names.
@@ -221,6 +221,8 @@ Many tools replace file paths and e-mail addresses in names. These give the text
   `chart.format_preview` with `project_id` gives lines of it. `song.read` with `include_score` gives the whole score of any
   branch, also the author and comment fields.
 - With `--grant export.render`, an exported file holds the title, the names and the texts of the song.
+- On the workspace server, `song.export` gives the plan text and the MIDI file of a proposal that you approved, with title and
+  names. It needs no `--grant export.render`.
 
 A song can come from someone else, and its texts can hold sentences that look like orders to the assistant. The answers of the
 tools do not mark such text.
@@ -259,9 +261,10 @@ takes no lock. No tool approves proposals or changes locks: you approve proposal
 it with `--grant-merge BRANCH` does it offer `song.merge` and `song.promote`, which merge only into the branch you
 named. Without that flag both tools are missing.
 
-**What `--grant-merge` allows.** MidiGenesis does not ask you again before each merge. With `--grant-merge main` the assistant can
-change the main version of your song. With `--grant-propose` as well, it can write a proposal and merge it, also one that you
-have not seen. The history names you as the author; only the label of the version says "(MCP, launch grant)". The earlier versions
+**What `--grant-merge` allows.** MidiGenesis does not ask you again before each merge. With `--grant-merge main` alone, the
+assistant can already merge every branch and every stored proposal of this song into the main version, also those that you have
+not approved or seen. With `--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts
+are still refused. The history names you as the author; only the label of the version says "(MCP, launch grant)". The earlier versions
 stay in the history. Name a branch for trying things out, not `main`, unless you want exactly this.
 
 `mgl.compile_candidate` with `base_revision` and `chart.patch` also store proposals with `--grant-propose`. Without it they are in

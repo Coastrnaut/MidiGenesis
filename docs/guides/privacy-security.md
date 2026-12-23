@@ -120,7 +120,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and refused plans | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
@@ -140,6 +140,7 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   entry; the song does not change.
 - **Refused plans.** When an AI's song plan is refused, its text is kept in the song so that you can repair it with
   **Show refused plan**.
+- **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
 - **Claude Code.** Every answer is kept as a file in your application data folder, not in the song; see the next section.
 
@@ -180,7 +181,8 @@ Claude Code and this model, also after a restart. **Withdraw consent** in AI set
 **How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
 place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
 (`net.offline`), and so does **Local only** (`net.local_only`), because Claude Code sends to Anthropic. Both also stop a send that
-is running; it may still be charged. Choose **Approved remote** to use Claude Code.
+is running; it may still be charged. Choose **Approved remote** to use Claude Code. If you never chose a network mode, Claude
+Code is not stopped, although the mode shown is **Offline**; the last window before **Send** says so.
 
 **What is kept.** The answers are kept in your Windows user account, not in the song. SONG-ID is the internal id of the song:
 
@@ -211,15 +213,17 @@ plan, not before every send. It keeps the text of each request and each answer i
 
 This tab has its own consent and its own cost limit.
 
-- **Consent.** You are asked once for each song. The question names the model, the key, the cost limit and the highest possible
-  cost of this request. It comes again when you change the model or the limit.
+- **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
+  this request. It comes again when you change the model or the limit. It does not come again when you change the account or
+  the key: the question calls every key "studio".
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
-  with 0 it sends nothing. Raise the number to go on.
-- **What is kept.** The folder `claude-api` in your application data folder holds your consent and one record per call and
-  booking, without the text of requests or answers.
+  with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
+  Anthropic refused a request because of spending.
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
+  booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
 - **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
-  it is lost. The studio asks before the next send or closing the window would lose it.
+  it is lost. The studio asks in most cases; copy an answer that you want to keep.
 
 ## What providers say they keep
 
@@ -426,7 +430,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and refused plans | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
@@ -660,7 +664,8 @@ Windows Credential Manager when you stop using Claude.
 (the port used in LM Studio's examples), for example LM Studio serving `qwen/qwen3.8-27b`. In "local only" mode
 MidiGenesis itself refuses every endpoint except loopback addresses and approved local-network profiles, but it cannot
 verify which program answers on that address. "Local only" and "Offline" also stop Claude Code in the studio, because it sends
-to Anthropic. Song batches that you start from the command line are not stopped by "Local only".
+to Anthropic. Song batches that you start from the command line are stopped by neither "Local only"
+nor "Offline".
 
 **What is sent:** the same request content as for Claude (instructions, brief, redacted musical summary, schema),
 over plain HTTP on the loopback interface; a server token only if you configured one.

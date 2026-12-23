@@ -35,8 +35,8 @@ your own subscription, that separate program makes its own connection to Anthrop
   with guided, collaborative and autonomous modes that asks before any change to the accepted song
   ([professional guide](docs/guides/professional.md), [AI composer](docs/guides/ai-composer.md)).
 - **Language models (optional).** Claude over the official API, Claude Code with your own subscription, or a local server
-  such as LM Studio. They plan pieces that the built-in engines then compose, and they can write or change parts, with
-  consent and cost limits.
+  such as LM Studio. They plan pieces that the built-in engines then compose, and they can write or change parts.
+  Claude and Claude Code ask for your consent first. You can set cost limits for the Claude API and usage limits for Claude Code.
 - **MCP.** A stdio MCP server with <!--count:mcp-tools-->102 tools behind explicit grants ([MCP setup](docs/mcp/README.md)).
 - **Export.** MIDI, per-track MIDI, MusicXML, WAV preview and reproducible bundles.
 

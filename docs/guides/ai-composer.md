@@ -169,8 +169,8 @@ In a song session of a workspace project:
 - **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
-transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your briefs
-and the text of a refused plan, and in your application data folder every answer of Claude Code. The
+transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan, and in your application data folder every answer of Claude Code. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -440,7 +440,7 @@ This is the actual behaviour of a song session in a workspace project.
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
 transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
-briefs and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
+briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -1185,7 +1185,7 @@ depend on your own agreement: check the source. A local server keeps data on thi
 own settings; for another approved server MidiGenesis cannot know its retention.
 
 **What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
-and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
+and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only
@@ -1392,7 +1392,8 @@ Three rules run through the whole chapter:
   be sent, to whom and why, and records your answer. A local LM Studio model is found on the loopback address only.
 - **Budget.** Every request of the Create page and of the composer session first reserves its worst-case cost in the song
   workspace, in one save, before anything is sent. If a limit could be crossed, or the reservation cannot be saved,
-  nothing is sent. *Generate > Compose...* reserves nothing; see [Cost](#cost). Use is billed to your own
+  nothing is sent. *Generate > Compose...* uses the same limits and does the same when a song workspace is open; see
+  [Cost](#cost). Use is billed to your own
   key; enter your own prices (MidiGenesis ships none). Paid runs for this project also need the owner's spend cap.
 - **No silent fallback.** When AI work fails (no key, rate limit, no local model, consent declined, budget used up),
   the studio names the cause and offers **Continue offline**; the offline fallback is announced, never silent. The
