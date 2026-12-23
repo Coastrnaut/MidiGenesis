@@ -35,3 +35,32 @@ The lead's reason is right: the song must say how it was made, so no build optio
 5. The remark counts what happened in the MIDI, for the chart's own SEED.
 
 The number to compare with: 26 snare hits in 10 of 520 finished songs, counted where the lost hit was louder by at least 20. A remark at any difference will find more; 125 written notes are missing in all.
+
+# Second ruling: a chart may not be refused by chance (MG-4301)
+
+Research lead, 2026-12-23, 04:37 EST. Code read at main; charts tried on 5a4c65af3e.
+
+**Question:** a chart with a TAKE note and a pattern hit of the same pitch is refused for some SEEDs. How often did that stop a finished answer, and may such charts be accepted without the line `HITS louder`?
+
+**Count:** 0 of 923 stored answers of the song runs hold a TAKE line (`reply*.txt`, `joined.txt` and the whole stream), and no record names the refusal. So no finished song was lost by it. People meet it when they edit a song: `chart-extract` and the import write TAKE lines.
+
+**Tried, 20 SEEDs each** ("TAKE overlaps a same-pitch note in a neighbouring section", exit 4):
+
+| Chart | Refused |
+|---|---|
+| snare TAKE that ends at its section's end, next section starts with a snare hit | 10 of 20 |
+| bass TAKE that ends at its section's end, next section starts with the same bass note | 10 of 20 |
+| control: the snare TAKE ends half a step earlier | 0 of 20 |
+| control: the next bass note has another pitch | 0 of 20 |
+
+So the fault is not only about two hits at one place. A note after the TAKE is moved forward by a few ticks and then counts as an overlap.
+
+**Ruling: yes, accept them, without a new line in the chart.** What decides is the **written place**: after swing and `late=`, before the random shift. For every lane, not only drums:
+
+1. **Written at the start of the TAKE note, same pitch:** the pattern note gives way, the TAKE note stays. The remark names both (severity note).
+2. **Written at or after the end of the TAKE note, and only the random shift brings it inside:** the note stays and starts exactly at the end of the TAKE note. Nothing is lost, so no remark is needed.
+3. **Written inside the TAKE note:** refused as today, with the same message. That is a contradiction in the chart, not chance.
+
+**Limits:** only a build that stops today may change. Each chart and SEED that builds today keeps its bytes. The check gets a new rules version, because its answer changes from refused to accepted; stored records are proved by their own version. The locked CHART r2 goes on refusing such a chart for these SEEDs; it is then "not measured".
+
+**Tests:** the four charts above with 20 SEEDs each: all build. Case 3: refused for all SEEDs where it is refused today. The archive byte-identical. Planted: rule 2 switched off, and the first two charts must fail again.
