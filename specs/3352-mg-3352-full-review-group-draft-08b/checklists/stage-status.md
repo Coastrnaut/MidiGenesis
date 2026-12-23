@@ -48,3 +48,13 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-001, data-model. CHK002: Clarifications Q4, data-model transitions. CHK003: FR-001 now defines plan done/failed.
+- CHK004: FR-002, Clarifications Q1. CHK005: FR-002 now keeps the revision and shows its hash.
+- CHK006: Clarifications Q3. CHK007: FR-002 and Q5 agree (only the plan file after a failed render). CHK008: FR-003, contract.
+- CHK009: FR-004. CHK010: FR-004 now covers a failed record save.
+- CHK011: FR-005, Q2. CHK012: FR-005 now says the resume starts at generate and sends nothing.
+- CHK013: Edge Cases and contract (`stages_note`). CHK014: FR-006, plan Design. CHK015: FR-007, SC-004.
+- CHK016: research R2 (local-model mock), R3 (exportFaults.outputSave). CHK017: plan Tests. CHK018: AC table, plan.

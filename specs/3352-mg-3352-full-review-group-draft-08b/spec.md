@@ -105,17 +105,20 @@ planted write error (the target is a folder that cannot be written). After reope
 
 - **FR-001**: The flow record MUST hold `stages` with `plan`, `render` and `export`, each with `status` (`done`,
   `failed`, `not_reached` or `not_requested`), and for `failed` a `code` and a `message`; render `done` also holds the
-  revision id and content hash.
+  revision id and content hash. Plan is `done` when the reviewed plan is accepted and `failed` when it is refused
+  after its repair turn (MG-2870).
 - **FR-002**: Render MUST be `done` only when the committed song has at least one note; a song without notes is
   render `failed` ("the song has no notes", code `studio.validation.no_notes`), no MIDI file is written (only the
-  plan file when asked, Clarifications Q5), and the command exits 5.
+  plan file when asked, Clarifications Q5), and the command exits 5. The committed revision stays on the draft branch
+  and its hash is shown in the render status, so nothing saved is hidden.
 - **FR-003**: Export MUST be `done` only when every requested file was written; a write failure sets `failed` with the
   error's code and message, keeps the draft revision, and the command exits with that error's code as today.
 - **FR-004**: Each stage's status MUST be stored in the flow record before the command reports it (the record is
-  saved before the export write starts and again after it).
+  saved before the export write starts and again after it). When a save of the flow record itself fails, the command
+  returns that workspace error as today, writes no export file after it, and reports no status it could not save.
 - **FR-005**: `studio song status` and `studio song create` MUST show `stages` and, when plan is `done` and render
   `failed`, a `recover` block {`plan_sha256`, `commands`} with the two offline command lines of Clarifications Q2; no
-  provider is contacted by either.
+  provider is contacted by either: the resume starts at generate from the stored reviewed plan, which sends nothing.
 - **FR-006**: The JSON output of `studio song create` MUST include `stages`; its output schema in the command catalog
   changes, and that golden (tests/resources/generated/reference/cli/command-catalog.md) is regenerated in the same
   change.
