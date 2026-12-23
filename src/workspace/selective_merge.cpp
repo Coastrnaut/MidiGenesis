@@ -307,7 +307,7 @@ MergeSide sideOfSound(const Track& track, const Composition& base, const Composi
     return soundUnchanged && !ours->locked ? MergeSide::Incoming : MergeSide::Current;
 }
 
-// MG-2232: the engine that wrote each bar of the merged track, from the version whose notes are in the bar. Empty optional: the
+// MG-2232: the engine that was asked for each bar of the merged track, from the version whose notes are in the bar. Empty optional: the
 // record of the current version stays as it is.
 std::optional<std::vector<EngineBars>> mergedEngineBars(const Track& track, const Composition& merged, const StagedMerge& staged,
                                                        const CurrentLocks& locks) {
@@ -900,7 +900,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         }
         if (!asked.incomingFits) asked.reason = "locked";
     }
-    // MG-3552, MG-2232: whether a sound is only for listening, and which engine wrote which bars. A track with an open conflict has the
+    // MG-3552, MG-2232: whether a sound is only for listening, and which engine was asked for which bars. A track with an open conflict has the
     // value of the current version so far, so its facts come from there too.
     std::map<StableId, MergeSide> openTracks;
     for (const MergeConflict& c : out.conflicts)
@@ -924,15 +924,20 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
             if (fromThere) out.leftOut.push_back({"engine_record:" + std::to_string(track.id), "engine_record_lost"});
         }
     }
-    // 4. The plan is never merged.
-    auto planOf = [](const RevisionEnvelope& e) {
+    // 4. The plan is never merged. MG-4112: a side's plan is compared by the plan itself ("none" or its hash); attached or
+    // detached does not count, so a version whose music changed (its plan detached, MG-328/MG-4053) asks no plan question.
+    // The values shown in the conflict keep the state.
+    auto planOf = [](const RevisionEnvelope& e, std::string* key) {
         MergeValue v;
         auto enc = encodeEnvelope(e);
-        v.planHash = std::string(planStateName(e.planState)) + ":" + (enc.ok() && enc->plan ? enc->plan->hash : std::string());
+        const std::string hash = enc.ok() && enc->plan ? enc->plan->hash : std::string();
+        v.planHash = std::string(planStateName(e.planState)) + ":" + hash;
+        *key = hash.empty() ? std::string("none") : hash;
         return v;
     };
-    const MergeValue pb = planOf(*common), pc = planOf(current), pi = planOf(theirs);
-    if (!(pi == pb) && !(pi == pc)) out.conflicts.push_back(MergeConflict{MergeItemKind::Plan, "plan", "plan_not_merged", pb, pc, pi});
+    std::string kb, kc, ki;
+    const MergeValue pb = planOf(*common, &kb), pc = planOf(current, &kc), pi = planOf(theirs, &ki);
+    if (ki != kb && ki != kc) out.conflicts.push_back(MergeConflict{MergeItemKind::Plan, "plan", "plan_not_merged", pb, pc, pi});
     rememberNumbers(R.score, numbersAfterMerge(current.score, incoming.score, out.numbers, out.numbersOf));
     out.renumbered = newNumbersIn(R.score, out);
     // 5. Envelope: the merged music on top of the current version (an attached plan is detached when the music changed;

@@ -498,6 +498,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
     pv["bars_before"] = Json(barsBefore);
     pv["bars_after"] = Json(barsAfter);
     r["preservation"] = std::move(pv);
+    noteEngineSwaps(r, cand.engineSwaps);
     Json prov = Json::object();
     prov["tool"] = Json("rhythm.apply");
     prov["tool_version"] = Json(kToolVersion);
@@ -659,7 +660,7 @@ void registerRhythmTools(ToolRegistry& r) {
             "kept, the base revision must match, and the candidate's meters, sections and total bars are checked against the base "
             "(preservation). Neither the project nor any file is changed.",
             std::move(in),
-            parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","preservation","provenance"],"properties":{
+            withEngineSwaps(parse(R"({"type":"object","required":["candidate_id","project_id","base_revision","revision","notes_added","notes_removed","notes_modified","preservation","provenance"],"properties":{
               "candidate_id":{"type":"string","pattern":"^c_[0-9a-f]{32}$"},"project_id":{"type":"string"},"base_revision":{"type":"string"},"revision":{"type":"string"},
               "notes_added":{"type":"integer","minimum":0},"notes_removed":{"type":"integer","minimum":0},"notes_modified":{"type":"integer","minimum":0},
               "preservation":{"type":"object","required":["meters_unchanged","sections_unchanged","bars_before","bars_after"],"properties":{
@@ -667,7 +668,7 @@ void registerRhythmTools(ToolRegistry& r) {
               "provenance":{"type":"object","required":["tool","tool_version","strategy","version","seed","track","section","from_bar","to_bar","method_origin","transaction"],"properties":{
                 "tool":{"type":"string"},"tool_version":{"type":"integer"},"strategy":{"type":"string"},"version":{"type":"integer"},"seed":{"type":"integer"},
                 "track":{"type":"string"},"section":{"type":"string"},"from_bar":{"type":"integer"},"to_bar":{"type":"integer"},
-                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})"),
+                "method_origin":{"type":"string"},"transaction":{"type":"string"}}}}})")),
             {"candidate.write", "score.read"}, SideEffect::CandidateWrite, apply);
 }
 

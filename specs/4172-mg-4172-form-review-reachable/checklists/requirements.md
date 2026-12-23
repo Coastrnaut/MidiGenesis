@@ -1,0 +1,36 @@
+# Specification Quality Checklist: The form review of a song can be asked for from the studio command line and over MCP (MG-4172)
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs) (right, rechecks/round3-boxes-l.md: command, tool and codes are product names)
+- [x] Focused on user value and business needs (right, rechecks/round3-boxes-l.md: US1)
+- [x] Written for non-technical stakeholders (right, rechecks/round3-boxes-l.md: US1)
+- [x] All mandatory sections completed (right, rechecks/round3-boxes-l.md: all sections)
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-l.md: no marker)
+- [x] Requirements are testable and unambiguous (right in the second reading of rechecks/round3-boxes-l.md, 2026-12-23: FR-001 and FR-007, both repaired; first reading wrong: four members or five in FR-001, "usual codes" in FR-007)
+- [x] Success criteria are measurable (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
+- [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
+- [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-l.md: US1 3, US2 3 scenarios)
+- [x] Edge cases are identified (right, rechecks/round3-boxes-l.md: Edge Cases, lines 100-107)
+- [x] Scope is clearly bounded (right, rechecks/round3-boxes-l.md: lines 44-53)
+- [x] Dependencies and assumptions identified (right, rechecks/round3-boxes-l.md: Assumptions, lines 155-163)
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 to 004 US1 and US2, FR-005 and 006 SC-003, FR-007 US1-AC3 and US2-AC3, FR-008 to 010 their own check)
+- [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: command line, MCP)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (undecidable in rechecks/round3-boxes-l.md: no run; open until the log of the green run exists)
+- [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
+
+## Notes
+
+- Boxes are left open for a reader (lead ruling, spec-handover/00-RULINGS.md). Product-facing names (the command
+  `studio analyze form-review`, the MCP tool `score.form`, the code `orch.form.no_sections`) are not implementation
+  details (CLAUDE.md).

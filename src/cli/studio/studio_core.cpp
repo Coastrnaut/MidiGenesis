@@ -23,6 +23,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/store.h"
@@ -115,6 +116,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.critique.reply_not_json", kExitProvider},    // MG-1196: the reply is written but is not one JSON object
         {"studio.host.no_local_model", kExitRefused},         // MG-1196: this host has no network code
         {"studio.provider.not_loopback", kExitRefused},       // MG-1196: exact code ahead of studio.provider.*
+        {"studio.provider.offline", kExitRefused},          // MG-4227: Offline is stored in the studio; nothing was sent
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
@@ -167,6 +169,7 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
             code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
             code == "studio.host.no_local_model" || code == "studio.provider.not_loopback" ||
+            code == "studio.provider.offline" ||  // MG-4227
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
         if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
@@ -184,6 +187,8 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
+    if (code == "orch.form.no_sections") return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
@@ -557,7 +562,24 @@ struct Outcome {
     std::vector<std::string> warnings;
     bool dryRun = false;
     std::optional<std::string> text;  // MG-1196: CommandRow::printsText
+    std::optional<Json> cutReply;     // MG-4205: Invocation::cutReply of a command that failed
 };
+
+// MG-4205: a cut-off reply for a person who did not ask for --json: the text as received between two lines that say what it is.
+std::string cutReplyBlock(const Json& r) {
+    const std::string facts = "stop reason " + r["stop_reason"].asString() + ", " + std::to_string(r["bytes"].asInt()) + " bytes, SHA-256 " + r["sha256"].asString();
+    if (r["bytes"].asInt() == 0) return "----- cut-off reply without any text (" + facts + ") -----\n";
+    return "----- start of the cut-off reply: not complete, not used (" + facts + ") -----\n" + r["text"].asString() +
+           "\n----- end of the cut-off reply: it is not stored in the song -----\n";
+}
+
+// MG-4205: the error result of a command that failed after it received a cut-off reply names that reply, whatever failed.
+std::optional<Json> withCutReply(std::optional<Json> result, const std::optional<Json>& cutReply) {
+    if (!cutReply) return result;
+    if (!result) result = Json::object();
+    if (result->isObject() && !result->contains("received")) (*result)["received"] = *cutReply;
+    return result;
+}
 
 int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
     for (const auto& w : o.warnings) err << "warning: " << w << "\n";
@@ -589,6 +611,8 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
         out << "ok " << o.command.value_or("") << (o.dryRun ? " (dry run: nothing was written)" : "") << " revision "
             << o.revision.value_or("-") << " content_hash " << o.contentHash.value_or("-") << "\n"
             << (o.result ? o.result->dump(1) : std::string("{}")) << "\n";
+    } else if (o.cutReply) {
+        out << cutReplyBlock(*o.cutReply);  // MG-4205: the person may have paid for it, and nothing else shows it
     }
     return o.error ? exitCodeFor(o.error->code) : kExitOk;
 }
@@ -618,7 +642,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     }
     const bool json = p.has("json");
     o.dryRun = p.has("dry-run");
+    // MG-4114: once a stored song is open, a stored-object damage message names the newest version using the object.
+    std::shared_ptr<WorkspaceStore> damageStore;
     auto fail = [&](std::string code, std::string message) {
+        if (damageStore) message = withDamageContext(*damageStore, code, std::move(message));
         o.error = Error{std::move(code), std::move(message)};
         return emit(o, json, out, err);
     };
@@ -765,6 +792,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("lyrics")) params["lyrics"] = p.get("lyrics");  // MG-4123: lyric fit
             if (p.has("context")) params["context"] = true;                                // MG-3852: part alternatives
             if (p.has("context-section")) params["context_section"] = p.get("context-section");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
@@ -852,6 +880,8 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
+            if ((row->name == "auto run" || row->name == "auto album" || row->name == "auto revise") && p.has("key-recheck"))
+                params["key_recheck"] = p.get("key-recheck");  // MG-4237
             if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
@@ -1097,6 +1127,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            damageStore = access.store;  // MG-4114
             // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
             // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's
             // identifiers; a first pinned run (ordinal 0) is unchanged.
@@ -1176,7 +1207,9 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
-            if (inv.errorResult) o.result = std::move(*inv.errorResult);  // MG-690
+            if (damageStore) o.error->message = withDamageContext(*damageStore, o.error->code, o.error->message);  // MG-4114
+            o.result = withCutReply(std::move(inv.errorResult), inv.cutReply);  // MG-690, MG-4205
+            o.cutReply = std::move(inv.cutReply);
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();
@@ -1263,7 +1296,7 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         }
         auto result = row->handler(inv);
         for (auto& w : inv.warnings) warnings.push_back(std::move(w));
-        if (!result.ok()) return finish(result.error(), inv.errorResult, branch);
+        if (!result.ok()) return finish(result.error(), withCutReply(std::move(inv.errorResult), inv.cutReply), branch);
         return finish(std::nullopt, std::move(result).take(), branch);
     } catch (const std::exception& e) {
         return finish(Error{"studio.internal", std::string("unexpected failure: ") + e.what()}, std::nullopt, {});

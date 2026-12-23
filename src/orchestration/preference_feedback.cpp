@@ -2,6 +2,7 @@
 #include "midigenesis/orchestration/preference_feedback.h"
 
 #include <map>
+#include <optional>
 #include <utility>
 
 #include "midigenesis/core/json.h"
@@ -17,13 +18,22 @@ Error fail(std::string code, std::string message) { return Error{std::move(code)
 struct Scan {
     std::vector<PreferenceRecord> active;
     std::vector<PreferenceReset> resets;
+    std::vector<DamagedPreference> damaged;  // MG-4175: of the open window (after the latest reset)
 };
 
-Result<PreferenceChoice> choiceFrom(const std::string& s) {
+std::optional<PreferenceChoice> choiceFrom(const std::string& s) {
     if (s == "first") return PreferenceChoice::First;
     if (s == "second") return PreferenceChoice::Second;
     if (s == "no_preference") return PreferenceChoice::NoPreference;
-    return fail("orch.preference.record", "a stored choice is not readable");
+    return std::nullopt;
+}
+
+// MG-4175: at most 64 bytes of a stored value are quoted in a reason; line breaks become spaces.
+std::string quoted(const std::string& v) {
+    std::string s = v.substr(0, 64);
+    for (char& c : s)
+        if (c == '\r' || c == '\n') c = ' ';
+    return s;
 }
 
 Result<Scan> scan(ws::StoreReader& rd, const ws::TaskId& task) {
@@ -35,22 +45,44 @@ Result<Scan> scan(ws::StoreReader& rd, const ws::TaskId& task) {
     for (auto it = list.rbegin(); it != list.rend(); ++it) {
         if (it->subject.value_or("") != subject) continue;
         if (it->kind == kPreferenceResetEvent) {
-            s.resets.push_back({it->id.str(), task, s.active.size(), it->createdAt});
+            PreferenceReset reset{it->id.str(), task, s.active.size(), it->createdAt};
+            reset.retiredDamaged = s.damaged.size();  // MG-4175
+            s.resets.push_back(std::move(reset));
             s.active.clear();
+            s.damaged.clear();
             continue;
         }
         if (it->kind != kPreferenceEvent) continue;
+        // MG-4175: a record this build cannot read as a choice is left out and named, never a reason to fail the read.
+        auto damaged = [&](std::string reason) { s.damaged.push_back({it->id.str(), std::move(reason)}); };
         auto p = Json::parse(it->payload);
-        if (!p.ok() || !p->isObject() || p.value()["schema"].asString() != kPreferenceEventSchema)
-            return fail("orch.preference.record", "a stored choice is not readable");
-        auto c = choiceFrom(p.value()["choice"].asString());
-        if (!c.ok()) return c.error();
+        if (!p.ok()) {
+            damaged("not readable data");
+            continue;
+        }
+        if (!p->isObject() || !p.value()["schema"].isString()) {
+            damaged("not a choice record");
+            continue;
+        }
+        const std::string schema = p.value()["schema"].asString();
+        if (schema != kPreferenceEventSchema) {
+            const std::string family = "mg.candidate.preference/";
+            if (schema.rfind(family, 0) == 0) damaged("format " + quoted(schema) + " is not readable by this build");
+            else damaged("not a choice record");
+            continue;
+        }
+        const Json& choice = p.value()["choice"];
+        auto c = choiceFrom(choice.isString() ? choice.asString() : std::string());
+        if (!c) {
+            damaged("unknown choice value '" + quoted(choice.isString() ? choice.asString() : choice.dump()) + "'");
+            continue;
+        }
         PreferenceRecord r;
         r.id = it->id.str();
         r.task = task;
         r.first = p.value()["first"].asString();
         r.second = p.value()["second"].asString();
-        r.choice = c.value();
+        r.choice = *c;
         r.reason = p.value()["reason"].asString();
         r.section = p.value()["section"].asString();  // MG-2546: absent = whole take
         r.at = it->createdAt;
@@ -136,18 +168,23 @@ Result<PreferenceReset> resetPreferences(ws::WorkspaceService& song, ws::IdGener
     if (song.readOnly()) return fail("ws.service.read_only", "the workspace is read-only; nothing was reset");
     auto s = scanTask(song, task);
     if (!s.ok()) return s.error();
-    if (s.value().active.empty()) return fail("orch.preference.noop", "there are no choices to reset for this task");
+    if (s.value().active.empty() && s.value().damaged.empty())  // MG-4175: damaged entries alone still allow a reset
+        return fail("orch.preference.noop", "there are no choices to reset for this task");
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
     Json p = Json::object();
     p["schema"] = Json(kPreferenceResetSchema);
     p["retired"] = Json(static_cast<std::int64_t>(s.value().active.size()));
     p["actor"] = Json("user");
+    if (!s.value().damaged.empty())  // MG-4175: only then, so other resets are written as today
+        p["retired_damaged"] = Json(static_cast<std::int64_t>(s.value().damaged.size()));
     auto tx = song.store().write();
     if (!tx.ok()) return tx.error();
     if (auto st = tx.value()->appendEvent(ws::EventRecord{eid.value(), kPreferenceResetEvent, task.str(), p.dump(), at}); !st.ok()) return st.error();
     if (auto st = tx.value()->commit(); !st.ok()) return st.error();
-    return PreferenceReset{eid.value().str(), task, s.value().active.size(), at};
+    PreferenceReset out{eid.value().str(), task, s.value().active.size(), at};
+    out.retiredDamaged = s.value().damaged.size();
+    return out;
 }
 
 Result<std::vector<PreferenceRecord>> activeSectionPreferences(ws::WorkspaceService& song, const ws::TaskId& task, std::string_view section) {
@@ -167,6 +204,12 @@ Result<std::vector<PreferenceReset>> preferenceResets(ws::WorkspaceService& song
     auto s = scanTask(song, task);
     if (!s.ok()) return s.error();
     return std::move(s).take().resets;
+}
+
+Result<std::vector<DamagedPreference>> damagedPreferences(ws::WorkspaceService& song, const ws::TaskId& task) {
+    auto s = scanTask(song, task);
+    if (!s.ok()) return s.error();
+    return std::move(s).take().damaged;
 }
 
 Result<PreferenceSummary> preferenceSummary(ws::WorkspaceService& song, const ws::TaskId& task, const pref::FitOptions& options,
@@ -201,6 +244,9 @@ Result<PreferenceSummary> preferenceSummary(ws::WorkspaceService& song, const ws
         comps.push_back(std::move(c));
     }
     out.choices = comps.size();
+    auto damaged = damagedPreferences(song, task);  // MG-4175
+    if (!damaged.ok()) return damaged.error();
+    out.damaged = std::move(damaged).take();
     auto fit = pref::fitBradleyTerry(comps, options);
     if (!fit.ok()) return fit.error();
     out.fit = std::move(fit).take();
@@ -208,6 +254,11 @@ Result<PreferenceSummary> preferenceSummary(ws::WorkspaceService& song, const ws
                (section.empty() ? std::string() : " for section " + std::string(section)) + " (" + out.fit.dataLabel + "); estimate " +
                out.fit.sufficiency + (out.fit.sufficiency == "sufficient" ? "" : " - treat any order as provisional") +
                ". These are your stated preferences among these candidates, not a measure of quality.";
+    if (!out.damaged.empty()) {  // MG-4175: only then, so other summaries read as today
+        std::string ids;
+        for (const auto& d : out.damaged) ids += (ids.empty() ? "" : ", ") + d.id;
+        out.text += " " + std::to_string(out.damaged.size()) + " stored choice(s) could not be read and are left out: " + ids + ".";
+    }
     return out;
 }
 

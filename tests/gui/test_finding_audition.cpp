@@ -146,7 +146,7 @@ int hangingRow(const FindingAuditionPanel& p) {
 
 
 // MG-4127: the person selects notes with Ctrl+A in the roll, presses Enter on a finding, then Alt+Left.
-enum class Return { Keeps, Deleted, ChosenElse, Agree, SameTrack };
+enum class Return { Keeps, Deleted, ChosenElse, Agree, SameTrack, ChosenKept };
 
 std::vector<StableId> sortedIds(std::vector<StableId> v) {
     std::sort(v.begin(), v.end());
@@ -185,12 +185,15 @@ void returnFromFinding(Return mode) {
     const int row = hangingRow(*panel);
     QVERIFY(row >= 0);
 
-    emit w.trackPanel()->trackActivated(mode == Return::SameTrack ? found : work);
-    QCOMPARE(s->captureViewSession().activeTrack, mode == Return::SameTrack ? found : work);
+    const bool same = mode == Return::SameTrack || mode == Return::ChosenKept;
+    emit w.trackPanel()->trackActivated(same ? found : work);
+    QCOMPARE(s->captureViewSession().activeTrack, same ? found : work);
     roll->setFocus();
     QTest::keyClick(roll, Qt::Key_A, Qt::ControlModifier);
+    if (mode == Return::ChosenKept) roll->adoptSelection({doc->comp().tracks[0].notes[0].id, doc->comp().tracks[0].notes[1].id});
     const std::vector<StableId> chosen = sortedIds(roll->gesture().selectedIds());
     if (mode == Return::SameTrack) QVERIFY(chosen.size() > 2);
+    else if (mode == Return::ChosenKept) QCOMPARE(chosen.size(), std::size_t(2));
     else QCOMPARE(chosen, sortedIds({doc->comp().tracks[1].notes[0].id, doc->comp().tracks[1].notes[1].id}));
     QCOMPARE(sortedIds(s->selection().notes()), chosen);
     const std::string music = toJson(doc->comp()).dump();
@@ -207,7 +210,7 @@ void returnFromFinding(Return mode) {
     panel->selectFinding(row);
     QTest::keyClick(panel->findingsList(), Qt::Key_Return);
     QCOMPARE(s->captureViewSession().activeTrack, found);
-    if (mode == Return::SameTrack) {
+    if (same) {
         QVERIFY2(agree(chosen), "opening a finding of the same track dropped notes");
     } else {
         QVERIFY2(agree({}), "the roll, the shared selection and the inspector name different notes");  // AC-3
@@ -228,8 +231,13 @@ void returnFromFinding(Return mode) {
         QVERIFY(!roll->gesture().selectedIds().empty());
         want.clear();  // the restored scope leaves none of them, and the earlier notes are not forced back
     }
+    if (mode == Return::ChosenKept) {  // the person chooses another note that is still editable after going back: it stays
+        const StableId other = doc->comp().tracks[0].notes[2].id;
+        roll->adoptSelection({other});
+        want = {other};
+    }
     QTest::keyClick(roll, Qt::Key_Left, Qt::AltModifier);
-    QCOMPARE(s->captureViewSession().activeTrack, mode == Return::SameTrack ? found : work);
+    QCOMPARE(s->captureViewSession().activeTrack, same ? found : work);
     QVERIFY2(agree(want), qPrintable(QString("after Alt+Left the roll holds %1 notes, %2 wanted")
                                          .arg(roll->gesture().selectedIds().size()).arg(want.size())));
     if (mode != Return::Deleted) {
@@ -498,6 +506,11 @@ private slots:
     // MG-4127 AC-3: while the finding is shown, the roll, the shared selection and the inspector name the same notes;
     // a finding of the same track drops nothing. Planted: without the announcement the shared selection and the
     // inspector still name two notes while the roll shows none.
+    // MG-4127 AC-3 (T013): a note the person chose while the finding was shown, still editable after going back, stays
+    // selected and is not replaced by the remembered notes. Planted (spec-handover planted-4127-force.patch, studio_shell.cpp): the
+    // remembered notes are always restored and the person's choice is lost.
+    void returnKeepsNewChoice() { returnFromFinding(Return::ChosenKept); }
+
     void rollAndInspectorAgree() {
         returnFromFinding(Return::Agree);
         if (QTest::currentTestFailed()) return;

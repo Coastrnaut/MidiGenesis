@@ -221,8 +221,8 @@ bool TimelineComparisonPanel::compare(const QString& beforeRef, const QString& a
 void TimelineComparisonPanel::compareSongs(const Composition& before, const Composition& after, const QString& beforeLabel,
                                            const QString& afterLabel) {
     cmp_ = arrange::compareTimelines(before, after, beforeLabel.toStdString(), afterLabel.toStdString());
-    beforeDoc_->setComposition(before, QStringLiteral("compare"));
-    afterDoc_->setComposition(after, QStringLiteral("compare"));
+    beforeDoc_->loadForComparisonWithoutLockCheck(before, CompareLoadKey{});
+    afterDoc_->loadForComparisonWithoutLockCheck(after, CompareLoadKey{});
     beforeLabel_->setText(tr("Before: %1").arg(beforeLabel));
     afterLabel_->setText(tr("After: %1").arg(afterLabel));
     beforeView_->setAccessibleName(tr("Before: %1").arg(beforeLabel));

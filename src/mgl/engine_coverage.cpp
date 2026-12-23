@@ -106,7 +106,7 @@ std::optional<Json> engineListJson(const Document& plan, const Composition& song
 
 const char* engineListSchema() {
     return R"({"type":"array","minItems":1,"items":{"type":"object","required":["engine","bars"],"properties":{
-        "engine":{"type":"string"},
+        "engine":{"type":"string","description":"the asked engine; when another one played, engine_swaps in the answer that made the notes names it"},
         "bars":{"type":"array","items":{"type":"object","required":["from","to"],"properties":{"from":{"type":"integer","minimum":1},"to":{"type":"integer","minimum":1}}}}}}})";
 }
 

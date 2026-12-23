@@ -9,7 +9,7 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) (met: behaviour only; the confirmation note names source lines for the reader of the re-check)
+- [ ] No implementation details (languages, frameworks, APIs) (reader W 2026-12-23: the FR-009 clarification named internal functions; now "a safety line without a test", the names in converge.md; the Background's source lines cite the confirmed fault; for the reader)
 - [x] Focused on user value and business needs (met: why-this-priority for all three stories)
 - [x] Written for non-technical stakeholders (met: plain wording)
 - [x] All mandatory sections completed (met: all mandatory sections present)
@@ -17,7 +17,7 @@ Each item was judged on its own; the note names the section that meets it.
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (met: none)
-- [x] Requirements are testable and unambiguous (met: FR-001..008 testable)
+- [x] Requirements are testable and unambiguous (met: FR-001..009 testable)
 - [x] Success criteria are measurable (met: SC-001..005 counted)
 - [x] Success criteria are technology-agnostic (no implementation details) (met: SCs name outcomes)
 - [x] All acceptance scenarios are defined (met: 4 + 2 + 2 scenarios)
@@ -27,10 +27,10 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Feature Readiness
 
-- [x] All functional requirements have clear acceptance criteria (met: FR-001..008 map to scenarios)
+- [x] All functional requirements have clear acceptance criteria (met: FR-001..009 map to scenarios)
 - [x] User scenarios cover primary flows (met: three stories cover the flows)
 - [x] Feature meets measurable outcomes defined in Success Criteria (met: SC-001..005 measurable)
-- [x] No implementation details leak into specification (met: command and notice names are product-facing)
+- [ ] No implementation details leak into specification (reader W 2026-12-23: as above; command and notice names are product-facing; for the reader)
 
 ## Notes
 

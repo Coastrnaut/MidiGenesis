@@ -1,0 +1,95 @@
+# MG-4278: every file that lets the compiler or the song generator make notes, and how the person hears that another engine played.
+# Checked by engine_callers.cmake (test mgl.engine_callers). One line per file: file | number of calls (a definition counts as one) | kind | remark
+#
+#   tells           hands on the shared list (include/midigenesis/generators/engine_swap.h)
+#   told by FILE    makes the notes; FILE, which calls it, hands on the shared list
+#   warns           hands on what the compiler or the generator reports, in the words from before the shared list
+#   source          part of the compiler or the generator: here a swap is found
+#   off             does not let another engine play: the part fails, and that error is shown
+#   nobody          the notes are measured, compared or thrown away; no person is told about engines there
+#   other work      another feature changes this file
+#   other function  has the same name and makes no notes
+#
+# A new caller: hand the list to the person, test it with a swap and without one, then add the line.
+src/ai/ai.cpp | 2 | tells | composeRouted hands the list out; only tests call it so far
+src/analysis/adherence/adherence_instrument.cpp | 1 | nobody | plays a plan to know its bars and chords; the notes are thrown away
+src/arrange/part_proposals.cpp | 1 | warns | a remark at the proposed part
+src/arrange/song_from_source.cpp | 2 | warns | a note in the report; the second call plays the song of a test
+src/cli/main.cpp | 2 | tells | generate and batch
+src/cli/mgl_cli.cpp | 11 | tells | compile, patch and fill; seven calls are its own loadPlan, which only reads the plan; the dry run of patch says no engine
+src/cli/studio/studio_album_export.cpp | 2 | tells | analyze and metrics over seeds; a plan as a track of an album: MG-4262
+src/cli/studio/studio_analyze_seeds.cpp | 1 | tells | list per seed (registered experiments)
+src/cli/studio/studio_auto.cpp | 1 | tells | the draft and the kept song of auto run; the album and its status show the lists of its loops (MG-4262)
+src/cli/studio/studio_bench.cpp | 2 | nobody | running times of fixed plans
+src/cli/studio/studio_core.cpp | 1 | warns | a song given with --input: one warning line for each swap, for every studio command
+src/cli/studio/studio_critique_consistency.cpp | 1 | tells | list per seed (E48)
+src/cli/studio/studio_lab.cpp | 2 | tells | the songs of the lab commands, list only
+src/cli/studio/studio_lab_seam_table.cpp | 2 | tells | list per seed (E17); the second call repeats the first to compare them
+src/cli/studio/studio_plan.cpp | 2 | tells | diff and apply
+src/cli/studio/studio_song.cpp | 2 | tells | the attempts and the kept song
+src/cli/studio/studio_toolsafety_inject.cpp | 1 | nobody | a fixed plan for a test of tool answers
+src/cli/studio/studio_validity_sets.cpp | 1 | nobody | builds test sets for metrics
+src/cli_ws/ws_cli.cpp | 3 | tells | compose; import prints the warnings; album add-track: MG-4262; the third call reads a journal, which holds no plan
+src/composer/album_bible_arm.cpp | 1 | tells | list per song (an arm of an experiment)
+src/evolution/comparative_benchmark.cpp | 4 | tells | list per cell; two calls let no other engine play
+src/evolution/evolution.cpp | 1 | tells | list per version
+src/evolution/lab_commands.cpp | 1 | tells | studio lab arm (E57, E63)
+src/export/package.cpp | 1 | tells | the song of a package made again
+src/generators/engine_limits.cpp | 1 | source | tries the other engines
+src/generators/recipes.cpp | 1 | warns | "fallbacks" in the record of a recipe
+src/generators/song.cpp | 2 | source | the song generator and its report
+src/gui/brief_editor.cpp | 1 | warns | the lines of the generator in the result window
+src/gui/composer_session.cpp | 6 | tells | behind the status of the session, at the start and after a resume; three calls only ask for a lock in the way or make the fixed first plan
+src/gui/composer_workbench.cpp | 1 | tells | after a plan is loaded
+src/gui/document.cpp | 1 | tells | keeps the list for the plan editor
+src/gui/mainwindow.cpp | 3 | warns | one notice for each part after composing
+src/gui/mgl_editor.cpp | 1 | tells | after a plan is applied
+src/mcp/protocol/schema_pattern.cpp | 3 | other function | compiles a search pattern
+src/mcp/tools/authoring_tools.cpp | 2 | tells | mgl.compile_candidate
+src/mcp/tools/edit_tools.cpp | 1 | tells | edit.preview and edit.apply
+src/mcp/tools/evolution_tools.cpp | 1 | tells | evolve.search
+src/mcp/tools/melody_tools.cpp | 1 | nobody | lays a theme again: no engine is asked
+src/mcp/workspace.cpp | 4 | tells | songs and projects of an assistant's session
+src/mgl/compiler.cpp | 2 | source | the plan compiler and its warnings
+src/mgl/contrast.cpp | 1 | tells | mgl contrast
+src/mgl/decompiler.cpp | 1 | nobody | compares the song with the plan read back
+src/mgl/diagnostic_census.cpp | 1 | nobody | counts messages of fixed plans
+src/mgl/direction_effects.cpp | 3 | tells | mgl effects; the other calls play the plan without its directions
+src/mgl/editor.cpp | 1 | off | the check of a plan (checkPlan)
+src/mgl/grammar_fuzz.cpp | 1 | nobody | random plans for a test
+src/mgl/lint.cpp | 1 | warns | finding lint.engine.precondition
+src/mgl/note_import.cpp | 1 | warns | messages of the import
+src/mgl/register_plan.cpp | 1 | off | measures the register of each part
+src/mgl/replay.cpp | 1 | warns | messages of the replay
+src/mgl/robustness.cpp | 1 | nobody | broken plans for a test
+src/mgl/roundtrip_check.cpp | 2 | nobody | compares two songs of the same plan
+src/mgl/section_activity.cpp | 2 | nobody | asks if a part plays in a section
+src/mgl/transaction.cpp | 2 | tells | the receipt of an edit
+src/mgl/value_ranges.cpp | 1 | nobody | tries the ends of value ranges
+src/orchestration/autonomy/autonomy_loop.cpp | 3 | tells | the run keeps the list of its best song (MG-4262)
+src/orchestration/candidates/reimport_candidate.cpp | 1 | other function | reads a MIDI file, no plan
+src/orchestration/concurrent_realisation.cpp | 1 | nobody | a test of two realisations at the same time
+src/orchestration/critique_iteration.cpp | 1 | tells | list per round (E56)
+src/orchestration/durable_critique.cpp | 3 | tells | the review of a whole song
+src/orchestration/fix_preview.cpp | 2 | tells | the corrected plan; the second call plays the plan of before to compare
+src/orchestration/full_song_workflow.cpp | 2 | tells | ws compose and song.compose_draft
+src/orchestration/prompt_kit_s5a.cpp | 1 | nobody | builds the text of a prompt from a fixed plan
+src/orchestration/register_fix.cpp | 1 | tells | behind the text of the staged fix
+src/orchestration/revision_arms.cpp | 3 | tells | list per round; the first call only tries if the place can be written
+src/orchestration/session_locks.cpp | 3 | told by src/gui/composer_session.cpp | a plan over the locks of the open song (MG-3947); the session hands on the list of its result
+src/orchestration/song_tools.cpp | 1 | tells | the check of a model's draft without notes
+src/orchestration/specialists/specialist_util.cpp | 3 | tells | the trial of a draft
+src/orchestration/state.cpp | 3 | tells | a staged change
+src/orchestration/workbench.cpp | 4 | tells | loading and comparing in the workbench
+src/qt/library.cpp | 2 | tells | a set of songs; only tests call it so far; the second count is its own definition
+src/workspace/legacy_import.cpp | 2 | tells | list and warnings of a plan that is read as a song
+src/workspace/midi_reimport.cpp | 1 | other function | reads a MIDI or MusicXML file, no plan
+src/workspace/plan_bridge.cpp | 2 | tells | a plan stored as a version
+src/workspace/screen_reference.cpp | 1 | nobody | a song to compare with
+tools/evidence/fixtures_e32.cpp | 1 | nobody | asks if a plan can be compiled
+tools/evidence/kit/kit.h | 1 | other function | readLegacy of a register of experiments
+tools/evidence/kit/kit_commands.cpp | 2 | other function | the same
+tools/evidence/kit/migrate.cpp | 1 | other function | the same
+tools/evidence/kit/ops/scoped/apply.cpp | 1 | nobody | measures a model's answer in an experiment
+tools/evidence/kit/ops/scoped/store.cpp | 1 | nobody | stores the start of an experiment
+tools/ledger/spec_lifecycle.cpp | 3 | other function | reads a plan of spec folders

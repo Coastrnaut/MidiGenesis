@@ -4,14 +4,22 @@
 //                  bars protect (controller, bend, program, chord), a lost and an unreadable region lock, many locks.
 //   commands EXE   the command line on planted songs: beat-feel keeps; pipeline, mgl patch (with dry run) and
 //                  mgl compile --base refuse with exit 5 and leave no file; songs without locks and commands that write
-//                  an unchanged song are not refused.
+//                  an unchanged song are not refused. MG-3936: kick-lock refuses. MG-3937: shape, harmonize and restyle
+//                  refuse with their own codes.
+//   writers SRC LIST   MG-3936: every function of the command line that writes a song (sources below SRC) is in the reviewed
+//                  list, and each one that is listed as checked asks refuseLocked before it writes.
 // Usage: mg_core_tests locks_before_saving_check function
 //        mg_core_tests locks_before_saving_check commands EXE WORK_DIR
+//        mg_core_tests locks_before_saving_check writers SRC_DIR LIST
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -379,12 +387,15 @@ struct Commands {
         return s.str();
     }
     // Refused: exit 5, the code and the words, and none of the files exists.
-    void refused(const std::vector<std::string>& args, const std::string& words, const std::vector<std::string>& files, const std::string& what) const {
+    void refused(const std::vector<std::string>& args, const std::string& words, const std::vector<std::string>& files, const std::string& what,
+                 const std::string& code = "locks.refused") const {
         const auto r = run(args);
         check(r.exitCode == 5, what + ": exit " + std::to_string(r.exitCode) + ", expected 5; " + r.out + r.err);
-        check(has(r.err, "[locks.refused]") && has(r.err, words), what + ": expected '" + words + "', got '" + r.err + "'");
+        check(has(r.err, "[" + code + "]") && has(r.err, words), what + ": expected [" + code + "] '" + words + "', got '" + r.err + "'");
         for (const auto& f : files) check(!fs::exists(dir / f), what + ": " + f + " was written");
     }
+    // Saves a song under a name; the checks after it read the file.
+    void save(const std::string& name, const Composition& c) const { check(saveProject(file(name), c).ok(), "save " + name); }
     void done(const std::vector<std::string>& args, const std::string& file, const std::string& what) const {
         const auto r = run(args);
         check(r.exitCode == 0, what + ": exit " + std::to_string(r.exitCode) + "; " + r.out + r.err);
@@ -637,6 +648,337 @@ void beatFeelCases(const Commands& x) {
     }
 }
 
+// ---------------- MG-3936: kick-lock ----------------
+
+// song() with a drum track. The kicks play 30 ticks behind beats 1 of bars 3 and 4, so bass notes 8 and 12 move there.
+Composition kickSong(const std::vector<Tick>& kicks = {8 * 480 + 30, 12 * 480 + 30}) {
+    Composition c = song();
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Drums";
+    t.channel = 9;
+    t.role = TrackRole::Drums;
+    for (const Tick at : kicks) {
+        Note n;
+        n.id = c.allocateId();
+        n.start = at;
+        n.duration = 60;
+        n.pitch = 36;
+        t.notes.push_back(n);
+    }
+    c.tracks.push_back(t);
+    return c;
+}
+
+void kickLockCases(const Commands& x) {
+    auto args = [](const std::string& in, const std::string& out, std::vector<std::string> more = {}) {
+        std::vector<std::string> a{"kick-lock", in, "--bass", "Bass", "--drums", "Drums", "--out", out};
+        a.insert(a.end(), more.begin(), more.end());
+        return a;
+    };
+    auto movedOnly = [&](const Composition& before, const std::string& out, const std::string& what) {
+        const auto after = loadProject(x.file(out));
+        check(after.ok(), what + ": read " + out);
+        if (!after.ok()) return;
+        const auto &was = before.tracks[0].notes, &now = after->tracks[0].notes;
+        check(was.size() == now.size() && now[8].start == was[8].start + 30 && now[12].start == was[12].start + 30, what + ": bass notes 8 and 12 move to the kick");
+        check(orch::checkLocksBeforeSaving(before, after.value()).ok(), what + ": everything locked is as before");
+    };
+    x.save("kick.mgproj", kickSong());
+    x.done(args("kick.mgproj", "kick-out.mgproj"), "kick-out.mgproj", "kick-lock without locks");
+    movedOnly(kickSong(), "kick-out.mgproj", "kick-lock without locks");
+
+    struct Case {
+        const char* name;
+        const char* words;
+        std::function<void(Composition&)> onIt;     // the lock covers a note that would move
+        std::function<void(Composition&)> outside;  // the same kind of lock elsewhere
+    };
+    auto regionOn = [](Tick from, Tick to) {
+        return [=](Composition& c) { check(setRegionLocks(c, {region("rl1", from, to, {c.tracks[0].id}, kRegionNotes)}).ok(), "plant a region lock"); };
+    };
+    const std::vector<Case> cases{
+        {"track", "track 'Bass' is locked (bars 3-4 would change)", [](Composition& c) { c.tracks[0].locked = true; }, [](Composition& c) { c.tracks[1].locked = true; }},
+        {"note", "of track 'Bass' in bar 3 is locked", [](Composition& c) { c.tracks[0].notes[8].locked = true; }, [](Composition& c) { c.tracks[0].notes[20].locked = true; }},
+        {"section", "section 'Verse' (bars 1-4) is locked", [](Composition& c) { c.sections[0].locked = true; }, [](Composition& c) { c.sections[1].locked = true; }},
+        {"region", "region lock rl1 (bars 3-4, reason: approved melody)", regionOn(2 * kBar, 4 * kBar), regionOn(4 * kBar, 6 * kBar)}};
+    for (const auto& k : cases) {
+        const std::string what = std::string("kick-lock, ") + k.name;
+        Composition c = kickSong();
+        k.onIt(c);
+        const std::string in = std::string("kick-") + k.name + ".mgproj";
+        x.save(in, c);
+        const std::string songBefore = x.read(in);
+        for (const char* out : {"no-kick.mgproj", "no-kick.mid"}) x.refused(args(in, out), k.words, {out}, what + " to " + out);
+        x.refused(args(in, "no-kick.mgchart", {"--dialect", "funk"}), k.words, {"no-kick.mgchart"}, what + " to a chart");
+        const auto json = x.run(args(in, "no-kick.mgproj", {"--json"}));
+        check(json.exitCode == 5 && json.out.empty(), what + ": a refusal prints no JSON: " + json.out);
+        x.write("kick-earlier.mgproj", "an earlier output");
+        x.refused(args(in, "kick-earlier.mgproj"), k.words, {}, what + " over an earlier output");
+        check(x.read("kick-earlier.mgproj") == "an earlier output" && x.read(in) == songBefore, what + ": the input and an earlier output stay");
+
+        Composition free = kickSong();
+        k.outside(free);
+        const std::string freeIn = std::string("kick-free-") + k.name + ".mgproj", freeOut = std::string("kick-free-") + k.name + "-out.mgproj";
+        x.save(freeIn, free);
+        x.done(args(freeIn, freeOut), freeOut, what + " elsewhere");
+        movedOnly(free, freeOut, what + " elsewhere");
+    }
+    {  // a free note that would move into locked bars: a kick on beat 1 of bar 5, the bass 20 ticks before it
+        Composition c = kickSong({16 * 480});
+        c.sections[1].locked = true;
+        auto& bass = c.tracks[0].notes;
+        bass.erase(bass.begin() + 16);
+        bass[15].start = 16 * 480 - 20;
+        bass[15].duration = 10;
+        x.save("kick-into.mgproj", c);
+        x.refused(args("kick-into.mgproj", "no-kick.mgproj"), "section 'Chorus' (bars 5-8) is locked (track 'Bass' would change in bar 5)", {"no-kick.mgproj"}, "kick-lock, a note moves into locked bars");
+    }
+    {  // the drums are only read; a locked bass on which nothing moves is not refused
+        Composition c = kickSong();
+        c.tracks[2].locked = true;
+        x.save("kick-drums.mgproj", c);
+        x.done(args("kick-drums.mgproj", "kick-drums-out.mgproj"), "kick-drums-out.mgproj", "kick-lock with locked drums");
+        movedOnly(c, "kick-drums-out.mgproj", "kick-lock with locked drums");
+        Composition still = kickSong({8 * 480, 12 * 480});
+        still.tracks[0].locked = true;
+        x.save("kick-still.mgproj", still);
+        x.done(args("kick-still.mgproj", "kick-still-out.mgproj"), "kick-still-out.mgproj", "kick-lock, a locked bass that stays");
+    }
+    for (const bool moves : {true, false}) {  // region locks that cannot be read
+        Composition c = moves ? kickSong() : kickSong({8 * 480});
+        c.metadata[kRegionLocksKey] = "{broken";
+        x.save("kick-broken.mgproj", c);
+        if (moves) x.refused(args("kick-broken.mgproj", "no-kick.mgproj"), "cannot be read, so nothing in it may change", {"no-kick.mgproj"}, "kick-lock, unreadable region locks");
+        else x.done(args("kick-broken.mgproj", "kick-broken-out.mgproj"), "kick-broken-out.mgproj", "kick-lock, unreadable region locks and no move");
+    }
+}
+
+// ---------------- MG-3937: shape, harmonize and restyle ----------------
+
+// ex_cadence_ritardando moves notes in bars 4 and 8 only and leaves every velocity as it is; with --tempo-map it slows bar 8 and
+// moves no note. The song has one chord, so the pedal goes down in bar 1 and up at the end; all notes are equally loud, so the
+// expression is written once, in bar 1. The locks in bars 5-6 therefore see no changed note and no event.
+void shapeCases(const Commands& x) {
+    const std::string code = "shape.lock_violation";
+    auto args = [](const std::string& in, const std::string& out, std::vector<std::string> more = {}) {
+        std::vector<std::string> a{"shape", in, "--track", "Lead", "--strategy", "ex_cadence_ritardando", "--out", out};
+        a.insert(a.end(), more.begin(), more.end());
+        return a;
+    };
+    Composition base = song();
+    base.chords.resize(1);
+    x.save("shape.mgproj", base);
+    for (const char* option : {"--tempo-map", "--pedal", "--expression"}) x.done(args("shape.mgproj", "shape-out.mgproj", {option}), "shape-out.mgproj", std::string("shape without locks, ") + option);
+
+    enum Which { Bass = 0, Lead = 1 };
+    auto locked = [&](const std::string& name, Which track, Tick from, Tick to, std::uint8_t kinds, const std::function<void(Composition&)>& also = {}) {
+        Composition c = base;
+        if (also) also(c);
+        check(setRegionLocks(c, {region("rl1", from, to, {c.tracks[track].id}, kinds)}).ok(), "plant a region lock for shape");
+        x.save(name, c);
+        return c;
+    };
+    auto refused = [&](const std::string& in, const std::vector<std::string>& options, const std::string& words, const std::string& what) {
+        const std::string songBefore = x.read(in);
+        for (const char* out : {"no-shape.mgproj", "no-shape.mid"}) x.refused(args(in, out, options), words, {out}, "shape, " + what, code);
+        check(x.read(in) == songBefore, "shape, " + what + ": the input is unchanged");
+    };
+    auto accepted = [&](const Composition& before, const std::string& in, const std::vector<std::string>& options, const std::string& what) {
+        std::error_code ec;
+        fs::remove(x.dir / "shape-ok.mgproj", ec);
+        x.done(args(in, "shape-ok.mgproj", options), "shape-ok.mgproj", "shape, " + what);
+        const auto after = loadProject(x.file("shape-ok.mgproj"));
+        check(after.ok() && orch::checkLocksBeforeSaving(before, after.value()).ok(), "shape, " + what + ": the locked bars are heard as before");
+    };
+    // The tempo: every track is heard at it, so a lock on another track counts too.
+    locked("shape-tempo.mgproj", Bass, 4 * kBar, 8 * kBar, kRegionNotes);
+    refused("shape-tempo.mgproj", {"--tempo-map"}, "region lock rl1 (bars 5-8, reason: approved melody) is set (its tempo would change from bar 8)", "a slower tempo in locked bars");
+    accepted(locked("shape-tempo-early.mgproj", Bass, 0, 4 * kBar, kRegionNotes), "shape-tempo-early.mgproj", {"--tempo-map"}, "a slower tempo behind the locked bars");
+    // Pedal and expression: set in bar 1 and still held in bar 5.
+    const Composition controls = locked("shape-controls.mgproj", Lead, 4 * kBar, 6 * kBar, kRegionControls);
+    refused("shape-controls.mgproj", {"--pedal"}, "track 'Lead' would enter bar 5 with another sustain pedal", "a pedal held into locked bars");
+    refused("shape-controls.mgproj", {"--expression"}, "track 'Lead' would enter bar 5 with another controller 11", "an expression held into locked bars");
+    accepted(controls, "shape-controls.mgproj", {}, "no option");
+    accepted(locked("shape-other.mgproj", Bass, 4 * kBar, 6 * kBar, kRegionControls), "shape-other.mgproj", {"--pedal", "--expression"}, "pedal and expression with a lock on another track");
+    accepted(locked("shape-notes.mgproj", Lead, 4 * kBar, 6 * kBar, kRegionNotes), "shape-notes.mgproj", {"--pedal", "--expression"}, "pedal and expression with a lock on notes only");
+    // The run replaces a value that the track had and that is heard in the locked bars.
+    locked("shape-old.mgproj", Lead, 4 * kBar, 6 * kBar, kRegionControls, [](Composition& c) { c.tracks[Lead].controls = {{0, ControlType::ControlChange, 11, 30}}; });
+    refused("shape-old.mgproj", {"--expression"}, "track 'Lead' would enter bar 5 with another controller 11", "an old expression is replaced");
+    // Notes in locked bars, as before this change.
+    locked("shape-bar4.mgproj", Lead, 3 * kBar, 4 * kBar, kRegionNotes);
+    refused("shape-bar4.mgproj", {}, "track 'Lead' would change in bar 4", "notes in locked bars");
+    Composition broken = base;
+    broken.metadata[kRegionLocksKey] = "{broken";
+    x.save("shape-broken.mgproj", broken);
+    refused("shape-broken.mgproj", {}, "cannot be read, so nothing in it may change", "unreadable region locks");
+    // The refusals that come first keep their codes.
+    Composition track = base, section = base;
+    track.tracks[Lead].locked = true;
+    section.sections[1].locked = true;
+    x.save("shape-track.mgproj", track);
+    x.save("shape-section.mgproj", section);
+    x.refused(args("shape-track.mgproj", "no-shape.mgproj"), "is locked", {"no-shape.mgproj"}, "shape, locked track", "shape.locked");
+    for (const char* option : {"--tempo-map", "--pedal", "--expression"})
+        x.refused(args("shape-section.mgproj", "no-shape.mgproj", {option}), "reach into the locked section", {"no-shape.mgproj"}, std::string("shape, locked section, ") + option, "shape.locked_section");
+    accepted(section, "shape-section.mgproj", {}, "a locked section and no option");
+    x.refused(args("shape-out.mgproj", "no-shape.mgproj", {"--pedal"}), "was already shaped", {"no-shape.mgproj"}, "shape, a second run", "shape.already_shaped");
+}
+
+void harmonizeAndRestyleCases(const Commands& x) {
+    auto harmonize = [](const std::string& in, const std::string& out) { return std::vector<std::string>{"harmonize", in, "--melody", "Lead", "--out", out}; };
+    auto restyle = [](const std::string& in, const std::string& bars, const std::string& out) {
+        return std::vector<std::string>{"restyle", in, "--track", "Lead", "--bars", bars, "--ornament", "1", "--seed", "3", "--out", out};
+    };
+    auto accepted = [&](const Composition& before, const std::vector<std::string>& args, const std::string& what) {
+        std::error_code ec;
+        fs::remove(x.dir / args.back(), ec);
+        x.done(args, args.back(), what);
+        const auto after = loadProject(x.file(args.back()));
+        check(after.ok() && orch::checkLocksBeforeSaving(before, after.value()).ok(), what + ": the locked material is as before");
+    };
+    // Notes of every track in bars 5-6 are locked: a new chord track may not play there.
+    Composition notes = song();
+    check(setRegionLocks(notes, {region("rl1", 4 * kBar, 6 * kBar, {}, kRegionNotes)}).ok(), "plant a region lock on notes");
+    x.save("hr-notes.mgproj", notes);
+    const std::string songBefore = x.read("hr-notes.mgproj");
+    x.refused(harmonize("hr-notes.mgproj", "no-hr.mgproj"), "region lock rl1 (bars 5-6, reason: approved melody) is set (track 'Harmony' would change in bar", {"no-hr.mgproj"},
+              "harmonize over locked notes", "harmonize.lock_violation");
+    x.refused(restyle("hr-notes.mgproj", "5-6", "no-hr.mgproj"), "region lock rl1 (bars 5-6, reason: approved melody) is set (track 'Lead' would change in bar", {"no-hr.mgproj"},
+              "restyle of locked bars", "restyle.lock_violation");
+    check(x.read("hr-notes.mgproj") == songBefore, "harmonize and restyle: the input is unchanged");
+    accepted(notes, restyle("hr-notes.mgproj", "1-2", "restyle-ok.mgproj"), "restyle of other bars");
+    // The melody ends before the locked bars.
+    Composition early = notes;
+    early.tracks[1].notes.resize(16);
+    x.save("hr-early.mgproj", early);
+    accepted(early, harmonize("hr-early.mgproj", "harmonize-ok.mgproj"), "harmonize of other bars");
+    // Harmonize leaves out locked sections and locked chords; restyle refuses them itself.
+    Composition section = song(), track = song(), note = song();
+    section.sections[1].locked = true;
+    track.tracks[1].locked = true;
+    note.tracks[1].notes[17].locked = true;
+    x.save("hr-section.mgproj", section);
+    x.save("hr-track.mgproj", track);
+    x.save("hr-note.mgproj", note);
+    accepted(section, harmonize("hr-section.mgproj", "harmonize-ok.mgproj"), "harmonize with a locked section");
+    accepted(track, harmonize("hr-track.mgproj", "harmonize-ok.mgproj"), "harmonize under a locked melody");
+    accepted(note, harmonize("hr-note.mgproj", "harmonize-ok.mgproj"), "harmonize with a locked note");
+    x.refused(restyle("hr-section.mgproj", "5-6", "no-hr.mgproj"), "section 'Chorus' is locked", {"no-hr.mgproj"}, "restyle, locked section", "restyle.locked_section");
+    x.refused(restyle("hr-track.mgproj", "1-2", "no-hr.mgproj"), "is locked", {"no-hr.mgproj"}, "restyle, locked track", "restyle.locked");
+    x.refused(restyle("hr-note.mgproj", "5-6", "no-hr.mgproj"), "a locked note lies in the selected bars", {"no-hr.mgproj"}, "restyle, locked note", "restyle.locked");
+    accepted(section, restyle("hr-section.mgproj", "1-2", "restyle-ok.mgproj"), "restyle beside a locked section");
+    accepted(note, restyle("hr-note.mgproj", "1-2", "restyle-ok.mgproj"), "restyle beside a locked note");
+}
+
+// ---------------- MG-3936: the list of functions that write a song ----------------
+
+struct Writer {
+    std::string file, function;
+    bool checkedFirst = false;  // refuseLocked( stands before the first write
+};
+
+// The functions of one source that save a project or turn a song into a MIDI file. A function begins at a line that starts in
+// the first column and has a bracket; its name is the word before the bracket.
+std::vector<Writer> writersIn(const std::string& file, const std::string& source) {
+    std::vector<Writer> found;
+    std::istringstream lines(source);
+    std::string function;
+    bool checked = false, listed = false;
+    for (std::string line; std::getline(lines, line);) {
+        const std::size_t bracket = line.find('(');
+        if (!line.empty() && bracket != std::string::npos && !std::strchr(" \t#/}", line[0])) {
+            std::size_t from = bracket;
+            while (from > 0 && (std::isalnum(static_cast<unsigned char>(line[from - 1])) || line[from - 1] == '_')) --from;
+            function = line.substr(from, bracket - from);
+            checked = listed = false;
+            continue;
+        }
+        if (has(line, "refuseLocked(")) checked = true;
+        if (!listed && (has(line, "saveAny(") || has(line, "saveProject(") || has(line, "compositionToSmf("))) {
+            found.push_back({file, function, checked});
+            listed = true;
+        }
+    }
+    return found;
+}
+
+// What is wrong between the sources and the list, one text each.
+std::vector<std::string> writerProblems(const std::vector<Writer>& writers, const std::string& list) {
+    static const std::set<std::string> kinds{"checked", "new_song", "unchanged", "helper", "not_kept"};
+    std::vector<std::string> problems;
+    std::map<std::pair<std::string, std::string>, std::string> kindOf;
+    std::istringstream lines(list);
+    std::string line, last;
+    std::getline(lines, line);
+    if (line != "file\tfunction\tkind\treason") problems.push_back("the first line names the columns file, function, kind and reason");
+    while (std::getline(lines, line)) {
+        std::vector<std::string> cell(1);
+        for (const char ch : line)
+            if (ch == '\t') cell.emplace_back();
+            else cell.back() += ch;
+        if (cell.size() != 4) {
+            problems.push_back("a line without four columns: " + line);
+            continue;
+        }
+        const std::string name = cell[0] + " " + cell[1], order = cell[0] + "\t" + cell[1];
+        if (!last.empty() && order < last) problems.push_back(name + ": out of order");
+        last = order;
+        if (!kinds.count(cell[2])) problems.push_back(name + ": unknown kind '" + cell[2] + "'");
+        if (cell[2] != "checked" && cell[3].empty()) problems.push_back(name + ": no reason");
+        if (!kindOf.emplace(std::pair{cell[0], cell[1]}, cell[2]).second) problems.push_back(name + ": listed twice");
+    }
+    std::set<std::pair<std::string, std::string>> seen;
+    for (const auto& w : writers) {
+        const std::string name = w.file + " " + w.function;
+        seen.insert({w.file, w.function});
+        const auto kind = kindOf.find({w.file, w.function});
+        if (kind == kindOf.end()) problems.push_back(name + ": writes a song and is not in the list. Call refuseLocked before the first write and add it as checked, or add it with the reason why it needs no check");
+        else if (kind->second == "checked" && !w.checkedFirst) problems.push_back(name + ": listed as checked, but refuseLocked does not come before its first write");
+    }
+    for (const auto& [key, kind] : kindOf)
+        if (!seen.count(key)) problems.push_back(key.first + " " + key.second + ": in the list, but writes no song");
+    return problems;
+}
+
+void writerCases(const fs::path& sources, const fs::path& list) {
+    {  // planted sources: each rule fails on its own
+        const std::string good = "int cmdA(const Args& a) {\n    if (int rc = refuseLocked(b, c); rc != 0) return rc;\n    return saveAny(o, c);\n}\nstd::string bytesOf(const C& c) {\n    return f(midi::compositionToSmf(c));\n}\nint cmdNone(int x) {\n    return x;\n}\n";
+        const std::string late = "int cmdA(const Args& a) {\n    saveProject(o, c);\n    return refuseLocked(b, c);\n}\n";
+        const std::string head = "file\tfunction\tkind\treason\n", a = "a.cpp\tcmdA\tchecked\t\n", b = "a.cpp\tbytesOf\thelper\tthe callers are listed\n";
+        auto only = [](const std::vector<std::string>& problems, const std::string& words, const std::string& what) {
+            check(problems.size() == 1 && has(problems.front(), words), "list of writers, " + what + ": " + std::to_string(problems.size()) + " problem(s)" + (problems.empty() ? "" : ", first: " + problems.front()));
+        };
+        const auto writers = writersIn("a.cpp", good);
+        check(writers.size() == 2 && writerProblems(writers, head + b + a).empty(), "list of writers, a good list");
+        only(writerProblems(writers, head + a), "a.cpp bytesOf: writes a song and is not in the list", "a line is missing");
+        only(writerProblems(writers, head + b + a + "a.cpp\tcmdGone\tnew_song\tmade here\n"), "a.cpp cmdGone: in the list, but writes no song", "a line too many");
+        only(writerProblems(writers, head + "a.cpp\tbytesOf\tother\tthe callers are listed\n" + a), "unknown kind 'other'", "an unknown kind");
+        only(writerProblems(writers, head + "a.cpp\tbytesOf\thelper\t\n" + a), "a.cpp bytesOf: no reason", "no reason");
+        only(writerProblems(writers, head + a + b), "a.cpp bytesOf: out of order", "out of order");
+        only(writerProblems(writersIn("a.cpp", late), head + a), "a.cpp cmdA: listed as checked, but refuseLocked does not come before its first write", "a late check");
+        std::string without = good;
+        without.erase(without.find("    if (int rc"), without.find("    return saveAny") - without.find("    if (int rc"));
+        only(writerProblems(writersIn("a.cpp", without), head + b + a), "a.cpp cmdA: listed as checked", "a check taken out");
+    }
+    auto readFile = [](const fs::path& p) {
+        std::ifstream in(p, std::ios::binary);
+        std::stringstream s;
+        s << in.rdbuf();
+        std::string text = s.str();
+        std::erase(text, '\r');
+        return text;
+    };
+    std::vector<Writer> writers;
+    for (const auto& entry : fs::recursive_directory_iterator(sources)) {
+        if (entry.path().extension() != ".cpp") continue;
+        const auto found = writersIn(Commands::pathText(entry.path().lexically_relative(sources).generic_u8string()), readFile(entry.path()));
+        writers.insert(writers.end(), found.begin(), found.end());
+    }
+    check(writers.size() >= 20, "the sources have " + std::to_string(writers.size()) + " functions that write a song; expected at least 20");
+    for (const auto& problem : writerProblems(writers, readFile(list))) check(false, "tests/cli/song_writers.tsv: " + problem);
+}
+
 // A song with every kind of lock, written unchanged: nothing is refused.
 void unchangedCases(const Commands& x) {
     Composition c = song();
@@ -666,9 +1008,14 @@ MG_TEST_MAIN_ARGS(locks_before_saving_check, int argc, char** argv) {
         timingCases(x);
         planCases(x);
         beatFeelCases(x);
+        kickLockCases(x);
+        shapeCases(x);
+        harmonizeAndRestyleCases(x);
         unchangedCases(x);
+    } else if (part == "writers" && argc == 4) {
+        writerCases(pathFromUtf8(argv[2]), pathFromUtf8(argv[3]));
     } else {
-        std::printf("usage: locks_before_saving_check function | commands EXE WORK_DIR\n");
+        std::printf("usage: locks_before_saving_check function | commands EXE WORK_DIR | writers SRC_DIR LIST\n");
         return 2;
     }
     if (g_failed) {

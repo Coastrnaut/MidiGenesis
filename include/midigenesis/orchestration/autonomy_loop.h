@@ -23,6 +23,7 @@
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/critique_iteration.h"  // kRecheckBrokenCode
@@ -103,6 +104,9 @@ struct LoopCandidate {
     LoopEvaluation evaluation;
     std::string source;  // offline | mock
     std::uint64_t seed = 0;
+    // MG-4262: what the compiler said about this song, see LoopRun.
+    std::vector<std::string> warnings = {};
+    std::vector<gen::EngineSwap> engineSwaps = {};
 };
 
 struct LoopProgress {
@@ -187,6 +191,8 @@ public:
     virtual int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) = 0;
     // MG-764: a reason when the selector's settings are invalid; the loop then refuses with orch.auto.loop.options.
     virtual std::optional<std::string> invalid() const { return std::nullopt; }
+    // MG-4124: called once when a run ends with a staged song, with the song the run kept; the default ignores it.
+    virtual void finished(const LoopCandidate& kept) { (void)kept; }
 };
 class StopPolicy {
 public:
@@ -245,8 +251,18 @@ struct LoopOptions {
     // MG-1958: the caller's label of the brief this run is for (studio auto run: the SHA-256 of the brief, plan or
     // mock-script file); recorded in the run's counts and used to sum counts per brief. "" when none.
     std::string briefId;
+    // MG-4237: the key rule of the re-check step (default estimate_v1, the MG-758 behaviour; new callers name scale_share_v2).
+    KeyRecheckRule keyRecheck = KeyRecheckRule::EstimateV1;
 };
 std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
+
+// MG-4262: why a song text gives no song: the first error of the reader, the plan rules or the compiler.
+struct PlanTextError {
+    int line = 0;  // 0 when not known
+    std::string code, message;
+};
+// Turns `text` into notes exactly as iteration 0 of a run does and forgets them. Nothing is written.
+std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass);
 
 struct LoopStep {
     int index = 0;
@@ -259,6 +275,12 @@ struct LoopStep {
     std::uint64_t seed = 0;
     std::string reason;
     std::string code;  // refusal code ("" when none)
+    // MG-4237, recheck steps only: the warning of a flipped key estimate that was kept, and the key detail
+    // (RecheckResult::keyCheck); written as "warning" and "key_check" only when set.
+    std::string warning;
+    Json keyCheck;
+    // MG-4237, never serialised: RecheckResult::hint when the step was refused only for brief.key under estimate_v1.
+    std::string hint;
     Json toJson() const;
 };
 
@@ -292,6 +314,11 @@ struct LoopRun {
     LoopCriteria criteria;
     int logRun = 0;  // MG-762: the run number in the session's decision log (0 without a log)
     LoopCounts counts;  // MG-1958: set when the run finishes
+    // MG-4262, both about the final song and not in toJson: the compiler's warnings as "code: message", without the ones
+    // about engines, and the parts that another engine wrote or that are silent (after a repair: as they are now).
+    std::vector<std::string> warnings;
+    std::vector<gen::EngineSwap> engineSwaps;
+    std::vector<std::string> songWarnings() const;  // both as sentences, empty when there is nothing to say
     std::vector<std::string> sequence() const;  // step kinds in order
     Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
 };

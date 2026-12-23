@@ -105,6 +105,11 @@ public:
                                                          p.message.rfind("warning: SOUND writes nothing", 0) == 0;
                                               }),
                                doc.problems.end());
+        // MG-4283: with the option on, a line still not used lost its place to another line.
+        if (opt.soundPrograms)
+            for (auto& p : doc.problems)
+                if (!p.songLevel && p.message.rfind("warning: SOUND writes nothing into the MIDI unless", 0) == 0)
+                    p.message = "warning: SOUND writes nothing into the MIDI here (another LANE or SOUND line gives this track's program)";
         begins_.resize(song_.lanes.size());
         gestures_.resize(song_.lanes.size());
         if (doc.exactMap) {  // MG-3714: the MAP events are the whole tempo, metre and key map

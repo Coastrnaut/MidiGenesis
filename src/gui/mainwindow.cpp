@@ -8,6 +8,8 @@
 #include "storage_status.h"    // MG-2808
 
 #include <QDebug>
+#include <chrono>
+#include <mutex>
 #include <utility>
 
 #include "midigenesis/shell/fallback_notice.h"
@@ -31,6 +33,7 @@
 #include "shortcut_help.h"
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
+#include "ai_verb_panel.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
 
@@ -76,6 +79,7 @@
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QScrollArea>
+#include <QScopedValueRollback>
 #include <QStyleFactory>
 #include <QTimer>
 
@@ -103,6 +107,7 @@
 #include "history_search_dialog.h"
 #include "archive_import_progress.h"
 #include "storage_dialog.h"
+#include "lyric_fit_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "semantic_icons.h"
@@ -148,82 +153,20 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     resize(1400, 900);
     connect(doc_, &StudioDocument::projectOpened, this, &MainWindow::announceSongProvider);  // MG-4128, before the first open
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
+    if (opt_.workspaceRecoveryPrompt) installRecoveryQuestion();  // MG-4350: every door asks, not only --workspace
+    // MG-4350: an attach that did not come through openSongWorkspace (the New Song ways) gets the same after-open steps;
+    // openSongWorkspace takes them itself, after its own messages.
+    connect(doc_, &StudioDocument::workspaceAttached, this, [this] {
+        if (!openingSong_) afterSongAttached();
+    });
+    QString openFailure;  // MG-4114: shown again after the shell restores its page, so the person sees why
     if (!opt_.workspaceDir.isEmpty()) {
-        if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
-            doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
-                QMessageBox box(QMessageBox::Warning, tr("Recover song"),
-                                tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
-                QString details;
-                for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
-                if (!doc_->recoveryTakeText().isEmpty()) details += doc_->recoveryTakeText() + "\n";  // MG-3816
-                box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
-                box.setDetailedText(doc_->recoveryTakeDetails());  // no "Show Details..." button when empty
-                auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
-                auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
-                auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
-                box.setDefaultButton(recover);
-                box.setEscapeButton(readOnly);  // MG-1632: Escape and the close button open read-only, which writes nothing
-                box.exec();
-                if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
-                if (box.clickedButton() == exportBtn) {
-                    const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
-                    if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
-                    return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
-                }
-                return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
-            });
-        // MG-550: a progress dialog appears when the open takes longer than 500 ms (phase text, fraction, Cancel while
-        // nothing has been written yet).
-        QElapsedTimer openClock;
-        openClock.start();
-        std::unique_ptr<QProgressDialog> progress;
-        auto st = doc_->attachWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"), [&](ws::OpenPhase phase) {
-            if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) {
-                progress = std::make_unique<QProgressDialog>(this);
-                progress->setWindowTitle(tr("Opening song workspace"));
-                progress->setAccessibleName(tr("Opening song workspace"));
-                progress->setRange(0, 100);
-                progress->setMinimumDuration(0);
-                progress->setWindowModality(Qt::WindowModal);
-                progress->show();
-            }
-            if (progress) {
-                progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
-                progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));
-                const bool canCancel = ws::openPhaseCancellable(phase);
-                progress->setCancelButtonText(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
-                QCoreApplication::processEvents();
-                return !(canCancel && progress->wasCanceled());
-            }
-            return true;
-        });
-        progress.reset();
-        if (!st && st.error().code == "doc.open.cancelled") {
-            statusBar()->showMessage(tr("Opening the song workspace was cancelled; nothing was changed."));
-        } else
-        statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
-                                                                  : tr("Song workspace opened; every edit is saved as a version."))
-                                    : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
-                                                                                    QString::fromStdString(st.error().message)));
-        if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
-            if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
-        if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
-        if (st && !doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
-            const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
-            doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
-            if (opt_.checkpointIntervalMs != 10000) (void)doc_->setCheckpointInterval(std::clamp(opt_.checkpointIntervalMs, 2000, 60000));
-        }
-        if (st && doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
-            statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
-        if (st) {  // MG-389: a warning only; nothing is ever removed automatically
-            const QString warning = storageWarningText(doc_);
-            if (!warning.isEmpty()) statusBar()->showMessage(warning);
-        }
-        updateSaveBadge();
-        if (st) startBackups();  // MG-348
+        const Status st = openSongWorkspace(opt_.workspaceDir, QStringLiteral("Untitled"));  // MG-4049: the shared way to open
+        if (!st.ok() && st.error().code != "doc.open.cancelled") openFailure = statusBar()->currentMessage();
     }
     // ---- end MG-327 ----
     if (shell_) shell_->restoreState();  // MG-393: the per-user workspace choice, after the song is open
+    if (!openFailure.isEmpty()) statusBar()->showMessage(openFailure);  // MG-4114: the page text would hide it
     // MG-536: reduced motion (stored choice, else the Windows animation setting) and playhead following, applied
     // after the shell and its views exist.
     {
@@ -247,6 +190,13 @@ MainWindow::~MainWindow() {
     delete session_;
     session_ = nullptr;
     delete sessionService;
+    // The AI verbs panels, the AI connection and the AI plan dialog may still hold a provider chain. The chain's consent gate
+    // leaves the consent store when it is destroyed, so the store must go last: children are deleted in the order they came.
+    struct LastChild : QObject {
+        LastChild(QObject* parent, std::unique_ptr<qt::ConsentStore> s) : QObject(parent), store(std::move(s)) {}
+        std::unique_ptr<qt::ConsentStore> store;
+    };
+    new LastChild(this, std::move(consent_));
 }
 
 std::unique_ptr<MainWindow> MainWindow::launch(const Options& opt, bool smokeTest) {
@@ -268,9 +218,14 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
     o.budget = qt::studioChainLimits(prefs, derived);
     o.prices = qt::priceTableFor(prefs);
     o.unpricedApproved = prefs.allowUnpricedBillable;  // RP-179 C12-R1: the recorded approval (Provider studio), never automatic
+    enterInSongRecord(o, role);
+}
+
+void MainWindow::enterInSongRecord(qt::ProviderChainOptions& o, const std::string& role) const {
     if (auto open = doc_->workerStoreFactory()) {
+        std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
         ws::BudgetLimitValues recordOnly;  // the person's limits are enforced by the chain's budget layer
-        recordOnly.currency = prefs.currency.toStdString();
+        recordOnly.currency = qt::loadStudioProviderPrefs(*s).currency.toStdString();
         auto port = std::make_shared<ws::OpenOnUseBudgetPort>(
             [open]() -> Result<std::shared_ptr<ws::WorkspaceStore>> {
                 auto st = open();  // the calling (worker) thread's own connection
@@ -285,13 +240,6 @@ void MainWindow::applySpendSafety(qt::ProviderChainOptions& o, const std::string
         pb.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
         o.persistentBudget = std::move(pb);
     }
-}
-
-void MainWindow::applyStudioPricing(qt::ProviderChainOptions& o) const {
-    std::unique_ptr<QSettings> s(settingsPath().isEmpty() ? new QSettings() : new QSettings(settingsPath(), QSettings::IniFormat));
-    const qt::StudioProviderPrefs prefs = qt::loadStudioProviderPrefs(*s);
-    o.prices = qt::priceTableFor(prefs);
-    o.unpricedApproved = prefs.allowUnpricedBillable;
 }
 
 QString MainWindow::spendSafetyKey() const {
@@ -467,6 +415,7 @@ void MainWindow::build() {
     jobs_ = new JobManager(this);
     models_ = new ModelManager(opt_.settingsFile, this, opt_.credentialStore, opt_.credentialTarget);
     models_->setProviderFactory(providerFactory_);  // MG-482
+    models_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     {
         // MG-484: the persisted role routing table (role, task and profile ids only; invalid data loads the offline default).
         std::unique_ptr<QSettings> st(opt_.settingsFile.isEmpty() ? new QSettings() : new QSettings(opt_.settingsFile, QSettings::IniFormat));
@@ -525,6 +474,7 @@ void MainWindow::build() {
         const auto ps = models_->providerSettings();
         const QString why = models_->providerGateReason();
         qt::ProviderChainOptions o;
+        o.liveNetwork = qt::perUserNetworkSettingsSource(opt_.settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::ComposerSession;
         if (ps.provider == qt::ProviderChoice::LocalCompatible && why.isEmpty()) {
             auto cfg = models_->approvedLlm();
@@ -558,22 +508,36 @@ void MainWindow::build() {
             o.consentRequest = a.request;
         }
         applySpendSafety(o, "composer_session");  // MG-833: Provider Studio limits and prices; spend recorded in the song
+        // MG-4287: the limits count every run since the window opened. The session lets go of a run's provider before it asks for
+        // the next one, and what the run used is stored back at that moment.
+        const auto spend = o.claude ? sessionClaudeSpend_ : sessionLocalSpend_;
+        o.budgetSession = spend;
+        std::unique_lock<std::timed_mutex> turn(spend->turn);
         auto chain = providerFactory_->build(std::move(o));
+        turn.unlock();
         if (!chain) {
             a.unavailable = QString::fromStdString(chain.error().message);
             return a;
         }
-        a.provider = std::shared_ptr<ai::ModelProvider>(std::move(chain).take());
+        a.provider = std::shared_ptr<qt::ProviderChain>(std::move(chain).take().release(), [spend](qt::ProviderChain* used) {
+            {
+                std::lock_guard<std::timed_mutex> lock(spend->turn);
+                spend->used = used->budgetLedger();
+            }
+            delete used;
+        });
         return a;
     });
     // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
     session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });
+    session_->setOfflineSource([this] { return models_->networkSettings().mode == qt::NetworkMode::Offline; });  // MG-4227
     connect(models_, &ModelManager::providerChanged, session_, [this] { session_->networkSettingsChanged(); });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
 
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
     providerStudio_ = new ProviderStudio(models_, consent_.get(), opt_.settingsFile, this);
     providerStudio_->setProviderFactory(providerFactory_);  // MG-482
+    providerStudio_->setSongRecord([this](qt::ProviderChainOptions& o, const std::string& role) { enterInSongRecord(o, role); });  // MG-4287
     tabifyDockWidget(m, dock(providerStudio_, tr("Provider studio"), "dockProviderStudio", Qt::RightDockWidgetArea));
     if (auto* lib = findChild<QDockWidget*>("dockLibrary")) lib->raise();  // keep the pre-MG-162 visible tab
     else m->raise();
@@ -723,6 +687,11 @@ void MainWindow::build() {
     branchBadge_->setFocusPolicy(Qt::TabFocus);
     statusBar()->addPermanentWidget(branchBadge_);
     connect(doc_, &StudioDocument::saveStateChanged, this, &MainWindow::updateSaveBadge);
+    // MG-3934: what the song folder took back; the notice list keeps every text of the status bar.
+    connect(doc_, &StudioDocument::editsTakenBack, this, [this](const QString& text) {
+        statusBar()->showMessage(closing_ ? tr("%1 The window stays open; close it again to leave.").arg(text) : text);
+    });
+    connect(doc_, &StudioDocument::undoRefused, this, [this](const QString& text) { statusBar()->showMessage(text); });
     // MG-345: Windows session end (logoff, restart): the same close sequence without any prompt.
     connect(qApp, &QGuiApplication::commitDataRequest, this, [this](QSessionManager&) {
         (void)doc_->shutdown([this] {
@@ -775,6 +744,7 @@ void MainWindow::build() {
         const int answer = box.exec();
         return answer == QMessageBox::Save ? 0 : answer == QMessageBox::Discard ? 1 : 2;
     };
+    doc_->setOtherSongQuestion([this] { return askBeforeOtherSong(tr("Open another song"), false); });  // MG-4349
     recoveryOffer_ = [this] {  // MG-1632: Yes restores; No, Escape and the close button keep the journal; Discard asks again
         const auto b = QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?\n\nNo keeps the journal for later and offers it again at the next start. Discard deletes it after you confirm."),
                                              QMessageBox::Yes | QMessageBox::No | QMessageBox::Discard, QMessageBox::Yes);
@@ -822,7 +792,7 @@ void MainWindow::buildMenus() {
         return a;
     };
     auto* file = menuBar()->addMenu(tr("&File"));
-    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { newSongCommand(); });
+    act(file, tr("&New"), "actionNew", QKeySequence::New, [this] { (void)newSongCommand(); });
     act(file, tr("&Open..."), "actionOpen", QKeySequence::Open, [this] {
         QString p = QFileDialog::getOpenFileName(this, tr("Open project"), QString(), tr("MidiGenesis projects and song texts (*.mgproj *.txt)"));
         if (songtext::isSongTextPath(p.toStdString())) (void)importSongText(p);  // MG-3545
@@ -956,7 +926,8 @@ void MainWindow::buildMenus() {
     // MG-342: explicit retry after a storage failure (enabled only then; no automatic retry loop).
     retrySave_ = act(edit, tr("Retry sa&ve"), "actionRetrySave", QKeySequence(), [this] {
         QString why;
-        if (!doc_->retrySave(&why)) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
+        // MG-3934: edits that the folder took back wait no longer; the notice about them stays.
+        if (!doc_->retrySave(&why) && doc_->hasPendingEdits()) statusBar()->showMessage(tr("Save failed again: %1").arg(why));
     });
     // MG-350: keep the music shown now (including an unsaved change) in a new project file outside the song folder.
     act(edit, tr("Save Recovery Cop&y..."), "actionSaveRecoveryCopy", QKeySequence(), [this] {
@@ -1023,6 +994,11 @@ void MainWindow::buildMenus() {
         }
         unmark->setText(text);
     });
+    // MG-4123: fit the person's marked words to the notes a part already has; no note changes.
+    act(edit, tr("Fit &words to melody..."), "actionFitLyric", QKeySequence(), [this] {
+        LyricFitDialog dlg(doc_, this);
+        if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
+    })->setStatusTip(tr("Fit your words to the notes of one part and keep them with the song; no note changes"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);
@@ -1532,7 +1508,9 @@ bool MainWindow::checkRecovery() {
 Status MainWindow::openProject(const QString& path) {
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the open song keeps its view before another one opens
     auto st = doc_->load(path);
-    statusBar()->showMessage(st ? tr("Opened %1").arg(path) : tr("Could not open project: %1").arg(QString::fromStdString(st.error().message)));
+    const QString why = st ? QString() : QString::fromStdString(st.error().message);
+    const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
+    statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
     return st;
 }
 
@@ -1553,45 +1531,102 @@ int MainWindow::startComposeJob(const QString& name, std::function<Result<Compos
         ctx.progress->store(100);
         return QString();
     });
-    connect(jobs_, &JobManager::jobFinished, this, [this, id, result, failCode, fallbacks, repairs](int jid, const QString& state) {
+    connect(jobs_, &JobManager::jobFinished, this, [this, id, name, result, failCode, fallbacks, repairs](int jid, const QString& state) {
         if (jid != id) return;
-        if (state == "done") doc_->loadSong(*result, tr("Compose"));  // only a completed job touches the document
-        QString msg = tr("Compose %1").arg(state);
-        // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
         lastGenerationFailure_.clear();
-        if (state != QLatin1String("done") && state != QLatin1String("cancelled")) {
-            const auto f = mg::shell::classifyGenerationFailure(*failCode);
-            lastGenerationFailure_ = QString::fromStdString(f.id);
-            const std::string text = mg::shell::generationFailureText(f);
-            msg = tr("Compose failed - %1").arg(QString::fromStdString(text));
-            if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
-            statusBar()->showMessage(msg);
+        fallbackNotices_.clear();
+        padBassRepairs_.clear();
+        if (state == QLatin1String("done")) {  // only a completed job touches the document
+            ComposedSong made{id, name, *result, {}, {}, announcePlanFallback(*result)};  // MG-4051: told once, also when the song is only kept
+            if (fallbacks)
+                for (const auto& line : *fallbacks) made.fallbacks << QString::fromStdString(line);
+            if (repairs)
+                for (const auto& r : *repairs) made.repairs << QString::fromStdString(gen::padBassRepairText(r));
+            (void)placeComposedSong(std::move(made));
             return;
         }
-        auto prov = result->metadata.find("planProvenance");
-        if (state == "done" && prov != result->metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
-        if (state == "done") msg += announcePlanFallback(*result);  // MG-4051
-        // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
-        fallbackNotices_.clear();
-        if (state == "done" && fallbacks)
-            for (const auto& line : *fallbacks) fallbackNotices_ << QString::fromStdString(line);
-        if (!fallbackNotices_.isEmpty()) {
-            if (auto* hub = findChild<NotificationHub*>())
-                for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
-            msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
+        if (state == QLatin1String("cancelled")) {
+            statusBar()->showMessage(tr("Compose %1").arg(state));
+            return;
         }
-        // MG-1544: each repair of the pad and bass guard is a notice of its own.
-        padBassRepairs_.clear();
-        if (state == "done" && repairs)
-            for (const auto& r : *repairs) padBassRepairs_ << QString::fromStdString(gen::padBassRepairText(r));
-        if (!padBassRepairs_.isEmpty()) {
-            if (auto* hub = findChild<NotificationHub*>())
-                for (const QString& line : padBassRepairs_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
-            msg += tr(" - %n pad or bass repair(s) by the guard (see notices)", nullptr, static_cast<int>(padBassRepairs_.size()));
-        }
-        statusBar()->showMessage(msg);
+        // MG-3780 (MG-1696 AC-2): a failed generation shows one class from the closed list and its advice (never a resend).
+        const auto f = mg::shell::classifyGenerationFailure(*failCode);
+        lastGenerationFailure_ = QString::fromStdString(f.id);
+        const std::string text = mg::shell::generationFailureText(f);
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
+        statusBar()->showMessage(tr("Compose failed - %1").arg(QString::fromStdString(text)));
     });
     return id;
+}
+
+// MG-3935. The kept song goes through here again, so it is told in the same words as a song that was accepted at once.
+Status MainWindow::placeComposedSong(ComposedSong made) {
+    auto* hub = findChild<NotificationHub*>();  // not in the classic window, which has no button for the kept song either
+    if (const Status st = replaceSong(made.song, tr("Compose")); !st.ok()) {
+        keptReason_ = notReplacedText(st.error());
+        if (!hub) {
+            statusBar()->showMessage(tr("Compose: %1 Then compose again.").arg(keptReason_) + made.planFallback);
+            return st;
+        }
+        statusBar()->showMessage(tr("Compose: %1 The composed song is kept until you compose again or close the studio; "
+                                    "\"Use the composed song\" puts it in place.").arg(keptReason_) + made.planFallback);
+        if (keptSong_ && keptSong_->job != made.job) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        hub->center().replace(mg::shell::composedSongKeptNotice(made.job, made.name.toStdString(), keptReason_.toStdString()));
+        keptSong_ = std::move(made);
+        emit keptSongChanged();
+        return st;
+    }
+    if (keptSong_) {
+        if (hub) (void)hub->center().resolve("job:" + std::to_string(keptSong_->job));
+        keptSong_.reset();
+        keptReason_.clear();
+        emit keptSongChanged();
+    }
+    QString msg = tr("Compose %1").arg(QStringLiteral("done"));
+    auto prov = made.song.metadata.find("planProvenance");
+    if (prov != made.song.metadata.end()) msg += tr(" (plan: %1)").arg(QString::fromStdString(prov->second));
+    msg += made.planFallback;
+    // MG-1696 AC-1: a section written by a fallback engine is announced per section, never played silently.
+    fallbackNotices_ = made.fallbacks;
+    if (!fallbackNotices_.isEmpty()) {
+        if (hub)
+            for (const QString& line : fallbackNotices_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+        msg += tr(" - %n section(s) fell back to another engine (see notices)", nullptr, static_cast<int>(fallbackNotices_.size()));
+    }
+    // MG-1544: each repair of the pad and bass guard is a notice of its own.
+    padBassRepairs_ = made.repairs;
+    if (!padBassRepairs_.isEmpty()) {
+        if (hub)
+            for (const QString& line : padBassRepairs_) hub->center().post(mg::shell::statusNotice(line.toStdString()));
+        msg += tr(" - %n pad or bass repair(s) by the guard (see notices)", nullptr, static_cast<int>(padBassRepairs_.size()));
+    }
+    statusBar()->showMessage(msg);
+    return okStatus();
+}
+
+Status MainWindow::useComposedSong() {
+    if (!keptSong_) return Status::fail("compose.none_kept", "no composed song is kept");
+    return placeComposedSong(*keptSong_);
+}
+
+QString MainWindow::notReplacedText(const Error& why) const {
+    if (doc_->hasPendingEdits())  // MG-4132: an edit that cannot be saved stopped it; the text names the edit and the ways out
+        return tr("the song was not replaced. %1").arg(QString::fromStdString(why.message));
+    const QString reason = QString::fromStdString(ws::refusalReason(why));
+    if (why.code == "ws.service.locked" || why.code == "ws.service.lock_change_content")
+        return tr("the song was not replaced: %1. The song is as it was. Unlock it, or start a new song folder.").arg(reason);
+    if (why.code == "ws.service.stale") return tr("the song was not replaced: %1. Please try again.").arg(reason);
+    if (ws::isRefusal(why)) return tr("the song was not replaced: %1.").arg(reason);
+    return tr("the new song was not stored: %1. The song is as it was.").arg(reason);
+}
+
+Status MainWindow::replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report) {
+    const Status st = doc_->loadSong(song, command, std::move(report));
+    if (!st.ok()) {
+        statusBar()->setToolTip(QString());
+        statusBar()->showMessage(tr("%1: %2").arg(command, notReplacedText(st.error())));
+    }
+    return st;
 }
 
 // MG-4051 (MG-2570): Compose with Claude and Compose with the local model are the only writers of planNote
@@ -1604,6 +1639,164 @@ QString MainWindow::announcePlanFallback(const Composition& song) {
     const std::string text = "Compose: the AI plan failed - " + note->second + ". The song was made offline with the algorithmic planner.";
     if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
     return tr(" - made offline: the AI plan failed (see notices)");
+}
+
+// MG-327/MG-4049: the one way the studio opens a song folder (the folder given at program start and a recent song from
+// the start screen): the open with its progress dialog, then the damage notice, the restored drafts and session, autosave,
+// the recovery summary, the storage warning and backups. A second open while one runs is refused; the progress dialog is
+// modal to the whole program and the integrity check lets no input through, so no click reaches another window.
+// MG-4049 (FR-007, SC-003): one wait step of the open's integrity check. After 500 ms the open's progress dialog shows
+// "Checking the song file" with Cancel (none for the check after an upgrade); the person's input is handled in it while
+// it is shown (it is modal to the whole program). Returns true when Cancel was pressed.
+bool MainWindow::songCheckWait(std::unique_ptr<QProgressDialog>& progress, const QElapsedTimer& clock,
+                               const std::function<void()>& show, bool cancellable) {
+    if (!progress && clock.elapsed() >= 500) show();
+    if (!progress) return false;
+    progress->setLabelText(tr("Checking the song file..."));
+    progress->setValue(int(ws::openPhaseFraction(ws::OpenPhase::Database) * 100.0));
+    progress->setCancelButtonText(cancellable ? tr("Cancel") : QString());
+    // Reader K: the person's input is handled only while the dialog is shown (it is modal to the whole program); once it
+    // is hidden (Escape with no Cancel button) only paint events run, so no other window takes input meanwhile.
+    QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
+    return cancellable && progress->wasCanceled();
+}
+
+// MG-346, MG-4350: the question about a song whose last session did not close normally, installed once per window, so that
+// every way a song folder reaches this window's document asks it (a start with the song, the start screen's recent songs,
+// a second song, the New Song ways). Keyboard-accessible standard dialog with mnemonics.
+void MainWindow::installRecoveryQuestion() {
+    doc_->setRecoveryDecider([this](const ws::RecoveryScan& scan) {
+        QMessageBox box(QMessageBox::Warning, tr("Recover song"),
+                        tr("The last session of this song did not close normally."), QMessageBox::NoButton, this);
+        QString details;
+        for (const auto& r : scan.reasons) details += QString::fromStdString(r) + "\n";
+        if (!doc_->recoveryTakeText().isEmpty()) details += doc_->recoveryTakeText() + "\n";  // MG-3816
+        box.setInformativeText(details + tr("Recover keeps every stored version and draft; nothing is sent."));
+        box.setDetailedText(doc_->recoveryTakeDetails());  // no "Show Details..." button when empty
+        auto* recover = box.addButton(tr("&Recover"), QMessageBox::AcceptRole);
+        auto* readOnly = box.addButton(tr("Open &read-only"), QMessageBox::RejectRole);
+        auto* exportBtn = box.addButton(tr("&Export..."), QMessageBox::ActionRole);
+        box.setDefaultButton(recover);
+        box.setEscapeButton(readOnly);  // MG-1632: Escape and the close button open read-only, which writes nothing
+        box.exec();
+        if (box.clickedButton() == readOnly) return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+        if (box.clickedButton() == exportBtn) {
+            const QString p = QFileDialog::getSaveFileName(this, tr("Export song"), QString(), tr("MidiGenesis projects (*.mgproj)"));
+            if (!p.isEmpty()) return StudioDocument::RecoveryChoice{ws::RecoveryAction::Export, p};
+            return StudioDocument::RecoveryChoice{ws::RecoveryAction::OpenReadOnly, {}};
+        }
+        return StudioDocument::RecoveryChoice{ws::RecoveryAction::Recover, {}};
+    });
+}
+
+Status MainWindow::openSongWorkspace(const QString& dir, const QString& title) {
+    if (openingSong_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
+    openingSong_ = true;
+    struct Done {
+        bool& flag;
+        ~Done() { flag = false; }
+    } done{openingSong_};
+    // MG-550: a progress dialog appears when the open takes longer than 500 ms (phase text, fraction, Cancel while
+    // nothing has been written yet).
+    QElapsedTimer openClock;
+    openClock.start();
+    std::unique_ptr<QProgressDialog> progress;
+    auto showProgress = [&] {
+        progress = std::make_unique<QProgressDialog>(this);
+        progress->setWindowTitle(tr("Opening song workspace"));
+        progress->setAccessibleName(tr("Opening song workspace"));
+        progress->setRange(0, 100);
+        progress->setMinimumDuration(0);
+        progress->setWindowModality(Qt::ApplicationModal);  // MG-4049: no other window takes input meanwhile
+        progress->show();
+    };
+    // MG-4049 (FR-007): while the song file is checked the dialog shows "Checking the song file" and answers input.
+    struct WaitDone {
+        StudioDocument* doc;
+        ~WaitDone() { doc->setOpenWait({}); }
+    } waitDone{doc_};
+    doc_->setOpenWait([&](bool cancellable) { return songCheckWait(progress, openClock, showProgress, cancellable); });
+    auto st = doc_->attachWorkspace(dir, title, [&](ws::OpenPhase phase) {
+        if (!progress && openClock.elapsed() >= 500 && phase != ws::OpenPhase::Done) showProgress();
+        if (progress) {
+            progress->setLabelText(QString::fromStdString(ws::openPhaseText(phase)));
+            progress->setValue(int(ws::openPhaseFraction(phase) * 100.0));
+            // MG-4049 (reader K): no Cancel once this open has upgraded the song file (the file was written)
+            const bool canCancel = ws::openPhaseCancellable(phase) && doc_->openCancelAllowed();
+            progress->setCancelButtonText(canCancel ? tr("Cancel") : QString());  // no Cancel once writing began
+            QCoreApplication::processEvents(progress->isVisible() ? QEventLoop::AllEvents : QEventLoop::ExcludeUserInputEvents);
+            return !(canCancel && progress->wasCanceled());
+        }
+        return true;
+    });
+    progress.reset();
+    if (!st && st.error().code == "doc.open.cancelled") {
+        statusBar()->showMessage(tr("Opening the song workspace was cancelled; nothing was changed."));
+    } else
+    statusBar()->showMessage(st ? (doc_->workspaceReadOnly() ? tr("Song workspace opened read-only: another instance is editing it.")
+                                                              : tr("Song workspace opened; every edit is saved as a version."))
+                                : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
+                                                                                QString::fromStdString(st.error().message)));
+    if (st) announceSongDamage();  // MG-4049
+    else if (st.error().code != "doc.open.cancelled") announceOpenRefused(statusBar()->currentMessage());  // MG-4049
+    if (st) afterSongAttached();  // MG-4350: the steps every door takes, here after this way's own messages
+    else updateSaveBadge();
+    return st;
+}
+
+// MG-4350: the window's steps after a song folder is attached, the same for every door. openSongWorkspace calls it after
+// its own messages; an attach that did not come through it (the New Song ways) reaches it through workspaceAttached().
+void MainWindow::afterSongAttached() {
+    if (mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
+        if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
+    if (session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
+    if (!doc_->workspaceReadOnly()) {  // MG-342: completed edits are stored after a short pause
+        const int debounce = std::clamp(opt_.autosaveDebounceMs, 0, 2000);
+        doc_->setAutosaveOptions({debounce, std::max(debounce, 2000)});
+        if (opt_.checkpointIntervalMs != 10000) (void)doc_->setCheckpointInterval(std::clamp(opt_.checkpointIntervalMs, 2000, 60000));
+    }
+    if (doc_->recoveryScan() && doc_->recoveryScan()->condition != ws::SessionCondition::Clean)
+        statusBar()->showMessage(doc_->recoverySummary());  // MG-346: what was recovered, next task, proposals
+    // MG-389: a warning only; nothing is ever removed automatically
+    if (const QString warning = storageWarningText(doc_); !warning.isEmpty()) statusBar()->showMessage(warning);
+    // MG-4350: a song opens on the branch this window last showed; a branch other than main is named, with the way back.
+    if (const QString branch = doc_->activeBranch(); !branch.isEmpty() && branch != QStringLiteral("main")) {
+        const QString note = tr("Opened on branch %1, the branch shown when the song was last closed; Edit > Switch branch... "
+                                "(Ctrl+Alt+B) goes back to main.").arg(branch);
+        const QString now = statusBar()->currentMessage();
+        statusBar()->showMessage(now.isEmpty() ? note : now + QLatin1Char(' ') + note);
+    }
+    updateSaveBadge();
+    startBackups();  // MG-348
+}
+
+// MG-4049: the integrity report of the opened song found damage (or could not run): the song is read-only and nothing is
+// stored into it. Said in the status bar at once and in one notice once the window's notice center exists.
+void MainWindow::announceSongDamage() {
+    const auto& damage = doc_->songDamage();
+    if (damage.problems.isEmpty()) return;
+    const QString first = damage.problems.front();
+    const int more = static_cast<int>(damage.problems.size()) - 1;
+    const QString status = tr("Song workspace opened read-only: the song file is damaged (%1).").arg(first);
+    QString text = tr("The song file is damaged: %1").arg(first);
+    if (more > 0) text += tr(" (and %n more)", nullptr, more);
+    text += tr(". Nothing is stored into it. You can look at it here (read-only), restore a backup as a new workspace "
+               "(File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy).");
+    if (damage.damagedNewest) text += tr(" The newest version is damaged; showing version %1.").arg(damage.shownRevision);
+    statusBar()->showMessage(status);
+    QTimer::singleShot(0, this, [this, status, text] {
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
+        statusBar()->showMessage(status);
+    });
+}
+
+// MG-4049: a song that was not opened (an old song that is also damaged, for example) says why where it stays visible:
+// the status bar again once the window is built (the shell's page line would replace it) and one notice.
+void MainWindow::announceOpenRefused(const QString& status) {
+    QTimer::singleShot(0, this, [this, status] {
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(status.toStdString()));
+        statusBar()->showMessage(status);
+    });
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {
@@ -1730,6 +1923,44 @@ int MainWindow::composeFromWizard(const CompositionWizard& w) {
                                                                              : composeWithLocalLlm(w.promptText(), w.seed(), title, drums);
 }
 
+namespace {
+// ---- MG-4280: Generate > Compose keeps the person's limits and enters its requests in the song's cost record ----
+// What applySpendSafety prepared on the window's thread, for the chain that the job builds.
+void takeSpendSafety(qt::ProviderChainOptions& o, const qt::ProviderChainOptions& prepared) {
+    o.budget = prepared.budget;
+    o.budgetSession = prepared.budgetSession;
+    o.persistentBudget = prepared.persistentBudget;
+    o.prices = prepared.prices;
+    o.unpricedApproved = prepared.unpricedApproved;  // RP-179 C12-R1: no silent send to an unpriced billable model
+}
+
+// One plan at a time per way, so that two jobs never pass on the same rest of a limit. False: cancelled while waiting.
+bool waitForTurn(std::unique_lock<std::timed_mutex>& turn, const JobContext& ctx) {
+    while (!turn.try_lock_for(std::chrono::milliseconds(50)))
+        if (ctx.cancel->load()) return false;
+    return !ctx.cancel->load();
+}
+
+// A plan that a limit or the song's record stopped: the note says what stopped it and how many requests really left.
+// `before` is the number of attempts of earlier plans in `used`. Every other note stays as it is.
+void noteBudgetStop(ai::FallbackReport& rep, const ai::BudgetLedger& used, std::size_t before) {
+    const auto& all = used.attempts();
+    if (rep.usedProvider || all.size() <= before) return;
+    const std::string code = all.back().failureCode;
+    if (all.back().sent || code.rfind("budget.", 0) != 0 || code == "budget.cancelled") return;
+    const auto sent = std::count_if(all.begin() + static_cast<std::ptrdiff_t>(before), all.end(), [](const ai::AttemptRecord& a) { return a.sent; });
+    std::string why;
+    if (code.rfind("budget.persistent", 0) == 0) why = "it could not be entered in the song's cost record";
+    else if (code == ai::kPriceMissingCode) why = "the model has no price in the Provider studio (Cost and budget)";
+    else {
+        const std::string limit = code == "budget.requests" ? "request" : code == "budget.cost" ? "cost" : code.find("token") != std::string::npos ? "token" : "session";
+        why = "it could go past your " + limit + " limit in the Provider studio (Cost and budget)";
+    }
+    rep.note = "provider request stopped (" + code + "): " + why + "; " + std::to_string(sent) + " request(s) were sent for this plan, " +
+               (sent > 0 ? "nothing more was sent" : "nothing was sent") + "; algorithmic fallback";
+}
+}  // namespace
+
 int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, const QString& title, bool drumsFollowParts) {
     const auto ps = models_->providerSettings();
     const QString why = models_->providerGateReason();
@@ -1766,28 +1997,36 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         }, Qt::QueuedConnection);
     };
     qt::ProviderChainOptions pricing;
-    applyStudioPricing(pricing);
+    pricing.claude = *cfg;
+    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    pricing.budgetSession = composeClaudeSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
     return startProviderComposeJob(tr("Plan with Claude and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, pool = models_->accountPool(), sink, lines, repairs, guard = doc_->newSongGuard(),
-                                                                 factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+                                                                 factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ClaudeConfig jc = c;
         jc.cancelRequested = [flag = ctx.cancel] { return flag->load(); };  // MG-175: cancelling the job stops the request
+        std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
+        if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         // MG-482: shared pipeline. Built on the job thread, so consent is the embedded epoch/limit check (not the
-        // GUI-thread store); default budget = ledger only, no automatic retries.
+        // GUI-thread store); no automatic retries.
         qt::ProviderChainOptions o;
+        o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeClaude;
         o.claude = jc;
         o.accounts = pool;
         o.accountNotices = sink;
-        o.prices = pricing.prices;  // RP-179 C12-R1: no silent send to an unpriced billable model
-        o.unpricedApproved = pricing.unpricedApproved;
+        takeSpendSafety(o, pricing);
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
+        const std::size_t before = provider.budgetLedger().attempts().size();
         // MG-173: schema-constrained plan, validated against the schema and then semantically; offline fallback only.
         auto plan = ai::planWithStructuredFallback(&provider, p, seed, &rep);
+        noteBudgetStop(rep, provider.budgetLedger(), before);
+        pricing.budgetSession->used = provider.budgetLedger();
+        turn.unlock();
         if (!plan) return plan.error();
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
@@ -1845,20 +2084,27 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();
     qt::ProviderChainOptions pricing;
-    applyStudioPricing(pricing);
+    applySpendSafety(pricing, "generate_compose");  // MG-4280
+    pricing.budgetSession = composeLocalSpend_;
     auto lines = std::make_shared<std::vector<std::string>>();
     auto repairs = std::make_shared<std::vector<gen::PadBassRepair>>();
-    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_](JobContext ctx) -> Result<Composition> {
+    return startProviderComposeJob(tr("Plan with local LLM and compose"), [c = *cfg, p, t, seed, drumsFollowParts, pricing, lines, repairs, guard = doc_->newSongGuard(), factory = providerFactory_, settingsFile = opt_.settingsFile](JobContext ctx) -> Result<Composition> {
         qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: consent per the explicit loopback policy)
+        o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
         o.entry = qt::ProviderEntryPoint::StudioComposeLocal;
         o.local = c;
-        o.prices = pricing.prices;  // RP-179 C12-R1: a non-loopback endpoint is billable
-        o.unpricedApproved = pricing.unpricedApproved;
+        takeSpendSafety(o, pricing);
+        std::unique_lock<std::timed_mutex> turn(pricing.budgetSession->turn, std::defer_lock);
+        if (!waitForTurn(turn, ctx)) return Error{"compose.cancelled", "cancelled before the plan was asked for; nothing was sent"};
         auto built = factory->build(std::move(o));
         if (!built) return built.error();
         qt::ProviderChain& provider = *built.value();
         ai::FallbackReport rep;
+        const std::size_t before = provider.budgetLedger().attempts().size();
         auto plan = ai::planWithFallback(&provider, p, 2, seed, &rep);
+        noteBudgetStop(rep, provider.budgetLedger(), before);
+        pricing.budgetSession->used = provider.budgetLedger();
+        turn.unlock();
         if (!plan) return plan.error();
         ctx.progress->store(40);
         auto req = withPadBassGuard(ai::requestFromPlan(plan.value(), seed), guard);
@@ -2066,6 +2312,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
 
 Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
     options.keepReleaseVelocity = true;  // MG-3556: the person's import keeps release velocity
+    options.roleReading = midi::RoleReading::NamesV2;  // MG-4177: and reads the roles its track names say
     QString path;
     if (importPathProvider_) {
         path = importPathProvider_();
@@ -2086,19 +2333,42 @@ Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
 }
 
 Status MainWindow::askAboutUnsavedSong(const QString& title) {
-    if (doc_->dirty() && !doc_->attached()) {
+    const Status st = askBeforeOtherSong(title, true);
+    if (st.ok()) return st;
+    if (st.error().code == "doc.open.cancelled") statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+    return Status::fail("import.cancelled", st.error().message);
+}
+
+Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBack) {
+    const auto keep = [this](const char* code, const QString& text) {
+        statusBar()->showMessage(text);
+        return Status::fail(code, text.toStdString());
+    };
+    while (doc_->dirty() && !doc_->attached()) {
+        const QString asked = doc_->revisionToken();
+        if (asked == untouchedNewSong_) return okStatus();
+        QWidget* over = QApplication::activeModalWidget();  // the start screen or the new-song wizard, when it is open
         QMessageBox box(QMessageBox::Question, title, tr("The song has unsaved changes."),
-                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, over ? over : this);
         box.setObjectName(QStringLiteral("importUnsavedBox"));
-        box.setInformativeText(tr("Save them first, or discard them (Undo still brings the current song back)."));
+        box.setInformativeText(undoBringsItBack
+                                   ? tr("Save them first, or discard them (Undo still brings the current song back).")
+                                   : tr("Save them first, or discard them. Discarded changes are gone: Undo cannot bring them back."));
         box.setDefaultButton(QMessageBox::Save);
         box.setEscapeButton(QMessageBox::Cancel);
         const int answer = box.exec();
-        if (answer != QMessageBox::Save && answer != QMessageBox::Discard) {
-            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
-            return Status::fail("import.cancelled", "the question was cancelled");
-        }
-        if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
+        if (answer != QMessageBox::Save && answer != QMessageBox::Discard)
+            return keep("doc.open.cancelled", tr("Nothing was opened; the song in the window is as it was."));
+        // The program goes on while the question is open, so a Compose job may have put its song here: the answer was not
+        // about that one (as in MG-4077).
+        if (doc_->revisionToken() != asked) continue;
+        if (answer == QMessageBox::Discard) return okStatus();
+        const bool saved = saveCommand();
+        if (saved && doc_->revisionToken() == asked) return okStatus();
+        QString reason = saved ? tr("The song changed while you chose the file; the song shown now was saved.") : statusBar()->currentMessage();
+        if (!saved && !reason.startsWith(tr("Not saved"))) reason = tr("Not saved: %1").arg(reason);
+        if (!reason.endsWith(QLatin1Char('.'))) reason += QLatin1Char('.');
+        return keep("doc.open.not_saved", tr("%1 Nothing was opened.").arg(reason));
     }
     return okStatus();
 }
@@ -2116,7 +2386,7 @@ Status MainWindow::importSongText(const QString& path) {
     int notes = 0, leftOut = 0;
     for (const auto& t : text.song.tracks) notes += static_cast<int>(t.notes.size());
     for (const auto& n : text.notes) leftOut += n.leftOut ? 1 : 0;
-    doc_->loadSong(text.song, tr("Open song text"));
+    if (const Status st = replaceSong(text.song, tr("Open song text")); !st.ok()) return st;
     doc_->detachPath();  // Save asks for a place: the project file that was open belongs to another song
     const auto remarks = static_cast<int>(text.notes.size()) - leftOut;
     statusBar()->showMessage(tr("Opened %1: %2 tracks, %3 notes, %4 remarks, %5 lines not read completely.")
@@ -2256,13 +2526,32 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
     const int tracks = static_cast<int>(song.tracks.size());
     QStringList remarks;  // MG-3549, MG-3552
     for (const std::string& remark : theory::completeOpenedSong(song, report.tracksWithoutProgram)) remarks += QString::fromStdString(remark);
-    doc_->loadSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report));  // MG-3794: for its findings
+    if (const Status st = replaceSong(song, tr("Import MIDI"), std::make_shared<const midi::ImportReport>(report)); !st.ok())  // MG-3794
+        return st;
     doc_->detachPath();  // as for a song text
-    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(report.warnings.size());
-    for (const auto& w : report.warnings)  // MG-2234, MG-1602
-        if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    // MG-4163: only warnings are counted; real losses come first (damage, then what was read past or not kept); the tempo
+    // notes are one line with their number and the first place. The full list stays in the report.
+    QString message = tr("Imported %1: %2 tracks, %3 notes, %4 import warnings.").arg(name).arg(tracks).arg(notes).arg(midi::importWarningCount(report));
     if (!opened->losses.empty()) message += QStringLiteral(" ") + tr("The file was damaged; losses and repairs: %1.").arg(opened->losses.size());
+    for (const auto& w : midi::importLinesForPeople(report)) {  // MG-2234, MG-1602
+        if (midi::isImportLoss(w.code)) message += QStringLiteral(" ") + tr("Lost: %1.").arg(QString::fromStdString(w.message));
+        else if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
+    }
     if (!remarks.isEmpty()) message += tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")));
+    if (!report.namedRoles.empty()) {  // MG-4177: only then, so every other import message reads as before
+        QStringList named;
+        for (const Track& t : song.tracks)
+            if (std::find(report.namedRoles.begin(), report.namedRoles.end(), t.id) != report.namedRoles.end())
+                named << tr("%1 (%2)").arg(QString::fromStdString(t.name), QString::fromStdString(roleName(t.role)));
+        message += tr(" Roles from track names: %1.").arg(named.join(QStringLiteral(", ")));
+    }
+    if (!report.drumNamesOffChannel10.empty()) {  // MG-4177 FR-014: a drum role is valid on channel 10 only
+        QStringList kept;
+        for (const Track& t : song.tracks)
+            if (std::find(report.drumNamesOffChannel10.begin(), report.drumNamesOffChannel10.end(), t.id) != report.drumNamesOffChannel10.end())
+                kept << tr("%1 (%2, channel %3)").arg(QString::fromStdString(t.name), QString::fromStdString(roleName(t.role))).arg(t.channel + 1);
+        message += tr(" Named for drums but not on channel 10, so kept as melodic parts: %1. Notes and channels are unchanged.").arg(kept.join(QStringLiteral(", ")));
+    }
     statusBar()->showMessage(message);
     statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));
     return okStatus();
@@ -2327,7 +2616,8 @@ Status MainWindow::openLibraryEntry(const QString& path) {
             auto c = compositionFromJson(j.value());
             if (!c) st = c.error();
             else {
-                doc_->loadSong(c.value(), tr("Open from library"));
+                if (const Status kept = askBeforeOtherSong(tr("Open from library"), true); !kept.ok()) return kept;  // MG-4349
+                if (const Status loaded = replaceSong(c.value(), tr("Open from library")); !loaded.ok()) return loaded;
                 doc_->detachPath();  // bundle material: Save asks for a project location
             }
         }
@@ -2458,8 +2748,8 @@ QString MainWindow::selectionProposalText() const {
 
 Status MainWindow::acceptSelectionProposal() {
     if (!selectionProposal_) return Status::fail("selection.no_proposal", "there is no proposal to accept; select a range and make one first");
-    const edit::SelectionProposal sp = std::move(*selectionProposal_);
-    selectionProposal_.reset();  // accepted or refused, a proposal is used once
+    edit::SelectionProposal sp = std::move(*selectionProposal_);
+    selectionProposal_.reset();  // accepted or refused, a proposal is used once (kept below when it was not judged at all)
     showSelectionProposalBar();
     const QString base = QString::fromStdString(sp.proposal.baseToken);
     const auto stale = [] {
@@ -2468,6 +2758,11 @@ Status MainWindow::acceptSelectionProposal() {
     if (doc_->revisionToken() != base) return stale();
     QString err;
     if (!doc_->approve(sp.proposal.result, base, selectionProposalLabel_, &err)) {
+        if (doc_->hasPendingEdits()) {  // MG-4132: an edit that cannot be saved stopped it, not the proposal: that one stays
+            selectionProposal_ = std::move(sp);
+            showSelectionProposalBar();
+            return Status::fail(doc_->lastErrorCode().toStdString(), err.toStdString() + " Nothing was changed; the proposal is still here.");
+        }
         if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return stale();
         return Status::fail(doc_->lastErrorCode().isEmpty() ? "selection.refused" : doc_->lastErrorCode().toStdString(),
                             err.toStdString() + "; nothing was changed");
@@ -2735,7 +3030,9 @@ bool MainWindow::promoteCandidateInteractive(const QString& candidate, const QSt
         statusBar()->showMessage(tr("Not accepted (%1): %2").arg(doc_->lastErrorCode(), why));
         return false;
     }
-    statusBar()->showMessage(tr("Candidate accepted as a new version; the candidate itself is kept unchanged."));
+    QString done = tr("Candidate accepted as a new version; the candidate itself is kept unchanged.");
+    if (const QString note = doc_->lastPromotionNote(); !note.isEmpty()) done += " " + note;  // MG-4112 (reader K)
+    statusBar()->showMessage(done);
     return true;
 }
 
@@ -2754,8 +3051,10 @@ CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
         auto* panel = new CandidateDecisionsPanel(*doc_->workspaceService(), win);
         lay->addWidget(panel);
         panel->setPersonBridge([this] { return doc_->attached() ? doc_->bridge() : nullptr; });  // MG-508
+        panel->setBeforeWrite([this] { return doc_->storePendingEdits(); });  // MG-4132 FR-007
         connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] {
-            (void)doc_->followCommittedHead();  // F6: the song view and revision show a decision's new version at once
+            QString why;  // F6: the song view and revision show a decision's new version at once
+            if (!doc_->followCommittedHead(&why)) statusBar()->showMessage(why);
             updateSaveBadge();
         });
         candidateDecisions_ = win;
@@ -2840,7 +3139,7 @@ bool MainWindow::saveRecoveryCopyInteractive(QString* writtenOut) {
 
 // RP-178 F7-03: File > New. Unattached: a new empty song (Undo brings the old one back). In a song workspace the
 // person is asked first: emptying would record an empty song as a new version of the active branch.
-void MainWindow::newSongCommand() {
+Status MainWindow::newSongCommand() {
     if (doc_->attached()) {
         QMessageBox box(QMessageBox::Question, tr("New song"),
                         tr("This song is kept in its song workspace. Starting over here would record an empty song as a new "
@@ -2863,25 +3162,36 @@ void MainWindow::newSongCommand() {
         box.exec();
         if (newSong && box.clickedButton() == newSong) {
             wizard->trigger();
-            return;
+            return okStatus();
         }
         if (box.clickedButton() != empty) {
             statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
-            return;
+            return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
     if (!doc_->attached() && doc_->dirty()) {  // MG-1672: never replace unsaved changes without an answer
         const int answer = newSongDecider_ ? newSongDecider_() : 2;
         if ((answer == 0 && !saveCommand()) || (answer != 0 && answer != 1)) {
             statusBar()->showMessage(tr("Nothing changed: the song is as it was."));
-            return;
+            return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
-    doc_->loadSong(Composition{}, tr("New"));
+    const bool saved = !doc_->attached() && !doc_->dirty();
+    if (const Status st = replaceSong(Composition{}, tr("New")); !st.ok()) return st;
+    // MG-4349: after Discard the question stays, because only Undo still has the discarded song and opening another ends Undo.
+    untouchedNewSong_ = saved ? doc_->revisionToken() : QString();
     doc_->detachPath();
+    return okStatus();
 }
 
 void MainWindow::closeEvent(QCloseEvent* e) {
+    // MG-3939: a paid AI reply that only this window holds. Asked before anything is closed, so that No leaves everything open.
+    for (AiVerbPanel* panel : findChildren<AiVerbPanel*>())
+        if (!panel->mayLoseReply()) {
+            statusBar()->showMessage(tr("Not closed: an AI reply is only in this window."));
+            e->ignore();
+            return;
+        }
     // MG-3797: closing the studio while the guided tour is open counts as skipping it, so the next start does not repeat it.
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
@@ -2892,13 +3202,18 @@ void MainWindow::closeEvent(QCloseEvent* e) {
             if (session_ && session_->service()->isRunning()) session_->service()->cancel();
         };
         QString summary;
-        Status st = doc_->shutdown(stopDispatch, &summary);
+        const QScopedValueRollback<bool> closing(closing_, true);
+        Status st = doc_->shutdown(stopDispatch, &summary, true);
         closeRecoveryCopy_.clear();
         // RP-178 F2-01: while the save keeps failing the window closes only on the explicit "close anyway (discard)"
         // answer. After kMaxCloseQuestions answers in one close attempt the close is refused and the unsaved changes
         // stay in this window (never a silent close that drops them).
         constexpr int kMaxCloseQuestions = 5;
         for (int asked = 0; !st.ok(); ++asked) {
+            if (st.error().code == "ws.shutdown.taken_back") {  // MG-3934: the notice names the edits; the next close leaves
+                e->ignore();
+                return;
+            }
             closeFailureReason_ = summary;
             const QString message = QString::fromStdString(st.error().message);
             if (!message.isEmpty() && !closeFailureReason_.contains(message))
@@ -2922,7 +3237,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
                 e->ignore();
                 return;
             }
-            st = doc_->shutdown(stopDispatch, &summary);
+            st = doc_->shutdown(stopDispatch, &summary, true);
         }
         endOpenTour();
         saveLayout();
@@ -2946,7 +3261,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
 
 void MainWindow::openTranscriptControls() {
     if (!transcriptPort_) {
-        statusBar()->showMessage(tr("Transcripts belong to workspace projects; no workspace project is open."));
+        statusBar()->showMessage(tr("A song keeps no AI transcripts. The transcript settings and the deletion are in View > Panels > Provider studio, under \"Transcripts and sharing\"."));
         return;
     }
     TranscriptControlsDialog dlg(*transcriptPort_, this);

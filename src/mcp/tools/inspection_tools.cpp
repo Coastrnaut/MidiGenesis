@@ -17,6 +17,9 @@
 #include "midigenesis/analysis/shared_motifs.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/mgl/song_flags.h"
+#include "midigenesis/mgl/transaction.h"
+#include "midigenesis/orchestration/form_specialist.h"
+#include "midigenesis/orchestration/state.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/harmony_view.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -250,6 +253,25 @@ ToolOutcome sections(const Json& a, ToolContext& ctx) {
         items.push_back(std::move(e));
     }
     return ok(pageResult(p, c.sections.size(), std::move(items)));
+}
+
+// ---------------- score.form (MG-4172) ----------------
+// The MG-214 form review of the opened project or candidate, unchanged (formReviewToJson), offline: a default role
+// context has no provider. The review reads the plain-name score an answer shows (MG-3551); MCP projects carry no intent
+// constraints. Not paged: one object per song version.
+ToolOutcome formReview(const Json& a, ToolContext& ctx) {
+    auto t = resolveTarget(a, ctx);
+    if (!t.ok()) return fail(t.error());
+    mgl::Project shown{t.value().project->plan, t.value().shown()};
+    const orch::FormReview review = orch::analyseForm(orch::buildSnapshot(std::move(shown), {}, 1, 0));
+    if (!review.error.empty())
+        return fail(review.error, review.error == "orch.form.no_sections" ? "the song has no sections; the form review needs at least one"
+                                                                         : "the form review could not be made");
+    Json r = Json::object();
+    r["revision"] = Json(t.value().revision);
+    r["candidate"] = Json(t.value().candidate);
+    r["review"] = orch::formReviewToJson(review);
+    return ok(std::move(r));
 }
 
 // ---------------- score.notes ----------------
@@ -504,9 +526,10 @@ void registerInspectionTools(ToolRegistry& r) {
     const Json offset = offsetSchema();
     addTool(r, "score.summary", "Summarize a score",
             "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
-            "per track name, role, channel, program, engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
-            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), engines with "
-            "their bars when more than one engine wrote the track or when its engine was changed but its notes were not written again; flags when "
+            "per track name, role, channel, program, asked engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
+            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), the asked "
+            "engines with their bars when there was more than one or when the engine was changed but the notes were not written again (when another "
+            "engine played, engine_swaps in the answer that made the notes says so); flags when "
             "the song or a section has no notes or every pitched track repeats one pitch class. Read only.",
             targetSchema({}),
             summarySchema(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],
@@ -530,6 +553,20 @@ void registerInspectionTools(ToolRegistry& r) {
               "index":{"type":"integer","minimum":0},"label":{"type":"string"},"type":{"type":"string"},"start_bar":{"type":"integer","minimum":1},
               "bars":{"type":"integer","minimum":0},"energy":{"type":"number"},"tension":{"type":"number"},"locked":{"type":"boolean"}}})"),
             scoreCaps(), SideEffect::ReadOnly, sections);
+    addTool(r, "score.form", "Form review of a score",
+            "Gives the form review of an opened project or candidate (MG-214, offline, unchanged): per section the label, 1-based first "
+            "bar, bars, energy, pitched-note density, similarity to earlier sections, role (theme, return, development, contrast, empty "
+            "or unknown), reference, scheme letter and exact-return flag; the letter scheme, the climax, recurrence constraints, "
+            "form-aware findings with section and first bar, metrics and a summary. Not paged. Read only.",
+            targetSchema({}),
+            parse(R"({"type":"object","required":["revision","candidate","review"],"properties":{
+              "revision":{"type":"string"},"candidate":{"type":"boolean"},
+              "review":{"type":"object","required":["sections","scheme","climax","constraints","findings","metrics","summary"],"properties":{
+                "sections":{"type":"array","items":{"type":"object","required":["label","bar","bars","role","letter"],"properties":{
+                  "label":{"type":"string"},"bar":{"type":"integer","minimum":1},"bars":{"type":"integer","minimum":0},"role":{"type":"string"},"letter":{"type":"string"}}}},
+                "scheme":{"type":"string"},"climax":{"type":"string"},"constraints":{"type":"array","items":{"type":"object"}},"findings":{"type":"array","items":{"type":"object"}},
+                "metrics":{"type":"object"},"summary":{"type":"string"}}}}})"),
+            scoreCaps(), SideEffect::ReadOnly, formReview);
     addTool(r, "score.notes", "List the notes of a track",
             "Lists the notes of one track that start inside an optional 1-based inclusive bar range, ordered by start then pitch, "
             "with id, ticks, 1-based bar, tick in bar, pitch, velocity, articulation and lock flag; paged (at most 500 per page). "

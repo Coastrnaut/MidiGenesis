@@ -106,7 +106,35 @@ bool sameFault(const orch::TaxonomyFault& a, const orch::TaxonomyFault& b) {
 // Seam metric bands are held-out guards: reported and re-checked, never a repair target.
 bool repairable(const orch::TaxonomyFault& f) { return f.rawCode.rfind("album.seam.", 0) != 0; }
 
+std::string trackLabel(const std::string& id, const std::string& title) { return "track " + id + (title.empty() ? "" : " \"" + title + "\""); }
+
+// MG-4262: what a track ended with: the last song loop whose song the album keeps, or the loop that made none.
+struct TrackEnd {
+    bool song = false;
+    std::string code;  // why the loop stopped
+    std::vector<std::string> warnings;
+    std::vector<gen::EngineSwap> engineSwaps;
+};
+
+TrackEnd trackEnd(const orch::LoopRun& loop, bool song) {
+    TrackEnd e{song, loop.outcome, loop.songWarnings(), loop.engineSwaps};
+    if (!loop.steps.empty() && !loop.steps.back().code.empty()) e.code = loop.steps.back().code;
+    return e;
+}
+
 }  // namespace
+
+Status checkTrackPlans(const AlbumRunOptions& o) {
+    std::string bad;
+    for (std::size_t i = 0; i < o.trackPlans.size() && i < o.album.tracks.size(); ++i) {
+        const auto error = orch::checkPlanText(o.trackPlans[i], o.seed, o.guardPadBass);
+        if (!error) continue;
+        bad += (bad.empty() ? "" : "; ") + trackLabel(o.album.tracks[i].id, o.album.tracks[i].title) +
+               (error->line > 0 ? " (line " + std::to_string(error->line) + ")" : "") + ": [" + error->code + "] " + error->message;
+    }
+    if (bad.empty()) return okStatus();
+    return Status::fail("orch.auto.loop.plan", bad + (bad.back() == '.' ? "" : ".") + " Nothing was written.");
+}
 
 Status validateAlbumRunOptions(const AlbumRunOptions& o) {
     if (o.maxAlbumPasses < 1 || o.maxAlbumPasses > 10) return optionsError("album passes must be 1..10");
@@ -144,6 +172,15 @@ Json AlbumRepair::toJson() const {
     return j;
 }
 
+std::vector<std::string> AlbumRun::notes() const {
+    std::vector<std::string> out;
+    for (const auto& m : missingTracks)
+        out.push_back(trackLabel(m.track, m.title) + " has no song (" + m.code + "); the album is saved without it");
+    for (const auto& t : trackWarnings)
+        for (const auto& w : t.warnings) out.push_back("track " + t.track + ": " + w);
+    return out;
+}
+
 Json AlbumRun::toJson() const {
     Json j = Json::object();
     j["schema"] = kAlbumRunSchema;
@@ -155,6 +192,24 @@ Json AlbumRun::toJson() const {
     Json tb = Json::array();
     for (const auto& b : trackBranches) tb.push(b);
     j["track_branches"] = tb;
+    if (!missingTracks.empty()) {  // MG-4262
+        Json list = Json::array();
+        for (const auto& m : missingTracks) list.push(Json(JsonObject{{"track", Json(m.track)}, {"title", Json(m.title)}, {"code", Json(m.code)}}));
+        j["missing_tracks"] = list;
+    }
+    if (!trackWarnings.empty()) {
+        Json list = Json::array();
+        for (const auto& t : trackWarnings) {
+            Json e = Json::object();
+            e["track"] = t.track;
+            Json texts = Json::array();
+            for (const auto& w : t.warnings) texts.push(Json(w));
+            e["warnings"] = texts;
+            gen::addEngineSwapList(e, t.engineSwaps);  // without the number: E31 and E32 record this answer
+            list.push(e);
+        }
+        j["track_warnings"] = list;
+    }
     j["budget_split"] = budgetSplit;
     j["checks"] = checks;
     Json h = Json::array();
@@ -399,6 +454,10 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         if (!branches.ok()) return Result<AlbumStored>(branches.error());
         album::Album next = o.album;
         for (std::size_t i = 0; i < next.tracks.size() && i < run.trackBranches.size(); ++i) {
+            if (run.trackBranches[i].empty()) {  // MG-4262: no song was made, so the album names none, not even the brief's older one
+                next.tracks[i].branch.reset();
+                continue;
+            }
             std::optional<std::string> id;
             for (const auto& b : branches.value())
                 if (b.name == run.trackBranches[i]) id = b.id.str();
@@ -413,7 +472,18 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         if (!rev.ok()) return Result<AlbumStored>(rev.error());
         return AlbumStored{rev.value().token(), rev.value().number};
     };
-    auto finish = [&](const std::string& outcome) -> R {
+    std::vector<TrackEnd> ends(n);  // MG-4262
+    auto finish = [&](const std::string& reason) -> R {
+        for (std::size_t i = 0; i < n; ++i) {
+            const album::Track& t = o.album.tracks[i];
+            if (!ends[i].song) {
+                run.missingTracks.push_back({t.id, t.title, ends[i].code});
+                run.trackBranches[i].clear();
+            } else if (!ends[i].warnings.empty()) {
+                run.trackWarnings.push_back({t.id, ends[i].warnings, ends[i].engineSwaps});
+            }
+        }
+        const std::string outcome = reason == "satisfied" && !run.missingTracks.empty() ? std::string("tracks_missing") : reason;
         run.outcome = outcome;
         run.checks = checks;
         std::string all;
@@ -461,6 +531,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         }
         lo.seed = seed;
         lo.guardPadBass = o.guardPadBass;
+        lo.keyRecheck = o.keyRecheck;  // MG-4237
         orch::StopRules sr = o.stop;
         sr.evaluationBudget = static_cast<int>(std::max<std::int64_t>(1, share.evaluations));
         orch::RuleStopPolicy policy(sr);
@@ -472,6 +543,9 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         auto r = loop_->run(sid.value(), lo);
         if (!r.ok()) return Status(r.error());
         out = std::move(r).take();
+        for (const auto& st : out.steps)  // MG-4237: never serialised
+            if (!st.hint.empty()) run.keyHints.push_back(o.album.tracks[i].id + ", pass " + std::to_string(pass) + ", iteration " +
+                                       std::to_string(st.iteration) + ": " + st.hint);
         return okStatus();
     };
     auto scoreOf = [&](const std::string& branch, const orch::LoopRun& lr) -> std::optional<Composition> {
@@ -489,6 +563,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         run.trackRuns.push_back(lr.logRun);
         run.trackBranches.push_back(branch);
         scores[i] = scoreOf(branch, lr);
+        ends[i] = trackEnd(lr, scores[i].has_value());
         Json ev = Json::object();
         ev["track"] = o.album.tracks[i].id;
         ev["branch"] = branch;
@@ -645,6 +720,7 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         if (rep.accepted) {
             scores = std::move(candidate);
             run.trackBranches[i] = rep.branch;
+            ends[i] = trackEnd(lr, true);
             sinceImprovement = improved ? 0 : sinceImprovement + 1;
             current = after.value();
             if (auto a = checkRecord(pass, current); !a.ok()) return R(a.error());

@@ -818,11 +818,11 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
             }
             if (reply.value().failure) {
                 failure = reply.value().failure->code.empty() ? std::string("provider.failed") : reply.value().failure->code;
-                if (failure == kContextReplyCutOff || failure == kContextReplyMalformed) {  // received and paid for, but not readable
+                if (contextFailureIsRefusedReply(failure)) {  // received and paid for, but not readable or refused by the chain
                     RefusedAnswer unread;
                     unread.code = failure;
                     unread.reasons = {reply.value().failure->message};
-                    if (auto s = keepRefused(std::move(unread), {}); !s.ok()) return s.error();
+                    if (auto s = keepRefused(std::move(unread), reply.value().failure->servedModel); !s.ok()) return s.error();
                 }
                 if (stored.empty()) {
                     outcome = "failed";
@@ -866,6 +866,10 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
     res["tokens"] = tokensKnown ? Json(tokens) : Json(nullptr);
     if (auto s = append(kContextResultEvent, res); !s.ok()) return s.error();
     return load(actionId);
+}
+
+bool contextFailureIsRefusedReply(const std::string& code) {
+    return code == kContextReplyCutOff || code == kContextReplyMalformed || code.rfind("response.", 0) == 0 || code == "provider.malformed";
 }
 
 Result<std::set<ws::SessionId>> contextActionSessions(ws::WorkspaceStore& store) {

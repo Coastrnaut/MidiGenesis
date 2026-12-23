@@ -48,9 +48,12 @@ void usage() {
     std::fprintf(stderr,
                  "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version [--json]\n"
-                 "Local stdio MCP server bound to one song workspace (song.info, song.read, song.history; song.propose only\n"
-                 "with --grant-propose; song.merge and song.promote only into BRANCH with --grant-merge BRANCH). Approval stays in\n"
-                 "the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
+                 "Local stdio MCP server bound to one song workspace. Song tools: song.info, song.read, song.history and song.export (approved\n"
+                 "versions only); song.propose and song.compose_draft with --grant-propose; song.merge and song.promote only with\n"
+                 "--grant-merge BRANCH: the assistant then changes BRANCH without asking you again, also with proposals that you have\n"
+                 "not seen, and the history names you as the author. Do not give it for main. Without --grant-merge, approval stays in\n"
+                 "the studio. The general music tools are offered too.\n"
+                 "Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
 
 // MG-1710: an empty, "." or ".." segment, or a leading or trailing '/'.

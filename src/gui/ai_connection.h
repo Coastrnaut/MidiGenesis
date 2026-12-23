@@ -91,9 +91,19 @@ public:
     qt::ProviderSettings providerSettings() const;
     // Detection options for this window (loopback only; the trigger decides whether probing is allowed at all).
     qt::LocalDetectOptions detectOptions(qt::ProbeTrigger trigger) const;
-    // The person chose "Use local model": provider settings (applyLocalOffer), the MG-588 parameters from the model's
-    // loaded context, and at least local-only networking (loopback). Nothing is sent. Returns the stored settings.
-    Result<qt::ProviderSettings> useLocalOffer(const qt::LocalModelOffer& offer);
+    // MG-4279: what using a model on this computer would do to the stored network mode; the question must say it first.
+    enum class LocalOfferMode {
+        Unchanged,      // "Local only" or Approved remote is stored: the model can be used as it is
+        SetsLocalOnly,  // Offline is stored, or no mode: the model needs "Local only"
+        AskWhich,       // the same, but the person has turned on Claude Code, which "Local only" refuses: they decide
+        EndsClaudeCode, // as SetsLocalOnly; Claude Code was turned off, but a song or request of it still runs and would end
+    };
+    LocalOfferMode localOfferMode() const;
+    // The person chose "Use local model": provider settings (applyLocalOffer) and the MG-588 parameters from the model's
+    // loaded context. `agreed` is the network mode the question named; it is stored while the mode is Offline or none is
+    // stored. Without it such a mode refuses (connect.network_mode) and nothing is stored: the mode never changes unsaid.
+    // Nothing is sent. Returns the stored settings.
+    Result<qt::ProviderSettings> useLocalOffer(const qt::LocalModelOffer& offer, std::optional<qt::NetworkMode> agreed = std::nullopt);
     // The MG-587 dialog bound to this window (settings file, credential store, consent store, MG-588 parameters). The
     // models port only answers while `contactAllowed()` (the person accepted Claude in this session).
     ConnectClaudeDialog* createConnectDialog(QWidget* parent);
@@ -158,6 +168,7 @@ private:
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    QString accountProblem() const;  // MG-4281: why the Claude account chosen in the Models panel cannot be used ("" = it can)
     QPointer<MainWindow> window_;
     mg::ai::OnlineOfferPolicy* policy_;
     QString settingsFile_;
@@ -187,14 +198,17 @@ private:
     QPointer<ContextAiActions> actions_;
 };
 
-// "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected.
+// "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected. MG-4279: it says
+// when the model sets the network mode to "Local only"; a person who has turned on Claude Code gets two answers instead, the
+// model only ("Local only") or the model and Claude Code (Approved remote), and Enter chooses neither.
 class LocalModelOfferDialog : public QDialog {
     Q_OBJECT
 public:
-    enum class Choice { None, UseLocal, Claude };
-    LocalModelOfferDialog(const qt::LocalModelOffer& offer, QWidget* parent = nullptr);
+    enum class Choice { None, UseLocal, UseLocalAndClaudeCode, Claude };
+    LocalModelOfferDialog(const qt::LocalModelOffer& offer, StudioAiConnection::LocalOfferMode mode, QWidget* parent = nullptr);
     Choice choice() const { return choice_; }
     QPushButton* useButton() const { return use_; }
+    QPushButton* bothButton() const { return both_; }  // null unless the person is asked which one they want
     QPushButton* claudeButton() const { return claude_; }
     QPushButton* cancelButton() const { return cancel_; }
 
@@ -202,6 +216,7 @@ private:
     Choice choice_ = Choice::None;
     QLabel* text_ = nullptr;
     QPushButton* use_ = nullptr;
+    QPushButton* both_ = nullptr;
     QPushButton* claude_ = nullptr;
     QPushButton* cancel_ = nullptr;
 };

@@ -43,6 +43,15 @@ locations above remain available as well; this offer does not depend on them.
 Not included: no SoundFonts, samples, model weights or datasets are shipped. Optional components
 need explicit owner approval.
 
+## Statistics made from research data sets
+
+`resources/analysis/statistics/genre-statistics.json` holds only summary numbers per genre, measured on 22,202 MIDI files
+of the Lakh MIDI Dataset (Raffel 2016, Creative Commons Attribution 4.0, https://colinraffel.com/projects/lmd/) and
+GigaMIDI (Lee et al. 2025, Creative Commons Attribution-NonCommercial 4.0); it holds no notes and no songs. Artist names came from the Million Song Dataset
+(Bertin-Mahieux et al. 2011, http://millionsongdataset.com/), genre labels from the tagtraum annotations (Schreiber 2015)
+and the Last.fm tags, both for non-commercial research only. The MIT license of MidiGenesis covers our own code and does
+not change the terms of these data sets.
+
 ## External services (user-side terms, nothing shipped)
 
 - **Anthropic Claude API** (optional, opt-in with consent): you use your own API key under your own agreement

@@ -446,7 +446,8 @@ int checkAsyncStore() {
     if (badgeTruthful(f, a.value())) return 1;
     CHECK(a->writesAttempted() == 2);
 
-    // Stale: another writer committed while the copy was in flight -> refused, the copy and edits on it are dropped.
+    // Stale: another writer committed while the copy was in flight -> refused. MG-4265: the edit made meanwhile is held
+    // on its own version and kept when its own store is refused as well; taken out, the other writer's head is shown.
     a->completed(moved(a->working(), 1), "drag 3", 3000);
     auto job3 = a->takeDue(0, true);
     CHECK(job3);
@@ -457,7 +458,12 @@ int checkAsyncStore() {
     auto st = storeEdit(*f.svc, *job3);
     CHECK(!st.ok() && st.error().code == "ws.service.stale");
     auto fin3 = a->finishAsync(job3->ticket, std::move(st));
-    CHECK(fin3.outcome == FlushOutcome::Refused && fin3.shownReplaced && !a->hasPending());
+    CHECK(fin3.outcome == FlushOutcome::Refused && !fin3.shownReplaced && a->pendingLabel() == "drag 3; drag 4" && !a->deadline());
+    CHECK(f.versions() == afterOther);
+    CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingLabel() == "drag 3; drag 4" && f.versions() == afterOther);
+    a->releaseKept();
+    auto held = a->flush();
+    CHECK(held.outcome == FlushOutcome::Refused && held.shownReplaced && !a->hasPending());
     CHECK(f.versions() == afterOther && canonical(a->shown()) == f.headScore());  // the other writer's head is shown
 
     // Storage failure: sticky, the newest copy stays pending (not re-armed); an explicit forced store succeeds.
@@ -514,9 +520,297 @@ int checkAsyncStore() {
     return 0;
 }
 
+// MG-4132 FR-007: the store before an action (keep mode) never throws a refused edit away and never writes it over a
+// newer version. Stale (a store on this thread and one on the writer thread) and locked refusals keep every step
+// pending and shown; the other writer's version stays the head however often the store runs again; the head is not
+// re-read under the edit; a change that nobody else made is still confirmed (MG-563); off again, a refusal discards.
+int checkKeepOnRefusal() {
+    {
+        Fixture f;
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        const std::string ownBase = f.bridge->token();
+        const mg::Composition mine = moved(a->working(), 1, 0);
+        a->completed(mine, "softer", 0);
+        auto other = DocumentBridge::attach(*f.svc);
+        CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+        const std::string theirs = f.headScore();
+        const std::size_t versions = f.versions();
+        a->setKeepOnRefusal(true);
+        for (int i = 0; i < 2; ++i) {
+            auto r = a->flush();
+            CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.stale");
+            CHECK(a->hasPending() && a->pendingSteps() == 1 && canonical(a->shown()) == canonical(mine));
+            CHECK(!r.shownReplaced && f.bridge->token() == ownBase);  // still bound to its own version
+            CHECK(f.headScore() == theirs && f.versions() == versions);
+            CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed && !a->deadline());  // sticky, no timer retry
+        }
+        a->setKeepOnRefusal(false);
+        CHECK(a->keptAfterRefusal());
+        const mg::Composition later = moved(a->working(), 1, 2);
+        a->completed(later, "later", 1000);  // an edit on top of the kept one: the timer's save doesn't cost either of them
+        auto timed = a->tick(1500);
+        CHECK(timed.outcome == FlushOutcome::Refused && a->pendingSteps() == 2 && canonical(a->shown()) == canonical(later));
+        CHECK(f.bridge->token() == ownBase && f.headScore() == theirs && !a->deadline());
+        a->releaseKept();  // the person takes them out: discarded, the other writer's head shown, "Save failed" is gone
+        auto old = a->flush();
+        CHECK(old.outcome == FlushOutcome::Refused && !a->hasPending() && canonical(a->shown()) == theirs && !a->keptAfterRefusal());
+        CHECK(saveBadge(f.tracker.view()).state != BadgeState::Failed && f.tracker.criticalPersistenceAvailable());
+    }
+    {
+        Fixture f;
+        CHECK(f.init());
+        mg::Composition locked = f.bridge->score();
+        locked.tracks.front().notes[1].locked = true;
+        CHECK(f.bridge->edit(locked, "lock").ok());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        const std::string stored = f.headScore();
+        const mg::Composition mine = moved(a->working(), 1, 1);
+        a->completed(mine, "edit locked", 0);
+        a->setKeepOnRefusal(true);
+        auto r = a->flush();
+        CHECK(r.outcome == FlushOutcome::Refused && r.error && r.error->code == "ws.service.locked");
+        CHECK(a->hasPending() && canonical(a->shown()) == canonical(mine) && f.headScore() == stored);
+        // A failure that something else reported (a checkpoint) stays when the kept edit goes.
+        f.tracker.failed(mg::Error{"ws.store.io", "the checkpoint could not be written"});
+        a->setKeepOnRefusal(false);
+        a->releaseKept();
+        CHECK(a->flush().outcome == FlushOutcome::Refused && !a->hasPending());
+        CHECK(f.tracker.view().error && f.tracker.view().error->code == "ws.store.io");
+        f.tracker.clearFailure();
+        // The person puts the locked note back by hand: the first step still changes it, so both steps stay kept.
+        a->completed(mine, "edit locked", 2000);
+        a->setKeepOnRefusal(true);
+        CHECK(a->flush().outcome == FlushOutcome::Refused && saveBadge(f.tracker.view()).state == BadgeState::Failed);
+        a->setKeepOnRefusal(false);
+        a->completed(moved(a->working(), -1, 1), "put back", 3000);
+        CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingSteps() == 2 && f.headScore() == stored);
+        a->releaseKept();  // taking them out is the way
+        CHECK(a->flush().outcome == FlushOutcome::Refused && !a->hasPending());
+        CHECK(saveBadge(f.tracker.view()).state != BadgeState::Failed);
+    }
+    {
+        Fixture f;  // the store in flight on the writer thread, refused as stale, with a newer edit on top
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        a->setAsyncStore(true);
+        a->completed(moved(a->working(), 1, 0), "first", 0);
+        auto job = a->takeDue(0, true);
+        CHECK(job);
+        const mg::Composition newest = moved(a->working(), 1, 2);
+        a->completed(newest, "second", 100);
+        auto other = DocumentBridge::attach(*f.svc);
+        CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+        const std::string theirs = f.headScore();
+        a->setKeepOnRefusal(true);
+        auto fin = a->finishAsync(job->ticket, storeEdit(*f.svc, *job));
+        CHECK(fin.outcome == FlushOutcome::Refused && fin.error && fin.error->code == "ws.service.stale" && !fin.shownReplaced);
+        CHECK(a->hasPending() && a->pendingSteps() == 2 && canonical(a->shown()) == canonical(newest));
+        CHECK(a->pendingLabel().find("first") != std::string::npos && a->pendingLabel().find("second") != std::string::npos);
+        CHECK(f.headScore() == theirs);
+    }
+    {
+        Fixture f;  // keep mode changes nothing when the save goes through
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        const mg::Composition mine = moved(a->working(), 1, 0);
+        a->completed(mine, "softer", 0);
+        a->setKeepOnRefusal(true);
+        auto r = a->flush();
+        CHECK(r.outcome == FlushOutcome::Committed && !a->hasPending() && f.headScore() == canonical(mine));
+    }
+    return 0;
+}
+
+// MG-4132 FR-007: a save that fails (a full disk) keeps the edits, and so does a refusal after it, whether the person
+// clicked or the timer saved, on this thread and on the writer thread. Before, the timer's next save dropped them all.
+int checkFailedThenRefused() {
+#define CHECK_ROW(x) do { if (!(x)) { std::fprintf(stderr, "failed then refused (%s): ", row.c_str()); CHECK(x); } } while (0)
+    for (const bool background : {false, true})
+        for (const bool clicked : {false, true}) {
+            const std::string row = std::string(background ? "writer thread" : "this thread") + (clicked ? ", a click failed" : ", the timer failed");
+            Fixture f;
+            CHECK(f.init());
+            auto a = EditAutosave::create(*f.bridge, f.tracker);
+            a->setAsyncStore(background);
+            const auto save = [&](std::int64_t now) {
+                if (!background) return a->tick(now);
+                auto job = a->takeDue(now);
+                return job ? a->finishAsync(job->ticket, storeEdit(*f.svc, *job)) : FlushResult{};
+            };
+            a->completed(moved(a->working(), 1, 0), "first", 0);
+            f.store.failNextCommitForTest();
+            a->setKeepOnRefusal(clicked);
+            const auto failed = save(5000);
+            a->setKeepOnRefusal(false);
+            CHECK_ROW(failed.outcome == FlushOutcome::Failed && a->kept() && !a->keptAfterRefusal() && !a->deadline());
+
+            auto other = DocumentBridge::attach(*f.svc);
+            CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+            const std::string theirs = f.headScore();
+            const std::size_t versions = f.versions();
+            const mg::Composition both = moved(a->working(), 1, 2);
+            a->completed(both, "second", 6000);
+            const auto refused = save(11000);
+            CHECK_ROW(refused.outcome == FlushOutcome::Refused && refused.error && refused.error->code == "ws.service.stale");
+            CHECK_ROW(a->pendingSteps() == 2 && a->pendingLabel() == "first; second" && canonical(a->shown()) == canonical(both));
+            CHECK_ROW(a->keptAfterRefusal() && f.headScore() == theirs && f.versions() == versions);
+
+            a->releaseKept();  // the person takes them out: nothing is written
+            CHECK_ROW(a->flush().outcome == FlushOutcome::Refused && !a->hasPending() && !a->kept() && canonical(a->shown()) == theirs);
+        }
+    return 0;
+}
+
+// MG-4132 FR-007: Undo as the first click, another writer's version under three quick edits: only the last one goes, on this
+// thread and with the first one on its way to the store. The next steps go one by one here; the studio's next Undo takes
+// out all that is left. A refusal for another reason still takes everything back, and a save that goes through changes nothing.
+int checkUndoTakesOnlyTheLast() {
+    for (const bool background : {false, true}) {
+        Fixture f;
+        CHECK(f.init());
+        auto a = EditAutosave::create(*f.bridge, f.tracker);
+        a->setAsyncStore(background);
+        const std::string ownBase = f.bridge->token();
+        const mg::Composition one = moved(a->working(), 1, 0);
+        const mg::Composition two = moved(one, 1, 1);
+        const mg::Composition three = moved(two, 1, 2);
+        a->completed(one, "first", 0);
+        std::optional<AsyncStoreJob> job;
+        if (background) {
+            job = a->takeDue(0, true);
+            CHECK(job);
+        }
+        a->completed(two, "second", 100);
+        a->completed(three, "third", 200);
+        CHECK(a->takeBackLast().outcome == FlushOutcome::Nothing && a->pendingSteps() == 3);  // nothing was refused yet
+        auto other = DocumentBridge::attach(*f.svc);
+        CHECK(other.ok() && other->edit(moved(other->score(), 9, 3), "other writer").ok());
+        const std::string theirs = f.headScore();
+        const std::size_t versions = f.versions();
+        a->setKeepWhenStale(true);
+        const auto refused = background ? a->finishAsync(job->ticket, storeEdit(*f.svc, *job)) : a->flush();
+        a->setKeepWhenStale(false);
+        CHECK(refused.outcome == FlushOutcome::Refused && refused.takenBack.empty() && a->pendingSteps() == 3 && a->keptAfterRefusal());
+
+        const auto last = a->takeBackLast();
+        CHECK(last.outcome == FlushOutcome::Refused && last.error && last.error->code == "ws.service.stale" && last.shownReplaced);
+        CHECK(last.takenBack == (std::vector<std::string>{"third"}) && a->pendingLabel() == "first; second");
+        CHECK(canonical(a->shown()) == canonical(two) && a->keptAfterRefusal() && !a->deadline());
+        CHECK(saveBadge(f.tracker.view()).state == BadgeState::Failed && f.bridge->token() == ownBase);
+        CHECK(a->flush().outcome == FlushOutcome::Refused && a->pendingSteps() == 2);  // tried again: still never over the other version
+        CHECK(f.headScore() == theirs && f.versions() == versions);
+
+        CHECK(a->takeBackLast().takenBack == (std::vector<std::string>{"second"}) && canonical(a->shown()) == canonical(one));
+        CHECK(a->takeBackLast().takenBack == (std::vector<std::string>{"first"}) && !a->hasPending() && !a->kept());
+        CHECK(canonical(a->shown()) == theirs && saveBadge(f.tracker.view()).state != BadgeState::Failed);
+        CHECK(a->takeBackLast().outcome == FlushOutcome::Nothing && f.versions() == versions);
+    }
+    Fixture f;
+    CHECK(f.init());
+    mg::Composition locked = f.bridge->score();
+    locked.tracks.front().notes[1].locked = true;
+    CHECK(f.bridge->edit(locked, "lock").ok());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    const std::string stored = f.headScore();
+    a->setKeepWhenStale(true);
+    a->completed(moved(a->working(), 1, 1), "edit locked", 0);
+    a->completed(moved(a->working(), 1, 2), "next", 100);
+    const auto r = a->flush();
+    CHECK(r.outcome == FlushOutcome::Refused && r.takenBack.size() == 2 && !a->hasPending() && canonical(a->shown()) == stored);
+    const mg::Composition fine = moved(a->working(), 1, 0);
+    a->completed(fine, "fine", 200);
+    CHECK(a->flush().outcome == FlushOutcome::Committed && !a->kept() && f.headScore() == canonical(fine));
+    return 0;
+}
+
+// MG-3934: a refusal names every edit that it takes back, oldest first; no other outcome does.
+int checkTakenBack() {
+    Fixture f;
+    CHECK(f.init());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    const auto otherWriter = [&](int by) {
+        auto o = DocumentBridge::attach(*f.svc);
+        return o.ok() && o->edit(moved(o->score(), by, 3), "other writer").ok();
+    };
+
+    // Stored by the delay: two edits wait, another writer comes first.
+    a->completed(moved(a->working(), 1), "Move note", 0);
+    a->completed(moved(a->working(), 1, 1), "Change chord", 100);
+    CHECK(otherWriter(1));
+    const std::size_t versions = f.versions();
+    auto r = a->flush();
+    CHECK(r.outcome == FlushOutcome::Refused && r.takenBack == (std::vector<std::string>{"Move note", "Change chord"}));
+    CHECK(takenBackText(r) == "Taken back: Move note; Change chord. Reason: the song was changed elsewhere.");
+    CHECK(f.versions() == versions && canonical(a->shown()) == f.headScore());
+
+    // Stored by the writer thread: one edit is in progress, two are made meanwhile.
+    a->setAsyncStore(true);
+    a->completed(moved(a->working(), 1), "first", 1000);
+    auto job = a->takeDue(0, true);
+    a->completed(moved(a->working(), 1, 1), "second", 1100);
+    a->completed(moved(a->working(), 1, 2), "third", 1200);
+    CHECK(job && otherWriter(1));
+    auto refused = a->finishAsync(job->ticket, storeEdit(*f.svc, *job));
+    // MG-4265: the two made meanwhile are held, and what is left of the first is in them: nothing is taken back yet. When the
+    // person takes them out, all three are named.
+    CHECK(refused.outcome == FlushOutcome::Refused && refused.takenBack.empty() && a->pendingLabel() == "first; second; third");
+    a->releaseKept();
+    CHECK(a->flush().takenBack == (std::vector<std::string>{"first; second", "third"}) && !a->hasPending());
+
+    // A failed save takes nothing back.
+    a->completed(moved(a->working(), 1), "kept", 2000);
+    f.store.failNextCommitForTest();
+    auto failed = a->flush();
+    CHECK(failed.outcome == FlushOutcome::Failed && failed.takenBack.empty() && takenBackText(failed).empty() && a->hasPending());
+    auto stored = a->retry();
+    CHECK(stored.outcome == FlushOutcome::Committed && stored.takenBack.empty());
+
+    // The other reasons, and the greatest length of the names.
+    FlushResult text;
+    text.takenBack = {"Add note"};
+    CHECK(takenBackText(text).empty());  // no refusal
+    text.error = mg::Error{"ws.service.read_only", "x"};
+    CHECK(takenBackText(text) == "Taken back: Add note. Reason: the song folder is open for reading only.");
+    text.error = mg::Error{"ws.service.locked", "track \"Bass\" is locked."};
+    CHECK(takenBackText(text) == "Taken back: Add note. Reason: track \"Bass\" is locked.");
+    text.takenBack.clear();
+    for (int i = 0; i < 100; ++i) text.takenBack.push_back("Edit number " + std::to_string(100 + i));
+    const std::string many = takenBackText(text);
+    const std::size_t names = many.find(". Reason") - std::string("Taken back: ").size();
+    CHECK(names <= kMaxTakenBackNames && many.find("Edit number 100; Edit number 101") != std::string::npos);
+    CHECK(many.find(" more). Reason") != std::string::npos && many.find("Edit number 199") == std::string::npos);
+    return 0;
+}
+
+// MG-3934: a store that turns out to change nothing leaves the edits made meanwhile waiting, and they are stored in turn.
+int checkEditBesideNoChange() {
+    Fixture f;
+    CHECK(f.init());
+    auto a = EditAutosave::create(*f.bridge, f.tracker);
+    a->setAsyncStore(true);
+    const std::size_t versions = f.versions();
+    a->completed(a->working(), "dropped where it was", 0);
+    auto same = a->takeDue(500);
+    CHECK(same);
+    const mg::Composition real = moved(a->working(), 4, 2);
+    a->completed(real, "real edit", 510);
+    auto nothing = a->finishAsync(same->ticket, storeEdit(*f.svc, *same));
+    CHECK(nothing.outcome == FlushOutcome::NoChange && !nothing.shownReplaced && nothing.takenBack.empty());
+    CHECK(a->hasPending() && canonical(a->shown()) == canonical(real) && a->deadline() && f.versions() == versions);
+    CHECK(saveBadge(f.tracker.view()).state == BadgeState::Pending);
+    auto job = a->takeDue(1010);
+    CHECK(job && job->steps.size() == 1 && job->steps[0].label == "real edit");
+    CHECK(a->finishAsync(job->ticket, storeEdit(*f.svc, *job)).outcome == FlushOutcome::Committed);
+    CHECK(f.versions() == versions + 1 && f.headScore() == canonical(real) && !a->hasPending());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_autosave_core_check) {
+    if (checkTakenBack()) return 1;
+    if (checkEditBesideNoChange()) return 1;
     if (checkAsyncStore()) return 1;
     if (checkOptions()) return 1;
     if (checkSingleEditDebounce()) return 1;
@@ -527,6 +821,9 @@ MG_TEST_MAIN(workspace_autosave_core_check) {
     if (checkRefusals()) return 1;
     if (checkFlushBeforeUndo()) return 1;
     if (checkSeparateUndoSteps()) return 1;
+    if (checkKeepOnRefusal()) return 1;
+    if (checkFailedThenRefused()) return 1;
+    if (checkUndoTakesOnlyTheLast()) return 1;
     std::puts("workspace_autosave_check: OK");
     return 0;
 }

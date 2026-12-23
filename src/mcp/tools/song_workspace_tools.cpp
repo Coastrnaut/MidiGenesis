@@ -23,6 +23,7 @@
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 #include "tool_support.h"
 
@@ -37,6 +38,13 @@ constexpr const char* kBranchSchema =
 constexpr std::size_t kMaxScoreText = 1024u * 1024u;  // registry bound for input strings
 constexpr const char* kRevisionTokenSchema =
     R"J({"type":"string","minLength":5,"maxLength":160,"pattern":"^w1-[0-9]+-[0-9a-f]{64}$","description":"revision token the change was prepared against (from song.read)"})J";
+
+// MG-4114: a damaged stored object is named by the newest version that uses it, its date, names and part, as on the
+// command line and in the studio; the code and the text before the words stay as they are, other errors are unchanged.
+Error named(ToolContext& ctx, Error e) {
+    if (ctx.songWorkspace && ws::isDamageCode(e.code)) e.message = ws::withDamageContext(ctx.songWorkspace->store(), e.code, e.message);
+    return e;
+}
 
 ToolOutcome noSong() { return errorOutcome("mcp.song.unavailable: no song workspace is bound to this server"); }
 
@@ -73,9 +81,9 @@ Json summaryOf(const Composition& song) {
 ToolOutcome info(const Json&, ToolContext& ctx) {
     if (!ctx.songWorkspace) return noSong();
     auto r = command(ctx, "workspace.info", Json::object());
-    if (!r.ok()) return fail(r.error());
+    if (!r.ok()) return fail(named(ctx, r.error()));
     auto b = command(ctx, "branch.list", Json::object());
-    if (!b.ok()) return fail(b.error());
+    if (!b.ok()) return fail(named(ctx, b.error()));
     Json out = Json::object();
     out["workspace"] = r.value();
     out["branches"] = b.value();
@@ -97,10 +105,10 @@ ToolOutcome read(const Json& a, ToolContext& ctx) {
     Json p = Json::object();
     p["branch"] = Json(a["branch"].asString("main"));
     auto snap = command(ctx, "snapshot.read", std::move(p));
-    if (!snap.ok()) return fail(snap.error());
+    if (!snap.ok()) return fail(named(ctx, snap.error()));
     const Json& s = snap.value();
     auto score = compositionFromJson(s["score"]);
-    if (!score.ok()) return fail(score.error());
+    if (!score.ok()) return fail(named(ctx, score.error()));
     Json out = Json::object();
     out["branch"] = s["branch"]["name"];
     out["revision"] = s["revision"];
@@ -117,7 +125,7 @@ ToolOutcome history(const Json& a, ToolContext& ctx) {
     p["branch"] = Json(a["branch"].asString("main"));
     p["limit"] = Json(a["limit"].asInt(20));
     auto r = command(ctx, "history.list", std::move(p));
-    if (!r.ok()) return fail(r.error());
+    if (!r.ok()) return fail(named(ctx, r.error()));
     Json out = Json::object();
     out["history"] = r.value();
     return ok(std::move(out));
@@ -128,7 +136,7 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     auto& svc = *ctx.songWorkspace;
     if (svc.readOnly()) return errorOutcome("ws.service.read_only: the song workspace is open read-only");
     auto head = svc.snapshot("main");
-    if (!head.ok()) return fail(head.error());
+    if (!head.ok()) return fail(named(ctx, head.error()));
     const std::string base = a["base_revision"].asString();
     if (base != head->token.str())
         return errorOutcome("ws.service.stale: the song changed since " + base + "; read it again and prepare the change on " +
@@ -136,15 +144,15 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     auto parsed = Json::parse(a["score"].asString());  // canonical score JSON text (bounded by the schema and quotas)
     if (!parsed.ok()) return errorOutcome("mcp.song.score: the score is not JSON");
     auto score = compositionFromJson(parsed.value());  // validated again by the envelope
-    if (!score.ok()) return fail(score.error());
+    if (!score.ok()) return fail(named(ctx, score.error()));
     const std::string reason = clip("assistant candidate: " + a["reason"].asString("change"), ws::kMaxReasonBytes);
     auto env = ws::envelopeWithScore(head->envelope, std::move(score).take(), reason);
-    if (!env.ok()) return fail(env.error());
+    if (!env.ok()) return fail(named(ctx, env.error()));
     // Stored as a candidate on its own draft branch by the assistant (the service refuses main, approvals and lock
     // changes by agents and checks locks against the base version).
     auto saved = ws::saveCandidate(svc, head.value(), "assistant/c", env.value(), ws::hostActor(ws::Host::Mcp).role, reason,
                                    "mcp song.propose", ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"});  // MG-378 labels; the host does not report its model
-    if (!saved.ok()) return fail(saved.error());
+    if (!saved.ok()) return fail(named(ctx, saved.error()));
     Json out = Json::object();
     out["candidate_revision"] = Json(saved->revision.str());
     out["candidate_hash"] = Json(saved->hash);
@@ -179,11 +187,11 @@ ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
     auto& svc = *ctx.songWorkspace;
     const std::string rev = a["candidate_revision"].asString(), hash = a["candidate_hash"].asString();
     auto cand = ws::verifyCandidate(svc, rev, hash);  // an assistant's version with exactly this content
-    if (!cand.ok()) return fail(cand.error());
+    if (!cand.ok()) return fail(named(ctx, cand.error()));
     auto approved = approvalOf(svc, cand.value(), hash);
-    if (!approved.ok()) return fail(approved.error());
+    if (!approved.ok()) return fail(named(ctx, approved.error()));
     auto snap = svc.snapshotAt(approved.value());
-    if (!snap.ok()) return fail(snap.error());
+    if (!snap.ok()) return fail(named(ctx, snap.error()));
     if (snap->revision.envelopeHash != hash) return errorOutcome("ws.workbench.hash: the approved version does not match the candidate");
     midi::SmfExportReport midiReport;  // MG-830: returned as export_report (the lines every CLI MIDI path prints)
     const auto bytes = midi::writeSmf(midi::compositionToSmf(snap->envelope.score, midi::SmfExportVersion::V3, &midiReport));
@@ -252,7 +260,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     req.drumsFollowParts = a["drums_follow_parts"].asBool(false);  // MG-3830, as `generate --drums-follow-parts`
     if (custom) o.request = req;
     auto r = orch::runFullSongWorkflow(svc, o);
-    if (!r.ok()) return fail(r.error());
+    if (!r.ok()) return fail(named(ctx, r.error()));
     const auto& rep = r.value();
     std::string branch = rep.finalBranch, hash = rep.finalHash;
     for (const auto& st : rep.stages)
@@ -271,6 +279,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     out["bars"] = Json(rep.bars);
     out["notes"] = Json(static_cast<std::int64_t>(rep.notes));
     out["provider_calls"] = Json(rep.calls);
+    noteEngineSwaps(out, rep.engineSwaps);  // MG-4274: of the proposal
     std::string note = "composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
                        "The person approves the proposal in the studio; main was not changed";
     if (req.drumsFollowParts) note += ". The drums follow the other parts (drums_follow_parts).";
@@ -317,8 +326,8 @@ ToolOutcome mergeOrPromote(const Json& a, ToolContext& ctx, bool promote) {
     req.label = promote ? std::string("promote candidate (MCP, launch grant)") : "Merge from " + a["from"].asString() + " (MCP, launch grant)";
     ws::MergeActionOutcome act = ws::runMergeAction(svc, req);
     if (act.error) {
-        if (!act.report || act.committed) return fail(*act.error);  // staging failed, or the stored version was not readable
-        return refusedWith(*act.error, std::move(*act.report));    // conflicts, stale, locked: the report names them
+        if (!act.report || act.committed) return fail(named(ctx, *act.error));  // staging failed, or the stored version was not readable
+        return refusedWith(named(ctx, *act.error), std::move(*act.report));    // conflicts, stale, locked: the report names them
     }
     return ok(std::move(*act.report));
 }
@@ -349,7 +358,8 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
               "summary":{"type":"object"},"score":{"type":"string"}}})J"),
             {"score.read"}, SideEffect::ReadOnly, read);
     addTool(r, "song.history", "List song versions",
-            "Newest-first versions of a branch with author, reason and revision token. Read only.",
+            "Newest-first versions of a branch with author, reason, scope, times, revision token and the build that made each "
+            "version. Read only.",
             objectSchema({{"branch", branch}, {"limit", intSchema(1, 200, "number of versions (default 20)")}}, {}),
             parse(R"J({"type":"object","required":["history"],"properties":{"history":{"type":"object"}}})J"),
             {"score.read"}, SideEffect::ReadOnly, history);
@@ -399,10 +409,10 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
                            parse(R"J({"type":"boolean","description":"true: kicks land with the bass and each closing fill fits the other parts, as generate --drums-follow-parts (default false)"})J")},
                           {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")}},
                          {}),
-            parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
+            withEngineSwaps(parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
               "title":{"type":"string"},"proposal_branch":{"type":"string"},"proposal_hash":{"type":"string"},"composed_branch":{"type":"string"},
               "critique_stop":{"type":"string"},"stages":{"type":"integer"},"tracks":{"type":"integer"},"bars":{"type":"integer"},"notes":{"type":"integer"},
-              "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"}}})J"),
+              "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"}}})J")),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
 }
 
@@ -417,7 +427,8 @@ void registerSongMergeTools(ToolRegistry& r) {
     addTool(r, "song.merge", "Merge a branch into the granted branch",
             "Stages the studio's three-way merge of `from` (branch, revision id or named version) into `into` and reports the "
             "items taken, the conflicts (locked material and plan changes are conflicts) and the target token. With apply it "
-            "commits as the person against base_revision (the target token you read): a moved target is refused "
+            "changes the granted branch at once, against base_revision (the target token you read). The person is not asked again "
+            "and is named as the author. Show the preview to the person first. A moved target is refused "
             "(ws.service.stale), conflicts are refused (ws.merge.conflicts), and nothing is written on a refusal. Available "
             "only when the person started the server with --grant-merge naming `into` (project.mutate).",
             objectSchema({{"from", stringSchema(1, 160, "source: branch name, revision id or named version")},
@@ -428,8 +439,9 @@ void registerSongMergeTools(ToolRegistry& r) {
             out, {"project.mutate"}, SideEffect::ProjectMutation, mergeTool);
     addTool(r, "song.promote", "Promote an assistant candidate into the granted branch",
             "Verifies that candidate_revision is an assistant's version with content candidate_hash, stages it against `into` "
-            "like the studio's Promote candidate and reports the changes and conflicts. With apply it commits as the person "
-            "(kind merge, decision promote) against base_revision; stale targets, conflicts, a wrong hash "
+            "like the studio's Promote candidate and reports the changes and conflicts. With apply it changes the granted "
+            "branch at once, against base_revision (the target token you read). The person is not asked again and is named as "
+            "the author. Show the preview to the person first. Stale targets, conflicts, a wrong hash "
             "(ws.promote.hash) or a non-assistant version (ws.promote.candidate) are refused with nothing written. Available "
             "only when the person started the server with --grant-merge naming `into` (project.mutate).",
             objectSchema({{"candidate_revision", parse(R"J({"type":"string","minLength":40,"maxLength":40,"pattern":"^rev_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$","description":"candidate revision"})J")},

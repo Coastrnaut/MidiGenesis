@@ -8,7 +8,41 @@ namespace {
 
 char lowerAscii(char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; }
 bool isBlank(char c) { return c == ' ' || c == '\t'; }
-bool isWordChar(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'); }
+bool isAsciiWordChar(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'); }
+
+// MG-4149: the letters beyond ASCII of the scripts that put blanks between words: Latin with accents (also as marks of
+// their own), Greek and Cyrillic. Punctuation is none, and neither is a script without blanks, where a name stands
+// directly next to other words and must still be found.
+bool isLetterBeyondAscii(unsigned long cp) {
+    if (cp == 0xAA || cp == 0xB5 || cp == 0xBA) return true;
+    if (cp == 0xD7 || cp == 0xF7 || cp == 0x37E || cp == 0x387) return false;
+    return (cp >= 0xC0 && cp <= 0x24F) || (cp >= 0x300 && cp <= 0x52F) || (cp >= 0x1E00 && cp <= 0x1FFF);
+}
+
+bool isContinuation(char c) { return (static_cast<unsigned char>(c) & 0xC0) == 0x80; }
+
+// A letter or digit starts at `at`. Every letter counted here takes at most 3 bytes in UTF-8.
+bool wordCharAt(std::string_view s, std::size_t at) {
+    if (at >= s.size()) return false;
+    if (isAsciiWordChar(s[at])) return true;
+    const auto lead = static_cast<unsigned char>(s[at]);
+    const std::size_t len = (lead & 0xE0) == 0xC0 ? 2 : (lead & 0xF0) == 0xE0 ? 3 : 0;
+    if (len == 0 || at + len > s.size()) return false;
+    unsigned long cp = lead & (len == 2 ? 0x1Fu : 0x0Fu);
+    for (std::size_t k = 1; k < len; ++k) {
+        if (!isContinuation(s[at + k])) return false;
+        cp = (cp << 6) | (static_cast<unsigned char>(s[at + k]) & 0x3Fu);
+    }
+    return isLetterBeyondAscii(cp);
+}
+
+// A letter or digit ends just before `at`.
+bool wordCharBefore(std::string_view s, std::size_t at) {
+    if (at == 0) return false;
+    std::size_t start = at - 1;
+    while (start > 0 && at - start < 3 && isContinuation(s[start])) --start;
+    return wordCharAt(s, start);
+}
 
 std::string_view trimView(std::string_view s) {
     while (!s.empty() && (isBlank(s.front()) || s.front() == '\r' || s.front() == '\n')) s.remove_prefix(1);
@@ -91,11 +125,11 @@ std::vector<ArtistHit> scanPlanForArtists(std::string_view planText, const std::
         const std::string_view line = planText.substr(start, end - start);
         ++lineNo;
         for (std::size_t at = 0; at < line.size(); ++at) {
-            if (at > 0 && isWordChar(line[at - 1])) continue;  // a match starts a word
+            if (wordCharBefore(line, at)) continue;  // a match starts a word
             for (const auto& p : patterns) {
                 const std::size_t len = matchAt(line, at, p.words);
                 if (len == 0) continue;
-                if (at + len < line.size() && isWordChar(line[at + len])) continue;  // and ends one
+                if (wordCharAt(line, at + len)) continue;  // and ends one
                 ArtistHit h;
                 h.line = lineNo;
                 h.matched = std::string(line.substr(at, std::min(len, kMaxArtistHitBytes)));

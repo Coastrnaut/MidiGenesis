@@ -15,6 +15,7 @@
 #include "midigenesis/export/ai_provenance.h"
 #include "midigenesis/export/audio.h"
 #include "midigenesis/export/musicxml_import.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 
@@ -77,7 +78,7 @@ std::string safeFileName(const std::string& raw);  // no path separators, reserv
 struct ExportDrop {
     std::string target;       // "full_composition.mid", "variations/<name>.mid" or "score.musicxml"
     std::string kind;         // tempo_change, key_change, same_pitch_overlap, overlap_truncated, percussion_track,
-                              // microtiming, controllers, velocities, chord_symbol, muted_track (legato is written as text since
+                              // microtiming, controllers, velocities, chord_symbol, muted_track, value_limited (MG-4193), lyric_left_out (MG-4123) (legato is written as text since
                               // MG-2319; chord_duration and duplicate_pitch are no
                               // longer produced: MG-1267/MG-1268 write such notes in further voices)
     std::string disposition;  // dropped, changed, fixed
@@ -308,7 +309,10 @@ Json reproducibilityManifest(const Composition& c, const gen::ComposeRequest* re
 // must hold name, version, soundfont.name, soundfont.sha256 and soundfont.version, and the renderer name, SoundFont name
 // and SHA-256 must equal the record's (contract specs/3483-mg-3483-bundle-renderer-identity/contracts).
 Status checkBundleFiles(const std::string& folder);
-struct ReproCheck { bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets; };
+struct ReproCheck {
+    bool deterministic = false; bool identical = false; std::string reason; std::vector<std::string> missingAssets;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: in the song made again
+};
 ReproCheck reproduce(const Json& manifest, const std::string& expectedMidiSha256);
 
 }  // namespace mg::exporter

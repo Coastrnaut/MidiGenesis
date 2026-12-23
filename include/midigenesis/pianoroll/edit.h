@@ -106,6 +106,8 @@ struct NoteEdit {
 // pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets),
 // pianoroll.edit_nonpositive_length (MG-421: a Resize or ResizeStart would leave a note shorter than one tick),
 // pianoroll.edit_velocity_mismatch / pianoroll.velocity_out_of_range (MG-423 VelocityValues: pairing, 1..127).
+// applyEdit also refuses with pianoroll.region_locked (MG-3928) when the result would change material a region lock
+// protects (MG-443, MG-1559), naming the locks; the song is unchanged.
 // Create: pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.scope_changed, pianoroll.track_missing,
 // pianoroll.out_of_scope, pianoroll.track_locked, pianoroll.create_out_of_range.
 // PasteReplace / PasteInsert (MG-3777): the Create checks for `creations` (edit_empty when there are none), then for each

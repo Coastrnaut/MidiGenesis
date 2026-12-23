@@ -1,6 +1,7 @@
 // midigenesis_ws (MG-332): workspace-enabled command line. Logic in ws_cli.cpp; this file only converts the Windows
 // command line to UTF-8, creates the Qt application object the storage driver needs and binds the standard streams. No GUI.
-// Network: only `studio critique s5a`, to a local model server on this computer (MG-1196, studio_host.cpp).
+// Network: only `studio critique run` and `studio critique s5a`, to a local model server on this computer (MG-1196,
+// studio_host.cpp), and `factory`, which can start Claude Code.
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
