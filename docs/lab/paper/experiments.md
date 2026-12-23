@@ -578,7 +578,7 @@ rulings §184).
 The fields may be filled only after the three checks of REV-11 section 1.3 pass (hash index, custody, provenance). Status is one of:
 ran, not run (reason code), not estimable (reason), excluded by timeout guard. E43 and E63 are registered not_run
 (section 5.5). Their status cell says so now. It is confirmed from the run list when the inventory
-is closed, and nothing else in their rows is filled. The column "Active agents" also names the paid line that ran at the same time,
+is closed, and nothing else in their rows is filled. The column "Active agents" is also the place for the paid line that ran at the same time,
 for the 35 non-quiet entries (section 5.4).
 
 | Entry | Status | Attempts | Completed units | Valid | Failed | Technical excl. | Not run / not estimable parts | Effective n of registered n | Outcome category | Raw p (contrasts) | Holm-adj. p | Run path | MANIFEST sha256 | result.json sha256 | Run date (EST) | Active agents |
@@ -648,7 +648,7 @@ The facts for each entry, in short. E43 and E63 are in section 5.5.
 - **E15: not run.** The full run was made twice (E15-r3 and E15-r4). Each time all steps completed, but the run could
   not write its bundle at the end ("would need zip64", a larger archive format). So there is no result.json, and no result is reported (deviation
   items 65 and 69; rulings §172).
-- **E26: not run.** It was never started, because its frozen steps re-run every registered entry live. That set
+- **E26: not run.** It was never started, for a reason with two parts: its frozen steps re-run every registered entry live, and that set
   includes sealed entries (deviation item 54; rulings §98). No reproducibility claim is made from it.
 - **E32: not run.** The frozen build's analysis step stopped with an error, because it tried to write a fitted threshold
   that was infinite. The same step on a corrected build is reported separately, beside this status and never in its place
@@ -1060,7 +1060,7 @@ estimate.
 | Build, route, model | The frozen route of section 6.1 (3190b5597; `real_validation` 379ee276...); `claude-opus-5-5` pinned; `--share research`; `--timeout 600`; a fresh checkpoint for each block; `--keep-copy`; nothing resent |
 | Briefs | P001-P030 of `tuning.json` only. Never the holdout and never a brief of the 400 USD study |
 | Cap | `--cap S0+R0`, never above 499.00. S0 = the research money spent plus the money reserved, read from `spend-total` after stage 2 closes; R0 = min(370.00, 499.00 - S0). The 100 USD reserve is not used by the supplement |
-| Cut rule | Blocks run in rank order. Before R-1 the list of included blocks is logged. It starts at the first rank and is as long as its planned cost plus a 50.00 reserve fits R0. A block that fits only in part is cut to the largest n that fits, in brief order (P001 up). The effort blocks are metered: after their first 6 briefs or cells, the measured cost decides how many more may run |
+| Cut rule | Blocks run in rank order. Before R-1 the list of included blocks is logged. It starts at the first rank and goes on for as long as the planned cost plus a 50.00 reserve fits R0. A block that fits only in part is cut to the largest n that fits, in brief order (P001 up). The effort blocks are metered: after their first 6 briefs or cells, the measured cost decides how many more may run |
 | Order | One paid stream per machine. R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5 (R = research rank, M = engineering MIDI batch). A "lock free" line is logged at each hand-over |
 | Time stops | No new bench line after Sat 2026-12-12 22:00 EST; no new aisong brief after 22:30 EST; route hard stop 23:59 EST |
 | Quiet windows | No supplement line runs in a quiet window |
