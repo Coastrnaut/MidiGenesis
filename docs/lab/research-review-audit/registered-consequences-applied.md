@@ -207,3 +207,11 @@ NEW: The first export was not compared with the composition itself. The run met 
 5. First E02, E04, E05, E06, E08, E47, E50 (criterion met). In the others, first the conditions that weaken a met result and the claims named beside the main one.
 6. Expected in advance: E47 "applied since today", E50 "both met". If either comes out otherwise, the method is wrong.
 7. Three conditions called "applied" are attacked: what would show that they are not?
+
+## Second reading by the research lead (2026-12-23, 07:18 EST)
+
+- **E02:** the counts and the five intervals were read again from the result file. Confirmed. Ruling 259: reading A.
+- **E64 and Table 6:** the four pitch metrics, interval entropy and gap fill stand in E64's list `invalid_until_fixed`. Confirmed.
+- **Not checked a second time:** the counts for E50 (61 and 1,247 replies) and E39 (72 variants), and the intervals of E47 per kind of fault.
+- All 16 pairs are applied; in pair 12 the end of the sentence was completed. No registered outcome was changed.
+- The two proposals for engineering are sent on: a mark for E64's list on the metric cards, and the name of the field `collateral_proxy`.
