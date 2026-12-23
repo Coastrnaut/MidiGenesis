@@ -1391,6 +1391,14 @@ evidence.r8_sources_recount	same test, same sources, runs in test-release	yes
 evidence.r8_sources_report	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound	same test, same sources, runs in test-release	yes
 evidence.r8_token_bound_refusals	same test, same sources, runs in test-release	yes
+evidence.record_scan_compressed	same test, same sources, runs in test-release	yes
+evidence.record_scan_links	same test, same sources, runs in test-release	yes
+evidence.record_scan_names	same test, same sources, runs in test-release	yes
+evidence.record_scan_paths	same test, same sources, runs in test-release	yes
+evidence.record_scan_personal_list	same test, same sources, runs in test-release	yes
+evidence.record_scan_secrets	same test, same sources, runs in test-release	yes
+evidence.record_scan_unreadable	same test, same sources, runs in test-release	yes
+evidence.record_scan_utf16	same test, same sources, runs in test-release	yes
 evidence.role_passk	same test, same sources, runs in test-release	yes
 evidence.role_passk_refusals	same test, same sources, runs in test-release	yes
 evidence.run_all_dependent_of_skipped_not_run	same test, same sources, runs in test-release	yes

@@ -104,14 +104,14 @@ bool mixedRun(std::string_view t) {
     return false;
 }
 
-// `"<name>": "<value>"`, `<name>=<value>` or `<name>: <value>` with a name ending in key, token, password or secret and a
+// `"<name>": "<value>"` (either quote), `<name>=<value>` or `<name>: <value>` with a name ending in key, token, password or secret and a
 // string value of 8+ characters that is not a hex digest. Numbers, booleans and null are not string values.
 bool namedValue(std::string_view t) {
     for (std::size_t i = 0; i < t.size(); ++i) {
         if (t[i] != '=' && t[i] != ':') continue;
         std::size_t e = i;  // the name ends before e (skip a closing quote and spaces)
         while (e > 0 && space(t[e - 1])) --e;
-        const bool quotedName = e > 0 && t[e - 1] == '"';
+        const bool quotedName = e > 0 && (t[e - 1] == '"' || t[e - 1] == '\'');
         if (quotedName) --e;
         std::size_t b = e;
         while (b > 0 && (skChar(t[b - 1]) || t[b - 1] == '.')) --b;

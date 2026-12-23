@@ -124,13 +124,13 @@ if(NOT rc STREQUAL "0" OR NOT text MATCHES "record scan: 3 files, 0 hits \\(acco
     fail("clean: exit ${rc}: ${text}")
 endif()
 
-# 5: refusals (--json, so the code is printed). A deflated zip, a .git folder, an empty folder, a missing record, a missing list, short and empty names.
+# 5: not checked and refused (--json, so the reason or code is printed; not_clean.cmake has more). A deflated zip, a .git folder, an empty folder, a missing record, a missing list, short and empty names.
 file(MAKE_DIRECTORY "${WORK}/zsrc")
 file(WRITE "${WORK}/zsrc/a.txt" "plain text that is deflated by the archive writer, plain text, plain text, plain text\n")
 file(MAKE_DIRECTORY "${WORK}/deflated")
 file(ARCHIVE_CREATE OUTPUT "${WORK}/deflated/d.zip" PATHS "${WORK}/zsrc/a.txt" FORMAT zip)
 scan("${WORK}/deflated" ${NAMES} --json)
-if(NOT rc STREQUAL "7" OR NOT text MATCHES "evidence.record_scan.compressed")
+if(NOT rc STREQUAL "7" OR NOT text MATCHES "\"file\": *\"d.zip\",[ \n]*\"reason\": *\"compressed\"")
     fail("deflated zip: exit ${rc}: ${text}")
 endif()
 file(MAKE_DIRECTORY "${WORK}/repo/.git")

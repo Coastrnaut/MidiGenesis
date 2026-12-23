@@ -28,7 +28,7 @@ The error message names the entry (relative path, hidden names replaced) only, n
 | UTF-16 text with byte order mark, or without one when its zero bytes show the byte order | read |
 | standard MIDI file (`MThd`), WAV (`RIFF`...`WAVE`) | read as bytes, also with the zero bytes left out |
 | stored zip | every entry by this same table (at most 8 levels), every entry name, and the bytes between the entries |
-| zip that is damaged or has a compressed, encrypted or zip64 entry; gzip, compress, zstd, xz, bzip2, lz4, lzip, lzop, 7z, rar, cab, tar; any file with the name ending of a compressed format | `compressed` |
+| zip whose structure is damaged, that holds data its own list does not name, or that has a compressed, encrypted or zip64 entry; gzip, compress, zstd, xz, bzip2, lz4, lzip, lzop, 7z, rar, cab, tar; any file with the name ending of a compressed format | `compressed` |
 | 8-bit text that is not UTF-8 | searched, and `encoding` |
 | anything else | searched as bytes, and `format` |
 | a file or folder the system does not open, or gives only in part | `unreadable` |
@@ -53,8 +53,10 @@ Not complete (exit 7): the hits as above, then one line per part not checked, th
 run-3/[hidden name 1]:0: personal
 run-3/old.log.zst: not checked (compressed)
 run-3/private: not checked (unreadable)
-record scan: NOT COMPLETE, 2 parts not checked; in the 12 files read: 1 hit (key 0, request_id 0, absolute_path 0, personal 1)
+record scan: NOT COMPLETE, 2 parts not checked; 12 files read, 1 hit (key 0, request_id 0, absolute_path 0, personal 1)
 ```
+
+Without a hit the summary ends with `no hit so far: the record is not clean`.
 
 Line 0 means the name of the file or folder itself. A name that holds a leak is replaced by `[hidden name <n>]`, numbered
 in the order of the walk (names sorted within each folder). `.` stands for the scanned folder's own name.
