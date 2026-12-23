@@ -1,0 +1,20 @@
+{
+ "cells": [],
+ "command": "bench",
+ "effort": "high",
+ "mock": false,
+ "model": "claude-opus-5-5",
+ "repairs": 0,
+ "run_worst_usd": 11.2188,
+ "schema": "mg.real.dry_run/1",
+ "sent": 0,
+ "transport_spy": {
+  "adapter_sends": 0,
+  "chain_builds": 0,
+  "host_lookups": 0,
+  "network_objects": 0,
+  "transport_attempts": 0,
+  "wire_sends": 0
+ },
+ "verdict": "accepted"
+}

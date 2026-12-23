@@ -213,7 +213,8 @@ add_library(mg_evidence_lib STATIC
     coverage.cpp  # MG-3811: which entries a full run skipped
     status_guard.cpp  # MG-2084: run-all / run sealed and paid guard
     backup.cpp  # MG-1807: backup (copy-only, listed exclusions, owner commits and pushes)
-    refusal_classes.cpp)  # MG-1352: refusal-classes
+    refusal_classes.cpp  # MG-1352: refusal-classes
+    arm_registration.cpp)  # MG-1340: arm-registration check
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

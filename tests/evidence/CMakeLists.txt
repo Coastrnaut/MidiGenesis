@@ -781,3 +781,11 @@ add_test(NAME backlog.cap_0066.ac01_classify_content_refusal_api_stop_re
                  -P "${CMAKE_CURRENT_LIST_DIR}/refusal_classes/refusal_classes.cmake")
 set_tests_properties(backlog.cap_0066.ac01_classify_content_refusal_api_stop_re PROPERTIES LABELS evidence TIMEOUT 300
                      PASS_REGULAR_EXPRESSION "refusal classes: OK")
+# MG-1340 (CAP-0054): a paid one-shot arm's dry run is checked against its registration (arm, model, k plans per brief,
+# seeds, no repair turn, a real no-send dry run, worst and cap in micro-dollars) before any send. Planted pairs only.
+add_test(NAME backlog.cap_0054.ac01_check_paid_arm_d_registration
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/arm_registration"
+                 "-DTOOLSRC=${PROJECT_SOURCE_DIR}/tools/evidence" "-DWORK=${CMAKE_BINARY_DIR}/evidence/cap_0054_arm_d"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/arm_registration/check.cmake")
+set_tests_properties(backlog.cap_0054.ac01_check_paid_arm_d_registration PROPERTIES LABELS evidence TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "arm registration: OK")

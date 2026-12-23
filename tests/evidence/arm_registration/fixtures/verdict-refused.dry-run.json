@@ -1,0 +1,501 @@
+{
+ "cells": [
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 1,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 1,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 2,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 2,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 3,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 3,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 4,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 4,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 5,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 5,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 6,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 6,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 7,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 7,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 8,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 8,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 9,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 9,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 10,
+   "prompt": "P001",
+   "requests": 1,
+   "seed": 10,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 11,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 1,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 12,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 2,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 13,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 3,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 14,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 4,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 15,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 5,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 16,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 6,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 17,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 7,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 18,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 8,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 19,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 9,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 20,
+   "prompt": "P002",
+   "requests": 1,
+   "seed": 10,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 21,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 1,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 22,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 2,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 23,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 3,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 24,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 4,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 25,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 5,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 26,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 6,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 27,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 7,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 28,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 8,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 29,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 9,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 30,
+   "prompt": "P003",
+   "requests": 1,
+   "seed": 10,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 31,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 1,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 32,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 2,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 33,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 3,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 34,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 4,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 35,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 5,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 36,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 6,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 37,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 7,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 38,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 8,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 39,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 9,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 40,
+   "prompt": "P004",
+   "requests": 1,
+   "seed": 10,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 41,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 1,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 42,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 2,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 43,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 3,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 44,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 4,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 45,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 5,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 46,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 6,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 47,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 7,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 48,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 8,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 49,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 9,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 50,
+   "prompt": "P005",
+   "requests": 1,
+   "seed": 10,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 51,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 1,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 52,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 2,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 53,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 3,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 54,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 4,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 55,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 5,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 56,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 6,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 57,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 7,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 58,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 8,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 59,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 9,
+   "worst_usd": 0.18698
+  },
+  {
+   "arm": "claude-direct-mgl",
+   "cell": 60,
+   "prompt": "P006",
+   "requests": 1,
+   "seed": 10,
+   "worst_usd": 0.18698
+  }
+ ],
+ "command": "bench",
+ "effort": "high",
+ "mock": false,
+ "model": "claude-opus-5-5",
+ "repairs": 0,
+ "run_worst_usd": 11.2188,
+ "schema": "mg.real.dry_run/1",
+ "sent": 0,
+ "transport_spy": {
+  "adapter_sends": 0,
+  "chain_builds": 0,
+  "host_lookups": 0,
+  "network_objects": 0,
+  "transport_attempts": 0,
+  "wire_sends": 0
+ },
+ "verdict": "refused"
+}

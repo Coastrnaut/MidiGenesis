@@ -44,5 +44,6 @@ Command attemptLedgerListCommand();       // MG-2092 (attempt_ledger.cpp)
 Command compositeRankCommand();           // MG-1900 (composite_rank.cpp)
 Command backupCommand();  // backup.cpp (MG-1807)
 Command refusalClassesCommand();  // MG-1352 (refusal_classes.cpp)
+Command armRegistrationCommand();  // MG-1340 (arm_registration.cpp)
 
 }  // namespace mgevidence
