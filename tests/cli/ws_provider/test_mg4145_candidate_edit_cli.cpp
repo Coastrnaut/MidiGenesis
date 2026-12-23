@@ -181,6 +181,43 @@ private slots:
         QVERIFY2(nj.err.find("error: ws.cli.usage: ") == 0, nj.err.c_str());
         QCOMPARE(QString::fromStdString(headOf(dir)), QString::fromStdString(head));
     }
+    // FR-006 and FR-008 (converge, on paper 2026-12-23): the child is recorded as the person's edit from the command
+    // line (tool person.edit, surface "command line"); the command takes the song's lock like every writing command
+    // (refused with ws.cli.in_use while another session holds it, nothing kept); `--branch` defaults to main and an
+    // unknown branch is refused with nothing kept.
+    void commandLineLockSurfaceBranch() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        const auto m = makeSong(dir);
+        QVERIFY(m);
+        const Out e = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", writeScore(d, "child.json", raised(m->parentResult, 1920)), "--json"});
+        QVERIFY2(e.code == 0, (e.out + e.err).c_str());
+        const std::string child = e.json()["child"].asString();
+        {
+            auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, true);
+            QVERIFY(store.ok());
+            auto svc = ws::WorkspaceService::open(*store.value());
+            QVERIFY(svc.ok());
+            auto flow = orch::CandidateFlow::open(svc.value(), "main");  // the default branch
+            QVERIFY(flow.ok());
+            const auto* c = flow->find(child);
+            QVERIFY2(c, "the child is not on main");
+            QCOMPARE(QString::fromStdString(c->record.details.tool), QStringLiteral("person.edit"));
+            const auto& ps = c->record.details.parameters;
+            QVERIFY2(ps.count("surface") && ps.at("surface") == "command line", "the child does not name the command line");
+        }
+        QCOMPARE(kept(dir).size(), std::size_t(2));
+        {
+            auto held = ws::ProjectLock::tryAcquire(dir, "studio-under-test");
+            QVERIFY(held.ok() && held->lock);
+            const Out r = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", writeScore(d, "while-held.json", raised(m->parentResult, 2880))});
+            QVERIFY2(r.code != 0 && (r.out + r.err).find("ws.cli.in_use") != std::string::npos, (r.out + r.err).c_str());
+        }
+        QCOMPARE(kept(dir).size(), std::size_t(2));  // nothing kept while the song was held
+        const Out nb = runWs({"candidate", "edit", dir, "--id", m->parent, "--branch", "no-such-branch", "--from", writeScore(d, "nb.json", raised(m->parentResult, 2880))});
+        QVERIFY2(nb.code != 0 && (nb.out + nb.err).find("error: ") == 0, (nb.out + nb.err).c_str());
+        QCOMPARE(kept(dir).size(), std::size_t(2));
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(mg4145_candidate_edit_cli, TestMg4145CandidateEditCli)
