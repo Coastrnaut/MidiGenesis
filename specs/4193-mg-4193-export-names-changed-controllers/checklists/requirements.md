@@ -6,7 +6,7 @@
 
 ## Content Quality
 
-- [ ] No implementation details (languages, frameworks, APIs) (wrong in rechecks/round3-boxes-m.md: names of internal functions in Edge Cases; the text is corrected 2026-12-23, a reader judges it again)
+- [x] No implementation details (languages, frameworks, APIs) (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: no function, class or constant name left in spec.md; the file paths are sources; first reading wrong: names of internal functions in Edge Cases)
 - [x] Focused on user value and business needs (right, rechecks/round3-boxes-m.md: "a loud part becomes a quiet one without a word")
 - [x] Written for non-technical stakeholders (right, rechecks/round3-boxes-m.md: the stories are plain; the list of code places in Edge Cases is not, it is shorter now)
 - [x] All mandatory sections completed (right, rechecks/round3-boxes-m.md: all filled)
@@ -27,7 +27,7 @@
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-m.md: FR-007 to SC-004, FR-008 to SC-005, the rest to US1-US3)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-m.md: export of a bad value, of a velocity, of a valid song)
 - [x] Feature meets measurable outcomes defined in Success Criteria (right as a text, no test run judged, rechecks/round3-boxes-m.md: FR-001/002/006 to SC-001, FR-004 to SC-002, FR-007 to SC-004, FR-008 to SC-005; FR-005 has its number itself)
-- [ ] No implementation details leak into specification (wrong in rechecks/round3-boxes-m.md: as the first box; the text is corrected 2026-12-23, a reader judges it again)
+- [x] No implementation details leak into specification (right in the second reading of rechecks/round3-boxes-m.md, 2026-12-23: as the first box; first reading wrong: as the first box)
 
 ## Notes
 
