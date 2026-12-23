@@ -33,7 +33,7 @@ struct Out {
     }
 };
 
-Out ws(const std::vector<std::string>& args) {
+Out runWs(const std::vector<std::string>& args) {
     std::ostringstream o, e;
     std::istringstream in;
     Out r;
@@ -69,7 +69,7 @@ edit::ScopedProposal proposal(ws::WorkspaceService& svc, int semitones) {
 
 // A song made by the command line with kept candidates 1 and 3 and, when `damage`, a damaged kept record 2.
 bool makeSong(const std::string& dir, bool damage, std::vector<std::string>* events) {
-    if (ws({"create", dir, "--title", "Kept"}).code != 0) return false;
+    if (runWs({"create", dir, "--title", "Kept"}).code != 0) return false;
     auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
     if (!store.ok()) return false;
     auto svc = ws::WorkspaceService::open(*store.value());
@@ -108,23 +108,23 @@ private slots:
         const std::string dir = d.filePath("song").toStdString();
         std::vector<std::string> events;
         QVERIFY(makeSong(dir, true, &events));
-        const Out text = ws({"candidates", dir});
+        const Out text = runWs({"candidates", dir});
         QVERIFY2(text.code == 0, (text.out + text.err).c_str());
         QVERIFY2(text.out.find("kept candidate 1: ") != std::string::npos && text.out.find("kept candidate 3: ") != std::string::npos, text.out.c_str());
         QVERIFY2(text.out.find("damaged: kept candidate 2: candidate.record: the saved record is not a readable candidate") != std::string::npos,
                  text.out.c_str());
         QVERIFY(text.out.find("2 kept candidate(s), 1 cannot be read") != std::string::npos);
         QVERIFY(text.out.find("not json") == std::string::npos);
-        const Out js = ws({"candidates", dir, "--json"});
+        const Out js = runWs({"candidates", dir, "--json"});
         QCOMPARE(js.code, 0);
         const Json j = js.json();
         QCOMPARE(j["candidates"].size(), std::size_t(2));
-        QCOMPARE(j["candidates"][0]["number"].asInt(), std::int64_t(1));
-        QCOMPARE(j["candidates"][1]["number"].asInt(), std::int64_t(3));
+        QCOMPARE(j["candidates"].asArray()[0]["number"].asInt(), std::int64_t(1));
+        QCOMPARE(j["candidates"].asArray()[1]["number"].asInt(), std::int64_t(3));
         QCOMPARE(j["damaged"].size(), std::size_t(1));
-        QCOMPARE(j["damaged"][0]["number"].asInt(), std::int64_t(2));
-        QCOMPARE(j["damaged"][0]["id"].asString(), std::string("kept-damaged-2"));
-        QCOMPARE(j["damaged"][0]["code"].asString(), std::string("candidate.record"));
+        QCOMPARE(j["damaged"].asArray()[0]["number"].asInt(), std::int64_t(2));
+        QCOMPARE(j["damaged"].asArray()[0]["id"].asString(), std::string("kept-damaged-2"));
+        QCOMPARE(j["damaged"].asArray()[0]["code"].asString(), std::string("candidate.record"));
         QCOMPARE(eventsOf(dir), events);  // nothing written
     }
 
@@ -132,10 +132,10 @@ private slots:
         QTemporaryDir d;
         const std::string dir = d.filePath("song").toStdString();
         QVERIFY(makeSong(dir, false, nullptr));
-        const Out text = ws({"candidates", dir});
+        const Out text = runWs({"candidates", dir});
         QCOMPARE(text.code, 0);
         QVERIFY(text.out.find("damaged:") == std::string::npos);
-        const Json j = ws({"candidates", dir, "--json"}).json();
+        const Json j = runWs({"candidates", dir, "--json"}).json();
         QCOMPARE(j["candidates"].size(), std::size_t(2));
         QVERIFY(j["damaged"].isArray() && j["damaged"].size() == 0);
     }

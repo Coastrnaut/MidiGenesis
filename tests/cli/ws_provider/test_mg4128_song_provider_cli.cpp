@@ -32,7 +32,7 @@ struct Out {
     }
 };
 
-Out ws(const std::vector<std::string>& args) {
+Out runWs(const std::vector<std::string>& args) {
     std::ostringstream o, e;
     std::istringstream in;
     Out r;
@@ -53,7 +53,7 @@ ai::ProfileReference madeUp() {
 
 // A song folder made by the command line, then the New Song choice stored as its draft.
 bool makeSong(const std::string& dir, const std::string& stored) {
-    if (ws({"create", dir, "--title", "Made elsewhere"}).code != 0) return false;
+    if (runWs({"create", dir, "--title", "Made elsewhere"}).code != 0) return false;
     auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
     if (!store.ok()) return false;
     auto svc = ws::WorkspaceService::open(*store.value());
@@ -77,10 +77,10 @@ private slots:
         const std::string dir = d.filePath("song").toStdString();
         QVERIFY(makeSong(dir, composer::providerChoiceText(ref)));
 
-        const Out info = ws({"info", dir});
+        const Out info = runWs({"info", dir});
         QCOMPARE(info.code, 0);
         QVERIFY2(info.out.find("provider  Recorded provider: ") != std::string::npos && names(info.out, ref), info.out.c_str());
-        const Out infoJson = ws({"info", dir, "--json"});
+        const Out infoJson = runWs({"info", dir, "--json"});
         QCOMPARE(infoJson.code, 0);
         const Json rp = infoJson.json()["recorded_provider"];
         QCOMPARE(rp["state"].asString(), std::string("recorded"));
@@ -89,11 +89,11 @@ private slots:
         QCOMPARE(rp["id"].asString(), ref.id);
 
         const std::string archive = d.filePath("song.mgarchive").toStdString();
-        QCOMPARE(ws({"export", dir, "--out", archive}).code, 0);
-        const Out restored = ws({"restore", archive, "--into", d.filePath("received").toStdString()});
+        QCOMPARE(runWs({"export", dir, "--out", archive}).code, 0);
+        const Out restored = runWs({"restore", archive, "--into", d.filePath("received").toStdString()});
         QCOMPARE(restored.code, 0);
         QVERIFY2(names(restored.out, ref), restored.out.c_str());
-        const Out restoredJson = ws({"restore", archive, "--into", d.filePath("received2").toStdString(), "--json"});
+        const Out restoredJson = runWs({"restore", archive, "--into", d.filePath("received2").toStdString(), "--json"});
         QCOMPARE(restoredJson.code, 0);
         QCOMPARE(restoredJson.json()["recorded_provider"]["model"].asString(), ref.model);
     }
@@ -102,17 +102,17 @@ private slots:
         QTemporaryDir d;
         const std::string damaged = d.filePath("damaged").toStdString();
         QVERIFY(makeSong(damaged, "{\"schema\":"));
-        const Out info = ws({"info", damaged});
+        const Out info = runWs({"info", damaged});
         QCOMPARE(info.code, 0);
         QVERIFY2(info.out.find("cannot be read (composer.provider.json)") != std::string::npos, info.out.c_str());
         QVERIFY(info.out.find("{\"schema\":") == std::string::npos);
         // a song without a choice says nothing about a provider
         const std::string plain = d.filePath("plain").toStdString();
-        QCOMPARE(ws({"create", plain, "--title", "Plain"}).code, 0);
-        const Out none = ws({"info", plain});
+        QCOMPARE(runWs({"create", plain, "--title", "Plain"}).code, 0);
+        const Out none = runWs({"info", plain});
         QCOMPARE(none.code, 0);
         QVERIFY(none.out.find("provider  ") == std::string::npos);
-        QVERIFY(ws({"info", plain, "--json"}).json()["recorded_provider"].isNull());
+        QVERIFY(runWs({"info", plain, "--json"}).json()["recorded_provider"].isNull());
     }
 };
 
