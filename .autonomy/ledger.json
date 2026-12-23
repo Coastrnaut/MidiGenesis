@@ -104801,7 +104801,7 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-12T17:09:07+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
@@ -104813,7 +104813,8 @@
         "full review a RR22-0024: residual on pending MG-1105 (no new id)",
         "full review research_a R-IDEA-11255: residual on pending MG-1105 (no new id)",
         "full review 2026-12-12: full review pending_amend CX012-0194 (full-review-b:719): amend_ac; added AC: planned and observed shown; constant series handled explicitly || full review pending_amend RR16-0016 (full-review-b:952): amend_ac; added AC: two-section piece gets value marked 4-bar windows; others unchanged",
-        "Lead ruling of 2026-12-22: a changed meaning is a new @2 metric beside the old one, because locked scores read the old one. Every other clause is kept. The other five placeholder metrics are a feature of their own (metric-placeholders-v2)"
+        "Lead ruling of 2026-12-22: a changed meaning is a new @2 metric beside the old one, because locked scores read the old one. Every other clause is kept. The other five placeholder metrics are a feature of their own (metric-placeholders-v2)",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -217879,13 +217880,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T3 (RP-733) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-e.md T3 (RP-733) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -217957,18 +217959,20 @@
       "slug": "mg-3951-swing-keeps-grace-pairs",
       "spec_path": "specs/3951-mg-3951-swing-keeps-grace-pairs",
       "scope": "applyGroove (src/generators/rhythm_arrangement.cpp:56-75) moves only notes that start on the grid step. The ornament of melody.cpp:454-463 puts the grace on the step and the main note up to an eighth of a beat later. At 480 ticks per beat, swing_8th at amount 1.0 moves the grace from 240 to 320 while its main note stays at 300: the grace sounds after the note it decorates. The order flips above amount 0.75 for swing_8th and above 0.5 for shuffle. No stock preset does this today; it is reached by a swung preset with the lead strategy ornamented_phrase, by MCP rhythm.groove, by a pipeline step and by restyle. At smaller amounts the gap changes. Move the pair as one unit by the shift of the step, behind a version switch. Files: src/generators/rhythm_arrangement.cpp, melody.cpp, restyle.cpp, the version field of the stored song",
-      "acceptance": "AC-1: a grace at 240 and its main note at 300 under swing_8th 1.0 end at 320 and 380: the order and the 60 ticks are kept. The same for shuffle 1.0 and laid_back 0.25. Test engines.groove_grace_pair [planted: the rule of today, starts 320 and 300] | AC-2: an off-grid note without a partner keeps its start, and a locked note never moves. Same test [planted: every off-grid note is moved] | AC-3: songs stored without the new version replay to the same MIDI bytes, and the golden fixtures do not move. Test engines.groove_grace_replay [planted: the new rule used for an old song] | AC-4: restyle and MCP rhythm.groove use the new rule for new work. Same test, one case per route [planted: one route left on the old rule]",
+      "acceptance": "AC-1: a grace at 240 and its main note at 300 under swing_8th 1.0 end at 320 and 380: the order and the 60 ticks are kept. The same for shuffle 1.0 and laid_back 0.25. Test engines.groove_grace_pair [planted: the rule of today, starts 320 and 300] | AC-2: an off-grid note without a partner keeps its start, and a locked note never moves. Same test [planted: every off-grid note is moved] | AC-3: songs stored without the new version replay to the same MIDI bytes, and the golden fixtures do not move. Test engines.groove_grace_replay [planted: the new rule used for an old song] | AC-4: restyle and MCP rhythm.groove use the new rule for new work. Same test, one case per route [planted: one route left on the old rule] | AC-5: a grace note starts before its main note after swing and humanise together. Test engines.groove_grace_humanize [planted: humanize moves only the main note]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-g.md E1 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-g.md E1 (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "AC-5 added: research ran it 2026-12-22; in finished jazz songs 31 of 66 grace notes start on the same tick as their main note (pop control 0 of 348). Cause by reading: rhythm_arrangement.cpp:948.",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218133,13 +218137,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T1 (RP-512) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-c.md T1 (RP-512) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Not reproduced: in five tries by research on 2026-12-22 the loop never brought a repaired fault back. It may be rare; low rank among the open ids."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218246,13 +218251,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 1 (RP-474) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 1 (RP-474) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218274,13 +218280,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 2 (RP-713) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-a.md task 2 (RP-713) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218330,13 +218337,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-1 (RP-534, RP-571, RP-610, RP-728) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-1 (RP-534, RP-571, RP-610, RP-728) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218358,13 +218366,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-3 (RP-571) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-f.md ENG-3 (RP-571) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218804,13 +218813,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:55:03+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E2 (RP-407, RP-770, RP-771) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md and rp-loop-i.md E2 (RP-407, RP-770, RP-771) (research/paper cebf57e1d4); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -218935,18 +218945,20 @@
       "slug": "mg-3986-plan-edit-key-and-section-details",
       "spec_path": "specs/3986-mg-3986-plan-edit-key-and-section-details",
       "scope": "Confirmed in the code. composer::generationPlanText (src/composer/ai_song_flow.cpp:144-183) writes the reviewed plan into the MGL that is generated. (a) keyFromText (about line 130) needs a space, so 'F#m' or 'E' is dropped silently and the AI's key stays. (b) sections are looked up by name, so a renamed section loses its type, energy and harmony. Fix: read the usual short key forms with the key reader the brief already uses, refuse an unreadable key before anything is generated, and carry a section's details by its identity or position when only its name changed. The MGL of an unedited plan stays byte-identical. Files: src/composer/ai_song_flow.cpp and its test",
-      "acceptance": "AC-1: 'F#m', 'F# minor' and 'E' in the key field give those keys in the generated plan; 'H sharp-ish' is refused with a message naming the field, and nothing is generated. Test ai.plan_edit_key [planted: the unreadable key ignored] | AC-2: a renamed section keeps its type, energy and harmony. Test ai.plan_edit_section [planted: lookup by name only] | AC-3: a renamed and moved section, two sections with the same name, and an added section give the documented result; no section gets another section's details unannounced. Same test [planted: position alone used after a move] | AC-4: the generated plan text of every existing unedited fixture is byte-identical. Same test [planted: a changed field order]",
+      "acceptance": "AC-1: 'F#m', 'F# minor' and 'E' in the key field give those keys in the generated plan; 'H sharp-ish' is refused with a message naming the field, and nothing is generated. Test ai.plan_edit_key [planted: the unreadable key ignored] | AC-2: a renamed section keeps its type, energy and harmony. Test ai.plan_edit_section [planted: lookup by name only] | AC-3: a renamed and moved section, two sections with the same name, and an added section give the documented result; no section gets another section's details unannounced. Same test [planted: position alone used after a move] | AC-4: the generated plan text of every existing unedited fixture is byte-identical. Same test [planted: a changed field order] | AC-5: a brief file with the key 'E' gives a song in E major, or is refused with a message that names the field and an example such as 'F#m'; it never gives C major without a word. Test ai.brief_key_text [planted: keyFromText needs a space]",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T18:59:04+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 14 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run"
+        "research handoff 2026-12-22, docs/lab/research-review-audit/rp-loop-handoff.md row 14 (research/paper efe154ec67); checked against origin/main 4ed0625108 by code reading, nothing run",
+        "AC-5 added: research ran it 2026-12-22; a brief file with key E gave C major without a warning (src/composer/ai_song_flow.cpp:130).",
+        "Reproduced by research on 2026-12-22 with build c1605ffea8, each case run twice with a control (docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -222401,13 +222413,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-22T21:49:01+00:00",
+      "updated_utc": "2026-12-23T02:11:04+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "found by MG-2516 T009 on batch P, 2026-12-22"
+        "found by MG-2516 T009 on batch P, 2026-12-22",
+        "Finding of 2026-12-22 while testing: AC-1 was already met before this id. saveCandidate checks the envelope first and refuses a changed lock mark with ws.envelope.locks before any branch is made, so the reported fault existed only for AC-2 (store failure) and AC-3 (one transaction). AC-1 stays as a tested promise."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -225207,9 +225220,35 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4211",
+      "name": "The discovery lab leaves out strategies that cannot change what was asked, or names them",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4211-discovery-lab-skips-strategies-that-cannot-reach-the-target",
+      "spec_path": "specs/4211-mg-4211-discovery-lab-skips-strategies-that-cannot-reach-the-target",
+      "scope": "The melody question of the discovery lab evaluates all 24 sequence strategies, though 8 are made for rhythm or accents, and gives no warning (research ran it on build c1605ffea8 with a control, 2026-12-22; docs/lab/research-review-audit/read-only-faults-1.md on research/paper, ea6fc16fae)",
+      "acceptance": "AC-1: strategies that cannot change the asked target are left out of the comparison, or the report names them with the reason [planted: today's silent evaluation of all 24] | AC-2: a question about rhythm still uses the rhythm strategies | AC-3: reports stored earlier stay readable and unchanged",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T02:09:31+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T02:07:00+00:00",
+  "updated_utc": "2026-12-23T02:11:35+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -225485,7 +225524,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2924,
+    "count": 2925,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
