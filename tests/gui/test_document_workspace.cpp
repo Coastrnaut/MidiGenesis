@@ -288,7 +288,8 @@ void TestDocumentWorkspace::newOnAttachedSongDoesNotEmptyMain() {
 }
 
 // MG-1562: a song that the store refuses because of a lock is not shown, so nobody is told that another song is there.
-// With a delay the new song is shown until the store refuses it; then the last one is back, and that is told.
+// With a delay the new song is shown until the timer's store refuses it; then the last one is back, and that is told.
+// MG-4132 FR-007: when the person saves, the refused song stays in the window; Undo brings the last one back, and tells.
 // The other song has no lock where the song shown has one, so the window stores it as a lock change, and a lock change that
 // also changes the locked note is refused as ws.service.lock_change_content (RP-179 C07 #6).
 void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
@@ -315,8 +316,17 @@ void TestDocumentWorkspace::refusedSongIsNotAnnounced() {
     QCOMPARE(told.count(), 1);
     QVERIFY(!doc.flushAutosave());
     QCOMPARE(doc.lastErrorCode(), QString("ws.service.lock_change_content"));
+    QCOMPARE(canon(doc.comp()), canon(other));
+    QCOMPARE(told.count(), 1);
+    doc.undo();
     QCOMPARE(canon(doc.comp()), last);
     QCOMPARE(told.count(), 2);
+    later.debounceMs = 100;
+    QVERIFY(doc.setAutosaveOptions(later).ok());
+    doc.loadSong(other, "Import MIDI");
+    QCOMPARE(told.count(), 3);
+    QTRY_COMPARE_WITH_TIMEOUT(canon(doc.comp()), last, 5000);
+    QCOMPARE(told.count(), 4);
 }
 
 void TestDocumentWorkspace::recoveredSongIsAnnounced() {

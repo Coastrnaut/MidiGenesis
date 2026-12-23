@@ -138,3 +138,31 @@ branch. On another branch the pending edit is on that branch and the write to ma
   refused, with nothing kept before, is discarded as before; Undo takes out all unsaved steps at once.
 
 Results and planted faults (filled in from the logs):
+
+Built and run on 2026-12-23 in the build folder of slot 6. Each state's two test programs and their logs are kept in
+C:/GIT/MidiGenesis-tmp/slot6-bins/<state>/ (run-<test>.log); all planted runs together: slot6-plants-4132.log.
+
+- Before the repair (c75dcfef70, with the corrected test of 49957e6eb6; state red4132): test_refused_edit_stays 2 passed, 21
+  failed. In 15 of them the edit was gone. In 5 (the compare dock's two rows, Undo of a kept candidate, Undo in the window
+  twice) the edit had stayed and only the words about the way out were missing. In 1 the words said "(edit)".
+- After it (49957e6eb6; state tip4132): test_refused_edit_stays 23 passed, 0 failed; core.workspace_autosave_standalone and
+  test_studio_autosave (9) passed.
+- Two tests were wrong at first and were corrected in 49957e6eb6: a save on an older version is refused before it asks for the
+  database's write lock, so the test of a save under way uses a locked note; and putting a locked note back by hand doesn't
+  help, because the refused step is still among the edits.
+
+| Plant | Fault | Caught by |
+|-------|-------|-----------|
+| P13 | kept edits are kept only while a click's save runs, not by later saves | core.workspace_autosave_standalone (checkKeepOnRefusal) |
+| P14 | Save and the candidate decisions run the ordinary save | whateverThePersonClicks: Save, Reject, Restore, Keep as alternative; rejectInApprovals |
+| P15 | "Save failed" stays after the edit is gone | core.workspace_autosave_standalone; undoTakesItOut (both rows) |
+| P16 | the label is read before the attempt | namesAnEditOnItsWay |
+| P17 | Undo doesn't release kept edits | undoTakesItOut (both rows) |
+| P18 | the variant browser doesn't store pending edits first | lockedEditIsNotCarriedIn: the wrong reason is shown; nothing is written there either, because the approval stores first too |
+
+No studio test catches P13; the core check does.
+
+The wider run on 49957e6eb6 (C:/GIT/MidiGenesis-tmp/slot6-ctest-4132.log): 326 of 329 passed. test_document_workspace
+refusedSongIsNotAnnounced expected MG-1562's old way (Save brings the last song back); it is changed to the new rule and now
+covers Save, Undo and the timer. workspace.switch_journey and backlog.cap_0290.ac01 ran programs that this build hadn't built
+(mg_qt_tests, mg_evidence_g005).
