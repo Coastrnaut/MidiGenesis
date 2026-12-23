@@ -1038,8 +1038,8 @@ research-r7-d-v2.md §1.2 (CHART 3 row: "paired risk difference with CI") -->
 (decision 204), and the owner chose (i) (decision 228a):
 
 - **(i) Per-dialect primaries.** Two primary tests, funk and industrial, with Holm's correction at a family-wise rate of
-  0.05: 175 pairs per cell, with one direction-blind look after 40 pairs (floor 155, raised from 120 on 2026-12-18; cap 220). Its expected cost is
-  about 1,229 USD-equivalent. The quota cap is about 1,700. Fixed per-dialect sub-caps are still to be derived from it (under 1,550 they were about 525 for funk and
+  0.05: planned at 175 pairs per cell (about 180 on average), with one direction-blind look after 40 pairs (floor 155, raised from 120 on 2026-12-18; cap 220). Its expected cost is
+  about 1,260 USD-equivalent (1,229 at 175 pairs). The quota cap is about 1,700. Fixed per-dialect sub-caps are still to be derived from it (under 1,550 they were about 525 for funk and
   1,020 for industrial); the 220-pair maximum costs about 1,545 and fits. Research recommended this design because the legacy baselines
   differ (37.3% against 54.3% of control lines outside scope) and the two dialects are the only replication.
 - **(ii) One dialect-standardised primary.** 74 pairs per cell, about 520 USD-equivalent (cap 650). It supports an
@@ -1051,7 +1051,7 @@ research-r10-assessment.md O-1 and item 141 (1,229 expected; 525 + 1,020 sub-cap
 were tied to the old figure and were not rechecked. -->
 
 **Adaptive look.** A resizing rule that uses only the total number of discordant pairs, not their direction, keeps the
-exact sign test valid: for design (i), calculated with the earlier floor of 120, the type I error per cell is 0.0186 exact against 0.025, and the Holm family-wise
+exact sign test valid: for design (i), with the floor of 155 and 40% discordant pairs, the type I error per cell is 0.0188 exact against 0.025, and the Holm family-wise
 rate 0.037. The rule breaks under drift with non-exchangeable order, selective dropping of uncertain pairs, or a
 direction-dependent sample size. The preregistration therefore freezes the lookup from discordant count at 40 to final
 size, the look at pairs 1-40 by enrolment index, randomised arm order, uncertain attempts counted as failures, and no

@@ -105,6 +105,6 @@ the two runs of attempts 1 and 2. All agree. D1 to D4 and O1 to O4 are applied, 
 
 - D2: the commit in a report is the one of the configure step (MG-4111). 79f420d9c is 39 commits before d94d66ce6, so the paper names both.
 - O1: the noise limit of the main run came from the 77 files with zero-length notes. The paper now says so.
-- The design figures of R2 were the old ones. The owner's answers of 2026-12-18 (cap about 1,700, floor 155) are in. The error rates were calculated with the floor of 120, and the paper says that.
+- The design figures of R2 were the old ones. The owner's answers of 2026-12-18 (cap about 1,700, floor 155) are in. The error rates and the cost are calculated again for the floor of 155 (`runs-58/r2_floor.py`, which also gives the earlier values for 120): type I 0.0188, family-wise 0.037, power 0.801, 179.6 pairs on average, about 1,261 USD-equivalent.
 - Not changed: the two uses of the mark "[after parity]", and the four hash prefixes without a file.
 - Still missing: the four places where the guide that the model was sent differs from the reference. Group R60 is reading both texts.
