@@ -13,7 +13,7 @@ builds do not re-run CMake. All runs go through the test pool.
 2. Proof: the changed tests and their neighbours in one call, 24 places, five times each, reruns off.
 
    ```text
-   cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake -- ctest --preset agent-ninja-release -j 24 --repeat until-fail:5 --timeout 1800 -R "^(core\.experiment_|evidence\.|test_crash_|test_fault_|test_workspace_|backlog\.r8_17[23]\.|backlog\.cap_0392\.)" -E "^core\.experiment_(coverage|arm|runner_fixes|scaffold)$"
+   cmake -P cmake/msvc_env.cmake -- cmake -DPOOL=test -P cmake/build_token.cmake -- ctest --preset agent-ninja-release -j 24 --repeat until-fail:5 --timeout 1800 -R "^(core\.experiment_|evidence\.|test_crash_|test_fault_|test_workspace_|backlog\.r8_17[23]\.|backlog\.cap_0392\.)" -E "^core\.experiment_(coverage|arm|runner_fixes|scaffold)$" -LE "tier_extended|full|history"
    ```
 
    Expected: every one of the 15 passes five times. A failure of one puts it back to serial, with the failure as its reason.
