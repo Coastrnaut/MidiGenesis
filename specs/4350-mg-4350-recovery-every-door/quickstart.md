@@ -29,5 +29,5 @@ Planted faults of the repair (planted-4350-*.patch in the same folder; logs in C
 | recover-read-only | Recover answers like Open read-only | recoverThroughRecent, crashOnDraft |
 | plan-text-lost | the plan text isn't put into the editor after the open | recoverThroughRecent, planTextAfterRecover, draftBranchClose, updatedSongDraftClose |
 | recovery-first | the recovery question comes before the one about the unsaved song | unsavedSongFirst |
-| no-after-steps | the after-open steps don't run (as before the feature) | newSongWay (both ways), startScreenRecent |
+| no-after-steps | the after-open steps don't run (as before the feature) | newSongWay (both ways); a song from the start screen takes the steps by a direct call, so it stays green |
 | outside-version-silent | a version newer than the close doesn't count | outsideVersionSameBranch |

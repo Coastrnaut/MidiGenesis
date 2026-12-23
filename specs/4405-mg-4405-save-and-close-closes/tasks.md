@@ -34,7 +34,7 @@
 - [ ] T008 [P] Say it in docs/guides/ai-composer.md, and record the changed promise in specs/459-mg-459-session-controls/amendments/001.md
 - [X] T009 Adapt the text in tests/gui/test_session_controls_bar.cpp (own-3.log)
 - [X] T010 Run all `backlog.mg4405` cases green on a build with nothing left to do (own-3.log)
-- [ ] T011 Make each planted fault of quickstart.md fail its case, and put the code back
+- [X] T011 Make each planted fault of quickstart.md fail its case, and put the code back (plants-table.txt, plants-table-2.txt)
 - [ ] T012 Run the neighbours (session controls, pause and resume, shutdown, recovery, MG-4350, MG-4399) and the list, guide and rule tests
 
 ## Dependencies
