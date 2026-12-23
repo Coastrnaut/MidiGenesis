@@ -96,7 +96,7 @@ MG_TEST_MAIN(plan_artist_scan_check) {
     PA_CHECK(orch::scanPlanForArtists("unsounds like\nQuib Ferros\n", list).empty());
 
     // MG-4149: a letter with an accent, a Greek or a Cyrillic letter next to a match belongs to the word, so there is no hit...
-    for (const char* longer : {"Vel\xC3\xA9z", "\xC3\x89vel", "\xC3\x89" "vel", "Vel\xCC\x81", "Vel\xCE\xB1", "\xD0\xBCVel", "Vel\xE1\xBA\xBF"})
+    for (const char* longer : {"Vel\xC3\xA9z", "\xC3\x89" "vel", "Vel\xCC\x81", "Vel\xCE\xB1", "\xD0\xBCVel", "Vel\xE1\xBA\xBF"})
         PA_CHECK(orch::scanPlanForArtists(longer, list).empty());
     // ... but curly quotation marks, a long dash, a no-break space, the marks of old printed text and a script without
     // blanks between words end a word.
