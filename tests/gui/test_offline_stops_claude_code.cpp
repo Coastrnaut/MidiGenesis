@@ -6,7 +6,10 @@
 //   refusesBeforePreview   compose/verbs (prepare and the verb transport), Send of an earlier preview, the factory arm
 //   factoryResolversRefuse both factory route resolvers (the Ask view's and the Song factory Run page's) refuse net.offline
 //                          and start no program (FR-003)
-//   runningProgramEnded    a hanging stand-in is ended when Offline is chosen; what arrived is kept, nothing is resent
+//   runningProgramEnded, runningCompleteAnswerKept, runningProgramEndedByOtherWindow, runningUsageReadingEndedByOtherWindow,
+//   singleSendOfflineJustBeforeStart  a running single send or usage reading ends when Offline is chosen here, stored by
+//                          another window, or the settings become unreadable (MG-4227): what arrived is kept, a complete answer
+//                          is the result, a stopped one may be charged, nothing is resent
 //   noStoredModeOldRoute   a window that never stored a mode keeps the old route (prepare succeeds); picking the Offline
 //                          entry the panel already shows stores it, and Claude Code then refuses net.offline
 //   plantedModeNotRead     planted fault: a route whose check never reads the mode is caught by the same check
@@ -151,6 +154,63 @@ int linesIn(const QString& path) {
 class TestOfflineStopsClaudeCode : public QObject {
     Q_OBJECT
 private:
+    // Who makes the network Offline while something runs: this window's Models panel, another window (it stores the mode in the
+    // same settings file; this window is not told), or the settings file becoming unreadable.
+    enum OfflineBy { ThisWindow, OtherWindow, Unreadable };
+    static bool goOffline(MainWindow& w, QTemporaryDir& d, OfflineBy by) {
+        if (by == ThisWindow) {
+            w.models()->setNetworkMode(NetworkMode::Offline);
+            return true;
+        }
+        if (by == OtherWindow) {
+            storeMode(d, NetworkMode::Offline);
+            return true;
+        }
+        const QString file = d.filePath("settings.ini");
+        return QFile::remove(file) && QDir().mkpath(file);  // a folder of that name: the settings cannot be read
+    }
+    struct SingleSend {
+        CliSendOutcome out;
+        int starts = 0;
+        QByteArray stream;  // the kept stream file
+        QString reply;      // the kept reply file
+    };
+    // One single send with a stand-in that writes `fixtureName` and then hangs (limit 60 s); Offline comes once everything it
+    // writes has been written. The send must end long before the limit.
+    void singleSendThenOffline(const char* fixtureName, OfflineBy by, SingleSend* s) {
+        QTemporaryDir d;
+        storeMode(d, NetworkMode::ApprovedRemote);
+        MainWindow w(opts(d));
+        auto route = connectRoute(w, d, "hang");
+        QVERIFY(route && route->program());
+        CliProgram prog = *route->program();
+        const QString count = d.filePath("starts.txt"), mark = d.filePath("replayed.txt");
+        prog.extraEnv["FAKE_CLAUDE_COUNT"] = count.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_REPLAYED"] = mark.toStdString();
+        prog.extraEnv["FAKE_CLAUDE_FIXTURE"] = fixture(fixtureName).toStdString();
+        route->setProgram(prog);
+        QVERIFY(route->recordConsent("proj-1").ok());
+        auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
+        std::atomic<bool> done{false};
+        std::thread sender([&] {
+            s->out = route->send(p.value(), reading());
+            done = true;
+        });
+        for (int i = 0; i < 2000 && !QFileInfo::exists(mark); ++i) QTest::qWait(10);
+        const bool replayed = QFileInfo::exists(mark);
+        const bool stored = goOffline(w, d, by);
+        bool ended = false;
+        for (int i = 0; i < 800 && !(ended = done.load()); ++i) QTest::qWait(10);
+        if (!ended) route->cancel();  // do not leave the stand-in hanging when the check fails
+        sender.join();
+        QVERIFY2(replayed, "the stand-in did not write its stream in time");
+        QVERIFY2(stored, "Offline could not be stored");
+        QVERIFY2(ended, "the running Claude Code program was not ended by Offline");
+        s->starts = linesIn(count);
+        s->stream = readAll(s->out.streamPath);
+        s->reply = QString::fromUtf8(readAll(s->out.replyPath));
+    }
     // One factory send through the Run page's route with a stand-in that writes `fixtureName` and then hangs; Offline is
     // chosen once everything it writes has been written. The program must end long before the arm's 20 s limit.
     void factorySendThenOffline(const char* fixtureName, ai::factory::SendOutcome* out, int* starts) {
@@ -316,42 +376,104 @@ private slots:
         QCOMPARE(route->programStarts(), 0);
         QVERIFY(!QFileInfo::exists(d.filePath("rec.json")));
     }
+    // MG-4104 FR-004, MG-4227: a single send that is running when Offline is chosen in this window. Its whole answer has not
+    // come (the stream has no result line): the program is ended, what arrived is kept, the send says that it may be charged.
     void runningProgramEnded() {
+        SingleSend s;
+        singleSendThenOffline("truncated.jsonl", ThisWindow, &s);
+        if (QTest::currentTestFailed()) return;
+        QVERIFY(s.out.started);
+        QVERIFY(!s.out.response.ok);
+        QCOMPARE(QString::fromStdString(s.out.response.failure.code), QString("net.offline"));
+        QVERIFY2(s.out.response.failure.message.find("may be charged") != std::string::npos, s.out.response.failure.message.c_str());
+        QCOMPARE(QString::fromStdString(s.out.callRecord["run_end"].asString()), QString("cancelled"));
+        QCOMPARE(QString::fromStdString(s.out.callRecord["failure_code"].asString()), QString("net.offline"));
+        QCOMPARE(s.starts, 1);  // nothing resent
+        // FR-004: what arrived is kept: the stream is in the song's provider folder and the call record names it.
+        QVERIFY2(s.stream.contains("fake-session-0001"), "the stream that arrived before Offline was chosen was not kept");
+    }
+    // MG-4227 (lead, 23 December): the whole answer had come when Offline was chosen: it is the send's result.
+    void runningCompleteAnswerKept() {
+        for (const OfflineBy by : {ThisWindow, OtherWindow}) {
+            SingleSend s;
+            singleSendThenOffline("success.jsonl", by, &s);
+            if (QTest::currentTestFailed()) return;
+            QVERIFY2(s.out.response.ok, s.out.response.failure.code.c_str());
+            QCOMPARE(QString::fromStdString(s.out.response.text), completeText());
+            QCOMPARE(QString::fromStdString(s.out.callRecord["reply_kept"].asString()), QString("complete_after_offline"));
+            QCOMPARE(s.reply, completeText());  // and it is in the song's reply file
+            QCOMPARE(s.starts, 1);
+        }
+    }
+    // The hole the reader found: another window stores Offline, or the settings can no longer be read. Nothing in this window
+    // is told; its running send stops all the same.
+    void runningProgramEndedByOtherWindow() {
+        for (const OfflineBy by : {OtherWindow, Unreadable}) {
+            SingleSend s;
+            singleSendThenOffline("truncated.jsonl", by, &s);
+            if (QTest::currentTestFailed()) return;
+            QVERIFY(s.out.started && !s.out.response.ok);
+            QCOMPARE(QString::fromStdString(s.out.response.failure.code), QString("net.offline"));
+            QVERIFY(s.out.response.failure.message.find("may be charged") != std::string::npos);
+            QCOMPARE(s.starts, 1);
+        }
+    }
+    // The same for a running usage reading of the studio's route (`-p /usage`, a stand-in that never answers).
+    void runningUsageReadingEndedByOtherWindow() {
+        for (const OfflineBy by : {OtherWindow, Unreadable}) {
+            QTemporaryDir d;
+            storeMode(d, NetworkMode::ApprovedRemote);
+            MainWindow w(opts(d));
+            auto route = connectRoute(w, d, "usage_hang");
+            QVERIFY(route && route->program());
+            CliProgram prog = *route->program();
+            const QString count = d.filePath("starts.txt");
+            prog.extraEnv["FAKE_CLAUDE_COUNT"] = count.toStdString();
+            route->setProgram(prog);
+            route->setUsageReadTimeoutMs(20000);
+            std::atomic<bool> done{false};
+            Result<ai::UsageReading> r = Error{"x", "x"};
+            std::thread reader([&] {
+                r = route->readUsage();
+                done = true;
+            });
+            for (int i = 0; i < 1500 && linesIn(count) == 0; ++i) QTest::qWait(10);
+            const int started = linesIn(count);
+            QElapsedTimer t;
+            t.start();
+            const bool stored = goOffline(w, d, by);
+            for (int i = 0; i < 2500 && !done.load(); ++i) QTest::qWait(10);
+            const qint64 took = t.elapsed();
+            reader.join();
+            QVERIFY(stored);
+            QCOMPARE(started, 1);
+            QVERIFY2(took < 8000, "the running usage reading was not ended by Offline; it ran to its limit");
+            QVERIFY(!r.ok());
+            QCOMPARE(QString::fromStdString(r.error().code), QString("net.offline"));
+            QVERIFY2(r.error().message.find("may be charged") != std::string::npos, r.error().message.c_str());
+            QCOMPARE(linesIn(count), 1);
+        }
+    }
+    // Offline chosen after Send was pressed and before the program starts: nothing starts, nothing counts, nothing is charged.
+    void singleSendOfflineJustBeforeStart() {
         QTemporaryDir d;
-        storeMode(d, NetworkMode::LocalOnly);
+        storeMode(d, NetworkMode::ApprovedRemote);
         MainWindow w(opts(d));
-        auto route = connectRoute(w, d, "hang");
-        QVERIFY(route);
+        auto route = connectRoute(w, d);
+        QVERIFY(route && route->program());
         QVERIFY(route->recordConsent("proj-1").ok());
         auto p = route->prepare("proj-1", d.filePath("project"), "ask", std::string(), "make the chorus brighter");
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
-        std::atomic<bool> done{false};
-        CliSendOutcome out;
-        std::thread sender([&] {
-            out = route->send(p.value(), reading());
-            done = true;
-        });
-        QTRY_VERIFY_WITH_TIMEOUT(route->programStarts() == 1, 20000);
-        // The stand-in writes its record before its stream and hangs after it: wait for the record, then give the stream
-        // time to arrive (200 ms after the start was too short under load: the stream was sometimes not out yet).
-        QTRY_VERIFY_WITH_TIMEOUT(QFileInfo::exists(d.filePath("rec.json")), 20000);
-        QTest::qWait(1000);
-        w.models()->setNetworkMode(NetworkMode::Offline);
-        bool ended = false;
-        for (int i = 0; i < 500 && !(ended = done.load()); ++i) QTest::qWait(20);
-        if (!ended) route->cancel();  // do not leave the stand-in hanging when the check fails
-        sender.join();
-        QVERIFY2(ended, "the running Claude Code program was not ended when Offline was chosen");
-        QVERIFY(out.started);
-        QVERIFY(!out.response.ok);
-        QCOMPARE(QString::fromStdString(out.callRecord["run_end"].asString()), QString("cancelled"));
-        QCOMPARE(route->programStarts(), 1);  // nothing resent
-        // FR-004: what arrived is kept. The stand-in wrote its stream before it hung; that stream is in the song's provider
-        // folder and the call record names it.
-        QVERIFY2(!out.streamPath.isEmpty(), "the stream that arrived before Offline was chosen was not kept");
-        QFile kept(out.streamPath);
-        QVERIFY(kept.open(QIODevice::ReadOnly));
-        QVERIFY2(kept.readAll().contains("fake-session-0001"), qPrintable(out.streamPath));
+        std::atomic<int> reads{0};
+        route->setOfflineCheck([&] { return ++reads > 1; });  // online at the first look, Offline from the second
+        const auto out = route->send(p.value(), reading());
+        QVERIFY(!out.started);
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("net.offline"));
+        QVERIFY2(out.decision.message.find("may be charged") == std::string::npos, out.decision.message.c_str());
+        QCOMPARE(route->programStarts(), 0);
+        QCOMPARE(route->state().personalCallsStarted, std::int64_t(0));
+        QVERIFY(!QFileInfo::exists(d.filePath("rec.json")));
+        route->setOfflineCheck({});
     }
     void noStoredModeOldRoute() {
         QTemporaryDir d;  // no network mode stored: the old route
