@@ -210,8 +210,18 @@ bool CandidateFlowPanel::requestApply() {
     return true;
 }
 
+// MG-4132: an edit made just before the click is stored first, so Apply and Undo judge the song with it; a later change
+// is then refused with its reason instead of being written over and discarded by the autosave.
+bool CandidateFlowPanel::editsStored() {
+    const QString why = beforeWrite_ ? beforeWrite_() : QString();
+    if (why.isEmpty()) return true;
+    status_->setText(tr("%1 Nothing was changed.").arg(why));
+    return false;
+}
+
 bool CandidateFlowPanel::confirmApply() {
     if (pending_.isEmpty()) return false;
+    if (!editsStored()) return false;
     const std::string id = pending_.toStdString();
     pending_.clear();
     confirm_->setEnabled(false);
@@ -236,7 +246,9 @@ bool CandidateFlowPanel::discardSelected() {
 bool CandidateFlowPanel::undoSelected() {
     const auto* c = selected();
     if (!c) return false;
-    auto r = flow_->undo(c->record.id, ws::Actor::user());
+    const std::string id = c->record.id;  // storing the edits may refresh the list
+    if (!editsStored()) return false;
+    auto r = flow_->undo(id, ws::Actor::user());
     report(r.ok() ? okStatus() : Status(r.error()), tr("Apply undone; the song is back to the version before it."));
     if (r.ok()) emit songChanged();
     return r.ok();

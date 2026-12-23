@@ -249,7 +249,9 @@ bool DevelopIdeaPanel::acceptProposal() {
     QString err;
     const QString label = placedOn_.isEmpty() ? tr("Add bass and drums") : tr("Add bass and drums (made on %1, placed on %2)").arg(madeOn_, placedOn_);
     if (!doc->approve(p->result, QString::fromStdString(p->baseToken), label, &err)) {
-        if (doc->lastErrorCode() == QStringLiteral("ws.service.stale")) {
+        if (doc->hasPendingEdits()) {  // MG-4132: an edit that cannot be saved stopped it; the proposal is not out of date
+            status_->setText(tr("Not accepted: %1 Nothing was changed.").arg(err));
+        } else if (doc->lastErrorCode() == QStringLiteral("ws.service.stale")) {
             refuseOutOfDate(*p);
         } else {
             status_->setText(tr("Not accepted: %1. Nothing was changed.").arg(err));

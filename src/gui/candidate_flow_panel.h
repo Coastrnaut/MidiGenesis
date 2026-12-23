@@ -7,6 +7,7 @@
 #include <QString>
 #include <QWidget>
 
+#include <functional>
 #include <optional>
 
 #include "midigenesis/orchestration/candidate_flow.h"
@@ -34,6 +35,9 @@ public:
     bool discardSelected();
     bool undoSelected();
     orch::CandidateFlow* flow() { return flow_ ? &*flow_ : nullptr; }
+    // MG-4132: stores the person's pending edits before Apply or Undo writes the song (as CompareDock::setBeforeWrite);
+    // returns why they could not be stored, and then Apply or Undo does not run. Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
 
 signals:
     void songChanged();
@@ -42,6 +46,8 @@ private:
     void refill();
     void report(const Status& st, const QString& done);
     const orch::FlowCandidate* selected() const;
+    bool editsStored();  // false (status set) when pending edits could not be stored
+    std::function<QString()> beforeWrite_;
     const orch::DamagedCandidate* selectedDamaged() const;  // MG-4186
     void followSelection();                                 // MG-4186: buttons and status for the selected row
     QString damageText(const orch::DamagedCandidate& d) const;

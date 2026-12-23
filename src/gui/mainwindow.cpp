@@ -1668,7 +1668,9 @@ Status MainWindow::useComposedSong() {
     return placeComposedSong(*keptSong_);
 }
 
-QString MainWindow::notReplacedText(const Error& why) {
+QString MainWindow::notReplacedText(const Error& why) const {
+    if (doc_->hasPendingEdits())  // MG-4132: an edit that cannot be saved stopped it; the text names the edit and the ways out
+        return tr("the song was not replaced. %1").arg(QString::fromStdString(why.message));
     const QString reason = QString::fromStdString(ws::refusalReason(why));
     if (why.code == "ws.service.locked" || why.code == "ws.service.lock_change_content")
         return tr("the song was not replaced: %1. The song is as it was. Unlock it, or start a new song folder.").arg(reason);
@@ -2623,8 +2625,8 @@ QString MainWindow::selectionProposalText() const {
 
 Status MainWindow::acceptSelectionProposal() {
     if (!selectionProposal_) return Status::fail("selection.no_proposal", "there is no proposal to accept; select a range and make one first");
-    const edit::SelectionProposal sp = std::move(*selectionProposal_);
-    selectionProposal_.reset();  // accepted or refused, a proposal is used once
+    edit::SelectionProposal sp = std::move(*selectionProposal_);
+    selectionProposal_.reset();  // accepted or refused, a proposal is used once (kept below when it was not judged at all)
     showSelectionProposalBar();
     const QString base = QString::fromStdString(sp.proposal.baseToken);
     const auto stale = [] {
@@ -2633,6 +2635,11 @@ Status MainWindow::acceptSelectionProposal() {
     if (doc_->revisionToken() != base) return stale();
     QString err;
     if (!doc_->approve(sp.proposal.result, base, selectionProposalLabel_, &err)) {
+        if (doc_->hasPendingEdits()) {  // MG-4132: an edit that cannot be saved stopped it, not the proposal: that one stays
+            selectionProposal_ = std::move(sp);
+            showSelectionProposalBar();
+            return Status::fail(doc_->lastErrorCode().toStdString(), err.toStdString() + " Nothing was changed; the proposal is still here.");
+        }
         if (doc_->lastErrorCode() == QStringLiteral("ws.service.stale")) return stale();
         return Status::fail(doc_->lastErrorCode().isEmpty() ? "selection.refused" : doc_->lastErrorCode().toStdString(),
                             err.toStdString() + "; nothing was changed");
@@ -2919,8 +2926,10 @@ CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
         auto* panel = new CandidateDecisionsPanel(*doc_->workspaceService(), win);
         lay->addWidget(panel);
         panel->setPersonBridge([this] { return doc_->attached() ? doc_->bridge() : nullptr; });  // MG-508
+        panel->setBeforeWrite([this] { return doc_->storePendingEdits(); });  // MG-4132 FR-007
         connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] {
-            (void)doc_->followCommittedHead();  // F6: the song view and revision show a decision's new version at once
+            QString why;  // F6: the song view and revision show a decision's new version at once
+            if (!doc_->followCommittedHead(&why)) statusBar()->showMessage(why);
             updateSaveBadge();
         });
         candidateDecisions_ = win;

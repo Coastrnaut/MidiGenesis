@@ -1255,6 +1255,7 @@ void StudioShell::consolidateDocks() {
         addTab(host(tr("the approval inbox"),
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* inbox = new ApprovalInboxPanel(s.song, s.sessions, p);
+                        inbox->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
                         // F6: an approval commits through the workspace service; the studio shows the new version at once.
                         connect(inbox, &ApprovalInboxPanel::decided, this, [this](bool) { followStoredSong(); });
                         // MG-2522: a refused decision is announced (focus stays in the inbox).
@@ -1276,6 +1277,7 @@ void StudioShell::consolidateDocks() {
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        verbs->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
                         connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
                         connect(w_->presentation(), &ShellPresentation::songPublished, verbs, [verbs] { verbs->refreshSong(); });  // MG-3781
@@ -1352,6 +1354,8 @@ void StudioShell::consolidateDocks() {
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        // MG-4132: pending edits are stored before Apply or Undo writes the song (as the compare dock)
+                        kept->setBeforeWrite([this] { return storePendingEdits(); });
                         connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
                         scroll->setWidget(kept);
                         return scroll;
@@ -1391,6 +1395,9 @@ void StudioShell::consolidateDocks() {
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {
+                            // MG-4132 FR-007: the merge writes main, so an edit made just before is stored first
+                            if (const QString why = storePendingEdits(); !why.isEmpty())
+                                return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
                             auto view = s.sessions.load(sid);
                             if (!view.ok()) return view.error();
                             const auto mode = view.value().record.mode;
@@ -1509,12 +1516,7 @@ void StudioShell::consolidateDocks() {
             auto* doc = w_->document();
             return doc && doc->attached() ? doc->bridge() : nullptr;
         });
-        cmp->setBeforeWrite([this]() -> QString {
-            auto* doc = w_->document();
-            if (!doc || !doc->attached()) return {};
-            (void)doc->revisionToken();  // stores pending edits
-            return doc->displayToken() == doc->committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
-        });
+        cmp->setBeforeWrite([this] { return storePendingEdits(); });
         connect(cmp, &CompareDock::workspaceChanged, this, &StudioShell::followStoredSong);
     }
     w_->setPanelRedirect([this](const QString& name) { return redirectPanel(name); });
@@ -1928,10 +1930,18 @@ bool StudioShell::composeWithAi() {
     return ok;
 }
 
+QString StudioShell::storePendingEdits() {
+    auto* doc = w_->document();
+    return doc ? doc->storePendingEdits() : QString();
+}
+
 void StudioShell::followStoredSong() {
     QString why;
-    if (w_->document() && !w_->document()->followCommittedHead(&why))
-        w_->statusBar()->showMessage(tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
+    if (!w_->document() || w_->document()->followCommittedHead(&why)) return;
+    // MG-4132: edits that could not be saved stay in the window, whatever was decided meanwhile.
+    w_->statusBar()->showMessage(w_->document()->hasPendingEdits()
+                                     ? why
+                                     : tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
 }
 
 // ---- MG-586 start screen ----

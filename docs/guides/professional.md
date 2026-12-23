@@ -157,8 +157,24 @@ In a song workspace every change is a version, and nothing is ever deleted from 
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and
   removes exactly those. Versions are not removed.
 
-Manual edits are saved on their own, half a second after the last edit. If a save fails (disk full, permission), the
-song is not marked saved, paid work pauses, and **Edit > Retry save** tries again.
+Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
+is saved next. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
+**Edit > Retry save** tries again. Your edits stay in the window meanwhile.
+
+A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
+your edit. The other version is never overwritten. What happens to your edit depends on what started the save:
+
+- **Something you clicked** (Save, Retry save, Apply, Approve, Redo, opening another song and so on): nothing else is done, your
+  edits stay in the window, and the message names them and the reason. **Edit > Save Recovery Copy...** keeps them in
+  a file. **Edit > Undo** takes them all out and shows the stored song. They are tried again with every later save, and
+  they are refused for as long as the reason lasts.
+- **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
+  The others stay in the window, and the next Undo takes them out.
+- **The automatic save**, when no earlier edit was kept: the edit is taken back and a message names it, so you can make it again.
+
+If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
+stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
+After a crash, edits that were only in the window are lost too. Save a recovery copy first if you want to be safe.
 
 ### Backups and restore
 

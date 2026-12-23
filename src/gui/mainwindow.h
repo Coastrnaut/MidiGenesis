@@ -494,7 +494,7 @@ private:
     // MG-3935: every command that puts another song in place goes through here, so none reports success too early.
     // When the song is not replaced, the status bar says why, and the caller gets the reason.
     Status replaceSong(const Composition& song, const QString& command, std::shared_ptr<const midi::ImportReport> report = {});
-    static QString notReplacedText(const Error& why);
+    QString notReplacedText(const Error& why) const;
     struct ComposedSong {
         int job = 0;
         QString name;  // of the job
