@@ -84,8 +84,9 @@ each route.
 4. **Given** that extraction with dialect `jazz`, **When** chart-write and chart-morph read it, **Then** each exits 2 and
    names `jazz`; **Given** a chart-replace request with dialect `jazz`, **Then** it exits 2 and names `jazz` (AC-1).
    Planted fault: today's exit 5 without the value.
-5. **Given** that extraction with lane `NOPE`, **When** chart-write reads it, **Then** it exits 2, names `NOPE` and lists
-   the funk lane codes (AC-1). Planted fault: today's exit 5 with "Unknown lane in this dialect".
+5. **Given** that extraction with lane `NOPE`, **When** chart-write and chart-morph read it, **Then** each exits 2, names
+   `NOPE` and lists the funk lane codes (AC-1). Planted fault: today's exit 5 (chart-write: "Unknown lane in this
+   dialect" without the value).
 6. **Given** each of the routes above, **When** it is refused, **Then** no output file is written.
 
 ---
