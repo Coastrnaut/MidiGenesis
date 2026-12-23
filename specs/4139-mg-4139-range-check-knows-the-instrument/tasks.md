@@ -22,9 +22,9 @@
 
 ## Phase 4: User Story 2 - range used named on a pass (P1)
 
-- [ ] T008 [US2] analyze writes `hardGateRangeCheck` {tracks, version} on every run in src/cli/main.cpp
+- [ ] T008 [US2] analyze writes `hardGateRangeCheck` {tracks, version} with `--gate-ranges` or when a range check fails, in src/cli/main.cpp
 - [ ] T009 [US2] Check case ac02: lead program 120 listed as synth_lead 36..96 role_default; catalogued tracks listed as program; drums not listed; planted fault: a listing that drops passing tracks
-- [ ] T010 [US2] CLI case: analyze of lead_120 project lists LEAD with "role_default" and BASS with "program"; planted fault: an output with no listing for a passing song is refused
+- [ ] T010 [US2] CLI case: `analyze --gate-ranges` of the lead_120 project lists LEAD with "role_default" and BASS with "program"; without the flag no listing; the cello project lists the ranges unasked; planted fault: an output with no listing for a flagged passing song is refused
 
 ## Phase 5: User Story 3 - tuned and opened songs (P1)
 
@@ -35,8 +35,8 @@
 
 - [ ] T013 [US4] mgl compile gate line names the version in src/cli/mgl_cli.cpp: `gate: fail (N reason[s], range check 2)`
 - [ ] T014 [US4] Check case ac04: hardGate result version is 2 for a passing and a failing song; the composer's lookup (instrumentInSong) still gives synth_bass for the cello bass (FR-005); planted fault: version left at 1
-- [ ] T015 [US4] CLI case: every analyze output carries version 2; the 21 plans of tests/fixtures/mgl/mg4137/base-hashes.tsv compile to the recorded exit codes and hashes; planted fault: a changed hash is caught
-- [ ] T016 [US4] Add the hardGateRangeCheck block by hand to tests/fixtures/r6_registry_report/legacy_analyze_all_planted.json, legacy_analyze_all_tempo_key_changes.json and their runtime-pin copies (glibc-2.39, glibc-2.43, libsystem_m-macos-27), nothing else changed
+- [ ] T015 [US4] CLI case: every listing of the ranges carries version 2; the 21 plans of tests/fixtures/mgl/mg4137/base-hashes.tsv compile to the recorded exit codes and hashes; planted fault: a changed hash is caught
+- [ ] T016 [US4] Dropped (lead ruling 2026-12-22): the protected analyze reference outputs stay unchanged because the block needs `--gate-ranges` or a failed range check
 
 ## Phase 7: Polish
 
@@ -45,7 +45,7 @@
 
 ## Dependencies
 
-T001-T004 first; then US1 (T005-T007); US2-US4 use T005. T016 after T008. T017 after the tests. T018 last.
+T001-T004 first; then US1 (T005-T007); US2-US4 use T005. T017 after the tests. T018 last.
 
 ## Parallel
 

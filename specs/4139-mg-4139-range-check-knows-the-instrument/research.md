@@ -14,9 +14,10 @@
   choose differently from today; that is the intended effect of the new verdict, not a plan compile.
 
 ## R3 Version and stored verdicts
-- Decision: `kRangeCheckVersion = 2` (version 1 = today). analyze prints `hardGateRangeCheck: {tracks, version}` on
-  every run; mgl compile's fail line names the version. Nothing rewrites stored outputs.
-- The legacy analyze --all goldens (r6_studio_analyze_seeds) gain only this block. Their fixtures: tempo_key_changes
+- Decision: `kRangeCheckVersion = 2` (version 1 = today). analyze prints `hardGateRangeCheck: {tracks, version}` with
+  `--gate-ranges` or when a range check fails (lead ruling 2026-12-22); mgl compile's fail line names the version.
+  Nothing rewrites stored outputs.
+- The legacy analyze --all goldens (r6_studio_analyze_seeds) stay unchanged: both songs pass and the flag is not given. Their fixtures: tempo_key_changes
   (bass 33 electric_bass, piano 0 acoustic_piano, lead 56 trumpet from another role, notes 67..77 inside 54..82, so the
   verdict stays pass) and planted (piano 0). Values written by hand from the catalogue, checked at the combined build.
 
@@ -31,7 +32,9 @@
   range under version 2: industrial-035 "22 Choir" (pad, program 52) goes from synth_pad 36..96 to choir 48..81; its
   notes span 49..69, so no reason is added and every suggest output stays the same. All other tracks have an own-role
   entry, an uncatalogued program, or are drums.
-- The legacy analyze goldens (r6_studio_analyze_seeds, 2 files plus their runtime-pin copies) gain the
-  `hardGateRangeCheck` block (FR-007). In tempo_key_changes the lead (program 56) moves from the role default synth_lead
+- The legacy analyze goldens (r6_studio_analyze_seeds, 2 files plus their runtime-pin copies) are protected and stay
+  as they are: both pass, so no block is written. No stored analyze output with a failing range check is compared byte
+  for byte (searched tests/ and docs/ for "hardGatePassed": false and hardGateReasons: only regex checks). In
+  tempo_key_changes the lead (program 56) moves from the role default synth_lead
   to trumpet 54..82; its notes 67..77 stay inside, so `hardGatePassed` stays true.
 - The S5a prompt kit counts gate reasons through the same hardGate on both sides of its reference comparison.

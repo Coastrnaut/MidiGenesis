@@ -11,7 +11,8 @@ together, so a cello (Strings, 42) in the bass role gets the bass default synth_
 the check only, `instrumentForRangeCheck`: the tuned and opened cases first (unchanged), then the own-role entry, then
 the program's entry in any role, then the role default. `instrumentForTrack` and `instrumentInSong` stay as they are, so
 the composer and every other range user keep their notes. The gate result gains the range used per track and the check
-version (2); analyze prints both, and the compile gate line names the version.
+version (2); analyze prints both with `--gate-ranges` or when a range check fails (lead ruling 2026-12-22, so no
+protected reference output changes), and the compile gate line names the version.
 
 ## Technical Context
 
@@ -23,14 +24,14 @@ version (2); analyze prints both, and the compile gate line names the version.
 **Project Type**: library + CLI
 **Performance Goals**: no measurable change
 **Constraints**: instrumentForTrack unchanged (ruling); committed plans keep their MIDI; CHART not read (ruling)
-**Scale/Scope**: theory (1 function + 1 helper), analysis (gate result), CLI (analyze block, compile gate line), 4 analyze goldens
+**Scale/Scope**: theory (1 function + 1 helper), analysis (gate result), CLI (analyze flag, compile gate line)
 
 ## Constitution Check
 
 - Qt-free core: theory/analysis are mg_core. PASS
-- Fixture hashes preserved or versioned: the analyze output gains one block (version 2); the legacy analyze goldens are
-  updated by hand with that block only, every other byte the same; committed plans' MIDI checked against MG-4137's base
-  table. PASS (explicit version change)
+- Fixture hashes preserved: analyze output without the flag and with a passing range check is unchanged, so the legacy
+  analyze goldens and their runtime pins stay as they are; committed plans' MIDI checked against MG-4137's base table.
+  PASS
 - Offline, no provider. PASS
 
 ## Project Structure
@@ -42,10 +43,9 @@ include/midigenesis/theory/low_tuning.h         + ResolvedInstrument instrumentF
 src/theory/low_tuning.cpp                       + implementation
 include/midigenesis/analysis/analysis.h         + kRangeCheckVersion = 2, RangeUse, GateResult.ranges / rangeCheckVersion
 src/analysis/analysis.cpp                       rangeReasons uses instrumentForRangeCheck; hardGate fills ranges
-src/cli/main.cpp                                analyze: "hardGateRangeCheck": {tracks, version}
+src/cli/main.cpp                                analyze --gate-ranges (or failed range check): "hardGateRangeCheck"
 src/cli/mgl_cli.cpp                             gate line: "gate: fail (N reasons, range check 2)"
 tests/core_standalone/mg4139_range_check_check.cpp, tests/cli/mg4139_range_check.cmake, registrations
-tests/fixtures/r6_registry_report/legacy_analyze_all_*.json and the runtime-pin copies: + the block
 ```
 
 ## Complexity Tracking

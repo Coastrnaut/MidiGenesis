@@ -25,9 +25,12 @@ confirmed by reading main at ddf6e82066: the lookup matches role and program tog
 
 Autonomous run: recommended, reversible defaults.
 
-- Q: Where does a person read the range use and the check version? → A: In `midigenesis analyze` output (a list of
-  every range-checked track with instrument, range and source, and the check version next to the gate verdict) and in
-  the `gate: fail` line of `mgl compile`. The out-of-range reasons keep today's form (FR-006).
+- Q: Where does a person read the range use and the check version? → A: In `midigenesis analyze` output when asked with
+  `--gate-ranges`, and without asking whenever a range check fails (a list of every range-checked track with instrument,
+  range and source, and the check version next to the gate verdict), and in the `gate: fail` line of `mgl compile`. The
+  out-of-range reasons keep today's form (FR-006). Lead ruling 2026-12-22: the flag keeps every older analysis output,
+  including the protected reference outputs, as it was; the list is written unasked on a failed range check because
+  that is when a person needs to see which range was used.
 - Q: Which other range users follow the new judging? → A: Only users of the hard gate's verdict (analyse, compile gate
   line, export, the evaluation and evolution tools). The playability profile, the voice checkers, the studio's range
   view, the composer, register planning and editing keep today's lookup.
@@ -57,20 +60,25 @@ not.
 
 ### User Story 2 - The range used is named, also when the song passes (Priority: P1)
 
-Every analysis names, for each pitched track, the range it was judged by and where it came from: the program, the tuning
-of the song, or the role default. A role default is named as such even when no note is outside it.
+An analysis asked for the gate ranges (`--gate-ranges`) names, for each pitched track, the range it was judged by and
+where it came from: the program, the tuning of the song, or the role default. A role default is named as such even when
+no note is outside it. When a range check fails, the analysis names the ranges without being asked.
 
 **Why this priority**: a pass that silently rests on a default range says nothing about the real instrument.
 
-**Independent Test**: analyse a passing song with a program the catalogue does not know; the result names the role
-default.
+**Independent Test**: analyse a passing song with a program the catalogue does not know, asking for the gate ranges; the
+result names the role default.
 
 **Acceptance Scenarios**:
 
-1. **Given** a passing song whose lead has program 120 (not in the catalogue), **When** analysed, **Then** the result
+1. **Given** a passing song whose lead has program 120 (not in the catalogue), **When** analysed with `--gate-ranges`,
+   **Then** the result
    lists that track with the lead role's default range (synth lead C2..C7) and the source "role default".
-2. **Given** a passing song whose tracks all have catalogued programs, **When** analysed, **Then** each track is listed
-   with source "program".
+2. **Given** a passing song whose tracks all have catalogued programs, **When** analysed with `--gate-ranges`, **Then**
+   each track is listed with source "program".
+3. **Given** a passing song, **When** analysed without `--gate-ranges`, **Then** the output is the same as before this
+   change.
+4. **Given** a song whose range check fails, **When** analysed without `--gate-ranges`, **Then** the ranges are listed.
 
 ### User Story 3 - Tuned and opened songs keep their range (Priority: P1)
 
@@ -91,12 +99,13 @@ Each verdict of the check names the version of the check (version 2 from this ch
 they say; nothing rewrites them. The lookup the composer uses to make notes is unchanged, so every committed plan compiles
 to the same MIDI.
 
-**Independent Test**: the analysis output carries the check version; the committed plans compile to the same bytes as
+**Independent Test**: the analysis output with the ranges listed carries the check version; the committed plans compile to the same bytes as
 before.
 
 **Acceptance Scenarios**:
 
-1. **Given** any analysis, **When** its result is read, **Then** the range verdict carries version 2.
+1. **Given** any analysis that lists the ranges, and any failing compile gate line, **When** read, **Then** it carries
+   version 2.
 2. **Given** each committed plan, **When** compiled, **Then** its MIDI equals the MIDI from before this change.
 
 ### Edge Cases
@@ -114,15 +123,15 @@ before.
 - **FR-001**: The range check MUST judge a track by the catalogued instrument of its program: the entry for its own role
   when there is one, otherwise the entry of that program in any role, and only then the role default.
 - **FR-002**: The tuned ranges and the opened-file synth-bass range MUST apply first, unchanged.
-- **FR-003**: Each analysis MUST name, for every range-checked track, the instrument, its range and its source, written
-  `program`, `tuning` or `role_default`, whether the track passes or not.
+- **FR-003**: An analysis asked with `--gate-ranges`, and every analysis whose range check fails, MUST name for every
+  range-checked track the instrument, its range and its source, written `program`, `tuning` or `role_default`, whether
+  the track passes or not.
 - **FR-004**: Each range verdict MUST carry the check version, 2 from this change, where a person reads it (analysis output
   and the compile gate line, see Clarifications); earlier verdicts are not rewritten.
 - **FR-005**: The instrument lookup used to make or move notes MUST stay unchanged, so committed plans keep their MIDI.
 - **FR-006**: The out-of-range reason MUST keep today's form, with the source now able to be the program of another role.
-- **FR-007**: Every analysis output gains one block with the ranges used and the version; nothing else in it changes.
-  Outputs written before keep what they say (version 1 by absence of the block); the reference outputs the tests compare
-  against gain the block and nothing else.
+- **FR-007**: An analysis without `--gate-ranges` whose range check passes MUST be byte for byte as before this change;
+  the reference outputs the tests compare against stay unchanged. Outputs written before keep what they say.
 
 ### Key Entities
 
@@ -134,9 +143,11 @@ before.
 ### Measurable Outcomes
 
 - **SC-001**: 1 of 1 cello-in-bass-role song at E1 is objected to; 1 of 1 synth-bass song at E1 passes.
-- **SC-002**: 2 of 2 passing songs list every pitched track with its range source; the uncatalogued one says role default.
+- **SC-002**: 2 of 2 passing songs analysed with `--gate-ranges` list every pitched track with its range source (the
+  uncatalogued one says role default); 1 of 1 failing song lists them unasked; 1 of 1 passing song without the flag has no
+  list.
 - **SC-003**: 2 of 2 special songs (tuned, opened) keep today's range and verdict.
-- **SC-004**: every analysis result carries version 2; the 21 committed plans of MG-4137's base table compile to the
+- **SC-004**: every listing of the ranges and every failing compile gate line carries version 2; the 21 committed plans of MG-4137's base table compile to the
   bytes recorded with the gated fb5dd0b012 programs.
 
 ## Assumptions
