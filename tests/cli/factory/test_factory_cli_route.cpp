@@ -655,7 +655,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(QJsonDocument::fromJson(read(s.dir + "/record.json")).object().value("class").toString() == s.cls, name + ": the attempt has this class");
             const Out no = fileAttempt(s.dir, song);
             check(no.code == 5 && no.err.contains("factory.record_attempt") && no.err.contains(*s.cls ? "class " + QString(s.cls) + ":" : QString("no class")) &&
-                      read(song + "/events.jsonl").count("\"kind\":") == 1,
+                      read(song + "/events.jsonl").count("\"kind\":\"send\"") == 1 && !read(song + "/events.jsonl").contains("\"kind\":\"result\""),
                   name + ": refused by name, nothing is filed: " + no.err.toStdString());
         }
         const Out post = run(cli, {"factory", "post", d + "/newClass/reply.txt", "--dialect", "funk", "--song", d + "/newClassSong"});
