@@ -4,7 +4,7 @@
 **Created**: 2026-12-22
 **Status**: Draft
 **Input**: Ledger MG-3383, full-review group DRAFT-07d (owner decision 297, group R7-G098): "Common idioms labelled
-common, apart from near-copies" (CX012-0047, CX012-0247; docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md).
+common, apart from near-copies" (four asks: CX012-0047, CX012-0247, CX015-0018, CX016-0214; docs/lab/engineering/idea-inventory/cluster-drafts/drafts-002.md).
 
 ## Clarifications
 
@@ -24,8 +24,8 @@ Answered by the agent with the recommended option under the owner's standing rul
 
 ## Background: what exists on main
 
-- `studio screen` compares the song's lines with reference lines by shared 6-note sequences (pitch intervals and
-  duration ratios) and calls a match row a hit when its overlap reaches the threshold or it shares a run of 8 notes over
+- `studio screen` compares the song's lines with reference lines by shared 6-note sequences (six pitch
+  intervals and duration ratios in a row, so seven notes) and calls a match row a hit when its overlap reaches the threshold or it shares a run of 8 notes over
   8 beats (MG-669, MG-1243).
 - With a declared background corpus (MG-1242, at most 64 pieces with provenance) each match row also carries a
   weighted overlap, in which sequences found in many background pieces count less. No row says whether its shared
@@ -37,6 +37,8 @@ Answered by the agent with the recommended option under the owner's standing rul
 |----|-----------|--------------|------------|
 | AC-1 | CX012-0047 | A genre idiom is labelled common with its source. | US1 |
 | AC-2 | CX012-0247 | A real near-copy is not hidden as common. | US2 |
+| AC-3 | CX015-0018 | Same text; three-way synthetic check (common, near copy, unrelated). | US1, US2 |
+| AC-4 | CX016-0214 | Same text, with the place to look at. | US1; the place is the row's `passage` (MG-1244) |
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -109,6 +111,8 @@ labels this row common, and the test rejects it.
 - **FR-006**: Every classification MUST carry this rule text: "common = held by at least 2 background pieces;
   common_pattern when at least 0.8 of the shared sequences are common; describes the declared background only, never a
   legal or merit judgement; hits are unchanged; the numbers 2 and 0.8 are not calibrated".
+- **FR-008**: The description of the command's output and its public page (docs/cli/README.md, `studio screen`) MUST name
+  the background list, the three labels and that the numbers 2 and 0.8 are not calibrated.
 - **FR-007**: The screen stays read-only, offline and deterministic. Tests use synthetic, project-written material only.
 
 ### Key Entities
@@ -120,6 +124,7 @@ labels this row common, and the test rejects it.
 - **SC-001**: The blues fixture: `common_pattern`, sources the three background pieces.
 - **SC-002**: The distinctive motif: `near_copy`; the planted fault "any common sequence" fails the test.
 - **SC-003**: Hit flags and outcome are equal with and without the background for every fixture row.
+- **SC-005**: `studio screen` with a manifest that declares a background gives the labels on the person's way.
 - **SC-004**: The golden_screen.json run is byte-identical.
 
 ## Assumptions
