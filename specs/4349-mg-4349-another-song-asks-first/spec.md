@@ -116,7 +116,7 @@ recent songs and compare it with the reply.
 
 1. **Given** an unsaved song and a finished AI reply, **When** the person applies it and answers Cancel, or answers Save and
    saving fails, **Then** the AI's song is complete in a new song folder, the window names that folder, the recent songs list it, and opening it shows the song with
-   the AI named as its author.
+   the AI and its model named as author.
 2. **Given** an unsaved song and a finished AI reply, **When** the song folder cannot be made or written, **Then** no question
    is asked, the song in the window is unchanged, and the reply stays available as it does today.
 
@@ -195,7 +195,8 @@ recent songs and compare it with the reply.
 - **SC-003**: On 8 of 8 ways, what the question says about Undo agrees with what Undo does after Discard.
 - **SC-004**: After Cancel, a new AI song can be opened from the recent songs with every note of the reply.
 - **SC-005**: With a song without unsaved changes, the number of questions on all ways is 0.
-- **SC-006**: Every way of FR-001 asks once with an unsaved song, and the pages of FR-014 name the question.
+- **SC-006**: Every way of FR-001 asks once with an unsaved song, and a way that only opens a project or a song folder, with no
+  question of its own, asks too; the pages of FR-014 name the question.
 
 ## Assumptions
 
@@ -204,4 +205,6 @@ recent songs and compare it with the reply.
 - Nothing is sent to an AI by this feature: no request, no resend, no switch of provider. The question holds no song text.
 - MG-4259 and MG-4265 (edits that a song folder refuses), MG-4355 (journals kept beside the first one) and MG-4431 (saving a new
   AI song while a song folder is open) are other ids and are not built here.
+- MG-4350 asks its recovery question only after this one; MG-4399 keeps the composer session's unsaved answers when another song
+  is opened.
 - MG-4049 changes how the start screen opens a song folder; both changes must be able to live together.
