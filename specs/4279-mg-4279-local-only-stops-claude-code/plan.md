@@ -15,6 +15,9 @@ can be forgotten.
 - `OfflineWatch` remembers the reason that stopped a program, so the result names the mode that was read and not a later one.
 - src/ai/factory/factory_run.cpp: `net.local_only` follows the batch rules of `net.offline` (paused, refused or uncertain).
 - src/gui/cli_send_preview.cpp, factory_ask_view.cpp, ai_connection.cpp: the places that look for `net.offline` accept both.
+- src/gui/ai_connection.cpp: the question about a model on this computer says what its answer does to the mode; when Claude Code is
+  turned on it has two answers. The mode is stored only with an answer that named it (FR-008).
+- src/gui/network_mode_link.cpp: one button, shown with the refusal in six places, that opens the setting and changes nothing (FR-009).
 
 ## Technical Context
 
@@ -27,7 +30,7 @@ tests/gui/test_offline_stops_claude_code.cpp and test_unchosen_network_mode.cpp;
 **Project Type**: desktop application (studio)
 **Performance Goals**: a running program ends within 10 seconds (SC-002)
 **Constraints**: the command line's Claude Code batches have no check and stay as they are
-**Scale/Scope**: about 10 source files, 4 test files
+**Scale/Scope**: about 18 source files, 5 test files
 
 ## Constitution Check
 
@@ -45,11 +48,12 @@ include/midigenesis/qt/offline_watch.h, cli_studio_route.h, factory_cli_route.h
 src/qt/cli_studio_route.cpp, factory_cli_route.cpp
 src/ai/factory/factory_run.cpp, factory_cells.cpp
 src/gui/ai_connection_wiring.cpp, ai_connection.cpp, cli_send_preview.cpp, factory_ask_view.cpp, studio_shell.cpp, panels.cpp (tooltip)
+src/gui/network_mode_link.h, network_mode_link.cpp (new)
 docs/guides/ai-composer.md
-tests/gui/test_local_only_stops_claude_code.cpp (new)
+tests/gui/test_local_only_stops_claude_code.cpp, test_local_offer_asks_first.cpp (new)
 ```
 
-**Structure Decision**: the existing single check is widened; no new module.
+**Structure Decision**: the existing single check is widened; the button is one small widget shared by the six places.
 
 ## Complexity Tracking
 

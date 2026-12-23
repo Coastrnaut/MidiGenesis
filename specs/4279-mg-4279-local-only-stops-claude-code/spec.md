@@ -18,9 +18,16 @@ No question was put to the person. The lead decided the behaviour; the rest are 
 
 - Q: Which code does the refusal carry? → A: `net.local_only`, the code the studio's other remote providers already give in this mode.
 - Q: Is looking for the program ("Find Claude Code") refused too? → A: Yes, as with Offline: looking for it starts it.
-- Q: The studio stores "Local only" by itself when the person accepts a model on this computer while the mode is Offline or was never
-  chosen. Does that count as the person's choice? → A: Yes. The settings hold one mode and do not say who stored it; the person chose
-  a model that works on this computer only. The refusal says how to use Claude Code again.
+- Q: Accepting a model on this computer sets "Local only" while the mode is Offline or was never chosen. Does a mode stored that way
+  refuse Claude Code too? → A: Yes, also for people who have it stored already: privacy wins (lead decision). But it never comes as a
+  surprise: the question that offers the model says so first (FR-008).
+- Q: What if the person has already turned on Claude Code when a model on this computer is offered? → A: The studio does not set a mode
+  by itself. It asks which one they want: the model on this computer only, or that model and Claude Code (lead decision, FR-008).
+- Q: What does that question say about a Claude Code song that is running? → A: That it ends when "only" is chosen, that it may be
+  charged and that it is not sent again; said before the person agrees (lead decision, FR-008).
+- Q: How does a refused person get on? → A: The refusal has a button that leads straight to the setting. It never changes the mode; only
+  the person does (lead decision, FR-009).
+- Q: Is another AI used in place of a refused or stopped Claude Code? → A: No (FR-003).
 - Q: What about a batch of Claude Code songs started from the command line? → A: Unchanged; it has no studio and no such check.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -85,13 +92,41 @@ under "Local only" as before.
 2. **Given** "Approved remote" is stored, **When** the person prepares a send, **Then** it works.
 3. **Given** a batch started from the command line, **When** "Local only" is stored in the studio, **Then** the batch goes on as today.
 
+---
+
+### User Story 4 - Nobody is surprised or stuck (Priority: P1)
+
+A person with a model on this computer reads, before accepting it, what that does to Claude Code. A person whose Claude Code request is
+refused gets to the setting with one click.
+
+**Why this priority**: accepting a model on this computer can set "Local only"; without a word about it, Claude Code would stop working
+for no visible reason.
+
+**Independent Test**: offscreen studio window, a scripted model on this computer, Claude Code turned on but never started; the text and
+answers of the question and the stored mode are read; each refusal's button is pressed.
+
+**Acceptance Scenarios**:
+
+1. **Given** the mode is Offline or was never chosen, **When** a model on this computer is offered, **Then** the question says that
+   accepting it sets "Local only" and that Claude Code is then not used until the person allows it; Cancel stores nothing.
+2. **Given** the same and Claude Code is turned on, **When** the model is offered, **Then** the person is asked which one they want;
+   neither answer is the default, and the question says that a Claude Code song or request that is running ends with "only" and may be
+   charged.
+3. **Given** that question, **When** "only" is chosen, **Then** "Local only" is stored; **When** both are chosen, **Then** "Approved
+   remote" is stored.
+4. **Given** "Local only" or "Approved remote" is stored, **When** a model is offered, **Then** the question says nothing about the mode
+   and the mode stays.
+5. **Given** Claude Code was refused because of "Local only", **When** the person presses the button beside the refusal, **Then** the
+   network mode setting is shown and has the keyboard focus, and the stored mode is unchanged.
+
 ### Edge Cases
 
 - The mode is changed from Offline to "Local only": Claude Code stays refused; the message changes to name "Local only".
 - The settings cannot be read: treated as Offline (MG-4227), not as "Local only".
 - "Local only" is stored between Send and the start of the program: nothing starts and nothing is counted.
-- The studio itself stores "Local only" when the person accepts a model on this computer while the mode is Offline or was never
-  chosen. That counts as the person's choice of "Local only"; the refusal then says how to use Claude Code.
+- Claude Code is turned on, or the mode changes, while the question about the model on this computer is open: the answer is not used for
+  a mode it did not name; the question is asked again and nothing is stored.
+- The refusal is shown in a window on top of the studio: the button closes that window first, so the setting can be used.
 - A damaged stored mode counts as Offline, as everywhere else.
 
 ## Requirements *(mandatory)*
@@ -106,12 +141,22 @@ under "Local only" as before.
   advise "Local only" for Claude Code.
 - **FR-003**: When "Local only" is stored while Claude Code runs, by this window or another one, the running program MUST be stopped by
   the rules MG-4227 sets for Offline (its FR-006, FR-008 and FR-010), with `net.local_only` as the code and the reason in words.
+  Nothing is sent again by itself, and no other AI is used instead, neither here nor after a refusal (FR-001).
 - **FR-004**: With no stored mode, and with "Approved remote" stored, Claude Code MUST work as before. Settings that cannot be read
   keep counting as Offline.
 - **FR-005**: Claude Code batches started from the command line, and requests to a model on this computer, MUST NOT change.
 - **FR-006**: The user guide MUST say in plain words that "Local only" also stops Claude Code.
 - **FR-007**: Checks MUST use the stand-in program only, never the real one, and no network. A planted fault that restores the check
   that looks at Offline only MUST be caught.
+
+- **FR-008**: Before a model on this computer is accepted while the mode is Offline or was never chosen, the question MUST say that this
+  sets "Local only" and that Claude Code is then not used until the person allows it. If the person has turned on Claude Code, the studio
+  MUST NOT set a mode by itself: it MUST ask whether they want that model only ("Local only") or that model and Claude Code ("Approved
+  remote"), with neither as the default, and say that a Claude Code song or request that is running ends with the first, may be charged
+  and is not sent again. No mode is stored without an answer that named it.
+- **FR-009**: Every place that shows the `net.local_only` refusal of Claude Code (the send preview, the Ask view, the Run page, the verb
+  panel, the Claude Code settings and the song flow) MUST show a button that leads to the network mode setting. It is there only with
+  that refusal, and it MUST NOT change the mode.
 
 ## Success Criteria *(mandatory)*
 
@@ -123,10 +168,14 @@ under "Local only" as before.
 - **SC-003**: A complete answer that had arrived is kept (1 of 1).
 - **SC-004**: With no stored mode and with "Approved remote", a send can be prepared (each 1 of 1).
 - **SC-005**: The planted fault of FR-007 is caught (1 of 1).
+- **SC-006**: The question names the mode it sets and Claude Code before any mode is stored; each of its answers stores exactly the mode
+  it named, and Cancel stores none (each 1 of 1).
+- **SC-007**: In each of the six places of FR-009 one click on the button shows the setting, and the stored mode is unchanged (6 of 6).
 
 ## Assumptions
 
 - A song that any other remote route refuses because of "Local only" pauses its batch by the same rule, as it does with Offline.
 - MG-4227 layer 2 is in the branch; without it there is no rule for stopping a running program.
-- "Chosen" means stored in the studio's settings, as in MG-4104 and MG-4110; the studio cannot tell who stored it.
+- "Chosen" means stored in the studio's settings, as in MG-4104 and MG-4110; the studio cannot tell who stored it. A mode it stored
+  itself in an earlier version therefore counts as chosen; the button of FR-009 is the way out.
 - A stopped song or send cannot be proven free of charge, so it is reported as possibly charged.
