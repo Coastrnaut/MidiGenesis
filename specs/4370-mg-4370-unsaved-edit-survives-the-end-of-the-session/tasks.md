@@ -22,7 +22,7 @@
 
 **Goal**: nothing is dropped at the end of the session. **Independent test**: the three `ac01_*_kept` slots without the crash.
 
-- [ ] T007 [US1] Tests refusedEditKept, waitingEditKept, failedSaveKept in tests/gui/test_mg4370_unsaved_edit_survives.cpp (the signal's own path of the window, then a new window)
+- [ ] T007 [US1] Tests refusedEditKept, waitingEditKept, failedSaveKept in tests/gui/test_mg4370_unsaved_edit_survives.cpp (the signal's own path of the window, then a new window); failedSaveKept also with a song folder that takes no file (the second place, FR-004)
 - [ ] T008 [US1] In the same tests: no question at the signal, nor when the window is closed after it (clarification 2)
 - [ ] T009 [US1] `StudioDocument::shutdown` without a person asked: keep mode, `keepUnsaved` writes the file; `keepUnsavedEdit()` with the fallback folder, in src/gui/document.h and src/gui/document.cpp; the signal's handler and the close after it in src/gui/mainwindow.cpp
 - [ ] T010 [US1] Build and run the three slots: green
@@ -31,7 +31,7 @@
 
 **Goal**: the file is there before the program ends. **Independent test**: `ac01_crash_kept`.
 
-- [ ] T011 [US2] Test crashKept (three edits, no close) in tests/gui/test_mg4370_unsaved_edit_survives.cpp
+- [ ] T011 [US2] Test crashKept (three edits, no close; the file is there at most 1 second after the last edit, SC-003) in tests/gui/test_mg4370_unsaved_edit_survives.cpp
 - [ ] T014 [US2] The 250 ms timer on `saveStateChanged`, written again only when the edits changed, in src/gui/document.cpp
 
 ## Phase 5: User Story 3 - The person decides (P1), and User Story 4 - every door (P2)
