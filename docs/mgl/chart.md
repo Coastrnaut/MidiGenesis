@@ -235,7 +235,8 @@ When two directives act on the same notes, these rules decide:
    3. Pattern uses, with their controller events.
    4. Derived lanes (`<lane> from <lane>` lines, in line order).
    5. LAYER lines (in header order). A LAYER is skipped in a section where a pattern use already placed notes on its
-      target lane; the check names each such section (`chart.note.layer_skipped`, MG-4187). A derived lane or layer can
+      target lane; the check names each such section, the LAYER's line and the use that leaves it out (`chart.note.layer_skipped`,
+      MG-4187): one use on the lane, even a short one, leaves the layer out of the whole section. A derived lane or layer can
       copy the output of one written before it.
    6. Mutes, in line order. They remove notes from steps 3 to 5 but no controller events.
    7. Notes are written to the lanes, with looseness, spread and the marks' bends and controllers.
@@ -287,14 +288,21 @@ directive entries name.
 | `chart.write.zero_length_note` | warning | a lane writes verbatim (TAKE) notes of length 0; one per lane with the count and first tick (MG-3726) |
 | `chart.directive.no_effect` | warning | CHART 3: a SOUND line that reads cleanly, or a PROGRAM line; it writes nothing into the MIDI |
 | `chart.control.outside`, `chart.control.ramp_past_end`, `chart.clear.open_end`, `chart.mark.short_ignored`, `chart.velocity.not_carried`, `chart.velocity.rest_only` | warning | see the entries that name them |
-| `chart.mark.exact_ignored` | warning | `!` or `'` on an `N` line; an `N` line takes its loudness and length from its own fields (MG-4187) |
-| `chart.option.len_unused` | warning | `len=` on a pattern whose lines are only `M`, `N` or drum rows; `len=` reaches only `G` hits and `S` lines (MG-4187) |
-| `chart.option.copy_unused` | warning | `vel=` or `len=` on a copy (`PAT b = a vel=-8`) with no line of its own; the copied notes keep their values (MG-4187) |
-| `chart.swing.compound_metre` | warning | a header, section or pattern SWING other than 50 that reaches only music in 6/8, 9/8 or 12/8, where swing is not played (MG-4187) |
+| `chart.mark.exact_ignored` | note | `!` or `'` on an `N` line; an `N` line takes its loudness and length from its own fields (MG-4187) |
+| `chart.option.len_unused` | note | `len=` on a pattern whose lines are only `M`, `N` or drum rows; `len=` reaches only `G` hits and `S` lines (MG-4187) |
+| `chart.option.copy_unused` | note | `vel=` or `len=` on a copy (`PAT b = a vel=-8`) with no line of its own; the copied notes keep their values (MG-4187) |
+| `chart.swing.compound_metre` | note | a header, section or pattern SWING other than 50 that reaches only music in 6/8, 9/8 or 12/8, where swing is not played (MG-4187) |
 | `chart.syntax.exact` | (reserved) | reserved and never produced: a bad step or length on an `N` line gives `chart.syntax.note` |
 | `chart.note.overlap`, `chart.note.empty_bars`, `chart.note.early_start`, `chart.note.program`, `chart.note.key_scale`, `chart.note.own_part_lane`, `chart.check.chord_fit` | note | observations |
 | `chart.note.over_kit` | note | a KIT use with `over` removes the notes of patterns on other drum lanes (CONGA, PERC and the like) written above it in the section; one note per use names each pattern, lane and count (MG-4187) |
-| `chart.note.layer_skipped` | note | a LAYER is left out of a section because a pattern already plays on its target lane there (MG-4187) |
+| `chart.note.layer_skipped` | note | a LAYER is left out of a section because a pattern already plays on its target lane there; it names the LAYER's line, the section and the use that leaves it out (MG-4187) |
+| `chart.velocity.late_at` | note | before CHART 3: an `M` line whose own `@` stands after its first note, so those first notes play at 100 after an earlier `@` (MG-4187) |
+
+MG-4187's seven notes describe the chart and change nothing in it: no note, no byte, no count of errors or warnings, no
+exit code and no `--strict-warnings` result. They came with check rules versions `mgchart-check/10`, `/11` and `/12`
+(`/13`, `/14` and `/15` when a drum row is filled, MG-4253); a record made under an older version (`/3`, `/4`, `/6`,
+`/7`, `/8`, `/9`) is re-proved by its own version, and `factory reprove` refuses a record that names a version this
+build does not know.
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.
@@ -669,9 +677,9 @@ replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.synt
     `chart.syntax.melody` (error).
   - A mark after a length in industrial charts before CHART 3 gives `chart.dialect.funk_only` (error).
   - Not filling whole bars gives `chart.count.bar_fill` (error).
-  - Before CHART 3 there are two warnings: `chart.velocity.not_carried` for a later M line that plays at 100 after
-    an earlier `@` (also when its own `@` stands later in the line, so its first notes play at 100; MG-4187), and
-    `chart.velocity.rest_only` for an `@` on a line of rests only.
+  - Before CHART 3 there are two warnings: `chart.velocity.not_carried` for a later M line without an `@` that plays at
+    100 after an earlier `@`, and `chart.velocity.rest_only` for an `@` on a line of rests only. A later M line whose own
+    `@` stands after its first note gets the note `chart.velocity.late_at` (its first notes play at 100; MG-4187).
 
 ### `pattern.stream`
 
