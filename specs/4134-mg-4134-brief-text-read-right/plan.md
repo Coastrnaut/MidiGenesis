@@ -1,113 +1,45 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: MG-4134 A brief's tempo in words, its refusals, its corrections and its note values are read right
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `fix/brief-faults` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The three readings stay one versioned rule: the reading value 3 of MG-3948/MG-3952 (`RequestReading::NoteValues`, the newest) also reads
+spoken tempi ("one forty BPM"), tempo corrections and refusals. The earlier readings, and so every stored brief, stay as they are. The
+studio's brief reader takes the command line's tempo for reading 3. The read-back shows the refusal and correction lines.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 | **Dependencies**: mg_core ai (number words, prompt compiler, read-back), composer (brief) | **Storage**: the
+brief mark of MG-3948 (no new field) | **Testing**: core check `prompt_words_check` (modes tempo, refusal, correction, tempo-agree,
+tempo-replay, planted) and the CLI script `request_reading.cmake` (case spoken_tempo) | **Target Platform**: Windows x64 of record, Linux
+and macOS | **Constraints**: Qt-free core; offline; stored requests byte-identical; read-back bytes unchanged without a note | **Scope**:
+about 150 lines
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Qt-free core: mg_core only. PASS.
+- Offline default: no provider call, nothing sent. PASS.
+- Fixture preservation: the earlier readings and the earlier number-word reader are untouched and chosen by the stored mark. PASS.
+- Interfaces: the read-back gains an optional `notes` list (absent when empty, so mg.brief_readback/1 output is unchanged for every earlier
+  request); conflict lines gain two texts for new requests only. PASS.
+- No MGL schema or grammar change; `theory::instrumentForTrack` unchanged. PASS.
 
-[Gates determined based on constitution file]
+Checked again after the design below: unchanged.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/ai/number_words.h, src/ai/number_words.cpp   readSpokenTempoWords ("one forty" = 140)
+include/midigenesis/ai/ai.h, src/ai/ai.cpp                       reading 3 in the tempo reader (spoken form, correction), refusals, the stored-brief differences
+include/midigenesis/ai/brief_readback.h, src/ai/brief_readback.cpp   notes (refusal and correction lines)
+include/midigenesis/composer/brief.h, src/composer/brief.cpp     tempoFromText with a reading; markNewBrief also compares the tempo
+tests/core_standalone/prompt_words_check.cpp, tests/cli/request_reading.cmake   tables, replay, planted faults, the person's way
+docs/cli/README.md, docs/lab/engineering/rounds/round6/contracts/adherence.md   the rules; the present key rule (AC-5)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Not changed on purpose: the adherence check's own brief reader, the `--tempo` option and the tempo field (they still win), the preset parts.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
