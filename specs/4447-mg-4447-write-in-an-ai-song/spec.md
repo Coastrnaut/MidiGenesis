@@ -144,7 +144,8 @@ line, on a draft line of another run, and on the run's own line after its first 
   any change that is not the run's writer storing the run's song.
 - **FR-004**: Before Write's request is shown for Send, the studio MUST check whether a song of this run could be stored on its
   draft line. When it could not, the preview MUST say why in words, Send MUST be off, and no provider MUST be started and no
-  request made (zero starts, zero requests).
+  request made (zero starts, zero requests). The refusal never resends anything later by itself and never switches to
+  another route or provider; the person decides what to do next.
 - **FR-005**: Send MUST repeat the check of FR-004 right before the request goes out; when it fails then, nothing is sent or
   booked, and the window asks for a new preview with the reason.
 - **FR-006**: Apply and Discard MUST work as today for the song on the run's draft line: Apply makes one new version on the
