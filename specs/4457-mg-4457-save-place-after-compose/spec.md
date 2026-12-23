@@ -59,6 +59,7 @@ word. With this feature Save asks where to put the new song, and the old file st
 ### User Story 2 - Going back is safe too (Priority: P1)
 
 The person undoes Compose, or goes on to the composed song again with Redo, and saves. No file is written over that belongs to the other song.
+(Not for a composer session's song: see Assumptions.)
 
 **Why this priority**: it is the same loss in the other direction.
 
@@ -120,7 +121,7 @@ Someone who edits a song with a file, or works in a song folder, sees no differe
 ### Measurable Outcomes
 
 - **SC-001**: After Compose, 0 of the ways to save (Save, closing with Save) change a byte of the old song's file. Before this feature: 2 of 2.
-- **SC-002**: After Undo to the old song, 0 files are written without a place being chosen.
+- **SC-002**: After Undo of Compose back to the old song, 0 files are written without a place being chosen.
 - **SC-003**: For a song with a file that is only edited, Save asks 0 times.
 
 ## Assumptions
