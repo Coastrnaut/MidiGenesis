@@ -1559,10 +1559,10 @@ int checkLeftOutTrackThenThirdVersion() {
     note(i, 2, 0).pitch = 77;
     CHECK(idea.edit(i, "more organ").ok());
     const auto again = stageMerge(svc, "main", "idea", {});
-    CHECK(again.ok() && again->conflicts.size() == 1);
-    const auto taken = answered(again.value(), ConflictChoice::TakeIncoming);
-    CHECK(taken.ok() && sameMusic(named(taken->proposed.score, "Organ"), i.tracks[2]));
-    CHECK(*named(taken->proposed.score, "Flute") == *named(withFlute, "Flute"));
+    // MG-4263: the bass merge left the organ in the draft (its rest), so it arrives without a question (before: one).
+    CHECK(again.ok() && again->clean());
+    CHECK(sameMusic(named(again->proposed.score, "Organ"), i.tracks[2]));
+    CHECK(*named(again->proposed.score, "Flute") == *named(withFlute, "Flute"));
     return 0;
 }
 
