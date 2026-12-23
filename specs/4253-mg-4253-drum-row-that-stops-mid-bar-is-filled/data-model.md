@@ -28,4 +28,4 @@ Other remarks (for example `factory.tempo.felt`, MG-4204) stay in the list. A re
 
 ## Song list row
 
-`remarks`: the texts of the newest `scores` event; empty for older records.
+`filledRows`: the texts of the newest `scores` event that name a filled drum row; empty for older records.

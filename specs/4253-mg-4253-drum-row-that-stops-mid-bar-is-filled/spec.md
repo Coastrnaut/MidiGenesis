@@ -144,7 +144,7 @@ a build from before the change.
 - **FR-004**: When the row has exactly one step more than whole bars, the text MUST also say "1 step over" and that this may be a miscount.
 - **FR-005**: The rule MUST be the same in the funk and the industrial dialect and in every chart version.
 - **FR-006**: Every place that refuses a chart only for its errors MUST accept such a row: `midi-export`, the chart check, the export tool
-  for AI clients, and the song factory. A check MUST name its rules by a new version when, and only when, the chart has a row that was
+  for AI clients, and the song factory (for a song from one reply; FR-012 has the rule for several). A check MUST name its rules by a new version when, and only when, the chart has a row that was
   refused before and is accepted now.
 - **FR-007**: `midi-export --strict-warnings` MUST refuse such a song and write nothing, as for every other warning.
 - **FR-008**: `factory post` MUST NOT hold a song for such a row. It MUST list each warning in the attempt's record and in the song's event
