@@ -44,7 +44,7 @@ None: the feature extends existing files.
 ## Phase 7: Polish
 
 - [x] T011 [P] The code, what the record holds and what to do in docs/cli/README.md (FR-011)
-- [ ] T012 Run the factory tests once against a planted build that ignores a failed save; they must fail (FR-012); then run every earlier factory test (SC-004)
+- [x] T012 Run the factory tests once against a planted build that ignores a failed save; they must fail (FR-012); then run every earlier factory test (SC-004)
 
 ## Dependencies
 
@@ -66,3 +66,7 @@ Stories 1 and 2 first (no lost money), then the live file.
 ## Phase 9: Convergence
 
 - [x] T015 Correct the edge case on `reply-1.txt` and `reply-2.txt` in spec.md and the two checklist notes that rest on older wording (CHK001, CHK006): a failed save of one of them holds the cell per FR-001 (contradicts)
+
+## Results
+
+T012: a build with planted faults, among them one that ignores a failed save, failed core.factory_run ("the run stops before the next send" for reply.txt, joined.txt and stream.jsonl, and "two jobs: the other send is stored and the run stops"); log C:/GIT/MidiGenesis-tmp/drop-37b6567bed-logs/plants-ctest.log, patch plants-final.patch beside it; read by an independent reader on 2026-12-23. The earlier factory tests passed in the gate MG-1807/20261223T064613Z.

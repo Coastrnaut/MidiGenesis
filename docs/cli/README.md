@@ -1021,8 +1021,8 @@ attempt's `reply.txt` and the studio. They refuse with `factory.joined_unresolve
 version imported from such a cell can hold only the last part: import them again into a new folder. A record that was joined
 inside a line or at a line end gives a warning that names the line: nobody has accepted that seam yet, and a line that is lost at
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
-`not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or `accepted by
-NAME` after `factory accept-join`. The `BAR` rule sees a lost bar, but no other lost line, and it doesn't notice a bar written as an `M` or `G`
+`not yet accepted by a person`, `accepted by the BAR rule, version 2, not by a person` (no version in older records), or
+`accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar, but no other lost line, and it doesn't notice a bar written as an `M` or `G`
 line that comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code

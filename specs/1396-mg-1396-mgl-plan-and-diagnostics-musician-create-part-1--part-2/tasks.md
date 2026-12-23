@@ -17,7 +17,7 @@
 ## Phase 3: Test
 
 - [X] T007 tests/cli/mgl_genre.cmake (`mgl.genre.kept_and_checked`): compile to a project, analyze with a matching, a different and no brief, misspelled genre refused, equal MIDI bytes with and without the statement (SC-001..SC-003)
-- [ ] T008 Run the test (run deferred to the final test run)
+- [X] T008 Run the test (run deferred to the final test run) (met: mgl.genre.kept_and_checked passed in the gate on 2545c2dbc6, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 

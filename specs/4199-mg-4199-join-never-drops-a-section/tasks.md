@@ -62,7 +62,7 @@ None. Both join functions already use one search for repeated lines.
 - [X] T013 [P] Describe the hold and the restart in docs/cli/README.md
 - [X] T014 [P] Amend MG-3912 FR-028, specs/3912-mg-3912-factory-reply-truncated/amendments/002.md
 - [X] T015 Damage test on the final build: 0 undamaged cuts give another song; write the counts into tests/core_standalone/factory_seam_damage_check.cpp
-- [ ] T016 Run the product guards with `ctest --preset agent-ninja-product`, tests/gate_scope.cmake
+- [X] T016 Run the product guards with `ctest --preset agent-ninja-product`, tests/gate_scope.cmake (met: the gate on 5a4c65af3e ran the preset windows-msvc-ninja-release, which holds every test of agent-ninja-product and more; 4,130 of 4,130 passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies & Execution Order
 

@@ -27,7 +27,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T009 Build Release through the build token and run `core\.role_task_schedule` and `core\.parallel_roles_standalone` (run deferred to the final test run)
+- [X] T009 Build Release through the build token and run `core\.role_task_schedule` and `core\.parallel_roles_standalone` (run deferred to the final test run) (met: built and run by the gate on 2545c2dbc6, not by a token run; both passed, judged by the independent reader 2026-12-23)
 
 ## Dependencies
 
