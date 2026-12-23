@@ -343,14 +343,11 @@ private slots:
         auto& song = *w.document()->workspaceService();
         auto g = guidedWithCandidates(song);
         QVERIFY2(g.ok(), g.ok() ? "" : g.error().message.c_str());
-        QWidget* tab = showTab(composerTabs(w), "approvals");
-        QVERIFY(tab);
-        auto* host = qobject_cast<WorkspacePanelHost*>(tab);
-        if (!host) host = tab->findChild<WorkspacePanelHost*>();
-        QVERIFY(host);
-        QWidget* built = host->ensurePanel();
-        auto* inbox = qobject_cast<ApprovalInboxPanel*>(built);
-        if (!inbox && built) inbox = built->findChild<ApprovalInboxPanel*>();
+        // In the studio2 shell the Approvals view lives in the Review hub (MG-600), built when first shown.
+        auto* hub = w.findChild<ReviewHub*>();
+        QVERIFY(hub && hub->view(QStringLiteral("approvals")));
+        if (auto* host = qobject_cast<WorkspacePanelHost*>(hub->view(QStringLiteral("approvals")))) (void)host->ensurePanel();
+        auto* inbox = w.findChild<ApprovalInboxPanel*>();
         QVERIFY(inbox);
         inbox->refresh();
         QVERIFY(inbox->itemCount() >= 1);
