@@ -168,7 +168,9 @@ which, and where they still are.
 - The person's words are shown as typed and never read as formatting.
 - An export that gives no export report today (`studio snapshot --out FILE.mid`) gives none for the words either.
 - Other ways to get a new song from a plan are not part of this id: the approval of a composer session, which starts from
-  its own compile, and the song proposals of the MCP tools.
+  its own compile, the song proposals of the MCP tools, and the commands and windows that write a new song to a draft
+  branch (`studio song create`, `studio auto run`, a song from one sentence): the song they start from keeps its words on
+  its own branch.
 
 ## Requirements *(mandatory)*
 
@@ -189,7 +191,8 @@ which, and where they still are.
   syllable on the part's track at its first note.
 - **FR-005**: A song without stored words MUST export byte-identically to today.
 - **FR-006**: The strong places MUST be the setter's: 4/4 eighths 1 and 5 (beats 1 and 3), 3/4 eighth 1 (beat 1),
-  6/8 eighths 1 and 4; an onset off the eighth grid is never strong.
+  6/8 eighths 1 and 4; an onset off the eighth grid is never strong. In 12/8 the strong places are eighths 1 and 7; in
+  every other metre only the first eighth of the bar.
 - **FR-007**: Compiling a plan over a song with fitted words MUST tell the person which words are dropped (part and words)
   and that the version before keeps them. Where a compile already has a question for such losses (Apply in the plan
   editor on a song workspace, `plan apply` with its `--replace`), it MUST ask before anything is written, also when the
