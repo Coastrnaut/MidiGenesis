@@ -13,15 +13,20 @@
 // a revoked grant from coming back. A damaged store yields no grant (fail closed) and is never overwritten. Writes
 // replace the file atomically under a lock file with a bounded wait. The store holds no credentials, keys, prompts or
 // personal paths. Part of mg_core: no Qt, no network.
+// MG-4365: a withdrawal is an entry of its own beside this file (consent_withdrawals.h). A stored grant counts only while
+// no later withdrawal covers it, whatever an older state of this file says.
 #include <chrono>
+#include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/workspace/consent_withdrawals.h"
 #include "midigenesis/workspace/utc_time.h"
 
 namespace mg::ws {
@@ -73,7 +78,11 @@ struct ConsentGrant {
     std::string actor;       // cli | studio
     std::string recordedAt;  // UTC text
     std::string source;      // recorded | imported
+    // MG-4365: the last withdrawal known when the grant was stored; written only when above 0. A new yes carries
+    // kAfterAtStoring until update() stores it. An imported grant keeps 0: given before every withdrawal.
+    std::int64_t after = 0;
 };
+inline constexpr std::int64_t kAfterAtStoring = -1;
 
 struct ConsentImportMarker {
     std::string item;  // song:<project>:<scope>:<16 hex> | settings:<legacy key>
@@ -119,11 +128,29 @@ public:
     explicit ConsentStoreFile(std::filesystem::path path, ConsentStoreOptions options = {});
     const std::filesystem::path& path() const { return path_; }
 
-    // A missing file is an empty store. Errors: ws.consent.store_damaged, ws.consent.store_io.
+    // The grants that count now, the import markers and the rights answers. A missing file is an empty store. Errors:
+    // ws.consent.store_damaged, ws.consent.store_io, ws.consent.withdrawals_unreadable (no consent counts then).
     Result<ConsentSnapshot> load() const;
-    // Runs `change` on a fresh snapshot under the lock and replaces the file atomically when it returns ok.
-    // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy, ws.consent.store_io, or change's error.
+    // The whole file, without asking whether a grant still counts. Only for the rights answers and the import markers,
+    // which no withdrawal covers, and for counting what a withdrawal takes back. Never a consent.
+    Result<ConsentSnapshot> loadWithoutWithdrawals() const;
+    // Runs `change` on a fresh snapshot (the grants that count) under the lock and replaces the file atomically when it
+    // returns ok. A grant that was taken back leaves the file; one in doubt stays in it and still does not count.
+    // Errors: ws.consent.store_damaged (file untouched), ws.consent.store_busy (also: the lock was taken over while this
+    // program stood still), ws.consent.store_io, ws.consent.withdrawals_unreadable and ws.consent.withdrawal_not_stored
+    // (a new grant can't be stored), or change's error.
     Status update(const std::function<Status(ConsentSnapshot&)>& change);
+
+    // MG-4365: takes back what `w` covers. `stored`: the entry in the record of withdrawals; no lock is needed for it, and
+    // only with it the person may be told that the consent was withdrawn. `cleared`: whether the old grants left this file
+    // too; they do not count any more in any case. When `stored` failed, the file is not touched.
+    struct Withdrawn {
+        Status stored = okStatus();
+        Status cleared = okStatus();
+    };
+    Withdrawn withdraw(const Withdrawal& w);
+    // The record of withdrawals of this consent place, one object for the whole program.
+    ConsentWithdrawals& withdrawals() const { return *withdrawals_; }
 
     // Provider grants (studio window). A grant given under an older consent text than `textVersion` is not found.
     Result<std::optional<ConsentGrant>> findProvider(std::string_view provider, std::string_view destination, std::string_view model,
@@ -131,14 +158,24 @@ public:
     Status recordProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor,
                           UtcTime at, std::string_view source = "recorded", std::string_view importMarker = {},
                           int textVersion = kConsentTextVersion, std::string_view rights = {});
-    Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model);
-    Status revokeAll();  // every grant; markers stay
+    // withdraw() for one provider grant and for everything; the first error of the two steps. Markers and answers stay.
+    Status revokeProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor = "studio");
+    Status revokeAll(std::string_view actor = "studio");
+    // The undo of a grant that this program has just stored (connecting failed half-way). No withdrawal by the person: it
+    // writes no entry and touches no other grant.
+    Status forgetProvider(std::string_view provider, std::string_view destination, std::string_view model);
     Result<std::vector<ConsentGrant>> providerGrants() const;  // sorted by provider, destination, model
 
 private:
+    Result<ConsentSnapshot> readFile(std::chrono::milliseconds openWait) const;
+
     std::filesystem::path path_;
     ConsentStoreOptions options_;
+    std::shared_ptr<ConsentWithdrawals> withdrawals_;
 };
+
+// MG-4365: what a stored grant lets out, for the rule of consent_withdrawals.h.
+ConsentSubject subjectOf(const ConsentGrant& grant);
 
 // MG-2530: does this grant cover the request's material? The person's own material: any grant. Imported or third-party
 // material: only a grant carrying the current rights statement (an unknown or older statement does not cover it).

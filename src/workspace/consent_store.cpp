@@ -54,6 +54,7 @@ Json grantToJson(const ConsentGrant& g) {
     j["actor"] = g.actor;
     j["recorded_at"] = g.recordedAt;
     j["source"] = g.source;
+    if (g.after > 0) j["after"] = Json(g.after);  // MG-4365: without a withdrawal the bytes stay as before
     return j;
 }
 
@@ -66,6 +67,10 @@ std::optional<ConsentGrant> grantFromJson(const Json& j) {
     g.recordedAt = j["recorded_at"].asString();
     g.source = j["source"].asString();
     if (!validActor(g.actor) || !validSource(g.source) || !parseUtc(g.recordedAt).ok()) return std::nullopt;
+    if (!j["after"].isNull()) {  // MG-4365
+        if (!j["after"].isInt() || j["after"].asInt() < 0) return std::nullopt;
+        g.after = j["after"].asInt();
+    }
     if (g.kind == "song") {
         g.project = j["project"].asString();
         g.anchor = j["anchor"].asString();
@@ -172,30 +177,43 @@ std::string randomHex(std::size_t bytes) {
     return s;
 }
 
-// The lock file: exclusive create; removed on scope exit.
+std::string lockText(const fs::path& p) {
+    std::ifstream in(p, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    return ss.str();
+}
+
+// The lock file: exclusive create; removed on scope exit. MG-4365: it carries a random word of its owner. An owner that
+// stood still for longer than staleLock may have lost it: it asks owned() directly before its file goes in place, and it
+// removes only a lock with its own word.
 class StoreLock {
 public:
-    StoreLock(fs::path p, const ConsentStoreOptions& o) : path_(std::move(p)) {
+    StoreLock(fs::path p, const ConsentStoreOptions& o) : path_(std::move(p)), text_(std::to_string(processId()) + " " + randomHex(16) + "\n") {
         const auto deadline = std::chrono::steady_clock::now() + o.lockWait;
         for (;;) {
             if (std::FILE* f = openExclusive(path_)) {
-                std::fprintf(f, "%lu\n", processId());
-                std::fclose(f);
-                held_ = true;
+                const bool written = std::fwrite(text_.data(), 1, text_.size(), f) == text_.size();
+                held_ = (std::fclose(f) == 0) && written;
+                if (!held_) {  // a lock without its owner's word helps nobody
+                    std::error_code ignored;
+                    fs::remove(path_, ignored);
+                }
                 return;
             }
             std::error_code ec;
+            const std::string before = lockText(path_);
             const auto when = fs::last_write_time(path_, ec);
-            if (!ec && fs::file_time_type::clock::now() - when > o.staleLock) {
-                fs::remove(path_, ec);  // a writer that died holding the lock
-                continue;
+            if (!ec && fs::file_time_type::clock::now() - when > o.staleLock) {  // a writer that died or sleeps
+                if (lockText(path_) == before) fs::remove(path_, ec);            // still the same one, not the next writer's
+                if (!ec) continue;
             }
             if (std::chrono::steady_clock::now() >= deadline) return;
             std::this_thread::sleep_for(o.lockStep);
         }
     }
     ~StoreLock() {
-        if (held_) {
+        if (owned()) {
             std::error_code ec;
             fs::remove(path_, ec);
         }
@@ -203,9 +221,11 @@ public:
     StoreLock(const StoreLock&) = delete;
     StoreLock& operator=(const StoreLock&) = delete;
     bool held() const { return held_; }
+    bool owned() const { return held_ && lockText(path_) == text_; }
 
 private:
     fs::path path_;
+    std::string text_;
     bool held_ = false;
 };
 
@@ -215,7 +235,21 @@ bool sameProvider(const ConsentGrant& g, std::string_view p, std::string_view d,
     return g.kind == "provider" && g.provider == p && g.destination == d && g.model == m;
 }
 
+// MG-4365: the highest note of the file; above the last withdrawal there is, it shows that entries are gone.
+std::int64_t highestNoteOf(const std::vector<ConsentGrant>& grants) {
+    std::int64_t n = 0;
+    for (const auto& g : grants) n = std::max(n, g.after);
+    return n;
+}
+
+Error storeBusy() { return err("ws.consent.store_busy", "the consent store is busy (another program is writing it); nothing was written"); }
+
 }  // namespace
+
+ConsentSubject subjectOf(const ConsentGrant& g) {
+    if (g.kind == "provider") return ConsentSubject::providerGrant(g.provider, g.destination, g.model);
+    return ConsentSubject::sendsNothing(g.project + "\n" + g.anchor + "\n" + g.scope + "\n" + g.place);
+}
 
 bool ConsentSnapshot::hasImport(std::string_view item) const {
     return std::any_of(imports.begin(), imports.end(), [&](const ConsentImportMarker& m) { return m.item == item; });
@@ -251,9 +285,24 @@ fs::path resolveConsentStorePath(const std::string& settingsFileUtf8) {
     return userSettingsFolder() / kConsentStoreFileName;
 }
 
-ConsentStoreFile::ConsentStoreFile(fs::path path, ConsentStoreOptions options) : path_(std::move(path)), options_(options) {}
+ConsentStoreFile::ConsentStoreFile(fs::path path, ConsentStoreOptions options)
+    : path_(std::move(path)), options_(options), withdrawals_(ConsentWithdrawals::at(path_)) {}
 
 Result<ConsentSnapshot> ConsentStoreFile::load() const {
+    auto s = readFile(options_.lockWait);
+    if (!s.ok()) return s;
+    const auto view = withdrawals_->read();  // after the file: a withdrawal of this moment is seen
+    if (!view.ok()) return view.error();
+    const std::int64_t highest = highestNoteOf(s.value().grants);
+    std::erase_if(s.value().grants, [&](const ConsentGrant& g) {
+        return view.value().standing(subjectOf(g), g.after, highest) != ConsentStanding::Counts;
+    });
+    return s;
+}
+
+Result<ConsentSnapshot> ConsentStoreFile::loadWithoutWithdrawals() const { return readFile(options_.lockWait); }
+
+Result<ConsentSnapshot> ConsentStoreFile::readFile(std::chrono::milliseconds openWait) const {
     std::error_code ec;
     if (!fs::exists(path_, ec)) {
         if (ec) return err("ws.consent.store_io", "the consent store cannot be read: " + ec.message());
@@ -262,7 +311,7 @@ Result<ConsentSnapshot> ConsentStoreFile::load() const {
     // MG-4201: on Windows the file cannot be opened for a moment while another program's update renames its new copy
     // over it. The open is tried again within the lock wait; a file that stays unopenable is still refused.
     std::ifstream in(path_, std::ios::binary);
-    const auto deadline = std::chrono::steady_clock::now() + options_.lockWait;
+    const auto deadline = std::chrono::steady_clock::now() + openWait;
     while (!in && std::chrono::steady_clock::now() < deadline) {
         std::this_thread::sleep_for(options_.lockStep);
         in.clear();
@@ -294,11 +343,35 @@ Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& c
     fs::path lockPath = path_;
     lockPath += ".lock";
     StoreLock lock(lockPath, options_);
-    if (!lock.held()) return err("ws.consent.store_busy", "the consent store is busy (another program is writing it); nothing was written");
-    auto snap = load();
+    if (!lock.held()) return storeBusy();
+    auto snap = readFile(options_.lockWait);
     if (!snap.ok()) return snap.error();
     ConsentSnapshot s = std::move(snap).take();
+    // MG-4365: `change` sees the grants that count. One that was taken back is dropped here; one in doubt is kept aside.
+    const std::int64_t highest = highestNoteOf(s.grants);
+    std::vector<ConsentGrant> aside;
+    {
+        const auto view = withdrawals_->read();
+        std::vector<ConsentGrant> counting;
+        for (auto& g : s.grants) {
+            const auto standing = view.ok() ? view.value().standing(subjectOf(g), g.after, highest) : ConsentStanding::InDoubt;
+            if (standing == ConsentStanding::Counts) counting.push_back(std::move(g));
+            else if (standing == ConsentStanding::InDoubt) aside.push_back(std::move(g));
+        }
+        s.grants = std::move(counting);
+    }
     if (auto st = change(s); !st.ok()) return st;
+    std::vector<ConsentSubject> newYes;
+    for (const auto& g : s.grants)
+        if (g.after == kAfterAtStoring) newYes.push_back(subjectOf(g));
+    if (!newYes.empty()) {
+        const auto note = withdrawals_->noteForNewConsent(highest);  // directly before storing; closes a gap first
+        if (!note.ok()) return note.error();
+        for (auto& g : s.grants)
+            if (g.after == kAfterAtStoring) g.after = note.value();
+    }
+    for (auto& g : aside)
+        if (std::none_of(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return grantKey(e) == grantKey(g); })) s.grants.push_back(std::move(g));
     fs::path tmp = path_;
     tmp += ".tmp-" + std::to_string(processId()) + "-" + std::to_string(g_tempCounter.fetch_add(1));
     {
@@ -315,6 +388,11 @@ Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& c
     // A reader (or a scanner) may hold the store open for a moment; the replace is retried within the lock wait.
     const auto deadline = std::chrono::steady_clock::now() + options_.lockWait;
     for (;;) {
+        if (!lock.owned()) {  // MG-4365: this program stood still and another one has the store now; its state is newer
+            std::error_code ignored;
+            fs::remove(tmp, ignored);
+            return storeBusy();
+        }
         ec.clear();
         fs::rename(tmp, path_, ec);
         if (!ec || std::chrono::steady_clock::now() >= deadline) break;
@@ -325,7 +403,21 @@ Status ConsentStoreFile::update(const std::function<Status(ConsentSnapshot&)>& c
         fs::remove(tmp, ignored);
         return err("ws.consent.store_io", "the consent store cannot be replaced: " + ec.message());
     }
+    for (const auto& y : newYes) withdrawals_->rememberYes(y);
     return okStatus();
+}
+
+ConsentStoreFile::Withdrawn ConsentStoreFile::withdraw(const Withdrawal& w) {
+    Withdrawn out;
+    std::int64_t highest = 0;
+    if (const auto s = readFile(std::chrono::milliseconds(0)); s.ok()) highest = highestNoteOf(s.value().grants);
+    if (auto n = withdrawals_->withdraw(w, highest); !n.ok()) {
+        out.stored = n.error();
+        return out;
+    }
+    std::error_code ec;
+    if (fs::exists(path_, ec) || ec) out.cleared = update([](ConsentSnapshot&) { return okStatus(); });  // update() drops what was taken back
+    return out;
 }
 
 bool consentCoversMaterial(const ConsentGrant& grant, bool importedMaterial) {
@@ -357,6 +449,7 @@ Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_v
     g.actor = actor;
     g.recordedAt = formatUtc(at);
     g.source = source;
+    if (g.source == "recorded") g.after = kAfterAtStoring;  // MG-4365: an imported grant is older than every withdrawal
     const std::string marker(importMarker);
     return update([&](ConsentSnapshot& s) -> Status {
         if (!marker.empty()) {
@@ -370,17 +463,20 @@ Status ConsentStoreFile::recordProvider(std::string_view provider, std::string_v
     });
 }
 
-Status ConsentStoreFile::revokeProvider(std::string_view provider, std::string_view destination, std::string_view model) {
+namespace {
+Status firstError(const ConsentStoreFile::Withdrawn& w) { return w.stored.ok() ? w.cleared : w.stored; }
+}  // namespace
+
+Status ConsentStoreFile::revokeProvider(std::string_view provider, std::string_view destination, std::string_view model, std::string_view actor) {
+    return firstError(withdraw(Withdrawal::of(std::string(provider), std::string(destination), std::string(model), std::string(actor))));
+}
+
+Status ConsentStoreFile::revokeAll(std::string_view actor) { return firstError(withdraw(Withdrawal::all(std::string(actor)))); }
+
+Status ConsentStoreFile::forgetProvider(std::string_view provider, std::string_view destination, std::string_view model) {
     return update([&](ConsentSnapshot& s) -> Status {
         s.grants.erase(std::remove_if(s.grants.begin(), s.grants.end(), [&](const ConsentGrant& e) { return sameProvider(e, provider, destination, model); }),
                        s.grants.end());
-        return okStatus();
-    });
-}
-
-Status ConsentStoreFile::revokeAll() {
-    return update([](ConsentSnapshot& s) -> Status {
-        s.grants.clear();
         return okStatus();
     });
 }
@@ -490,6 +586,7 @@ Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::s
     g.actor = actor;
     g.recordedAt = formatUtc(at);
     g.source = "recorded";
+    g.after = kAfterAtStoring;
     g.place = place.pathKey;  // MG-4218
     g.file = place.fileKey;
     return store.update([&](ConsentSnapshot& s) -> Status {
@@ -517,7 +614,7 @@ auto isAnswerOf(std::string project, std::string anchor, std::string origin) {
 Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin, bool yes, std::string_view actor, UtcTime at) {
     if (origin.empty()) return err("ws.consent.not_imported", "this song is the person's own material: there is no rights question");
     if (!validActor(actor)) return err("ws.consent.actor", "unknown actor");
-    if (auto s = store.load(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
+    if (auto s = store.loadWithoutWithdrawals(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
     auto anchor = ensureAnchor(song);
     if (!anchor.ok()) return anchor.error();
     const RightsAnswer r{song.info().id.str(), anchor.value(), std::string(origin), yes, kConsentRightsStatement, std::string(actor), formatUtc(at)};
@@ -530,7 +627,7 @@ Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::
 
 Result<std::optional<RightsAnswer>> findRightsAnswer(const ConsentStoreFile& store, WorkspaceService& song, std::string_view origin) {
     using R = Result<std::optional<RightsAnswer>>;
-    auto snap = store.load();
+    auto snap = store.loadWithoutWithdrawals();
     if (!snap.ok()) return R(snap.error());
     auto anchor = songConsentAnchor(song);
     if (!anchor.ok()) return R(anchor.error());
