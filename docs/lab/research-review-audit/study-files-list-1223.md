@@ -13,7 +13,7 @@ The full list, one line per file with size, recorded sum, group and proposal: `C
 
 ## What you decide
 
-1. **Publish only these two small packages, and not the 14.9 GB behind them?** Recommended: **yes**. With the public source code, the RC1 offline runs can be made again at no cost. The big files can follow later in a second record.
+1. **Publish only these two small packages, and not the 14.9 GB behind them?** Recommended: **yes**. The tables are enough to check the statistics. Repeating a run also needs the public source code, and some runs may need stored inputs from the private repository; which ones was not checked. The big files can follow later in a second record.
 2. **May the texts go out: the prompts we sent, and the charts and song plans the model wrote (3,687 files, 36 MB)?** Recommended: **yes**, as clean text files without the raw answer records. Without them nobody can check the central counts of the MGChart paper.
 3. **Licence: CC BY 4.0 for data and songs, MIT for scripts, and a notice of its own for the genre totals?** Recommended: **yes**. The private results repository already says the first two. This is not legal advice.
 4. **Zenodo as the place?** Recommended: **yes**. You open the account. A published record cannot be changed, only followed by a new version.
