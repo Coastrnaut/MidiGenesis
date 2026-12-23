@@ -256,6 +256,7 @@ void addBranchCommands(Registry& r);
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
+void addMotifCommands(Registry& r);  // MG-4151: motif answer (studio_motif.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
 void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)

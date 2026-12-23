@@ -1619,6 +1619,9 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_kr_name} PROPERTIES TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4151: the Develop idea panel answers a motif as a pending proposal with its relation report, and refuses empty
+    # source bars and locked answer bars with the reason (tests/gui/test_mg4151_motif_answer_window.cpp, offscreen).
+    set_tests_properties(test_mg4151_motif_answer_window PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300)
     # MG-4048: Vary with AI keeps the answers already paid for (tests/gui/test_mg4048_vary_keeps_paid.cpp, offscreen,
     # MOCK models list and MOCK Claude adapter behind the real chain; no network).
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)

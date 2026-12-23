@@ -2187,6 +2187,14 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     add_test(NAME backlog.r8_006.ac01 COMMAND mg_qt_tests mg2279_left_key)
     set_tests_properties(backlog.r8_006.ac01 PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4152: a move in time across a key change is named too.
+    mg_test_program(mg_qt_tests mg4152_moved_note cli/studio/edit/test_mg4152_moved_note.cpp)
+    target_link_libraries(mg4152_moved_note PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4152_moved_note PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4152_moved_note)
+    add_test(NAME mg4152.moved_note COMMAND mg_qt_tests mg4152_moved_note)
+    set_tests_properties(mg4152.moved_note PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 # MG-3487: a stored song made before sound rules 2 replays with its own notes, and the replay says so.
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)

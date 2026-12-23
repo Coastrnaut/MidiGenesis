@@ -1283,6 +1283,13 @@
         "net_recovery_codes.cmake"
       ],
       "reason": "MG-3437 smf diff --target driver: every failed check is counted and the script ends in message(FATAL_ERROR) before the OK line, so the OK pattern adds nothing to the exit code. MG-3461 net recovery codes: the OK line is printed only when no code is missing (a missing code ends in FATAL_ERROR); the planted run (core.net_recovery_codes_planted) is meant to fail and passes only when the planted code net.planted is named, which a broken scan or a crash cannot print."
+    },
+    {
+      "id": "mgl-part-edits-mg4160",
+      "programs": [
+        "mg4160_part_edits.cmake"
+      ],
+      "reason": "MG-4160 fill, rest and rename of a part through `midigenesis mgl` (modes fill, rest, rename, same). A wrong exit code, a missing or forbidden text, R and r giving different results or a wrong warning count ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end of the mode, so the pattern adds nothing to the exit code."
     }
   ]
 }

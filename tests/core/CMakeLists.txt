@@ -1603,6 +1603,20 @@ target_link_libraries(r6_studio_branch_check PRIVATE mg_studio_cli mg_core)
 mg_apply_flags(r6_studio_branch_check)
 add_test(NAME core.r6_studio_branch COMMAND mg_core_tests r6_studio_branch_check)
 set_tests_properties(core.r6_studio_branch PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_branch_check: OK" TIMEOUT 300)
+# MG-4161: studio branch diff counts renumbered notes, release velocities and song settings right, and a whole-song merge
+# takes or names every change it counts (Qt-free; in-memory workspaces; specs/4161-*).
+mg_test_program(mg_core_tests mg4161_branch_diff_check cli/studio/branch/mg4161_branch_diff_check.cpp)
+target_link_libraries(mg4161_branch_diff_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4161_branch_diff_check)
+add_test(NAME core.mg4161.branch_diff COMMAND mg_core_tests mg4161_branch_diff_check)
+set_tests_properties(core.mg4161.branch_diff PROPERTIES PASS_REGULAR_EXPRESSION "mg4161_branch_diff_check: OK" TIMEOUT 300)
+# MG-4151: studio motif answer stores the answer of chosen bars as a waiting proposal with its relation report and refuses
+# empty source bars and locked answer bars with the reason (Qt-free; in-memory workspaces; specs/4151-*).
+mg_test_program(mg_core_tests mg4151_motif_answer_check cli/studio/motif/mg4151_motif_answer_check.cpp)
+target_link_libraries(mg4151_motif_answer_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4151_motif_answer_check)
+add_test(NAME core.mg4151.motif_answer COMMAND mg_core_tests mg4151_motif_answer_check)
+set_tests_properties(core.mg4151.motif_answer PROPERTIES PASS_REGULAR_EXPRESSION "mg4151_motif_answer_check: OK" TIMEOUT 300)
 # MG-686: studio plan show|lint|diff|apply on in-memory fixtures: checks before any commit, located diagnostics,
 # exit 4/5 refusals that write nothing, base revision, compile guard (--replace), locks, dry run (Qt-free; every preset).
 mg_test_program(mg_core_tests r6_studio_plan_apply_check cli/studio/plan/studio_plan_core_check.cpp)

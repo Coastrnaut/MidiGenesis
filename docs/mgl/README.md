@@ -138,6 +138,7 @@ midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [
     [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]
     --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
     with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
+    [--seed-keys name|position] --seed-keys position keeps a part's notes when it is renamed (default name)
     --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
     --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)
     --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure

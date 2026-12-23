@@ -685,6 +685,19 @@ mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT
 mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
            "-DREGEX=mgl.fill.no_bar_before")
 set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)
+# MG-4160: part edits do what they say: a fill on drums with a PARAM the fill engine lacks, R as a rest, the rename
+# warning with --seed-keys, and the default MIDI unchanged on the main plans (specs/4160-*). Planted plans only.
+foreach(_mg4160 IN ITEMS fill rest rename same)
+    add_test(NAME cli.mg4160.${_mg4160} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_MGL_OUT}/mg4160"
+             "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg4160} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg4160_part_edits.cmake")
+    set_tests_properties(cli.mg4160.${_mg4160} PROPERTIES PASS_REGULAR_EXPRESSION "mg4160 ${_mg4160}: OK" TIMEOUT 600)
+endforeach()
+mg_test_program(mg_core_tests mg4160_mcp_rest_check core_standalone/mg4160_mcp_rest_check.cpp)
+target_link_libraries(mg4160_mcp_rest_check PRIVATE mg_mcp mg_core)
+target_include_directories(mg4160_mcp_rest_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+mg_apply_flags(mg4160_mcp_rest_check)
+add_test(NAME mcp.mg4160.rest COMMAND mg_core_tests mg4160_mcp_rest_check)
+set_tests_properties(mcp.mg4160.rest PROPERTIES PASS_REGULAR_EXPRESSION "mg4160_mcp_rest_check: OK" TIMEOUT 300)
 
 # MG-1723: `mgl validate --lint` lists each problem once with one summary line; decompile writes TEMPO 112; the lint names
 # a written Bb4 as written (specs/1723-*).
