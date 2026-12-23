@@ -4314,7 +4314,7 @@ the options above win over it. What to expect:
   tempo wins: "120 bpm, no, 126" is 126 (correction words: no, sorry, actually, I mean, make that, or rather, rather),
   with the line "tempo 120 corrected to 126". "without", "no", "minus" or "except" before an instrument word ("without
   drums", "no bass", "minus the strings") does not ask for that part; the text cannot leave a part out, so a line says
-  so ("\"without drums\" is not understood: the text cannot leave a part out, so drums may still play"). `generate`
+  so (`"without drums" is not understood: the text cannot leave a part out, so drums may still play`). `generate`
   prints these lines with its conflicts, and `generate --read-back` lists them as "read-back note:" lines (`notes`
   with `--json`, absent when there is none). The studio's brief reads the tempo by the same rule.
 - A typed `--brief TEXT` is always read this way. A brief file is read the way it was stored: without the field
