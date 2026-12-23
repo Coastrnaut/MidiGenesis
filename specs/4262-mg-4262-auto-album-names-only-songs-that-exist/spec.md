@@ -123,6 +123,7 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
 - **FR-001**: The automatic album MUST compile every song text before it starts the first track.
 - **FR-002**: If one or more texts do not compile, the run MUST be refused. The error names every such track, with the line, the code and the
   message of the compiler, and says that nothing was written. The command fails with the exit code for input that is not valid.
+  A text that names no part has no line; its code is `orch.auto.loop.no_part`.
 - **FR-003**: A refused run MUST NOT write to the workspace, to the run record or to any other file, and MUST NOT contact a provider.
 - **FR-004**: The check MUST hold for the command and for the album run in the app.
 - **FR-005**: A track that produced no song MUST NOT have a song in the saved album or in the reply. Its place in the reply's list of songs stays,
