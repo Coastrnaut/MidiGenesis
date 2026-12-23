@@ -536,6 +536,22 @@ add_test(NAME cli.preview_fit
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/preview_fit"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/preview_fit.cmake")
 set_tests_properties(cli.preview_fit PROPERTIES PASS_REGULAR_EXPRESSION "cli.preview_fit: OK" TIMEOUT 600)
+# MG-3462: absolute paths whose folder name holds Polish and Japanese letters work in midigenesis, midigenesis_mcp,
+# midigenesis_visualhost (Qt build only) and mg_repo_check; ASCII output unchanged. Judged by exit code.
+if(TARGET midigenesis_visualhost)
+  set(_mg3462_vh "-DVISUALHOST=$<TARGET_FILE:midigenesis_visualhost>")
+else()
+  set(_mg3462_vh "-DVISUALHOST=")
+endif()
+add_test(NAME cli.unicode_paths
+    COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>" ${_mg3462_vh}
+            "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/unicode_paths"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/unicode_paths.cmake")
+set_tests_properties(cli.unicode_paths PROPERTIES TIMEOUT 300)
+if(TARGET midigenesis_visualhost)  # the visual host needs the Qt runtime on PATH, as the visualhost.* tests do
+  set_tests_properties(cli.unicode_paths PROPERTIES ENVIRONMENT
+      "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3620: midi-export writes the pre-MG-3620 bytes for every chart fixture and prints "<severity> <code>: line N:" lines.
 add_test(NAME cli.chart_diagnostics
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"
