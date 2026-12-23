@@ -90,15 +90,17 @@ no `drift` key and no notice.
 - The files differ only in ticks per beat: the first difference names track -1, as `studio song replay` does.
 - `--accept-drift` when there is no drift: allowed, no effect (the take is saved as without it).
 - `--accept-drift` without `--regenerate`: refused with `studio.usage.regenerate` (exit 2).
-- The saved take was edited by hand after it was made (its plan is detached): not a plan replay, so no comparison;
-  the regenerate compiles the stored reviewed plan and is a `re_render` against the edited head, as in MG-3361.
+- The head was edited by hand after the newest take (the head is not that take's revision): those edited notes are
+  saved notes too, so the regenerate is refused the same way with `drift` reason "edited since take N" and
+  `first_difference` between the head and the regenerated notes, unless `--accept-drift`; this holds at any seed.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: Before a regenerate commits, the studio MUST compare its MIDI with the newest earlier take that has the
-  same plan hash and seed; when they differ it MUST commit nothing and report `drift`.
+  same plan hash and seed; when they differ it MUST commit nothing and report `drift`. When the head is not the newest
+  take's revision (edited since), it MUST compare with the head instead, at any seed (Edge Cases).
 - **FR-002**: `drift` MUST hold `compared_take`, `first_difference` {track, track_name, event, recorded {tick, event},
   replayed {tick, event}}, and `build_from`/`build_to` when the builds differ.
 - **FR-003**: A refused drift MUST write nothing and exit 7 (refused) with code `studio.song.drift` (the `drift` record in the
@@ -106,7 +108,8 @@ no `drift` key and no notice.
   differs", the first differing event and "saved notes kept; pass --accept-drift to save the new notes".
 - **FR-004**: `--accept-drift` MUST save the take as `re_render` with `drift_accepted: true` and the `drift` record,
   and clear the approval as every regenerate does.
-- **FR-005**: An identical re-render, or a re-render at another seed or plan, MUST NOT report drift.
+- **FR-005**: An identical re-render, or a re-render at another seed or plan over an unedited head, MUST NOT report
+  drift.
 - **FR-006**: The first difference MUST be the same one `studio song replay` names for the same two files.
 - **FR-007**: The command schemas, the MCP tool and the command catalog golden MUST show `--accept-drift`, `drift`
   and `studio.song.drift`; exported MIDI bytes of flows that never drift MUST NOT change.

@@ -31,7 +31,7 @@ nothing is written; `--accept-drift` saves the take as `re_render` with `drift_a
 | Piece | File | Change |
 |------|------|--------|
 | Compile without commit | src/cli/studio/studio_song.cpp, regenerate branch (MG-3361) | compile the stored plan to an SMF first with `mgl::replayPlan` at the seed and the stored compile settings, as `ws::replayHistory` does (src/workspace/history_replay.cpp `replayOne`); the commit through `ws::compilePlan` follows only when there is no drift or it is accepted |
-| Compared take | same | newest earlier take with equal `plan_sha256` and `seed`; its revision's SMF (`midi::writeSmf(compositionToSmf(score, V3))`); revision gone: compare `midi_sha256` only, reason "saved notes not kept" |
+| Compared take | same | head edited since the newest take (head revision ≠ that take's `revision`): the head, reason "edited since take N", at any seed; else the newest earlier take with equal `plan_sha256` and `seed`; its revision's SMF (`midi::writeSmf(compositionToSmf(score, V3))`); revision gone: compare `midi_sha256` only, reason "saved notes not kept" |
 | Drift record | same | {compared_take, first_difference {track, track_name, event, recorded {tick, event}, replayed {tick, event}} from `mgl::firstEventDifference`, build_from/build_to when they differ, reason?} |
 | Refusal | same | `inv.errorResult = {drift}`; `Result::fail("studio.song.drift", "re-render differs ...")`; no revision, no take, no flow-record write |
 | Accept | same | `--accept-drift` (needs `--regenerate`, else `studio.usage.regenerate`): commit; take `re_render`, `drift_accepted: true`, `drift` |
@@ -50,7 +50,8 @@ Equality check: the SMF compared is the same V3 writing the head snapshot uses, 
 velocity of the first note of the first part by 1; regenerate at seed 1: exit 7, drift with first event equal to `mgl::firstEventDifference` of the two
 files, head and takes unchanged), `accept` (same with `--accept-drift`: one take, `drift_accepted`), `identical`
 (no drift key), `other_seed` (seed 2: no drift), `not_kept` (take 1's `revision` in the stored flow record set to an unknown id, with the
-engine change on: hash-only drift, `first_difference` null, reason "saved notes not kept"), `usage` (`--accept-drift` without `--regenerate`).
+engine change on: hash-only drift, `first_difference` null, reason "saved notes not kept"), `usage` (`--accept-drift` without `--regenerate`), `edited` (a note edit committed on the draft branch after take 1,
+then a regenerate at seed 2: exit 7, reason "edited since take 1", head unchanged).
 
 CTest regex: `^(cli\.studio_song\..*|core\.r6_studio_song_.*|core\.studio_song_.*|backlog\.mg_2609\..*|cli\.r6_studio_song|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
 

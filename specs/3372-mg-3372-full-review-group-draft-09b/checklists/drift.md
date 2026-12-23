@@ -40,3 +40,13 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-001, research R1. CHK002: FR-001 and Edge Cases (newest). CHK003: Clarifications Q2, Edge Cases.
+- CHK004: Clarifications Q1. CHK005: FR-002, data-model. CHK006: exit 7 in US1, FR-003, contract (fixed at plan).
+- CHK007: Q4, contract. CHK008: FR-006, research R2. CHK009: FR-004, Q5. CHK010: Edge Cases.
+- CHK011: FR-005, US2. CHK012: fixed: the earlier "hand-edited, no comparison" edge case let a regenerate replace hand
+  edits silently; an edited head is now compared and refused ("edited since take N"), FR-001, FR-005, plan case `edited`.
+- CHK013: FR-007, plan Design. CHK014: Assumptions, plan (host test switch). CHK015: plan Tests. CHK016: Assumptions,
+  AC table.
