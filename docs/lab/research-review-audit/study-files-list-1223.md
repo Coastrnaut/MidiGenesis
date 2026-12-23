@@ -23,7 +23,7 @@ The full list, one line per file with size, recorded sum, group and proposal: `C
 ## What the papers promise
 
 - **RC1 report** (reproducibility section, technical report section 11): source code at commit `f30c9b8d`, scripts, briefs and plans in the public repository; run records in the private one. It says plainly that an outsider cannot repeat the study yet, and that a licence statement per kind of file "will accompany the release".
-- **MGChart paper:** no statement on data or code at all. Appendix A names a source for each number, but nearly all are on this computer only. The paper needs such a statement before it is submitted.
+- **MGChart paper:** had no statement on data or code at all. Appendix A names a source for each number, but nearly all are on this computer only. The lead added a short, honest one today ("not public yet"); it must be rewritten when the package exists.
 - **Corrected by the lead today:** both papers said that run outputs lie outside version control. Since 12 December they are in the private results repository; the 11 output files
   of the manifest are there with the right sums.
 

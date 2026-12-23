@@ -1293,6 +1293,12 @@ revisers (owner decision 228e).
 
 <!-- src: research-paper-improvements.md A.11 -->
 
+## Data and code
+
+The MidiGenesis source code is public on GitHub under the MIT licence. The charts, the prompts and the tables behind this paper are not public yet, so a reader cannot open the sources that Appendix A
+names by a local path. A data package is being prepared for the submission; what goes into it is not decided. The raw answer records are not meant for release, because they hold session and account data.
+Files of the music collections used in Section 4.8 are not shared; this paper gives totals only.
+
 ## References
 
 **Preprint** marks works read only as a preprint and for which no published version is given here. Works read as a preprint whose published version is known carry both identifiers; none was compared with its version of record.
