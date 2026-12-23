@@ -346,9 +346,12 @@ MG_TEST_MAIN(factory_cells_check) {
         auto c = checkBenchCellsJsonl(joinLines(uc2.value()), true);
         // cells 1-3 are answers of a Claude Code run without a mark and without a stream (this planted run wrote none): unknown
         check(c.ok() && c.value()["groups"][kGroupSafetyStopUnknown].asInt() == 3 &&
-                  c.value()["groups"]["safety_stop_unknown_cells"].asArray().size() == 3 && c.value()["without_groups"]["lines"].asInt() == 1 &&
+                  c.value()["groups"]["safety_stop_unknown_cells"].asArray().size() == 3 &&
+                  c.value()["groups"]["safety_stop_unknown_cells"].asArray()[0].asInt() == 1 &&
+                  c.value()["groups"]["safety_stop_unknown_cells"].asArray()[1].asInt() == 2 &&
+                  c.value()["groups"]["safety_stop_unknown_cells"].asArray()[2].asInt() == 3 && c.value()["without_groups"]["lines"].asInt() == 1 &&
                   c.value()["without_groups"]["old"].asInt() == 0 && c.value()["old"].asInt() == 1,
-              "unknown is its own group, apart from the normal answers");
+              "unknown is its own group, apart from the normal answers, its cells 1, 2, 3 in file order (SC-006)");
     }
     std::error_code ec;
     fs::remove_all(root, ec);
