@@ -1482,7 +1482,7 @@ if(MIDIGENESIS_BUILD_QT)
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4145: the Kept candidates tab's Edit as child keeps a child that names its parent; locks and scope hold.
-    foreach(_ec "backlog.mg_4145.ac01_studio_child;studioChild" "backlog.mg_4145.ac02_studio_locks_scope;studioLocksScope")
+    foreach(_ec "backlog.mg_4145.ac01_studio_child;studioChild" "backlog.mg_4145.ac02_studio_locks_scope;studioLocksScope" "backlog.mg_4145.fr007_not_offered_legacy_read_only;notOfferedLegacyReadOnly")
         list(GET _ec 0 _ec_name)
         list(GET _ec 1 _ec_slot)
         add_test(NAME ${_ec_name} COMMAND mg_studio_tests test_candidate_edit_child ${_ec_slot})

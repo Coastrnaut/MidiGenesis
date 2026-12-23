@@ -23,6 +23,9 @@
 #include "mainwindow.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/result_ingestion.h"
+#include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -206,6 +209,61 @@ private slots:
         QVERIFY2(win->statusText().startsWith(QStringLiteral("Not kept (")), qPrintable(win->statusText()));
         QCOMPARE(tab->rowCount(), rows);
         QCOMPARE(QString::fromStdString(headOf(w)), QString::fromStdString(head));
+    }
+    // FR-007 (T011, converge on paper 2026-12-23): Edit as child is not offered for an older (legacy) candidate record
+    // or on a song opened read-only because another session holds it.
+    void notOfferedLegacyReadOnly() {
+        QTemporaryDir d;
+        const QString folder = d.filePath("song");
+        const auto parent = plantSong(folder);
+        QVERIFY(parent);
+        {  // an older candidate record, stored the way MG-363 stored them
+            auto store = ws::sqliteStoreOpener()((folder + "/" + ws::kDatabaseFileName).toStdString(), false);
+            QVERIFY(store.ok());
+            auto svc = ws::WorkspaceService::open(*store.value());
+            QVERIFY(svc.ok());
+            auto base = svc->snapshot("main");
+            QVERIFY(base.ok());
+            ws::IdGenerator ids;
+            auto task = ids.next<ws::IdKind::Task>();
+            QVERIFY(task.ok());
+            orch::NotePatch patch;
+            patch.add.push_back(orch::NoteAdd{"Lead", 96, 0, 240, 90});
+            const auto r = orch::checkNotePatch(base.value().envelope.score, orch::IngestScope::bars("melody_specialist", 1, 4, {"Lead"}), patch);
+            QVERIFY(r.outcome == orch::IngestOutcome::Accepted);
+            auto s = orch::storeIngestedCandidate(svc.value(), ids, task.value(),
+                                                  orch::CandidateProvenance{"melody_specialist", "fixture", "scripted-fixture", true}, base.value(), r,
+                                                  ws::UtcTime{1700000005000});
+            QVERIFY2(s.ok(), s.ok() ? "" : s.error().message.c_str());
+        }
+        {
+            MainWindow w(studio(d, folder));
+            w.show();
+            CandidateFlowPanel* tab = keptTab(w);
+            QVERIFY(tab);
+            int legacyRows = 0;
+            for (int r = 0; r < tab->rowCount(); ++r) {
+                const std::string id = tab->idAt(r).toStdString();
+                if (id == *parent || id == "kept-damaged-2" || tab->rowText(r).startsWith(QStringLiteral("kept candidate 2"))) continue;
+                tab->selectRow(r);
+                QVERIFY2(!tab->editButton()->isEnabled(), qPrintable(tab->rowText(r)));
+                QVERIFY2(tab->editButton()->toolTip().contains(QStringLiteral("older candidate record")), qPrintable(tab->editButton()->toolTip()));
+                ++legacyRows;
+            }
+            QCOMPARE(legacyRows, 1);
+        }
+        auto held = ws::ProjectLock::tryAcquire(folder.toStdString(), "studio-under-test");
+        QVERIFY(held.ok() && held->lock);
+        MainWindow w(studio(d, folder));  // opens read-only (MG-325)
+        w.show();
+        CandidateFlowPanel* tab = keptTab(w);
+        QVERIFY(tab);
+        const int pr = rowOfId(*tab, *parent);
+        QVERIFY(pr >= 0);
+        tab->selectRow(pr);
+        QVERIFY(!tab->editButton()->isEnabled());
+        QVERIFY2(tab->editButton()->toolTip().contains(QStringLiteral("read-only")), qPrintable(tab->editButton()->toolTip()));
+        QVERIFY(!tab->editSelectedAsChild());
     }
 };
 
