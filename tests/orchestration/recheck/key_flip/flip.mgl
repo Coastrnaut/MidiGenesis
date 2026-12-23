@@ -1,4 +1,5 @@
-// MG-4237 revise fixture: base.mgl with one G5 of the second half turned into A5. KEY C_MAJOR and every note in C major;
+// MG-4237 revise fixture: flip.json's plan with one G5 of the second half turned into A5 (note 15; revise-ops.json puts
+// it back, and then the notes-only estimate reads C major, margin under 0.05). As written here: KEY C_MAJOR and every note in C major;
 // the notes-only estimate reads A minor.
 MGL 1
 COMPOSITION "Key Flip"

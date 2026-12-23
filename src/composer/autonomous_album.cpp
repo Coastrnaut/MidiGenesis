@@ -474,7 +474,8 @@ Result<AlbumRun> AutonomousAlbum::run(const AlbumRunOptions& o) {
         if (!r.ok()) return Status(r.error());
         out = std::move(r).take();
         for (const auto& st : out.steps)  // MG-4237: never serialised
-            if (!st.hint.empty()) run.keyHints.push_back(o.album.tracks[i].id + ": " + st.hint);
+            if (!st.hint.empty()) run.keyHints.push_back(o.album.tracks[i].id + ", pass " + std::to_string(pass) + ", iteration " +
+                                       std::to_string(st.iteration) + ": " + st.hint);
         return okStatus();
     };
     auto scoreOf = [&](const std::string& branch, const orch::LoopRun& lr) -> std::optional<Composition> {

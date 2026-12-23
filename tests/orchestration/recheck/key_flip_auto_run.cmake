@@ -5,9 +5,9 @@
 #                      C major: the re-check step has reason kept, no code, a warning ending "the edit is kept" and
 #                      key_check outcome warning. judge_kept() is its acceptance; two planted logs made from the real one
 #                      must fail it (the warning removed; the step refused as today's rule does).
-#   the old rule, for each of studio auto run (flip.json), auto revise (base.mgl, --plan flip.mgl, resample) and auto
-#                      album (album.json, t2 repaired with album.scripts.json): an edit is refused only because the
-#                      estimate flipped (asserted first: a case without such a refusal would miss the fault). On copies of
+#   the old rule, for each of studio auto run (flip.json), auto revise (flip.mgl with one
+#                      note put back by hand, resampled from its plan) and auto album (album.json,
+#                      t2 repaired with album.scripts.json): an edit is refused only because the estimate flipped (asserted first: a case without such a refusal would miss the fault). On copies of
 #                      one prepared project, the answer (stdout) without the option equals the answer with
 #                      --key-recheck estimate-v1 byte for byte, never names the option, and, given -DOLD_WS=<a
 #                      studio binary built before MG-4237>, equals that binary's answer byte for byte. Standard error
@@ -125,6 +125,7 @@ endfunction()
 # Standard error of the old rule: "" when it names the option, each hint line once, never as a warning line.
 function(judge_stderr err why_out)
     set(_why "")
+    string(REPLACE ";" "," err "${err}")  # a hint holds a semicolon, which would split it as a list
     string(REGEX MATCHALL "note: [^\n]*--key-recheck scale-share-v2[^\n]*" _notes "${err}")
     list(LENGTH _notes _n)
     set(_unique ${_notes})
@@ -328,7 +329,16 @@ if(_steps_none MATCHES "key_check|key-recheck|scale_share|\"warning\"")
 endif()
 
 set(_prep "${WORK}/prep_revise")
-run(_o _rc import "${_kf}/base.mgl" --into "${_prep}" --json)
+# The song on main holds the plan flip.mgl (auto revise asks for main's own plan), with its one A5 put back to G5 by hand:
+# the start reads C major; the resampled part follows the plan again and reads A minor.
+run(_o _rc import "${_kf}/flip.mgl" --into "${_prep}" --json)
+run(_o _rc studio info --project "${_prep}" --json)
+string(JSON _head GET "${_o}" revision)
+run(_o _rc studio edit apply --project "${_prep}" --ops "${_kf}/revise-ops.json" --base-revision "${_head}"
+    --clock 2026-01-01T00:00:00Z --json)
+if(NOT _rc EQUAL 0)
+    fail("revise: the hand edit of the start song: exit ${_rc}: ${_o}${_last_err}")
+endif()
 set(_pre_revise "\"refusal\": *\"recheck_broken\"")
 old_rule_case(revise "${_prep}" _pre_revise studio auto revise --project "@PROJECT@" --plan "${_kf}/flip.mgl"
               --constraint "${_kf}/revise-constraint.json" --arm resample --rounds 1 --brief "${_kf}/revise-brief.json"

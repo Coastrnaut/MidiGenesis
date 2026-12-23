@@ -669,6 +669,13 @@
       "reason": "The MG-940/941 Track C harness counts every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the bounded real-binary runs through `mg_evidence equiv compare`) and prints `r7_equiv_<entry>: OK` only as its last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
     },
     {
+      "id": "key-flip-auto-run-mg4237",
+      "programs": [
+        "key_flip_auto_run.cmake"
+      ],
+      "reason": "MG-4237 the key re-check rule through studio auto run, revise, album and log. Every wrong exit code, missing warning, changed answer, missing hint or planted log or answer the checks accept is counted, and any count above 0 ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
       "id": "evidence-r7-equiv-wave8",
       "programs": [
         "test_e34_entry.py",
