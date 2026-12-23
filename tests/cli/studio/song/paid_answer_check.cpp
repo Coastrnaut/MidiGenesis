@@ -265,12 +265,17 @@ bool storedNowhere(const std::string& name, const std::string& marker) {
 
 // The answer is accounted for: shown in `received` (with --json) or between the marker lines, or kept as the song's
 // plan (song status: step plan or later, plan source model).
+bool shownIn(const RunOut& r, bool json, const std::string& text) {
+    return json ? r.result()["received"]["text"].asString() == text : r.out.find("\n" + text + "\n-----") != std::string::npos;
+}
+// Kept: song status shows the plan (step plan or later, source model), and the error names the draft (FR-013).
 bool shownOrKept(const RunOut& r, bool json, const std::string& name, const std::string& text) {
-    const bool shown = json ? r.result()["received"]["text"].asString() == text : r.out.find("\n" + text + "\n-----") != std::string::npos;
-    if (shown) return true;
+    if (shownIn(r, json, text)) return true;
     auto s = run({"song", "status", "--project", name, "--brief", brief("01")});
     const std::string step = s.result()["step"].asString();
-    return s.code == 0 && !step.empty() && step != "brief" && s.result()["plan"]["source"].asString() == "model";
+    const std::string draft = s.result()["draft"].asString();
+    const bool named = json ? !draft.empty() && r.result()["draft"].asString() == draft : !draft.empty() && r.err.find(draft) != std::string::npos;
+    return s.code == 0 && !step.empty() && step != "brief" && s.result()["plan"]["source"].asString() == "model" && named;
 }
 
 // ---------------- throw ----------------
