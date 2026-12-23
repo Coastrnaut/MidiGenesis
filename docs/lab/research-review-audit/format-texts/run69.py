@@ -1,7 +1,7 @@
 """Group R69: small made-up charts for the format differences that run60.py did not try.
 Each item holds charts, what the page says the reader does (read), what the text says (text) and a control where the thing works.
 Run: python -I run69.py            both programs, every chart twice, table on stdout, all files in OUT
-The expectations were written and committed before the first run; changes after it are named in the page."""
+The expectations were written and committed before the first run; changes after it are named in the page (three charts: E2 bar, E3 map, E5 kind)."""
 import subprocess, os, sys, json, hashlib
 from concurrent.futures import ThreadPoolExecutor
 T = "C:/GIT/MidiGenesis-tmp/"
@@ -128,15 +128,15 @@ L = "+--legacy-reader"; HAT = "PAT k KIT\nkick X...X...X...X...\nsnare ....X....
 item("E2", "refused M, PUMP, DROP, BARS lines leave traces (--legacy-reader); a refused SWELL line leaves none", {
      "m" + L: chart("PAT a SEQ\nM C2 4 D2 four\nM E2 16\n" + sec(1, "1 a\n")), "m": chart("PAT a SEQ\nM C2 4 D2 four\nM E2 16\n" + sec(1, "1 a\n")),
      "pump" + L: chart("PAT a SEQ\nPUMP 200\nM C2 16\n" + sec(1, "1 a\n")), "drop" + L: chart(HAT + "DROP snare wobble\n" + sec(1, "1 k\n")),
-     "bars" + L: chart("PAT a SEQ\nM C2 16\nBARS 65\n" + sec(2, "1-2 a\n")), "bar" + L: chart("PAT a SEQ\nM C2 16\nBAR 99\n" + sec(2, "1-2 a\n")),
+     "bars" + L: chart("PAT a SEQ\nM C2 16\nBARS 65\n" + sec(2, "1-2 a\n")), "bar" + L: chart("PAT a SEQ\nM C2 16\nBAR 99\nM D2 16\n" + sec(2, "1-2 a\n")),
      "ctl" + L: chart("PAT a SEQ\nSWELL 1 20 100\nM C2 16\n" + sec(1, "1 a\n")), "kit": chart(HAT + sec(1, "1 k\n")), "two": chart("PAT a SEQ\nM C2 16\n" + sec(2, "1-2 a\n"))},
      lambda r: r["m"].rc != 0 and r["m" + L].p(SEQ) == [36, 40] and r["m" + L].at(SEQ) == [1, 1] and len(r["pump" + L].c(SEQ)) > 0
-         and not r["drop" + L].n(SNARE) and r["bars" + L].at(SEQ) == [1] and r["bar" + L].at(SEQ) == [1],
-     lambda r: r["m" + L].p(SEQ) == [40] and not r["pump" + L].c(SEQ) and len(r["drop" + L].n(SNARE)) == 2,
+         and not r["drop" + L].n(SNARE) and r["bars" + L].at(SEQ) == [1] and r["bar" + L].p(SEQ) == [36],
+     lambda r: r["m" + L].p(SEQ) == [40] and not r["pump" + L].c(SEQ) and len(r["drop" + L].n(SNARE)) == 2 and r["bar" + L].p(SEQ) == [36, 38],
      lambda r: not r["ctl" + L].c(SEQ) and r["ctl" + L].p(SEQ) == [36] and len(r["kit"].n(SNARE)) == 2 and r["two"].at(SEQ) == [1, 17])
 item("E3", "a TAKE note past the section's end: built with MAP lines, up to four quarters", {
-     "map": take(2400).replace("SONG", "MAP exact\nSONG"), "far": take(1920 + 1921).replace("SONG", "MAP exact\nSONG"), "nomap": take(2400), "ctl": take(1920)},
-     lambda r: r["map"].rc == 0 and r["map"].n(BASS)[0][1] == 2400 and r["far"].rc != 0, lambda r: r["map"].rc != 0,
+     "map": take(2400).replace("SONG", "MAP exact\nSONG", 1), "far": take(1920 + 1921).replace("SONG", "MAP exact\nSONG", 1), "edge": take(1920 + 1920).replace("SONG", "MAP exact\nSONG", 1), "nomap": take(2400), "ctl": take(1920)},
+     lambda r: r["map"].rc == 0 and r["map"].n(BASS)[0][1] == 2400 and r["edge"].rc == 0 and r["far"].rc != 0, lambda r: r["map"].rc != 0,
      lambda r: r["nomap"].rc != 0 and r["ctl"].n(BASS)[0][1] == 1920)
 def inside(w): return {"pat": chart(f"PAT a SEQ\n{w}\nM C2 16\n" + sec(1, "1 a\n")), "drum": chart(f"PAT a SEQ\nM C2 16\nPAT k KICK\n{w}\nkick X...\n" + sec(1, "1 a\n1 k\n")),
                        "sec": chart("PAT a SEQ\nM C2 16\n" + sec(1, f"{w}\n1 a\n"))}
@@ -146,7 +146,7 @@ item("E4", "LANE, PPQ, MAP inside a pattern or section: unknown word, unknown dr
      lambda r: all(r["pat" + c].rc and r["pat" + c].says("unknown pattern line") and r["drum" + c].says("unknown drum") and r["sec" + c].says("cannot read the place") for c in "LPM"),
      lambda r: all(r[k + c].says("line outside a PAT or SECTION") for k in ("pat", "drum", "sec") for c in "LPM"),
      lambda r: r["out"].says("line outside a PAT or SECTION") and r["ctl"].rc == 0)
-def part(o): return chart("PAT a mine\nM C4 16\n" + sec(1, "1 a\n"), extra=f"PART mine synth {o}\n")
+def part(o): return chart("PAT a mine\nM C4 16\n" + sec(1, "1 a\n"), extra=f"PART mine notes {o}\n")
 item("E5", "PART vol=loud passes, program=loud is refused", {"a": part("program=81 vol=loud rev=x"), "bad": part("program=loud"), "ctl": part("program=81")},
      lambda r: r["a"].rc == 0 and r["a"].m.sha == r["ctl"].m.sha, lambda r: r["a"].rc != 0, lambda r: r["bad"].rc != 0 and r["ctl"].rc == 0)
 def lane(o): return chart("PAT a SEQ\nM C2 16\n" + sec(1, "1 a\n"), extra=f"LANE SEQ channel=3{o}\n")
