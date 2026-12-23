@@ -62,5 +62,6 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | `planted-4260-songgone-stale-only.patch` | only a stale Apply makes the brief part's answer unsaved | `briefAnswerWhoseSongIsGone`, row `disk Apply` |
 | `planted-4260-personal-after-run.patch` | the question about personal details after a new run | `personalQuestionCancelKeepsTheSong` |
 | `planted-4260-retire-no-reason.patch` | the stop by a setting reads "Cancelled." | `changedSettingsLeaveTheRunningRequest`, rows `offline`, `local only`, `host removed`, `cap, then offline` |
+| `planted-4260-why-only-when-cancelled.patch` (converge T065) | a retired route names its setting only for a call that ended cancelled | `core.api_verb_route`: the `retire_why_network` case |
 
 4. By hand, optional: studio with Claude Code as the AI, make a new song, look for the line that names the file.
