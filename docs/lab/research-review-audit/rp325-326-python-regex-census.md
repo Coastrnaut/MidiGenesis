@@ -193,3 +193,40 @@ Files come from Git's list, leaving out sealed, owner and coordination paths. Re
 syntax: direct calls, and calls on a pattern saved under a simple name. A pattern kept in a table is counted where it
 is made, not where it is used. Page lines are found by search, so an unusual pattern may be missed. Pages under
 `docs/lab/engineering` were not searched, and only Markdown pages were. No build, CTest or governance check was run.
+
+## integrate.py, 23 December 2026: the plan, written before the first edit
+
+`docs/lab/paper/tools/integrate.py` (714 lines) is the last live tool that is hard to read. It is to be split into short
+functions with one job each. It must do exactly the same as before. This section was committed before the script was touched.
+
+**Where the runs happen.** Each version runs on its own copy of the files it reads, under
+`C:/GIT/MidiGenesis-tmp/research-r/runs111/`, never on the real files. Names that contain a closed word are left out of the copy.
+
+**What is compared.** The exit code, all printed text, and every file in the copy after the run, byte for byte, line ends included.
+When a run stops with a Python error, the last line of the error is compared, because line numbers must differ.
+
+**Normal runs.** (1) a build; (2) a build with `--accept-lost`; (3) `--check-papers` without a ledger name; (4) `--check-papers`
+with one; (5) a second build on the result of the first.
+
+**Changed inputs, one fault each unless stated.** Each group must reach its refusal or its part of a report.
+
+| Group | Planted changes |
+|---|---|
+| Refusals | a review no longer supports a counted link, without and with `--accept-lost`; a reference typed into the bibliography page only; the same reference in the page for hand-written entries; `music_domain` that is not true or false |
+| Files | a claim file is missing; the last register is missing; a review file is damaged; the hand-written bibliography is missing; an empty screening table; no screening tables at all; `--check-papers` with a ledger that does not exist |
+| Link fields | no version; an arXiv copy that is not named; no source address; a wrong directness; a directness that the review contradicts; a proposed verdict that the review contradicts |
+| Counting rule | identity, place, finding and full text, each failed alone; a link listed twice; a later link without a file hash; a review that is missing; one work under its arXiv number and its arXiv DOI |
+| Contrary works | listed twice; wrong status; wrong directness; an own experiment; an entry that is not a record; lists of the wrong kind |
+| Screening | a changed decision without its "supersedes" entry; a wrong "supersedes" entry; an evidence work called irrelevant, with the short and the long reason name |
+| Red-team answers | every answer letter, joined letters, an unreadable letter, no letter, a letter inside a sentence, free text, a number, and lists or records in unknown places |
+| Outline and register | a blocked reason; a reason with "same", changed and unchanged wording; a search record as text and as a record; a contrary work that only a reviewer found; two works with the same reference key; two works that share an author |
+| Papers | an item called open that is done; an item called done that is open; the same inside a quoted line, a table row, a sentence over two lines, and after a "Merged from" heading |
+
+A line-by-line trace of the old script on these inputs must show that every line and every jump between lines of the program was reached, or the
+ones not reached are listed here with the reason.
+
+**Functions.** Each function that loses a regular expression is also compared with its old form on at least 50,000 made-up texts.
+The names that other scripts use (`countable`, `norm_key`, `review_order`, `load_reviews`) keep their arguments and results.
+
+**Can the comparison fail?** At least three planted changes in the new script must each be reported as different: one lost reference, one
+wrong count, one missing refusal.
