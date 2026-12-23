@@ -299,7 +299,8 @@ bool StartScreenDialog::openSelectedRecent() {
     else
         st = w_->openProject(loc);
     if (!st.ok()) {
-        showAnnouncement(tr("The song could not be opened: %1").arg(QString::fromStdString(st.error().message)));
+        const QString why = QString::fromStdString(st.error().message);
+        showAnnouncement(st.error().code == "doc.open.cancelled" ? why : tr("The song could not be opened: %1").arg(why));  // MG-4349
         return false;
     }
     accept();

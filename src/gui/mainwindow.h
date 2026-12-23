@@ -393,6 +393,10 @@ protected:
 private:
     // MG-3545, File > Open and File > Import MIDI. False when the person cancels; Save and Discard go on.
     Status askAboutUnsavedSong(const QString& title);
+    // MG-4349: Save, Discard or Cancel before another song replaces an unsaved one that is in no song folder. Ok: go on.
+    // doc.open.cancelled, doc.open.not_saved: the song stays; the message says so in one sentence, also on the status bar.
+    Status askBeforeOtherSong(const QString& title, bool undoBringsItBack);
+    QString untouchedNewSong_;  // MG-4349: token of the empty song that File > New put in place of a saved one; nothing to ask about
     static QString songTextLines(const std::vector<songtext::LineNote>& notes, int most);
     void showSongTextReport(const QString& name, const QString& lines, int leftOut);
 

@@ -926,6 +926,21 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.mg_4147.${_mg4147_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4349: another song asks first when the song in the window is unsaved and in no song folder (offscreen, mock replies).
+    foreach(_mg4349 IN ITEMS "ac01:cancelKeepsTheSong savedSongIsNotAsked escapeKeepsTheSong damagedProjectIsNotAsked cancelledNewSongLeavesNoFolder newEmptySongAfterASavedOneIsNotAsked newEmptySongAfterDiscardIsAskedAbout songChangedMeanwhileIsAskedAbout"
+                             "ac02:saveStoresTheSongFirst failedSaveStopsTheWay songChangedWhileTheFileIsChosen"
+                             "ac03:discardSaysTheTruth importSaysThatUndoBringsItBack anotherWindowsJournalStays damagedFolderAfterDiscardLosesNothing"
+                             "ac04:keptAiSongCanBeOpened aiSongThatCannotBeStoredAsksNothing"
+                             "ac05:folderSongStoresWaitingEditsFirst folderSongKeepsWaitingEditsWhenTheyCannotBeStored")
+        string(FIND "${_mg4349}" ":" _mg4349_at)
+        string(SUBSTRING "${_mg4349}" 0 ${_mg4349_at} _mg4349_ac)
+        math(EXPR _mg4349_at "${_mg4349_at} + 1")
+        string(SUBSTRING "${_mg4349}" ${_mg4349_at} -1 _mg4349_slots)
+        separate_arguments(_mg4349_slots)
+        add_test(NAME backlog.mg_4349.${_mg4349_ac} COMMAND mg_studio_tests test_other_song_asks ${_mg4349_slots})
+        set_tests_properties(backlog.mg_4349.${_mg4349_ac} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-3795 (CAP-0247 AC-5): the summary before Apply lists changes outside the part the sentence names (mock provider).
     add_test(NAME backlog.cap_0247.ac05_changes_outside_part_listed COMMAND mg_studio_tests test_ai_verbs_gui changesOutsidePartListed)
     set_tests_properties(backlog.cap_0247.ac05_changes_outside_part_listed PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT

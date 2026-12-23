@@ -741,6 +741,7 @@ void MainWindow::build() {
         const int answer = box.exec();
         return answer == QMessageBox::Save ? 0 : answer == QMessageBox::Discard ? 1 : 2;
     };
+    doc_->setOtherSongQuestion([this] { return askBeforeOtherSong(tr("Open another song"), false); });  // MG-4349
     recoveryOffer_ = [this] {  // MG-1632: Yes restores; No, Escape and the close button keep the journal; Discard asks again
         const auto b = QMessageBox::question(this, tr("Recover"), tr("A recovery journal was found. Restore the last autosaved state?\n\nNo keeps the journal for later and offers it again at the next start. Discard deletes it after you confirm."),
                                              QMessageBox::Yes | QMessageBox::No | QMessageBox::Discard, QMessageBox::Yes);
@@ -1504,7 +1505,9 @@ bool MainWindow::checkRecovery() {
 Status MainWindow::openProject(const QString& path) {
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the open song keeps its view before another one opens
     auto st = doc_->load(path);
-    statusBar()->showMessage(st ? tr("Opened %1").arg(path) : tr("Could not open project: %1").arg(QString::fromStdString(st.error().message)));
+    const QString why = st ? QString() : QString::fromStdString(st.error().message);
+    const bool kept = !st && st.error().code == "doc.open.cancelled";  // MG-4349: no failure, the person's answer
+    statusBar()->showMessage(st ? tr("Opened %1").arg(path) : kept ? why : tr("Could not open project: %1").arg(why));
     return st;
 }
 
@@ -2327,19 +2330,42 @@ Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
 }
 
 Status MainWindow::askAboutUnsavedSong(const QString& title) {
-    if (doc_->dirty() && !doc_->attached()) {
+    const Status st = askBeforeOtherSong(title, true);
+    if (st.ok()) return st;
+    if (st.error().code == "doc.open.cancelled") statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
+    return Status::fail("import.cancelled", st.error().message);
+}
+
+Status MainWindow::askBeforeOtherSong(const QString& title, bool undoBringsItBack) {
+    const auto keep = [this](const char* code, const QString& text) {
+        statusBar()->showMessage(text);
+        return Status::fail(code, text.toStdString());
+    };
+    while (doc_->dirty() && !doc_->attached()) {
+        const QString asked = doc_->revisionToken();
+        if (asked == untouchedNewSong_) return okStatus();
+        QWidget* over = QApplication::activeModalWidget();  // the start screen or the new-song wizard, when it is open
         QMessageBox box(QMessageBox::Question, title, tr("The song has unsaved changes."),
-                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+                        QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, over ? over : this);
         box.setObjectName(QStringLiteral("importUnsavedBox"));
-        box.setInformativeText(tr("Save them first, or discard them (Undo still brings the current song back)."));
+        box.setInformativeText(undoBringsItBack
+                                   ? tr("Save them first, or discard them (Undo still brings the current song back).")
+                                   : tr("Save them first, or discard them. Discarded changes are gone: Undo cannot bring them back."));
         box.setDefaultButton(QMessageBox::Save);
         box.setEscapeButton(QMessageBox::Cancel);
         const int answer = box.exec();
-        if (answer != QMessageBox::Save && answer != QMessageBox::Discard) {
-            statusBar()->showMessage(tr("Import cancelled; the song is unchanged."));
-            return Status::fail("import.cancelled", "the question was cancelled");
-        }
-        if (answer == QMessageBox::Save && !saveCommand()) return Status::fail("import.cancelled", "the song was not saved");
+        if (answer != QMessageBox::Save && answer != QMessageBox::Discard)
+            return keep("doc.open.cancelled", tr("Nothing was opened; the song in the window is as it was."));
+        // The program goes on while the question is open, so a Compose job may have put its song here: the answer was not
+        // about that one (as in MG-4077).
+        if (doc_->revisionToken() != asked) continue;
+        if (answer == QMessageBox::Discard) return okStatus();
+        const bool saved = saveCommand();
+        if (saved && doc_->revisionToken() == asked) return okStatus();
+        QString reason = saved ? tr("The song changed while you chose the file; the song shown now was saved.") : statusBar()->currentMessage();
+        if (!saved && !reason.startsWith(tr("Not saved"))) reason = tr("Not saved: %1").arg(reason);
+        if (!reason.endsWith(QLatin1Char('.'))) reason += QLatin1Char('.');
+        return keep("doc.open.not_saved", tr("%1 Nothing was opened.").arg(reason));
     }
     return okStatus();
 }
@@ -2587,6 +2613,7 @@ Status MainWindow::openLibraryEntry(const QString& path) {
             auto c = compositionFromJson(j.value());
             if (!c) st = c.error();
             else {
+                if (const Status kept = askBeforeOtherSong(tr("Open from library"), true); !kept.ok()) return kept;  // MG-4349
                 if (const Status loaded = replaceSong(c.value(), tr("Open from library")); !loaded.ok()) return loaded;
                 doc_->detachPath();  // bundle material: Save asks for a project location
             }
@@ -3146,7 +3173,10 @@ Status MainWindow::newSongCommand() {
             return Status::fail("new.cancelled", "the song was not emptied");
         }
     }
+    const bool saved = !doc_->attached() && !doc_->dirty();
     if (const Status st = replaceSong(Composition{}, tr("New")); !st.ok()) return st;
+    // MG-4349: after Discard the question stays, because only Undo still has the discarded song and opening another ends Undo.
+    untouchedNewSong_ = saved ? doc_->revisionToken() : QString();
     doc_->detachPath();
     return okStatus();
 }

@@ -68,6 +68,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
   start. **Discard** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
+- When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
+  the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
 ## Library database
 
@@ -213,6 +215,8 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
   `test_recovery_journal_kept`). Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
+- When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
+  the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
 ### Library database
 

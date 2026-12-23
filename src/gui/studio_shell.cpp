@@ -1308,6 +1308,7 @@ void StudioShell::consolidateDocks() {
                             made->deleteLater();
                         });
                         connect(newSong_, &AiNewSongWindow::songStored, this, [this](const QString&) { followStoredSong(); });
+                        connect(newSong_, &AiNewSongWindow::songKept, this, &StudioShell::tellSongKept);  // MG-4349
                     }
                     newSong_->prepareCreate(sentence);
                     return QString();
@@ -1966,6 +1967,10 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         const ws::ProviderRef model{!a.route.empty() ? "factory." + a.route : std::string("factory"), ws::modelLabel(a.model)};
         auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude", model);
         if (!stored.ok()) return QString::fromStdString(stored.error().message);
+        if (!stored->notOpened.isEmpty()) {
+            tellSongKept(stored->folder, stored->notOpened);
+            return stored->notOpened;
+        }
         followStoredSong();
         return QString();
     };
@@ -2116,7 +2121,16 @@ void StudioShell::recordRecentSong() {
     const StudioDocument* doc = w_->document();
     if (!doc) return;
     const QString loc = doc->attached() ? doc->workspaceFolder() : doc->path();
-    if (loc.isEmpty()) return;
+    if (!loc.isEmpty()) addRecentSong(loc);
+}
+
+void StudioShell::tellSongKept(const QString& folder, const QString& text) {
+    addRecentSong(folder);
+    if (notifications_) notifications_->center().post(shell::statusNotice(text.toStdString()));
+    w_->statusBar()->showMessage(text);
+}
+
+void StudioShell::addRecentSong(const QString& loc) {
     auto user = settings();
     auto s = migratedRecentStore(w_->opt_.settingsFile, *user);
     auto r = shell::RecentSongs::decode(s->value(recentKey()).toString().toStdString());

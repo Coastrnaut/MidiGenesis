@@ -689,19 +689,20 @@ Status StudioDocument::save(const QString& path) {
     return okStatus();
 }
 
+Result<bool> StudioDocument::askForOtherSong() {
+    if (ws_ || !dirty_ || !otherSongQuestion_) return false;
+    if (auto st = otherSongQuestion_(); !st.ok()) return st.error();
+    return dirty_;  // Save has stored the changes; after Discard they are still there until the other song is shown
+}
+
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
+    if (ws_)  // one new version by the person, after the edits that wait; history is never replaced
+        return loadSong(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()));
+    const auto givenUp = askForOtherSong();
+    if (!givenUp.ok()) return givenUp.error();
     const QScopedValueRollback<bool> loading(loadingSong_, true);
-    if (ws_) {  // import as one new version by the person; history is never replaced
-        QString why;
-        if (!flushKeeping(&why)) return Status::fail(lastErrorCode_.toStdString(), why.toStdString());  // edits of the song shown
-        if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))
-            return Status::fail(lastErrorCode_.toStdString(), why.toStdString());
-        startSong();
-        emit songLoaded();
-        return okStatus();
-    }
     comp_ = c.value();
     history_ = UndoHistory(200);
     history_.setByteCap(budget_.undoHistoryBytes);  // MG-548
@@ -712,6 +713,7 @@ Status StudioDocument::load(const QString& path) {
     emit changed();
     startSong();
     emit projectOpened();  // MG-404
+    if (givenUp.value()) clearJournal();  // MG-4349: the next start does not offer what the person discarded
     return okStatus();
 }
 
@@ -959,6 +961,8 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
+    const auto givenUp = askForOtherSong();  // MG-4349: before the folder is touched, so Cancel leaves no trace in it
+    if (!givenUp.ok()) return givenUp.error();
     // MG-4049 (reader K): one open at a time, whichever way it comes (the window's open, a New Song way): while an open
     // waits for its check and handles events, a second one is refused instead of attaching another song first.
     if (opening_) return Status::fail("doc.open.busy", tr("A song is being opened; wait until it is open.").toStdString());
@@ -969,11 +973,21 @@ Status StudioDocument::attachWorkspace(const QString& dir, const QString& title,
         ~Done() { flag = false; }
     } done{opening_};
     auto st = attachImpl(dir, title, false, observer);
+    if (st.ok() && givenUp.value()) clearJournal();  // MG-4349: as in load()
     if (st.ok()) {  // MG-4350: once per successful attach, whichever door it came from; the busy guard has ended
         opening_ = false;
         emit workspaceAttached();
     }
     return st;
+}
+
+Status StudioDocument::writeSongFolder(const QString& dir, const QString& title, const std::function<Status(ws::WorkspaceService&)>& write) {
+    auto opened = ws::openWorkspaceDirectory(QDir(dir).absolutePath().toStdString(), MIDIGENESIS_VERSION);
+    if (!opened.ok()) return opened.error();
+    if (opened->readOnly) return Status::fail("ws.lock.held", opened->diagnosis.message);
+    auto service = ws::WorkspaceService::create(*opened->store, title.toStdString());
+    if (!service.ok()) return service.error();
+    return write(service.value());
 }
 
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {

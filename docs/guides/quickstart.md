@@ -145,6 +145,14 @@ section: the current song and a candidate side by side with A/B listening and me
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
 
+**Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
+has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
+**File > New song...**, a new AI song), the studio asks **Save**, **Discard** or **Cancel**. Cancel opens nothing and
+changes nothing. If saving fails, nothing is opened either. The question says whether **Edit > Undo** can bring the
+song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
+project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
+lose it: the status bar names the folder and the recent songs list it.
+
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
 files. It can stop a run or go back to the previous chosen version, after asking you first.
@@ -477,6 +485,14 @@ Tested by `test_export_assistant` and `core.export_assistant_standalone`.
 `Documents\MidiGenesis\<title>` (you can choose another parent folder on that page). It saves every finished change as
 a version. To open it again, pick it from the recent songs on the start screen (**File > Start screen...**), or start
 the studio with `midigenesis_studio.exe --workspace <folder>`. **File > Open...** opens `.mgproj` project files only.
+
+**Opening another song while this one is unsaved.** A song with a star in the window title that is in no song folder
+has changes that are not in a file. Before another song takes its place (**File > Open...**, a library entry, a recent song,
+**File > New song...**, a new AI song), the studio asks **Save**, **Discard** or **Cancel**. Cancel opens nothing and
+changes nothing. If saving fails, nothing is opened either. The question says whether **Edit > Undo** can bring the
+song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
+project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
+lose it: the status bar names the folder and the recent songs list it.
 
 ### Offline: the same song without AI
 
