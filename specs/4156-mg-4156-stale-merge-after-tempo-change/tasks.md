@@ -60,3 +60,10 @@ Parallel: T006, T010, T012 are one new file (written together); roles_check.cpp 
 ## Implementation strategy
 
 US1 first (the fault), then US2 and US3 in the same new test, then US4. One build after the gate.
+
+## Phase 7: Convergence
+
+- [ ] T018 In tests/cli/studio/roles/roles_check.cpp mode merge_stale, accept a freshly staged proposal against the
+  unmoved head without `--merge-stale` and check exit 0, applied, and no `stale_check` object in the answer (the second
+  half of SC-005, "an accept against an unmoved head reports no check"; today only the moved-head case is asserted), per
+  SC-005 (partial)
