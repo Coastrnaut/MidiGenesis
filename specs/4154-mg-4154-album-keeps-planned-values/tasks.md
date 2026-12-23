@@ -74,3 +74,8 @@ MVP = US1 (the overwrite fault). US2 guards stored albums, US3-US4 are the shown
 - [X] T022 measuredReadings without a plan's KEY: the score's declared key, then the song key, then the track's key, marked key_source planned when a plan is there, in src/composer/album.cpp; written, not yet compiled
 - [X] T023 Test cli.album_song_values_hold (tests/cli/studio/auto_album/album_song_values_hold.cmake, registered in tests/cli/CMakeLists.txt) with the planted faults the unchecked values and the planned key as measured; written, not yet run
 - [ ] T024 Run `^cli\.album_song_values_hold$|^cli\.auto_album_|^album\.stage_contract$|cli\.studio\.album_` on the next shared build and record the results
+
+## Phase 11: Research third reading (2026-12-23, round2-read-research.md, last section)
+
+- [X] T025 `studio album stage` uses AlbumService::planEntries' entry whenever its plan is set; a song that declares no key (or cannot be read) gets song_note and its line says so, in src/cli/studio/studio_album_stage.cpp, src/workspace/album_store.cpp and src/composer/album.cpp; written, not yet compiled
+- [ ] T026 Case 1b of cli.album_song_values_hold (a song text without KEY, chords Em | Am | B | Em, through album order and album stage; planted fault: today's stage entry): written; open until its log passes on the next shared build

@@ -6,6 +6,8 @@
 #     rounding or replacing a value; `album stage` gives that track the stored values as its plan and the song's own key
 #     and tempo, named as differing. Planted fault: the run with the unchecked values, as the earlier tip stored them
 #     (refused at its last step, ws.album.key / ws.album.track, no album).
+#  1b. A song text without KEY, chords by name: album order marks its key planned; album stage gives its plan, no song
+#     values and "the song declares no key". Planted fault: today's stage entry (plan unknown, the plan as the song's).
 #  2. A song without a plan in a planned slot: a C major song file added to a slot planned in E minor; `album order`
 #     reads C major, measured, and never the planned key as measured. Planted fault: the reading of the earlier tip (E
 #     minor, measured).
@@ -139,11 +141,17 @@ foreach(_case "harm;E_HARMONIC_MINOR;120;E harmonic_minor;120;key;key E harmonic
     endif()
 endforeach()
 
-# ---- 1b. a plan without KEY and a score that declares no key (named change): t2's key is the planned one, so
-# `album order` marks it key_source planned ----
+# ---- 1b. a song text without KEY, its chords by name (Em | Am | B | Em; roman numerals need a KEY), whose score
+# declares no key (named change): `album order` marks t2's key key_source planned, and `album stage` gives t2 its plan
+# (E minor, 120) with no song values and the note that the song declares no key. Planted fault: today's stage entry
+# (plan unknown, the planned key shown as the song's) ----
 write_brief("nokey" "E_MINOR" 120)
 file(READ "${WORK}/nokey.json" _nk)
-string(REPLACE "KEY E_MINOR\\n" "" _nk "${_nk}")
+string(JSON _t2 GET "${_nk}" plans t2)
+string(REPLACE "KEY E_MINOR\n" "" _t2 "${_t2}")
+string(REPLACE "HARMONY { I | IV | V | I; CADENCE AUTHENTIC }" "HARMONY { Em | Am | B | Em }" _t2 "${_t2}")
+string(REPLACE "\n" "\\n" _t2 "${_t2}")
+string(JSON _nk SET "${_nk}" plans t2 "\"${_t2}\"")
 file(WRITE "${WORK}/nokey.json" "${_nk}")
 make_project("${WORK}/ws-nokey")
 run(o rc err studio auto album --project "${WORK}/ws-nokey" --album-brief "${WORK}/nokey.json" --provider offline
@@ -158,6 +166,36 @@ foreach(_i RANGE 1)
 endforeach()
 if(NOT rc STREQUAL "0" OR NOT rc2 STREQUAL "0" OR NOT _ks STREQUAL "planned")
     fail("nokey: exit ${rc}/${rc2}, t2 key_source '${_ks}', want planned: ${o}${err}${ord}${err2}")
+endif()
+# nokey_defect(<verdict> <album stage reply>): empty when t2 has its plan E minor 120, no song values and the song note.
+function(nokey_defect verdict reply)
+    set(_why "")
+    string(JSON _pk ERROR_VARIABLE _e GET "${reply}" result plan 1 planned key)
+    string(JSON _st ERROR_VARIABLE _es TYPE "${reply}" result plan 1 song)
+    string(JSON _sn ERROR_VARIABLE _en GET "${reply}" result plan 1 song_note)
+    string(JSON _ln ERROR_VARIABLE _el GET "${reply}" result plan 1 line)
+    string(FIND "${_ln}" "the song declares no key" _at)
+    if(NOT _pk STREQUAL "E minor")
+        set(_why "t2 planned '${_pk}', want E minor")
+    elseif(NOT _es)
+        set(_why "t2 shows song values (${_st}), the song declares no key")
+    elseif(NOT _sn STREQUAL "the song declares no key" OR _at EQUAL -1)
+        set(_why "t2 song_note '${_sn}', line '${_ln}'")
+    endif()
+    set(${verdict} "${_why}" PARENT_SCOPE)
+endfunction()
+run(sg rc3 err3 studio album stage --project "${WORK}/ws-nokey" --json)
+nokey_defect(_why "${sg}")
+if(NOT rc3 STREQUAL "0" OR _why)
+    fail("nokey: album stage exit ${rc3}: ${_why}")
+endif()
+string(JSON _planted ERROR_VARIABLE _e SET "${sg}" result plan 1 planned "\"unknown\"")
+string(JSON _planted ERROR_VARIABLE _e SET "${_planted}" result plan 1 song "{\"key\": \"E minor\", \"tempo\": 120, \"energy\": 0.6}")
+string(JSON _planted ERROR_VARIABLE _e REMOVE "${_planted}" result plan 1 song_note)
+string(JSON _planted ERROR_VARIABLE _e SET "${_planted}" result plan 1 line "\"plan t2: planned unknown | song E minor 120 0.60 (version unknown) | differs: none\"")
+nokey_defect(_why "${_planted}")
+if(NOT _why)
+    fail("nokey: planted fault (today's stage entry, the plan shown as the song's) accepted")
 endif()
 
 # ---- 2. a song without a plan in a planned slot ----
