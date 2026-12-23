@@ -1,0 +1,84 @@
+work_key	venue_type	source
+arxiv:2008.01046	journal	Crossref type journal-article, Empirical Software Engineering
+arxiv:2310.11954	conference	Crossref type proceedings-article, Proceedings of the 2023 Conference on Empirical Methods in N
+arxiv:2404.16969	conference	Crossref type proceedings-article, ICASSP 2025 - 2025 IEEE International Conference on Acoustic
+arxiv:2405.01480	journal	Crossref type journal-article, SIAM Review
+arxiv:2406.03460	conference	Crossref type proceedings-article, Interspeech 2024
+arxiv:2407.10462	journal	Crossref type journal-article, Expert Systems with Applications
+arxiv:2510.25506	conference	Crossref type proceedings-article, Proceedings of the 2026 IEEE/ACM 48th International Conferen
+arxiv:2604.18489	conference	Crossref type proceedings-article, ICASSP 2026 - 2026 IEEE International Conference on Acoustic
+doi:10.1002/cpe.3035	journal	Crossref type journal-article, Concurrency and Computation: Practice and Experience
+doi:10.1002/cpe.6544	journal	Crossref type journal-article, Concurrency and Computation: Practice and Experience
+doi:10.1002/poi3.70041	journal	Crossref type journal-article, Policy &amp; Internet
+doi:10.1007/978-3-031-03789-4_12	conference	Crossref type book-chapter, Lecture Notes in Computer Science
+doi:10.1007/978-3-031-03789-4_22	conference	Crossref type book-chapter, Lecture Notes in Computer Science
+doi:10.1007/978-3-031-34732-0_24	conference	Crossref type book-chapter, Lecture Notes in Computer Science
+doi:10.1007/978-3-031-56992-0_3	conference	Crossref type book-chapter, Lecture Notes in Computer Science
+doi:10.1007/978-3-031-70552-6_4	conference	Crossref type book-chapter, Lecture Notes in Computer Science
+doi:10.1007/978-3-642-55415-5_38	conference	Crossref type book-chapter, IFIP Advances in Information and Communication Technology
+doi:10.1007/s00146-025-02601-6	journal	Crossref type journal-article, AI &amp; SOCIETY
+doi:10.1007/s00521-018-3849-7	journal	Crossref type journal-article, Neural Computing and Applications
+doi:10.1007/s00521-018-3868-4	journal	Crossref type journal-article, Neural Computing and Applications
+doi:10.1007/s10618-022-00835-2	journal	Crossref type journal-article, Data Mining and Knowledge Discovery
+doi:10.1007/s10664-021-09961-9	journal	Crossref type journal-article, Empirical Software Engineering
+doi:10.1007/s10664-022-10117-6	journal	Crossref type journal-article, Empirical Software Engineering
+doi:10.1007/s10664-024-10530-z	journal	Crossref type journal-article, Empirical Software Engineering
+doi:10.1007/s10710-017-9307-y	journal	Crossref type journal-article, Genetic Programming and Evolvable Machines
+doi:10.1007/s10994-023-06309-w	journal	Crossref type journal-article, Machine Learning
+doi:10.1007/s11023-007-9066-2	journal	Crossref type journal-article, Minds and Machines
+doi:10.1007/s11081-023-09839-3	journal	Crossref type journal-article, Optimization and Engineering
+doi:10.1007/s11257-019-09237-4	journal	Crossref type journal-article, User Modeling and User-Adapted Interaction
+doi:10.1016/j.cor.2022.105857	journal	Crossref type journal-article, Computers &amp; Operations Research
+doi:10.1016/j.eswa.2013.05.071	journal	Crossref type journal-article, Expert Systems with Applications
+doi:10.1016/j.patter.2023.100804	journal	Crossref type journal-article, Patterns
+doi:10.1016/j.softx.2026.103158	journal	Crossref type journal-article, SoftwareX
+doi:10.1017/s1355771806001543	journal	Crossref type journal-article, Organised Sound
+doi:10.1023/a:1009897225381	journal	Crossref type journal-article, Constraints
+doi:10.1038/s41597-022-01143-6	journal	Crossref type journal-article, Scientific Data
+doi:10.1038/s41597-022-01710-x	journal	Crossref type journal-article, Scientific Data
+doi:10.1038/s41597-025-04976-z	journal	Crossref type journal-article, Scientific Data
+doi:10.1038/s41598-019-55981-3	journal	Crossref type journal-article, Scientific Reports
+doi:10.1038/s41598-021-82629-y	journal	Crossref type journal-article, Scientific Reports
+doi:10.1038/s41598-024-70027-z	journal	Crossref type journal-article, Scientific Reports
+doi:10.1038/s41598-025-16404-8	journal	Crossref type journal-article, Scientific Reports
+doi:10.1038/s41598-025-27846-5	journal	Crossref type journal-article, Scientific Reports
+doi:10.1038/s41598-026-46750-0	journal	Crossref type journal-article, Scientific Reports
+doi:10.1038/s42005-022-00995-z	journal	Crossref type journal-article, Communications Physics
+doi:10.1038/s42256-024-00878-8	journal	Crossref type journal-article, Nature Machine Intelligence
+doi:10.1038/s43856-023-00356-z	journal	Crossref type journal-article, Communications Medicine
+doi:10.1073/pnas.2304862120	journal	Crossref type journal-article, Proceedings of the National Academy of Sciences
+doi:10.1080/09298215.2024.2423610	journal	Crossref type journal-article, Journal of New Music Research
+doi:10.1109/esem.2019.8870173	conference	Crossref type proceedings-article, 2019 ACM/IEEE International Symposium on Empirical Software
+doi:10.1109/icassp48485.2024.10446663	conference	Crossref type proceedings-article, ICASSP 2024 - 2024 IEEE International Conference on Acoustic
+doi:10.1109/ms.2021.3073045	journal	Crossref type journal-article, IEEE Software
+doi:10.1109/proc.1975.9939	journal	Crossref type journal-article, Proceedings of the IEEE
+doi:10.1109/taslp.2022.3178203	journal	Crossref type journal-article, IEEE/ACM Transactions on Audio, Speech, and Language Process
+doi:10.1109/taslp.2023.3270726	journal	Crossref type journal-article, IEEE/ACM Transactions on Audio, Speech, and Language Process
+doi:10.1145/1084805.1084812	journal	Crossref type journal-article, ACM SIGMOD Record
+doi:10.1145/1353445.1353446	journal	Crossref type journal-article, ACM Transactions on Programming Languages and Systems
+doi:10.1145/1411204.1411257	conference	Crossref type proceedings-article, Proceedings of the 13th ACM SIGPLAN international conference
+doi:10.1145/2168836.2168853	conference	Crossref type proceedings-article, Proceedings of the 7th ACM european conference on Computer S
+doi:10.1145/3450338	journal	Crossref type journal-article, ACM Transactions on Storage
+doi:10.1145/3458723	journal	Crossref type journal-article, Communications of the ACM
+doi:10.1145/3605764.3623985	conference	Crossref type proceedings-article, Proceedings of the 16th ACM Workshop on Artificial Intellige
+doi:10.1145/3613904.3642385	conference	Crossref type proceedings-article, Proceedings of the CHI Conference on Human Factors in Comput
+doi:10.1145/3729274	journal	Crossref type journal-article, Proceedings of the ACM on Programming Languages
+doi:10.1145/3767308.3835589	conference	Crossref type proceedings-article, Proceedings of the 34th ACM International Conference on Mult
+doi:10.1145/3769106	journal	Crossref type journal-article, ACM Computing Surveys
+doi:10.1145/3842650.3843171	conference	Crossref type proceedings-article, Proceedings of the 2nd Workshop on Explainable and Reliable
+doi:10.1162/99608f92.5317da47	journal	Crossref type journal-article, Harvard Data Science Review
+doi:10.1162/coli_a_00153	journal	Crossref type journal-article, Computational Linguistics
+doi:10.1162/tacl_a_00681	journal	Crossref type journal-article, Transactions of the Association for Computational Linguistic
+doi:10.1162/tacl_a_00713	journal	Crossref type journal-article, Transactions of the Association for Computational Linguistic
+doi:10.1177/1948550617697177	journal	Crossref type journal-article, Social Psychological and Personality Science
+doi:10.1177/2050312118822912	journal	Crossref type journal-article, SAGE Open Medicine
+doi:10.1561/2200000044	journal	Crossref type journal-article, Foundations and Trends® in Machine Learning
+doi:10.1609/aaai.v39i22.34516	conference	Crossref type journal-article, Proceedings of the AAAI Conference on Artificial Intelligenc
+doi:10.1609/aies.v9i3.43269	conference	Crossref type journal-article, Proceedings of the AAAI/ACM Conference on AI, Ethics, and So
+doi:10.18653/v1/2024.trustnlp-1.13	conference	Crossref type proceedings-article, Proceedings of the 4th Workshop on Trustworthy Natural Langu
+doi:10.18653/v1/2025.findings-acl.1274	conference	Crossref type proceedings-article, Findings of the Association for Computational Linguistics: A
+doi:10.2197/ipsjjip.34.998	journal	Crossref type journal-article, Journal of Information Processing
+doi:10.2514/6.2024-4401	conference	Crossref type proceedings-article, AIAA AVIATION FORUM AND ASCEND 2024
+doi:10.3389/fninf.2015.00012	journal	Crossref type journal-article, Frontiers in Neuroinformatics
+doi:10.3390/a7010166	journal	Crossref type journal-article, Algorithms
+doi:10.52202/085713-4082	conference	Crossref type proceedings-article, Advances in Neural Information Processing Systems 38

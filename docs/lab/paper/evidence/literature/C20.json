@@ -1,7 +1,7 @@
 {
  "claim": "C20",
  "claim_text": "An openly documented hybrid platform can serve as a reproducible computational research instrument.",
- "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable, where re-executable and reproducible mean same-machine, same-build re-execution (repeatability in ACM's 2016 terms, methods reproducibility in Goodman et al.'s; Plesser); for that path we measured byte-identical output across runs on one machine and one build (X1), CI on a second toolchain passes the same 47 pinned MIDI test hashes (fixtures only, not the X1 or X8 census), and we propose cross-machine and cross-compiler output hashes for X1 and X8 as a further experiment. So far only the authors can re-execute it: run outputs are stored outside version control and identified by hashes, the release is held, and an outside re-execution needs a Windows MSVC and Qt 6 build. LLM-dependent results are recorded (by default request and response hashes, usage and the validated musical result; full prompts and replies only in opt-in transcripts, which are off by default) but not shown to be reproducible: on the hosted API path identical temperature-0 requests often return different outputs (22.1% exact repeats against 95.6% for local models in one preprint), and whether the local Qwen path repeats under fixed hardware, software and settings is untested here (self-hosted serving can be made deterministic, as in LLM-42, but LM Studio is not such a design); repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct. The code is MIT-licensed, but model-written plans and outputs fall under the providers' output terms and SoundFonts under their own licences, so a per-class licence statement is needed before release.",
+ "revised_claim": "An openly documented platform with pinned artifacts, stable interfaces and recorded evidence can make its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) re-executable and inspectable, where re-executable and reproducible mean same-machine, same-build re-execution (repeatability in ACM's 2016 terms, methods reproducibility in Goodman et al.'s; Plesser); for that path we measured byte-identical output across runs on one machine and one build (X1), CI on a second toolchain passes the same 47 pinned MIDI test hashes (fixtures only, not the X1 or X8 census), and we propose cross-machine and cross-compiler output hashes for X1 and X8 as a further experiment. So far only the authors can re-execute it: run outputs are stored outside version control and identified by hashes, the release is held, and an outside re-execution needs a Windows MSVC and Qt 6 build. LLM-dependent results are recorded (by default request and response hashes, usage and the validated musical result; full prompts and replies only in opt-in transcripts, which are off by default) but not shown to be reproducible: on the hosted API path identical temperature-0 requests often return different outputs (in one preprint, 22.1% of repeated output pairs were identical for two hosted models and 95.6% for three local models, while a third hosted model reached 76 to 80%), and whether the local Qwen path repeats under fixed hardware, software and settings is untested here (self-hosted serving can be made deterministic, as in LLM-42, but LM Studio is not such a design); repeating one pinned configuration is neither independent replication nor evidence of robustness, and re-execution does not establish that a result is correct. The code is MIT-licensed, but model-written plans and outputs fall under the providers' output terms and SoundFonts under their own licences, so a per-class licence statement is needed before release.",
  "reasons": [
   {
    "id": "C20-R1",
@@ -297,7 +297,9 @@
      "locator": "Abstract; Sec 2, Fig. 1",
      "finding": "Variance from data sampling, initialization and hyperparameter choice markedly changes benchmark conclusions; fixed seeds still leave numerical noise.",
      "bearing": "Replicating one pinned run does not show that a conclusion is robust; seeds must be varied.",
-     "change": "2026-12-03 RP-114 round-3 fix (review-round3-C20): re-keyed from arxiv:2103.03098 to doi:10.48550/arxiv.2103.03098 (one key for one work, as in C20-R2/R3)"
+     "change": "2026-12-03 RP-114 round-3 fix (review-round3-C20): re-keyed from arxiv:2103.03098 to doi:10.48550/arxiv.2103.03098 (one key for one work, as in C20-R2/R3)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2408.04667",
@@ -313,7 +315,9 @@
      "bearing": "Pinning cannot make hosted-LLM outputs repeatable; model-dependent results fall outside the reproducibility claim. Read in full in arXiv v5 (cache sha256 8aa6e2f2488397d0ce305e8c97461d55123f87dbaa440230424a87f59d024056); published at Eval4NLP 2025, quoted findings re-checked in the published PDF (sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5), all same.",
      "published_check": "openalex verified 2026-12-04: W7138462561 (published version; separate record from the arXiv work W4402385990), title, year 2025 and DOI 10.18653/v1/2025.eval4nlp-1.12 agree with the published PDF (docs/lab/pdf/eval4nlp-2025.eval4nlp-1.12.pdf, OA cc-by, 14 pages = proc. pp. 135-148, sha256 d94638d0e14f1e936cb3c980427221a588628c53d5f8075b81206b2e9b56adc5); up to 15%, 10 runs, up to 70%, five models, eight tasks, temperature 0 / top-p 1 / fixed seed and the deterministic local Llama3-8b run re-read in it, all same as arXiv v5; locators remapped to the published numbering (PDF page N = proc. p. 134+N); cache_file/cache_sha256 stay the arXiv v5 copy first read. OpenAlex metadata names the 11th author 'Ziping Wu', the PDF 'Zhe Wu' (minor metadata mismatch).",
      "revision": 2,
-     "change": "reviewer candidate read in full and added as contrary"
+     "change": "reviewer candidate read in full and added as contrary",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5281/zenodo.3527749",
@@ -353,7 +357,9 @@
       "date": "2026-12-03",
       "by": "RP-114"
      },
-     "change": "2026-12-03 RP-114: merged from scout-repro as scope-bounding contrary after verification; needs lead re-review; 2026-12-03 RP-114 round-3 fix (review-round3-C20): \"five\" loading variants corrected to \"several\""
+     "change": "2026-12-03 RP-114: merged from scout-repro as scope-bounding contrary after verification; needs lead re-review; 2026-12-03 RP-114 round-3 fix (review-round3-C20): \"five\" loading variants corrected to \"several\"",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3510003.3510163",
@@ -395,7 +401,9 @@
       "by": "RP-114"
      },
      "change": "2026-12-03 RP-114: merged from scout-contra after verification; needs lead re-review; 2026-12-03 RP-114 round-3 fix (review-round3-C20): directness indirect -> direct (consistency with Rahman); venue pages added",
-     "directness_note": "Direct under the C20 rule, consistent with Rahman 2026: both re-execute seeded deep-learning training code (research software) and measure divergence."
+     "directness_note": "Direct under the C20 rule, consistent with Rahman 2026: both re-execute seeded deep-learning training code (research software) and measure divergence.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: overstated; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "doi:10.48550/arxiv.2204.07610",
@@ -583,7 +591,9 @@
      "authors": "Tristan Glatard; Lindsay B. Lewis; Rafael Ferreira da Silva; Reza Adalat; Natacha Beck; Claude Lepage; Pierre Rioux; Marc-Etienne Rousseau; Tarek Sherif; Ewa Deelman; Najmeh Khalili-Mahani; Alan C. Evans",
      "year": 2015,
      "openalex": "W1979051296",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "doi:10.1145/1353445.1353446",
@@ -600,7 +610,9 @@
      "authors": "David Monniaux",
      "year": 2008,
      "openalex": "W2130084210",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "arxiv:2312.13463",
@@ -619,7 +631,9 @@
      "cache_sha256": "9579fc725c7f1acd6c3bfb4ca8d371fdc7fc52272ad136dac82d0042c160695b",
      "revision": 5,
      "redteam_note": "RP-180 rse-02",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "doi:10.21203/rs.3.rs-9096283/v1",
@@ -632,26 +646,26 @@
      "openalex": "W7135181399",
      "url": "https://doi.org/10.21203/rs.3.rs-9096283/v1",
      "version": "preprint (Research Square v1)",
-     "access": "abstract_only",
-     "access_note": "Crossref abstract only; the Research Square page returned only its title",
-     "locator": "Abstract (Crossref record); full text not read",
-     "finding": "In 4,104 controlled runs across eight models and five API providers at temperature 0 with fixed seeds, API-served models reproduced their own outputs 22.1% of the time and locally deployed models 95.6%; non-determinism persisted in multi-turn and retrieval workflows while outputs stayed semantically close (BERTScore F1 > 0.97); a quasi-isolation experiment pointed to production infrastructure complexity, not cloud deployment as such.",
+     "access": "full_text",
+     "access_note": "Research Square v1 PDF (CC BY 4.0), read 2026-12-23; sha256 ad01c1ec0d2efc7c73d536d2aeabe068c2a20f9eb4dbe5b7306881c6e8bc46b7; not yet in the archive",
+     "locator": "Results, Table 1 and Fig. 1 (exact match rates); section on cloud deployment (Together AI probe); Methods (models and conditions)",
+     "finding": "In a preprint with 4,104 logged runs, exact match rates between repeated temperature-0 outputs averaged 95.6% for three local models (Ollama, one Apple M4) and 22.1% for hosted models. The 22.1% equals the mean of GPT-4 and Claude Sonnet 4.5 alone (0.443, 0.230, 0.190, 0.020 in Table 1); DeepSeek Chat reached 0.800 and 0.760, Perplexity Sonar 0.100 and 0.010, and the paper's own row for the four hosted models is 0.383 and 0.255. Seeds were fixed for the local models only in the values shown: GPT-4 was run with varying seeds and Claude has no seed setting. The same LLaMA 3 8B served from a cloud endpoint repeated at 1.000 and 0.880, so hosting as such was not the cause.",
      "entailment": "qualifies: supports 'not reproducible' for the hosted API path and shows the local path can be far more repeatable, so the claim's blanket wording overstates for local models.",
      "bearing": "C20's 'recorded, not reproducible' holds for the hosted API path; MidiGenesis's local Qwen path (LM Studio) may be repeatable under fixed hardware, software and settings, which is untested here.",
      "context": "Repeated identical requests at temperature 0 with fixed seeds; exact-match reproduction rate.",
-     "limitations": "Preprint, not peer reviewed; abstract only; models, providers and local engines not identified in the abstract; exact-match measure.",
+     "limitations": "Preprint, not peer reviewed; 10 to 30 abstracts per model, two extraction and summary tasks; the headline 22.1% covers two of the four hosted models of Table 1; exact-match measure; LM Studio and Qwen not tested.",
      "directness": "direct",
      "directness_note": "REV-02 rule: tests the exact property in the claim's LLM clause (whether repeated identical LLM requests reproduce outputs), though not on music.",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: main text read in full, supplement not read; earlier abstract-only finding corrected)",
      "verified": {
       "identity": "Crossref 10.21203/rs.3.rs-9096283/v1 (posted-content, 2026-03-13; Rover, Siqueira, Azevedo, Bacalhau, Tadano; abstract present); OpenAlex W7135181399 (preprint)",
       "hash_match": false,
-      "locator_read": "Crossref abstract only; the Research Square page returned only its title",
-      "date": "2026-12-09",
-      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+      "locator_read": "full text, main part",
+      "date": "2026-12-23",
+      "by": "group R100"
      },
      "revision": 4
     },
@@ -666,26 +680,26 @@
      "openalex": "W4416188991",
      "url": "https://arxiv.org/abs/2511.07585",
      "version": "arXiv preprint (v1, 2025-11-10); workshop venue stated in the arXiv comment only",
-     "access": "abstract_only",
-     "access_note": "arXiv abstract page only",
-     "locator": "Abstract (arXiv 2511.07585v1); full text not read",
-     "finding": "Across 480 runs (n = 16 per condition) on three financial tasks, Granite-3-8B and Qwen2.5-7B gave 100% identical outputs at temperature 0, while GPT-OSS-120B gave 12.5% (95% CI 3.5-36.0%); Qwen2.5-7B ran locally via Ollama and Granite-3-8B through IBM watsonx.ai, and the authors report that deterministic behaviour carried over between local and cloud deployments.",
+     "access": "full_text",
+     "access_note": "arXiv v1 PDF, read 2026-12-23; sha256 76f63a33ae5f14df36e925c9540fcdd9e57b7e3f174f336233509b50d394b340; not yet in the archive",
+     "locator": "Sec 3 (models, tasks); Tables 2, 4 and 6 (T = 0, n = 16 per condition)",
+     "finding": "On three financial tasks with 16 runs per condition, Qwen2.5-7B (local, Ollama) and Granite-3-8B (hosted, IBM watsonx.ai) gave identical outputs in every run at temperature 0 (95% interval 80.6 to 100%). Of the other hosted models, Llama-3.3-70B gave 75.0% on the retrieval task and 100% on the other two, Mistral-Medium-2505 56.3%, 100% and 87.5%, and GPT-OSS-120B 12.5% on all three (3.5 to 36.0%).",
      "entailment": "qualifies: some models, local and hosted, were exactly repeatable at temperature 0, so non-reproducibility depends on the model and serving stack, not only on the API path.",
      "bearing": "A small local model can repeat exactly at temperature 0; a hosted small model did too, so the API-path wording should not be absolute either.",
      "context": "Regulated financial workflows (RAG, JSON, SQL outputs); five models 7B-120B; local and cloud deployments.",
-     "limitations": "Preprint (workshop venue stated in the arXiv comment only); abstract only; 16 runs per condition; financial tasks; T=0 rates not given for every model in the abstract.",
+     "limitations": "Preprint (workshop venue stated on the paper); 16 runs per condition; financial tasks; model size and provider change together, so the size effect the authors report is not isolated.",
      "directness": "indirect",
      "directness_note": "REV-02 rule: repeatability of LLM outputs, but on financial workflows with 16 runs per condition; treated as indirect (conservative).",
      "music_domain": false,
      "stance": "mixed",
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: Secs 1 to 4 and the tables read; appendices searched only)",
      "verified": {
       "identity": "arXiv API (2511.07585v1, 2025-11-10; Khatchadourian, Franco; comment: AI4F @ ACM ICAIF '25); OpenAlex W4416188991 (preprint)",
       "hash_match": false,
-      "locator_read": "arXiv abstract page only",
-      "date": "2026-12-09",
-      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+      "locator_read": "full text, main part",
+      "date": "2026-12-23",
+      "by": "group R100"
      },
      "revision": 4
     },
@@ -1090,7 +1104,9 @@
      "title": "mir_eval: A Transparent Implementation of Common MIR Metrics",
      "locator": "Sec 5",
      "finding": "Even a shared implementation embeds design choices that differ from other references.",
-     "bearing": "Interfaces reduce but do not remove confounds; the reference implementation itself must be documented."
+     "bearing": "Interfaces reduce but do not remove confounds; the reference implementation itself must be documented.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2405.14782",
@@ -1631,7 +1647,9 @@
       "date": "2026-12-03",
       "by": "RP-116"
      },
-     "change": "2026-12-03 RP-116: merged from the RP-116 contrary search after verification; needs lead re-review"
+     "change": "2026-12-03 RP-116: merged from the RP-116 contrary search after verification; needs lead re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "access": "full_text",
@@ -1669,7 +1687,9 @@
       "date": "2026-12-03",
       "by": "RP-116"
      },
-     "change": "2026-12-03 RP-116: merged from the RP-116 contrary search after verification; needs lead re-review"
+     "change": "2026-12-03 RP-116: merged from the RP-116 contrary search after verification; needs lead re-review",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.48550/arxiv.2305.04587",
@@ -2224,7 +2244,9 @@
      "title": "Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program)",
      "locator": "Sec 2.4",
      "finding": "Citing Raff (2019): 85% reproduced with author help vs 4% without, so artifacts alone may be insufficient.",
-     "bearing": "Traceable artifacts help but tacit knowledge still matters (secondary citation)."
+     "bearing": "Traceable artifacts help but tacit knowledge still matters (secondary citation).",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:1909.06674",
@@ -2248,7 +2270,9 @@
      "source_url": "https://arxiv.org/pdf/1909.06674",
      "cache_file": "arxiv-1909.06674.pdf",
      "directness": "indirect",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1038/s42256-024-00857-z",
@@ -2392,7 +2416,9 @@
      "cache_sha256": "c7a3e3b3218b034c758f4a247dc5dedf4e0090853f79f83297feca55cb778762",
      "revision": 5,
      "redteam_note": "RP-180 rse-03 (row of group H5); law-08",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     },
     {
      "work_key": "doi:10.3233/ds-210053",
@@ -2411,7 +2437,9 @@
      "cache_sha256": "05460cb6db71e5e4fdecbff58065d508c33b69e0f292c878ab45f40a197ff1d6",
      "revision": 5,
      "redteam_note": "RP-180 rse-03 (row of group H5)",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "Narrowed to what the evidence shows: artifacts are used in review; audit benefit is framework-level.",
@@ -2772,7 +2800,9 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2306.10548 openalex: was ''; doi:10.1145/1353445.1353446 openalex: was None; doi:10.3389/fninf.2015.00012 openalex: was None; doi:10.1145/2723872.2723882 source_url: was None; doi:10.1007/978-3-030-58595-2_41 source_url: was None; doi:10.1145/3298689.3347058 source_url: was None; arxiv:1707.05589 source_url: was None; doi:10.1007/978-3-030-58595-2_41 source_url: was None; url:jmlr.org/papers/v22/20-303.html source_url: was None; doi:10.1145/3351095.3372873 source_url: was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[8] doi:10.3389/fninf.2015.00012 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[9] doi:10.1145/1353445.1353446 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[10] arxiv:2312.13463 venue: was \"ICSE 2024 (3-page industry paper); read as arXiv v1\"; now 'ICSE 2024 (3-page industry paper); read as arXiv v1; published version doi:10.1145/3639477.3639737 (DOI from the arXiv record; not read)' (litlint-defects.tsv); reasons[2].links[3] arxiv:1306.1461 venue: was \"arXiv preprint (cs.SD)\"; now 'arXiv preprint (cs.SD); published version doi:10.1080/09298215.2014.894533 (DOI from the arXiv record; not read)' (litlint-defects.tsv)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[0].links[8] arxiv:2402.07530 venue: was 'Computer Science Review (per the PDF header); read as arXiv 2402.07530'; now 'Computer Science Review (per the PDF header); read as arXiv 2402.07530; published version doi:10.1016/j.cosrev.2024.100655 (OpenAlex; not read)'",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 23, 53, 54): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 23, 53, 54): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 14 contrary entries that had none (14 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388, RP-390): two contrary works of C20-R1 that were known from their abstracts were read in full text (Rover et al. 2026; Khatchadourian and Franco 2025). Finding, locator, access and limitations rewritten; the 22.1% of Rover et al. is the mean of two hosted models, not of all hosted models. revised_claim: '(22.1% exact repeats against 95.6% for local models in one preprint)' -> '(in one preprint, 22.1% of repeated output pairs were identical for two hosted models and 95.6% for three local models, while a third hosted model reached 76 to 80%)'. No link and no count changed."
  ],
  "revised_claim_previous": "An openly documented platform with pinned artifacts, stable interfaces and traceable evidence can make the results of its deterministic offline path (seeded procedural generation, MGL compilation, export and metrics) more repeatable and auditable. Outputs that depend on a language model (remote Claude, local Qwen) are excluded from this reproducibility scope: hosted model versions cannot be pinned and LLM outputs vary across runs even at settings meant to be deterministic, so for them the platform can at most record what was sent and received. Repeatability of one pinned configuration also does not establish robustness across seeds, data, model versions or environments.",
  "counterargument_previous": "Openness and documentation are necessary but not sufficient. Model-dependent outputs (remote Claude, local Qwen) cannot be pinned by the platform, and LLM outputs vary across runs even at temperature 0 with a fixed seed (Atil et al., preprint), so the claim is limited to the deterministic offline path. Repeatability of one configuration does not imply robustness (Bouthillier et al. 2021), and providing artifacts does not ensure that they build (Collberg and Proebsting 2016, not read in full; Pimentel et al. 2021 found pinned requirement files often failed to install).",

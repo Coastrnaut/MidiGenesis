@@ -278,14 +278,18 @@
      "cache_sha256": "e191fb0de777fbcb3d94c8e4b775813d67c77e887273b9132b1f5c88338bdd5a",
      "cache_file": "docs/pdf/arxiv-2509.00132.pdf",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 11: 10-point scale (not stated in CoComposer) replaced by the AudioBox-Aesthetics source; n = 20 and GPT-4o backbone added (Sec 3 re-read); cache_sha256 recomputed from docs/pdf/arxiv-2509.00132.pdf.",
-     "version": "read as arXiv 2509.00132v1"
+     "version": "read as arXiv 2509.00132v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2604.02460",
      "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
      "locator": "Sec 5.1, Table 1",
      "finding": "Under matched thinking-token budgets single-agent systems matched or beat several multi-agent architectures across three model families on multi-hop QA.",
-     "bearing": "Directly contradicts an expected budget-matched benefit of decomposition into agents."
+     "bearing": "Directly contradicts an expected budget-matched benefit of decomposition into agents.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2512.08296",
@@ -340,7 +344,9 @@
       "entailment": "contrary: Role partitioning helps only when the task decomposes; for sequential, tightly coupled tasks splitting across agents fragments reasoning and lowers success at matched budget.",
       "bearing": "Role partitioning helps only when the task decomposes; for sequential, tightly coupled tasks splitting across agents fragments reasoning and lowers success at matched budget.",
       "limitations": "Text agent benchmarks, not music; preprint; musical arrangement may be more decomposable (per-track) than PlanCraft, but harmony-melody-rhythm coupling is sequential and tight."
-     }
+     },
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2505.18286",
@@ -393,7 +399,9 @@
      "round3_previous": {
       "bearing": "Benefits of role decomposition shrink as base models get stronger, and they cost far more tokens, so role specialization is not an expected benefit with frontier models.",
       "entailment": "contrary: Benefits of role decomposition shrink as base models get stronger, and they cost far more tokens, so role specialization is not an expected benefit with frontier models."
-     }
+     },
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.findings-emnlp.888",
@@ -439,7 +447,9 @@
       "applied_by": "RP-050",
       "date": "2026-12-03",
       "change": "confirmed; no change"
-     }
+     },
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2601.13295",
@@ -474,7 +484,9 @@
      "bearing": "Splitting a task across separate LLM agents at matched workload lowered success, so a role split across agents carries a coordination cost that one agent following the same split avoids.",
      "lead_fix": "Qwen3-30B exception per review-round4-C04",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 12: the Fig. 4 caption exception is about significance; error bars are 95% Wilson intervals (Sec 4).",
-     "version": "read as arXiv 2601.13295v2"
+     "version": "read as arXiv 2601.13295v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2601.12307",
@@ -509,7 +521,9 @@
      "bearing": "The same role partition executed by one agent matched separate agents at lower cost, so the partition, not the agent split, carries the effect; heterogeneous multi-model workflows are the stated exception.",
      "lead_fix": "simulated cost and AFlow single-agent drop per review-round4-C04",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 10: finding aligned with its limitation (Table 1 re-read: AFlow single-agent 92.9/53.8/68.4/81.1 vs 93.6/55.6/72.1/83.1).",
-     "version": "read as arXiv 2601.12307v1"
+     "version": "read as arXiv 2601.12307v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2611.23283",
@@ -543,7 +557,9 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "Agents specialized by subproblem (quality dimension) did not beat one agent even at roughly 10-30x the tokens.",
      "lead_fix": "LLM-judge limitation per review-round4-C04",
-     "version": "read as arXiv 2611.23283v1"
+     "version": "read as arXiv 2611.23283v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "openalex:w7225258514",
@@ -586,7 +602,7 @@
      "version": "arXiv v2 preprint",
      "access": "full_text",
      "locator": "Abstract; Sec 4 (audit of nine studies, summary table); Sec 5.2 (controlled MMLU-Pro test); Conclusion",
-     "finding": "Audit of nine published multi-agent studies: against sampled or budget-matched baselines the mean multi-agent difference is -0.042 (Category B/C pool; prediction interval -0.515 to +0.125), and 53 of 123 contrasts that beat a greedy pass become nonpositive against a sampled baseline. In a controlled open-weight test, debate and mixture-of-agents did not clear the equal-token self-consistency frontier on MMLU-Pro.",
+     "finding": "Audit of nine published multi-agent studies: against sampled or budget-matched baselines the mean multi-agent difference is -0.042 (Category B/C pool; the pooled log odds are -0.195, with a prediction interval for a new study of -0.515 to +0.125), and 53 of 123 contrasts that beat a greedy pass become nonpositive against a sampled baseline. In a controlled open-weight test, debate and mixture-of-agents did not clear the equal-token self-consistency frontier on MMLU-Pro.",
      "entailment": "context (support-side candidate, verifier verdict partial): supports R1's concession that budget-matched multi-agent comparisons show parity or loss; it does not test role partitioning.",
      "bearing": "Supports the concession clauses (parity or loss once baselines are sampled or budget-matched), not a partition benefit; the pool is mostly debate, mixture-of-agents and scaling studies.",
      "limitations": "Single-author bounded synthesis of nine studies, not a systematic review (its own Limitations); wide prediction interval; preprint; not music.",
@@ -711,7 +727,7 @@
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
-   "argument_note": "ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task. AI Chains, the AI Song Contest and Cococo are human-in-the-loop studies: a person steers each decomposed step, so they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help agents. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition. Two newer preprints separate what roles do (RP-179 agents-03). With agents, topology, call budget and a ground-truth evaluator held fixed, removing Planner/Executor/Reviewer instructions did not lower first-pass accuracy, and a Reviewer that withheld approval left the team fewer evaluator verdicts; the role-free team recovered more often in all five settings (exploratory; at equal verdict counts +0.009, -0.014 to +0.033), and forcing submission raised recovery from 0.198 to 0.613 on 400 Omni-MATH problems (Yang et al. 2026, contrary). PACE (single-author preprint, partial) found a mean multi-agent difference of -0.042 against sampled or budget-matched baselines (prediction interval -0.515 to +0.125), and 53 of 123 wins over a greedy pass turned nonpositive; its pool is mostly debate, mixture-of-agents and scaling studies rather than role partitions. R1 therefore claims partitioning only as an organisational device. A role that gates submission carries the gatekeeping risk Yang et al. measured; which of MidiGenesis's nine role profiles gate proposals was not checked.",
+   "argument_note": "ComposerX (music; listeners preferred it over four single-agent prompting baselines in 57-77% of pairs), the ChatDev role ablation, Self-collaboration and SPP (task-specific personas in one GPT-4 call beat a plain prompt; GPT-4 only) support role prompts as a way to partition a task. AI Chains, the AI Song Contest and Cococo are human-in-the-loop studies: a person steers each decomposed step, so they show that people find decomposed, steerable steps more controllable, not that LLM role prompts help agents. None tests separate agents at a matched budget, and the music comparisons are mixed: a single GPT-4o scored 0.12-0.20 points above ComposerX on the AudioBox-Aesthetics predictor over 20 prompts with no variance reported, and below CoComposer on production complexity (CoComposer). Conceded: most budget- or workload-matched comparisons found parity or loss for separate agents, namely Tran and Kiela, OneFlow (one agent running the same workflow about as accurate at lower estimated cost), single-agent code review (comparable on LLM-judge scores at roughly 10-30x fewer tokens), CooperBench (about 30% lower at the same workload) and, for debate, Zhang et al., while the exceptions are conditional: Kim et al. (mean -0.3%, 95% CI -58.7% to +77.2%) found gains only on decomposable tasks (Finance +80.8%) and losses on planning (PlanCraft -39% to -70%), and AECP put a team with harness-checked commitments 10.6% ahead at 46% more tokens. The evidence therefore supports role prompts as a partition that one agent can follow, and the baseline MidiGenesis must beat is a single agent following the same partition. Two newer preprints separate what roles do (RP-179 agents-03). With agents, topology, call budget and a ground-truth evaluator held fixed, removing Planner/Executor/Reviewer instructions did not lower first-pass accuracy, and a Reviewer that withheld approval left the team fewer evaluator verdicts; the role-free team recovered more often in all five settings (exploratory; at equal verdict counts +0.009, -0.014 to +0.033), and forcing submission raised recovery from 0.198 to 0.613 on 400 Omni-MATH problems (Yang et al. 2026, contrary). PACE (single-author preprint, partial) found a mean multi-agent difference of -0.042 against sampled or budget-matched baselines (pooled log odds -0.195, prediction interval -0.515 to +0.125), and 53 of 123 wins over a greedy pass turned nonpositive; its pool is mostly debate, mixture-of-agents and scaling studies rather than role partitions. R1 therefore claims partitioning only as an organisational device. A role that gates submission carries the gatekeeping risk Yang et al. measured; which of MidiGenesis's nine role profiles gate proposals was not checked.",
    "removed_links": [
     {
      "work_key": "arxiv:2308.10848",
@@ -1324,14 +1340,18 @@
      "locator": "Fig. 1 (v3); Sec 4 FC2",
      "finding": "Inter-agent misalignment (resets, withheld information, ignored input, reasoning-action mismatch) accounted for 32.3% of annotated failures (Fig. 1 of v3: specification issues 44.2%, misalignment 32.3%, task verification 23.5%); authors argue communication protocols alone are often insufficient.",
      "bearing": "Shared plans and messages do not by themselves secure coordination.",
-     "lead_fix": "one MAST figure set (Fig. 1 of v3) across C04-R2 and C04-R3, per review-round4-C04; the earlier 36.9% was the Sec 5 figure"
+     "lead_fix": "one MAST figure set (Fig. 1 of v3) across C04-R2 and C04-R3, per review-round4-C04; the earlier 36.9% was the Sec 5 figure",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2604.02460",
      "title": "Single-Agent LLMs Outperform Multi-Agent Systems on Multi-Hop Reasoning Under Equal Thinking Token Budgets",
      "locator": "Sec 1 and Sec 3",
      "finding": "Authors argue and test that splitting reasoning across agents adds communication bottlenecks with information loss under fixed budgets.",
-     "bearing": "Passing plans between agents can lose information relative to one context."
+     "bearing": "Passing plans between agents can lose information relative to one context.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2603.04474",
@@ -1365,7 +1385,9 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "An error in the planning (hub) role propagates to every agent that consumes its output, so an upstream plan is a single point of failure unless it is checked.",
      "lead_fix": "Table II scope per review-round4-C04",
-     "version": "read as arXiv 2603.04474v2"
+     "version": "read as arXiv 2603.04474v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2305.15771",
@@ -1399,7 +1421,9 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "LLM-written plans are often invalid, so a plan handed downstream helps only when it is validated.",
-     "lead_fix": "external-verifier clause and OpenAlex ID check per review-round4-C04"
+     "lead_fix": "external-verifier clause and OpenAlex ID check per review-round4-C04",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2502.05227",
@@ -1432,7 +1456,9 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "Planning over concurrent, overlapping work is a weak point of current LLM agents, which is the situation of parallel tracks.",
-     "version": "read as arXiv 2502.05227v1"
+     "version": "read as arXiv 2502.05227v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2411.00081",
@@ -1466,7 +1492,9 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "Splitting embodied work across LLM agents without a shared, enforced plan added a coordination burden over one agent.",
      "lead_fix": "simulated human partner per review-round4-C04",
-     "version": "read as arXiv 2411.00081v1"
+     "version": "read as arXiv 2411.00081v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2601.13295",
@@ -1500,7 +1528,9 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "Agents deviate from shared commitments, so a shared plan coordinates only if its adherence is enforced.",
      "lead_fix": "locator corrected to Sec 6 per review-round4-C04",
-     "version": "read as arXiv 2601.13295v2"
+     "version": "read as arXiv 2601.13295v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "No study tested shared plans for coordinating concurrent parts (tracks); evidence is for sequential plan-to-implementation handoff. Revision 2: ByteComposer removed (confounded); 2 links remain (MetaGPT, Self-collaboration), both from code and not budget-matched.",
@@ -1970,7 +2000,9 @@
      "title": "Large Language Models Cannot Self-Correct Reasoning Yet",
      "locator": "Sec 4, Table 7",
      "finding": "Multi-agent debate was only slightly better than self-consistency with the same number of agents and significantly worse than self-consistency with an equal number of responses.",
-     "bearing": "Apparent critic benefits can be explained by extra samples and voting."
+     "bearing": "Apparent critic benefits can be explained by extra samples and voting.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2311.17371",
@@ -1980,7 +2012,9 @@
      "bearing": "Critic/debate gains are fragile.",
      "cache_file": "arxiv-2311.17371.pdf",
      "cache_sha256": "cf31ec80f408df56d7e6010fb28fc04094638830d6d94ed9dd8f0965577c57f2",
-     "version": "read as arXiv 2311.17371v3"
+     "version": "read as arXiv 2311.17371v3",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.331",
@@ -1990,7 +2024,9 @@
      "bearing": "Critique by other agents is substitutable by better single-agent prompting.",
      "cache_file": "doi_10.18653_v1_2024.acl-long.331.pdf",
      "cache_sha256": "f4d1dfc2028491bc1745705a01ff887a18e16ff5995f053365c7de08a1037589",
-     "version": "published (ACL Anthology)"
+     "version": "published (ACL Anthology)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2502.08788",
@@ -2025,7 +2061,9 @@
      "bearing": "mixed: debate among copies of one model adds little beyond single-agent chain-of-thought, so the 'other agents' answers' arm is not supported for homogeneous agents; debate mixing two models beat the average of its single-model versions for all four MAD methods and the stronger version in three of four (AgentVerse-Heter 74.0 vs AgentVerse-GPT 75.7), which partly supports 'capability the generator lacks'.",
      "lead_fix": "heterogeneity result added, bearing mixed, per review-round4-C04 contrary_reviews Zhang",
      "round5_fix": "2026-12-03 per review-round5-C04.json issue 7: heterogeneity result qualified after re-reading Sec 4.2 and Table 4 (SoM 76.7 vs 74.3, EoT 75.7 vs 73.4, ChatEval 75.1 vs 74.8, AgentVerse 74.0 vs 75.7 against the stronger GPT-4o-mini version).",
-     "version": "read as arXiv 2502.08788v3"
+     "version": "read as arXiv 2502.08788v3",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2508.17536",
@@ -2058,7 +2096,9 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "Debate gains reduce to voting over more samples, not to critique that exposes errors.",
-     "version": "read as arXiv 2508.17536v2"
+     "version": "read as arXiv 2508.17536v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2404.03602",
@@ -2091,7 +2131,9 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "A different, stronger LLM used as critic still misses most real errors, so model difference alone is not enough.",
-     "version": "read as arXiv 2404.03602v2"
+     "version": "read as arXiv 2404.03602v2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2404.13076",
@@ -2124,7 +2166,9 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "LLM judges favour outputs of their own model, so a same-family critic is not independent.",
-     "version": "read as arXiv 2404.13076v1"
+     "version": "read as arXiv 2404.13076v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.acl-long.826",
@@ -2157,7 +2201,9 @@
      },
      "status": "merged from red team RP-141, verified",
      "bearing": "Self-critique loops amplify self-bias unless an accurate external signal is supplied, which supports narrowing R3 to sound external checks.",
-     "version": "published (ACL Anthology)"
+     "version": "published (ACL Anthology)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.52202/085713-4082",
@@ -2191,7 +2237,9 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "Verifier roles inside multi-agent systems fail often, so an LLM critic role is not a reliable check by itself; a better-specified verification step did help, which supports checks that are added and grounded.",
      "also_in": "C04-R2.contrary (inter-agent misalignment)",
-     "lead_fix": "\"including\" wording and ChatDev +15.6% verification result per review-round4-C04; same Fig. 1 figure set as C04-R2"
+     "lead_fix": "\"including\" wording and ChatDev +15.6% verification result per review-round4-C04; same Fig. 1 figure set as C04-R2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.48550/arxiv.2402.01817",
@@ -2608,7 +2656,9 @@
      "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
      "locator": "Table 1",
      "finding": "Step-level attribution accuracy was 14.2% at best, with some methods below random.",
-     "bearing": "Explicit schedules do not by themselves reveal where conflicts arise."
+     "bearing": "Explicit schedules do not by themselves reveal where conflicts arise.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1109/icse.2013.6606619",
@@ -2618,7 +2668,9 @@
      "bearing": "Revealing a conflict does not by itself prevent it; the benefit depends on acting on the schedule.",
      "revision": 3,
      "cache_file": "kasi2013-cassandra-icse.pdf",
-     "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2"
+     "cache_sha256": "0f2f6a5074ee22ed2733c64683685966d6488d5f9842ba6743bcc85be8d80ea2",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2610.07261",
@@ -2627,7 +2679,9 @@
      "finding": "On sequential dependency scenarios reactive detection and the planner tie; the planner's advantage appears only under concurrent contention.",
      "bearing": "Explicit scheduling beats detection only when work is truly concurrent; for a sequential plan-to-realization pipeline (as in C04-R2) it adds nothing over detection.",
      "revision": 3,
-     "source": "review-round2-C04-C05-C06-C13.json"
+     "source": "review-round2-C04-C05-C06-C13.json",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2510.18893",
@@ -2678,7 +2732,9 @@
       "bearing": "Shared claimable state among parallel LLM coding agents removed character-level merge conflicts but not semantic ones (5-10% in a manual inspection of 60 of 600 runs), so declared claims alone do not expose all conflicts; the estimate is preliminary.",
       "limitations": "Single-author preprint; semantic-conflict rate is a preliminary estimate; quality judged by an LLM without human validation; not music.",
       "status": "merged, awaiting re-review"
-     }
+     },
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1109/esem.2019.8870173",
@@ -2712,7 +2768,9 @@
      "status": "merged from red team RP-141, verified",
      "bearing": "History-based conflict predictors are imprecise for conflicting merges, so conflict prediction from history before integration is partial even for textual conflicts; it does not test declared scopes or a schedule.",
      "lead_fix": "bearing narrowed to history-based predictors and 'seven programming languages' restored (Abstract and Sec 1 of the read copy say seven), per review-round4-C04 contrary_reviews Owhadi-Kareshk",
-     "version": "read as arXiv 1907.06274v1"
+     "version": "read as arXiv 1907.06274v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3276535",
@@ -2730,7 +2788,9 @@
      "cache_sha256": "f1000ee180d0e025a37b24eafaa158622821d47145eb13f3cd029e27f3267c87",
      "revision": 5,
      "redteam_note": "RP-180 pl-08",
-     "music_domain": false
+     "music_domain": false,
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Revision 3: replaced rather than blocked. Original reason: \"Because explicit scheduling reveals conflicts.\" The revision-1 replacement (staged workflows make failures observable and attributable) had 0 countable links and stays retired; Who&When remains contrary. New searches (search-log-C04.jsonl, revision 3) in software-engineering coordination (workspace awareness, speculative merging, conflict-minimising task scheduling) and parallel LLM coding agents found one direct three-arm test (NP-Bench, preprint) and three software-engineering studies. No music or multi-agent composition study tests scheduling against conflicts.",
@@ -3314,7 +3374,8 @@
   "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[2] doi:10.18653/v1/2024.acl-long.331 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name); reasons[2].contrary[7] doi:10.18653/v1/2024.acl-long.826 version: was null; now 'published (ACL Anthology)' (ACL Anthology DOI and cache file name)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[0].links[5] arxiv:2010.05388 venue: was 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here)'; now 'ISMIR 2020 (paper in ISMIR template, CC BY 4.0; arXiv version read; proceedings DOI not resolved here); Zenodo record doi:10.5281/zenodo.4245529 (DataCite)'",
   "2026-12-22 R26 literature leftovers: reasons[0].contrary gained arxiv:2610.19999 (Bansal, Jindal and Wang 2026); no wording change.",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 7): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 7): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 30 contrary entries that had none (30 reviewed, 0 unreviewed), with the source of the verdict in review_note; finding text corrected after a check against the archived copy: '(Category B/C pool; prediction interval -0.515 to +0.125)' -> '(Category B/C pool; the pooled log odds are -0.195, with a prediction interval for a new study of -0.515 to +0.125)'; 'a mean multi-agent difference of -0.042 against sampled or budget-matched baselines (prediction interval -0.515 to +0.125)' -> 'a mean multi-agent difference of -0.042 against sampled or budget-matched baselines (pooled log odds -0.195, prediction interval -0.515 to +0.125)'; no link and no count changed."
  ],
  "round5_review_response": [
   {

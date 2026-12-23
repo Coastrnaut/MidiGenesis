@@ -6,7 +6,10 @@ Writes (under docs/lab/paper/): evidence-register.json, claim-evidence-matrix.cs
 search-log.jsonl, screening.csv, counterarguments.md, validation-report.md, assertionoutline.md (regenerated),
 redteam-register.md and redteam-register.json (red-team side per claim: contrary entries, a/b/c/d answer tallies,
 unanswered findings, wording_log counts; report only, it never changes what counts).
-usage: python -I tools/integrate.py   (run from docs/lab/paper)
+It writes nothing and stops when a link that counted at the last build no longer counts; --accept-lost builds anyway.
+usage: python -I tools/integrate.py [--accept-lost]            (run from docs/lab/paper)
+       python -I tools/integrate.py --check-papers [LEDGER]    (read-only: does a paper call an item open that a ledger
+                                                                records as done, or the other way round? exit 1 on any)
 """
 import csv
 import glob
@@ -16,9 +19,12 @@ import json
 import os
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 CLAIMS = [f"C{i:02d}" for i in range(1, 21)]
+STATUS_CODES = ("reviewed", "accepted-as-contrary", "awaiting-re-review", "unreviewed")
+DIRECTNESS = ("direct", "indirect")
+PAPERS = ("manuscript.md", "technical-report.md", "mgchart-manuscript.md")
 
 
 
@@ -336,6 +342,121 @@ def link_problems(link):
     return problems
 
 
+def same_work(key):
+    """A work key in one form: an arXiv DOI and the plain arXiv id are the same work."""
+    return norm_key(key).replace("doi:10.48550/arxiv.", "arxiv:")
+
+
+def proposed_verdict(label):
+    """The verdict that a worker's own label asks for, read from its first word; "other" when it asks for none."""
+    first = re.match(r"[a-z]*", str(label).strip().lower()).group()
+    return {"supports": "supports", "include": "supports", "partial": "partial"}.get(first, "other")
+
+
+def review_problems(link, review):
+    """Where the claim record of a link and its review disagree (RP-627, RP-388). An empty list means no problem."""
+    problems = []
+    label, verdict = link.get("verdict_proposed"), review.get("verdict")
+    if label and proposed_verdict(label) != verdict:
+        problems.append(f'proposed as "{label}", the review says {verdict or "nothing"}')
+    if not (link.get("source_url") or link.get("cache_source_url")):
+        problems.append("no source_url")
+    if link.get("directness") not in DIRECTNESS:
+        problems.append(f"directness is {link.get('directness')!r}")
+    elif review.get("directness") not in (link["directness"], None):
+        problems.append(f"directness is {link['directness']}, the review says {review['directness']}")
+    return problems
+
+
+def why_not_counted(link, review):
+    """The parts of the counting rule that a link does not meet, in words (RP-388)."""
+    def begins(field, word):
+        return str(review.get(field, "")).lower().startswith(word)
+    parts = [(begins("identity", "ok"), "identity not confirmed"),
+             (begins("locator_checked", "yes"), "place not checked in an archived copy"),
+             (begins("finding_accurate", "yes"), "finding not judged fully accurate"),
+             (link.get("access") == "full_text", "full text not read")]
+    return "; ".join(text for met, text in parts if not met) or "listed twice, or no recorded source and file hash"
+
+
+def contrary_problems(entries):
+    """Faults of one contrary list: a work listed twice, a status or directness outside its codes, an own experiment."""
+    problems = [f"{key}: listed {n} times" for key, n in Counter(same_work(x.get("work_key")) for x in entries).items() if n > 1]
+    for x in entries:
+        key = norm_key(x.get("work_key"))
+        if x.get("review_status") not in STATUS_CODES:
+            problems.append(f"{key}: review_status is {x.get('review_status')!r}")
+        if x.get("directness") not in (*DIRECTNESS, None):
+            problems.append(f"{key}: directness is {x['directness']!r}")
+        if key.startswith(("midigenesis:", "paper x")):
+            problems.append(f"{key}: an experiment of this project is not literature")
+    return problems
+
+
+def reversal_problems(rows):
+    """Screening rows that change the last decision on a work for one reason without naming that row in "supersedes",
+    and rows that name another row than that one (RP-388)."""
+    problems, last = [], {}
+    for r in rows:
+        scope = (same_work(r["work_key"]), r["claim_reason"])
+        old = last.get(scope)
+        expected = f"{old['work_key']} {old['stage']} {old['decision']}" if old and old["decision"] != r["decision"] else ""
+        if (r.get("supersedes") or "") != expected:
+            problems.append(f"{r['claim_reason']} {r['work_key']} {r['stage']} {r['decision']}: supersedes is "
+                            f"\"{r.get('supersedes') or ''}\", expected \"{expected}\"")
+        last[scope] = r
+    return problems
+
+
+def screening_contradictions(tables, links):
+    """Rows of the opposing case's screening tables that call a work irrelevant to a reason that has it as evidence. The
+    tables are (claim, rows); a row may name its reason as "R1" or "C01-R1" (RP-649)."""
+    evidence = {(l["reason"], same_work(l["work_key"])) for l in links}
+    problems = []
+    for claim, rows in tables:
+        for number, r in enumerate(rows, 2):
+            for reason in re.findall(r"(?:C\d\d-)?R\d", r["reason"]):
+                full = reason if reason.startswith("C") else f"{claim}-{reason}"
+                if r["stance"] == "irrelevant" and (full, same_work(r["work_key"])) in evidence:
+                    problems.append(f"screening-redteam-{claim}.csv row {number}: {r['work_key']} is evidence for {full}")
+    return problems
+
+
+def no_longer_counted(old_links, links):
+    """Links that counted in the last build and do not count now, as (reason, work)."""
+    def counted(some):
+        return {(l["reason"], l["work_key"]) for l in some if l["counted"]}
+    return sorted(counted(old_links) - counted(links))
+
+
+def status_problems(text, states):
+    """Sentences of a paper that call an item open although its ledger says done, or the other way round (RP-627). Quoted
+    lines and everything after a "Merged from" heading are dated records and are left out."""
+    text = re.sub(r"(?m)^>.*\n", "", text.split("\n## Merged from ")[0])
+    text = re.sub(r"\n(?![\n|#*-])", " ", text)  # a sentence may run over several lines; a table row may not
+    problems = []
+    for sentence in re.split(r"(?<=[.;])\s|\n", text):
+        for item in sorted(set(re.findall(r"\b(?:MG|RP)-\d+\b", sentence))):
+            state = states.get(item)
+            says_open = re.search(r"\bpending\b|not yet (?:gated|merged|built)|\bin progress\b|\bblocked\b", sentence)
+            says_done = re.search(r"recorded (?:as )?pass|passed (?:its|the) gate", sentence)
+            if (says_open and state in ("pass", "done")) or (says_done and state in ("pending", "blocked", "in_progress")):
+                problems.append(f'{item} is {state} in its ledger, the text says "{(says_open or says_done).group()}": '
+                                f"{sentence.strip()[:160]}")
+    return problems
+
+
+def check_papers(engineering_ledger):
+    """Print the status problems of all papers. Reads the two ledgers and the papers, writes nothing; returns the count."""
+    states = {}
+    for path in (engineering_ledger, "ledger.json"):
+        for item in json.load(open(path, encoding="utf-8"))["features"]:
+            states[item["id"]] = item.get("state") or item.get("status")
+    problems = [f"{name}: {p}" for name in PAPERS for p in status_problems(open(name, encoding="utf-8").read(), states)]
+    print("\n".join(problems + [f"paper status check: {len(problems)} problems, {len(states)} ledger items"]))
+    return len(problems)
+
+
 def author_names(text):
     """Author names for comparison: lower case, without "et al." """
     return {a.strip().lower() for a in (text or "").replace(" and ", ";").split(";") if a.strip()} - {"et al.", "et al"}
@@ -370,7 +491,7 @@ def lost_references(old, new):
 
 def main():
     rev, rclaims, missed = load_reviews()
-    field_problems = []
+    field_problems, disagreements, contrary_faults = [], [], []
     crev = load_contrary_reviews()
     sides = []
     works, links, reasons_out, claims_out = {}, [], [], []
@@ -384,6 +505,10 @@ def main():
         c = {"id": cid, "claim_text": d.get("claim_text"), "revised_claim": d.get("revised_claim"),
              "counterargument": d.get("counterargument"), "closest_work": d.get("closest_work", []),
              "gaps": d.get("gaps"), "review_comment": rclaims.get(cid, ""), "reasons": []}
+        contrary_lists = [(cid, d.get("claim_contrary"))] + [
+            (r.get("id") or f"{cid} replaced reason", r.get("contrary"))
+            for r in d.get("reasons", []) + (d.get("displaced_reasons") or [])]
+        contrary_faults += [f"{scope} {p}" for scope, entries in contrary_lists for p in contrary_problems(entries or [])]
         for r in d.get("reasons", []):
             rr = {"id": r["id"], "text": r.get("text"), "revised_text": r.get("revised_text"), "status": r.get("status"),
                   "note": r.get("note", ""),
@@ -396,6 +521,7 @@ def main():
                 w = works.setdefault(k, {kk: l.get(kk) for kk in ("work_key", "title", "authors", "year", "venue", "doi",
                                                                    "arxiv", "openalex", "url", "version")})
                 rv = rev.get((r["id"], k))
+                disagreements += [f"{r['id']} {k}: {p}" for p in review_problems(l, rv or {})]
                 src = l.get("source_url") or l.get("cache_source_url")
                 # Round-2 links (revision >= 3) count only with a recorded PDF source and cache hash.
                 prov_ok = (l.get("revision") or 0) < 3 or bool(src and l.get("cache_sha256"))
@@ -418,6 +544,11 @@ def main():
             c["reasons"].append(rr)
             reasons_out.append(rr)
         claims_out.append(c)
+
+    lost = no_longer_counted(json.load(open("evidence-register.json", encoding="utf-8"))["links"], links)
+    if lost and "--accept-lost" not in sys.argv:
+        sys.exit("nothing written: these links counted at the last build and do not count now; mend the record, or run "
+                 "again with --accept-lost: " + ", ".join(" ".join(one) for one in lost))
 
     used = {l["work_key"] for l in links if l["counted"]}
     keys = {}
@@ -469,6 +600,10 @@ def main():
         if header:
             w.writerow(header)
         w.writerows(rows)
+    reversals = reversal_problems([dict(zip(header, r)) for r in rows])
+    opposing = [(os.path.basename(p)[18:21], list(csv.DictReader(io.open(p, encoding="utf-8", newline=""))))
+                for p in sorted(glob.glob("evidence/literature/screening-redteam-C??.csv"))]
+    contradictions = screening_contradictions(opposing, links)
 
     # Counterargument register
     lines = ["# Counterargument register (integrated from workers and independent reviews)", ""]
@@ -546,6 +681,14 @@ def main():
             v.append(f"- {r['id']}: {r['countable']} verified")
     v += ["", f"## Link fields that are missing or not usable ({len(field_problems)})", ""]
     v += [f"- {p}" for p in field_problems]
+    uncounted = [f"{l['reason']} {l['work_key']}: {why_not_counted(l, l['review'])}"
+                 for l in links if l["review"].get("verdict") == "supports" and not l["counted"]]
+    for title, found in (("Links whose review supports the reason, but that do not count", uncounted),
+                         ("Links whose record and review disagree, or without a source address", disagreements),
+                         ("Faults in the lists of contrary works", contrary_faults),
+                         ("Screening decisions changed without a right \"supersedes\" entry", reversals),
+                         ("Evidence works that a screening table calls irrelevant to the same reason", contradictions)):
+        v += ["", f"## {title} ({len(found)})", ""] + [f"- {p}" for p in found]
     pairs = shared_authors(counted, works)
     v += ["", f"## Counted works of one reason that share an author ({len(pairs)} pairs in "
           f"{len({p[0] for p in pairs})} reasons)", "",
@@ -562,7 +705,10 @@ def main():
     print("\n".join(v[:12]))
     if any("music_domain" in p for p in field_problems):
         sys.exit("integrate: a music_domain value is not true or false, see validation-report.md")
+    check_papers("../../../.autonomy/ledger.json")
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--check-papers"]:
+        sys.exit(1 if check_papers((sys.argv[2:] or ["../../../.autonomy/ledger.json"])[0]) else 0)
     main()

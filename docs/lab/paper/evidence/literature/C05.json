@@ -844,7 +844,9 @@
      "bearing": "Rigid JSON patch formats may cost task accuracy.",
      "cache_file": "arxiv-2402.01030.pdf",
      "cache_sha256": "749a45e36cf89fc7e1b701a2a72f6609ce8d3697577ceb0fff5ce9339ce8539e",
-     "version": "read as arXiv 2402.01030v4"
+     "version": "read as arXiv 2402.01030v4",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.18653/v1/2024.emnlp-industry.91",
@@ -888,7 +890,9 @@
       "verdict_round3": "context (not countable)",
       "venue_note": "arXiv preprint; PDF header states ICLR 2027 (not verified on OpenReview)",
       "moved": "2026-12-03 RP-055: moved out of C05-R2.links per review-round4-C05 (constrained decoding, not bounded edits); recorded here as context against the Tam et al. contrary; never counted."
-     }
+     },
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2609.05779",
@@ -899,7 +903,9 @@
      "revision": 2,
      "cache_file": "arxiv-2609.05779.pdf",
      "cache_sha256": "5f97e1724cbf508af65d5dbc92395a681a85d56bcf783d1563ced76be47294b9",
-     "version": "read as arXiv 2609.05779v1"
+     "version": "read as arXiv 2609.05779v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: overstated; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "doi:10.18653/v1/2026.findings-acl.1483",
@@ -912,7 +918,9 @@
      "source_url": "https://aclanthology.org/2026.findings-acl.1483.pdf",
      "revision": 3,
      "arxiv": "2604.27296",
-     "version": "published (ACL Anthology)"
+     "version": "published (ACL Anthology)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2410.06992",
@@ -1433,7 +1441,9 @@
      "title": "When Can LLMs Actually Correct Their Own Mistakes? A Critical Survey of Self-Correction of LLMs",
      "locator": "Sec 5.1 (unfair self-correction with external information)",
      "finding": "Some studies used external knowledge only at correction time, over-crediting the correction step.",
-     "bearing": "Validation benefits must be compared with giving the same information up front."
+     "bearing": "Validation benefits must be compared with giving the same information up front.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3654777.3676450",
@@ -1973,7 +1983,9 @@
      "title": "Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems",
      "locator": "Table 1, Table 4",
      "finding": "Even strong reasoning models failed to reach practical step-level attribution accuracy.",
-     "bearing": "Traces alone do not yield accurate automatic attribution."
+     "bearing": "Traces alone do not yield accurate automatic attribution.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2509.03312",
@@ -2559,7 +2571,8 @@
   "2026-12-22 RP-648 follow-up (review-round21-missed.json; research-review-audit/rp-missed-works.md; lead ruling; review-round22-missed.json; research-review-audit/rp-missed-works-2.md; lead ruling): reasons[C05-R4].revised_text changed (agreement between people varies with the kind of trace and label, and some failed runs show no signal; numbers read again in doi:10.18653/2026.findings-emnlp.437 (Table 5, App. B) and arxiv:2607.09510 (Secs 3.3, 4, 7)): '(Fleiss kappa 0.62 for the category, as low as 0.374 for one category);' -> '(Fleiss kappa 0.62 for the category, as low as 0.374 for one category); agreement varies with the kind of trace and label (in a second study, whose three annotators first saw suggestions from models, Fleiss kappa for the decisive step was 0.91 on customer-service runs and 0.67 on long coding runs, the latter without runs on which no two annotators agreed, and 0.38-0.41 for the kind of reference the error contradicted; in a preprint on terminal coding agents, two authors reached kappa 0.73 for the decisive step but 0.44 for the type of cause on 60 failed runs, and 28% of 1,184 failed runs showed no failure signal);'",
   "2026-12-22 RP-648 follow-up (review-round22-missed.json; research-review-audit/rp-missed-works-2.md; lead ruling): reasons[C05-R4].revised_text changed (wider range of step accuracy; numbers read again in doi:10.18653/2026.findings-emnlp.437 (Table 1) and doi:10.18653/2026.findings-emnlp.598 (Sec 2.2, Table 7)): '(best step accuracy of general models 14-41%;' -> '(best exact-step accuracy of general models 14-53% by data set, 17% on coding traces averaging 120 steps, and 80% only on one set whose traces have a median of three steps;'",
   "2026-12-22 RP-648 follow-up (review-round22-missed.json; research-review-audit/rp-missed-works-2.md; lead ruling): revised_claim changed (agreement between people on the decisive step ran from kappa 0.67 to 0.91 in one study): 'and step-level attribution from traces is unreliable for models and only moderately consistent between people.' -> 'and step-level attribution from traces is unreliable for models and its consistency between people varies with the kind of trace.'",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 26): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 26): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 6 contrary entries that had none (6 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",

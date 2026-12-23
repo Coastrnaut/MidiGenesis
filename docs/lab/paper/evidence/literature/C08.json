@@ -119,7 +119,9 @@
      "title": "Extracting Ground Truth Information from MIDI Files: A MIDIfesto",
      "locator": "Sec 2.4, Table 1",
      "finding": "MIDI key change events are frequently a default C major and unreliable.",
-     "bearing": "Exchange preserves events but not trustworthy semantics; cross-tool inspection must not trust meta-events."
+     "bearing": "Exchange preserves events but not trustworthy semantics; cross-tool inspection must not trust meta-events.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5334/tismir.333",
@@ -494,7 +496,9 @@
      "title": "Pop Music Transformer: Beat-based Modeling and Generation of Expressive Pop Piano Compositions",
      "locator": "Sec 1",
      "finding": "Time-shift encodings keep order but leave meter implicit.",
-     "bearing": "Event order alone does not preserve bar structure; explicit metrical timing is needed for notation export."
+     "bearing": "Event order alone does not preserve bar structure; explicit metrical timing is needed for notation export.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "url:colinraffel.com/publications/ismir2016extracting.pdf",
@@ -503,7 +507,9 @@
      "finding": "A first-tick time signature is a convention, not a requirement, and many MIDI tempos sit at a different metric level (double, half or a third) from the annotated one.",
      "bearing": "Tick timing fixes order, not the intended meter; a roundtrip check must compare bar/beat structure explicitly.",
      "revision": 2,
-     "change": "added from review missed_contrary"
+     "change": "added from review missed_contrary",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.48550/arxiv.2410.00210",
@@ -739,7 +745,9 @@
      "title": "A diff procedure for music score files",
      "locator": "Sec 1",
      "finding": "In XML formats one score can have many encodings that render identically (e.g. beaming nesting, element order).",
-     "bearing": "MusicXML captures structure but non-canonically, so byte-level roundtrip comparison is meaningless without normalization."
+     "bearing": "MusicXML captures structure but non-canonically, so byte-level roundtrip comparison is meaningless without normalization.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3273024.3273027",
@@ -767,7 +775,9 @@
      "revision": 3,
      "scout": "repro",
      "bearing": "MusicXML can carry notated structure, but whether a given file carries it faithfully depends on the human encoder and the notation software; some errors are visually hard to notice (slur vs tie).",
-     "merged_from": "scout-repro"
+     "merged_from": "scout-repro",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.17613/qs67n-sf047",
@@ -1210,7 +1220,9 @@
      "finding": "Comparison was impossible for many OMR scores because of XML quality issues; only correctly encoded scores are handled.",
      "bearing": "Canonicalization makes losses measurable only for well-formed input; malformed exports must be reported as failures, not as zero loss.",
      "revision": 2,
-     "change": "added from review missed_contrary"
+     "change": "added from review missed_contrary",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.5281/zenodo.1418160",
@@ -1219,7 +1231,9 @@
      "finding": "Levenshtein distance on formatting-canonized MusicXML (c14n) had the lowest agreement with human judgements of correction cost on Spearman (0.33) and Kendall tau (0.25) but tied TED and TEDn on Pearson (0.40).",
      "bearing": "Formatting canonicalization alone yields countable differences that may not reflect musical loss; a music-aware comparison is needed.",
      "revision": 2,
-     "change": "added"
+     "change": "added",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: overstated; checked by: REV-08 source check 2026-12-07); the corrected finding was read again against the archived copy (2026-12-23, group R100) and holds"
     },
     {
      "work_key": "doi:10.48550/arxiv.2610.38545",
@@ -1350,7 +1364,9 @@
      "year": 2008,
      "cache_file": "out/rp180/verify/pl/quotient-lenses.pdf",
      "cache_sha256": "e53f28262719a72e9f2e6f687988c45686db4f9d2b76a80e019c9d150c1ff2d9",
-     "version": "abstract only read; no edition opened"
+     "version": "abstract only read; no edition opened",
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: finding compared with the archived copy at its locator, accurate; not a second full read)"
     }
    ],
    "note": "Original: 'Because canonicalization makes losses measurable.' Review counted only Foscarin (McLeod/MV2H and mir_eval are weak analogies). Two OMR-evaluation works were added that canonize MusicXML before comparison and measure differences (Hajic jr. et al. 2016; Mayer et al. 2024). Narrowed to state that counts track human judgement only moderately and require well-formed files. The paper's own roundtrip experiment, labelled as such, remains the main evidence for MidiGenesis exports.",
@@ -1574,7 +1590,8 @@
   "2026-12-12 RP-384 metadata from records on disk: reasons[2].contrary[6] gere2025-notationerrors venue: was \"arXiv preprint 2510.02746 (cs.MM), Oct 2025\"; now 'arXiv preprint 2510.02746 (cs.MM), Oct 2025; also TENOR 2025, Beijing (from the arXiv record; that version not read)' (litlint-defects.tsv); reasons[3].contrary[3] doi:10.48550/arxiv.2506.10488 venue: was \"arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488)\"; now 'arXiv (v3 2026) (DataCite 10.48550/arxiv.2506.10488); published version doi:10.5281/zenodo.17811446 (DOI from the arXiv record; not read)' (litlint-defects.tsv); reasons[3].contrary[6] doi:10.1145/1411204.1411257 version: was null; now 'abstract only read; no edition opened' (access field abstract_only)",
   "2026-12-22 group Y recheck (research-review-audit/rp-loop-y.md, checked by the research lead on the page image of hajic2016-ismir.pdf, PDF p.5): reasons[C08-R4] doi:10.5281/zenodo.1418160, both entries: Table 1 gives c14n Spearman 0.33, Pearson 0.40, Kendall tau 0.25. The two last figures were swapped by the edits of 2026-12-07 and 2026-12-08; finding and entailment corrected.",
   "2026-12-22 edit check (research-review-audit/edit-check-2026-12-22.md, rows 1-3b): revised_claim and the argument notes of R1 and R2 now name E07 and the REAPER import of 2026-12-01; the earlier wording said no re-import was run. The whole revised_claim now equals the outline, which had the REAPER sentence only there.",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 50, 51): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 50, 51): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 8 contrary entries that had none (8 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": [
   {

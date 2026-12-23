@@ -104,6 +104,21 @@ def published_location(rec):
     return None
 
 
+def citing_flags(citing, this_year):
+    """What is incomplete in the citing data of one work, so that nobody reads a gap in the index as a finding."""
+    flags = []
+    if citing.get("count_total") and not citing["fetched"]:
+        flags.append("cited %d times, but the index returned no citing work" % citing["count_total"])
+    future = [r for r in citing["recent"] if (r.get("year") or 0) > this_year]
+    if future:
+        flags.append("%d citing works dated after %d" % (len(future), this_year))
+    for field in ("venue", "doi"):
+        empty = [r for r in citing["recent"] if not r.get(field)]
+        if empty:
+            flags.append("%d of %d recent citing works without %s" % (len(empty), len(citing["recent"]), field))
+    return flags
+
+
 def load_cache():
     if os.path.exists(CACHE):
         with open(CACHE, encoding="utf-8") as f:
@@ -240,6 +255,7 @@ def main(argv):
                 row["citing"] = {"count_total": c.get("count"), "fetched": len(c["results"]),
                                  "recent": [{k: r.get(k) for k in ("id", "doi", "title", "year", "venue", "type", "oa_url")}
                                             for r in recent]}
+                row["citing"]["flags"] = citing_flags(row["citing"], time.gmtime().tm_year)
         if w["work_key"] in cache["vor"]:
             sn, tn = surname(w.get("authors")), norm_title(w.get("title"))
             best = None
@@ -278,6 +294,7 @@ def main(argv):
                "vor_found": [r["work_key"] for r in vor_found], "vor_needs_check": [r["work_key"] for r in vor_check],
                "recent_citing_seeds": [{"work_key": r["work_key"], "claims": r["claims"], "recent": len(r["citing"]["recent"])}
                                        for r in seeds],
+               "citing_incomplete": [r["work_key"] for r in rows if r["citing"] and r["citing"]["flags"]],
                "vor_not_searched": vor_not_searched, "vor_searches_this_run": searches,
                "vor_searches_total": len(cache["vor"]), "stopped": stopped,
                "pass_budget": budget, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -337,6 +354,10 @@ def write_md(s, rows, retracted, vor_found, vor_check, seeds, not_looked):
     for c in sorted(by_claim):
         L.append("- **%s**: " % c + "; ".join("%s (%d)" % (r["work_key"], len(r["citing"]["recent"]))
                                                for r in by_claim[c][:12]))
+    L += ["", "## Incomplete citing data", "", "| Work | What is missing |", "|---|---|"]
+    for r in rows:
+        if r["citing"] and r["citing"]["flags"]:
+            L.append("| %s | %s |" % (r["work_key"], "; ".join(r["citing"]["flags"])))
     L += ["", "## Works not looked up", "", "| Work | Reason |", "|---|---|"]
     for r in not_looked:
         L.append("| %s %s | %s |" % (r["work_key"], esc(r["title"])[:70], r["not_looked_up_reason"]))

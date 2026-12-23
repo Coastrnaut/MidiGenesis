@@ -131,14 +131,18 @@
      "bearing": "Meter-relative timing measures are approximations; they should be reported as control metrics, not perceptual ones.",
      "cache_file": "doi_10.1371_journal.pone.0074692.pdf",
      "cache_sha256": "102abba6f35d45e72741c82a405806313c41e10b2a93319836fb3fa6291984fa",
-     "version": "published (open-access journal)"
+     "version": "published (open-access journal)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1109/tmm.2022.3161851",
      "title": "Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer",
      "locator": "Sec VII-B, Table II",
      "finding": "All generators had higher grooving consistency than original pieces, i.e. too little rhythmic diversity.",
-     "bearing": "Tight metrical constraint can over-regularize rhythm."
+     "bearing": "Tight metrical constraint can over-regularize rhythm.",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3394171.3413671",
@@ -539,7 +543,9 @@
      "locator": "Sec 4, Fig. 4-5 discussion",
      "finding": "Instrumentation-only conditioning was about as poor as none for the 17/16 piece; metre-only conditioning matched or beat the full model for the 7/8 piece.",
      "bearing": "Accompaniment conditioning added little beyond metre in the only case studies offered.",
-     "revision": 2
+     "revision": 2,
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:2210.06007",
@@ -552,7 +558,9 @@
      "source_url": "https://arxiv.org/pdf/2210.06007",
      "cache_sha256": "33480d14adbfe9801fcd1173ce5e4c48d4394e4f61e34ce7bd71e61457198309",
      "access": "full_text",
-     "cache_file": "arxiv-2210.06007.pdf"
+     "cache_file": "arxiv-2210.06007.pdf",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1609/aaai.v32i1.11312",
@@ -1182,7 +1190,9 @@
       "by": "RP-100"
      },
      "lead_fix": "round-3 review: naturalness OR 0.98 added; same group and paradigm as Nelias 2022",
-     "version": "published (open-access journal)"
+     "version": "published (open-access journal)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.3389/fpsyg.2016.01487",
@@ -1223,7 +1233,9 @@
       "by": "RP-100"
      },
      "directness_note": "indirect: audio recordings of bass/drums manipulated; scout-theory labelled it direct",
-     "lead_fix": "round-3 review: humanization remark labelled curator's inference; scaling range stated"
+     "lead_fix": "round-3 review: humanization remark labelled curator's inference; scaling range stated",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "doi:10.1145/3394171.3413671",
@@ -1307,7 +1319,9 @@
      "music_domain": true,
      "cache_file": "arxiv-2608.21678.pdf",
      "cache_sha256": "d93f107e2190216d08964667bd70479fe5096b2e1841ce4e8eb8e1ddc5dd62ad",
-     "version": "read as arXiv 2608.21678v1"
+     "version": "read as arXiv 2608.21678v1",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     }
    ],
    "note": "",
@@ -1591,7 +1605,9 @@
      "bearing": "Supports non-universal targets, but also means even within a style optimal values are not monotone; based on listener ratings.",
      "cache_file": "doi_10.3389_fpsyg.2014.01036.pdf",
      "cache_sha256": "21cc2a9b72de41f2ed709de68ef0c5acd427c5e4101b94b2f398cbea3f4d1fe7",
-     "version": "published (open-access journal)"
+     "version": "published (open-access journal)",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "ismir:2004-151",
@@ -1604,7 +1620,9 @@
      "lead_fix": "79% marked as cited from the authors' other paper, per review-round2-C15-C16-C18-C19.json contrary_reviews",
      "source_url": "https://archives.ismir.net/ismir2004/paper/000151.pdf",
      "cache_sha256": "a5f76452bcb38f7a4408009b05545657be3d4e399b72a4b5758e3d645621e494",
-     "access": "full_text"
+     "access": "full_text",
+     "review_status": "reviewed",
+     "review_note": "reviewed (litlint-links.tsv, 2026-12-22: accurate; checked by: REV-08 source check 2026-12-07)"
     },
     {
      "work_key": "arxiv:1306.1461",
@@ -1884,7 +1902,8 @@
   "2026-12-12 metadata check (research-review-audit/litlint-defects.tsv; each value confirmed in the archived copy or a stored record): arxiv:2207.06983 version: was None; arxiv:2207.06983 version: was None; arxiv:2404.16969 version: was None; arxiv:2503.06346 version: was None; arxiv:2511.08755 version: was None; arxiv:2608.21678 version: was None; doi:10.1609/aaai.v32i1.11312 version: was None",
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[0] doi:10.1371/journal.pone.0074692 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[1].contrary[6] doi:10.1098/rstb.2020.0331 version: was null; now 'published (Europe PMC full text)' (cache file name); reasons[2].contrary[0] doi:10.1038/s41598-019-55981-3 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[0] doi:10.3389/fpsyg.2014.01036 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[2] arxiv:1306.1461 venue: was \"arXiv 1306.1461v2 (2013 preprint)\"; now 'arXiv 1306.1461v2 (2013 preprint); published version doi:10.1080/09298215.2014.894533 (DOI from the arXiv record; not read)' (litlint-defects.tsv); reasons[3].contrary[4] doi:10.5920/jcms.2017.12 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)",
   "2026-12-22 edit check (research-review-audit/edit-check-2026-12-22.md, row 3c): revised_claim now names E07; the earlier wording said MIDI export and re-import were not measured.",
-  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 33): text brought in line with the papers after RC1; no link and no count changed."
+  "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 33): text brought in line with the papers after RC1; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): review_status set for 9 contrary entries that had none (9 reviewed, 0 unreviewed), with the source of the verdict in review_note; no link and no count changed."
  ],
  "redteam_response": [
   {

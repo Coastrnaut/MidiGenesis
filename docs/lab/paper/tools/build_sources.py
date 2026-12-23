@@ -837,6 +837,9 @@ def check_release(pdf_dir):
                 problems.append(f"{name}: {one[0]} {one[1]} is not in sources.json")
 
     problems += licence_problems(works, load_licence_table())
+    keys = [w["work_key"] for w in works]
+    problems += table_problems("venue-types.tsv", load_table(VENUE_TABLE, "venue_type"), keys, VENUE_TYPES)
+    problems += table_problems("compared-system-copies.tsv", load_table(COPY_TABLE, "sha256"), keys)
 
     for problem in problems:
         print(problem)
@@ -862,8 +865,43 @@ def names_a_conference(venue):
     return ends_in_chi or contains_any(venue, CONFERENCE_WORDS)
 
 
-def venue_type(r):
-    """Preprint, book/chapter, conference, journal or other: the first kind whose words are in the venue name."""
+# Works whose venue name does not tell the kind of venue (for example "Scientific Reports 11"): work_key, venue_type and
+# the record the type was read from. A row wins over the words in the name.
+VENUE_TABLE = os.path.join(PAPER, "evidence", "literature", "venue-types.tsv")
+VENUE_TYPES = ("preprint", "book/chapter", "conference", "journal", "other")
+# Compared systems whose links name no sha256: the hash of the copy in the PDF folder, taken on the day in hashed_on.
+COPY_TABLE = os.path.join(PAPER, "evidence", "literature", "compared-system-copies.tsv")
+
+
+def load_table(path, field):
+    """One column of a tab-separated table as {work_key: value}; a work named twice stops the run."""
+    with open(path, encoding="utf-8", newline="") as f:
+        rows = [(row["work_key"], row[field]) for row in csv.DictReader(f, delimiter="\t")]
+    table = dict(rows)
+    if len(table) != len(rows):
+        raise SystemExit(f"{os.path.basename(path)} names a work twice")
+    return table
+
+
+def table_problems(name, table, keys, allowed=None):
+    """Rows for a work that is not in the register, and values outside the allowed ones."""
+    problems = [f"{name}: {k} is not in the register" for k in sorted(set(table) - set(keys))]
+    return problems + [f"{name}: {k} has the unknown value {v}" for k, v in sorted(table.items()) if allowed and v not in allowed]
+
+
+def access_state(declared, has_copy):
+    """What the records say was read: full_text when a link says so, copy_held when a copy is in the archive but no link
+    says how much of it was read, abstract_only otherwise."""
+    if any(str(one or "").startswith("full_text") for one in declared):
+        return "full_text"
+    return "copy_held" if has_copy else "abstract_only"
+
+
+def venue_type(r, table=None):
+    """Preprint, book/chapter, conference, journal or other: the row of the venue table if the work has one, otherwise the
+    first kind whose words are in the venue name."""
+    if table and r["work_key"] in table:
+        return table[r["work_key"]]
     v = (r.get("venue") or "").lower()
     if r.get("version") == "preprint" or (contains_any(v, PREPRINT_WORDS) and not contains_any(v, PUBLISHED_WORDS)):
         return "preprint"
@@ -923,10 +961,10 @@ def licence_problems(works, table):
 
 
 def folder_label(path):
-    """The folder as the register names it. The PDF folder of another worktree is the same shared folder, so it keeps the
-    name docs/lab/pdf and a build gives the same bytes in every worktree."""
+    """The folder as the register names it. The PDF folder of another worktree, and the MG-doc clone it leads to, are the
+    same shared folder, so it keeps the name docs/lab/pdf and a build gives the same bytes in every worktree."""
     label = os.path.relpath(path, REPO).replace(os.sep, "/")
-    return "docs/lab/pdf" if label.endswith("/docs/lab/pdf") else label
+    return "docs/lab/pdf" if label.endswith(("/docs/lab/pdf", "/MG-doc/pdf")) else label
 
 
 def main():
@@ -1023,6 +1061,7 @@ def main():
             w["meta"]["openalex"] = k.split(":", 1)[1].upper()
 
     # --- compared systems
+    copy_table = load_table(COPY_TABLE, "sha256")
     compared = load_compared()
     for s in compared:
         match = None
@@ -1041,6 +1080,8 @@ def main():
         w = works[match]
         w["compared_system"] = s["system"]
         w["compared_row"] = s["work"]
+        if match in copy_table and not w["hashes"]:
+            w["hashes"].append(copy_table[match])
         if s["dois"] and not w["meta"].get("doi"):
             w["meta"]["doi"] = s["dois"][0]
         for extra in s["dois"]:
@@ -1080,6 +1121,7 @@ def main():
     rc.pop("arxiv_api", None)  # the arXiv export/query API is not used
 
     records = []
+    venue_table = load_table(VENUE_TABLE, "venue_type")
     for k in sorted(works):
         w = works[k]
         m = w["meta"]
@@ -1195,7 +1237,6 @@ def main():
             or (bib_by.get("arxiv:" + m["arxiv"].lower()) if m.get("arxiv") else None) \
             or (bib_by.get("url:" + (m.get("url") or "").lower()) if m.get("url") else None)
         rounds = sorted({u["round"] for u in w["uses"]}) or [1]
-        acc_vals = {"full_text"} if w["uses"] or cache_file else {"abstract_only"}
         rec = {
             "work_key": k, "bibkey": bibkey, "authors": authors, "title": title, "year": year, "venue": venue,
             "venue_type": None, "version": m.get("version") or "", "doi": m.get("doi") or "",
@@ -1203,27 +1244,25 @@ def main():
             "landing_url": landing, "pdf_url": pdf_url, "pdf_url_method": method, "pdf_url_none_reason": reason,
             "license": "", "license_from": "", "license_read_on": "",
             "license_statements": licence_table.get(k, []) + openalex_statement(oa), "oa_status": oa.get("oa_status"),
-            "access": "full_text" if "full_text" in acc_vals else "abstract_only",
+            "access": None,
             "cache_file": cache_file, "cache_root": labels[croot] if croot is not None else "",
             "cache_sha256": cache_sha, "cache_sha256_all": w["hashes"],
             "sha_match": sha_match, "cache_status": cache_status, "expected_sha256": expected,
             "arxiv_version_check": arxiv_check, "source_urls": w["source_urls"],
             "used_in": w["uses"], "round": rounds[0], "compared_system": w.get("compared_system") or False,
         }
-        # access from links (worker-declared); contrary entries without access are abstract_only unless cached
         las = [u for u in uses if integrate.norm_key(u["link"].get("work_key")) == k]
-        if any(u["link"].get("access") == "full_text" for u in las) or cache_file:
-            rec["access"] = "full_text"
-        else:
-            rec["access"] = "abstract_only"
-        rec["venue_type"] = venue_type(rec)
+        rec["access"] = access_state([u["link"].get("access") for u in las], bool(cache_file))
+        rec["venue_type"] = venue_type(rec, venue_table)
         records.append(rec)
 
     for r in records:
         r["license"] = licence_text(r["license_statements"])
         for column, field in (("license_from", "license_from"), ("license_read_on", "read_on")):
             r[column] = "; ".join(s[field] for s in r["license_statements"])
-    for problem in licence_problems(records, licence_table):
+    keys = [r["work_key"] for r in records]
+    for problem in (licence_problems(records, licence_table) + table_problems("venue-types.tsv", venue_table, keys, VENUE_TYPES)
+                    + table_problems("compared-system-copies.tsv", copy_table, keys)):
         print(problem)
 
     # --- summary
@@ -1235,6 +1274,8 @@ def main():
         "compared_systems": len({r["compared_system"] for r in records if r["compared_system"]}),
         "links_total": sum(1 for u in uses if u["kind"] == "link"),
         "contrary_entries": sum(1 for u in uses if u["kind"] == "contrary"),
+        "contrary_entries_without_copy": sum(1 for u in uses if u["kind"] == "contrary"
+                                             and not by_key[integrate.norm_key(u["link"]["work_key"])]["cache_file"]),
         "counted_links": len(counted_links),
         "counted_links_with_pdf_url": sum(1 for u in counted_links
                                           if by_key[integrate.norm_key(u["link"]["work_key"])]["pdf_url"]),
@@ -1242,6 +1283,7 @@ def main():
                                            if by_key[integrate.norm_key(u["link"]["work_key"])]["sha_match"] is True),
         "verdicts": dict(Counter(u["verdict"] for u in uses)),
         "full_text": sum(1 for r in records if r["access"] == "full_text"),
+        "copy_held": sum(1 for r in records if r["access"] == "copy_held"),
         "with_pdf_url": sum(1 for r in records if r["pdf_url"]),
         "pdf_url_method": dict(Counter(r["pdf_url_method"] for r in records)),
         "cache_status": dict(Counter(r["cache_status"] for r in records)),
@@ -1303,7 +1345,8 @@ def write_md(records, s, uses):
          f"{s['counted_links']} (with a PDF URL: {s['counted_links_with_pdf_url']}; cached copy hash-verified: "
          f"{s['counted_links_hash_verified']})",
          "- Link verdicts: " + ", ".join(f"{k} {v}" for k, v in sorted(s["verdicts"].items())),
-         f"- Full text read: {s['full_text']}; with an OA PDF URL: {s['with_pdf_url']}; cached copy hash-verified: "
+         f"- Full text read: {s['full_text']}; copy in the archive, no link says how much was read: {s['copy_held']}; "
+         f"with an OA PDF URL: {s['with_pdf_url']}; cached copy hash-verified: "
          f"{s['hash_verified']}",
          f"- Licence statements: {s['with_license']} works have at least one, {s['works'] - s['with_license']} have none; statements by origin: "
          + ", ".join(f"{k} {v}" for k, v in sorted(s["license_statements_from"].items())),
@@ -1327,9 +1370,10 @@ def write_md(records, s, uses):
          "Verdicts per use: counted (independent review verified, counts toward the reason), not_counted (review said "
          "supports but a check failed), partial (review verdict partial or weak), rejected, unreviewed, contrary "
          "(listed as contrary evidence by the worker).", "",
-         "Audit scope: the literature audit read every counted link at its cited source and checked all 540 contrary "
-         "entries (58 of them have no copy in the archive); it did not read the other archive PDFs in full, so unread "
-         "works may hold contrary evidence.", "",
+         "Audit scope: the literature audit read every counted link at its cited source. Of the "
+         f"{s['contrary_entries']} contrary entries, {s['contrary_entries_without_copy']} name a work without a copy in the "
+         "archive; a contrary entry that nobody compared with its source has the code `unreviewed` in its claim record. The "
+         "audit did not read the other archive PDFs in full, so unread works may hold contrary evidence.", "",
          "## Works by claim", ""]
     by_claim = defaultdict(list)
     for r in records:

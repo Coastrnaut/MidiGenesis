@@ -1503,7 +1503,7 @@ doi:10.52202/075280-1852,Perception Test: A Diagnostic Benchmark for Multimodal 
 doi:10.68159/b036858731,"Position: Why Open Benchmark Suites for ML Potentials Must Include Failure Cases, Not Just Leaderboards",2022,R3,irrelevant,exclude,off-topic on title/abstract screen
 doi:10.48550/arxiv.1908.05656,PHYRE: A New Benchmark for Physical Reasoning,2019,R3,irrelevant,exclude,off-topic on title/abstract screen
 doi:10.48550/arxiv.2502.14499,MLGym: A New Framework and Benchmark for Advancing AI Research Agents,2025,R3,irrelevant,exclude,off-topic on title/abstract screen
-doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,R4,irrelevant,exclude,off-topic on title/abstract screen
+doi:10.1007/s10844-013-0249-4,Evaluation in Music Information Retrieval,2013,R4,supports,exclude,"corrected 2026-12-23: evidence for C13-R4 (verdict supports), so not irrelevant; not part of the opposing case; first note: off-topic on title/abstract screen"
 doi:10.1045/december2006-downie,The Music Information Retrieval Evaluation eXchange (MIREX),2006,R4,irrelevant,exclude,off-topic on title/abstract screen
 doi:10.5281/zenodo.1418054,How Significant Is Statistically Significant? The Case Of Audio Music Similarity And Retrieval.,2012,R4,supports,exclude,MIR statistical significance practice; supports only; weaker or off-domain relative to included works; counted in base rate
 openalex:W3134246028,Computational models of music similarity and their application in music information retrieval,2006,R4,irrelevant,exclude,off-topic on title/abstract screen
