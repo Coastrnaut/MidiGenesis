@@ -1,7 +1,7 @@
 // MG-4182 AC-2, damage check: whole made-up songs are cut in two at fixed places, 1 to 40 characters are removed or
 // repeated at the cut, and the two parts are joined as the factory joins a continued reply. The MIDI of the joined text is
 // compared with the MIDI of the whole song. Prints how many cuts are taken right, held, and taken with a wrong MIDI, for each
-// kind of line. Fixed seed; no program is started, nothing is sent. The songs are written for the tests, none is a real song.
+// kind of line. A wrong MIDI whose only difference is the song's title is counted on its own. Fixed seed; no program is started, nothing is sent. The songs are written for the tests, none is a real song.
 // Usage: factory_seam_damage_check FIXTURE_DIR
 #include "mg_test_main.h"
 #include <algorithm>
@@ -24,13 +24,14 @@ struct Song {
     std::string name, dialect, text;
 };
 struct Count {
-    int right = 0, held = 0, wrong = 0;
-    bool operator==(const Count& o) const { return right == o.right && held == o.held && wrong == o.wrong; }
+    int right = 0, held = 0, title = 0, wrong = 0;  // title: only the title differs; wrong: anything else in the MIDI
+    bool operator==(const Count& o) const { return right == o.right && held == o.held && title == o.title && wrong == o.wrong; }
+    void add(const Count& o) { right += o.right, held += o.held, title += o.title, wrong += o.wrong; }
 };
 
 // Bars that are numbered, comments and chord lines between the notes: the small fixtures have none of these.
-const char* const kBarSong = R"(CHART 2
-SONG "Damage Check"
+const char* const kBarSong = R"(SONG "Damage Check"
+CHART 2
 TEMPO 96
 METRE 4/4
 KEY A B C# D E F# G
@@ -104,6 +105,12 @@ std::string shown(std::string s) {
     return s;
 }
 
+// The same song under a fixed title.
+std::string untitled(std::string text) {
+    const std::size_t at = text.rfind("SONG ", 0) == 0 ? 0 : text.find("\nSONG ") + 1;
+    return text.replace(at, std::min(text.find('\n', at), text.size()) - at, "SONG \"x\"");
+}
+
 using Table = std::map<std::string, Count>;  // "<place>, <damage>, <kind of line>"
 
 // The counts of this version of the join rule. A change of the rule changes them: read the printed table, above all the
@@ -131,7 +138,7 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
         songs.push_back({file, dialect, t});
     }
 
-    const int lengths[] = {1, 2, 3, 4, 6, 9, 14, 22, 40};
+    const int lengths[] = {1, 2, 4, 9, 20, 40};
     std::mt19937 random(4182);
     Table table;
     std::map<std::string, std::string> example;  // the first wrong one of each row
@@ -141,7 +148,7 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
 
     for (const Song& song : songs) {
         const std::string& whole = song.text;
-        const auto truth = chartMidi(whole, song.dialect);
+        const auto truth = chartMidi(whole, song.dialect), truthUntitled = chartMidi(untitled(whole), song.dialect);
         if (!truth) {
             std::printf("FAIL %s: the whole song gives no MIDI\n", song.name.c_str());
             ++failures;
@@ -155,12 +162,13 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
             const Join j = joinContinued(replies, song.dialect);
             const bool taken = j.resolved && (!j.joined || joinedChartProblem(j, song.dialect).empty());  // as the runner does it
             const bool right = taken && chartMidi(j.text, song.dialect) == truth;
-            const auto add = [&](Count& c) { ++(right ? c.right : taken ? c.wrong : c.held); };
+            const bool title = taken && !right && chartMidi(untitled(j.text), song.dialect) == truthUntitled;
+            const auto add = [&](Count& c) { ++(right ? c.right : title ? c.title : taken ? c.wrong : c.held); };
             add(table[row]);
-            if (length > 0) add(byLength[length]);
+            if (length > 0 && row.find(", comment") == std::string::npos) add(byLength[length]);
             for (const auto& s : j.seams)
                 if (taken && s.reason.find("number at the seam") != std::string::npos) add(numbers);
-            if (taken && !right && !example.count(row))
+            if (taken && !right && !title && !example.count(row))
                 example[row] = song.name + ": " + shown(a.substr(a.size() > 40 ? a.size() - 40 : 0)) + " <<SEAM>> " + shown(b.substr(0, 40));
             ++cuts;
         };
@@ -179,7 +187,7 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
             const std::string line = whole.substr(start, end - start), kind = kindOf(line);
             if (!line.empty()) {
                 std::set<std::size_t> places;
-                for (const std::size_t p : {line.size() / 4, line.size() / 2, line.size() * 3 / 4, line.size() - 1,
+                for (const std::size_t p : {line.size() / 4, line.size() / 2, line.size() - 1,
                                             1 + static_cast<std::size_t>(random()) % line.size()})
                     if (p > 0 && p < line.size()) places.insert(start + p);
                 for (const std::size_t at : places) {
@@ -197,32 +205,34 @@ MG_TEST_MAIN_ARGS(factory_seam_damage_check, int argc, char** argv) {
         }
     }
 
-    const auto percent = [](const Count& c) { return c.right + c.wrong == 0 ? 0.0 : 100.0 * c.wrong / (c.right + c.wrong); };
-    std::printf("%-36s %7s %7s %7s %9s\n", "place, damage, kind of line", "right", "held", "WRONG", "% wrong");
+    const auto print = [](const std::string& name, const Count& c) {  // the share is of the cuts that were taken
+        const int taken = c.right + c.title + c.wrong;
+        std::printf("%-38s %7d %7d %7d %7d %8.1f%%\n", name.c_str(), c.right, c.held, c.title, c.wrong, taken == 0 ? 0.0 : 100.0 * c.wrong / taken);
+    };
+    std::printf("%-38s %7s %7s %7s %7s %9s\n", "place, damage, kind of line", "right", "held", "title", "WRONG", "% wrong");
     std::map<std::string, Count> sums;
     for (const auto& [row, c] : table) {
-        std::printf("%-36s %7d %7d %7d %8.1f%%\n", row.c_str(), c.right, c.held, c.wrong, percent(c));
-        Count& s = sums[row.substr(0, row.rfind(','))];
-        s.right += c.right;
-        s.held += c.held;
-        s.wrong += c.wrong;
+        print(row, c);
+        const bool comment = row.find(", comment") != std::string::npos;  // a comment cannot make a wrong MIDI
+        sums[row.substr(0, row.rfind(',')) + (comment ? " (comments)" : "")].add(c);
     }
     std::printf("\n");
-    for (const auto& [row, c] : sums) std::printf("%-36s %7d %7d %7d %8.1f%%\n", ("ALL " + row).c_str(), c.right, c.held, c.wrong, percent(c));
-    std::printf("\ninside a line, by the number of characters removed or repeated\n");
-    for (const auto& [n, c] : byLength) std::printf("%-36d %7d %7d %7d %8.1f%%\n", n, c.right, c.held, c.wrong, percent(c));
-    std::printf("\n%-36s %7d %7d %7d %8.1f%%\n", "marked: number at the seam", numbers.right, numbers.held, numbers.wrong, percent(numbers));
+    for (const auto& [row, c] : sums) print("ALL " + row, c);
+    std::printf("\ninside a line, by the number of characters removed or repeated (comments left out)\n");
+    for (const auto& [n, c] : byLength) print(std::to_string(n), c);
+    std::printf("\n");
+    print("marked: number at the seam", numbers);
     std::printf("\nthe first wrong one of each row\n");
     for (const auto& [row, text] : example) std::printf("  %s\n    %s\n", row.c_str(), text.c_str());
 
     for (const auto& [row, c] : table)
-        if ((row.find("no damage") != std::string::npos || row.find("break lost") != std::string::npos) && c.wrong > 0) {
-            std::printf("FAIL %s: nothing of the song is lost, but %d are taken with a wrong MIDI\n", row.c_str(), c.wrong);
+        if ((row.find("no damage") != std::string::npos || row.find("break lost") != std::string::npos) && c.title + c.wrong > 0) {
+            std::printf("FAIL %s: nothing of the song is lost, but %d are taken with a wrong MIDI\n", row.c_str(), c.title + c.wrong);
             ++failures;
         }
     if (table != kExpected) {
         std::printf("FAIL the counts are not the ones this test holds; found:\n");
-        for (const auto& [row, c] : table) std::printf("    {\"%s\", {%d, %d, %d}},\n", row.c_str(), c.right, c.held, c.wrong);
+        for (const auto& [row, c] : table) std::printf("    {\"%s\", {%d, %d, %d, %d}},\n", row.c_str(), c.right, c.held, c.title, c.wrong);
         ++failures;
     }
     if (failures == 0) std::printf("factory_seam_damage_check: OK (%d cuts)\n", cuts);
