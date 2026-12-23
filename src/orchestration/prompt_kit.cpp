@@ -785,9 +785,13 @@ const std::vector<std::string>& songwriterGuideRoles() {
     return v;
 }
 
-const PromptEntry* songwriterRoleExcerpt(std::string_view role) {
-    if (role.empty()) return nullptr;
-    return findPrompt("songwriter.role." + std::string(role));
+const PromptEntry* songwriterRoleExcerpt(std::string_view role, const std::vector<PromptEntry>& catalogue) {
+    for (const auto& sent : kSentRoleTexts) {
+        if (role != sent.role) continue;
+        for (const auto& e : catalogue)
+            if (e.id == "songwriter.role." + std::string(role) && e.version == sent.version) return &e;
+    }
+    return nullptr;
 }
 
 std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole) {
