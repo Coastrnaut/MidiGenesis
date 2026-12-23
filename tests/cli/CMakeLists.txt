@@ -338,6 +338,12 @@ add_test(NAME cli.write_noop_overlap
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
             "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/write_noop_overlap" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/write_noop_overlap.cmake")
 set_tests_properties(cli.write_noop_overlap PROPERTIES PASS_REGULAR_EXPRESSION "write_noop_overlap: OK" TIMEOUT 300)
+# MG-4141: a no-op edit in the writer: receipt hashes of the written bytes, a near-limit chart, a parent with overlapping
+# notes, a drum lane.
+add_test(NAME cli.chart_noop_receipt
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
+            "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_noop_receipt" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_noop_receipt.cmake")
+set_tests_properties(cli.chart_noop_receipt PROPERTIES PASS_REGULAR_EXPRESSION "chart_noop_receipt: OK" TIMEOUT 300)
 # MG-3765: --section NAME, KIND[N] and KIND[last] in chart-extract, chart-morph and --fit-parent.
 add_test(NAME cli.section_selectors
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart"
