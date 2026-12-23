@@ -31,6 +31,14 @@ Autonomous spec-ahead run: documented reversible defaults under the owner's stan
 - Q: How does a person on the command line get a kept candidate's notes to edit? → A: `midigenesis_ws candidate export DIR --id ID --out FILE` writes them as a score file (the bytes `export --format json` writes for a version), read-only. A file written from the song instead (`export --format json` of the song) holds the song's notes where the candidate changed them; `candidate edit` refuses it by name (`candidate.not_from_candidate`, naming `candidate export`), so the candidate's changes are never dropped silently.
 - Q: Which track does the edit window edit first? → A: The first track of the candidate's scope is the active one; a refusal in the window, and its first line, say that the roll edits the active track, that Alt+Up and Alt+Down switch it and that Ctrl+Alt+Z undoes its latest change (the main window's Ctrl+Z does not reach this window).
 
+### Session 2026-12-23 (reader II)
+
+- Q: How is a file written from the song told from the candidate's own when the candidate added nothing? → A: By what the
+  candidate took away: a file that still holds all of it was written from the song and is refused. Controllers and bends
+  count like notes, because a kept AI edit may change only those (MG-4133).
+- Q: Can a kept AI edit that also changes controllers, bends or its chart text have a child? → A: Yes. The child keeps those
+  changes and may change only notes in the scope; a file without them, or with other ones, is refused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Refine a kept candidate in the studio (Priority: P1)
@@ -52,7 +60,7 @@ parent; the parent and the song are unchanged.
 
 ### User Story 2 - Refine a kept candidate on the command line (Priority: P2)
 
-1. **Given** a kept candidate P and a score file F (as `midigenesis_ws export --format json` writes), **When** the person
+1. **Given** a kept candidate P and a score file F (written by `midigenesis_ws candidate export` and edited), **When** the person
    runs `midigenesis_ws candidate edit DIR --id P --from F`, **Then** it prints the child's id and its parent, exits 0, and
    `midigenesis_ws candidates DIR` lists the child; P and the song are unchanged.
 2. **Given** F changes a locked note or a note outside P's scope, **Then** it exits with the refusal's exit value and the
@@ -71,7 +79,10 @@ parent; the parent and the song are unchanged.
 - One edit window at a time; Edit as child for another candidate while it is open opens nothing and names the open one.
 - After a keep the window stays open on its notes and names the new child.
 - A score file written from the song (`export --format json`), not from the candidate: `candidate edit` refuses it with
-  `candidate.not_from_candidate` and names `candidate export` (FR-003).
+  `candidate.not_from_candidate` and names `candidate export` (FR-003). This holds as well for a candidate that only removes
+  notes, and for one that changes only controllers or bends.
+- A candidate that changes controllers, bends or its chart text besides notes: its child keeps them (FR-002).
+- F is not JSON: refused with `ws.cli.usage`, naming `candidate export` with this song and candidate as the way to write one.
 - A candidate for another track than the song's first: the window opens with that track active; after Alt+Up or Alt+Down
   to a track outside the scope, Keep as child is refused and the window names the keys (FR-002, FR-005).
 - The song is open in another session, or its history is damaged: `candidate edit` is refused with `ws.cli.in_use` or
@@ -86,12 +97,15 @@ parent; the parent and the song are unchanged.
   second roll window holding a copy of that candidate's notes.
 - **FR-002**: The window's "Keep as child" MUST keep the window's notes as a child of that candidate through the candidate
   flow's existing child keep, with scope and locks checked against the parent (AC-2); on success the tab lists the child.
+  What the parent changed besides notes (controllers, bends, its chart text) MUST stay in the child, here and in FR-003.
 - **FR-003**: `midigenesis_ws candidate edit DIR --id ID --from FILE [--branch B] [--note TEXT] [--json]` MUST do the same
   from a score file; text output names the child and its parent; JSON gives `child`, `parent` and `branch`.
   `midigenesis_ws candidate export DIR --id ID --out FILE [--branch B] [--overwrite] [--json]` MUST write the kept
   candidate's notes as such a score file without changing the song; a FILE that holds the song's notes where the
-  candidate changed them (none of the notes it added, and a note it replaced) MUST be refused with
-  `candidate.not_from_candidate`, naming `candidate export`, and nothing kept.
+  candidate changed them (none of the notes it added and a note it replaced; for a candidate that only adds, none of the
+  notes it added; for a candidate that only removes notes, all the notes it removed; controllers and bends count like
+  notes) MUST be refused with `candidate.not_from_candidate`, naming `candidate export`, and nothing kept. A FILE that is
+  not JSON MUST be refused naming `candidate export` as the way to write one.
 - **FR-004**: The parent's record and notes and the song MUST stay unchanged in every case (AC-1); a refusal keeps nothing.
 - **FR-005**: Refusals MUST show the store's code and words (studio: in the window; command line: `error: CODE: words`, the
   usual exit value for the code).
@@ -116,7 +130,9 @@ parent; the parent and the song are unchanged.
 
 ## Assumptions
 
-- The candidate store (candidate_record.cpp) is called, not changed; its scope and lock check is the one used. The candidate
+- The candidate store (candidate_record.cpp) keeps its scope and lock check; one thing in its child keep changes: the child
+  is compared with the parent's controllers and other song data instead of the song's, so that a child of an AI edit can
+  be kept (reader II, 2026-12-23; before it, every such child was refused as "outside the scope"). The candidate
   flow (candidate_flow.cpp) gains one rule in keepEdit, the refusal of a child equal to its parent (see Edge Cases);
   nothing else in it changes. (Corrected 2026-12-23: this first said both files are called, not changed.)
 - The MGL schema and grammar are unchanged; the score file is the existing JSON score form.

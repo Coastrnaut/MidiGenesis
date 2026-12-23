@@ -20,7 +20,7 @@ LayeredRollEditor
 **Target Platform**: Windows x64 (record), Linux, macOS
 **Project Type**: desktop app + command line
 **Performance Goals**: opening the window under a second for a 16-bar song (one copy of the notes)
-**Constraints**: candidate_record.cpp unchanged (slot 6); candidate_flow.cpp gains only the keepEdit refusal of a child equal to its parent (corrected 2026-12-23); no MGL change; no provider
+**Constraints**: candidate_record.cpp changes only in CandidateStore::edit (the child is checked against the parent's controllers and other song data and the song's notes; reader II, 2026-12-23); candidate_flow.cpp gains only the keepEdit refusal of a child equal to its parent (corrected 2026-12-23); no MGL change; no provider
 **Scale/Scope**: 1 new window class, 1 button in the panel, 1 CLI command, 2 tests
 
 ## Constitution Check

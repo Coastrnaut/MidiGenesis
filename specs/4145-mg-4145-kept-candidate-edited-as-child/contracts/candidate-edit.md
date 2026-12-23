@@ -14,7 +14,8 @@
 - Refusals: `error: CODE: words` (JSON `error.code`, `error.message`), exit by the code's usual value; nothing kept.
   Unknown or damaged id: `candidate.unknown`. Unreadable or non-JSON FILE: `ws.cli.usage` (exit 2). Song open elsewhere:
   `ws.cli.in_use`. Damage: `ws.health.corrupt` (MG-4050). A FILE with the song's notes where the candidate changed them
-  (none it added, one it replaced): `candidate.not_from_candidate`, naming `candidate export`.
+  (none it added, one it replaced; when it only removed, all it removed; controllers and bends count like notes):
+  `candidate.not_from_candidate`, naming `candidate export`. The non-JSON refusal names `candidate export DIR --id ID --out FILE`.
 
 ## Studio
 - Kept candidates tab: button "Edit as child" (enabled for a readable, non-legacy kept candidate on a writable song; the

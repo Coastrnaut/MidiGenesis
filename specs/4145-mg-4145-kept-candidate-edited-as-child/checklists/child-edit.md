@@ -43,7 +43,7 @@ Defaults (no interaction): depth Standard, audience reviewer, focus studio windo
 ## Non-Functional and Ownership
 
 - [ ] CHK017 - Is it stated that the window never writes to the song and the only write is the child keep? [Spec §Edge Cases, Plan]
-- [ ] CHK018 - Is the ownership of the candidate files stated as an assumption: the store called, not changed, and the one rule this feature adds to the candidate flow's keepEdit named? [Assumption, Spec §Assumptions, §Edge Cases]
+- [ ] CHK018 - Is the ownership of the candidate files stated as an assumption: the one change to the store's child keep (what the child is compared with) and the one rule this feature adds to the candidate flow's keepEdit named? [Assumption, Spec §Assumptions, §Edge Cases]
 - [ ] CHK019 - Is a keyboard way to Edit as child and Keep as child required (accessibility)? [Gap]
 - [ ] CHK020 - Is the record free of content beyond the tool, surface, notes and the person's note (`--note`) (no prompts or credentials)? [Privacy, Spec §FR-006]
 - [ ] CHK021 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (docs/cli/README.md: the `candidate export` and `candidate edit` rows)
