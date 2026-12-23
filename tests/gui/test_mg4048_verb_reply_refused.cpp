@@ -7,7 +7,8 @@
 //                        model that served it;
 //   chainRefusedReplyKept the reply holds a hidden control character: the chain refuses it (response.encoding), the panel
 //                        names that code, and the call record keeps it with the usage and the served model.
-// In both, exactly one request reaches the adapter and the song is unchanged. The reply's own words are not written to the
+// In both, exactly one request reaches the adapter, the song is unchanged and the budget journal books the cost as charged
+// (MG-4131). The reply's own words are not written to the
 // record. Not a real model.
 #include "mg_test_main.h"
 #include <QDirIterator>
@@ -141,6 +142,21 @@ Json lastClose(const QString& root) {
     }
     return last;
 }
+// The last settle line of the verb route's budget journal (src/ai/api_verb_route.cpp: budget-journal.jsonl).
+Json lastSettle(const QString& root) {
+    Json last;
+    QDirIterator it(root + "/claude-api", {QStringLiteral("budget-journal.jsonl")}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        for (const QByteArray& line : f.readAll().split('\n')) {
+            auto j = Json::parse(line.toStdString());
+            if (j.ok() && j.value()["event"].asString() == "settle") last = j.value();
+        }
+    }
+    return last;
+}
+
 QByteArray allRecords(const QString& root) {
     QByteArray all;
     QDirIterator it(root + "/claude-api", QDir::Files, QDirIterator::Subdirectories);
@@ -237,6 +253,11 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QCOMPARE(close["input_tokens"].asInt(), std::int64_t(100));
     QCOMPARE(close["output_tokens"].asInt(), std::int64_t(1000));
     QVERIFY2(!allRecords(s.d.path()).contains("secret-words-of-the"), "the reply's own words are not in the records");
+    // MG-4131: the reply arrived and was paid for, so its cost is booked as charged, not held as uncertain.
+    const Json settle = lastSettle(s.d.path());
+    QVERIFY2(settle.isObject(), "the budget journal has a settle line");
+    QVERIFY2(settle["outcome"].asString() == "charged", settle.dump().c_str());
+    QVERIFY(settle["cost_micros"].asInt() > 0);
     qInfo("mg4048 verb route: %s kept as %s, 1 request, usage 100/1000, served %s; status: %s", kind == Reply::CutOff ? "cut-off reply" : "hidden character",
           code, kServed, qPrintable(status));
 }
