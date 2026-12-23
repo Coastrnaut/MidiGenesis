@@ -36,8 +36,8 @@ A box is ticked only when the code was compiled and the named test ran. Until th
 
 - [ ] T008 [P] [US2] Case `refused` in `tests/ai/privacy/never_cut_check.cpp`: the limit plus one byte in each place, a limit in the middle of a letter, a text over 8 MiB, the message of `contracts/refusal.md`, no part of the text in it
 - [ ] T009 [P] [US2] Case `verbs` in `tests/ai/privacy/never_cut_check.cpp`: `ApiVerbRoute` refuses before consent, writes no journal and no call record
-- [ ] T010 [P] [US2] Case `budgets` in `tests/ai/privacy/never_cut_check.cpp`: shared budget, role output budget, campaign, repeat policy, role calls and router count and reserve nothing
-- [ ] T011 [P] [US2] In `tests/qt/test_mg4314_never_cut.cpp`: 0 connections, budget ledger and persistent budget empty, on Claude and local chains; the batch sender refuses before saving
+- [ ] T010 [P] [US2] Case `budgets` in `tests/ai/privacy/never_cut_check.cpp`: shared budget, role output budget, campaign, repeat policy, role calls and router count and reserve nothing; the role's report names the code (FR-011)
+- [ ] T011 [P] [US2] In `tests/qt/test_mg4314_never_cut.cpp`: 0 connections, budget ledger and persistent budget empty, on Claude and local chains; the batch sender refuses before saving; the note of a plan for Generate > Compose names the reason (FR-011)
 - [ ] T012 [P] [US2] Write `tests/gui/test_mg4314_never_cut_studio.cpp`, the person's way: tab AI verbs with the Claude API, Compose with AI, and AI Vary, each with a text over the limit; no request, the message on the screen
 - [ ] T013 [US2] Refuse in `PrivacyFilteredProvider::send` before anything behind it (`src/ai/consent/privacy.cpp`) (FR-002, FR-003)
 - [ ] T014 [US2] Ask in `ApiVerbRoute::preview` and before the consent check of `send` (`src/ai/api_verb_route.cpp`) (FR-008)
@@ -74,7 +74,7 @@ A box is ticked only when the code was compiled and the named test ran. Until th
 - [ ] T028 Merge main after the next batch is on it; correct "Long texts are cut" and the sentences around it in `docs/guides/privacy-security.md`, and the condition for shown messages in `src/gui/ai_song_flow.cpp`
 - [ ] T029 Configure anew and build the targets of `quickstart.md`; run the tests of this feature; save the log
 - [ ] T030 Apply the planted fault, build, run, see one failure for each route class, take it out again, build and run; save both logs
-- [ ] T031 Run on the last commit: the tests of the changed folders and all of `policy.*`, `docs.*`, `governance.*`, `ux.*`, `cli.*parity*`, `ai.untrusted_text_boundary`, `core.r7_linux_build_*`, `core.shell_settings`, `test_keyboard_action_map`, the capability and the audit checks
+- [ ] T031 Run on the last commit: the tests of the changed folders and all of `policy.*`, `docs.*`, `governance.*`, `ux.*`, `cli.*parity*`, `ai.untrusted_text_boundary`, `core.r7_linux_build_*`, `core.shell_settings`, `test_keyboard_action_map`, the capability and the audit checks; compare the consent texts, the usage guard and the network rules with main: no difference (FR-015)
 - [ ] T032 Run the factory's tests and compare the bytes of the stored plans (SC-004)
 - [ ] T033 Restore `.specify/feature.json` to the content of main
 
