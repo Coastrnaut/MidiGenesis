@@ -52,6 +52,7 @@
 #include "document.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/orchestration/approval_inbox.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
@@ -201,6 +202,15 @@ struct Studio {
             for (const auto& i : inbox.value().items) n += i.kind == InboxItemKind::Patch ? 1 : 0;
         return n;
     }
+    int stored() const {  // answers stored in the song, listed in Approvals or not yet
+        auto read = song().store().read();
+        if (!read.ok()) return -1;
+        const auto events = read.value()->events(100000);
+        int n = 0;
+        if (events.ok())
+            for (const auto& e : events.value()) n += e.kind == kCandidateStoredEvent ? 1 : 0;
+        return n;
+    }
     ContextActionDialog* action(ContextActionKind kind, int alternatives) const {
         ContextActionDialog* dlg = acts->openAction(w->studioShell()->layeredRoll(), kind, ContextTargetKind::Selection);
         if (!dlg) return nullptr;
@@ -289,7 +299,12 @@ public:
     explicit PatientStandIn(std::shared_ptr<std::atomic<int>> asked) : asked_(std::move(asked)) {}
     std::string name() const override { return "scripted-local-mock"; }
     bool isMock() const override { return true; }
-    ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+    ai::ProviderCapabilities capabilities() const override {
+        ai::ProviderCapabilities c;
+        c.kind = ai::ProviderKind::LocalCompatible;
+        c.structuredOutput = c.systemPrompt = true;
+        return c;
+    }
     ai::StructuredResponse send(const ai::StructuredRequest&) override {
         ++*asked_;
         for (int i = 0; i < 6000 && !cancelled_; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -397,7 +412,7 @@ void TestMg4443ActionsReachTheModel::oneRequestPerPress() {
     auto* row = dlg->findChild<QPushButton*>("contextActionCancel");
     QVERIFY(row && !row->isVisible());
     Meanwhile person(s, {{[&] { return s.asked() == 2; }, [&] {
-        QCOMPARE(s.waiting(), 1);  // the first answer is stored before the second is asked for
+        QCOMPARE(s.stored(), 1);  // before the second is asked for; Approvals lists it when the action has ended
         QVERIFY2(dlg->statusText().contains(QStringLiteral("alternative 2 of 3")), qPrintable(dlg->statusText()));
         QVERIFY(row->isVisible() && row->isEnabled());
         QCOMPARE(dlg->findChild<QProgressBar*>("contextActionProgress")->value(), 1);
