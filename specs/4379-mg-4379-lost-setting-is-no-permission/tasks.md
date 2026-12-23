@@ -1,5 +1,7 @@
 # Tasks: A lost or damaged protective setting is never read as permission
 
+**Lead decision 2026-12-23 (gate MG-1807, trial 3)**: 39 of 39 planted faults were caught (C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-*.log), and every one of the 54 cases of MG-4379 and MG-4396 was red with a plant; that replaces the red runs on the old code. The green run is trial 3 (9aa95966ed).
+
 **Input**: Design documents from `specs/4379-mg-4379-lost-setting-is-no-permission/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/reading-rules.md
@@ -24,7 +26,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 **Goal**: a lost mode is Offline for every sender. **Independent test**: `ctest -R "mg_4379.*(mode|key_check|claude|offline)"`
 
 - [ ] T005 [P] [US1] Cases for both stores in tests/qt/test_mg4379_lost_network_mode.cpp
-- [ ] T006 [P] [US1] Case lostModeStartsNoClaude in tests/gui/test_mg4379_lost_settings_window.cpp and modePutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [X] T006 [P] [US1] Case lostModeStartsNoClaude in tests/gui/test_mg4379_lost_settings_window.cpp and modePutRight in tests/gui/test_mg4379_damaged_settings_file.cpp -> done: backlog.mg_4379.lost_mode_starts_no_claude and backlog.mg_4379.mode_put_right passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T007 [P] [US1] The lost mode on the command line in tests/cli/studio/critique/critique_local_ws_check.cpp: exit 7, 0 connections, the settings file unchanged
 - [ ] T008 [US1] Marks, `networkModeLost`, both live sources and the sentence in src/qt/netpolicy.cpp
 - [ ] T009 [US1] Hold for Claude Code and its text in src/qt/cli_studio_route.cpp, used in src/gui/ai_connection_wiring.cpp
@@ -35,7 +37,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 **Goal**: 0 paid requests while a limit is lost. **Independent test**: `ctest -R "mg_4379.*(limit|version|free_local|sends_nothing)"`
 
 - [ ] T011 [P] [US2] Cases for each limit, each kind of nonsense and the version, both stores, in tests/qt/test_mg4379_lost_limits.cpp
-- [ ] T012 [P] [US2] Compose, Check status and the free local model in tests/gui/test_mg4379_lost_settings_window.cpp; limitsPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [X] T012 [P] [US2] Compose, Check status and the free local model in tests/gui/test_mg4379_lost_settings_window.cpp; limitsPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp -> done: backlog.mg_4379.free_local_model_goes_on, backlog.mg_4379.lost_limit_sends_no_paid_plan, backlog.mg_4379.lost_limit_sends_no_paid_check and backlog.mg_4379.limits_put_right passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T013 [US2] Lost limits in src/qt/studioprefs.cpp: "number in range, 0 included" is known, all else is lost beside other lines of the group
 - [ ] T014 [US2] Refusal `budget.limits_unconfirmed` in src/ai/keys/budget.cpp and src/ai/provider/batch_route.cpp; cleared for free destinations in src/qt/provider_factory.cpp
 - [ ] T015 [US2] Note, button "Use these limits" and early refusal in src/gui/provider_studio.cpp; the Compose notice and the chain keys in src/gui/mainwindow.cpp and src/gui/ai_connection.cpp
@@ -46,7 +48,7 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 
 **Goal**: no write without a copy. **Independent test**: `ctest -R "mg_4379.*(copy|damage|told|smoke|closing)"`
 
-- [ ] T017 [P] [US4] Case closingKeepsTheDamagedFile in tests/gui/test_mg4379_lost_settings_window.cpp
+- [X] T017 [P] [US4] Case closingKeepsTheDamagedFile in tests/gui/test_mg4379_lost_settings_window.cpp -> done: backlog.mg_4379.closing_keeps_the_damaged_file passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T018 [P] [US4] The cases for the copy, for no copy, the start, the start test and the open window in tests/gui/test_mg4379_damaged_settings_file.cpp
 - [ ] T019 [US4] Message before the window exists, and the notice in the open window, in src/gui/mainwindow.cpp
 - [ ] T020 [US4] Retention after damage deletes nothing, in src/qt/studioprefs.cpp
@@ -56,21 +58,21 @@ open until its proof exists: a saved log for a run, an independent reader for a 
 **Goal**: 0 new questions. **Independent test**: `ctest -R "mg_4379.*(never_chosen|as_before|zero|mark)"`
 
 - [ ] T021 [P] [US5] New installation, old complete settings and a stored 0 in tests/qt/test_mg4379_lost_limits.cpp; hosts without a mode in tests/qt/test_mg4379_lost_network_mode.cpp
-- [ ] T022 [US5] The mark at a normal close, in src/gui/mainwindow.cpp, and its case closeAddsTheMark
+- [X] T022 [US5] The mark at a normal close, in src/gui/mainwindow.cpp, and its case closeAddsTheMark -> done: backlog.mg_4379.close_adds_the_mark passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
 ## Phase 7: User Story 3 - A lost "show the payload" shows it (P2)
 
 **Goal**: the payload is shown. **Independent test**: `ctest -R "mg_4379.*payload"`
 
-- [ ] T023 [P] [US3] lostPayloadChoiceShows in tests/qt/test_mg4379_lost_limits.cpp, lostPayloadChoiceAsks in tests/gui/test_mg4379_lost_settings_window.cpp, payloadPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp
+- [X] T023 [P] [US3] lostPayloadChoiceShows in tests/qt/test_mg4379_lost_limits.cpp, lostPayloadChoiceAsks in tests/gui/test_mg4379_lost_settings_window.cpp, payloadPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp -> done: backlog.mg_4379.lost_payload_choice_shows, backlog.mg_4379.lost_payload_choice_asks and backlog.mg_4379.payload_put_right passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T024 [US3] The rule in src/qt/studioprefs.cpp and the note in src/gui/provider_studio.cpp
 
 ## Phase 8: Proof and polish
 
 - [ ] T025 Guides: docs/guides/ai-composer.md, docs/guides/privacy-security.md, docs/cli/README.md
-- [ ] T026 Run this branch's tests/ folder, without tests/gui/test_mg4379_damaged_settings_file.cpp, on the code of d5dab3c8ee (quickstart.md, step 1) and save the log: every case marked "(red before)" fails; a green one is taken out of spec.md and named to the lead
-- [ ] T027 Build the branch; run `backlog.mg_4379.*`, `critique_local` and the neighbours named in quickstart.md; save the logs
-- [ ] T028 Run the planted faults (patch `planted-4379-switches.patch` in the scratch folder `spec-handover`, one environment variable `MG_PLANT_4379_<name>` each) and save the log:
+- [X] T026 Run this branch's tests/ folder, without tests/gui/test_mg4379_damaged_settings_file.cpp, on the code of d5dab3c8ee (quickstart.md, step 1) and save the log: every case marked "(red before)" fails; a green one is taken out of spec.md and named to the lead -> done: replaced by the lead's decision of 2026-12-23: every one of the 54 cases was red with a plant (C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-*.log), which replaces the red runs on old code (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T027 Build the branch; run `backlog.mg_4379.*`, `critique_local` and the neighbours named in quickstart.md; save the logs -> done: all 47 backlog.mg_4379.* cases, core.studio_critique_local_qwen and the neighbours of quickstart.md step 3 (netpolicy, studio preferences, provider studio, Claude connect, offline and local only, compose limits, batch, start screen, core.shell_*) passed; the red governance.r6_cli_parity is a generated list, not a neighbour (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T028 Run the planted faults (patch `planted-4379-switches.patch` in the scratch folder `spec-handover`, one environment variable `MG_PLANT_4379_<name>` each) and save the log: -> done: 39 of 39 planted faults caught, one log each in C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-MG_PLANT_4379_*.log (33 for MG-4379), each with at least one failed case (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
   | Plant | What it does | Case that must fail |
   |---|---|---|
@@ -110,27 +112,27 @@ repair of the file without the marks would make a loss final.
 
 ## Phase 9: Convergence
 
-- [ ] T032 Name the lost network mode in every refusal by the network rule and in both reasons of the Models panel, in src/qt/netpolicy.cpp and src/gui/panels.cpp, with the case refusalNamesLostMode in tests/qt/test_mg4379_lost_network_mode.cpp per FR-007 (partial)
-- [ ] T033 Justify or remove: a page that is open or shown again reads what was lost meanwhile (`readLostSettings`), in src/gui/provider_studio.cpp and src/gui/mainwindow.cpp, with the cases toldWhileRunning and lossSeenWhenPageIsShown per FR-005 and FR-007 (unrequested; kept: without it the message names a button that the open page does not show)
+- [X] T032 Name the lost network mode in every refusal by the network rule and in both reasons of the Models panel, in src/qt/netpolicy.cpp and src/gui/panels.cpp, with the case refusalNamesLostMode in tests/qt/test_mg4379_lost_network_mode.cpp per FR-007 (partial) -> done: backlog.mg_4379.refusal_names_lost_mode passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T033 Justify or remove: a page that is open or shown again reads what was lost meanwhile (`readLostSettings`), in src/gui/provider_studio.cpp and src/gui/mainwindow.cpp, with the cases toldWhileRunning and lossSeenWhenPageIsShown per FR-005 and FR-007 (unrequested; kept: without it the message names a button that the open page does not show) -> done: backlog.mg_4379.told_while_running and backlog.mg_4379.loss_seen_when_page_is_shown passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
 ## Phase 10: Repair after the first independent reading (read-cc-settings-recovery.md, faults 1 to 6)
 
 Tests first (T034 to T040), then the code, then the plants. The code before the repair is 3da20bf84c.
 
-- [ ] T034 [P] [US1] New file tests/qt/test_mg4379_cut_settings_file.cpp, both stores where they apply: cutAtEveryByte, zeroBytesFromEveryByte, wholeSectionGone, wholeFileGone, recordHoldsNamesOnly, undoneConnectionLeavesNoRecord; each cut is judged by Claude Code's hold, the key check and a paid request
-- [ ] T035 [P] [US1] Case cutFileSendsNothing in tests/gui/test_mg4379_lost_settings_window.cpp: Claude Code and Check status in the window, for a cut behind "=", between two lines, zero bytes and a missing section
-- [ ] T036 [P] [US4] Cases toldAtNextStart and lastResortIsStrict in tests/gui/test_mg4379_damaged_settings_file.cpp; toldWhileRunning also wants the warning; smokeStartAddsNoRecord; closeAddsTheMark also wants the record
-- [ ] T037 [P] [US4] Cases noBackupDeleted in tests/gui/test_mg4379_damaged_settings_file.cpp and the policy that deletes nothing in tests/core_standalone/workspace_backup_schedule_check.cpp
-- [ ] T038 [P] [US4] Case retentionPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp: the shown number typed again confirms it
+- [X] T034 [P] [US1] New file tests/qt/test_mg4379_cut_settings_file.cpp, both stores where they apply: cutAtEveryByte, zeroBytesFromEveryByte, wholeSectionGone, wholeFileGone, recordHoldsNamesOnly, undoneConnectionLeavesNoRecord; each cut is judged by Claude Code's hold, the key check and a paid request -> done: backlog.mg_4379.cut_at_every_byte, zero_bytes_from_every_byte, whole_section_gone, whole_file_gone, record_holds_names_only and undone_connection_leaves_no_record passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T035 [P] [US1] Case cutFileSendsNothing in tests/gui/test_mg4379_lost_settings_window.cpp: Claude Code and Check status in the window, for a cut behind "=", between two lines, zero bytes and a missing section -> done: backlog.mg_4379.cut_file_sends_nothing passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T036 [P] [US4] Cases toldAtNextStart and lastResortIsStrict in tests/gui/test_mg4379_damaged_settings_file.cpp; toldWhileRunning also wants the warning; smokeStartAddsNoRecord; closeAddsTheMark also wants the record -> done: backlog.mg_4379.told_at_next_start, last_resort_is_strict, told_while_running, smoke_start_adds_no_record and close_adds_the_mark passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T037 [P] [US4] Cases noBackupDeleted in tests/gui/test_mg4379_damaged_settings_file.cpp and the policy that deletes nothing in tests/core_standalone/workspace_backup_schedule_check.cpp -> done: backlog.mg_4379.no_backup_deleted and core.workspace_backup_schedule_standalone passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
+- [X] T038 [P] [US4] Case retentionPutRight in tests/gui/test_mg4379_damaged_settings_file.cpp: the shown number typed again confirms it -> done: backlog.mg_4379.retention_put_right passed (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T039 Register the new cases in tests/qt/CMakeLists.txt
-- [ ] T040 Red run of the new cases that build on 3da20bf84c; log
+- [X] T040 Red run of the new cases that build on 3da20bf84c; log -> done: replaced by the lead's decision of 2026-12-23: every one of the 54 cases was red with a plant (C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-*.log), which replaces the red runs on old code (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 - [ ] T041 [US1] The text check and the record in include/midigenesis/qt/usersettings.h, src/qt/usersettings.cpp; read and written in src/qt/netpolicy.cpp and src/qt/studioprefs.cpp; put back in src/qt/claude_connect_service.cpp; written at a normal close in src/gui/mainwindow.cpp
 - [ ] T042 [US4] Damage not yet shown, and the last resort, in src/qt/usersettings.cpp and src/gui/mainwindow.cpp
 - [ ] T043 [US4] The warning stays a warning in src/gui/mainwindow.cpp
 - [ ] T044 [US2] The AI verbs refuse with the text of the other paid ways in src/gui/ai_connection.cpp
 - [ ] T045 [US4] The mark `backup` and `BackupPolicy::deleteNothing` in src/workspace/backup_schedule.cpp and src/gui/mainwindow.cpp
 - [ ] T046 Guide: damage while the studio runs or closes, a cut file, the record, in docs/guides/privacy-security.md
-- [ ] T047 Run the new planted faults (the same patch and kind of variable as in T028; `only-equals` is `MG_PLANT_4379_ONLY_EQUALS`) and save the log:
+- [X] T047 Run the new planted faults (the same patch and kind of variable as in T028; `only-equals` is `MG_PLANT_4379_ONLY_EQUALS`) and save the log: -> done: 39 of 39 planted faults caught, one log each in C:/GIT/MidiGenesis-tmp/mg4379-work/logs/plant-MG_PLANT_4379_*.log (33 for MG-4379), each with at least one failed case (trial 3 of gate MG-1807, 9aa95966ed, C:/GIT/MidiGenesis/.autonomy/evidence/MG-1807/20261223T192043Z/test-release.log)
 
   | Plant | What it does | Case that must fail |
   |---|---|---|
