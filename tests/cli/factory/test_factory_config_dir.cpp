@@ -110,6 +110,18 @@ MG_TEST_MAIN_ARGS(factory_config_dir, int argc, char** argv) {
         check(sent.startsWith("0\n") && sent.contains("run done"), "the approved login sends");
         check(json(r.dir + "/received.json").value("env").toObject().value("CLAUDE_CONFIG_DIR").toString() == second, "the program received the folder");
         check(json(run + "/cells/001/attempt-1/record.json").value("claude_config_dir").toString() == second, "the attempt names the folder");
+        // the same through `factory rerun`: another login is refused, a new approval lets it send
+        const QByteArray before = r.starts();
+        const QStringList again = QStringList{"rerun"} + r.send(run).mid(1) + QStringList{"--cell", "1"};
+        for (const QString& wrong : {QString(), other}) {
+            const QString said = r.command(wrong, again);
+            check(said.startsWith("2\n") && said.contains("factory.config_dir_changed"), "rerun: another login is refused");
+        }
+        check(r.starts() == before && !QDir(run + "/cells/001/attempt-2").exists(), "rerun: nothing was started or written");
+        check(r.command(other, r.planned(run)).startsWith("0\n") && r.command(other, again).startsWith("0\n"), "rerun: approved for the other login, it sends");
+        check(json(run + "/cells/001/attempt-2/record.json").value("claude_config_dir").toString() == other &&
+                  json(run + "/cells/001/attempt-1/record.json").value("claude_config_dir").toString() == second,
+              "rerun: each attempt names its own login");
     }
     {  // without the variable: no new field, and the program does not receive it
         const QString run = r.dir + "/runB";

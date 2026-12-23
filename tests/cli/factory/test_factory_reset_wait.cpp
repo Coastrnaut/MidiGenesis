@@ -3,7 +3,9 @@
 // is a file this test replaces while the run waits. The timing rules are checked with a planted clock in
 // core.factory_reset_wait; here the poll interval is one second (test option --fake-reset-poll-seconds).
 #include "mg_test_main.h"
+#include "midigenesis/ai/cli_usage_reader.h"
 #include <QCoreApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -50,6 +52,7 @@ const QByteArray kModelReply = "I can help you check your usage. The /usage comm
 // One planted batch in its own folder.
 struct Batch {
     QString dir, run, report, starts;
+    QString share;  // the folder with the usage file that runs of one login share; empty: no sharing
 
     Batch(const QString& root, const QString& name, int songs) : dir(root + "/" + name) {
         QDir().mkpath(dir);
@@ -78,6 +81,7 @@ struct Batch {
         env.insert("FAKE_CLAUDE_USAGE_FIXTURE", report);
         env.insert("FAKE_CLAUDE_COUNT", starts);  // only the usage reader passes it on
         env.insert("FAKE_CLAUDE_RECORD", dir + "/received.json");  // only a send passes it on
+        if (!share.isEmpty()) env.insert("MG_TEST_USAGE_SHARE_DIR", share);
         p.setProcessEnvironment(env);
         p.start(kWs, args);
     }
@@ -98,6 +102,23 @@ struct Batch {
     QStringList waitArgs() const {
         return {"factory", "run", "--arm", dir + "/arm.json", "--pool", dir + "/pool.json", "--run", run, "--fake-claude",
                 QStringLiteral(MG_FAKE_CLAUDE), "--auto-usage", "--wait-for-reset", "--fake-reset-poll-seconds", "1"};
+    }
+    // The usage file that the runs of one login share, with `s` in it; returns its path.
+    QString plantShared(const mg::ai::SharedUsage& s) {
+        share = dir + "/share";
+        QDir().mkpath(share);
+        const QString path = share + "/" + mg::ai::kUsageSharedFileName;
+        write(path, QByteArray::fromStdString(mg::ai::sharedUsageText(s, mg::ai::usageLoginKey(std::string()))));
+        return path;
+    }
+    // The `waiting` part of status.json as soon as there is one with at least `polls` polls.
+    static QJsonObject firstWait(const QString& folder, int polls) {
+        QElapsedTimer t;
+        for (t.start(); t.elapsed() < 90000; QThread::msleep(20)) {
+            const QJsonObject st = QJsonDocument::fromJson(read(folder + "/status.json")).object();
+            if (st.value("waiting").toObject().value("polls").toInt(-1) >= polls) return st;
+        }
+        return {};
     }
     // True once `folder` shows a wait with at least one poll made.
     static bool waiting(const QString& folder) {
@@ -173,6 +194,50 @@ MG_TEST_MAIN_ARGS(factory_reset_wait, int argc, char** argv) {
                   out.contains("no further usage reading is made"),
               "a model-like reply keeps the run paused and says so");
         check(read(b.run + "/usage-log.jsonl").count("possible_send") == 1 && b.sends() == 0, "it was asked once, nothing was sent");
+    }
+    {  // cli.usage.folder_limit (MG-4108): no read starts before the due time; the run asks again then, not one interval later
+        Batch b(root, "folderlimit", 1);
+        write(b.report, kReset);
+        b.plan();
+        const std::int64_t due = QDateTime::currentSecsSinceEpoch() + 15;
+        mg::ai::SharedUsage s;
+        s.failedReads = 8;
+        s.failedAt = due - mg::ai::kUsageFolderLimitWaitSeconds;
+        s.nextReadDue = due;
+        b.plantShared(s);
+        QProcess p;
+        QStringList args = b.waitArgs();
+        args.last() = "60";  // the interval: longer than the time to the due reading
+        b.start(p, args);
+        const QJsonObject st = Batch::firstWait(b.run, 0);
+        check(st.value("code").toString() == "factory.usage_unknown" && st.value("message").toString().contains("cli.usage.folder_limit"),
+              "folder limit: the run waits and says why");
+        check(st.value("waiting").toObject().value("next_poll_at").toInteger() == due, "folder limit: the next reading is at the time the reader names");
+        check(b.usageReads() == 0 && b.sends() == 0, "folder limit: nothing is started or sent before that time");
+        check(finish(p, out) == 0 && out.contains("run done") && b.sends() == 1, "folder limit: the run goes on after one good reading");
+        check(read(b.run + "/events.log").count("\treset_poll\t") == 1, "folder limit: asked once");
+    }
+    {  // cli.usage.start_record_unwritable: nothing is started; asked again each interval until the file can be written
+        Batch b(root, "unwritable", 1);
+        write(b.report, kReset);
+        b.plan();
+        mg::ai::SharedUsage s;
+        s.failedReads = s.failedReadsAtSuccess = 2;
+        const QString path = b.plantShared(s);
+        QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser);
+        if (QFileInfo(path).isWritable()) {
+            std::printf("skipped: this account can write a read-only file\n");
+        } else {
+            QProcess p;
+            b.start(p, b.waitArgs());
+            const QJsonObject st = Batch::firstWait(b.run, 2);
+            check(st.value("code").toString() == "factory.usage_unknown" && st.value("message").toString().contains("cli.usage.start_record_unwritable"),
+                  "start record: the run waits, asks again and says why");
+            check(b.usageReads() == 0 && b.sends() == 0, "start record: nothing is started or sent");
+            QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser);
+            check(finish(p, out) == 0 && out.contains("run done") && b.sends() == 1, "start record: the run goes on when the file can be written");
+        }
+        QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadUser | QFileDevice::WriteUser);
     }
     {  // the longest wait
         Batch b(root, "expired", 1);

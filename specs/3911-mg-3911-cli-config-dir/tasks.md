@@ -54,3 +54,7 @@ T001, T002 → T005 → T006 → T007 → T008 → T009; T003 → T004 → T012;
 ## Implementation strategy
 
 T003 is never delivered without T005 and T006: passing the variable without the check would allow a silent switch.
+
+## Phase 8: Follow-up of the lead's review
+
+- [ ] T013 Test another login through `factory rerun` in tests/cli/factory/test_factory_config_dir.cpp: refused, then approved again; one planted build without the check (FR-003)
