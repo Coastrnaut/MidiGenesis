@@ -41,7 +41,11 @@ public:
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
 
+public slots:
+    void reject() override;  // MG-4260: Close, Escape and the window's X; asks before a paid answer is lost
+
 private:
+    void notStored(const QString& reason);
     void store();
 
     StudioDocument* doc_;

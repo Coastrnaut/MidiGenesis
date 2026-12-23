@@ -52,7 +52,7 @@ Claude Code route passes on the file it already writes. The API route passes on 
 3. **Cut-off song** (`holdsChartText`): a line that starts with `SONG ` or `PAT ` makes the text a chart. A new song like that without its
    markers and without the end line is now read, and refused as cut off. The panel uses the same function: a "decline" that holds chart
    lines counts as music, so closing asks.
-4. **Preview** (`ai_verb_preview.*`): lists `warnings` after the body for an answer that can be applied, and after the errors for a refused
+4. **Preview** (`ai_verb_preview.*`): lists `warnings` right after the headline for an answer that can be applied, and after the errors for a refused
    one. `showRefused(reason)` shows a refusal without a checked reply. Without remarks the text is the same as before.
 5. **Answer box** (new `src/gui/ai_answer_box.h/.cpp`): the text in a read-only field, the line that says where it is stored, the button
    "Save the answer as a file...", and `mayDrop(leaving)`. State and rules: [data-model.md](data-model.md). The save dialog and the question

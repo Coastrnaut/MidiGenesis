@@ -3,6 +3,7 @@
 
 #include <QComboBox>
 #include <QDateTime>
+#include <QDir>
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
@@ -15,9 +16,11 @@
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "ai_answer_box.h"
 #include "ai_verb_preview.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "brief_editor.h"
+#include "midigenesis/qt/transcript_cipher.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -159,6 +162,8 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     root->addWidget(answerLabel_);
     preview_ = new AiVerbPreview(this);
     root->addWidget(preview_);
+    answerBox_ = new AiAnswerBox(this);
+    root->addWidget(answerBox_);
     status_ = new QLabel(this);
     status_->setObjectName("aiVerbStatus");
     status_->setWordWrap(true);
@@ -335,6 +340,7 @@ void AiVerbPanel::resetRun() {
     if (outbound_) outbound_->clear();
     if (answerLabel_) answerLabel_->clear();
     if (preview_) preview_->clear();
+    if (answerBox_) answerBox_->openText();  // MG-4260: an answer stays readable until the next Prepare, which asks first
 }
 
 void AiVerbPanel::setStatus(const QString& s) { status_->setText(s); }
@@ -356,6 +362,11 @@ QStringList AiVerbPanel::questionChoices() const {
 
 bool AiVerbPanel::prepare() {
     if (busy()) return false;
+    const bool discards = check_ && check_->canApply() && request_ && flow_ && candidate_;
+    if (!releaseAnswer(!discards)) {  // MG-4260
+        setStatus(tr("Nothing was prepared: the last answer is still here."));
+        return false;
+    }
     // One outcome per call: a shown result that was neither applied nor cancelled is dropped by the new Prepare; it is
     // recorded as declined and its kept candidate discarded.
     if (check_ && check_->canApply() && request_) {
@@ -487,16 +498,26 @@ void AiVerbPanel::record(std::string kind, std::string code, std::string version
 void AiVerbPanel::reply(const VerbSendResult& r) {
     callRecordId_ = r.callRecordId;
     cliVersion_ = r.cliVersion;
+    // MG-4260: the answer as it came, before any check. Nothing is stored here.
+    if (!r.reply.empty()) {
+        answerBox_->setAnswer({r.reply, r.callRecordId, input_.verb != v::Verb::Ask, transport_ && !transport_->isMock(), r.answerFile});
+        keepEncryptedCopy(r);
+    }
+    const QString arrived = r.reply.empty() && !r.answerFile.isEmpty()
+                                ? QStringLiteral(" ") + tr("What arrived is stored in %1.").arg(QDir::toNativeSeparators(r.answerFile))
+                                : QString();
     if (r.cancelled) {
         record("cancelled", {});
         request_.reset();
-        setStatus(tr("Cancelled. Nothing was written and nothing will be resent."));
+        setStatus(tr("Cancelled. Nothing was written and nothing will be resent.") + arrived);
+        if (!r.reply.empty()) refused(tr("The call was cancelled, so the answer cannot be applied. This is what had arrived."));
         return;
     }
     if (!r.ok) {
         record("refused", r.failureCode);
         request_.reset();
-        setStatus(tr("The AI call did not complete (%1): %2. Nothing was written; it is not resent.").arg(q(r.failureCode), q(r.failureText)));
+        setStatus(tr("The AI call did not complete (%1): %2. Nothing was written; it is not resent.").arg(q(r.failureCode), q(r.failureText)) + arrived);
+        if (!r.reply.empty()) refused(tr("The AI call did not complete (%1): %2").arg(q(r.failureCode), q(r.failureText)));
         return;
     }
     const auto& req = *request_;
@@ -505,12 +526,14 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         record("refused", checked.error().code);
         request_.reset();
         setStatus(tr("The reply was refused (%1): %2. The song is unchanged.").arg(q(checked.error().code), q(checked.error().message)));
+        refused(tr("The reply was refused (%1): %2").arg(q(checked.error().code), q(checked.error().message)));
         return;
     }
     check_ = std::move(checked).take();
     const auto& c = *check_;
     if (c.kind == v::ReplyKind::Decline) {
         answerLabel_->setText(tr("The AI declined: %1").arg(q(c.text).toHtmlEscaped()));
+        answerBox_->setMusic(v::holdsChartText(r.reply));  // MG-4260: a decline has no music unless it holds chart lines
         record("declined", {});
         setStatus(tr("The AI declined. Nothing was changed."));
         return;
@@ -558,6 +581,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
             auto kept = flow_->keep(proposal, d, orch::CandidateSource::AiVerb, input_.sentence.substr(0, 200));
             if (kept.ok()) {
                 candidate_ = kept.value();
+                answerBox_->setKeptInSong(true);
                 // MG-4133 FR-004: what the kept candidate changes, in the fixed words of MG-4132 (bends are controllers)
                 note = tr("Kept as candidate %1 (changes: %2).")
                            .arg(q(kept.value().substr(0, 12)), q(edit::songChangeText(edit::songChanges(proposal.base, proposal.result))));
@@ -568,6 +592,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
                 candidate_.reset();
                 request_.reset();
                 notKept_ = true;
+                answerBox_->openText();
                 preview_->show(c, tr("Not kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)), false);
                 setStatus(tr("The result could not be kept (%1): %2. The song is unchanged; nothing is sent again.")
                               .arg(q(kept.error().code), q(kept.error().message)));
@@ -579,7 +604,43 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
     preview_->show(c, note);
     setStatus(c.canApply() ? tr("Review the result, then Apply or Cancel. The song has not changed.")
                            : tr("The reply could not be read; it cannot be applied."));
-    if (!c.canApply()) record("refused", "ai.verb.unreadable");
+    if (!c.canApply()) {
+        record("refused", "ai.verb.unreadable");
+        answerBox_->openText();
+    }
+}
+
+// MG-4260: the whole answer stays readable and savable after every refusal.
+void AiVerbPanel::refused(const QString& reason) {
+    preview_->showRefused(reason);
+    answerBox_->setKeptInSong(false);
+    answerBox_->openText();
+}
+
+// MG-4260 FR-011: a route that stores no text keeps it only in the song's encrypted transcripts, when the person has
+// switched them on (Tools > Transcripts). Off: nothing is written.
+void AiVerbPanel::keepEncryptedCopy(const VerbSendResult& r) {
+    if (!r.exchange || !request_) return;
+    const auto cipher = cipherFactory_ ? cipherFactory_() : qt::makePlatformTranscriptCipher();
+    if (!cipher) return;
+    const auto kept = ws::keepExchange(song_->store(), *r.exchange, {request_->text, r.reply}, *cipher);
+    if (!kept.ok())
+        answerBox_->setCopyNote(tr("No encrypted copy was kept (%1): %2").arg(q(kept.error().code), q(kept.error().message)));
+    else if (kept.value())
+        answerBox_->setCopyNote(tr("An encrypted copy is in this song's transcripts."));
+}
+
+bool AiVerbPanel::releaseAnswer(bool candidateStays) {
+    if (!answerBox_->mayDrop(candidateStays)) return false;
+    answerBox_->clear();
+    return true;
+}
+
+bool AiVerbPanel::mayClose() { return answerBox_->mayDrop(true); }
+
+void AiVerbPanel::answerNotStored(const QString& reason) {
+    notStored_ = reason;
+    answerBox_->setApplied(false);
 }
 
 void AiVerbPanel::openBarLink(const QString& link) {
@@ -604,7 +665,7 @@ bool AiVerbPanel::applyResult() {
             setStatus(tr("Apply refused (candidate.stale): the song changed after the preview. Nothing was written; prepare again."));
             check_.reset();  // one outcome per call: the result cannot be applied any more
             request_.reset();
-            preview_->clear();
+            refused(statusText());
             updateHeader();
             return false;
         }
@@ -614,13 +675,15 @@ bool AiVerbPanel::applyResult() {
             setStatus(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
             check_.reset();
             request_.reset();
-            preview_->clear();
+            refused(statusText());
             updateHeader();
             return false;
         }
         version = r.value().revision.str();
         record("applied", {}, version);
-        emit createApplied();
+        notStored_.clear();
+        answerBox_->setApplied(true);
+        emit createApplied();  // the new-song window stores the song now; it may report answerNotStored()
     } else {
         if (!flow_ || !candidate_) return false;
         const std::string label = std::string("AI ") + v::verbName(req.verb) + ": " + input_.sentence.substr(0, 60);
@@ -629,12 +692,13 @@ bool AiVerbPanel::applyResult() {
             record("refused", r.error().code);
             setStatus(tr("Apply refused (%1): %2. The song is unchanged.").arg(q(r.error().code), q(r.error().message)));
             check_.reset();
-            preview_->clear();
+            refused(statusText());
             updateHeader();
             return false;
         }
         version = r.value().revision.str();
         record("applied", {}, version);
+        answerBox_->setApplied(true);
     }
     applied_ = base_ && req.verb != v::Verb::Create ? appliedDifferenceText(*check_, *base_) : QString();
     appliedToken_ = headToken();
@@ -643,15 +707,25 @@ bool AiVerbPanel::applyResult() {
     check_.reset();
     request_.reset();
     preview_->clear();
+    if (answerBox_->applied()) {
+        answerBox_->clear();
+    } else {
+        setStatus(tr("The new song was not stored; the AI's answer is still here."));
+        refused(notStored_);
+    }
     updateHeader();
     emit songChanged();
     return true;
 }
 
 void AiVerbPanel::cancelResult() {
-    if (!check_) return;
-    if (flow_ && candidate_) (void)flow_->discard(*candidate_);
-    if (check_->canApply() && !notKept_) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
+    if (!check_ && !answerBox_->hasAnswer()) return;
+    if (!releaseAnswer(!(flow_ && candidate_))) {  // MG-4260
+        setStatus(tr("Nothing was discarded: the answer is still here."));
+        return;
+    }
+    if (check_ && flow_ && candidate_) (void)flow_->discard(*candidate_);
+    if (check_ && check_->canApply() && !notKept_) record("cancelled", {});  // an unreadable or unkept reply was recorded as refused
     check_.reset();
     request_.reset();
     candidate_.reset();

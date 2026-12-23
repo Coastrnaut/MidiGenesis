@@ -213,6 +213,8 @@ change can be applied, and the remark is shown first.
 - An open song can't be exchanged for another in the same window, so closing the studio is the only way to leave it.
 - `midi-export` also prints notes about how well a song uses the format. They aren't findings of the chart reader and never refused a song,
   so the preview doesn't list them.
+- A layer that names an unknown section is an error for `midi-export`, but the song's import has always accepted it. The panel goes on
+  accepting it and now names it among the remarks.
 - The song from one sentence keeps its answers in the run's own record and has its own window; it isn't changed here. The song factory
   isn't changed either.
 - Tests use stand-in answers and made-up songs. No test contacts an AI.

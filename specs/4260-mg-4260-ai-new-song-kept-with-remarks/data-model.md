@@ -5,7 +5,7 @@
 | Field | Meaning |
 |---|---|
 | `diagnostics` | findings that refuse the answer (as before, now only errors, a stop of the reader, or a missing end) |
-| `warnings` | the other findings, in chart order, each as the reader's text with its line |
+| `warnings` | the other findings, warnings first and then notes, both in chart order, each as the reader's text with its line |
 
 `canApply()`: there is a result and no diagnostics. Warnings don't count.
 

@@ -33,6 +33,7 @@
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
 #include "ai_connection.h"       // MG-4105: networkSettingsKey
+#include "ai_verb_panel.h"       // MG-4260: a paid answer is asked about before the studio closes
 
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
@@ -2886,6 +2887,13 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     const auto endOpenTour = [this] {
         if (GuidedTourDialog* tour = shell_ ? shell_->guidedTour() : nullptr; tour && tour->isVisible()) tour->close();
     };
+    // MG-4260: before anything is saved or stopped, a paid AI answer that is nowhere else must not be lost.
+    for (AiVerbPanel* panel : findChildren<AiVerbPanel*>()) {
+        if (panel->mayClose()) continue;
+        statusBar()->showMessage(tr("Not closed: the AI's answer is still in its window."));
+        e->ignore();
+        return;
+    }
     if (shell_) (void)shell_->saveViewSession();  // MG-404: the song's view, before the workspace closes
     if (doc_->attached()) {  // MG-345: stop dispatch, store edits, interrupt running tasks, record the close
         const auto stopDispatch = [this] {

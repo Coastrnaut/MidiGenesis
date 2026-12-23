@@ -21,6 +21,8 @@ public:
     explicit AiVerbPreview(QWidget* parent = nullptr);
     // MG-4133: keptOk false shows a reply the candidate store could not keep: readable, Apply off, Cancel on.
     void show(const ai::verbs::VerbCheck& check, const QString& note = {}, bool keptOk = true);
+    // MG-4260: a refusal without a checked reply (a rule, a failed call, a refused Apply): the reason, Apply off, Cancel on.
+    void showRefused(const QString& reason);
     void clear();
     QString text() const;
     bool applyEnabled() const;

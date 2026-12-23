@@ -18,6 +18,7 @@
 #include "ai_verb_transport.h"
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/transcripts.h"
 
 class QComboBox;
 class QLabel;
@@ -30,6 +31,7 @@ class QFutureWatcher;
 
 namespace mg::gui {
 
+class AiAnswerBox;
 class AiVerbPreview;
 class ProofEPanel;
 
@@ -68,6 +70,13 @@ public:
     QStringList barLinks() const;     // "bar:<n>" of bars that exist
     void openBarLink(const QString& link);  // as a click on a bar link
     AiVerbPreview* preview() const { return preview_; }
+    // MG-4260: the answer as it came, where it is stored, and the question before a paid one is lost.
+    AiAnswerBox* answerBox() const { return answerBox_; }
+    bool mayClose();                              // the window around the panel closes: false = the person goes back
+    bool releaseAnswer(bool candidateStays);      // may the shown answer be dropped? true: the box is empty now
+    void answerNotStored(const QString& reason);  // the host could not store an applied new song: the answer is unsaved again
+    using CipherFactory = std::function<std::unique_ptr<ws::TranscriptCipher>()>;
+    void setCipherFactory(CipherFactory f) { cipherFactory_ = std::move(f); }  // empty: the platform's transcript cipher
     bool applyResult();               // the person's Apply
     void cancelResult();              // the person's Cancel of a shown result
     const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
@@ -91,6 +100,8 @@ private:
     void resetRun();
     void updateHeader();
     void showDifference();
+    void refused(const QString& reason);         // MG-4260: the reason in the preview, the whole answer below it
+    void keepEncryptedCopy(const VerbSendResult& r);
 
     ws::WorkspaceService* song_;
     std::string branch_;
@@ -137,6 +148,9 @@ private:
     QLabel* status_ = nullptr;
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
+    AiAnswerBox* answerBox_ = nullptr;
+    CipherFactory cipherFactory_;
+    QString notStored_;  // answerNotStored's reason while applyResult() runs
     ProofEPanel* proofE_ = nullptr;
     QFutureWatcher<VerbSendResult>* watcher_ = nullptr;
     bool awaitingReply_ = false;  // from Send until reply() has handled the result

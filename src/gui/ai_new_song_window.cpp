@@ -60,7 +60,23 @@ AiNewSongWindow::~AiNewSongWindow() = default;
 
 QString AiNewSongWindow::statusText() const { return status_->text(); }
 
+void AiNewSongWindow::reject() {
+    if (panel_->mayClose()) QDialog::reject();
+}
+
+// MG-4260: the panel applied the AI's song, but it has no folder: the answer counts as unsaved again.
+void AiNewSongWindow::notStored(const QString& reason) {
+    status_->setText(reason);
+    panel_->answerNotStored(reason);
+}
+
 void AiNewSongWindow::prepareCreate(const QString& sentence) {
+    if (!panel_->busy() && !panel_->releaseAnswer(true)) {  // MG-4260: the person goes back to the unsaved answer
+        show();
+        raise();
+        activateWindow();
+        return;
+    }
     panel_->setVerb(ai::verbs::Verb::Create);
     panel_->setSentence(sentence);
     (void)panel_->prepare();
@@ -73,20 +89,20 @@ void AiNewSongWindow::prepareCreate(const QString& sentence) {
 void AiNewSongWindow::store() {
     auto head = svc_->snapshot("main");
     if (!head.ok()) {
-        status_->setText(tr("The AI's song could not be read (%1); nothing was saved.").arg(QString::fromStdString(head.error().message)));
+        notStored(tr("The AI's song could not be read (%1); nothing was saved.").arg(QString::fromStdString(head.error().message)));
         return;
     }
     const Composition& score = head.value().envelope.score;
     auto source = cp::chartSourceOf(score);
     const auto dialect = chart::dialectFromName(score.metadata.count(cp::kDialectKey) ? score.metadata.at(cp::kDialectKey) : std::string());
     if (!source.ok() || !dialect) {
-        status_->setText(tr("The applied reply is not a chart song; nothing was saved."));
+        notStored(tr("The applied reply is not a chart song; nothing was saved."));
         return;
     }
     const std::string writer = score.metadata.count(cp::kWriterKey) ? score.metadata.at(cp::kWriterKey) : std::string("claude");
     auto stored = storeChartSong(doc_, songsFolder_, firstWords(property("mgSentence").toString(), 6), source.value(), *dialect, writer);
     if (!stored.ok()) {
-        status_->setText(QString::fromStdString(stored.error().message));
+        notStored(QString::fromStdString(stored.error().message));
         return;
     }
     const QString dir = stored.value();
