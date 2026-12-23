@@ -1,113 +1,58 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: The value-range command tries REGISTER or says that it does not
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `fix/sheet-faults` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+`identicalOutputRanges` gains one number per track with a REGISTER: both ends moved together by every whole semitone from
+-6 to +6. A move that leaves MIDI 0..127 is not compiled. A new Qt-free list `settingsNotTried()` names the settings the
+command never tries, and `mgl validate --value-ranges` prints it as its last line, `not tried: ...`. The plan and its notes
+are only read.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets) | **Primary Dependencies**: mg_core (Qt-free) | **Storage**: none
+**Testing**: mg_core_tests (new Qt-free check program, reads docs/mgl/grammar.md for the keyword table), a CMake
+person's-way script over `midigenesis mgl validate --value-ranges` and `mgl compile`
+**Target Platform**: Windows x64 (primary), Linux/macOS dev | **Project Type**: library + CLI
+**Constraints**: offline; no grammar change; no change of notes or of any compiled byte | **Scale/Scope**: up to 13
+compiles more per track with REGISTER (still under the 40-number limit)
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Qt-free core: value_ranges.cpp stays in src/mgl, no Qt, no I/O (the grammar file is read by the test only). PASS
+- Offline by default: no network. PASS
+- Fixture hashes: no notes change. One existing assertion changes: plan_honesty_check `identicalRanges` counts the numbers
+  left over by a limit of 1 in a plan whose BASS has a REGISTER, now 2 instead of 1 (the REGISTER is a number); the comment
+  says so. PASS (an output count, recorded in the commit)
+- A spec and a test on the person's way with a planted fault for each AC. PASS
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/mgl/value_ranges.h   ValueRangeOptions/Report unchanged; new settingsNotTried(); header comment
+src/mgl/value_ranges.cpp                 Number gains `step` (1 = every whole unit) and `valid`; numbersOf adds REGISTER
+src/cli/mgl_cli.cpp                      printValueRanges prints "not tried: ..." last
+tests/core_standalone/value_ranges_register_check.cpp   new: modes register, nottried REPO, same, planted
+tests/cli/value_ranges_register.cmake    new: person's way, PLANT=ON fails
+tests/core/CMakeLists.txt, tests/cli/CMakeLists.txt, core-step-dropped-tests.tsv, test-audit.tsv (after the build)
+tests/mgl/plan_honesty_check.cpp         valuesLeft 1 -> 2 (see above)
+docs/mgl/README.md                       one sentence
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+- REGISTER number: path `/tracks/<i>/register`, what `track T REGISTER L..H moved by semitones`, value 0, low -6, high 6,
+  whole, step 1; put: `registerLow/High = midiPitchName(pitchToMidi(end) + v)`; valid: both moved ends in 0..127. Added after
+  the track's DENSITY, VARIATION and PARAM numbers and before its IN overrides. A REGISTER whose ends do not parse is skipped
+  (the plan would not compile).
+- valuesToTry: with step 1 it lists every whole value from low to high; otherwise as today (11 values), so the other lines
+  keep "(11 values tried)".
+- sameNotes returns false for a value that is not valid, without compiling.
+- settingsNotTried(): a fixed sorted list: CC, CHANNEL, ENGINE, FOLLOW, HARMONY, INSTRUMENT, KEY, METER, MUTE, PICKUP, PPQ,
+  PROGRAM, ROLE, SECTIONS, TEMPO, THEME, TYPE, VELOCITY (the grammar's TRACK items, SECTION items and IN overrides plus the
+  song settings, less the six tried).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Phase 0 / Phase 1
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+research.md (decisions), data-model.md (the number), contracts/output.md (the two output lines), quickstart.md.
