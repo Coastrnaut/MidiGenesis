@@ -2,7 +2,7 @@
 // evidence, never a real call): opt-in and announcement, consent per project (version + model), the guard at Send and
 // before the start, the personal cap, the durable proof budget across restarts, the call record (names and hashes only),
 // the raw reply kept in the project's provider folder, refusals that start nothing, cancel after start counts, and no
-// resend or fallback.
+// resend or fallback. MG-4374: a send without the window is refused too when the consent was given to another text.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -303,6 +303,33 @@ private slots:
         QVERIFY(wording.contains("Claude Code (subscription)") && wording.contains("1.2.3") && wording.contains("stops at 100% of the week") &&
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
+    }
+    // MG-4374 US3: no way around the question. The entry of a second song, given to today's text, stays valid.
+    void sendRefusesAConsentToAnotherText() {
+        for (const bool missing : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(r.route->recordConsent("proj-2").ok());
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            Json j = readJson(file);
+            QCOMPARE(j["consents"]["proj-1"]["wording_sha256"].asString().size(), std::size_t{64});
+            if (missing) j["consents"]["proj-1"].mutObject().erase("wording_sha256");
+            else j["consents"]["proj-1"]["wording_sha256"] = sha("an earlier consent text");
+            {
+                QFile f(file);
+                QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                f.write(QByteArray::fromStdString(j.dump()));
+            }
+            r.open();  // the next start of the studio
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            QVERIFY(r.route->hasConsent("proj-2"));
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started);
+            QCOMPARE(r.route->programStarts(), 0);
+            QVERIFY(!QFileInfo::exists(r.record()));
+        }
     }
     void allowedSendIsExactAndRecorded() {
         Rig r;
