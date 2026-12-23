@@ -157,8 +157,9 @@ R cmdCritiqueRun(Invocation& inv) {
     if (critic != "independent" && critic != "role")
         return R::fail("studio.usage.critic", "--critic must be independent or role (got '" + critic + "')");
     const bool roleGiven = inv.params["role"].isString();
-    if (!local && (inv.params.contains("endpoint") || inv.params.contains("model") || inv.params.contains("timeout_s")))
-        return R::fail("studio.usage.local_option", "--endpoint, --model and --timeout-s belong to --provider local:qwen only");
+    if (!local && (inv.params.contains("endpoint") || inv.params.contains("model") || inv.params.contains("timeout_s") ||
+                   inv.params.contains("send_rights_confirmed")))
+        return R::fail("studio.usage.local_option", "--endpoint, --model, --timeout-s and --send-rights-confirmed belong to --provider local:qwen only");
     if (critic == "independent" && (!providerSpec.empty() || roleGiven))
         return R::fail("studio.usage.critic", "the independent critic never consults a provider or a role; use --critic role with --provider and --role");
     std::string role = orch::kIndependentCriticRole;

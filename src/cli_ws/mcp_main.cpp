@@ -7,6 +7,7 @@
 // merge only into that branch, as the person, with the studio's stale, lock and conflict checks. Same stdio framing as midigenesis_mcp: one
 // JSON-RPC message per line, protocol on stdout, logs on stderr, exit at end of input. No sockets, no child processes.
 #include <cstdio>
+#include <ctime>
 #include <filesystem>
 #include <memory>
 #include <optional>
@@ -22,8 +23,10 @@
 
 #include <QCoreApplication>
 
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/generators/edit.h"
 #include "midigenesis/mcp/protocol.h"
 #include "midigenesis/mcp/server.h"
 #include "midigenesis/mcp/song_workspace.h"
@@ -42,11 +45,13 @@ void logLine(mg::mcp::LogLevel level, const std::string& text) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--verbose|--quiet]\n"
+                 "usage: midigenesis_ws_mcp --workspace DIR [--grant-propose] [--grant-merge BRANCH] [--send-rights-confirmed]\n"
+                 "                          [--verbose|--quiet]\n"
                  "       midigenesis_ws_mcp --version [--json]\n"
                  "Local stdio MCP server bound to one song workspace (song.info, song.read, song.history; song.propose only\n"
                  "with --grant-propose; song.merge and song.promote only into BRANCH with --grant-merge BRANCH). Approval stays in\n"
-                 "the studio. Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
+                 "the studio. A song imported from a file is served only with --send-rights-confirmed (you confirm you may send\n"
+                 "it to the connected client). Exit 2 usage, 3 cannot open, 7 workspace in use.\n");
 }
 
 // MG-1710: an empty, "." or ".." segment, or a leading or trailing '/'.
@@ -90,6 +95,7 @@ int main(int argc, char** cargv) {
     std::string dir;
     bool propose = false;
     std::optional<std::string> mergeTarget;  // MG-654
+    bool rightsConfirmed = false;             // MG-4036
     for (int i = 1; i < argc; ++i) {
         const std::string& a = argv[static_cast<std::size_t>(i)];
         if (a == "--version") {  // MG-645: --version --json prints the shared build provenance object
@@ -117,6 +123,8 @@ int main(int argc, char** cargv) {
             dir = argv[static_cast<std::size_t>(++i)];
         } else if (a == "--grant-propose") {
             propose = true;
+        } else if (a == "--send-rights-confirmed") {  // MG-4036
+            rightsConfirmed = true;
         } else if (a == "--grant-merge") {
             const std::string& b = argv[static_cast<std::size_t>(++i)];
             const bool valid = !b.empty() && b.size() <= 128 &&
@@ -190,6 +198,45 @@ int main(int argc, char** cargv) {
         if (!found) {
             std::fprintf(stderr, "midigenesis_ws_mcp: --grant-merge: no branch '%s' in this workspace\n", mergeTarget->c_str());
             return 2;
+        }
+    }
+    // MG-4036 send-rights: the song's notes go to the connected client. The head of every branch (archived ones included)
+    // is checked at start: one imported (or unreadable) head means the host serves only with --send-rights-confirmed, and
+    // the confirmation line goes to the log (the song may be open read-only).
+    {
+        auto branches = service.value().branches();
+        std::optional<mg::ai::sendrights::Material> imported;
+        if (!branches.ok()) {
+            imported = mg::ai::sendrights::Material{"unreadable", {}, {}};
+        } else {
+            for (const auto& br : branches.value()) {
+                if (!br.head) continue;
+                auto snap = service.value().snapshot(br.id.str());
+                if (!snap.ok()) {
+                    imported = mg::ai::sendrights::Material{"unreadable", {}, "song:" + service.value().info().id.str()};
+                    break;
+                }
+                const auto& score = snap.value().envelope.score;
+                auto m = mg::ai::sendrights::materialOf(&score, mg::edit::canonicalEventHash(score), service.value().info().id.str());
+                if (m.imported()) {
+                    imported = std::move(m);
+                    break;
+                }
+            }
+        }
+        if (imported) {
+            if (!rightsConfirmed) {
+                std::fprintf(stderr,
+                             "midigenesis_ws_mcp: %s: this song was imported from a file (or a branch cannot be read); start with "
+                             "--send-rights-confirmed to confirm you may send it to the connected client; nothing was served\n",
+                             mg::ai::sendrights::kUnconfirmedCode);
+                return 2;
+            }
+            const auto line = mg::ai::sendrights::songRecordLine(*imported, "mcp", static_cast<std::int64_t>(std::time(nullptr)));
+            if (std::fprintf(stderr, "midigenesis_ws_mcp send-rights: %s\n", line.dump().c_str()) < 0 || std::fflush(stderr) != 0) {
+                std::fprintf(stderr, "midigenesis_ws_mcp: %s\n", mg::ai::sendrights::kRecordFailedCode);
+                return 2;
+            }
         }
     }
     if (propose && !options.permissions.grantFromLaunch("candidate.write").ok()) return 2;
