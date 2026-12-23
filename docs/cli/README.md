@@ -4561,6 +4561,15 @@ whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
 or candidate version as second parent, a merge or promote decision) is the one the studio would store.
 
+After a merge limited to a track or bars (MG-4263) the song remembers what that merge took and how you answered. A later merge
+of the same draft brings the rest, asks nothing again that you answered and leaves your later changes on the target alone; an
+item is offered again only when the draft changed it since. When nothing is left, the merge is refused with
+`ws.merge.nothing`. `undo` or `restore` on the target takes this memory back together with the notes, so what the undone
+limited merge took is offered again. Not covered: after the undo of a merge of the whole draft, or of a limited merge that an
+older program made, its changes are not offered again. A limited merge that an older program made is worked out from its stored
+versions: what it left behind comes with the next merge and is named in `earlier_partial`; what cannot be told is asked and
+named in `unclear`. Older songs open as before, nothing in them is rewritten.
+
 ### Exit codes
 
 0 ok, 2 usage or unknown branch/version, 3 I/O (missing directory, not a workspace, cannot open or write),
