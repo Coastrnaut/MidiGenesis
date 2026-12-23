@@ -125,7 +125,9 @@ private slots:
         ps->setMode(ProviderStudio::Mode::Local);
         auto* label = ps->findChild<QLabel*>("providerReasoningVerdict");
         QVERIFY(label);
-        QCOMPARE(label->accessibleName(), QString("Reasoning setting verdict"));
+        // A label's own text is what is read out; what the label is for is its description (exposeLabelText).
+        QCOMPARE(label->accessibleName(), QString());
+        QCOMPARE(label->accessibleDescription(), QString("Reasoning setting verdict"));
         QCOMPARE(label->text(), noCallYetLine());
         QCOMPARE(srv.connections, 0);  // showing the line contacts nothing
         QCOMPARE(ps->checkStatus(), ProviderStudio::Outcome::Done);
