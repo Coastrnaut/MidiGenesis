@@ -305,3 +305,16 @@ NEW:
 ```
 A later exploratory check (RP-790, another ungated build, 15 made-up songs, 52 edit kinds) found that most kinds pass, but not all: 282 edits that did not reach the locked material were refused and 2,897 were accepted. The refusals have five causes, most of them in applying a whole plan to a song with locks (`research-review-audit/locks-on-other-parts.md`). This is not a rate: the edits were chosen, not sampled from use.
 ```
+
+### Second reading (research lead, 2026-12-23)
+
+- **Ran again with my own script on `main-03`** (same build, fresh song folders). Bars of the bass locked: the plan is `detached` at once, and a plan
+  that only silences the keys in the outro is refused with "replaces the notes you edited by hand". The bass locked as a part: that plan is
+  accepted, but the same plan with another tempo is refused with `mgl.compile.timeline_mismatch`. Without a lock both are accepted. No
+  message names the lock. So causes 1 and 2 hold.
+- **Read again on main c5a5429958:** causes 1, 2, 4 and 5 stand in the code as described. For cause 5 the program's own message does say
+  "locked section", and the refusal is deliberate, because a value set before the locked bars still sounds in them. So item 5 is too
+  strict for a tempo change after the locked section, not a slip.
+- The 282 add up from the table: 240 `plan apply`, 15 and 9 merges, 9 chord splits, 9 `shape`.
+- My try of `kick-lock` moved no note in `main-03`, so it tests nothing; the 23 cases above are not repeated.
+- `state.cpp` in this page is `src/orchestration/state.cpp`.

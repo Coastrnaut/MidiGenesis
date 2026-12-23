@@ -711,7 +711,7 @@ stale and locked edits each changed one note's velocity by a random nonzero amou
 
 The 240 faults exercise 12 fault types and four refusal paths, and each class is narrower than its name: each stale
 edit also reverts every intervening commit, so any check refuses it; the lock is a flag inside the submitted score;
-56 invalid edits are range checks; all controls ran before any lock existed, so X4 does not measure false refusals under locks (RC1 entry E06 did later for one-note edits, 0 of 300; an exploratory check on another build found one command, `auto revise`, that wrongly refused all 28 songs when the lock was on another part; technical report Section 9.2, limitation 6); and
+56 invalid edits are range checks; all controls ran before any lock existed, so X4 does not measure false refusals under locks (RC1 entry E06 did later for one-note edits, 0 of 300; an exploratory check on another build found one command, `auto revise`, that wrongly refused all 28 songs when the lock was on another part, and a later check of 52 edit kinds found five more causes of wrong refusals; technical report Section 9.2, limitation 6); and
 X4's command-line principal is the person by construction, so X4 cannot show that locks hold against an agent. X4 therefore does not separate this design from a simpler whole-score check, and
 persistent locks across actors rest on repository tests only (an agent's edit and an MCP proposal are refused).
 
