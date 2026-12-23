@@ -10,6 +10,9 @@
 //   remark    A minor_pentatonic: "written as a minor key signature (A minor, no sharps or flats)";
 //   old file  three sharps beside "mg:key A minor_pentatonic" (a file written before) reads back as A minor_pentatonic;
 //             without the text as A major (PF-3); a new file reads back too.
+//   score     score.musicxml (toMusicXml, the bundle's score) follows the same rule of the third for every scale that is not
+//             a church mode (the MIDI file and score.abc already do); PF-4: the choice before (minor only for four names)
+//             fails on exactly the same five scales. Church modes keep the score's earlier signature (out of scope).
 // Qt-free (mg_core only), offline. specs/4194-mg-4194-key-signature-of-near-keys.
 #include "mg_test_main.h"
 
@@ -138,6 +141,54 @@ int rule() {
     return 0;
 }
 
+// The <key> of a score as (fifths, minor), from the first <key> element.
+bool scoreKey(const std::string& xml, Sig& out) {
+    const auto at = xml.find("<key><fifths>");
+    if (at == std::string::npos) return false;
+    const auto end = xml.find("</fifths>", at);
+    if (end == std::string::npos) return false;
+    out.sf = std::stoi(xml.substr(at + 13, end - at - 13));
+    const auto mode = xml.substr(end, 40);
+    if (mode.rfind("</fifths><mode>minor</mode>", 0) == 0) out.minor = true;
+    else if (mode.rfind("</fifths><mode>major</mode>", 0) == 0) out.minor = false;
+    else return false;
+    return true;
+}
+
+int score() {
+    int keys = 0;
+    std::vector<std::string> changed;  // scales where the score's choice before differs (PF-4)
+    for (const auto& scale : theory::builtinScales()) {
+        const bool church = modeOffset(scale.name) >= 0;
+        for (int tonic = 0; tonic < 12; ++tonic) {
+            const auto xml = exporter::toMusicXml(song(tonic, scale.name));
+            CHECK(xml.ok());
+            Sig got;
+            CHECK(scoreKey(xml.value().xml, got));
+            const Sig want = church ? before(tonic, scale.name, false) : expected(tonic, scale);
+            if (!(got == want))
+                std::fprintf(stderr, "score %d %s: written %d/%d, expected %d/%d\n", tonic, scale.name.c_str(), got.sf, got.minor, want.sf, want.minor);
+            CHECK(got == want);
+            if (!church && !(before(tonic, scale.name, false) == want) && std::find(changed.begin(), changed.end(), scale.name) == changed.end())
+                changed.push_back(scale.name);
+            ++keys;
+        }
+    }
+    CHECK(keys == 276);
+    std::sort(changed.begin(), changed.end());
+    const std::vector<std::string> five{"blues", "hirajoshi", "hungarian_minor", "minor_pentatonic", "octatonic_wh"};
+    CHECK(changed == five);  // PF-4: the score's choice before fails exactly here
+    // The MIDI file and the score of the same song agree: A minor_pentatonic is A minor in both.
+    const auto f = midi::compositionToSmf(song(9, "minor_pentatonic"));
+    const auto one = exporter::toMusicXml(song(9, "minor_pentatonic"));
+    CHECK(one.ok());
+    Sig got;
+    CHECK(scoreKey(one.value().xml, got));
+    CHECK(signatures(f).front().second == got);
+    CHECK(got == (Sig{0, true}));
+    return 0;
+}
+
 int changesAndChart() {
     Composition c = song(9, "minor_pentatonic");
     c.timeMap.setMeter(0, 4, 4);
@@ -215,6 +266,7 @@ MG_TEST_MAIN(mg4194_key_signature_check) {
     fails += changesAndChart();
     fails += remark();
     fails += oldFile();
+    fails += score();
     if (fails) {
         std::fprintf(stderr, "mg4194_key_signature_check: %d group(s) failed\n", fails);
         return 1;
