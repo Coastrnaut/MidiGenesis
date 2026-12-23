@@ -19,6 +19,21 @@ evaluation tools) looks up a track's instrument by role and program together. A 
 default range, synth bass E1..G4. A cello line down to E1 therefore passes, although a cello's lowest note is C2. Fault
 confirmed by reading main at ddf6e82066: the lookup matches role and program together and falls back to the role default.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: recommended, reversible defaults.
+
+- Q: Where does a person read the range use and the check version? → A: In `midigenesis analyze` output (a list of
+  every range-checked track with instrument, range and source, and the check version next to the gate verdict), in each
+  out-of-range reason of the gate's structured reasons, and in the `gate: fail` line of `mgl compile`.
+- Q: Which other range users follow the new judging? → A: Only users of the hard gate's verdict (analyse, compile gate
+  line, export, the evaluation and evolution tools). The playability profile, the voice checkers, the studio's range
+  view, the composer, register planning and editing keep today's lookup.
+- Q: Does a verdict change for a passing song? → A: Only where a track's program is catalogued in another role than its
+  own; such a track is now judged by that instrument. A program unknown to the catalogue keeps the role default.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A cello in the bass role is judged as a cello (Priority: P1)
