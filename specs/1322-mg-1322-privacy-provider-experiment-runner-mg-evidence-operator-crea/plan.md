@@ -91,3 +91,24 @@ None (no GUI part).
 ## Complexity Tracking
 
 None.
+
+## Results
+
+Slot 2 (feat/r7-g011-privacy), 23 December 2026, Release build of mg_evidence.
+
+- `backlog.cap_0036.ac01_resume_without_replay`, `ac02_campaign_caps` and `ac03_planted_full_restart` pass
+  (commit c6098c076c; 102.6 s, 23.1 s and 21.5 s; each kill waits for its 20 s timeout).
+- The campaign definition has two `mock_reply` arms over three briefs and one seed, not one arm and two seeds:
+  `kit plan` needs 2 to 16 arms. It is still 6 cells.
+- SC-001: after the kill at cell 2's artifact write and the resume with the option, 6 of 6 cells have one output and
+  6 index rows; cell 1 started once; cell 2's attempt 2 is ok, names its interrupted line and its `-a2-` output.
+- SC-002: the mock calls on the finish lines equal those of an uninterrupted run of the same plan.
+- SC-003: the planted full restart fails `replayed` and `extra_output` for all 6 cells and leaves every file
+  unchanged; the planted attempts, calls and output-size copies fail their code naming cell 1; a budget edited
+  into plan.json is malformed (exit 3); an environment-mismatch run fails `no_result` for all 6 cells.
+- SC-004: a resume without the option keeps cell 2 failed with 5 outputs. All 56 `evidence.r8_kit*` tests pass
+  unchanged, `evidence.r8_kit_ops_cancel` included.
+- The check and the option have no red run against an older binary: the planted copies above are the faults the
+  check must catch, and the old route is the run without the option.
+- `mg_repo_check cmake-script-policy`: OK (610 scripts). The interface index check reports no row for
+  `mg.kit.campaign_check/1` (its one defect, `mg.model_support/1`, is another feature's), so it was not regenerated.

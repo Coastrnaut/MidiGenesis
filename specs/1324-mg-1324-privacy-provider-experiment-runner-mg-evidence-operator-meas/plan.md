@@ -91,3 +91,17 @@ None (no GUI part; the operator's copy step stays manual).
 ## Complexity Tracking
 
 None.
+
+## Results
+
+Slot 2 (feat/r7-g011-privacy), 23 December 2026, Release build of mg_evidence only.
+
+- `backlog.cap_0038.ac01_scan_record_before_leaving_private_r` passes (commit 7ed5169d4d). On the first run the
+  tool answered right and the test was wrong: the JSON is printed indented, and a refusal prints its code only with
+  `--json`. Both were fixed in the test, not in the tool.
+- The planted folder gives 11 files and 11 hits (key 2, request_id 2, absolute_path 3, personal 4), as planned.
+- SC-005: 1,000 small synthetic files with one planted request id were scanned in 368 ms (exit 5, 1 hit, named
+  `c500.json:1: request_id`), against the 10 s limit.
+- `evidence.contract_options_tree` no longer names record-scan once its test program is rebuilt with the command.
+- The interface index check reports no row for the new schema (its one defect, `mg.model_support/1`, is another
+  feature's), so interface-index.json was not regenerated.

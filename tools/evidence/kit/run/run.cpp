@@ -137,7 +137,8 @@ std::string workspaceListingSha256(const fs::path& dir) {
 Command runCommand() {
     Command c;
     c.name = "kit run";
-    c.summary = "MG-1043: run a kit plan (no-send modes through the transport spy; paid and local_model refused)";
+    c.summary = "MG-1043: run a kit plan (no-send modes through the transport spy; paid and local_model refused); "
+                "MG-1322: --resume --rerun-interrupted runs an interrupted cell once more (no-send modes only)";
     c.schema = kResultSchema;
     c.usage = "--plan FILE --run-dir DIR [--environment FILE] [--studio EXE] [--pins FILE] [--mock-replies DIR] [--resume [--rerun-interrupted]]";
     c.valueOptions = {"plan", "run-dir", "environment", "studio", "pins", "mock-replies", "test-pause-file", "test-pause-at"};

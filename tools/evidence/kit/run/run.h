@@ -1,5 +1,8 @@
 // MG-1043: kit plan, kit run, kit parity, kit overhead and kit operations (contract:
-// specs/1043-mg-1043-kit-operation-registry/contracts/cli.md).
+// specs/1043-mg-1043-kit-operation-registry/contracts/cli.md). MG-1322 (contract:
+// specs/1322-mg-1322-privacy-provider-experiment-runner-mg-evidence-operator-crea/contracts/campaign.md): kit run
+// --resume --rerun-interrupted runs an interrupted cell once more in the no-send modes, and kit campaign-check checks a
+// run folder for one result per cell, no finished cell run again and no cap passed.
 #pragma once
 
 #include "../kit.h"

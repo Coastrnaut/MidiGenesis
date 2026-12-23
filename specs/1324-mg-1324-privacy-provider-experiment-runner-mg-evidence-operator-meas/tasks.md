@@ -38,8 +38,8 @@ created by the test script in its build work folder.
 
 ## Phase 6: Polish
 
-- [ ] T011 Write the `record-scan` summary and usage strings (shown by `mg_evidence --help`; mg_evidence has no docs file) in tools/evidence/record_scan.cpp per contracts/record-scan.md; run the interface index check (`-DMODE=check`) and regenerate tests/resources/generated/reference/interfaces/interface-index.json only if it reports the new schema literal
-- [ ] T012 Build `mg_evidence` only, run the test regex above (and a 1,000-file planted folder timing for SC-005 recorded in plan Results), fill plan Results in specs/1324-mg-1324-privacy-provider-experiment-runner-mg-evidence-operator-meas/plan.md, delete RESUME.md
+- [x] T011 Write the `record-scan` summary and usage strings (shown by `mg_evidence --help`; mg_evidence has no docs file) in tools/evidence/record_scan.cpp per contracts/record-scan.md; run the interface index check (`-DMODE=check`) and regenerate tests/resources/generated/reference/interfaces/interface-index.json only if it reports the new schema literal
+- [x] T012 Build `mg_evidence` only, run the test regex above (and a 1,000-file planted folder timing for SC-005 recorded in plan Results), fill plan Results in specs/1324-mg-1324-privacy-provider-experiment-runner-mg-evidence-operator-meas/plan.md, delete RESUME.md
 
 ## Dependencies
 
