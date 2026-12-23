@@ -17,11 +17,12 @@ Nothing was downloaded or installed.
 
 **Player.** `fluidsynth -R 0 -C 0 -r 22050 -O s16`, the rate of the product's preview. One gain per set, never per song: first pass at 0.2 for both; then each
 set gets the gain that puts its median RMS over the 16 songs at the median of P. All verdicts come from the second pass. P comes from
-`midigenesis render`, brought to 22050 Hz only if the file has another rate.
+`midigenesis analyze FILE.mid --all`, which plays its own preview at 22050 Hz.
 
 **Measured, with the product's own code** (`mg_core_tests metric_tool audio-describe`): the seven `audio.*` values, and the verdict below, within or above
 the catalogue's target range (the rule of `interpretMetric`, `src/analysis/metric_style.cpp:117`). From the single tracks: RMS and spectral centroid,
-for "which pitched track is the loudest" and "is the lead louder than all other pitched tracks".
+for "which pitched track is the loudest" and "is the lead louder than all other pitched tracks". The lead is the first of LEAD, MELODY, HORN, FIDDLE, FIDDLE_A
+or VIOLIN that the song has.
 
 **What counts as "depends on the sound set", F against G, per measure:**
 - a verdict: at least 2 of 16 songs change it;
