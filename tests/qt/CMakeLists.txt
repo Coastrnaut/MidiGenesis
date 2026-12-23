@@ -1536,6 +1536,25 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
     set_tests_properties(backlog.mg4048.ac01_vary_keeps_paid_studio PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4314: a text for an AI goes out whole or is refused before the send: the real chain over stand-in servers
+    # (tests/qt/test_mg4314_never_cut.cpp) and the studio offscreen (tests/gui/test_mg4314_never_cut_studio.cpp, MOCK only).
+    foreach(_nc IN ITEMS "ac01_chain_whole|mg_qt_tests|test_mg4314_never_cut|wholeTextArrives"
+                         "ac02_chain_refused|mg_qt_tests|test_mg4314_never_cut|tooLongIsRefusedBeforeAnyConnection"
+                         "ac02_claude_code_refused|mg_qt_tests|test_mg4314_never_cut|claudeCodeRouteRefusesToo"
+                         "ac03_preview_says_refused|mg_qt_tests|test_mg4314_never_cut|previewSaysThatItWouldBeRefused"
+                         "ac03_compose_note|mg_qt_tests|test_mg4314_never_cut|composeNoteSaysWhy"
+                         "ac03_studio_ai_verb|mg_studio_tests|test_mg4314_never_cut_studio|aiVerbSaysWhy"
+                         "ac03_studio_compose_with_ai|mg_studio_tests|test_mg4314_never_cut_studio|composeWithAiSaysWhy"
+                         "ac01_studio_vary|mg_studio_tests|test_mg4314_never_cut_studio|varySendsWholeAndSaysWhy")
+        string(REPLACE "|" ";" _nc "${_nc}")
+        list(GET _nc 0 _nc_name)
+        list(GET _nc 1 _nc_runner)
+        list(GET _nc 2 _nc_program)
+        list(GET _nc 3 _nc_slot)
+        add_test(NAME backlog.mg_4314.${_nc_name} COMMAND ${_nc_runner} ${_nc_program} ${_nc_slot})
+        set_tests_properties(backlog.mg_4314.${_nc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4131: answers in the song's own tuning are kept, and a refused one says why and is found again
     # (tests/gui/test_mg4131_tuned_answers.cpp, offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
     foreach(_tu "ac01_studio_tuned_notes_accepted;tunedNotesAccepted" "ac05_studio_refused_answer_kept;refusedAnswerKept"
