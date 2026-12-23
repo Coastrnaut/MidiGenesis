@@ -1,10 +1,19 @@
-# MG-4227: every place in src/ that builds a GuardedHttpRequest (each request that opens a connection) is listed here with
-# "live" (it sets the person's live network settings source: Offline stops it before and while it runs) or with a written
-# reason. governance.connection_sites fails for a place that is missing, and for a "live" place that sets no source.
-# Format: file|live   or   file|reason: why it has no live source
-src/qt/claude.cpp|live
-src/qt/claude_batch.cpp|live
-src/qt/claude_connect_service.cpp|live
-src/qt/llm.cpp|live
-src/qt/localserver.cpp|live
-src/qt/local_detect.cpp|reason: looks for a model on this computer only (127.0.0.1, local-only setting, redirects refused); sends no song content and never leaves the computer (lead decision 23-12; MG-589)
+# MG-4227: every place in src/ that builds a request which opens a connection (GuardedHttpRequest) or a provider chain
+# (ProviderChainOptions). Each has "live" (it sets the person's live network settings: Offline stops it before and while it
+# runs) or a written reason. governance.connection_sites fails for a place that is missing, for a "live" place that sets no
+# source or an empty one, and for a line here whose place no longer exists.
+# Format: file:variable|live   or   file:variable|live: a note   or   file:variable|reason: why it has no live source
+src/qt/claude.cpp:hr|live
+src/qt/claude_batch.cpp:hr|live
+src/qt/claude_connect_service.cpp:hr|live
+src/qt/llm.cpp:hr|live
+src/qt/localserver.cpp:hr|live: passes its caller's source on. One caller has none on purpose: the status check of a model on this computer (AiConnectionWiring::localCheck), which accepts only an address of this computer, only when the person starts it, and sends no song content (MG-589)
+src/qt/local_detect.cpp:hr|reason: looks for a model on this computer only (127.0.0.1, local-only setting, redirects refused); sends no song content and never leaves the computer (lead decision 23-12; MG-589)
+src/gui/ai_connection.cpp:o|live
+src/gui/mainwindow.cpp:o|live
+src/gui/mainwindow.cpp:pricing|reason: holds only the prices and their approval, which are copied into the real chain (o); no provider is built from it
+src/gui/panels.cpp:o|live
+src/gui/provider_studio.cpp:o|live
+src/cli_ws/studio_host.cpp:o|live
+src/qt/cli_studio_route.cpp:o|reason: Claude Code is a program on this computer, not a request of ours; the send has its own Offline check before the start and while it runs (OfflineWatch)
+src/qt/factory_cli_route.cpp:po|reason: Claude Code is a program on this computer, not a request of ours; each song has its own Offline check before the start and while it runs (OfflineWatch)

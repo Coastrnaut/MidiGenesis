@@ -12,6 +12,7 @@
 #include "../support/mock_http_server.h"
 #include "ai_connection.h"
 #include "mainwindow.h"
+#include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/netpolicy.h"
 #include "midigenesis/qt/providersettings.h"
@@ -187,6 +188,46 @@ private slots:
         QCOMPARE(QString::fromStdString(list.failure.code), QString("net.offline"));
         QVERIFY(t.elapsed() < 10000);
         QCOMPARE(lm.connections, 1);
+    }
+
+    // The time between the first check and the connection (a name lookup can take seconds): Offline written while the name is
+    // looked up refuses the request before any connection, for a chat request and for a model listing.
+    void offlineDuringTheNameLookup() {
+        for (const QByteArray method : {QByteArray("POST"), QByteArray("GET")}) {
+            QTemporaryDir d;
+            MockHttpServer lm;
+            lm.body = chatReply("mock reply");
+            const QString file = d.filePath("settings.ini");
+            storeSettings(file, int(lm.server.serverPort()), qt::NetworkMode::LocalOnly);
+            int lookups = 0;
+            bool goOffline = true;
+            qt::GuardedHttpRequest hr;
+            hr.url = QStringLiteral("http://localhost:%1/v1/models").arg(lm.server.serverPort());
+            hr.method = method;
+            hr.body = "{}";
+            hr.timeoutMs = 10000;
+            hr.network.mode = qt::NetworkMode::LocalOnly;
+            hr.liveNetwork = qt::perUserNetworkSettingsSource(file);
+            hr.resolver = [&](const QString&) {
+                ++lookups;
+                if (goOffline) storeMode(file, qt::NetworkMode::Offline);
+                return QList<QHostAddress>{QHostAddress(QStringLiteral("127.0.0.1"))};
+            };
+            std::atomic<bool> cancel{false};
+            const auto out = qt::guardedPostJson(hr, cancel);
+            QCOMPARE(lookups, 1);
+            QVERIFY(!out.decision.allowed);
+            QCOMPARE(out.decision.code, QString("net.offline"));
+            const auto f = qt::transportFailure(out);
+            QVERIFY(f && f->code == "net.offline");
+            QCOMPARE(lm.connections, 0);
+            // The same request with unchanged settings reaches the MOCK server.
+            storeMode(file, qt::NetworkMode::LocalOnly);
+            goOffline = false;
+            const auto sent = qt::guardedPostJson(hr, cancel);
+            QVERIFY2(sent.decision.allowed, qPrintable(sent.decision.reason));
+            QCOMPARE(lm.connections, 1);
+        }
     }
 
     // FR-008, unchanged settings: an answer that takes longer than one reading of the settings (700 ms) still arrives.
