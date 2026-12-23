@@ -367,11 +367,31 @@ void correctionTable(const Reader& read) {
         {"120 bpm, no, 126, no, 128", "128", "tempo 120 corrected to 128"},
         {"100 bpm then 120 bpm", "100", ""},
         {"120 bpm, no drums", "120", ""},
-        {"tempo 80, actually 84", "84", "tempo 80 corrected to 84"}};
+        {"tempo 80, actually 84", "84", "tempo 80 corrected to 84"},
+        // A number after a correction word that is not a tempo: the first tempo stays (the reader's finding of 22 December).
+        {"techno at 130 BPM, no 808 drums", "130", ""},
+        {"120 bpm, no 16 bar intro", "120", ""},
+        {"house at 120 bpm, make that 32 bars", "120", ""},
+        {"house at 124 bpm, no 909 cowbell", "124", ""},
+        {"funk at 100 bpm, no 16th note hats", "100", ""},
+        {"garage at 132 bpm, no 808s please", "132", ""},
+        {"rock at 120 bpm, no 2 guitars", "120", ""},
+        {"swing at 120 bpm, no 80 percent swing", "120", ""},
+        {"120 bpm, no 12 bars of drums", "120", ""},
+        {"100 bpm, I mean 350", "100", ""},
+        {"trap at 140 bpm, rather 70 (half time)", "140", ""},
+        // ... and a correction that is one: a unit, or the end of its phrase.
+        {"drum and bass at 174 bpm, actually 172.", "172", "tempo 174 corrected to 172"},
+        {"lofi at 80 bpm, actually 85 bpm with vinyl crackle", "85", "tempo 80 corrected to 85"},
+        {"120 bpm, no, 126!", "126", "tempo 120 corrected to 126"},
+        {"disco at 118 bpm, sorry, 122; four on the floor", "122", "tempo 118 corrected to 122"}};
     for (const auto& [text, want, line] : rows) {
         const auto c = read(text);
         const int corrected = linesWith(c, " corrected to ");
         check(tempoOf(c) == want, std::string("'") + text + "' tempo " + tempoOf(c) + ", want " + want);
+        const auto studio = composer::tempoFromText(text, ai::kNewestRequestReading);  // FR-004: the studio's reader agrees
+        check(studio && ai::formatBpm(*studio) == want, std::string("'") + text + "': the studio's tempo " +
+                                                                                  (studio ? ai::formatBpm(*studio) : std::string("none")));
         check(*line ? linesWith(c, line) == 1 && corrected == 1 : corrected == 0, std::string("'") + text + "': the correction line");
         if (*line) check(linesWith(c, "several tempi") == 0, std::string("'") + text + "': a correction is not several tempi");
     }
@@ -504,6 +524,21 @@ int runPlanted() {
                            return requestText(newer);
                        });
                    }});
+    // The reader's finding of 22 December: any 2- or 3-digit number after a correction word replaced the tempo.
+    const Reader anyNumber = [](const std::string& t) {
+        auto c = ai::compileNewPrompt(t);
+        std::string low = t;
+        for (char& ch : low) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        for (const char* w : {"no ", "make that ", "rather ", "actually ", "sorry, ", "i mean "}) {
+            const auto at = low.find(w);
+            if (at == std::string::npos || !c.tempo) continue;
+            std::size_t k = at + std::char_traits<char>::length(w), e = k;
+            while (e < low.size() && std::isdigit(static_cast<unsigned char>(low[e]))) ++e;
+            if (e - k >= 2 && e - k <= 3) c.tempo = std::stod(low.substr(k, e - k));
+        }
+        return c;
+    };
+    all.push_back({"any number after a correction word (MG-4134, 22 December)", [&] { correctionTable(anyNumber); }});
     const Reader readingTwo = [](const std::string& t) {  // today's reading of tempo words, refusals and corrections
         return ai::compilePrompt(t, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, ai::RequestReading::WholeWords);
     };

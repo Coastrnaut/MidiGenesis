@@ -536,7 +536,10 @@ std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
     return std::string::npos;
 }
 // MG-4134 (reading 3, contracts/reading3.md §2 of specs/4134-mg-4134-brief-text-read-right): after the tempo that ends at
-// `end`, a correction word and a number replace it ("120 bpm, no, 126"); the index after the last correction.
+// `end`, a correction word and a number replace it ("120 bpm, no, 126"); the index after the last correction. The number
+// counts only with a tempo unit or at the end of its phrase (punctuation or the end of the text after it), and only from 20 to
+// 300 BPM, the studio brief's tempo range; otherwise the first tempo stays.
+constexpr double kCorrectionTempoLow = 20.0, kCorrectionTempoHigh = 300.0;
 std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& t) {
     const auto skip = [&](std::size_t k) {
         while (k < s.size() && (s[k] == ' ' || s[k] == '\t' || s[k] == ',')) ++k;
@@ -554,8 +557,13 @@ std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& 
         const auto n = tempoNumberAt(s, skip(w));
         if (!n) return end;
         std::size_t e = n->end;
-        if (const auto u = tempoUnitAt(s, e); u != std::string::npos) e = u;
-        else if (e < s.size() && (keyWordChar(s[e]) || s[e] == '/' || s[e] == '%')) return end;  // "no, 12/8"
+        if (const auto u = tempoUnitAt(s, e); u != std::string::npos) {
+            e = u;
+        } else {  // without a unit only a number at the end of its phrase: "no, 126" and "no 126." but not "no 808 drums" or "no 16 bar intro"
+            const std::size_t k = tempoSpaces(s, e);
+            if (k < s.size() && !(s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '?' || s[k] == ')')) return end;
+        }
+        if (n->value < kCorrectionTempoLow || n->value > kCorrectionTempoHigh) return end;  // in doubt the first tempo stays
         if (t.correctedFrom == 0) t.correctedFrom = t.bpm;
         t.bpm = n->value;
         t.range = false;
