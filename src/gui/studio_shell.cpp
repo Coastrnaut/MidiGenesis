@@ -2387,12 +2387,7 @@ void StudioShell::stepView(bool back) {
         const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) {
             return std::find(to->keptNotes.begin(), to->keptNotes.end(), n) == to->keptNotes.end();
         });
-#ifdef MG_PLANT_4127_FORCE  // planted fault for the tests only (never defined in a build of record): the choice is lost
-        (void)chosenElse;
-        roll_->adoptSelection(to->keptNotes);
-#else
         if (!chosenElse) roll_->adoptSelection(to->keptNotes);
-#endif
     }
     viewRestoring_ = false;
     viewHistory_.settle(shownPlace());

@@ -236,9 +236,6 @@ Status CandidateFlow::reload() {
                 const std::string blob = p["record"].asString();
                 auto bytes = rd.value()->blobs().get(blob, ws::BlobKind::Candidate);
                 if (!bytes.ok()) {
-#ifdef MG_PLANT_4186_FETCH  // planted fault for the tests only (never defined in a build of record): the old stop
-                    return bytes.error();
-#endif
                     setAside(id, bytes.error().code, "the saved record cannot be fetched");
                     continue;
                 }
@@ -300,9 +297,6 @@ Status CandidateFlow::reload() {
             headReason.find("[candidate " + id + "]") != std::string::npos)
             c.record.approval = {true, "user", headReason};
         if (auto st = store_.restore(c.record, f.parsed.base, f.parsed.result, c.extraProtected); !st.ok()) {
-#ifdef MG_PLANT_4186_RESTORE  // planted fault for the tests only (never defined in a build of record): the old stop
-            return st;
-#endif
             // MG-4186: set aside, not a failure of the whole list.
             setAside(id, st.error().code,
                      st.error().code == "candidate.altered" ? "the saved record names another candidate or no longer matches its scores"

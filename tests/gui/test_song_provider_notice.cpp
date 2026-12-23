@@ -98,7 +98,7 @@ class TestSongProviderNotice : public QObject {
 private slots:
     // AC-1 and AC-3.
     // SC-002: the recorded provider is a loopback stand-in that counts connections; opening reaches it 0 times.
-    // Planted (MG_PLANT_4128_CONTACT in mainwindow.cpp): the studio contacts the recorded provider while opening.
+    // Planted (spec-handover planted-4128-contact.patch, mainwindow.cpp): the studio contacts the recorded provider while opening.
     void opensAndNamesProvider() {
         QTemporaryDir d;
         mgtest::MockHttpServer recorded;
@@ -188,7 +188,7 @@ private slots:
     // FR-009 in one window (recheck q-read-privacy 2026-12-22): a window's document holds one song folder; opening
     // another one there, as the start screen's recent list does, is refused (doc.ws.attached), so the first song and
     // its notice stay, which is right because that song is still the one shown. The case FR-009 names (another song
-    // opened in the same window) cannot be reached today, so the planted MG_PLANT_4128_KEEP is not caught here; see
+    // opened in the same window) cannot be reached today, so the planted planted-4128-keep.patch is not caught here; see
     // tasks.md T014.
     void oneSongPerWindow() {
         QTemporaryDir d;

@@ -507,7 +507,7 @@ private slots:
     // a finding of the same track drops nothing. Planted: without the announcement the shared selection and the
     // inspector still name two notes while the roll shows none.
     // MG-4127 AC-3 (T013): a note the person chose while the finding was shown, still editable after going back, stays
-    // selected and is not replaced by the remembered notes. Planted (MG_PLANT_4127_FORCE in studio_shell.cpp): the
+    // selected and is not replaced by the remembered notes. Planted (spec-handover planted-4127-force.patch, studio_shell.cpp): the
     // remembered notes are always restored and the person's choice is lost.
     void returnKeepsNewChoice() { returnFromFinding(Return::ChosenKept); }
 

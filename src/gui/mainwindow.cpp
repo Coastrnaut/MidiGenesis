@@ -1,10 +1,5 @@
 #include "mainwindow.h"
 
-#ifdef MG_PLANT_4128_CONTACT
-#include <QTcpSocket>
-#include <QUrl>
-#endif
-
 #include "import_preview_dialog.h"
 #include "midigenesis/analysis/import_preview.h"
 #include "dock_reach.h"  // MG-1660
@@ -2519,17 +2514,8 @@ void MainWindow::announceSongProvider() {
         const auto profiles = providerProfiles();
         notice = mg::composer::songProviderNotice(*svc, doc_->activeBranch().toStdString(), &profiles);
     }
-#ifdef MG_PLANT_4128_CONTACT  // planted fault for the tests only (never defined in a build of record): the recorded provider is contacted
-    if (notice.reference) {
-        const QUrl at(QString::fromStdString(notice.reference->origin));
-        auto* probe = new QTcpSocket(this);
-        probe->connectToHost(at.host(), static_cast<quint16>(at.port(80)));
-    }
-#endif
     if (!notice.needsNotice()) {
-#ifndef MG_PLANT_4128_KEEP  // planted fault for the tests only (never defined in a build of record): the notice stays
         if (hub) (void)hub->center().resolve("song.provider");
-#endif
         return;
     }
     if (hub) {

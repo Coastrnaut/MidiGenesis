@@ -134,8 +134,8 @@ int allDamaged() {
 // 1 a parent whose saved blob was corrupted (cannot be fetched), 2 its child kept with keepEdit, 3 a record blob that
 // is not stored at all (cannot be fetched), 4 a record under its own id whose content no longer matches that id (the
 // restore refuses), 5 readable. Reading lists 2 and 5 (the child of a damaged parent is listed: restore does not check
-// parents), names 1, 3 and 4 by number and code, and writes nothing. Planted (MG_PLANT_4186_FETCH or
-// MG_PLANT_4186_RESTORE in candidate_flow.cpp): the reading stops at that kind of damage and this check fails.
+// parents), names 1, 3 and 4 by number and code, and writes nothing. Planted (spec-handover
+// planted-4186-fetch.patch or planted-4186-restore.patch, candidate_flow.cpp): the reading stops at that kind of damage and this check fails.
 int fetchAndRestore() {
     ws::MemoryWorkspaceStore store;
     auto svc = seeded(store);
