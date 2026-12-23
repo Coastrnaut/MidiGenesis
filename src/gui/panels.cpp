@@ -546,6 +546,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     {
         std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
         net_ = qt::loadNetworkSettings(*st);
+        modeStored_ = qt::networkModeStored(*st);  // MG-4110
     }
     mode_ = new QComboBox(this);
     mode_->setObjectName("networkMode");
@@ -557,6 +558,13 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
     // MG-4104: picking the entry that is already shown stores it too (with nothing stored the panel shows Offline).
     connect(mode_, &QComboBox::activated, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
+    // MG-4110: with nothing stored the list shows Offline, but Claude Code still goes online until a mode is chosen.
+    modeUnchosen_ = new QLabel(tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
+                                  "list; the other AI providers stay offline."),
+                               this);
+    modeUnchosen_->setObjectName("networkModeUnchosen");
+    modeUnchosen_->setWordWrap(true);
+    refreshModeNote();
     allowlist_ = new QListWidget(this);
     allowlist_->setObjectName("providerAllowlist");
     allowlist_->setAccessibleName(tr("Provider allowlist"));
@@ -573,6 +581,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     netNote->setWordWrap(true);
     lay->addWidget(netNote);
     lay->addWidget(mode_);
+    lay->addWidget(modeUnchosen_);  // MG-4110
     lay->addWidget(allowlist_);
     auto* hostRow = new QHBoxLayout();
     auto* customHost = new QLineEdit(this);
@@ -832,9 +841,14 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     lay->addWidget(limits);
 }
 int ModelManager::engineCount() const { return static_cast<int>(gen::GeneratorRegistry::builtin().size()); }
+void ModelManager::refreshModeNote() {
+    if (modeUnchosen_) modeUnchosen_->setVisible(!modeStored_);
+}
 void ModelManager::persistNetwork() {
     std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
-    qt::saveNetworkSettings(*st, net_);
+    // MG-4110: while no mode was chosen, editing hosts or LAN servers stores the lists only, never the Offline shown.
+    if (modeStored_) qt::saveNetworkSettings(*st, net_);
+    else qt::saveNetworkLists(*st, net_);
     st->sync();
     refreshProvider();  // MG-172: the provider gate depends on the network mode, allowlist and local profiles
 }
@@ -844,6 +858,8 @@ void ModelManager::refreshAllowlist() {
 }
 void ModelManager::setNetworkMode(qt::NetworkMode m) {
     net_.mode = m;
+    modeStored_ = true;  // MG-4110: any pick is a choice
+    refreshModeNote();
     const int idx = mode_->findData(int(m));
     if (mode_->currentIndex() != idx) {
         QSignalBlocker b(mode_);
@@ -958,7 +974,9 @@ void ModelManager::reloadProviderSettings() {
         std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
         net_ = qt::loadNetworkSettings(*st);
         prov_ = qt::loadProviderSettings(*st);
+        modeStored_ = qt::networkModeStored(*st);  // MG-4110
     }
+    refreshModeNote();
     if (mode_) {
         QSignalBlocker b(mode_);
         mode_->setCurrentIndex(mode_->findData(int(net_.mode)));

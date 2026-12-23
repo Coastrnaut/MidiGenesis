@@ -322,8 +322,7 @@ std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
     if (!offline || !offline()) return std::nullopt;
     return Error{"net.offline",
                  "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
-                 "Local only or Approved remote in Models > Network mode (changing a host or LAN server there also stores the "
-                 "mode shown)"};
+                 "Local only or Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
 }
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
@@ -362,6 +361,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     if (p.proofRun != ProofRun::None)
         if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
 

@@ -290,6 +290,7 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
 
 void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
     releaseRunProvider();
+    runNetworkKey_.clear();  // MG-4105
     provider_.reset();
     gated_.reset();
     innerProvider_.reset();
@@ -304,6 +305,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         providerProfile_ = q(ai::providerKindName(innerProvider_->capabilities().kind));
         providerModel_ = QStringLiteral("unreported");
     } else {
+        const QString netKey = networkKey_ ? networkKey_() : QString();  // MG-4105: the settings the provider is built with
         auto g = grantProvider();
         if (!g.provider) {
             setStatus(providerNotice_ = g.notice);
@@ -312,6 +314,7 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         innerProvider_ = g.provider;
         providerProfile_ = g.profile;
         providerModel_ = g.model;
+        runNetworkKey_ = netKey;
     }
     runGate_ = std::make_shared<RunProviderGate>(innerProvider_);  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
@@ -470,6 +473,15 @@ void ComposerSessionService::cancel() {
     setStatus(runGate_ && runGate_->inFlight()
                   ? tr("Cancelling: waiting for the provider to stop; a request already sent may be charged.")
                   : tr("Cancelled: no further role runs. Staged changes stay pending until you approve or reject them."));
+    emit updated();
+}
+
+void ComposerSessionService::networkSettingsChanged() {
+    if (!networkKey_ || runNetworkKey_.isEmpty() || !isRunning()) return;
+    if (networkKey_() == runNetworkKey_) return;
+    runNetworkKey_.clear();  // cancelled once
+    cancel();                // the request in flight is cancelled; what arrived stays, nothing is resent (MG-832)
+    setStatus(tr("The network settings changed while the run was going. ") + status_);
     emit updated();
 }
 
