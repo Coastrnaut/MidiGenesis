@@ -224032,13 +224032,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:42:47+00:00",
+      "updated_utc": "2026-12-23T00:47:47+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "linux-ci 51180959974 and lead, 2026-12-22"
+        "linux-ci 51180959974 and lead, 2026-12-22",
+        "Probe of 2026-12-22 on macOS: with the SQLite of Apple the lock survives, so the fault is on Linux only (system SQLite of 3.46.1 shown); a macOS build with another SQLite would have it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224636,13 +224637,250 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T00:42:47+00:00",
+      "updated_utc": "2026-12-23T00:47:47+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research R22, 2026-12-22"
+        "research R22, 2026-12-22",
+        "Research 2026-12-22: on 260 finished songs, pattern by pattern, 0 held notes lost; the same test finds all 3 in the planted file. Real, but low priority."
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4190",
+      "name": "Parallel fifths and unresolved leading tones are reported only where they are",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4190-voice-findings-crossed-and-repeated",
+      "spec_path": "specs/4190-mg-4190-voice-findings-crossed-and-repeated",
+      "scope": "By research, repeated on build 37b6567bed: parts moving in opposite directions are reported as parallel fifths because notes are compared by pitch rank, so crossed parts swap places (metric_voice_findings.cpp:81-86); a leading tone repeated before it resolves is called unresolved (191-203)",
+      "acceptance": "AC-1: when parts cross the finding is dropped or marked as crossed [planted: C4 to A4 against G4 to D4] | AC-2: a repeated leading tone that then resolves is no finding | AC-3: true parallels and true unresolved tones are still found | AC-4: no metric value changes, since recorded results use it",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-321, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4191",
+      "name": "The chord checker names the sevenths it leaves out",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4191-chord-names-minor-sevenths",
+      "spec_path": "specs/4191-mg-4191-chord-names-minor-sevenths",
+      "scope": "By research: no name for vi7 in major; the table also lacks i7, I7 and IV7 (checkers_harmony.cpp:55-64)",
+      "acceptance": "AC-1: each of the four is named in every key [planted: the present table] | AC-2: names given today stay the same | AC-3: metrics and recorded results that read the names are listed first; if a value would change, only as a new version",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-321, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4192",
+      "name": "The trumpet's lowest sounding note has a source and is right",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4192-trumpet-low-note-source",
+      "spec_path": "specs/4192-mg-4192-trumpet-low-note-source",
+      "scope": "By research: the range table starts the trumpet at 54 as sounding; 54 is the written low note, so 52 is probably right. No published table is recorded for it",
+      "acceptance": "AC-1: a published range table is found and entered in the source register, without a download of a book or paper | AC-2: the value follows it, or the entry says why not | AC-3: the check's version rises and old verdicts stay (as ruled for MG-4139)",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-321, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4193",
+      "name": "MIDI export never changes a controller value without saying so",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4193-export-names-changed-controllers",
+      "spec_path": "specs/4193-mg-4193-export-names-changed-controllers",
+      "scope": "By research, from the code: export and midi-export cut controller values out of range to seven bits, so volume 200 becomes 72 (smf.cpp:625-633). The workspace refuses such a song",
+      "acceptance": "AC-1: first shown by a run | AC-2: a value out of range is limited to 0 to 127 and named with track and place, or the export refuses; never another value without a word [planted: the present cut] | AC-3: songs with valid values give the same bytes | AC-4: the same for program, pitch bend and velocity",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-318, 2026-12-22, read, not run"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4194",
+      "name": "A pentatonic or blues key is written with its minor or major signature",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4194-key-signature-of-near-keys",
+      "spec_path": "specs/4194-mg-4194-key-signature-of-near-keys",
+      "scope": "By research, repeated: KEY A_MINOR_PENTATONIC and A_BLUES are exported with three sharps; compile says approximated, but A minor without sharps would be right",
+      "acceptance": "AC-1: each scale the grammar allows gets the signature of the major or minor key with the same third and root, and the remark names it [planted: the present choice] | AC-2: no note changes | AC-3: files that change are listed; golden files of recorded runs are not touched",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-318, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4195",
+      "name": "The export says when a muted part is written",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4195-muted-part-named-on-export",
+      "spec_path": "specs/4195-mg-4195-muted-part-named-on-export",
+      "scope": "By research: a muted part is exported with sound and without a remark",
+      "acceptance": "AC-1: export and midi-export name each muted part and whether it is in the file [planted: silent] | AC-2: the bytes stay as today unless the person asks to leave muted parts out",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-318, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4196",
+      "name": "The album's duplicate check shows weak signs as hints",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4196-album-duplicates-fewer-false-alarms",
+      "spec_path": "specs/4196-mg-4196-album-duplicates-fewer-false-alarms",
+      "scope": "By research, repeated: of 276 unrelated pairs 45 are flagged, 37 without a shared passage, 36 of them only by the up-and-down pattern. A declared reprise is still flagged in 6 of 15 cases, because FOLLOW HARMONY bends the theme (album_duplicates.cpp:146)",
+      "acceptance": "AC-1: a pair with only the contour sign is shown as worth a look, not as flagged [planted: flagged] | AC-2: copies in another mode are still shown | AC-3: a declared reprise that FOLLOW HARMONY bent is recognised as declared | AC-4: the scores do not change; the output has a new version",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-581, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4197",
+      "name": "The album's link report shows counts and no verdict that is not earned",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4197-album-links-counts-not-verdict",
+      "spec_path": "specs/4197-mg-4197-album-links-counts-not-verdict",
+      "scope": "By research: album links calls 34 of 50 unrelated albums above or below chance; the verdict mostly shows which engines are used",
+      "acceptance": "AC-1: the counts are shown and the verdict is gone, or it is right on unrelated albums within its stated rate [planted: the present verdict] | AC-2: readers of the old field are listed and keep working | AC-3: recorded results stay",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research RP-642, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4198",
+      "name": "Each Claude login keeps its own stop, failure count and usage reading",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4108"
+      ],
+      "slug": "mg-4198-usage-state-per-login",
+      "spec_path": "specs/4198-mg-4198-usage-state-per-login",
+      "scope": "By research on build c1605ffea8, with a stand-in: the shared usage file holds one login, so a reading by a second login erases the first one's stop; the first login then makes a reading and sends a song although nobody cleared the stop. By the code the failure count is lost in the same way",
+      "acceptance": "AC-1: each login keeps its own stop, count, last reading and extra-usage note; research's cases 5a to 5c give 0 readings and 0 songs in 5c [planted: one shared record] | AC-2: the failure count of one login survives readings by another | AC-3: a stop in an existing file is taken over; a file that cannot be read or names no login stops readings | AC-4: lanes of one login still make exactly one reading while another login reads | AC-5: file names show no account name or address and no credential file is read",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T00:47:07+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research check of build c1605ffea8, 2026-12-22"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -224650,7 +224888,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T00:43:40+00:00",
+  "updated_utc": "2026-12-23T00:48:13+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -224926,7 +225164,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2903,
+    "count": 2912,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }

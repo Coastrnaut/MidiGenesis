@@ -12199,3 +12199,39 @@ Plan entries of the features allocated with `mg_ledger allocate --apply`, one pe
 #### MG-4189 — A held note does not disappear when another pattern starts the same pitch
 
 **Dependency:** MG-4039. **Spec slug:** mg-4189-held-note-lost-between-patterns. **Scope:** By research on a planted file, not repeated yet: a held note vanishes without a remark when another pattern starts the same pitch in the same part within 8 ticks (soundingGroups in chart_smf.cpp). How many notes real songs lose is being measured. The rule of MG-4039 does not cover it. **Acceptance:** AC-1: first repeat it on the planted file | AC-2: neither note is lost without a remark; the rule for which one sounds is research's [planted: the present grouping] | AC-3: charts without the case give the same bytes; those with it are listed, and the change comes with a chart format version | AC-4: no filed song changes.
+
+#### MG-4190 — Parallel fifths and unresolved leading tones are reported only where they are
+
+**Dependency:** none. **Spec slug:** mg-4190-voice-findings-crossed-and-repeated. **Scope:** By research, repeated on build 37b6567bed: parts moving in opposite directions are reported as parallel fifths because notes are compared by pitch rank, so crossed parts swap places (metric_voice_findings.cpp:81-86); a leading tone repeated before it resolves is called unresolved (191-203). **Acceptance:** AC-1: when parts cross the finding is dropped or marked as crossed [planted: C4 to A4 against G4 to D4] | AC-2: a repeated leading tone that then resolves is no finding | AC-3: true parallels and true unresolved tones are still found | AC-4: no metric value changes, since recorded results use it.
+
+#### MG-4191 — The chord checker names the sevenths it leaves out
+
+**Dependency:** none. **Spec slug:** mg-4191-chord-names-minor-sevenths. **Scope:** By research: no name for vi7 in major; the table also lacks i7, I7 and IV7 (checkers_harmony.cpp:55-64). **Acceptance:** AC-1: each of the four is named in every key [planted: the present table] | AC-2: names given today stay the same | AC-3: metrics and recorded results that read the names are listed first; if a value would change, only as a new version.
+
+#### MG-4192 — The trumpet's lowest sounding note has a source and is right
+
+**Dependency:** none. **Spec slug:** mg-4192-trumpet-low-note-source. **Scope:** By research: the range table starts the trumpet at 54 as sounding; 54 is the written low note, so 52 is probably right. No published table is recorded for it. **Acceptance:** AC-1: a published range table is found and entered in the source register, without a download of a book or paper | AC-2: the value follows it, or the entry says why not | AC-3: the check's version rises and old verdicts stay (as ruled for MG-4139).
+
+#### MG-4193 — MIDI export never changes a controller value without saying so
+
+**Dependency:** none. **Spec slug:** mg-4193-export-names-changed-controllers. **Scope:** By research, from the code: export and midi-export cut controller values out of range to seven bits, so volume 200 becomes 72 (smf.cpp:625-633). The workspace refuses such a song. **Acceptance:** AC-1: first shown by a run | AC-2: a value out of range is limited to 0 to 127 and named with track and place, or the export refuses; never another value without a word [planted: the present cut] | AC-3: songs with valid values give the same bytes | AC-4: the same for program, pitch bend and velocity.
+
+#### MG-4194 — A pentatonic or blues key is written with its minor or major signature
+
+**Dependency:** none. **Spec slug:** mg-4194-key-signature-of-near-keys. **Scope:** By research, repeated: KEY A_MINOR_PENTATONIC and A_BLUES are exported with three sharps; compile says approximated, but A minor without sharps would be right. **Acceptance:** AC-1: each scale the grammar allows gets the signature of the major or minor key with the same third and root, and the remark names it [planted: the present choice] | AC-2: no note changes | AC-3: files that change are listed; golden files of recorded runs are not touched.
+
+#### MG-4195 — The export says when a muted part is written
+
+**Dependency:** none. **Spec slug:** mg-4195-muted-part-named-on-export. **Scope:** By research: a muted part is exported with sound and without a remark. **Acceptance:** AC-1: export and midi-export name each muted part and whether it is in the file [planted: silent] | AC-2: the bytes stay as today unless the person asks to leave muted parts out.
+
+#### MG-4196 — The album's duplicate check shows weak signs as hints
+
+**Dependency:** none. **Spec slug:** mg-4196-album-duplicates-fewer-false-alarms. **Scope:** By research, repeated: of 276 unrelated pairs 45 are flagged, 37 without a shared passage, 36 of them only by the up-and-down pattern. A declared reprise is still flagged in 6 of 15 cases, because FOLLOW HARMONY bends the theme (album_duplicates.cpp:146). **Acceptance:** AC-1: a pair with only the contour sign is shown as worth a look, not as flagged [planted: flagged] | AC-2: copies in another mode are still shown | AC-3: a declared reprise that FOLLOW HARMONY bent is recognised as declared | AC-4: the scores do not change; the output has a new version.
+
+#### MG-4197 — The album's link report shows counts and no verdict that is not earned
+
+**Dependency:** none. **Spec slug:** mg-4197-album-links-counts-not-verdict. **Scope:** By research: album links calls 34 of 50 unrelated albums above or below chance; the verdict mostly shows which engines are used. **Acceptance:** AC-1: the counts are shown and the verdict is gone, or it is right on unrelated albums within its stated rate [planted: the present verdict] | AC-2: readers of the old field are listed and keep working | AC-3: recorded results stay.
+
+#### MG-4198 — Each Claude login keeps its own stop, failure count and usage reading
+
+**Dependency:** MG-4108. **Spec slug:** mg-4198-usage-state-per-login. **Scope:** By research on build c1605ffea8, with a stand-in: the shared usage file holds one login, so a reading by a second login erases the first one's stop; the first login then makes a reading and sends a song although nobody cleared the stop. By the code the failure count is lost in the same way. **Acceptance:** AC-1: each login keeps its own stop, count, last reading and extra-usage note; research's cases 5a to 5c give 0 readings and 0 songs in 5c [planted: one shared record] | AC-2: the failure count of one login survives readings by another | AC-3: a stop in an existing file is taken over; a file that cannot be read or names no login stops readings | AC-4: lanes of one login still make exactly one reading while another login reads | AC-5: file names show no account name or address and no credential file is read.
