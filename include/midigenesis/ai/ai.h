@@ -167,6 +167,7 @@ struct StatedTempo {
     bool range = false;
     double quartersPerBeat = 1;  // MG-1408: 1.5 when the text states dotted quarters
     double low = 0, high = 0;    // MG-2550: the range's bounds (Current grammar, range only; else 0)
+    double correctedFrom = 0;    // MG-4134 (reading 3): the tempo a correction replaced ("120 bpm, no, 126"); 0 = none
 };
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar = PromptTempoGrammar::Current);
 std::string formatBpm(double bpm);  // "92", "92.5"
@@ -229,6 +230,9 @@ struct ConstraintSet {
 // New requests (typed text, the wizard, the simple window, the offline plan without a model) use kNewestRequestReading.
 enum class RequestReading { Earlier = 1, WholeWords = 2, NoteValues = 3 };
 inline constexpr RequestReading kNewestRequestReading = RequestReading::NoteValues;
+// MG-4134: the tempi as a request of `reading` reads them; reading 3 adds the spoken form ("one forty bpm" = 140) and
+// corrections ("120 bpm, no, 126" = 126, correctedFrom 120). Earlier readings equal the two-argument form.
+std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar, RequestReading reading);
 // MG-3952 (specs/3952-mg-3952-request-metre-against-note-values/contracts/metre.md): the metre stated in the text.
 // A candidate is N/D (spaces around the slash allowed, N one or two digits, D 2, 4, 8 or 16), no part of a longer number,
 // word, date or fraction. It is a note value when a note word follows (after spaces or a hyphen, or after one

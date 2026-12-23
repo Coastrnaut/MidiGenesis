@@ -57,12 +57,18 @@ int totalBars(const std::vector<PlanSection>& ss) {
 
 Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdits& edits, std::uint64_t seed) {
     auto c = compileNewPrompt(prompt);  // MG-3948: a typed request, the newest reading (as `generate --prompt`)
+    std::vector<std::string> notes;  // MG-4134: the refusals and corrections are said plainly
+    for (const auto& line : c.conflicts)
+        if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
+            (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos))
+            notes.push_back(line);
     applyTempoWords(c, prompt);  // as `generate --prompt` reads it
     auto planR = planFromConstraints(c, seed);
     if (!planR) return planR.error();
     const SongPlan& plan = planR.value();
     BriefReadBack r;
     r.prompt = prompt;
+    r.notes = std::move(notes);
     r.preset = plan.genre;
     const std::string& preset = plan.genre;
 
@@ -151,6 +157,11 @@ Json readBackJson(const BriefReadBack& r) {
     Json un = Json::array();
     for (const auto& w : r.unresolved) un.push(Json(w));
     j["unresolved"] = un;
+    if (!r.notes.empty()) {
+        Json notes = Json::array();
+        for (const auto& n : r.notes) notes.push(Json(n));
+        j["notes"] = notes;
+    }
     return j;
 }
 
@@ -169,6 +180,7 @@ std::string readBackText(const BriefReadBack& r) {
     std::string un;
     for (const auto& w : r.unresolved) un += (un.empty() ? "" : ", ") + std::string("\"") + w + "\"";
     out += "read-back unresolved: " + (un.empty() ? std::string("none") : un) + "\n";
+    for (const auto& n : r.notes) out += "read-back note: " + n + "\n";
     return out;
 }
 
