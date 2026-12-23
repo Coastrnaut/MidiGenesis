@@ -130,6 +130,7 @@ no `drift` key and no notice.
 - Depends on MG-3361 (takes and `--regenerate`); implement on top of it.
 - No other command writes notes compiled again from a stored plan; `studio song replay`, `studio reproduce` and the
   album export only read.
-- The engine change in tests is simulated by changing the stored MIDI of the compared take (or its recorded MIDI hash),
-  not by building a second engine.
+- The engine change in tests is simulated by a test switch of the host that changes the regenerated notes by one
+  velocity step before the comparison (no product host sets it), not by building a second engine; a hand edit of the
+  saved take cannot stand in, as it detaches the plan (Edge Cases).
 - The studio window's view of drift goes to the studio window slot as a split.

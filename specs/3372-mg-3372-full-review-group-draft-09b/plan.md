@@ -37,6 +37,7 @@ nothing is written; `--accept-drift` saves the take as `re_render` with `drift_a
 | Accept | same | `--accept-drift` (needs `--regenerate`, else `studio.usage.regenerate`): commit; take `re_render`, `drift_accepted: true`, `drift` |
 | Exit table | src/cli/studio/studio_core.cpp `exitCodeFor` and `studioErrorCodes` | `studio.song.drift` → kExitRefused (7) |
 | Schemas | studio_song.cpp params and output | `accept_drift` (boolean); take gains `drift_accepted`, `drift` |
+| Test switch | src/cli/studio/studio_core.h `Host` | trailing `std::function<void(Composition&)> regenerateEngineChange` (no product host sets it), applied to the regenerated score before the compare, standing in for an engine change |
 | Golden | tests/resources/generated/reference/cli/command-catalog.md | regenerated |
 
 Equality check: the SMF compared is the same V3 writing the head snapshot uses, so a replay that MG-3361 labels
@@ -45,12 +46,11 @@ Equality check: the SMF compared is the same V3 writing the head snapshot uses, 
 ## Tests
 
 `cli.studio_song.take_drift` (tests/cli/studio/song/take_drift_check.cpp, registered in tests/core/CMakeLists.txt beside
-`studio_song_best_of_n_check`): cases `engine_change` (take 1 at seed 1; the compared revision's stored notes replaced
-through a workspace edit commit outside the flow so the saved SMF differs, then the take's revision and `midi_sha256`
-point to it; regenerate at seed 1: exit 7, drift with first event equal to `mgl::firstEventDifference` of the two
+`studio_song_best_of_n_check`): cases `engine_change` (take 1 at seed 1; the test host's `regenerateEngineChange` raises the
+velocity of the first note of the first part by 1; regenerate at seed 1: exit 7, drift with first event equal to `mgl::firstEventDifference` of the two
 files, head and takes unchanged), `accept` (same with `--accept-drift`: one take, `drift_accepted`), `identical`
-(no drift key), `other_seed` (seed 2: no drift), `not_kept` (revision missing: hash-only drift, `first_difference`
-null), `usage` (`--accept-drift` without `--regenerate`).
+(no drift key), `other_seed` (seed 2: no drift), `not_kept` (take 1's `revision` in the stored flow record set to an unknown id, with the
+engine change on: hash-only drift, `first_difference` null, reason "saved notes not kept"), `usage` (`--accept-drift` without `--regenerate`).
 
 CTest regex: `^(cli\.studio_song\..*|core\.r6_studio_song_.*|core\.studio_song_.*|backlog\.mg_2609\..*|cli\.r6_studio_song|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
 
