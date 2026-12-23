@@ -38,7 +38,7 @@ struct Out {
     }
 };
 
-Out ws(const std::vector<std::string>& args) {
+Out runWs(const std::vector<std::string>& args) {
     std::ostringstream o, e;
     std::istringstream in;
     Out r;
@@ -68,7 +68,7 @@ struct Made {
 
 // A, B, A, B, A on main; the newest named "Chorus".
 std::optional<Made> makeSong(const std::string& dir) {
-    if (ws({"create", dir, "--title", "Damage"}).code != 0) return std::nullopt;
+    if (runWs({"create", dir, "--title", "Damage"}).code != 0) return std::nullopt;
     auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
     if (!store.ok()) return std::nullopt;
     auto svc = ws::WorkspaceService::open(*store.value());
@@ -129,15 +129,15 @@ private slots:
         const auto m = makeSong(dir);
         QVERIFY(m);
         QVERIFY(damageBlob(dir, m->music));
-        const Out v = ws({"validate", dir});
+        const Out v = runWs({"validate", dir});
         QCOMPARE(v.code, 5);
         QVERIFY2(v.out.find("ws.blob.corrupt " + m->music + "; " + words(*m)) != std::string::npos, v.out.c_str());
-        const Out vj = ws({"validate", dir, "--json"});
+        const Out vj = runWs({"validate", dir, "--json"});
         QCOMPARE(vj.code, 5);
         bool listed = false;
         for (const Json& p : vj.json()["problems"].asArray()) listed = listed || p.asString() == "ws.blob.corrupt " + m->music + "; " + words(*m);
         QVERIFY2(listed, vj.out.c_str());
-        const Out h = ws({"health", dir});
+        const Out h = runWs({"health", dir});
         QVERIFY2(h.out.find(m->music + "; " + words(*m)) != std::string::npos, h.out.c_str());
     }
 
@@ -148,16 +148,16 @@ private slots:
         const auto m = makeSong(dir);
         QVERIFY(m);
         QVERIFY(damageBlob(dir, m->music));
-        const Out e = ws({"export", dir, "--revision", m->revision, "--out", d.filePath("v.json").toStdString(), "--format", "json"});
+        const Out e = runWs({"export", dir, "--revision", m->revision, "--out", d.filePath("v.json").toStdString(), "--format", "json"});
         QCOMPARE(e.code, 5);
         QVERIFY2(e.err.rfind("error: ws.blob.corrupt: ", 0) == 0, e.err.c_str());
         QVERIFY2(e.err.find(m->music) != std::string::npos && e.err.find("; " + words(*m)) != std::string::npos, e.err.c_str());
-        const Out ej = ws({"export", dir, "--revision", m->revision, "--out", d.filePath("v2.json").toStdString(), "--format", "json", "--json"});
+        const Out ej = runWs({"export", dir, "--revision", m->revision, "--out", d.filePath("v2.json").toStdString(), "--format", "json", "--json"});
         QCOMPARE(ej.code, 5);
         QCOMPARE(QString::fromStdString(ej.json()["error"]["code"].asString()), QStringLiteral("ws.blob.corrupt"));
         QVERIFY2(ej.json()["error"]["message"].asString().find("; " + words(*m)) != std::string::npos, ej.out.c_str());
         // a refusal that is not damage is unchanged
-        const Out u = ws({"export", dir, "--revision", "rev_unknown", "--out", d.filePath("v3.json").toStdString(), "--format", "json"});
+        const Out u = runWs({"export", dir, "--revision", "rev_unknown", "--out", d.filePath("v3.json").toStdString(), "--format", "json"});
         QVERIFY2(u.err.find("version #") == std::string::npos, u.err.c_str());
     }
 
@@ -168,7 +168,7 @@ private slots:
         const auto m = makeSong(dir);
         QVERIFY(m);
         QVERIFY(damageBlob(dir, m->music));
-        const Out s = ws({"studio", "song", "sections", "--project", dir, "--json"});
+        const Out s = runWs({"studio", "song", "sections", "--project", dir, "--json"});
         QVERIFY2(s.code != 0, s.out.c_str());
         const Json er = s.json()["error"];
         QVERIFY2(er["code"].asString().rfind("ws.blob.", 0) == 0, s.out.c_str());

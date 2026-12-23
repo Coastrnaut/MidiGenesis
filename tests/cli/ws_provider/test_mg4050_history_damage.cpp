@@ -39,7 +39,7 @@ struct Out {
     }
 };
 
-Out ws(const std::vector<std::string>& args, const std::string& stdinText = {}) {
+Out runWs(const std::vector<std::string>& args, const std::string& stdinText = {}) {
     std::ostringstream o, e;
     std::istringstream in(stdinText);
     Out r;
@@ -59,7 +59,7 @@ QByteArray dbHash(const std::string& dir) {
 
 // A song with two versions after the first (two edits on main).
 bool makeSong(const std::string& dir) {
-    if (ws({"create", dir, "--title", "History"}).code != 0) return false;
+    if (runWs({"create", dir, "--title", "History"}).code != 0) return false;
     auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
     if (!store.ok()) return false;
     auto svc = ws::WorkspaceService::open(*store.value());
@@ -113,17 +113,17 @@ private slots:
         QTemporaryDir d;
         const std::string dir = d.filePath("song").toStdString();
         QVERIFY(makeSong(dir));
-        QCOMPARE(ws({"validate", dir}).code, 0);
-        QCOMPARE(ws({"health", dir}).code, 0);
+        QCOMPARE(runWs({"validate", dir}).code, 0);
+        QCOMPARE(runWs({"health", dir}).code, 0);
         QVERIFY(damageCommitRecord(dir));
-        const Out v = ws({"validate", dir});
+        const Out v = runWs({"validate", dir});
         QVERIFY2(v.code == 5 && mentionsHistory(v.out), (v.out + v.err).c_str());
-        const Out vj = ws({"validate", dir, "--json"});
+        const Out vj = runWs({"validate", dir, "--json"});
         QCOMPARE(vj.code, 5);
         bool listed = false;
         for (const Json& p : vj.json()["problems"].asArray()) listed = listed || mentionsHistory(p.asString());
         QVERIFY2(listed, vj.out.c_str());
-        const Out h = ws({"health", dir});
+        const Out h = runWs({"health", dir});
         QVERIFY2(h.code == 5 && mentionsHistory(h.out), (h.out + h.err).c_str());
         QVERIFY(h.out.find("integrity  problems") != std::string::npos && h.out.find("can save   no") != std::string::npos);
     }
@@ -134,7 +134,7 @@ private slots:
         QVERIFY(makeSong(dir));
         QVERIFY(damageCommitRecord(dir));
         const QByteArray before = dbHash(dir);
-        const Out w = ws({"command", dir, "--request", "-"}, kWrite);
+        const Out w = runWs({"command", dir, "--request", "-"}, kWrite);
         QVERIFY2(w.code != 0, w.out.c_str());
         const std::string all = w.out + w.err;
         QVERIFY2(all.find("ws.health.corrupt") != std::string::npos && mentionsHistory(all), all.c_str());
@@ -143,20 +143,20 @@ private slots:
                  all.c_str());
         QCOMPARE(dbHash(dir), before);  // nothing written
         // read-only use still works
-        QCOMPARE(ws({"info", dir}).code, 0);
-        const Out hist = ws({"history", dir, "--json"});
+        QCOMPARE(runWs({"info", dir}).code, 0);
+        const Out hist = runWs({"history", dir, "--json"});
         QCOMPARE(hist.code, 0);
         const std::string oldest = hist.json()["revisions"].asArray().back()["id"].asString();
-        QCOMPARE(ws({"export", dir, "--revision", oldest, "--out", d.filePath("old.json").toStdString(), "--format", "json"}).code, 0);
+        QCOMPARE(runWs({"export", dir, "--revision", oldest, "--out", d.filePath("old.json").toStdString(), "--format", "json"}).code, 0);
         const std::string archive = d.filePath("song.mgarchive").toStdString();
-        QCOMPARE(ws({"export", dir, "--out", archive}).code, 0);
-        QCOMPARE(ws({"check-archive", archive}).code, 0);
+        QCOMPARE(runWs({"export", dir, "--out", archive}).code, 0);
+        QCOMPARE(runWs({"check-archive", archive}).code, 0);
         QCOMPARE(dbHash(dir), before);
 
         // a clean song saves as before
         const std::string clean = d.filePath("clean").toStdString();
         QVERIFY(makeSong(clean));
-        const Out ok = ws({"command", clean, "--request", "-"}, kWrite);
+        const Out ok = runWs({"command", clean, "--request", "-"}, kWrite);
         QVERIFY2(ok.code == 0, (ok.out + ok.err).c_str());
     }
 };

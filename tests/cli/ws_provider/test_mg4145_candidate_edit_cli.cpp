@@ -37,7 +37,7 @@ struct Out {
     }
 };
 
-Out ws(const std::vector<std::string>& args) {
+Out runWs(const std::vector<std::string>& args) {
     std::ostringstream o, e;
     std::istringstream in;
     Out r;
@@ -56,7 +56,7 @@ struct Made {
 
 // The song, then kept candidate P (bars 2-3 of Lead raised a tone, the locked note kept).
 std::optional<Made> makeSong(const std::string& dir) {
-    if (ws({"create", dir, "--title", "Child"}).code != 0) return std::nullopt;
+    if (runWs({"create", dir, "--title", "Child"}).code != 0) return std::nullopt;
     auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
     if (!store.ok()) return std::nullopt;
     auto svc = ws::WorkspaceService::open(*store.value());
@@ -113,9 +113,9 @@ Composition raised(Composition c, Tick start) {
     return c;
 }
 
-std::string headOf(const std::string& dir) { return ws({"history", dir, "--json"}).json()["revisions"].asArray().front()["id"].asString(); }
+std::string headOf(const std::string& dir) { return runWs({"history", dir, "--json"}).json()["revisions"].asArray().front()["id"].asString(); }
 
-std::vector<Json> kept(const std::string& dir) { return ws({"candidates", dir, "--json"}).json()["candidates"].asArray(); }
+std::vector<Json> kept(const std::string& dir) { return runWs({"candidates", dir, "--json"}).json()["candidates"].asArray(); }
 
 }  // namespace
 
@@ -132,7 +132,7 @@ private slots:
         const auto before = kept(dir);
         QCOMPARE(before.size(), std::size_t(1));
         const std::string f = writeScore(d, "child.json", raised(m->parentResult, 1920));
-        const Out e = ws({"candidate", "edit", dir, "--id", m->parent, "--from", f, "--json"});
+        const Out e = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", f, "--json"});
         QVERIFY2(e.code == 0, (e.out + e.err).c_str());
         const std::string child = e.json()["child"].asString();
         QCOMPARE(QString::fromStdString(e.json()["parent"].asString()), QString::fromStdString(m->parent));
@@ -146,11 +146,11 @@ private slots:
         QVERIFY(parentSame);
         QVERIFY(childNamesParent);
         QCOMPARE(QString::fromStdString(headOf(dir)), QString::fromStdString(head));  // the song is unchanged
-        const Out text = ws({"candidates", dir});
+        const Out text = runWs({"candidates", dir});
         QVERIFY2(text.out.find("child of " + m->parent.substr(0, 12)) != std::string::npos, text.out.c_str());
         // a child of the child
         const std::string f2 = writeScore(d, "grandchild.json", raised(raised(m->parentResult, 1920), 2880));
-        const Out g = ws({"candidate", "edit", dir, "--id", child, "--from", f2});
+        const Out g = runWs({"candidate", "edit", dir, "--id", child, "--from", f2});
         QVERIFY2(g.code == 0 && g.out.find("as a child of " + child) != std::string::npos, (g.out + g.err).c_str());
     }
 
@@ -162,7 +162,7 @@ private slots:
         QVERIFY(m);
         const std::string head = headOf(dir);
         auto refused = [&](const std::vector<std::string>& args, const char* what) {
-            const Out r = ws(args);
+            const Out r = runWs(args);
             const std::string all = r.out + r.err;
             QVERIFY2(r.code != 0 && all.find("error: ") == 0 && all.find("nothing was kept") != std::string::npos, (std::string(what) + ": " + all).c_str());
             QCOMPARE(kept(dir).size(), std::size_t(1));
@@ -176,7 +176,7 @@ private slots:
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write("not json");
         }
-        const Out nj = ws({"candidate", "edit", dir, "--id", m->parent, "--from", d.filePath("notjson.json").toStdString()});
+        const Out nj = runWs({"candidate", "edit", dir, "--id", m->parent, "--from", d.filePath("notjson.json").toStdString()});
         QCOMPARE(nj.code, 2);
         QVERIFY2(nj.err.find("error: ws.cli.usage: ") == 0, nj.err.c_str());
         QCOMPARE(QString::fromStdString(headOf(dir)), QString::fromStdString(head));
