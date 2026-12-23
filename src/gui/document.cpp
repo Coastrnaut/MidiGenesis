@@ -329,6 +329,14 @@ bool StudioDocument::storeInFlight() const { return ws_ && ws_->inflight.has_val
 bool StudioDocument::hasPendingEdits() const { return ws_ && ws_->autosave->hasPending(); }
 bool StudioDocument::flushAutosave(QString* error) { return flushPending(error); }
 
+QString StudioDocument::storePendingEdits() {
+    if (!attached()) return {};
+#ifndef MG_PLANT_4132_NO_STORE
+    (void)revisionToken();  // stores pending edits
+#endif
+    return displayToken() == committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
+}
+
 bool StudioDocument::retrySave(QString* error) {
     if (!ws_) return true;
     saveTimer_->stop();

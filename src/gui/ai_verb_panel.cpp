@@ -600,6 +600,11 @@ std::string AiVerbPanel::headToken() const {
     return h.ok() ? h.value().token.str() : std::string();
 }
 
+void AiVerbPanel::setBeforeWrite(std::function<QString()> store) {
+    beforeWrite_ = store;
+    proofE_->setBeforeWrite(std::move(store));
+}
+
 bool AiVerbPanel::applyResult() {
     if (!check_ || !check_->canApply() || !preview_->applyEnabled()) return false;
     if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {

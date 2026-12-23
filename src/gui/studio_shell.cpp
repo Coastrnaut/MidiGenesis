@@ -1380,6 +1380,9 @@ void StudioShell::consolidateDocks() {
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {
+                            // MG-4132 FR-007: the merge writes main, so an edit made just before is stored first
+                            if (const QString why = storePendingEdits(); !why.isEmpty())
+                                return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
                             auto view = s.sessions.load(sid);
                             if (!view.ok()) return view.error();
                             const auto mode = view.value().record.mode;
@@ -1898,11 +1901,7 @@ bool StudioShell::composeWithAi() {
 
 QString StudioShell::storePendingEdits() {
     auto* doc = w_->document();
-    if (!doc || !doc->attached()) return {};
-#ifndef MG_PLANT_4132_NO_STORE
-    (void)doc->revisionToken();  // stores pending edits
-#endif
-    return doc->displayToken() == doc->committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
+    return doc ? doc->storePendingEdits() : QString();
 }
 
 void StudioShell::followStoredSong() {

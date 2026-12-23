@@ -462,6 +462,12 @@ bool CandidateDecisionsPanel::previewSelected() {
 bool CandidateDecisionsPanel::acceptPreviewed() {
     ws::DocumentBridge* person = bridge_ ? bridge_() : nullptr;
     if (!preview_ || !person) return false;
+    // MG-4132 FR-007: an edit made just before is stored first; the preview was made on the stored song, so a stored
+    // edit makes the accept refused as stale (preview again) instead of the edit being stored over the accepted part.
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        status_->setText(tr("%1 Nothing was accepted.").arg(why));
+        return false;
+    }
     auto r = orch::acceptSelection(*person, *preview_, preview_->previewHash, "accept part of candidate");
     if (!r.ok()) {
         status_->setText(tr("Not accepted (%1): %2").arg(q(r.error().code), q(r.error().message)));

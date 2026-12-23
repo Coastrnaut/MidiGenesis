@@ -206,8 +206,7 @@ public:
     QWidget* openNewSongWizard();
     // F6: the studio document follows a version that another front end committed on the same workspace service.
     void followStoredSong();
-    // MG-4132 FR-007: the one step every tab that writes the song as the person runs first (kept candidates, AI verbs,
-    // approvals, compare): stores the pending edits; returns why they could not be stored ("" when stored or none).
+    // MG-4132 FR-007: StudioDocument::storePendingEdits for the shell's tabs ("" when stored, none pending or no song).
     QString storePendingEdits();
 
     // ---- MG-586 start screen (MG-585 online-offer policy) ----

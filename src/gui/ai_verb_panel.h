@@ -71,7 +71,7 @@ public:
     bool applyResult();               // the person's Apply
     // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
     // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
-    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
+    void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab
     void cancelResult();              // the person's Cancel of a shown result
     const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
     std::optional<std::string> keptCandidate() const { return candidate_; }

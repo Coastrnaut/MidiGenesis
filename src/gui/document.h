@@ -285,6 +285,10 @@ public:
     bool hasPendingEdits() const;
     // Stores the pending copy now. False (with lastErrorCode) when the store failed or was refused.
     bool flushAutosave(QString* error = nullptr);
+    // MG-4132 FR-007: the one step every action of the person outside the editor runs before it writes the song (kept
+    // candidates, AI verbs and the brief editor, approvals, compare, Run controls Promote, candidate decisions): stores
+    // the pending edits; returns why they could not be stored ("" when stored, none pending, or not on a workspace).
+    QString storePendingEdits();
     // MG-547 (fix of the MG-545 drag-release measurement): with a debounce > 0 on a writable durable workspace, due
     // edits are stored on the workspace writer thread (own connection); the UI thread only hands the copy over and
     // applies the answer. Actions that need the stored head (undo, approvals, export, token) wait for it. The badge says

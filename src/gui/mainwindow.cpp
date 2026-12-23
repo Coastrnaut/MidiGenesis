@@ -2711,6 +2711,7 @@ CandidateDecisionsPanel* MainWindow::openCandidateDecisions() {
         auto* panel = new CandidateDecisionsPanel(*doc_->workspaceService(), win);
         lay->addWidget(panel);
         panel->setPersonBridge([this] { return doc_->attached() ? doc_->bridge() : nullptr; });  // MG-508
+        panel->setBeforeWrite([this] { return doc_->storePendingEdits(); });  // MG-4132 FR-007
         connect(panel, &CandidateDecisionsPanel::workspaceChanged, this, [this] {
             (void)doc_->followCommittedHead();  // F6: the song view and revision show a decision's new version at once
             updateSaveBadge();
