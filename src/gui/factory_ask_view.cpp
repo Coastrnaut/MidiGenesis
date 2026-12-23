@@ -384,6 +384,7 @@ std::optional<FactoryAskView::Env> FactoryAskView::envFor(QWidget* window) {
         f.effort = arm.effort;
         f.maxTokens = arm.maxTokens;
         f.timeoutMs = arm.wallLimitS * 1000;
+        f.offline = route->offlineCheck();  // MG-4227: a later Offline refuses the run's next send
         return R(qt::makeFactoryCliRoute(std::move(f)));
     };
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {

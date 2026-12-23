@@ -41,4 +41,17 @@ tests/gui/test_offline_stops_claude_code.cpp, tests/qt/CMakeLists.txt
 
 ## Results
 
-(filled after the build and test run)
+Batch P, integration tree `integ/w1-batch-p` (gated as fb5dd0b012); full logs in C:/GIT/MidiGenesis-tmp/batch-p-logs/.
+
+- Merge (T008): MG-4071 at 36f24c043f went into this branch as 12db431557, and its compile fix afb9d59ff3 as 618ade09a4; both
+  hooks stay in `installStudioAiConnection` (src/gui/ai_connection.cpp:871-880: the MG-4104 cancel and the MG-4071
+  networkSettingsChanged connection).
+- Build: the test first did not compile in batch P (C2661: inside the QObject test class a helper named `connect` is hidden
+  by QObject::connect); renamed `connectRoute` (1ff7608036). mg_studio_tests then built with rc 0.
+- Clean run (T009, evidence/after.log): test_offline_stops_claude_code, test_cli_send_preview, test_factory_ask,
+  test_proof_d_cases and test_offline_switch_stops_sending passed, 5 of 5 (with the MG-4071 neighbours: 9 of 9).
+- Planted faults in the product (all-plants.patch, each with its own variable; plant-k4104a.log, plant-k4104b.log):
+  `MG_PLANT_4104_MODE_NOT_READ` (the offline check always false) fails refusesBeforePreview, runningProgramEnded,
+  noStoredModeOldRoute and plantedModeNotRead; `MG_PLANT_4104_SHOWN_OFFLINE_NOT_STORED` (no `activated` connection) fails
+  noStoredModeOldRoute. Control with no variable: Passed. The plants were taken back and `git diff` was empty before the
+  final tip.

@@ -92,25 +92,41 @@ FlushResult EditAutosave::tick(std::int64_t nowMs) {
 }
 
 namespace {
-std::string combinedLabel(const std::vector<std::string>& labels) {
+std::string combinedLabel(const std::vector<std::string>& labels, std::size_t maxBytes = kMaxAutosaveLabelBytes) {
     std::string out;
     std::size_t used = 0;
     for (const auto& l : labels) {
         const std::string piece = out.empty() ? l : "; " + l;
         // Keep room for the " (+N more)" suffix (at most 16 bytes).
-        if (out.size() + piece.size() > kMaxAutosaveLabelBytes - 16) break;
+        if (out.size() + piece.size() > maxBytes - 16) break;
         out += piece;
         ++used;
     }
     if (used == 0 && !labels.empty()) {
-        out = labels.front().substr(0, kMaxAutosaveLabelBytes - 16);
+        out = labels.front().substr(0, maxBytes - 16);
         used = 1;
     }
     if (used < labels.size()) out += " (+" + std::to_string(labels.size() - used) + " more)";
     if (out.empty()) out = "edit";
     return out;
 }
+void addLabels(std::vector<std::string>& to, const std::vector<GestureStep>& steps) {
+    for (const auto& s : steps) to.push_back(s.label);
+}
 }  // namespace
+
+std::string refusalReason(const Error& error) {
+    if (error.code == "ws.service.stale") return "the song was changed elsewhere";
+    if (error.code == "ws.service.read_only") return "the song folder is open for reading only";
+    std::string text = error.message.empty() ? error.code : error.message;
+    while (!text.empty() && text.back() == '.') text.pop_back();  // the sentence around it ends with one
+    return text;
+}
+
+std::string takenBackText(const FlushResult& result) {
+    if (result.takenBack.empty() || !result.error) return {};
+    return "Taken back: " + combinedLabel(result.takenBack, kMaxTakenBackNames) + ". Reason: " + refusalReason(*result.error) + ".";
+}
 
 std::string EditAutosave::pendingLabel() const {
     std::vector<std::string> labels;
@@ -174,6 +190,7 @@ FlushResult EditAutosave::flush() {
     }
     if (isRefusal(e)) {  // the edit itself cannot be stored: discard it and show the stored head again
         tracker_->discardPending();
+        addLabels(out.takenBack, pending_);
         pending_.clear();
         armed_ = false;
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
@@ -206,6 +223,7 @@ std::optional<AsyncStoreJob> EditAutosave::takeDue(std::int64_t nowMs, bool forc
     job.ticket = ++ticket_;
     job.branch = bridge_->branchId().str();
     job.baseToken = bridge_->token();
+    job.listeningAids = bridge_->listeningAids();
     job.steps = inFlight_;  // shares the immutable songs; every step becomes its own version
     return job;
 }
@@ -240,16 +258,29 @@ FlushResult EditAutosave::finishAsync(std::uint64_t ticket, Result<StoredEdit> r
         return out;
     }
     const Error e = r.error();
-    if (e.code == "ws.bridge.noop" || isRefusal(e)) {
+    if (e.code == "ws.bridge.noop") {  // the shown song equals the stored head: nothing to store
+        tracker_->discardPending();
+        settled_.reset();
+        out.outcome = FlushOutcome::NoChange;
+        out.shownReplaced = pending_.empty();
+        if (!pending_.empty()) {  // MG-3934: the head did not move, so newer edits still have the song they were made on
+            tracker_->markPending();
+            armed_ = true;
+        }
+        return out;
+    }
+    if (isRefusal(e)) {
         // The copy (and every edit built on it) cannot be stored: show the stored head again.
         tracker_->discardPending();
+        addLabels(out.takenBack, steps);
+        addLabels(out.takenBack, pending_);
         pending_.clear();
         armed_ = false;
         settled_.reset();
         if (e.code == "ws.service.stale") (void)bridge_->refresh();
         out.shownReplaced = true;
-        out.outcome = e.code == "ws.bridge.noop" ? FlushOutcome::NoChange : FlushOutcome::Refused;
-        if (out.outcome == FlushOutcome::Refused) out.error = e;
+        out.outcome = FlushOutcome::Refused;
+        out.error = e;
         return out;
     }
     // Storage failure: sticky; every in-flight step stays pending, in order before the newer ones, and is not re-armed.
@@ -268,6 +299,7 @@ Result<StoredEdit> storeEdit(WorkspaceService& service, const AsyncStoreJob& job
     if (!bridge.ok()) return bridge.error();
     if (bridge.value().token() != job.baseToken)
         return Error{"ws.service.stale", "the song changed since this edit was made; it was not stored"};
+    bridge.value().setListeningAids(job.listeningAids);
     auto r = bridge.value().editSequence(job.steps);  // one version per step, one transaction
     if (!r.ok()) return r.error();
     StoredEdit out;

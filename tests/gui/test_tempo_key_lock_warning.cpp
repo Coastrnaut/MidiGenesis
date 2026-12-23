@@ -1,14 +1,15 @@
-// MG-2213 lock warning before tempo, metre or key changes (offscreen). A key change committed from the harmony lane over
-// a locked "Chorus" asks the document's confirmation first; Cancel leaves song, undo and dirty state unchanged and the
-// lane says it was cancelled; Change anyway commits one undo step equal to the core preview. A tempo change through the
-// document's edit path over a region lock and a locked track names both. Note edits, songs without locks and documents
-// without a confirmation never ask; the counted calls catch a bypassed confirmation. The warning box: Cancel default and
-// escape, accessible names, plain text.
+// MG-2213 lock warning before tempo, metre or key changes (offscreen), as amended by MG-3931: there is one answer to such a
+// change. Where a locked section or region lock forbids it, it is refused at once and nobody is asked, in a classic song
+// and in a song folder. Where only a locked track is reached, which keeps its notes, the document's confirmation is asked:
+// Cancel leaves song, undo and dirty state unchanged and the harmony lane says it was cancelled; Change anyway commits one
+// undo step equal to the core preview. Note edits, songs without locks and documents without a confirmation never ask; the
+// counted calls catch a bypassed confirmation. The warning box: Cancel default and escape, accessible names, plain text.
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QTemporaryDir>
 #include <QtTest>
 
 #include "document.h"
@@ -38,10 +39,14 @@ Composition song(bool chorusLocked) {
     return c;
 }
 
-Composition withRegionAndBass(Composition c) {
+Composition withLockedBass(Composition c) {
     Track bass; bass.id = c.allocateId(); bass.name = "Bass"; bass.role = TrackRole::Bass; bass.channel = 1; bass.locked = true;
     for (int b = 10; b < 12; ++b) bass.notes.push_back({c.allocateId(), b * kBar, kBar, 36, 90});
     c.tracks.push_back(bass);
+    return c;
+}
+
+Composition withRegion(Composition c) {
     RegionLock l; l.id = "rl1"; l.start = 3 * kBar; l.end = 6 * kBar; l.reason = "approved riff";
     (void)setRegionLocks(c, {l});
     return c;
@@ -61,7 +66,7 @@ class TestTempoKeyLockWarning : public QObject {
 private slots:
     void keyChangeCancelled() {
         StudioDocument doc;
-        doc.setComposition(song(true), "load");
+        doc.setComposition(withLockedBass(song(false)), "load");
         int asked = 0;
         QString seen;
         doc.setLockWarningConfirm([&](const QString& w) { ++asked; seen = w; return false; });
@@ -72,7 +77,7 @@ private slots:
         const bool undoBefore = doc.canUndo(), dirtyBefore = doc.dirty();
         QVERIFY(!panel.commit());
         QCOMPARE(asked, 1);
-        QVERIFY(seen.contains("section \"Chorus\" (bars 9-16): its key would change from bar 9"));
+        QVERIFY(seen.contains("track \"Bass\" (bars 11-12): its key would change from bar 11"));
         QCOMPARE(dump(doc.comp()), before);
         QCOMPARE(doc.canUndo(), undoBefore);
         QCOMPARE(doc.dirty(), dirtyBefore);
@@ -82,7 +87,7 @@ private slots:
 
     void keyChangeAnyway() {
         StudioDocument doc;
-        doc.setComposition(song(true), "load");
+        doc.setComposition(withLockedBass(song(false)), "load");
         int asked = 0;
         doc.setLockWarningConfirm([&](const QString&) { ++asked; return true; });
         HarmonyLanePanel panel(&doc);
@@ -98,23 +103,135 @@ private slots:
         QCOMPARE(dump(doc.comp()), dump(before));
     }
 
-    void tempoOverRegionAndTrack() {
+    void tempoOverATrack() {
+        StudioDocument classic, folder;
+        QTemporaryDir dir;
+        QVERIFY(folder.attachWorkspace(dir.path(), "Tempo").ok());
+        for (StudioDocument* doc : {&classic, &folder}) {
+            doc->loadSong(withLockedBass(song(false)), "load");
+            int asked = 0;
+            bool answer = false;
+            QString seen, err;
+            doc->setLockWarningConfirm([&](const QString& w) { ++asked; seen = w; return answer; });
+            const std::string before = dump(doc->comp());
+            const auto faster = [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); };
+            QVERIFY(!doc->apply("tempo", faster, &err));
+            QCOMPARE(asked, 1);
+            QVERIFY(seen.contains("track \"Bass\" (bars 11-12): its tempo would change from bar 11"));
+            QVERIFY(err.contains("nothing changed"));
+            QCOMPARE(dump(doc->comp()), before);
+            answer = true;
+            QVERIFY(doc->apply("tempo", faster, &err));
+            QCOMPARE(asked, 2);
+            QVERIFY(dump(doc->comp()) != before);
+            // After the last locked bar: no question, committed.
+            QVERIFY(doc->apply("late tempo", [](Composition& c) { c.timeMap.setTempo(13 * kBar, 90.0); return okStatus(); }));
+            QCOMPARE(asked, 2);
+            doc->setLockWarningConfirm({});
+        }
+    }
+
+    // MG-4077: while the question is open the program goes on, and the answer must not replace a newer song.
+    void songChangesBehindTheQuestion() {
+        const auto faster = [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); };
+        const Composition old = withLockedBass(song(false));
+        Composition newer = old;
+        newer.title = "Newer";
+        newer.tracks.front().notes.front().pitch = 60;
+        for (const bool inFolder : {false, true})
+            for (const bool yes : {true, false}) {
+                QTemporaryDir dir;
+                StudioDocument doc;
+                if (inFolder) QVERIFY(doc.attachWorkspace(dir.path(), "Behind").ok());
+                doc.loadSong(old, "load");
+                bool undo = false, dirty = false;
+                std::string token;
+                doc.setLockWarningConfirm([&](const QString&) {
+                    doc.loadSong(newer, "composed");
+                    (void)doc.flushAutosave();
+                    undo = doc.canUndo();
+                    dirty = doc.dirty();
+                    token = doc.revisionToken().toStdString();
+                    return yes;
+                });
+                QString err;
+                QVERIFY(!doc.apply("tempo", faster, &err));
+                QCOMPARE(doc.lastErrorCode(), QString(yes ? "doc.lock_warning.song_changed" : "doc.lock_warning.cancelled"));
+                QVERIFY2(err.contains(yes ? "while you were asked" : "Cancelled"), qPrintable(err));
+                QCOMPARE(dump(doc.comp()), dump(newer));
+                QCOMPARE(doc.canUndo(), undo);
+                QCOMPARE(doc.dirty(), dirty);
+                QVERIFY(doc.flushAutosave());
+                QCOMPARE(doc.revisionToken().toStdString(), token);  // no version was added
+                // The same change on the song that is shown now is asked about again and made.
+                doc.setLockWarningConfirm([](const QString&) { return true; });
+                QVERIFY(doc.apply("tempo", faster));
+                QCOMPARE(doc.comp().title, std::string("Newer"));
+                doc.setLockWarningConfirm({});
+            }
+    }
+
+    // MG-4077: storing an earlier edit, or loading the same music again, is no other song.
+    void sameSongBehindTheQuestion() {
+        for (const bool inFolder : {false, true}) {
+            QTemporaryDir dir;
+            StudioDocument doc;
+            if (inFolder) {
+                QVERIFY(doc.attachWorkspace(dir.path(), "Same").ok());
+                QVERIFY(doc.setAutosaveOptions({500, 2000}).ok());
+            }
+            doc.loadSong(withLockedBass(song(false)), "load");
+            QVERIFY(doc.apply("note", [](Composition& c) { c.tracks[0].notes[0].pitch = 60; return okStatus(); }));
+            int asked = 0;
+            doc.setLockWarningConfirm([&](const QString&) {
+                ++asked;
+                const Composition same = doc.comp();
+                (void)doc.flushAutosave();
+                doc.loadSong(same, "again");
+                return true;
+            });
+            QString err;
+            QVERIFY2(doc.apply("tempo", [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); }, &err), qPrintable(err));
+            QCOMPARE(asked, 1);
+            QCOMPARE(doc.comp().tracks[0].notes[0].pitch, 60);
+            QVERIFY(doc.flushAutosave());
+            doc.setLockWarningConfirm({});
+        }
+    }
+
+    // MG-3931: what a lock forbids is not offered as a choice.
+    void refusedWithoutAQuestion() {
+        StudioDocument classic, folder;
+        QTemporaryDir dir;
+        QVERIFY(folder.attachWorkspace(dir.path(), "Tempo").ok());
+        for (StudioDocument* doc : {&classic, &folder})
+            for (const Composition& locked : {song(true), withRegion(song(false)), withLockedBass(withRegion(song(false)))}) {
+                StudioDocument other;  // each song in a new document; the folder takes it as another song
+                StudioDocument* shown = doc == &classic ? &other : doc;
+                if (shown == &folder) while (shown->canUndo()) shown->undo();
+                shown->loadSong(locked, "load");
+                QCOMPARE(dump(shown->comp()), dump(locked));
+                int asked = 0;
+                shown->setLockWarningConfirm([&](const QString&) { ++asked; return true; });
+                QString err;
+                QVERIFY(!shown->apply("tempo", [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); }, &err));
+                QCOMPARE(shown->lastErrorCode(), QString("ws.service.locked"));
+                QVERIFY2(err.contains("tempo would change"), qPrintable(err));
+                QVERIFY2(err.contains(locked.sections[1].locked ? "Chorus" : "approved riff"), qPrintable(err));
+                QVERIFY(!shown->apply("key", [](Composition& c) { c.keyChanges.push_back({2, KeySignature{2, "major"}}); return okStatus(); }, &err));
+                QCOMPARE(asked, 0);
+                QCOMPARE(dump(shown->comp()), dump(locked));
+                shown->setLockWarningConfirm({});
+            }
+        // The harmony lane shows the refusal, not a cancellation.
         StudioDocument doc;
-        doc.setComposition(withRegionAndBass(song(false)), "load");
-        int asked = 0;
-        QString seen;
-        doc.setLockWarningConfirm([&](const QString& w) { ++asked; seen = w; return false; });
-        const std::string before = dump(doc.comp());
-        QString err;
-        QVERIFY(!doc.apply("tempo", [](Composition& c) { c.timeMap.setTempo(2 * kBar, 140.0); return okStatus(); }, &err));
-        QCOMPARE(asked, 1);
-        QVERIFY(seen.contains("region \"rl1\" (bars 4-6, reason \"approved riff\"): its tempo would change from bar 4"));
-        QVERIFY(seen.contains("track \"Bass\" (bars 11-12): its tempo would change from bar 11"));
-        QVERIFY(err.contains("nothing changed"));
-        QCOMPARE(dump(doc.comp()), before);
-        // After the last locked bar: no question, committed.
-        QVERIFY(doc.apply("late tempo", [](Composition& c) { c.timeMap.setTempo(13 * kBar, 90.0); return okStatus(); }));
-        QCOMPARE(asked, 1);
+        doc.loadSong(song(true), "load");
+        HarmonyLanePanel panel(&doc);
+        setKeyChange(panel, 5, 2);
+        QVERIFY(panel.preview());
+        QVERIFY(!panel.commit());
+        QVERIFY2(panel.statusText().contains("Chorus") && !panel.statusText().contains("Cancelled"), qPrintable(panel.statusText()));
+        QCOMPARE(dump(doc.comp()), dump(song(true)));
     }
 
     void noPromptWhenUnaffected() {
@@ -122,7 +239,8 @@ private slots:
         doc.setComposition(song(true), "load");
         int asked = 0;
         doc.setLockWarningConfirm([&](const QString&) { ++asked; return false; });
-        QVERIFY(doc.apply("note", [](Composition& c) { c.tracks[0].notes[9].pitch = 74; return okStatus(); }));
+        // In the verse: the notes of the locked chorus cannot change at all (MG-3931).
+        QVERIFY(doc.apply("note", [](Composition& c) { c.tracks[0].notes[3].pitch = 74; return okStatus(); }));
         QVERIFY(doc.apply("late key", [](Composition& c) { c.keyChanges.push_back({16, KeySignature{2, "major"}}); return okStatus(); }));
         StudioDocument plain;
         plain.setComposition(song(false), "load");
@@ -132,7 +250,7 @@ private slots:
         // A document without a confirmation (agents, tests) commits as before: the planted bypass. The counted calls of the
         // slots above are what fail if the confirmation is ever skipped for a reaching change.
         StudioDocument bare;
-        bare.setComposition(song(true), "load");
+        bare.setComposition(withLockedBass(song(false)), "load");
         QVERIFY(bare.apply("key", [](Composition& c) { c.keyChanges.push_back({4, KeySignature{2, "major"}}); return okStatus(); }));
         QCOMPARE(bare.comp().keyChanges.size(), std::size_t(1));
     }

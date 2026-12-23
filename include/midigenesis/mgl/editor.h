@@ -104,7 +104,8 @@ struct EngineStage {
 };
 EngineStage runEngineStage(const Document& doc, const Composition* base = nullptr);
 
-// True if any track, note, chord or section of `c` is locked.
+// True if any track, note, chord or section of `c` is locked, or if it has region locks, also ones that cannot be read
+// (MG-3933). A plan for such a song is compiled over it, so that what is locked is kept.
 bool compositionHasLocks(const Composition& c);
 
 }  // namespace mg::mgl

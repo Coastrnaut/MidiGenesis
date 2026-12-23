@@ -77,5 +77,9 @@ PolicyDecision checkResolvedAddresses(const PolicyDecision& allowed, const QList
 // values -> Offline, empty.
 NetworkSettings loadNetworkSettings(QSettings& s);
 void saveNetworkSettings(QSettings& s, const NetworkSettings& n);
+// MG-4110: whether the person ever stored a network mode (network/mode present; a damaged value counts as stored).
+bool networkModeStored(QSettings& s);
+// MG-4110: stores only the allowlist and the LAN servers, never the mode (used while no mode was chosen).
+void saveNetworkLists(QSettings& s, const NetworkSettings& n);
 
 }  // namespace mg::qt

@@ -98,10 +98,15 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        out.unusedReply = r.stoppedWithReply;
+        out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
+        out.replyFileComplete = !r.replyPath.isEmpty();
         return out;
     }
     out.ok = r.response.ok;
     out.reply = r.response.text;
+    out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
+    out.replyFileComplete = !r.replyPath.isEmpty();
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
         out.failureText = r.response.failure.message;

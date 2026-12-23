@@ -76,6 +76,7 @@ struct CliSendPreview {
     std::string model, cliVersion;
     mg::ai::CallsLeft callsLeft;
     mg::ai::ProofRun proofRun = mg::ai::ProofRun::None;
+    bool networkModeChosen = true;     // MG-4110: false while the studio has no stored network mode (the send goes online)
     // The transmitted text as one byte string, the form shown in the preview and stored in captured cases: the system
     // prompt, a blank line, then the user text (just the user text when there is no system prompt).
     std::string transmittedText() const { return mg::ai::cliTransmittedText(system, user); }  // MG-3719
@@ -88,6 +89,7 @@ struct CliSendOutcome {
     mg::ai::StructuredResponse response;
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
+    bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)
 };
 
@@ -124,6 +126,8 @@ public:
     void setOfflineCheck(std::function<bool()> offline) { offline_ = std::move(offline); }
     const std::function<bool()>& offlineCheck() const { return offline_; }
     bool offlineChosen() const { return offline_ && offline_(); }
+    // MG-4110: answers false while the studio has no stored network mode; unset counts as chosen (no note).
+    void setModeChosenCheck(std::function<bool()> chosen) { modeChosen_ = std::move(chosen); }
     // "Claude Code (subscription) <version>" when chosen and connected; the not-connected text when chosen without a
     // program; empty when not chosen.
     QString announcement() const;
@@ -199,6 +203,7 @@ private:
     std::mutex m_;
     std::shared_ptr<mg::ai::ModelProvider> current_;
     std::function<bool()> offline_;  // MG-4104
+    std::function<bool()> modeChosen_;  // MG-4110
 };
 
 // MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how

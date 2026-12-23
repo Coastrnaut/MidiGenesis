@@ -277,6 +277,7 @@ bool CliStudioRoute::probeHelp(CliProgram& prog) {
 
 bool CliStudioRoute::ensureProgram() {
     if (!state_.chosen) return false;
+    if (!program_ && offlineChosen()) return false;  // MG-4104: looking for the program starts it (--version, --help)
     if (!program_) setProgram(findProgram(state_.programPath));
     return program_.has_value();
 }
@@ -322,8 +323,7 @@ std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
     if (!offline || !offline()) return std::nullopt;
     return Error{"net.offline",
                  "networking is off (offline mode), so Claude Code was not started and nothing was sent; to use it again choose "
-                 "Local only or Approved remote in Models > Network mode (changing a host or LAN server there also stores the "
-                 "mode shown)"};
+                 "Local only or Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
 }
 
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
@@ -362,6 +362,7 @@ Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, con
     if (p.proofRun != ProofRun::None)
         if (auto r = readProofBudget(toPath(proofBudgetFile()), false); r) rows = std::move(r).take();
     p.callsLeft = callsLeft(state_.settings, state_.personalCallsStarted, rows);
+    p.networkModeChosen = !modeChosen_ || modeChosen_();  // MG-4110
     return p;
 }
 
@@ -586,7 +587,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
         return out;
     }
     Json cell;
-    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) cell = cli->lastCellRecord();
+    if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) {
+        cell = cli->lastCellRecord();
+        out.stoppedWithReply = !cli->lastKeptReply().empty();
+    }
     const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
     const QString folder = providerFolder(p.projectDir);
     if (!p.projectDir.isEmpty()) {
@@ -661,7 +665,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::optional<int> exitCode;  // MG-3908: logged on the read's line
     lastUsageRawFile_.clear();
     Result<UsageReading> r = Error{"cli.usage.reader_failed", "Claude Code was not found"};
-    if (program_) {
+    if (auto off = offlineRefusal(offline_)) {
+        r = *off;  // MG-4104: reading the usage starts Claude Code (`-p /usage`); while Offline nothing is started
+    } else if (program_) {
         const EnvMap parent = program_->environmentSource ? program_->environmentSource() : processEnvironmentMap();
         names = apiKeyVariables(parent, program_->extraEnv);
         if (!names.empty()) {

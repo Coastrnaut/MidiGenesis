@@ -106,6 +106,16 @@ int tempos() {
     badFaster.timeMap.setTempo(0, 100.0);
     auto b = orch::tempoKeyLockWarning(bad, badFaster);
     CHECK(b.malformed && !b.empty() && b.text.find("stored region locks (unreadable)") != std::string::npos);
+    // MG-4077: also for a metre or a key, wherever it is, and for nothing else.
+    Composition badMetre = bad;
+    badMetre.timeMap.setMeter(3, 3, 4);
+    CHECK(orch::tempoKeyLockWarning(bad, badMetre).malformed);
+    CHECK(orch::tempoKeyLockWarning(bad, keyAt(bad, 200, 2)).malformed);
+    Composition badNote = bad;
+    badNote.tracks.front().notes.front().pitch += 1;
+    badNote.title = "Other";
+    CHECK(toJson(bad).dump() != toJson(badNote).dump() && orch::tempoKeyLockWarning(bad, badNote).empty());
+    CHECK(orch::tempoKeyLockWarning(bad, bad).empty());
     std::printf("tempos: region lock and locked track listed with tempo; late change none; metre; order; empty track; unreadable\n");
     return 0;
 }

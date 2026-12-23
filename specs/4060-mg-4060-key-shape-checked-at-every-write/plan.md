@@ -80,6 +80,26 @@ tests/cli/studio/keys/key_shape_commands_check.cpp
 **Structure Decision**: no new module. The rule lives in the core beside the connect check; the store access lives in the
 Qt credential file that all studio routes already use.
 
+## Results
+
+Batch P, integration tree `integ/w1-batch-p` (gated as fb5dd0b012); full logs in C:/GIT/MidiGenesis-tmp/batch-p-logs/.
+
+- Build: two test corrections in batch P (cde1d2b82e/1decc452e2: the first refused entry read with `.asArray().at(0)`, the
+  connection looked at with a fresh configuration; 7ee6378540: the gate's allowlist first, the old-settings check filters the
+  'did not move' line). Then mg_core_tests, mg_qt_tests and mg_studio_tests built with rc 0.
+- Clean run (pt1.log): the 12 tests of `^backlog\.mg_4060\.` passed; again with the neighbours (T015, evidence/after.log):
+  28 of 28, and backlog.cap_0014.ac01..ac03 3 of 3.
+- Planted faults in the product (all-plants.patch, one variable at a time; plant-k4060A..F.log). `us1_no_write_around` reads
+  the sources and fails whenever any plant is applied (control too), as designed; the others:
+  - A `MG_PLANT_4060_A` (`validateClaudeKey` keeps the length rule only; T014 a): 11 of 12 fail.
+  - B `MG_PLANT_4060_B` (the account service's Replace with `validateApiKey`; T014 b): us1_write_routes, us1_settings_page.
+  - C `MG_PLANT_4060_C` (Models panel saveApiKey straight to the store; T014 c): us1_models_panel.
+  - D `MG_PLANT_4060_D` (the vault with `validateApiKey`; T014 d): us1_write_routes, us1_keys_panel.
+  - E `MG_PLANT_4060_E` (`readClaudeKey` with `validateApiKey`, so `makeCredentialSource` hands the value out; T014 e):
+    us2_stored_value_never_sent, tokens_and_rollback, us2_stored_value_named.
+  - F `MG_PLANT_4060_F` (the claude.com hosts left out of the address rule; US3): 11 of 12 fail.
+- The plants were taken back and `git diff` was empty before the final tip.
+
 ## Complexity Tracking
 
 None.

@@ -60,7 +60,11 @@ struct Preview {
 struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
-    std::string reply;
+    std::string reply;  // also set when the call failed but text arrived
+    // MG-3939: the text of the reply on disk, redacted as transcripts are, written before anything checks it (UTF-8 path; "" when
+    // there is none). Complete: the file equals `reply` byte for byte.
+    std::string replyFile;
+    bool replyFileComplete = false;
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
     std::string failureCode;  // the route's refusal code or the provider's failure code
     std::string failureText;
@@ -101,6 +105,10 @@ public:
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     SendOutcome send(const std::string& projectId, const std::string& text);
     void cancel();
+    // MG-4105: the studio dropped this route session (its network settings changed). A running send is cancelled and every
+    // later send is refused route.api.retired with nothing sent; final for this object.
+    void retire();
+    bool retired() const;
 
     bool stopped() const;
     std::string stopReason() const;
@@ -112,12 +120,14 @@ private:
     ApiVerbRoute(std::shared_ptr<ModelProvider> p, Options o) : provider_(std::move(p)), o_(std::move(o)) {}
     std::filesystem::path projectDir(const std::string& projectId) const;
     std::int64_t nextCallNumber() const;
+    void saveReply(const std::string& projectId, SendOutcome& out) const;  // MG-3939
 
     std::shared_ptr<ModelProvider> provider_;
     Options o_;
     mutable std::mutex m_;
     bool busy_ = false;
     bool stopped_ = false;
+    bool retired_ = false;  // MG-4105
     std::string stopReason_;
     std::atomic<bool> cancelled_{false};
     bool failNextClose_ = false;

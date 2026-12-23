@@ -10,6 +10,8 @@
 #include <sstream>
 
 #include "midigenesis/ai/budget_journal.h"
+#include "midigenesis/ai/privacy.h"
+#include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -187,9 +189,36 @@ std::string ApiVerbRoute::stopReason() const {
     return stopReason_;
 }
 
+// MG-3939: the reply was paid for, so its text is on disk before the panel, the budget or the records can fail over it. It lies
+// outside the song folder (no portable archive holds it). A failed write only leaves replyFile empty.
+void ApiVerbRoute::saveReply(const std::string& projectId, SendOutcome& out) const {
+    if (out.reply.empty()) return;
+    const fs::path file = projectDir(projectId) / "replies" / (out.callRecordId + ".txt");
+    std::error_code ec;
+    fs::create_directories(file.parent_path(), ec);
+    const std::string kept = redactText(out.reply, PrivacyPolicy{});
+    const std::string name = pathToUtf8(file);
+    if (!writeTextAtomic(name, kept, false).ok()) return;
+    out.replyFile = name;
+    out.replyFileComplete = kept == out.reply;
+}
+
 void ApiVerbRoute::cancel() {
     cancelled_ = true;
     provider_->cancel();
+}
+
+void ApiVerbRoute::retire() {
+    {
+        std::lock_guard<std::mutex> l(m_);
+        retired_ = true;
+    }
+    cancel();
+}
+
+bool ApiVerbRoute::retired() const {
+    std::lock_guard<std::mutex> l(m_);
+    return retired_;
 }
 
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text) {
@@ -202,6 +231,9 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     };
     {
         std::lock_guard<std::mutex> l(m_);
+        if (retired_)
+            return refuse("route.api.retired",
+                          "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
         if (stopped_) return refuse("route.api.stopped", "the Claude API route stopped after a spend refusal (" + stopReason_ + "); nothing was sent");
         if (busy_) return refuse("route.api.busy", "another send of the Claude API route is running; nothing was sent");
         busy_ = true;
@@ -215,6 +247,10 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     } release{this};
     cancelled_ = false;
     provider_->resetCancel();
+    // MG-4105: retired between the check above and the reset (its cancel was just cleared): still nothing was sent.
+    if (retired())
+        return refuse("route.api.retired",
+                      "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
 
     if (!consentCovers(projectId))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
@@ -264,6 +300,8 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     out.callRecordId = id;
     out.providerCalled = true;
     const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
+    out.reply = r.text;
+    saveReply(projectId, out);
     out.usage = r.usage;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
@@ -279,7 +317,6 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     } else if (r.ok) {
         out.ok = true;
         out.outcome = "ok";
-        out.reply = r.text;
         if (out.costMicros) {
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;

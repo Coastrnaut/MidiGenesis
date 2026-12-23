@@ -9,7 +9,6 @@
 #include <tuple>
 #include <utility>
 
-#include "midigenesis/core/region_locks.h"
 #include "midigenesis/midi/live.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -89,12 +88,6 @@ std::string metreOf(const mgl::Document& doc) {
     std::string out;
     for (const auto& [bar, metre] : byBar) out += (out.empty() ? "bar " : ", bar ") + std::to_string(bar) + ": " + metre;
     return out;
-}
-
-bool hasLocks(const Composition& song) {
-    if (mgl::compositionHasLocks(song)) return true;
-    const auto regions = regionLocksOf(song);
-    return !regions.ok() || !regions.value().empty();
 }
 
 int barOf(const Composition& song, Tick tick) { return song.timeMap.tickToBar(std::max<Tick>(tick, 0)).bar + 1; }
@@ -236,7 +229,7 @@ Result<FixPreview> previewFixOf(std::string_view plan, const mgl::Diagnostic& pr
         p.reasons.push_back({"mgl.fix.metre_changed", "the metre changes from " + p.metreBefore + " to " + p.metreAfter});
 
     // Locked music
-    if (!options.base || !hasLocks(*options.base)) {
+    if (!options.base || !mgl::compositionHasLocks(*options.base)) {
         p.lockState = "none";
     } else if (!songAfter) {
         p.lockState = "not_known";

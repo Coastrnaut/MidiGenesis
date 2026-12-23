@@ -17,8 +17,8 @@
 
 ## Phase 4: Polish
 
-- [ ] T004 Batch P builds mg_studio_tests (re-configure for the new test file) and runs `^(test_active_track_kept_after_edit|test_roll_additions|test_track_manager_panel|test_theme_tokens)$`; with scratchpad planted-fault-4126.patch and MG_PLANT_4126_FIRST_TRACK set, drawTwiceOnSecondTrack and both editUndoRedo cases fail
-- [ ] T005 Fill plan Results in specs/4126-mg-4126-active-track-kept-after-edit/plan.md from batch P's log
+- [X] T004 Batch P builds mg_studio_tests (re-configure for the new test file) and runs `^(test_active_track_kept_after_edit|test_roll_additions|test_track_manager_panel|test_theme_tokens)$`; with scratchpad planted-fault-4126.patch and MG_PLANT_4126_FIRST_TRACK set, drawTwiceOnSecondTrack and both editUndoRedo cases fail
+- [X] T005 Fill plan Results in specs/4126-mg-4126-active-track-kept-after-edit/plan.md from batch P's log
 
 ## Dependencies
 

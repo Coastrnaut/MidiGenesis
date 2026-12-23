@@ -11,6 +11,8 @@
 // song is opened again; the step then offers a new plan.
 #include "mg_test_main.h"
 #include <algorithm>
+#include <functional>
+#include <vector>
 #include <QAccessible>
 #include <QDockWidget>
 #include <QLabel>
@@ -27,8 +29,12 @@
 #include "composer_session.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "midigenesis/composer/ai_song_flow.h"
 #include "midigenesis/composer/brief.h"
+#include "midigenesis/core/region_locks.h"
+#include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/examples.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/specialist_stage.h"
@@ -92,6 +98,92 @@ void settle() {
     for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
 }
 
+// ---- MG-4043: a song with locks in the open song folder ----
+Composition compiled(const std::string& mglText) { return *mgl::compile(*mgl::parseText(mglText).document).composition; }
+// The person's own song: the example with a track name, a chord and loudness values that no plan here gives.
+Composition ownSong() {
+    Composition c = compiled(exampleMgl());
+    c.tracks[0].name = "SOLO";
+    for (auto& n : c.tracks[0].notes) n.velocity = 61;
+    c.chords[1].symbol = "Bdim";
+    c.chords[1].root = 11;
+    c.chords[1].pitchClasses = {11, 2, 5};
+    return c;
+}
+void setRegions(Composition& c, bool on) {
+    RegionLock l;
+    l.id = "rl1";
+    l.start = c.timeMap.barToTick(2);
+    l.end = c.timeMap.barToTick(4);
+    l.tracks = {c.tracks[0].id};
+    l.kinds = kRegionNotes;
+    l.reason = "test";
+    QVERIFY(setRegionLocks(c, on ? std::vector<RegionLock>{l} : std::vector<RegionLock>{}).ok());
+}
+struct LockCase {
+    const char* what;
+    const char* named;
+    std::function<void(Composition&, bool)> set;
+};
+const std::vector<LockCase>& lockCases() {
+    static const std::vector<LockCase> all{
+        {"track", "SOLO", [](Composition& c, bool on) { c.tracks[0].locked = on; }},
+        {"section", "'B'", [](Composition& c, bool on) { c.sections[1].locked = on; }},
+        {"chord", "Bdim", [](Composition& c, bool on) { c.chords[1].locked = on; }},
+        {"note", "SOLO", [](Composition& c, bool on) { c.tracks[0].notes[0].locked = on; }},
+        {"region", "rl1", [](Composition& c, bool on) { setRegions(c, on); }}};
+    return all;
+}
+
+// A window over a song folder with the AI song page open. The AI is scripted; `connections` counts how often it was asked for.
+struct Page {
+    QTemporaryDir dir;
+    std::unique_ptr<MainWindow> w;
+    std::shared_ptr<ai::ScriptedModelProvider> mock;
+    AiSongFlow* flow = nullptr;
+    AiSongFlowPanel* panel = nullptr;
+    int connections = 0;
+    bool connected = true;
+
+    explicit Page(const Composition& song) {
+        w = std::make_unique<MainWindow>(opts(dir, "locks.mgworkspace"));
+        w->show();
+        if (!QTest::qWaitForWindowExposed(w.get())) qFatal("the window did not open");
+        if (const auto st = doc().loadSong(song, "load"); !st.ok()) qFatal("load: %s", st.error().message.c_str());
+        mock = mockProvider(exampleMgl());
+        flow = w->studioShell()->aiSongFlow();
+        flow->setProviderSource([this] {
+            ++connections;
+            return connected ? AiSongFlow::Connection{mock, {}, {}} : AiSongFlow::Connection{nullptr, QStringLiteral("not connected"), {}};
+        });
+        w->composeWithAi();
+        settle();
+        panel = qobject_cast<AiSongFlowPanel*>(tab(*w, "ai_song"));
+        setBrief("A warm evening song.");
+    }
+    StudioDocument& doc() { return *w->document(); }
+    ws::WorkspaceService& svc() { return *w->document()->workspaceService(); }
+    void setBrief(const char* prompt) {
+        composer::SongBrief b;
+        b.prompt = prompt;
+        b.tempo = 96;
+        qobject_cast<BriefPanel*>(tab(*w, "brief"))->setBrief(b);
+    }
+    bool ask() {
+        const bool sent = flow->askForPlan();
+        flow->waitForIdle();
+        settle();
+        return sent;
+    }
+    bool lock(const LockCase& c, bool on) {
+        return doc().apply("lock", [&](Composition& s) {
+            c.set(s, on);
+            return okStatus();
+        });
+    }
+    std::string song() { return toJson(doc().comp()).dump(); }
+};
+
 }  // namespace
 
 class TestAiSongFlow : public QObject {
@@ -101,6 +193,9 @@ private slots:
     void fallbackIsAnnouncedBeforeOffline();
     void planWithoutNotesIsExplained();
     void layersAreChosenBeforeAsking();
+    void lockedSongIsNotAsked();
+    void lockThatThePlanKeepsIsAsked();
+    void lockSetDuringTheRequest();
 };
 
 void TestAiSongFlow::journey() {
@@ -393,6 +488,119 @@ void TestAiSongFlow::planWithoutNotesIsExplained() {
     QCOMPARE(flow->step(), composer::AiFlowStep::Review);
     QVERIFY2(!panel->statusLabel()->text().contains(advice), qPrintable(panel->statusLabel()->text()));
     QVERIFY(!panel->newPlanButton()->isVisibleTo(panel));
+}
+
+// MG-4043: a lock that no plan from the brief can keep is told before anything is asked or paid.
+void TestAiSongFlow::lockedSongIsNotAsked() {
+    for (const LockCase& c : lockCases()) {
+        Page p(ownSong());
+        QVERIFY2(p.ask(), c.what);  // a plan that is in review already
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        const QString attempt = p.flow->attempt();
+        const int calls = p.mock->calls(), connections = p.connections;
+        const auto requests = events(p.svc(), orch::kLlmPlanRequestEvent);
+        QVERIFY(calls == 1 && connections > 0 && requests == 1);
+
+        QVERIFY2(p.lock(c, true), c.what);
+        const std::string song = p.song();
+        p.setBrief("Another evening song.");
+        QVERIFY2(!p.ask(), c.what);
+        const QString text = p.flow->statusText();
+        QVERIFY2(text.startsWith("Not asked:") && text.contains(c.named) && text.contains("Nothing was sent. Unlock it"),
+                 qPrintable(QString(c.what) + ": " + text));
+        QCOMPARE(p.panel->statusLabel()->text(), text);
+        QCOMPARE(p.mock->calls(), calls);
+        QCOMPARE(p.connections, connections);  // not even the consent question; the budget is reserved behind the connection
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), requests);
+        QCOMPARE(p.song(), song);
+        QVERIFY(!p.flow->fallbackAnnounced() && !p.panel->offlineButton()->isVisibleTo(p.panel));
+        QCOMPARE(composer::loadBriefDraft(p.svc(), "main").value()->prompt, std::string("Another evening song."));
+        QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+        QCOMPARE(p.flow->attempt(), attempt);
+        QVERIFY(p.flow->proposal().has_value());
+
+        QVERIFY2(p.lock(c, false), c.what);
+        QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+        QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), requests + 1);
+        QCOMPARE(p.mock->calls(), calls + 1);
+    }
+    // Without a connection the lock is named first: asking again after connecting would be refused.
+    Page p(ownSong());
+    p.connected = false;
+    QVERIFY(p.lock(lockCases()[0], true));
+    QVERIFY(!p.ask());
+    QVERIFY2(p.flow->statusText().contains("SOLO"), qPrintable(p.flow->statusText()));
+    QVERIFY(!p.flow->fallbackAnnounced());
+    QCOMPARE(p.connections, 0);
+    // Region locks that nobody can read protect the whole song.
+    Composition unreadable = ownSong();
+    unreadable.metadata[kRegionLocksKey] = "{";
+    StudioDocument classic;
+    QVERIFY(classic.loadSong(unreadable, "load").ok());
+    ComposerSessionService session(&classic);
+    QVERIFY(session.lockInTheWayOf(QString()).contains("cannot be read"));
+    QVERIFY(session.lockInTheWayOf(QString::fromStdString(exampleMgl())).contains("cannot be read"));
+}
+
+// MG-4043: a lock that such a plan keeps does not stop the request, and the request is the same as without locks.
+void TestAiSongFlow::lockThatThePlanKeepsIsAsked() {
+    composer::SongBrief b;
+    b.prompt = "A warm evening song.";
+    b.tempo = 96;
+    const std::string standIn = composer::standInPlanText(composer::planDraftFromBrief(b));
+    QVERIFY(!standIn.empty());
+    std::vector<std::string> digests;
+    for (const bool locked : {false, true}) {
+        Page p(compiled(standIn));
+        if (locked) QVERIFY(p.lock(lockCases()[0], true));
+        QVERIFY2(p.ask(), qPrintable(p.flow->statusText()));
+        QCOMPARE(p.mock->calls(), 1);
+        digests.push_back(orch::llmPlanRequestDigest(p.mock->lastRequest()));
+    }
+    QCOMPARE(digests[0], digests[1]);
+}
+
+// MG-4043: a lock set while the plan is under way refuses the approval before anything is stored, and the plan stays.
+void TestAiSongFlow::lockSetDuringTheRequest() {
+    for (const bool offline : {false, true})
+        for (const LockCase& c : lockCases()) {
+            Page p(ownSong());
+            p.connected = !offline;
+            const bool sent = p.flow->askForPlan();
+            QCOMPARE(sent, !offline);
+            QVERIFY2(p.lock(c, true), c.what);  // the answer has not been taken yet
+            p.flow->waitForIdle();
+            settle();
+            if (offline) QVERIFY2(p.flow->continueOffline(), qPrintable(p.flow->statusText()));
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            const QString attempt = p.flow->attempt();
+            const auto roles = p.flow->chosenRoles();
+            QVERIFY(roles.size() > 1);
+            p.flow->setRoleChosen(roles.back(), false);
+            const auto chosen = p.flow->chosenRoles();
+            const std::string song = p.song();
+            const int calls = p.mock->calls(), connections = p.connections;
+            const auto stored = std::move(p.svc().store().read()).take()->events(100000).value().size();
+
+            QVERIFY2(!p.flow->approvePlan(), c.what);
+            const QString text = p.flow->statusText();
+            QVERIFY2(text.startsWith("Not approved: the plan cannot keep") && text.contains(c.named), qPrintable(QString(c.what) + ": " + text));
+            QCOMPARE(std::move(p.svc().store().read()).take()->events(100000).value().size(), stored);  // no adoption, no session
+            QVERIFY(!orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
+            QCOMPARE(p.mock->calls(), calls);
+            QCOMPARE(p.connections, connections);
+            QCOMPARE(p.song(), song);
+            QCOMPARE(p.flow->step(), composer::AiFlowStep::Review);
+            QCOMPARE(p.flow->attempt(), attempt);
+            QCOMPARE(p.flow->chosenRoles(), chosen);
+
+            QVERIFY2(p.lock(c, false), c.what);
+            QVERIFY2(p.flow->approvePlan(), qPrintable(p.flow->statusText()));
+            p.flow->waitForIdle();
+            settle();
+            QVERIFY(orch::SongSessionPlanner(p.svc()).attempt(attempt.toStdString()).value()->adoptedPlan);
+            QCOMPARE(events(p.svc(), orch::kLlmPlanRequestEvent), std::size_t(offline ? 0 : 1));
+        }
 }
 
 MG_QTEST_MAIN(test_ai_song_flow, TestAiSongFlow)

@@ -37,11 +37,12 @@ struct SimpleSettings {
 // fallback; when a style is chosen explicitly it names that style and is never a fallback.
 Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleSettings& settings, gen::PresetResolution* resolution = nullptr);
 
-enum class FlowState : std::uint8_t { Empty, Ready, Creating, Created, Listened, Failed, Cancelled };
-std::string_view flowStateId(FlowState s);  // "empty", "ready", "creating", "created", "listened", "failed", "cancelled"
+enum class FlowState : std::uint8_t { Empty, Ready, Creating, Created, Listened, Failed, Cancelled, Kept };
+// "empty", "ready", "creating", "created", "listened", "failed", "cancelled", "kept"
+std::string_view flowStateId(FlowState s);
 
 struct NextAction {
-    std::string id;     // describe | create | cancel | listen | edit | retry
+    std::string id;     // describe | create | cancel | listen | edit | retry | use
     std::string label;  // button text, e.g. "Create song"
     bool primary = true;
     // MG-539: a second way forward shown next to the primary one (empty when none). Listening is never the only way
@@ -68,6 +69,10 @@ public:
     // MG-1684: the song has no notes any more (a new empty song, undo to empty). Created and Listened, whose actions need
     // notes, go back to Ready (a brief is typed) or Empty; the playback note is cleared. Every other state is unchanged.
     void songEmptied();
+    // MG-3935: the song was composed but not put in place, and it is kept: neither listening nor export, but "Use the composed
+    // song". For the job that this page started, or for a later one while a song is kept; ignored otherwise.
+    void kept(int jobId, std::string_view reason);
+    void keptUsed();  // a composed song is in place after all: Kept -> Created
 
     FlowState state() const { return state_; }
     int jobId() const { return job_; }

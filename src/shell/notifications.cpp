@@ -51,6 +51,15 @@ std::uint64_t NotificationCenter::post(Notice n) {
     return id;
 }
 
+std::uint64_t NotificationCenter::replace(Notice n) {
+    const std::string key = n.key;
+    const Notice* old = key.empty() ? nullptr : find(key);
+    if (!old) return post(std::move(n));
+    for (Notice& x : notices_)
+        if (x.key == key) --x.count;  // post() counts it again
+    return post(std::move(n));
+}
+
 void NotificationCenter::trim() {
     // Drop the oldest notice that is resolved or not sticky; unresolved sticky errors are never dropped.
     while (notices_.size() > kMaxNotices) {
@@ -176,6 +185,18 @@ Notice jobNotice(int id, std::string name, std::string state, std::string messag
         n.severity = Severity::Info;
         n.title = name + ": " + state;
     }
+    return n;
+}
+
+Notice composedSongKeptNotice(int id, std::string name, std::string reason) {
+    Notice n;
+    n.key = "job:" + std::to_string(id);
+    n.source = NoticeSource::Job;
+    n.severity = Severity::Warning;
+    n.title = name + ": the composed song is not in place";
+    n.happened = std::move(reason);
+    n.safe = "The composed song is kept until you compose again or close the studio.";
+    n.actions = {{"useComposedSong", "Use the composed song"}};
     return n;
 }
 
