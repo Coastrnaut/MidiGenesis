@@ -118,6 +118,110 @@ private slots:
         QVERIFY(!parseFixture("usage_limit.jsonl").response.failure.retryable);
     }
 
+    // MG-4047: every wording of the error page, as Claude Code's own error result
+    void limitWordings() {
+        const QList<QByteArray> lines = readAll(fixture("limit_wordings.jsonl")).trimmed().split('\n');
+        QVERIFY(lines.size() >= 40);
+        const auto stream = [](const std::string& model, const std::string& text, const char* servedBy, const std::string& result) {
+            Json init(JsonObject{{"type", Json("system")}, {"subtype", Json("init")}, {"session_id", Json("s")}, {"model", Json(model)},
+                                 {"tools", Json::array()}, {"mcp_servers", Json::array()}, {"plugins", Json::array()}, {"apiKeySource", Json("none")}});
+            Json part(JsonObject{{"type", Json("text")}, {"text", Json(text)}});
+            Json msg(JsonObject{{"type", Json("assistant")},
+                                {"message", Json(JsonObject{{"id", Json("m")}, {"model", Json(servedBy)}, {"content", Json(JsonArray{part})}})}});
+            Json end(JsonObject{{"type", Json("result")}, {"subtype", Json("success")}, {"is_error", Json(true)}, {"num_turns", Json(1)},
+                                {"result", Json(result)}});
+            return init.dump() + "\n" + msg.dump() + "\n" + end.dump() + "\n";
+        };
+        const auto oldRule = [](const QString& t) {  // the planted fault: the three wordings known before
+            const QString s = t.toLower();
+            return s.contains("usage limit") || s.contains("hit your limit") || s.contains("limit reached");
+        };
+        int missedBefore = 0;
+        for (const QByteArray& raw : lines) {
+            const Json w = Json::parse(raw.toStdString()).value();
+            const std::string kind = w["kind"].asString(), text = w["text"].asString(), pin = w["pinned"].asString();
+            CliExpectations e;
+            e.model = pin;
+            const CliStreamRecord r = parseCliStream(stream(pin, text, kCliSyntheticModel, text), e, true);
+            QVERIFY2((!r.response.ok && !r.response.failure.retryable) || kind == "none", text.c_str());
+            if (kind == "none" || kind == "throttle" || kind == "login" || kind == "overload") {
+                QVERIFY2(r.limit.kind.empty() && !streamRecordJson(r).contains("limit"), text.c_str());
+                QVERIFY2(code(r) == QString(kind == "none" ? "cli.error_result" : kind == "throttle" ? "cli.rate_limited" : kind == "login" ? "cli.login" : "cli.overload"),
+                         text.c_str());
+                QVERIFY2(r.response.failure.kind == (kind == "none" ? FailureKind::ServerError : kind == "throttle" ? FailureKind::RateLimited
+                                                     : kind == "login" ? FailureKind::Authentication : FailureKind::Overloaded), text.c_str());
+                QCOMPARE(r.errorKey.empty(), kind != "none");  // only an error that no rule knows has a key
+                continue;
+            }
+            if (!oldRule(QString::fromStdString(text))) ++missedBefore;
+            QVERIFY2(r.limit.kind == kind, text.c_str());
+            QCOMPARE(r.response.failure.kind, FailureKind::SpendLimit);
+            QCOMPARE(code(r), QString::fromStdString(kind == "unknown" ? std::string("cli.usage_limit") : "cli." + kind + "_limit"));
+            QCOMPARE(QString::fromStdString(r.limit.model), QString::fromStdString(w["model"].asString()));
+            QCOMPARE(QString::fromStdString(r.limit.resetText), QString::fromStdString(w["reset_text"].asString()));
+            QCOMPARE(r.limit.resetsAt, std::int64_t(0));  // the page's wordings give no time zone; none is guessed
+            QCOMPARE(QString::fromStdString(streamRecordJson(r)["limit"]["kind"].asString()), QString::fromStdString(kind));
+
+            // The same words from the model are an answer, whether the run ended well or with another error.
+            const std::string song = "SONG \"x\"\n# " + text + "\nEND OF SONG";
+            const CliStreamRecord other = parseCliStream(stream(pin, song, pin.c_str(), "API Error: planted"), e, true);
+            QCOMPARE(code(other), QString("cli.error_result"));
+            const CliStreamRecord repeated = parseCliStream(stream(pin, song, pin.c_str(), song), e, true);
+            QCOMPARE(code(repeated), QString("cli.error_result"));
+            std::string good = stream(pin, song, pin.c_str(), song);
+            good.replace(good.find("\"is_error\":true"), 15, "\"is_error\":false");
+            const CliStreamRecord answer = parseCliStream(good, e, true);
+            QVERIFY2(answer.response.ok && answer.limit.kind.empty(), text.c_str());
+        }
+        QVERIFY2(missedBefore >= 15, qPrintable(QString::number(missedBefore)));
+        QCOMPARE(cliErrorKey("API Error: planted (request req_12ab)"), cliErrorKey("API Error: planted (request req_99zz)"));
+        QVERIFY(cliErrorKey("API Error: planted") != cliErrorKey("API Error: another"));
+        // The older form with the reset time in seconds, and a name that the page does not list
+        QCOMPARE(parseFixture("usage_limit.jsonl").limit.resetsAt, std::int64_t(1765500000));
+        QCOMPARE(cliLimitFromText("You've hit your lunar limit", "claude-opus-5-5").kind, std::string("unknown"));
+        QCOMPARE(cliLimitFromText("You've hit your Fable limit", "claude-opus-5-5").kind, std::string("unknown"));
+        QCOMPARE(cliLimitFromText("You've hit your monthly spend limit \xC2\xB7 your session limit resets 3:45pm", "claude-opus-5-5").kind,
+                 std::string("credit"));
+        QVERIFY(cliLimitFromText("API Error: the answer exceeded the 9 output token maximum", "claude-opus-5-5").kind.empty());
+    }
+
+    // MG-4047: a rejected rate-limit event names the limit before the words do, and only for an error result
+    void limitEvents() {
+        const CliStreamRecord f = parseFixture("limit_event.jsonl");
+        QCOMPARE(code(f), QString("cli.session_limit"));
+        QCOMPARE(f.limit.source, std::string("event"));
+        QCOMPARE(f.limit.resetsAt, std::int64_t(1798040700));
+        const QByteArray base = readAll(fixture("limit_event.jsonl"));
+        const auto with = [&](const char* type, const char* words, const char* status = "rejected") {
+            QByteArray b = base;
+            b.replace("five_hour", type).replace("API Error: planted words that name no limit", words).replace("\"rejected\"", QByteArray("\"") + status + "\"");
+            return parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), pinned(), true);
+        };
+        const char* plain = "API Error: planted";
+        const std::pair<const char*, const char*> kinds[] = {{"five_hour", "session"}, {"seven_day", "weekly"}, {"seven_day_opus", "model"},
+                                                             {"seven_day_sonnet", "model"}, {"overage", "credit"}, {"new_type", "unknown"}, {"", "unknown"}};
+        for (const auto& [type, kind] : kinds) {
+            const CliStreamRecord r = with(type, plain);
+            QVERIFY2(!r.response.ok && r.limit.kind == kind && r.limit.source == "event" && !r.response.failure.retryable, type);
+        }
+        QCOMPARE(with("seven_day_opus", plain).limit.model, std::string("opus"));
+        // the event decides the kind, the words give the reset text; an unreadable type leaves the kind to the words
+        const CliStreamRecord both = with("seven_day", "You've hit your session limit \xC2\xB7 resets 3:45pm");
+        QCOMPARE(both.limit.kind, std::string("weekly"));
+        QCOMPARE(both.limit.resetText, std::string("3:45pm"));
+        QCOMPARE(with("new_type", "You've hit your weekly limit").limit.kind, std::string("weekly"));
+        // no rejection, another kind of ending, a good ending: no limit
+        QCOMPARE(code(with("five_hour", plain, "allowed_warning")), QString("cli.error_result"));
+        QCOMPARE(code(with("five_hour", "API Error: the answer exceeded the 9 output token maximum")), QString("cli.error_result"));
+        QByteArray good = base;
+        good.replace("\"is_error\":true", "\"is_error\":false");
+        const CliStreamRecord song = parseCliStream(std::string_view(good.constData(), static_cast<std::size_t>(good.size())), pinned(), true);
+        QVERIFY(song.response.ok && song.limit.kind.empty());
+        QByteArray broken = base;
+        broken.replace("\"subtype\":\"success\"", "\"subtype\":\"error_during_execution\"");
+        QCOMPARE(code(parseCliStream(std::string_view(broken.constData(), static_cast<std::size_t>(broken.size())), pinned(), true)), QString("cli.session_limit"));
+    }
+
     // ---- US3 ----
     void brokenStreams() {
         QCOMPARE(code(parseFixture("truncated.jsonl")), QString("cli.uncertain"));
@@ -130,8 +234,98 @@ private slots:
         QVERIFY(m.response.failure.message.find("MALFORMED-LINE-TEXT") == std::string::npos);
         QVERIFY(streamRecordJson(m).dump().find("MALFORMED-LINE-TEXT") == std::string::npos);
         QCOMPARE(code(parseFixture("model_swap.jsonl")), QString("cli.model_swap"));
+        // MG-3912: Claude Code's own message is no model; every other name still counts, also beside it
+        const QByteArray limit = readAll(fixture("factory_limit_error_thinking.jsonl"));
+        const auto parse = [](const QByteArray& b, const CliExpectations& e) {
+            return parseCliStream(std::string_view(b.constData(), static_cast<std::size_t>(b.size())), e, true);
+        };
+        QCOMPARE(code(parse(limit, pinned())), QString("cli.error_result"));
+        QCOMPARE(parse(limit, pinned()).servedModels, std::vector<std::string>{"claude-opus-5-5"});
+        QByteArray other = limit;
+        const qsizetype at = other.lastIndexOf("\"model\":\"claude-opus-5-5\"");  // the last reply of the model
+        QVERIFY(at > 0);
+        other.replace(at, int(qstrlen("\"model\":\"claude-opus-5-5\"")), "\"model\":\"claude-sonnet-5\"");
+        QCOMPARE(code(parse(other, pinned())), QString("cli.model_swap"));
+        CliExpectations fable;
+        fable.model = "claude-fable-5-2";
+        QCOMPARE(code(parse(limit, fable)), QString("cli.model_swap"));
+        QByteArray served = limit;  // the session starts with the pinned model and is served by another one
+        served.replace(served.indexOf("\"model\":\"claude-opus-5-5\""), int(qstrlen("\"model\":\"claude-opus-5-5\"")), "\"model\":\"claude-fable-5-2\"");
+        QCOMPARE(code(parse(served, fable)), QString("cli.model_swap"));
+        QByteArray spent = readAll(fixture("usage_limit.jsonl"));  // a usage limit under that name is a usage limit
+        spent.insert(spent.indexOf('\n') + 1, "{\"type\":\"assistant\",\"message\":{\"id\":\"m\",\"model\":\"<synthetic>\",\"content\":[]}}\n");
+        QCOMPARE(code(parse(spent, pinned())), QString("cli.usage_limit"));
         QCOMPARE(code(parseFixture("api_key_source.jsonl")), QString("cli.api_key_source"));
         QCOMPARE(parseFixture("api_key_source.jsonl").response.failure.kind, FailureKind::PolicyRefused);
+    }
+    // ---- MG-4119: Claude's safety check ----
+    void safetyStop() {
+        for (const char* f : {"safety_stop.jsonl", "safety_stop_text.jsonl", "safety_stop_bare.jsonl"}) {
+            const CliStreamRecord r = parseFixture(f);
+            QVERIFY2(code(r) == "cli.safety_stop", f);  // not cli.model_swap and not cli.error_result
+            QVERIFY(!r.response.ok);
+            QCOMPARE(r.response.failure.kind, FailureKind::Refusal);
+            QVERIFY(!r.response.failure.retryable);
+            QCOMPARE(QString::fromStdString(r.response.failure.message), QString(kCliSafetyStopWords));
+            const Json j = streamRecordJson(r);
+            QVERIFY2(j["safety_stop"].isObject(), f);
+            QVERIFY(j["safety_stop"]["stopped"].asBool());
+            QCOMPARE(QString::fromStdString(j["safety_stop"]["stop_reason"].asString()), QString("refusal"));
+            QVERIFY(j.dump().find("Fake explanation") == std::string::npos);  // the category only, never the explanation
+        }
+        const Json full = streamRecordJson(parseFixture("safety_stop.jsonl"));
+        QCOMPARE(QString::fromStdString(full["safety_stop"]["category"].asString()), QString("fake_category"));
+        QCOMPARE(QString::fromStdString(full["safety_stop"]["terminal_reason"].asString()), QString("api_error"));
+        QCOMPARE(full["safety_stop"]["safety_stops"].asInt(), std::int64_t{2});
+        QCOMPARE(full["safety_stop"]["retries"].asInt(), std::int64_t{1});
+        QCOMPARE(full["refusal_retries"].asInt(), std::int64_t{1});
+        const Json bare = streamRecordJson(parseFixture("safety_stop_bare.jsonl"));
+        QCOMPARE(QString::fromStdString(bare["safety_stop"]["category"].asString()), QString("unknown"));
+        QVERIFY(bare["safety_stop"]["safety_stops"].isNull());
+        QVERIFY(!bare.contains("refusal_retries"));
+        // an answer after Claude Code's own retry is ok here; the factory decides what it counts as
+        const CliStreamRecord again = parseFixture("safety_stop_retry_ok.jsonl");
+        QVERIFY2(again.response.ok, again.response.failure.code.c_str());
+        QCOMPARE(again.refusalRetries, 1);
+        QVERIFY(!again.safetyStop);
+        QCOMPARE(streamRecordJson(again)["safety_stop"]["retries"].asInt(), std::int64_t{1});
+        // a real other model is still a model swap (FR-003)
+        QCOMPARE(code(parseFixture("model_swap.jsonl")), QString("cli.model_swap"));
+        // the usage-limit rule outranks the safety stop
+        QByteArray both = readAll(fixture("usage_limit.jsonl"));
+        both.replace("\"is_error\":true", "\"is_error\":true,\"stop_reason\":\"refusal\"");
+        QVERIFY(both.contains("\"stop_reason\":\"refusal\""));
+        QCOMPARE(code(parseCliStream(std::string_view(both.constData(), static_cast<std::size_t>(both.size())), pinned(), true)), QString("cli.usage_limit"));
+    }
+    // MG-4047 FR-018: the real shape of a weekly limit (invented song text); a 429 with and without a rejected window.
+    void weeklyLimitShape() {
+        const QByteArray base = readAll(fixture("weekly_limit_shape.jsonl"));
+        const auto parse = [](const QByteArray& s) { return parseCliStream(s.toStdString(), pinned(), true); };
+        const CliStreamRecord w = parse(base);
+        QCOMPARE(code(w), QString("cli.weekly_limit"));  // never cli.model_swap because of <synthetic>
+        QCOMPARE(QString::fromStdString(w.limit.source), QString("event"));
+        QCOMPARE(w.limit.resetsAt, std::int64_t{1798146000});  // from resetsAt, not from the words
+        QCOMPARE(w.response.failure.kind, FailureKind::SpendLimit);
+        QVERIFY(!w.response.failure.retryable);
+        const QByteArray weekly = QByteArray("You've hit your weekly limit \xC2\xB7 resets Dec 24, 4pm (America/New_York)");
+        const QByteArray throttle = "API Error: Server is temporarily limiting requests (not your usage limit)";
+        QVERIFY(base.contains(weekly));
+        QByteArray noWindow;
+        for (const QByteArray& line : base.split('\n'))
+            if (!line.contains("rate_limit_event") && !line.isEmpty()) noWindow += line + "\n";
+        QCOMPARE(code(parse(QByteArray(noWindow).replace(weekly, throttle))), QString("cli.rate_limited"));  // 429 without a window
+        QCOMPARE(code(parse(QByteArray(base).replace(weekly, throttle).replace("\"status\":\"rejected\"", "\"status\":\"allowed_warning\""))),
+                 QString("cli.rate_limited"));
+        QCOMPARE(code(parse(QByteArray(base).replace(weekly, throttle))), QString("cli.weekly_limit"));  // 429 with a rejected window
+    }
+    void retryLineIsNoContinuation() {
+        const std::string retry = "{\"type\":\"user\",\"isSynthetic\":true,\"refusal_retry\":true,\"message\":{\"role\":\"user\",\"content\":[]}}";
+        const std::string cont = "{\"type\":\"user\",\"isSynthetic\":true,\"message\":{\"role\":\"user\",\"content\":[]}}";
+        QVERIFY(!cliSyntheticUserLine(retry));  // planted: count it as a continuation and this fails
+        QVERIFY(cliRefusalRetryLine(retry));
+        QVERIFY(cliSyntheticUserLine(cont));
+        QVERIFY(!cliRefusalRetryLine(cont));
+        QVERIFY(!cliRefusalRetryLine("{\"type\":\"user\",\"refusal_retry\":true}"));
     }
     void voidRules() {
         const std::pair<const char*, const char*> cases[] = {

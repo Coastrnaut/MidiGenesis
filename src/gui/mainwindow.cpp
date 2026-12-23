@@ -32,6 +32,7 @@
 #include "context_ai_actions.h"
 #include "ai_activity_view.h"
 #include "notification_area.h"  // MG-1696
+#include "ai_connection.h"       // MG-4105: networkSettingsKey
 
 #include "midigenesis/export/export_planned.h"
 #include "midigenesis/export/fluidsynth.h"
@@ -91,6 +92,7 @@
 #include "midigenesis/qt/provider_profiles.h"
 #include "midigenesis/workspace/archive_import.h"
 #include "midigenesis/workspace/lineage_check.h"
+#include "midigenesis/composer/quickstart.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/restore.h"
@@ -144,6 +146,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
     if (opt_.extensionDir.isEmpty()) opt_.extensionDir = QCoreApplication::applicationDirPath() + "/extensions";
     build();
     resize(1400, 900);
+    connect(doc_, &StudioDocument::projectOpened, this, &MainWindow::announceSongProvider);  // MG-4128, before the first open
     // ---- MG-327 migration flag: attach the studio document to a song workspace (legacy .mgproj mode otherwise) ----
     if (!opt_.workspaceDir.isEmpty()) {
         if (opt_.workspaceRecoveryPrompt)  // MG-346: keyboard-accessible standard dialog with mnemonics
@@ -563,6 +566,9 @@ void MainWindow::build() {
         a.provider = std::shared_ptr<ai::ModelProvider>(std::move(chain).take());
         return a;
     });
+    // MG-4105: a run going on a provider built with other network settings ends when the Models panel changes them.
+    session_->setNetworkKeySource([this] { return networkSettingsKey(models_->networkSettings()); });
+    connect(models_, &ModelManager::providerChanged, session_, [this] { session_->networkSettingsChanged(); });
     tabifyDockWidget(m, dock(session_, tr("Composer session"), "dockComposerSession", Qt::RightDockWidgetArea));
 
     // MG-292: provider studio (offline by default; shares this window's consent store; never contacts anything by itself).
@@ -2491,7 +2497,44 @@ QString MainWindow::exportArchive(const QString& target) {
 }
 
 // MG-3814: with a progress window and Cancel.
-QString MainWindow::importArchive(const QString& archive, const QString& target) { return importArchiveWithProgress(this, archive, target); }
+QString MainWindow::importArchive(const QString& archive, const QString& target) {
+    QString message = importArchiveWithProgress(this, archive, target);
+    // MG-4128: the imported song's recorded provider, read from the new folder (read-only; nothing is contacted).
+    auto store = ws::sqliteStoreOpener()(QDir(target).filePath(QString::fromLatin1(ws::kDatabaseFileName)).toStdString(), true);
+    if (!store.ok()) return message;  // not imported: the message above says why
+    auto svc = ws::WorkspaceService::open(*store.value());
+    if (!svc.ok()) return message;
+    const auto profiles = providerProfiles();
+    const auto notice = mg::composer::songProviderNotice(svc.value(), "main", &profiles);
+    if (notice.needsNotice()) message += QLatin1Char(' ') + QString::fromStdString(notice.message);
+    return message;
+}
+
+void MainWindow::announceSongProvider() {
+    auto* hub = findChild<NotificationHub*>();
+    ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    mg::composer::SongProviderNotice notice;
+    if (svc) {
+        const auto profiles = providerProfiles();
+        notice = mg::composer::songProviderNotice(*svc, doc_->activeBranch().toStdString(), &profiles);
+    }
+    if (!notice.needsNotice()) {
+        if (hub) (void)hub->center().resolve("song.provider");
+        return;
+    }
+    if (hub) {
+        mg::shell::Notice n;
+        n.key = "song.provider";
+        n.severity = mg::shell::Severity::Warning;
+        n.source = mg::shell::NoticeSource::Provider;
+        n.title = notice.state == mg::composer::SongProviderState::Missing ? "The song's provider is not set up here"
+                                                                            : "The song's provider choice cannot be read";
+        n.happened = notice.message;
+        n.safe = "The song is open and unchanged; nothing was contacted.";
+        (void)hub->center().post(std::move(n));
+    }
+    statusBar()->showMessage(QString::fromStdString(notice.message));
+}
 
 // MG-1394: when the open song has copies from before a file upgrade, a list offers them next to choosing a backup folder.
 bool MainWindow::chooseUpgradeCopy(QString* folder) {

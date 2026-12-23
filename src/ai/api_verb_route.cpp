@@ -192,6 +192,19 @@ void ApiVerbRoute::cancel() {
     provider_->cancel();
 }
 
+void ApiVerbRoute::retire() {
+    {
+        std::lock_guard<std::mutex> l(m_);
+        retired_ = true;
+    }
+    cancel();
+}
+
+bool ApiVerbRoute::retired() const {
+    std::lock_guard<std::mutex> l(m_);
+    return retired_;
+}
+
 SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text) {
     SendOutcome out;
     out.outcome = "refused";
@@ -202,6 +215,9 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     };
     {
         std::lock_guard<std::mutex> l(m_);
+        if (retired_)
+            return refuse("route.api.retired",
+                          "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
         if (stopped_) return refuse("route.api.stopped", "the Claude API route stopped after a spend refusal (" + stopReason_ + "); nothing was sent");
         if (busy_) return refuse("route.api.busy", "another send of the Claude API route is running; nothing was sent");
         busy_ = true;
@@ -215,6 +231,10 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
     } release{this};
     cancelled_ = false;
     provider_->resetCancel();
+    // MG-4105: retired between the check above and the reset (its cancel was just cleared): still nothing was sent.
+    if (retired())
+        return refuse("route.api.retired",
+                      "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
 
     if (!consentCovers(projectId))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");

@@ -101,13 +101,16 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     if (!attBytes.ok()) return R(attBytes.error());
     auto attParsed = Json::parse(attBytes.value());
     if (!attParsed) return R::fail("cli.parse", pathToUtf8(attDir / "record.json") + ": " + attParsed.error().message);
-    const Json& a = attParsed.value();
+    const Json a = ai::factory::withAcceptedJoin(attDir, attParsed.value());  // MG-3912: a join that a person accepted
     const Json& sid = a["send_identity"]["cell"];
     const Json& stream = sid["stream"];
+    if (a["joined"].isObject() && !a["joined"]["resolved"].asBool(false))  // MG-3912: with its own code, before the state rule
+        return R::fail("factory.joined_unresolved", "the replies of cell " + std::to_string(in.cell) + " could not be joined; read the seam with factory accept-join; nothing was written");
     std::vector<std::string> why;
-    if (a["state"].asString() != "replied") why.push_back("state " + a["state"].asString());
-    if (a["class"].asString() != "ok") why.push_back("class " + a["class"].asString());
-    if (a["bench"]["state"].asString() != "done") why.push_back("bench.state " + a["bench"]["state"].asString());
+    const std::string unfinished = ai::factory::unfinishedAnswer(a);  // MG-4119: "" also for a second try that a person accepted
+    if (!unfinished.empty()) why.push_back(unfinished);
+    // the bench part keeps the state of the moment of the answer: an accepted second try was held then
+    if (a["bench"]["state"].asString() != "done" && !(unfinished.empty() && a["class"].asString() == "safety_retried")) why.push_back("bench.state " + a["bench"]["state"].asString());
     if (!a["bench"]["reached_model"].asBool(false)) why.push_back("the model was not reached");
     if (!a["mock"].isBool() || a["mock"].asBool(true)) why.push_back("a mock attempt");
     if (sid["void"].asBool(false) || nonEmpty(stream["void_rule"])) why.push_back("void (" + stream["void_rule"].dump() + ")");
@@ -137,9 +140,12 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     }
     const std::string planSystem = row->contains("system_sha256") ? (*row)["system_sha256"].asString() : std::string(kAbsent);
     if (systemSha != planSystem) return refused("system.txt does not match the plan's system_sha256");
-    auto reply = readText(attDir / "reply.txt");
-    if (!reply.ok()) return R(reply.error());
-    if (sha256Hex(reply.value()) != a["reply_sha256"].asString()) return refused("reply.txt does not hash to the attempt's reply_sha256");
+    auto reply = ai::factory::songText(attDir, a);  // MG-3912: the text the runner chose, never a part of the song
+    if (!reply.ok()) {
+        const Error& e = reply.error();
+        return e.code == "factory.reply_mismatch" ? refused(e.message) : R::fail(e.code, e.message + "; nothing was written");
+    }
+    const ai::factory::SongText& chosen = reply.value();
 
     // ---- the pool brief and the re-assembled prompt (FR-005) ----
     const fs::path poolPath = in.poolPath.empty() ? run.parent_path() / "pool.json" : pathFromUtf8(in.poolPath);
@@ -279,6 +285,25 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
         fl.push(f);
     }
     fc["fallbacks"] = fl;
+    if (chosen.severalReplies) {  // MG-3912: `factory post` reads the mark here; other songs have no new field
+        Json t = Json::object();
+        t["file"] = chosen.file;
+        t["sha256"] = chosen.sha256;
+        t["last_reply_sha256"] = chosen.lastReplySha256;
+        t["rule"] = chosen.rule.empty() ? Json() : Json(chosen.rule);
+        t["pieces"] = a["continuation"]["pieces"].isInt() ? a["continuation"]["pieces"] : a["turns"];
+        t["num_turns"] = a["continuation"]["num_turns"];
+        if (a["joined"]["accepted_by"].isString()) t["accepted_by"] = a["joined"]["accepted_by"];
+        if (!chosen.warnings.empty()) {
+            Json w = Json::array();
+            for (const auto& x : chosen.warnings) w.push(x);
+            t["warnings"] = w;
+        }
+        res.warnings = chosen.warnings;
+        fc["text"] = t;
+        fc["joined_reply"] = true;
+    }
+    if (const Json mark = ai::factory::safetyMark(a); !mark.isNull()) fc["safety_stop"] = mark;  // MG-4119
     h["from_cell"] = fc;
     if (auto st = validateHeader(h); !st) return R(st.error());
 
@@ -323,19 +348,23 @@ Result<FromCellResult> recordFromCell(const FromCellInput& in) {
     send.data["system_sha256"] = planSystem;
     send.utc = sendUtc;
     if (auto e = appendEvent(pathToUtf8(song), send); !e.ok()) return undo(e.error());
-    if (auto st = copy(attDir / "reply.txt", "reply.txt"); !st.ok()) return undo(st.error());
+    if (auto st = platform::saveAtomic(song / "reply.txt", chosen.text); !st.ok()) return undo(st.error());
+    std::vector<std::string> replyFiles{"reply.txt"};
+    if (chosen.sha256 != chosen.lastReplySha256) {  // the raw last reply, kept beside the whole song when it is readable
+        if (copy(attDir / "reply.txt", "reply-last.txt").ok()) replyFiles.push_back("reply-last.txt");
+    }
     Json headerOnDisk = h;
     {
         auto hd = readJsonFile(song / kRecordFile);
         if (!hd.ok()) return undo(hd.error());
         headerOnDisk = hd.value();
     }
-    auto d = resultFromAttempt(headerOnDisk, a, {{"reply.txt", a["reply_sha256"].asString()}}, sha256Hex(attBytes.value()));
+    auto d = resultFromAttempt(headerOnDisk, a, {{"reply.txt", chosen.sha256}}, sha256Hex(attBytes.value()));
     if (!d.ok()) return undo(d.error());
     EventInput result = send;
     result.kind = "result";
     result.reason = "runner_attempt_" + std::to_string(k);
-    result.files = {"reply.txt"};
+    result.files = replyFiles;
     result.data = d.value();
     result.utc = replyUtc;
     if (auto e = appendEvent(pathToUtf8(song), result); !e.ok()) return undo(e.error());

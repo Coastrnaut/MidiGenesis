@@ -2,6 +2,10 @@
 # Included from tests/CMakeLists.txt inside the Qt block, after workspace_lock_holder.
 mg_add_qtest(mg_qt_tests test_ws_cli workspace_qt/test_ws_cli.cpp)
 target_link_libraries(test_ws_cli PRIVATE mg_ws_cli)
+# MG-4054: beside a project, a journal with no complete snapshot gives one warning and only the project is imported.
+add_test(NAME backlog.mg_4054.ac01_import_continues_without_journal COMMAND mg_qt_tests test_ws_cli importTornJournalBesideProject)
+set_tests_properties(backlog.mg_4054.ac01_import_continues_without_journal PROPERTIES TIMEOUT 300 ENVIRONMENT
+    "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 # MG-1635: a damaged library file is kept when the library is rebuilt. Written and compiled, not run.
 mg_add_qtest(mg_qt_tests test_ws_cli_library workspace_qt/test_ws_cli_library.cpp)
 target_link_libraries(test_ws_cli_library PRIVATE mg_ws_cli)

@@ -610,6 +610,10 @@ public:
     // Test hooks: make the next commit() fail (ws.store.io) after all writes were staged; overwrite a stored blob's
     // bytes to simulate on-disk corruption (returns false if absent).
     void failNextCommitForTest();
+    // MG-4109: let `letThrough` commits succeed, then make the next one fail (ws.store.io) as failNextCommitForTest does; and the
+    // number of commits that were published, so a test can tell one write step from two.
+    void failCommitAfterForTest(int letThrough);
+    std::size_t publishedCommitsForTest() const;
     // MG-563: the next commit() publishes the transaction and then reports ws.store.io (an uncertain outcome: the change
     // is stored although the caller sees a failure).
     void reportNextCommitFailedForTest();
@@ -628,6 +632,8 @@ private:
     std::chrono::milliseconds busyTimeout_;
     std::atomic<bool> readOnly_{false};
     std::atomic<bool> failNextCommit_{false};
+    std::atomic<int> failCommitAfter_{-1};
+    std::atomic<std::size_t> publishedCommits_{0};
     std::atomic<bool> reportNextCommitFailed_{false};
 };
 

@@ -86,7 +86,7 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     inv.support = cfg_.support;
     ClaudeCliConfig run = cfg_.run;
     run.maxOutputTokens = cfg_.maxTokens > 0 ? std::min(cfg_.maxTokens, req.maxTokens > 0 ? req.maxTokens : cfg_.maxTokens) : 0;
-    const CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
+    CliRunResult r = runClaudeCli(run, inv, req.turns[0].text, &cancel_);
 
     CliExpectations expect;
     expect.model = pinned;
@@ -104,6 +104,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
         }
     }
     lastStarted_ = r.started;                               // MG-3719
+    lastTranscriptUnsaved_ = r.started && !run.transcriptDir.isEmpty() && r.transcriptPath.isEmpty();  // MG-3930
+    lastOutput_ = std::move(r.out);
     if (r.started) lastStreamModel_ = stream.response.model;  // as the stream reported it (before the pinned fill-in)
     if (kept == "complete_after_end") {
         resp = std::move(stream.response);  // the whole reply arrived; the limit only ended a program that did not exit

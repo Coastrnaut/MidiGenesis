@@ -8,6 +8,7 @@
 #include "midigenesis/orchestration/candidate_annotations.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/preference_feedback.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/region_instructions.h"
 #include "midigenesis/orchestration/session_service.h"
 #include "midigenesis/orchestration/task_assignment.h"
@@ -129,6 +130,9 @@ Result<std::vector<Stored>> readAll(ws::StoreReader& rd, const std::optional<std
             st->view.state = outcome == "stored" ? RevisionState::Stored : outcome == "refused" ? RevisionState::Refused : RevisionState::Failed;
             st->view.child = j["child"].asString();
             st->view.code = j["code"].asString();
+            st->view.reason = j["reason"].asString();  // MG-4131; "" and false in older records
+            st->view.kept = j["kept"].asBool();
+            st->view.keptNotes = j["keptNotes"].asBool();
             st->openDispatch.clear();
         }
     }
@@ -157,8 +161,14 @@ Status append(ws::WorkspaceService& song, ws::IdGenerator& ids, const char* kind
     return okStatus();
 }
 
+struct Refusal {  // MG-4131: why, in words, and whether the received answer (with readable notes) is kept
+    std::string reason;
+    bool kept = false, keptNotes = false;
+};
+
 Result<RevisionRequestView> recordResult(ws::WorkspaceService& song, ws::IdGenerator& ids, const Stored& s, const std::string& outcome,
-                                         const std::string& child, const std::string& code, ws::UtcTime at, const std::string& dispatch = {}) {
+                                         const std::string& child, const std::string& code, ws::UtcTime at, const std::string& dispatch = {},
+                                         const Refusal& refusal = {}) {
     Json p = Json::object();
     p["schema"] = Json(kRevisionResultSchema);
     p["request"] = Json(s.view.id);
@@ -166,12 +176,38 @@ Result<RevisionRequestView> recordResult(ws::WorkspaceService& song, ws::IdGener
     p["child"] = Json(child);
     p["code"] = Json(code);
     if (!dispatch.empty()) p["dispatch"] = Json(dispatch);
+    if (!refusal.reason.empty()) p["reason"] = Json(refusal.reason);
+    if (refusal.kept) {
+        p["kept"] = Json(true);
+        p["keptNotes"] = Json(refusal.keptNotes);
+    }
     if (auto st = append(song, ids, kRevisionResultEvent, s.view.task, p, at); !st.ok()) return st.error();
     RevisionRequestView v = s.view;
     v.state = outcome == "stored" ? RevisionState::Stored : outcome == "refused" ? RevisionState::Refused : RevisionState::Failed;
     v.child = child;
     v.code = code;
+    v.reason = refusal.reason;
+    v.kept = refusal.kept;
+    v.keptNotes = refusal.keptNotes;
     return v;
+}
+
+// MG-4131: keeps the received answer in the song, then records that it was refused. When the second write fails, the request
+// stays "uncertain" and the answer is kept already.
+Result<RevisionRequestView> recordRefusedAnswer(ws::WorkspaceService& song, ws::IdGenerator& ids, const Stored& s, RefusedAnswer answer,
+                                                const std::string& code, const std::string& servedModel, ws::UtcTime at, const std::string& dispatch) {
+    const auto& spec = s.spec;
+    std::string where;
+    for (const auto& t : spec.tracks) where += (where.empty() ? "" : ", ") + t;
+    answer.of = s.view.id;
+    answer.task = s.view.task;
+    answer.title = "Revision: " + (where.empty() ? std::string("every track") : where) + ", " +
+                   (spec.fromBar == spec.toBar ? "bar " + std::to_string(spec.fromBar) : "bars " + std::to_string(spec.fromBar) + "-" + std::to_string(spec.toBar));
+    answer.code = code;
+    answer.model = servedModel.empty() ? s.view.model : servedModel;
+    answer.mock = s.view.mock;
+    if (auto st = keepRefusedAnswer(song, ids, answer, at); !st.ok()) return st.error();
+    return recordResult(song, ids, s, "refused", "", code, at, dispatch, Refusal{refusalText(answer.reasons), true, answer.notes.has_value()});
 }
 
 // Session gate for provider dispatch: the candidate's task, when it belongs to a durable session, needs an active or
@@ -214,7 +250,9 @@ std::string RevisionRequestView::stateText() const {
             return "Sent " + std::to_string(dispatches) +
                    " time(s) without a recorded outcome. The request may have been received and charged; it is never resent automatically.";
         case RevisionState::Stored: return "Stored as a new candidate " + child.substr(0, 12) + "; the original is unchanged.";
-        case RevisionState::Refused: return "The revision was refused (" + code + "); no candidate was stored.";
+        case RevisionState::Refused:
+            return "The revision was refused (" + code + "); no candidate was stored." + (reason.empty() ? std::string() : " " + reason + ".") +
+                   (kept ? " " + refusedAnswerPlace(1, keptNotes ? 1 : 0) : std::string());
         case RevisionState::Failed: return "The request failed (" + code + "); no candidate was stored.";
     }
     return {};
@@ -335,7 +373,7 @@ Result<RevisionRequestView> applyOfflineRevision(ws::WorkspaceService& song, ws:
     std::string engine = "native-revision:exact";
     if (st.typedEdit) {
         auto n = nativeCorrectionPatch(parent.value().envelope.score, instructionOf(st.spec, role), *st.typedEdit);
-        if (!n.ok()) return recordResult(song, ids, st, "refused", "", n.error().code, at);
+        if (!n.ok()) return recordResult(song, ids, st, "refused", "", n.error().code, at, {}, Refusal{n.error().message});
         patch = n.value().patch;
         engine = std::string("native-revision:") + std::string(nativeCorrectionName(st.typedEdit->kind));
     } else if (st.exactEdit) {
@@ -344,7 +382,7 @@ Result<RevisionRequestView> applyOfflineRevision(ws::WorkspaceService& song, ws:
     auto child = storeCorrectionCandidate(song, ids, st.view.correction, patch, CandidateProvenance{role, kOfflineProfile, engine, false}, at);
     if (!child.ok()) {
         if (child.error().code.rfind("ws.", 0) == 0) return child.error();  // storage failure: nothing recorded, retry later
-        return recordResult(song, ids, st, "refused", "", child.error().code, at);
+        return recordResult(song, ids, st, "refused", "", child.error().code, at, {}, Refusal{child.error().message});
     }
     return recordResult(song, ids, st, "stored", child.value().stored.recordHash, "", at);
 }
@@ -409,13 +447,16 @@ Result<RevisionRequestView> finishRevisionDispatch(ws::WorkspaceService& song, w
     auto ingested = ingestRoleResultJson(music, IngestScope::bars(dispatch.role, st.spec.fromBar, st.spec.toBar, tracks), reply.value().roleResult);
     if (ingested.outcome != IngestOutcome::Accepted) {
         const std::string code = ingested.issues.empty() ? std::string("ingest.rejected") : ingested.issues.front().code;
-        return recordResult(song, ids, st, "refused", "", code, at, dispatch.dispatch);
+        return recordRefusedAnswer(song, ids, st, describeRefusedAnswer(music, reply.value().roleResult, ingested.issues), code,
+                                   reply.value().servedModel, at, dispatch.dispatch);
     }
     auto child = storeCorrectionCandidate(song, ids, st.view.correction, ingested.patch,
                                           withServedModel({dispatch.role, dispatch.providerProfile, dispatch.model, dispatch.mock}, reply.value().servedModel), at);
     if (!child.ok()) {
         if (child.error().code.rfind("ws.", 0) == 0) return child.error();
-        return recordResult(song, ids, st, "refused", "", child.error().code, at, dispatch.dispatch);
+        return recordRefusedAnswer(song, ids, st,
+                                   describeRefusedAnswer(music, reply.value().roleResult, {IngestIssue{child.error().code, "", child.error().message}}),
+                                   child.error().code, reply.value().servedModel, at, dispatch.dispatch);
     }
     return recordResult(song, ids, st, "stored", child.value().stored.recordHash, "", at, dispatch.dispatch);
 }

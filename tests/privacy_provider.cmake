@@ -189,3 +189,10 @@ add_test(NAME core.provider_reference_import_matrix COMMAND mg_core_tests provid
 set_tests_properties(core.provider_reference_import_matrix PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK matrix" TIMEOUT 300)
 add_test(NAME core.provider_reference_import_resolve COMMAND mg_core_tests provider_reference_import_check resolve)
 set_tests_properties(core.provider_reference_import_resolve PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK resolve" TIMEOUT 300)
+# MG-4128: the song's recorded provider notice (none, set_up, missing, recorded, unreadable) and AC-5, no key-like text
+# from a stored kind, id or origin in any refusal or notice (specs/4128-mg-4128-song-names-missing-provider).
+mg_test_program(mg_core_tests song_provider_notice_check core_standalone/song_provider_notice_check.cpp)
+target_link_libraries(song_provider_notice_check PRIVATE mg_core)
+mg_apply_flags(song_provider_notice_check)
+add_test(NAME backlog.mg_4128.ac05_no_key_like_text COMMAND mg_core_tests song_provider_notice_check)
+set_tests_properties(backlog.mg_4128.ac05_no_key_like_text PROPERTIES PASS_REGULAR_EXPRESSION "song_provider_notice_check: OK" TIMEOUT 300)

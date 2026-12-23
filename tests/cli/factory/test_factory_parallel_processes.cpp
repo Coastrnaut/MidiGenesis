@@ -56,6 +56,7 @@ QProcessEnvironment cleanEnv(const QStringList& add) {
     env.insert("APPDATA", gHome + "/AppData/Roaming");
     env.insert("LOCALAPPDATA", gHome + "/AppData/Local");
     env.insert("MG_FACTORY_USAGE_RETRY_MS", "50");
+    env.insert("MG_TEST_USAGE_LOCK_DIR", gHome);  // MG-3929: this test's own usage lock
     for (const QString& kv : add) env.insert(kv.section('=', 0, 0), kv.section('=', 1));
     return env;
 }
