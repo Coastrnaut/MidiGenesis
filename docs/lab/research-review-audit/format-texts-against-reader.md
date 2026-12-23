@@ -185,3 +185,23 @@ Read by hand, to see whether the counted places are real (seven texts):
 - The brief (THE IDEA), the working advice and the system text of the requests are outside this page.
 - The older sheets `funk-1213`, `funk-1216`, `industrial-1216` and `industrial-used-09-14` were read only for the notes above.
 - Whether the difference is heard was not tested.
+
+## Tried with charts by the research lead (2026-12-23, 02:31 EST)
+
+Eleven differences were run on 1996e5c352, whose chart files equal those of 86b04d6225. **All eleven came out as read, and the export said nothing about the loss.** Script: `format-texts/run60.py`; lengths in sixteenths.
+
+| No. | What the MIDI shows |
+|---|---|
+| D1 | `X---` sounds 0.55 and `x---` 0.43; `O---` sounds 3.85 |
+| D3 | the old bend of two half steps runs under the new note |
+| D4 | the doubled lane has the note, but no bend; the source falls by two half steps |
+| D6 | at swing 66 the note starts 0.3 of a step after the bend |
+| D7 | `loop from=2` starts with bar 1; `from=2` alone starts with bar 2 |
+| D10 | place `1:13-16`: one note, but the bend of step 1 is written |
+| D11 | in 6/8 the lane ducks every 4 sixteenths |
+| D12 | `[E3 G3] 8!` is not louder; `E3 8!` is |
+| D16 | `len=0.3` changes the bass, not the guitar |
+| D17 | the chord C4 C8 moved up by 24 is gone, C4 too. The export says only "no notes start in bar 2 (fine if meant)" |
+| D20 | `C2*4 4` on an M line is one note |
+
+Not tried: D2, D5, D8, D9, D13, D14, D15, D18, D19, and E1 to E10.
