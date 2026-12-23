@@ -95,7 +95,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 | Where | What is kept | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and refused plans | You |
-| The folder `provider/claude-cli` of the song | Only with Claude Code: every answer as plain text, and one record line per call | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
@@ -114,7 +114,7 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
 - **Refused plans.** When an AI's song plan is refused, its text is kept in the song so that you can repair it with
   **Show refused plan**.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
-- **Claude Code.** Every answer is kept as a file; see the next section.
+- **Claude Code.** Every answer is kept as a file in your application data folder, not in the song; see the next section.
 
 ### Claude Code (subscription)
 
@@ -144,7 +144,11 @@ Claude Code and this model, also after a restart. **Withdraw consent** in AI set
 place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
 (`net.offline`). **Local only** does not: Claude Code still sends to Anthropic in that mode.
 
-**What is kept.** The song folder gets a folder `provider/claude-cli`:
+**What is kept.** The answers are kept in your Windows user account, not in the song. SONG-ID is the internal id of the song:
+
+```text
+%APPDATA%\MidiGenesis\MidiGenesis Studio\claude-cli\projects\SONG-ID\provider\claude-cli
+```
 
 | File | Holds |
 |---|---|
@@ -154,9 +158,9 @@ place. To stop using Claude Code, clear the checkbox in AI settings. The network
 | `refusals.jsonl` | One line per send that was refused before it started |
 | `outcomes.jsonl` | One line per result: used, refused or failed; no text |
 
-If the song has no folder of its own yet, these files are under `projects` in your application data folder. No setting turns
-them off, and they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An
-archive (`.mgarchive`) and a backup do not hold them. A plain copy of the song folder does.
+They stay when you delete the song. No setting turns them off, and they have no expiry date. Delete the files yourself when
+you do not need them; the song does not change. An archive (`.mgarchive`), a backup and a copy of the song folder do not hold
+them.
 
 **Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
 plan, not before every send. It keeps the text of each request and each answer in its run folder.
@@ -222,7 +226,7 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 **Not switched on yet.** The project has a table for audit rows, but the studio and the command lines do not fill it. What
 is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in
-`provider/claude-cli/calls.jsonl`.
+`calls.jsonl` in your application data folder (see [Claude Code](#claude-code-subscription)).
 
 When it is switched on, every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
 request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool arguments,
@@ -364,7 +368,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | Where | What | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and refused plans | You |
-| The folder `provider/claude-cli` of the song | Only with Claude Code: every answer as plain text, and one record line per call | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
@@ -435,7 +439,7 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 ### Audit records
 
 - **Not switched on yet.** The studio and the command lines do not fill the project's audit table. A request leaves its
-  budget rows, and with Claude Code one line in `provider/claude-cli/calls.jsonl`. The points below describe the table.
+  budget rows, and with Claude Code one line in `calls.jsonl` in your application data folder. The points below describe the table.
 - Every exchange through a project chain adds one row: provider, model, profile id, mock flag, fingerprints (SHA-256)
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.
