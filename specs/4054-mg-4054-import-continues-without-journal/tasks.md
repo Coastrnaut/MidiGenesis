@@ -45,3 +45,7 @@ T005 (doc) beside T003 (different files).
 
 MVP is User Story 1 (T002, T003 (a)-(c)); User Story 2 needs no product change, only its cases and the registration.
 One build and one test run at the end (T006).
+
+## Phase 5: Convergence
+
+- [ ] T007 Add to importTornJournalBesideProject: a project that brings its own warning (for example a .mid with a dropped event) beside the torn journal, checking the journal warning comes after it in the text and --json reports; and a missing journal with no project, refused with nothing created per spec Edge Cases and FR-004 (partial)
