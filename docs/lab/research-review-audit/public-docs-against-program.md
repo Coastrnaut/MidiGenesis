@@ -496,3 +496,29 @@ The three passages of 86b04d6225 are now at CLI:1700-1864, 2292-2330 and 2362-24
 `outside_fragment`; the sieve; the 18 timing windows with 15 ticks or a sixteenth of a beat, five bars for the two `af_` forms and GM key 75 for the clave; the thirteen timing editors, also the kick that moves by a quarter or half beat; 2048 readings in
 `track_activity`; `cliffs` from 0.05; the first 256 attacks; the tolerances 0, 3, 5 and 2 of near duplicates; `responses` with exactly one match; half a second of context and the 6 dB flag for audio; at most 12 scopes of 512 attacks in
 `catalog_review.py`. The total "175" is wrong, as C32 says: the generated list `tests/catalog/metadata.json` counts 204 strategies with an editor, 29 of them the pitch editors of C31.
+
+### Result, portability tables of the architecture page, row by row
+
+architecture:219-261, 21 rows of code places and 10 rows of parts. The tables carry the date of 29 November 2026 and the note "spot-checked 2026-12-04", so most of what follows was right on its day; C48 and C49 cover the rows of
+`campaign.cpp`, of `CMakeLists.txt` and `CMakePresets.json` and the text around them.
+
+**A correction to C48 of this report.** Its proposed sentence for line 265, "code for one system lies in `src/platform`, not in `mg_core`", is not true either. No `windows.h` is left in the core, but small `#ifdef _WIN32` places are:
+`src/ai/proof_budget.cpp:63`, `src/workspace/archive.cpp:61` and `347`, `archive_check.cpp:287`, `cli_driver.cpp:7` and `24`, `consent_store.cpp:19-137` (opening a file by a wide name, process number). `workspace` and `ai` belong to `mg_core`
+(`src/CMakeLists.txt:12`). Better: "larger code for one system lies in `src/platform`; in the core only short `#ifdef _WIN32` places with an `#else` branch, never `windows.h`".
+
+**Rank C.** One row for each kind of error; one edit of the table can carry all of them.
+
+| No. | The document says | The program does | Verdict | Proposed sentence |
+|---|---|---|---|---|
+| C71 | architecture:232 and 259 `adversarial_worker.cpp`: "**No guard** ... a non-Windows test build would fail here" | It is built on Windows only (`tests/qt/CMakeLists.txt:34-37`), and `test_sandbox` is listed as a Windows test (`tests/windows_only.cmake`). | was right before | "Guarded: Windows only." |
+| C72 | architecture:240 and 260 packaging is "Windows-shaped"; "No" | The install rules make a package for each system: ZIP `-win64`, TGZ `-linux-x64`, disk image `-macos-arm64` with an app bundle (`cmake/MidiGenesisInstall.cmake:171-331`). With it falls row 228 ("needs `MACOSX_BUNDLE` + Info.plist"): the install step writes them. | was right before `a1a502388d` (2026-12-08) | Name the three packages; keep "Windows is the platform for releases". |
+| C73 | architecture:246 "`psapi` is not used anywhere" | `src/cli/studio/studio_bench.cpp:30` and `src/platform/platform_windows.cpp:28` include it. | was right before | Delete the sentence. |
+| C74 | architecture:261 the check for network use "needs a per-OS backend" | There are two: `offline_probe_os_windows.cpp` and `offline_probe_os_posix.cpp` (`tools/repo_check/checks`). | was right before | "has one part for Windows and one for Linux and macOS". |
+| C75 | architecture:235 the branch for other compilers is "untested"; "No equivalent of `/Brepro` is set" (also 258) | GCC and Clang builds run in CI with their own flags (`-ffp-contract=off`), and with `MIDIGENESIS_REPRODUCIBLE_PATHS` they get `-ffile-prefix-map` (`cmake/MidiGenesisCompilerFlags.cmake:54-90`; off by default). | was right before | "used by the Linux and macOS builds; paths are trimmed only with `MIDIGENESIS_REPRODUCIBLE_PATHS`". |
+| C76 | architecture:223-224 `src/export/package.cpp:541` and `:123`; 227 `src/cli/studio_core_host_main.cpp`; 231 `src/gui/mainwindow.cpp` "Portable Qt APIs" | The places moved: `package.cpp:934-935` and the file-name rule about 161-200; the file is `src/cli/studio/studio_core_host_main.cpp`. `mainwindow.cpp` has Windows code of its own now, with a guard (117-125, 1385, 1405). | was right before | Names without line numbers, or the new places. |
+
+**Missing.** M22: the table of code places leaves out most Windows places of today: 26 more files under `src/qt`, `src/gui`, `src/cli`, `src/cli_ws`, `src/mcp` and `src/workspace_qt` hold `_WIN32` (among them the store for the key,
+`credentials.cpp`, and the encryption of transcripts, `transcript_cipher.cpp`), and `src/platform` itself is not named. Proposed: one row "`src/platform`: one file for each system", one row for the key store, and no attempt at a full list.
+
+**Checked and right.** `sandbox.cpp` (guard, and the refusal `sandbox.unavailable` on other systems), `sandbox.h`, `fs.h`, the manifest of the sample extension, `worker.cpp` and `extensions.cpp`, the warning of the Qt kit check for a kit that is not
+`msvc20xx_64` (it still appears for Linux and macOS kits), the search for Qt inside `if(WIN32)`, the gate and slot scripts. The rows about iOS and iPadOS are plans and were not judged.
