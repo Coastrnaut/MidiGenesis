@@ -25,21 +25,21 @@ the first bar and inside the proposal's bars; the test prints "PF-1 today's rule
 - [ ] T003 [US1] In `checkStaleCandidate` (src/workspace/stale_edit.cpp:197) call `contextFindings(base, withTempoOf(head, base), read)` instead of `contextFindings(base, head, read)`
 - [ ] T004 [US1] Update the header comment of `checkStaleCandidate` in include/midigenesis/workspace/stale_edit.h (tempo never counts; tempo clash; contract specs/4156-.../contracts/stale-tempo.md)
 - [ ] T005 [US1] In tests/workspace/stale_edit/stale_candidate_check.cpp change the MG-2169 line "tempo inside the bar of the changed note" from REFUSED to CHECK ok, with a comment naming MG-4156
-- [ ] T006 [P] [US1] tests/core_standalone/mg4156_stale_tempo_check.cpp: rule cases (three positions merged via mergeEnvelopes + checkStaleCandidate, merged tempo equals the head's), PF-1, and `checkProposal` through a MemoryWorkspaceStore service (assistant candidate saved with `saveCandidate` from the head, tempo edit on main) giving state `fits`
+- [ ] T006 [P] [US1] tests/core_standalone/mg4156_stale_tempo_check.cpp: rule cases (three positions merged via mergeEnvelopes + checkStaleCandidate, merged tempo equals the head's), PF-1, and `checkProposal` through a MemoryWorkspaceStore service (assistant candidate saved with `saveCandidate` from the head, tempo edit on main) giving state `fits`; a change of only the declared-tempo flag also merges (analyze C3)
 - [ ] T007 [US1] tests/cli/studio/roles/roles_check.cpp mode merge_stale: stage a proposal, change main's tempo (ManualEdit), accept with `--merge-stale` and the reviewed base: exit 0, `stale_check.status` "passed", the proposal's note in the song, `bpmAt(0)` is main's new tempo
 
 ## Phase 4: User Story 2 - a tempo clash asks which one counts (P2)
 
 **Independent test**: proposal at 90, main at 100 (from 120): refused, both tempos named, nothing stored.
 
-- [ ] T008 [US2] In `checkStaleCandidate`, after the context and new-track checks and before `newClash`: when `!sameTempo(candidate, base) && !sameTempo(head, base) && !sameTempo(candidate, head)` return `Error{"ws.merge.conflicts", "the song and the proposal both changed the tempo (the song <A> bpm, the proposal <B> bpm); choose in the studio"}`; <A>/<B> = `bpmAt(0)` written as a whole number when integral, else one decimal, plus " with N later changes" when the tempo list has N > 0 entries after tick 0
+- [ ] T008 [US2] In `checkStaleCandidate`, after the context and new-track checks and before `newClash`: when `!sameTempo(candidate, base) && !sameTempo(head, base) && !sameTempo(candidate, head)` return `Error{"ws.merge.conflicts", "the song and the proposal both changed the tempo (the song <A> bpm, the proposal <B> bpm); choose in the studio"}`; <A>/<B> = `bpmAt(0)` written as a whole number when integral, else one decimal, plus " with 1 later change" / " with N later changes" when the tempo list has N > 0 entries after tick 0 (analyze A1)
 - [ ] T009 [US2] In `checkProposal` (src/workspace/stale_parts.cpp:93) set `out.state = "conflict"` when the refusal code is `ws.merge.conflicts`, else "stale" as before
 - [ ] T010 [P] [US2] mg4156_stale_tempo_check.cpp: clash refused with both tempos in the message; same value merged; only the proposal changed it: merged with the proposal's tempo; `checkProposal` gives `conflict` / `ws.merge.conflicts`
-- [ ] T011 [US2] roles_check.cpp merge_stale: a proposal staged with tempo 90 (a `stage` variant taking a change function), main changed to 100, `refused(..., "ws.merge.conflicts", "both changed the tempo")`
+- [ ] T011 [US2] roles_check.cpp merge_stale: a proposal staged with tempo 90 (a `stage` variant taking a change function), main changed to 100, `refused(..., "ws.merge.conflicts", "both changed the tempo")`. Fallback (analyze C1): if the role run refuses a tempo change, the proposal is recorded as the role run records it (`saveCandidate` by the assistant plus the proposal event of the role run) and the test says which way it went
 
 ## Phase 5: User Story 3 - metre still judged (P2)
 
-- [ ] T012 [P] [US3] mg4156_stale_tempo_check.cpp: metre change at bar 2 refused `ws.proposal.context_stale` naming "meter"; metre plus tempo change refused for the metre and the message does not contain "tempo"
+- [ ] T012 [P] [US3] mg4156_stale_tempo_check.cpp: metre change at bar 2 refused `ws.proposal.context_stale` naming "meter"; metre plus tempo change refused for the metre and the message does not contain "tempo"; `checkProposal` gives `stale` / `ws.proposal.context_stale` for the metre change (analyze C2, SC-004)
 
 ## Phase 6: User Story 4 - skipped notice (P3)
 
