@@ -50,6 +50,7 @@ done. Generated with every box open.
 - [ ] CHK021 Is the base revision 45f754ec7a and the merge-first order recorded, with the files it changes? [Dependency, plan R5]
 - [ ] CHK022 Is the factory_run.cpp ownership (agent acd7d6cb6add149d6) recorded with the decision not to touch it? [Dependency, plan R3]
 - [ ] CHK023 Is the assumption "no schema version change" justified by the optional remarks list already accepted by checkRecord? [Assumption, plan R1]
+- [ ] CHK024 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
 
 ## Notes
 
