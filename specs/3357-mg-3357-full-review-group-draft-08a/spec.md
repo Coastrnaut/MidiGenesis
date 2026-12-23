@@ -117,7 +117,7 @@ merged) and makes the third reach the tool-step limit. The final draft holds bot
   events and the history output MUST be byte-identical to today's.
 - **FR-008**: `midigenesis_ws compose` MUST show a limit stop: in JSON `limit_stop: true` (the record is
   `report.limit_stop`, as for `time_stop`); in text the record's message, then one line per unfinished part
-  ("section S, TRACK, bars A-B (STAGE): REASON"). Exit codes are unchanged.
+  ("section S, TRACK, bars A-B (STAGE): REASON", S counted from 1 as in the time-stop text). Exit codes are unchanged.
 - **FR-006**: The kept windows' notes and the stage drafts MUST NOT change; the record only reports.
 - **FR-007**: No automatic resend or continuation follows a limit stop (MG-1128 stays as it is); the record says the
   unfinished parts can be composed again by the person.
