@@ -216,6 +216,9 @@ static Json continuationJson(const StreamFacts& f, const std::vector<std::string
                            {"max_tokens", Json(arm.maxTokens)}, {"pieces", Json(pieces)}, {"replies", Json(std::move(replies))}, {"kept", kept}});
 }
 
+// MG-4283: a rerun sends the recorded text of the plan again, so a changed brief needs a new plan.
+constexpr const char* kDeclinedNext = "write the brief differently in a new plan, or leave this song out";
+
 bool networkHolds(const std::string& code) { return code == "net.offline" || code == "net.local_only"; }
 
 // MG-4116: the codes of qt::factoryProgramRefusal, the check of the Claude Code program before every song.
@@ -227,7 +230,7 @@ static bool claudeCheckRefused(const std::string& code) {
 Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, bool reachedModel) {
     const std::string rerun = "factory rerun --cell " + std::to_string(cell);
     if (r.ok && r.stopReason == StopReason::Refusal)
-        return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+        return {"refused_by_model", "held", "", kDeclinedNext};
     // MG-3912: a continued answer is held whatever its last stop reason; other failures keep their class.
     if (heldContinuation && (r.ok || r.failure.code == "cli.continued"))
         return {"continued", "held", "", "Claude Code continued the reply past the output limit; read what came, then " + rerun};
@@ -236,7 +239,7 @@ Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation, b
     if (r.ok && !r.text.empty()) return {"ok", "replied", "", ""};
     if (r.ok) return {"malformed", "failed", "", rerun};
     const ProviderFailure& f = r.failure;
-    if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", "reword the brief (a recorded brief edit), then " + rerun};
+    if (f.kind == FailureKind::Refusal) return {"refused_by_model", "held", "", kDeclinedNext};
     // MG-4047: the refused cell stays open; only a rerun sends it again.
     const std::string again = "then " + rerun + "; factory run goes on with the cells that were not sent";
     // MG-4227, MG-4279: Offline and "Local only" pause the batch. A call that had started may be charged, so it is uncertain and a

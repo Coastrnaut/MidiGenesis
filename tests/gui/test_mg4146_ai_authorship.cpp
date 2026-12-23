@@ -630,7 +630,7 @@ private slots:
     // (case 1) or Claude Code is disconnected (case 2). The opened song still names the model that made it. One song
     // opens per window, so each case has its own window and run.
     void factoryOpenNamesModel() {
-        for (const std::string later : {std::string("other-model"), std::string()}) {  // "" = disconnected
+        for (const std::string& later : {std::string("other-model"), std::string()}) {  // "" = disconnected
             QTemporaryDir d, songs;
             QVERIFY(d.isValid() && songs.isValid());
             QFile mockFile(d.filePath("mock.json"));

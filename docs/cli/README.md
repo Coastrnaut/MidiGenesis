@@ -267,7 +267,9 @@ midi-export prints it on standard error. Without the flag nothing changes.
 (channel, program at its first note, drums on channel 10), the tempo map, the time signatures and the key signatures
 come back exactly from `midi-export SONG.mgchart --dialect ...`, through the chart's `LANE`, `PPQ` and `MAP` lines
 (docs/mgl/chart.md). Controllers, bends, aftertouch, later program changes, system exclusive, text and other meta
-events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). The importer checks
+events are left out and counted in the report (`mg.chart.import/1`, printed on standard output). When the file has more
+tracks than its header names, these are not read; a warning on standard error and the loss `chart.import.tracks_left_out`
+name them. The importer checks
 its own round trip before it writes. Each marker event starts a SECTION at exactly its bar, with its name (MG-3729): an
 off-grid marker moves to the nearest bar line (`marker_moved`), a note sounding across a section start stays in the
 earlier section (`notes_cross_section`), and markers on one bar line merge into the first (`markers_merged`). A refusal (`chart.import.parse_failed`, `no_notes`, `too_many_lanes`,
@@ -2585,7 +2587,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `harmonize FILE.mgproj\|FILE.mid --melody NAME [--grammar pop\|classical\|jazz\|trance\|ambient\|modal] [--name TRACK] [--no-split] --out FILE.mgproj\|FILE.mid` | Writes chords under a melody track, from its first bar to its last only: every chord outside those bars, every locked chord, the chords of locked sections and of chord region locks stay (a chord crossing the range keeps its part outside). Adds a Chords-role track (default `Harmony`) playing the new chords. Each bar (or half bar) gets the grammar chord holding most strong-beat notes; a played note within a 32nd note of a strong beat counts. Prints the bars, the strong-beat share (`none_found` when no note falls on a strong beat), the tolerance, the chords replaced and the progression; notes name an assumed key (a file without a key signature) and tracks still playing the old chords. Refused: an empty or drum melody, a taken name, no free melodic channel, an unknown grammar (exit 5). Key changes are not followed yet. |
 | `restyle FILE.mgproj\|FILE.mid --track NAME --bars A-B [--seed N] [--ornament X] [--passing X] [--neighbor X] [--syncopation X] [--octave X] --out FILE.mgproj\|FILE.mid` | Restyles bars A-B (from 1) of one pitched track with seeded ornament, passing-tone, neighbour, syncopation and octave amounts (0..1). Only those bars change, and the motif relations between them stay: a bar that repeated or sequenced the bar before it (same rhythm, every pitch by the same scale steps) is rebuilt from the restyled bar before it, keeping its own velocities. With every amount 0 the notes come back exactly; held notes keep their length; a note the variation would push out of its bar is kept as it was. Prints the relations kept; a note names an assumed key. Refused: bars before 1, reversed or past the end of the song, a locked section in the bars, an amount outside 0..1, a drum track, a locked track or note, an unknown track (exit 5); malformed numbers (exit 2). |
 | `shape FILE.mgproj\|FILE.mid --track NAME --strategy ex_ID [--seed N] [--tempo-map] [--pedal] [--expression] --out FILE.mgproj\|FILE.mid` | Shapes one track with an expression strategy (`ex_*`): velocity, timing, duration and articulation change, pitches never do. Opt-in: `--tempo-map` adds the strategy's tempo map (ritardando and rubato only), `--pedal` a sustain-pedal change at every chord, `--expression` a CC11 (controller 11, expression) curve from the shaped velocities. The input file is not changed; `--out` naming it is refused (exit 2). |
-| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--no-guard-pad-bass] [--one-note-riff ROLE,ROLE] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. |
+| `song-from-source SOURCE.mgproj\|SOURCE.mid --plan PLAN.json [--preset ID] [--seed N] [--no-transitions] [--no-guard-pad-bass] [--one-note-riff ROLE,ROLE] --out FILE.mgproj\|FILE.mid` | Builds a song from an 8-bar source and a section plan (JSON `sections` with label, type, bars, energy, roles, carries_source and transition_in `none`, `fill` or `pickup`; `"channels": "repeat"` allows more than 15 melodic tracks, which then share channels, for a DAW). `--no-transitions` leaves out every planned fill and pickup and changes no other note. `--out` naming the source or the plan is refused (exit 2). For an x/8 source the plan may give `"additive_groups": [3, 2, 2]` (the drum grouping) and `"hats_per_unit": 1..4` (hats per eighth; another metre refuses it). The new song does not carry over the locks of its source: it has other sections and bars. When a section lists a part and no note of it sounds there, `note: arrangement.role_missing: ...` names the section, the part and the reason. |
 | `validate FILE.mid\|FILE.musicxml [--lenient]` | Checks a MIDI file or a score; it does not list mistakes in the notation of a score, `score-check` does. Warnings describe the material and do not fail the command |
 | `analyze FILE.mid\|FILE.mgproj [--weights GENRE] [--all] [--brief BRIEF.json]` | Prints metrics; `--all` gives every catalogue metric, not only the 39 baseline ones; `--brief` compares the genre an MGL plan states with the genre of the brief |
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
@@ -2623,7 +2625,8 @@ leaves a backup copy (`FILE.mgproj.bak`). `export --dir`, `midi-export` for a pr
 different: they refuse an existing target.
 
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
-`lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr.
+`lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr,
+and so is a part that the score lists and has no music for.
 
 ### Locks
 
@@ -3135,8 +3138,8 @@ import):
   import` keep every note up to the damage in each track and list each loss with a code and a count, for example
   `midi.track_cut` (bytes not read) and `midi.open_note_closed` (notes without an end, closed at the end of their track). The Studio
   shows the same list and asks first. `reimport` always refuses a damaged file. The limits hold here too. A normal import reads only the
-  tracks the header names; when the file has more, or bytes after the end mark of a track, it says so (`import.tracks_left_out`,
-  `import.bytes_left_out`).
+  tracks the header names; when the file has more, it names those it left out (`import.tracks_left_out`, up to 256 names), and it says so
+  when there are bytes after the end mark of a track (`import.bytes_left_out`).
 - **Sections and chords** (MG-1602): markers become sections. When a file names none, `midigenesis_ws import --estimate` and the check box
   "Estimate sections and chords" in the Studio's "Develop an idea" panel fill in a guess. Guessed chords are marked as estimated until you set
   their symbol. When nothing can be guessed, `import.not_estimated` says why. The guess is a starting point; how often it is right has not been measured.
@@ -3172,6 +3175,16 @@ as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instrumen
 (`none`, `passing`, `free`), `silent` in a section, and `asks`: 1 to 64 free-text asks of up to 200 characters, such
 as `"warm low strings"`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
+
+The prompt is read as a song brief's prompt is (MG-4254). `--prompt TEXT` and the studio's adherence card take a text
+typed now and read it with the newest reading, as a new brief is planned: whole words only, so "jazz in C sharp minor"
+asks for no arpeggio part. A brief file or MCP brief object is read with its `reading` field, a whole number from 2 to 3
+(other values are refused with `adherence.brief.value` on the command line, and by the listed schema with
+`mcp.tool.invalid_arguments` over MCP; neither gives a reading); without it the brief is read with reading 1, as when it was
+stored, so its recorded result stays. The `prompt` member names the reading (`"reading": 1`, `2` or `3`), and an
+unmarked brief that the newest reading reads differently gets a `reading_note` naming each difference (for example
+`"arp" counts inside "sharp"`) and saying to add `"reading": 3`. `studio adherence` names the reading of a prompt brief
+as `brief_reading`.
 
 The `asks` member (MG-1445) lists every ask of the brief once, with the status `met`, `not_met` or `unmeasured` and
 the totals of each. An ask that nothing measures is listed as `unmeasured` with the reason, and never counted as met:
@@ -3211,14 +3224,17 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | Command | What it does | Changes the workspace? |
 |---|---|---|
 | `create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
-| `info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
+| `info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on; `provider`: the provider the song was made with, when one was recorded (JSON `recorded_provider`; the studio's provider settings are not read; a damaged choice is named by its code, never its text; MG-4128) | no |
 | `history DIR [--branch B] [--limit N]` | Versions of a branch, newest first | no |
-| `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
+| `candidates DIR [--branch B]` | Kept candidates of a branch, then each kept record that cannot be read | no |
+| `candidate export DIR --id ID --out SCORE.json` | A kept candidate's notes as a score file, to edit | no |
+| `candidate edit DIR --id ID --from SCORE.json [--note TEXT]` | Keeps the edited file as a child of the kept candidate; the song is not changed | yes (the candidate record) |
+| `validate DIR` | Integrity, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems) | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import) and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
 | `check-archive FILE.mgarchive` | Says whether an archive is the whole song: it checks every file and restores a temporary copy | no |
 | `backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups` (or in FOLDER) and prints its name and what it leaves out (stored AI transcripts) | no |
-| `restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive after checking it completely; a NEWDIR that exists or lies inside the folder of a song is refused (exit 7), a damaged source too (exit 5) | creates a new one |
+| `restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive after checking it completely; a NEWDIR that exists or lies inside the folder of a song is refused (exit 7), a damaged source too (exit 5); names the provider the song was made with (`provider` line, JSON `recorded_provider`, MG-4128) | creates a new one |
 | `command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you | only for write commands |
 | `compose DIR [--brief TEXT\|BRIEF.json] [--preset ID] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--title TEXT] [--rounds 0..3] [--time-limit SECONDS] [--progress]` | Composes a full song offline with critique and revision rounds as draft proposals; `--progress` writes a line to the error stream when a stage starts, after each group of parts and when it ends (parts written of parts planned, parts deferred by the time limit, time in the stage) and adds `progress` to the `--json` report; `--time-limit` stops before the next part once the seconds are used up, keeps every written part on the draft, lists the remaining parts apart from the limit message, skips the review rounds and exits 9; `--brief` takes a description (or an `mg.composer.brief/1` file), reads genre, tempo, key, metre, length and instruments from it and names the song after it. A jig runs in 6/8, the metre of its genre; with `--preset` only the genre of the brief is replaced; `--tempo` with a stated length changes the number of bars; a brief outside 40 to 200 BPM gives a song at the limit and a line that says so | draft branches only |
 | `merge DIR --from SOURCE --into BRANCH [--base TOKEN --apply]` | Merges a branch, revision or named version into the branch you name | only with `--apply` |
@@ -3227,7 +3243,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
 | `reference DIR [--add ...]` | Lists the song's reference licence declarations, or records one ([all options](#reference-song-workspace-command-line)) | one version with `--add` |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index. `rebuild` first keeps a damaged library file as `FILE.damaged-DATE-TIME` (UTC) and prints that name | no (index only) |
-| `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
+| `health DIR [--min-free-mb N]` | Whether the data is intact, the history included, and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
 
 Add `--json` for one machine-readable document. `merge` and `promote` without `--apply` only preview and write nothing.
@@ -3396,7 +3412,8 @@ before any line runs; without it another build only gives a warning and `build_m
 [--fallback offline] [--resume] [--abandon-uncertain] [--seed N] [--out FILE.mid] [--plan-out FILE.mgl] [--lane offline]
 [--out-dir DIR] [--attempts N] [--plan-prompt N]` runs the
 studio's AI song flow without the window: it saves the brief (an `mg.composer.brief/1` object or an R6-004
-`midigenesis.r6.brief_targets.v1` sidecar) before anything is asked, plans it, reviews the plan with the brief's tempo,
+`midigenesis.r6.brief_targets.v1` sidecar; its `key.value` can be `F#m`, `F# minor`, `B-flat` or `E`, which is E major, and a
+text that isn't one key is refused with `studio.validation.brief`) before anything is asked, plans it, reviews the plan with the brief's tempo,
 metre, key and sections, generates (adopts the plan as a guided session and compiles it with `--seed`) and stops at
 approve. Every write goes to the draft branch `song-<brief sha12>`; main never changes (promote the draft with
 `branch promote`). Step 5 needs the person's `--approve`; without it the outcome is `awaiting_approval`. Offline is
@@ -3416,6 +3433,10 @@ the kit rules with every role's range, the engines' minimum lengths and register
 5, 6 and 7 the texts of 2, 3 and 4 that say `VOICING` shapes the chords (MG-3829). No version is shown to make better songs. Without `--provider`, outside 1 to 7, or when the flow already has a plan it exits 2
 (`studio.usage.plan_prompt`). With `--provider` the plan request goes
 through consent (8) and budget (9) and is sent once; a mock or replay reply is the JSON object `{"mgl": "<MGL plan>"}`.
+With `--provider` the plan is also checked for the names of your private name list (MG-4149, see
+[Name list](#name-list)): a listed name refuses it with `plan.artist_reference` and its line, and
+`result.names_checked` says how many names were checked (absent without a list). A list that cannot be read exits 5
+(`studio.validation.name_list`) before the request is recorded, also with `--dry-run` and `--fallback offline`.
 A provider failure exits 10 with `result.fallback {used: false, reason}`; only `--fallback offline` continues with the
 built-in planner, and the result, a warning and the plan's provenance say so. `plan.replies` names each reply of the
 plan request: `turn` (0 the first reply, 1 the repair reply), `stop_reason` and `fence_removed` (one code fence was
@@ -3431,6 +3452,8 @@ not covered yet: after an unexpected internal error the text is lost (MG-4363). 
 needs `--resume` (`studio.song.exists`, 7); a plan request whose delivery is uncertain is never resent: `--resume`
 refuses it (`studio.song.uncertain`, 7) until `--abandon-uncertain` records it as abandoned and asks again.
 `result.genre {requested, used, fallback_announced, default, available}` names the genre profile the plan used.
+When the built-in planner made the plan, `result.unused_words` and a warning ("no effect on this song: tuba, violin") name
+the words of the brief that had no effect.
 When the brief has no structured tempo the plan reads one from the prose: `N bpm` (also `NBPM`, `N-bpm`, `bpm N`,
 `BPM: N`), `N beats per minute`, `N beats a minute` and `tempo N` (`tempo: N`, `tempo of N`), N from 20 to 300. A
 tempo phrase outside that range is announced, never dropped silently: `tempo phrase 'tempo 2' not used (outside
@@ -3448,6 +3471,21 @@ group. The full generated list is the [command catalog](../../tests/resources/ge
 midigenesis_studio_core studio info --input song.mgl --json --clock 2026-01-01T00:00:00Z --seed 7
 midigenesis_studio_core studio snapshot --input song.mgl --out song.mid --json
 ```
+
+### Name list
+
+A private list of artist, band and song names that no plan of an AI may hold (MG-4149). It is a plain UTF-8 text file with
+one name per line; blank lines, lines that start with `#` and names of one character are skipped. `song create` reads it just
+before it asks a provider for a plan; offline it is not read. The place:
+
+1. the file that `MIDIGENESIS_NAME_LIST` names (`none`: no list);
+2. else `%APPDATA%\MidiGenesis\name-list.txt`, or `~/MidiGenesis/name-list.txt` on Linux and macOS.
+
+The studio window uses the same places, or `name-list.txt` beside its settings file when it was started with one. Without a
+file at the usual place nothing changes. A file that is there but cannot be read (not a file, larger than 256 KiB, no
+permission, not UTF-8), and a file that the setting names but that is missing, is an error, never an empty list. The names
+are written to no song, export, log or result and are not sent; a refusal quotes only the plan's own words. Songs that an AI
+writes as a whole (the Create sentence of the studio, the song factory) are not plans and are not checked.
 
 ### Benchmark reports
 
@@ -3516,6 +3554,21 @@ the frozen binaries; `hashes.json` names the build so the two can always be told
 recorded. A statement about sound production (reverb, mix, loudness) is marked as outside the score, because a score holds no sound. With
 `--tool-results FILE` the ids a critique cites are looked up in the recorded tool results, and an id that is not there is listed. The labels and
 every other field stay as without the options.
+
+A sentence with a place is compared with the critic's findings at that place. Its bars must be the bars of the finding: a value measured in bar 16 is not
+supported for bar 17, and a value measured over bars 1-8 is not supported for bar 3 alone (`contradicted`, reason `locator`). A range of bars may be written with a
+hyphen, a long dash or a minus sign ("5-8", "5 – 8"), with "to" or "through", and with "and" for two bars that follow each other ("bars 5 and 6"). A value that no finding of the
+measure has, at a place without a finding, may be right or wrong: the check holds only the critic's findings, not every bar. It is `unsupported`, reason
+`no_finding_at_place`. The same holds for a sentence with a value and a section name that the song does not have, such as "the chorus" when the sections are called CHORUS_1 and CHORUS_2.
+A sentence that names only a section is compared with every finding that lies in that section. When a sentence with bars or a section also names a track, only the findings of
+that track count. A sentence that names a track without bars or a section is `not_checkable`, reason `track_without_place`: it is not clear whether it means the
+whole song or one finding of that track. When a finding is at the
+place but has another value, the reason is `number`. The facts of a song (`facts` in the answer) hold `first_bar`, `last_bar` and `track` of each finding; a
+facts file may leave them out, and then the section decides.
+
+`studio critique run` marks the model's comment with the same check. Every answer with labels names the version of the checker in `checker_version`: these reports,
+`critique check`, `critique rates` and `critique consistency`. A comment that could not be checked has none. The rules
+above are version 2. A stored report without this field was made by version 1, which could mark a true sentence or pass a wrong bar; it is kept as it is.
 
 `studio critique rates --labelled FILE --facts FILE` compares the checker's labels with a labelled set and reports false accepts, false rejects
 and abstentions, each as count, total, rate and statement ids. A rate without any case is shown as not available, never as 0.
@@ -3592,7 +3645,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio analyze form-score` | notes-only segmentation (bar vectors, checkerboard novelty, recurrence labels) of a realised SMF with the E02 count and order checks and form score against --target | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-analyze-form-score) |
 | `studio metrics` | metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics) |
 | `studio album create` | create the workspace album (--file ALBUM.json, or --title T --keys "C major,A minor") | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-create) |
-| `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-add-track) |
+| `studio album add-track` | add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN]). `warnings` has what the compiler warns about the song or the tracks of a MIDI file that were left out, `engine_swaps` the parts that another engine wrote or that are silent | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-add-track) |
 | `studio album order` | propose the album order by its arc template; --apply stores it as a new album revision | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-order) |
 | `studio album check` | palette and order results of the album (outcome pass/fail; guards, not quality) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-check) |
 | `studio album record` | the album's one id, and whether every branch, version view and album run shows it (MG-3038) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-record) |
@@ -3615,15 +3668,15 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio album bible-check` | the album plan and its songs checked against the album bible: keys, motifs, registers and names (read-only, nothing repaired) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-bible-check) |
 | `studio album boundaries` | section boundaries of one album track with their transition measures and novelty, proposed boundaries at novelty peaks, and the bars played around a selected one (advisory, read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-boundaries) |
 | `studio album seam-window` | join measures at the section boundaries of one album track with onsets near a boundary read at it (onset window in ticks, default the humaniser's maximum shift; advisory, read-only) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-album-seam-window) |
-| `studio auto run` | autonomous loop run on a new draft branch auto/run-N (--plan FILE --provider offline, or --mock-script FILE --provider mock; --arm loop/best-of-n/single/resample/greedy); never promotes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-run) |
+| `studio auto run` | autonomous loop run on a new draft branch auto/run-N (--plan FILE --provider offline, or --mock-script FILE --provider mock; --arm loop/best-of-n/single/resample/greedy); never promotes. `warnings` has what the compiler warns about the final song, `engine_swaps` the parts that another engine wrote or that are silent | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-run) |
 | `studio auto status` | outcome, counters, branch and state check of autonomous run N (--run N) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-status) |
 | `studio auto log` | decision records of autonomous run N with the hash-chain check (--trace: the E29 trace, anytime AUC and stop rule) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-log) |
 | `studio auto curve` | anytime-quality points of autonomous run N | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-curve) |
 | `studio auto faults` | fault counts per taxonomy code (mg-763/1) of autonomous run N | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-faults) |
 | `studio auto stop` | record the person's stop on autonomous run N; later runs on it are refused | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-stop) |
 | `studio auto revise` | the MG-682 bounded revision loop on a new draft branch auto/revise-N: located repair or resample at a matched number of rounds against one located constraint (--plan FILE --constraint FILE --arm located-repair/resample [--rounds 1..8] [--brief FILE]); offline only, never promotes (MG-2720). It starts from the song on main, which must hold the given plan: hand edits, the seed, locks, settings and constraints are kept, resample takes only the located part, a round that would change locked music is refused, and the output names `start_revision` (MG-4158) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-revise) |
-| `studio auto album` | autonomous album run on draft branches auto-album/run-N: a song loop per track, the album checks, located single-track repairs (--album-brief FILE, --provider offline, or --scripts FILE --provider mock); never promotes | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album) |
-| `studio auto album-status` | anytime curve, decision log and fault counts of autonomous album run N (--album-run N), the view of the studio album loop panel (MG-1596) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album-status) |
+| `studio auto album` | autonomous album run on draft branches auto-album/run-N: a song loop per track, the album checks, located single-track repairs (--album-brief FILE, --provider offline, or --scripts FILE --provider mock); never promotes. A song text with a mistake refuses the run before anything is written, with the track, the line and the compiler's message. A track that got no song is named in the outcome `tracks_missing` or beside another outcome, and the album is saved without a song there. What the compiler warns about a song, such as a silent part, is in `warnings` | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album) |
+| `studio auto album-status` | anytime curve, decision log and fault counts of autonomous album run N (--album-run N), the view of the studio album loop panel (MG-1596). A track without a song is in `missing_tracks`, and what the compiler warned about a song in `track_warnings`; the panel shows both under "Missing songs and warnings" | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-auto-album-status) |
 | `studio bench run` | headless benchmark of engines, MGL compile, analyze-all, critic, exports and the song pipeline (no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-bench-run) |
 | `studio metrics card` | the validity card of a registered metric (<id> or --all; no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics-card) |
 | `studio metrics batch` | every registered metric of many song files as one table (analyze --all values; no song needed) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-metrics-batch) |
@@ -4449,14 +4502,16 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | Command | What it does | Changes the workspace? |
 |---|---|---|
 | `midigenesis_ws create DIR --title TEXT` | New workspace in a missing or empty directory | creates it |
-| `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on | no |
+| `midigenesis_ws info DIR [--trace]` | Identity, title, schema, branches and heads, newest version, whether another session is editing; `interrupted` with the drafts of a session that ended early; `--trace`: one step per request with role, answer, candidate and applied version, and where to go on; `provider`: the provider the song was made with, when one was recorded (JSON `recorded_provider`; the studio's provider settings are not read; a damaged choice is named by its code, never its text; MG-4128) | no |
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
-| `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186) | no |
-| `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
+| `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186); a child names its parent (`child of ID`, JSON `parent`, MG-4145) | no |
+| `midigenesis_ws candidate export DIR --id ID --out SCORE.json [--branch B] [--overwrite]` | Writes the notes of kept candidate ID as a score file (the same bytes `export --format json` writes for a version), to edit and keep as its child; unknown or damaged id `candidate.unknown` (MG-4145) | no (writes only the file) |
+| `midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch B] [--note TEXT]` | Keeps a score file, written by `candidate export` and then edited, as a child of kept candidate ID; scope and locks are checked against the parent, the parent and the song are not changed; a file that holds the song's notes where the candidate changed them (for example `export --format json` of the song) is refused with `candidate.not_from_candidate`, as the candidate's changes would be lost; the note is stored with the child; refusals keep nothing (MG-4145) | yes (the candidate record) |
+| `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes, and the history graph with each version's commit record (`history:` problems, MG-4050). A damaged stored object's line names, after its hash, the newest version that uses it: `; version #N (rev_...) of YYYY-MM-DD HH:MM:SS UTC, named '...', its music` and how many versions use it (MG-4114); every command's refusal for a damaged object adds the same words, with code and exit unchanged, as do the answer of `midigenesis_ws command` and the errors of the `midigenesis_ws_mcp` song tools | no |
 | `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
 | `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite]` | Writes the whole song, every version, into one checked archive file (`--compact`: a smaller one, which a MidiGenesis version from before 21 December 2026 cannot import); stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
 | `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
-| `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |
+| `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive; names the provider the song was made with (`provider` line, JSON `recorded_provider`, MG-4128) | creates a new one |
 | `midigenesis_ws check-archive FILE.mgarchive [--json]` | Says whether an archive is the whole song here: every checksum, every take's MIDI file and note list against the kept music, and every version after a restore to a temporary copy; lists what the plain files leave out (exit 0 passed, 5 failed or refused, 3 not readable) | no |
 | `midigenesis_ws command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you (the person) | only for write commands |
 | `midigenesis_ws reference DIR [--branch B] [--add --reference TEXT --licence TEXT --declared-by NAME --url URL --date YYYY-MM-DD --base TOKEN] [--json]` | Lists the song's reference licence declarations, or records one (who declared, the source address and the date) as one new version by the person; project files, song text, archives and bundles carry them (MG-1637) | one version with `--add`; nothing else changes |
@@ -4564,7 +4619,9 @@ midigenesis_ws library forget  ID --index FILE [--json]
 midigenesis_ws health DIR [--min-free-mb N] [--json]
 ```
 
-- Reports whether the stored data is intact (integrity, foreign keys, stored-object hashes), the last saved version
+- Reports whether the stored data is intact (integrity, foreign keys, stored-object hashes, and since MG-4050 the history
+  graph with each version's commit record; a damaged stored object names the newest version using it, its date, name
+  and part, MG-4114), the last saved version
   (number, time, author, branch), the free space available to you versus the safety margin (default 64 MiB), whether
   the workspace is read-only and why (open in another session, opened read-only, file not writable), and whether new
   changes can be saved. Every problem comes with what is safe and what to do. The check never writes and never takes
@@ -4577,6 +4634,10 @@ midigenesis_ws health DIR [--min-free-mb N] [--json]
   or failed save never changes the versions already saved. `--min-free-mb N` sets the margin for these commands.
   Each `midigenesis_ws` run checks the workspace again when it opens it, so after fixing the cause you simply run the
   command again.
+- MG-4113: `midigenesis_ws studio` write commands check only the current version of every branch (and any older
+  version or stored object the write itself uses) before they write; `health`, backup and opening the song in the
+  studio check the whole history. So with only an older version damaged, `health` says saving is not allowed (exit 5)
+  and the studio window refuses every edit, while a `studio` command that does not use that version still writes.
 - Disk-full behaviour is tested by simulation (a margin above the drive's free space, and an injected store failure),
   not by filling a real drive.
 
@@ -4591,7 +4652,7 @@ is a 4-track example.
 |---|---|---|
 | `midigenesis_ws album show DIR` | The album, its revision token and its tracks | no |
 | `midigenesis_ws album set DIR --file ALBUM.json [--base TOKEN] [--reason TEXT]` | Saves the whole album as a new revision (`--base` is required once an album exists) | yes |
-| `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan | yes |
+| `midigenesis_ws album add-track DIR --mgl FILE --id ID --base TOKEN [--title T] [--slot S] [--seed N]` | Compiles the plan into the new branch `album-ID` and adds or completes the track; key, tempo and energy come from the plan. What the compiler warns about the song, such as a silent part, follows as `warning:` lines (JSON: `warnings`, `engine_swaps`; `engine_swap_count` is always there, 0 when every asked engine played) | yes |
 | `midigenesis_ws album sequence DIR [--apply --base TOKEN]` | Orders the tracks by the arc template; a preview unless `--apply` | only with `--apply` |
 | `midigenesis_ws album check DIR` | Arc report: readings per track and every template rule with the numbers that decided it; `--motifs` adds whether each song states an album motif | no |
 | `midigenesis_ws album metrics DIR` | Album motif recurrence across tracks and the energy, tempo and density curves (guards and descriptors, not quality scores) | no |
@@ -4630,6 +4691,13 @@ describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, k
 the options above win over it. What to expect:
 
 - A brief without a metre takes the metre of its genre, so a jig runs in 6/8.
+- The `genre` field of a brief file takes any style that `midigenesis presets` lists (letter case does not matter), and so
+  do `generate --preset` with a brief option and the studio's brief. Any other style is refused with the list of styles
+  ("'polka-trance' is not a known genre profile; known: ...").
+- The offline plan of a new brief takes the length from its text when the brief has no length field: "90 seconds" and
+  "3 minutes" become the plan's target, "32 bars" scales the sections to 32 bars, and the plan's translation names it in a
+  `length` row. "8 bars of intro" or "a 4 bar fill" is the length of a part, not of the song. A stored brief without a
+  `reading` field keeps its plan, and its note says `its plan keeps the default length, not "..."`.
 - With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
   count. What the text does not say is left to the preset, its form included.
 - `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
@@ -4637,6 +4705,32 @@ the options above win over it. What to expect:
   so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
 - Words of the brief that had no effect are named in a note ("note: no effect on this song: bagpipes, dark"; `unused_words`
   with `--json`). Mood words are among them: the offline composer writes no other notes for them.
+- Instrument, mood, creativity and complexity words count as whole words: "C sharp minor" no longer asks for an arpeggio
+  ("arp"). A plural counts ("guitars"), and so do bassline, subbass, synthbass, basses, arpeggiated, arpeggiator, drumbeat,
+  drumkit, drummer, drumming and guitarist.
+- A note value is no metre: "techno with 1/16 hats" stays in 4/4. A fraction counts as a note value when a note word
+  follows it, directly, after a hyphen or after one describing word, and its upper number is 1 or the word is "note(s)"
+  ("3/16 notes"); "a 6/8 arp" is a metre. Note words: note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll,
+  triplet, each also with "s". Describing words: straight, swung, dotted, closed, open, steady, running, fast, soft,
+  synth, bass. The metre is the first other fraction of 1 to 32 beats over 2, 4, 8 or 16; "waltz" gives 3/4 when none is
+  stated. A fraction outside 1 to 32 beats gives no metre: `generate` prints "metre 0/4 in the text is not used: a metre
+  has 1 to 32 beats" and `compose` lists it among the words with no effect. The studio's brief reads the metre by the
+  same rule.
+- Tempo words, refusals and corrections (MG-4134): "one forty BPM" is 140, "one seventy-four beats per minute" 174
+  (a ones word, then a number from ten to ninety-nine, before a tempo unit); "forty BPM" stays 40. A correction after a
+  tempo wins: "120 bpm, no, 126" is 126 (correction words: no, sorry, actually, I mean, make that, or rather, rather),
+  with the line "tempo 120 corrected to 126". "without", "no", "minus" or "except" before an instrument word ("without
+  drums", "no bass", "minus the strings") does not ask for that part; the text cannot leave a part out, so a line says
+  so (`"without drums" is not understood: the text cannot leave a part out, so drums may still play`). `generate`
+  prints these lines with its conflicts, and `generate --read-back` lists them as "read-back note:" lines (`notes`
+  with `--json`, absent when there is none). The studio's brief reads the tempo by the same rule.
+- A typed `--brief TEXT` is always read this way. A brief file is read the way it was stored: without the field
+  `"reading"` words inside other words still count, every fraction is a metre and the tempo words, refusals and
+  corrections are read the earlier way, and when that changes the song a note
+  says so ("note: this brief file has no "reading" field, so it is read as when it was stored: "arp" counts inside
+  "sharp"; add "reading": 3 to read it as a new request"; `reading_note` with `--json`). `"reading": 2` reads whole words
+  with the earlier metre and tempo rules, `"reading": 3` all of them. The studio writes the field only when it reads a new or changed
+  text differently. Any other value of `reading` is refused (`composer.brief.reading`).
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first. On a missing folder (`ws.cli.not_found`) or a folder without a workspace
@@ -4713,7 +4807,7 @@ you start the host with `--grant-merge BRANCH` does it also open as the writer a
 only into the branch you named (`mcp.song.merge_target` otherwise). You are not asked again before each merge. The version is
 stored with you as the author; only its label says "(MCP, launch grant)". The flag alone lets the assistant
 merge every branch and every stored proposal of the song into that branch, also those that you have not approved or seen. With
-`--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. The legacy `midigenesis_mcp` server is unchanged.
+`--grant-propose` as well, it can also write new proposals and merge them. Locked parts and conflicts are still refused. An error about a damaged stored object names, after its hash, the newest version that uses it, as the command line does (MG-4114). The legacy `midigenesis_mcp` server is unchanged.
 
 ## Reference: Provider state from the command line
 

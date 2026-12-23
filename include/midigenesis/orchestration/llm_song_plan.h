@@ -263,6 +263,8 @@ LlmPlanCheck checkLlmPlanReply(std::string_view reply, const PlanDraft& base, co
 // The checked plan that the built-in planner makes from the brief. Stores nothing and contacts nobody; planOffline() stores it.
 // Error: orch.llmplan.offline (it cannot plan this brief).
 Result<LlmPlanCheck> builtInPlan(const PlanDraft& base);
+// MG-4149: the options of every local check of a repaired plan (the repair field, repairRefused, stageRefusedFix).
+PlanCheckOptions repairCheckOptions(std::vector<std::string> artistDenyList);
 // The lint report as repair-turn text: "Lint report (MG-619): N errors, M warnings", then up to `maxFindings`
 // formatLintFinding lines, the count left out and the skipped rules; at most kMaxPlanLintTextBytes.
 std::string planLintText(const mgl::LintReport& report, std::size_t maxFindings = kMaxPlanLintFindingsInRepair);

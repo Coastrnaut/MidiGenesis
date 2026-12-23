@@ -44,8 +44,8 @@ your own subscription, that separate program makes its own connection to Anthrop
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
-round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3597 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment, 287 Round 8 and 2317 backlog). Package and readiness records:
+round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->3940 records on 2026-12-22 (136 Round 1,
+165 Round 2, 280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment, 287 Round 8 and 2660 backlog). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](tests/resources/generated/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the

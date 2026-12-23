@@ -109,6 +109,9 @@ public:
     bool closeOpenSends();
     QPushButton* closeSendButton() const { return closeSend_; }
     bool apply();           // the person's Apply
+    // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
+    // stored, and then Apply does not run (the song made stays for Apply). Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
     void cancelResult();    // the person's Cancel: main gets nothing
 
     BriefEditor* editor() const { return editor_; }
@@ -172,6 +175,7 @@ private:
     std::function<bool(const QString&)> repairConfirm_;
     std::function<ai::personal::Choice(const QString&)> personalChoice_;  // MG-3450
     std::function<bool()> padBassGuard_;  // MG-1544
+    std::function<QString()> beforeWrite_;
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;

@@ -1,8 +1,9 @@
 #pragma once
 // MG-3660: Create from the main text box with no song open. The AI verbs panel works on a temporary in-memory song; no
 // folder or file is written until the person applies a valid Create reply. Then a new song folder is made (in the songs
-// folder, named from the description with the quick start's rule), the document is attached there and the chart is
-// stored as its first version; the window closes. Close or an invalid reply writes no song. One window at a time.
+// folder, named from the description with the quick start's rule), the chart is stored there as its first version and the
+// document is attached; the window closes. MG-4349: the song is complete on disk before the studio asks about an unsaved
+// song in its window, so Cancel there loses neither song. Close or an invalid reply writes no song. One window at a time.
 // MG-3939: when the song cannot be stored, the reply stays in the panel, and closing asks while no file holds it in full.
 #include <QDialog>
 #include <QString>
@@ -34,18 +35,24 @@ public:
     QString statusText() const;
     QString savedFolder() const { return saved_; }
     // MG-3665: the one new-song path (also Open in the "ask for N" view): a new folder in songsFolder named from title
-    // with the quick start's rule (" 2", " 3", ... until free), the document attached there and the chart stored as its
-    // first version. Returns the folder, or the reason (nothing attached when the folder cannot be made).
+    // with the quick start's rule (" 2", " 3", ... until free), the chart stored there as its first version, then the
+    // document attached. The reason when nothing could be stored (nothing attached). MG-4349: `notOpened` is not empty when
+    // the song is stored but the window kept its own (Cancel, a failed Save): one text for the person that names the folder.
+    struct StoredSong {
+        QString folder;
+        QString notOpened;
+    };
     // MG-4146: `model` names the AI that wrote the chart: the first version is then the person's approval naming that
     // model (shown and exported as AI work); without it the chart is stored as the person's file import.
-    static Result<QString> storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                          const std::string& chartText, chart::Dialect dialect, const std::string& writer,
-                                          const std::optional<ws::ProviderRef>& model = std::nullopt);
+    static Result<StoredSong> storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
+                                             const std::string& chartText, chart::Dialect dialect, const std::string& writer,
+                                             const std::optional<ws::ProviderRef>& model = std::nullopt);
 
     void reject() override;  // Close, Escape and the window's own button
 
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
+    void songKept(const QString& folder, const QString& text);  // MG-4349: it holds the chart and is not attached
 
 private:
     void store();

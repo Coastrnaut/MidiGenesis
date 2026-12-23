@@ -160,7 +160,9 @@ Json ArmRecord::json() const {
         j["recheck"] = r.recheck;
         j["hash_before"] = Json(r.hashBefore);
         j["hash_after"] = Json(r.hashAfter);
-        rs.push_back(Json(std::move(j)));
+        Json round(std::move(j));
+        gen::addEngineSwapList(round, r.engineSwaps);
+        rs.push_back(std::move(round));
     }
     o["rounds"] = Json(std::move(rs));
     JsonArray cv;
@@ -230,6 +232,7 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
             op.seed = round.seed;
             tx.ops.push_back(op);
             const mgl::TxReceipt r = mgl::applyTransaction(p, tx);
+            round.engineSwaps = r.engineSwaps;
             if (r.ok) cand = std::move(p);
             else round.refusal = "tx:" + firstErrorCode(r.diagnostics);
         } else {
@@ -238,7 +241,11 @@ Result<ArmRecord> runArm(RevisionArm arm, const std::string& caseId, const mgl::
             rc.guardPadBass = guard.on;
             rc.oneNoteRiff = guard.oneNoteRiff;
             const mgl::CompileResult res = mgl::compile(plan, rc);
-            if (res.ok()) cand = takeTrack(best, *res.composition, c.track);  // MG-4158: only the located part
+            if (res.ok()) {
+                cand = takeTrack(best, *res.composition, c.track);  // MG-4158: only the located part
+                for (auto& s : mgl::engineSwaps(res))
+                    if (s.track == c.track) round.engineSwaps.push_back(std::move(s));
+            }
             else round.refusal = "compile:" + firstErrorCode(res.diagnostics);
         }
         if (cand) {

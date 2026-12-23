@@ -1165,11 +1165,11 @@
     {
       "kind": "cli",
       "name": "health",
-      "owner": "MG-335",
+      "owner": "MG-4113",
       "owner_source": "spec",
       "program": "midigenesis_ws",
       "registry": "audit",
-      "spec_path": "specs/335-mg-335-workspace-health",
+      "spec_path": "specs/4113-mg-4113-save-check-does-not-grow",
       "support": "supported"
     },
     {

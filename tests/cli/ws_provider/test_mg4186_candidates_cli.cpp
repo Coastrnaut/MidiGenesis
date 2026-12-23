@@ -3,6 +3,7 @@
 // (specs/4186-mg-4186-damaged-kept-candidate-named). In process through the command line's entry; no provider. Planted:
 // the reading stops at the damaged record (the command fails) or the damaged list is left out; this test fails.
 #include "mg_test_main.h"
+#include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -33,9 +34,9 @@ struct Out {
     }
 };
 
-Out runWs(const std::vector<std::string>& args) {
+Out runWs(const std::vector<std::string>& args, const std::string& input = {}) {
     std::ostringstream o, e;
-    std::istringstream in;
+    std::istringstream in(input);
     Out r;
     r.code = wscli::run(args, o, e, in);
     r.out = o.str();
@@ -54,8 +55,8 @@ Composition song() {
     return c;
 }
 
-edit::ScopedProposal proposal(ws::WorkspaceService& svc, int semitones) {
-    auto head = svc.snapshot("main").value();
+edit::ScopedProposal proposal(ws::WorkspaceService& svc, int semitones, const std::string& branch = "main") {
+    auto head = svc.snapshot(branch).value();
     const Composition& base = head.envelope.score;
     Composition r = base;
     for (auto& n : r.tracks[0].notes)
@@ -103,6 +104,69 @@ std::vector<std::string> eventsOf(const std::string& dir) {
 class TestMg4186CandidatesCli : public QObject {
     Q_OBJECT
 private slots:
+    // FR-007 (T012): `--branch B` lists only that branch's kept candidates and damaged entries; main is left as it is.
+    void branchScoped() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        QVERIFY(makeSong(dir, false, nullptr));  // main: kept candidates 1 and 2, nothing damaged
+        const Out b = runWs({"command", dir, "--request", "-"},
+                            R"({"schema":"mg.workspace.command/1","command":"branch.create","params":{"name":"idea","kind":"draft","from":"main"}})");
+        QVERIFY2(b.code == 0, (b.out + b.err).c_str());
+        {
+            auto store = ws::sqliteStoreOpener()(dir + "/" + ws::kDatabaseFileName, false);
+            QVERIFY(store.ok());
+            auto svc = ws::WorkspaceService::open(*store.value());
+            QVERIFY(svc.ok());
+            auto fl = orch::CandidateFlow::open(svc.value(), "idea");
+            QVERIFY2(fl.ok(), fl.ok() ? "" : fl.error().message.c_str());
+            edit::CandidateDetails det;
+            det.tool = "generator.apply";
+            det.seed = 7;
+            auto a = fl.value().keep(proposal(svc.value(), 5, "idea"), det, orch::CandidateSource::Tool);
+            QVERIFY2(a.ok(), a.ok() ? "" : a.error().message.c_str());
+            QVERIFY(test4186::plantKept(svc.value(), fl.value().find(a.value())->branch, "kept-damaged-idea", "not json"));
+        }
+        const std::vector<std::string> before = eventsOf(dir);
+        const Out idea = runWs({"candidates", dir, "--branch", "idea", "--json"});
+        QVERIFY2(idea.code == 0, (idea.out + idea.err).c_str());
+        const Json ji = idea.json();
+        QCOMPARE(ji["candidates"].size(), std::size_t(1));
+        QCOMPARE(ji["damaged"].size(), std::size_t(1));
+        QCOMPARE(ji["damaged"].asArray()[0]["id"].asString(), std::string("kept-damaged-idea"));
+        const Out mainList = runWs({"candidates", dir, "--json"});
+        QCOMPARE(mainList.code, 0);
+        const Json jm = mainList.json();
+        QCOMPARE(jm["candidates"].size(), std::size_t(2));
+        QCOMPARE(jm["damaged"].size(), std::size_t(0));
+        QCOMPARE(eventsOf(dir), before);  // reading wrote nothing
+    }
+
+    // FR-008 (T013): a store that cannot be read as a whole fails the command with its code and the exit value of the
+    // other read commands (here `info`); nothing is listed.
+    void storeUnreadable() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        QVERIFY(makeSong(dir, false, nullptr));
+        {
+            QFile f(QString::fromStdString(dir + "/" + ws::kDatabaseFileName));
+            QVERIFY(f.open(QIODevice::ReadWrite));
+            f.write(QByteArray(100, 'x'));  // the database header overwritten: no longer a database
+        }
+        auto codeOf = [](const Out& o) {
+            const std::string all = o.out + o.err;
+            const auto at = all.find("error: ");
+            if (at == std::string::npos) return std::string();
+            const auto end = all.find(':', at + 7);
+            return all.substr(at + 7, end == std::string::npos ? std::string::npos : end - at - 7);
+        };
+        const Out c = runWs({"candidates", dir});
+        const Out i = runWs({"info", dir});
+        QVERIFY2(c.code != 0 && !codeOf(c).empty(), (c.out + c.err).c_str());
+        QCOMPARE(c.code, i.code);
+        QCOMPARE(QString::fromStdString(codeOf(c)), QString::fromStdString(codeOf(i)));
+        QVERIFY(c.out.find("kept candidate") == std::string::npos);
+    }
+
     void namesDamaged() {
         QTemporaryDir d;
         const std::string dir = d.filePath("song").toStdString();

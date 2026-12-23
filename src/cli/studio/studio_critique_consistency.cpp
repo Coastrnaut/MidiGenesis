@@ -17,6 +17,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/critique_check_consistency.h"
+#include "midigenesis/orchestration/critique_check_guard.h"
 #include "midigenesis/orchestration/independent_critic.h"
 
 namespace mg::studio {
@@ -57,12 +58,19 @@ R cmdCritiqueConsistency(Invocation& inv) {
     auto parsed = mgl::parseAny(text.value());
     if (!parsed.ok()) return R::fail("studio.parse.mgl", "the song does not parse as MGL");
     std::vector<Composition> scores;
+    Json swapsBySeed = Json::array();  // MG-4278: only the seeds with a swap, so the answers of E48 stay as they are
     for (auto s : seeds) {
         mgl::CompileOptions o;
         o.seed = s;
         auto c = mgl::compile(*parsed.document, o);
         if (!c.ok()) return R::fail("studio.validation.mgl", "the song does not compile at seed " + std::to_string(s));
         scores.push_back(*c.composition);
+        if (const auto swaps = mgl::engineSwaps(c); !swaps.empty()) {
+            Json entry = Json::object();
+            entry["seed"] = Json(s);
+            gen::addEngineSwapList(entry, swaps);
+            swapsBySeed.push(entry);
+        }
     }
 
     Json pairs = Json::array();
@@ -79,6 +87,7 @@ R cmdCritiqueConsistency(Invocation& inv) {
         }
     Json out = Json::object();
     out["schema"] = orch::kConsistencySchema;
+    out["checker_version"] = orch::kCritiqueCheckerVersion;  // MG-4291: the statement maps hold its labels
     out["outcome"] = "measured";
     Json sj = Json::array();
     for (auto s : seeds) sj.push(Json(static_cast<std::int64_t>(s)));
@@ -90,6 +99,7 @@ R cmdCritiqueConsistency(Invocation& inv) {
     out["metrics"] = mj;
     out["repeat_identity"] = orch::repeatIdentityJson(orch::repeatIdentity(scores.front()));
     out["pairs"] = pairs;
+    if (swapsBySeed.size() > 0) out["engine_swaps_by_seed"] = swapsBySeed;
     Json totals = Json::object();
     totals["unchanged"] = unchanged;
     totals["flips"] = flips;
@@ -113,9 +123,10 @@ CatalogInfo consistencyCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "unused; the MGL text of --input is compiled"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
     c.output = schemaOf(R"J({"type": "object", "required": ["schema", "outcome", "seeds", "threshold", "precision", "metrics", "repeat_identity", "pairs", "totals", "mock", "note", "basis"],
-        "properties": {"schema": {"type": "string", "enum": ["mg.critique.consistency/1"]}, "outcome": {"type": "string", "enum": ["measured"]},
+        "properties": {"schema": {"type": "string", "enum": ["mg.critique.consistency/1"]}, "checker_version": {"type": "integer", "minimum": 1}, "outcome": {"type": "string", "enum": ["measured"]},
         "seeds": {"type": "array", "items": {"type": "integer"}}, "threshold": {"type": "number"}, "precision": {"type": "number"}, "metrics": {"type": "array", "items": {"type": "string"}},
         "repeat_identity": {"type": "object"}, "pairs": {"type": "array", "items": {"type": "object"}}, "totals": {"type": "object"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap"},
         "mock": {"type": "object"}, "note": {"type": "string"}, "basis": {"type": "string"}}})J");
     c.outcomes = {"measured"};
     c.sideEffect = "read";

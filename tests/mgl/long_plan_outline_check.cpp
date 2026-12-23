@@ -162,6 +162,17 @@ MG_TEST_MAIN(long_plan_outline_check) {
         const auto out = planByOutline(base, model, "m", few);
         LP_CHECK(!out.ok && out.reason == kOutlineStopTooManyHarmonies && model.calls == 1);
     }
+    // MG-4149: the finished plan is checked for the person's name list; without the list the same plan passes (above).
+    {
+        PlantedPlanner model;
+        OutlinePlanOptions listed = options;
+        listed.artistDenyList = {"Long"};  // the title of the planted plan stands in for a listed name
+        const auto out = planByOutline(base, model, "m", listed);
+        LP_CHECK(!out.ok && out.reason == kOutlineStopPlanRefused);
+        bool named = false;
+        for (const auto& r : out.check.reasons) named = named || r.code == "plan.artist_reference";
+        LP_CHECK(named);
+    }
     // The catalogue holds both prompt texts.
     LP_CHECK(renderPromptById("plan.outline", 1, {}).ok());
     LP_CHECK(renderPromptById("plan.detail", 1, {{"OUTLINE", "x"}, {"HARMONY_NAME", "h"}, {"SECTIONS", "A"}}).ok());

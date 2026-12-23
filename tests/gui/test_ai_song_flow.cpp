@@ -16,9 +16,11 @@
 #include <QAccessible>
 #include <QDockWidget>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QTabWidget>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <QFutureWatcher>
 #include <QtTest>
@@ -37,6 +39,7 @@
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
+#include "midigenesis/orchestration/plan_editing.h"
 #include "midigenesis/orchestration/specialist_stage.h"
 #include "plan_card_panel.h"
 #include "plan_editor_panel.h"
@@ -196,6 +199,7 @@ private slots:
     void lockedSongIsNotAsked();
     void lockThatThePlanKeepsIsAsked();
     void lockSetDuringTheRequest();
+    void editedKeyAndNameAreUsedOrRefused();
 };
 
 void TestAiSongFlow::journey() {
@@ -358,6 +362,76 @@ void TestAiSongFlow::journey() {
     }
     qInfo("ai song flow: brief saved, request recorded, plan stored before display, adopted (edited), generated through the roles, "
           "one approval; reopen sent nothing. Provider: scripted mock (not a real model); network requests: 0");
+}
+
+// MG-3986: a key that can't be read is refused by name and nothing is stored; "F#m" and a new section name are used in full. An
+// approved plan whose text can't be made any more says why when the song is opened again.
+void TestAiSongFlow::editedKeyAndNameAreUsedOrRefused() {
+    QTemporaryDir d;
+    QVERIFY(d.isValid());
+    {
+        MainWindow w(opts(d, "edits.mgworkspace"));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&w));
+        AiSongFlow* flow = w.studioShell()->aiSongFlow();
+        auto mock = mockProvider(exampleMgl());
+        flow->setProviderSource([mock] { return AiSongFlow::Connection{mock, {}, {}}; });
+        QVERIFY(w.composeWithAi());
+        settle();
+        auto* panel = qobject_cast<AiSongFlowPanel*>(tab(w, "ai_song"));
+        auto* briefTab = qobject_cast<BriefPanel*>(tab(w, "brief"));
+        QVERIFY(panel && briefTab);
+        composer::SongBrief brief;
+        brief.prompt = "A calm piece for piano and bass.";
+        briefTab->setBrief(brief);
+        QVERIFY(panel->triggerPrimary());
+        flow->waitForIdle();
+        settle();
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+        auto* host = qobject_cast<WorkspacePanelHost*>(tab(w, "plan_editor"));
+        auto* editor = host ? qobject_cast<PlanEditorPanel*>(host->ensurePanel()) : nullptr;
+        QVERIFY(editor);
+        auto* key = editor->findChild<QLineEdit*>("planEditorKey");
+        auto* rows = editor->findChild<QTableWidget*>("planEditorSections");
+        QVERIFY(key && rows);
+        ws::WorkspaceService* svc = w.document()->workspaceService();
+
+        const std::string attempt = flow->attempt().toStdString();
+        key->setText("H sharp-ish");
+        const std::size_t before = svc->store().read().value()->events(100000).value().size();
+        QVERIFY(!flow->approvePlan());
+        QVERIFY2(flow->statusText().contains(QStringLiteral("Not approved: the key field: \"H sharp-ish\" can't be read as a key; write it like F#m")),
+                 qPrintable(flow->statusText()));
+        QCOMPARE(svc->store().read().value()->events(100000).value().size(), before);
+        QCOMPARE(flow->step(), composer::AiFlowStep::Review);
+
+        key->setText("F#m");
+        rows->item(0, 0)->setText("Story");
+        QVERIFY2(panel->triggerPrimary(), qPrintable(flow->statusText()));
+        flow->waitForIdle();
+        settle();
+        orch::SongSessionPlanner planner(*svc);
+        const auto view = planner.attempt(attempt).take();
+        QVERIFY(view && view->adoptedPlan);
+        orch::PlanEditor plans(*svc);
+        const auto approved = plans.load(*view->adoptedPlan).take();
+        const auto text = composer::generationPlanText(view->mgl, approved.draft);
+        QVERIFY(text.ok());
+        QVERIFY2(text.value().find("KEY F#_MINOR") != std::string::npos, text.value().c_str());
+        QVERIFY2(text.value().find("SECTION Story 8 BARS { TYPE VERSE; ENERGY 0.4 }") != std::string::npos, text.value().c_str());
+
+        orch::PlanDraft unreadable = approved.draft;  // as an older version could store it
+        unreadable.brief.key = "H sharp-ish";
+        QVERIFY(plans.save(*view->adoptedPlan, unreadable, approved.record.headHash, orch::TaskActor::user()).ok());
+    }
+    MainWindow w(opts(d, "edits.mgworkspace"));
+    w.show();
+    QVERIFY(QTest::qWaitForWindowExposed(&w));
+    QVERIFY(w.composeWithAi());
+    settle();
+    AiSongFlow* flow = w.studioShell()->aiSongFlow();
+    QVERIFY2(flow->planSectionsNote().contains(QStringLiteral("The approved plan can't be shown: the key field: \"H sharp-ish\"")), qPrintable(flow->planSectionsNote()));
+    QCOMPARE(int(flow->planSections().size()), 2);  // the sections are still listed
 }
 
 // MG-3538: the number is chosen in the AI start step or in the Brief tab, with its limits shown while nothing is sent.

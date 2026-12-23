@@ -14,6 +14,7 @@
 #include <QSysInfo>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <atomic>
 #include <thread>
 
 #include "claude_cli_test_util.h"
@@ -366,6 +367,67 @@ private slots:
         CliStudioRoute reopened(same->tmp.filePath("settings/cli-route.json"), same->tmp.filePath("data"));
         QVERIFY(reopened.load().ok());
         QCOMPARE(reopened.state().personalCallsStarted, std::int64_t(1));
+    }
+    // MG-4373: the counter is in the user's settings, the answers are in the song's folder. With the settings lost, the first
+    // send is call 1 again: the answer that is there stays as it is, the new one gets the next free name, and its record names it.
+    void lostCounterReplacesNoAnswer() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto first = r.route->send(r.prepare(), r.reading());
+        QVERIFY2(first.started && first.response.ok, first.decision.code.c_str());
+        const QString folder = CliStudioRoute::providerFolder(r.project());
+        QCOMPARE(first.replyPath, folder + "/replies/call-1.txt");
+        QCOMPARE(QString::fromStdString(first.callRecord["reply_path"].asString()), QString("replies/call-1.txt"));
+        {  // the older answer has words of its own
+            QFile f(first.replyPath);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write("the older paid answer") > 0);
+        }
+        r.route.reset();
+        QVERIFY(QFile::remove(r.tmp.filePath("settings/cli-route.json")));
+        r.t += 10;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto second = r.route->send(r.prepare(), r.reading());
+        QVERIFY2(second.started && second.response.ok, second.decision.code.c_str());
+        QCOMPARE(second.callNumber, first.callNumber);
+        QCOMPARE(readAll(first.replyPath), QByteArray("the older paid answer"));
+        QCOMPARE(second.replyPath, folder + "/replies/call-1-2.txt");
+        QCOMPARE(readAll(second.replyPath), QByteArray("Fake plan text for tests."));
+        QCOMPARE(QString::fromStdString(second.callRecord["reply_path"].asString()), QString("replies/call-1-2.txt"));
+        QVERIFY(readAll(folder + "/calls.jsonl").contains("replies/call-1-2.txt"));
+        // The raw output of a failed call follows the same rule.
+        const QString one = keepNewCallFile(folder, 9, ".stream.jsonl", "one"), two = keepNewCallFile(folder, 9, ".stream.jsonl", "two");
+        QCOMPARE(two, folder + "/replies/call-9-2.stream.jsonl");
+        QCOMPARE(readAll(one) + readAll(two), QByteArray("onetwo"));
+    }
+    // MG-4373: two studio programs on one song save answers with the same numbers at the same time: every answer is there, whole.
+    void twoWritersLoseNoAnswer() {
+        QTemporaryDir tmp;
+        constexpr int kEach = 60;
+        std::atomic<int> ready{0};
+        QStringList paths[2];
+        const auto text = [](int writer, int i) { return std::string(2000, static_cast<char>('a' + writer)) + std::to_string(i); };
+        const auto run = [&](int writer) {
+            ++ready;
+            while (ready < 2) std::this_thread::yield();
+            for (int i = 0; i < kEach; ++i) paths[writer] << keepNewCallFile(tmp.path(), 1 + i / 10, ".txt", text(writer, i));
+        };
+        std::thread a(run, 0), b(run, 1);
+        a.join();
+        b.join();
+        for (int writer = 0; writer < 2; ++writer)
+            for (int i = 0; i < kEach; ++i)
+                QVERIFY2(!paths[writer][i].isEmpty() && readAll(paths[writer][i]).toStdString() == text(writer, i), qPrintable(paths[writer][i]));
+        QCOMPARE(QDir(tmp.filePath("replies")).entryList(QDir::Files).size(), 2 * kEach);
+    }
+    // MG-4373: a folder that cannot be made gives no path, so the window says that the answer is only there.
+    void unwritableFolderGivesNoPath() {
+        QTemporaryDir tmp;
+        QFile block(tmp.filePath("replies"));
+        QVERIFY(block.open(QIODevice::WriteOnly));
+        block.close();
+        QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
     }
     void guardRefusalsStartNothing() {
         Rig r;

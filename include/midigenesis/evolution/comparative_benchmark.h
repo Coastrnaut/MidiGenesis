@@ -25,6 +25,7 @@
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/analysis/paired_stats.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/song_flags.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
@@ -121,6 +122,9 @@ struct Cell {
     // MG-1982, model arms: flags of the cell's song (report key "flags", absent without flags). A cell with a flag that counts apart keeps
     // its status and values, but the arm summary counts it as "flagged" and not as "ok".
     std::vector<mgl::SongFlag> flags;
+    // MG-4274: parts of the cell's song, as first composed, that another engine wrote, or that are silent (report key "engine_swaps",
+    // absent without a swap).
+    std::vector<gen::EngineSwap> engineSwaps;
 };
 
 struct ComparisonResult {

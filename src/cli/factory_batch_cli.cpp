@@ -48,6 +48,8 @@ const char* kUsage =
     "       factory run --arm ARM.json --pool POOL.json --run DIR [--jobs 1..16] [--cap-cells N] [--dry-run] [--claude PATH]\n"
     "            [--quiet-dir DIR (default MG_BUILD_TOKEN_DIR)] [--consent-max-age-hours 1..168 (default 24)] [--auto-usage]\n"
     "       factory rerun --arm ARM.json --pool POOL.json --run DIR --cell N [--claude PATH] [--quiet-dir DIR] [--auto-usage]\n"
+    "       (each song is sent once; a song that you rerun is sent again with the same text and is paid again, and the approval\n"
+    "        of the plan covers it; --cap-cells counts the sends of this start only)\n"
     "       factory release --run DIR --author NAME\n"
     "       factory accept-join --run DIR --cell N [--author NAME --joined-sha256 SHA]   (MG-3912: read the seams, then accept)\n"
     "       factory accept-retry --run DIR --cell N --author NAME --reply-sha256 SHA   (MG-4119: an answer of Claude Code's own second try)\n"

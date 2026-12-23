@@ -71,8 +71,11 @@ answers are not reproducible: the same request can give a different answer, for 
 
 ## Two composer surfaces
 
-- **Composer session panel** (the classic dock, below). It runs in memory and works without a workspace project. Staged
-  changes live in the running studio until you approve them; each approval becomes one version of the song.
+- **Composer session panel** (the classic dock, below). It works without a workspace project; then it runs in memory and
+  staged changes live in the running studio until you approve them. In a song workspace, with tools off and an AI model,
+  each answer's proposals are stored in the song as they arrive, so a failure or a crash later in the run does not lose
+  them; if one answer cannot be stored, it is still listed and the next save tries again. Each approval becomes one
+  version of the song.
 - **Song session of a workspace project.** Modes, saving and interrupted work below apply here. The plan, tasks,
   requests, answers, candidates and decisions are stored in the project before you see them and survive a crash.
 
@@ -504,7 +507,7 @@ Mock providers in tests are labelled "protocol test, not a real model" and are n
 
 ### Limitations
 
-- The guide describes main as of 2026-12-01. Per-edit undo changes (MG-342 amendment) are not covered here.
+- Every edit you make in the studio is its own undo step, even when several edits are saved together.
 - Cost figures are local estimates from your prices; MidiGenesis cannot see your provider's bill.
 - What a provider or a local server keeps is outside MidiGenesis's control; the privacy notice quotes the providers'
   own statements and says what is unknown.
@@ -1362,6 +1365,11 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   notes. Roles with tools can read notes and the title. No action sends the musical summary that the page describes.
   The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
 
+**Two windows or programs.** A change here, in the Models panel, in the provider parameters or in the Provider studio stores only the
+setting you changed; what another window or a second MidiGenesis stored for the other settings stays. If both change the same setting, the
+last change counts, also when you choose or type a value that the page shows already. A page that is open may show an older value until
+you change something in it.
+
 ### Resume after an interruption (MG-494)
 
 - Nothing is sent when a project is reopened. `orch::resumeOverview` lists unresolved requests (never sent, outcome
@@ -1452,6 +1460,34 @@ does not replace it: the status names both values (stored with the proposal) and
 the plan's value in the Plan editor before approving; the approval record says which you chose. An invalid plan is sent back once with the
 reasons; a plan that is still invalid is refused, and its text is kept as a local draft next to every reason, so you
 can open it with **Show refused plan**, repair it and choose **Check again**. Nothing is resent automatically.
+
+You can change the plan in the Plan editor before you approve it. An edit is used in full, or the approval stops with the reason
+and nothing is stored or generated.
+
+The **key** field takes a note with a mode (`F# minor`, `D minor`, `E dorian`, `E minor pentatonic`) or a short form (`F#m`,
+`Bb`, `B-flat`). A note alone is a major key: `E` is E major. If you empty the field, the plan's key stays. Any other text,
+such as `E and dark`, is refused.
+
+A **section** row remembers which section of the AI's plan it came from, also after you save and open the plan:
+
+| Your edit | Result |
+|---|---|
+| you rename a row, move it, or both | the row keeps its type, energy, harmony and other details; the tracks that play in it follow the new name |
+| you exchange the names of two sections | the details stay with the row, not with the name |
+| you add a row with a new name | the section has a name and a length only |
+| you add a row with the name of a section that you removed | that section again, with its details |
+| you add a row with the old name of a section that you renamed | the section has a name and a length only |
+| two rows have the same name (capitals make no difference, except between two names that the AI's plan has itself) | refused, with both row numbers |
+| a row has no name, or a name that a plan can't have, such as `my verse` | refused, with the row number and, if possible, a name that works (`my_verse`) |
+| you remove a section that a track names | refused, also if another section now has its name |
+
+You can keep a private list of artist, band and song names that no AI plan may hold. Write one name per line into a plain
+UTF-8 text file `name-list.txt` and put it into `%APPDATA%\MidiGenesis` (Linux and macOS: `~/MidiGenesis`; or beside the settings file, if you started the
+studio with one of your own). The studio reads it each time it asks for a plan or checks a repaired one, and says how many
+names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). If the
+file cannot be read, the studio names it and asks nothing until you repair it or take it away. The names stay on this
+computer: they are not sent, and they are not written to a song or an export. A refusal quotes only the plan's own words.
+Songs that an AI writes as a whole (the Create sentence in the AI panel, the song factory) are not plans and are not checked for these names.
 
 Without the studio, write or paste the plan into a `.mgl` file and validate it. The examples use the sample plan of
 `examples/` in the source tree, copied to a folder `examples/` next to where you run the commands:

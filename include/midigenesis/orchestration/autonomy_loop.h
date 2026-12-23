@@ -23,6 +23,7 @@
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/autonomous_mode.h"
 #include "midigenesis/orchestration/critique_iteration.h"  // kRecheckBrokenCode
@@ -103,6 +104,9 @@ struct LoopCandidate {
     LoopEvaluation evaluation;
     std::string source;  // offline | mock
     std::uint64_t seed = 0;
+    // MG-4262: what the compiler said about this song, see LoopRun.
+    std::vector<std::string> warnings = {};
+    std::vector<gen::EngineSwap> engineSwaps = {};
 };
 
 struct LoopProgress {
@@ -252,6 +256,14 @@ struct LoopOptions {
 };
 std::optional<std::string> validateLoopOptions(const LoopOptions& o);  // reason, or nullopt
 
+// MG-4262: why a song text gives no song: the first error of the reader, the plan rules or the compiler.
+struct PlanTextError {
+    int line = 0;  // 0 when not known
+    std::string code, message;
+};
+// Turns `text` into notes exactly as iteration 0 of a run does and forgets them. Nothing is written.
+std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass);
+
 struct LoopStep {
     int index = 0;
     int iteration = 0;
@@ -302,6 +314,11 @@ struct LoopRun {
     LoopCriteria criteria;
     int logRun = 0;  // MG-762: the run number in the session's decision log (0 without a log)
     LoopCounts counts;  // MG-1958: set when the run finishes
+    // MG-4262, both about the final song and not in toJson: the compiler's warnings as "code: message", without the ones
+    // about engines, and the parts that another engine wrote or that are silent (after a repair: as they are now).
+    std::vector<std::string> warnings;
+    std::vector<gen::EngineSwap> engineSwaps;
+    std::vector<std::string> songWarnings() const;  // both as sentences, empty when there is nothing to say
     std::vector<std::string> sequence() const;  // step kinds in order
     Json toJson() const;                        // schema mg.auto.loop/1, no times or ids
 };

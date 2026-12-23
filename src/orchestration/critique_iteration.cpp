@@ -489,6 +489,7 @@ IterationResult iterateCritique(const Snapshot& snapshot, const IterationOptions
             round.reason = "rejected: the patch could not be applied";
             ++stagnant;
         } else {
+            round.engineSwaps = receipt.engineSwaps;
             Measured after = measure(next);
             round.after = after.measure;
             std::string broken;  // MG-674: the re-check gate runs before a round can be accepted
@@ -605,6 +606,7 @@ Json iterationResultToJson(const IterationResult& r) {
         o["notes_added"] = x.notesAdded;
         o["notes_removed"] = x.notesRemoved;
         o["notes_modified"] = x.notesModified;
+        gen::addEngineSwapList(o, x.engineSwaps);
         o["transaction"] = mgl::transactionToJson(x.transaction);
         o["accepted"] = x.accepted;
         o["reason"] = x.reason;

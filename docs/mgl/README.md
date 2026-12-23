@@ -135,6 +135,9 @@ midigenesis mgl diff A B
     compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count
 midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]
     [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]
+    [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]
+    --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;
+    with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended
     --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;
     --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)
     --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure
@@ -162,6 +165,7 @@ midigenesis mgl spec --prompt spec --brief TEXT [--json]
     checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing
 midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]
     (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    the fill goes into the project only; the plan file stays the plan without it
 midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]
     shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;
     N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not

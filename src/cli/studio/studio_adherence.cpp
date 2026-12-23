@@ -127,6 +127,7 @@ CatalogInfo adherenceCatalog() {
         "failed_fields": {"type": "array", "items": {"type": "string"}},
         "plan_vs_brief": {"type": "object", "description": "tempo, metre, key, length, sections: {given, requested, actual, pass, margin, unit, tolerance, stated_in_text?}"},
         "brief_source": {"type": "string"},
+        "brief_reading": {"type": "integer", "minimum": 1, "maximum": 3, "description": "MG-4254: the reading of the brief's prompt (absent without a prompt)"},
         "score_vs_plan": {"type": "object",
             "description": "each field {given, requested, actual, pass (bool or null), margin (actual - requested, or null), unit, tolerance}"},
         "realised_key": {"type": "object", "description": "evidence notes_only, key, confidence, rule"},

@@ -54,6 +54,9 @@ public:
     bool keepSelected();              // MG-507
     // MG-508: the person's bridge on the active branch (acceptance commits through it); null disables acceptance.
     void setPersonBridge(std::function<ws::DocumentBridge*()> bridge);
+    // MG-4132 FR-007: stores the person's pending edits before Accept part writes the song; returns why they could not
+    // be stored, and then nothing is accepted. Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
     bool setTrackChecked(const QString& trackName, bool checked);  // track list of the selected candidate
     void setBars(int from, int to);                                // 0/0 = whole song
     void setIncludeChords(bool on);
@@ -94,6 +97,7 @@ private:
     QCheckBox* sections_ = nullptr;
     QPushButton* previewButton_ = nullptr;
     QPushButton* accept_ = nullptr;
+    std::function<QString()> beforeWrite_;
     std::function<ws::DocumentBridge*()> bridge_;
     std::optional<orch::SelectivePreview> preview_;
     QLineEdit* reason_ = nullptr;

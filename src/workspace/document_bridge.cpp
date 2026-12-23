@@ -73,6 +73,25 @@ Result<DocumentBridge> DocumentBridge::attach(WorkspaceService& service, std::st
     return DocumentBridge(service, std::move(branch), std::move(snap).take(), std::move(undo).take());
 }
 
+Result<DocumentBridge> DocumentBridge::attachNewestIntact(WorkspaceService& service, std::string branch, std::string* shownRevision) {
+    if (!service.readOnly())
+        return Result<DocumentBridge>::fail("ws.bridge.read_only_only", "an earlier version is shown in place of the newest only in a read-only open");
+    auto head = attach(service, branch);
+    if (head.ok()) return head;
+    const Error headError = head.error();
+    if (headError.code.rfind("ws.blob.", 0) != 0 && headError.code.rfind("ws.envelope.", 0) != 0) return headError;
+    auto versions = service.history(branch, 1000);  // newest first along first parents
+    if (!versions.ok()) return versions.error();
+    auto undo = readUndo(service, branch);
+    for (const auto& v : versions.value()) {
+        auto snap = service.snapshotAt(v.record.id.str());
+        if (!snap.ok()) continue;  // this version's content is damaged too
+        if (shownRevision) *shownRevision = v.record.id.str();
+        return DocumentBridge(service, std::move(branch), std::move(snap).take(), undo.ok() ? std::move(undo).take() : UndoState{});
+    }
+    return Result<DocumentBridge>::fail(headError.code, "no version among the newest 1000 reads intact: " + headError.message);
+}
+
 Status DocumentBridge::reload() {
     auto snap = service_->snapshot(branch_);
     if (!snap.ok()) return snap.error();  // committed, but the head could not be re-read
