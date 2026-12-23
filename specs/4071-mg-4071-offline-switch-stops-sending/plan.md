@@ -52,4 +52,16 @@ tests/governance/gate_core_step/core-step-dropped-tests.tsv   row for the new te
 
 ## Results
 
-(filled after the build and test run)
+Batch P, integration tree `integ/w1-batch-p` (gated as fb5dd0b012); full logs in C:/GIT/MidiGenesis-tmp/batch-p-logs/.
+
+- Build: the test first did not compile (afb9d59ff3: QPushButton include, a step-name check removed); then mg_studio_tests
+  built with rc 0.
+- Before the fix (T003, SC-006): not run. No log of the test on the unfixed build() exists; T003 stays open.
+- After the fix (T009, evidence/after-fix.log): test_offline_switch_stops_sending and its neighbours test_ai_connection_e2e,
+  test_declined_consent_offline, test_declined_offer_reopen, test_provider_panel and backlog.r8_301.ac01/ac02/ac03: 8 of 8 passed.
+- Planted faults in the product (all-plants.patch; plant-k4071a.log, plant-k4071b.log): `MG_PLANT_4071_KEY_WITHOUT_NETWORK`
+  (the network part left out of the route key) fails offlineWrittenElsewhere (a new connection after Offline: 2 -> 3);
+  `MG_PLANT_4071_KEY_MODE_ONLY` (only the mode in the key) fails hostAndLanServerRemoved and routeKeyHasNetwork. Control
+  with no variable: Passed. The plants were taken back and `git diff` was empty before the final tip.
+- Registration (FR-006): the places with the same fault that this feature does not fix are those marked in the spec's
+  inventory and Assumptions: the Claude Code route (fixed since by MG-4104), a composer session run already going, an open Proof E run and the verb route's cap and price copies; no new id was allocated here.

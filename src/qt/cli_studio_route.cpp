@@ -80,6 +80,36 @@ bool appendLine(const QString& file, const std::string& line) {
     return ok;
 }
 
+// MG-4067: a started send that returned no usable reply keeps what arrived in the song's provider folder (local, never in
+// the portable archive): a complete reply left unused by Cancel goes into the call's reply file, and the raw stream into
+// the call's stream file. The call record names how the reply was kept and the stream file. Nothing is sent again.
+bool writeProviderFile(const QString& path, const std::string& bytes) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write(QByteArray::fromStdString(bytes));
+    return f.commit();
+}
+void keepCliReplyAndStream(CliSendOutcome& out, const ClaudeCodeCliProvider* cli, const Json& cell, const QString& folder) {
+    JsonObject rec = out.callRecord.asObject();
+    if (cell.isObject() && cell.contains("reply_kept")) rec["reply_kept"] = cell["reply_kept"];
+    if (cli && !out.response.ok) {
+        const QString base = QStringLiteral("replies/call-%1").arg(out.callNumber);
+        if (!cli->lastKeptReply().empty() && out.replyPath.isEmpty()) {
+            const QString path = QDir(folder).filePath(base + QStringLiteral(".txt"));
+            if (writeProviderFile(path, cli->lastKeptReply())) out.replyPath = path;
+        }
+        if (!cli->lastRawStream().empty()) {
+            const QString path = QDir(folder).filePath(base + QStringLiteral(".stream.jsonl"));
+            if (writeProviderFile(path, cli->lastRawStream())) {
+                out.streamPath = path;
+                rec["stream_path"] = (base + QStringLiteral(".stream.jsonl")).toStdString();
+            }
+        }
+    }
+    out.callRecord = Json(std::move(rec));
+}
+
 }  // namespace
 
 CliStudioRoute::CliStudioRoute(QString settingsFile, QString dataDir)
@@ -583,6 +613,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     // written, so a record shows when they ever differ from the preview (MG-3592 SC-003; a mismatch is refused).
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)
     out.callRecord = Json(std::move(rec));
+    if (!p.projectDir.isEmpty()) keepCliReplyAndStream(out, dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter()), cell, folder);  // MG-4067
     if (!p.projectDir.isEmpty()) appendLine(QDir(folder).filePath(QStringLiteral("calls.jsonl")), out.callRecord.dump());
     return out;
 }

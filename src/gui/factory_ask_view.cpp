@@ -2,6 +2,7 @@
 #include "factory_ask_view.h"
 
 #include <QCoreApplication>
+#include <ctime>
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
@@ -262,7 +263,7 @@ void FactoryAskView::refreshSongs() {
     const int current = songs_->currentItem() ? songs_->currentItem()->data(Qt::UserRole).toInt() : 0;
     songs_->clear();
     if (!plan_) return;
-    auto states = fac::cellStates(run_);
+    auto states = fac::cellStates(run_, fac::runnerAlive(run_, static_cast<std::int64_t>(std::time(nullptr))).value_or(false))  /* MG-3914 */;
     for (const auto& c : plan_->cells) {
         std::string st = "pending", code;
         if (states.ok())
@@ -283,7 +284,7 @@ void FactoryAskView::refreshSongs() {
 
 bool FactoryAskView::openDelivered(int cell) {
     if (!plan_) return false;
-    auto states = fac::cellStates(run_);
+    auto states = fac::cellStates(run_, fac::runnerAlive(run_, static_cast<std::int64_t>(std::time(nullptr))).value_or(false))  /* MG-3914 */;
     if (!states.ok()) return false;
     int attempt = 0;
     std::string title;

@@ -61,6 +61,9 @@ public:
     // candidate.stale (token or event hash of `current` differ from the base).
     Result<Composition> reserve(const std::string& id, const Composition& current, const std::string& currentToken,
                                 const std::string& approver, const std::string& label);
+    // MG-3012: reserve's checks, in the same order and with the same codes, holding nothing (the proposal screen's
+    // question before Apply).
+    Status check(const std::string& id, const Composition& current, const std::string& currentToken) const;
     // Records the approval of a reserved candidate; candidate.unknown, candidate.not_reserved.
     Status confirm(const std::string& id);
     // Drops a reservation (the commit failed); candidate.unknown, candidate.not_reserved.

@@ -215,6 +215,7 @@ Instances: 3925 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.clone.unknown_track` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
 | `mgl.clone.via_phrase` | clone | raised by the clone-a-theme-for-one-cell call (MG-3577), not by plan input; protect_writes_check covers it |
 | `mgl.compile.base_controllers_dropped` | compile | needs a base composition (locks or another time map); the census compiles without a base |
+| `mgl.compile.chord_tone_fit` | compile | raised only when a GENRE plan's compiled song lies above its calibrated chord-tone band (MG-1960), which the census plans do not; chord_tone_fit_check covers it |
 | `mgl.compile.clipped` | compile | defensive: the engine registry already confines engine output to the requested bars (MG-051), so no shipped engine reaches it |
 | `mgl.compile.development_fold` | compile | only with CompileOptions::developmentFoldDiagnostics (MG-1071); the census compiles with the default options |
 | `mgl.compile.engine_failed` | compile | needs an engine that fails at run time; no shipped engine fails on a validated plan |

@@ -208,6 +208,7 @@ public:
     bool saveApiKey(const QString& key);             // MG-169 store only; never settings, logs or labels
     void removeApiKey();
     bool hasApiKey() const;
+    QString storedKeyProblem() const;  // MG-4060: why a stored value is not a usable Claude key; empty when none is stored or it is usable
     bool addLocalProfile(const QString& host, int port, const QString& label);  // MG-170 private-network approval
     void removeLocalProfile(int index);
     QString providerGateReason() const;              // empty = the selected provider may be asked (after consent)

@@ -67,6 +67,7 @@ public:
         QString unavailable;
         QString model;    // the configured model id
         QString profile;  // the consent provider name
+        QString profileId;  // MG-4048: the provider profile id ("pp_" + 16 hex) a contextual AI action records
         mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
         bool mock = false;
     };
