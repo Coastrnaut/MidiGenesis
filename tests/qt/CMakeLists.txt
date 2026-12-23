@@ -1538,6 +1538,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME backlog.mg4048.ac01_vary_keeps_paid_studio COMMAND mg_studio_tests test_mg4048_vary_keeps_paid)
     set_tests_properties(backlog.mg4048.ac01_vary_keeps_paid_studio PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4048 / MG-4131: an AI verb reply that is cut off or refused by the response checks is not used, says why and
+    # records the served model (tests/gui/test_mg4048_verb_reply_refused.cpp, offscreen, scripted MOCK Claude behind the
+    # real chain; no network).
+    foreach(_vr "backlog.mg4048.ac02_verb_cut_off_not_used;cutOffReplyNotUsed" "backlog.mg4048.ac03_verb_chain_refused_kept;chainRefusedReplyKept")
+        list(GET _vr 0 _vr_name)
+        list(GET _vr 1 _vr_slot)
+        add_test(NAME ${_vr_name} COMMAND mg_studio_tests test_mg4048_verb_reply_refused ${_vr_slot})
+        set_tests_properties(${_vr_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4131: answers in the song's own tuning are kept, and a refused one says why and is found again
     # (tests/gui/test_mg4131_tuned_answers.cpp, offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
     foreach(_tu "ac01_studio_tuned_notes_accepted;tunedNotesAccepted" "ac05_studio_refused_answer_kept;refusedAnswerKept"

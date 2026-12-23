@@ -38,6 +38,7 @@
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/orchestration/parallel_roles.h"
+#include "midigenesis/orchestration/refused_answer.h"
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/qt/providersettings.h"
 #include "pianoroll_raster.h"  // LayeredRollWidget
@@ -170,8 +171,11 @@ private:
 
 // MOCK: a good first answer, then a second reply that ends the action (not one result object, cut off at the output
 // limit, or refused on this computer before it was sent, as the budget layer refuses it: LimitExceeded with no HTTP
-// status); any later request is answered well, so a third send would store a second candidate.
-enum class SecondReply { Malformed, CutOff, RefusedLocally };
+// status); any later request is answered well, so a third send would store a second candidate. MG-4131: Encoding is a
+// reply with a hidden control character (the chain refuses it as response.encoding); Fenced is a good answer in a ```
+// fence, which the chain accepts and the action reads. The second reply names a served model of its own.
+enum class SecondReply { Malformed, CutOff, RefusedLocally, Encoding, Fenced };
+constexpr const char* kServedSuffix = "-served-by-mock";
 class SecondReplyMock : public ai::ModelProvider {
 public:
     explicit SecondReplyMock(SecondReply kind) : kind_(kind) {}
@@ -193,7 +197,14 @@ public:
         NotePatch p;
         p.add = {NoteAdd{"Bass", 40 + n, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
         const std::string good = roleResultDocument("scripted mock answer", {}, p).dump();
-        if (n == 2 && kind_ == SecondReply::RefusedLocally) {
+        if (n == 2) out.model = r.model + kServedSuffix;
+        if (n == 2 && kind_ == SecondReply::Encoding) {
+            std::string hidden = good;
+            hidden.insert(hidden.find("scripted mock answer"), "\x07");
+            out.text = hidden;
+        } else if (n == 2 && kind_ == SecondReply::Fenced) {
+            out.text = "```json\n" + good + "\n```";
+        } else if (n == 2 && kind_ == SecondReply::RefusedLocally) {
             out.ok = false;
             out.usage = {};
             out.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.requests",
@@ -286,6 +297,10 @@ private slots:
     // too, and is not counted: the record says 1 request (one really sent), not 2. Planted fault (scratch
     // slot7-plant-4048-count.patch): every attempt counted as a request.
     void refusedLocallySecondNotCounted() { secondReplyEnds(SecondReply::RefusedLocally); }
+    // MG-4131 x MG-4048 (reader a30034dd834ba57b9): a paid reply the chain refuses for another reason (here response.encoding)
+    // is kept under "Refused AI answers" with its own code and served model too; a good answer in a ``` fence is read.
+    void encodingSecondReplyKept() { secondReplyEnds(SecondReply::Encoding); }
+    void fencedSecondReplyRead();
 
 private:
     void everyAction(bool local);
@@ -295,7 +310,11 @@ private:
 void TestMg4048VaryKeepsPaid::secondReplyEnds(SecondReply kind) {
     const bool cutOff = kind == SecondReply::CutOff;
     const bool refused = kind == SecondReply::RefusedLocally;
-    const QString code = cutOff ? QStringLiteral("ctx.reply_cut_off") : refused ? QStringLiteral("budget.requests") : QStringLiteral("ctx.reply_malformed");
+    const bool encoding = kind == SecondReply::Encoding;
+    const QString code = cutOff ? QStringLiteral("ctx.reply_cut_off")
+                         : refused ? QStringLiteral("budget.requests")
+                         : encoding ? QStringLiteral("response.encoding")
+                                    : QStringLiteral("ctx.reply_malformed");
     const std::int64_t sent = refused ? 1 : 2;  // the refused attempt never left the computer
     QTemporaryDir d;
     auto store = std::make_shared<MemoryStore>();
@@ -365,10 +384,83 @@ void TestMg4048VaryKeepsPaid::secondReplyEnds(SecondReply kind) {
     QCOMPARE(v.candidates.size(), std::size_t(1));
     QCOMPARE(v.requests, sent);
     QCOMPARE(QString::fromStdString(v.failure), code);
+    // MG-4131: a paid reply that was received but could not be used is kept under "Refused AI answers" with its code, no
+    // notes and the model that served it (never its words); one refused on this computer was never received: no record.
+    auto kept = orch::refusedAnswers(svc->store());
+    QVERIFY(kept.ok());
+    if (refused) {
+        QCOMPARE(kept.value().answers.size(), std::size_t(0));
+    } else {
+        QCOMPARE(kept.value().answers.size(), std::size_t(1));
+        const orch::RefusedAnswer& a = kept.value().answers.front();
+        QCOMPARE(QString::fromStdString(a.code), code);
+        QVERIFY(!a.notes.has_value());
+        QVERIFY2(a.model.size() > std::string(kServedSuffix).size() && a.model.find(kServedSuffix) != std::string::npos, a.model.c_str());
+        QVERIFY2(status.contains(QStringLiteral("AI activity, Refused AI answers")), qPrintable(status));
+        for (const auto& reason : a.reasons) QVERIFY2(reason.find("scripted mock answer") == std::string::npos, reason.c_str());
+    }
     dlg->close();
-    qInfo("mg4048 T014 %s: 2 MOCK calls (good, %s), 1 candidate stored, record requests %lld failure %s",
-          cutOff ? "cut-off" : refused ? "refused-locally" : "malformed", cutOff ? "cut off" : refused ? "refused before sending" : "not one object",
-          static_cast<long long>(sent), qPrintable(code));
+    qInfo("mg4048 T014 %s: 2 MOCK calls, 1 candidate stored, record requests %lld failure %s, %zu refused answer record(s)",
+          cutOff ? "cut-off" : refused ? "refused-locally" : encoding ? "encoding" : "malformed", static_cast<long long>(sent), qPrintable(code),
+          kept.value().answers.size());
+}
+
+// A good second answer in a ``` fence: the chain lets it through and the action reads it, so all three are stored.
+void TestMg4048VaryKeepsPaid::fencedSecondReplyRead() {
+    QTemporaryDir d;
+    auto store = std::make_shared<MemoryStore>();
+    MockHttpServer noLocal;
+    noLocal.status = 404;
+    noLocal.reason = "Not Found";
+    noLocal.body = "{}";
+    auto models = std::make_shared<MockModels>();
+    auto adapter = std::make_shared<SecondReplyMock>(SecondReply::Fenced);
+    auto w = std::make_unique<MainWindow>(opts(d, store));
+    StudioAiConnection* conn = findStudioAiConnection(w.get());
+    QVERIFY(conn);
+    conn->setDetectPorts({static_cast<int>(noLocal.server.serverPort())});
+    conn->setModelsPortFactory([models] { return models; });
+    w->providerFactory().setAdapterBuilder([adapter](const qt::AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+        return std::make_unique<Forwarder>(adapter);
+    });
+    w->show();
+    QVERIFY(QTest::qWaitForWindowExposed(w.get()));
+    w->document()->setComposition(mgtest::modeSong(), QStringLiteral("seed"));
+    QString why;
+    QVERIFY2(w->document()->flushAutosave(&why), qPrintable(why));
+    ws::WorkspaceService* svc = w->document()->workspaceService();
+    QVERIFY(svc);
+    StartScreenDialog* s = w->studioShell()->openStartScreen();
+    QVERIFY(s);
+    s->composeAiButton()->click();
+    auto* connect = waitForChild<ConnectClaudeDialog>(w.get());
+    QVERIFY(connect);
+    connect->findChild<QLineEdit*>("connectClaudeKey")->setText(kFakeKey);
+    connect->startConnect();
+    QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
+    auto* acts = w->findChild<ContextAiActions*>("contextAiActions");
+    QVERIFY(acts && acts->providerAvailable());
+    const Composition stored = svc->snapshot("main").value().envelope.score;
+    std::vector<StableId> bass;
+    for (const auto& t : stored.tracks)
+        if (t.name == "Bass")
+            for (const auto& n : t.notes)
+                if (n.start >= 4 * mgtest::kModeBar && n.start < 6 * mgtest::kModeBar) bass.push_back(n.id);
+    QVERIFY(!bass.empty());
+    QVERIFY(w->studioShell()->selection().setNotes(bass));
+    ContextActionDialog* dlg = acts->openAction(w->studioShell()->layeredRoll(), ContextActionKind::Vary, ContextTargetKind::Selection);
+    QVERIFY(dlg);
+    dlg->routeBox()->setCurrentIndex(1);
+    dlg->countBox()->setValue(3);
+    dlg->wordsBox()->setPlainText(QStringLiteral("a busier bass"));
+    QVERIFY2(dlg->createCandidates(), qPrintable(dlg->statusText()));
+    QCOMPARE(adapter->calls.load(), 3);
+    QCOMPARE(inboxPatches(*svc), std::size_t(3));
+    auto kept = orch::refusedAnswers(svc->store());
+    QVERIFY(kept.ok());
+    QCOMPARE(kept.value().answers.size(), std::size_t(0));
+    dlg->close();
+    qInfo("mg4048 fenced: the fenced second answer was read; 3 candidates stored, no refused answer");
 }
 
 void TestMg4048VaryKeepsPaid::everyAction(bool local) {
