@@ -56,3 +56,8 @@ T006 and T012 touch different files and can go side by side after T005.
 ## Implementation strategy
 
 First US1 with US2 (a proposal that cannot do more than one by text), then US3, then US4.
+
+## Phase 8: Convergence
+
+- [ ] T015 Open the song as it is at the moment of opening, also when it moved on after it was listed, in src/mcp/tools/workspace_tools.cpp and src/mcp/workspace.cpp per FR-002 (partial)
+- [ ] T016 Test a candidate made from a candidate, a candidate equal to the song, and a song that moved on between listing and opening in tests/core_standalone/mcp_propose_candidate_check.cpp per Edge Cases (partial)
