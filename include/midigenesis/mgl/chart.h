@@ -248,6 +248,7 @@ struct FilledRow {
     double barSteps = 0;  // steps of one bar
     int bars = 0;         // bars after filling
     bool oneOver = false; // exactly one step more than whole bars: perhaps a miscount
+    std::string pattern;  // the pattern that has the row
 };
 
 struct ChartDocument {

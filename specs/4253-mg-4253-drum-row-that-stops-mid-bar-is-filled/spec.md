@@ -24,6 +24,8 @@ No person was asked. Each answer is the careful and reversible default, or the l
 - Q: May joining several replies accept such a row? → A: No, the lead's ruling: joins are as strict as before (FR-012).
 - Q: Which rule applies when an archived song is proved again? → A: The one its record names, the lead's ruling. The record of a chart with
   a filled row names the new version of the check's rules; every other record keeps the version it always had (FR-006, FR-013).
+- Q: May a rebuild of a stored song fill such a row? → A: The lead's ruling: only for a song from one reply, with the warning in full. For
+  several replies, or when the record doesn't say, the strict reading stays (FR-016).
 - Q: Are songs that were held before this feature released by themselves? → A: No. A person posts the stored reply again; nothing is
   sent (FR-013, FR-015).
 
@@ -115,6 +117,11 @@ a build from before the change.
 4. **Given** a song posted after this feature with a filled row, **When** it is proved again, **Then** the proof reports no difference
    either.
 
+5. **Given** a song from one reply with a filled row, **When** a person rebuilds its MIDI from the stored chart, **Then** the MIDI is
+   written and the warning names line, steps, pattern and sections.
+6. **Given** a song from several replies, or a record that doesn't say how many there were, **When** a person rebuilds such a chart,
+   **Then** it is refused as before this feature, the message says which of the two it is, and nothing is written.
+
 ### Edge Cases
 
 - The row ends in rests: 33 steps of which the last is a rest. The pattern still gets the length of the filled row (3 bars), so that it
@@ -155,11 +162,17 @@ a build from before the change.
   selected, whatever the song's state.
 - **FR-011**: The reply MUST be stored exactly as it came in. The filling happens only while reading.
 - **FR-012**: Joining several replies MUST be as strict as before: the outcome and the reason of every join MUST be the same as before this
-  feature. A song from several replies that has such a row is also held when it is posted, as before.
+  feature. A song from several replies that has such a row is also held when it is posted, as before, and so are its later attempts and
+  every attempt of the kind `join`.
 - **FR-013**: Proving an archived song again MUST use the reading rule its record was made with, so that a song archived before this
   feature keeps its verdict and a later one keeps its own.
 - **FR-014**: The chart reference and the command reference MUST describe the filling, the warning and where it is shown.
 - **FR-015**: No step of this feature contacts a model or provider, and nothing is sent again.
+- **FR-016**: `factory rebuild` and the studio's rebuild MUST accept such a row only in a song from one reply. The warning MUST be printed
+  (in the studio: shown in the status and kept in the notes field), MUST name the pattern and the sections where the row is heard, and
+  MUST be kept in the rebuild's event. For a song from several replies, and when the record doesn't say how many replies there were, the
+  rebuild MUST be refused as before and the message MUST give that reason. A record says "one reply" when its first attempt was posted
+  with a filled row; older records didn't mark songs from several replies, so they don't say it.
 
 ### Key Entities
 
@@ -181,7 +194,8 @@ a build from before the change.
 ### Coverage of the ledger acceptance
 
 AC-1 by US1 (FR-001 to FR-003), AC-2 by US2 (FR-004), AC-3 by US3 and FR-007 to FR-010, AC-4 by US1 scenarios 3 and 4 and FR-005, AC-5 by
-US3 scenario 4 and FR-011. The lead's added point, that joins stay as strict as before and archived songs keep their verdict, is US4 (FR-012, FR-013).
+US3 scenario 4 and FR-011. The lead's added point, that joins stay as strict as before and archived songs keep their verdict, is US4 (FR-012, FR-013). The later ruling on rebuilds is US4
+scenarios 5 and 6 (FR-016).
 
 ## Assumptions
 

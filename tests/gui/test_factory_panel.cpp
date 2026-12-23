@@ -30,6 +30,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_brief.h"
 #include "midigenesis/orchestration/factory_cells.h"
+#include "midigenesis/orchestration/factory_post.h"
 #include "midigenesis/orchestration/factory_prompt.h"
 #include "midigenesis/orchestration/factory_record.h"
 
@@ -169,6 +170,7 @@ private slots:
     void poolWithProblemsIsNotSaved();
     void promptIsTheOutboundText();
     void songsNotesDecisionsPicks();
+    void rebuildNamesFilledRows();
     void keyboardAndNames();
     void runPlanApproveStartRerun();
     void runRouteUnavailableAndFlags();
@@ -391,6 +393,44 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
     QVERIFY(!child<QPushButton>(&panel, "factoryAddListen")->isEnabled());
     QVERIFY(!child<QPushButton>(&panel, "factoryRebuild")->isEnabled());
     QVERIFY(panel.notesText().contains(QStringLiteral("factory.record_mismatch")));
+}
+
+// MG-4253: a rebuild of a song from one reply says in the status and in the notes field which drum row was filled, with its
+// pattern and section. Made-up chart. Planted fault: the rows left out of the panel's text.
+void TestFactoryPanel::rebuildNamesFilledRows() {
+    QTemporaryDir tmp;
+    const fs::path root = fs::path(tmp.path().toStdString());
+    song(root / "run" / "cells" / "001", "First", 1, "");
+    put(root / "reply.txt",
+        "CHART 3\nSONG \"Row Test\"\nTEMPO 100\nMETRE 4/4\nKEY E F# G A B C D\nPAT beat KIT\nsnare ....X.......X......X\n"
+        "PAT low BASS\nN 1:4:E2:100\nSECTION \"Verse\" bars=4\n1-4 low, beat\nEND OF SONG\n");
+    mg::orch::factory::PostOptions post;
+    post.reply = (root / "reply.txt").string();
+    post.songDir = (root / "run" / "cells" / "001").string();
+    post.dialect = chart::Dialect::Funk;
+    QVERIFY(mg::orch::factory::postReply(post).ok());
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    panel.show();
+    panel.setRunDir(QString::fromStdString((root / "run").string()));
+    auto* rows = panel.findChild<QTableWidget*>(QStringLiteral("factorySongs"));
+    QCOMPARE(rows->rowCount(), 1);
+    rows->selectRow(0);
+    auto* author = child<QLineEdit>(&panel, "factoryAuthor");
+    author->setText(QStringLiteral("Ann"));
+    QVERIFY(QMetaObject::invokeMethod(author, "editingFinished"));
+    auto* charts = child<QComboBox>(&panel, "factoryRebuildChart");
+    const int chartAt = charts->findText(QStringLiteral("attempt-1/chart.mgchart"));
+    QVERIFY(chartAt >= 0);
+    charts->setCurrentIndex(chartAt);
+    child<QComboBox>(&panel, "factoryRebuildMidi")->setEditText(QStringLiteral("again.mid"));
+    child<QComboBox>(&panel, "factoryRebuildDialect")->setCurrentText(QStringLiteral("funk"));
+    child<QLineEdit>(&panel, "factoryRebuildReason")->setText(QStringLiteral("made-up song"));
+    QVERIFY2(panel.rebuildMidi(), qPrintable(panel.lastStatus()));
+    const QString row = QStringLiteral("chart.count.bar_steps: line 7: the drum row stops inside a bar: 20 steps, bars here have 16; "
+                                       "filled with 12 rests to 2 bars; pattern beat, section \"Verse\"");
+    QVERIFY2(panel.lastStatus().contains(row), qPrintable(panel.lastStatus()));
+    QVERIFY2(panel.notesText().contains(row), qPrintable(panel.notesText()));
+    QCOMPARE(rows->item(0, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests"));
 }
 
 void TestFactoryPanel::keyboardAndNames() {

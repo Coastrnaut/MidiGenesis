@@ -55,7 +55,9 @@ void addSong(const fs::path& dir, const fs::path& root, std::vector<SongRow>& ro
         while (std::getline(lines, line)) {
             auto e = Json::parse(line);
             if (e && e.value()["data"]["joined_reply"].asBool(false)) row.severalReplies = true;
-            if (e && e.value()["kind"].asString() == "step" && e.value()["data"]["name"].asString() == "scores") {  // MG-4253
+            // MG-4253: the newest scores, or a later rebuild that filled rows.
+            if (e && ((e.value()["kind"].asString() == "step" && e.value()["data"]["name"].asString() == "scores") ||
+                      (e.value()["kind"].asString() == "rebuild" && e.value()["data"]["remarks"].isArray()))) {
                 row.filledRows.clear();
                 if (e.value()["data"]["remarks"].isArray())
                     for (const auto& r : e.value()["data"]["remarks"].asArray())

@@ -340,19 +340,6 @@ Result<Json> checkSong(const std::string& songDir) {
     return out;
 }
 
-// MG-3912: was the song imported from an attempt with more than one reply? The song record says so: `from_cell` in its header,
-// or its result event. (The runner's own attempt record does not travel with the song.)
-static bool importedSeveralReplies(const fs::path& song) {
-    if (auto h = readFile(pathToUtf8(song / frec::kRecordFile)); h.ok())
-        if (auto j = Json::parse(h.value()); j.ok() && j.value()["from_cell"]["joined_reply"].asBool(false)) return true;
-    auto events = readFile(pathToUtf8(song / frec::kEventsFile));
-    if (!events.ok()) return false;
-    std::istringstream lines(events.value());
-    for (std::string line; std::getline(lines, line);)
-        if (auto e = Json::parse(line); e.ok() && e.value()["kind"].asString() == "result" && e.value()["data"]["joined_reply"].asBool(false)) return true;
-    return false;
-}
-
 // MG-3912: the seam warnings that the import wrote in the song record's header; only for the imported text itself.
 static std::vector<std::string> importedSeamWarnings(const fs::path& song, const std::string& textSha) {
     std::vector<std::string> out;
@@ -802,7 +789,9 @@ Result<PostResult> postReply(const PostOptions& o) {
             return R::fail("factory.usage", "parent attempt " + std::to_string(*parent) + " does not exist");
     }
     PostOptions made = o;
-    if (o.kind == "first" && !o.joinedReply && importedSeveralReplies(dir)) made.joinedReply = true;  // MG-3912
+    if (o.kind == "first" && !o.joinedReply && frec::importedSeveralReplies(o.songDir)) made.joinedReply = true;  // MG-3912
+    // MG-4253: also a later attempt of such a song, and a text that was joined by hand, may have lost text in a drum row.
+    if (o.kind == "join" || frec::songReplies(o.songDir) == frec::SongReplies::Several) made.wholeDrumRows = true;
     if (seamWarnings.empty()) seamWarnings = importedSeamWarnings(dir, sha256Hex(reply.value()));
     auto computed = computeAttempt(made, reply.value(), attempt, parent, number);
     if (!computed.ok()) return computed.error();

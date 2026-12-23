@@ -128,7 +128,21 @@ string(REGEX MATCHALL "filled with rests" found "${index}")
 list(LENGTH found n)
 expect("only one song of the index has the note: ${index}" n EQUAL 1)
 
-# 3. Proved again: no difference.
+# 3. `factory rebuild`: the song from one reply is built and the row named with its pattern and section; a record that does not
+#    say how many replies there were is refused and nothing is written. Planted faults: the warning not printed; the old
+#    reading left out of the rebuild.
+set(rebuild --dialect funk --builder mgchart-timing/1 --author-kind person --author dev --reason "made-up song")
+run(0 factory rebuild "${DIR}/songs/001" --chart attempt-1/chart.mgchart --midi again.mid ${rebuild})
+expect("rebuild names the row: ${err}" err MATCHES "${warn}${text_row36}. pattern beat, section \"Groove\"")
+file(SHA256 "${DIR}/songs/001/again.mid" a)
+expect("rebuild gives the same MIDI" a STREQUAL "${sha_row48_funk}")
+run(0 factory record init "${DIR}/songs/003" --header "${DIR}/header.json")
+configure_file("${DIR}/row36.mgchart" "${DIR}/songs/003/chart.txt" COPYONLY)
+run(0 factory record event "${DIR}/songs/003" --kind hand_edit --author-kind person --author dev --reason "first chart" --file chart.txt)
+run(5 factory rebuild "${DIR}/songs/003" --chart chart.txt --midi again.mid ${rebuild})
+expect("no reply count: ${err}" err MATCHES "factory\\.rebuild_chart" AND err MATCHES "does not say how many replies" AND NOT EXISTS "${DIR}/songs/003/again.mid")
+
+# 4. Proved again: no difference.
 file(WRITE "${DIR}/plan.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[{\"id\":\"s1\",\"kind\":\"song\",\"dir\":\"songs/001\"},{\"id\":\"s2\",\"kind\":\"song\",\"dir\":\"songs/002\"}]}")
 run(0 factory reprove --plan "${DIR}/plan.json" --out "${DIR}/proof" --json)
 string(JSON n GET "${out}" totals reproved)

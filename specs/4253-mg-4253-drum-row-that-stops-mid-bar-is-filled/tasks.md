@@ -54,6 +54,11 @@
 - [X] T016 [P] Describe the filling and the warning in `docs/mgl/chart.md` and the output, record, index and studio in `docs/cli/README.md` (FR-014)
 - [ ] T017 In the shared build: configure (three new test entries), build, bless the test audit rows, add the core-step rows if the tests run there, regenerate the interface index if it changed, run the tests and the planted faults
 
+## Phase 8: Rebuilds (lead's ruling after the first review)
+
+- [X] T019 [US4] `songReplies()` and the strict reading for several or unknown replies in `src/orchestration/factory_rebuild.cpp` and for later attempts in `src/orchestration/factory_post.cpp`; tests in `tests/core/test_factory_rebuild.cpp` and `tests/cli/chart_filled_row.cmake`; planted fault: the old reading left out (FR-012, FR-016)
+- [X] T020 [US4] The warning with pattern and sections from `factory rebuild` in `src/cli/factory_cli.cpp`, in the event, and in `src/gui/factory_panel.cpp`; tests in the same files and in `tests/gui/test_factory_panel.cpp`; planted fault: the warning not printed (FR-016)
+
 ## Dependencies & Execution Order
 
 - T001 first. T002 to T004 block all stories. T005 needs T002; T006 needs T005.

@@ -467,6 +467,7 @@ private:
         FilledRow row;
         row.line = n;
         row.steps = steps;
+        row.pattern = p.name;
         row.barSteps = p.size() / p.unit;
         if (std::abs(row.barSteps - std::round(row.barSteps)) <= .05) row.barSteps = std::round(row.barSteps);  // unit=1.3333, 0.333
         const int fullBars = static_cast<int>(steps / row.barSteps);

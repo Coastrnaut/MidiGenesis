@@ -18,6 +18,15 @@ Other remarks (for example `factory.tempo.felt`, MG-4204) stay in the list. A re
 
 `data.remarks`: optional list of texts `CODE: MESSAGE`, the same rows. `factory notes` prints them under "Check remarks".
 
+## Event `rebuild`
+
+`data.remarks`: optional list of texts, one for each filled row; absent otherwise.
+
+## How many replies
+
+`Several`: the import's mark, `joined_reply` in the first attempt's `post.json`, or a `join` event. `One`: the recorded `post.json` of
+attempt 1 names one of the new rules versions below. `Unknown`: all other records.
+
 ## Version of the check's rules
 
 | Chart version | every other chart | a drum row accepted that was refused before |

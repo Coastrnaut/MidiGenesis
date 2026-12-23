@@ -531,8 +531,8 @@ void FactoryPanel::songSelected() {
     const std::string dir = (std::filesystem::path(ss(runDir_->text())) / s.rel).lexically_normal().string();
     auto n = factory::renderNotes(dir);
     QString text = n ? qs(n.value()) : qs(n.error().code + ": " + n.error().message);
-    if (!n)  // MG-4253: the notes list the remarks; a song without notes yet (ready) shows them here
-        for (const auto& r : s.filledRows) text += QLatin1Char('\n') + qs(r);
+    for (const auto& r : s.filledRows)  // MG-4253: the notes list the remarks of the scores; a ready song or a rebuild shows them here
+        if (!text.contains(qs(r))) text += QLatin1Char('\n') + qs(r);
     notes_->setPlainText(text);
 }
 
@@ -622,7 +622,9 @@ bool FactoryPanel::rebuildMidi() {
     if (!r) return refuse(r.error().code, r.error().message);
     rebuildReason_->clear();
     refreshSongs();
-    post(tr("Rebuild: %1 %2, sha256 %3.").arg(qs(in.midi), r.value().changed ? tr("changed") : tr("unchanged"), qs(r.value().after)));
+    QString done = tr("Rebuild: %1 %2, sha256 %3.").arg(qs(in.midi), r.value().changed ? tr("changed") : tr("unchanged"), qs(r.value().after));
+    for (const auto& row : r.value().filledRows) done += tr(" Warning: %1.").arg(qs(row));  // MG-4253: the notes field keeps them
+    post(done);
     return true;
 }
 
