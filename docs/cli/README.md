@@ -2407,7 +2407,7 @@ The window offers the same as Edit > Fit words to melody....
 The report shows each set syllable with its first bar and number of notes, `stress: N of M stressed syllables on strong
 beats` (or `no stress marks were given`), and the syllables that found no note: `left out: call`. An unknown part, a
 part without notes, words that cannot be read or a melody of more than 4,096 note starts exit 5 with
-`studio.validation.lyric`, and nothing is written. Like any edit of the song, a fit detaches an attached plan.
+`studio.validation.lyric`, and nothing is written. A fit changes no note, so a plan the song follows stays attached and its proposals stay available; a later note edit detaches it as usual.
 
 ### Generator strategies
 

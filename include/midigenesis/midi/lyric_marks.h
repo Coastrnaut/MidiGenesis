@@ -19,6 +19,8 @@ namespace mg::midi {
 inline constexpr std::size_t kMaxLyricEntryBytes = 64 * 1024;
 inline constexpr std::size_t kMaxLyricWordsBytes = 4096;
 inline constexpr std::size_t kMaxLyricEventBytes = 64;
+// The key of every entry starts with this; the part id follows.
+inline constexpr const char* kLyricEntryPrefix = "lyric.track.";
 
 struct LyricEntry {
     std::string words;

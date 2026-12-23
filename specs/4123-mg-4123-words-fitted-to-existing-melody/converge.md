@@ -26,11 +26,14 @@ reviewer, as committed.
 
 - US2 AC2 "the next version": the window test runs on an unattached document (one undo step); the attached path
   (StudioDocument::apply, then DocumentBridge::edit) is proven by the parity golden case, not by the window test.
-- A fit changes stored settings, so an attached plan is detached like any manual edit (MG-328); said in the guide.
+- A fit keeps an attached plan (lead correction 2026-12-23): sameMusic leaves lyric.track.* out
+  (src/workspace/plan_bridge.cpp withoutLocks); test checkFittedWordsKeepAttached in
+  tests/core_standalone/workspace_plan_bridge_check.cpp (core.workspace_plan_bridge_standalone) [planted: the entries kept
+  in the comparison]. Known limit: the hook mark still detaches the plan.
 - Records to regenerate from the drop are listed in tasks.md (implement notes).
 
 ## Regex
 
-`^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.melody\.lyrics_stress_alignment$|^backlog\.cap_0223\.ac06_lyric_prosody_from_brief$|^core\.r6_studio_catalog_|^governance\.r6_cli_parity|^cli\.r6_parity_golden$|^core\.shell_levels$|^governance\.r8_resources_digests$|^governance\.interface_index$|^governance\.r6_cli_docs$|^(governance|docs)\.r6_studio_action_audit$|^core\.midi_|^core\.r6_studio_edit_ops$`
+`^core\.mg4123\.|^test_mg4123_lyric_fit_dialog$|^core\.melody\.lyrics_stress_alignment$|^backlog\.cap_0223\.ac06_lyric_prosody_from_brief$|^core\.r6_studio_catalog_|^governance\.r6_cli_parity|^cli\.r6_parity_golden$|^core\.shell_levels$|^governance\.r8_resources_digests$|^governance\.interface_index$|^governance\.r6_cli_docs$|^(governance|docs)\.r6_studio_action_audit$|^core\.midi_|^core\.r6_studio_edit_ops$|^core\.workspace_(plan|document|workbench)_bridge_standalone$|^test_composer_workbench$`
 
 A new configure is needed (new sources and two tests in tests/core/CMakeLists.txt; the window test is picked up by the glob).

@@ -113,6 +113,11 @@ every left-out syllable is named.
 - When the part's notes change after a fit, the stored words keep their ticks; on export a syllable whose tick no longer
   starts a note of that part is left out (never moved), and a new fit replaces the entry.
 - Words given with `--lyrics` on generate keep writing their own notes (MG-1613, unchanged).
+- A fit changes no note, so a song that follows its plan keeps the plan attached (lead correction 2026-12-23; the
+  fitted words are left out of the music comparison, as locked bars are by MG-3933). Known limit: the hook mark
+  (`studio edit hook`, Edit > Mark selection as hook) is also a stored setting that changes no note, and it still
+  detaches an attached plan; it is left as it is here.
+- A plan compiled again writes new notes and a new song, so earlier fitted words are not carried into it (fit again).
 
 ## Requirements *(mandatory)*
 

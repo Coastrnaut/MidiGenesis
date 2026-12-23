@@ -53,5 +53,11 @@ MVP: T002-T006 (command and export). Then the window (T007-T008), then the metre
   them), the action audit (tests/cli/studio/audit/studio_action_audit.cmake MODE=write), the parity report
   (`mg_core_tests r6_cli_parity_check map <root> --write`), the interface index
   (tests/governance/interface_index/interface_index.cmake MODE=write) and the generated UX inventory and IA catalogue pages.
-- Like every manual edit (the hook mark too), a fit changes the song's stored settings, so envelopeWithScore detaches an
-  attached plan (MG-328). Said in docs/cli/README.md.
+- Lead correction 2026-12-23: a fit must not detach the plan (the composer would refuse every proposal although no note
+  changed). sameMusic (src/workspace/plan_bridge.cpp) leaves the lyric.track.* entries out, as MG-3933 (7ea90e188d,
+  feat/locks-central) does for region locks; test checkFittedWordsKeepAttached in
+  tests/core_standalone/workspace_plan_bridge_check.cpp (core.workspace_plan_bridge_standalone). The guide is corrected.
+
+## Phase 8: Convergence (lead correction 2026-12-23)
+
+- [X] T012 Leave the lyric.track.* entries out of sameMusic so that a fit keeps an attached plan, in src/workspace/plan_bridge.cpp, with checkFittedWordsKeepAttached (attached after the fit, detached after a note edit; planted: the entries kept in the comparison), and correct docs/cli/README.md, per AC-1 (contradicts)

@@ -25,7 +25,7 @@ bool validEntry(const LyricEntry& e) {
 }
 }  // namespace
 
-std::string lyricEntryKey(StableId trackId) { return "lyric.track." + std::to_string(trackId); }
+std::string lyricEntryKey(StableId trackId) { return kLyricEntryPrefix + std::to_string(trackId); }
 
 std::optional<std::string> encodeLyricEntry(const LyricEntry& e) {
     if (!validEntry(e)) return std::nullopt;
