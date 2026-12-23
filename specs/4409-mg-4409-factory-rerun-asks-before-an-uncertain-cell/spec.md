@@ -114,7 +114,7 @@ Songs with a known end are rerun without the option, and running batches notice 
 - **FR-001**: A rerun of a song whose last try is uncertain MUST be refused with the code `factory.rerun_uncertain` unless the person accepted this in the same command.
   Nothing is sent, no program is started, no try is added.
 - **FR-002**: The message MUST say, in this order: that the song's last send has no known end and may already have been paid for; that nothing was sent now; to check
-  the account; and that `--accept-uncertain` sends it once more and can cost it a second time.
+  the account; and, on the command line, that `--accept-uncertain` sends it once more and can cost it a second time (the studio asks its own question instead).
 - **FR-003**: With `--accept-uncertain` the song MUST be sent exactly once, as its next try with the planned text. All other checks (approval, usage, login, QUIET, safety stop) hold as before.
 - **FR-004**: The rule MUST hold in every program that can rerun a song: `midigenesis`, `midigenesis_ws` (also with `--detach` and `--unattended`) and the studio. It is one check, made before
   any program is started and again after the folder was taken over.
