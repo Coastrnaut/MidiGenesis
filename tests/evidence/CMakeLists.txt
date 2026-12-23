@@ -741,7 +741,9 @@ mg_apply_flags(mg_evidence_history_test)
 add_test(NAME backlog.cap_0484a.ac01_revision_history_tamper_evident
          COMMAND mg_evidence_history_test tamper "${CMAKE_BINARY_DIR}/evidence/history_tamper")
 add_test(NAME evidence.history_prov COMMAND mg_evidence_history_test prov "${CMAKE_BINARY_DIR}/evidence/history_prov")
-set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov
+# MG-4168: --title also checks the revisions the title's pointer and trusted files name (planted: the present filter).
+add_test(NAME evidence.history_title COMMAND mg_evidence_history_test title "${CMAKE_BINARY_DIR}/evidence/history_title")
+set_tests_properties(backlog.cap_0484a.ac01_revision_history_tamper_evident evidence.history_prov evidence.history_title
                      PROPERTIES LABELS evidence TIMEOUT 300)
 
 # MG-1807: copy-only backup into a private checkout, with stand-in keys, tokens, a large file and sealed, key and .git
