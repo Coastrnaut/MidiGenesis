@@ -299,7 +299,7 @@ This list was added on 2026-12-22. The signed closeout record and the merged tex
 | Term | Meaning |
 |---|---|
 | C and two digits (C13) | one of the 20 claims in `assertionoutline.md`; C13-R1 is its first reason |
-| E and two digits (E39) | one entry of the experiment registration `../round6/experiments-r6.md`; "-r3" is a repeated run |
+| E and two digits (E39) | one entry of the experiment registration, the first file in the table of frozen records; "-r3" is a repeated run |
 | X and one digit (X6) | one of the eight numbered experiments in `experiments.md` |
 | MG and a number | an engineering feature; the list is `.autonomy/ledger.json` on `main` |
 | RP and a number | a research work item; the list is `ledger.json` in this folder |
