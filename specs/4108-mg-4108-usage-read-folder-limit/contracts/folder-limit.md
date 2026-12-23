@@ -21,6 +21,10 @@ use (its Claude Code settings folder, `CLAUDE_CONFIG_DIR`), under the shared fil
 the share folder's start log (`mg.cli_usage_read_start/1` with `reason` "folder stop cleared by a person (...)"); starts
 and sends nothing. `--run` is not needed for this form.
 
+It also removes the stop file beside the state file (`<state file>.stop`, FR-019). When the state file cannot be read,
+also when it became unreadable while the command waited for the write lock, nothing is cleared (exit 2,
+`cli.usage.state_unreadable`, MG-4198 FR-007).
+
 ## Start log
 
 Each start record also goes to `midigenesis-claude-usage-starts.jsonl` (MG-3929 line, now with `n`); a counted dead

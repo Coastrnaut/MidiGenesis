@@ -8,12 +8,20 @@
 // zero connections; (4) consent recorded: one request, exit 0, one staged critique naming the local provider; (5) no
 // server on the port, with cloud key variables set: exit 7 studio.provider.unavailable, nothing recorded, the stand-in
 // gets nothing; (6) a server error after sending: never retried, nothing recorded.
+// (7) MG-4227: Offline stored in the studio (a scratch settings file, MIDIGENESIS_STUDIO_SETTINGS), or settings that cannot be
+// read: exit 7 studio.provider.offline, zero connections; Local only, or no stored mode: as before.
+// (8) MG-4227: Offline stored in the studio while the local model is still writing: the run ends long before its time limit,
+// says that Offline stopped it after the request had been sent, and records nothing; one request.
 // Prints "studio_critique_local_ws_check: OK" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QProcess>
+#include <QSettings>
 #include <QTcpServer>
 #include <QTimer>
 
@@ -46,6 +54,17 @@ int g_failures = 0;
     } while (0)
 
 const char* kModel = "qwen/qwen3.8-27b";
+QString g_studioSettings;  // MG-4227: the scratch studio settings file every run reads (never the person's)
+
+// Stores the network mode as the studio does ("offline", "local" or "remote"; empty: no stored mode).
+void storeStudioMode(const char* mode) {
+    QDir(g_studioSettings).removeRecursively();
+    QFile::remove(g_studioSettings);
+    if (*mode == '\0') return;
+    QSettings s(g_studioSettings, QSettings::IniFormat);
+    s.setValue(QStringLiteral("network/mode"), QString::fromLatin1(mode));
+    s.sync();
+}
 
 struct Run {
     int code = -1;
@@ -59,6 +78,7 @@ Run runWs(const QString& exe, const QStringList& args, const fs::path& store, bo
     QProcess p;
     auto env = QProcessEnvironment::systemEnvironment();
     env.insert(QString::fromUtf8(ws::kConsentStoreEnv), QString::fromStdString(mg::pathToUtf8(store)));
+    env.insert(QStringLiteral("MIDIGENESIS_STUDIO_SETTINGS"), g_studioSettings);
     if (cloudKeys) {
         env.insert(QStringLiteral("ANTHROPIC_API_KEY"), QStringLiteral("planted-not-a-key"));
         env.insert(QStringLiteral("OPENAI_API_KEY"), QStringLiteral("planted-not-a-key"));
@@ -150,6 +170,7 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
     fs::create_directories(scratch);
     const fs::path store = scratch / "consent-store.json";
     const QString exe = QString::fromStdString(wsExe);
+    g_studioSettings = QString::fromStdString(mg::pathToUtf8(scratch / "studio-settings.ini"));
 
     // The song project.
     const fs::path songFile = scratch / "seed.mgproj";
@@ -233,6 +254,51 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
         const auto r = runWs(exe, args(origin), store);
         EXPECT(r.code == 10 && errCode(r).rfind("studio.provider.", 0) == 0, "server error: a provider error " + describe(r));
         EXPECT(static_cast<int>(server.requests.size()) == before + 1 && critiques() == 1, "server error: one request, nothing recorded");
+    }
+    // (7) MG-4227: the studio's stored Offline, or settings that cannot be read, refuse the run before any connection.
+    {
+        server.status = 200;
+        server.reason = "OK";
+        const int before = server.connections;
+        for (const bool unreadable : {false, true}) {
+            storeStudioMode(unreadable ? "" : "offline");
+            if (unreadable) EXPECT(QDir().mkpath(g_studioSettings), "a folder in place of the settings file");
+            const auto r = runWs(exe, args(origin), store);
+            const std::string what = unreadable ? "unreadable settings: " : "stored Offline: ";
+            EXPECT(r.code == 7 && errCode(r) == "studio.provider.offline", what + "exit 7 studio.provider.offline " + describe(r));
+            EXPECT(!r.env["result"]["provenance"]["sent"].asBool(), what + "not sent");
+            EXPECT(server.connections == before && critiques() == 1, what + "zero connections, nothing recorded");
+        }
+        storeStudioMode("local");
+        const auto r = runWs(exe, args(origin), store);
+        EXPECT(r.code == 0 && server.connections == before + 1 && critiques() == 2, "stored Local only: sent as before " + describe(r));
+        storeStudioMode("");
+    }
+    // (8) MG-4227: Offline stored while the critique runs ends it.
+    {
+        storeStudioMode("local");
+        server.silent = true;  // the stand-in takes the request and never answers
+        const auto before = server.requests.size();
+        bool stored = false;
+        QElapsedTimer sinceOffline;
+        QTimer watch;
+        QObject::connect(&watch, &QTimer::timeout, &watch, [&] {
+            if (stored || server.requests.size() == before) return;
+            stored = true;
+            storeStudioMode("offline");
+            sinceOffline.start();
+        });
+        watch.start(20);
+        const auto r = runWs(exe, args(origin), store);
+        watch.stop();
+        EXPECT(stored && sinceOffline.elapsed() < 20000, "Offline while running: the run ended by it, not by its time limit " + describe(r));
+        EXPECT(r.code == 10 && errCode(r) == "studio.provider.failed", "Offline while running: a provider error " + describe(r));
+        const std::string said = r.env["error"]["message"].isString() ? r.env["error"]["message"].asString() : std::string();
+        EXPECT(said.find("net.offline") != std::string::npos && said.find("may be charged") != std::string::npos, "Offline while running: said so: " + said);
+        EXPECT(r.env["result"]["provenance"]["sent"].asBool(), "Offline while running: recorded as sent " + describe(r));
+        EXPECT(server.requests.size() == before + 1 && critiques() == 2, "Offline while running: one request, nothing recorded");
+        server.silent = false;
+        storeStudioMode("");
     }
 
     if (g_failures) {

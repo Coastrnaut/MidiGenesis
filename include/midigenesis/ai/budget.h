@@ -11,6 +11,7 @@
 #include <deque>
 #include <functional>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -233,6 +234,13 @@ Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& pl
                                         const BudgetTotals& used, const PriceTable& prices, const std::string& model);
 Status planPrecheckGate(const PlanPrecheck& p);  // kPlanOverShareCode naming every dimension over the share
 
+// MG-4280: what a run of providers used so far, so that limits hold over all of them. The holder of `turn` starts its
+// provider from `used`, sends, and stores the provider's ledger back; nobody reads or writes `used` without `turn`.
+struct BudgetSession {
+    std::timed_mutex turn;
+    BudgetLedger used;
+};
+
 // ---------------- the decorator ----------------
 class BudgetedProvider : public ModelProvider {
 public:
@@ -247,6 +255,8 @@ public:
     void cancel() override;
     void resetCancel() override;
     const BudgetLedger& ledger() const { return ledger_; }
+    // MG-4280: count what an earlier provider of the same session used. Call before the first send.
+    void continueFrom(BudgetLedger used) { ledger_ = std::move(used); }
     const BudgetLimits& limits() const { return limits_; }
     const PriceTable& prices() const { return prices_; }
     // The model id used to price attempts whose request carries none (adapters such as Claude take the model

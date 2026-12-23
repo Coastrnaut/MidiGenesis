@@ -33,6 +33,7 @@ class QFutureWatcher;
 namespace mg::gui {
 
 class AiVerbPreview;
+class NetworkModeButton;
 class ProofEPanel;
 
 class AiVerbPanel : public QWidget {
@@ -169,6 +170,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QLabel* answerLabel_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
     ProofEPanel* proofE_ = nullptr;

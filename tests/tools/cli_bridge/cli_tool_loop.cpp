@@ -125,6 +125,36 @@ Stream readCliStream(const std::vector<std::string>& lines, const std::string& p
     return s;
 }
 
+// MG-4116: the turn limit for a program that has no --max-turns: true at the line that ends the budget's last turn, when
+// every tool call of that turn has its result, or at the first line of a turn beyond it.
+class TurnLimit {
+public:
+    explicit TurnLimit(int budget) : budget_(budget) {}
+    bool reachedAt(const std::string& line) {
+        const auto parsed = Json::parse(line);
+        if (!parsed.ok() || !parsed.value().isObject()) return false;
+        const Json& e = parsed.value();
+        const std::string type = e["type"].asString();
+        if (type != "assistant" && type != "user") return false;
+        if (type == "assistant" && (turns_ == 0 || e["message"]["id"].asString() != message_)) {
+            if (turns_ == budget_) return true;
+            message_ = e["message"]["id"].asString();
+            ++turns_;
+            open_.clear();
+        }
+        for (const auto& b : e["message"]["content"].asArray()) {
+            if (b["type"].asString() == "tool_use") open_.insert(b["id"].asString());
+            if (b["type"].asString() == "tool_result") open_.erase(b["tool_use_id"].asString());
+        }
+        return type == "user" && turns_ == budget_ && open_.empty();
+    }
+
+private:
+    int budget_, turns_ = 0;
+    std::string message_;
+    std::set<std::string> open_;  // tool calls of this turn without a result
+};
+
 }  // namespace
 
 int loopTurnBudget(const ai::ToolLoopOptions& opts) { return std::clamp(opts.maxIterations, 1, 32); }
@@ -174,14 +204,31 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
     auto drain = [&] {
         buf += p.readAllStandardOutput();
         int nl;
-        while ((nl = buf.indexOf('\n')) >= 0) {
+        while (!out.endedByCaller && (nl = buf.indexOf('\n')) >= 0) {
             out.lines.push_back(buf.left(nl).trimmed().toStdString());
             buf.remove(0, nl + 1);
+            if (inv.endAfterLine && inv.endAfterLine(out.lines.back())) out.endedByCaller = true;
         }
     };
     while (p.state() != QProcess::NotRunning) {
         p.waitForReadyRead(20);
         drain();
+        if (out.endedByCaller) {
+            p.kill();  // our own child only
+            p.waitForFinished(5000);
+            break;
+        }
+        // MG-4116: with the runner's own turn limit, every line that has arrived is read before the bridge is served, so a
+        // tool call sent after the budget's last result is never executed (the process is ended first).
+        if (inv.endAfterLine) {
+            p.waitForReadyRead(0);
+            drain();
+            if (out.endedByCaller) {
+                p.kill();  // our own child only
+                p.waitForFinished(5000);
+                break;
+            }
+        }
         if (pump) pump();
         if (t.elapsed() > inv.wallClockMs) {
             out.timedOut = true;
@@ -191,8 +238,9 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
         }
     }
     drain();
-    if (!buf.trimmed().isEmpty()) out.lines.push_back(buf.trimmed().toStdString());
-    for (int i = 0; i < 5 && pump; ++i) pump();
+    if (!out.endedByCaller && !buf.trimmed().isEmpty()) out.lines.push_back(buf.trimmed().toStdString());
+    // A process ended by the caller gets no more answers: a call it sent after the limit stays unexecuted (MG-4116).
+    for (int i = 0; i < 5 && pump && !out.endedByCaller; ++i) pump();
     out.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
     return out;
 }
@@ -215,7 +263,8 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
     Json div = Json::object();
     div["strict"] = "not_enforced_by_cli; host validates every input";
     div["per_turn_call_limit"] = "whole-loop cap (MG-1211)";
-    div["turn_counting"] = "cli";
+    div["turn_counting"] = ro.listsMaxTurns ? "cli" : "parent: the program's --help does not confirm --max-turns, so the runner ends it after the last turn";
+    rec["max_turns_control"] = ro.listsMaxTurns ? "passed" : "enforced_by_parent";  // MG-4116
     div["final_turn"] = "resume_without_tools";
     div["transcript"] = "per loop, not turn-replayable";
     div["invoker"] = "interim (MG-1206/1207 pending)";
@@ -254,8 +303,10 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
         const std::size_t lead = args.size();
         for (const char* a : {"-p", "--output-format", "stream-json", "--verbose", "--model"}) args.emplace_back(a);
         args.push_back(ro.model);
-        args.emplace_back("--max-turns");
-        args.push_back(std::to_string(budget));
+        if (ro.listsMaxTurns) {
+            args.emplace_back("--max-turns");
+            args.push_back(std::to_string(budget));
+        }
         if (!req.system.empty()) {
             args.emplace_back("--system-prompt");
             args.push_back(req.system);
@@ -278,8 +329,11 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
             argv.push(isSystem ? Json("<sha256:" + sha256Hex(args[i]) + ">") : Json(args[i]));
         }
         rec["argv"] = argv;
-        CliInvocation inv{ro.program, args, dir.path().toStdString(), allowListedEnvironment(ro.extraEnv), prompt, ro.wallClockMs};
-        run = invoker.run(inv, [&] { server.poll(5); });
+        CliInvocation inv{ro.program, args, dir.path().toStdString(), allowListedEnvironment(ro.extraEnv), prompt, ro.wallClockMs, {}};
+        TurnLimit limit(budget);
+        if (!ro.listsMaxTurns) inv.endAfterLine = [&limit](const std::string& line) { return limit.reachedAt(line); };
+        // With the runner's own turn limit the bridge is served in short looks, so the output is read before the next call.
+        run = invoker.run(inv, [&, ms = ro.listsMaxTurns ? 5 : 0] { server.poll(ms); });
         s = readCliStream(run.lines, ro.model);
     }
     rec["prompt_sha256"] = sha256Hex(prompt);
@@ -308,24 +362,35 @@ CliLoopOutcome runCliToolLoop(const ai::StructuredRequest& req, const std::vecto
         stop = "host_stop";
         r.ok = false;
         r.failure = *host.failure();
-    } else if (!s.resultSeen) {
+    } else if (!s.resultSeen && !run.endedByCaller) {
         stop = "uncertain";
         fail(ai::FailureKind::MalformedResponse, "cli.uncertain", "the CLI process ended without a result; it is not restarted automatically");
-    } else if (s.subtype == "error_max_turns") {
+    } else if (run.endedByCaller || s.subtype == "error_max_turns") {
         stop = "limit_reached";
         r.limitReached = true;
         if (!opts.finalTurnWithoutTools) {
             r.finalTurn = ai::FinalTurn::NotSent;
             fail(ai::FailureKind::LimitExceeded, "tool.loop_limit", "the CLI loop reached " + std::to_string(budget) + " turns");
+        } else if (!ro.listsResume) {  // MG-4116: refused by name, never tried another way
+            r.finalTurn = ai::FinalTurn::NotSent;
+            fail(ai::FailureKind::PolicyRefused, "cli.flags_missing",
+                 "the CLI loop reached " + std::to_string(budget) + " turns, and the program's --help does not confirm --resume, which the final "
+                 "turn without tools needs; it was not started");
         } else {
             // MG-1101 on the CLI: resume the same session once, with no tools offered.
             std::vector<std::string> fargs = ro.programArgs;
             for (const char* a : {"-p", "--output-format", "stream-json", "--verbose", "--model"}) fargs.emplace_back(a);
             fargs.push_back(ro.model);
-            for (const char* a : {"--max-turns", "1", "--resume"}) fargs.emplace_back(a);
+            if (ro.listsMaxTurns) {
+                fargs.emplace_back("--max-turns");
+                fargs.emplace_back("1");
+            }
+            fargs.emplace_back("--resume");
             fargs.push_back(s.sessionId);
+            for (const auto& a : ro.extraArgs)  // MG-4116: the isolation flags of the loop hold for its final turn too
+                if (a != "--bare") fargs.push_back(a);
             CliInvocation finv{ro.program, fargs, dir.path().toStdString(), allowListedEnvironment(ro.extraEnv),
-                               "Give your final answer now, without tools.", ro.wallClockMs};
+                               "Give your final answer now, without tools.", ro.wallClockMs, {}};
             const CliRun fr = invoker.run(finv, {});
             const Stream fs = readCliStream(fr.lines, ro.model);
             r.iterations += static_cast<int>(fs.messageIds.size());

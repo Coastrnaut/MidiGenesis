@@ -24,6 +24,7 @@
 #include "brief_editor.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -204,6 +205,9 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     });
     connect(replyDelete_, &QPushButton::clicked, this, [this] { deleteKeptReply(); });
     updateReply();
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName("aiVerbOpenNetworkMode");
+    root->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     difference_ = new QLabel(this);
     difference_->setObjectName("aiVerbDifference");
     difference_->setAccessibleDescription(tr("Difference of the last applied AI edit"));
@@ -461,7 +465,10 @@ void AiVerbPanel::deleteKeptReply() {
     setStatus(tr("The reply was deleted. The song is unchanged."));
 }
 
-void AiVerbPanel::setStatus(const QString& s) { status_->setText(s); }
+void AiVerbPanel::setStatus(const QString& s) {
+    status_->setText(s);
+    openNetworkMode_->follow(s);
+}
 QString AiVerbPanel::statusText() const { return status_->text(); }
 QString AiVerbPanel::answerText() const { return answerLabel_->text(); }
 QStringList AiVerbPanel::barLinks() const { return links_; }

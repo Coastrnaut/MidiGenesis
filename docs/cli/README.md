@@ -701,7 +701,14 @@ that level; otherwise `factory run`, `rerun` and `interleave` refuse with `facto
 not be read, does not list `--effort`, or does not list that level), before consent and before any send. An interleave
 checks the arm of every run that still has a cell to send before its first position, so a refusal means no cell of any
 run was sent. Each cell record holds `effort_control` (`passed`, `not_controlled_by_cli` or `not_requested`) and
-`effort` (the level passed, or empty). `POOL.json`
+`effort` (the level passed, or empty).
+A `cli` run starts only
+when Claude Code's `--help` lists every flag the calls need. The help is read a second time if the first read fails. If
+both fail, the help saved from the last full read of the same program and version is used. A flag that none of these
+confirms stops the run with `cli.flags_missing`, which names the flag, before consent and before any send. The studio's
+factory pages make the same check. The answer counts only for the program file it came from: when Claude Code updates itself
+during a run, the next song asks the new program first. If a flag is then missing, or the version is not the arm's, that song
+is not sent and the run stops (`factory.claude_check`, exit 5). `POOL.json`
 is either a cell list (`mg.factory.cells/1`: `number` 1-9999, `title`, `brief` (the Create sentence) and `seed`) or an
 MG-3653 brief pool (`mg.factory.pool/1`, checked first): each brief becomes a cell with its number, title and seed and,
 as the Create sentence, MG-3654's brief block. `run.json` pins the file's sha256 and schema; any other schema is refused
@@ -3433,6 +3440,12 @@ studio's guarded local-model client, local only: it checks every address the hos
 and refuses a redirect (`studio.provider.not_loopback`, exit 7; the request had gone out by then, so `sent` is true).
 Nothing goes through a proxy.
 
+Both local-model commands follow the studio's Offline choice: when Offline is stored in the studio's Models panel, or the
+studio's settings cannot be read, nothing is sent and the command is refused with `studio.provider.offline` (exit 7). When
+Offline is chosen while the request runs, the request is stopped. With "Local only", "Approved remote" or no stored choice
+the commands work as before, on a loopback server only. `MIDIGENESIS_STUDIO_SETTINGS` names a studio settings file to read
+instead of the default one.
+
 What is sent is the whole plan as written, with its title, comments and track names (up to 48000 characters), and up to
 12 facts. If the text contains this computer's user or host name, a file path, an e-mail address or a key-like secret,
 that part is replaced before sending. `prompt.json` keeps the plan's own text, so the result and `hashes.json` also say
@@ -4002,6 +4015,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.host.no_local_model | 7 |
 | studio.provider.not_loopback | 7 |
 | studio.provider.unavailable | 7 |
+| studio.provider.offline | 7 |
 | studio.provider.unavailable_in_cli | 7 |
 | studio.song.plan | 5 |
 | studio.song.uncertain | 7 |

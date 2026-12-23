@@ -1081,9 +1081,10 @@ std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win)
 }
 
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
-// MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
-// must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
-// its worker thread, so the connected route is read on the window's thread.
+// MG-3665's shared route (mg::qt::makeCheckedFactoryCliRoute) with the program of the studio's connected route, whose version
+// must equal the arm's and whose help must confirm the flags every call needs (MG-4116). Any other route is refused; nothing
+// is sent and nothing falls back. The runner may call this on its worker thread, so the connected route is read on the
+// window's thread.
 ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
     QPointer<QWidget> win(window);
     return [win](const ai::factory::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<ai::factory::Route>> {
@@ -1093,7 +1094,7 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
         std::optional<Error> offline;
-        std::function<bool()> offlineCheck;  // MG-4227: asked again before every send of the run
+        qt::NetworkCheck offlineCheck;  // MG-4227: asked again before every send of the run
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
@@ -1105,9 +1106,6 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
         if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
-        if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
-            return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
-                                                      program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
         qt::FactoryCliRouteFacts f;
         f.program = *program;
         f.model = arm.model;
@@ -1116,7 +1114,7 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         f.offline = offlineCheck;  // MG-4227: a later Offline refuses the run's next send
-        return R(qt::makeFactoryCliRoute(std::move(f)));
+        return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: before consent and any send
     };
 }
 }  // namespace

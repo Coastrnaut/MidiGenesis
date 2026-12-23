@@ -23,6 +23,7 @@
 #include "midigenesis/qt/factory_cli_route.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -60,6 +61,9 @@ FactoryAskView::FactoryAskView(Env env, QWidget* parent) : QDialog(parent), env_
     status_->setWordWrap(true);
     status_->setAccessibleName(tr("Batch status"));
     lay->addWidget(status_);
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName(QStringLiteral("factoryAskOpenNetworkMode"));
+    lay->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     songs_ = new QListWidget(this);
     songs_->setObjectName(QStringLiteral("factoryAskSongs"));
     songs_->setAccessibleName(tr("Songs of this batch"));
@@ -107,8 +111,13 @@ std::int64_t FactoryAskView::now() const {
     return env_.clock ? env_.clock() : static_cast<std::int64_t>(QDateTime::currentSecsSinceEpoch());
 }
 
+void FactoryAskView::setStatus(const QString& text) {
+    status_->setText(text);
+    openNetworkMode_->follow(text);
+}
+
 void FactoryAskView::showError(const QString& code, const QString& message) {
-    status_->setText(tr("[%1] %2").arg(code, message));
+    setStatus(tr("[%1] %2").arg(code, message));
 }
 
 bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
@@ -156,7 +165,7 @@ bool FactoryAskView::plan(const mg::ai::BatchRequest& request) {
     lines << tr("Run folder: %1").arg(QDir::toNativeSeparators(QString::fromStdString(pathToUtf8(run_))));
     plan_label_->setText(lines.join(QLatin1Char('\n')));
     state_ = QStringLiteral("planned");
-    status_->setText(tr("Nothing has been sent. Approve once to make the pilot songs."));
+    setStatus(tr("Nothing has been sent. Approve once to make the pilot songs."));
     approve_->setEnabled(true);
     refreshSongs();
     return true;
@@ -223,7 +232,7 @@ void FactoryAskView::runStep() {
             if (self) self->refreshSongs();
         }, Qt::QueuedConnection);
     };
-    status_->setText(tr("Making songs..."));
+    setStatus(tr("Making songs..."));
     pause_->setEnabled(true);
     stop_->setEnabled(true);
     worker_.setFuture(QtConcurrent::run([arm = *arm_, cells = plan_->cells, sha = plan_->poolSha256, resolve = env_.resolve, ro] {
@@ -234,8 +243,9 @@ void FactoryAskView::runStep() {
 void FactoryAskView::finishStep() {
     const auto res = worker_.result();
     if (!res.ok()) {
-        state_ = QStringLiteral("refused");
         code_ = QString::fromStdString(res.error().code);
+        // MG-4227, MG-4279: Offline and "Local only" only pause the batch; Resume goes on with it once the mode allows it.
+        state_ = fac::networkHolds(res.error().code) ? QStringLiteral("paused") : QStringLiteral("refused");
         showError(code_, QString::fromStdString(res.error().message));
     } else {
         const auto& r = res.value();
@@ -251,7 +261,7 @@ void FactoryAskView::finishStep() {
             text = tr("The batch is %1%2%3").arg(state_, code_.isEmpty() ? QString() : QStringLiteral(" [%1]").arg(code_),
                                                  r.message.empty() ? QString() : QStringLiteral(": ") + QString::fromStdString(r.message));
         if (auto c = fac::completion(run_); c.ok()) text += QLatin1Char('\n') + QString::fromStdString(fac::completionLine(c.value()));
-        status_->setText(text);
+        setStatus(text);
     }
     release_->setEnabled(state_ == QLatin1String("waiting_for_release"));
     pause_->setText(state_ == QLatin1String("paused") ? tr("&Resume") : tr("&Pause"));
@@ -338,7 +348,7 @@ bool FactoryAskView::openDelivered(int cell) {
     }
     QString opened = tr("Song %1 opened as a new song.").arg(cell);
     for (const auto& w : text.value().warnings) opened += tr(" Warning: %1.").arg(QString::fromStdString(w));
-    status_->setText(opened);
+    setStatus(opened);
     return true;
 }
 
@@ -392,6 +402,12 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         if (!route->connected() || !route->program())
             return Result<fac::Arm>::fail("factory.cli_missing", "Claude Code is chosen but not connected; nothing was planned");
         const auto& s = route->state().settings;
+        // MG-4116: before a plan is made or shown (so before consent). A program updated since the last look is asked again,
+        // and the plan names the version that will run.
+        qt::CliProgram program = *route->program();
+        const auto refusal = qt::factoryProgramRefusal(program, std::nullopt, s.effort);
+        route->setProgram(program);
+        if (refusal) return Result<fac::Arm>::fail(refusal->code, refusal->message);
         Json j(JsonObject{{"schema", Json(fac::kArmSchema)}, {"route", Json("cli")}, {"model", Json(s.model)},
                           {"cli_version", Json(route->program()->cliVersion)}, {"pause_limit", Json(s.pauseLimitPercent)}});
         if (!s.effort.empty()) j["effort"] = Json(s.effort);
@@ -401,8 +417,6 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         using R = Result<std::unique_ptr<fac::Route>>;
         if (auto off = qt::offlineRefusal(route->offlineCheck())) return R::fail(off->code, off->message);  // MG-4104: no program starts
         if (arm.route != "cli" || !route->program()) return R::fail("factory.route_unavailable", "Claude Code is not connected");
-        if (!ai::sameCliVersion(route->program()->cliVersion, arm.cliVersion))
-            return R::fail("factory.cli_version", "Claude Code changed version since the plan; a new version is a new plan. Nothing was sent.");
         qt::FactoryCliRouteFacts f;
         f.program = *route->program();
         f.model = arm.model;
@@ -411,7 +425,7 @@ FactoryAskView::Env FactoryAskView::cliEnv(std::shared_ptr<qt::CliStudioRoute> r
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
         f.offline = route->offlineCheck();  // MG-4227: a later Offline refuses the run's next send
-        return R(qt::makeFactoryCliRoute(std::move(f)));
+        return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: the version, the effort and the flags
     };
     env.usage = [route]() -> std::optional<mg::ai::UsageReading> {
         auto r = route->readUsage();

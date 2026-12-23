@@ -406,7 +406,7 @@ std::string sharedUsageText(const SharedUsage& s, const std::string& loginKey) {
         j["open_start"] = Json(JsonObject{{"n", Json(s.openStart->n)}, {"at", Json(s.openStart->at)},
                                           {"lane", Json(s.openStart->lane)}, {"pid", Json(s.openStart->pid)}});
     if (s.modelReplyStop) j["model_reply_stop"] = Json(JsonObject{{"at", Json(s.modelReplyStop->at)}, {"lane", Json(s.modelReplyStop->lane)}});
-    if (s.extraUsageAt > 0) j["extra_usage_at"] = Json(s.extraUsageAt);
+    if (s.extraUsageAt > 0 && s.extraUsageNote.empty()) j["extra_usage_at"] = Json(s.extraUsageAt);
     if (s.failedAt > 0) {
         j["failed_at"] = Json(s.failedAt);
         j["failure_reason"] = Json(s.failureReason);
