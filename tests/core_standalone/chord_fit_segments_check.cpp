@@ -5,6 +5,8 @@
 //  - a bar of F and a bar of eight eighths E over C read 0.5 by time and 0.888889 by count;
 //  - two tracks with one name are told apart by track_index;
 //  - without the flag the report is the flagged one without its new keys;
+//  - MG-3380: a suspension names the note it resolves to and is not flagged, a leap to a wrong note is, and a walking bass
+//    has four passing tones and nothing flagged;
 //  - MCP lists the same segments with a plan and refuses `segments` without one.
 // Usage: chord_fit_segments_check <source dir> <scratch dir>. Prints "chord_fit_segments_check: OK".
 #include "mg_test_main.h"
@@ -112,6 +114,54 @@ std::string readFile(const fs::path& p) {
     return s.str();
 }
 
+// MG-3380: what the person reads of a suspension, a wrong note, a walking bass and a song without chords.
+int classesOfNonChordTones(const fs::path& plan, const fs::path& scratch) {
+    constexpr Tick kBeat = kBar / 4;
+    const fs::path file = scratch / "classes.mgproj";
+    const auto read = [&](const Composition& c) {
+        return saveProject(file.string(), c).ok() ? adherence(plan, file, {"--segments", "--json"}) : Ran{};
+    };
+    const ChordEvent c0 = chord(0, kBar, 0, {0, 4, 7}, "C");
+
+    // C held into the bar of G, then B.
+    const Ran a = read(song({c0, chord(kBar, kBar, 7, {7, 11, 2}, "G")}, {lead(10, {{0, kBar + kBeat, 72}, {kBar + kBeat, 3 * kBeat, 71}})}));
+    CHECK(a.code == 0 && a.result["chord_fit"]["segments"].asArray().size() == 3);
+    const Json& tone = a.result["chord_fit"]["segments"].asArray()[0];
+    CHECK(tone["chord_tone"].asBool() && !tone.contains("class") && !tone.contains("flag"));
+    const Json& held = a.result["chord_fit"]["segments"].asArray()[1];
+    CHECK(held["class"].asString() == "suspension" && held["flag"].asString() == "advisory");
+    CHECK(held["reason"].asString() == "held from the previous chord, where it was a chord tone, and resolves by step down");
+    CHECK(held["resolves_to"]["pitch"].asInt() == 71 && held["resolves_to"]["start"].asInt() == kBar + kBeat);
+    const Json& rowA = a.result["chord_fit"]["tracks"].asArray()[0];
+    CHECK(rowA["flagged"].asInt() == 0 && rowA["non_chord"]["suspension"].asInt() == 1 && rowA["non_chord"].asObject().size() == 5);
+
+    // A leap to F sharp and back.
+    const Ran b = read(song({c0}, {lead(10, {{0, kBeat, 60}, {kBeat, kBeat, 66}, {2 * kBeat, kBeat, 60}, {3 * kBeat, kBeat, 64}})}));
+    CHECK(b.code == 0);
+    const Json& wrong = b.result["chord_fit"]["segments"].asArray()[1];
+    CHECK(wrong["class"].asString() == "unexplained" && wrong["flag"].asString() == "flagged" && !wrong.contains("resolves_to"));
+    CHECK(b.result["chord_fit"]["tracks"].asArray()[0]["flagged"].asInt() == 1);
+    CHECK(b.result["text"].asString().find(", flagged 1\n") != std::string::npos);
+
+    // C D E G | F G A C | G A B D | C D E C over C, F, G, C.
+    std::vector<N> bass;
+    for (const int p : {36, 38, 40, 43, 41, 43, 45, 48, 43, 45, 47, 50, 48, 50, 52, 48}) bass.push_back({static_cast<Tick>(bass.size()) * kBeat, kBeat, p});
+    const std::vector<ChordEvent> four = {c0, chord(kBar, kBar, 5, {5, 9, 0}, "F"), chord(2 * kBar, kBar, 7, {7, 11, 2}, "G"),
+                                          chord(3 * kBar, kBar, 0, {0, 4, 7}, "C")};
+    const Ran w = read(song(four, {lead(10, bass)}));
+    CHECK(w.code == 0);
+    const Json& walking = w.result["chord_fit"]["tracks"].asArray()[0];
+    CHECK(walking["non_chord"]["passing"].asInt() == 4 && walking["flagged"].asInt() == 0);
+
+    // Without chords nothing is judged, so nothing is counted either.
+    const Ran none = read(song({}, {lead(10, bass)}));
+    CHECK(none.code == 0);
+    const Json& unjudged = none.result["chord_fit"]["tracks"].asArray()[0];
+    CHECK(unjudged["flagged"].isNull() && unjudged["non_chord"].isNull());
+    CHECK(none.result["text"].asString().find("flagged") == std::string::npos);
+    return 0;
+}
+
 int run(const fs::path& source, const fs::path& scratch) {
     fs::remove_all(scratch);
     fs::create_directories(scratch);
@@ -143,7 +193,7 @@ int run(const fs::path& source, const fs::path& scratch) {
     const Ran text = adherence(plan, held, {"--segments"});
     CHECK(text.code == 0 && text.out == h.result["text"].asString());
     CHECK(text.out.rfind("outcome ", 0) == 0);
-    CHECK(text.out.find("\nLEAD: segments 2, chord tones by count 0.5, by time 0.5\nLEAD: segments 1, chord tones by count 1.0, by time 1.0\n") !=
+    CHECK(text.out.find("\nLEAD: segments 2, chord tones by count 0.5, by time 0.5, flagged 1\nLEAD: segments 1, chord tones by count 1.0, by time 1.0, flagged 0\n") !=
           std::string::npos);
 
     // Without the flag: the same report without the new keys.
@@ -155,6 +205,8 @@ int run(const fs::path& source, const fs::path& scratch) {
     for (Json& t : stripped["chord_fit"]["tracks"].mutArray()) {
         t.mutObject().erase("track_index");
         t.mutObject().erase("span_chord_tone_count");
+        t.mutObject().erase("non_chord");
+        t.mutObject().erase("flagged");
     }
     CHECK(stripped.dump() == plain.result.dump());
     const Ran plainText = adherence(plan, held, {});
@@ -170,7 +222,9 @@ int run(const fs::path& source, const fs::path& scratch) {
     const Json& row = c.result["chord_fit"]["tracks"].asArray().front();
     CHECK(row["span_chord_tone_time"].asDouble() == 0.5);
     CHECK(row["span_chord_tone_count"].asDouble() == 0.888889);  // planted fault "count equals time" fails here
-    CHECK(c.result["text"].asString().find("LEAD: segments 9, chord tones by count 0.888889, by time 0.5\n") != std::string::npos);
+    CHECK(c.result["text"].asString().find("LEAD: segments 9, chord tones by count 0.888889, by time 0.5, flagged 1\n") != std::string::npos);
+
+    if (int rc = classesOfNonChordTones(plan, scratch)) return rc;
 
     // MCP (it opens .mgl songs): the segments of the frozen song main-01 are the ones the command lists; a refusal without
     // a plan, nothing without the switch.

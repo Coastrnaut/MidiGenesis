@@ -986,7 +986,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                              "MG-668: the song's MGL plan; adds `instrument`, the per-field report (plan vs brief, score vs plan, "
                                              "notes-only realised key, shipped estimate, chord fit per track)");
     ain["properties"]["baseline"] = parse(R"js({"type":"boolean","description":"MG-2632: with plan, add instrument.baseline, the omitted-target baseline (defaults 120 BPM, 4/4, C major counted apart)"})js");
-    ain["properties"]["segments"] = parse(R"js({"type":"boolean","description":"MG-3375: with plan, list in instrument.chord_fit.segments each part of each note under its own chord, and per track the share of chord tones by count beside the one by time"})js");
+    ain["properties"]["segments"] = parse(R"js({"type":"boolean","description":"MG-3375: with plan, list in instrument.chord_fit.segments each part of each note under its own chord, and per track the share of chord tones by count beside the one by time; MG-3380: a part that is no chord tone gets a class (suspension, passing, neighbour, appoggiatura, unexplained) with the reason, and only unexplained ones are flagged"})js");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
                         "the key estimated from the notes with the declared key shown and not used, meter, duration, genre, instruments) and the MG-271 "

@@ -55,7 +55,8 @@ struct TrackSegments {
 std::vector<TrackSegments> spanChordFitSegments(const Composition& c, const HarmonicSettings& s);
 
 // Adds the segments to a report of adherenceInstrumentJson made from the same score: chord_fit.segments, and per track
-// track_index and span_chord_tone_count. Without a chord map the list is empty and the count null.
+// track_index and span_chord_tone_count. Without a chord map the list is empty and the count null. MG-3380: a part that is no
+// chord tone also has class, reason, flag and resolves_to (non_chord_class.h), and each track non_chord and flagged.
 void addChordFitSegments(Json& report, const Composition& score);
 // The outcome and one line per track of a report that addChordFitSegments has filled.
 std::string chordFitSegmentsText(const Json& report);

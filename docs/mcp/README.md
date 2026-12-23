@@ -908,7 +908,10 @@ or candidate; nothing in the session changes.
   chords. With `baseline: true` it also counts apart the targets that a song meets without being asked, because they are the
   defaults (120 BPM, 4/4, C major). With `segments: true` `instrument.chord_fit.segments` lists each part of each note under
   its own chord (a held note is cut where the chord changes), and each track also has the share of parts on a chord tone,
-  `span_chord_tone_count`, beside the share of time (MG-3375); `segments` without `plan` is refused with
+  `span_chord_tone_count`, beside the share of time (MG-3375). A part that is not a chord tone also has a `class` with its `reason`: `suspension`,
+  `passing`, `neighbour`, `appoggiatura` or `unexplained`. Only `unexplained` ones are `flagged`; the track counts them in
+  `non_chord` and `flagged` (MG-3380). The classes compare a note with the one before and after it in its track, so they mean
+  little in a track that plays whole chords. `segments` without `plan` is refused with
   `mcp.evaluate.brief`. Result `adherence` is the `midigenesis.adherence/1` document the CLI verb `midigenesis adherence`
   prints; bad brief values are refused with `adherence.brief.*`.
 - Reject invalid score: measuring tools validate the score first and refuse a score with structural errors

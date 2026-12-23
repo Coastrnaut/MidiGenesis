@@ -38,6 +38,13 @@ mg_apply_flags(chord_fit_segments_check)
 add_test(NAME evaluation.chord_fit_segments COMMAND mg_core_tests chord_fit_segments_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/chord_fit_segments")
 set_tests_properties(evaluation.chord_fit_segments PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_segments_check: OK" TIMEOUT 300)
 
+# MG-3380: the class of each non-chord tone (suspension, passing, neighbour, appoggiatura, unexplained). Qt-free.
+mg_test_program(mg_core_tests non_chord_class_check core_standalone/non_chord_class_check.cpp)
+target_link_libraries(non_chord_class_check PRIVATE mg_core)
+mg_apply_flags(non_chord_class_check)
+add_test(NAME evaluation.non_chord_class COMMAND mg_core_tests non_chord_class_check)
+set_tests_properties(evaluation.non_chord_class PROPERTIES PASS_REGULAR_EXPRESSION "non_chord_class_check: OK" TIMEOUT 300)
+
 # MG-2035: local-key section cadences, three-voice counterpoint review, distinct voicing modes. Qt-free.
 mg_test_program(mg_core_tests harmony_create_check core_standalone/harmony_create_check.cpp)
 target_link_libraries(harmony_create_check PRIVATE mg_core)

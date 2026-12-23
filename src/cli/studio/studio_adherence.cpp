@@ -10,7 +10,7 @@
 // MG-2632: --baseline adds `baseline`, the omitted-target baseline (analysis::adherenceBaselineJson); without it the
 // result is unchanged.
 // MG-3375: --segments adds each part of each note under its own chord (chord_fit.segments), the share by count beside the
-// one by time, and `text` (one line per track, printed when --json is not given); without it the result is unchanged.
+// one by time, for each part that is no chord tone its class and why (MG-3380), and `text` (one line per track, printed when --json is not given); without it the result is unchanged.
 #include <optional>
 #include <string>
 #include <vector>
@@ -125,7 +125,7 @@ CatalogInfo adherenceCatalog() {
                   "description": "brief JSON file: a midigenesis.r6.brief_targets.v1 sidecar or a midigenesis.brief/1 object"},
         "findings": {"type": "boolean", "description": "MG-1055: add located findings (midigenesis.findings/1)"},
         "baseline": {"type": "boolean", "description": "MG-2632: add the omitted-target baseline (defaults 120 BPM, 4/4, C major; passes on default-valued targets counted apart)"},
-        "segments": {"type": "boolean", "description": "MG-3375: list each part of each note under its own chord, with the share of chord tones by count and by time"},
+        "segments": {"type": "boolean", "description": "MG-3375: list each part of each note under its own chord, with the share of chord tones by count and by time, and why a note is not a chord tone (MG-3380)"},
         "plan": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the song's MGL plan (.mgl or MGL .json)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "interpretation", "outcome", "failed_fields", "score_vs_plan",
         "realised_key", "shipped", "declared_key", "chord_fit", "inputs", "note"], "properties": {
@@ -141,7 +141,7 @@ CatalogInfo adherenceCatalog() {
         "realised_key": {"type": "object", "description": "evidence notes_only, key, confidence, rule"},
         "shipped": {"type": "object", "description": "evidence notes_and_final_chord, key, confidence, label shipped"},
         "declared_key": {"type": "string"},
-        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks; with --segments (MG-3375) each track also has track_index and span_chord_tone_count, and segments [{track, track_index, note, pitch, start, end, ticks, chord {symbol, start} or null, chord_tone true, false or null}] lists each part of each note"},
+        "chord_fit": {"type": "object", "description": "threshold, threshold_status uncalibrated, in_outcome false, tracks; with --segments (MG-3375) each track also has track_index and span_chord_tone_count, and segments [{track, track_index, note, pitch, start, end, ticks, chord {symbol, start} or null, chord_tone true, false or null}] lists each part of each note; a part with chord_tone false also has class (suspension, passing, neighbour, appoggiatura or unexplained), reason, flag (flagged for unexplained, else advisory) and, where it resolves, resolves_to {pitch, start}, and each track non_chord (how many parts per class) and flagged, both null when no chord sounds under it (MG-3380)"},
         "inputs": {"type": "object", "description": "plan and brief: {file, sha256}"},
         "findings": {"type": "object", "description": "with --findings: midigenesis.findings/1 {schema, counts, findings}"},
         "baseline": {"type": "object", "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}"},

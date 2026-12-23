@@ -5,12 +5,14 @@
 #include <cmath>
 #include <map>
 
+#include "chord_fit_rules.h"
 #include "metric_families.h"
+#include "midigenesis/analysis/non_chord_class.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::analysis {
 
-namespace {
+namespace detail {
 
 // The onset reading's chord at t (metric_song.cpp chordAt): stable start order, last chord with start <= t < end.
 const ChordEvent* chordAtTick(const std::vector<const ChordEvent*>& chords, Tick t) {
@@ -35,6 +37,14 @@ std::vector<const ChordEvent*> chordsByStart(const Composition& c) {
     std::stable_sort(chords.begin(), chords.end(), [](const ChordEvent* a, const ChordEvent* b) { return a->start < b->start; });
     return chords;
 }
+
+}  // namespace detail
+
+namespace {
+
+using detail::chordAtTick;
+using detail::chordsByStart;
+using detail::isChordTone;
 
 // The tracks both readings judge.
 bool isJudged(const Track& t) { return detail::isPitched(t) && t.channel != kPercussionChannel && !t.notes.empty(); }
@@ -75,6 +85,25 @@ std::vector<ChordFitSegment> walkTrack(const Composition& c, const std::vector<c
 double round6(double v) { return std::round(v * 1e6) / 1e6; }
 
 Json tickJson(Tick t) { return Json(static_cast<std::int64_t>(t)); }
+
+// MG-3380: how many parts of a track fall into each class, zeros included.
+Json classCounts(const std::vector<std::optional<NonChordPart>>& parts) {
+    Json o = Json::object();
+    for (const NonChordClass k : kNonChordClasses)
+        o[nonChordClassName(k)] = Json(static_cast<std::int64_t>(std::count_if(parts.begin(), parts.end(), [&](const auto& p) { return p && p->kind == k; })));
+    return o;
+}
+
+// MG-3380: the class of one part, why, and the note it resolves to.
+void addClass(Json& segment, const NonChordPart& p, const std::vector<Note>& notes) {
+    segment["class"] = nonChordClassName(p.kind);
+    segment["reason"] = p.reason;
+    segment["flag"] = p.kind == NonChordClass::Unexplained ? "flagged" : "advisory";
+    if (p.resolvesTo) {
+        const Note& n = notes[*p.resolvesTo];
+        segment["resolves_to"] = Json(JsonObject{{"pitch", Json(n.pitch)}, {"start", tickJson(n.start)}});
+    }
+}
 
 }  // namespace
 
@@ -128,14 +157,20 @@ void addChordFitSegments(Json& report, const Composition& score) {
     Json& fit = report["chord_fit"];
     JsonArray& rows = fit["tracks"].mutArray();  // the instrument lists the same tracks in the same order
     JsonArray list;
-    const auto tracks = spanChordFitSegments(score, harmonicSettingsFrom(score));
+    const HarmonicSettings settings = harmonicSettingsFrom(score);
+    const auto tracks = spanChordFitSegments(score, settings);
     for (std::size_t i = 0; i < tracks.size() && i < rows.size(); ++i) {
         const TrackSegments& t = tracks[i];
         const Json trackIndex(static_cast<std::int64_t>(t.trackIndex));
         rows[i]["track_index"] = trackIndex;
         rows[i]["span_chord_tone_count"] = t.countShare ? Json(round6(*t.countShare)) : Json();
+        const auto classes = classifyNonChordParts(score, t, settings);  // MG-3380
+        rows[i]["non_chord"] = t.countShare ? classCounts(classes) : Json();
+        rows[i]["flagged"] = t.countShare ? rows[i]["non_chord"]["unexplained"] : Json();
         if (score.chords.empty()) continue;  // no chord map: nothing to cut at and nothing to judge against
-        for (const ChordFitSegment& seg : t.segments) {
+        const std::vector<Note>& notes = score.tracks[t.trackIndex].notes;
+        for (std::size_t k = 0; k < t.segments.size(); ++k) {
+            const ChordFitSegment& seg = t.segments[k];
             Json o = Json::object();
             o["track"] = t.track;
             o["track_index"] = trackIndex;
@@ -152,6 +187,7 @@ void addChordFitSegments(Json& report, const Composition& score) {
                 o["chord"] = Json();
                 o["chord_tone"] = Json();
             }
+            if (classes[k]) addClass(o, *classes[k], notes);
             list.push_back(std::move(o));
         }
     }
@@ -170,7 +206,8 @@ std::string chordFitSegmentsText(const Json& report) {
         s += t["track"].asString() + ": segments " + std::to_string(count[t["track_index"].asInt()]);
         if (t.contains("reason")) s += ", not judged (" + t["reason"].asString() + ")";
         else if (t["span_chord_tone_count"].isNull()) s += ", not judged (no chord sounds under it)";
-        else s += ", chord tones by count " + t["span_chord_tone_count"].dump() + ", by time " + t["span_chord_tone_time"].dump();
+        else s += ", chord tones by count " + t["span_chord_tone_count"].dump() + ", by time " + t["span_chord_tone_time"].dump() +
+                  ", flagged " + t["flagged"].dump();
         s += "\n";
     }
     return s;
