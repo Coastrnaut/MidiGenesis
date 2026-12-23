@@ -67,6 +67,8 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         auto f = mgl::formatText(*e.plan);
         v.planText = f.ok() ? *f.text : mgl::dumpCanonical(*e.plan);
     }
+    const auto told = [&e](std::string text) { return hasPrivateMarks(e.score) ? withPrivateLine(std::move(text)) : text; };  // MG-4340
+    if (!v.planText.empty()) v.planText = told(std::move(v.planText));
     if (e.planState == PlanState::Detached) v.detachReason = e.detachReason;
     if (e.planState == PlanState::Detached && e.plan) {  // MG-2441: section lengths the song changed after the detach
         mgl::Document updated = *e.plan;
@@ -78,7 +80,7 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         }
         if (!v.sectionLengths.empty() && mgl::validateSemantics(updated).ok()) {
             auto f = mgl::formatText(updated);
-            if (f.ok()) v.updatedPlanText = *f.text;
+            if (f.ok()) v.updatedPlanText = told(*f.text);
         }
     }
     return v;
@@ -87,10 +89,13 @@ PlanView planViewOf(const RevisionEnvelope& e) {
 bool sameMusic(const Composition& a, const Composition& b) { return toJson(withoutLocks(a)).dump() == toJson(withoutLocks(b)).dump(); }
 
 Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mgl::Document& plan, Composition compiled) {
-    auto f = mgl::formatText(plan);
+    if (plan.privateText) markAsPrivateText(compiled);  // MG-4340: in the song its own marks say it, not the stored text
+    mgl::Document own = plan;
+    own.privateText = false;
+    auto f = mgl::formatText(own);
     if (!f.ok()) return Result<RevisionEnvelope>::fail("ws.plan.print", "the plan cannot be printed as canonical MGL text");
     compiled.metadata[kPlanMirrorKey] = *f.text;
-    return attachPlan(base, mgl::Project{plan, std::move(compiled)});
+    return attachPlan(base, mgl::Project{std::move(own), std::move(compiled)});
 }
 
 Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& req) {

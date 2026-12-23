@@ -307,6 +307,11 @@ int writeText(const std::string& path, const std::string& text) {
 
 // Canonical plan text, or canonical JSON when `json`; formatting failures are generation errors (6).
 std::optional<std::string> planText(const mgl::Document& d, bool json, const std::string& label, int& exitCode) {
+    if (json && d.privateText) {  // MG-4340
+        std::cerr << "error: private.no_json: this plan comes from a song with private parts, and the JSON form can't say so; write it as .mgl text\n";
+        exitCode = code(CliExit::Generation);
+        return std::nullopt;
+    }
     if (json) return mgl::dumpCanonical(d);
     auto f = mgl::formatText(d);
     if (!f.ok()) {

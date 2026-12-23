@@ -87,5 +87,12 @@ std::vector<std::string> changedPrivateParts(const PrivateMarks& marks, const Co
 inline constexpr std::string_view kPrivateTextLine = "// midigenesis-private: this text comes from a song with private parts";
 bool isPrivateText(std::string_view text);
 std::string withPrivateLine(std::string text);  // adds the line at the top unless it is there
+// The text as a song keeps it: the lines that say "private" are left out, because the song's own marks say it there.
+std::string withoutPrivateLine(std::string_view text);
+// A song that was written from such a text becomes private as a whole, unless it has marks of its own.
+void markAsPrivateText(Composition& c);
+
+// What the person reads when a file is written from the song: "" when nothing in it is marked.
+std::string privateFileNote(const PrivateMarks& marks);
 
 }  // namespace mg

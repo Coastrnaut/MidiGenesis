@@ -289,6 +289,7 @@ struct Document {
     std::optional<std::string> style;  // MG-1959: a free style word (1-32 of a-z, 0-9, _), lower case; recorded only
     bool repeatChannels = false;       // MG-3546: CHANNELS REPEAT, melodic tracks may share channels (for a DAW)
     bool arrangeEnergy = false;        // MG-3756: ARRANGE ENERGY, section ENERGY also shapes density, roles and register
+    bool privateText = false;          // MG-4340: from a song with private parts; written as a comment line, not in JSON, ignored by sameAst
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;

@@ -1,5 +1,6 @@
 // MGL recursive-descent parser (MG-149). Grammar: specs/149-mg-149-parser-and-ast/contracts/text-grammar.md.
 // Recursion only for harmony repeat groups (bounded by ParseLimits::maxDepth); all error recovery is iterative.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/core/text.h"
 
@@ -1566,6 +1567,7 @@ ParseResult parseText(std::string_view source, const ParseLimits& limits) {
     }
     Parser parser(lexed.tokens, sink, limits);
     Document doc = parser.run();
+    doc.privateText = isPrivateText(source);  // MG-4340: the remark is a comment, so it is read from the text
     if (!sink.hasErrors()) {
         // One validation rule set: re-check the canonical form with the MG-147 schema loader.
         LoadResult check = fromJson(toJson(doc));
@@ -1589,6 +1591,7 @@ ParseResult parseAny(std::string_view source, const ParseLimits& limits) {
         LoadResult r = loadJson(source.substr(i), ll);
         ParseResult out;
         out.document = std::move(r.document);
+        if (out.document) out.document->privateText = isPrivateText(source);  // MG-4340
         out.diagnostics = std::move(r.diagnostics);
         return out;
     }

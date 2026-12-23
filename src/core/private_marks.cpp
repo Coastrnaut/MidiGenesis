@@ -268,4 +268,37 @@ std::string withPrivateLine(std::string text) {
     return std::string(kPrivateTextLine) + "\n" + text;
 }
 
+std::string withoutPrivateLine(std::string_view text) {
+    if (!isPrivateText(text)) return std::string(text);
+    std::string out;
+    for (std::size_t at = 0; at < text.size();) {
+        const std::size_t end = std::min(text.find('\n', at), text.size() - 1) + 1;
+        const auto line = text.substr(at, end - at);
+        const auto first = line.find_first_not_of(" \t");
+        // Only a line that is nothing but this remark goes; in any other place the words stay.
+        if (first == std::string_view::npos || line.substr(first, 2) != "//" || !isPrivateText(line)) out += line;
+        at = end;
+    }
+    return out;
+}
+
+void markAsPrivateText(Composition& c) {
+    if (hasPrivateMarks(c)) return;
+    PrivateMark all;  // the whole song
+    all.id = "pm1";
+    all.by = "program";
+    (void)setPrivateMarks(c, {all});
+}
+
+std::string privateFileNote(const PrivateMarks& marks) {
+    switch (marks.state) {
+        case PrivateState::None: return {};
+        case PrivateState::Whole: return "This song is marked private. The file holds all of it: whoever gets the file can read it, and so can an AI that gets it.";
+        case PrivateState::Unreadable:
+            return "It can't be read which parts of this song are private. The file holds all of it: whoever gets the file can read it, and so can an AI that gets it.";
+        default: break;
+    }
+    return "Parts of this song are marked private. The file holds them too: whoever gets the file can read them, and so can an AI that gets it.";
+}
+
 }  // namespace mg
