@@ -17,6 +17,7 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/orchestration/critique_check_consistency.h"
+#include "midigenesis/orchestration/critique_check_guard.h"
 #include "midigenesis/orchestration/independent_critic.h"
 
 namespace mg::studio {
@@ -79,6 +80,7 @@ R cmdCritiqueConsistency(Invocation& inv) {
         }
     Json out = Json::object();
     out["schema"] = orch::kConsistencySchema;
+    out["checker_version"] = orch::kCritiqueCheckerVersion;  // MG-4291: the statement maps hold its labels
     out["outcome"] = "measured";
     Json sj = Json::array();
     for (auto s : seeds) sj.push(Json(static_cast<std::int64_t>(s)));
@@ -113,7 +115,7 @@ CatalogInfo consistencyCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "unused; the MGL text of --input is compiled"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
     c.output = schemaOf(R"J({"type": "object", "required": ["schema", "outcome", "seeds", "threshold", "precision", "metrics", "repeat_identity", "pairs", "totals", "mock", "note", "basis"],
-        "properties": {"schema": {"type": "string", "enum": ["mg.critique.consistency/1"]}, "outcome": {"type": "string", "enum": ["measured"]},
+        "properties": {"schema": {"type": "string", "enum": ["mg.critique.consistency/1"]}, "checker_version": {"type": "integer", "minimum": 1}, "outcome": {"type": "string", "enum": ["measured"]},
         "seeds": {"type": "array", "items": {"type": "integer"}}, "threshold": {"type": "number"}, "precision": {"type": "number"}, "metrics": {"type": "array", "items": {"type": "string"}},
         "repeat_identity": {"type": "object"}, "pairs": {"type": "array", "items": {"type": "object"}}, "totals": {"type": "object"},
         "mock": {"type": "object"}, "note": {"type": "string"}, "basis": {"type": "string"}}})J");

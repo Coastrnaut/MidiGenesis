@@ -98,7 +98,7 @@ void registerCritiqueCheckTools(ToolRegistry& r) {
               "project_id":{"type":"string","minLength":1,"maxLength":128,"description":"opened project whose score gives the facts"},
               "candidate_id":{"type":"string","minLength":1,"maxLength":128,"description":"candidate of that project instead of its current version"}}})J"),
             parse(R"J({"type":"object","required":["schema","outcome","counts","statements","matches","marked","facts_source","basis"],"properties":{
-              "schema":{"type":"string"},"outcome":{"type":"string","enum":["all_supported","unsupported_present"]},
+              "schema":{"type":"string"},"checker_version":{"type":"integer"},"outcome":{"type":"string","enum":["all_supported","unsupported_present"]},
               "counts":{"type":"object","required":["supported","contradicted","unsupported","not_checkable","total"],"properties":{
                 "supported":{"type":"integer"},"contradicted":{"type":"integer"},"unsupported":{"type":"integer"},"not_checkable":{"type":"integer"},"total":{"type":"integer"}}},
               "statements":{"type":"array","items":{"type":"object"}},"matches":{"type":"array","items":{"type":"object"}},

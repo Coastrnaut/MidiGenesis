@@ -324,6 +324,7 @@ Json critiqueErrorRatesJson(const CritiqueErrorRates& rates) {
     }
     Json o = Json::object();
     o["schema"] = Json(kCritiqueRatesSchema);
+    o["checker_version"] = Json(kCritiqueCheckerVersion);  // MG-4291: the rates of these rules
     o["statements"] = count(rates.statements);
     o["false_accept"] = rateJson(rates.falseAccept);
     o["false_reject"] = rateJson(rates.falseReject);

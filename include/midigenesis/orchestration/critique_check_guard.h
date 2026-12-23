@@ -21,9 +21,9 @@ namespace mg::orch {
 struct CriticReport;
 
 inline constexpr const char* kCritiqueCheckSchema = "mg.critique.check/1";
-// The rules that choose the fact and the label, named in new critic reports that hold marks or checked claims. Raise it when
-// a rule changes. 2 (MG-4291): the finding at the sentence's own bars; no finding there is not a contradiction by itself.
-// A report without a version was made by version 1.
+// The rules that choose the fact and the label, named as `checker_version` in every new answer that holds labels. Raise it when
+// a rule changes. 2 (MG-4291): the finding at the sentence's own bars; no finding there is not a contradiction by itself; a
+// track without bars or a section is not checkable. An answer without a version was made by version 1.
 inline constexpr int kCritiqueCheckerVersion = 2;
 
 struct CritiqueCounts {
@@ -44,7 +44,7 @@ CritiqueCheck checkCritique(const std::string& text, const CritiqueFactSet& fact
 // The text with " [contradicted: <reason>]" or " [unsupported: <reason>]" inserted right after each such statement.
 std::string markCritique(const std::string& text, const CritiqueCheck& check);
 
-// {schema, outcome, counts, statements, matches, marked}: canonical (sorted keys), byte-stable for the same input.
+// {schema, checker_version, outcome, counts, statements, matches, marked}: canonical (sorted keys), byte-stable for the same input.
 Json critiqueCheckJson(const CritiqueCheck& check, const std::string& text);
 Json critiqueCountsJson(const CritiqueCounts& counts);
 

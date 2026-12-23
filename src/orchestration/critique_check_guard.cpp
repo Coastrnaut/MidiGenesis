@@ -67,6 +67,7 @@ Json critiqueCountsJson(const CritiqueCounts& counts) {
 Json critiqueCheckJson(const CritiqueCheck& check, const std::string& text) {
     Json o = Json::object();
     o["schema"] = kCritiqueCheckSchema;
+    o["checker_version"] = kCritiqueCheckerVersion;  // MG-4291
     o["outcome"] = check.outcome;
     o["counts"] = critiqueCountsJson(check.counts);
     auto st = Json::parse(critiqueStatementsJson(check.statements));
