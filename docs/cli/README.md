@@ -802,8 +802,13 @@ read sets the count to zero; a reply's reading is used as before but does not. B
 started at T" into the shared file; if that cannot be written nothing is started (`cli.usage.start_record_unwritable`),
 and a read that never ended (its run died) counts as one failure once the read limit has passed. Every pause names its
 reason, the failures in a row, when the next read is due (or the clearing step) and what a person can do. Whether
-`--auto-usage` is turned on for real runs is research's call. The file is
-`midigenesis-claude-usage-shared-v3.json` (schema `mg.cli_usage_shared/3`); a build before MG-4108 uses
+`--auto-usage` is turned on for real runs is research's call. Each login (Claude Code settings folder) has its own file,
+`midigenesis-claude-usage-state-v4-<16 hex digits>.json` (schema `mg.cli_usage_shared/3`; the digits are the start of the
+sha256 of the settings folder, so the name shows no account or path), and one login's reads never change another's stop
+or counts (MG-4198). A login with no file of its own takes over the MG-4108 file `midigenesis-claude-usage-shared-v3.json`
+once if that file names it, and ignores it if it names another login; this build never writes, renames or removes it. A
+state file that cannot be read (damaged, another schema, no login named) stops every read of that login
+(`cli.usage.state_unreadable`) and is left as it is: check it, then repair or remove it. A build before MG-4108 uses
 `midigenesis-claude-usage-shared.json` (/2), which this build never reads or writes, so an older build can never erase the
 stop or the count. Lanes of an older and a newer build do not see each other's counts, so do not run both builds on one
 login at the same time. A read's end looks at the shared file as it is then, so extra usage or a rejection another

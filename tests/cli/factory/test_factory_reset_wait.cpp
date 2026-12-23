@@ -107,7 +107,7 @@ struct Batch {
     QString plantShared(const mg::ai::SharedUsage& s) {
         share = dir + "/share";
         QDir().mkpath(share);
-        const QString path = share + "/" + mg::ai::kUsageSharedFileName;
+        const QString path = share + "/" + QString::fromStdString(mg::ai::usageStateFileName(mg::ai::usageLoginKey(std::string())));
         write(path, QByteArray::fromStdString(mg::ai::sharedUsageText(s, mg::ai::usageLoginKey(std::string()))));
         return path;
     }

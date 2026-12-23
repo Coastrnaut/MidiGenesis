@@ -79,7 +79,16 @@ inline constexpr std::int64_t kUsageExtraUsageHoldSeconds = 24 * 3600;     // FR
 // MG-4108: /3 has a file name of its own. A program of the /2 drop reads only the old name and would take a /3 file for
 // none, read and overwrite it, erasing the folder stop; with its own name the older program never sees it, and this
 // program never reads or writes the old name (lanes of both versions keep separate counts: README).
-inline constexpr const char* kUsageSharedFileName = "midigenesis-claude-usage-shared-v3.json";
+// MG-4198: the /3 record of each login is kept in a file of its own (usageStateFileName); this one file per share folder
+// held one login, so a second login's write replaced the first login's stop and counts. It is only read now: taken over
+// once by the login it names while that login has no file of its own, never written, renamed or removed.
+inline constexpr const char* kUsageSharedFileNameV3 = "midigenesis-claude-usage-shared-v3.json";
+// MG-4198: "midigenesis-claude-usage-state-v4-<first 16 hex digits of the login key>.json": no account name, address or
+// path, only the hash of the settings folder (usageLoginKey).
+std::string usageStateFileName(const std::string& loginKey);
+// MG-4198: the login's state file (or, before a takeover, the v3 file) exists but cannot be read as this login's record;
+// no usage read starts and the file is left for a person to check.
+inline constexpr const char* kUsageStateUnreadableCode = "cli.usage.state_unreadable";
 inline constexpr const char* kUsageSharedFileNameV2 = "midigenesis-claude-usage-shared.json";  // the /2 drop's; never touched
 inline constexpr const char* kUsageStreamSource = "claude stream rate_limit_event";
 inline constexpr std::int64_t kUsageShareMaxAgeSeconds = 300;   // from the source time, also after a send
