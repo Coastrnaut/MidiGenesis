@@ -17,7 +17,7 @@ tests/fixtures/r6_adherence/*.json and every MIDI byte.
 ## Phase 2: Foundational
 
 - [ ] T002 In src/analysis/chord_fit_span.cpp factor the per-note cut loop into one walker; `spanChordFitByTrack` keeps its results exactly (existing `evaluation.chord_fit_span` cases unchanged).
-- [ ] T003 In include/midigenesis/analysis/chord_fit_span.h and the .cpp add `ChordFitSegment`, `TrackSegments`, `spanChordFitSegments(c, s)` and `addChordFitSegments(Json& report, const Composition& score)` and `chordFitSegmentsText(const Json& report, const Composition& score)` (data-model: `track_index` "0-based place of the track in the song"; `ticks` "end - start > 0"; `chord` "null when none"; `chord_tone` "null when `chord` is null"; `span_chord_tone_count` "rounded to 6 places; null when no covered segment or no chord map"; order by track, note index, start).
+- [ ] T003 In include/midigenesis/analysis/chord_fit_span.h and the .cpp add `ChordFitSegment`, `TrackSegments`, `spanChordFitSegments(c, s)` and `addChordFitSegments(Json& report, const Composition& score)` and `chordFitSegmentsText(const Json& report)` (data-model: `track_index` "0-based place of the track in the song"; `ticks` "end - start > 0"; `chord` "null when none"; `chord_tone` "null when `chord` is null"; `span_chord_tone_count` "rounded to 6 places; null when no covered segment or no chord map"; order by track, note index, start).
 
 ## Phase 3: User Story 1 - see each segment of a held note (P1)
 
