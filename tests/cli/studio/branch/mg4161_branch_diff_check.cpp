@@ -4,7 +4,8 @@
 // note 3 a new number (same content), note 5 a new number and a new pitch, note 7 a release velocity of 90, the chord a new
 // root, the second section a new energy, and removes the guard. main does not change after the fork.
 // Planted faults, each caught here: comparison by number only (notes_removed 2), no release_velocity field (modified 0), no
-// setting compare (song empty), no outside-scope naming (left_out without chord:/section:).
+// setting compare (song empty). The whole-song taking and outside-scope naming of chords and sections come from MG-4159
+// (src/workspace/selective_merge.cpp, merged in); checked here as the agreement of diff and merge.
 // Offline: no provider, no network. Prints "mg4161_branch_diff_check: OK".
 #include "mg_test_main.h"
 
@@ -240,8 +241,8 @@ MG_TEST_MAIN(mg4161_branch_diff_check) {
                               count(diff, "notes_moved") + 2 * count(diff, "notes_renumbered");
     EXPECT(static_cast<std::int64_t>(noteItems) == want, "note items taken = added + removed + changed + moved + 2 x renumbered" + why(merge));
     EXPECT(taken.count("setting:pad_bass_guard") == 1, "the setting is taken" + why(merge));
-    EXPECT(leftOut.count("chord:0=outside_scope") == 1, "the chord is named as left out" + why(merge));
-    EXPECT(leftOut.count("section:4=outside_scope") == 1, "the section is named as left out" + why(merge));
+    EXPECT(taken.count("chord:0") == 1, "the whole-song merge takes the chord (MG-4159)" + why(merge));
+    EXPECT(taken.count("section:4") == 1, "the whole-song merge takes the section (MG-4159)" + why(merge));
     std::size_t chordsAndSections = 0;
     for (const auto& t : taken) chordsAndSections += t.rfind("chord:", 0) == 0 || t.rfind("section:", 0) == 0;
     for (const auto& l : leftOut) chordsAndSections += l.rfind("chord:", 0) == 0 || l.rfind("section:", 0) == 0;
@@ -253,6 +254,13 @@ MG_TEST_MAIN(mg4161_branch_diff_check) {
     std::set<std::string> barsTaken;
     for (const auto& t : bars.env["result"]["taken"].asArray()) barsTaken.insert(t.asString());
     EXPECT(bars.code == 0 && barsTaken.count("chord:0") == 1 && barsTaken.count("section:4") == 1, "bar-range merge takes chord and section" + why(bars));
+    // A merge of bars 1-4 takes the chord that starts there and names the section of bar 5 as left out.
+    auto half = studio({"branch", "merge"}, "song", {"--branch", "main", "--from", "idea", "--bars", "1-4", "--dry-run"});
+    std::set<std::string> halfTaken, halfLeft;
+    for (const auto& t : half.env["result"]["taken"].asArray()) halfTaken.insert(t.asString());
+    for (const auto& l : half.env["result"]["left_out"].asArray()) halfLeft.insert(l["part"].asString() + "=" + l["reason"].asString());
+    EXPECT(half.code == 0 && halfTaken.count("chord:0") == 1 && halfLeft.count("section:4=outside_scope") == 1,
+           "bars 1-4: chord taken, section named as left out" + why(half));
 
     if (g_failures) {
         std::printf("mg4161_branch_diff_check: FAIL %d check(s)\n", g_failures);

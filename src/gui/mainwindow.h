@@ -394,6 +394,8 @@ private:
     QStringList fallbackNotices_;
     // MG-4051: a Compose plan that failed on a provider and fell back offline posts one notice; returns the status suffix.
     QString announcePlanFallback(const Composition& song);
+    // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
+    void announceSongDamage();
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;

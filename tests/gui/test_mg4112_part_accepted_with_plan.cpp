@@ -1,0 +1,168 @@
+// MG-4112 AC-1 and AC-3, the person's way: a song imported from examples/morning_canon.mgl (its plan attached) gets one
+// part alternative from `studio part alternatives`; it is then accepted with `studio proposals accept` (and listed as
+// accepted), merged with `studio branch merge`, and promoted in the studio window (Promote candidate, stage), each on its
+// own song folder in a temporary directory. None of them asks the plan question, and the song shows its plan detached
+// afterwards. A stale reviewed head is still refused. The command line runs in process (mg::wscli::run); the window
+// runs offscreen; no provider, no network.
+#include "mg_test_main.h"
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <sstream>
+#include <string>
+#include <vector>
+
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/core/json.h"
+#include "ws_cli.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+struct Out {
+    int code = -1;
+    std::string out, err;
+    Json json() const {
+        auto j = Json::parse(out);
+        return j.ok() ? j.value() : Json();
+    }
+};
+Out ws(std::vector<std::string> args, const std::string& input = {}) {
+    std::ostringstream o, e;
+    std::istringstream in(input);
+    Out r;
+    r.code = mg::wscli::run(args, o, e, in);
+    r.out = o.str();
+    r.err = e.str();
+    return r;
+}
+std::string u8(const QString& s) { return s.toUtf8().toStdString(); }
+
+Json snapshot(const std::string& dir, const std::string& branch) {
+    const std::string req = R"({"schema":"mg.workspace.command/1","command":"snapshot.read","params":{"branch":")" + branch + "\"}}";
+    return ws({"command", dir, "--request", "-"}, req).json()["result"];
+}
+
+bool hasPlanConflict(const Json& result) {
+    for (const auto& c : result["conflicts"].asArray())
+        if (c["kind"].asString() == "plan") return true;
+    return false;
+}
+
+struct Song {
+    std::string dir, head, proposal, branch;
+};
+
+// Imports the stock song into `dir` and makes one part alternative of its last track with notes, bars 1-2 (U1).
+bool makeSong(const std::string& dir, Song& s, QString* why) {
+    s.dir = dir;
+    const Out imp = ws({"import", MG_4112_SONG, "--into", dir, "--json"});
+    if (imp.code != 0) return *why = QString::fromStdString("import: " + imp.err), false;
+    const Json main = snapshot(dir, "main");
+    s.head = main["revision"].asString();
+    if (main["planState"].asString() != "attached") return *why = "the imported song's plan is not attached", false;
+    std::string track;
+    for (const auto& t : main["score"]["tracks"].asArray())
+        if (!t["notes"].asArray().empty()) track = std::to_string(t["id"].asInt());
+    if (track.empty()) return *why = "the stock song has no notes", false;
+    const Out alt = ws({"studio", "part", "alternatives", "--project", dir, "--track", track, "--start-bar", "0", "--end-bar", "2",
+                        "--n", "1", "--base-revision", s.head, "--json"});
+    if (alt.code != 0) return *why = QString::fromStdString("part alternatives: " + alt.out + alt.err), false;
+    const Json v = alt.json()["result"]["versions"];
+    if (v.asArray().empty()) return *why = "no part alternative was made", false;
+    s.proposal = v.asArray().front()["id"].asString();
+    s.branch = v.asArray().front()["candidate_branch"].asString();
+    return !s.proposal.empty() && !s.branch.empty();
+}
+
+MainWindow::Options opts(QTemporaryDir& d, const QString& song) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.audioDevice = false;
+    o.workspaceDir = song;
+    return o;
+}
+}  // namespace
+
+class TestMg4112PartAcceptedWithPlan : public QObject {
+    Q_OBJECT
+private slots:
+    void acceptOnCommandLine();
+    void branchMerge();
+    void acceptInStudio();
+};
+
+void TestMg4112PartAcceptedWithPlan::acceptOnCommandLine() {
+    QTemporaryDir tmp;
+    Song s;
+    QString why;
+    QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+
+    // A stale reviewed head is still refused, and nothing is changed (FR-006).
+    const Out stale = ws({"studio", "proposals", "accept", s.proposal, "--base", "rev_01a2a03d-0000-7000-8000-000000000000", "--project",
+                          s.dir, "--json"});
+    QCOMPARE(stale.code, 7);
+    QCOMPARE(QString::fromStdString(stale.json()["error"]["code"].asString()), QStringLiteral("ws.service.stale"));
+    QCOMPARE(QString::fromStdString(snapshot(s.dir, "main")["revision"].asString()), QString::fromStdString(s.head));
+
+    const Out dry = ws({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--dry-run", "--json"});
+    QVERIFY2(dry.code == 0, (dry.out + dry.err).c_str());
+    QVERIFY2(!hasPlanConflict(dry.json()["result"]["report"]), dry.out.c_str());
+
+    const Out acc = ws({"studio", "proposals", "accept", s.proposal, "--base", s.head, "--project", s.dir, "--json"});
+    QVERIFY2(acc.code == 0, (acc.out + acc.err).c_str());
+    const Json main = snapshot(s.dir, "main");
+    QVERIFY(main["revision"].asString() != s.head);
+    QCOMPARE(QString::fromStdString(main["planState"].asString()), QStringLiteral("detached"));
+
+    // AC-3: listed as accepted, none staged.
+    const Json list = ws({"studio", "proposals", "list", "--project", s.dir, "--json"}).json()["result"]["proposals"];
+    int accepted = 0, staged = 0;
+    for (const auto& p : list.asArray()) {
+        if (p["id"].asString() != s.proposal) continue;
+        accepted += p["state"].asString() == "accepted" ? 1 : 0;
+        staged += p["state"].asString() == "staged" ? 1 : 0;
+    }
+    QCOMPARE(accepted, 1);
+    QCOMPARE(staged, 0);
+}
+
+void TestMg4112PartAcceptedWithPlan::branchMerge() {
+    QTemporaryDir tmp;
+    Song s;
+    QString why;
+    QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+    const Out dry = ws({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--project", s.dir, "--dry-run", "--json"});
+    QVERIFY2(dry.code == 0 && !hasPlanConflict(dry.json()["result"]), (dry.out + dry.err).c_str());
+    const Out merged = ws({"studio", "branch", "merge", "--branch", "main", "--from", s.branch, "--base-revision", s.head, "--project",
+                           s.dir, "--json"});
+    QVERIFY2(merged.code == 0, (merged.out + merged.err).c_str());
+    const Json main = snapshot(s.dir, "main");
+    QVERIFY(main["revision"].asString() != s.head);
+    QCOMPARE(QString::fromStdString(main["planState"].asString()), QStringLiteral("detached"));
+}
+
+void TestMg4112PartAcceptedWithPlan::acceptInStudio() {
+    QTemporaryDir tmp;
+    Song s;
+    QString why;
+    QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
+    MainWindow w(opts(tmp, tmp.filePath("song")));
+    auto* doc = w.document();
+    QVERIFY(doc->attached());
+    QCOMPARE(doc->planStatus().state, QStringLiteral("attached"));
+    QVERIFY(w.promoteCandidateInteractive(QString::fromStdString(s.proposal), "stage"));
+    QVERIFY2(w.statusBar()->currentMessage().contains("Candidate accepted"), qPrintable(w.statusBar()->currentMessage()));
+    QVERIFY(QString::fromStdString(doc->bridge()->head().revision.id.str()) != QString::fromStdString(s.head));
+    QCOMPARE(doc->planStatus().state, QStringLiteral("detached"));
+}
+
+MG_QTEST_MAIN(test_mg4112_part_accepted_with_plan, TestMg4112PartAcceptedWithPlan)
+#include "test_mg4112_part_accepted_with_plan.moc"

@@ -579,6 +579,10 @@ if(MIDIGENESIS_BUILD_QT)
             target_link_libraries(${n} PRIVATE mg_studio_cli)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4112_part_accepted_with_plan")  # MG-4112: the studio command line in process and the window
+            target_link_libraries(${n} PRIVATE mg_ws_cli mg_workspace_qt)
+            target_compile_definitions(${n} PRIVATE MG_4112_SONG="${PROJECT_SOURCE_DIR}/examples/morning_canon.mgl")
+        endif()
         if(n STREQUAL "test_candidate_flow_gui")  # MG-3590 T001
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
@@ -1508,11 +1512,46 @@ if(MIDIGENESIS_BUILD_QT)
     # offscreen, MOCK adapter behind the real chain; no network).
     foreach(_fb "backlog.mg4051.ac01_claude_failure_announced;claudeFailureAnnounced"
                 "backlog.mg4051.ac01_local_failure_announced;localFailureAnnounced"
+                "backlog.mg4051.ac01_claude_not_a_plan_announced;claudeNotAPlanAnnounced"
                 "backlog.mg4051.ac02_no_notice_on_success;noNoticeOnSuccess")
         list(GET _fb 0 _fb_name)
         list(GET _fb 1 _fb_slot)
         add_test(NAME ${_fb_name} COMMAND mg_studio_tests test_mg4051_compose_fallback_announced ${_fb_slot})
         set_tests_properties(${_fb_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4049: the studio does not save into a damaged song folder (tests/gui/test_mg4049_damaged_song_guard.cpp, offscreen;
+    # the test damages its own song folder in a temporary directory).
+    target_link_libraries(test_mg4049_damaged_song_guard PRIVATE mg_workspace_qt Qt6::Sql)
+    foreach(_dmg "backlog.mg4049.ac01_damaged_older_version;damagedOlderVersion"
+                 "backlog.mg4049.ac02_damaged_newest_read_only;damagedNewestReadOnly"
+                 "backlog.mg4049.ac03_intact_song_saves;intactSongSaves")
+        list(GET _dmg 0 _dmg_name)
+        list(GET _dmg 1 _dmg_slot)
+        add_test(NAME ${_dmg_name} COMMAND mg_studio_tests test_mg4049_damaged_song_guard ${_dmg_slot})
+        set_tests_properties(${_dmg_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4053: a detached plan stays detached after a kept candidate is applied (tests/gui/test_mg4053_apply_detaches_plan.cpp,
+    # offscreen; the song workspace lives in a temporary folder; no provider).
+    foreach(_pd "backlog.mg4053.ac01_apply_detaches_plan;applyDetachesPlan"
+                "backlog.mg4053.ac01_same_music_stays_attached;sameMusicStaysAttached"
+                "backlog.mg4053.ac02_undo_brings_plan_back;undoBringsPlanBack")
+        list(GET _pd 0 _pd_name)
+        list(GET _pd 1 _pd_slot)
+        add_test(NAME ${_pd_name} COMMAND mg_studio_tests test_mg4053_apply_detaches_plan ${_pd_slot})
+        set_tests_properties(${_pd_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4112: a new part is accepted while the song still has its plan (tests/gui/test_mg4112_part_accepted_with_plan.cpp:
+    # the command line in process and the studio window offscreen; song folders in a temporary directory; no provider).
+    foreach(_pa "backlog.mg4112.ac01_accept_on_command_line;acceptOnCommandLine"
+                "backlog.mg4112.ac01_branch_merge;branchMerge"
+                "backlog.mg4112.ac01_accept_in_studio;acceptInStudio")
+        list(GET _pa 0 _pa_name)
+        list(GET _pa 1 _pa_slot)
+        add_test(NAME ${_pa_name} COMMAND mg_studio_tests test_mg4112_part_accepted_with_plan ${_pa_slot})
+        set_tests_properties(${_pa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-2582: steering of a regeneration, and one session for contextual edits.
@@ -1528,8 +1567,10 @@ if(MIDIGENESIS_BUILD_QT)
     endif()
     # MG-3050: the merge window names the parts that need another look. MG-3038: the inspector shows the album's id.
     add_test(NAME gui.merge.stale_parts_shown COMMAND mg_studio_tests test_studio_merge stalePartsShown)
+    # MG-4159: the window's whole song brings chords, sections and settings; a track or bar range names what it leaves out.
+    add_test(NAME backlog.mg4159.ac02_window COMMAND mg_studio_tests test_studio_merge wholeSongBringsAndNames)
     add_test(NAME gui.album.inspector_album_id COMMAND mg_studio_tests test_context_inspector albumIdShown)
-    set_tests_properties(gui.merge.stale_parts_shown gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
+    set_tests_properties(gui.merge.stale_parts_shown backlog.mg4159.ac02_window gui.album.inspector_album_id PROPERTIES TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1385 section values in the Compare metrics panel: one ctest for the acceptance slot.
     add_test(NAME gui.compare_metrics.section_trajectory_unmeasured COMMAND mg_studio_tests test_compare_metrics_panel sectionTrajectoryUnmeasured)

@@ -202,6 +202,7 @@ MainWindow::MainWindow(const Options& opt, QWidget* parent) : QMainWindow(parent
                                                                   : tr("Song workspace opened; every edit is saved as a version."))
                                     : tr("Song workspace not opened (%1): %2").arg(QString::fromStdString(st.error().code),
                                                                                     QString::fromStdString(st.error().message)));
+        if (st) announceSongDamage();  // MG-4049
         if (st && mgl_)  // MG-328: restore the unsaved MGL editor draft (never the accepted plan)
             if (auto d = doc_->draft(QStringLiteral("mgl.source"))) mgl_->setPlanText(*d);
         if (st && session_) session_->service()->restoreFromWorkspace();  // MG-330: saved composer session, offline
@@ -1598,6 +1599,26 @@ QString MainWindow::announcePlanFallback(const Composition& song) {
     const std::string text = "Compose: the AI plan failed - " + note->second + ". The song was made offline with the algorithmic planner.";
     if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text));
     return tr(" - made offline: the AI plan failed (see notices)");
+}
+
+// MG-4049: the integrity report of the opened song found damage (or could not run): the song is read-only and nothing is
+// stored into it. Said in the status bar at once and in one notice once the window's notice center exists.
+void MainWindow::announceSongDamage() {
+    const auto& damage = doc_->songDamage();
+    if (damage.problems.isEmpty()) return;
+    const QString first = damage.problems.front();
+    const int more = static_cast<int>(damage.problems.size()) - 1;
+    const QString status = tr("Song workspace opened read-only: the song file is damaged (%1).").arg(first);
+    QString text = tr("The song file is damaged: %1").arg(first);
+    if (more > 0) text += tr(" (and %n more)", nullptr, more);
+    text += tr(". Nothing is stored into it. You can look at it here (read-only), restore a backup as a new workspace "
+               "(File > Restore Backup as New Workspace) or save a recovery copy (Edit > Save Recovery Copy).");
+    if (damage.damagedNewest) text += tr(" The newest version is damaged; showing version %1.").arg(damage.shownRevision);
+    statusBar()->showMessage(status);
+    QTimer::singleShot(0, this, [this, status, text] {
+        if (auto* hub = findChild<NotificationHub*>()) hub->center().post(mg::shell::statusNotice(text.toStdString()));
+        statusBar()->showMessage(status);
+    });
 }
 
 int MainWindow::startProviderComposeJob(const QString& name, std::function<Result<Composition>(JobContext)> fn, FallbackLines fallbacks, PadBassRepairs repairs) {

@@ -31,6 +31,10 @@ class DocumentBridge {
 public:
     // Reads the head of `branch` (name or id). Errors: snapshot errors (ws.service.branch, ws.blob.*, ws.envelope.*).
     static Result<DocumentBridge> attach(WorkspaceService& service, std::string branch = "main");
+    // MG-4049: for a read-only service only (else ws.bridge.read_only_only). Like attach; when the head's content does not
+    // read (ws.blob.*, ws.envelope.*), the newest version among the branch's 1000 newest that reads intact is shown instead
+    // and its id goes to `shownRevision` (left empty when the head itself is shown). Nothing is written.
+    static Result<DocumentBridge> attachNewestIntact(WorkspaceService& service, std::string branch, std::string* shownRevision);
 
     const Snapshot& head() const { return head_; }
     const Composition& score() const { return head_.envelope.score; }

@@ -6,7 +6,11 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/workspace/content_hash.h"
+#include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/service.h"
 
 namespace mg::ws {
@@ -303,11 +307,22 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
         if (!same) d.song.push_back("meters");
     }
     if (a.timeMap.ppq() != b.timeMap.ppq()) d.song.push_back("ppq");
-    // MG-4161: the song settings stored with the song that later steps read (MG-1544); bookkeeping entries are not settings.
-    for (const char* key : {"pad_bass_guard", "pad_bass_one_note_riff"}) {
-        const auto x = a.metadata.find(key), y = b.metadata.find(key);
-        const bool inA = x != a.metadata.end(), inB = y != b.metadata.end();
-        if (inA != inB || (inA && x->second != y->second)) d.song.push_back(std::string("setting:") + key);
+    // MG-4161: the song settings, by the rule of the merge (MG-4159, selective_merge.cpp): every stored entry except the ones
+    // kept by their own rules (engine records, preview sounds, region locks, merge numbers, the plan copy, the project id).
+    {
+        auto isSetting = [](const std::string& k) {
+            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey &&
+                   k != kPlanMirrorKey && k != kProjectIdMetadataKey;
+        };
+        std::set<std::string> keys;
+        for (const Composition* song : {&a, &b})
+            for (const auto& [k, v] : song->metadata)
+                if (isSetting(k)) keys.insert(k);
+        for (const auto& key : keys) {
+            const auto x = a.metadata.find(key), y = b.metadata.find(key);
+            const bool inA = x != a.metadata.end(), inB = y != b.metadata.end();
+            if (inA != inB || (inA && x->second != y->second)) d.song.push_back("setting:" + key);
+        }
     }
     {
         const auto& ta2 = a.timeMap.tempos();
