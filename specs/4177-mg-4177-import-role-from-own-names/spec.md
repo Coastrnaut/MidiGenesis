@@ -76,6 +76,8 @@ says, and the message names them.
 3. **Given** that import, **When** it finishes, **Then** the message names each track whose role came from its name.
 4. **Given** a file with song marks whose mark gives a track another role than its name, **When** the person imports it,
    **Then** the track has the marked role and the message names nothing for it.
+5. **Given** the file of scenario 1, **When** the import preview is shown, **Then** it shows the arpeggio role that the
+   import then gives.
 
 ---
 
@@ -142,7 +144,8 @@ channels and roles.
 
 ### Edge Cases
 
-- A name with a role word inside other words ("Lead Guitar", "bassline") says nothing.
+- A name with a role word inside other words ("Lead Guitar", "bassline") says nothing. Such a name often says another
+  part (a "Lead Guitar" is a guitar), so the import does not guess from it.
 - A name with a number of four digits or more ("pad 2024"), or two separators ("pad - 2"), says nothing.
 - One file track that plays on several channels becomes several song tracks named "<name> chN"; each takes the role the
   file track's name says (subject to the channel 10 rule).
