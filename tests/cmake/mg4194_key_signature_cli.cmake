@@ -74,7 +74,8 @@ foreach(_scale IN ITEMS minor_pentatonic blues)
     a_minor_score(_ok "${_xml}")
     check("${_scale} bundle: score.musicxml does not say A minor" _ok)
     file(READ "${WORK}/${_scale}-bundle/song/score.abc" _abc)
-    check("${_scale} bundle: score.abc does not say K:Am" _abc MATCHES "\nK:Am\n")
+    string(REGEX MATCH "(^|\n)K:Am\r?\n" _k "${_abc}")  # the key line of the tune ("\n" is a real line break here, CR allowed)
+    check("${_scale} bundle: score.abc does not say K:Am" _k)
 endforeach()
 
 # PF-1: the present choice (A major, three sharps) is refused by the same check.
