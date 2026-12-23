@@ -56,7 +56,7 @@ Rounds 1-2 are left out because their starts predate the history (spec Edge Case
 
 11 reopens. Every one was caused by a change of scope after the pass, not by a defect:
 
-- MG-203, MG-222, MG-241..MG-245 (7): set back to pending after a restoration of removed features (`1a97e3f6e0`); re-gated at `0c10ab8bc9`.
+- MG-203, MG-241..MG-245 (6): set back to pending after a restoration of removed features (`1a97e3f6e0`); re-gated at `0c10ab8bc9`. The same commit set MG-222 to pending too, but from blocked, so it is not a reopen.
 - MG-169, MG-172 (2): key-file amendment (`db374500fd`).
 - MG-173 (1): engine-id prompt fix during a merge (`247ffbb576`).
 - MG-299 (1): owner-decision amendment (`b34b1a14a7`).
