@@ -28,7 +28,7 @@ optional field; nothing stored is read differently or rewritten
 
 **Performance Goals**: no extra compile or engine run
 
-**Constraints**: notes, scores and order unchanged; answers without a swap byte for byte the same apart from the number 0; saved songs and
+**Constraints**: notes, scores and order unchanged; answers without a swap byte for byte the same apart from `engine_swap_count`; saved songs and
 pinned results unchanged; Qt-free core
 
 **Scale/Scope**: about 20 source files with a few lines each, 2 new source files, 2 new tests
