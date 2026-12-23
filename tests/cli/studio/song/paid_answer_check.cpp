@@ -423,6 +423,30 @@ void outMode() {
                "out: a missing folder is refused before the send: " + describe(r));
         EXPECT(attempts("out").empty(), "out: nothing reserved or sent");
     }
+    // No file can be made at the place (the probe fails): refused before the send. [planted: no probe -> one attempt]
+    {
+        project("out-probe");
+        consentAndBudget("out-probe");
+        const std::string target = mg::pathToUtf8(g_work / "out-probe.run.json");
+        st::Host h = testHost();
+        h.exportFaults.manifestSave = mg::platform::SaveStep::Create;
+        std::vector<std::string> args = send("out-probe", mockScript("out-probe", {answer}));
+        args.insert(args.begin(), "studio");
+        args.push_back("--out");
+        args.push_back(target);
+        args.push_back("--json");
+        std::ostringstream out, err;
+        std::istringstream in;
+        const int code = st::run(args, h, out, err, in, st::builtinRegistry());
+        auto j = Json::parse(out.str());
+        EXPECT(code == 3 && j.ok() && j.value()["error"]["code"].asString() == "studio.io.output" &&
+                   j.value()["error"]["message"].asString().find("Nothing was sent") != std::string::npos,
+               "out: a place where no file can be made is refused before the send: " + out.str());
+        EXPECT(attempts("out-probe").empty() && !fs::exists(mg::pathFromUtf8(target)), "out: nothing sent, no file left");
+        std::size_t probes = 0;
+        for (const auto& e : fs::directory_iterator(g_work)) probes += e.path().filename().string().find("out-probe.run.json.") == 0 ? 1 : 0;
+        EXPECT(probes == 0, "out: the probe file is removed");
+    }
     // The write fails after the send (a full disk): the text, the file named on standard error, exit 3.
     // [planted: `if (!w.ok()) return w;` (studio_provider.cpp:653) -> the reply is dropped]
     for (const bool json : {true, false}) {
@@ -517,6 +541,19 @@ void stdoutMode() {
             EXPECT(filesAfter == filesBefore + 1, name + ": no file written beyond the mock script");
             EXPECT(attempts(name).size() == 1, name + ": booked once");
         }
+    // FR-011 holds for every studio command: one that sends nothing (consent show) also ends with exit 3 and the sentence,
+    // without the part about a reply.
+    {
+        project("stdout-plain-command");
+        BrokenBuf buf;
+        std::ostream broken(&buf);
+        for (const bool json : {true, false}) {
+            auto r = runWith({"consent", "show", "--project", "stdout-plain-command"}, json, st::builtinRegistry(), &broken);
+            EXPECT(r.code == 3 && r.err.find("error: studio.io.stdout: standard output could not be written") != std::string::npos &&
+                       r.err.find("provider's reply") == std::string::npos,
+                   std::string("consent show with a failed standard output") + (json ? " (json)" : "") + ": " + r.err);
+        }
+    }
 }
 
 }  // namespace

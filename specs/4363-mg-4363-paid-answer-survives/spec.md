@@ -178,11 +178,13 @@ SHA-256.
   record gets its text. Records keep only stop reason, length and SHA-256, as with MG-4205. The text MUST NOT appear on
   standard error.
 - **FR-005**: An exception after the arrival MUST end with exit 1 and `studio.internal`. The message says the answer had
-  arrived, is returned with this error, was booked once and was not resent. "Nothing further was written" MUST NOT be said
+  arrived, that it is returned with this error (or, when it was kept, that the plan made from it is kept on the named
+  draft branch), that it was booked once and that it was not resent. "Nothing further was written" MUST NOT be said
   after a send.
 - **FR-006**: provider send MUST check the `--out` place before the reservation and the send. The folder exists and is a
-  folder, the place is outside the project, and an existing file is refused unless `--overwrite` is given (as today). A
-  missing folder ends with exit 3 (`studio.io.output`); a place inside the project or an existing file ends with exit 7
+  folder, the place is outside the project, an existing file is refused unless `--overwrite` is given (as today), and a
+  file can be made there: a probe file is created next to the target and removed at once. A missing folder, or a place
+  where no file can be made, ends with exit 3 (`studio.io.output`); a place inside the project or an existing file ends with exit 7
   (`studio.output.inside_project`, `studio.output.exists`) as today. Each refusal says nothing was sent.
 - **FR-007**: When the `--out` write fails after the send, provider send MUST show the reply (FR-002), name the file and
   the reason on standard error, and end with exit 3 (`studio.io.output`).
@@ -231,5 +233,6 @@ SHA-256.
 - The mock provider stands in for a paid one; no provider is called in the tests.
 - No registered experiment reads the error output of these two commands, or their exit code on a failed standard output.
   If one does, that part stops and goes to the lead.
-- The `--out` checks before the send are the ones `writeOutput` makes today (folder, inside the project, existing file).
-  No new check is added.
+- The `--out` checks before the send are the ones `writeOutput` makes today (folder, inside the project, existing file),
+  plus the probe of FR-006. The probe is the only file written before the send. It sits in the folder the person named
+  and is removed at once, so it is not a new file left unasked.

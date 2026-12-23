@@ -32,8 +32,8 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 **Goal**: the `--out` place is checked before the send; a failed write after it shows the answer and names the file.
 **Independent Test**: core.mg4363.answer_after_out_failure
 
-- [ ] T010 [US2] Add `Invocation::checkOutputPlace(path)` with `writeOutput`'s three checks and call it from `writeOutput` (src/cli/studio/studio_core.h, src/cli/studio/studio_core.cpp)
-- [ ] T011 [US2] provider send calls it before the reservation, with ". Nothing was sent" appended; it saves the run file with `Host::exportFaults.manifestSave` as its test switch; a failed save after the send returns `studio.io.output` naming the file ("the run file <path> was not written (<reason>); the reply is shown above and nothing was resent") (src/cli/studio/studio_provider.cpp)
+- [ ] T010 [US2] Add `Invocation::checkOutputPlace(path, OutputSave*)` with `writeOutput`'s three checks, plus the FR-006 probe (create a probe file next to the target and remove it at once; the save's `failAt == Create` makes it fail), and call the three checks from `writeOutput` (src/cli/studio/studio_core.h, src/cli/studio/studio_core.cpp)
+- [ ] T011 [US2] provider send calls it (probe included) before the reservation, with ". Nothing was sent" appended; it saves the run file with `Host::exportFaults.manifestSave` as its test switch; a failed save after the send returns `studio.io.output` naming the file ("the run file <path> was not written (<reason>); the reply is shown above and nothing was resent") (src/cli/studio/studio_provider.cpp)
 
 ## Phase 5: User Story 3 - A prose answer is shown as it came (P2)
 

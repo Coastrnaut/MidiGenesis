@@ -31,7 +31,9 @@ studio song status shows it`.
 ## Standard error and exit codes
 
 - Exception after a send: `error: studio.internal: unexpected failure: <what>; the provider's reply had arrived and is
-  returned with this error; it was booked once and nothing was resent`, exit 1.
+  returned with this error; it was booked once and nothing was resent`, exit 1. When the reply was kept, the middle part
+  reads `the plan made from the provider's reply is kept in the song on draft branch D`.
+- `--out` place where no file can be made (the probe fails): `studio.io.output`, exit 3, before any reservation.
 - `--out` write failed after the send: `error: studio.io.output: the run file <path> was not written (<reason>); the
   reply is shown above and nothing was resent`, exit 3.
 - `--out` place refused before the send: today's codes, with ". Nothing was sent" added; exit 3 (missing folder) or 7.
