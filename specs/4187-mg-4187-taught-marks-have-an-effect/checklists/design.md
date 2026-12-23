@@ -53,6 +53,7 @@
 - [ ] CHK026 - Is the base revision for the byte guard named, and is its source read only? [Dependency, research.md R7]
 - [ ] CHK027 - Is the split border (LAYER and late `@` first) stated in case the feature grows too large? [Assumption, Spec §Assumptions]
 - [ ] CHK028 - Is the open format question (should `over` clear hand drums) kept out of the requirements? [Ambiguity, Spec §User Story 1]
+- [ ] CHK029 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]
 
 ## Notes
 
