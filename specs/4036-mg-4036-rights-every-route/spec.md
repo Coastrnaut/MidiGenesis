@@ -28,6 +28,22 @@ notes, its chart or plan text kept with the song, a region payload, or findings 
 Every real provider connection (Claude API, Claude Code CLI, a local server) is made only through the one provider
 chain, so the common check sits there and every way passes it (FR-004).
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Does an AI action's per-send Yes (W1) confirm the whole song for later sends on W2 or W3? → A: No. It covers that
+  one request only, as in MG-3449; W2 and W3 ask on their own the first time.
+- Q: When does the composer session ask? → A: Once per song, before the session's first send (when a session starts on
+  an imported open song); a session that sends nothing asks nothing.
+- Q: Where is the GUI's confirmation line written? → A: In the studio's per-user data folder (the folder that holds its
+  provider records), file `send-rights.jsonl`, before the first send.
+- Q: Where do the command line (W4, W5) and the MCP host (W6) record the confirmation? → A: One `mg.send_rights/1` line
+  on standard error before the first send (the command's log); the command's JSON result also names it.
+- Q: Does the common check refuse a request whose song material is missing altogether? → A: No. A request without
+  material is one of the declared ways that send no opened song (W7..W9); the source check (FR-011) proves that every
+  file building such a request either attaches material or carries the declaration.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One question per imported song, on every way that sends it (Priority: P1)
@@ -170,10 +186,11 @@ nothing is sent later by itself.
   `consent.rights_required`, whatever network grant is recorded; the MG-2530 rights statement on a network grant no
   longer counts as a confirmation on its own.
 - **FR-006**: W2 and W3 MUST ask the person once per song per run before the first send (default No, Escape and closing
-  count as No, an accessible name, no new shortcut); on Yes they write one `mg.send_rights/1` line with the song identity
-  and hold the confirmation for the run; on No they refuse with `send.rights_declined` and send nothing.
+  count as No, an accessible name, no new shortcut); on Yes they write one `mg.send_rights/1` line with the song identity to
+  `send-rights.jsonl` in the studio's per-user data folder and hold the confirmation for the run; on No they refuse with `send.rights_declined` and send nothing.
 - **FR-007**: W4 and W5 MUST refuse an imported song with `send.rights_unconfirmed` before any connection unless the
-  person gives `--send-rights-confirmed`; with it they write one confirmation line beside the command's records and send.
+  person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
+  the result, and send.
 - **FR-008**: W6 MUST check every branch head of the bound song when it starts; if any is imported or cannot be read, it
   starts only with `--send-rights-confirmed`, and it then writes one confirmation line to its log.
 - **FR-009**: If a confirmation line cannot be written, the way MUST refuse with `send.rights_record_failed` and send
