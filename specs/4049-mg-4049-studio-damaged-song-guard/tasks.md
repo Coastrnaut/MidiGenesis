@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [X] T016 Planted fault: `checkSongFile` returns an empty SongDamage at once; ac01 must fail (the edit is stored, the bytes change); restore
-- [ ] T017 Build mg_studio_tests (when the lead assigns the build) and run `^backlog\.mg4049\.`, test_fault_corruption, the workspace open tests (`^test_(workspace|document|recovery|open_progress)`), and `^governance\.(interface_index|r6_test_honesty)$`
+- [X] T017 Build mg_studio_tests (when the lead assigns the build) and run `^backlog\.mg4049\.`, test_fault_corruption, the workspace open tests (`^test_(workspace|document|recovery|open_progress)`), and `^governance\.(interface_index|r6_test_honesty)$`
 
 ## Dependencies
 
