@@ -183,4 +183,5 @@ and both lines; the number of steps equals the number of loud hits missing in th
 - The archive comparison of SC-004 needs real songs. It is run outside the repository with the built program, and only counts are kept.
 - "Same written step" in the ledger's AC-1 is read as research's "same place after swing and `late=`".
 - The locked CHART r2 cannot read a song with the line; it is reported there as "not measured". Changing the lock is a separate decision.
-- Base: `feat/mg-4187-4188-chart-marks` 8792d50a38 (rules versions up to `/15`).
+- Base: MG-4187 at its merged tip (rules versions up to `/15`; merged here at 1d05aa6fd3); this feature reaches main only after
+  MG-4187 or together with it.
