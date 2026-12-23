@@ -20,7 +20,7 @@ over the fixtures (research.md)
 **Target Platform**: Windows x64 (Linux, macOS dev)
 **Project Type**: command line over the workspace core
 **Performance Goals**: the check's time on the surveyed songs recorded; no new bound beyond "once per writing command"
-**Constraints**: mg_core unchanged except none (the history check and health stay as they are); no writes; studio guard
+**Constraints**: mg_core unchanged (the history check and health stay as they are); no writes; studio guard
 out of scope (MG-4049)
 **Scale/Scope**: src/cli_ws/ws_cli.cpp only, plus tests and docs
 
