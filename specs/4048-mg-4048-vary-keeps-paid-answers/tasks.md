@@ -32,9 +32,9 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 Planted fault (contextReply returns at the first failure without storing, as before MG-4048): the studio test `backlog.mg4048.ac01_vary_keeps_paid_studio` fails; restore. The core check covers the service side (it drives the service with its own seam, so this plant does not reach it)
-- [ ] T012 Build only the needed targets (-DSLOTS=6) and run `^backlog\.mg4048\.` and the context-action tests (`test_context_ai_actions`, `test_ai_connection_e2e`, `core.context*`)
-- [ ] T013 Record the AC-4 split (composer session run, tools off: answers kept only at the end of the run) for a new id in the report
+- [X] T011 Planted fault (contextReply returns at the first failure without storing, as before MG-4048): the studio test `backlog.mg4048.ac01_vary_keeps_paid_studio` fails; restore. The core check covers the service side (it drives the service with its own seam, so this plant does not reach it) (done: batch P's targeted run on d6683734a2 catches MG_PLANT_MG4048 and MG_PLANT_MG4048_PROFILE, the consent name passed again)
+- [X] T012 Build only the needed targets (-DSLOTS=6) and run `^backlog\.mg4048\.` and the context-action tests (`test_context_ai_actions`, `test_ai_connection_e2e`, `core.context*`) (done: batch P's targeted run and plants on d6683734a2, the lead's report: the tests pass and the planted fault is caught)
+- [X] T013 Record the AC-4 split (composer session run, tools off: answers kept only at the end of the run) for a new id in the report (done: MG-4103 in the ledger; the local-model route of the contextual actions, found by the studio test, is MG-4165)
 
 ## Dependencies
 
@@ -47,3 +47,7 @@ T007 (core test) and T006 (dialog) touch different files.
 ## Strategy
 
 MVP is US1 (the ordering and the record); US2 and US3 are proofs of the same change.
+
+## Phase 7: Convergence
+
+- [X] T014 Add a studio or core case where the second answer is not one result object (and one cut off at the output limit): the first is stored, no third request is sent, the record says requests 2 and names `ctx.reply_malformed` (`ctx.reply_cut_off`) per FR-002 and US1/AC2 (partial)

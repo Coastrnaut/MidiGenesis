@@ -323,6 +323,7 @@ Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, 
         std::string user = prompt;
         if (!lastError.empty()) user += "\n\nYour previous reply was rejected (" + lastError + ")." + (lastHint.empty() ? "" : " " + lastHint) + " Reply with valid JSON only.";
         auto resp = provider.complete(system, user);
+        if (resp.sent) ++rep.sent;  // MG-4051: a request refused before it left the computer is not counted as sent
         lastHint.clear();
         if (!resp.ok) {
             // MG-2570: the call may already have been processed and charged; it is never sent again by itself.
@@ -354,7 +355,7 @@ Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& pro
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
         // MG-4051: the note names the failure, how many requests were sent and that none was sent again.
-        rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.attempts) +
+        rep.note = "provider failed (" + p.error().message + ") after " + std::to_string(rep.retries.sent) +
                    " request(s); algorithmic fallback; nothing was sent again";
     } else {
         rep.note = "no provider configured; algorithmic planner";
