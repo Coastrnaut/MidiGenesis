@@ -584,7 +584,7 @@ void TestComposerWorkbench::outlineTellsSectionsOfOneNameApart() {
 }
 
 namespace {
-// MG-3933: bar 3 of `name` as a region lock (the fixture has 96 ticks in a quarter note).
+// MG-3933: bar 3 of `name` as a region lock.
 bool lockBar3(StudioDocument& doc, const std::string& name) {
     return doc.apply("Lock bar 3", [&](Composition& c) {
         RegionLock l;
@@ -631,14 +631,18 @@ void TestComposerWorkbench::loadPlanKeepsRegionLock() {
 
 // MG-3933: a chord proposal moved to a locked bar is refused where the person compares, with the lock named.
 void TestComposerWorkbench::comparisonNamesTheRegionLock() {
+    // One section, so that bar 3 of the harmony is bar 3 of the song (each section starts the harmony again). The bass is
+    // locked, not the pad: the pad is voiced as a whole, so another chord in bar 4 moves its notes in bar 3 too.
+    const QString plan = fixtureText().replace("SECTION A 2 BARS", "SECTION A 4 BARS").remove("SECTION B 2 BARS { ENERGY 0.7 }\n");
+    QVERIFY(plan.contains("A 4 BARS") && !plan.contains("SECTION B"));
     for (const bool inFolder : {false, true}) {
         QTemporaryDir d, folder;
         MainWindow w(opts(d));
         StudioDocument* doc = w.document();
         ComposerWorkbench& wbp = *w.composerWorkbench();
         if (inFolder) QVERIFY(doc->attachWorkspace(folder.path(), "Region").ok());
-        QVERIFY(wbp.loadPlanText(fixtureText(), 5));
-        QVERIFY(lockBar3(*doc, "PAD"));
+        QVERIFY(wbp.loadPlanText(plan, 5));
+        QVERIFY(lockBar3(*doc, "BASS"));
         const std::string locked = dump(doc->comp());
         const std::string record = wb::lockSnapshot(doc->comp());
         QVERIFY(wbp.generateProposals());
@@ -656,7 +660,7 @@ void TestComposerWorkbench::comparisonNamesTheRegionLock() {
         QCOMPARE(dump(doc->comp()), locked);
 
         wb::OpRevision onFreeBar;
-        onFreeBar.bar = 1;
+        onFreeBar.bar = 4;
         QVERIFY(wbp.reviseSelected(onFreeBar));
         QVERIFY2(wbp.compareSelected(), qPrintable(wbp.compareView()->toPlainText()));
         QVERIFY(wbp.approveButton()->isEnabled());
