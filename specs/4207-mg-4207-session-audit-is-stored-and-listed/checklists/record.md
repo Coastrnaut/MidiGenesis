@@ -55,3 +55,9 @@ until a reader who did not write the spec judges them (lead rule 2026-12-22).
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not change markers.
+- 2026-12-22 re-read by the author, item by item, against the committed spec (no box ticked; ready for a reader). The
+  spec was fixed where an item was not met: CHK002 (covered chains named), CHK004 (FR-002: nothing unencrypted, also on
+  failure), CHK008 and CHK009 (FR-010: which exchange, which score), CHK013 (edge case: what text a failed exchange
+  keeps), CHK014 (FR-001: a read-only instance records nothing), CHK015 and CHK017 (SC-003: the planted set the
+  default settings redact, and the computer that cannot encrypt), CHK026 (Windows-only encryption), CHK027 ("default
+  options" defined).

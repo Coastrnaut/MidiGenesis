@@ -94,8 +94,8 @@ opened again and the status says one transcript was removed; the song's export l
 
 **Acceptance Scenarios**:
 
-1. **Given** an exchange whose request and tool calls hold a personal name and a path, **When** it is kept, **Then**
-   the kept text holds neither, and nothing unencrypted is written.
+1. **Given** an exchange whose request and tool calls hold a file path, an e-mail address and this computer's account
+   name, **When** it is kept, **Then** the kept text holds none of them, and nothing unencrypted is written.
 2. **Given** a kept transcript past its expiry, **When** the song is opened, **Then** it is removed and the status line
    says how many transcripts were removed; music, versions and recorded exchanges stay.
 3. **Given** the studio stays open past a transcript's expiry, **When** the hourly check runs, **Then** it is removed
@@ -140,8 +140,9 @@ session names the accepted score's fingerprint and version.
   record is counted and named in the studio's status, never retried by itself.
 - Saving the transcript fails (too large, encryption fails, a transcript already exists for the exchange): the exchange
   record stays, the text is not kept, and the failure is named; nothing unencrypted is written.
-- A failed or refused exchange is recorded (outcome failed or refused) and its text is kept when transcripts are on and
-  there is text to keep; an exchange with no text keeps none.
+- A failed or refused exchange is recorded (outcome failed or refused). When transcripts are on, its redacted request
+  is kept, with the answer when there is one; with transcripts off nothing of it is kept (FR-003). An exchange with
+  neither request nor answer text keeps no transcript.
 - Retention changes apply to transcripts kept from then on; existing ones keep the expiry fixed when they were kept
   (MG-491 rule).
 - No song open (a legacy project file): Tools > Transcripts says transcripts belong to song workspaces (unchanged).
@@ -151,10 +152,12 @@ session names the accepted score's fingerprint and version.
 ### Functional Requirements
 
 - **FR-001**: Every AI exchange of the studio's composer session and AI song flow MUST be recorded with the open song
-  (the MG-490 record: fingerprints, tool names, usage, outcome; no text), whether transcripts are on or off.
+  when this instance may write to it (the MG-490 record: fingerprints, tool names, usage, outcome; no text), whether
+  transcripts are on or off. An instance that opened the song read-only records and keeps nothing (US1 AS3) and says
+  so once on the status line.
 - **FR-002**: When transcripts are on for the song, each recorded exchange MUST also keep its transcript: the request
   and answer redacted as MG-4171 redacts them (tool calls and tool results included), encrypted before writing, with
-  the expiry from the song's transcript retention.
+  the expiry from the song's transcript retention. Nothing unencrypted is ever written, also when encryption fails.
 - **FR-003**: When transcripts are off, no transcript text MUST be kept, and no other file MUST receive it.
 - **FR-004**: The MG-180 audit files MUST get no new writer.
 - **FR-005**: With a song open (writable or read-only), Tools > Transcripts MUST open for that song; read-only shows the
@@ -163,11 +166,13 @@ session names the accepted score's fingerprint and version.
   or this computer cannot encrypt transcripts.
 - **FR-007**: Expired transcripts MUST be removed when a song is opened and at least once an hour while the studio
   runs; the person MUST be told how many were removed, and nothing else (music, versions, recorded exchanges) is touched.
-- **FR-008**: A portable archive with default options MUST leave transcripts and their settings out (MG-491 rule,
-  unchanged; asserted here).
+- **FR-008**: A portable archive with default options (the export as started, without changing any option) MUST leave
+  transcripts and their settings out (MG-491 rule, unchanged; asserted here).
 - **FR-009**: Deleting kept transcripts MUST change no music, version, history or recorded exchange.
-- **FR-010**: Approving a composer-session AI change MUST record the accepted score's fingerprint and version on the
-  latest exchange of this studio session that has none; when none is left, nothing is linked and the approval proceeds.
+- **FR-010**: Approving a composer-session AI change MUST record the accepted score on the most recently recorded
+  exchange (the highest record number) of this studio session that has no accepted score yet; earlier exchanges stay
+  unlinked. The accepted score is the score of the song version the approval created: its version id and its score
+  fingerprint. When no such exchange is left, nothing is linked and the approval proceeds.
 - **FR-011**: A failure to record an exchange, keep its transcript or link an accepted score MUST NOT change the answer
   or the approval, MUST NOT be retried by itself and MUST be named to the person on the studio status line with its
   reason code.
@@ -187,7 +192,9 @@ session names the accepted score's fingerprint and version.
 - **SC-001**: With transcripts on, 1 AI exchange gives 1 recorded exchange, 1 kept transcript and 1 listed row.
 - **SC-002**: With transcripts off, 1 AI exchange gives 1 recorded exchange, 0 kept transcripts, and the list names the
   reason.
-- **SC-003**: 0 planted values (personal name, path) appear in the decrypted kept text.
+- **SC-003**: 0 planted values appear in the decrypted kept text. The planted set is what the default privacy settings
+  redact: a file path, an e-mail address and this computer's account name. On a computer that cannot encrypt
+  transcripts nothing is kept (US2 AS4), so SC-003 is met there by 0 kept transcripts.
 - **SC-004**: An expired transcript is gone after reopening the song, with a message naming 1 removed.
 - **SC-005**: After deleting a kept transcript, the song's current version fingerprint and version count are unchanged.
 - **SC-006**: After approving an AI change, exactly 1 recorded exchange names the accepted score.
@@ -204,3 +211,7 @@ session names the accepted score's fingerprint and version.
   never a real model.
 - Only composer-session approvals link an accepted score (FR-010); workbench previews and branch promotion are not AI
   exchanges of a session and are out of scope.
+- Covered chains: the composer session and the AI song flow. Out of scope: the Provider Studio's status check (it keeps
+  its own transcript folder, MG-179 and MG-4173), the workbench, the CLI and the MCP server.
+- Transcripts can be encrypted on Windows only (the computer's own encryption). On Linux and macOS nothing is kept, and
+  the list says that this computer cannot encrypt transcripts (US2 AS4); the recorded exchange is still stored.
