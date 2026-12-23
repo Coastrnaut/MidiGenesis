@@ -26,6 +26,7 @@
 #include "provider_studio.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/model_parameters.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/result_ingestion.h"
 #include "midigenesis/orchestration/song_layers.h"
 #include "midigenesis/qt/claude_connect_service.h"
@@ -456,7 +457,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         req.outputSchema = orch::roleResultSchema();
         req.maxTokens = std::max(1, ps.limits.maxOutputTokens);
         const mg::ai::StructuredResponse resp = r.provider->send(req);
-        ++reply.requests;
+        if (resp.ok || resp.failure.code != mg::ai::kPrivacyTextTooLong) ++reply.requests;  // MG-4314: a refused text is no request
         if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
         else tokensKnown = false;
         // MG-4048: a failed, cut-off or malformed reply ends the action; the answers handed over before it stay stored,

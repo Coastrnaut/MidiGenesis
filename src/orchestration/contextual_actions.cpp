@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/orchestration/approval_inbox.h"
@@ -503,7 +504,10 @@ std::string ContextActionView::stateText() const {
                                 : std::string());
         case ContextActionState::Refused:
             return "refused (" + code + "): no candidate was stored" + (refused > 0 ? ". " + refusedText() : reason.empty() ? std::string() : ". " + reason);
-        case ContextActionState::Failed: return "failed (" + code + "): no candidate was stored" + (refused > 0 ? ". " + refusedText() : std::string());
+        case ContextActionState::Failed: return "failed (" + code + "): no candidate was stored" +
+                   (refused > 0 ? ". " + refusedText()
+                    : code == ai::kPrivacyTextTooLong && !reason.empty() ? ": " + reason  // MG-4314: what to do is in the reason
+                                                                         : std::string());
     }
     return "interrupted";
 }
@@ -827,6 +831,7 @@ Result<ContextActionView> ContextActionService::create(std::string_view branch, 
                 if (stored.empty()) {
                     outcome = "failed";
                     code = failure;
+                    if (failure == ai::kPrivacyTextTooLong && reason.empty()) reason = reply.value().failure->message;  // MG-4314
                 }
             }
             if (judged == 0 && code.empty()) {
