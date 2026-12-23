@@ -632,6 +632,9 @@ struct Scan {
         std::size_t headers = 0;  // one per entry; one more belongs to data the zip's own list doesn't name
         for (std::size_t p = rest.find("PK\x03\x04"); p != std::string::npos; p = rest.find("PK\x03\x04", p + 4)) ++headers;
         if (headers != read.first->entries.size()) notChecked.insert({shown, "compressed"});
+        // every record starts with the letters PK, which stand directly behind the comment of the entry before it
+        for (std::size_t p = rest.find("PK"); p != std::string::npos; p = rest.find("PK", p + 2))
+            if (p + 2 < rest.size() && static_cast<unsigned char>(rest[p + 2]) < 9) rest.replace(p, 2, "  ");
         lines(shown, rest);
         lines(shown, withoutZeros(rest));
         // the comment by itself: its length bytes, which may be letters or digits, stand directly in front of it
