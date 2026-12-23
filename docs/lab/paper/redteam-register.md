@@ -625,7 +625,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (48 items): a 2, b 23, c 24, d 0 (combined 1); no answer_type 0
 - Review-response answers (12 items): a 0, b 4, c 5, d 3; no answer_type 0
 - Claim-level CL- items (4): a 0, b 2, c 2, d 0; no answer_type 0
-- wording_log entries: 131
+- wording_log entries: 132
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -645,7 +645,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C17-R2 | The Curious Case of Neural Text Degeneration (arxiv:1904.09751) | - | reviewed | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | Repetition In Repetition Out: Towards Understanding Neural Text Degeneration from the Data Perspective (doi:10.52202/075280-3187) | - | reviewed | review-round4-C17.json, review-round6-C17.json |
 | reason | C17-R2 | Developing and evaluating computational models of musical style (doi:10.1017/s0890060414000687) | - | reviewed | review-round7-C17.json |
-| reason | C17-R2 | On and On: Repetition as Process and Pleasure in Electronic Dance Music (doi:10.30535/mto.11.4.2) | - | unreviewed | none |
+| reason | C17-R2 | On and On: Repetition as Process and Pleasure in Electronic Dance Music (doi:10.30535/mto.11.4.2) | - | reviewed | none |
 | reason | C17-R2 | On Creativity, Music's AI Completeness, and Four Challenges for Artificial Musical Creativity (doi:10.5334/tismir.104) | - | reviewed | none |
 | reason | C17-R3 | Embracing Ambiguity in the Analysis of Form in Pop/Rock Music, 1982-1991 (doi:10.30535/mto.23.3.4) | - | reviewed | review-round3-C17.json |
 | reason | C17-R3 | Evaluating Hierarchical Structure in Music Annotations (doi:10.3389/fpsyg.2017.01337) | - | reviewed | review-round4-C17.json, review-round6-C17.json |
@@ -732,7 +732,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (75 items): a 3, b 17, c 54, d 3 (combined 2); no answer_type 0
 - Review-response answers (54 items): a 0, b 2, c 51, d 1; no answer_type 0
 - Claim-level CL- items (7): a 0, b 2, c 5, d 0; no answer_type 0
-- wording_log entries: 123
+- wording_log entries: 124
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -747,8 +747,8 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 | reason | C20-R1 | Reproducibility of neuroimaging analyses across operating systems (doi:10.3389/fninf.2015.00012) | - | reviewed | none |
 | reason | C20-R1 | The pitfalls of verifying floating-point computations (doi:10.1145/1353445.1353446) | - | reviewed | none |
 | reason | C20-R1 | The Devil Is in the Command Line: Associating the Compiler Flags With the Binary and Build Metadata (arxiv:2312.13463) | - | reviewed | none |
-| reason | C20-R1 | Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs (doi:10.21203/rs.3.rs-9096283/v1) | mixed | unreviewed | none |
-| reason | C20-R1 | LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows (arxiv:2511.07585) | mixed | unreviewed | none |
+| reason | C20-R1 | Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs (doi:10.21203/rs.3.rs-9096283/v1) | mixed | reviewed | none |
+| reason | C20-R1 | LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows (arxiv:2511.07585) | mixed | reviewed | none |
 | reason | C20-R1 | LLM-42: Enabling Determinism in LLM Inference with Verified Speculation (doi:10.1145/3830418.3843901) | mixed | unreviewed | none |
 | reason | C20-R2 | mir_eval: A Transparent Implementation of Common MIR Metrics (url:colinraffel.com/publications/ismir2014mir_eval.pdf) | - | reviewed | none |
 | reason | C20-R2 | Lessons from the Trenches on Reproducible Evaluation of Language Models (arxiv:2405.14782) | - | reviewed | review-round20-wrap.json, review-round3-C20.json |

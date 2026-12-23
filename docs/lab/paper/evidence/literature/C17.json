@@ -964,7 +964,7 @@
      "venue": "Music Theory Online 11(4)",
      "doi": "10.30535/mto.11.4.2",
      "arxiv": "",
-     "locator": "Abstract; paras [1.1]-[1.2]; 'process pleasure' in [3.3]-[3.6]",
+     "locator": "Abstract; para [1.1]; 'process pleasure' in [3.4]-[3.6]",
      "finding": "Theoretical article: repetition in electronic dance music can generate pleasure as process ('process pleasure'), against the habitual reading of 'repetitive' as monotonous or unoriginal; no listener data.",
      "bearing": "Context for R2 (verifier: partial): an upper recurrence bound must be style-relative; it does not contradict that more repetition is not shown to be better in the styles studied.",
      "limitations": "Theoretical, EDM only, no listener data.",
@@ -975,8 +975,8 @@
      "redteam_note": "RP-180 cc-05",
      "music_domain": true,
      "version": "published (open-access journal)",
-     "review_status": "unreviewed",
-     "review_note": "unreviewed (no archived copy to compare the finding with, 2026-12-23, group R100)"
+     "review_status": "reviewed",
+     "review_note": "reviewed (2026-12-23, group R100: web page of the journal read through a page reader; finding accurate, no listener data; no file in the archive, the article is a web page)"
     },
     {
      "work_key": "doi:10.5334/tismir.104",
@@ -2049,7 +2049,8 @@
   "2026-12-12 RP-384 metadata from records on disk: reasons[0].contrary[8] arxiv:2512.11348 version: was null; now 'abstract only read; no edition opened' (access field abstract_only); reasons[0].contrary[11] arxiv:2507.01022 version: was null; now 'preprint' (venue field arXiv preprint); reasons[1].contrary[4] doi:10.30535/mto.11.4.2 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[1].contrary[5] doi:10.5334/tismir.104 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition); reasons[3].contrary[6] doi:10.30535/mto.27.2.7 version: was null; now 'published (open-access journal)' (venue and access fields; the journal has one open edition)",
   "2026-12-22 RP-285 citation health (research-review-audit/rp285-citation-health.tsv; metadata only, no new text read): reasons[2].links[0] arxiv:2108.05064 venue: was 'Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021), per PDF footer'; now 'Proceedings of the 22nd International Society for Music Information Retrieval Conference (ISMIR 2021), per PDF footer; Zenodo ISMIR-community record doi:10.5281/zenodo.5624624 (DataCite)'; reasons[3].contrary[3] doi:10.31234/osf.io/xck3w venue: was 'PsyArXiv preprint'; now 'PsyArXiv preprint; published version doi:10.1371/journal.pone.0296385 (Crossref; not read)'",
   "2026-12-23 research lead (group R92, argument-map-against-papers.md, pairs 39, 40, 41): text brought in line with the papers after RC1; no link and no count changed.",
-  "2026-12-23, group R100 (RP-388): review_status set for 12 contrary entries that had none (11 reviewed, 1 unreviewed), with the source of the verdict in review_note; no link and no count changed."
+  "2026-12-23, group R100 (RP-388): review_status set for 12 contrary entries that had none (11 reviewed, 1 unreviewed), with the source of the verdict in review_note; no link and no count changed.",
+  "2026-12-23, group R100 (RP-388): contrary entry doi:10.30535/mto.11.4.2 checked against the journal's web page; locator 'Abstract; paras [1.1]-[1.2]; 'process pleasure' in [3.3]-[3.6]' -> 'Abstract; para [1.1]; 'process pleasure' in [3.4]-[3.6]'. No link and no count changed."
  ],
  "redteam_response": [
   {
