@@ -828,6 +828,16 @@ void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest() {
         QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
         QVERIFY(st.adapter->cancels > 0);
         QVERIFY2(!panel->statusText().contains(finishes), qPrintable(panel->statusText()));
+        // MG-4260 (reader AA 8): a setting that stops the request is named, never the person's Cancel.
+        // [planted: retire() without its reason in stopForbiddenVerbApiSends (src/gui/ai_connection.cpp)]
+        const QString last = changes.back();
+        const QString why = last == "offline"      ? QStringLiteral("the AI connection was set to Offline")
+                            : last == "local only" ? QStringLiteral("the network was set to Local only")
+                            : last == "host removed" ? QStringLiteral("the network settings no longer allow this host")
+                                                     : QString();
+        if (!why.isEmpty())
+            QVERIFY2(panel->statusText().startsWith(QStringLiteral("Stopped (route.api.stopped_by_settings): ") + why), qPrintable(panel->statusText()));
+        QVERIFY2(!panel->statusText().startsWith(QStringLiteral("Cancelled.")), qPrintable(panel->statusText()));
         QVERIFY(panel->answerBox()->bytes().empty());
     } else {
         QTest::qWait(100);

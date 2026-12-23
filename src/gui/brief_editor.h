@@ -147,7 +147,11 @@ private:
     orch::sentence::Transport dispatcher(const std::string& sentence);
     // MG-3450: asks about the sentence's personal details; Go = prepare it, Sanitised = prepare `*sanitised`, Stop = nothing.
     enum class PersonalOutcome { Go, Sanitised, Stop };
-    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised);
+    // `keptSha`: the sentence's hash when the person pressed Keep now, for a run that starts after the question (MG-4260:
+    // the question comes before a new run, so its Cancel leaves the earlier song's Apply in place).
+    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised, std::string* keptSha = nullptr);
+    void carryKept(const std::string& keptSha);
+    bool runStaysOpen() const;  // ensureRun() keeps the current run
     QString personalNote(const ai::personal::Review& review) const;  // " The brief holds 2 personal details: ...; kept."
     // MG-4046: a reply of the send that runs or ran last, and where the backend saved it ("" when it could not). Only the
     // window knows the path; it goes into no record.

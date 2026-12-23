@@ -106,7 +106,9 @@ public:
     void cancel();
     // MG-4105: the studio may not use this route session any more (Offline, for example). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.
-    void retire();
+    // MG-4260 (reader AA 8): `why` names the setting that stopped it (Offline, a network rule); then the running send ends
+    // cancelled with code route.api.stopped_by_settings and `why` as its text, so that the panel doesn't call it the person's Cancel.
+    void retire(std::string why = {});
     // MG-4260: every later send is refused as after retire(), but a running send goes on: its answer is paid and still wanted
     // (the settings changed, or another song was opened).
     void refuseNewSends();
@@ -130,6 +132,7 @@ private:
     bool busy_ = false;
     bool stopped_ = false;
     bool retired_ = false;  // MG-4105
+    std::string retiredWhy_;  // MG-4260: guarded by m_
     std::string stopReason_;
     std::atomic<bool> cancelled_{false};
     bool failNextClose_ = false;

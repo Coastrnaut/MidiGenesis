@@ -361,6 +361,23 @@ void retireCase() {
     EXPECT(during.cancelled && during.failureCode == "route.api.cancelled" && p2->seen.size() == 1);
     const SendOutcome after = r2->send(kProject, kText);
     EXPECT(after.failureCode == "route.api.retired" && !after.providerCalled && p2->seen.size() == 1);
+
+    // MG-4260 (reader AA 8): retired by a setting, with its reason: cancelled, never resent, and named as that setting.
+    const fs::path d3 = freshDir("retire_why");
+    auto p3 = std::make_shared<ScriptProvider>();
+    p3->script = {okReply("a")};
+    auto r3 = make(p3, options(d3));
+    EXPECT(r3->grantConsent(kProject).ok());
+    bool fired3 = false;
+    p3->during = [&] {
+        if (fired3) return;
+        fired3 = true;
+        r3->retire("the AI connection was set to Offline");
+    };
+    const SendOutcome stopped = r3->send(kProject, kText);
+    EXPECT(stopped.cancelled && stopped.outcome == "cancelled" && stopped.failureCode == "route.api.stopped_by_settings" &&
+           stopped.failureText == "the AI connection was set to Offline" && p3->seen.size() == 1);
+    EXPECT(r3->send(kProject, kText).failureCode == "route.api.retired" && p3->seen.size() == 1);
 }
 
 void poolCase() {

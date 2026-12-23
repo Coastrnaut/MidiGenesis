@@ -192,7 +192,11 @@ void ApiVerbRoute::cancel() {
     provider_->cancel();
 }
 
-void ApiVerbRoute::retire() {
+void ApiVerbRoute::retire(std::string why) {
+    {
+        std::lock_guard<std::mutex> l(m_);
+        if (retiredWhy_.empty()) retiredWhy_ = std::move(why);
+    }
     refuseNewSends();
     cancel();
 }
@@ -300,6 +304,13 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         out.cancelled = true;
         out.outcome = "cancelled";
         out.failureCode = "route.api.cancelled";
+        {
+            std::lock_guard<std::mutex> l(m_);
+            if (!retiredWhy_.empty()) {  // MG-4260: stopped by a setting, not by the person
+                out.failureCode = "route.api.stopped_by_settings";
+                out.failureText = retiredWhy_;
+            }
+        }
         settle = SettleOutcome::Uncertain;  // it may have reached the provider: held, never resent
     } else if (r.ok && r.stopReason == StopReason::MaxTokens) {
         // MG-4048 x MG-4131: a reply cut at the output limit was received and paid for, but it is not used (the words of

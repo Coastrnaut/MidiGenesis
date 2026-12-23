@@ -116,7 +116,7 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
     out.ok = o.ok;
     out.reply = o.reply;
     out.recordedExchange = o.recordedExchange;
-    if (!o.ok && !o.cancelled) {
+    if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;
     }

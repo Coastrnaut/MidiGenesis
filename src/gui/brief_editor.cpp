@@ -497,11 +497,16 @@ bool ProofEPanel::localBrief() {
     return true;
 }
 
+bool ProofEPanel::runStaysOpen() const {
+    const auto t = backend();
+    return t && run_ && run_->outcome == "open" && run_->backend == t->label().toStdString() && runTransport_ == t;
+}
+
 bool ProofEPanel::ensureRun() {
     const auto t = backend();
     if (!t) return false;
+    if (runStaysOpen()) return true;
     const std::string label = t->label().toStdString();
-    if (run_ && run_->outcome == "open" && run_->backend == label && runTransport_ == t) return true;
     auto r = se::startRun(*song_, label, t->isMock(), ws::Actor::user());
     if (!r.ok()) {
         setStatus(tr("Could not start the run (%1): %2").arg(q(r.error().code), q(r.error().message)));
@@ -520,10 +525,11 @@ bool ProofEPanel::prepareAiBrief() {
         setStatus(tr("No AI connected: the AI brief needs one. Brief reads the sentence here with no send."));
         return false;
     }
-    if (!ensureRun()) return false;
     std::string sentence = sentence_->toPlainText().toStdString();
-    std::string sanitised;
-    switch (reviewPersonal(sentence, &sanitised)) {  // MG-3450: before the preview, never after
+    std::string sanitised, keptSha;
+    // MG-4260 (reader AA 8): the question comes before a new run starts, so that its Cancel or Edit leaves the earlier
+    // song's Apply in place.
+    switch (reviewPersonal(sentence, &sanitised, &keptSha)) {  // MG-3450: before the preview, never after
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
             sentence = sanitised;
@@ -531,6 +537,8 @@ bool ProofEPanel::prepareAiBrief() {
             break;
         case PersonalOutcome::Go: break;
     }
+    if (!ensureRun()) return false;
+    carryKept(keptSha);
     auto p = se::prepareBrief(*song_, *run_, sentence);
     if (!p.ok()) {
         setStatus(tr("AI brief refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
@@ -587,10 +595,10 @@ bool ProofEPanel::write() {
         updateButtons();
         return true;
     }
-    if (!ensureRun()) return false;
     br::Brief wb = b;
-    std::string sanitised;
-    switch (reviewPersonal(wb.sentence, &sanitised)) {  // MG-3450: the writer request carries the sentence too
+    std::string sanitised, keptSha;
+    // MG-4260 (reader AA 8): before a new run starts, so that Cancel here leaves the earlier song's Apply in place.
+    switch (reviewPersonal(wb.sentence, &sanitised, &keptSha)) {  // MG-3450: the writer request carries the sentence too
         case PersonalOutcome::Stop: return false;
         case PersonalOutcome::Sanitised:
             wb.sentence = sanitised;
@@ -598,6 +606,8 @@ bool ProofEPanel::write() {
             break;
         case PersonalOutcome::Go: break;
     }
+    if (!ensureRun()) return false;
+    carryKept(keptSha);
     auto p = se::prepareWrite(*song_, *run_, wb);
     if (!p.ok()) {
         setStatus(tr("Write refused (%1): %2").arg(q(p.error().code), q(p.error().message)));
@@ -617,11 +627,18 @@ bool ProofEPanel::write() {
 // MG-3450: the personal details of the sentence, shown to the person with a suggestion each, before any preview. The
 // person's Keep covers this exact sentence for the rest of the run; Sanitise replaces only the flagged words; Edit and
 // Cancel prepare nothing. The status line holds counts and the choice, never the words.
-ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sentence, std::string* sanitised) {
+void ProofEPanel::carryKept(const std::string& keptSha) {
+    if (keptSha.empty() || !run_) return;
+    if (std::find(run_->personalKept.begin(), run_->personalKept.end(), keptSha) == run_->personalKept.end()) run_->personalKept.push_back(keptSha);
+}
+
+ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sentence, std::string* sanitised, std::string* keptSha) {
     namespace pd = ai::personal;
     const pd::Review review = pd::scan(sentence);
     if (!review.flagged()) return PersonalOutcome::Go;
-    if (run_ && std::find(run_->personalKept.begin(), run_->personalKept.end(), review.sentenceSha256) != run_->personalKept.end())
+    // MG-3450: a Keep covers the sentence for the rest of its run; a run that ensureRun() is about to replace covers nothing.
+    se::Run* const current = runStaysOpen() ? run_.get() : nullptr;
+    if (current && std::find(current->personalKept.begin(), current->personalKept.end(), review.sentenceSha256) != current->personalKept.end())
         return PersonalOutcome::Go;
     const QString question = q(pd::questionText(review));
     pd::Choice choice = pd::Choice::Cancel;
@@ -642,7 +659,8 @@ ProofEPanel::PersonalOutcome ProofEPanel::reviewPersonal(const std::string& sent
     }
     switch (choice) {
         case pd::Choice::Keep:
-            if (run_) run_->personalKept.push_back(review.sentenceSha256);
+            if (current) current->personalKept.push_back(review.sentenceSha256);
+            if (keptSha) *keptSha = review.sentenceSha256;  // for the run that starts after the question (carryKept)
             return PersonalOutcome::Go;
         case pd::Choice::Sanitise:
             *sanitised = pd::sanitise(sentence, review);
@@ -996,7 +1014,9 @@ bool ProofEPanel::apply() {
     if (!a.ok()) {
         const bool stale = a.error().code == "candidate.stale";
         if (stale) se::cancelRun(*run_);
-        const QString where = stale ? songGone() : QString();  // MG-4260 FR-031
+        // MG-4260 FR-031 (reader AA 8): every refused Apply (stale, a lock, the disk) makes the rest of the answer unsaved
+        // again, so closing asks; the song itself stays on the draft line.
+        const QString where = songGone();
         setStatus((tr("Apply refused (%1): %2. The main line is unchanged.").arg(q(a.error().code), q(a.error().message)) + QLatin1Char(' ') + where).trimmed());
         updateButtons();
         return false;

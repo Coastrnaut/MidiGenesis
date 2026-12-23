@@ -390,6 +390,7 @@ private slots:
     void stoppedWholeAnswerThatWasNotSaved();
     // MG-4260 (reader AA fault 3)
     void refusedApplyLeavesSendOff();
+    void personalQuestionCancelKeepsTheSong();
     void songChangedAfterThePreviewSendsNothing();
 };
 
@@ -1259,7 +1260,8 @@ void TestVerbReplyKept::briefPartSaysWhereTheSongIs() {
 // next Send and closing ask. Planted fault: the answer still counts as applied, and both drop it without a question.
 void TestVerbReplyKept::briefAnswerWhoseSongIsGone_data() {
     QTest::addColumn<QString>("way");
-    for (const char* way : {"stale Apply", "new Write", "offline Write", "AI brief"}) QTest::newRow(way) << QString(way);
+    // "disk Apply" (reader AA 8): an Apply refused for another reason than candidate.stale.
+    for (const char* way : {"stale Apply", "disk Apply", "new Write", "offline Write", "AI brief"}) QTest::newRow(way) << QString(way);
 }
 
 void TestVerbReplyKept::briefAnswerWhoseSongIsGone() {
@@ -1283,6 +1285,12 @@ void TestVerbReplyKept::briefAnswerWhoseSongIsGone() {
         brief->editor()->tempoBox()->setValue(brief->editor()->tempoBox()->value() + 7);
         QVERIFY(!brief->apply());
         QVERIFY2(brief->statusText().contains("candidate.stale") && brief->statusText().contains("only in this window"), qPrintable(brief->statusText()));
+    } else if (way == "disk Apply") {  // [planted: songGone() only for candidate.stale (src/gui/brief_editor.cpp)]
+        s.store.failNextCommitForTest();
+        QVERIFY(!brief->apply());
+        QVERIFY2(brief->statusText().startsWith("Apply refused (") && !brief->statusText().contains("candidate.stale") &&
+                     brief->statusText().contains("only in this window"),
+                 qPrintable(brief->statusText()));
     } else if (way == "new Write") {
         QVERIFY(brief->write());
     } else if (way == "AI brief") {
@@ -1439,6 +1447,35 @@ bool lockAnotherTrack(ws::WorkspaceService& svc) {
     return svc.commit(r, ws::Actor::user()).ok();
 }
 }  // namespace
+
+// MG-4260 (reader AA 8): Write again, then Cancel at the question about personal details: nothing is prepared, and the
+// earlier song keeps its Apply (its answer counts as applied, so closing asks nothing).
+// [planted: the question after ensureRun() in ProofEPanel::write (src/gui/brief_editor.cpp)]
+void TestVerbReplyKept::personalQuestionCancelKeepsTheSong() {
+    Song s;
+    QVERIFY(s.ok);
+    auto stub = std::make_shared<PaidStub>(proofFile("write_funk_clean.txt"));
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.answers(panel);
+    panel.setTransport(stub);
+    ProofEPanel* brief = panel.proofE();
+    int personal = 0;
+    brief->setPersonalChoice([&](const QString&) { return ++personal == 1 ? ai::personal::Choice::Keep : ai::personal::Choice::Cancel; });
+    brief->setSentence(kBand + QStringLiteral(" for my sister Maren Holloway"));
+    QVERIFY(brief->localBrief() && brief->write());
+    QCOMPARE(personal, 1);
+    QVERIFY2(brief->confirmSend(), qPrintable(brief->statusText()));
+    QCOMPARE(QString::fromStdString(brief->run()->outcome), QStringLiteral("kept"));
+    const auto run = brief->run();
+    QVERIFY(!brief->write());  // a new run would start: the question comes first, and the person cancels
+    QCOMPARE(personal, 2);
+    QCOMPARE(brief->run(), run);  // no new run was started
+    QVERIFY(panel.mayLoseReply());
+    QVERIFY(person.asked.isEmpty());
+    QVERIFY2(brief->apply(), qPrintable(brief->statusText()));
+    QCOMPARE(stub->sends, 1);
+}
 
 // [planted: applyResult's edit branch without request_.reset() (src/gui/ai_verb_panel.cpp)]
 void TestVerbReplyKept::refusedApplyLeavesSendOff() {

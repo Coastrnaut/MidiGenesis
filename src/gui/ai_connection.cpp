@@ -607,7 +607,12 @@ void StudioAiConnection::stopForbiddenVerbApiSends() {
     const bool offline = providerSettings().provider == qt::ProviderChoice::Offline;
     for (const LeftSession& l : leftVerbApiRoutes_)
         if (offline || !qt::evaluateEndpoint(l.endpoint, net).allowed)
-            if (const auto route = l.route.lock()) route->retire();
+            if (const auto route = l.route.lock())  // MG-4260: the panel names the setting, never "Cancelled"
+                route->retire(offline || net.mode == qt::NetworkMode::Offline
+                                  ? "the AI connection was set to Offline"
+                                  : net.mode == qt::NetworkMode::LocalOnly
+                                        ? "the network was set to Local only"
+                                        : "the network settings no longer allow this host (it was taken off the list)");
 }
 
 void StudioAiConnection::tellSendsAboutNewSettings() const {
