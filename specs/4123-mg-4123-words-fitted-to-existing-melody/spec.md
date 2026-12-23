@@ -15,6 +15,26 @@ src/generators/lyric_prosody.cpp:235) has no caller outside its own check; no wi
 The only way to give words is `--lyrics` on generate (MG-1613), which writes new lead notes. The song model has no place
 for words, and the MIDI export writes no lyric event.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each question was answered with the recommended default (lead standing rule), recorded here.
+
+- Q: Where are the fitted words kept, given that the song has no place for words and MGL must not change? → A: In the
+  song's stored settings (the per-song key/value list that is already saved with every version), one entry per part
+  named `lyric.track.<part id>`, holding the typed words and the fitted groups. MGL, its grammar and its schema stay as
+  they are.
+- Q: Is a fit stored directly as a new version, or as a proposal the person accepts later? → A: Directly, as the
+  person's own edit: the command needs `--base-revision` (the head the person reviewed) unless `--dry-run`, like the
+  other studio commands that write; the window saves it as its next version with Save.
+- Q: Which part gets the words when none is named? → A: The command needs `--track ID`; the window preselects the first
+  part whose role is lead and lets the person choose another.
+- Q: What text does each lyric event hold? → A: The syllable's own text, without the stress mark and without added
+  hyphens or spaces (the marked words do not keep word ends after they are read, and a guessed join would be wrong);
+  the stored entry keeps the words as typed.
+- Q: Is an MCP tool part of this id? → A: No. The acceptance names the studio and one command; a tool is a later id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Fit words from the command line (Priority: P1)
@@ -94,8 +114,9 @@ every left-out syllable is named.
 
 ### Functional Requirements
 
-- **FR-001**: `studio lyric fit` MUST fit marked words to one part's existing notes with the MG-1476 setter and store
-  the result as a new version of the song in which no note, chord, section or part setting changes.
+- **FR-001**: `studio lyric fit --track ID --lyrics TEXT` MUST fit marked words to one part's existing notes with the MG-1476 setter and store
+  the result as a new version of the song (needs `--base-revision` unless `--dry-run`) in which no note, chord, section
+  or part setting changes.
 - **FR-002**: Its report MUST show each set syllable with its first bar and number of notes, the stress share
   ("N of M stressed syllables on strong beats"), the count of left-out syllables and their text; without stress marks it
   says so.
@@ -125,7 +146,6 @@ every left-out syllable is named.
 
 - "The studio" is the studio window; the command is `studio lyric fit` on the studio command line (no MCP tool in this
   id).
-- Words are stored with the song's other stored settings, one entry per part; no change to MGL.
-- Lyric events use the MIDI lyric meta event; a syllable that continues a word ends with "-", the last syllable of a word
-  ends with a space, the last of a line with nothing more.
+- Words are stored with the song's other stored settings (`lyric.track.<part id>`), one entry per part; no change to MGL.
+- Lyric events use the MIDI lyric meta event and hold the syllable's text only (Clarifications).
 - The fit is a person's own edit, so it is committed directly (like an edit applied by hand), not staged for approval.
