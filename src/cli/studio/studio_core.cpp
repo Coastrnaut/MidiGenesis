@@ -227,7 +227,7 @@ int exitCodeFor(std::string_view codeView) {
                                                   "ws.cli.in_use",       "ws.cli.exists",      "ws.cli.inside_workspace",  "ws.service.merge",
                                                   "ws.import.not_empty",
                                                   // MG-654 merge / promote (mappings only, no new exit code)
-                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.locked", "ws.promote.hash",
+                                                  "ws.merge.conflicts", "ws.merge.nothing", "ws.merge.nothing_taken", "ws.merge.locked", "ws.promote.hash",
                                                   "ws.promote.candidate", "ws.bridge.branch", "ws.bridge.noop",
                                                   "ws.merge.semantic",  // MG-745: held until --accept-semantic
                                                   "ws.proposal.context_stale", "ws.proposal.semantic",  // MG-2169
