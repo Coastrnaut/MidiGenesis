@@ -53,8 +53,8 @@ bar a melody note that is neither approached nor left by step and is not a chord
 **Why this priority**: counting every non-chord tone as wrong punishes ordinary voice leading.
 
 **Independent Test**: fixture A (bar 1 C major, bar 2 G major, no planned tensions; melody C held from the start of
-bar 1 to beat 2 of bar 2, then B to the end of bar 2) and fixture B (bar 1 C major; melody G, then F sharp on beat 2
-approached and left by leaps of a fourth or more, then E).
+bar 1 to beat 2 of bar 2, then B to the end of bar 2) and fixture B (bar 1 C major, no planned tensions; melody quarter notes C, F sharp, C, E: the F sharp on beat 2
+is approached and left by a leap of six semitones).
 
 **Acceptance Scenarios**:
 
