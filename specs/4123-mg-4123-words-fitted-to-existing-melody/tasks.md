@@ -6,7 +6,7 @@ No own build: the tests run from the combined drop (lead).
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the fix/midi-faults tip of a7bc84cd010df279e (ec1fcd3670, after cbc36a6659) before touching src/midi/smf.cpp (agreed lines: lyric events after the track name at ~606; its controller writes at ~622-638 untouched)
+- [X] T001 Merge the fix/midi-faults tip of a7bc84cd010df279e (ec1fcd3670, after cbc36a6659) before touching src/midi/smf.cpp (agreed lines: lyric events after the track name at ~606; its controller writes at ~622-638 untouched) (done: ec1fcd3670, the fix/midi-faults tip, is an ancestor of this branch (git merge-base --is-ancestor))
 
 ## Phase 2: Foundational
 
@@ -30,7 +30,7 @@ No own build: the tests run from the combined drop (lead).
 
 ## Phase 6: Polish
 
-- [ ] T010 Name the records to regenerate for the lead (CLI reference and catalog for `studio lyric fit`, test audit, census) in the report; no generated file is edited by hand
+- [X] T010 Name the records to regenerate for the lead (CLI reference and catalog for `studio lyric fit`, test audit, census) in the report; no generated file is edited by hand (done: the records were named to the lead and regenerated on integ/round3-small with the tools, none by hand: 97fb867985 (tool catalog, action audit, command catalog, interface index), bb0fd60deb (panel reference), 0a8663d970 (keyboard list), ea12ed004e (CLI parity script))
 - [ ] T011 Run the regex of converge.md and the studio and midi suites from the combined drop and plant the four faults of quickstart.md once each
 
 ## Dependencies
