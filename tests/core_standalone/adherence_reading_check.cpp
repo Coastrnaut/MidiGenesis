@@ -12,7 +12,7 @@
 //   planted  each check above catches its planted fault;
 //   mcp      the real MCP answer (tools/list of the built-in server) lists evaluate.adherence's brief field `reading` as an
 //            integer from 2 to the newest, and evaluate.adherence with "jazz in C sharp minor" and the newest mark asks
-//            for no arpeggio part and names the reading, while a mark of 4 is refused (T012);
+//            for no arpeggio part and names the reading, while a mark of 4 is refused (by the listed bound) (T012);
 //   mcp_planted  the mcp check catches its planted faults: the field left out of the answer, a wrong upper bound, and
 //            the brief sent without the mark.
 #include "mg_test_main.h"
@@ -258,7 +258,9 @@ std::string mcpProblem(const fs::path& fixtures, const std::function<void(Json&)
     if (dump.find("instrument:arpeggio") != std::string::npos) return "evaluate.adherence asks for an arpeggio part: " + dump.substr(0, 400);
     if (dump.find("\"reading\":" + std::to_string(newest)) == std::string::npos) return "evaluate.adherence names no reading " + std::to_string(newest);
     const auto bad = call(newest + 1);
-    if (!bad.isError || bad.text.find("adherence.brief.value") == std::string::npos) return "a mark of " + std::to_string(newest + 1) + " was not refused: " + bad.text;
+    // The server refuses it against the listed bound before the tool runs (mcp.tool.invalid_arguments); the tool's own
+    // refusal (adherence.brief.value) counts too.
+    if (!bad.isError || (bad.text.find("mcp.tool.invalid_arguments") == std::string::npos && bad.text.find("adherence.brief.value") == std::string::npos)) return "a mark of " + std::to_string(newest + 1) + " was not refused: " + bad.text;
     return {};
 }
 
