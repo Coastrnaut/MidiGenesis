@@ -370,12 +370,17 @@ T* child(QWidget& w, const char* name) {
 QString shown(const QString& file) { return QDir::toNativeSeparators(file); }
 const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
 const QString kLost = QStringLiteral("This answer was paid for and is only in this window. If you go on, it is lost.");
-// MG-4260 FR-010: whether any file below `folder` holds `part`.
-bool inAnyFile(const QString& folder, const std::string& part) {
-    for (QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();)
-        if (cli::readAll(it.next()).contains(QByteArray::fromStdString(part))) return true;
-    return false;
+// Every file below `folder` whose bytes hold `part`.
+QStringList filesHolding(const QString& folder, const std::string& part) {
+    QStringList found;
+    for (QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();) {
+        const QString file = it.next();
+        if (cli::readAll(file).contains(QByteArray::fromStdString(part))) found << file;
+    }
+    return found;
 }
+// MG-4260 FR-010: whether any file below `folder` holds `part`.
+bool inAnyFile(const QString& folder, const std::string& part) { return !filesHolding(folder, part).isEmpty(); }
 
 // MG-4398: the words as the owner approved them. The test has its own copy, so that a change of the text is seen.
 const QString kWhereAnswersAre = QStringLiteral("MidiGenesis stores each answer as readable text in its own data folder on this computer; it "
