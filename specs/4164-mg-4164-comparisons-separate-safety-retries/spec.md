@@ -48,6 +48,15 @@ the lead's.
 - Q: Which comparisons and reports are meant? → A: The three outputs listed above; research's scripts are not (lead).
 - Q: What happens to an older record whose stream is missing or cannot be read? → A: It counts as "unknown", shown as a group
   of its own, never as a normal answer (lead).
+- Q: Should the backend check refuse a unit that mixes answers after a safety stop with normal cells, or only list the numbers?
+  → A: Refuse unless the unit says that it includes them on purpose (FR-008); a list alone could still be overlooked, and the
+  declaration keeps a deliberate pooled analysis possible.
+- Q: Do the figures "without the group" also leave out the unknown cells? → A: Yes; `without_groups` counts only lines in
+  neither group (FR-005), so an unknown cell is never taken as a normal answer.
+- Q: How much of a stream is read, and what if it is too large? → A: At most the 64 MiB that MG-4119's reader takes; a larger
+  stream counts as unreadable, so the line is `safety_stop_unknown` (FR-002).
+- Q: Does `factory status` change? → A: No. It already counts `safety_stopped` and names the group in its note (MG-4119);
+  this feature changes only the three outputs listed above.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -139,8 +148,8 @@ saying so, one that mixes it and says so.
   block or its bench part says `safety_stop: true`.
 - **FR-002**: For an answer of the Claude Code route whose record has neither mark, the export MUST read the attempt's stream
   and decide as MG-4119 does for the rerun guard: a safety stop, the safety system event or a retry line after a stop puts it
-  in `answered_after_safety_stop`. When the stream is missing or cannot be read, the line MUST get `group:
-  safety_stop_unknown`; it is never taken as a normal answer.
+  in `answered_after_safety_stop`. When the stream is missing, cannot be read or is larger than 64 MiB, the line MUST get
+  `group: safety_stop_unknown`; it is never taken as a normal answer.
 - **FR-003**: Every other line of the export MUST stay byte for byte as today; no field is added with an empty value.
 - **FR-004**: `factory cells --check FILE` MUST accept the field `group` with exactly the two values of FR-001 and FR-002 and
   refuse any other value with `factory.cell_incomplete`, naming the line and the field.
