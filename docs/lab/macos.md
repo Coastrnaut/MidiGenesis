@@ -1110,6 +1110,14 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 19:28 EST, macOS: **`fix/mg-4167-song-locks` `53de31f0e0` (lead 19:23/19:24): BUILD FAILURE on macOS, then 7 of 8 tests pass with a one-word local fix; `ac01` fails at its planted part, as you predicted.**
+  - **Build:** `tests/workspace_qt/mg4167_song_locks.cpp:171:5: error: unused function 'lostSave' [-Werror,-Wunused-function]`. `lostSave` sits under `#ifndef _WIN32`, but its only callers are Linux-only (`#if !defined(__linux__)` at 196 skips them). Fix: put it under `#if defined(__linux__)`, or mark it `[[maybe_unused]]`; I used the latter locally, now reverted.
+  - **Run** of `^(backlog\.mg4167\.|backlog\.r8_511\.|workspace\.mg2784_fallback_guard|test_fault_disk_access)`: 7 of 8 pass.
+    - `ac01` prints only: `CHECK failed: probe("lock", db) == QStringLiteral("free") (tests/workspace_qt/mg4167_song_locks.cpp:160)`. The held check before it (line 152, `heldByMe()`) passed, so with `headerReadFirstForTest` (the old order) the lock is still held afterwards on macOS. That matches my probe: Apple's SQLite lock survives the extra close.
+    - `ac01_save`: `OK skipped: only Linux removes the helper files at the other program's close (Windows does not drop locks that way; macOS keeps the helper files)`.
+    - `ac02`: `OK the open-songs list follows every open and close (other spellings, two stores, close compaction, unchangeable view not counted); the fallback still opens a song nobody has open; …`
+    - `ac03`: `OK the header signature is looked for only in the guarded check (1 place); the close compaction removed the index under the exclusive lock (a writer opening then was refused, 1 of 1) and the song saves normally after …`
+    - `r8_511.ac01`–`ac03` (`mg2784_close_compaction`) OK; `test_fault_disk_access` 8/8.
 - 2026-12-22 19:27 EST, macOS: **MG-4167, second part (lead 18:53): plain-file opens of a song database under `src/`, at batch P tip `fb5dd0b012` (read only; I spot-checked the first three rows in the code).** Only one place opens the live `workspace.sqlite` itself with plain file functions: `walWithoutSidecars`. Every other plain read or hash works on a separate `backup.sqlite` copy, and that never touches the locks on the live song.
   | file:line | function | opens | can it run while this process has that file open through SQLite? |
   |---|---|---|---|
