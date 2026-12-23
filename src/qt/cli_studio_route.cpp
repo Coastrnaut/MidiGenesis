@@ -650,6 +650,38 @@ std::optional<std::string> readSmallFile(const QString& path) {
 // write the start record starts nothing, so the marker never lets a read start without a record.
 QString invalidMarker(const QString& path) { return path + QStringLiteral(".invalid"); }
 bool sharedTrusted(const QString& path) { return !QFileInfo::exists(invalidMarker(path)); }
+// MG-4198/MG-4108 (reader's check of 2026-12-22): a folder stop or extra usage that the state file could not take is
+// written beside it, in its own small file ("<at> <lane>"), and every lane of the login reads it with the state. The stop
+// file is removed only when a person clears the stop; the extra-usage file counts for kUsageExtraUsageHoldSeconds.
+QString stopMark(const QString& path) { return path + QStringLiteral(".stop"); }
+QString extraUsageMark(const QString& path) { return path + QStringLiteral(".extra-usage"); }
+bool writeMark(const QString& file, std::int64_t at, std::int64_t lane) {
+    if (QFileInfo(file).isFile()) return true;  // the first one stays
+    QSaveFile f(file);
+    const QByteArray b = QByteArray::number(static_cast<qlonglong>(at)) + ' ' + QByteArray::number(static_cast<qlonglong>(lane)) + '\n';
+    return f.open(QIODevice::WriteOnly) && f.write(b) == b.size() && f.commit();
+}
+std::optional<mg::ai::SharedUsage::Stop> readMark(const QString& file) {
+    if (!QFileInfo(file).isFile()) return std::nullopt;
+    mg::ai::SharedUsage::Stop s;
+    QFile f(file);
+    if (f.open(QIODevice::ReadOnly)) {
+        const QList<QByteArray> w = f.readAll().simplified().split(' ');
+        s.at = w.value(0).toLongLong();
+        s.lane = w.value(1).toLongLong();
+    }
+    return s;  // a mark that cannot be read still counts (time 0)
+}
+// The marks beside the state file, applied to what the state says (nothing when there are none).
+void applyMarks(std::optional<mg::ai::SharedUsage>& s, const QString& path, std::int64_t now) {
+    const auto stop = readMark(stopMark(path));
+    auto extra = readMark(extraUsageMark(path));
+    if (extra && extra->at > 0 && now - extra->at > mg::ai::kUsageExtraUsageHoldSeconds) extra.reset();
+    if (!stop && !extra) return;
+    if (!s) s = mg::ai::SharedUsage{};
+    if (stop && !s->modelReplyStop) s->modelReplyStop = *stop;
+    if (extra && s->extraUsageAt == 0) s->extraUsageAt = extra->at > 0 ? extra->at : now;
+}
 // The login's shared file as it is now (nullopt: none, damaged, another schema or login).
 std::optional<mg::ai::SharedUsage> readShared(const QString& path, const std::string& key, std::int64_t at, int holdSeconds) {
     std::optional<mg::ai::SharedUsage> s;
@@ -873,7 +905,11 @@ Result<bool> CliStudioRoute::clearSuspectedStop() {
     write.setStaleLockTime(0);
     (void)write.tryLock(10 * 1000);
     auto cur = readShared(path, key, now(), holdSeconds_);
-    if (!cur || !cur->modelReplyStop) return false;
+    const bool marked = QFileInfo::exists(stopMark(path));
+    if (marked && !QFile::remove(stopMark(path)))
+        return Error{ai::kUsageStartUnwritableCode, "the folder stop could not be removed: " + stopMark(path).toStdString()};
+    if (marked) logReadStart(cur, "folder stop beside the state file cleared by a person");
+    if (!cur || !cur->modelReplyStop) return marked;
     cur->modelReplyStop.reset();
     if (const std::string e = writeShared(path, ai::sharedUsageText(*cur, key), false, key); !e.empty())
         return Error{ai::kUsageStartUnwritableCode, "the folder stop could not be removed from " + path.toStdString() + " (" + e + ")"};
@@ -895,9 +931,24 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     // MG-3929 FR-009/FR-014: an unknown status gives no reading and drops the shared one (a normal read follows);
     // extra usage (isUsingOverage) is written to the shared file and holds every run of the login.
     if (!got->reading && !got->unknownStatus && !got->usingOverage && !got->fiveHourRejected) return std::nullopt;
+    // MG-4198 (reader's check of 2026-12-22): extra usage that the state file cannot take now is written beside it, so
+    // every lane of the login is held; this lane is held by its own reply in any case.
+    const auto extraUsageBeside = [&]() -> std::optional<UsageReading> {
+        if (!got->usingOverage) return std::nullopt;
+        const std::int64_t when = got->eventAt > 0 ? got->eventAt : now();
+        if (!writeMark(extraUsageMark(usageStatePath()), when, laneId_))
+            logShareWriteFailure("extra usage could not be written beside the usage state file either: " +
+                                     extraUsageMark(usageStatePath()).toStdString(), now());
+        UsageReading x = got->reading.value_or(UsageReading{});
+        x.usingOverage = true;
+        if (x.readAt <= 0) x.readAt = when;
+        if (x.source.empty()) x.source = ai::kUsageStreamSource;
+        if (!got->reading) x.fiveHourReported = false;
+        return x;
+    };
     if (auto refused = prepareUsageState()) {  // MG-4198 FR-009: never written into an unreadable state file
         logShareWriteFailure(refused->message, now());
-        return std::nullopt;
+        return extraUsageBeside();
     }
     const std::int64_t at = now();
     const std::string key = usageLoginKeyNow();
@@ -909,7 +960,12 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
         QLockFile write(QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock")));
         write.setStaleLockTime(0);
         (void)write.tryLock(10 * 1000);
-        const std::optional<ai::SharedUsage> old = readShared(path, key, at, holdSeconds_);
+        const SharedRead known = readSharedKnown(path, key, at, holdSeconds_);
+        if (known.unknown) {  // MG-4198: locked or damaged right now; the state is left as it is
+            logShareWriteFailure("the usage state file could not be read for a reply's reading (" + known.why + ")", at);
+            return extraUsageBeside();
+        }
+        const std::optional<ai::SharedUsage> old = known.state;
         if (got->reading) {
             merged = ai::mergeSharedReading(old, *got->reading, got->status);
         } else {
@@ -938,6 +994,7 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
         // Not shared: this lane may still settle on its own reply's figure; the other lanes read afresh.
         logShareWriteFailure(writeError, at);
         if (got->reading) merged.reading = *got->reading;
+        if (got->usingOverage) (void)extraUsageBeside();  // the other lanes are held too
     }
     if (merged.extraUsageAt > 0) {  // never overruled by a percentage
         UsageReading x = merged.reading.value_or(UsageReading{});
@@ -1001,6 +1058,24 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             const std::int64_t readLimit = static_cast<std::int64_t>(usageTimeoutMs_) / 1000;
             const QString writeLockPath = QDir(usageShareFolder()).filePath(QStringLiteral("midigenesis-claude-usage-shared.lock"));
             std::optional<Error> stopNow;  // MG-4108: a pause decided on the way (folder stop, folder limit, unwritable record)
+            // MG-4108 (reader's check of 2026-12-22): a folder stop that the state file cannot take is written beside it,
+            // where every lane of the login reads it; only if that fails too does this run stop alone (and say so).
+            const auto stopElsewhere = [&](const std::string& e) -> std::string {
+                const QString mark = stopMark(sharePath);
+                if (writeMark(mark, now(), laneId_))
+                    return "the folder stop could not be written into " + sharePath.toStdString() + " (" + e + "), so it was written into " +
+                           mark.toStdString() + ", which every run of this login reads: every usage read of this login is stopped "
+                           "until a person clears it. A person can check usage-log.jsonl for the possible send, then run "
+                           "`midigenesis_ws factory usage --clear-suspected`";
+                const std::string why = "this run has stopped its usage reads, but the stop could not be written into " +
+                                        sharePath.toStdString() + " (" + e + ") or into " + mark.toStdString() +
+                                        ", so other runs of this login in the folder may go on reading until a person acts. "
+                                        "A person can stop the other runs, make the file and its folder writable, check "
+                                        "usage-log.jsonl for the possible send and start this run again";
+                selfStop_ = Error{ai::kUsageModelReplySuspectedCode,
+                                  "an earlier usage read of this run answered with text that looks like a model reply; " + why};
+                return why;
+            };
             enum class Next { Use, Failed, Read, Wait, Pause };
             // MG-4108 FR-004: a start record with no end after the read limit + 30 s is one failure, counted once by the
             // lane that finds it, under the write lock (empty on success, else the write error).
@@ -1057,6 +1132,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                             return Next::Pause;
                         }
                         shared = now_.state;
+                        applyMarks(shared, sharePath, at);
                     }
                     if (shared && !shared->clamped.empty()) writeBackClamped();
                     if (chargedFailures_ < 0) chargedFailures_ = shared ? shared->failedReads : 0;  // this run's start
@@ -1233,10 +1309,13 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             if (!sharing) {
             } else if (end.unknown) {
                 // MG-4198: the state cannot be read now, so this read is neither used nor counted, and the file is left
-                // as it is (its failure count and folder stop may be in it).
+                // as it is (its failure count and folder stop may be in it). A suspected model reply still stops the folder.
                 logShareWriteFailure("the usage state file could not be read at the end of a usage read (" + end.why + ")", at);
-                r = Error{ai::kUsageStateUnreadableCode,
-                          unreadableStateText(sharePath, end.why) + "; the usage read that had started was not used or counted"};
+                const bool suspected = started && !r.ok() && r.error().code == ai::kUsageModelReplySuspectedCode;
+                r = Error{suspected ? ai::kUsageModelReplySuspectedCode : ai::kUsageStateUnreadableCode,
+                          (suspected ? r.error().message + "; " : std::string()) + unreadableStateText(sharePath, end.why) +
+                              "; the usage read that had started was not used or counted" +
+                              (suspected ? "; " + stopElsewhere("it could not be read") : std::string())};
             } else if (r.ok()) {
                 const std::optional<ai::SharedUsage> cur = end.state;
                 ai::SharedUsage m = ai::mergeSharedReading(cur, r.value(), std::string());
@@ -1277,16 +1356,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 const std::string e = writeShared(sharePath, ai::sharedUsageText(m, key), false, key);
                 if (!e.empty()) logShareWriteFailure(e, at);
                 if (started && m.modelReplyStop && !e.empty()) {
-                    // MG-4108 (reader's check of 2026-12-22): the folder stop is not in the file, so only this run is
-                    // stopped; it stops itself for the rest of its life and says so.
-                    const std::string why = "this run has stopped its usage reads, but the stop could not be written into " +
-                                            sharePath.toStdString() + " (" + e +
-                                            "), so other runs of this login in the folder may go on reading until a person acts. "
-                                            "A person can stop the other runs, make the file and its folder writable, check "
-                                            "usage-log.jsonl for the possible send and start this run again";
-                    r = Error{r.error().code, r.error().message + "; " + why};
-                    selfStop_ = Error{ai::kUsageModelReplySuspectedCode, "an earlier usage read of this run answered with text that "
-                                                                         "looks like a model reply; " + why};
+                    r = Error{r.error().code, r.error().message + "; " + stopElsewhere(e)};
                 } else if (started) {
                     if (m.modelReplyStop)
                         r = Error{r.error().code, r.error().message + "; " + ai::usageFolderStopText(m)};
