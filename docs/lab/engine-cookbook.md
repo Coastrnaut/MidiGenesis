@@ -232,4 +232,4 @@ This list was added on 2026-12-22. The definitions of the metrics follow `src/an
 | interval entropy | how varied the sizes of the melody moves are; low means that a few sizes repeat |
 | contour variety | how often the melody turns from up to down or back |
 | phrase development | how often one two-bar piece of melody is similar to the piece before it but not the same |
-| MG-621, R5-E | an engineering feature; a proposal for a later work period of the project |
+| MG-621 | an engineering feature of this project |
