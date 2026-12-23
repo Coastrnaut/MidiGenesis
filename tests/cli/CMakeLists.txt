@@ -2148,6 +2148,13 @@ if(TARGET midigenesis_ws)
                 -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/auto_album_saves_album.cmake")
     set_tests_properties(cli.auto_album_saves_album PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-4154 (research reading 2): song values the album cannot hold are left out and named, so `studio auto album`
+    # finishes; a song without a plan is read with its own key, never the planned key as measured (planted faults).
+    add_test(NAME cli.album_song_values_hold
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/album_song_values_hold"
+                -P "${PROJECT_SOURCE_DIR}/tests/cli/studio/auto_album/album_song_values_hold.cmake")
+    set_tests_properties(cli.album_song_values_hold PROPERTIES TIMEOUT 900
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-1137: `studio auto log --album-run N` reads album run N (selector refusals, song/album runs both numbered 1, catalog).
     add_test(NAME cli.auto_log_album_run
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DROOT=${PROJECT_SOURCE_DIR}"
