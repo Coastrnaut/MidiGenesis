@@ -9,7 +9,8 @@
 //            row; and records of /10 to /12 named as 4187 would have named them with the clash (/7 to /9) or as filling
 //            (/13 to /15);
 //   corpus   (FR-014) `studio chart check-corpus`'s rules: a CHART 3 corpus alone, a corpus of CHART 3 and version-1 rows and a
-//            version-1 corpus of plain and filled rows each name the rules their rows were checked under;
+//            version-1 corpus of plain and filled rows each name the rules their rows were checked under (rules_used only for
+//            the mixed one; cli.chart_check_corpus_rules compares the version-1 corpus byte for byte);
 //   corpus_planted  the same checks with today's summary line (any row other than /10 gives /13) fail the first two corpora.
 // Made-up charts; nothing is sent.
 #include "mg_test_main.h"
@@ -241,7 +242,7 @@ int corpusFaults(const fs::path& root, RulesOf rulesOf, bool loud) {
         {"chart3", {{3, false}, {3, false}}, {"mgchart-check/12", "mgchart-check/12"}, {}, "mgchart-check/12"},
         {"mixed", {{3, false}, {1, false}}, {"mgchart-check/12", "mgchart-check/10"}, {"mgchart-check/10", "mgchart-check/12"}, "mixed"},
         // version 1 as today: the rows and `rules` keep the bytes they had apart from the version ids
-        {"version1", {{1, false}, {1, true}}, {"mgchart-check/10", "mgchart-check/13"}, {"mgchart-check/10", "mgchart-check/13"}, "mgchart-check/13"},
+        {"version1", {{1, false}, {1, true}}, {"mgchart-check/10", "mgchart-check/13"}, {}, "mgchart-check/13"},
     };
     int faults = 0;
     for (const auto& c : cases) {

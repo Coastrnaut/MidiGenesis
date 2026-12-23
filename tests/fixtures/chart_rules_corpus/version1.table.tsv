@@ -1,0 +1,3 @@
+id	dialect	group	raw_from	rules	raw_equals_source	raw_accepted	raw_errors	raw_warnings	raw_notes	raw_first_error	raw_error_codes	source_accepted	source_errors	source_warnings	source_notes	source_first_error	source_error_codes
+funk-101	funk	funk	source	mgchart-check/10	yes	yes	0	0	0			yes	0	0	0		
+funk-102	funk	funk	source	mgchart-check/13	yes	yes	0	1	0			yes	0	1	0		

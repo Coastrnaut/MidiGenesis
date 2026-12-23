@@ -304,7 +304,8 @@ exit code and no `--strict-warnings` result. They came with check rules versions
 `/7`, `/8`, `/9`) is re-proved by its own version, and `factory reprove` refuses a record that names a version this
 build does not know. `studio chart check-corpus` names in each row the version that row was checked under; its JSON
 `rules` is that version when every row used one, the filled version when rows of one chart version differ only in a
-filled drum row, and `mixed` for rows of several chart versions, and `rules_used` then lists every version that occurs.
+filled drum row, and `mixed` for rows of several chart versions; only then does `rules_used` list every version that
+occurs.
 
 When the check finds `chart.dialect.funk_only` or the error form of `chart.number.plus_sign` on a line, that code
 replaces the line's `chart.syntax.grid_char`, `chart.syntax.note` or `chart.syntax.number` error.

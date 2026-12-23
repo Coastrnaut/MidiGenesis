@@ -1,0 +1,83 @@
+{
+ "command": "chart check-corpus",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "rules": "mgchart-check/13",
+  "schema": "mg.chart.check-corpus/1",
+  "table": "version1.table.tsv",
+  "timing": "mgchart-timing/1",
+  "totals": {
+   "all": {
+    "raw_accepted": 2,
+    "raw_checked": 2,
+    "raw_equals_source": 2,
+    "raw_error_codes": {},
+    "songs": 2,
+    "source_accepted": 2,
+    "source_checked": 2,
+    "source_error_codes": {}
+   },
+   "funk": {
+    "raw_accepted": 2,
+    "raw_checked": 2,
+    "raw_equals_source": 2,
+    "raw_error_codes": {},
+    "songs": 2,
+    "source_accepted": 2,
+    "source_checked": 2,
+    "source_error_codes": {}
+   },
+   "industrial": {
+    "raw_accepted": 0,
+    "raw_checked": 0,
+    "raw_equals_source": 0,
+    "raw_error_codes": {},
+    "songs": 0,
+    "source_accepted": 0,
+    "source_checked": 0,
+    "source_error_codes": {}
+   },
+   "industrial-001-014": {
+    "raw_accepted": 0,
+    "raw_checked": 0,
+    "raw_equals_source": 0,
+    "raw_error_codes": {},
+    "songs": 0,
+    "source_accepted": 0,
+    "source_checked": 0,
+    "source_error_codes": {}
+   },
+   "industrial-015-200": {
+    "raw_accepted": 0,
+    "raw_checked": 0,
+    "raw_equals_source": 0,
+    "raw_error_codes": {},
+    "songs": 0,
+    "source_accepted": 0,
+    "source_checked": 0,
+    "source_error_codes": {}
+   },
+   "raw_from=source": {
+    "raw_accepted": 2,
+    "raw_checked": 2,
+    "raw_equals_source": 2,
+    "raw_error_codes": {},
+    "songs": 2,
+    "source_accepted": 2,
+    "source_checked": 2,
+    "source_error_codes": {}
+   }
+  },
+  "written": {
+   "bytes": 368,
+   "format": "tsv",
+   "sha256": "752953cbacc01ea3bd8f5b590a817d8bbfcf4661a8373a5aad59e73973a4a3f0",
+   "written": true
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

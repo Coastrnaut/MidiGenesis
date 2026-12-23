@@ -451,6 +451,22 @@ foreach(_mg4187 0 1)
     set_tests_properties(${_mg4187_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4187_pass}"
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
 endforeach()
+# MG-4187 FR-014: studio chart check-corpus names the rules each row used; a version-1 corpus answers byte for byte as before.
+if(TARGET midigenesis_ws)
+    foreach(_mg4187 0 1)
+        set(_mg4187_name cli.chart_check_corpus_rules)
+        set(_mg4187_pass "cli[.]chart_check_corpus_rules: .*OK")
+        if(_mg4187)
+            set(_mg4187_name cli.chart_check_corpus_rules_planted)
+            set(_mg4187_pass "cli[.]chart_check_corpus_rules planted: .*OK")
+        endif()
+        add_test(NAME ${_mg4187_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DPLANT=${_mg4187}" "-DFIXTURES=${MG_FIXTURE_DIR}"
+                    "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/${_mg4187_name}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_check_corpus_rules.cmake")
+        set_tests_properties(${_mg4187_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4187_pass}"
+                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
+    endforeach()
+endif()
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
 add_test(NAME cli.chart_filled_row
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

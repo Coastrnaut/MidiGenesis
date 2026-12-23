@@ -159,8 +159,8 @@ Json checkCorpusTotalsJson(const CheckCorpusRun& run);
 // filled a drum row, kCheckRules when neither side was read.
 std::string checkCorpusRowRules(const CheckCorpusRow& row);
 // MG-4187 FR-014: the rules of a run. `rules`: the one id every row used; for rows of one chart version with different ids, that
-// version's filled id; "mixed" for rows of several chart versions. `used`: every id that occurs, oldest first, and empty when
-// the rows used one id.
+// version's filled id; "mixed" for rows of several chart versions. `used`: only for rows of several chart versions, every id
+// that occurs, oldest first; empty otherwise, so such a run's JSON keeps the bytes it had before MG-4187 apart from the ids.
 struct CheckCorpusRules {
     std::string rules;
     std::vector<std::string> used;

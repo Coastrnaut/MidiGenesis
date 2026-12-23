@@ -831,6 +831,8 @@ cli.catalog_seed_sensitive	same test, same sources, runs in test-release	yes
 cli.chart_accept	same test, same sources, runs in test-release	yes
 cli.chart_bytes_mg3527	same test, same sources, runs in test-release	yes
 cli.chart_calibrate	same test, same sources, runs in test-release	yes
+cli.chart_check_corpus_rules	same test, same sources, runs in test-release	yes
+cli.chart_check_corpus_rules_planted	same test, same sources, runs in test-release	yes
 cli.chart_control_warnings	same test, same sources, runs in test-release	yes
 cli.chart_diagnostics	same test, same sources, runs in test-release	yes
 cli.chart_edit_trace	same test, same sources, runs in test-release	yes

@@ -502,14 +502,15 @@ CheckCorpusRules checkCorpusRules(const CheckCorpusRun& run) {
     }
     std::set<int> versions;
     for (const auto& v : checkRulesVersions())
-        if (ids.count(v.id)) {
-            out.used.push_back(v.id);
-            versions.insert(v.chartVersion);
-        }
-    out.rules = "mixed";
-    if (versions.size() == 1)  // plain and filled rows of one chart version, as MG-4253 named them
+        if (ids.count(v.id)) versions.insert(v.chartVersion);
+    if (versions.size() == 1) {  // plain and filled rows of one chart version: its filled id, as MG-4253 named them (today's bytes)
         for (const auto& v : checkRulesVersions())
             if (v.chartVersion == *versions.begin() && v.fillsDrumRows && v.marks) out.rules = v.id;
+        return out;
+    }
+    out.rules = "mixed";
+    for (const auto& v : checkRulesVersions())
+        if (ids.count(v.id)) out.used.push_back(v.id);
     return out;
 }
 

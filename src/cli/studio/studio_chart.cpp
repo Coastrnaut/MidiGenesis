@@ -794,7 +794,7 @@ CatalogInfo checkCorpusCatalog() {
         "overwrite": {"type": "boolean", "description": "replace an existing --out file"}}})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "rules", "timing", "totals", "table"], "properties": {
         "schema": {"type": "string", "enum": ["mg.chart.check-corpus/1"]}, "rules": {"type": "string", "description": "the one check rules id every row used; rows of one chart version with different ids: its filled id; rows of several chart versions: mixed"},
-        "rules_used": {"type": "array", "items": {"type": "string"}, "description": "only when the rows used different ids: every id that occurs, oldest first"}, "timing": {"type": "string"},
+        "rules_used": {"type": "array", "items": {"type": "string"}, "description": "only when the rows are of several chart versions: every id that occurs, oldest first"}, "timing": {"type": "string"},
         "totals": {"type": "object", "description": "industrial, industrial-001-014, industrial-015-200, funk, raw_from=source, all: songs, raw and source checked and accepted, raw_equals_source, error codes by songs"},
         "table": {"type": "string"}, "written": {"type": "object"}}})json");
     c.sideEffect = "read";
