@@ -1,0 +1,154 @@
+# Literature leftovers: RP-542, RP-648, RP-649, RP-462 and RP-285
+
+Group R26, branch research-runs26, started 2026-12-22 18:34 EST. Results written 19:08 EST. No product program and no model run.
+
+## Plan (written before any new source was opened)
+
+**Question.** Which open points of the five items can be settled now, and does any source speak against a claim of the papers?
+
+**Input.** The pages rp542-c12-leads.md, rp285-citation-health.md (with its .tsv), rp-second-screening.md, rp-missed-works.md,
+rp-missed-works-2.md and rp-tooling-paper-wrap.md in this folder; the register `docs/lab/paper/sources.json` (692 works).
+
+**Open points.**
+
+1. RP-462: run the release check again; explain each problem it reports.
+2. RP-542: try again to open the six leads that were not read (4, 6, 8, 9, 10, 11).
+3. RP-285: read the published versions that are open, and compare every number that our records or papers take from the older copy.
+   Read the leads of the forward-citation scan that could be close to our design or oppose a claim.
+4. RP-648: judge what is left of the 49 open rows and the works seen only as abstracts.
+5. RP-649: the recall of 0.66 (C19-R2), the lost work behind arXiv 1803.06253 (C16-R3), and the 1941 masking paper (C15-R4).
+
+**Rules.** A source is judged only on text that was read. "Abstract only" is never evidence. A page that refuses an automated request is
+left alone. Each point ends as done, or as not possible with the reason. The order for leads is fixed: closest title to the claims
+first. Every lead opened is reported, also when it changes nothing. A finding that opposes a claim goes first on this page.
+
+## Result, first: what speaks against our texts
+
+**1. A small listening study in music that our C06 text says does not exist.** Feng and Liu, Mnemotif (arXiv 2612.09442v1,
+preprint, 6 pages, read in full). An LLM agent edits symbolic melodies in REAPER. One version gets extra evidence about
+themes and expected notes and can revise with it; the other has only the editing tools. Twenty listeners compared them blind:
+"C received 130/180 choices for overall preference (72.2%)" (p. 5, Section V; C is the version with the evidence).
+The 95% interval is 60.6 to 83.3%. For theme development it was 138 of 180 (76.7%; 61.1 to 88.9%).
+The limits are large: 3 songs, 9 song-task pairs, one run each, other guidance differed between the versions, no pass-or-fail
+check, and no resampling arm. The authors' own note metrics did not separate the two versions (for example coverage, p = .328).
+So it does not show that a loop with a sound check improves music. It does make "untested in-domain" too strong.
+
+**2. Seven specialised agents did better than one agent with the same tools.** Bansal, Jindal and Wang (EMNLP 2026 workshop NLLP;
+arXiv 2610.19999v1, results, tables and limits read). 153 bills are turned into XML. Overall score, one agent against seven:
+Haiku 0.872 and 0.948, Sonnet 0.922 and 0.954, Opus 0.910 and 0.946 (Table 2, p. 8). The report says at technical-report.md:168-173
+that splitting work lost or made no difference. This is a case the other way.
+The limits: the split version also had 21 written steps against 9, stored state and shorter contexts, and the authors do not
+separate these (p. 10). Each cell is one run. Cost was not recorded. The paper gives no test for one agent against seven; the
+intervals of Sonnet and Opus overlap. It is not music. It was screened for C11 and C20 only, on its abstract; C04 never saw it.
+
+**3. Symbolic metrics have been compared with listeners, piece by piece.** The gaps text of C13 says no such study exists.
+Two do. Row and Fazekas (ISMIR 2026), already cited in our report: 15 excerpts ranked by 25 musicians; the common polyphony
+metric correlates -0.40, 0.70 and -0.60 with them in the three groups of five, mean -0.10 (Table 3, p. 5). Li and Liberman (ISMIR 2026,
+doi 10.5281/zenodo.25466412): the embedding distance picks the same system as listeners in one comparison (113 of 149, 75.8%)
+and the opposite one in another (listeners agreed in only 24 of 159, 15.1%; pp. 965-966, Table 3). Both support the claim itself, that metrics are
+diagnostics. Only the statement that no study exists is wrong.
+
+## Result per item
+
+| Item | Open point | Outcome |
+|---|---|---|
+| RP-462 | Release check | **Done.** Exit 1, 5 problems, all new: five works cited by the papers are not on the cited-only list. Rows below |
+| RP-542 | Six unread C12 leads | **Not possible.** No open copy found for any of the six. A report at DTIC that looked like lead 6 is another work |
+| RP-542 | The 13 text patches | **Done.** 11 are in the records. The two marked optional are not; both are still a choice, not a fault |
+| RP-285 | Published editions against older copies | **Done for 6 works, all numbers agree.** 5 more not possible, listed below |
+| RP-285 | Forward leads named on the page | **Done for 8 of 11**, 3 of them in main text. ESMG and the art-song system are closed; the NVA thesis was not found |
+| RP-285 | The other screen hits | **Not possible.** The page says they are in the TSV; the TSV has only counts. About 45 titles were never saved |
+| RP-648 | 49 open rows | **Partly done.** 4 read: 1 changes a text (point 2 above), 3 agree with our reasons. 45 stay open. See below |
+| RP-649 | C19-R2, recall 0.66 | **Done.** It is in footnote 25, p. 939, of Barron-Cedeno et al. 2013. The record is right |
+| RP-649 | C16-R3, arXiv 1803.06253 | **Not possible.** The log holds only the number. No record says which work was meant |
+| RP-649 | C15-R4, the 1941 masking paper | **Not possible.** Still abstract only. A Crossref search for 1940-1942 did not return it |
+
+**Six editions compared** (every number our records take from the older copy): Reflexion (NeurIPS 2023), Grammar Prompting
+(NeurIPS 2023), SWE-agent (NeurIPS 2024), TenseMusic (PLOS ONE), Anchored Cyclic Generation (Findings of ACL 2026) and MuseCP (ISMIR 2026).
+**Not possible:** SeraEdit in SoftwareX (publisher refuses the request), M6(GPT)3, the eIT 2026 paper and Debenedetti at SaTML
+2026 (IEEE, closed), Antunes and Hill (closed). For the incremental-composition preprint on HAL the PDF is behind a bot
+check; its open abstract gives the same main numbers as our record (29.37 to 99.37%, 5.73 to 85.57%, 4.57 to 92.22%).
+
+**Other forward leads.** PAG-Agent (read; audio, not an album measure) and, from abstract or introduction only, MIDI-LLM, CompLex,
+SongComposer, the design space of live music agents and real-time jamming: no claim is affected as far as seen.
+
+**Music Atelier (IJCAI 2026)** was in our records already, in a reason of C01 that was later set aside, so no claim uses it now. Yet
+the C01 gaps text says it was "not read". Its main result fits C01 and C02: only 29.3% of the ideas a model writes in its
+reasoning turn up in the notes it then writes, 16.8 to 50.3% by model (Fig. 3 and Table 4, p. 6; judged by an LLM).
+
+**The 49 open rows.** An abstract was found on open pages for 19. One more row is only a software record.
+Four were read in the main text; the first for its results and limits, the others only in the parts that carry the numbers:
+- C20-049, the bill study: point 2 above.
+- C06-080, Lee 2026 (Zenodo 24456229): when a model reviews its own answer to a fact question, accuracy does not change
+  detectably (+0.16 points, -0.37 to +0.68; 3.04% repaired, 2.88% damaged; Table 3, p. 12). It agrees with C06-R2.
+- C12-036 (Research Square rs-11020126): agents claim success wrongly in 13.8 to 31.5% of 1,980 runs (p. 20). It agrees with C12-R4.
+- C05-020 (Zenodo 23752541): two automatic loop labels disagree on 44.2% of 3,909 windows (p. 6). It agrees with C05-R4.
+
+In the other abstracts I saw nothing that opposes a reason as it is worded now. That is abstract only, so it is not evidence, and those 15 rows stay open.
+For the other 30 I found no open abstract or text. Two titles, C04-026 and C06-101, were not found by title in DataCite, Zenodo or a web search.
+One recorded reason is wrong: C18-136 (Flexer and Grill 2016) is marked "paywall". Crossref lists it under CC BY; the publisher's page
+refuses automated requests, so a person can open it.
+
+## Exact changes proposed (nothing was edited)
+
+**A. `docs/lab/paper/tools/build_sources.py`, list `CITED_ONLY`, after `Zhao2026failure`.** None of the five has an archived copy
+in docs/lab/pdf. The copies I read lie in `C:/GIT/MidiGenesis-tmp/runs26-lit/dl/` under these names; they must be put in the
+archive first. With them, the check's own function finds no problem in these rows, and a wrong hash gives five.
+
+| key | id | file | sha256 | paper | cited_as |
+|---|---|---|---|---|---|
+| Ferraz2024decrim | arxiv:2410.06458 | arxiv-2410.06458.pdf | 7fe50e7c790cdaf61ba45ccb09b22b03a28d5617893a95430f23c353777dae84 | technical-report.md | Ferraz et al. 2024 |
+| Harikumar2026plancompiler | arxiv:2604.13092 | arxiv-2604.13092.pdf | 21e296f797d130a59942c5b76721c9412727f30e7eaea5ff9023b0d65ae1d723 | technical-report.md | Harikumar 2026 |
+| Pape2026silent | arxiv:2605.19537 | arxiv-2605.19537.pdf | bd9e522793859443a61100ee29fa7d7444511b0f1d0864196eb50e5981169609 | technical-report.md | Pape et al. 2026 |
+| Row2026first | doi:10.5281/zenodo.25466276 | zenodo-25466276.pdf | 2adce19c3ca8a03783d15f974ba89838c92db849ca3033608621eaedb5648fac | technical-report.md | Row and Fazekas 2026 |
+| Zhang2025divide | arxiv:2410.12207 | arxiv-2410.12207.pdf | d69b6a3f873a4aca67360912a022c6f6c94e616594f14b2edcdde3e459c76b6f | manuscript.md | Zhang et al. 2025b |
+
+The numbers the papers take from Harikumar, Pape and Zhang, and the direction taken from Ferraz, are in these copies (p. 14 and 17; p. 5; p. 6; p. 23).
+
+**B. `technical-report.md:517`.** The sentence on the polyphony metric is too flat, and does not say whose measure won.
+- Old: "a common polyphony metric based on sounding notes did not follow 25 musicians' rankings of 15 four-part excerpts, while a
+  measure of how independent the parts are did (Row and Fazekas 2026)"
+- New: "a common polyphony metric based on sounding notes followed 25 musicians' rankings of four-part excerpts in chorales
+  (correlation 0.70, five excerpts) but not in two groups of string quartets (-0.40 and -0.60), while the authors' own measure of
+  how independent the parts are followed them in all three (Row and Fazekas 2026)"
+
+**C. `technical-report.md:173`, after "(Sajjadi Mohammadabadi 2026, preprint)."** Add: "One study points the other way. With the same
+tools, seven specialised agents scored higher than one agent for each of three Claude models when turning bills into XML (0.948
+against 0.872, 0.954 against 0.922, 0.946 against 0.910). The split version also had more written steps, stored state and shorter
+contexts, each setting ran once, and cost was not recorded (Bansal, Jindal and Wang 2026)."
+
+**D. `manuscript.md:1586`.** Old: "Neither is about music (technical report Section 1.2)." New: "One study found the opposite: seven agents
+scored higher than one with the same tools, at unrecorded cost (Bansal, Jindal and Wang 2026). None is about music (technical report Section 1.2)."
+C and D need a bibliography entry and a cited-only or register row (doi 10.18653/2026.nllp-1.17 as our screening sheet gives it;
+sha256 of the arXiv copy read: ea249f2aa2b44be2f83c2707b8bfb4aac39529a88640870040ba3d4b4c52e381). The same study belongs in C04.json as a contrary entry of C04-R1.
+
+**E. `evidence/literature/C06.json`, `revised_claim` (copy in `assertionoutline.md:279`) and `gaps`.**
+- Old: "nothing is shown about musical quality: it is untested in-domain, and in one adjacent text study"
+- New: "nothing is shown about musical quality: a loop with a sound check is untested in-domain, one small preprint without such a check
+  found that listeners preferred melodies revised with feedback on themes (72% of 180 choices, 3 songs), and in one adjacent text study"
+- In `gaps`, old: "musical quality untested in-domain (adjacent:". New: "musical quality of a loop with a sound check untested in-domain (one preprint without one, Mnemotif 2026, favours feedback on 3 songs; adjacent:"
+
+**F. `evidence/literature/C13.json`, `gaps`.** Old: "no symbolic per-piece metric-listener validation in the literature (per-piece
+agreement shown only for audio evaluators)". New: "only two small symbolic comparisons of metrics with listeners at the level of excerpts
+(Row and Fazekas 2026; Li and Liberman 2026), both with mixed agreement".
+
+**G. `evidence/literature/C01.json:2691`, `gaps`.** Take "(e.g., Music Atelier, IJCAI 2026)" out of the list of works not read. It was read and later set aside.
+
+**H. `manuscript.md:1822`.** Old: "The texts were not compared with newer versions." New: "For six works read in an older copy the published edition was open;
+every number we use is the same there (2026-12-22, `research-review-audit/literature-leftovers-1222.md`). The other texts were not compared."
+
+**I. Audit pages.** `rp-second-screening.md:85`: close the open note on 0.66 (footnote 25, p. 939). `rp285-citation-health.md:89`: "The other screen
+hits are in the TSV" is not true; say "were not saved". `screening-redteam-C18.csv`, row C18-136: "paywall" should read "CC BY; publisher refuses automated requests".
+
+## How sure
+
+- **Checked twice** (read in the source, then found again by a separate text search or the check's own function): the numbers in points
+  1 to 3 and the five rows in A.
+- **Read once:** the six edition comparisons, footnote 25, Music Atelier's numbers by category, PAG-Agent.
+- **One reader.** No second person judged what a source means for a claim.
+- **Not planned:** Lajewska et al. (SIGIR-AP 2024, arXiv 2410.21529), found while looking for C12-R4: crowd workers noticed one-sided answers
+  more easily than factual errors. It says nothing about stop messages, so C12-R4 stays as it is.
+- **Not used:** OpenAlex. Its free daily budget was used up and the owner's key was not part of this task. So no new forward scan was made.
+- **Not done:** no other forward search for papers against the claims; the 45 rows not read in main text; every page behind a paywall or bot check.
+
+Downloads, hashes and scripts: `C:/GIT/MidiGenesis-tmp/runs26-lit/` (`dl/`, `SHA256SUMS`, `rowcheck.py`, `open49.json`). No PDF is in the repository.
