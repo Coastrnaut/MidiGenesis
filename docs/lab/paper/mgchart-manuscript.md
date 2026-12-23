@@ -4,7 +4,7 @@
 (research-r7-d-v2.md §1.3, sha256 585a8c84…, owner decision 211). Nothing here is a result of record. Every number that
 comes from the CHART scorer and is not yet settled carries "[after parity]": it becomes citable only after research's
 parity proof on a gated E1 build (decisions 180, 182, 203); E1 passed its gate on 2026-12-18, and that proof has not been run yet. Every number from the parity run over the 400
-(parity400b) carries "[pending the gated run]" until a gate records it. Cited works were checked against the cached texts
+(parity400b) carries "[pending the gated run]": the comparison tool passed its gate on 2026-12-18 on planted cases only, and we have no record of the 400 being run again on a gated build. Cited works were checked against the cached texts
 in docs/lab/pdf and entered in bibliography.bib. "[cite]" marks a reference still missing. Many cited works are
 preprints, and none has been checked against its version of record.
 

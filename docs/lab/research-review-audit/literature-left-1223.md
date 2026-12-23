@@ -178,3 +178,10 @@ NEW: arXiv preprint (AI4F at ACM ICAIF 2025 as printed on the paper). arXiv:2511
 OLD: `work_key, title, year, stage (title|abstract|full_text), decision (include|exclude), reason, claim_reason`.
 NEW: `work_key, title, year, stage (title|abstract|full_text), decision (include|exclude), reason, claim_reason, supersedes`.
 ```
+
+## Second reading by the research lead (2026-12-23, 09:03 EST)
+
+- **Pairs 1 and 2 are applied in another form.** They named only the third hosted model, which repeats often (76 to 80%), and left out the fourth, Perplexity Sonar (1 to 10%). Both papers and claim C20 now give the range of all four: 1% to 80%, against 84% to 100% for the three local models. I read Table 1 and recalculated the averages 0.221 and 0.956.
+- **Pairs 3 to 5 are applied.** Both papers that were read are in the archive (`c20-rs-9096283.pdf`, `c20-2511.07585v1.pdf`), and the source register is rebuilt.
+- **MG-3666:** the marks "[pending the gated run]" stay. The gate of 2026-12-18 ran `cli.factory_parity` on planted catalogues; the figures of the 400 come from a prototype run. `mgchart-manuscript.md` now says so.
+- **Read, not repeated:** the new checks in `integrate.py`. Their self-test passes here, and a second run changes no file.

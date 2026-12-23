@@ -32,7 +32,7 @@ Access was probed in [access-probes.jsonl](access-probes.jsonl):
 
 ## Screening schema
 Per worker: `evidence/literature/screening-C##.csv`, with columns
-`work_key, title, year, stage (title|abstract|full_text), decision (include|exclude), reason, claim_reason`.
+`work_key, title, year, stage (title|abstract|full_text), decision (include|exclude), reason, claim_reason, supersedes`.
 Queries go to `evidence/literature/search-log-C##.jsonl` as `{date, source, query, filters, returned, examined, notes}`. The lead
 merges both into `screening.csv` and `search-log.jsonl`.
 
