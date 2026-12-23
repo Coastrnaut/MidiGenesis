@@ -402,7 +402,19 @@ void TestMg4281CreateAccount::connectSelectsPastedKey() {
     if (dialog) dialog->close();
     QCOMPARE(s.stored().selectedAccount, kCredentialManager);
     QCOMPARE(s.stored().keyFilePath, s.keyFile());  // the file stays loaded
+    // Connect also chose another model. The cost limit of 5 USD holds for it too and refuses a model without a price, so the
+    // person enters its price first (Provider studio, Cost and budget).
+    {
+        QSettings f(s.ini(), QSettings::IniFormat);
+        qt::StudioProviderPrefs limits = qt::loadStudioProviderPrefs(f);
+        QCOMPARE(limits.budgetMaxCost, 5.0);
+        limits.priceModel = s.stored().claudeModel;
+        qt::saveStudioProviderPrefs(f, limits);
+        f.sync();
+    }
     QVERIFY2(s.ask(), qPrintable(s.flow()->statusText()));
+    // The refusal, if any, is named once (lead, 23 December: budget.cost was only read from the code).
+    QVERIFY2(s.requests.list().size() == 1, qPrintable("refused: " + s.flow()->fallbackReason() + " | " + s.flow()->statusText()));
     QCOMPARE(s.requests.list(), QStringList{kPasted});
 }
 
