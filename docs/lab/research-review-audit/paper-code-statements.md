@@ -97,3 +97,16 @@ T17 already says that files are named as they stood at their commit.
 - Test names were only looked for; no test was read or run. Python scripts were not read, except `exp/x8_run.py`.
 - The papers were not read from end to end. A statement about behaviour that names no code, outside manuscript Sections 3
   and 8.2 and report Sections 2, 4, 6.3, 6.8 and 12, can have been missed.
+
+## Second reading and corrections (research lead, 2026-12-23, 01:29 EST)
+
+I read the code at `f30c9b8d` for W1 to W8 and U1 to U4 again. All eight wrong statements are wrong, and all were corrected in the papers. The four unclear
+ones were made precise as proposed. No line was added or removed in either paper, and no measured number changed.
+
+- W1: the unknown metric gets the value 0.0 (`analysis.cpp:107`) and the search takes any finite value as it is (`diversity_search.cpp:184-188`).
+- W2: corrected in all places (report 520, 1856, 2767, 2790; manuscript 394).
+- W5: a search of `src` and `include` for code that sets tool or structured-output support to false found only the start values of fields.
+- U2: the new example, `theorist.cpp:444-462`, belongs to a role on the coordinator's list (`coordinator.cpp:29-37`).
+
+The six statements that hold at their commit but no longer on main stay as they are: both papers say which commit they describe.
+What the section "What was not read" names is still open, so RP-735 stays open for that part.
