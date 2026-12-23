@@ -58,6 +58,35 @@ From the lead's message about batch Q. The cap's field was read on main by resea
 - **Cost:** use `cost_usd_eq`, or `stream.cost_estimate_usd`. `bench.estimate_usd` is null even when a cost was reported.
 - The spending cap adds up `cost_usd_eq`, and takes the worst case per cell when it is missing (`src/ai/factory/factory_run.cpp:318-325`).
 
+## Batch Q compared with batch P (added 2026-12-23, by reading only)
+Compared: fb5dd0b012 (P) with 2545c2dbc6 (Q, before its gate). Nothing was built, run or sent. **Q sends what P sends and is the
+better base, once its gate has passed.** The table above stays valid for Q.
+
+**Unchanged:** the code that makes the plan and the request, the Claude Code flags, the chart reader, the chart check, MIDI writing and
+the judge. So the plan hashes in the pin rows should also hold on Q, **if the arm files stay as they are.** The dry run must show it.
+
+| New in Q | Where (at 2545c2dbc6) | What it means for X3 and X4 |
+|---|---|---|
+| Without `allow_continuation` in the arm file, the program ends a reply that Claude Code goes on with after the output limit. It is held as `factory.cli_continued` (MG-3912) | `src/ai/factory/factory_spec.cpp:83`, `src/qt/factory_cli_route.cpp:32`, `src/qt/claude_cli.cpp` | **One choice, before the plan.** See below |
+| A reply cut at the output limit is held as `factory.reply_truncated`, no longer "ok" | `classify` in `factory_run.cpp` | This is ruling 3, now in the program. The gap listed under "Unclear" is closed |
+| A song stopped by Claude's safety check has its own class, is held and is never sent again unchanged. An answer from Claude Code's own second try is held too when the arm allows no continuation (MG-4119) | same file | Needs one line in the addendum: it is no song, stays in the denominator, and is counted per arm |
+| A cell refused by a usage limit stays open. Only `factory rerun` sends it again (MG-4047) | same file | Agrees with L65-66: a rerun needs a dated amendment. The run itself goes on with the cells not yet sent |
+| The approval names the login folder. With another `CLAUDE_CONFIG_DIR` nothing is sent (MG-3911) | `checkConfigDir`, same file | Approve and run with the same login |
+| A limit of one model stops only that model's arms (MG-4047) | `factory_interleave.cpp` | No effect: all arms use the same model |
+| `factory record from-cell` takes the joined text (MG-3912) | `src/orchestration/factory_from_cell.cpp` | Closes that gap. It still has no code for the stored briefs of X3; MG-4228 is for that |
+| Waiting for the reset is an option, off by default (MG-3910) | `src/cli/factory_batch_cli.cpp` | Changes the procedure, not the request |
+
+**The choice: leave `allow_continuation` out.** Research's proposal, for all four arms:
+- A continued reply is then held and counts as no song. L297 asks for "first replies", and a continued one is not a first reply.
+- The plan hashes stay the same, no reply has to be joined after the output limit, and one cell can't cost several times the limit.
+- The price: a long song that would have been finished in a second reply counts as failed. How often that happens at effort "high" is not
+  known. So its number is reported per arm; many such cells in one arm would be a limit of the test, not of the sheet.
+- With it switched on, the plan hashes change and the joining rules of Q apply.
+
+**Addendum for Q:** use the text below with commit, folder and hashes of Q. Ruling 1 then covers only replies in several pieces
+without a continuation. Ruling 3 reads the class `truncated` or `continued`. Add: "5. **Safety stop.** A cell with a value in
+`safety_stop` is no song, stays in the denominator and is not sent again. Its number is given per arm."
+
 ## Pin rows (proposed)
 Binaries: `C:/GIT/MidiGenesis-tmp/studio-fb5dd0b012`. Its SHA256SUMS were checked: all files match.
 
