@@ -1741,6 +1741,23 @@ END OF SONG
                   readJson(old->run / "cells" / "001" / "attempt-2" / "record.json")["state"].asString() == "replied" && readFile(old->run / "run.json") == plain,
               "a dialect given at the run is used with an old plan, and the plan stays as it is");
 
+        for (const char* planDialect : {"", "funk"}) {  // planted: the plan read with [] on a changeable object, which adds an empty "dialect" (factory.mixed)
+            auto stopped = cutRunner(*planDialect ? "stopped-funk" : "stopped-none");
+            stopped->planted.answer = [&](int) { return ok(base); };
+            RunOptions p = plan;
+            p.planDialect = planDialect;
+            const auto first = stopped->go(carm, pool(2), p);
+            const std::string bytes = readFile(stopped->run / "run.json");
+            RunOptions one = bare;
+            one.capCells = 1;
+            const auto paused = stopped->go(carm, pool(2), one);
+            const int sent = stopped->planted.sends;
+            const auto on = stopped->go(carm, pool(2), bare);
+            check(first.ok() && paused.ok() && paused.value().code == "factory.cap" && sent == 1 && on.ok() && on.value().state == "done" &&
+                      on.value().planSha256 == first.value().planSha256 && stopped->planted.sends == 2 && readFile(stopped->run / "run.json") == bytes,
+                  std::string("a run stopped after one song goes on with the same plan, dialect \"") + planDialect + "\": " + (on.ok() ? on.value().state : on.error().code));
+        }
+
         // MG-3912 FR-023: a person accepts what the runner joined, also when it added a line break or took a repeat out
         std::vector<StreamReply> twice = pieces(base, "C2 4 E2 8", 1, false);
         twice[1].text = base.substr(base.rfind('\n', twice[0].text.size()) + 1);  // the cut line comes again, whole
