@@ -46,14 +46,14 @@ A musician compares two candidates, writes "the bass is too busy in bars 9-12" o
 - A candidate whose revision is missing (an orphan): the reopen says so and opens nothing.
 - Several requests or preferences from one note: all are listed, oldest first.
 - An agent or role tries to save a note: refused, nothing stored.
-- Deleting or clearing a note never removes the request, the candidate or the preference.
+- There is no delete in this feature: a note stays in the song's history, and nothing done to a note removes the request, the candidate or the preference.
 
 ## Requirements *(mandatory)*
 
 - **FR-001**: A listening note stores the compared pair, its candidate, that candidate's revision, an optional bar range and the text (1-2000 bytes, the person-text rule of MG-503), as a new stored record in the song.
 - **FR-002**: A revision request or preference started from a note records the note's id; the note lists them; the answering edit is read from the request.
 - **FR-003**: Reopening a note shows its candidate's stored revision and loads the same pair into the compare dock; it never shows the head instead.
-- **FR-004**: Notes survive closing and reopening the song, are never sent to a provider unless the person includes them in a request (as MG-505 does today), and never change the music.
+- **FR-004**: Notes survive closing and reopening the song, are never sent to a provider (a request started from a note records only the note's id; the person may still type the request text as today), and never change the music.
 - **FR-005**: Only the person may save or edit a note; an edit saves a new version and keeps the note's links.
 
 ## Success Criteria *(mandatory)*
