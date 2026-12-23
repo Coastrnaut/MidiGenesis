@@ -8,6 +8,26 @@
 
 **Input**: User description: "MG-4188 (ledger row 'A finished song names the marks that had no effect'; predecessor MG-3907; research R22, 2026-12-22). The chart remarks chart.mark.short_ignored and chart.velocity.not_carried exist (and MG-4187 adds chart.mark.exact_ignored, chart.option.len_unused, chart.option.copy_unused and chart.swing.compound_metre), but neither a factory song's record nor the run's summary shows them. AC-1 the record and the summary name the song, the remark and the number of notes [planted: not shown]; AC-2 the song stays finished, no state changes; AC-3 a song without such a remark has the same record as today."
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run (no one to ask): each answer is the recommended default, recorded as a reversible agent decision.
+
+- Q: Where does a song's record keep the entries: a new event kind, or the "remarks" list the post step already
+  writes for MG-4253? → A: The existing "remarks" list: post.json gains the entries after the remarks already there
+  (written only when the list is not empty), and a rebuild's event data "remarks" carries those of the rebuilt chart.
+  No new event kind and no schema version change.
+- Q: What is "the run's summary"? → A: The places that already list a run's songs and their remarks: the song list
+  read from a run folder (the studio's Song factory panel reads it), and the factory command's standard error, which
+  prints each remark as a "warning ..." line. A per-code run total is added to that listing; no new file.
+- Q: What does the count mean for each code? → A: The number of written notes the remark concerns: notes carrying the
+  ignored mark (short_ignored, exact_ignored), notes on the listed lines that play at 100 (not_carried), the pattern's
+  notes (len_unused, copy_unused, compound_metre), controls for the control codes (outside, ramp_past_end), counted
+  as notes or controls and labelled with the unit.
+- Q: How do the new entries relate to the post step's state and reasons? → A: They never add a reason, so a post step
+  that was "ready" stays "ready" and a held one stays held for its own reasons; the song's later states are unchanged.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The person reading a run sees which songs carry marks that did nothing (Priority: P1)
@@ -27,7 +47,7 @@ read the song's record and the run's summary; both name the song, `chart.mark.sh
 **Acceptance Scenarios**:
 
 1. **Given** a mock song whose chart has 4 short marks on one G line, **When** the song is finished and filed,
-   **Then** the song's record holds one entry naming `chart.mark.short_ignored`, its chart line and 4 notes, and the
+   **Then** the song's post.json "remarks" hold one entry naming `chart.mark.short_ignored`, its chart line and 4 notes, and the
    run's summary lists the song with that code and 4 notes.
 2. **Given** a mock song whose chart has two different such remarks, **When** it is filed, **Then** both are listed,
    each with its own code and count, in the order the chart check gives them.
@@ -81,8 +101,8 @@ test fixes).
 - A song whose chart is refused (an error): it is not finished, so this feature adds nothing; its refusal is recorded
   as today.
 - A joined song (several replies joined into one chart): the remarks are those of the joined chart that is filed.
-- A rebuild of a filed song (the rebuild event): the remarks are those of the rebuilt chart, written in the rebuild's
-  event, not by rewriting record.json.
+- A rebuild of a filed song (the rebuild event): the remarks are those of the rebuilt chart, written in the rebuild
+  event's "remarks", not by rewriting record.json or post.json.
 - Notes (`chart.note.over_kit`, `chart.note.layer_skipped`) are not unplayed controls; they are not listed by this
   feature (a later entry may add them).
 - More than 20 remark entries for one song: all are kept in the record; the summary shows the first 20 and the number
@@ -97,14 +117,15 @@ test fixes).
   `chart.control.outside`, `chart.control.ramp_past_end` and, once MG-4187 is merged, `chart.mark.exact_ignored`,
   `chart.option.len_unused`, `chart.option.copy_unused` and `chart.swing.compound_metre` (the same list the export's
   `unplayed_controls` counts).
-- **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on
-  and the number of notes it concerns (or the number of lines where notes are not counted, labelled so).
-- **FR-003**: The run's summary MUST list, for every song with at least one entry, the song's name, each code and its
-  count, and MUST give a run total per code.
-- **FR-004**: Entries MUST be written in a new event of the song's event log (append only, hash-chained as every
-  other event); record.json, once written, MUST NOT be rewritten.
-- **FR-005**: A remark MUST NOT change the song's state, its files, its MIDI bytes, the run's counts, or cause a
-  hold, refusal, retry or send.
+- **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on,
+  the count and its unit (`notes`, or `controls` for the control codes), as defined in Clarifications.
+- **FR-003**: The run's summary (the run folder's song list and the factory command's "warning ..." lines) MUST list,
+  for every song with at least one entry, the song's name, each code and its count, and MUST give a run total per code.
+- **FR-004**: Entries MUST be written into the "remarks" list of the post step's post.json, after the remarks already
+  there, and into a rebuild event's "remarks"; the list is written only when it is not empty. record.json, once
+  written, MUST NOT be rewritten, and no new event kind is added.
+- **FR-005**: A remark MUST NOT add a reason, change the post step's state (ready stays ready), the song's state, its
+  MIDI bytes or the run's counts, or cause a hold, refusal, retry or send.
 - **FR-006**: A song with no such remark MUST get no new event and no new field; its record and event files MUST be
   byte-identical to today's.
 - **FR-007**: Records and run folders written before this feature MUST check clean and read as having no remarks.
@@ -116,8 +137,10 @@ test fixes).
 ### Key Entities
 
 - **Ignored-mark entry**: code, lines (sorted, unique), count, count unit (`notes` or `lines`); one per code per song.
-- **Song record**: the existing record.json plus events.jsonl; gains one event kind carrying the song's entries.
-- **Run summary**: the existing run-level listing; gains per-song remark lines and a per-code total.
+- **Song record**: the existing record.json, events.jsonl and post.json; post.json's "remarks" list (and a rebuild
+  event's "remarks") gains the entries.
+- **Run summary**: the run folder's song list and the factory command's warning lines; gains per-song remark lines and
+  a per-code total.
 
 ## Success Criteria *(mandatory)*
 
@@ -137,11 +160,10 @@ test fixes).
 
 - Base is the joint factory tip 45f754ec7a (agent acd7d6cb6add149d6); its changes in the factory and chart code are
   the starting point. factory_run.cpp is touched only after agreeing the change with that agent.
-- The "run's summary" is the existing run-level listing the factory already writes for a run folder; this feature
-  adds lines to it and creates no new file unless the plan finds no such listing.
+- The run's summary is the existing listing (see Clarifications); MG-4253 at 45f754ec7a shows the pattern this
+  feature follows for its drum-row remarks.
 - Counts come from the chart check of the filed chart (the same check midi-export runs); no new chart reading.
 - No provider and no live run: tests use small made-up charts and mock songs only, never real song names or run
   folders.
-- The record schema version is not raised: the new event kind is optional and older readers skip unknown kinds (to be
-  confirmed in the plan; if not, the version change is named there).
+- The record schema version is not raised: the "remarks" list already exists and is optional.
 - Notes (`chart.note.*`) are out of scope (see Edge Cases).
