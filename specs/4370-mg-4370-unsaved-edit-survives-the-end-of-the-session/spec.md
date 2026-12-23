@@ -148,8 +148,7 @@ The person opens the song from the start screen, as a recent song, or by startin
 - **Several sessions ended with unsaved edits**: each is offered on its own, oldest first.
 - **A kept edit can't be read** (a damaged file): it is named, left where it is, and nothing else is stopped by it.
 - **Kept edits of another song** in the studio's own data folder are not offered for this one.
-- **The version that the edits were made on is gone**, or its branch is archived: putting back is refused with the reason; "Save as a file..."
-  still works.
+- **The version that the edits were made on is gone**: putting back is refused with the reason; "Save as a file..." still works.
 - **The branch shown at the next start is another one** than the branch of the edits: treated as a newer version (a new branch is made).
 - **A second window or program shows the same song read-only**: it never offers, changes or deletes the first one's kept edit.
 - **A damaged song**: it opens read-only, so no offer comes; the kept edit stays.

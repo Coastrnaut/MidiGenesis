@@ -121,6 +121,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 | Where | What is kept | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
+| The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
@@ -466,6 +467,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 | Where | What | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**, and refused plans | You |
+| The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
 | The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |

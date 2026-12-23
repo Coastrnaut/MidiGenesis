@@ -173,8 +173,10 @@ your edit. The other version is never overwritten. What happens to your edit dep
 - **The automatic save**, when no earlier edit was kept: the edit is taken back and a message names it, so you can make it again.
 
 If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
-stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
-After a crash, edits that were only in the window are lost too. Save a recovery copy first if you want to be safe.
+stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are kept
+in a file. About a quarter of a second after a save was refused or failed, the unsaved edits are in that file too, so a crash does
+not cost them. The studio offers them when you open the song again (see [Recovery](#recovery)). Only an edit from the last moment
+before a crash can be lost.
 
 ### Backups and restore
 
@@ -204,6 +206,19 @@ When the last session of a song did not close normally, the studio checks it bef
   deleted.
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a `.mgproj` file.
+
+**Edits that were not saved.** When an earlier session ended with edits that the song refused or that could not be stored, the
+studio offers them each time you open the song, until you decide. The question names the edits, the time and the reason:
+
+- **Put them back** (the default) stores them as a new version, and Undo takes them out again. If the song has other versions
+  since then, the edits go to a new branch named *Unsaved edits* with the date and time, and the song as it is now does not change.
+  **Edit > Switch branch...** shows them.
+- **Save as a file...** writes the music with these edits as a `.mgproj` file into a folder you choose, and asks again.
+- **Keep for later** (also Escape) changes nothing.
+- **Discard...** deletes them after you confirm.
+
+The edits are in the folder `kept-edits` of the song. If that folder cannot be written, they are in `kept-edits` in the
+studio's application data folder. They are not part of a backup or an archive. A song that is opened read-only is not asked about.
 
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 

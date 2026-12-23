@@ -54,6 +54,10 @@ normally, the studio checks it before anything is written and asks **Recover son
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a `.mgproj` file that you choose.
 
+If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
+or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the
+only copy of those edits.
+
 In the studio, see [Recovery](professional.md#recovery) in the professional guide. The storage details are in
 [After a crash](../architecture/README.md#after-a-crash) of the workspace format reference.
 
@@ -200,6 +204,10 @@ normally, the studio checks it before anything is written and asks **Recover son
   deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
 - **Open read-only** shows the song without changing it.
 - **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+
+If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
+or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the
+only copy of those edits.
 
 The details are in [After a crash](../architecture/README.md#after-a-crash) of the workspace format page
 (tested by `test_studio_recovery` and `core.workspace_recovery_standalone`).
