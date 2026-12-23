@@ -17,7 +17,8 @@ and the MCP tool give the review of a song with bars and sections; AC-3 the repo
 Autonomous run: documented reversible defaults, not owner approvals.
 
 - Q: How does each route wrap the review so that "unchanged" can be checked? → A: The command's JSON result is
-  `{"schema": "mg.form_review/1", "branch", "revision", "review"}` and the MCP tool's result is `{"revision",
+  `{"schema": "mg.form_review/1", "branch", "revision", "review", "text"}`, where `text` is the text form of the next
+  answer, and the MCP tool's result is `{"revision",
   "candidate", "review"}`; in both, `review` is exactly the library's JSON form of the review, and the equality check
   compares that member.
 - Q: What does the command's text form show? → A: One line per section (`<label>  bar <first>, <bars> bars: <role>`,
@@ -111,8 +112,8 @@ library's review of the same version and the command's output for it.
 ### Functional Requirements
 
 - **FR-001**: The studio command line MUST offer `studio analyze form-review` for a song workspace (the head of
-  `--branch`, default `main`), giving `{"schema": "mg.form_review/1", "branch", "revision", "review"}` in the
-  studio family's JSON output and the text form of the Clarifications.
+  `--branch`, default `main`), giving `{"schema": "mg.form_review/1", "branch", "revision", "review", "text"}` in the
+  studio family's JSON output, where `text` is the text form of the Clarifications, and that text without `--json`.
 - **FR-002**: The MCP server MUST offer a read-only tool `score.form` for an opened project or one of its candidates,
   giving `{"revision", "candidate", "review"}`, not paged.
 - **FR-003**: Both MUST give the library's review unchanged (AC-3): the same fields and values as the library's JSON
@@ -122,8 +123,9 @@ library's review of the same version and the command's output for it.
 - **FR-005**: The review MUST run offline: no provider is consulted, nothing is sent and no cost is recorded.
 - **FR-006**: Both routes MUST read only: the song, its versions, candidates and settings are unchanged.
 - **FR-007**: A song with no sections MUST give `orch.form.no_sections` on both routes (exit code 5 on the command
-  line, the validation class). On the command line, a song or branch that cannot be opened gives the studio family's
-  usual codes. Over MCP, an unknown session, project or candidate, a project that is not open, or a candidate of another
+  line, the validation class). On the command line, an unknown branch gives `ws.service.branch` (exit code 2), a
+  folder that does not exist `ws.cli.not_found` and a folder without a song workspace `ws.cli.not_workspace` (both exit
+  code 3); every other failure to open the song keeps the code and exit code that the studio family gives it. Over MCP, an unknown session, project or candidate, a project that is not open, or a candidate of another
   project gives `mcp.workspace.unknown_session`, `mcp.workspace.unknown_project`, `mcp.workspace.unknown_candidate`,
   `mcp.inspect.not_open` or `mcp.inspect.candidate_mismatch`, as the other score tools do. No partial review is
   returned with any failure.
