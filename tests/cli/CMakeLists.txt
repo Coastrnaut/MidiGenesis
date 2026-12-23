@@ -1861,6 +1861,20 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.mg_4128.ac02_command_line_names_provider PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4050: validate, health and the write guard report damage in the history graph (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4050_history_damage cli/ws_provider/test_mg4050_history_damage.cpp)
+    target_link_libraries(mg4050_history_damage PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core Qt6::Sql)
+    set_target_properties(mg4050_history_damage PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4050_history_damage)
+    foreach(_hd "ac01_validate_and_health_name_history;validateAndHealthNameHistory" "ac02_guard_refuses_history_damage;guardRefusesHistoryDamage")
+        list(GET _hd 0 _hd_name)
+        list(GET _hd 1 _hd_slot)
+        add_test(NAME backlog.mg_4050.${_hd_name} COMMAND mg_qt_tests mg4050_history_damage ${_hd_slot})
+        set_tests_properties(backlog.mg_4050.${_hd_name} PROPERTIES TIMEOUT 300
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
 # MG-4186: `midigenesis_ws candidates` names a damaged kept candidate and lists the others (in process through mg_ws_cli).
 if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     mg_test_program(mg_qt_tests mg4186_candidates_cli cli/ws_provider/test_mg4186_candidates_cli.cpp)

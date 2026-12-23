@@ -8,21 +8,21 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 src/cli_ws/ws_cli.cpp: `historyProblems(WorkspaceService&)` (verifyGraph(true); a read failure is one `history: <code>: <message>` line; each finding not in the remark list is `history: <code> <subject>: <detail>`)
+- [X] T002 src/cli_ws/ws_cli.cpp: `historyProblems(WorkspaceService&)` (verifyGraph(true); a read failure is one `history: <code>: <message>` line; each finding not in the remark list is `history: <code> <subject>: <detail>`)
 
 ## Phase 3: User Story 1 - validate and health (P1)
 
-- [ ] T003 [US1] cmdValidate: append historyProblems when the service opens (exit 5 via the existing `clean` rule)
-- [ ] T004 [US1] cmdHealth: append historyProblems to facts.problems and set integrity Problems when any (can save no, exit 5)
+- [X] T003 [US1] cmdValidate: append historyProblems when the service opens (exit 5 via the existing `clean` rule)
+- [X] T004 [US1] cmdHealth: append historyProblems to facts.problems and set integrity Problems when any (can save no, exit 5)
 
 ## Phase 4: User Story 2 - the guard (P1)
 
-- [ ] T005 [US2] Replace guardIntegrity with `guardFacts` (integrity state + problems incl. history, via WorkspaceService::open on the store) and `guardRecheck(HealthGuardedStore&, SqliteWorkspaceStore&)` that refuses `ws.health.corrupt` with the first problem, the count and the ways out (research R4); switch the six call sites
+- [X] T005 [US2] Replace guardIntegrity with `guardFacts` (integrity state + problems incl. history, via WorkspaceService::open on the store) and `guardRecheck(HealthGuardedStore&, SqliteWorkspaceStore&)` that refuses `ws.health.corrupt` with the first problem, the count and the ways out (research R4); switch the six call sites
 
 ## Phase 5: Tests and docs
 
-- [ ] T006 tests/cli/ws_provider/test_mg4050_history_damage.cpp (mg_qt_tests): song made with create + two commands; plant one letter in `"base_revision"` of a revision.committed event (SQL through QSqlDatabase on the closed song, JSON still valid; the program links Qt6::Sql); validate exit 5 with the history line; health exit 5, can save no; `command` refused ws.health.corrupt naming the finding and the ways out, database bytes identical; info/history/export --revision and export --out x.mgarchive + check-archive still exit 0; the refusal says "1 problem(s) in all"; a clean song: validate 0, health 0, command writes; registered as backlog.mg_4050.ac01_validate_and_health_name_history and backlog.mg_4050.ac02_guard_refuses_history_damage in tests/cli/CMakeLists.txt
-- [ ] T007 docs/cli/README.md validate and health rows name the history check
+- [X] T006 tests/cli/ws_provider/test_mg4050_history_damage.cpp (mg_qt_tests): song made with create + two commands; plant one letter in `"base_revision"` of a revision.committed event (SQL through QSqlDatabase on the closed song, JSON still valid; the program links Qt6::Sql); validate exit 5 with the history line; health exit 5, can save no; `command` refused ws.health.corrupt naming the finding and the ways out, database bytes identical; info/history/export --revision and export --out x.mgarchive + check-archive still exit 0; the refusal says "1 problem(s) in all"; a clean song: validate 0, health 0, command writes; registered as backlog.mg_4050.ac01_validate_and_health_name_history and backlog.mg_4050.ac02_guard_refuses_history_damage in tests/cli/CMakeLists.txt
+- [X] T007 docs/cli/README.md validate and health rows name the history check
 - [ ] T008 Build only the targets; run the tests; plant "historyProblems not called" and "guardFacts without the history" and record the failing tests
 
 ## Dependencies
