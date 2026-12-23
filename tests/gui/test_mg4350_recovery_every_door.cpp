@@ -71,6 +71,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/shell/start_screen.h"
+#include "midigenesis/workspace/checkpoint_scheduler.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
