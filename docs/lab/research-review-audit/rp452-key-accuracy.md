@@ -182,6 +182,23 @@ At 22:08 EST, with an own MIDI reader and an own calculation of the same method:
 same table (64 of 96, 72 of 104, 21 of 108, 58 of 111; together 215). The KEY line of all 419 charts has the asked tonic and notes. The wrong
 note of `adherence` came out again on the made-up dorian vamp.
 
+### Which key it names instead (added 22:16 EST, not planned; asked by engineering)
+
+Written for a song asked in D; "right" follows the main rule. Counted again by the research lead from the raw rows.
+
+| Asked | n | Named key (songs) | Asked key among the first three of 24 | Median distance of the asked key from the first, when it is not first |
+| --- | --- | --- | --- | --- |
+| D dorian | 108 | A minor 36, G major 29, **D minor 21**, C major 19, F major 2, D major 1 | 54 of 108 | 0.166 |
+| D mixolydian | 111 | **D major 58**, G major 33, C major 10, A minor 9, E minor 1 | 92 of 111 | 0.093 |
+| D minor | 104 | **D minor 72**, F major 14, C major 11, G major 4, A minor 2, D major 1 | 93 of 104 | 0.064 |
+| D major | 96 | **D major 64**, B minor 18, A major 9, E minor 2, F sharp minor 2, G major 1 | 89 of 96 | 0.042 |
+
+- For dorian neither the relative major (C major, 19) nor the same tonic in minor (21) is the commonest answer. It is A minor or G major (65 of 108).
+- A minor and C major have exactly the notes of D dorian; G major has one other note. So the scale is mostly found, and the tonic is missed.
+- These are no near ties: in half of the dorian songs the asked key is not even among the first three. A better margin rule would not repair that.
+- An idea for a later estimate, **not tested**: choose the tonic from something other than note totals (for example the bass note on the first beat, or the last note),
+  and only then the mode. Dorian and mixolydian profiles alone need not be enough, because seven modes share the same seven notes.
+
 ## Not checked
 
 - What a listener hears as the key, and whether song or estimate is at fault. Whether other styles give the same rates.
