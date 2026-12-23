@@ -2846,7 +2846,7 @@ use rates), not as confirmatory comparisons.
 - MG-287 human correlation / Krippendorff alpha: tooling verified on synthetic data only.
 - Owner informal ratings mentioned in `docs/lab/songs/TRIAL.md` ("owner's first ratings, pairs 01-04") and listening
   sets in `out/`: informal, excluded.
-- MG-119, MG-070..075 and other human gates: not_applicable by owner decision; MG-609 owner visual review pending.
+- MG-119 and MG-070..075: not applicable by owner decision. The checks in manuscript Section 8.2, item 24 were not observed; MG-609 owner visual review pending.
 - MG-606 "scripted journeys" are labelled scripted, not human usability: may be cited only as automated UI checks.
 
 ##### 4.5 Literature state
