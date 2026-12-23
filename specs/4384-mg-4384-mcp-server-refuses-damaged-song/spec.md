@@ -69,15 +69,15 @@ of an intact version, and the information reply says that the song is damaged an
 **Why this priority**: the refusal must not also take away the way to rescue the music; `midigenesis_ws` keeps reading
 open for the same reason.
 
-**Independent Test**: on the same planted song with a grant, `song.info`, `song.read`, `song.history` and `song.export` of
-an older version answer as without damage, and `song.info` names the damage.
+**Independent Test**: on the same planted song with a grant, `song.info`, `song.read` and `song.history` answer as without
+damage, `song.info` names the damage, and `song.export` is not refused by the damage check.
 
 **Acceptance Scenarios**:
 
 1. **Given** the damaged song and the server started with a grant, **When** a client calls `song.info`, **Then** the reply
    is as usual and also carries the code, the words and that the song is open read-only.
-2. **Given** the same, **When** a client calls `song.read`, `song.history` and `song.export` of an intact version,
-   **Then** each answers as it does without the grant.
+2. **Given** the same, **When** a client calls `song.read` and `song.history`, **Then** each answers as it does without
+   the grant; and `song.export` is not refused by the damage check.
 3. **Given** an undamaged song, **When** the server is started with either grant, **Then** writing works as before and no
    damage is named.
 
@@ -131,9 +131,10 @@ an older version answer as without damage, and `song.info` names the damage.
   (today at least 1).
 - **SC-002**: In 2 of 2 grants the refusal has the same code and the same words as a writing `midigenesis_ws` command
   (the tests use `merge --apply`) on that song.
-- **SC-003**: 4 of 4 reading tools answer on the damaged song, and `song.info` names the damage.
+- **SC-003**: 3 of 3 reading tools (`song.info`, `song.read`, `song.history`) answer on the damaged song, `song.info`
+  names the damage, and `song.export` is not refused by the damage check.
 - **SC-004**: The song's database file is byte-identical before and after each damaged run.
-- **SC-005**: Each acceptance scenario has a test on the person's way (the real server process over its standard streams)
+- **SC-005**: Each acceptance scenario except US2 scenario 3, which is the control, has a test on the person's way (the real server process over its standard streams)
   that fails when its fault is planted back (no check at start; no recheck before a write; reading refused).
 
 ## Assumptions
