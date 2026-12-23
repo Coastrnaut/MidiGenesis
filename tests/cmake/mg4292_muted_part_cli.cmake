@@ -5,7 +5,11 @@
 #             specs/4292-mg-4292-muted-part-named-everywhere/contracts/muted-parts.md (no option hint) before its
 #             "exported version" line; `--json` has `muted_parts` with the same text; the song with nothing muted prints
 #             no line and has no field; ws.mid equals the one of the song with nothing muted.
-# Planted fault "silent": C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-commands-silent.patch (ws part).
+#   mgl       `mgl compile plan.mgl --base muted.mgproj --out out.mid` keeps the locked, muted PAD as it is and prints the
+#             same line (no option hint) before its "wrote" line; over plain.mgproj no line, and out.mid is byte for byte
+#             the one compiled over plain.mgproj.
+# Planted faults "silent": C:/GIT/MidiGenesis-tmp/spec-handover/planted-4292-commands-silent.patch (ws part) and
+# planted-4292-mgl-silent.patch (mgl part).
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
@@ -63,5 +67,34 @@ check("ws export --json plain: a muted_parts field for a song with nothing muted
 file(SHA256 "${WORK}/ws-muted.mid" _a)
 file(SHA256 "${WORK}/ws-plain.mid" _b)
 check("ws export: ws.mid of the muted song differs from the one of the song with nothing muted" _a STREQUAL _b)
+
+# ---- mgl: midigenesis mgl compile --base --out ----
+set(_plan_text [=[MGL 1
+COMPOSITION "Muted parts"
+TEMPO 120
+KEY C_MAJOR
+METER 4/4
+SECTION A 2 BARS
+HARMONY main { C | G }
+TRACK LEAD { ROLE lead; ENGINE contour_arch }
+TRACK PAD { ROLE pad; ENGINE pad_sustain }
+TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER C2..C3 }
+]=])
+file(CONFIGURE OUTPUT "${WORK}/plan.mgl" CONTENT "@_plan_text@" @ONLY NEWLINE_STYLE UNIX)
+foreach(_side IN ITEMS muted plain)
+    execute_process(COMMAND "${CLI}" mgl compile "${WORK}/plan.mgl" --base "${WORK}/${_side}.mgproj" --out "${WORK}/mgl-${_side}.mid"
+                    RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+    check("mgl compile ${_side}: exit ${_rc}: ${_out}${_err}" _rc EQUAL 0)
+    set(_mgl_${_side} "${_out}")
+endforeach()
+string(FIND "${_mgl_muted}" "muted_part: ${_line}\nwrote " _at)
+check("mgl compile: the locked muted PAD is not named just before the wrote line:\n${_mgl_muted}" _at GREATER_EQUAL 0)
+string(REGEX MATCHALL "muted_part: [^\n]*" _all "${_mgl_muted}")
+list(LENGTH _all _n)
+check("mgl compile: ${_n} muted_part lines instead of 1:\n${_mgl_muted}" _n EQUAL 1)
+check("mgl compile plain: a muted_part line with nothing muted:\n${_mgl_plain}" NOT _mgl_plain MATCHES "muted_part:")
+file(SHA256 "${WORK}/mgl-muted.mid" _a)
+file(SHA256 "${WORK}/mgl-plain.mid" _b)
+check("mgl compile: out.mid over the muted base differs from the one over the unmuted base" _a STREQUAL _b)
 
 message("mg4292_muted_part_cli: OK")
