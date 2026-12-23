@@ -15,6 +15,17 @@ left-key check only when its pitch changed (`src/cli/studio/studio_edit.cpp:263`
 is never named. Smallest testable reading: a note counts as moved when its place or its pitch changed; for a `move` op
 the warning says "moving puts" instead of "transposing moves".
 
+## Clarifications
+
+### Session 2026-12-22
+
+Decided with documented defaults under the standing rule for autonomous work (no owner question).
+
+- Q: Is the motif answer's warning text changed too? → A: No: only `studio edit apply` words a `move` op as "moving
+  puts"; the shared check and the motif answer keep their text.
+- Q: Which window path is covered? → A: The command line only; the window's piano roll has its own edit path, not named in
+  this id's acceptance.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A move across a key change is named (Priority: P1)
