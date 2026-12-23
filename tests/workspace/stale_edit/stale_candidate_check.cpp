@@ -86,7 +86,7 @@ int notesOnly() {
     REFUSED(check(base, candidate, head), "ws.proposal.context_stale", "meter");
     head = base;
     head.timeMap.setTempo(head.timeMap.barToTick(1) + 480, 90);  // inside the bar of the changed note
-    REFUSED(check(base, candidate, head), "ws.proposal.context_stale", "bars 2");
+    CHECK(check(base, candidate, head).ok());  // MG-4156: a tempo change moves no note and never makes the proposal stale
     head = base;
     head.timeMap.setTempo(head.timeMap.barToTick(3), 90);  // after the proposal
     CHECK(check(base, candidate, head).ok());

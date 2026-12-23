@@ -424,6 +424,16 @@ void takeKey(Composition& song, const Composition& from) {
     song.keyDeclared = from.keyDeclared;
     song.keyChanges = from.keyChanges;
 }
+// MG-4120: the metre of `from` with the tempo of `song` (only for a song without notes).
+void takeMetre(Composition& song, const Composition& from) {
+    TimeMap map(song.timeMap.ppq());
+    map.setMeters(from.timeMap.meters());
+    map.setTempos(song.timeMap.tempos());
+    song.timeMap = std::move(map);
+}
+bool withoutNotes(const Composition& song) {
+    return std::all_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return t.notes.empty(); });
+}
 std::optional<MotifDef> motifOf(const Composition& song, const std::string& id) {
     for (const auto& m : song.motifs)
         if (m.id == id) return m;
@@ -522,6 +532,68 @@ void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, Stable
     }
 }
 
+// MG-4155: a merge never sets or clears a lock (only the person's own lock change does). Each lock flag of a track, note, chord or
+// section that the other version changed since the common one is put back here, before any decision, so the rest of the item still
+// merges and no answer can bring the lock along; a new item comes unlocked. Each one is named (lock:<kind>:<identity>,
+// lock_not_merged) unless the current version already has that flag. A lock is yes or no, so there is no both-changed case.
+void keepLocksOfCommon(StagedMerge& out) {
+    const Composition& common = out.base.score;
+    const Composition& here = out.current.score;
+    Composition& there = out.incoming.score;
+    auto name = [&](const std::string& part, bool wanted, std::optional<bool> current) {
+        if (current && *current == wanted) return;  // the current version made the same change
+        out.leftOut.push_back({part, "lock_not_merged"});
+    };
+    auto trackIn = [](const Composition& song, StableId id) -> const Track* {
+        for (const Track& t : song.tracks)
+            if (t.id == id) return &t;
+        return nullptr;
+    };
+    auto noteIn = [](const Composition& song, StableId id) -> const Note* {
+        for (const Track& t : song.tracks)
+            for (const Note& n : t.notes)
+                if (n.id == id) return &n;
+        return nullptr;
+    };
+    for (Track& t : there.tracks) {
+        const Track* was = trackIn(common, t.id);
+        const bool keep = was ? was->locked : false;
+        if (t.locked != keep) {
+            const Track* now = trackIn(here, t.id);
+            name("lock:track:" + std::to_string(t.id), t.locked, now ? std::optional<bool>(now->locked) : std::nullopt);
+            t.locked = keep;
+        }
+        for (Note& n : t.notes) {
+            const Note* before = noteIn(common, n.id);
+            const bool keepNote = before ? before->locked : false;
+            if (n.locked == keepNote) continue;
+            const Note* now = noteIn(here, n.id);
+            name("lock:note:" + std::to_string(n.id), n.locked, now ? std::optional<bool>(now->locked) : std::nullopt);
+            n.locked = keepNote;
+        }
+    }
+    for (ChordEvent& c : there.chords) {
+        auto same = [&](const ChordEvent& x) { return x.start == c.start; };
+        const auto was = std::find_if(common.chords.begin(), common.chords.end(), same);
+        const bool keep = was != common.chords.end() && was->locked;
+        if (c.locked == keep) continue;
+        const auto now = std::find_if(here.chords.begin(), here.chords.end(), same);
+        name("lock:chord:" + std::to_string(c.start), c.locked, now != here.chords.end() ? std::optional<bool>(now->locked) : std::nullopt);
+        c.locked = keep;
+    }
+    for (Section& x : there.sections) {
+        auto same = [&](const Section& y) { return y.startBar == x.startBar; };
+        const auto was = std::find_if(common.sections.begin(), common.sections.end(), same);
+        const bool keep = was != common.sections.end() && was->locked;
+        if (x.locked == keep) continue;
+        const auto now = std::find_if(here.sections.begin(), here.sections.end(), same);
+        name("lock:section:" + std::to_string(x.startBar), x.locked,
+             now != here.sections.end() ? std::optional<bool>(now->locked) : std::nullopt);
+        x.locked = keep;
+    }
+    out.incoming.locks = orch::lockSummaryOf(there);
+}
+
 }  // namespace
 
 std::vector<std::pair<StableId, StableId>> placeWholeTracks(RevisionEnvelope& merged, const StagedMerge& staged,
@@ -570,6 +642,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     out.base = withNumbers(*common, known.inCurrent);
     out.incoming = withNumbers(theirs, out.numbers);
     separateChannels(out.base.score, current.score, out.incoming.score);
+    keepLocksOfCommon(out);  // MG-4155: before any decision; needs out.current
     out.scope = chosen;  // the chosen tracks are those of the other version
     const Side other = tracksOf(theirs.score);
     for (StableId& id : out.scope.tracks)
@@ -741,7 +814,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     }
     // MG-3563: the song-wide parts. Tempo and key come when only the other version changed them, the merge covers the whole song and
     // the locked music of the current version stays as it was; motifs when only the other version changed them; metre and region locks
-    // never. Every part not taken is named.
+    // never. Every part not taken is named. MG-4120: the title as tempo and key; the metre too when the current song has no notes.
     {
         const Composition &bs = base.score, &cs = current.score, &is = incoming.score;
         auto leave = [&](const std::string& part, const char* reason) { out.leftOut.push_back({part, reason}); };
@@ -759,7 +832,11 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         };
         takeWhole("tempo", change(sameTempo(is, bs), sameTempo(is, cs), sameTempo(cs, bs)), [&](Composition& s) { takeTempo(s, is); });
         takeWhole("key", change(sameKey(is, bs), sameKey(is, cs), sameKey(cs, bs)), [&](Composition& s) { takeKey(s, is); });
-        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)))
+        // MG-4120: the title follows the key's rule; the metre comes only into a song without notes (no bar lines to keep).
+        takeWhole("title", change(is.title == bs.title, is.title == cs.title, cs.title == bs.title), [&](Composition& s) { s.title = is.title; });
+        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)); how && withoutNotes(cs))
+            takeWhole("metre", how, [&](Composition& s) { takeMetre(s, is); });
+        else if (how)
             leave("metre", how == 2 ? "both_changed" : "metre_not_merged");
         std::set<std::string> motifs;
         for (const Composition* song : {&bs, &cs, &is})
