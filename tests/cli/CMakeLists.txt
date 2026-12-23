@@ -451,6 +451,13 @@ foreach(_mg4187 0 1)
     set_tests_properties(${_mg4187_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4187_pass}"
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
 endforeach()
+# MG-4221: a softer hit that replaces a louder one: export bytes and exit codes as before, the check's note, and HITS louder.
+add_test(NAME cli.chart_louder_hit
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" ${_mg4187_ws}
+            "-DFIXTURES=${MG_FIXTURE_DIR}" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_louder_hit"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_louder_hit.cmake")
+set_tests_properties(cli.chart_louder_hit PROPERTIES PASS_REGULAR_EXPRESSION "cli.chart_louder_hit: OK"
+                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 300)
 # MG-4253: a drum row that stops inside a bar: export, --strict-warnings, song record, index note, stored answer, re-proof.
 add_test(NAME cli.chart_filled_row
     COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>"

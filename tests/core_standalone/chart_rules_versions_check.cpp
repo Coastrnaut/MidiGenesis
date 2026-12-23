@@ -1,16 +1,19 @@
-// MG-4187 with MG-4253: the twelve versions of the chart check's rules (/3 /4 /6, /7 to /9, /10 to /12, /13 to /15), one
-// table with what each reads (chart version, drum rows filled, MG-4187's notes). Modes:
+// MG-4187 with MG-4253 and MG-4221: the eighteen versions of the chart check's rules (/3 /4 /6, /7 to /9, /10 to /12, /13 to
+// /15, /16 to /18, /19 to /21), one table with what each reads (chart version, drum rows filled, MG-4187's notes, MG-4221's
+// note and its HITS line). Modes:
 //   table    every version is named by the check that reads as it says (a chart of its version, with a filled row where it
-//            fills one, with or without the notes) and by no other; an unknown id is found nowhere;
-//   reprove  a song record of each of the twelve versions is re-proved by its own rules without a difference; a joined reply
+//            fills one, with or without the notes and the line) and by no other; an unknown id is found nowhere;
+//   reprove  a song record of each of the eighteen versions is re-proved by its own rules without a difference; a joined reply
 //            held for a cut row re-proves as held and is not rebuilt as a song from one reply; a record that names an id this
-//            build does not know is refused by name, never read as the newest;
+//            build does not know is refused by name, never read as the newest; a chart with HITS louder held under /10 stays
+//            held in the proof, and one built under /16 stays built;
 //   planted  each check catches its fault: the table with /7 to /9 read as MG-4187's (its notes) or /10 to /12 as filling a
 //            row; and records of /10 to /12 named as 4187 would have named them with the clash (/7 to /9) or as filling
-//            (/13 to /15).
+//            (/13 to /15); and a record of a chart with HITS louder under /10 named /16, or the other way.
 // Made-up charts; nothing is sent.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -83,6 +86,7 @@ std::string idOf(const chart::CheckRulesVersion& v) {
     chart::CheckOptions o;
     o.wholeDrumRows = !v.fillsDrumRows;
     o.marks = v.marks;
+    o.hits = v.hits;
     return chart::checkChart(song(v.chartVersion, v.fillsDrumRows), chart::Dialect::Funk, o).rules();
 }
 
@@ -107,7 +111,7 @@ struct Made {
 std::vector<Made> makeSongs(const fs::path& root) {
     std::vector<Made> out;
     int k = 0;
-    const auto post = [&](const std::string& name, const std::string& text, bool whole, bool marks, bool joined) {
+    const auto post = [&](const std::string& name, const std::string& text, bool whole, bool marks, bool hits, bool joined) {
         const fs::path dir = root / name;
         fs::create_directories(dir);
         write(root / (name + ".txt"), text);
@@ -117,6 +121,7 @@ std::vector<Made> makeSongs(const fs::path& root) {
         o.songDir = dir.string();
         o.wholeDrumRows = whole;
         o.checkMarks = marks;
+        o.checkHits = hits;
         o.joinedReply = joined;
         auto posted = fp::postReply(o);
         Made m;
@@ -130,13 +135,21 @@ std::vector<Made> makeSongs(const fs::path& root) {
         return m;
     };
     for (const auto& v : chart::checkRulesVersions()) {
-        Made m = post("v" + std::to_string(++k), song(v.chartVersion, true), !v.fillsDrumRows, v.marks, false);
+        Made m = post("v" + std::to_string(++k), song(v.chartVersion, true), !v.fillsDrumRows, v.marks, v.hits, false);
         check(m.id == v.id && m.held != v.fillsDrumRows, "the record of " + std::string(v.id) + " names it (" + m.id + ")");
         out.push_back(m);
     }
-    Made j = post("joined", song(3, true), false, true, true);
+    Made j = post("joined", song(3, true), false, true, true, true);
     check(j.id == chart::kCheckRulesV3 && j.held, "a joined reply is held for the cut row under " + j.id);
     out.push_back(j);
+    // MG-4221: the same chart with the line: unknown (held) under /10, read (built) under /16
+    const std::string line = "HITS louder\n" + song(1, false);
+    Made held = post("line-before", line, true, true, false, false);
+    check(held.id == "mgchart-check/10" && held.held, "HITS louder is an unknown line under " + held.id);
+    out.push_back(held);
+    Made built = post("line", line, false, true, true, false);
+    check(built.id == "mgchart-check/16" && !built.held, "HITS louder is read under " + built.id);
+    out.push_back(built);
     return out;
 }
 
@@ -186,15 +199,19 @@ MG_TEST_MAIN(chart_rules_versions_check) {
     const std::string mode = argc > 1 ? argv[1] : "";
     const auto& table = chart::checkRulesVersions();
     if (mode == "table") {
-        check(table.size() == 12, "twelve versions");
+        check(table.size() == 18, "eighteen versions");
         const std::string why = tableProblem(table);
         check(why.empty(), "the table: " + why);
         const std::vector<std::string> older{"mgchart-check/3", "mgchart-check/4", "mgchart-check/6", "mgchart-check/7", "mgchart-check/8", "mgchart-check/9"};
         for (const auto& id : older) {
             const auto* v = chart::findCheckRules(id);
-            check(v && !v->marks, id + " is a version from before MG-4187");
+            check(v && !v->marks && !v->hits, id + " is a version from before MG-4187");
         }
-        for (const char* id : {"mgchart-check/1", "mgchart-check/5", "mgchart-check/16", "", "mgchart-check/10x"})
+        for (const char* id : {"mgchart-check/10", "mgchart-check/11", "mgchart-check/12", "mgchart-check/13", "mgchart-check/14", "mgchart-check/15"}) {
+            const auto* v = chart::findCheckRules(id);
+            check(v && v->marks && !v->hits, std::string(id) + " is a version from before MG-4221");
+        }
+        for (const char* id : {"mgchart-check/1", "mgchart-check/5", "mgchart-check/22", "", "mgchart-check/10x"})
             check(!chart::findCheckRules(id) && !chart::rulesFillDrumRows(id), std::string("'") + id + "' is unknown");
         if (failures == 0) std::printf("chart_rules_versions_check table: OK\n");
         return failures == 0 ? 0 : 1;
@@ -208,7 +225,9 @@ MG_TEST_MAIN(chart_rules_versions_check) {
             const std::string name = fs::path(m.dir).filename().string();
             check(clean(results[name]), name + " (" + m.id + ") is re-proved by its own rules: " + results[name].dump());
         }
-        check(frec::songReplies(songs.back().dir) == frec::SongReplies::Several, "the joined reply is not rebuilt as a song from one reply");
+        const auto joined = std::find_if(songs.begin(), songs.end(), [](const Made& m) { return fs::path(m.dir).filename() == "joined"; });
+        check(joined != songs.end(), "the joined reply is among the songs");
+        check(frec::songReplies(joined->dir) == frec::SongReplies::Several, "the joined reply is not rebuilt as a song from one reply");
         // An id this build does not know: refused by name
         std::vector<Made> one{songs.front()};
         auto unknown = reproveAll(root, one, {{songs.front().id, "mgchart-check/99"}});
@@ -228,12 +247,25 @@ MG_TEST_MAIN(chart_rules_versions_check) {
         for (auto& v : fills)
             if (!v.fillsDrumRows && v.marks) v.fillsDrumRows = true;
         check(!tableProblem(fills).empty(), "planted: /10 to /12 filling a row is caught");
+        // MG-4221: /16 and later without its note and line, or /10 to /15 with them
+        auto silent = table, early = table;
+        for (auto& v : silent) v.hits = false;
+        for (auto& v : early) v.hits = v.marks;
+        check(!tableProblem(silent).empty() && !tableProblem(early).empty(), "planted: a table with the wrong hits column is caught");
+        for (const auto& [name, id] : std::map<std::string, std::string>{{"line-before", "mgchart-check/16"}, {"line", "mgchart-check/10"}}) {
+            std::vector<Made> one;
+            for (const auto& m : songs)
+                if (fs::path(m.dir).filename() == name) one.push_back(m);
+            check(one.size() == 1, "the song " + name);
+            auto results = reproveAll(root, one, {{one.front().id, id}});
+            check(!clean(results[name]), "planted: the record of " + name + " named " + id + " comes back different");
+        }
         // 3. and 4. records of /10 to /12 named /7 to /9 (the clash) or /13 to /15: re-proved with the other reading
         for (const auto& rename : {std::map<std::string, std::string>{{"mgchart-check/10", "mgchart-check/7"}, {"mgchart-check/11", "mgchart-check/8"}, {"mgchart-check/12", "mgchart-check/9"}},
                                    std::map<std::string, std::string>{{"mgchart-check/10", "mgchart-check/13"}, {"mgchart-check/11", "mgchart-check/14"}, {"mgchart-check/12", "mgchart-check/15"}}}) {
             std::vector<Made> three;
             for (const auto& m : songs)
-                if (rename.count(m.id)) three.push_back(m);
+                if (rename.count(m.id) && fs::path(m.dir).filename().string().rfind("v", 0) == 0) three.push_back(m);
             auto results = reproveAll(root, three, rename);
             int differ = 0;
             for (const auto& m : three) differ += clean(results[fs::path(m.dir).filename().string()]) ? 0 : 1;
