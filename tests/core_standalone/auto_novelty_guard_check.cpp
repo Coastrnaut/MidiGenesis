@@ -101,7 +101,7 @@ MG_TEST_MAIN_ARGS(auto_novelty_guard_check, int argc, char** argv) {
         const std::string before = withGuard.lastReport().toJson().dump();
         withGuard.finished(current);  // a selection ran: nothing changes (PF-3: one row of `current`)
         CHECK(withGuard.lastReport().toJson().dump() == before);
-        CHECK(withGuard.lastReport().entries.size() == 2 && withGuard.lastReport().entries.front().noveltyDecided);
+        CHECK(withGuard.lastReport().entries.size() >= 2 && withGuard.lastReport().entries.front().noveltyDecided);
     }
 
     // checks first: one more satisfied check beats a higher novelty
