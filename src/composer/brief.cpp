@@ -118,7 +118,10 @@ void markNewBrief(SongBrief& b) {
     // MG-3952 FR-005: also when only the studio's metre reader reads the text differently
     if (ai::requestReadingsDiffer(b.prompt, now, newest) || meterFromText(b.prompt, now) != meterFromText(b.prompt, newest) ||
         tempoFromText(b.prompt, now) != tempoFromText(b.prompt, newest) ||  // MG-4134: or its tempo
-        lengthFromText(b.prompt, now) != lengthFromText(b.prompt, newest))  // MG-4136: or its length, also while the length field wins
+        lengthFromText(b.prompt, now) != lengthFromText(b.prompt, newest) ||  // MG-4136: or its length, also while the length field wins
+        // MG-4136: or the earlier reading would compose the time of a part ("a 30 second intro") as the song's
+        (!lengthFromText(b.prompt, newest).seconds &&
+         ai::compilePrompt(b.prompt, ai::PromptKeyGrammar::Current, ai::PromptTempoGrammar::Current, now).durationSeconds))
         b.reading = static_cast<int>(newest);
 }
 
