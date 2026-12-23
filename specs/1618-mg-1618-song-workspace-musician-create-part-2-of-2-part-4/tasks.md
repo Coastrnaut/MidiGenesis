@@ -1,0 +1,41 @@
+# Tasks: MG-1618 MusicXML import never makes empty tracks
+
+**CTest regex**: `^backlog\.cap_0220\.ac04_musicxml_import_round_trip$`
+**Area regex**: `musicxml` (all MusicXML import and export tests, including `core.musicxml_import_foreign`, `_bad_files`, `_limits`,
+`backlog.cap_0174.ac02_...`, `backlog.cap_0500b.ac01_...`). tests/ changes but no CMake file, so `ctest --preset agent-ninja-product` is also
+run (rule 2c).
+
+**Planted faults** (local, uncommitted, reverted before any commit; each must make the test fail):
+- `planted-empty-tracks` (ledger fail text): in src/export/musicxml_import.cpp `readPart` remove `if (t.notes.empty()) return;` (line 528)
+  -> the two-part scores import as two tracks, one without notes; checks (b), (c) and (d) fail.
+- `planted-export-empty-part`: in src/export/package.cpp remove `if (t.notes.empty()) continue;` (line 424) together with
+  `planted-empty-tracks` -> check (a) finds four tracks. (Alone it is caught by the import guard, which is the point of FR-001.)
+- `planted-no-pitch`: make `readPart` skip every pitched note -> every part is empty, the import refuses with `musicxml.no_notes` and the
+  MG-1603 round trip fails (FR-003 still refuses; FR-004 sees it).
+
+## Phase 1: Setup
+
+- [ ] T001 Merge main into the slot branch; build Release with the build token
+
+## Phase 2: User Story 1 - Every imported track has notes (P1)
+
+**Independent test**: the ledger test passes with the new checks; the planted faults make it fail.
+
+- [ ] T002 [US1] tests/core_standalone/musicxml_import_check.cpp: after `note()` (line 132) add `twoPartScore(first, second)`: the `scoreOf` header with `<score-part id="P1"><part-name>Horn</part-name></score-part><score-part id="P2"><part-name>Tacet</part-name></score-part>`, then `<part id="P1"><measure number="1"><attributes><divisions>1</divisions></attributes>` + first + `</measure></part>` and the same for P2 with second
+- [ ] T003 [US1] Same file, inside the anonymous namespace (before its closing brace at line 341): add `int emptyParts()` with (a) `gridSong()` plus a fourth track "Empty" (role Lead, channel 3, no notes): export, import, 3 tracks named Lead, Chords, Drums in order, each with notes; (b) `twoPartScore(note("C5", 4), "<note><rest/><duration>4</duration></note>")`: ok, 1 track, 1 note of pitch 72; (c) `twoPartScore(rest, note("D5", 4))`: ok, 1 track, its note pitch 74; (d) for every song read in (a)-(c), no track with `notes.empty()`; return 0 when all CHECKs pass (the file's CHECK macro returns 1 on failure)
+- [ ] T004 [US1] Same file, mode dispatch (line 345): `mode == "round_trip" ? roundTrip() + emptyParts() : ...`; update the header comment's `round_trip` line with "and no track without notes (MG-1618)"
+- [ ] T005 [US1] FR-003 (all-rests score refused with `musicxml.no_notes`) is already proven by `core.musicxml_import_bad_files` (line 209), which the area regex runs; no new check. If a check fails on main, fix src/export/musicxml_import.cpp in this feature (spec Assumptions) and report it
+
+## Phase 3: Polish
+
+- [ ] T006 Run the CTest regex, the area regex and `ctest --preset agent-ninja-product` through the test token; apply each planted fault, confirm the test fails, revert
+- [ ] T007 Report
+
+## Dependencies
+
+T001 -> T002 -> T003 -> T004 -> T005 -> T006 -> T007.
+
+## Strategy
+
+MVP is US1 (the whole feature). About 45 min; no split. Coverage only; Qt-free; offline; no provider, spend or metric rows; stored songs
+unchanged.
