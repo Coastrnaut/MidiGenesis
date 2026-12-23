@@ -20,6 +20,22 @@ the edit is gone as well.
 In this text **unsaved edits** are the edits that such a refused or failed save left in the window. Edits that wait for their first
 save (half a second) are stored at the end of the session as before; when that save is refused, they become unsaved edits too.
 
+## Clarifications
+
+### Session 2026-12-23 (documented defaults, reversible)
+
+- Q: Is the close recorded as normal when every unsaved edit is safely kept on the disk? → A: after a refusal, yes: the stored song is whole
+  and the offer tells the rest, so the person is asked once, not twice. After a failed save, no, as before: the store itself has a fault.
+- Q: After Windows' signal the program can also close its windows itself. Does the close question come then? → A: no. Once the edits are kept,
+  the window closes without asking. If the log-off was cancelled, this holds until the next edit; nothing is lost, because the next start
+  offers the edits.
+- Q: The song has a newer version. Are the edits joined with it? → A: no. They get a branch of their own; joining is the person's own step
+  (merge). Applying only the changed parts is MG-4259.
+- Q: Are the edits put back one by one? → A: as one version with all names in its label. A kept edit holds only the newest state, because each
+  writing holds the whole song and is done while the person works.
+- Q: Do the command line and MCP offer kept edits? → A: no, they have no window with unsaved edits. A listing there would be a new command with
+  an id of its own.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Windows ends the session while edits are unsaved (Priority: P1)
@@ -126,7 +142,7 @@ The person opens the song from the start screen, as a recent song, or by startin
 
 - **The log-off is cancelled** by another program: the window goes on as before, with the edits still in it. A later save removes the kept
   edit.
-- **Windows' signal comes twice**, or a normal close follows it: one kept edit, not two.
+- **Windows' signal comes twice**, or the program's windows are closed after it: one kept edit, not two, and no question.
 - **The edits were stored after all** and the program ended before the kept edit was removed: the newest version holds the same music, so the
   kept edit is removed without an offer.
 - **Several sessions ended with unsaved edits**: each is offered on its own, oldest first.
@@ -148,7 +164,8 @@ The person opens the song from the start screen, as a recent song, or by startin
 - **FR-001**: While unsaved edits are in the window of a song that can be written, the program MUST keep them on the disk no later than one
   second after the save was refused or failed, and again no later than one second after each further edit.
 - **FR-002**: At the end of the Windows session the program MUST try the waiting edits once more, MUST NOT take back or drop edits that are
-  refused, and MUST keep them on the disk before it answers the signal. It MUST show no question.
+  refused, and MUST keep them on the disk before it answers the signal. It MUST show no question then, nor when the program's windows are
+  closed after the signal and the edits are kept.
 - **FR-003**: The kept edit MUST hold the whole music as the window showed it, the names of the edits, the version and branch they were made on,
   the time and the reason. It MUST hold no file path, key, credential or AI request.
 - **FR-004**: The place MUST be the song's folder. When nothing can be written there, it MUST be the studio's own data folder, marked for that
