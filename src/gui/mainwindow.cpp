@@ -101,6 +101,7 @@
 #include "history_search_dialog.h"
 #include "archive_import_progress.h"
 #include "storage_dialog.h"
+#include "lyric_fit_dialog.h"
 #include "merge_dialog.h"
 #include "studio_shell.h"
 #include "semantic_icons.h"
@@ -1017,6 +1018,11 @@ void MainWindow::buildMenus() {
         }
         unmark->setText(text);
     });
+    // MG-4123: fit the person's marked words to the notes a part already has; no note changes.
+    act(edit, tr("Fit &words to melody..."), "actionFitLyric", QKeySequence(), [this] {
+        LyricFitDialog dlg(doc_, this);
+        if (dlg.exec() == QDialog::Accepted) statusBar()->showMessage(dlg.statusText());
+    })->setStatusTip(tr("Fit your words to the notes of one part and keep them with the song; no note changes"));
     auto* gen = menuBar()->addMenu(tr("&Generate"));
     act(gen, tr("&Compose..."), "actionCompose", QKeySequence(Qt::CTRL | Qt::Key_G), [this] {
         CompositionWizard w(this);

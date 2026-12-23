@@ -81,7 +81,13 @@ Result<Json> cmdLyricFit(Invocation& inv) {
     req.reason = label;
     auto c = inv.service.commit(req, ws::Actor::cli(inv.allowLockOverride, ws::detectedCliDriver()));
     if (!c.ok()) return Result<Json>(c.error());
+    auto snap = inv.service.snapshotAt(c->revision.str());
+    if (!snap.ok()) return Result<Json>(snap.error());
     out["revision"] = c->revision.str();
+    out["token"] = c->token.str();
+    out["sequence"] = Json(c->sequence);
+    out["content_hash"] = snap->revision.envelopeHash;
+    out["score_hash"] = snap->revision.scoreHash;
     return out;
 }
 
@@ -110,7 +116,8 @@ void addLyricCommands(Registry& r) {
             "text": {"type": "string"}, "stressed": {"type": "boolean"}, "bar": {"type": "integer", "description": "1-based bar of the first note"},
             "notes": {"type": "integer"}, "tick": {"type": "integer"}}}},
         "text": {"type": "string", "description": "the report lines"},
-        "revision": {"type": "string", "description": "the new version; absent on a dry run"}}})js");
+        "revision": {"type": "string", "description": "the new version; absent on a dry run, as are the next four"},
+        "token": {"type": "string"}, "sequence": {"type": "integer"}, "content_hash": {"type": "string"}, "score_hash": {"type": "string"}}})js");
     c.sideEffect = "write";
     c.baseRevision = "required";
     c.examples = {{{"studio", "lyric", "fit", "--track", "999999", "--lyrics", "'ev-ery 'night", "--input", "{song}", "--dry-run", "--json"}, 5,
