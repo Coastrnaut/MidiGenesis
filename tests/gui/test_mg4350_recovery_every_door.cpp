@@ -41,6 +41,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCryptographicHash>
+#include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QInputDialog>
@@ -167,9 +168,8 @@ struct Presser {
             if (auto* files = qobject_cast<QFileDialog*>(modal)) {
                 if (filePicked) return;
                 filePicked = true;
-                files->setDirectory(QFileInfo(file).absolutePath());
-                if (auto* name = files->findChild<QLineEdit*>()) name->setText(QFileInfo(file).fileName());
-                QMetaObject::invokeMethod(files, "accept");
+                if (auto* name = files->findChild<QLineEdit*>()) name->setText(QDir::toNativeSeparators(file));
+                QMetaObject::invokeMethod(files, "accept", Qt::QueuedConnection);  // it may ask in turn; this timer must go on
                 return;
             }
             auto* box = qobject_cast<QMessageBox*>(modal);
@@ -270,6 +270,7 @@ void songWithDraft(QTemporaryDir& d, const QString& song) {
     MainWindow w(opts(d, song));
     QVERIFY(w.document()->attached());
     QVERIFY(w.document()->setComposition(seed(60), "seed"));
+    QVERIFY(stored(w));  // so that the branch has the note too
     QVERIFY(w.document()->workspaceService()->createBranch("Draft", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
     QVERIFY(w.close());
 }
