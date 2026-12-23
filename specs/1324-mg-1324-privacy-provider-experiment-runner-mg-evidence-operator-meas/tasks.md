@@ -81,3 +81,13 @@ Logs of T001 to T028 (one line per file in C:/GIT/MidiGenesis-tmp/spec6-logs/g01
 T013 to T021 test-70f1795ae4.log and test-5c415df0ad.log; T022 and T028 plants/plant-1324-<name>.test.log; T023 sc005-times.log
 and sc005-fresh-files.log; T024 to T027 red-second-reading-on-70f1795ae4.log, red-entry-comment-on-2e0ce0fe5d.log,
 test-5c415df0ad.log and test-2cf87f1b84-1324-only.log. The other tasks are texts and code without a run of their own.
+
+## Phase 9: Convergence
+
+From trying the known limits on 23 December 2026: a name with accents was called "checked" and never found. Written, not compiled;
+a box is ticked only after the build and the named test have passed. The test and a manifest are new, so configure first.
+
+- [ ] T029 Take the arguments as UTF-8 on Windows, so that a name or path with accents reaches every command unchanged (tools/evidence/CMakeLists.txt, manifest tools/repo_check/utf8_arguments.manifest); `evidence.record_scan_accented` per FR-005 (contradicts)
+- [ ] T030 Refuse an account or computer name that cannot be read as text with `evidence.record_scan.name`, exit 7 (tools/evidence/record_scan.cpp `nameState`); `evidence.record_scan_accented` per FR-005, FR-007 (missing)
+- [ ] T031 Run all `evidence.` tests with the built program, because the manifest applies to every command of mg_evidence per plan: Structure Decision (partial)
+- [ ] T032 Show that the planted faults ansi-arguments (the code before T029 and T030; configure after applying it) and unreadable-name turn `evidence.record_scan_accented` red, on a scratch copy only per SC-006 (missing)

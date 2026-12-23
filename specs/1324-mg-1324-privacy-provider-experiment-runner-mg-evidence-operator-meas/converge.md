@@ -70,4 +70,5 @@ The independent reader answered YES with small points. This update changes texts
 - Found while trying them: on Windows an accented name given with `--account` or `--computer` is not matched, although the
   summary says "checked", because the option's text arrives in the system's 8-bit encoding. The name the system supplies and
   the personal list work. The code is not changed here; it needs its own fix.
+  Later the same day: fixed in the code, not compiled yet; tasks.md phase 9, plan.md Results.
 - The logs of all runs are named in plan.md and tasks.md.

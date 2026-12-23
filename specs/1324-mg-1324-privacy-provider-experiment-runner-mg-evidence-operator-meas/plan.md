@@ -101,6 +101,19 @@ None.
 
 ## Results
 
+### Names with accents, 23 December 2026 (written, not compiled)
+
+- Windows handed the options over in its 8-bit code page, so a name with accents was "checked" and never found. mg_evidence
+  now carries the manifest mg_repo_check already has (`tools/repo_check/utf8_arguments.manifest`): all arguments are UTF-8.
+  A `wmain` as in midigenesis_studio_core was not used: `role-passk` and `token-bound` open a path in the code page and would have broken.
+- The manifest needs Windows 10 version 1903. On an older one a name with accents arrives in the old code page; it is then
+  normally no valid UTF-8 and is refused, except letters the code page replaces by plain ones.
+- Tried without compiling: a copy of the program built at 2cf87f1b84 with only the manifest put in passes every case of
+  `evidence.record_scan_accented` but the four refusals; the same program without it fails 13 (a name found, `--personal`, the
+  record folder, the refusals, and a crash when the program's own folder has an accent). Logs: accented-on-copy-with-manifest-only.log
+  and accented-on-old-program-545254820d.log in C:/GIT/MidiGenesis-tmp/spec6-logs/g011.
+- Still to run after the build: tasks T029 to T032.
+
 ### Second version (fix/g011-reader-faults, 5c415df0ad)
 
 A scratch worktree, 23 December 2026, Release build of mg_evidence and the helper programs the tests start.
