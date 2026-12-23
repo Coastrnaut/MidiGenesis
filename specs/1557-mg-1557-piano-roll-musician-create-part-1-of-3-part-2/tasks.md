@@ -8,7 +8,7 @@
 
 ### Tests (first)
 
-- [ ] T001 [US1] In tests/core_standalone/seed_note_check.cpp add check 5: a planted lead engine `toy_rhythm_only` (roles {Lead}) whose four notes keep pitches 62, 64, 66, 68 and shift their starts by `rng.uniform(0, 3)` ticks per note; its seed note must start with "seed leaves the pitches unchanged (measured"; add a test-local copy of today's rule (whole-note fingerprint only) and assert it gives the empty note for the same engine (the planted copy that the old code would pass); update the header comment's check list
+- [ ] T001 [US1] In tests/core_standalone/seed_note_check.cpp add check 5: a planted lead engine `toy_rhythm_only` (roles {Lead}) whose four notes keep pitches 62, 64, 66, 68 and shift their starts by `rng.range(0, 3)` ticks per note (RandomStream::range, include/midigenesis/core/random.h:23); first assert that seeds 1 and 2 give different notes for it, so an unlucky equal draw cannot pass silently; its seed note must start with "seed leaves the pitches unchanged (measured"; add a test-local copy of today's rule (whole-note fingerprint only) and assert it gives the empty note for the same engine (the planted copy that the old code would pass); update the header comment's check list
 - [ ] T002 [US1] In the same file's built-in loop: print each pitched engine whose note now starts with "seed leaves the pitches unchanged" (SC-002) and accept that prefix in the branch that today requires `note.empty()`, only when the pitch measurement says equal
 
 ### Implementation
