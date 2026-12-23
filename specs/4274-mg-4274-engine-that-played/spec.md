@@ -132,8 +132,8 @@ A program that makes a song from a request reads the generator's report to see w
 
 - **SC-001**: For every place in FR-003 and FR-005 to FR-009, a test makes a swap in the way a person would and finds the engine that played in
   the answer; each such test fails without this feature.
-- **SC-002**: With no swap, all answers compared in the tests are equal byte for byte to those of the program before this feature, and no stored
-  test hash changes.
+- **SC-002**: With no swap, all answers compared in the tests are equal byte for byte to those of the program before this feature. No stored
+  hash of a song, a record or a report changes. Only the list of tool descriptions changes, because it now describes the new field.
 - **SC-003**: In a comparison where every version is swapped, 100% of the versions listed name the engine that played.
 - **SC-004**: The notes of a swapped song are the same before and after this feature.
 
