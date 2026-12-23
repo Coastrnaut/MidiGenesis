@@ -19,6 +19,7 @@
 - Q: What is "compact width"? → A: MG-311's laptop size: the main window at 1280x720 logical pixels with the default layout. The wide size 1920x1080 is checked too, since a fix for one must not hide Solo at the other.
 - Q: What does "shown" mean for a Solo control? → A: For every track row, the whole Solo control lies inside the visible part of the Tracks dock with its horizontal scroll at the start, it is enabled, and pressing it (pointer or keyboard) solos that track.
 - Q: Which song changes keep a held drag? → A: Lead ruling 2026-12-22: a change that leaves the edit scope's identity (focus or multi-track, and its tracks), the notes and lock state of every track in scope unchanged keeps the drag. Conservative addition (reversible lead default): a change of the tempo or metre map also ends the drag, since it moves where the notes are drawn. Every other change ends it as MG-421 says.
+- Q: Does a change of an in-scope track's other settings (mute, solo, name, program, channel) end the drag? → A: No. Only its notes and its lock state count, with the scope and the tempo and metre map; hiding the track or making it not editable changes the scope and so ends the drag.
 - Q: What happens when a kept drag is released? → A: It is applied to the song as it is then, as one edit and one undo step, exactly as a drag without the change in between.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -53,6 +54,7 @@ A musician holds a note drag on the active track while another track changes (fo
 
 - A change that removes track B or adds a track outside the scope keeps the drag, since the scope and its tracks are unchanged.
 - A drag held in multi-track mode keeps going only if every track in the scope is unchanged.
+- Muting, soloing, renaming or changing the program or channel of the dragged track keeps the drag; hiding it or making it not editable ends it.
 - Undo or redo pressed during a drag is a song change like any other: it keeps or ends the drag by the same rule.
 - A song with a duplicate note id, where the scene cannot be rebuilt, ends the drag.
 - At the compact size, the Track column may shorten its names (with the full name in the tooltip and the spoken description), but Solo, Mute and Lock are never cut.
