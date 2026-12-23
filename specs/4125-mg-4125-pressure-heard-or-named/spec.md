@@ -32,6 +32,14 @@ Source: the re-check of MG-1393 (2026-12-22).
   channel, or the one it gets when tracks share a channel, MG-3544) and, for key pressure, the key of the event.
 - Q: Which example does AC-2 use? → A: The MPE example of the MGL guide (docs/mgl/README.md, "Pressure and MPE"),
   compiled with `midigenesis mgl compile`, then read with `midigenesis analyze`.
+- Q: How does the stand-in library answer pressure, so that "heard" can be measured? → A: It multiplies the level of the
+  voices of a channel by (1 + value) / 128 after channel pressure, and of one key after key pressure (value 127 = as
+  before). Pressure 0 therefore lowers a held note by about 42 dB; SC-001 asks for at least 6 dB.
+- Q: Which way of playing is "the person's way" in the tests? → A: The library is opened by the loader the Studio and the
+  audio previews use (the run-time loader with the stand-in library and an approved test SoundFont), then the song is
+  played through it; the level is the RMS of each bar after its first 10 ms.
+- Q: What is the planted output of AC-2? → A: The command's real JSON with the `expression` entry taken out by the test
+  script; the same checks must fail on it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -108,8 +116,9 @@ voices, bends, timbre and pressure.
 
 ### Measurable Outcomes
 
-- **SC-001**: With the stand-in library, bar 2 of the scenario-1 song is at least 6 dB quieter than bar 1 and than bar 2 of
-  the same song without pressure; the planted player gives the same level (within 0.1 dB) as without pressure.
+- **SC-001**: With the stand-in library (Clarifications), the RMS of bar 2 of the scenario-1 song (after its first 10 ms)
+  is at least 6 dB below that of bar 1 and below bar 2 of the same song without pressure; the planted player gives the
+  same level (within 0.1 dB) as without pressure.
 - **SC-002**: `midigenesis analyze` on the guide's example gives exactly the counts of US2 scenario 1; the plain song gives
   no `expression` key; the planted output fails the test.
 - **SC-003**: All existing tests of the FluidSynth player, the loader and the stand-in library pass unchanged.
