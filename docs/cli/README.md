@@ -2596,8 +2596,9 @@ Locked bars keep their notes, controllers, pitch bends, program changes and chor
 key that hold in them: compiling a plan with another `KEY` over the song is refused too. A pedal, controller, bend or
 program change before the locked bars that still holds when they begin is refused as well; set it back before them. `mgl compile --base` keeps only the controllers that a `PATCH` in the plan
 writes, so it refuses a song with a locked section that other controllers reach; unlock it or use `mgl patch`. They do not keep the settings of a
-track that is not locked itself (instrument, channel, mute); lock the track for that. Importing, converting and exporting an
-unchanged song is never refused for its locks.
+track that is not locked itself (instrument, channel, mute); lock the track for that. A locked muted track is written with its
+notes, so it plays in the file; `mgl compile --out` names it in a `muted_part:` line before its `wrote` line (MG-4292). Importing,
+converting and exporting an unchanged song is never refused for its locks.
 
 ### Generator strategies
 
@@ -3002,6 +3003,9 @@ exits 5 and lists the names, an empty item exits 2; `--preview` lists the clips 
 `studio export --input SONG --format wav --out DIR` (MG-1725) plays a stored version with the built-in sounds and writes `DIR/song.wav`
 (16 bit, stereo) with its manifest. `--revision ID` names the version; without it the newest one is played. The manifest holds the
 version, the length, the peak level and the SHA-256 of the file. `--exclude-muted` is refused, because muted tracks are silent anyway.
+With `--format mid`, `musicxml`, `package` or `production`, the result lists each muted part in `muted_parts` and says whether it is
+in the files (MusicXML: "the score"); `studio snapshot --out FILE.mid` and `studio album export` do the same (the album prefixes the
+track id). The field is absent when nothing is muted, and the files do not change (MG-4292).
 
 Change note (MG-878, 2026-12-06): an input file that cannot be read (missing, not a file, no access) exits 3 (I/O), as
 for `analyze`; it exited 4 before. A file that is read but is not a song still exits 4.
@@ -4339,7 +4343,7 @@ and the restore procedure are in the [workspace format guide](../architecture/RE
 | `midigenesis_ws history DIR [--branch B] [--limit N]` | Versions of a branch, newest first (N 1..1000, default 20) | no |
 | `midigenesis_ws candidates DIR [--branch B]` | Kept candidates of a branch (number, id, state, source, tool), then each kept record that cannot be read, by number, code and reason; damaged records stay stored and cannot be applied (MG-4186) | no |
 | `midigenesis_ws validate DIR` | Database integrity, foreign keys, stored-object hashes, every version decodes | no |
-| `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830) | no |
+| `midigenesis_ws export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version; a .mid copy prints its export report (rewrites, approximated keys) on stderr and in `--json` as `export_report` (MG-830), and each muted part, which is in the file, in a `muted_part:` line (in `--json` as `muted_parts`; MG-4292) | no |
 | `midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file; stored AI transcripts and AI drafts that were refused or not accepted are left out | no |
 | `midigenesis_ws backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups`, or in FOLDER; stored AI transcripts are left out | no |
 | `midigenesis_ws restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive | creates a new one |

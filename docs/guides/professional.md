@@ -221,6 +221,11 @@ lanes are applied only to the exported copy. The command line equivalent is `mid
 ([more detail](#production-midi-export-mg-295)); the full manual procedure for checking an
 import in a DAW is the [DAW import checklist](#daw-import-checklist-mg-295).
 
+A muted part is still written into the files, so it plays in the DAW. After File > Export bundle, Export production
+MIDI or Export MIDI file, the status bar message names each muted part, for example "track 2 'Pad' is muted in the song
+but is in the MIDI files with its 1 note, so it plays there"; the candidate panel's export names them in its result
+text. Tick "Leave out muted tracks" in the export assistant to leave them out (MG-4292).
+
 For visuals, `midigenesis av` writes an audiovisual package with a frame-accurate visual feed for an external
 visualizer such as projectM ([visual bridge](#reference-visual-bridge-and-audiovisual-export-mg-130-mg-131-mg-296)).
 

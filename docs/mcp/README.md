@@ -871,7 +871,9 @@ destination argument exists).
 - No arbitrary file write: exports come back as content in the result, never as files. `export.midi` returns the Standard
   MIDI File as base64 (RFC 4648) with `bytes` and `sha256`; `export.musicxml` returns the uncompressed MusicXML 4.0 partwise
   text (percussion parts listed in `unsupported`; validated against the vendored MusicXML 4.0 XSD by `mcp.export_musicxml_xsd`);
-  content is at most 180000 bytes before encoding (`mcp.export.too_large`). Every result carries `provenance`
+  content is at most 180000 bytes before encoding (`mcp.export.too_large`). When the song has muted parts, both name each one in
+  `muted_parts` ("track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there"; MusicXML says
+  "the score"); the field is absent otherwise and the content does not change (MG-4292). Every result carries `provenance`
   {`revision`, `source` project|candidate, `written_to_disk`: false}. Saving the content is a user action.
 - `export.audio_preview`: the first `seconds` (1..30, default 8; notes starting before the window end, cut at it) rendered by
   the built-in original oscillator synthesizer (`midigenesis-osc-v1`; no samples, SoundFonts, players or devices) at 16 kHz,
@@ -1016,7 +1018,8 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   (a test keeps the text equal to the operations the loader accepts).
 - `song.export` (song-workspace servers, score.read) returns an approved candidate as canonical MGL text and a Standard MIDI
   File (base64, SHA-256 of each) in the result. It is refused (`mcp.song.not_approved`, nothing returned) until the person's
-  `approval` version with the candidate's content exists; only the person approves, in the studio. No tool writes a file.
+  `approval` version with the candidate's content exists; only the person approves, in the studio. Muted parts of the candidate
+  are named in `muted_parts`, as for `export.midi` (MG-4292). No tool writes a file.
 
 Journey (CTest `core.mcp_authoring_standalone`): `song.read` -> `mgl.compile_candidate` -> `song.export` (refused, not approved)
 -> the person approves in the studio (simulated through the service API in the test, and labelled so) -> `song.export` (blob):
