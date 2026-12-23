@@ -40,3 +40,7 @@ same paragraph says 90. Proposed: "a strict pass needs a value above 90".
 
 **Files:** `C:/GIT/MidiGenesis-tmp/research-r/runs120/`: `120-list.py` (the list and its count), `120-list.tsv` (state "open" = still to check),
 `120-rows.py` (the new rows).
+
+## Trial of planted faults, by the research lead (2026-12-23, 13:26 EST)
+
+Eleven of the 55 new rows (every fifth) got a wrong last digit in a copy of the paper. The check reported all eleven; without them it ends with "failures 0".
