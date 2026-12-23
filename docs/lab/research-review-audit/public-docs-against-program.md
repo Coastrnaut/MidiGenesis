@@ -387,3 +387,12 @@ What comes first: A12; then B2, because a reader on Windows copies those lines; 
 read-back fault, because the page and the program each give a different tempo; C38 and C31. The other items are old numbers, names and lists.
 
 One cause returns: 25 of the 31 items of rank C were right on the day they were written; the program moved on. Numbers that a check does not compare (C32, C45, C46, C47) are best left out.
+
+## Second reading of group R67 by the research lead (2026-12-23, 03:45 EST)
+
+- **The tempo preview is wrong on the current build (tried).** On 5a4c65af3e, `generate --prompt "slow trance" --read-back` says 128 BPM, and `generate` writes the MIDI file at 80. "slow funk": 95 against 80.
+  "fast trance": 138 in both. On 1996e5c352, before MG-1405, preview and file agree (128). Cause: `src/ai/brief_readback.cpp:60` calls `applyTempoWords` without the route `Ranges` that `src/cli/main.cpp:458` gives.
+- **B2 is right (tried).** In Windows PowerShell 5.1.26100 a program receives `[{op:set,v:1}]` for `'[{"op":"set","v":1}]'`; with `\"` the text arrives whole.
+- **A12 and M6 are right (read at main 496b67fb6a).** `WorkspaceSessions` is used in `src/mcp` only; the tool registry replaces a finished answer by `mcp.tool.timeout` when the time is over. The options of M11 are in `mgl_cli.cpp:593-597`.
+
+Not read again: M7 to M10, M12 to M14, and the C items.
