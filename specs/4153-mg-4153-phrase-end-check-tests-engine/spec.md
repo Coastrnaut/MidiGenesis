@@ -16,6 +16,19 @@ notes, so they stay green when an engine ignores the phrase ends it is told. The
 the plan, which switches the compiler's closing off as well, so it never tests the engine. This is a fault of a test, not
 of the product.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: recommended, reversible defaults.
+
+- Q: What happens when a phrase engine does not close at a declared end when run directly? → A: The check fails and
+  names the engine, seed and end; that is a fault of the engine, reported to the lead, and the check is not loosened.
+- Q: How does the check get the compiler's facts without building them by hand? → A: The real engine is wrapped under a
+  new test id that records the facts the compiler hands it and passes the run on; the plan names the wrapper.
+- Q: When is the rule "switched off" in the planted run? → A: The recorded facts are reused with the phrase ends
+  removed, so the engine runs exactly as without its rule.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each phrase engine closes at the declared ends by itself (Priority: P1)
