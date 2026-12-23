@@ -130,8 +130,7 @@ A person who changes nothing is asked once per song, as today.
   file, new key for the same address) the question comes and 0 requests went out before it.
 - **SC-002**: In 2 of 2 kinds of account the question holds the name that the window shows.
 - **SC-003**: With an unchanged account 0 further questions come in 3 sends and one restart.
-- **SC-004**: 0 characters of a key, beyond the mark, are found in all files and messages of the tests, and the account's name is found in the
-  question only.
+- **SC-004**: 0 parts of a key are in any file, message or log of the tests, and of all that this feature writes only the question holds the name.
 - **SC-005**: 0 other words of the question changed.
 
 ## Assumptions
