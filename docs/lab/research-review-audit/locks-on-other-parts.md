@@ -1,6 +1,6 @@
 # Is an edit wrongly refused when the lock is on another part? (RP-790)
 
-Plan written 2026-12-23, 08:45 EST, before any program was started. Everything here is exploratory. Nothing was listened to.
+Plan written 2026-12-23, 08:38 EST, before any program was started. Everything here is exploratory. Nothing was listened to.
 Results are added below the plan; the plan is not changed after a result.
 
 ## Plan
@@ -71,6 +71,8 @@ Not tried: the window, the MCP tools, chart files (they hold no locks), `pipelin
   order drawn with seed 102. The run stops at 10:20 EST at the latest, after a finished song. The number of songs is reported.
 - Build: `MidiGenesis-tmp/check-751711186f/bin` (main `c5a5429958` merged with work that is not yet gated). Findings are read again in
   the code of `c5a5429958`.
+- Script: `MidiGenesis-tmp/research-r/runs-102/locks.py`, sha256 `b3db545952b162c9…` before the first run. Its own functions were tried on
+  28 songs exported by an earlier run, without starting a program. If a command line turns out wrong, the script is repaired and the change is named.
 - The first song is run twice in separate folders; the two must agree.
 
 ### Faults expected from reading the code (read, not run)
@@ -83,6 +85,10 @@ Not tried: the window, the MCP tools, chart files (they hold no locks), `pipelin
 5. A chord lock is kept by the chord's place in the list (`service.cpp:605`): splitting an earlier chord may count as a lock change.
 6. The lock name of a part changes when a second part gets the same name (`state.cpp`, `trackLockKey`): the same effect.
 7. A merge that brings a controller of a part asks about a lock on that part in other bars (`selective_merge.cpp`, `controlsLocked`).
+8. `plan apply` does not see a region lock when it is the only lock (`editor.cpp`, `compositionHasLocks`): all notes get new numbers, so a
+   change in another part counts as a change of the locked bars: wrong refusal expected.
+
+Three of these are already ordered: 1 is MG-3936, 2 is MG-3937, 8 is MG-3933 (all pending in the engineering ledger of 2026-12-23).
 
 ### What would make the result void
 
