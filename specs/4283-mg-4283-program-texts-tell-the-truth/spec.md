@@ -98,8 +98,8 @@ A person or a script relies on the exit codes, the word "offline" and the list o
 
 **Acceptance Scenarios**:
 
-1. **Given** the studio, **When** the person chooses Tools > Transcripts, **Then** the message says that a song keeps no transcripts, and names
-   the place where keeping and deleting them is set.
+1. **Given** the studio without an open song, **When** the person chooses Tools > Transcripts, **Then** the message says that no song is open and when a song keeps
+   transcripts, and names the places where keeping and deleting them is set.
 2. **Given** an AI client that called `edit.apply`, **When** it reads `approval`, **Then** it learns that the candidate is gone when the session
    closes, that the studio cannot see it, and how it can be kept.
 3. **Given** a rate-limit failure, **When** the advice is shown, **Then** it does not claim that MidiGenesis waits or retries.
@@ -182,8 +182,9 @@ permission.
 - **FR-003**: The help of `midigenesis_ws_mcp` MUST name every song tool of the server with the option it needs, and say that the general
   music tools are offered too.
 - **FR-004**: The rate-limit advice MUST NOT claim a wait or a retry by MidiGenesis.
-- **FR-005**: Tools > Transcripts MUST say that a song keeps no transcripts and name the Provider studio panel and its group "Transcripts and
-  sharing".
+- **FR-005**: Without an open song Tools > Transcripts MUST say that no song is open, that a song keeps transcripts only when the person
+  switched them on for it and where, and name the Provider studio panel and its group "Transcripts and sharing" for the transcripts outside
+  songs (changed 2026-12-23: with MG-4207 a song can keep transcripts, and with an open song the window opens).
 - **FR-006**: The `approval` sentence of `edit.apply` MUST say that the candidate ends with the session, that the studio cannot see it, that
   `export.midi` returns its MIDI content when the person granted `export.render`, and that the project and its file are unchanged.
 - **FR-007**: The SOUND warning MUST say both cases of User Story 3 and MUST keep its beginning and its code `chart.directive.no_effect`.

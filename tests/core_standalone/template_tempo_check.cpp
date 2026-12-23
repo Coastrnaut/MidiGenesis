@@ -89,9 +89,70 @@ bool sameTempos(const TimeMap& a, const TimeMap& b) {
     return true;
 }
 
+// MG-3919 (CAP-0501 AC-5): intro bars 0-3, verse 4-7, bridge 8-11 at 100 BPM; the bridge drops to 84 BPM on beat 3 of its
+// first bar and comes back to 100 BPM on beat 1 of its last bar.
+Composition bridgeSong(bool changes) {
+    Composition c = song(false);
+    c.title = "bridge tempo fixture";
+    c.sections = {sec("intro", "intro", 0, 4, 0.3), sec("verse", "verse", 4, 4, 0.5), sec("bridge", "bridge", 8, 4, 0.6)};
+    if (changes) {
+        c.timeMap.setTempo(8 * B + 2 * Q, 84.0);
+        c.timeMap.setTempo(11 * B, 100.0);
+    }
+    return c;
+}
+
+struct Expected { Tick tick; double bpm; };
+
+// Empty when every expected change holds from its tick on and the tempo just before it is different; else the first miss.
+std::string tempoMiss(const TimeMap& tm, const std::vector<Expected>& want) {
+    for (std::size_t i = 0; i < want.size(); ++i) {
+        const Expected& e = want[i];
+        if (!bpmIs(tm.bpmAt(e.tick), e.bpm)) return "tick " + std::to_string(e.tick) + ": " + std::to_string(tm.bpmAt(e.tick)) + " BPM, not " + std::to_string(e.bpm);
+        if (i > 0 && bpmIs(tm.bpmAt(e.tick - 1), e.bpm)) return "the change at tick " + std::to_string(e.tick) + " starts earlier";
+        const Tick next = i + 1 < want.size() ? want[i + 1].tick : e.tick + 1;
+        if (!bpmIs(tm.bpmAt(next - 1), e.bpm)) return "tick " + std::to_string(next - 1) + ": the tempo changes before tick " + std::to_string(next);
+    }
+    return {};
+}
+
+int bridgeCase() {
+    const Composition s = bridgeSong(true);
+    const TimeMap before = s.timeMap;
+    auto r = adaptToTemplate(s, form({tsec("intro", "intro", 4, 0.3), tsec("verse", "verse", 4, 0.5), tsec("verse2", "verse", 4, 0.5),
+                                      tsec("bridge", "bridge", 4, 0.6), tsec("verse3", "verse", 4, 0.5)}));
+    CHECK(r.ok());
+    const auto& a = r.value();
+    CHECK(a.sections.size() == 5 && a.sections[3].sourceLabel == "bridge");
+    const TimeMap& tm = a.result.timeMap;
+    // The placed bridge starts at bar 12 (0-based): 84 BPM from its beat 3, 100 BPM again from its last bar (15); the closing
+    // verse (bars 16-19) at 100 BPM.
+    const std::vector<Expected> want = {{0, 100.0}, {12 * B + 2 * Q, 84.0}, {15 * B, 100.0}};
+    if (const auto miss = tempoMiss(tm, want); !miss.empty()) {
+        std::fprintf(stderr, "bridge tempo: %s\n", miss.c_str());
+        return 1;
+    }
+    CHECK(bpmIs(tm.bpmAt(16 * B), 100.0) && bpmIs(tm.bpmAt(20 * B - 1), 100.0));
+    CHECK(sameTempos(s.timeMap, before));  // the source map is unchanged
+    // Planted fault absolute-tick: the bridge's changes kept at their source ticks.
+    TimeMap planted;
+    planted.setTempo(0, 100.0);
+    planted.setTempo(8 * B + 2 * Q, 84.0);
+    planted.setTempo(11 * B, 100.0);
+    CHECK(!tempoMiss(planted, want).empty());
+    // A song without tempo changes keeps one tempo point.
+    auto flat = adaptToTemplate(bridgeSong(false), form({tsec("intro", "intro", 4, 0.3), tsec("verse", "verse", 4, 0.5), tsec("verse2", "verse", 4, 0.5),
+                                                         tsec("bridge", "bridge", 4, 0.6), tsec("verse3", "verse", 4, 0.5)}));
+    CHECK(flat.ok() && flat.value().result.timeMap.tempos().size() == 1);
+    std::printf("placed bridge: 84 BPM at bar 13 beat 3, 100 BPM from bar 16; planted absolute-tick map refused\n");
+    std::printf("template_tempo_check bridge: OK\n");
+    return 0;
+}
+
 }  // namespace
 
-MG_TEST_MAIN(template_tempo_check) {
+MG_TEST_MAIN_ARGS(template_tempo_check, int argc, char** argv) {
+    if (argc > 1 && std::string(argv[1]) == "bridge") return bridgeCase();
     // SC-001 / SC-002: intro 4, verse 4, outro 4, then a closing verse; the outro is placed at bars 8-11 of the result
     // and the verse after it starts back at 100 BPM.
     {

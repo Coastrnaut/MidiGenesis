@@ -38,6 +38,11 @@ struct CampaignConfig {
     // ceiling ("theme": {"recurrenceCeiling": 0..1}). Both are printed only when set, so older configs keep their hash.
     bool guard = true;
     std::optional<double> recurrenceCeiling;
+    // MG-4138: the file's version, 1 (absent = 1) or 2. A job's seed has no effect (the evolution reseeds every candidate
+    // from evolutionSeed): version 1 accepts it and names it in seedNotes; version 2 refuses it (campaign.seed_ignored)
+    // and is written without request seeds. seedNotes is never written to campaign.json, so it is not in the config hash.
+    int version = kCampaignVersion;
+    std::vector<std::string> seedNotes;
 };
 
 Json campaignToJson(const CampaignConfig& cfg);
@@ -54,6 +59,10 @@ struct JobResult {
     double wallSeconds = 0.0;
     std::string guard = "on";       // MG-671 guard state of the job ("on" | "off")
     int flagged = 0;                // MG-671 flagged evaluations (rejected when on, recorded when off)
+    // MG-4180: "done" (a best song was written) or "rejected" (the guard rejected the selected candidate: no song,
+    // bestMidiSha256 empty, `codes` its guard codes). Both are final; a resume skips them. Written only when rejected.
+    std::string status = "done";
+    std::vector<std::string> codes;
 };
 
 // Measured process times from the platform seam (GetProcessTimes on Windows, getrusage on POSIX; MG-986).
@@ -83,7 +92,7 @@ Result<CampaignCheckpoint> loadCheckpoint(const std::string& dir);
 struct CampaignOptions {
     const std::atomic<bool>* cancel = nullptr;  // checked before each job and inside evolution
     int maxJobs = -1;                           // jobs to run in this session (-1 = all remaining)
-    // Called after each completed job (after its checkpoint was written).
+    // Called after each completed or rejected job (after its checkpoint was written; MG-4180: r.status says which).
     std::function<void(const JobResult&, int completed, int total)> onJobDone;
 };
 
@@ -91,13 +100,16 @@ struct CampaignReport {
     std::string name;
     std::string status;             // "complete" or "interrupted"
     std::string stopReason;         // "complete", "max_jobs", "cancelled", "budget"
-    int jobsTotal = 0, jobsCompleted = 0, jobsRunThisSession = 0;
+    int jobsTotal = 0, jobsCompleted = 0, jobsRunThisSession = 0;  // jobsCompleted: jobs with a song (MG-4180)
+    int jobsRejected = 0;           // MG-4180: jobs the guard rejected; listed in `rejected` (job order)
+    std::vector<JobResult> rejected;
     bool resumed = false;
     SessionUsage session;           // this invocation
     std::vector<SessionUsage> sessions;  // all sessions including this one
     double totalWallSeconds = 0.0, totalCpuUserSeconds = 0.0, totalCpuKernelSeconds = 0.0;
     std::vector<JobResult> jobs;    // all completed jobs
     std::string configSha256;
+    std::vector<std::string> notes;  // MG-4138: the config's seed notes; written as "notes" only when not empty
 };
 Json reportToJson(const CampaignReport& r);
 

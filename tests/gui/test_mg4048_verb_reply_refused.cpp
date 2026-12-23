@@ -8,8 +8,9 @@
 //   chainRefusedReplyKept the reply holds a hidden control character: the chain refuses it (response.encoding), the panel
 //                        names that code, and the call record keeps it with the usage and the served model.
 // In both, exactly one request reaches the adapter, the song is unchanged and the budget journal books the cost as charged
-// (MG-4131). The reply's own words are not written to the
-// record. Not a real model.
+// (MG-4131). One rule with MG-4260 (its spec, FR-023 to FR-025): the person sees the whole paid reply in the panel, and no
+// call record and no budget journal holds its words (transcripts are off). Planted faults: the box stays empty (the checks
+// drop the words); the words are written to a record. Not a real model.
 #include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
@@ -44,6 +45,8 @@ namespace ar = mg::ai::apiroute;
 namespace {
 
 constexpr const char* kServed = "claude-test-model-served-by-mock";
+constexpr const char* kWords = "secret-words-of-the";
+const QString kOnlyHere = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
 
 qt::StudioProviderPrefs prefs() {
     qt::StudioProviderPrefs p;
@@ -78,7 +81,12 @@ public:
     QString backendName() const override { return "memory (test)"; }
 };
 
-enum class Reply { CutOff, HiddenCharacter };
+enum class Reply { CutOff, HiddenCharacter, BrokenStream };
+std::string replyText(Reply kind) {
+    if (kind != Reply::HiddenCharacter) return "CHART (mock) secret-words-of-the-re";
+    std::string whole = "CHART (mock) secret-words-of-the-reply";
+    return whole.insert(6, "\x07");
+}
 class ScriptedClaude : public ai::ModelProvider {  // scripted MOCK adapter behind the real chain
 public:
     explicit ScriptedClaude(Reply kind) : kind_(kind) {}
@@ -89,17 +97,18 @@ public:
         std::lock_guard<std::mutex> l(m_);
         ++calls_;
         ai::StructuredResponse out;
+        if (kind_ == Reply::BrokenStream) {  // as the adapter gives it: a failure, and the part that came apart from `text`
+            out.isMock = true;
+            out.failure = ai::makeFailure(ai::FailureKind::MalformedResponse, "stream.incomplete", "the stream ended early");
+            out.refusedText = replyText(kind_);
+            return out;
+        }
         out.ok = true;
         out.isMock = true;
         out.model = kServed;
         out.stopReason = ai::StopReason::EndTurn;
-        out.text = "CHART (mock) secret-words-of-the-reply";
-        if (kind_ == Reply::CutOff) {
-            out.text = "CHART (mock) secret-words-of-the-re";
-            out.stopReason = ai::StopReason::MaxTokens;
-        } else {
-            out.text.insert(6, "\x07");
-        }
+        out.text = replyText(kind_);
+        if (kind_ == Reply::CutOff) out.stopReason = ai::StopReason::MaxTokens;
         out.usage.reported = true;
         out.usage.inputTokens = 100;
         out.usage.outputTokens = 1000;
@@ -157,14 +166,17 @@ Json lastSettle(const QString& root) {
     return last;
 }
 
-QByteArray allRecords(const QString& root) {
-    QByteArray all;
-    QDirIterator it(root + "/claude-api", QDir::Files, QDirIterator::Subdirectories);
+// The records that could hold a reply's words: every call record (calls.jsonl) and the budget journal of the studio's folder.
+QStringList filesHolding(const QString& root, const char* words) {
+    QStringList found;
+    QDirIterator it(root, {QStringLiteral("calls.jsonl"), QStringLiteral("budget-journal.jsonl")}, QDir::Files | QDir::Hidden,
+                    QDirIterator::Subdirectories);
     while (it.hasNext()) {
-        QFile f(it.next());
-        if (f.open(QIODevice::ReadOnly)) all += f.readAll();
+        const QString path = it.next();
+        QFile f(path);
+        if (f.open(QIODevice::ReadOnly) && f.readAll().contains(words)) found << path.mid(root.size());
     }
-    return all;
+    return found;
 }
 
 struct Studio {
@@ -229,6 +241,7 @@ class TestMg4048VerbReplyRefused : public QObject {
 private slots:
     void cutOffReplyNotUsed() { sendOnce(Reply::CutOff, "route.api.reply_cut_off"); }
     void chainRefusedReplyKept() { sendOnce(Reply::HiddenCharacter, "response.encoding"); }
+    void partOfABrokenStreamIsShown();
 
 private:
     void sendOnce(Reply kind, const char* code);
@@ -243,7 +256,12 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QTest::qWait(200);  // nothing more is sent later either
     QCOMPARE(s.adapter->calls(), 1);
     const QString status = s.panel->statusText();
-    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("not resent")), qPrintable(status));
+    QVERIFY2(status.contains(QString::fromLatin1(code)) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere),
+             qPrintable(status));
+    // The person sees what was paid for, whole, and no file holds it.
+    QVERIFY(s.panel->hasKeptReply());
+    QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(kind));
+    QVERIFY2(s.panel->keptReplyFile().isEmpty(), qPrintable(s.panel->keptReplyFile()));
     QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);  // the reply was not applied
     const Json close = lastClose(s.d.path());
     QVERIFY2(close.isObject(), "the call record has a closing line");
@@ -252,7 +270,9 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QCOMPARE(QString::fromStdString(close["model_served"].asString()), QString::fromLatin1(kServed));
     QCOMPARE(close["input_tokens"].asInt(), std::int64_t(100));
     QCOMPARE(close["output_tokens"].asInt(), std::int64_t(1000));
-    QVERIFY2(!allRecords(s.d.path()).contains("secret-words-of-the"), "the reply's own words are not in the records");
+    QVERIFY(!filesHolding(s.d.path(), kServed).isEmpty());  // control: the search finds what a record holds
+    const QStringList leaked = filesHolding(s.d.path(), kWords);
+    QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
     // MG-4131: the reply arrived and was paid for, so its cost is booked as charged, not held as uncertain.
     const Json settle = lastSettle(s.d.path());
     QVERIFY2(settle.isObject(), "the budget journal has a settle line");
@@ -260,6 +280,25 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QVERIFY(settle["cost_micros"].asInt() > 0);
     qInfo("mg4048 verb route: %s kept as %s, 1 request, usage 100/1000, served %s; status: %s", kind == Reply::CutOff ? "cut-off reply" : "hidden character",
           code, kServed, qPrintable(status));
+}
+
+// MG-4260 FR-033: the stream broke off. What came is shown and kept in the window like a cut answer, it is no result, and nothing
+// is sent again. Planted fault: the adapter's part never reaches the panel.
+void TestMg4048VerbReplyRefused::partOfABrokenStreamIsShown() {
+    Studio s(Reply::BrokenStream);
+    QVERIFY(s.open());
+    const std::string head = s.svc->snapshot("main").value().revision.id.str();
+    QVERIFY(s.panel->confirmSend());
+    QVERIFY(QTest::qWaitFor([&s] { return !s.panel->busy(); }, 10000));
+    QTest::qWait(200);
+    QCOMPARE(s.adapter->calls(), 1);
+    QCOMPARE(s.panel->keptReplyText().toStdString(), replyText(Reply::BrokenStream));
+    const QString status = s.panel->statusText();
+    QVERIFY2(status.contains(QStringLiteral("stream.incomplete")) && status.contains(QStringLiteral("nothing is resent")) && status.endsWith(kOnlyHere), qPrintable(status));
+    QCOMPARE(s.svc->snapshot("main").value().revision.id.str(), head);
+    QCOMPARE(QString::fromStdString(lastClose(s.d.path())["code"].asString()), QStringLiteral("stream.incomplete"));
+    const QStringList leaked = filesHolding(s.d.path(), kWords);
+    QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
 }
 
 MG_QTEST_MAIN(test_mg4048_verb_reply_refused, TestMg4048VerbReplyRefused)

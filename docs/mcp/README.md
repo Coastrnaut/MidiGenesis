@@ -15,6 +15,10 @@ musical tools; MidiGenesis itself contacts no model through them.
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
 socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
 `memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
+It opens only song plans (`.mgl`). A plan made from an imported file with `mgl decompile` no longer carries the note that
+it was imported, so this server cannot ask you to confirm that you may send it (MG-4320 will add that note). A song workspace
+served by `midigenesis_ws_mcp` does ask: an imported song is served only with `--send-rights-confirmed`. It takes a song made
+from such a plan, or from a chart that `midigenesis chart-import` made, as your own and does not ask.
 
 ```console mg-verify
 $ midigenesis_mcp --version
@@ -272,7 +276,21 @@ the tool list, but every call is refused. `chart.from_score`, `chart.format_prev
 `evaluate.critique_support` can read the song of this server too. The server takes no `--root`, so `workspace.list_projects`
 finds no project.
 
+On a damaged song (MG-4384) every tool that writes to it (the song tools, `mgl.compile_candidate` with `base_revision`
+and `chart.patch`) is refused with the code and words that `midigenesis_ws` gives, followed by "Nothing was run.".
+Reading still works, and `song.info` names the damage in `saving_stopped`.
+
 A whole score over 256 KiB cannot be read with `song.read`: the call is refused, and this tool has no pages. See also the [workspace command line](../cli/README.md#midigenesis_ws-commands).
+
+An assistant can refine the song without sending it back as text:
+
+1. `workspace.open_session`, then `workspace.list_projects`: the entry with `root_id` `song` is your song as it is now.
+2. `workspace.open_project` with that entry, then for example `evolve.refine_keep`, which keeps a `candidate_id`.
+3. `song.propose` with `base_revision` (from `song.read`), `session_id` and `candidate_id` instead of `score`.
+
+The proposal is refused, and nothing is stored, when the song changed after it was opened or when locked material would
+change (`ws.service.stale`, `ws.service.locked`), and when the id is unknown, discarded, from another session or made from
+other music. The session is only in memory: a candidate that is not proposed is gone when the server stops.
 
 ## Supported revisions
 
@@ -678,10 +696,13 @@ Every tool is registered in `mg::mcp::ToolRegistry` (`include/midigenesis/mcp/to
 - **Calls**: arguments are validated before the handler runs (up to 20 located issues); handler output is validated against
   `outputSchema`; violations, handler exceptions and exceeded time budgets become tool results with `isError: true` whose
   text lists the issues (no `structuredContent` on errors). Unknown tools are protocol errors (`-32602`).
-  The time is checked when the tool has finished. A call that took longer ends with `mcp.tool.timeout` and the advice to retry,
-  even when it has already stored a candidate or merged into your branch. The same can happen when the answer is too large or has a
-  wrong form. Look before you repeat it: with `candidate.list` for candidates of a session, with `song.info` for new branches
-  and with `song.history` for merges.
+  A tool that only reads or exports and takes longer than the time limit ends with `mcp.tool.timeout` and the advice to retry.
+  A tool that can store something is not started when the time is already over (`mcp.tool.timeout`, nothing was stored). Once it
+  has run, you get its own answer, also when it is late. When that answer is lost because it is too large, has a wrong form or an
+  unexpected error came, the refusal names what was stored or removed during the call and says not to send the call again, or it
+  says that nothing was stored, or that this is not known. Then look with `candidate.list` for candidates of a session, with
+  `song.info` for new branches and with `song.history` for merges. A patch that `chart.patch` kept is named as `kept candidate ID`;
+  the person finds it among the song's candidates in the studio.
 - **Built-in tools**: `mgl.validate`, `mgl.format` (read-only, `mgl.read`; MGL source is passed as an argument, no file is
   read); workspace and candidate tools from MG-185.
 
@@ -872,7 +893,8 @@ Contract: `specs/192-mg-192-evaluation-tools/contracts/evaluation-tools.md`. All
 or candidate; nothing in the session changes.
 
 - `evaluate.gate`: hard gate (structural validity, optional `required_roles`, `exact_bars`, `enforce_ranges`; a candidate is checked
-  against its project's locked material, `lock_reference: project`); `passed`, counts and at most 200 diagnostics. It never
+  against its project's locked material, `lock_reference: project`); `passed`, `range_check_version`
+  (the hard gate's range check that gave the verdict, 2 since MG-4139), counts and at most 200 diagnostics. It never
   refuses a song because of its content, only an unknown or unclear target (`mcp.evaluate.target`). On the song-workspace
   server give `branch` instead of `session_id` and `project_id` to check a branch of the song.
 - Measuring tools — `evaluate.metrics` (symbolic registered metrics, paged, `family`/`ids` filters, optional `style` interpreted
@@ -914,8 +936,12 @@ Contract: `specs/193-mg-193-evolution-tools/contracts/evolution-tools.md`.
   `generation`, `genome`, objective values or `rejected`. Deterministic replay: all draws from `seed`; the same request reproduces
   lineage and candidate revisions, and each `stored[].transaction` re-creates
   its candidate with `candidate.create`. All-rejected searches store nothing (`mcp.evolve.no_candidate`).
-  A search that reaches its time limit stores its best candidates, but you get the error `mcp.tool.timeout` instead of the
-  answer with the stop reason `deadline`. Look with `candidate.list`: they count towards the 32.
+  A search that reaches its time limit stores its best candidates and answers with them (`report.stop_reason` is `deadline`); they
+  count towards the 32. If it had accepted none by then, the answer is `mcp.tool.timeout` and nothing was stored.
+  Wherever an evolve tool
+  gives a gate verdict it names the range check version beside it: `gate_range_check_version` beside `gate_passed`
+  (`evolve.search` `stored[]`, `evolve.rank` `ranked[]`) and `best_gate_range_check_version` beside `best_gate_passed`
+  (`evolve.refine`).
 - Read-only: `evolve.operators` (`catalog.read`; MG-277 mutation catalog, MG-278 crossover kinds, MG-280 methods), `evolve.rank`
   (project and ≤ 16 candidates, MG-274 fronts, crowding, preference, archive; on the stated objectives and, unless you send
   `guards: false`, on the melody guards), and previews on copies
@@ -960,7 +986,9 @@ destination argument exists).
   MIDI File as base64 (RFC 4648) with `bytes` and `sha256`; `export.musicxml` returns the uncompressed MusicXML 4.0 partwise
   text (percussion parts listed in `unsupported`; validated against the vendored MusicXML 4.0 XSD by `mcp.export_musicxml_xsd`);
   content is at most 180000 bytes before encoding (`mcp.export.too_large`). `export.midi` holds the file twice, so there a file
-  over about 98,000 bytes is refused (`mcp.inspect.too_large`); export it from the studio. Every result carries `provenance`
+  over about 98,000 bytes is refused (`mcp.inspect.too_large`); export it from the studio. When the song has muted parts, both name each one in
+  `muted_parts` ("track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there"; MusicXML says
+  "the score"); the field is absent otherwise and the content does not change (MG-4292). Every result carries `provenance`
   {`revision`, `source` project|candidate, `written_to_disk`: false}. Saving the content is a user action.
 - `export.lanes`: the Standard MIDI File with one named track for each lane of a DAW layout (`layout`: `industrial-26`, `general-14` or
   the text of a layout file), and a report of where every part went.
@@ -1031,7 +1059,8 @@ passed through by tools keep their module prefix, e.g. `gen.bad_template`). The 
 `mcp.tool.timeout` and `mcp.tool.bad_output`. Order of checks in `tools/call`: unknown tool (`-32602`) -> permission
 (`mcp.permission.denied`) -> argument size and quotas (`mcp.quota.*`) -> write class (MG-3579: a generate tool that would
 write the song or a file, `mcp.tool.generate_writes_song`; a host control called from an AI role's tool loop,
-`mcp.tool.host_control_closed`) -> argument validation -> handler -> time budget -> output contract. Refused calls run nothing; quota refusals are audited with
+`mcp.tool.host_control_closed`) -> argument validation -> time left (tools that can store) -> handler -> time budget (tools that
+read or export) -> output contract. Refused calls run nothing; quota refusals are audited with
 decision `throttled` and consume no quota; permission denials consume no quota either.
 
 | Bound | Value | Enforced by | Test |
@@ -1045,7 +1074,7 @@ decision `throttled` and consume no quota; permission denials consume no quota e
 | sessions / open projects / candidates | 8 sessions; 16 open projects and 32 candidates per session | `WorkspaceLimits` (MG-185) | `test_mcp_workspace::limitsAndClose`, `test_mcp_edit`, `test_mcp_evolution` |
 | events | project file 1 MiB; 200000 compiled notes per project; 3000 generated notes per generator call | `WorkspaceLimits`, `kMaxGeneratedNotes` | `test_mcp_workspace::edgeCasesAndListingCap`, `test_mcp_generators::boundedResults` |
 | concurrency | 1: the stdio loop answers one line before reading the next; `McpServer` is single-threaded | `main.cpp` | `mcp.stdio_interactive` (answers in order while stdin stays open) |
-| time | 10 s per tool call (`ServerOptions::toolBudget`), then `mcp.tool.timeout` | `ToolRegistry::call`, long-running tools check the deadline | `test_mcp_fuzz::timeoutFixture` |
+| time | 10 s per tool call (`ServerOptions::toolBudget`), then `mcp.tool.timeout`; a tool that can store sends its own answer, also when it is late | `ToolRegistry::call`, long-running tools check the deadline | `test_mcp_fuzz::timeoutFixture`, `mcp.mg4285.late_answers` |
 | outputs | result 256 KiB (refused, not truncated; most `workspace`, `candidate`, `mgl` and `chart` tools have no limit), free text 512 bytes, exports 180000 bytes | `support::ok`, `clip`, export tools | `test_mcp_inspection::boundedContext`, `test_mcp_export`, `test_mcp_fuzz::everyToolSurvivesFuzzing` |
 | audit | 256 entries, no arguments or results | `AuditLog` (MG-196) | `test_mcp_permissions::auditHasNoArguments` |
 
@@ -1109,7 +1138,8 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   (a test keeps the text equal to the operations the loader accepts).
 - `song.export` (song-workspace servers, score.read) returns an approved candidate as canonical MGL text and a Standard MIDI
   File (base64, SHA-256 of each) in the result. It is refused (`mcp.song.not_approved`, nothing returned) until the person's
-  `approval` version with the candidate's content exists; only the person approves, in the studio. The tool writes no file.
+  `approval` version with the candidate's content exists; only the person approves, in the studio. Muted parts of the candidate
+  are named in `muted_parts`, as for `export.midi` (MG-4292). The tool writes no file.
 
 Journey (CTest `core.mcp_authoring_standalone`): `song.read` -> `mgl.compile_candidate` -> `song.export` (refused, not approved)
 -> the person approves in the studio (simulated through the service API in the test, and labelled so) -> `song.export` (blob):

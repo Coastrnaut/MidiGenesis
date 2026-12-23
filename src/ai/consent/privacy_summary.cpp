@@ -66,8 +66,9 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
                 (p.personalTerms.empty() ? "" : ", " + std::to_string(p.personalTerms.size()) + " listed personal term(s)") + ".",
             false);
         add("caps", "Limits: the song summary is cut at " + std::to_string(std::clamp<std::size_t>(p.maxContextChars, 500, 100000)) +
-                        " characters and each message at " + std::to_string(p.maxTurnChars) + " characters" +
-                        (localServer ? " (the studio critique s5a message at " + std::to_string(kLocalCriticMessageChars) + " characters)." : "."),
+                        " characters. A message, the instructions or a tool answer over " + std::to_string(p.maxTurnChars) +
+                        " bytes is never cut: the request is refused and nothing is sent" +
+                        (localServer ? " (over " + std::to_string(kLocalCriticMessageChars) + " bytes for studio critique s5a)." : "."),
             false);
         add("raw_media", p.allowRawMedia ? "Allowed by your setting: raw audio or file content in requests."
                                          : "Refused: raw audio, MIDI or file content is never sent.",

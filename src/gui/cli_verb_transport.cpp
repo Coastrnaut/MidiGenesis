@@ -10,6 +10,7 @@
 #include <filesystem>
 
 #include "cli_send_preview.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::gui {
@@ -89,6 +90,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     const auto& r = *o;
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
+    if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
@@ -98,6 +100,13 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
+        if (const auto hold = route_->networkHold(); hold) {
+            out.failureCode = "route.cli.stopped_by_settings";
+            out.failureText = hold.reason == qt::NetworkHold::LocalOnly ? "the AI connection was set to Local only"
+                                                                         : "the AI connection was set to Offline";
+        }
+        out.reply = r.response.text.empty() ? r.keptReply : r.response.text;  // MG-4260: shown, never used
         out.unusedReply = r.stoppedWithReply;
         out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
         out.replyFileComplete = !r.replyPath.isEmpty();

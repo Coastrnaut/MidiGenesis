@@ -432,6 +432,23 @@ Result<Plan> readPlan(const std::string& path) {
 
 void reproveProvenance(const Plan& plan, const Json& it, const fs::path& adir, const Json& fresh, const std::string& midiSha, Json& r);
 
+// MG-4250 FR-016: the version of the BAR rule in a filed song's warnings, as `factory record from-cell` wrote them ("accepted by the
+// BAR rule, version 2, not by a person"). 0: the record names none. Only read, never replaced by today's number.
+std::int64_t barRuleVersionOf(const Json& header) {
+    const std::string words = "accepted by the BAR rule, version ";
+    const Json& warnings = header["from_cell"]["text"]["warnings"];
+    if (!warnings.isArray()) return 0;
+    for (const auto& w : warnings.asArray()) {
+        const std::string text = w.asString();
+        const auto at = text.find(words);
+        if (at == std::string::npos) continue;
+        std::int64_t version = 0;
+        for (std::size_t i = at + words.size(); i < text.size() && text[i] >= '0' && text[i] <= '9' && version < 1000; ++i) version = version * 10 + (text[i] - '0');
+        return version;
+    }
+    return 0;
+}
+
 void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json& results, Json& splits) {
     const std::string id = it["id"].asString();
     const std::string dirText = resolve(plan.base, it["dir"]);
@@ -450,12 +467,14 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         const Json& b = header["build"];
         made = build(b["version"].asString() + "@" + b["commit"].asString(), b["program_sha256"].asString());
     }
+    const std::int64_t barRule = barRuleVersionOf(header);  // MG-4250 FR-016
     std::optional<Json> scored;
     if (it["scored_build"].isObject()) scored = build(it["scored_build"]["id"].asString(), it["scored_build"]["program_sha256"].asString());
     auto base = [&](int attempt) {
         Json r = newResult(id, "song");
         if (attempt > 0) r["attempt"] = attempt;
         r["purpose"] = purpose;
+        if (barRule > 0) r["bar_rule_version"] = barRule;
         Json b = Json::object();
         b["made"] = made;
         if (scored) b["scored"] = *scored;
@@ -556,6 +575,12 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.keymap = resolve(plan.base, it["keymap"]);
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
+        o.asked = mg::factory::AskedTempo{};  // MG-4204: what the archive knew of the request, not what a file says today
+        if (post["remarks"].isArray())
+            for (const auto& m : post["remarks"].asArray())
+                if (m["code"].asString() == "factory.tempo.felt")
+                    o.asked = mg::factory::AskedTempo{static_cast<int>(m["felt"].asInt()), m["metre"].asString(), m["request_sha256"].asString()};
+        o.wholeDrumRows = !chart::rulesFillDrumRows(post["check"]["rules"].asString());  // MG-4253: the reading of the archive
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;
@@ -1039,7 +1064,8 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         return;
     }
     // FR-A16: the same in-memory post-step computation as a factory record's re-proof, under both rule sets.
-    auto judgeUnder = [&](const std::string& rules) -> Result<Json> {
+    // MG-4253: these songs were judged when a drum row had to have whole bars; today's judgement fills such a row.
+    auto judgeUnder = [&](const std::string& rules, bool wholeDrumRows) -> Result<Json> {
         PostOptions o;
         o.dialect = *chart::dialectFromName(it["dialect"].asString());
         o.kind = "first";
@@ -1047,13 +1073,14 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         o.credit = it["credit"].asString("MG Chart");
         o.number = it["number"].asString(id);
         o.joinedReply = false;
+        o.wholeDrumRows = wholeDrumRows;
         auto c = computeAttempt(o, bytes["source"], 1, std::nullopt, o.number);
         if (!c.ok()) return c.error();
         return judgeOf(c.value(), rules);
     };
     const std::string archivedRules = it["archived_rules"].asString("judge-400"), currentRules = it["current_rules"].asString("judge-strict");
-    auto aj = judgeUnder(archivedRules);
-    auto cj = aj.ok() ? judgeUnder(currentRules) : aj;
+    auto aj = judgeUnder(archivedRules, true);
+    auto cj = aj.ok() ? judgeUnder(currentRules, false) : aj;
     if (!aj.ok() || !cj.ok()) {
         const auto& e = !aj.ok() ? aj.error() : cj.error();
         addCode(r, "reprove.input_mismatch", e.code + ": " + e.message);

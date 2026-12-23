@@ -22,6 +22,8 @@
 
 #include "accessible_naming.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/proposal_detail.h"
+#include "midigenesis/orchestration/role_model_change.h"
 
 namespace mg::gui {
 
@@ -103,6 +105,12 @@ RevisionRequestPanel::RevisionRequestPanel(ws::WorkspaceService& song, QWidget* 
     form->addRow(QString(), includeNote_);
     form->addRow(QString(), includeReasons_);
     root->addLayout(form);
+    modelChange_ = new QLabel(this);
+    modelChange_->setObjectName("revisionRequestModelChange");
+    modelChange_->setAccessibleName(tr("Role model change"));
+    modelChange_->setTextFormat(Qt::PlainText);
+    modelChange_->setWordWrap(true);
+    root->addWidget(modelChange_);
     preview_ = new QPlainTextEdit(this);
     preview_->setObjectName("revisionRequestPreview");
     preview_->setAccessibleName(tr("Exact text a provider would receive, with size and fingerprint"));
@@ -190,7 +198,32 @@ orch::RevisionRequestSpec RevisionRequestPanel::spec() const {
     return s;
 }
 
+QString RevisionRequestPanel::modelChangeText() const { return modelChange_->text(); }
+
+QString RevisionRequestPanel::modelChangeLine(const QString& candidate, const QString& profile, const QString& model, bool mock) const {
+    if (candidate.isEmpty()) return {};
+    auto detail = orch::proposalDetail(*song_, candidate.toStdString());
+    if (!detail.ok()) return {};  // unreadable: no line and no gate (the core offers no comparison)
+    const auto& d = detail.value();
+    const orch::ModelSide madeBy{d.providerProfile, d.model, d.mock};
+    const orch::ModelSide goesTo{profile.toStdString(), model.toStdString(), mock};
+    const auto change = orch::roleModelChange(d.role, madeBy, goesTo);
+    return change ? q(change->text) : QString();
+}
+
+bool RevisionRequestPanel::modelChangeGate(const QString& candidate, const QString& profile, const QString& model, bool mock, const QString& shown) {
+    const QString line = modelChangeLine(candidate, profile, model, mock);
+    if (line.isEmpty() || line == shown) return true;
+    modelChange_->setText(line);
+    auto detail = orch::proposalDetail(*song_, candidate.toStdString());
+    const QString role = detail.ok() ? q(detail.value().role) : QString();
+    status_->setText(tr("Not sent yet: the model for role %1 changed. Check the line above, then send again.").arg(role));
+    return false;
+}
+
 QString RevisionRequestPanel::previewText() {
+    const bool provider = static_cast<orch::RevisionRoute>(route_->currentData().toInt()) == orch::RevisionRoute::Provider;
+    modelChange_->setText(provider && have_ ? modelChangeLine(parent_, profile_->text().trimmed(), model_->text().trimmed(), mock_) : QString());
     if (!have_) {
         preview_->setPlainText(tr("Select a candidate first."));
         return preview_->toPlainText();
@@ -219,6 +252,9 @@ bool RevisionRequestPanel::submit() {
         status_->setText(tr("Not saved: no provider is set up for revisions here. Use a typed edit offline."));
         return false;
     }
+    // MG-3945: the line must have been on screen when the send was asked for, before this send's own refresh.
+    if (s.route == orch::RevisionRoute::Provider && !modelChangeGate(parent_, q(s.providerProfile), q(s.model), s.mock, modelChange_->text()))
+        return false;
     previewText();
     auto saved = orch::saveRevisionRequest(*song_, ws::processIdGenerator(), s, orch::TaskActor::user(), now());
     if (!saved.ok()) {
@@ -246,6 +282,9 @@ bool RevisionRequestPanel::resend(const QString& requestId) {
         status_->setText(tr("Not sent: %1").arg(q(v.error().message)));
         return false;
     }
+    if (v.value().route == orch::RevisionRoute::Provider &&
+        !modelChangeGate(q(v.value().parent), q(v.value().providerProfile), q(v.value().model), v.value().mock, modelChange_->text()))
+        return false;
     bool ack = false;
     if (v.value().state == orch::RevisionState::Uncertain) {
         ack = ack_ && ack_(tr("This request was sent before and its outcome is unknown. It may have been received and charged. Send it again?"));

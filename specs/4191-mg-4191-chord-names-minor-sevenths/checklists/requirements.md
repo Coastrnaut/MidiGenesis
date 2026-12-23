@@ -1,0 +1,36 @@
+# Specification Quality Checklist: The chord checker names the sevenths it leaves out
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f
+- [x] Focused on user value and business needs (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] Written for non-technical stakeholders (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] All mandatory sections completed (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [ ] Requirements are testable and unambiguous -> wrong at f56b42623f (C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md): FR-003, the edge case and the contract left out `unsupported_mode`, and the US2 sc. 2 example has no tie; second look wanted: repaired in the reader's words (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md), open for a further look
+- [x] Success criteria are measurable (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] Success criteria are technology-agnostic (no implementation details) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f
+- [x] All acceptance scenarios are defined (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] Edge cases are identified (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] Scope is clearly bounded (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] Dependencies and assumptions identified (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [x] User scenarios cover primary flows (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+- [ ] Feature meets measurable outcomes defined in Success Criteria
+- [x] No implementation details leak into specification (reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right at f56b42623f)
+
+## Notes
+
+- Boxes are left open for a reader (lead rule: the writer does not tick). Product-facing names (the command
+  `midigenesis_ws studio theory check`, the reason `unknown_chord`) are not implementation details.
+- Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`

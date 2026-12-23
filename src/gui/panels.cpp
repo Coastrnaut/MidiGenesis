@@ -11,6 +11,7 @@
 #include "focus_traversal.h"
 #include "off_ui_thread.h"
 #include "typed_again.h"
+#include "typed_limit.h"
 #include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
@@ -43,6 +44,7 @@
 #include "midigenesis/qt/keyfile.h"
 #include "midigenesis/qt/llm.h"
 #include "midigenesis/qt/studioprefs.h"  // RP-179 C12-R1
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -549,7 +551,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     connect(test_, &QPushButton::clicked, this, [this] { testConnection(); });
     // MG-139: networking mode and explicit provider allowlist (offline by default; persisted per user).
     {
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         net_ = qt::loadNetworkSettings(*st);
         modeStored_ = qt::networkModeStored(*st);  // MG-4110
     }
@@ -558,8 +560,9 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
     // MG-4227: what Offline means, also for work that is already running.
-    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
-                             "computer can still be found when you look for it."), Qt::ToolTipRole);
+    mode_->setItemData(0, tr("The studio sends nothing from this computer, and work that is already running is stopped; a song "
+                             "batch started in a command line goes on. A model on this computer can still be found when you "
+                             "look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
     // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
     mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
@@ -570,9 +573,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     // MG-4104: picking the entry that is already shown stores it too (with nothing stored the panel shows Offline).
     connect(mode_, &QComboBox::activated, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
     // MG-4110: with nothing stored the list shows Offline, but Claude Code still goes online until a mode is chosen.
-    modeUnchosen_ = new QLabel(tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
-                                  "list; the other AI providers stay offline."),
-                               this);
+    modeUnchosen_ = new QLabel(this);  // the text: refreshModeNote
     modeUnchosen_->setObjectName("networkModeUnchosen");
     modeUnchosen_->setWordWrap(true);
     refreshModeNote();
@@ -626,7 +627,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     refreshLlmGate();
     // MG-172: provider selection, model id, endpoint, limits, capabilities, API key, workspace id, local profiles.
     {
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         migration_ = qt::migrateProviderSettings(*st, store_.get(), credentialTarget_);  // secrets never stay in settings
         prov_ = qt::loadProviderSettings(*st);
     }
@@ -683,6 +684,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
     maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
+    for (auto* sb : {maxTokens_, timeout_, maxRequests_}) storeWhenTyped(sb);  // MG-4396
     const auto storeAgain = [this](QSpinBox* box, int qt::ProviderLimits::*limit) {  // MG-4318: the limit shown, typed once more
         onTypedAgain(box, [this, limit](int typed) { editProvider([limit, typed](qt::ProviderSettings& p) { p.limits.*limit = typed; }); });
     };
@@ -882,10 +884,16 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
 }
 int ModelManager::engineCount() const { return static_cast<int>(gen::GeneratorRegistry::builtin().size()); }
 void ModelManager::refreshModeNote() {
-    if (modeUnchosen_) modeUnchosen_->setVisible(!modeStored_);
+    if (!modeUnchosen_) return;
+    // MG-4379: a lost mode and one that was never chosen are told apart: the first holds everything back.
+    modeUnchosen_->setText(net_.modeLost ? tr("The network mode you chose cannot be read from the settings any more. Until you choose it again in this "
+                                              "list the studio stays offline, Claude Code too. Choosing the entry that is shown counts as well.")
+                                         : tr("No network mode was chosen yet. Claude Code still goes online until you choose one in this "
+                                              "list; the other AI providers stay offline."));
+    modeUnchosen_->setVisible(!modeStored_ || net_.modeLost);
 }
 void ModelManager::persistNetwork() {
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     // MG-4110: while no mode was chosen, editing hosts or LAN servers stores the lists only, never the Offline shown.
     if (modeStored_) qt::saveNetworkSettings(*st, net_);
     else qt::saveNetworkLists(*st, net_);
@@ -912,6 +920,7 @@ void ModelManager::refreshAllowlist() {
 void ModelManager::setNetworkMode(qt::NetworkMode m) {
     editNetwork([this, m](qt::NetworkSettings& n) {
         n.mode = m;
+        n.modeLost = false;  // MG-4379
         modeStored_ = true;  // MG-4110: any pick is a choice
     });
     if (!endpoint_->text().isEmpty()) setEndpoint(endpoint_->text());
@@ -967,6 +976,7 @@ QString ModelManager::llmGateReason() const {
     if (url.isEmpty()) return tr("no local LLM endpoint configured");
     auto v = qt::validateLoopbackUrl(url);
     if (!v) return QString::fromStdString(v.error().message);
+    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline mode); choose Local only in the Models panel");
     return QString();
 }
@@ -991,12 +1001,13 @@ QString ModelManager::testConnection() {
     if (!cfg) { testResult_->setText(tr("Not contacted: %1.").arg(llmGateReason())); return testResult_->text(); }
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
+    // MG-4036 send-rights: no-opened-song: the connection test sends a fixed short text, never a song.
     qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
     o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
     {  // RP-179 C12-R1: a non-loopback endpoint is billable; the studio prices and recorded unpriced approval apply
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+        std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
         const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
         o.prices = qt::priceTableFor(sp);
         o.unpricedApproved = sp.allowUnpricedBillable;
@@ -1035,7 +1046,7 @@ QString ModelManager::testConnection() {
 // ---------------- MG-172 provider settings ----------------
 qt::ProviderSettings ModelManager::readStored() {
     const qt::ProviderSettings before = prov_;
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     net_ = qt::loadNetworkSettings(*st);
     prov_ = qt::loadProviderSettings(*st);
     modeStored_ = qt::networkModeStored(*st);  // MG-4110
@@ -1076,7 +1087,7 @@ void ModelManager::reloadProviderSettings() {
     emit providerChanged();
 }
 void ModelManager::persistProvider() {
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     qt::saveProviderSettings(*st, prov_);
     // MG-483: remember the nonsecret profile (opaque id, kind, origin, model, capabilities) of a complete provider
     // choice; incomplete settings (e.g. no model yet) register nothing. Never a key or an e-mail address.
@@ -1086,7 +1097,7 @@ void ModelManager::persistProvider() {
     }
 }
 mg::ai::ProviderProfileRegistry ModelManager::providerProfiles() const {
-    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> st = qt::openUserSettings(settingsFile_);
     return qt::loadProviderProfiles(*st);
 }
 void ModelManager::refreshProvider() {
@@ -1263,6 +1274,7 @@ QString ModelManager::providerGateReason() const {
         case qt::ProviderChoice::Claude: break;
     }
     if (!qt::validateModelId(prov_.claudeModel).ok()) return tr("no Claude model id entered");
+    if (net_.mode == qt::NetworkMode::Offline && net_.modeLost) return qt::networkModeLostText();  // MG-4379
     if (net_.mode == qt::NetworkMode::Offline) return tr("networking is off (offline network mode); choose a network mode first");
     const QString base = prov_.claudeEndpoint.trimmed().isEmpty() ? QString(qt::kAnthropicApiBase) : prov_.claudeEndpoint.trimmed();
     const auto d = qt::evaluateEndpoint(base + "/v1/messages", net_);

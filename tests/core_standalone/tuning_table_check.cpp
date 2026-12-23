@@ -225,7 +225,7 @@ int realised(const std::string& fixture) {
     exported(full, &crowded);
     CHECK(midi::tunedChannelsNeeded(full) > midi::kMelodicChannels);
     CHECK(!crowded.tuningGaps.empty() && crowded.tuningGaps[0].notes > 0);
-    CHECK(crowded.describe().back().find("could not be tuned") != std::string::npos);
+    CHECK(crowded.describe().back().find("tuned by key") != std::string::npos || crowded.describe().back().find("could not be tuned") != std::string::npos);  // MG-3916: key tuning keeps most of them
 
     // A record that cannot be read is reported, too.
     Composition broken = song;

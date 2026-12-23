@@ -60,10 +60,8 @@ struct Preview {
 struct SendOutcome {
     bool ok = false;
     bool cancelled = false;
-    std::string reply;  // also set when the call failed but text arrived
-    // MG-3939, MG-4260 FR-010: this route stores no text, so both stay empty; the window keeps the reply and the person saves it.
-    std::string replyFile;
-    bool replyFileComplete = false;
+    // MG-4260: also text that came with a failure or before a cancel: shown, never applied. The route never stores it.
+    std::string reply;
     std::string outcome;      // ok | failed | cancelled | spend_refused | refused (nothing sent)
     std::string failureCode;  // the route's refusal code or the provider's failure code
     std::string failureText;
@@ -71,6 +69,8 @@ struct SendOutcome {
     TokenUsage usage;
     std::optional<std::int64_t> costMicros;
     bool providerCalled = false;
+    // MG-4207, MG-4260: the row of this call in the song's record, when the provider's chain stored one.
+    std::optional<std::int64_t> recordedExchange;
 };
 
 struct OpenCall {
@@ -94,7 +94,10 @@ public:
     bool isMock() const { return provider_->isMock(); }
     std::string armLabel() const;
 
-    // route.api.unpriced when the model has no complete price.
+    // MG-4314: the refusal that send() would give for this text before anything else (a text that is too long), or nothing.
+    std::optional<ProviderFailure> refusalBeforeSend(const std::string& text) const;
+
+    // route.api.unpriced when the model has no complete price; a text that is too long gives its refusal.
     Result<Preview> preview(const std::string& text) const;
 
     // Per-song consent: covers a send only when model, cap and key label all match.
@@ -104,10 +107,16 @@ public:
     // One attempt; blocking; may run off the GUI thread. Every refusal sends nothing (providerCalled false).
     SendOutcome send(const std::string& projectId, const std::string& text);
     void cancel();
-    // MG-4105: the studio dropped this route session (its network settings changed). A running send is cancelled and every
+    // MG-4105: the studio may not use this route session any more (Offline, for example). A running send is cancelled and every
     // later send is refused route.api.retired with nothing sent; final for this object.
-    void retire();
+    // MG-4260 (reader AA 8): `why` names the setting that stopped it (Offline, a network rule); then the running send ends
+    // cancelled with code route.api.stopped_by_settings and `why` as its text, so that the panel doesn't call it the person's Cancel.
+    void retire(std::string why = {});
+    // MG-4260: every later send is refused as after retire(), but a running send goes on: its answer is paid and still wanted
+    // (the settings changed, or another song was opened).
+    void refuseNewSends();
     bool retired() const;
+    bool stopping() const { return cancelled_; }  // cancel() or retire() was called since the last send began
 
     bool stopped() const;
     std::string stopReason() const;
@@ -126,6 +135,8 @@ private:
     bool busy_ = false;
     bool stopped_ = false;
     bool retired_ = false;  // MG-4105
+    std::string retiredWhy_;  // MG-4260: guarded by m_
+    bool retiredStop_ = false;  // retire() was called (not only refuseNewSends()); guarded by m_
     std::string stopReason_;
     std::atomic<bool> cancelled_{false};
     bool failNextClose_ = false;

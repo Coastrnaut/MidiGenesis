@@ -10,11 +10,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the named tests `backlog.mg_4281.*` in tests/qt/CMakeLists.txt next to the MG-4280 block
+- [X] T001 Register the named tests `backlog.mg_4281.*` in tests/qt/CMakeLists.txt next to the MG-4280 block
 
 ## Phase 2: Foundational
 
-- [ ] T002 Test window in tests/gui/test_mg4281_create_account.cpp: key file and stored key invented at run time, consent given,
+- [X] T002 Test window in tests/gui/test_mg4281_create_account.cpp: key file and stored key invented at run time, consent given,
   MOCK adapter that notes only whose key the request carried
 
 ## Phase 3: User Story 1 - The Create page bills the account I chose (P1)
@@ -23,12 +23,12 @@
 
 **Independent Test**: `ctest -R "^backlog\.mg_4281\.(chosen|first|credential|switch)"`
 
-- [ ] T003 [US1] Red tests `chosen_account_used`, `first_account_used`, `credential_manager_choice_used` (control),
+- [X] T003 [US1] Red tests `chosen_account_used`, `first_account_used`, `credential_manager_choice_used` (control),
   `switch_holds_for_next_request` (also: the limit's count goes on), `region_action_uses_chosen_account` (Vary, Regenerate and
   Revise with AI) in tests/gui/test_mg4281_create_account.cpp
-- [ ] T004 [US1] `ModelManager` gives a key source that follows the choice ("Credential Manager", "Key file", "Unusable") at every
+- [X] T004 [US1] `ModelManager` gives a key source that follows the choice ("Credential Manager", "Key file", "Unusable") at every
   send, in src/gui/panels.h and src/gui/panels.cpp
-- [ ] T005 [US1] `StudioAiConnection::build` uses it in src/gui/ai_connection.cpp
+- [X] T005 [US1] `StudioAiConnection::build` uses it in src/gui/ai_connection.cpp
 
 ## Phase 4: User Story 2 - An account that cannot be used is refused by name (P1)
 
@@ -36,12 +36,12 @@
 
 **Independent Test**: `ctest -R "^backlog\.mg_4281\.(missing|empty|account_not|removed)"`
 
-- [ ] T006 [US2] Red tests `missing_key_file_refused` (with and without a picked account), `empty_key_file_refused`,
+- [X] T006 [US2] Red tests `missing_key_file_refused` (with and without a picked account), `empty_key_file_refused`,
   `account_not_in_file_refused`, `unreadable_key_file_refused`,
   `rejected_accounts_refused`, `removed_stored_key_refused` in tests/gui/test_mg4281_create_account.cpp; each also checks that the
   message holds no key and no full path (FR-007)
-- [ ] T007 [US2] `ModelManager::chosenAccountProblem` names the account, the file by its name and the reason, in src/gui/panels.cpp
-- [ ] T008 [US2] `build` and the kept API session refuse with it before anything is handed out, in src/gui/ai_connection.cpp
+- [X] T007 [US2] `ModelManager::chosenAccountProblem` names the account, the file by its name and the reason, in src/gui/panels.cpp
+- [X] T008 [US2] `build` and the kept API session refuse with it before anything is handed out, in src/gui/ai_connection.cpp
 
 ## Phase 5: User Story 3 - A key I just connected is the one that is used (P2)
 
@@ -49,13 +49,13 @@
 
 **Independent Test**: `ctest -R "^backlog\.mg_4281\.connect"`
 
-- [ ] T009 [US3] Red tests `connect_selects_pasted_key` and `connect_undone_keeps_choice` in tests/gui/test_mg4281_create_account.cpp
-- [ ] T010 [US3] `applyProfile` stores the choice in src/qt/claude_connect_service.cpp when a key file or an account was set
-- [ ] T011 [US3] `ModelManager::reloadProviderSettings` applies a changed key file or choice in src/gui/panels.cpp
+- [X] T009 [US3] Red tests `connect_selects_pasted_key` and `connect_undone_keeps_choice` in tests/gui/test_mg4281_create_account.cpp
+- [X] T010 [US3] `applyProfile` stores the choice in src/qt/claude_connect_service.cpp when a key file or an account was set
+- [X] T011 [US3] `ModelManager::reloadProviderSettings` applies a changed key file or choice in src/gui/panels.cpp
 
 ## Phase 6: Polish
 
-- [ ] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4281-other-account.patch,
+- [X] T012 Planted faults as patches in C:/GIT/MidiGenesis-tmp/spec-handover: planted-4281-other-account.patch,
   planted-4281-silent-fallback.patch; each makes its tests in quickstart.md fail
 - [ ] T013 Green on the fix: `^backlog\.mg_428[01]\.` and the existing tests of the Create page, the connect dialog, the key file
   panel, spend safety and the verb route

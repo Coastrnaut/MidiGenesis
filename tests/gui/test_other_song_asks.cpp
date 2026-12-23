@@ -395,6 +395,7 @@ private slots:
         const QString changed = s.changedHere();
         QVERIFY2(changed.isEmpty(), qPrintable(changed + QStringLiteral(" (questions asked: %1)").arg(answers.asked)));
         QCOMPARE(answers.asked, 1);
+        QVERIFY2(s.words().contains("Nothing was opened"), qPrintable(s.words()));
     }
 
     // AC-1: no question for a song without unsaved changes.
@@ -589,7 +590,13 @@ private slots:
         Answers answers(QMessageBox::Save);
         QCOMPARE(s.go(0), QString());
         QCOMPARE(s.doc()->comp().title, std::string("Composed meanwhile"));
-        QVERIFY2(s.w->statusText().contains("Nothing was opened"), qPrintable(s.w->statusText()));
+        QVERIFY2(s.w->statusText().contains("Not saved: the song changed") && s.w->statusText().contains("Nothing was opened"), qPrintable(s.w->statusText()));
+        QVERIFY2(!QFileInfo::exists(file), "the answer saved the song that came meanwhile");
+        QVERIFY(s.doc()->dirty() && s.doc()->path().isEmpty());
+        QCOMPARE(bytes(s.journal), s.journalBytes);
+        answers.answer = QMessageBox::Cancel;  // the song shown now is unsaved, so the next way asks about it
+        QCOMPARE(s.go(0), QString());
+        QCOMPARE(answers.asked, 2);
         s.doc()->undo();
         QCOMPARE(s.shown(), s.mine);
     }
@@ -655,11 +662,15 @@ private slots:
     // AC-4: the AI's song is complete on disk before the question; Cancel and a failed Save leave it there.
     void keptAiSongCanBeOpened_data() {
         QTest::addColumn<int>("way");
-        QTest::newRow(kWays[6]) << 6;
-        QTest::newRow(kWays[7]) << 7;
+        QTest::addColumn<bool>("saveFails");
+        for (const int way : {6, 7}) {
+            QTest::addRow("%s, Cancel", kWays[way]) << way << false;
+            QTest::addRow("%s, Save fails", kWays[way]) << way << true;
+        }
     }
     void keptAiSongCanBeOpened() {
         QFETCH(int, way);
+        QFETCH(bool, saveFails);
         Stage direct;  // the same reply, opened at once
         QVERIFY(direct.ready && direct.w->saveProjectAs(direct.d.filePath("mine.mgproj")).ok());
         QCOMPARE(direct.go(way), QString());
@@ -670,7 +681,8 @@ private slots:
         Stage s;
         QVERIFY(s.ready);
         bool storedBefore = false;
-        Answers answers(QMessageBox::Cancel);
+        s.w->setSavePathProvider([&s] { return s.otherBundle + "/mine.mgproj"; });  // a file is no folder: the save fails
+        Answers answers(saveFails ? QMessageBox::Save : QMessageBox::Cancel);
         answers.whileAsked = [&](int) {
             const QStringList made = s.newFolders();
             storedBefore = made.size() == 1 && QFileInfo::exists(QDir(s.songs.filePath(made.front())).filePath(ws::kDatabaseFileName));
@@ -683,6 +695,7 @@ private slots:
         QCOMPARE(made.size(), 1);
         const QString folder = QDir(s.songs.path()).filePath(made.front());
         QVERIFY2(s.words().contains(QDir::toNativeSeparators(folder)), qPrintable(s.words()));
+        QCOMPARE(s.words().contains("Not saved"), saveFails);
         QVERIFY(!s.w->studioShell()->recentSongs().isEmpty());
         QCOMPARE(QFileInfo(s.w->studioShell()->recentSongs().front()).canonicalFilePath(), QFileInfo(folder).canonicalFilePath());
 

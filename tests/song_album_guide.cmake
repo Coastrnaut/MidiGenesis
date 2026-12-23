@@ -26,6 +26,11 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_mc
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "docs.song_album_guide_negative\tsong-album-guide")
 endif()
 
+# MG-4331: three guides say that the studio's network modes do not stop song batches from the command line.
+add_test(NAME docs.command_line_batches COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+         -P "${PROJECT_SOURCE_DIR}/tests/docs/command_line_batches/command_line_batches.cmake")
+set_tests_properties(docs.command_line_batches PROPERTIES PASS_REGULAR_EXPRESSION "command_line_batches: OK" TIMEOUT 60)
+
 # MG-2608 (extends MG-640): the guide shows how to find the section that failed a structural ask in the adherence
 # report; checked against the real report of `midigenesis adherence`, with a planted guide without the new text.
 if(TARGET midigenesis)

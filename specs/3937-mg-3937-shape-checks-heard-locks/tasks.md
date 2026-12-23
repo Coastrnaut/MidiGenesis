@@ -40,7 +40,7 @@ None: MG-3936 (the kept copy of the program and the list of song writers) comes 
 
 - [x] T006 Build and run the tests of quickstart.md; compare the files and the text of the three commands on songs without locks with the kept
   copy of the program (MG-3936 T001)
-- [x] T007 Plant the faults of quickstart.md, note which tests fail, take them back; write `evidence/results.md`
+- [x] T007 Plant the faults of quickstart.md, note which tests fail, take them back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3937-results.md` (result: 13 of 13 tests of quickstart.md passed, planted faults caught: 3937a by locks_before_saving_check; 3937b by locks_before_saving_check; 3937bo by locks_before_saving_check; 3937c by locks_before_saving_check; 3937co by locks_before_saving_check; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3937-results.md)
 
 ## Dependencies
 

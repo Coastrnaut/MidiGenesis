@@ -518,6 +518,12 @@ target_link_libraries(chart_format3_check PRIVATE mg_core)
 mg_apply_flags(chart_format3_check)
 add_test(NAME core.chart_format3 COMMAND mg_core_tests chart_format3_check "${MG_FIXTURE_DIR}")
 set_tests_properties(core.chart_format3 PROPERTIES PASS_REGULAR_EXPRESSION "chart_format3_check: OK" TIMEOUT 300)
+# MG-4253: a drum row that stops inside a bar is filled with rests and named; the MIDI equals the row written out (made-up charts).
+mg_test_program(mg_core_tests chart_filled_row_check mgl/chart_filled_row_check.cpp)
+target_link_libraries(chart_filled_row_check PRIVATE mg_core)
+mg_apply_flags(chart_filled_row_check)
+add_test(NAME core.chart_filled_row COMMAND mg_core_tests chart_filled_row_check)
+set_tests_properties(core.chart_filled_row PROPERTIES PASS_REGULAR_EXPRESSION "chart_filled_row_check: OK" TIMEOUT 300)
 mg_test_program(mg_core_tests chart_lossless_check mgl/chart_lossless_check.cpp)
 target_link_libraries(chart_lossless_check PRIVATE mg_core)
 mg_apply_flags(chart_lossless_check)
@@ -685,6 +691,19 @@ mg_mgl_cli(fill_dry_run 0 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT
 mg_mgl_cli(fill_first_section 5 "mgl|fill|${MG_MGL_FX}/arrange/energy.mgl|${MG_MGL_OUT}/arrange_energy.mgproj|--track|DRUMS|--before|LOW|--seed|1|--dry-run"
            "-DREGEX=mgl.fill.no_bar_before")
 set_tests_properties(cli.mgl_fill_dry_run cli.mgl_fill_first_section PROPERTIES FIXTURES_REQUIRED mgl_arrange_project)
+# MG-4160: part edits do what they say: a fill on drums with a PARAM the fill engine lacks, R as a rest, the rename
+# warning with --seed-keys, and the default MIDI unchanged on the main plans (specs/4160-*). Planted plans only.
+foreach(_mg4160 IN ITEMS fill rest rename same)
+    add_test(NAME cli.mg4160.${_mg4160} COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DWORK=${MG_MGL_OUT}/mg4160"
+             "-DREPO=${PROJECT_SOURCE_DIR}" -DMODE=${_mg4160} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl/mg4160_part_edits.cmake")
+    set_tests_properties(cli.mg4160.${_mg4160} PROPERTIES PASS_REGULAR_EXPRESSION "mg4160 ${_mg4160}: OK" TIMEOUT 600)
+endforeach()
+mg_test_program(mg_core_tests mg4160_mcp_rest_check core_standalone/mg4160_mcp_rest_check.cpp)
+target_link_libraries(mg4160_mcp_rest_check PRIVATE mg_mcp mg_core)
+target_include_directories(mg4160_mcp_rest_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/support)
+mg_apply_flags(mg4160_mcp_rest_check)
+add_test(NAME mcp.mg4160.rest COMMAND mg_core_tests mg4160_mcp_rest_check)
+set_tests_properties(mcp.mg4160.rest PROPERTIES PASS_REGULAR_EXPRESSION "mg4160_mcp_rest_check: OK" TIMEOUT 300)
 
 # MG-1723: `mgl validate --lint` lists each problem once with one summary line; decompile writes TEMPO 112; the lint names
 # a written Bb4 as written (specs/1723-*).
@@ -728,6 +747,37 @@ foreach(_mg3833_case IN ITEMS ac02 ac03 ac04 ac06 ac07 ac08)
     add_test(NAME backlog.r8_366.${_mg3833_case} COMMAND mg_core_tests direction_effects_check ${_mg3833_case})
     set_tests_properties(backlog.r8_366.${_mg3833_case} PROPERTIES PASS_REGULAR_EXPRESSION "direction_effects_check ${_mg3833_case}: OK" TIMEOUT 300)
 endforeach()
+# MG-4137: a CADENCE goal written with chord names is checked in validate and named in effects
+# (specs/4137-mg-4137-cadence-checked-with-chord-names). Qt-free; planted and committed plans only.
+mg_test_program(mg_core_tests mg4137_cadence_names_check core_standalone/mg4137_cadence_names_check.cpp)
+target_link_libraries(mg4137_cadence_names_check PRIVATE mg_core)
+mg_apply_flags(mg4137_cadence_names_check)
+foreach(_mg4137_case IN ITEMS ac01 ac02 ac03 ac04)
+    add_test(NAME mgl.mg4137_cadence_names.${_mg4137_case} COMMAND mg_core_tests mg4137_cadence_names_check ${_mg4137_case} "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(mgl.mg4137_cadence_names.${_mg4137_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4137_cadence_names_check ${_mg4137_case}: OK" TIMEOUT 300)
+endforeach()
+add_test(NAME cli.mg4137_cadence_names COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4137_cadence_names" "-DROOT=${PROJECT_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4137_cadence_names.cmake")
+set_tests_properties(cli.mg4137_cadence_names PROPERTIES PASS_REGULAR_EXPRESSION "mg4137_cadence_names: OK" TIMEOUT 600)
+# MG-4139: the range check judges an instrument by its own range in every role (specs/4139-mg-4139-range-check-knows-the-instrument).
+mg_test_program(mg_core_tests mg4139_range_check_check core_standalone/mg4139_range_check_check.cpp)
+target_link_libraries(mg4139_range_check_check PRIVATE mg_core)
+mg_apply_flags(mg4139_range_check_check)
+foreach(_mg4139_case IN ITEMS ac01 ac02 ac03 ac04 ac05)
+    add_test(NAME mgl.mg4139_range_check.${_mg4139_case} COMMAND mg_core_tests mg4139_range_check_check ${_mg4139_case})
+    set_tests_properties(mgl.mg4139_range_check.${_mg4139_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4139_range_check_check ${_mg4139_case}: OK" TIMEOUT 300)
+endforeach()
+# MG-4139 (lead ruling 2026-12-22): the MCP gate verdicts name the range check version (evaluate.gate, evolve.*).
+mg_test_program(mg_core_tests mg4139_gate_version_mcp_check core_standalone/mg4139_gate_version_mcp_check.cpp)
+target_link_libraries(mg4139_gate_version_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(mg4139_gate_version_mcp_check)
+foreach(_mg4139_case IN ITEMS gate evolve)
+    add_test(NAME mcp.mg4139_gate_version.${_mg4139_case} COMMAND mg_core_tests mg4139_gate_version_mcp_check ${_mg4139_case})
+    set_tests_properties(mcp.mg4139_gate_version.${_mg4139_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4139_gate_version_mcp_check ${_mg4139_case}: OK" TIMEOUT 600)
+endforeach()
+add_test(NAME cli.mg4139_range_check COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/mg4139_range_check" "-DROOT=${PROJECT_SOURCE_DIR}"
+         -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mg4139_range_check.cmake")
+set_tests_properties(cli.mg4139_range_check PROPERTIES PASS_REGULAR_EXPRESSION "mg4139_range_check: OK" TIMEOUT 600)
 mg_mgl_cli(effects_text 0 "mgl|effects|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=section LOW: ENERGY 0.2: .* change ")
 mg_mgl_cli(effects_json 0 "mgl|effects|${MG_MGL_FX}/arrange/energy.mgl|--seed|3|--json" "-DREGEX=\"kind\": \"arrange_energy\"")
 mg_mgl_cli(effects_rules 2 "mgl|effects|${MG_MGL_FX}/arrange/energy.mgl|--sound-rules|4" "-DREGEX=--sound-rules must be one of")
@@ -745,6 +795,14 @@ endforeach()
 mg_mgl_cli(spec_ok 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/spec/good.mgl" "-DREGEX=spec findings=0")
 mg_mgl_cli(spec_other_plan 5 "mgl|spec|${MG_MGL_FX}/spec/good.json|--plan|${MG_MGL_FX}/arrange/energy.mgl" "-DREGEX=plan.spec.follow")
 mg_mgl_cli(spec_prompt 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=bass_octave: at least 1 bar")
+# MG-3950: `--prompt-version 2` prints the text that allows the directions which change the notes and checks a plan by it; version 1 (the
+# default) refuses the same plan.
+mg_mgl_cli(spec_prompt_directions 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan|--prompt-version|2" "-DREGEX=6. You may use FOLLOW HARMONY on a THEME track")
+mg_mgl_cli(spec_prompt_default 0 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan" "-DREGEX=6. Do not use FOLLOW, VARIATION")
+mg_mgl_cli(spec_directions_allowed 0 "mgl|spec|${MG_MGL_FX}/spec/directions.json|--plan|${MG_MGL_FX}/spec/directions.mgl|--prompt-version|2" "-DREGEX=spec findings=0")
+mg_mgl_cli(spec_directions_refused 5 "mgl|spec|${MG_MGL_FX}/spec/directions.json|--plan|${MG_MGL_FX}/spec/directions.mgl" "-DREGEX=plan.spec.statement")
+mg_mgl_cli(spec_prompt_version_unknown 2 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt|plan|--prompt-version|3" "-DREGEX=--prompt-version must be 1 or 2")
+mg_mgl_cli(spec_prompt_version_alone 2 "mgl|spec|${MG_MGL_FX}/spec/good.json|--prompt-version|2" "-DREGEX=--prompt-version goes with")
 mg_mgl_cli(spec_usage 2 "mgl|spec|--prompt|spec" "-DREGEX=needs --brief TEXT")
 # MG-2695 (extends MG-735): diagnostic messages name the offending text; mgl.compile.no_effect is emitted (specs/2695-*).
 add_test(NAME backlog.r8_422.ac01 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DDIR=${MG_MGL_OUT}/unknown_mode_mg2695"

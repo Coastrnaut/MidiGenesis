@@ -92,6 +92,8 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     CliExpectations expect;
     expect.model = pinned;
     CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
+    // MG-4369 FR-009 (B): the stream began, no result line, the program ended by itself with a non-zero exit: a break
+    if (r.started) (void)cliMarkNoResultBreak(stream, r.exitCode, r.end == CliRunEnd::Exited && r.failure.kind == FailureKind::None);
     StructuredResponse resp;
     lastRawStream_ = r.started ? r.out : std::string();  // MG-4067
     lastKeptReply_.clear();
@@ -140,6 +142,7 @@ Json cliCellRecordJson(const ClaudeCodeCliConfig& cfg, const CliRunResult& run, 
         {"auth_mode", cfg.authMode.empty() ? run.authMode : cfg.authMode},
         {"binary_sha256", cfg.binarySha256.empty() ? run.binarySha256 : cfg.binarySha256},
         {"isolation", Json(JsonObject{{"flags", Json(std::move(flags))}, {"variables", Json(std::move(vars))}})},
+        {"repeats", cliRepeatsJson(stream.repeatLines, run.repeatNotPassed)},  // MG-4369: beside isolation, never in it
         {"argv_sha256", argvSha256(run.args)},
         {"stdout_sha256", run.stdoutSha256},
         {"transcript_sha256", run.transcriptSha256},

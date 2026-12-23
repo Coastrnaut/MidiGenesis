@@ -1,0 +1,232 @@
+// MG-3940: the resume choice (offscreen). One thumbnail per resumable task from the saved session, in task order, sized
+// for the available screen, a legend of exactly the marks drawn; no items: no choice; Not now changes nothing; Resume
+// runs the existing path only (an uncertain task stays uncertain, nothing starts again). Automated offscreen checks only.
+#include "mg_test_main.h"
+#include <QElapsedTimer>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QtTest>
+
+#include <map>
+
+#include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/orchestration/guided_mode.h"
+#include "midigenesis/orchestration/session_controls.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+#include "resume_choice.h"
+#include "session_controls_bar.h"
+
+using namespace mg;
+using namespace mg::ws;
+using namespace mg::gui;
+using orch::TaskState;
+
+namespace {
+
+orch::SessionTaskView task(const std::string& key, const std::string& role, TaskState s, int runs = 0) {
+    orch::SessionTaskView t;
+    t.key = key;
+    t.record.role = role;
+    t.state = s;
+    for (int i = 0; i < runs; ++i) {
+        orch::TaskTransition h;
+        h.from = TaskState::Ready;
+        h.to = TaskState::Running;
+        t.history.push_back(h);
+    }
+    return t;
+}
+
+struct Project {
+    std::unique_ptr<SqliteWorkspaceStore> store;
+    std::optional<WorkspaceService> song;
+    std::optional<orch::SessionService> sessions;
+    std::optional<RequestJournal> journal;
+    std::optional<orch::SessionControls> controls;
+    bool open(const QString& path, bool create) {
+        auto s = SqliteWorkspaceStore::open(path.toStdString());
+        if (!s.ok()) return false;
+        store = std::move(s).take();
+        auto w = create ? WorkspaceService::create(*store, "resume") : WorkspaceService::open(*store);
+        if (!w.ok()) return false;
+        song.emplace(std::move(w).take());
+        sessions.emplace(*store);
+        journal.emplace(*store);
+        controls.emplace(*song, *sessions, *journal);
+        return true;
+    }
+};
+
+std::map<std::string, std::pair<TaskState, int>> snapshot(orch::SessionService& sessions, const SessionId& sid) {
+    std::map<std::string, std::pair<TaskState, int>> out;
+    for (const auto& t : sessions.load(sid).value().tasks) {
+        int runs = 0;
+        for (const auto& h : t.history) runs += h.to == TaskState::Running ? 1 : 0;
+        out[t.key] = {t.state, runs};
+    }
+    return out;
+}
+
+}  // namespace
+
+class TestResumeChoice : public QObject {
+    Q_OBJECT
+private slots:
+    // US1: two resumable tasks and one finished: two thumbnails in task order, named with their state.
+    void thumbnailsFollowTheSavedTasks() {
+        orch::SessionView v;
+        v.tasks = {task("form@song", "form", TaskState::Interrupted, 1), task("harmony@song", "harmony", TaskState::Succeeded, 1),
+                   task("melody@song", "melody", TaskState::Queued)};
+        const auto items = resumableItems(v);
+        QCOMPARE(static_cast<int>(items.size()), 2);
+        QCOMPARE(items[0].runsStarted, 1);
+        ResumeChoiceDialog d(items, QSize(1366, 768));
+        QCOMPARE(d.thumbnailCount(), 2);
+        QCOMPARE(d.thumbnailNames(), QStringList({"form@song: interrupted", "melody@song: queued"}));
+        QCOMPARE(d.countText(), QString("2 item(s) will continue from the saved records."));
+        QCOMPARE(d.windowTitle(), QString("Resume this run?"));
+        // A changed state changes its mark (and its drawn picture).
+        v.tasks[0].state = TaskState::Uncertain;
+        const auto changed = resumableItems(v);
+        QVERIFY(markFor(changed[0].state) == ResumeMark::Uncertain);
+        QVERIFY(drawThumbnail(changed[0], QSize(160, 90)) != drawThumbnail(items[0], QSize(160, 90)));
+        // Twelve resumable tasks: twelve thumbnails.
+        orch::SessionView many;
+        for (int i = 0; i < 12; ++i) many.tasks.push_back(task("t" + std::to_string(i), "form", TaskState::Ready));
+        ResumeChoiceDialog m(resumableItems(many), QSize(1366, 768));
+        QCOMPARE(m.thumbnailCount(), 12);
+    }
+
+    // US2: the size class follows the available screen area, read once.
+    void sizedForTheAvailableScreen() {
+        const std::vector<ResumeItem> items = {ResumeItem{"form@song", "form", TaskState::Queued, 0}};
+        struct Case {
+            std::optional<QSize> available;
+            QSize thumb;
+            QString line;
+        };
+        const std::vector<Case> cases = {
+            {QSize(800, 600), QSize(96, 54), "Thumbnails sized for a compact screen (available 800 x 600 px)"},
+            {QSize(1366, 768), QSize(160, 90), "Thumbnails sized for a regular screen (available 1366 x 768 px)"},
+            {QSize(2560, 1440), QSize(240, 135), "Thumbnails sized for a wide screen (available 2560 x 1440 px)"},
+            {std::nullopt, QSize(160, 90), "Thumbnails sized for a regular screen (available size not known)"},
+        };
+        for (const auto& c : cases) {
+            ResumeChoiceDialog d(items, c.available);
+            QCOMPARE(d.thumbnailSizes().front(), c.thumb);
+            QCOMPARE(d.sizeClassText(), c.line);
+        }
+    }
+
+    // US3: the legend shows exactly the marks drawn, in mark order.
+    void legendOfTheMarksShown() {
+        const std::vector<ResumeItem> mixed = {ResumeItem{"a", "form", TaskState::Uncertain, 1},
+                                               ResumeItem{"b", "form", TaskState::Interrupted, 1}};
+        ResumeChoiceDialog d(mixed, QSize(1366, 768));
+        QCOMPARE(d.legendEntries(),
+                 QStringList({"interrupted - stopped before it finished; it runs again from its saved records",
+                              "uncertain - its answer may be lost; it is never sent again without your decision"}));
+        const std::vector<ResumeItem> queued = {ResumeItem{"a", "form", TaskState::Queued, 0},
+                                                ResumeItem{"b", "form", TaskState::Ready, 0}};
+        ResumeChoiceDialog q(queued, QSize(1366, 768));
+        QCOMPARE(q.legendEntries(), QStringList({"not started - has not run yet"}));
+        for (const auto* dlg : {&d, &q}) {
+            QStringList drawn;
+            for (ResumeMark m : dlg->drawnMarks())
+                if (!drawn.contains(markText(m))) drawn << markText(m);
+            QCOMPARE(static_cast<int>(drawn.size()), static_cast<int>(dlg->legendEntries().size()));
+            for (const QString& e : dlg->legendEntries()) QVERIFY(drawn.contains(e.section(" - ", 0, 0)));
+        }
+    }
+
+    // US4 and the bar: no items gives no choice; Not now changes nothing; Resume runs the existing path only.
+    void resumeSendsNothingAgain() {
+        QTemporaryDir dir;
+        const QString path = dir.filePath("song.sqlite3");
+        SessionId sid;
+        {
+            Project p;
+            QVERIFY(p.open(path, true));
+            auto person = DocumentBridge::attach(*p.song).take();
+            QVERIFY(person.edit(mgtest::modeSong(), "seed").ok());
+            auto s = mgtest::createModeSession(*p.sessions, SessionMode::Guided, "main");
+            QVERIFY(s.ok());
+            sid = s.value();
+            orch::GuidedMode g(*p.song, *p.sessions);
+            QVERIFY(g.decidePlan(sid, orch::DecisionChoice::Approve, orch::TaskActor::user(), "ok").ok());
+            SessionControlsBar bar(*p.controls);
+            bar.setSession(sid);
+            QVERIFY(bar.start());
+            QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Ready, orch::TaskActor::systemActor()).ok());
+            QVERIFY(mgtest::moveTask(*p.sessions, sid, "form@song", TaskState::Running, orch::TaskActor::systemActor()).ok());
+            bar.refresh();
+            QVERIFY(bar.saveAndClose());
+        }
+        Project p;
+        QVERIFY(p.open(path, false));
+        SessionControlsBar bar(*p.controls);
+        bar.setSession(sid);
+        QVERIFY(bar.reopen());
+        // No resumable task: no choice, nothing resumed.
+        int asked = 0;
+        bar.setResumeItemsSource([](const SessionId&) { return std::vector<ResumeItem>{}; });
+        bar.setResumeChooser([&](ResumeChoiceDialog&) {
+            ++asked;
+            return true;
+        });
+        QVERIFY(!bar.resume());
+        QCOMPARE(asked, 0);
+        QCOMPARE(bar.statusText(), QString("Nothing to resume."));
+        // The saved tasks: Not now leaves every state and history as it was.
+        bar.setResumeItemsSource([&](const SessionId& s) { return resumableItems(p.sessions->load(s).value()); });
+        bar.setAvailableScreenSource([] { return std::optional<QSize>(QSize(1366, 768)); });
+        const auto before = snapshot(*p.sessions, sid);
+        const auto transitions = [&] {
+            std::size_t n = 0;
+            for (const auto& t : p.sessions->load(sid).value().tasks) n += t.history.size();
+            return n;
+        };
+        const std::size_t historyBefore = transitions();
+        int shown = 0;
+        bar.setResumeChooser([&](ResumeChoiceDialog& d) {
+            shown = d.thumbnailCount();
+            return false;
+        });
+        QVERIFY(!bar.resume());
+        QVERIFY(shown > 0);
+        QCOMPARE(bar.statusText(), QString("Nothing was resumed."));
+        QVERIFY(snapshot(*p.sessions, sid) == before);
+        QCOMPARE(transitions(), historyBefore);
+        const auto harmony = mgtest::taskId(*p.sessions, sid, "harmony@song");
+        QVERIFY(!p.controls->admitTask(harmony).ok());  // still not resumed
+        // Resume: the existing path only; an uncertain task stays uncertain and no task's runs-started count grows.
+        bar.setResumeChooser([](ResumeChoiceDialog&) { return true; });
+        QVERIFY(bar.resume());
+        QVERIFY(bar.statusText().contains("Resumed from the saved records."));
+        QVERIFY(p.controls->admitTask(harmony).ok());
+        const auto after = snapshot(*p.sessions, sid);
+        for (const auto& [key, st] : before) {
+            if (st.first == TaskState::Uncertain) QVERIFY(after.at(key).first == TaskState::Uncertain);
+            QCOMPARE(after.at(key).second, st.second);
+        }
+    }
+
+    // FR-009 and SC-005: Not now is the default, both buttons take focus; 50 tasks open in under 200 ms.
+    void keyboardAndOpenTime() {
+        std::vector<ResumeItem> items;
+        for (int i = 0; i < 50; ++i) items.push_back(ResumeItem{"t" + std::to_string(i), "form", TaskState::Interrupted, 1});
+        QElapsedTimer t;
+        t.start();
+        ResumeChoiceDialog d(items, QSize(2560, 1440));
+        const qint64 ms = t.elapsed();
+        QCOMPARE(d.thumbnailCount(), 50);
+        QVERIFY2(ms < 200, qPrintable(QString("opened in %1 ms").arg(ms)));
+        QVERIFY(d.notNowButton()->isDefault() && !d.resumeButton()->isDefault());
+        QVERIFY(d.notNowButton()->focusPolicy() & Qt::TabFocus);
+        QVERIFY(d.resumeButton()->focusPolicy() & Qt::TabFocus);
+    }
+};
+
+MG_QTEST_MAIN(test_resume_choice, TestResumeChoice)
+#include "test_resume_choice.moc"

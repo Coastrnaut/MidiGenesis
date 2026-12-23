@@ -14,4 +14,4 @@ Exit: 0 when read; the shared open-failure exits (ws.cli.*) otherwise. Opens rea
 # Contract: Kept candidates tab
 - Rows: readable rows as before, then one row per damaged record: cells `kept candidate N`, `-`, `-`, `code`, `damaged`.
 - Selecting a damaged row disables Apply, Confirm and Discard; the status names number, code and words.
-- Status: `%n candidate(s) kept.` plus ` %n kept candidate(s) cannot be read.` when any is damaged.
+- Status: `%n candidate(s) kept.` plus ` %n kept candidate(s) cannot be read; they stay stored and cannot be applied.` when any is damaged.

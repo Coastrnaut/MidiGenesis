@@ -5,11 +5,13 @@
 // song.promote (registerSongMergeTools) merge only into the branch the person named at host launch (--grant-merge).
 #include "midigenesis/mcp/song_workspace.h"
 
+#include <algorithm>
 #include <atomic>
 #include <string>
 
 #include "midigenesis/ai/sent_names.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -88,6 +90,12 @@ ToolOutcome info(const Json&, ToolContext& ctx) {
     out["workspace"] = r.value();
     out["branches"] = b.value();
     out["read_only"] = Json(ctx.songWorkspace->readOnly());
+    if (ctx.songSavingStopped) {  // MG-4384: the song is damaged (or the check failed); it is open read-only for this server
+        Json s = Json::object();
+        s["code"] = ctx.songSavingStopped->code;
+        s["message"] = ctx.songSavingStopped->message;
+        out["saving_stopped"] = std::move(s);
+    }
     return ok(std::move(out));
 }
 
@@ -125,6 +133,28 @@ ToolOutcome history(const Json& a, ToolContext& ctx) {
     return ok(std::move(out));
 }
 
+// Stores a changed score as a proposal against `head`: one path for a score sent as text and for a session's candidate.
+ToolOutcome storeProposal(const Json& a, ToolContext& ctx, ws::WorkspaceService& svc, const ws::Snapshot& head, Composition score) {
+    keepImportOrigin(score, head.envelope.score);  // MG-4036: a proposal cannot make an imported song own
+    const std::string reason = clip("assistant candidate: " + a["reason"].asString("change"), ws::kMaxReasonBytes);
+    auto env = ws::envelopeWithScore(head.envelope, std::move(score), reason);
+    if (!env.ok()) return fail(named(ctx, env.error()));
+    // Stored as a candidate on its own draft branch by the assistant (the service refuses main, approvals and lock
+    // changes by agents and checks locks against the base version).
+    auto saved = ws::saveCandidate(svc, head, "assistant/c", env.value(), ws::hostActor(ws::Host::Mcp).role, reason,
+                                   "mcp song.propose", ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"});  // MG-378 labels; the host does not report its model
+    if (!saved.ok()) return fail(named(ctx, saved.error()));
+    if (ctx.songWritten) ctx.songWritten(saved->revision.str());  // MG-4036: this server's own write
+    Json out = Json::object();
+    out["candidate_revision"] = Json(saved->revision.str());
+    out["candidate_hash"] = Json(saved->hash);
+    out["candidate_branch"] = Json(saved->branch);
+    out["origin_branch"] = Json(saved->origin.str());  // MG-382: approvable only on this branch
+    out["base_revision"] = a["base_revision"];
+    out["note"] = Json("stored as a candidate; only the person can approve it in the studio");
+    return ok(std::move(out));
+}
+
 ToolOutcome propose(const Json& a, ToolContext& ctx) {
     if (!ctx.songWorkspace) return noSong();
     auto& svc = *ctx.songWorkspace;
@@ -139,22 +169,43 @@ ToolOutcome propose(const Json& a, ToolContext& ctx) {
     if (!parsed.ok()) return errorOutcome("mcp.song.score: the score is not JSON");
     auto score = compositionFromJson(parsed.value());  // validated again by the envelope
     if (!score.ok()) return fail(named(ctx, score.error()));
-    const std::string reason = clip("assistant candidate: " + a["reason"].asString("change"), ws::kMaxReasonBytes);
-    auto env = ws::envelopeWithScore(head->envelope, std::move(score).take(), reason);
-    if (!env.ok()) return fail(named(ctx, env.error()));
-    // Stored as a candidate on its own draft branch by the assistant (the service refuses main, approvals and lock
-    // changes by agents and checks locks against the base version).
-    auto saved = ws::saveCandidate(svc, head.value(), "assistant/c", env.value(), ws::hostActor(ws::Host::Mcp).role, reason,
-                                   "mcp song.propose", ws::ProviderRef{"mcp-local-stdio", "host-assistant-unreported"});  // MG-378 labels; the host does not report its model
-    if (!saved.ok()) return fail(named(ctx, saved.error()));
-    Json out = Json::object();
-    out["candidate_revision"] = Json(saved->revision.str());
-    out["candidate_hash"] = Json(saved->hash);
-    out["candidate_branch"] = Json(saved->branch);
-    out["origin_branch"] = Json(saved->origin.str());  // MG-382: approvable only on this branch
-    out["base_revision"] = Json(base);
-    out["note"] = Json("stored as a candidate; only the person can approve it in the studio");
-    return ok(std::move(out));
+    return storeProposal(a, ctx, svc, head.value(), std::move(score).take());
+}
+
+// MG-3953: a score as text, or a candidate of a session by its id. The refusals come in the order of the contract.
+ToolOutcome proposeScoreOrCandidate(const Json& a, ToolContext& ctx) {
+    if (!ctx.songWorkspace) return noSong();
+    auto& svc = *ctx.songWorkspace;
+    if (svc.readOnly()) return errorOutcome("ws.service.read_only: the song workspace is open read-only");
+    const bool score = a.contains("score"), session = a.contains("session_id"), candidate = a.contains("candidate_id");
+    if (session != candidate || score == candidate)
+        return fail("mcp.song.propose_input", "give the changed song in one way: score, or session_id together with candidate_id; nothing was stored");
+    if (score) return propose(a, ctx);
+
+    if (!ctx.workspace) return fail("mcp.workspace.unavailable", "workspace sessions are not available in this server");
+    const std::string sid = a["session_id"].asString(), cid = a["candidate_id"].asString();
+    const Session* s = ctx.workspace->session(sid);
+    if (!s) return fail("mcp.workspace.unknown_session", "unknown or closed session; nothing was stored");
+    const auto found = s->candidates.find(cid);
+    if (found == s->candidates.end()) {
+        if (std::find(s->discarded.begin(), s->discarded.end(), cid) != s->discarded.end())
+            return fail("mcp.song.candidate_discarded", "this candidate was discarded or undone; make the change again. Nothing was stored");
+        if (ctx.workspace->heldByOtherSession(sid, cid))
+            return fail("mcp.song.candidate_other_session", "this candidate belongs to another session; give the session that made it. Nothing was stored");
+        return fail("mcp.workspace.unknown_candidate", "unknown candidate id in this session; nothing was stored");
+    }
+    const auto project = s->open.find(found->second.projectId);
+    const std::string started = project == s->open.end() ? std::string() : project->second.songToken;
+    if (started.empty())
+        return fail("mcp.song.candidate_not_from_song", "this candidate was made from other music than the song of this workspace; open the project with "
+                                                        "root_id song from workspace.list_projects and make the change there. Nothing was stored");
+    auto head = svc.snapshot("main");
+    if (!head.ok()) return fail(named(ctx, head.error()));
+    const std::string base = a["base_revision"].asString(), now = head->token.str();
+    if (started != now || base != now)
+        return fail("ws.service.stale", "the candidate started from " + started + ", base_revision is " + base + " and the song is at " + now +
+                                            "; list the projects again, open the song and make the change on it. Nothing was stored");
+    return storeProposal(a, ctx, svc, head.value(), found->second.project.score);
 }
 
 // MG-626: the person's approval of a stored candidate: a version by the user of kind `approval` whose content hash
@@ -202,6 +253,11 @@ ToolOutcome exportSong(const Json& a, ToolContext& ctx) {
     out["midi_bytes"] = Json(static_cast<std::int64_t>(bytes.size()));
     out["midi_sha256"] = Json(sha256Hex(bytes));
     out["export_report"] = exporter::midiExportReportJson(midiReport);
+    {  // MG-4292: each muted part written into the returned file (no option hint: the tool has no exclude_muted)
+        JsonArray m;
+        for (const auto& line : exporter::mutedPartLines(snap->envelope.score, false, false)) m.emplace_back(line);
+        if (!m.empty()) out["muted_parts"] = Json(std::move(m));
+    }
     out["written_to_disk"] = Json(false);
     return ok(std::move(out));
 }
@@ -323,6 +379,7 @@ ToolOutcome mergeOrPromote(const Json& a, ToolContext& ctx, bool promote) {
         if (!act.report || act.committed) return fail(named(ctx, *act.error));  // staging failed, or the stored version was not readable
         return refusedWith(named(ctx, *act.error), std::move(*act.report));    // conflicts, stale, locked: the report names them
     }
+    if (act.committed && ctx.songWritten) ctx.songWritten(act.committed->revision.str());  // MG-4036: this server's own write
     return ok(std::move(*act.report));
 }
 
@@ -331,14 +388,15 @@ ToolOutcome promoteTool(const Json& a, ToolContext& ctx) { return mergeOrPromote
 
 }  // namespace
 
-void registerSongWorkspaceTools(ToolRegistry& r) {
+void registerSongWorkspaceTools(ToolRegistry& r, ProposeInput proposeInput) {
     Json branch = parse(kBranchSchema);
     addTool(r, "song.info", "Song workspace information",
             "Identity, title and branches of the song workspace bound to this server, and whether it is read-only. "
             "Read only; the workspace is reached through the shared workspace command contract as the assistant.",
             objectSchema({}, {}),
             parse(R"J({"type":"object","required":["workspace","branches","read_only"],"properties":{
-              "workspace":{"type":"object"},"branches":{"type":"object"},"read_only":{"type":"boolean"}}})J"),
+              "workspace":{"type":"object"},"branches":{"type":"object"},"read_only":{"type":"boolean"},
+              "saving_stopped":{"type":"object","required":["code","message"],"properties":{"code":{"type":"string"},"message":{"type":"string"}}}}})J"),
             {"score.read"}, SideEffect::ReadOnly, info);
     addTool(r, "song.read", "Read the current song version",
             "The head version of a branch: revision id, the revision token a change must be prepared against, plan state, "
@@ -356,19 +414,37 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
             objectSchema({{"branch", branch}, {"limit", intSchema(1, 200, "number of versions (default 20)")}}, {}),
             parse(R"J({"type":"object","required":["history"],"properties":{"history":{"type":"object"}}})J"),
             {"score.read"}, SideEffect::ReadOnly, history);
+    const bool byCandidate = proposeInput == ProposeInput::ScoreOrCandidate;
+    Json proposeIn = objectSchema({{"base_revision", parse(kRevisionTokenSchema)},
+                                   {"score", stringSchema(2, kMaxScoreText, "the complete changed score as canonical JSON text (from song.read with include_score)")},
+                                   {"reason", stringSchema(1, 500, "one line describing the change")}},
+                                  {"base_revision", "score"});
+    if (byCandidate) {  // MG-3953
+        Json candidateId = parse(kCandidateIdSchema);
+        candidateId["description"] = Json("a candidate of this session, made from the project with root_id song");
+        proposeIn = objectSchema({{"base_revision", parse(kRevisionTokenSchema)},
+                                  {"score", stringSchema(2, kMaxScoreText, "the complete changed score as canonical JSON text (from song.read with include_score); "
+                                                                           "leave it out when you give a candidate")},
+                                  {"session_id", parse(kSessionIdSchema)},
+                                  {"candidate_id", candidateId},
+                                  {"reason", stringSchema(1, 500, "one line describing the change")}},
+                                 {"base_revision"});
+    }
     addTool(r, "song.propose", "Propose a change as a candidate",
-            "Stores a complete changed score as a candidate version on a new draft branch, prepared against the revision "
-            "token from song.read. It never changes the main branch: the person reviews and approves candidates in the "
-            "studio. Refused when the song changed since the token, when locked material would change, or when the "
-            "workspace is read-only. Requires the candidate.write grant.",
-            objectSchema({{"base_revision", parse(kRevisionTokenSchema)},
-                          {"score", stringSchema(2, kMaxScoreText, "the complete changed score as canonical JSON text (from song.read with include_score)")},
-                          {"reason", stringSchema(1, 500, "one line describing the change")}},
-                         {"base_revision", "score"}),
+            byCandidate ? "Stores a changed song as a candidate version on a new draft branch, prepared against the revision token from song.read. Give "
+                          "the change in one way: score (the complete changed score), or session_id with candidate_id (a candidate made in that "
+                          "session from the project with root_id song). It never changes the main branch: the person reviews and approves "
+                          "candidates in the studio. Refused when the song changed since the token or since the session opened it, when locked "
+                          "material would change, or when the workspace is read-only. Requires the candidate.write grant."
+                        : "Stores a complete changed score as a candidate version on a new draft branch, prepared against the revision "
+                          "token from song.read. It never changes the main branch: the person reviews and approves candidates in the "
+                          "studio. Refused when the song changed since the token, when locked material would change, or when the "
+                          "workspace is read-only. Requires the candidate.write grant.",
+            std::move(proposeIn),
             parse(R"J({"type":"object","required":["candidate_revision","candidate_hash","candidate_branch","base_revision","note"],"properties":{
               "candidate_revision":{"type":"string"},"candidate_hash":{"type":"string"},"candidate_branch":{"type":"string"},"origin_branch":{"type":"string"},
               "base_revision":{"type":"string"},"note":{"type":"string"}}})J"),
-            {"candidate.write"}, SideEffect::CandidateWrite, propose);
+            {"candidate.write"}, SideEffect::CandidateWrite, byCandidate ? proposeScoreOrCandidate : propose);
     addTool(r, "song.export", "Export an approved candidate",
             "Returns a candidate the person approved in the studio as canonical MGL text (when its plan is attached) and a "
             "Standard MIDI File (base64, at most 180000 bytes) with SHA-256 of each, in the result. Refused with nothing "

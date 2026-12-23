@@ -95,7 +95,7 @@ set(MG_GATE_GOVERNANCE
     network_census network_census_plant_file network_census_plant_policy
     offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
-    portable_math_calls_selftest provider_privacy provider_privacy_negative qt_forward_decl
+    portable_math_calls_selftest provider_privacy provider_privacy_negative send_rights_routes send_rights_routes_selftest qt_forward_decl
     qt_forward_decl_negative qt_free_core qt_free_core_selftest qt_tests_headless quality_gate
     quality_gate_negative r6_auto_dependency_direction r6_bench_report_schema r6_boundary_engine_heldout
     r6_boundary_transition_heldout r6_brief_robustness_selftest r6_cli_docs r6_cli_parity
@@ -131,7 +131,7 @@ set(MG_GATE_GOVERNANCE
     r6_citations_recount r8_citations_rule_parity)
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
-    cli_runbook cli_runbook_selftest documented_commands_run guide_ai_composer guide_audit_facts
+    cli_runbook cli_runbook_selftest command_line_batches documented_commands_run guide_ai_composer guide_audit_facts
     guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
     ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
     mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative r6_cli_cookbook_runs

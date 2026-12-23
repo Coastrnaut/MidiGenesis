@@ -46,6 +46,8 @@ public:
         cfg.run.transcriptDir = QString::fromStdString(pathToUtf8(attemptDir));
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         cfg.run.onContinuation = onContinuation;  // MG-3930
+        cfg.run.noOutputMs = f_.noOutputMs;       // MG-4200
+        cfg.run.onNoOutput = onNoOutput;
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
         cfg.run.beforeStart = [offline = f_.offline](const std::vector<std::string>&, const std::string&) {
             // MG-4227: Offline chosen after the check above; the last look before the program starts
@@ -59,6 +61,7 @@ public:
         cfg.consent = [] { return true; };  // the run checked consent.json before any send (FR-014)
         cfg.fake = f_.program.fake;
         cfg.cliVersion = f_.program.cliVersion;
+        // MG-4036 send-rights: no-opened-song: a factory cell sends its recorded brief and prompt, never an opened song.
         ProviderChainOptions po;
         po.entry = ProviderEntryPoint::ExperimentCli;
         po.retryOwner = RetryOwner::DurablePolicy;  // one call per send: never retried or resent
@@ -95,12 +98,10 @@ public:
                 o.facts = fac::streamFacts(cli->lastOutput());
             }
         }
-        // MG-3656 amendment 002: the stream's total_cost_usd (an estimate on a subscription, never booked) is the send's cost
-        if (cell.isObject() && cell["cost_estimate_usd"].isNumber()) o.costUsdEq = cell["cost_estimate_usd"].asDouble();
-        else if (cell.isObject() && cell["stream"].isObject() && cell["stream"]["cost_estimate_usd"].isNumber())
-            o.costUsdEq = cell["stream"]["cost_estimate_usd"].asDouble();
-        if (cell.isObject() && cell["stream"]["limit"].isObject()) o.limit = cell["stream"]["limit"];  // MG-4047
-        if (cell.isObject()) o.errorKey = cell["stream"]["error_key"].asString();
+        const fac::CliCellFacts told = fac::cliCellFacts(cell);
+        o.costUsdEq = told.costUsdEq;
+        if (told.limit.isObject()) o.limit = told.limit;  // MG-4047
+        o.errorKey = told.errorKey;
         o.identity = Json(JsonObject{{"route", Json("cli")},
                                      {"mock", Json(f_.program.fake)},
                                      {"cli_version", Json(f_.program.cliVersion)},

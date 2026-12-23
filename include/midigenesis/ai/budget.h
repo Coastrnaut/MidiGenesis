@@ -104,7 +104,13 @@ struct BudgetLimits {
     int maxRateLimitRetries = 2;       // 0..5
     int maxRetryWaitMs = 60000;        // 0..3 600 000; a longer retry-after is not waited for
     int requestsPerMinute = 0;         // local pace; 0 = off
+    // MG-4379: the person's limits that were lost or cannot be read, in plain words ("the cost limit"); empty = all are known.
+    // While it is not empty a paid request is refused with kLimitsUnconfirmedCode before it is sent: an unknown limit is never
+    // "no limit". The provider factory clears it for a destination that is not paid per request.
+    std::string unconfirmed;
 };
+inline constexpr const char* kLimitsUnconfirmedCode = "budget.limits_unconfirmed";
+std::string limitsUnconfirmedText(const std::string& unconfirmed);  // for the person: which limits, and how to confirm them
 Result<bool> validateLimits(const BudgetLimits& l);  // budget.invalid_limits
 // MG-833: the stricter of two limit sets, per dimension: 0 means unlimited, so the stricter of 0 and n is n; otherwise
 // the smaller value. Retry and pace fields (maxRateLimitRetries, maxRetryWaitMs, requestsPerMinute) take the stricter
@@ -152,6 +158,9 @@ struct AttemptRecord {
     std::string failureCode;  // empty on success
     std::int64_t waitBeforeMs = 0;  // pace or retry wait before this attempt
     std::string account;      // key-file account e-mail the attempt used (MG-169 amendment); empty otherwise
+    // MG-2648: cancelled after it was handed to the provider (sent, failed with FailureKind::Cancelled). Charged as
+    // any sent attempt; a cancel before sending is not a late cancel.
+    bool lateCancel = false;
 };
 
 // Per-account attribution of the ledger (key-file accounts by e-mail; "" = no key-file account).
@@ -176,6 +185,7 @@ struct BudgetTotals {
     double knownCost = 0;
     int unknownCostAttempts = 0;  // attempts whose cost could not be estimated (the total is then a lower bound)
     std::string currency;
+    int lateCancelledAttempts = 0;  // MG-2648: attempts with AttemptRecord::lateCancel
 };
 
 // MG-678 (R6-045): cap hits per call class. The call class is the request's MG-833 role label (kUnlabelledCallClass
@@ -186,6 +196,13 @@ struct CapHitCount {
     int hits = 0;
     int refused = 0;
     int approved = 0;
+};
+// MG-2648: stop reasons of the sent attempts per call class: sent attempts, those stopped at the output limit
+// (StopReason::MaxTokens) and those with no stop reason (StopReason::None). Events, not a quality measure.
+struct StopCount {
+    int sent = 0;
+    int maxTokens = 0;
+    int stopUnknown = 0;
 };
 
 class BudgetLedger {
@@ -199,11 +216,18 @@ public:
     void recordCapHit(const std::string& callClass, BudgetDimension d, bool approved);
     const std::map<std::string, std::map<std::string, CapHitCount>>& capHits() const { return capHits_; }
     Json capHitsJson() const;  // {"<class>": {"<dimension>": {"approved", "hits", "refused"}}}, sorted keys
+    // MG-2648: count one sent attempt's stop reason under its call class (empty class = kUnlabelledCallClass).
+    void recordStop(const std::string& callClass, StopReason r);
+    const std::map<std::string, StopCount>& stopCounts() const { return stops_; }
+    // {"cap_hits": capHitsJson(), "scope": {"counts": "events", "not_established": ["musical_quality"]},
+    //  "stops": {"<class>": {"max_tokens", "sent", "stop_unknown"}}}, sorted keys. capHitsJson() is unchanged.
+    Json countersJson() const;
 
 private:
     BudgetTotals totals_;
     std::vector<AttemptRecord> attempts_;
     std::map<std::string, std::map<std::string, CapHitCount>> capHits_;
+    std::map<std::string, StopCount> stops_;
 };
 
 // ---------------- MG-678: multi-call plan precheck against the role's share ----------------
@@ -222,17 +246,51 @@ struct PlanShareLine {
     double plan = 0;
     bool over = false;
 };
+// MG-2648: a step allowance and a wait bound, each checked on its own beside the share.
+inline constexpr const char* kPlanOverStepsCode = "budget.plan_over_steps";
+inline constexpr const char* kPlanWaitOverBoundCode = "budget.plan_wait_over_bound";
+inline constexpr std::int64_t kMaxPlanWaitBoundMs = 86400000;  // one day
+struct PlanBounds {
+    std::optional<int> stepAllowance;       // absent or 0 = no step check; < 0 -> budget.plan_invalid
+    std::optional<std::int64_t> maxWaitMs;  // absent or 0 = no wait check; outside 1..kMaxPlanWaitBoundMs -> budget.plan_invalid
+};
+struct PlanStepLine {
+    int allowance = 0;
+    int calls = 0;
+    int withRetries = 0;  // calls x (1 + maxRateLimitRetries): the attempts the plan may make, shown, not refused
+    bool over = false;    // calls > allowance
+};
+struct PlanWaitLine {
+    std::int64_t boundMs = 0;
+    std::int64_t paceWaitMs = 0;        // (calls - 1) x ceil(60000 / requestsPerMinute); 0 when pace is off or calls <= 1
+    std::int64_t retryWaitWorstMs = 0;  // calls x maxRateLimitRetries x maxRetryWaitMs
+    bool over = false;                  // paceWaitMs > boundMs (refused)
+    bool mayExceed = false;             // paceWaitMs + retryWaitWorstMs > boundMs (shown, not refused)
+};
 struct PlanPrecheck {
     int roles = 0;
     int calls = 0;
-    std::vector<PlanShareLine> lines;  // limited dimensions only, in order requests, input, output, total, cost
-    bool admitted() const;
-    std::string message() const;  // "" when admitted; else "plan over the role's share: requests (share 5, plan 6); nothing was sent"
+    std::vector<PlanShareLine> lines;   // limited dimensions only, in order requests, input, output, total, cost
+    std::optional<PlanStepLine> steps;  // MG-2648: present when a step allowance is set
+    std::optional<PlanWaitLine> wait;   // MG-2648: present when a wait bound is set
+    int lateCancelled = 0;              // MG-2648: BudgetTotals::lateCancelledAttempts of the used totals
+    bool bounded = false;               // MG-2648: a step allowance or a wait bound was given (0 included)
+    bool admitted() const;  // no share line over, no steps.over, no wait.over
+    // "" when admitted; else every failing check in order share, steps, wait, e.g. "plan over the role's share:
+    // requests (share 5, plan 6); plan over the step allowance (allowance 4, plan 5); nothing was sent"
+    std::string message() const;
+    std::vector<std::string> failedChecks() const;  // codes in order share, steps, wait
+    // MG-678 fields; when bounded also "late_cancelled" and the "steps" and "wait" lines that are present, so the JSON
+    // of a precheck without bounds is the MG-678 JSON.
     Json toJson() const;
 };
 Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits& limits,
                                         const BudgetTotals& used, const PriceTable& prices, const std::string& model);
-Status planPrecheckGate(const PlanPrecheck& p);  // kPlanOverShareCode naming every dimension over the share
+// MG-2648: the same with a step allowance and a wait bound (budget.plan_invalid for a bound out of range).
+Result<PlanPrecheck> precheckPlanBudget(const std::vector<StructuredRequest>& plan, int rolesSharing, const BudgetLimits& limits,
+                                        const BudgetTotals& used, const PriceTable& prices, const std::string& model, const PlanBounds& bounds);
+// The first failing code in order share (kPlanOverShareCode), steps, wait; the message names every failing check.
+Status planPrecheckGate(const PlanPrecheck& p);
 
 // MG-4280: what a run of providers used so far, so that limits hold over all of them. The holder of `turn` starts its
 // provider from `used`, sends, and stores the provider's ledger back; nobody reads or writes `used` without `turn`.
@@ -272,6 +330,8 @@ public:
     const UnpricedAdmission& unpricedAdmission() const { return unpriced_; }
     // MG-678: precheck a multi-call plan against this session's limits, ledger totals, prices and default model.
     Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing) const;
+    // MG-2648: with a step allowance and a wait bound (this session's pace and retry limits).
+    Result<PlanPrecheck> precheckPlan(const std::vector<StructuredRequest>& plan, int rolesSharing, const PlanBounds& bounds) const;
 
 private:
     UnpricedAdmission unpriced_;

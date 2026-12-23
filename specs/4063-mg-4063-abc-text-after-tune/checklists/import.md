@@ -8,14 +8,14 @@ Note: `[x]` means the reviewer judged the requirement-quality item met; it does 
 
 ## Requirement Completeness
 
-- [x] CHK001 Is the point where a tune ends defined for every state of the reader (header, tune, after the tune)? [Completeness, Spec §FR-001, Data Model] Note: Data Model table (three states and transitions); FR-001.
+- [x] CHK001 Is the point where a tune ends defined for every state of the reader (header, tune, after the tune)? [Completeness, Spec §FR-001, Data Model] Note: Data Model table (three states and transitions); FR-001. -> right on second look, reader GG A14 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands; T009's test a282759ae2
 - [x] CHK002 Is what happens to each kind of line after the end (text, field-like text, `X:`, comment, formatting line) specified? [Completeness, Spec §FR-002, §FR-003, Edge Cases] Note: FR-002 (text), Edge Cases (field-like text, comments, `%%`), FR-003 (`X:`).
-- [x] CHK003 Is the case of a tune that ends before any music specified? [Completeness, Spec §FR-001, Clarifications] Note: Clarifications Q1 and FR-001 last sentence.
+- [x] CHK003 Is the case of a tune that ends before any music specified? [Completeness, Spec §FR-001, Clarifications] Note: Clarifications Q1 and FR-001 last sentence. -> right on second look, reader GG A14 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands; T009's test a282759ae2
 - [x] CHK004 Is the user reference that must state the rule named? [Completeness, Spec §FR-006] Note: FR-006 names docs/mgl/README.md.
 
 ## Requirement Clarity
 
-- [x] CHK005 Is "empty line" defined precisely enough to cover lines with only spaces, tabs or a carriage return (files with Windows line ends)? [Clarity, Spec §FR-001, Clarifications] Note: fixed in this review: FR-001 and the contract now name the carriage return of a Windows line end.
+- [x] CHK005 Is "empty line" defined precisely enough to cover lines with only spaces, tabs or a carriage return (files with Windows line ends)? [Clarity, Spec §FR-001, Clarifications] Note: fixed in this review: FR-001 and the contract now name the carriage return of a Windows line end. -> right on second look, reader GG A14 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands; T009's test a282759ae2
 - [x] CHK006 Is the exact report wording, including the line it names, given? [Clarity, Spec §FR-002, Contract] Note: FR-002 and the contract give "<n> line(s) of text after the tune left out, first in line <L>".
 - [x] CHK007 Is the planted fault `text-as-notes` described so that a reader knows what the check is given and what must fail? [Clarity, Spec §FR-007, §SC-004] Note: fixed in this review: FR-007 says the check is given the old rule's result (ten extra notes) and must fail.
 

@@ -422,6 +422,11 @@ bool ComposerWorkbench::compareSelected() {
         refuse("workbench.no_selection", tr("Select a proposal first."));
         return false;
     }
+    // MG-3933: the candidate starts from the stored song, so an edit of a moment ago, such as a lock, is stored first (MG-4132).
+    if (const QString why = doc_->storePendingEdits(); !why.isEmpty()) {
+        refuse(QStringLiteral("workbench.not_stored"), why);
+        return false;
+    }
     const auto& proposal = proposals_[static_cast<std::size_t>(selected_)];
     wsPreview_.reset();
     if (auto* svc = doc_->workspaceService()) {
@@ -433,6 +438,13 @@ bool ComposerWorkbench::compareSelected() {
             preview_ = wsPreview_->preview;
         } else {
             preview_ = wb::preview(doc_->comp(), proposal);  // shows the refusal diagnostics
+            if (preview_->ok) {  // MG-3933: refused only for the song folder: approval needs the stored candidate, so say why there is none
+                preview_->ok = false;
+                mgl::Diagnostic why;
+                why.code = r.error().code;
+                why.message = r.error().message;
+                preview_->diagnostics.assign(1, why);
+            }
         }
     } else {
         preview_ = wb::preview(doc_->comp(), proposal);

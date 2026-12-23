@@ -176,6 +176,11 @@ Result<Json> scoreVsTargets(const AdherenceTargets& brief, const Composition& sc
 // rules. Field status: delivered | missing | not_stated (the brief does not state it; never makes the form
 // incomplete). Result status: complete | incomplete | not_checked (the plan did not end normally; carries the stop
 // reason; never complete). Fields in order sections, length, tempo.
+// MG-2648: beside the three fields (which stay as they are), a section-order finding: the brief's section labels
+// against the delivered labels, position by position up to the shorter list, ignoring letter case and surrounding
+// spaces: delivered | missing (requested and delivered orders comma-joined, firstDifference the 1-based first differing
+// position) | not_stated (the brief states no section labels, or the result is not_checked). missing makes the result
+// incomplete. Every result carries a fixed scope statement (what is checked, what is not established).
 struct FormField {
     std::string field;
     std::string status;
@@ -186,8 +191,12 @@ struct RequestedForm {
     std::string status;
     std::string stopReason;
     std::vector<FormField> fields;
-    std::vector<std::string> missing() const;
-    Json toJson() const;  // {"status", "stop_reason", "fields": [{"field", "status", "requested", "delivered"}]}
+    FormField sectionOrder{"section_order", "not_stated", "", ""};  // MG-2648
+    int firstDifference = 0;  // MG-2648: 1-based, 0 when none
+    std::vector<std::string> missing() const;  // the missing fields, then "section_order" when it is missing
+    // {"fields": [{"delivered", "field", "requested", "status"}], "scope": {"checks", "not_established"},
+    //  "section_order": {"delivered", "field", "first_difference", "requested", "status"}, "status", "stop_reason"}
+    Json toJson() const;
 };
 Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Composition& delivered, bool endedNormally,
                                          std::string stopReason = {});

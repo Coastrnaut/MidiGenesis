@@ -1,6 +1,8 @@
 // MG-594 contextual AI action dialog. See context_action_dialog.h.
 #include "context_action_dialog.h"
 
+#include <filesystem>
+
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialogButtonBox>
@@ -14,8 +16,12 @@
 #include <QPushButton>
 #include <QScopeGuard>
 #include <QSpinBox>
+#include <QStandardPaths>
 #include <QTimer>
 #include <QVBoxLayout>
+
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/generators/edit.h"
 
 namespace mg::gui {
 
@@ -378,6 +384,45 @@ void ContextActionDialog::openApprovals() {
     if (listUnfinished() || unfinished_->listed) emit approvalsRequested();
 }
 
+// MG-4036: before the first send of an imported song in this run, the person confirms they may send it (No by default).
+// The Yes is recorded with the song's identity and covers later sends of the same song only.
+bool ContextActionDialog::confirmRights(QString* why) {
+    if (preview_->request.route != ContextRoute::Provider) return true;  // the offline engine sends nothing
+    auto snap = song_->snapshotAt(preview_->base.str());
+    if (!snap.ok()) {
+        *why = QString::fromStdString(snap.error().message);
+        return false;  // material that cannot be read is never sent
+    }
+    const Composition& score = snap.value().envelope.score;
+    const auto material = ai::sendrights::materialOf(&score, edit::canonicalEventHash(score), song_->info().id.str());
+    if (!material.imported() || ai::sendrights::rightsBook().covers(material)) return true;
+    const std::string route = provider_.model.isEmpty() ? std::string("the AI") : provider_.model.toStdString();
+    const std::string name = song_->info().title.empty() ? song_->info().id.str() : song_->info().title;
+    const QString question = QString::fromStdString(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
+    bool yes = false;
+    if (rightsRunner_) {
+        yes = rightsRunner_(question);
+    } else {
+        QMessageBox box(QMessageBox::Question, tr("Imported song"), question, QMessageBox::Yes | QMessageBox::No, this);
+        box.setAccessibleName(tr("Confirm you may send this imported song"));
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        yes = box.exec() == QMessageBox::Yes;
+    }
+    if (!yes) {
+        *why = tr("you did not confirm that you may send this imported song (%1)").arg(QString::fromUtf8(ai::sendrights::kDeclinedCode));
+        return false;
+    }
+    const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
+    const std::int64_t at = QDateTime::currentSecsSinceEpoch();
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+        *why = QString::fromStdString(s.error().code + ": " + s.error().message);
+        return false;
+    }
+    ai::sendrights::rightsBook().grant(material, route, at);
+    return true;
+}
+
 bool ContextActionDialog::createCandidates() {
     if (asking_ || !preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
     stopped_ = false;
@@ -385,6 +430,10 @@ bool ContextActionDialog::createCandidates() {
     if (preview_->request.route != ContextRoute::Provider) return storeCandidates(provider_.seam);
     if (askingWindow) {
         status_->setText(tr("Not created: another AI action is asking the model. Wait until it has ended, or cancel it there. Nothing was sent."));
+        return false;
+    }
+    if (QString why; !confirmRights(&why)) {
+        status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
         return false;
     }
     // MG-4443: the model is asked. Before each request the window shows which one it is, unless the person has cancelled.

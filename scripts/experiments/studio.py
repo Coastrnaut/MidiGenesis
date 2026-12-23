@@ -840,7 +840,8 @@ class api:
         return client.call("album sequence", *words, **given(locals()))
 
     @staticmethod
-    def album_stage(client, *words, album: str = None, out: str = None, overwrite: bool = None, **host) -> Result:
+    def album_stage(client, *words, album: str = None, check: str = None, out: str = None, overwrite: bool = None,
+                    **host) -> Result:
         return client.call("album stage", *words, **given(locals()))
 
     @staticmethod
@@ -867,8 +868,17 @@ class api:
         return client.call("analyze form-score", *words, **given(locals()))
 
     @staticmethod
+    def analyze_leaps(client, *words, branch: str = None, **host) -> Result:
+        return client.call("analyze leaps", *words, **given(locals()))
+
+    @staticmethod
     def analyze_seeds(client, *words, branch: str = None, n: str = None, spec: str = None, **host) -> Result:
         return client.call("analyze seeds", *words, **given(locals()))
+
+    @staticmethod
+    def analyze_seeds_compare(client, *words, against: str = None, branch: str = None, n: str = None, spec: str = None,
+                              **host) -> Result:
+        return client.call("analyze seeds-compare", *words, **given(locals()))
 
     @staticmethod
     def audibility_check(client, *words, cells: str = None, keys: str = None, overwrite: bool = None,
@@ -1098,8 +1108,8 @@ class api:
 
     @staticmethod
     def critique_run(client, *words, branch: str = None, critic: str = None, endpoint: str = None, model: str = None,
-                     provider: str = None, revision: str = None, role: str = None, timeout_s: int = None,
-                     **host) -> Result:
+                     provider: str = None, revision: str = None, role: str = None, send_rights_confirmed: bool = None,
+                     timeout_s: int = None, **host) -> Result:
         return client.call("critique run", *words, **given(locals()))
 
     @staticmethod
@@ -1348,6 +1358,12 @@ class api:
         return client.call("mgl validate", *words, **given(locals()))
 
     @staticmethod
+    def motif_answer(client, *words, allow_octave: bool = None, at_bar: str = None, end_bar: str = None,
+                     semitones: str = None, start_bar: str = None, steps: str = None, track: str = None,
+                     **host) -> Result:
+        return client.call("motif answer", *words, **given(locals()))
+
+    @staticmethod
     def part_add(client, *words, engine: str = None, name: str = None, role: str = None, section: list = None,
                  **host) -> Result:
         return client.call("part add", *words, **given(locals()))
@@ -1473,8 +1489,8 @@ class api:
         return client.call("role list", *words, **given(locals()))
 
     @staticmethod
-    def role_run(client, *words, content_scope: str = None, events: bool = None, max_turns: int = None,
-                 provider: str = None, session: str = None, task: str = None, **host) -> Result:
+    def role_run(client, *words, branch: str = None, content_scope: str = None, events: bool = None,
+                 max_turns: int = None, provider: str = None, session: str = None, task: str = None, **host) -> Result:
         return client.call("role run", *words, **given(locals()))
 
     @staticmethod
@@ -1493,7 +1509,7 @@ class api:
 
     @staticmethod
     def smf_diff(client, *words, a: str = None, b: str = None, branch: str = None, drop_report: str = None,
-                 events: bool = None, what: str = None, **host) -> Result:
+                 events: bool = None, target: str = None, what: str = None, **host) -> Result:
         return client.call("smf diff", *words, **given(locals()))
 
     @staticmethod

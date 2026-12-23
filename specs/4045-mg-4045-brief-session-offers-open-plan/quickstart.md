@@ -17,4 +17,4 @@ Planted faults, taken back afterwards:
 2. The names of the tracks are not compared, or a plan that does not compile over the song is offered: `noOfferWithoutThePlanOfTheSong` fails.
 3. The offered plan is started without the button: `refusedBriefOffersTheOpenPlan` fails on the number of requests and questions.
 
-The results go to `evidence/results.md`.
+The results go to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4045-results.md`.

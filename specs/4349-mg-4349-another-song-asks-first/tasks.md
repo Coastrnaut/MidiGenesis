@@ -72,6 +72,14 @@
   after File > New)
 - [X] T018 Converge table in specs/4349-mg-4349-another-song-asks-first/converge.md
 
+## Phase 8: Repairs after the second reading (reader KK, 2026-12-23)
+
+- [ ] T020 [US2] The file for Save is chosen first and the song compared before anything is written (FR-008), in src/gui/mainwindow.cpp; the
+  slot songChangedWhileTheFileIsChosen checks that no file was written, the star and the journal stay, Undo gives the first song and the next
+  way asks again; planted fault planted-4349-changed-song-saved.patch makes this slot fail
+- [ ] T021 [P] [US4] Slot keptAiSongCanBeOpened also with a failed Save (FR-010); planted fault planted-4349-failed-save-forgets-ai-song.patch;
+  slot cancelKeepsTheSong also checks that the window says that nothing was opened (FR-003)
+
 ## Dependencies
 
 T001 -> T002 -> T003 -> T004 to T006 -> T007, T008, T012; T002 -> T009 -> T010 -> T011; T013 after T001; T015 to T018 last.

@@ -58,6 +58,28 @@
         }
       ]
     },
+    "analyze seeds-compare": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_seeds.cpp",
+          "calls": [
+            "analysis::seedComparison("
+          ]
+        }
+      ]
+    },
+    "analyze leaps": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_leaps.cpp",
+          "calls": [
+            "analysis::leapResponses("
+          ]
+        }
+      ]
+    },
     "analyze form-score": {
       "kind": "cli_only",
       "cli": [
@@ -1535,6 +1557,17 @@
           "file": "src/cli/studio/studio_part.cpp",
           "calls": [
             "arrange::composeAlternatives("
+          ]
+        }
+      ]
+    },
+    "motif answer": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_motif.cpp",
+          "calls": [
+            "gen::motif::answerProposal("
           ]
         }
       ]
@@ -3203,6 +3236,10 @@
       "kind": "exempt",
       "class": "storage"
     },
+    "dialog:QFileDialog:Save the AI's answer": {
+      "kind": "exempt",
+      "class": "storage"
+    },
     "dialog:QFileDialog:SoundFont": {
       "kind": "exempt",
       "class": "playback"
@@ -3353,6 +3390,10 @@
       "reason": "the GUI resends a revision request after the person confirms (orch::beginRevisionDispatch); the CLI never resends",
       "audit_reason": "MG-1860: the audit counts `studio provider send`, which sends a request again only on an explicit call; the studio's message box reaches its own send code, so the parity map keeps it divergent"
     },
+    "dialog:QMessageBox:Settings file damaged": {
+      "kind": "exempt",
+      "class": "settings"
+    },
     "dialog:QMessageBox:Start a new composer session": {
       "kind": "exempt",
       "class": "confirmation"
@@ -3378,6 +3419,10 @@
     "dialog:RegisterPlannerDialog": {
       "kind": "exempt",
       "class": "other_route"
+    },
+    "dialog:ResumeChoiceDialog": {
+      "kind": "exempt",
+      "class": "confirmation"
     },
     "dialog:SettingsWindow": {
       "kind": "exempt",

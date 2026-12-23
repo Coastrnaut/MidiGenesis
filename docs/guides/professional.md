@@ -159,7 +159,7 @@ In a song workspace every change is a version, and nothing is ever deleted from 
   removes exactly those. Versions are not removed.
 
 Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
-is saved next. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
+is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
 **Edit > Retry save** tries again. Your edits stay in the window meanwhile.
 
 A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
@@ -171,7 +171,8 @@ your edit. The other version is never overwritten. What happens to your edit dep
   they are refused for as long as the reason lasts.
 - **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
   The others stay in the window, and the next Undo takes them out.
-- **The automatic save**, when no earlier edit was kept: the edit is taken back and a message names it, so you can make it again.
+- **The automatic save**, when no earlier edit was kept and you made no edit while it ran: the edit it saved is taken back and
+  a message names it, so you can make it again. If you made another edit meanwhile, both stay in the window.
 
 If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
 stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are lost.
@@ -211,6 +212,11 @@ The question comes whichever way you open the song, at the start or from the rec
 the studio stopped.
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
+If the song file is damaged, the song opens read-only and nothing is stored into it. The message names the damage and the
+ways on: look at it here, restore a backup as a new workspace, or save a recovery copy. A damaged song that an older
+version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
+the newest readable one is shown and named.
+
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
 Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
 again at the next start; **Discard** deletes it after you confirm. More in [troubleshooting](troubleshooting.md).
@@ -240,6 +246,11 @@ the expected values for that export. An existing folder is never overwritten, an
 lanes are applied only to the exported copy. The command line equivalent is `midigenesis midi-export`
 ([more detail](#production-midi-export-mg-295)); the full manual procedure for checking an
 import in a DAW is the [DAW import checklist](#daw-import-checklist-mg-295).
+
+A muted part is still written into the files, so it plays in the DAW. After **File > Export bundle...**,
+**File > Export production MIDI...** or **File > Export MIDI file...**, the status bar message names each muted part, for example "track 2 'Pad' is muted in the song
+but is in the MIDI files with its 1 note, so it plays there"; the candidate panel's export names them in its result
+text. Tick "Leave out muted tracks" in the export assistant to leave them out (MG-4292).
 
 For visuals, `midigenesis av` writes an audiovisual package with a frame-accurate visual feed for an external
 visualizer such as projectM ([visual bridge](#reference-visual-bridge-and-audiovisual-export-mg-130-mg-131-mg-296)).
@@ -315,6 +326,10 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
   stay version 2 evidence):
   - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
     the tonic's major signature, plus a text event `mg:key D dorian` that `midigenesis_ws import` reads back.
+  - MG-4194: any other key that has no exact signature is written with the signature of the major or minor key on its
+    root with the same third: a scale with a minor third and no major third (minor pentatonic, blues, hungarian minor,
+    hirajoshi, octatonic whole-half) gets the root's minor signature (A minor pentatonic: no sharps or flats), the rest
+    the root's major one; the `mg:key` text is written as before, and files written earlier still read back.
   - Bank select (controllers 0 and 32) is written before the program change at the same tick, and import keeps the first tick-0
     program as the track program, so no extra `program 0` is written.
   - A song that declares no key or tempo (an imported file without those events) is written without a key signature
@@ -1040,7 +1055,19 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch.
 
+A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
+reason. It stays stored, but it can't be applied or discarded; the others work as usual.
+
 Tested by `test_studio_promotion` and `core.workspace_candidate_promotion_standalone`.
+
+#### Change an AI candidate before you apply it
+
+In the composer workbench, the Kept candidates tab offers **Edit as child** for a kept candidate. Change notes there, choose
+**Keep as child** and apply the child. The piano roll then shows the notes you wrote or changed as yours, and the notes of
+the AI that you left alone as the AI's. The version names the AI model, and an export with the AI mark on carries the mark,
+also when you changed every note of the AI. Songs in which you applied such a child earlier keep the marks they have.
+
+Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_export_and_history_name_model`.
 
 #### Keep history storage in bounds
 

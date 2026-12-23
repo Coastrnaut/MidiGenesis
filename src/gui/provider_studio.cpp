@@ -39,7 +39,9 @@
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
+#include "reasoning_verdict_text.h"
 #include "typed_again.h"
+#include "typed_limit.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -50,6 +52,7 @@
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/transcripts.h"
 #include "midigenesis/workspace/batch_store.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 namespace {
@@ -58,7 +61,7 @@ const char* kCheckUser = "Reply with the single word OK.";
 constexpr int kCheckMaxTokens = 8;
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 // MG-4173: the day of an entry as the person reads it, for the questions before deleting.
 QString localDate(const QDateTime& t) {
@@ -161,6 +164,10 @@ void ProviderStudio::build() {
     lastCheckLabel_ = named(new QLabel(modeBox), "studioLastCheck", tr("Last status check"));
     lastCheckLabel_->setWordWrap(true);
     modeForm->addRow(lastCheckLabel_);
+    // MG-3943: the core's reasoning-setting verdict of the last call, directly under its status line.
+    reasoningVerdict_ = named(new QLabel(noCallYetLine(), modeBox), "providerReasoningVerdict", tr("Reasoning setting verdict"));
+    reasoningVerdict_->setWordWrap(true);
+    modeForm->addRow(reasoningVerdict_);
     root->addWidget(modeBox);
 
     auto* consentBox = new QGroupBox(tr("Consent"), this);
@@ -245,9 +252,16 @@ void ProviderStudio::build() {
     maxCost_ = named(new QDoubleSpinBox(costBox), "studioMaxCost", tr("Session cost limit (0 = unlimited)"));
     maxCost_->setRange(0, qt::kMaxStudioCost);
     maxCost_->setDecimals(4);
+    for (QSpinBox* limit : {maxRequests_, maxTokens_}) storeWhenTyped(limit);  // MG-4396
+    storeWhenTyped(maxCost_);
     costForm->addRow(tr("Max requests"), maxRequests_);
     costForm->addRow(tr("Max tokens"), maxTokens_);
     costForm->addRow(tr("Max cost"), maxCost_);
+    limitsLost_ = named(new QLabel(costBox), "studioLimitsLost", tr("Limits that cannot be read"));  // MG-4379
+    limitsLost_->setWordWrap(true);
+    costForm->addRow(limitsLost_);
+    confirmLimits_ = named(new QPushButton(tr("Use these limits"), costBox), "studioConfirmLimits", tr("Use the limits shown here"));
+    costForm->addRow(confirmLimits_);
     // RP-179 C12-R1: off by default; ticking it is the person's recorded approval to send without a price.
     allowUnpriced_ = named(new QCheckBox(tr("Send to a billable model without a price (cost unknown)"), costBox), "studioAllowUnpriced",
                            tr("Allow requests to a billable model that has no price; their cost is recorded as unknown"));
@@ -259,7 +273,7 @@ void ProviderStudio::build() {
 
     auto* sentBox = new QGroupBox(tr("Requests since the program started"), this);  // MG-3799
     auto* sentForm = new QFormLayout(sentBox);
-    sendReport_ = named(new QLabel(sentBox), "studioSendReport", tr("What was replaced, cut and sent, for each route"));
+    sendReport_ = named(new QLabel(sentBox), "studioSendReport", tr("What was replaced, refused and sent, for each route"));
     sendReport_->setWordWrap(true);
     sendReport_->setTextFormat(Qt::PlainText);
     sentForm->addRow(sendReport_);
@@ -290,12 +304,15 @@ void ProviderStudio::build() {
     retention_ = named(new QSpinBox(trBox), "studioRetention", tr("Transcript retention in days (0 = off)"));
     retention_->setRange(0, 365);
     retention_->setSpecialValueText(tr("Off"));
-    retention_->setKeyboardTracking(false);  // MG-4173: a typed value applies when editing ends, not per key press
+    storeWhenTyped(retention_);  // MG-4173: a typed value applies when editing ends, not per key press
     shareTitle_ = named(new QCheckBox(tr("Share the title"), trBox), "studioShareTitle", tr("Share the composition title with the provider"));
     shareTracks_ = named(new QCheckBox(tr("Share track names"), trBox), "studioShareTracks", tr("Share track names with the provider"));
     // MG-487: show the exact payload (after redaction) and approve it before each request; only that payload is sent.
     inspectPayload_ = named(new QCheckBox(tr("Show the payload before sending"), trBox), "providerStudioInspectPayload",
                             tr("Show the exact payload and approve it before each request"));
+    payloadLost_ = named(new QLabel(tr("Your choice for \"Show the payload before sending\" cannot be read, so it is switched on until you set it again."), trBox),
+                         "studioPayloadLost", tr("The payload choice cannot be read"));  // MG-4379
+    payloadLost_->setWordWrap(true);
     deleteTranscripts_ = named(new QPushButton(tr("Delete all transcripts"), trBox), "studioDeleteTranscripts", tr("Delete all stored transcripts"));
     deleteHeld_ = named(new QPushButton(tr("Delete the kept transcripts"), trBox), "studioDeleteKeptTranscripts",
                         tr("Delete the older transcripts kept because you said no"));
@@ -306,6 +323,7 @@ void ProviderStudio::build() {
     trForm->addRow(shareTitle_);
     trForm->addRow(shareTracks_);
     trForm->addRow(inspectPayload_);
+    trForm->addRow(payloadLost_);
     trForm->addRow(deleteTranscripts_);
     trForm->addRow(deleteHeld_);
     trForm->addRow(transcriptNote_);
@@ -332,9 +350,16 @@ void ProviderStudio::build() {
         models_->setBatchOptIn(on);
         refresh();
     });
-    connect(batchOffer_, &QPushButton::clicked, this, [this] { batchNote_->setText(offerBatch()); });
-    connect(batchSend_, &QPushButton::clicked, this, [this] { batchNote_->setText(sendBatch()); });
-    connect(batchCollect_, &QPushButton::clicked, this, [this] { batchNote_->setText(collectBatches()); });
+    // MG-4396: a click does not leave the limit's field on every system, so the number in it is taken first.
+    const auto batchButton = [this](QPushButton* button, QString (ProviderStudio::*act)()) {
+        connect(button, &QPushButton::clicked, this, [this, act] {
+            takeTypedLimits();
+            batchNote_->setText((this->*act)());
+        });
+    };
+    batchButton(batchOffer_, &ProviderStudio::offerBatch);
+    batchButton(batchSend_, &ProviderStudio::sendBatch);
+    batchButton(batchCollect_, &ProviderStudio::collectBatches);
     connect(batchStop_, &QPushButton::clicked, this, [this] { batchNote_->setText(stopBatches()); });
     {
         auto* stopKey = new QShortcut(QKeySequence(Qt::ALT | Qt::Key_W), this);  // MG-3847
@@ -349,13 +374,14 @@ void ProviderStudio::build() {
         edit(change);
         refresh();
     };
-    onTypedAgain(maxRequests_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxRequests = v; }); });
-    onTypedAgain(maxTokens_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxTotalTokens = v; }); });
-    onTypedAgain(maxCost_, [storeAgain](double v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxCost = v; }); });
+    onTypedAgain(maxRequests_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxRequests = v; p.unconfirmed.removeAll(qt::kLostRequests); }); });
+    onTypedAgain(maxTokens_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxTotalTokens = v; p.unconfirmed.removeAll(qt::kLostTokens); }); });
+    onTypedAgain(maxCost_, [storeAgain](double v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxCost = v; p.unconfirmed.removeAll(qt::kLostCost); }); });
     onTypedAgain(retention_, [this](int d) { setTranscriptRetention(d); });
     connect(maxRequests_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(v, prefs_.budgetMaxTotalTokens, prefs_.budgetMaxCost); });
     connect(maxTokens_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(prefs_.budgetMaxRequests, v, prefs_.budgetMaxCost); });
     connect(maxCost_, &QDoubleSpinBox::valueChanged, this, [this](double v) { setBudget(prefs_.budgetMaxRequests, prefs_.budgetMaxTotalTokens, v); });
+    connect(confirmLimits_, &QPushButton::clicked, this, [this] { confirmLimits(); });
     connect(retention_, &QSpinBox::valueChanged, this, [this](int d) { setTranscriptRetention(d); });
     connect(shareTitle_, &QCheckBox::toggled, this, [this](bool on) { setSharing(on, prefs_.shareTrackNames); });
     connect(shareTracks_, &QCheckBox::toggled, this, [this](bool on) { setSharing(prefs_.shareTitle, on); });
@@ -387,6 +413,8 @@ void ProviderStudio::setLastCheck(const QString& text) {
     lastCheck_ = QDateTime::currentDateTime().toString("HH:mm:ss") + " - " + text;
     refresh();
 }
+
+QString ProviderStudio::reasoningVerdictText() const { return reasoningVerdict_->text(); }
 
 QString ProviderStudio::currentModel() const {
     const auto& p = models_->providerSettings();
@@ -755,7 +783,16 @@ QString ProviderStudio::stopBatches() {
 
 void ProviderStudio::showEvent(QShowEvent* e) {
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
+    readLostSettings();
     QWidget::showEvent(e);
+}
+
+void ProviderStudio::readLostSettings() {
+    const QStringList lost = qt::loadStudioProviderPrefs(*openSettings(settingsFile_)).unconfirmed;
+    if (lost == prefs_.unconfirmed) return;
+    prefs_.unconfirmed = lost;
+    if (lost.contains(qt::kLostPayload)) prefs_.inspectPayload = true;
+    refresh();
 }
 
 void ProviderStudio::refresh() {
@@ -813,6 +850,10 @@ void ProviderStudio::refresh() {
         inspectPayload_->setChecked(prefs_.inspectPayload);
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
+    limitsLost_->setText(lostLimitsNote());
+    limitsLost_->setVisible(prefs_.limitLost());
+    confirmLimits_->setVisible(prefs_.limitLost());
+    payloadLost_->setVisible(prefs_.unconfirmed.contains(qt::kLostPayload));
     if (!pricesTyped()) showPrices();
     showPricesNote();
     cost_->setText(costText());
@@ -906,10 +947,17 @@ bool ProviderStudio::setBudget(int maxRequests, qint64 maxTotalTokens, double ma
         refresh();
         return false;
     }
-    edit([shown = prefs_, &next](qt::StudioProviderPrefs& p) {  // MG-4318: a limit still as shown was not changed here
-        if (next.budgetMaxRequests != shown.budgetMaxRequests) p.budgetMaxRequests = next.budgetMaxRequests;
-        if (next.budgetMaxTotalTokens != shown.budgetMaxTotalTokens) p.budgetMaxTotalTokens = next.budgetMaxTotalTokens;
-        if (next.budgetMaxCost != shown.budgetMaxCost) p.budgetMaxCost = next.budgetMaxCost;
+    // MG-4318: a limit still as shown was not changed here. MG-4379: a lost limit the person changes is known again; the others stay
+    // lost until "Use these limits".
+    edit([shown = prefs_, &next](qt::StudioProviderPrefs& p) {
+        const auto take = [&](auto limit, QLatin1StringView name) {
+            if (next.*limit == shown.*limit) return;
+            p.*limit = next.*limit;
+            p.unconfirmed.removeAll(name);
+        };
+        take(&qt::StudioProviderPrefs::budgetMaxRequests, qt::kLostRequests);
+        take(&qt::StudioProviderPrefs::budgetMaxTotalTokens, qt::kLostTokens);
+        take(&qt::StudioProviderPrefs::budgetMaxCost, qt::kLostCost);
     });
     refresh();
     return true;
@@ -1048,8 +1096,32 @@ void ProviderStudio::setAllowUnpricedBillable(bool on) {
     refresh();
 }
 
+void ProviderStudio::takeTypedLimits() {
+    for (QAbstractSpinBox* limit : std::initializer_list<QAbstractSpinBox*>{maxRequests_, maxTokens_, maxCost_}) limit->interpretText();
+}
+
+void ProviderStudio::confirmLimits() {
+    takeTypedLimits();
+    edit([shown = prefs_](qt::StudioProviderPrefs& p) {  // the values the person sees, also when another program stored others meanwhile
+        p.budgetMaxRequests = shown.budgetMaxRequests;
+        p.budgetMaxTotalTokens = shown.budgetMaxTotalTokens;
+        p.budgetMaxCost = shown.budgetMaxCost;
+        for (const auto name : {qt::kLostRequests, qt::kLostTokens, qt::kLostCost}) p.unconfirmed.removeAll(name);
+    });
+    refresh();
+}
+
+QString ProviderStudio::lostLimitsNote() const {
+    if (!prefs_.limitLost()) return {};
+    return tr("Not known: %1. What you had set cannot be read, so no paid request is sent. Check the values above (0 = no limit), "
+              "change them if needed, then press \"Use these limits\".").arg(qt::lostLimitsText(prefs_));
+}
+
 void ProviderStudio::setInspectPayload(bool on) {
-    edit([on](qt::StudioProviderPrefs& p) { p.inspectPayload = on; });
+    edit([on](qt::StudioProviderPrefs& p) {
+        p.inspectPayload = on;
+        p.unconfirmed.removeAll(qt::kLostPayload);  // MG-4379
+    });
     refresh();
 }
 
@@ -1126,6 +1198,7 @@ bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
 
 // ---------------- the one provider action ----------------
 ProviderStudio::Outcome ProviderStudio::checkStatus() {
+    takeTypedLimits();
     const Mode m = mode();
     if (m == Mode::Offline) {
         setLastCheck(tr("Not sent: the studio is offline; choose a provider first."));
@@ -1170,6 +1243,11 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     const qint64 spentTokens = usedTokens_ + waiting.inputTokens + waiting.outputTokens;
     const double spentCost = usedCost_ + waiting.knownCost;
     const mg::ai::BudgetLimits lim = qt::budgetLimitsFor(prefs_);
+    // MG-4379: a lost limit stops a paid check before anything is shown or built. The budget layer refuses it once more.
+    if (!lim.unconfirmed.empty() && !qt::endpointIsLoopback(m == Mode::Claude ? ps.claudeEndpoint : ps.localEndpoint)) {
+        setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(mg::ai::limitsUnconfirmedText(lim.unconfirmed))));
+        return Outcome::Failed;
+    }
     std::optional<mg::ai::OverCapRequest> over;
     if (lim.maxRequests > 0 && spentRequests >= lim.maxRequests)
         over = mg::ai::OverCapRequest{mg::ai::BudgetDimension::Requests, double(lim.maxRequests), double(spentRequests), 1, 0, "session request limit reached"};
@@ -1186,6 +1264,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     }
     mg::ai::BudgetLimits call;
     call.maxRateLimitRetries = 0;  // a status check never waits and retries
+    call.unconfirmed = lim.unconfirmed;  // MG-4379
     if (!approvedOver) {
         call.maxRequests = lim.maxRequests > 0 ? lim.maxRequests - spentRequests : 0;
         call.maxTotalTokens = lim.maxTotalTokens > 0 ? lim.maxTotalTokens - spentTokens : 0;
@@ -1206,6 +1285,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     // MG-482: one shared pipeline (validation -> audit -> privacy -> budget -> [Claude: account failover] -> adapter).
     // Consent stays the embedded check for this exact destination and model (asked for above, stricter than the
     // adapter minimum).
+    // MG-4036 send-rights: no-opened-song: the provider check sends a fixed short text, never a song.
     qt::ProviderChainOptions o;
     o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ProviderStudioCheck;
@@ -1263,6 +1343,8 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     }
     // MG-547: the request runs on a worker thread while this thread keeps painting (input excluded until it returns).
     const mg::ai::StructuredResponse r = runOffUiThread<mg::ai::StructuredResponse>([&chain, &req] { return chain.send(req); });
+    // MG-3943: this call's own audit record (written by the audit layer, success or failure); no request is made here.
+    if (!chain.audit().records.empty()) reasoningVerdict_->setText(reasoningVerdictLine(chain.audit().records.back()));
     const std::string providerName = chain.name();
     const mg::ai::BudgetTotals totals = chain.budgetLedger().totals();
     usedRequests_ += totals.requestsSent;

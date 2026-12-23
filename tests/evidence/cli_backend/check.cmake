@@ -1,6 +1,7 @@
 # evidence.cli_backend_check (MG-1222): API and CLI cells are never pooled (owner Q5). Pooled and hidden-pooling plans
 # fail with their own codes and still write the report; malformed plans and invalid cells are refused with no report;
-# split and switched plans pass with side-by-side counts, byte-identical on two runs. Synthetic mock fixtures only.
+# split and switched plans pass with side-by-side counts, byte-identical on two runs. MG-4164: answers after a safety stop
+# and unknown cells are never pooled with other cells unless the unit says so. Synthetic mock fixtures only.
 #   cmake -DEXE=<mg_evidence> -DSRC=<tests/evidence/cli_backend> -DWORK=<dir> -P check.cmake
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${WORK}")
@@ -81,6 +82,46 @@ else()
         list(APPEND failures "switched.json: counts wrong: ${rep}")
     endif()
 endif()
+
+# MG-4164 (SC-004): a unit that mixes the group with other cells fails unless it says "included"; a unit of its own passes.
+# safety-cells.jsonl: r001 is an answer after a safety stop, r004 is unknown, r002 and r003 are ordinary cells.
+set(S "${SRC}/fixtures/safety-cells.jsonl")
+run_check("${S}" safety-mixed.json "${WORK}/safety-mixed.json")
+set(want "unit api-main pools 1 answer\\(s\\) after a safety stop and 1 unknown cell\\(s\\) with 2 other cell\\(s\\)")
+if(NOT rc STREQUAL "5" OR NOT text MATCHES "\"code\": \"backend_check.safety_pooled\"" OR NOT text MATCHES "${want}")
+    list(APPEND failures "safety-mixed.json: exit ${rc}, want 5 backend_check.safety_pooled with the unit and its counts: ${text}")
+endif()
+# groups(<plan> <unit> <answered> <unknown> <included>): the plan passes and its report lists these numbers for the unit.
+macro(groups plan unit answered unknown included)
+    run_check("${S}" ${plan} "${WORK}/${plan}")
+    if(NOT rc STREQUAL "0")
+        list(APPEND failures "${plan}: exit ${rc}, want 0: ${text}")
+    else()
+        file(READ "${WORK}/${plan}" rep)
+        string(JSON a GET "${rep}" safety_stop_groups ${unit} answered_after_safety_stop)
+        string(JSON u GET "${rep}" safety_stop_groups ${unit} safety_stop_unknown)
+        string(JSON i GET "${rep}" safety_stop_groups ${unit} included)
+        string(JSON ta GET "${rep}" counts answered_after_safety_stop)
+        string(JSON tu GET "${rep}" counts safety_stop_unknown)
+        if(NOT "${a} ${u} ${i} ${ta} ${tu}" STREQUAL "${answered} ${unknown} ${included} 1 1")
+            list(APPEND failures "${plan}: unit ${unit} is not listed with its group: ${rep}")
+        endif()
+    endif()
+endmacro()
+groups(safety-included.json api-main 1 1 ON)
+groups(safety-only.json api-after-stop 1 1 OFF)
+groups(safety-only.json api-main 0 0 OFF)
+# Without a mark the report has the bytes from before MG-4164 (*.expected.json: written by the program before that change).
+foreach(pair IN ITEMS "split.json split" "switched-1.json switched")
+    separate_arguments(pair)
+    list(GET pair 0 got)
+    list(GET pair 1 name)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${WORK}/${got}" "${P}/${name}.expected.json" RESULT_VARIABLE rc
+                    OUTPUT_QUIET ERROR_QUIET)
+    if(NOT rc STREQUAL "0")
+        list(APPEND failures "${name}.json: the report is not byte for byte the one from before MG-4164")
+    endif()
+endforeach()
 
 if(failures)
     list(JOIN failures "\n  " msg)

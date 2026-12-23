@@ -1,0 +1,261 @@
+// MG-4260: the AI's answer as it came. See ai_answer_box.h.
+#include "ai_answer_box.h"
+
+#include <QClipboard>
+#include <QDir>
+#include <QFile>
+#include <QFileDialog>
+#include <QGuiApplication>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QMessageBox>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QVBoxLayout>
+
+#include "midigenesis/ai/privacy.h"
+
+namespace mg::gui {
+
+namespace {
+QString suggestedName(const std::string& callId) {
+    QString id;
+    for (const QChar c : QString::fromStdString(callId))
+        id += (c.unicode() < 128 && (c.isLetterOrNumber() || c == QLatin1Char('-'))) ? c : QLatin1Char('_');
+    return id.isEmpty() ? QStringLiteral("ai-answer.txt") : QStringLiteral("ai-answer-%1.txt").arg(id);
+}
+
+// What the saved file will show to others. The answer itself is never changed.
+QString privateParts(const std::string& text) {
+    ai::RedactionReport found;
+    (void)ai::redactText(text, ai::PrivacyPolicy{}, &found);
+    QStringList parts;
+    if (found.emails > 0) parts << AiAnswerBox::tr("e-mail addresses: %1").arg(found.emails);
+    if (found.paths > 0) parts << AiAnswerBox::tr("file paths: %1").arg(found.paths);
+    if (found.secrets > 0) parts << AiAnswerBox::tr("keys or passwords: %1").arg(found.secrets);
+    if (parts.isEmpty()) return AiAnswerBox::tr("No e-mail address, file path or key was found in this answer.");
+    return AiAnswerBox::tr("This answer holds private parts (%1). A file that you save will hold them too.").arg(parts.join(QStringLiteral(", ")));
+}
+}  // namespace
+
+AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
+    setObjectName("aiAnswerBox");
+    setAccessibleName(tr("The AI's answer"));
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    where_ = new QLabel(this);
+    where_->setObjectName("aiVerbReplyPlace");
+    where_->setAccessibleDescription(tr("Where the AI's answer is stored"));
+    where_->setTextFormat(Qt::PlainText);
+    where_->setWordWrap(true);
+    where_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    root->addWidget(where_);
+    show_ = new QPushButton(this);
+    show_->setObjectName("aiVerbReplyShow");
+    show_->setAccessibleName(tr("Show or hide the full reply that was not used"));
+    copy_ = new QPushButton(tr("Cop&y the reply"), this);
+    copy_->setObjectName("aiVerbReplyCopy");
+    copy_->setAccessibleName(tr("Copy the full reply that was not used"));
+    delete_ = new QPushButton(tr("Delete the &reply..."), this);
+    delete_->setObjectName("aiVerbReplyDelete");
+    delete_->setAccessibleName(tr("Delete the reply that was not used, and its file"));
+    auto* row = new QHBoxLayout();
+    for (auto* b : {show_, copy_, delete_}) row->addWidget(b);
+    root->addLayout(row);
+    text_ = new QPlainTextEdit(this);
+    text_->setObjectName("aiVerbReplyText");
+    text_->setAccessibleName(tr("The whole answer of the AI"));
+    text_->setReadOnly(true);
+    text_->setTabChangesFocus(true);
+    root->addWidget(text_);
+    private_ = new QLabel(this);
+    private_->setObjectName("aiAnswerPrivate");
+    private_->setAccessibleDescription(tr("Whether the AI's answer holds private parts"));
+    private_->setTextFormat(Qt::PlainText);
+    private_->setWordWrap(true);
+    private_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
+    root->addWidget(private_);
+    save_ = new QPushButton(tr("Sav&e the answer as a file..."), this);
+    save_->setObjectName("aiAnswerSave");
+    save_->setAccessibleName(tr("Save the AI's answer as a file"));
+    root->addWidget(save_);
+    connect(save_, &QPushButton::clicked, this, [this] { (void)save(); });
+    connect(show_, &QPushButton::clicked, this, [this] {
+        text_->setVisible(text_->isHidden());
+        updateControls();
+    });
+    connect(copy_, &QPushButton::clicked, this, [this] {
+        if (!answer_) return;
+        QGuiApplication::clipboard()->setText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
+        emit said(tr("The full reply was copied."));
+    });
+    connect(delete_, &QPushButton::clicked, this, [this] { remove(); });
+    clear();
+}
+
+void AiAnswerBox::setAnswer(Answer answer) {
+    clear();
+    answer_ = std::move(answer);
+    text_->setPlainText(QString::fromUtf8(answer_->text.data(), static_cast<qsizetype>(answer_->text.size())));
+    private_->setText(privateParts(answer_->text));
+    updateWhere();
+    updateControls();
+    setVisible(true);
+}
+
+void AiAnswerBox::clear() {
+    answer_.reset();
+    applied_ = keptInSong_ = unused_ = false;
+    savedFile_.clear();
+    saveError_.clear();
+    copyNote_.clear();
+    draftLine_.clear();
+    where_->clear();
+    private_->clear();
+    text_->clear();
+    text_->setVisible(false);
+    updateControls();
+    setVisible(false);
+}
+
+const std::string& AiAnswerBox::bytes() const {
+    static const std::string none;
+    return answer_ ? answer_->text : none;
+}
+
+void AiAnswerBox::setUnused() {
+    if (!answer_ || unused_) return;
+    unused_ = true;
+    text_->setVisible(true);
+    updateWhere();
+    updateControls();
+}
+
+void AiAnswerBox::resultGone() {
+    if (!answer_) return;
+    if (unused_ || answer_->paid) setUnused();
+    else clear();
+}
+
+void AiAnswerBox::updateControls() {
+    for (auto* b : {show_, copy_, delete_}) b->setVisible(unused());
+    show_->setText(text_->isHidden() ? tr("Sho&w the reply") : tr("&Hide the reply"));
+}
+
+bool AiAnswerBox::textOpen() const { return answer_ && !text_->isHidden(); }
+QString AiAnswerBox::shownText() const { return textOpen() ? text_->toPlainText() : QString(); }
+QString AiAnswerBox::whereText() const { return where_->text(); }
+QString AiAnswerBox::privateText() const { return private_->text(); }
+
+void AiAnswerBox::setDraftLine(const QString& line) {
+    draftLine_ = line;
+    updateWhere();
+}
+
+void AiAnswerBox::setCopyNote(const QString& note) {
+    copyNote_ = note;
+    updateWhere();
+}
+
+void AiAnswerBox::updateWhere() {
+    if (!answer_) return;
+    QStringList t;
+    if (!answer_->routeFile.isEmpty()) {
+        const QString file = QDir::toNativeSeparators(answer_->routeFile);
+        t << (unused_ ? tr("The full reply is saved in %1. You can show or copy it below.") : tr("The full reply is saved in %1.")).arg(file);
+    }
+    if (!savedFile_.isEmpty()) t << tr("You saved the answer in %1.").arg(QDir::toNativeSeparators(savedFile_));
+    if (t.isEmpty() && !draftLine_.isEmpty())
+        t << tr("The song of this answer is the draft line %1 of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.").arg(draftLine_);
+    if (t.isEmpty()) t << tr("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");
+    if (!copyNote_.isEmpty()) t << copyNote_;
+    if (!saveError_.isEmpty()) t << tr("The answer was not saved: %1. It is still here.").arg(saveError_);
+    where_->setText(t.join('\n'));
+}
+
+bool AiAnswerBox::save() {
+    if (!answer_) return false;
+    const QString suggested = QDir(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).filePath(suggestedName(answer_->callId));
+    const QString path = savePathRunner_ ? savePathRunner_(suggested)
+                                         : QFileDialog::getSaveFileName(this, tr("Save the AI's answer"), suggested, tr("Text (*.txt);;All files (*)"));
+    if (path.isEmpty()) return false;  // no place chosen: nothing changes
+    QSaveFile f(path);
+    const qint64 size = static_cast<qint64>(answer_->text.size());
+    const bool ok = f.open(QIODevice::WriteOnly) && f.write(answer_->text.data(), size) == size && f.commit();
+    if (ok) savedFile_ = path;
+    saveError_ = ok ? QString() : f.errorString();
+    updateWhere();
+    return ok;
+}
+
+AiAnswerBox::Choice AiAnswerBox::ask() {
+    if (dropRunner_) return dropRunner_();
+    const QString question = draftLine_.isEmpty() ? tr("This answer was paid for and is only in this window. If you go on, it is lost.")
+                                                  : tr("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draftLine_);
+    if (questionRunner_) return questionRunner_(question) ? Choice::Discard : Choice::GoBack;
+    QMessageBox box(QMessageBox::Warning, tr("The AI's answer isn't saved"), question, QMessageBox::NoButton, this);
+    box.setObjectName("aiAnswerDropBox");
+    box.setInformativeText(private_->text());  // before "Save as a file"
+    QPushButton* save = box.addButton(tr("Save as a file..."), QMessageBox::AcceptRole);
+    QPushButton* discard = box.addButton(tr("Discard the answer"), QMessageBox::DestructiveRole);
+    QPushButton* back = box.addButton(tr("Go back"), QMessageBox::RejectRole);
+    box.setDefaultButton(back);
+    box.setEscapeButton(back);
+    box.exec();
+    if (box.clickedButton() == save) return Choice::Save;
+    return box.clickedButton() == discard ? Choice::Discard : Choice::GoBack;
+}
+
+bool AiAnswerBox::onDisk() const {
+    const auto holdsAll = [this](const QString& path) {
+        QFile f(path);
+        const auto size = static_cast<qint64>(answer_->text.size());
+        return !path.isEmpty() && f.size() == size && f.open(QIODevice::ReadOnly) && f.readAll().toStdString() == answer_->text;
+    };
+    return answer_ && (holdsAll(savedFile_) || holdsAll(answer_->routeFile));
+}
+
+void AiAnswerBox::remove() {
+    if (!answer_) return;
+    const QString file = answer_->routeFile;
+    if (file.isEmpty() || !QFile::exists(file)) {
+        if (!mayDrop(Leave::Send)) return;
+    } else {
+        const QString question = tr("Delete the text of this reply and its file? The song and the record of the call stay.");
+        bool yes = false;
+        if (questionRunner_) {
+            yes = questionRunner_(question);
+        } else {
+            QMessageBox box(QMessageBox::Warning, tr("Delete the reply"), question, QMessageBox::Yes | QMessageBox::No, this);
+            box.setAccessibleName(tr("Delete the reply"));
+            box.setDefaultButton(QMessageBox::No);
+            box.setEscapeButton(QMessageBox::No);
+            yes = box.exec() == QMessageBox::Yes;
+        }
+        if (!yes) return;
+        if (!QFile::remove(file)) {
+            emit said(tr("The reply was not deleted: %1 cannot be removed.").arg(QDir::toNativeSeparators(file)));
+            return;
+        }
+    }
+    clear();
+    emit said(tr("The reply was deleted. The song is unchanged."));
+}
+
+bool AiAnswerBox::mayDrop(Leave how) {
+    if (!answer_ || onDisk()) return true;
+    if (!songInMemory_ && (applied_ || (how == Leave::Close && keptInSong_))) return true;
+    // MG-3939 asks for every reply that was not used; a stand-in's is no loss when the person cancels it.
+    if (!answer_->paid && (how == Leave::Cancel || !unused_)) return true;
+    switch (ask()) {
+    case Choice::Save: return save();
+    case Choice::Discard: return true;
+    case Choice::GoBack: break;
+    }
+    setVisible(true);  // a box whose file is gone was hidden (the brief part)
+    return false;
+}
+
+}  // namespace mg::gui

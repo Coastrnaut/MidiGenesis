@@ -16,6 +16,7 @@ BASS in section A (bars 1-4): bass_walking could not write it ([gen.bad_range] b
 | plan editor, after Apply | end of the message |
 | composer workbench, after loading a plan | end of the message; the diagnostics box holds all |
 | composer workbench, comparing a proposal | one line `engine: ...` per swap in the comparison |
+| plan editor, Preview fix | one line engine: ... per swap in the preview text |
 | composer session | behind the status, for the plan the session started from, until another session starts |
 | composer session, line of a proposal | behind the summary, for the notes that the proposal would write |
 
@@ -44,6 +45,7 @@ folder has never held swaps. A session that is resumed plays its plan again, so 
 | `studio lab rank` | each entry of `pool.members` | no: absent = none |
 | `studio lab seam-table` | the record of a seed | no: absent = none |
 | `studio critique consistency`, `studio analyze seeds` | `engine_swaps_by_seed`, only seeds with a swap; its description says that a missing field means no swap | no: absent = none |
+| studio analyze seeds-compare | engine_swaps_by_seed with spec and against, each only seeds with a swap; its description says that a missing field means no swap | no: absent = none |
 | revision arm | each entry of `rounds`; the arm that writes a part again names only that part | no: absent = none |
 | album arm with a shared bible | each entry of `songs` | no: absent = none |
 

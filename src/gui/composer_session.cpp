@@ -24,11 +24,16 @@
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <QDateTime>
+#include <QStandardPaths>
 #include <atomic>
 #include <chrono>
 #include <future>
 #include <mutex>
+#include <filesystem>
 #include <set>
+
+#include "midigenesis/ai/send_rights.h"  // MG-4036
+#include "midigenesis/generators/edit.h"
 
 #include "consentdialog.h"
 #include "midigenesis/ai/budget.h"
@@ -151,6 +156,9 @@ public:
     std::string name() const override { return inner_->name(); }
     bool isMock() const override { return inner_->isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_->capabilities(); }
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_->refusalBeforeSend(req);
+    }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         {
             std::lock_guard lock(m_);
@@ -472,12 +480,58 @@ void ComposerSessionService::chooseProvider(orch::SessionConfig& cfg) {
         providerModel_ = g.model;
         runNetworkKey_ = netKey;
     }
+    // MG-4036 send-rights: material: a session on an imported open song asks once per song and run before its first send,
+    // and every request then carries the song's material (the provider chain refuses it otherwise).
+    if (doc_) {
+        const Composition& song = doc_->comp();
+        ws::WorkspaceService* svc = doc_->workspaceService();
+        const auto material = ai::sendrights::materialOf(&song, edit::canonicalEventHash(song), svc ? svc->info().id.str() : std::string());
+        if (material.imported()) {
+            if (QString why; !ai::sendrights::rightsBook().covers(material) && !confirmSendRights(material, &why)) {
+                innerProvider_.reset();
+                providerProfile_ = QStringLiteral("offline");
+                providerModel_ = QStringLiteral("native-coordinator");
+                setStatus(providerNotice_ = tr("Offline: %1; nothing is sent.").arg(why));
+                return;
+            }
+            innerProvider_ = std::make_shared<ai::sendrights::MaterialTaggingProvider>(innerProvider_, material);
+        }
+    }
     runGate_ = std::make_shared<RunProviderGate>(innerProvider_);  // MG-832
     runSignal_ = std::make_unique<orch::CancellationSignal>();
     runBinding_ = runSignal_->bindProvider(*runGate_);
     provider_ = runGate_;
     cfg.provider = provider_.get();
     providerMode_ = q(provider_->name()) + (provider_->isMock() ? tr(" (mock provider, protocol test, not a real model)") : QString());
+}
+
+bool ComposerSessionService::confirmSendRights(const ai::sendrights::Material& material, QString* why) {
+    const std::string route = providerModel_.isEmpty() ? std::string("the AI") : providerModel_.toStdString();
+    ws::WorkspaceService* svc = doc_ ? doc_->workspaceService() : nullptr;
+    const std::string name = svc ? (svc->info().title.empty() ? svc->info().id.str() : svc->info().title) : std::string("the open song");
+    const QString question = q(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
+    bool yes = false;
+    if (rightsPrompter_) {
+        yes = rightsPrompter_(question);
+    } else {
+        QMessageBox box(QMessageBox::Question, tr("Imported song"), question, QMessageBox::Yes | QMessageBox::No);
+        box.setAccessibleName(tr("Confirm you may send this imported song"));
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        yes = box.exec() == QMessageBox::Yes;
+    }
+    if (!yes) {
+        *why = tr("you did not confirm that you may send this imported song (%1)").arg(q(ai::sendrights::kDeclinedCode));
+        return false;
+    }
+    const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
+    const std::int64_t at = QDateTime::currentSecsSinceEpoch();
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+        *why = q(s.error().code + ": " + s.error().message);
+        return false;
+    }
+    ai::sendrights::rightsBook().grant(material, route, at);
+    return true;
 }
 
 QString ComposerSessionService::toolCostNote() {
@@ -515,7 +569,8 @@ std::shared_ptr<const orch::RoleToolPolicy> ComposerSessionService::buildToolPol
 
 bool ComposerSessionService::mayReplaceSession() {
     // MG-4399: a paid answer that a song folder could keep but does not yet. Without a folder nothing of a session is ever kept.
-    if (const auto* svc = doc_->workspaceService(); svc && !svc->readOnly() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
+    if (const auto* svc = doc_->workspaceService();
+        svc && !svc->readOnly() && !docBranch_.isEmpty() && unsavedAnswers() > 0 && !saveUnsavedAnswers()) {
         setStatus(tr("Not started: %n change(s) of the last AI answer are not saved in the song yet. Approve or reject them, or start again "
                      "when the song can be saved. Nothing was sent.", nullptr, unsavedAnswers()));
         emit updated();
@@ -781,6 +836,7 @@ bool ComposerSessionService::approveRow(int row) {
         note_ = tr("The change is in the song (undo is available), but the session could not record it: %1.").arg(q(res.error.code + " " + res.error.message));
         docBase_.clear();  // the session no longer matches the song: its next approval is refused as out of date
     }
+    approvedAuthor_ = p.author;  // MG-4207: the exchange this change came from, when known
     if (aiChange) emit aiChangeDecided(true, aiText);  // before the count announcement that afterDecision() leads to
     afterDecision();
     return true;
@@ -818,6 +874,7 @@ bool ComposerSessionService::approveRestored(int row) {
     {
         const bool offline = rec.providerMode.empty() || rec.providerMode == "offline";
         const auto token = ws::RevisionToken::parse(doc_->revisionToken().toStdString());
+        approvedAuthor_.reset();  // MG-4207: a saved session does not carry the exchange of its proposals (known limit)
         emit aiChangeDecided(true, q(shell::aiChangeAppliedText(shell::aiChangeFacts(
                                        songBefore, doc_->comp(), aiRole, shell::aiChangeAuthorLabel(offline, rec.providerMode, "", false),
                                        token.ok() ? token.value().sequence : 0))));
@@ -1010,7 +1067,8 @@ Status ComposerSessionService::persist() {
     if (!bridge || !svc || svc->readOnly()) return okStatus();  // legacy or read-only: nothing durable to write
     // MG-382: the session belongs to the branch it was started (or restored) on; while another branch is active nothing
     // of it is written there (it is kept again when the person switches back).
-    if (!docBranch_.isEmpty() && docBranch_ != doc_->activeBranchId()) return okStatus();
+    // MG-4399: a session started without a song folder belongs to no folder; the one opened later keeps its own session.
+    if (docBranch_ != doc_->activeBranchId()) return okStatus();
     if (restored_ && !coordinator_) {
         auto st = doc_->saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(*restored_).dump()), true);  // MG-343: stage checkpoint
         noteSaveOutcome(st);  // MG-1590: a failed save of the restored record is said, never silent
@@ -1141,7 +1199,7 @@ std::optional<std::string> ComposerSessionService::keepAnswerNow(const std::stri
     if (!bridge || !svc || svc->readOnly()) return std::nullopt;  // legacy or read-only: nothing durable here, as before
     // Reader C 3: the session's record lives on its branch; with another branch active nothing of it can be written, so
     // the run stops before the next request instead of saying the answer was stored.
-    if (!persistsHere())
+    if (!docBranch_.isEmpty() && !persistsHere())
         return std::string("the song's branch changed during the run; the answer could not be stored on the session's branch, "
                            "so nothing more is sent");
     // The person edited the song meanwhile: the candidates are stored on the version the run was made from (approving
@@ -1292,7 +1350,7 @@ bool ComposerSessionService::noteSaveOutcome(const Status& st) {
 bool ComposerSessionService::persistsHere() const {
     auto* svc = doc_->workspaceService();
     if (!doc_->bridge() || !svc || svc->readOnly()) return false;
-    return docBranch_.isEmpty() || docBranch_ == doc_->activeBranchId();
+    return docBranch_ == doc_->activeBranchId();  // empty: started without a song folder, kept in none
 }
 
 bool ComposerSessionService::restoreFromWorkspace() {

@@ -126,6 +126,9 @@ void crashedSong(const QString& song) {
     QVERIFY(doc.saveDraft("mgl.source", "MGL 1\n").ok());
     // simulated stop: no shutdown()
 }
+// The recovery question by its text: macOS shows no title on a message box.
+bool isRecovery(const QMessageBox& box) { return box.text() == QStringLiteral("The last session of this song did not close normally."); }
+
 // Answers the recovery question with Open read-only, or with Escape (both write nothing), and counts the questions.
 struct Answerer {
     int asked = 0;
@@ -136,10 +139,12 @@ struct Answerer {
         QObject::connect(&timer, &QTimer::timeout, [this] {
             for (QWidget* top : QApplication::topLevelWidgets()) {
                 auto* box = qobject_cast<QMessageBox*>(top);
-                if (!box || !box->isVisible() || box->windowTitle() != QStringLiteral("Recover song")) continue;
+                if (!box || !box->isVisible() || !isRecovery(*box)) continue;
                 ++asked;
                 if (escape) {
+                    timer.stop();  // the key press handles events, so the timer would find the same box again
                     QTest::keyClick(box, Qt::Key_Escape);
+                    timer.start();
                     return;
                 }
                 for (QAbstractButton* b : box->buttons())
@@ -175,7 +180,7 @@ struct Presser {
             auto* box = qobject_cast<QMessageBox*>(modal);
             if (!box || box == last) return;
             last = box;
-            if (box->windowTitle() != QStringLiteral("Recover song")) {
+            if (!isRecovery(*box)) {
                 if (QAbstractButton* yes = box->button(QMessageBox::Yes)) yes->click();  // replace the file: yes
                 return;
             }
@@ -199,7 +204,7 @@ struct BothQuestions {
             auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
             if (!box || box == last) return;
             last = box;
-            if (box->windowTitle() == QStringLiteral("Recover song")) {
+            if (isRecovery(*box)) {
                 order << QStringLiteral("recovery");
                 QTest::keyClick(box, Qt::Key_Escape);
             } else if (QAbstractButton* b = box->button(other)) {

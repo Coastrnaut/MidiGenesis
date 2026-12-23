@@ -113,6 +113,14 @@ public:
         consentStore_ = store;
         consentPrompter_ = std::move(prompter);
     }
+    // MG-4036: asked once per imported open song and run, before the session's first send (argument: the question;
+    // without a prompter a Yes/No box, No by default). The Yes is recorded in `dir` (default: the studio's per-user data
+    // folder) and the session's requests then carry the song's material.
+    using RightsPrompter = std::function<bool(const QString& question)>;
+    void setRightsPrompter(RightsPrompter prompter, QString dir = {}) {
+        rightsPrompter_ = std::move(prompter);
+        rightsDir_ = std::move(dir);
+    }
     // MG-330: asked before a new session replaces a restored session that still has open proposals (argument: their
     // count). Without a prompter the replacement is refused. Stored candidates are never deleted either way.
     using ReplacePrompter = std::function<bool(int openProposals)>;
@@ -195,6 +203,9 @@ public:
     QString providerNotice() const { return providerNotice_; }
     // Read the coordinator and state only while !isRunning(): a run changes them on its own thread.
     const orch::Coordinator* coordinator() const { return coordinator_.get(); }
+    // MG-4207: the author of the change approved last (with the exchange it came from, when known), set before
+    // aiChangeDecided(true, ...); nullopt for a change restored from a saved session (its exchange is not carried).
+    const std::optional<orch::ProposalAuthor>& approvedAuthor() const { return approvedAuthor_; }
     const orch::CompositionState* state() const { return state_.get(); }
 
     // MG-330 durable session. While a run is in flight: the rows taken when it started, none approvable.
@@ -235,6 +246,9 @@ private:
     QString runNetworkKey_;                // MG-4105: the key when the running run took its provider; empty = not judged
     qt::ConsentStore* consentStore_ = nullptr;
     ConsentPrompter consentPrompter_;
+    RightsPrompter rightsPrompter_;  // MG-4036
+    QString rightsDir_;
+    bool confirmSendRights(const ai::sendrights::Material& material, QString* why);  // MG-4036
     ReplacePrompter replacePrompter_;
 
     std::unique_ptr<orch::CompositionState> state_;
@@ -255,6 +269,7 @@ private:
     QFutureWatcher<void>* watcher_;
     QString status_, providerMode_ = "offline";
     QString providerNotice_;  // MG-537
+    std::optional<orch::ProposalAuthor> approvedAuthor_;  // MG-4207
     QString note_;     // outcome of the last approve/reject, prefixed to the status after the refresh
     QString docBase_;  // MG-327: document revision token the session's approvals are prepared against
     Composition docBaseScore_;  // MG-1623: the song at docBase_ (running session only), read for the harmony warning

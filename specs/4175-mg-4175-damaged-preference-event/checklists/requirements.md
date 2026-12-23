@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 to 003 US1, FR-004 to 006 US2, FR-007 US3, FR-008 Edge Cases 2)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: list, record, reset)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (undecidable in rechecks/round3-boxes-l.md: no run; open until the log of the green run exists)
+- [x] Feature meets measurable outcomes defined in Success Criteria (right, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): the four tests passed at fd41692173 (batch-p-logs/r3-tests-rerun3-fd41692173.log; #1503 failed in r3-tests-final.log))
 - [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
 
 ## Notes

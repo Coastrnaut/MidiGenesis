@@ -91,6 +91,7 @@ private:
     std::optional<QString> previousKey_;
     bool keyWritten_ = false;
     std::optional<ConsentRequest> grantedConsent_;  // a grant this attempt added (revoked on rollback)
+    QStringList previousRecord_;                     // MG-4379: usersettings.h, storedRecord
     std::map<QString, QVariant> previousSettings_;   // providers/, network/, providerProfiles/ keys
     bool settingsWritten_ = false;
     QStringList lastNotices_;

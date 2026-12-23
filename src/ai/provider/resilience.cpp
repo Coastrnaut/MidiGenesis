@@ -2,6 +2,8 @@
 // visible local-only fallback. Core module: no Qt, no network.
 #include "midigenesis/ai/resilience.h"
 
+#include "midigenesis/ai/privacy.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -105,6 +107,12 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         a.userAction = true;
         return a;
     }
+    if (f.code == kPrivacyTextTooLong) {  // MG-4314: refused on this computer; no provider or address is at fault
+        a.title = "Text too long";
+        a.remediation = "Nothing was sent. Choose fewer tracks or bars, or write a shorter text.";
+        a.userAction = true;
+        return a;
+    }
     auto set = [&](const char* title, const char* fix, bool user) {
         a.title = title;
         a.remediation = fix;
@@ -147,6 +155,7 @@ bool looksLikeContextExhaustion(std::string_view message) {
 StructuredResponse normalizeResponse(StructuredResponse r) {
     if (r.ok && r.stopReason == StopReason::ContextWindowExceeded) {
         r.ok = false;
+        r.refusedText = std::move(r.text);  // MG-4260 FR-033: the part that came is shown, never used
         r.text.clear();
         r.toolCalls.clear();
         r.failure = makeFailure(FailureKind::ContextExhausted, "context.exhausted",

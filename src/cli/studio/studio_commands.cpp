@@ -12,6 +12,7 @@
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/workspace/commands.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -98,6 +99,11 @@ Result<Json> cmdSnapshot(Invocation& inv) {
         if (!written.ok()) return written;
         j["output"] = written.value();
         if (format == "mid") j["output"]["overlap_rewrites"] = Json(static_cast<std::uint64_t>(smfReport.rewrites.size()));
+        if (format == "mid") {  // MG-4292: each muted part written into the file (snapshot has no --exclude-muted)
+            Json muted = Json::array();
+            for (const auto& line : exporter::mutedPartLines(score, false, false)) muted.push(line);
+            if (muted.size() > 0) j["muted_parts"] = muted;
+        }
     }
     if (inv.mglRealisation) j["realisation"] = realisationJson(inv, score);  // MG-891
     return j;
@@ -215,6 +221,8 @@ void addBuiltinCommands(Registry& r) {
                        [](const Json& params) { return isWriteCommand(doCommandName(params)); }, false, {0, 1, 2, 3, 4, 5, 7}, cmdDo},
                       doCatalog()));
     addAnalyzeSeedsCommand(r);  // MG-667
+    addAnalyzeSeedsCompareCommand(r);  // MG-2630
+    addAnalyzeLeapsCommand(r);  // MG-2630
     addAuditCommands(r);
     addProviderCommands(r);  // MG-685
     addKeysCommands(r);  // MG-872
@@ -239,6 +247,7 @@ void addBuiltinCommands(Registry& r) {
     addEditCommands(r);      // MG-689
     addLyricCommands(r);     // MG-4123
     addPartCommands(r);      // MG-3521, MG-1663
+    addMotifCommands(r);     // MG-4151
     addReproduceCommand(r);  // MG-670
     addLabCommand(r);  // MG-720
     addTheoryCommands(r);    // MG-757

@@ -170,10 +170,15 @@ Error consentStoreError(const Error& e) {
 
 // MG-896: the song grant from the one consent store (a version 1 row of an older build is imported once; not in a dry
 // run). A damaged or busy store is not consent (fail closed): the caller gets the error.
-Result<std::optional<Json>> consentRecord(Invocation& inv, const std::string& scope) {
+// MG-4218: the grant must also be for this song's place (its --project folder and database file); `note` names why a
+// grant of the same song elsewhere does not count (moved or copy).
+Result<std::optional<Json>> consentRecord(Invocation& inv, const std::string& scope, std::string* note = nullptr) {
     using RC = Result<std::optional<Json>>;
+    auto place = ws::songPlaceOf(inv.projectDir);
+    if (!place.ok()) return RC(consentStoreError(place.error()));
     ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-    auto g = ws::findSongConsent(store, inv.service, scope, !inv.dryRun && !inv.service.readOnly(), inv.now ? inv.now() : ws::utcNow());
+    auto g = ws::findSongConsent(store, inv.service, scope, !inv.dryRun && !inv.service.readOnly(), inv.now ? inv.now() : ws::utcNow(),
+                                 place.value(), note);
     if (!g.ok()) return RC(consentStoreError(g.error()));
     if (!g.value()) return std::optional<Json>{};
     Json j = Json::object();
@@ -451,12 +456,13 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         return out;
     }
     // 1. consent for the class scope
-    auto consent = consentRecord(inv, p.providerClass);
+    std::string note;  // MG-4218
+    auto consent = consentRecord(inv, p.providerClass, &note);
     if (!consent.ok()) return fail("consent_required", consent.error().code, consent.error().message);
     if (!consent.value())
         return fail("consent_required", "studio.consent.required",
-                    "no consent is recorded for scope '" + p.providerClass + "'; record it with: studio consent record --scope " + p.providerClass +
-                        " --i-agree. Nothing was sent or reserved");
+                    "no consent is recorded for scope '" + p.providerClass + "'" + (note.empty() ? "" : " (" + ws::consentNoteSentence(note) + ")") +
+                        "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
     // 2. budget admission
     auto ledger = ledgerFor(inv);
     const auto reservation = reservationFor(req, session, p.providerClass);
@@ -493,6 +499,10 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["payload_categories"] = payloadCategories(req);
     categoryReport(m);
     const ai::StructuredResponse r = p.provider->send(req);
+    // MG-4363: from here on the delivered reply is held by the runner, before anything else can fail or throw.
+    if (r.ok && inv.arrived && inv.arrived->on) inv.arrived->add(r.text, ai::stopReasonName(r.stopReason), replyIsCut(r) ? "cut" : "whole");
+    // MG-4260: what came of a refused or broken answer (refusedText) is held too, as a cut one: shown, never used.
+    if (!r.ok && !r.refusedText.empty() && inv.arrived && inv.arrived->on) inv.arrived->add(r.refusedText, ai::stopReasonName(r.stopReason), "cut");
     m["provider_calls"] = 1;
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
@@ -550,6 +560,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["fence_removed"] = fenceRemoved;
     if (!isJsonObjectText(text)) {
         keepReceived();
+        if (inv.arrived && inv.arrived->on && !inv.arrived->replies.empty()) inv.arrived->replies.back().kind = "prose";  // MG-4363
         return fail("provider_failure", "studio.provider.malformed_reply", "the reply is not a JSON object and was not used; " + terminal);
     }
     m["outcome"] = "sent";
@@ -608,6 +619,7 @@ R cmdProviderSelect(Invocation& inv) {
 }
 
 R cmdProviderSend(Invocation& inv) {
+    if (inv.arrived) inv.arrived->on = true;  // MG-4363
     const std::string session = sessionOf(inv.params);
     const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
     const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
@@ -620,37 +632,56 @@ R cmdProviderSend(Invocation& inv) {
     }
     auto p = resolveProvider(inv.params["provider"].asString());
     if (!p.ok()) return R(p.error());
+    // MG-4363: the place of the run file is checked before anything is reserved or sent, a probe file included.
+    OutputSave save;
+    if (inv.host) save.failAt = inv.host->exportFaults.manifestSave;  // test switch
+    if (out.isString())
+        if (auto place = inv.checkOutputPlace(out.asString(), true, &save); !place.ok())
+            return R(Error{place.error().code, place.error().message + ". Nothing was sent"});
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     Json manifestOnError;
     std::string received;
     auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received);
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
-        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json");
+        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
     };
     if (!d.ok()) {
-        if (auto w = writeManifest(manifestOnError); !w.ok())
-            inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        // MG-4363 FR-007: when a reply arrived (cut or prose), a run file that could not be written wins: the error names
+        // the file and the reason and ends with exit 3; the reply is still shown and the provider's error follows.
+        const bool replyArrived = inv.arrived && !inv.arrived->replies.empty();
+        std::optional<Error> runFileFailed;
+        if (auto w = writeManifest(manifestOnError); !w.ok()) {
+            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message + "); "};
+            else inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        }
+        const auto failWith = [&](const std::string& note) {
+            if (runFileFailed) return R(Error{runFileFailed->code, runFileFailed->message + d.error().code + ": " + d.error().message + note});
+            return R(Error{d.error().code, d.error().message + note});
+        };
         // MG-4205: a cut reply is named and its text kept in the error result (never in the run file).
         if (manifestOnError["outcome"].asString() == "cut") {
             Json er = Json::object();
             er["cut"] = true;
             er["stop_reason"] = manifestOnError["stop_reason"].isString() ? manifestOnError["stop_reason"] : Json();
             const Json reply = receivedReply(manifestOnError, received, 0);
-            if (reply.isObject()) {
-                er["received"] = reply;
-                inv.cutReply = reply;
-            }
+            if (reply.isObject()) er["received"] = reply;  // the runner adds usable (MG-4363)
             inv.errorResult = er;
-            return R(Error{d.error().code, d.error().message + cutReplyNote(reply)});
+            return failWith(cutReplyNote(reply));
         }
+        // MG-4363: a reply that is not a JSON object is returned too (as received, marked not usable).
+        if (d.error().code == "studio.provider.malformed_reply" && replyArrived) return failWith(cutReplyNote(Json::object()));
+        if (runFileFailed) return failWith("");
         return R(d.error());
     }
     Json j = d->manifest;
     j["sent"] = j["outcome"].asString() == "sent";
     if (j["sent"].asBool()) j["reply"] = d->reply;
     auto w = writeManifest(d->manifest);
-    if (!w.ok()) return w;
+    if (!w.ok())  // MG-4363: the reply is not in a result yet, so the runner returns it with this error
+        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message +
+                                           "); the reply is returned with this error and nothing was resent"});
+    if (j["sent"].asBool() && inv.arrived) inv.arrived->markInResult();
     if (out.isString()) j["output"] = w.value();
     return j;
 }
@@ -658,11 +689,16 @@ R cmdProviderSend(Invocation& inv) {
 R cmdConsentShow(Invocation& inv) {
     Json arr = Json::array();
     for (const char* scope : {"mock", "replay"}) {
-        auto c = consentRecord(inv, scope);
+        std::string note;  // MG-4218
+        auto c = consentRecord(inv, scope, &note);
         if (!c.ok()) return R(c.error());
         Json e = Json::object();
         e["scope"] = scope;
         e["recorded"] = c.value().has_value();
+        if (!note.empty()) {
+            e["note"] = note;
+            e["note_text"] = ws::consentNoteSentence(note);
+        }
         e["flag"] = c.value() ? Json((*c.value())["flag"].asString()) : Json();
         e["actor"] = c.value() ? Json((*c.value())["actor"].asString()) : Json();
         e["recorded_at"] = c.value() ? Json((*c.value())["recorded_at"].asString()) : Json();
@@ -684,6 +720,12 @@ R cmdConsentShow(Invocation& inv) {
     Json j = Json::object();
     j["consents"] = arr;
     j["provider_grants"] = grants;
+    // MG-4218: the file system gives no creation time for the song's database file (some Linux file systems), so its
+    // consents are matched on the folder and the device and inode number only.
+    if (auto place = ws::songPlaceOf(inv.projectDir); place.ok() && place.value().known() && !place.value().fileKnown) {
+        j["place_file"] = "unknown";
+        j["place_file_text"] = "file unknown: this file system gives no creation time, so the song is recognised by its folder and file number only";
+    }
     return j;
 }
 
@@ -696,9 +738,12 @@ R cmdConsentRecord(Invocation& inv) {
     if (!inv.params["i_agree"].isBool() || !inv.params["i_agree"].asBool())
         return failJ("studio.usage.params", "consent is recorded only with --i-agree; nothing was recorded");
     const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+    // MG-4218: and to its place; a place that cannot be read records nothing.
+    auto place = ws::songPlaceOf(inv.projectDir);
+    if (!place.ok()) return R(consentStoreError(place.error()));
     if (!inv.dryRun) {  // MG-896: the one per-user consent store, bound to this song (project id and consent anchor)
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-        if (auto s = ws::recordSongConsent(store, inv.service, scope, "cli", at); !s.ok()) return R(consentStoreError(s.error()));
+        if (auto s = ws::recordSongConsent(store, inv.service, scope, "cli", at, place.value()); !s.ok()) return R(consentStoreError(s.error()));
     }
     Json j = Json::object();
     j["outcome"] = "recorded";
@@ -985,8 +1030,10 @@ void addProviderCommands(Registry& r) {
     }
     r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store", false, false, readCodes, cmdConsentShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
-                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"consents": {"type": "array", "items": {"type": "object",
-                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"}}}},
+                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"place_file": {"type": "string", "enum": ["unknown"]},
+                       "place_file_text": {"type": "string"}, "consents": {"type": "array", "items": {"type": "object",
+                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"},
+                       "note": {"type": "string", "enum": ["moved", "copy"]}, "note_text": {"type": "string"}}}},
                        "provider_grants": {"type": "array", "items": {"type": "object", "required": ["provider", "destination", "model", "actor", "recorded_at"],
                        "properties": {"provider": {"type": "string"}, "destination": {"type": "string"}, "model": {"type": "string"},
                        "actor": {"type": "string"}, "recorded_at": {"type": "string"}}}}}})",

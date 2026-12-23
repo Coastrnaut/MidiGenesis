@@ -89,6 +89,13 @@ public:
     bool setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency);
     bool setCachePrices(const QString& writePerMTok, const QString& readPerMTok);  // MG-1330: blank = unknown; false (unchanged) if invalid
     bool setBudget(int maxRequests, qint64 maxTotalTokens, double maxCost);  // 0 = unlimited; false if out of range
+    // MG-4379: the person's "Use these limits": the limits shown count as theirs (0 = no limit), also those that were lost.
+    void confirmLimits();
+    // MG-4396: stores a limit whose typing is not finished yet; the buttons of this page call it first.
+    void takeTypedLimits();
+    QString lostLimitsNote() const;  // empty while every limit is known
+    // Settings that were lost while this window was open: the page then shows its notes, and beside them the values it still knows.
+    void readLostSettings();
     // 0 (off) .. 365. MG-4173: a lower value that would delete transcripts asks first (see below); false when invalid or
     // declined, and the old value stays.
     bool setTranscriptRetention(int days);
@@ -137,6 +144,8 @@ public:
     QString credentialText() const;
     QString costText() const;
     QString lastCheckText() const { return lastCheck_; }
+    // MG-3943: the reasoning-setting verdict line of the last call made from this panel (its own audit record).
+    QString reasoningVerdictText() const;
     void refresh();
 
 protected:
@@ -185,6 +194,7 @@ private:
     QComboBox* mode_ = nullptr;
     QLabel* status_ = nullptr;
     QLabel* lastCheckLabel_ = nullptr;
+    QLabel* reasoningVerdict_ = nullptr;  // MG-3943
     QLabel* sendReport_ = nullptr;  // MG-3799
     QPushButton* check_ = nullptr;
     QLabel* consentLabel_ = nullptr;
@@ -208,6 +218,9 @@ private:
     QSpinBox* maxRequests_ = nullptr;
     QSpinBox* maxTokens_ = nullptr;
     QDoubleSpinBox* maxCost_ = nullptr;
+    QLabel* limitsLost_ = nullptr;       // MG-4379
+    QPushButton* confirmLimits_ = nullptr;
+    QLabel* payloadLost_ = nullptr;
     QLabel* cost_ = nullptr;
     QSpinBox* retention_ = nullptr;
     QCheckBox* shareTitle_ = nullptr;

@@ -146,7 +146,10 @@ struct BoundaryState {
 struct VerbCheck {
     ReplyKind kind = ReplyKind::Text;
     std::string rawSha256;
-    std::vector<std::string> diagnostics;  // the chart reader's problems with line numbers
+    std::vector<std::string> diagnostics;  // what refuses the reply: the chart reader's errors with line numbers
+    // MG-4260: the reader's other findings (a drum row filled with rests, for example), warnings before notes. They never refuse;
+    // for an edit only the ones that the song did not have before.
+    std::vector<std::string> warnings;
     std::string text;                      // answer or decline text
     std::vector<BarRef> barRefs;           // ask
     std::optional<Composition> result;     // create, section_edit, global_change
@@ -177,6 +180,10 @@ struct VerbCheck {
 // `base` is the request's song (unused for create); `createDialect` is used by create when the sentence names no genre.
 Result<VerbCheck> checkVerbReply(const VerbRequest& request, const Composition* base, std::string_view reply,
                                  chart::Dialect createDialect = chart::Dialect::Industrial);
+
+// MG-4260: a line that starts with "SONG ": the text holds the first line of a song, also when its markers are missing. A
+// single pattern is no song.
+bool holdsChartText(std::string_view text);
 
 // The dialect the sentence's genre names (industrial or funk), if any.
 std::optional<chart::Dialect> dialectNamedIn(std::string_view sentence);

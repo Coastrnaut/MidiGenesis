@@ -2,7 +2,7 @@
 // evidence, never a real call): opt-in and announcement, consent per project (version + model), the guard at Send and
 // before the start, the personal cap, the durable proof budget across restarts, the call record (names and hashes only),
 // the raw reply kept in the project's provider folder, refusals that start nothing, cancel after start counts, and no
-// resend or fallback.
+// resend or fallback. MG-4374: a send without the window is refused too when the consent was given to another text.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -305,6 +305,44 @@ private slots:
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
+    // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
+    void consentWordingIsTheApprovedText() {
+        QCOMPARE(CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5"),
+                 QString("Use Claude Code (subscription), version 1.2.3, model claude-opus-5-5, for this project. Each send runs Claude Code "
+                         "on your Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
+                         "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage guard "
+                         "pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is sent without "
+                         "your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads Claude Code's sign-in. "
+                         "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you "
+                         "delete the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them."));
+    }
+    // MG-4374 US3: no way around the question. The entry of a second song, given to today's text, stays valid.
+    void sendRefusesAConsentToAnotherText() {
+        for (const bool missing : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(r.route->recordConsent("proj-2").ok());
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            Json j = readJson(file);
+            QCOMPARE(j["consents"]["proj-1"]["wording_sha256"].asString().size(), std::size_t{64});
+            if (missing) j["consents"]["proj-1"].mutObject().erase("wording_sha256");
+            else j["consents"]["proj-1"]["wording_sha256"] = sha("an earlier consent text");
+            {
+                QFile f(file);
+                QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                f.write(QByteArray::fromStdString(j.dump()));
+            }
+            r.open();  // the next start of the studio
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            QVERIFY(r.route->hasConsent("proj-2"));
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started);
+            QCOMPARE(r.route->programStarts(), 0);
+            QVERIFY(!QFileInfo::exists(r.record()));
+        }
+    }
     void allowedSendIsExactAndRecorded() {
         Rig r;
         r.open();
@@ -324,6 +362,8 @@ private slots:
         // The fake received the user text byte for byte on standard input.
         const Json fake = readJson(r.record());
         QCOMPARE(fake["stdin_sha256"].asString(), sha("make the chorus brighter"));
+        // MG-4369 T021: the studio's start asks Claude Code for no repeat of its own; the record names it, not confirmed
+        QCOMPARE(QString::fromStdString(fake["env"]["CLAUDE_CODE_MAX_RETRIES"].asString()), QString("0"));
         // The call record: every FR-009 field, names and hashes only.
         const Json& rec = out.callRecord;
         QCOMPARE(QString::fromStdString(rec["schema"].asString()), QString("mg.studio_cli_call/1"));
@@ -342,6 +382,9 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["run_end"].asString()), QString("exited"));
         QVERIFY(rec["failure_code"].asString().empty());
         QVERIFY(rec["mock"].asBool());
+        QCOMPARE(rec["repeats"]["limit_requested"].asInt(-1), std::int64_t(0));
+        QVERIFY(rec["repeats"]["limit_confirmed"].isBool() && !rec["repeats"]["limit_confirmed"].asBool(true));
+        QCOMPARE(rec["repeats"]["count"].asInt(-1), std::int64_t(0));
         bool sawPrint = false, sawSystemHash = false, sawBare = false;
         for (const auto& f : rec["flags"].asArray()) {
             sawPrint |= f.asString() == "-p" || f.asString() == "--print";
@@ -428,6 +471,28 @@ private slots:
         QVERIFY(block.open(QIODevice::WriteOnly));
         block.close();
         QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
+    }
+    // MG-4369 T028: a broken connection is said in the studio's words: what had come back, that it may have been
+    // processed, and that it is not sent again by itself; one start only, and the call record holds what came back.
+    void networkFaultIsSaidAndNotResent() {
+        Rig r;
+        r.open(true, "net_fault_text.jsonl");
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare();
+        r.t += 5;
+        const auto out = r.route->send(p, UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(out.started, out.decision.code.c_str());
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("cli.network"));
+        const QString words = QString::fromStdString(out.response.failure.message);
+        QVERIFY2(words.contains("the connection to Claude broke during the send"), qPrintable(words));
+        QVERIFY(words.contains("part of the reply had come back"));
+        QVERIFY(words.contains("whether the request was processed is not known"));
+        QVERIFY(words.contains("it is not sent again by itself"));
+        QVERIFY(!out.response.failure.retryable);
+        QCOMPARE(r.route->programStarts(), 1);
+        QCOMPARE(QString::fromStdString(out.callRecord["network"]["came_back"].asString()), QString("text"));
+        QCOMPARE(QString::fromStdString(out.callRecord["failure_code"].asString()), QString("cli.network"));
     }
     void guardRefusalsStartNothing() {
         Rig r;

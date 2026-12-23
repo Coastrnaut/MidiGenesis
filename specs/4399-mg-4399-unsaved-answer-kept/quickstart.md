@@ -19,6 +19,7 @@ Planted faults (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4399-*.patch):
 | run-close-silent | nothing counts as unsaved during a run, as before | closingDuringARun (no song folder) |
 | cancel-drops-answers | a cancelled run drops what had arrived, as before | closingDuringAPaidRequest (an answer arrived), stoppingKeepsWhatArrived |
 | decided-plan-counted | a decided plan still counts as unsaved, as before | decidedPlanIsNotUnsaved |
+| any-folder | a session without a song folder counts as one of the folder opened next | otherSongKeepsItsOwn |
 | request-close-silent | the close doesn't ask about a running paid request, as before | closingDuringAPaidRequest |
 
 By hand: start a composer session, hold the song file with another program, wait for the answer, close the window.

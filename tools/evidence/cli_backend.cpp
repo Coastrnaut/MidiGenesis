@@ -154,6 +154,12 @@ CellSet validateCellRecords(const std::string& text) {
             r.cliVersion = rec["cli_version"].asString();
             ++set.cli;
         }
+        if (rec.contains("safety_stop_group")) {  // MG-4164: optional; the words of the factory cells line
+            const mg::Json& g = rec["safety_stop_group"];
+            r.safetyStopGroup = g.isString() ? g.asString() : "";
+            if (r.safetyStopGroup != "answered_after_safety_stop" && r.safetyStopGroup != "safety_stop_unknown")
+                refuse("safety_stop_group", lineNo, cell, "safety_stop_group", "must be answered_after_safety_stop or safety_stop_unknown");
+        }
         if (!seen.insert({r.cellId, r.attempt}).second)
             refuse("duplicate", lineNo, cell, "cell_id", "cell and attempt " + std::to_string(r.attempt) + " repeated");
         set.cells.push_back(std::move(r));

@@ -10,7 +10,7 @@
 ## Requirement Completeness
 
 - [x] CHK001 - Are all parts of the song that count as a change listed, with what is left out? [Completeness, Spec §FR-001, Clarifications] (met: FR-001 lists every part; clarification 1 leaves out the id counter, FR-001 the plan text "mgl.plan")
-- [ ] CHK002 - Is the fixed list of change words and their order given? [Completeness, Spec §FR-002]
+- [x] CHK002 - Is the fixed list of change words and their order given? [Completeness, Spec §FR-002] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: FR-002 twelve words in order; candidate_record.cpp:89, candidate_flow.cpp:602)
 - [x] CHK003 - Is the behaviour without a later change stated as "as today"? [Completeness, Spec §FR-003] (met: FR-003 and US1 scenario 3)
 - [x] CHK004 - Is the check before Apply covered by the same rule, and its reason words given? [Completeness, Spec §FR-004] (met: FR-004; the contract gives "the song changed after this candidate was made (<kinds>)")
 - [x] CHK005 - Are old records' ids and hashes required to stay unchanged, with what "unchanged" means? [Completeness, Spec §FR-005, §SC-004] (met: FR-005 and SC-004: byte for byte, not recomputed or rewritten)
@@ -45,7 +45,7 @@
 
 ## Public pages
 
-- [ ] CHK019 - Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-007]
+- [x] CHK019 - Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-007] (right, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: docs/guides/professional.md "Versions and branches" :160-177, changed, true of the code)
 
 ## Notes
 

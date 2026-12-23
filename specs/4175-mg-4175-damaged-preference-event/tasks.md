@@ -43,7 +43,7 @@ rule); the combined build runs the quickstart later.
 
 ## Phase 6: Polish
 
-- [ ] T013 [round 2] Build mg_core_tests and the GUI test runner (new GUI test file: configure), `ctest -N` then `^(test_mg4175_damaged_preference|test_preference_feedback_panel|core\.preference_feedback|.*preference.*|.*variant_ranking.*|.*comparison_journey.*|.*listening_import.*|.*revision_request.*)$`
+- [X] T013 [round 2] Build mg_core_tests and the GUI test runner (new GUI test file: configure), `ctest -N` then `^(test_mg4175_damaged_preference|test_preference_feedback_panel|core\.preference_feedback|.*preference.*|.*variant_ranking.*|.*comparison_journey.*|.*listening_import.*|.*revision_request.*)$` (done: the 11 tests the regex names in the full test list passed: test_mg4175_damaged_preference, test_preference_feedback_panel, core.preference_feedback, core.preference_loop at fd41692173 (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-rerun3-fd41692173.log); core.comparison_journey_standalone, core.revision_request, core.variant_ranking, test_comparison_journey_sqlite, test_preference_model, test_revision_request_panel, test_variant_ranking_panel at 04e0c32c4d (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log))
 - [X] T012 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 
 ## Dependencies

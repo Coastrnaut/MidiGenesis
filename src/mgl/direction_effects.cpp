@@ -12,6 +12,7 @@
 #include "midigenesis/analysis/import_estimate.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/directives.h"
+#include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/timeline.h"
 
 namespace mg::mgl {
@@ -293,7 +294,19 @@ std::vector<HeardCadence> hearCadences(const Composition& song, const std::vecto
         h.arrival = hearChord(song, *arrival);
         if (const ChordEvent* before = e.approach && arrival->start > 0 ? chordOver(song, arrival->start - 1) : nullptr) h.approach = hearChord(song, *before);
         h.realised = h.arrival.same;
-        h.confirmed = h.realised && (!h.approach || h.approach->same);
+        // MG-4137: the goal itself, read from the planned chords as the plan check reads them.
+        if (!e.approach) {
+            h.goalReason = "no chord before it in its section";
+        } else {
+            const CadenceReading reading = readCadence(e.approach->text, e.arrival.text, e.planKey);
+            if (!reading.checked) h.goalReason = reading.reason;
+            else if (reading.type == e.type) h.goal = "met";
+            else {
+                h.goal = "missed";
+                h.goalReason = cadencePairText(e.approach->text, e.arrival.text, reading.type);
+            }
+        }
+        h.confirmed = h.goal == "met" && h.realised && (!h.approach || h.approach->same);
         out.push_back(std::move(h));
     }
     return out;
@@ -343,6 +356,9 @@ DirectionReport directionEffects(const Document& doc, const CompileOptions& opti
     r.ramps = rampEnds(doc, options, *song.composition);
     r.cadences = hearCadences(*song.composition, song.cadenceEvidence);
     r.engineSwaps = engineSwaps(song);
+    // MG-4137: a wrong goal written with chord names is a warning of the plan check; effects lists it with the cadence.
+    for (const Diagnostic& x : song.diagnostics)
+        if (x.code == "mgl.harm.cadence_mismatch") r.diagnostics.push_back(x);
     return r;
 }
 
@@ -371,7 +387,10 @@ std::string directionText(const DirectionReport& r) {
     for (const HeardCadence& c : r.cadences) {
         const std::string before = c.approach ? heard(*c.approach) + ", " : "", planned = c.approach ? c.approach->planned + ", " : "";
         out += "cadence bar " + std::to_string(c.bar) + " " + c.type + " (" + c.harmony + "): heard " + before + heard(c.arrival) +
-               (c.confirmed ? ": as planned" : ": planned " + planned + c.arrival.planned + (c.realised ? ": only the last chord is as planned" : ": not realised")) + "\n";
+               (c.confirmed ? ": as planned"
+                : c.goal != "met" ? ": goal " + std::string(c.goal == "missed" ? "missed" : "not checked") + " (" + c.goalReason + ")"
+                                  : ": planned " + planned + c.arrival.planned + (c.realised ? ": only the last chord is as planned" : ": not realised")) +
+               "\n";
     }
     if (out.empty()) out = "the plan has no directions\n";
     return out + gen::engineSwapLines(r.engineSwaps);
@@ -435,6 +454,8 @@ Json directionJson(const DirectionReport& r) {
         j["arrival"] = chord(c.arrival);
         j["realised"] = Json(c.realised);
         j["confirmed"] = Json(c.confirmed);
+        j["goal"] = c.goal;
+        j["goal_reason"] = c.goalReason;
         cadences.push(j);
     }
     root["cadences"] = cadences;

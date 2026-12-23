@@ -235,6 +235,121 @@ MG_TEST_MAIN(factory_cells_check) {
         check(!empty.ok() && empty.error().code == "factory.cell_cut_line", "an empty file is refused");
         check(checkBenchCellsJsonl(text).ok(), "the complete file passes");
     }
+    // 4. MG-4164: answers after a safety stop are their own group. Cells 1-3 answer, cell 4 is refused.
+    Runner gr;
+    gr.run = root / "groups";
+    gr.planted.answer = [](int cell) -> SendOutcome {
+        if (cell == 4) return failed(FailureKind::SpendLimit, "http.402", "planted spend refusal");
+        SendOutcome o = ok("SONG \"x\"\nEND OF SONG\n");
+        o.response.model = "mock-model";
+        return o;
+    };
+    RunOptions go;
+    go.jobs = 1;
+    check(gr.go(arm, pool(4), go).ok(), "planted group run");
+    const auto recOf = [&](int n) { return gr.run / "cells" / ("00" + std::to_string(n)) / "attempt-1" / "record.json"; };
+    const auto keysOf = [](const Json& j) {
+        std::string k;
+        for (const auto& [name, v] : j.asObject()) k += name + ",";
+        return k;
+    };
+    auto plainCells = readRunCells(gr.run);
+    if (plainCells.ok()) {  // AC-2: no stop, no new field; the summary keeps its keys
+        const std::string text = joinLines(plainCells.value());
+        check(text.find("group") == std::string::npos, "a run without a stop: no group on any line");
+        auto c = checkBenchCellsJsonl(text, true);
+        check(c.ok() && keysOf(c.value()) == "lines,old,states," && c.value()["states"]["done"].asInt() == 3,
+              "a run without a stop: today's summary, also with the cell lists asked for");
+        std::string before;  // SC-002: each line as it was before MG-4164: these five fields, the bench part as recorded
+        for (int n = 1; n <= 4; ++n)
+            before += "{\"attempt\":1,\"bench\":" + Json::parse(readFile(recOf(n))).value()["bench"].dump() + ",\"cell\":" +
+                      std::to_string(n) + ",\"old\":false,\"title\":\"Song " + std::to_string(n) + "\"}\n";
+        check(text == before, "a run without a stop: the export has the bytes from before MG-4164");
+        check(c.ok() && c.value().dump() == R"({"lines":4,"old":0,"states":{"done":3,"not_run":0,"refused":1,"stopped":0}})",
+              "a run without a stop: the check gives the bytes from before MG-4164");
+    }
+    const std::string rec3 = readFile(recOf(3)), rec4 = readFile(recOf(4));
+    Json marked = Json::parse(rec3).value();
+    marked["safety_stop"] = Json(JsonObject{{"stopped", Json(false)}, {"retries", Json(1)}});
+    writeFile(recOf(3), marked.dump(1));
+    Json refusedMarked = Json::parse(rec4).value();
+    refusedMarked["safety_stop"] = Json(JsonObject{{"stopped", Json(true)}});
+    writeFile(recOf(4), refusedMarked.dump(1));
+    auto gc = readRunCells(gr.run);
+    check(gc.ok() && gc.value().size() == 4, "group run read");
+    if (gc.ok() && gc.value().size() == 4) {
+        const auto& v = gc.value();
+        check(v[2]["group"].asString() == kGroupAnsweredAfterSafetyStop, "the block puts an answer in the group");
+        check(!v[0].contains("group") && !v[1].contains("group"), "normal answers have no group");
+        check(!v[3].contains("group"), "a refusal with a block is no answer and has no group");
+        auto c = checkBenchCellsJsonl(joinLines(v));
+        check(c.ok() && c.value()["groups"][kGroupAnsweredAfterSafetyStop].asInt() == 1 &&
+                  c.value()["groups"][kGroupSafetyStopUnknown].asInt() == 0 && c.value()["states"]["done"].asInt() == 3 &&
+                  c.value()["without_groups"]["states"]["done"].asInt() == 2 && c.value()["without_groups"]["lines"].asInt() == 3 &&
+                  c.value()["lines"].asInt() == 4 && !c.value()["groups"].contains("answered_after_safety_stop_cells"),
+              "the summary: 1 in the group, done 3 with it and 2 without it, no lists without --json");
+        auto cl = checkBenchCellsJsonl(joinLines(v), true);
+        check(cl.ok() && cl.value()["groups"]["answered_after_safety_stop_cells"].asArray().size() == 1 &&
+                  cl.value()["groups"]["answered_after_safety_stop_cells"].asArray()[0].asInt() == 3 &&
+                  cl.value()["groups"]["safety_stop_unknown_cells"].asArray().empty(),
+              "with the lists: cell 3, as long as the count");
+        Json pooled = v[2];  // the planted fault: the mark removed, so the answer is pooled with the normal ones
+        pooled.mutObject().erase("group");
+        auto pc = checkBenchCellsJsonl(v[0].dump() + "\n" + v[1].dump() + "\n" + pooled.dump() + "\n" + v[3].dump() + "\n");
+        check(pc.ok() && !pc.value().contains("groups") && pc.value()["states"]["done"].asInt() == 3,
+              "the pooled list shows no group, so a comparison would count 3 normal answers");
+        Json wrong = v[2];
+        wrong["group"] = Json("maybe");
+        auto wc = checkBenchCellsJsonl(wrong.dump() + "\n");
+        check(!wc.ok() && wc.error().code == "factory.cell_incomplete" && wc.error().message.find("group") != std::string::npos,
+              "a group of another value is refused");
+    }
+    Json benchOnly = Json::parse(rec3).value();  // the bench mark alone
+    benchOnly["bench"]["safety_stop"] = Json(true);
+    writeFile(recOf(3), benchOnly.dump(1));
+    check(safetyGroupOf(gr.run, 3, "mock") == kGroupAnsweredAfterSafetyStop, "the bench mark puts an answer in the group");
+    Json retried = Json::parse(rec3).value();  // Claude Code's own second try, held until a person accepts it
+    retried["class"] = Json("safety_retried");
+    retried["state"] = Json("held");
+    retried["reply_sha256"] = Json(std::string(64, 'a'));
+    retried["bench"]["state"] = Json("stopped");
+    retried["safety_stop"] = Json(JsonObject{{"stopped", Json(false)}, {"retries", Json(1)}});
+    writeFile(recOf(3), retried.dump(1));
+    check(safetyGroupOf(gr.run, 3, "mock").empty(), "an unaccepted retry is no answer and has no group");
+    writeFile(recOf(3).parent_path() / "acceptance.json",
+              Json(JsonObject{{"schema", Json(kRetryAcceptanceSchema)}, {"reply_sha256", Json(std::string(64, 'a'))}}).dump());
+    check(safetyGroupOf(gr.run, 3, "mock") == kGroupAnsweredAfterSafetyStop, "an accepted retry is in the group");
+    fs::remove(recOf(3).parent_path() / "acceptance.json");
+    writeFile(recOf(3), rec3);
+    // AC-3: old records of a Claude Code run are decided by their stream.
+    const fs::path s1 = recOf(1).parent_path() / "stream.jsonl";
+    Json old1 = Json::parse(readFile(recOf(1))).value();
+    old1.mutObject().erase("bench");
+    writeFile(recOf(1), old1.dump(1));
+    check(safetyGroupOf(gr.run, 1, "mock").empty(), "an old answer of a route without a stream has no group");
+    check(safetyGroupOf(gr.run, 1, "cli") == kGroupSafetyStopUnknown, "an old Claude Code answer without its stream is unknown");
+    writeFile(s1, "");
+    check(safetyGroupOf(gr.run, 1, "cli") == kGroupSafetyStopUnknown, "an empty stream is unknown");
+    writeFile(s1, "{\"type\":\"user\",\"isSynthetic\":true,\"refusal_retry\":true,\"message\":{\"role\":\"user\",\"content\":[]}}\n"
+                  "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"SONG\"}\n");
+    check(safetyGroupOf(gr.run, 1, "cli") == kGroupAnsweredAfterSafetyStop, "an old answer whose stream has a retry line is in the group");
+    writeFile(s1, "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"result\":\"SONG\"}\n");
+    check(safetyGroupOf(gr.run, 1, "cli").empty(), "an old answer with a normal stream has no group");
+    fs::remove(s1);
+    Json pin = Json::parse(readFile(gr.run / "run.json")).value();  // the export takes the route from the run's arm
+    pin["arm"]["route"] = Json("cli");
+    writeFile(gr.run / "run.json", pin.dump(1));
+    auto uc2 = readRunCells(gr.run);
+    check(uc2.ok() && uc2.value()[0]["old"].asBool() && uc2.value()[0]["group"].asString() == kGroupSafetyStopUnknown,
+          "the export marks an old Claude Code answer without its stream as unknown");
+    if (uc2.ok()) {
+        auto c = checkBenchCellsJsonl(joinLines(uc2.value()), true);
+        // cells 1-3 are answers of a Claude Code run without a mark and without a stream (this planted run wrote none): unknown
+        check(c.ok() && c.value()["groups"][kGroupSafetyStopUnknown].asInt() == 3 &&
+                  c.value()["groups"]["safety_stop_unknown_cells"].asArray().size() == 3 && c.value()["without_groups"]["lines"].asInt() == 1 &&
+                  c.value()["without_groups"]["old"].asInt() == 0 && c.value()["old"].asInt() == 1,
+              "unknown is its own group, apart from the normal answers");
+    }
     std::error_code ec;
     fs::remove_all(root, ec);
     if (failures) {

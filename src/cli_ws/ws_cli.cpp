@@ -2,6 +2,7 @@
 #include "ws_cli.h"
 
 #include <algorithm>
+#include <vector>
 #include <cctype>
 #include <cmath>
 #include <cstdio>
@@ -21,6 +22,7 @@
 
 #include "midigenesis/workspace/cli_driver.h"
 #include "midigenesis/workspace/damage_context.h"
+#include "midigenesis/workspace_qt/write_check.h"
 #include "write_guard.h"
 #include "midigenesis/core/build_provenance.h"
 #include "midigenesis/core/fs.h"
@@ -173,23 +175,6 @@ std::string namedDamage(const Ctx& c, const Error& e) {
     return withDamageContext(*store.value(), e.code, e.message);
 }
 
-// MG-4114: the same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one
-// index per report, built only when a line names damage.
-void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines) {
-    std::optional<DamageIndex> index;
-    for (auto& line : lines) {
-        for (const char* prefix : {"ws.blob.", "ws.envelope."}) {
-            const auto at = line.find(prefix);
-            if (at == std::string::npos) continue;
-            if (!firstContentHash(line)) break;
-            if (!index) index = DamageIndex::build(store);
-            const auto end = line.find_first_of(" :", at);
-            line = withDamageContext(*index, line.substr(at, end == std::string::npos ? std::string::npos : end - at), line);
-            break;
-        }
-    }
-}
-
 int refuse(Ctx& c, const Error& e, int code = -1) {
     const int exit = code >= 0 ? code : exitCodeFor(e.code);
     const std::string message = namedDamage(c, e);
@@ -223,6 +208,7 @@ int usage(std::ostream& o) {
          "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
+         "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json)\n"
          "  midigenesis_ws export DIR --out FILE.mgarchive [--format archive] [--compact] [--overwrite] [--json]   (the whole song in one file; --compact: DEFLATE entries, MG-3851)\n"
          "  midigenesis_ws backup DIR [--label TEXT] [--into FOLDER] [--json]   (a checked copy in DIR/backups, or in FOLDER)\n"
          "  midigenesis_ws restore BACKUP_FOLDER|FILE.mgarchive --into NEWDIR [--json]   (makes a new song; never replaces one)\n"
@@ -660,6 +646,25 @@ std::string lowerExt(const fs::path& p) {
     return e;
 }
 
+// MG-1787: the one table of export formats and the file name extensions each writes; it guesses a format from a name and
+// checks a name against --format.
+struct FormatExtensions { const char* format; std::vector<std::string> extensions; };
+const std::vector<FormatExtensions>& formatExtensions() {
+    static const std::vector<FormatExtensions> table = {
+        {"mid", {".mid", ".midi"}}, {"mgproj", {".mgproj"}}, {"json", {".json"}}, {"archive", {kArchiveExtension}}};
+    return table;
+}
+std::string formatForExtension(const std::string& ext) {
+    for (const auto& f : formatExtensions())
+        if (std::find(f.extensions.begin(), f.extensions.end(), ext) != f.extensions.end()) return f.format;
+    return "";
+}
+std::vector<std::string> extensionsOf(const std::string& format) {
+    for (const auto& f : formatExtensions())
+        if (format == f.format) return f.extensions;
+    return {};
+}
+
 int exportWholeSong(Ctx& c, const std::string& dir, const fs::path& target, bool overwrite, bool compact);  // MG-1644, MG-3851
 
 int cmdExport(Ctx& c, const Args& a) {
@@ -668,10 +673,7 @@ int cmdExport(Ctx& c, const Args& a) {
     const std::string dir = a.positional[0];
     const fs::path target = pathFromUtf8(a.get("out"));
     std::string format = a.get("format");
-    if (format.empty()) {
-        const std::string e = lowerExt(target);
-        format = (e == ".mid" || e == ".midi") ? "mid" : e == ".mgproj" ? "mgproj" : e == ".json" ? "json" : e == kArchiveExtension ? "archive" : "";
-    }
+    if (format.empty()) format = formatForExtension(lowerExt(target));
     if (format != "mid" && format != "mgproj" && format != "json" && format != "archive")
         return refuse(c, {"ws.cli.usage", "unknown export format; use --format mid, mgproj, json or archive (or a .mid, .mgproj, .json or "
                                           ".mgarchive file name)"},
@@ -682,6 +684,18 @@ int cmdExport(Ctx& c, const Args& a) {
         return refuse(c, {"ws.cli.usage", "--compact applies only to a whole-song archive (.mgarchive)"}, kExitUsage);
     if (format == "archive" && lowerExt(target) != kArchiveExtension)
         return refuse(c, {"ws.cli.usage", "the name of an archive must end with .mgarchive"}, kExitUsage);
+    if (a.has("format")) {  // MG-1787: the name must end with one of the format's own extensions; checked before any disk access
+        const std::string e = lowerExt(target);
+        const auto exts = extensionsOf(format);
+        if (std::find(exts.begin(), exts.end(), e) == exts.end()) {
+            std::string list;
+            for (std::size_t i = 0; i < exts.size(); ++i) list += (i == 0 ? "" : i + 1 == exts.size() ? " or " : ", ") + exts[i];
+            return refuse(c, {"ws.cli.usage", "--format " + format + " writes " + list + "; the name '" + pathToUtf8(target.filename()) +
+                                                  "' ends with " + (e.empty() ? std::string("no extension") : "'" + e + "'") +
+                                                  ", so nothing was written; give a matching name or leave out --format"},
+                          kExitUsage);
+        }
+    }
     std::error_code ec;
     if (insideDir(target, pathFromUtf8(dir)))
         return refuse(c, {"ws.cli.inside_workspace",
@@ -715,6 +729,8 @@ int cmdExport(Ctx& c, const Args& a) {
     if (auto s = writeTextAtomic(pathToUtf8(target), bytes, false); !s.ok())
         return refuse(c, {"ws.cli.io", s.error().message + "; the workspace was not changed"}, kExitIo);
     exporter::printMidiExportReport(c.err, pathToUtf8(target.filename()), midiReport);  // MG-830 (nothing when empty)
+    // MG-4292: each muted part written into the .mid file (this command has no --exclude-muted).
+    const std::vector<std::string> muted = format == "mid" ? exporter::mutedPartLines(score, false, false) : std::vector<std::string>{};
     if (c.json) {
         Json j = Json::object();
         j["ok"] = true;
@@ -723,8 +739,14 @@ int cmdExport(Ctx& c, const Args& a) {
         j["format"] = format;
         j["bytes"] = Json(static_cast<std::uint64_t>(bytes.size()));
         if (format == "mid") j["export_report"] = exporter::midiExportReportJson(midiReport);  // MG-830
+        if (!muted.empty()) {
+            Json m = Json::array();
+            for (const auto& line : muted) m.push(line);
+            j["muted_parts"] = m;
+        }
         c.out << j.dump(1) << "\n";
     } else {
+        for (const auto& line : muted) c.out << "muted_part: " << line << "\n";
         c.out << "exported version #" << snap->revision.sequence << " " << snap->revision.id.str() << " as " << format << " ("
               << bytes.size() << " bytes)\n";
     }
@@ -761,7 +783,7 @@ Result<OpenedWorkspace> openExistingForWrite(const std::string& dir) {
 // ---------------- backup, whole-song archive, restore (MG-1644) ----------------
 // What a copy of a song does not hold (ArchiveTranscripts::Excluded and BackupRequest::includeTranscripts = false).
 constexpr const char* kLeftOutOfBackup = "stored AI transcripts";
-constexpr const char* kLeftOutOfArchive = "stored AI transcripts and AI drafts that were refused or not accepted";
+constexpr const char* kLeftOutOfArchive = "stored AI transcripts, the records of AI exchanges, and AI drafts that were refused or not accepted";
 
 // True when a folder above `target` is a song folder: a restored song never lies inside another one.
 bool insideAnySong(const fs::path& target) {
@@ -886,6 +908,7 @@ int cmdRestore(Ctx& c, const Args& a) {
             opened = rd.error();
         } else {
             opened = buildArchiveOpenReport(*rd.value(), archiveTranscriptPolicy(report.manifest));
+            if (opened.ok()) opened.value().exchangeRecordsLeftOut = exchangeRecordsLeftOut(report.manifest);  // MG-4207
         }
         if (store.ok())
             if (auto opened2 = WorkspaceService::open(*store.value()); opened2.ok())
@@ -1006,38 +1029,12 @@ Result<std::uint64_t> minFreeFrom(const Args& a) {
     }
 }
 
-// MG-4050: the write guard's facts: the database's integrity plus the history check, with the problems found.
-struct GuardFacts {
-    IntegrityState integrity = IntegrityState::Unknown;
-    std::vector<std::string> problems;
-};
-
-GuardFacts guardFacts(SqliteWorkspaceStore& store) {
-    GuardFacts g;
-    auto problems = store.integrityProblems();
-    if (!problems.ok()) return g;
-    g.problems = problems.value();
-    auto svc = WorkspaceService::open(store);
-    if (svc.ok()) {
-        auto history = historyProblems(svc.value());
-        g.problems.insert(g.problems.end(), history.begin(), history.end());
-    }
-    nameDamageLines(store, g.problems);  // MG-4114
-    g.integrity = g.problems.empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    return g;
-}
-
-// The guard's recheck; a refusal for damage names the first problem, the count and the ways to get the music out.
-Status guardRecheck(HealthGuardedStore& guard, const GuardFacts& g) {
-    auto st = guard.recheck(g.integrity);
-    if (st.ok() || g.problems.empty() || st.error().code != "ws.health.corrupt") return st;
-    return Status::fail(st.error().code, st.error().message + "; first problem: " + g.problems.front() + "; " + std::to_string(g.problems.size()) +
-                                             " problem(s) in all. The song still opens read-only (info, history, export --revision R); export an "
-                                             "intact version, or restore a backup into a new folder (midigenesis_ws restore BACKUP --into NEWDIR; "
-                                             "in the studio File > Restore Backup as New Workspace)");
-}
-
-Status guardRecheck(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return guardRecheck(guard, guardFacts(store)); }
+// MG-4050: the write guard's facts and recheck (integrity plus the full history check; a refusal for damage names the
+// first problem, the count and the ways out) live in ws::writeCheckFacts / ws::recheckWithFacts (write_check.h, MG-4384),
+// so midigenesis_ws_mcp gives the same refusal.
+using GuardFacts = WriteCheckFacts;
+Status guardRecheck(HealthGuardedStore& guard, const GuardFacts& g) { return recheckWithFacts(guard, g); }
+Status guardRecheck(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return recheckBeforeWrite(guard, store); }
 
 // MG-4113, MG-4050: the facts for one `studio` command. It opens the song for one save, so it reads the current version of
 // each branch and that version's commit record; the whole history is checked by health, backups and the studio window.
@@ -1971,10 +1968,13 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
         } else {
             printRevision(c.out, *current);
             c.out << current->album.title << ": " << current->album.tracks.size() << " track(s)\n";
+            // MG-4154 (reading b): the song's own values with the plan beside them when they differ; a plan is never shown
+            // as the song's value.
+            const auto entries = albums.planEntries(current->album);
             for (std::size_t i = 0; i < current->album.tracks.size(); ++i) {
                 const auto& t = current->album.tracks[i];
-                c.out << "  " << (i + 1) << ". " << t.id << " \"" << t.title << "\" [" << t.slot << "] " << t.key << ", " << t.tempo << " BPM"
-                      << (t.branch ? ", song " + *t.branch : std::string(", planned")) << "\n";
+                c.out << "  " << (i + 1) << ". " << t.id << " \"" << t.title << "\" [" << t.slot << "] " << album::trackValuesText(entries[i])
+                      << (t.branch ? ", branch " + *t.branch : std::string()) << "\n";
             }
         }
         return kExitOk;
@@ -2052,9 +2052,13 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             j["branch"] = added->branch.name;
             j["branchId"] = added->branch.id.str();
             j["songRevision"] = added->song.revision.str();
+            for (const auto& tr : added->album.album.tracks)  // MG-4154: planned values beside the song's, and what differs
+                if (tr.id == t.id) j["plan"] = album::planEntryToJson(album::planEntry(tr));
             c.out << j.dump(1) << "\n";
         } else {
             c.out << "added track " << t.id << " as branch " << added->branch.name << " (version " << added->song.revision.str() << ")\n";
+            for (const auto& tr : added->album.album.tracks)
+                if (tr.id == t.id) c.out << album::planEntryLine(album::planEntry(tr)) << "\n";
             printRevision(c.out, added->album);
             for (const auto& w : warnings) c.out << "warning: " << w << "\n";
         }

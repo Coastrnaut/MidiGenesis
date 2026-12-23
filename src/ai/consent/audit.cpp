@@ -8,6 +8,7 @@
 #include <set>
 #include <optional>
 
+#include "midigenesis/ai/model_support.h"
 #include "midigenesis/ai/record_text.h"
 #include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/core/project.h"
@@ -187,6 +188,7 @@ Json auditToJson(const SessionAudit& a) {
     }
     return Json(JsonObject{{"version", Json(a.version)},
                            {"capability_fingerprints", capabilityFingerprintsJson({&a})},  // MG-1155 (FR-003)
+                           {"model_support", modelSupportJson(a)},                          // MG-2322
                            {"format", Json("midigenesis.session-audit")},
                            {"session", Json(a.sessionId)},
                            {"app_version", Json(a.appVersion)},
@@ -201,6 +203,31 @@ Json auditToJson(const SessionAudit& a) {
                            {"overflow", Json(a.overflow)},
                            {"accepted_score_hash", Json(a.acceptedScoreHash)},
                            {"model_selection", selectionRecordToJson(a.modelSelection)}});
+}
+
+Json modelSupportJson(const SessionAudit& a) {
+    // One record per provider and model (std::map: sorted by provider, then model). The adapter values are the audit's
+    // declared capabilities with the record's provider kind; streaming is that kind's adapter default. The hints are the
+    // run's model metadata (not serialised, so an audit read back from JSON says "not recorded").
+    const CapabilityHints& h = a.capabilityHints;
+    const bool hintsRecorded = h.contextTokens || h.maxOutputTokens || h.toolUse || h.structuredOutput || h.reasoning || h.effortLevels;
+    std::map<std::pair<std::string, std::string>, std::vector<const AuditRecord*>> byModel;
+    for (const auto& r : a.records) byModel[{r.provider, r.requestedModel.empty() ? r.model : r.requestedModel}].push_back(&r);
+    Json out = Json::array();
+    for (const auto& [key, recs] : byModel) {
+        const ProviderKind kind = providerKindFromName(recs.front()->providerKind).value_or(ProviderKind::Offline);
+        ProviderCapabilities caps = adapterCapabilitiesFor(kind, false);
+        if (kind != ProviderKind::Offline) {
+            caps.toolUse = a.toolUse;
+            caps.structuredOutput = a.structuredOutput;
+            caps.systemPrompt = a.systemPrompt;
+            caps.maxOutputTokens = a.maxOutputTokens;
+        }
+        std::vector<SupportObservation> obs;
+        for (const AuditRecord* r : recs) obs.push_back(observationOf(*r));
+        out.push(modelSupportToJson(modelSupportRecord(key.first, kind, key.second, caps, h, hintsRecorded, obs)));
+    }
+    return out;
 }
 
 Json capabilityFingerprintsJson(const std::vector<const SessionAudit*>& audits) {
@@ -317,6 +344,41 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
     if (transcript_) audit_.transcriptIncluded = true;
 }
 
+AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& r, const PrivacyPolicy& policy) {
+    AuditTranscript t;
+    t.request = redactedRequestText(req, policy);
+    t.responseText = redactSurfaceText(r.text, policy);
+    t.partText = redactSurfaceText(r.refusedText, policy);
+    // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the text and
+    // the tool calls). Request redaction shows by its markers in `request` and does not set it.
+    bool callsAltered = false;
+    for (const auto& c : r.toolCalls) {
+        ToolCall kept{c.id, c.name, redactJson(c.input, policy)};
+        callsAltered = callsAltered || kept.input.dump() != c.input.dump();
+        t.toolCalls.push_back(std::move(kept));
+    }
+    t.stopReason = stopReasonName(r.stopReason);
+    t.usage = r.usage;
+    t.redactionAltered = t.responseText != r.text || callsAltered;
+    return t;
+}
+
+std::string keptAnswerText(const AuditTranscript& t) {
+    std::string s = t.responseText.empty() ? t.partText : t.responseText;
+    for (const auto& c : t.toolCalls) {
+        if (!s.empty() && s.back() != '\n') s += "\n";
+        s += "tool_call " + c.name + " " + c.id + ": " + c.input.dump() + "\n";
+    }
+    return s;
+}
+
+bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp) {
+    if (!req.system.empty() || !resp.text.empty() || !resp.refusedText.empty() || !resp.toolCalls.empty()) return true;
+    for (const auto& t : req.turns)
+        if (!t.text.empty() || !t.toolCalls.empty() || !t.toolResults.empty()) return true;
+    return false;
+}
+
 StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto t0 = std::chrono::steady_clock::now();
     // MG-657: a pinned run never sends a request for another model; the refusal is recorded (pin_held false) and is
@@ -415,23 +477,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         rec.failureKind = failureKindName(r.failure.kind);
         rec.failureStatus = r.failure.httpStatus;
     }
-    if (transcript_) {
-        AuditTranscript t;
-        t.request = redactedRequestText(req, policy_);
-        t.responseText = redactSurfaceText(r.text, policy_);
-        // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the
-        // text and the tool calls). Request redaction shows by its markers in `request` and does not set it.
-        bool callsAltered = false;
-        for (const auto& c : r.toolCalls) {
-            ToolCall kept{c.id, c.name, redactJson(c.input, policy_)};
-            callsAltered = callsAltered || kept.input.dump() != c.input.dump();
-            t.toolCalls.push_back(std::move(kept));
-        }
-        t.stopReason = rec.stopReason;
-        t.usage = r.usage;
-        t.redactionAltered = t.responseText != r.text || callsAltered;
-        rec.transcript = std::move(t);
-    }
+    if (transcript_) rec.transcript = keptTranscript(req, r, policy_);  // MG-4207: the shared builder
     audit_.records.push_back(std::move(rec));
     return r;
 }

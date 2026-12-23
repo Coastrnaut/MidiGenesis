@@ -39,3 +39,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_roles PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK cli" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4150: `studio role run --branch` reads the draft and names what it read; an unknown branch is refused before any
+# provider call; a proposing role on a draft says first that it can stage nothing. Mock provider only, 0 USD.
+mg_test_program(mg_core_tests role_draft_check "${_mg688_dir}/role_draft_check.cpp")
+target_link_libraries(role_draft_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(role_draft_check)
+foreach(_mode draft read unknown note)
+    add_test(NAME cli.studio.role_draft_${_mode} COMMAND mg_core_tests role_draft_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/role_draft"
+             "${MG_FIXTURE_DIR}/album_stage/planted")
+    set_tests_properties(cli.studio.role_draft_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "role_draft_check: OK ${_mode}" TIMEOUT 600)
+endforeach()

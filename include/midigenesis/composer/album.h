@@ -74,6 +74,16 @@ struct Bible {
 };
 
 // Arc slots: opener | up | down | closer | unassigned.
+// MG-4154: the song's own values, read when add-track stored the song (JSON "song", written only when known, so albums
+// stored before keep their canonical bytes). Contract: specs/4154-mg-4154-album-keeps-planned-values/contracts.
+struct SongValues {
+    std::string key;       // album key: the song's KEY line (or its declared key)
+    int tempo = 120;       // 20..300: its first TEMPO line (or its tempo at the start)
+    double energy = 0.5;   // 0..1: plan energy estimate
+    std::string revision;  // "rev_..." of the song version the values were read from
+    bool operator==(const SongValues&) const = default;
+};
+
 struct Track {
     std::string id;     // [a-z0-9][a-z0-9-]{0,31}, unique
     std::string title;  // 1..128 bytes
@@ -90,6 +100,8 @@ struct Track {
     std::optional<int> bars;                  // 1..2048
     std::optional<std::string> motif;         // name of a bible motif
     std::optional<std::string> transform;     // form of that motif: prime, inversion, ...
+    // MG-4154: key, tempo and energy above stay the plan; the song's values are kept here (only with a branch).
+    std::optional<SongValues> song;
     bool operator==(const Track&) const = default;
 };
 
@@ -148,6 +160,7 @@ struct TrackReadings {
     int tempo = 120;
     std::string key;
     std::string form;                       // section types joined by '-'
+    bool keyPlanned = false;                // MG-4154: a measured track whose key is only the planned one (JSON key_source)
     double seconds = 0.0;
     std::size_t notes = 0;
 };
@@ -155,9 +168,51 @@ std::optional<double> planEnergyOf(const mgl::Document& plan);
 // Mean of the available components among planEnergy, min(notesPerSecond / 32, 1) and meanVelocity / 127.
 double combinedEnergy(const TrackReadings& r);
 // Measured readings of a produced track: score notes/time; plan (attached or detached reference) for plan ENERGY,
-// tempo, key and form, falling back to the score and then to the track's planned values.
+// tempo, key and form, falling back to the score and then to the track's planned values. MG-4154: without a plan the
+// key is the score's declared key, then the stored song key, then the track's key, marked keyPlanned when a plan is there
+// (then the track's key is the plan's; on an older track from a song file it is the song's own).
 TrackReadings measuredReadings(const Track& t, const Composition& score, const mgl::Document* plan);
 TrackReadings plannedReadings(const Track& t);  // energy = planned energy
+
+// MG-4154: planned values beside the song's values of one track. `planned` is absent ("unknown") for a track that has a
+// song but no stored song values: before MG-4154 add-track wrote the song's values over the plan, so the stored values
+// are the song's. `differs` names "key" (not the same album key) and "tempo" (other whole BPM); energy is never named.
+struct PlannedValues {
+    std::string key;
+    int tempo = 120;
+    double energy = 0.5;
+};
+struct PlanEntry {
+    std::string trackId;
+    std::optional<PlannedValues> planned;  // absent = unknown
+    std::optional<PlannedValues> song;     // absent = no song yet
+    std::optional<std::string> songVersion;  // the version the song values were read from; absent = unknown
+    std::vector<std::string> differs;
+    // MG-4154 (third reading): why a track that has a song shows no song values ("the song declares no key", "the song
+    // could not be read"); set by AlbumService::planEntries. JSON song_note, only when set.
+    std::optional<std::string> songNote;
+};
+PlanEntry planEntry(const Track& t);
+Json planEntryToJson(const PlanEntry& e);  // {track, planned|"unknown", song?, song_version?, differs}
+std::string planEntryLine(const PlanEntry& e);  // "plan two: planned G major 110 0.60 | song G major 114 0.60 (rev_...) | differs: tempo"
+// MG-4154 (reading b): a song's own key, tempo and energy, read as `studio album add-track` reads them: the plan's KEY, its
+// first TEMPO (else 120) and its energy estimate (else 0.5); without a plan the score's declared key and its tempo at the
+// start (energy 0.5). Nothing when neither declares a key. The values are read as they are, never rounded to what an album
+// can hold (see albumCannotHold).
+std::optional<SongValues> songValuesOf(const Composition& score, const mgl::Document* plan, std::string revision);
+// MG-4154 (research reading 2): why an album cannot store these song values (a key outside the album's keys, a tempo
+// outside 20..300), or empty when it can. A run that stores song values leaves them out for such a track and says so.
+std::string albumCannotHold(const SongValues& v);
+// The plan entry of a track stored before MG-4154 (a song, no stored song values) whose song was read now: the song's
+// values from `now`, the plan unknown (such an album may hold either); when its song cannot be read, the stored values
+// as planned and no song values. A track whose song values the album cannot hold (albumCannotHold) was stored with the
+// plan only, so its stored values are the plan and `now` the song. Other tracks: planEntry(t). For lists in the window,
+// `midigenesis_ws album` and `studio album stage`.
+PlanEntry planEntryWith(const Track& t, const std::optional<SongValues>& now);
+// The values part of an album list line: "song G major, 114 BPM; planned G major, 110 BPM (tempo differs)", "song G major,
+// 110 BPM, as planned", "song G major, 114 BPM, plan unknown" or "planned G major, 110 BPM". A plan is never shown as the
+// song's value.
+std::string trackValuesText(const PlanEntry& e);
 Json readingsToJson(const TrackReadings& r);
 
 // ---------------- order profiles (MG-695) ----------------

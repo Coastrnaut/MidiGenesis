@@ -24,4 +24,4 @@ The object is absent when the head did not move and `--merge-stale` was not give
 ## Tempo of a version
 
 The full list of tempo changes (tick, microseconds per quarter) and whether a tempo was declared; two versions have "the
-same tempo" when both are equal (the MG-3563 comparison).
+same tempo" when both are equal (the MG-3563 comparison). A tempo clash needs two different lists; the declaration alone is none.

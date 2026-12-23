@@ -139,6 +139,7 @@
 #include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -422,7 +423,7 @@ StudioShell::~StudioShell() {
 
 std::unique_ptr<QSettings> StudioShell::settings() const {
     const QString f = w_->opt_.settingsFile;
-    return std::unique_ptr<QSettings>(f.isEmpty() ? new QSettings() : new QSettings(f, QSettings::IniFormat));
+    return qt::openUserSettings(f);
 }
 
 void StudioShell::buildHeader() {
@@ -990,8 +991,13 @@ void StudioShell::buildShellDocks() {
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea),
-                           // MG-1414: the album panel (studio album commands on the open song workspace).
-                           shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
+                           // MG-1414: the album panel (studio album commands on the open song workspace); MG-3946: it
+                           // plays a selected boundary range through the window's one transport.
+                           shellDock(w_, [this] {
+                               auto* album = new AlbumPanel(w_->document(), QString(), w_);
+                               album->setTransport(w_->transport());
+                               return album;
+                           }(), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
     // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
     if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
@@ -1312,13 +1318,14 @@ void StudioShell::consolidateDocks() {
                         connect(newSong_, &AiNewSongWindow::songKept, this, &StudioShell::tellSongKept);  // MG-4349
                     }
                     newSong_->prepareCreate(sentence);
-                    return QString();
+                    return newSong_->panel()->busy() ? AiVerbPanel::busyText() : QString();  // MG-4260 FR-030
                 }
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
+                if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
                 verbs->setVerb(ai::verbs::Verb::Create);
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();
@@ -1394,6 +1401,11 @@ void StudioShell::consolidateDocks() {
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
+                        b->setResumeItemsSource([&s](const ws::SessionId& sid) {
+                            auto view = s.sessions.load(sid);
+                            return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
+                        });
                         // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
                         connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
                             if (w_->isVisible() && !w_->close() && bar) bar->closeRefused();  // not visible: a second press

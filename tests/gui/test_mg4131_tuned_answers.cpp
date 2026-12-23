@@ -309,6 +309,8 @@ private slots:
             return RevisionReply{tuned::answer(tuned::guitarNote(pitch, kModeBar / 2)), 1, std::nullopt, {}};
         });
         QSignalSpy finished(&panel, &RevisionRequestPanel::revisionFinished);
+        panel.previewText();  // MG-3945: the line about the other model must be on screen before the send is asked for; the
+                              // window does not show it by itself when another candidate or model is chosen, the first send does
         QVERIFY2(panel.submit(), qPrintable(panel.statusText()));
         QVERIFY(finished.wait(10000));
         QVERIFY2(panel.statusText().contains(QStringLiteral("Guitar, bar 1, beat 3: pitch 35 (B1) is outside drop c guitar C2..E6 (36..88)")) &&

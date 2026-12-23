@@ -174,7 +174,6 @@ public:
 
     bool read(std::string_view text) {
         bool inTune = false;
-        bool afterTune = false;  // MG-4063: the first empty line after K: ends the tune (ABC 2.1 section 2.2)
         while (!text.empty()) {
             const std::size_t end = text.find('\n');
             std::string_view row = text.substr(0, end);
@@ -183,7 +182,7 @@ public:
             column_ = 1;
             if (line_ == 1 && row.substr(0, 3) == "\xEF\xBB\xBF") row.remove_prefix(3);
             if (trimmed(row).empty()) {  // nothing but spaces, tabs or a carriage return; a comment line is not empty
-                if (inTune) afterTune = true;
+                if (inTune && !tuneEnd_) tuneEnd_ = here();
                 continue;
             }
             if (row.substr(0, 2) == "%%") {
@@ -192,7 +191,7 @@ public:
             }
             row = row.substr(0, row.find('%'));
             if (trimmed(row).empty()) continue;
-            if (afterTune) {  // text after the tune is never read as music; a second tune is refused
+            if (tuneEnd_) {  // text after the tune is never read as music; a second tune is refused
                 if (row.size() > 1 && row[0] == 'X' && row[1] == ':') return field('X', trimmed(row.substr(2)), true);
                 countLeftOut("line(s) of text after the tune");
                 continue;
@@ -216,6 +215,7 @@ private:
     NoteTable& table_;
     DiagnosticSink& sink_;
     int line_ = 0, column_ = 1;
+    std::optional<SourcePlace> tuneEnd_;  // MG-4063: the first empty line after K:; it ends the tune (ABC 2.1 section 2.2)
     std::int64_t barLength_ = kFinePerWhole;
     std::int64_t unit_ = 0;  // 0: not stated yet
     bool compound_ = false;
@@ -757,7 +757,7 @@ private:
             notes += events.size();
             played.push_back(std::move(events));
         }
-        if (notes == 0) return refuse("the tune has no notes");
+        if (notes == 0) return refuseAt(tuneEnd_ ? *tuneEnd_ : here(), "the tune has no notes");
 
         for (std::int64_t ppq : {480, 1440, 3360, 4320, 30240}) {  // the coarsest grid that holds the tune; MGL refuses the last
             table_.ppq = ppq;

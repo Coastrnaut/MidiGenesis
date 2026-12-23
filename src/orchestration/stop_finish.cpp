@@ -43,6 +43,10 @@ StopFinish decideStopFinish(const StopFinishInput& in) {
     }
     if (in.stop == "persistence") d.reason = "persistence";
     d.announcement = "no song yet";
+    if (in.stop == "text_too_long") {  // MG-4314
+        d.reason = "text_too_long";
+        d.announcement = "The campaign stopped because the text of the next request is too long to send; it was not cut and nothing was sent. There is no song yet.";
+    }
     return d;
 }
 

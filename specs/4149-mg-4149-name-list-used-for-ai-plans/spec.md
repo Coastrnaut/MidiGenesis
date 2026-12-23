@@ -100,6 +100,7 @@ The list says something about its owner. It stays in its file.
 - The file was changed while the program runs: the next question to an AI, and the next check of a repair, uses the new content.
 - A listed short name inside a longer word: no refusal, also when the letter next to it has an accent.
 - A listed name next to curly quotation marks or a long dash: refused.
+- A listed name of two words is the name of a section, `Zorblax_Quintet`: refused.
 - A listed name directly next to a Chinese or Japanese character, without a blank: refused.
 - The name that is refused stands in the plan itself. The reason quotes the plan's own words, as before; that text is stored with the refused plan and returned to the AI that wrote it.
 - No AI is set up in the window: the window offers to go on without an AI, as before, and doesn't look at the list.
@@ -117,14 +118,15 @@ The list says something about its owner. It stays in its file.
 - **FR-005**: A file that exists and cannot be read as plain text (not a file, larger than 256 KiB, no permission, or not plain UTF-8 text) MUST be reported with its path and the cause before a request is recorded or sent. It MUST NOT count as an empty list. The same holds for a file that the environment names and that is missing. Without a file at the usual place there is no list and no message.
 - **FR-006**: The list MUST NOT be written to a song, an export, a log, a result or a request. Only the number of names may be told.
 - **FR-007**: While a list is in use, the window and the result of `studio song create` MUST tell how many names are checked.
-- **FR-008**: A Latin letter with an accent (also an accent stored as a character of its own), a Greek letter or a Cyrillic letter next to a match MUST count as a letter, so that a short name isn't found inside a longer word. Punctuation outside plain English MUST NOT. A letter of a script that puts no blanks between words (Chinese, Japanese and others) MUST NOT either, so that a listed name directly next to it is still found.
+- **FR-008**: A Latin letter with an accent (also an accent stored as a character of its own), a Greek letter or a Cyrillic letter next to a match MUST count as a letter, so that a short name isn't found inside a longer word. Punctuation outside plain English MUST NOT. A letter of a script that puts no blanks between words (Chinese, Japanese and others) MUST NOT either, so that a listed name directly next to it is still found. Every other character ends a word, also a letter of another script that puts blanks between words, such as Hebrew, Arabic or Korean.
+- **FR-012**: A listed name MUST also be found when the plan writes a no-break space or an underline (`Zorblax_Quintet`) where the list has a blank, or a curly apostrophe where the list has a straight one, and the other way round. The six built-in phrases keep their check.
 - **FR-009**: Without a list file, every request, answer, stored record and message MUST be as before.
 - **FR-010**: The check of a plan made in several steps MUST be able to use the list.
 - **FR-011**: Tests and documents MUST use invented names only.
 
 ### Key Entities
 
-- **Name list**: a private plain text file of the person; one name per line, blank lines and lines that start with `#` are skipped.
+- **Name list**: a private plain text file of the person; one name per line; blank lines, lines that start with `#` and names of one character are skipped.
 - **Refusal**: the reason with its code, its line and the plan's own words.
 
 ## Success Criteria *(mandatory)*
@@ -142,6 +144,7 @@ The list says something about its owner. It stays in its file.
 - The ledger names the command `studio song write`. No such command exists; the command that asks an AI for a plan is `studio song create`.
 - The offline planner writes no names of its own. It stays as it is and needs no list.
 - Letter case is compared for plain English letters only, as MG-1977 decided. The person writes a name with an accent in the case in which it may appear.
+- Other differences in writing make another text, which is not found: a hyphen or nothing between the words, or an apostrophe left out.
 - Plans that a person writes, and music that an assistant writes over the tool server, are not AI plans in the sense of this feature.
 - Songs that an AI writes as a whole (the Create sentence in the AI panel, the song factory) aren't plans either, so they aren't checked for
   the names. The guide says so.

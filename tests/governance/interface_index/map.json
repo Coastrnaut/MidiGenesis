@@ -47,6 +47,7 @@
     "mcp main melody.harmonize": "MG-3827",
     "mcp main mgl.grammar": "MG-751",
     "schema mg.album.stage/2": "MG-3823",
+    "schema mg.album.stage/3": "MG-4117",
     "schema mg.chart.replace.result/1": "MG-3644",
     "schema mg.chart.suggest/1": "MG-3606",
     "schema mg.suggest.batch/1": "MG-3606",

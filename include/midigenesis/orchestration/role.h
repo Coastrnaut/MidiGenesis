@@ -37,6 +37,9 @@ struct RoleProfile {
 // MG-218: the 20 documented role contracts (MG-203..MG-217 roles, the analysts, the reviewer and the coordinator).
 const std::vector<RoleProfile>& builtinRoleProfiles();
 const RoleProfile* findRoleProfile(std::string_view id);
+// MG-2534: false only for a built-in role whose profile does not propose changes (the critic, the analysts, the
+// reviewers and the coordinator); any other id, built-in or not, returns true (unknown ids keep the old route).
+bool roleMayPropose(std::string_view id);
 
 // MG-832 (R6-256, RP-178 F5-03): the default role deadline is no shorter than the longest provider timeout in use
 // (Claude 120 s, LM Studio preset 300 s), so a provider's own timeout ends a slow request first.
@@ -92,6 +95,9 @@ struct Provenance {
     int truncatedResponses = 0;
     std::string stopReasonRaw;
     std::string fallbackCode;
+    // MG-4207: the song record row of the exchange whose answer the role used (the last answer of a tool loop); nullopt
+    // when none was recorded (offline, no song record, or turns replayed from an earlier run). Not in the JSON record.
+    std::optional<std::int64_t> exchange;
     // "offline algorithmic (no model)" | "mock provider '<name>' (protocol test, not a real model)" |
     // "model '<model>' via provider '<name>'"; "; late answer kept (<n> ms)" (MG-832) and "; fallback: <reason>" appended
     // when set.

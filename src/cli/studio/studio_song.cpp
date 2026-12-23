@@ -350,6 +350,7 @@ void copySwaps(const Json& record, Json& answer) {
 }
 
 R cmdSongCreate(Invocation& inv) {
+    if (inv.arrived) inv.arrived->on = true;  // MG-4363
     const Json& prm = inv.params;
     const std::string until = prm["until"].isString() ? prm["until"].asString() : std::string("approve");
     const int untilIdx = stepIndex(until);
@@ -549,6 +550,20 @@ R cmdSongCreate(Invocation& inv) {
                                                              "--abandon-uncertain to record it as abandoned and ask again");
                 }
                 rec["abandoned"].push(prev.value()->attempt);
+            } else if (prev.value() && prev.value()->status == orch::LlmPlanStatus::Proposed) {
+                // MG-4363 FR-010: a plan the provider delivered and the planner stored, but this flow never took up (the
+                // command ended before the plan step): never asked again by itself.
+                if (!abandonUncertain) {
+                    Json er = Json::object();
+                    er["draft"] = draft;
+                    er["attempt"] = prev.value()->attempt;
+                    inv.errorResult = er;
+                    return fail("studio.song.uncertain", "plan request " + prev.value()->attempt +
+                                                             " has a stored answer that this song flow did not take up; nothing was resent. Add "
+                                                             "--abandon-uncertain to record it as abandoned and ask again (a new request, "
+                                                             "booked and paid again; the stored answer cannot be taken up yet)");
+                }
+                rec["abandoned"].push(prev.value()->attempt);
             }
         }
         std::optional<orch::LlmPlanOutcome> outcome;
@@ -599,8 +614,9 @@ R cmdSongCreate(Invocation& inv) {
                     if (manifestOnError["stop_reason"].isString()) replies.push(replyTurnJson(manifestOnError, turn));
                     if (failureOutcome == "cut") {  // MG-4205, MG-4131 FR-014: the raw reply is never stored in the song
                         received = receivedReply(manifestOnError, receivedText, turn);
-                        if (received.isObject()) inv.cutReply = received;  // returned whatever fails from here on
-                        failure = Error{failure.code, failure.message + cutReplyNote(received)};
+                        failure = Error{failure.code, failure.message + cutReplyNote(received)};  // the runner returns the text (MG-4363)
+                    } else if (failure.code == "studio.provider.malformed_reply" && inv.arrived && !inv.arrived->replies.empty()) {
+                        failure = Error{failure.code, failure.message + cutReplyNote(Json::object())};  // MG-4363: prose is returned too
                     }
                     uncertain = manifestOnError["delivery"].isString() && manifestOnError["delivery"].asString() == "uncertain";
                     if (!uncertain) {  // the attempt is closed as failed; an uncertain one stays open (outcome unknown)
@@ -662,11 +678,21 @@ R cmdSongCreate(Invocation& inv) {
                     return R(failure);
                 }
                 fallbackReason = "the plan request failed (" + failure.code + ")";
-                if (received.isObject()) {  // MG-4205: the cut reply stays named
+                if (inv.arrived && !inv.arrived->unaccounted().empty()) {  // MG-4205, MG-4363: the reply stays named
+                    // The runner puts it into whichever result the command ends with (this one, or a later error's), so
+                    // it is not marked as in this result.
+                    const bool wasCut = inv.arrived->unaccounted().back()->kind == "cut";
+                    inv.warnings.push_back(wasCut ? "the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song"
+                                                  : "the plan reply was not used; its text is in this result as received.text and is not kept in the song");
+                } else if (received.isObject()) {  // MG-4205: called without a runner
                     out["received"] = received;
                     inv.warnings.push_back("the plan reply was cut off and not used; its text is in this result as received.text and is not kept in the song");
                 }
             } else if (outcome->status == orch::LlmPlanStatus::Refused) {
+                // MG-4363: a plan the planner refused could not have served as the answer, so its replies are not usable
+                if (inv.arrived)
+                    for (auto& r : inv.arrived->replies)
+                        if (r.kind == "whole") r.kind = "refused";
                 std::string codes;
                 for (const auto& r : outcome->reasons) codes += (codes.empty() ? "" : ", ") + r.code;
                 // MG-2870: the refused plan, re-opened by `studio song status` at its located error.
@@ -706,6 +732,8 @@ R cmdSongCreate(Invocation& inv) {
         rec["source"] = outcome->provenance.source;
         rec["fallback"] = out["fallback"];
         if (auto s = saveRec("plan"); !s.ok()) return R(s.error());
+        // MG-4363: from here the song keeps the plan made from the replies; a later error names the draft instead.
+        if (inv.arrived && outcome->provenance.source == orch::kPlanSourceModel) inv.arrived->keep(draft);
     } else {
         out["fallback"] = rec["fallback"].isObject() ? rec["fallback"] : out["fallback"];
     }
@@ -1018,7 +1046,7 @@ const char* kCreateParams = R"js({"type": "object", "additionalProperties": fals
     "plan_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "write the generation plan MGL after review"},
     "overwrite": {"type": "boolean", "description": "replace existing output files"},
     "attempts": {"type": "integer", "description": "--attempts N: make the reviewed plan at seeds seed..seed+N-1 and keep the best composite (ties: lowest seed); N above 1 needs --until generate or approve (studio.usage.attempts)"},
-    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
+    "plan_prompt": {"type": "integer", "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 10 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard; 8, 9 and 10 are 5, 6 and 7 with FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY a TO b described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)"},
     "lane": {"type": "string", "minLength": 1, "maxLength": 16, "description": "--lane offline: run the offline stages only and list the skipped provider stages; a provider other than offline, or another value, exits 2 (studio.usage.lane)"},
     "out_dir": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--out-dir DIR: write DIR/song.mid and DIR/song.mgl (the generation plan) at generate; not with --out, --plan-out or --until before generate (studio.usage.out_dir)"},
     "guard_pad_bass": {"type": "boolean", "description": "--guard-pad-bass true|false: repair a stuck pad or bass line of the finished song and list each repair; stored with the song (default true for a new song; give it with the call that reaches generate)"},
@@ -1053,7 +1081,8 @@ const char* kCreateOutput = R"js({"type": "object", "required": ["step", "outcom
     "lane": {"type": "object", "description": "with --lane offline: name, stages_run, stages_skipped (stage, reason), outbound_connections 0"},
     "prerequisites": {"type": "array", "items": {"type": "object"}, "description": "with --dry-run when a plan request would be sent (also in the error result of a consent or budget refusal): brief, provider, consent and budget, each name, status (ok, refused, not_checked) and detail"},
     "refused_plan": {"type": "object", "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit"},
-    "received": {"type": "object", "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song"},
+    "received": {"type": "object", "description": "MG-4205, MG-4363: a plan reply that arrived and was neither used nor kept (cut, not a JSON object, or any error after it; error result, also with --fallback offline): text, bytes, sha256, stop_reason, turn, usable; the text is returned here once and is not kept in the song"},
+    "received_earlier": {"type": "array", "items": {"type": "object"}, "description": "MG-4363: the replies before `received`, in turn order, when two or more were neither used nor kept"},
     "replies": {"type": "array", "items": {"type": "object"}, "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)"},
     "output": {"type": "object"}, "plan_output": {"type": "object"}}})js";
 

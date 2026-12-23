@@ -154,6 +154,7 @@ void TestStream::incompleteStreamHasNoResult() {
         QCOMPARE(r.failure.code, std::string("stream.incomplete"));
         QVERIFY(r.text.empty());              // partial text is never a result
         QVERIFY(!acc.partialText().empty());  // ... it was only a preview
+        QCOMPARE(r.refusedText, acc.partialText());  // MG-4260 FR-033: kept apart, for the person who paid for it
     }
 }
 
@@ -166,7 +167,8 @@ void TestStream::errorEventEndsStream() {
     QVERIFY(!r.ok);
     QCOMPARE(r.failure.kind, FailureKind::Overloaded);
     QVERIFY(r.failure.retryable);
-    QVERIFY(acc.partialText().empty());  // nothing partial survives a failure
+    QVERIFY(acc.partialText().empty() && r.text.empty());  // no preview and no result survives a failure
+    QVERIFY(!r.refusedText.empty());                       // MG-4260 FR-033
     QCOMPARE(acc.state(), MessageStreamAccumulator::State::Failed);
     QCOMPARE(r.failure.httpStatus, 0);  // the retry rule reads it: unchanged
     // The answer had started, so an invalid request named there is not one that was never sent.

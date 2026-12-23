@@ -1,7 +1,7 @@
 # Contract: cli.flags_missing
 
-Code `cli.flags_missing`, kind policy refused, from a single studio send (prepare, Send), the factory (the command line, the
-Run page and the Ask view, before consent; and before every song), the command-line builder, the start itself, and the final
+Code `cli.flags_missing`, kind policy refused, from a single studio send (prepare, Send), the factory (the Ask view before it shows
+the plan, the command line and the Run page at Start; and before every song), the command-line builder, the start itself, and the final
 turn of mg_real_run's tool loops. Messages:
 
 - `Claude Code's --help does not list <flag>[, <flag>...], which this call needs; nothing was sent`

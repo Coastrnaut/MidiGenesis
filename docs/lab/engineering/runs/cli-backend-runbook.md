@@ -2,8 +2,9 @@
 
 This page is for the person who runs or writes a lane driver. It says when a lane may use the Claude Code command line
 (`claude -p`) instead of the paid API, which checks run, which commands to type and what the records mean. Specs:
-MG-1220 (switch and guard), MG-1221 (cell fields), MG-1222 (never pooled), MG-1223 (repo check), MG-1224 (this page).
-A docs check (`docs.cli_runbook`) fails if a command below stops matching the tools' help.
+MG-1220 (switch and guard), MG-1221 (cell fields), MG-1222 (never pooled), MG-1223 (repo check), MG-1224 (this page),
+MG-3467 (the preflight and `--backend cli` lines). A docs check (`docs.cli_runbook`) fails if a command below stops
+matching the tools' help (`mg_real_run --help` included).
 
 ## The owner's rules
 
@@ -28,8 +29,22 @@ offline-default amendment of the same day:
 1. The lane protocol is written and hashed. If the lane may switch to the CLI, the protocol holds the line
    `backend_switch: cli` (every lane) or `backend_switch: cli lanes=P1,P5` (named lanes).
 2. The driver writes `protocol_sha256 <hash>` into the lane log before the first cell.
-3. Pending (MG-1209): the auth preflight refuses to start when an API-key variable is set and logs the auth mode.
-4. Pending (MG-1215): `mg_real_run` gains `--backend cli`. Until it lands there is no CLI run command to type.
+3. The auth preflight (MG-1209) runs first in every `--backend cli` command, before Claude Code is started. It refuses
+   when an API-key variable is set (writing `cli-preflight-refused.json` in the output folder) and logs the auth mode.
+4. For an API lane on the key ring, the no-send probe checks the share, the caps and the key to be used, and stops
+   before any request:
+
+```text
+mg_real_run aisong --preflight yes --provider claude --share research --out PREFLIGHT_DIR
+```
+
+5. A CLI lane runs its cells with `--backend cli` (MG-1215; `fullsong` takes the same options). The usage file holds the
+   weekly usage percent the lane reads; the start value is the reading when the CLI part began:
+
+```text
+mg_real_run aisong --backend cli --provider claude --cli-program CLAUDE_EXE --cli-version VERSION \
+  --usage-file USAGE.txt --usage-start 40 --authorization AUTH.json --out RUN_DIR
+```
 
 ## When the last key refuses to pay
 

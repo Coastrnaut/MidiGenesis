@@ -187,6 +187,11 @@ void TestRealValidationCli::planOnlyRunsOnTheSingleTurnFake() {
     QVERIFY(r["cli"]["mock"].asBool());
     QCOMPARE(r["cli"]["program"].asString(), QFileInfo(QStringLiteral(MG_FAKE_CLAUDE)).fileName().toStdString());
     QCOMPARE(r["cli"]["binary_sha256"].asString().size(), std::size_t(64));
+    // MG-4369 FR-006: the result names the number asked for beside isolation, not confirmed; isolation keeps its 4 names
+    QCOMPARE(r["cli"]["repeats"]["limit_requested"].asInt(-1), std::int64_t(0));
+    QVERIFY(r["cli"]["repeats"]["limit_confirmed"].isBool() && !r["cli"]["repeats"]["limit_confirmed"].asBool());
+    QCOMPARE(r["cli"]["isolation"]["variables"].asArray().size(), std::size_t(4));
+    QVERIFY(!r["cli"].contains("resumed_on_new_build"));
     const auto cells = readLines(QDir(out).filePath("cli-cells.jsonl"));
     QVERIFY(!cells.empty());
     QCOMPARE(static_cast<std::int64_t>(cells.size()), r["cli"]["cells"].asInt());
@@ -198,6 +203,7 @@ void TestRealValidationCli::planOnlyRunsOnTheSingleTurnFake() {
         QCOMPARE(c["cli_version"].asString(), std::string("0.0.0-fake (test)"));
         QVERIFY(!c["auth_mode"].asString().empty());
         QVERIFY(c["isolation"]["flags"].asArray().size() >= 8);
+        QCOMPARE(c["repeats"]["count"].asInt(-1), std::int64_t(0));  // MG-4369: measured, none in this stream
         QVERIFY(c["cli_divergences"].isObject());
         QVERIFY(c["cell"].isObject());
         QVERIFY(c["cell"]["mock"].asBool());
@@ -411,6 +417,10 @@ void TestRealValidationCli::dryRunListsTheCliPlan() {
     QCOMPARE(p["estimate_basis"].asString(), std::string("api_prices_worst_case"));
     QCOMPARE(p["cli_version"].asString(), std::string("0.0.0-fake (test)"));
     QVERIFY(p["isolation"]["flags"].asArray().size() >= 8);
+    // MG-4369: the lane plan names the number asked for beside isolation, never inside it
+    QCOMPARE(p["repeats"]["limit_requested"].asInt(-1), std::int64_t(0));
+    QVERIFY(p["repeats"]["limit_confirmed"].isBool() && !p["repeats"]["limit_confirmed"].asBool());
+    QCOMPARE(p["isolation"]["variables"].asArray().size(), std::size_t(4));
     const QByteArray text = readAll(QDir(out).filePath("dry-run.json"));
     QVERIFY(text.contains("<system prompt: per request"));  // a placeholder, never prompt text
     QVERIFY(!d["cells"].asArray().empty());
@@ -596,6 +606,7 @@ void TestRealValidationCli::resumeWithoutResending() {
     QCOMPARE(res2["cli"]["loops_replayed"].asInt(), loops);
     QCOMPARE(res2["cli"]["loops_uncertain"].asInt(), std::int64_t(0));
     QVERIFY(!QFileInfo::exists(QDir(r2).filePath("cli-fake/loop-1.json")));
+    QVERIFY(!res2["cli"].contains("resumed_on_new_build"));  // MG-4369: the same build resumed, nothing to say
     // 3. the first loop's answer lost (as after a crash): that loop is uncertain and not restarted
     {
         QFile f(cp);
@@ -613,6 +624,8 @@ void TestRealValidationCli::resumeWithoutResending() {
             kept += l.trimmed() + "\n";
         }
         QVERIFY(dropped);
+        // MG-4369 FR-006: as if the lane had last run on another build (a planted, made-up build sum)
+        kept += "{\"event\":\"checkpoint_build\",\"build_sha256\":\"" + QByteArray(64, 'a') + "\",\"utc\":\"2026-12-23T00:00:00Z\"}\n";
         QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
         f.write(kept);
     }
@@ -622,6 +635,7 @@ void TestRealValidationCli::resumeWithoutResending() {
     QCOMPARE(res3["cli"]["loops"].asInt(), std::int64_t(0));
     QCOMPARE(res3["cli"]["loops_uncertain"].asInt(), std::int64_t(1));
     QCOMPARE(res3["cli"]["loops_replayed"].asInt(), loops - 1);
+    QVERIFY(res3["cli"]["resumed_on_new_build"].asBool());  // MG-4369: a lane resumed on a new build says so
     bool uncertainEvent = false;
     for (const auto& w : readLines(QDir(r3).filePath("wire.jsonl"))) uncertainEvent = uncertainEvent || w["event"].asString() == "uncertain_not_resent";
     QVERIFY(uncertainEvent);

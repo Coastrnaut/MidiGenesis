@@ -2,8 +2,11 @@
 // the network. Rows: Create through the API route asks the song's consent once (model, key, cap named), sends exactly one
 // request after the person's confirm and applies the new chart song; a declined consent sends nothing; the "cli" route
 // chosen but not connected never falls to the API even when the API is chosen and available; with only the API chosen,
-// the API transport is the current one, labelled with the model and key.
+// the API transport is the current one, labelled with the model and key. MG-4260: nothing of an answer's text is stored by
+// itself; with transcripts on, the song keeps one encrypted copy; text that came before a failure is shown.
 #include "mg_test_main.h"
+#include <QDirIterator>
+#include <QFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -11,6 +14,7 @@
 #include <fstream>
 #include <sstream>
 
+#include "ai_answer_box.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
@@ -18,6 +22,8 @@
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/provider_audit.h"
+#include "midigenesis/workspace/transcripts.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -57,6 +63,88 @@ std::shared_ptr<ar::ApiVerbRoute> route(std::shared_ptr<ai::ModelProvider> p, co
     price.outputPerMTok = 5.0;
     (void)o.prices.set(price);
     return ar::ApiVerbRoute::create(std::move(p), std::move(o)).value();
+}
+
+// MG-4260: the scripted provider reported as a real one, so that its answers count as paid. Nothing real is called.
+class PaidScript : public ai::ScriptedModelProvider {
+public:
+    using ai::ScriptedModelProvider::ScriptedModelProvider;
+    std::string arrived;  // the script drops the text of a failed call; a real connection may bring a part of it
+    bool isMock() const override { return false; }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        auto r = ScriptedModelProvider::send(req);
+        if (!r.ok) r.text = arrived;
+        return r;
+    }
+};
+
+std::shared_ptr<PaidScript> paid(ai::StructuredResponse r) {
+    auto p = std::make_shared<PaidScript>("api-stand-in", ai::localCompatibleCapabilities(false), std::vector<ai::StructuredResponse>{r});
+    p->arrived = r.text;
+    return p;
+}
+
+ai::StructuredResponse answered(const std::string& text) {
+    ai::StructuredResponse r;
+    r.ok = true;
+    r.text = text;
+    r.stopReason = ai::StopReason::EndTurn;
+    r.requestId = "req-stand-in-1";
+    return r;
+}
+
+// Reverses the text: enough to see that only ciphertext is stored.
+class TestCipher : public ws::TranscriptCipher {
+public:
+    explicit TestCipher(bool works) : works_(works) {}
+    std::string scheme() const override { return "test-only-v1"; }
+    Result<std::string> protect(std::string_view t) override {
+        if (!works_) return Result<std::string>::fail("test.no_cipher", "no cipher here");
+        return std::string(t.rbegin(), t.rend());
+    }
+    Result<std::string> unprotect(std::string_view t) override { return std::string(t.rbegin(), t.rend()); }
+
+private:
+    bool works_;
+};
+
+// The exchange is kept as the studio's chain keeps it: one row and, with transcripts on, one encrypted transcript.
+class Recording : public ai::ModelProvider {
+public:
+    Recording(std::shared_ptr<ai::ModelProvider> inner, ws::WorkspaceStore& store, bool works)
+        : inner_(std::move(inner)), port_(store), audit_(*inner_, port_, ws::AuditBinding{"test", "ai_verb", "claude"}) {
+        audit_.setRecordedHook([&store, works](std::int64_t seq, const ai::StructuredRequest& req, const ai::StructuredResponse& r) {
+            TestCipher cipher(works);
+            const std::string asked = req.turns.empty() ? std::string() : req.turns.front().text;
+            (void)ws::keepExchangeTranscript(store, seq, {asked, r.text}, cipher);
+        });
+    }
+    std::string name() const override { return audit_.name(); }
+    bool isMock() const override { return audit_.isMock(); }
+    ai::ProviderCapabilities capabilities() const override { return audit_.capabilities(); }
+    ai::StructuredResponse send(const ai::StructuredRequest& r) override { return audit_.send(r); }
+    void cancel() override { audit_.cancel(); }
+
+private:
+    std::shared_ptr<ai::ModelProvider> inner_;
+    ws::DirectAuditPort port_;
+    ws::PersistentAuditProvider audit_;
+};
+
+bool textInFiles(const QString& folder, const QByteArray& part) {
+    QDirIterator it(folder, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (f.open(QIODevice::ReadOnly) && f.readAll().contains(part)) return true;
+    }
+    return false;
+}
+
+bool ask(AiVerbPanel& panel, std::shared_ptr<ai::ModelProvider> p, const QString& folder) {
+    panel.setTransport(std::make_shared<ApiRouteVerbTransport>(route(std::move(p), folder), [](const ar::Preview&, const QString&) { return true; }));
+    panel.setVerb(v::Verb::Create);
+    panel.setSentence("an industrial metal song at 140 BPM with a half-time bridge");
+    return panel.prepare() && panel.confirmSend() && QTest::qWaitFor([&] { return !panel.busy(); }, 10000);
 }
 
 class StubTransport : public VerbTransport {
@@ -107,6 +195,87 @@ private slots:
         QVERIFY2(panel.applyResult(), qPrintable(panel.statusText()));
         QCOMPARE(created.count(), 1);
         QVERIFY(ar::openCalls(std::filesystem::path(dir.path().toStdWString())).empty());  // the record was closed
+    }
+
+    // MG-4260 FR-010 (SC-004). Planted fault: the answer is written to a file of the route.
+    void apiAnswerIsNotStoredByItself() {
+        QTemporaryDir dir;
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        int asked = 0;
+        panel.answerBox()->setDropRunner([&] {
+            ++asked;
+            return AiAnswerBox::Choice::GoBack;
+        });
+        auto p = paid(answered(fixture("replies/create_unreadable.txt")));
+        QVERIFY(ask(panel, p, dir.path()));
+        QVERIFY(panel.answerBox()->textOpen());
+        QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(fixture("replies/create_unreadable.txt")));
+        QCOMPARE(panel.answerBox()->whereText(), QString("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it."));
+        QVERIFY(textInFiles(dir.path(), "api-call-"));  // the call record is there, without the text
+        QVERIFY(!textInFiles(dir.path(), "SECTION"));
+        QVERIFY(ws::TranscriptVault(s.store).list().value().empty());
+        QVERIFY(ws::ProviderAuditLog(s.store).entries(10).value().empty());
+        QVERIFY(!panel.mayLoseReply());
+        QCOMPARE(asked, 1);
+        QCOMPARE(p->calls(), 1);
+    }
+
+    // MG-4260 FR-011: the provider keeps the exchange as the studio's chain does (MG-4207); the panel says what became of the
+    // encrypted copy. A failed encryption stores no text. Planted fault: the panel writes a copy of its own (two rows).
+    void transcriptsOnKeepEncryptedCopy() {
+        for (const bool works : {true, false}) {
+            QTemporaryDir dir;
+            Song s;
+            ws::TranscriptVault vault(s.store);
+            QVERIFY(vault.configure(true, 30).ok());
+            AiVerbPanel panel(*s.svc, "main");
+            int asked = 0;
+            panel.answerBox()->setDropRunner([&] {
+                ++asked;
+                return AiAnswerBox::Choice::GoBack;
+            });
+            const std::string text = fixture("replies/create_unreadable.txt");
+            QVERIFY(ask(panel, std::make_shared<Recording>(paid(answered(text)), s.store, works), dir.path()));
+            QCOMPARE(ws::ProviderAuditLog(s.store).entries(10).value().size(), std::size_t{1});
+            const QString where = panel.answerBox()->whereText();
+            QVERIFY2(where.contains("only in this window"), qPrintable(where));
+            const auto kept = vault.list().value();
+            if (works) {
+                QVERIFY2(where.contains("An encrypted copy is in this song's transcripts."), qPrintable(where));
+                QCOMPARE(kept.size(), std::size_t{1});
+                TestCipher cipher(true);
+                const auto opened = vault.open(kept.front().seq, cipher);
+                QVERIFY(opened.ok());
+                QCOMPARE(opened.value().response, text);
+                QVERIFY(opened.value().request.find("industrial metal") != std::string::npos);
+            } else {
+                QVERIFY2(where.contains("No encrypted copy was kept."), qPrintable(where));
+                QVERIFY(kept.empty());
+            }
+            QVERIFY(!textInFiles(dir.path(), "SECTION"));
+            QVERIFY(!panel.mayLoseReply());  // the studio cannot show a transcript's text, so the question still comes
+            QCOMPARE(asked, 1);
+        }
+    }
+
+    // MG-4260 FR-007: what came before the call failed is shown, never applied.
+    void partOfAnAnswerIsShown() {
+        QTemporaryDir dir;
+        Song s;
+        AiVerbPanel panel(*s.svc, "main");
+        panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::GoBack; });
+        const std::string whole = fixture("replies/create_valid.txt");
+        ai::StructuredResponse r;
+        r.text = whole.substr(0, whole.find("SECTION"));
+        r.failure = ai::makeFailure(ai::FailureKind::Network, "test.connection_lost", "the connection was lost");
+        QVERIFY(ask(panel, paid(r), dir.path()));
+        QVERIFY(!panel.preview()->applyEnabled());
+        QVERIFY2(panel.preview()->text().contains("test.connection_lost"), qPrintable(panel.preview()->text()));
+        QCOMPARE(panel.answerBox()->shownText(), QString::fromStdString(r.text));
+        QVERIFY(!panel.mayLoseReply());
+        QCOMPARE(panel.outcomes().size(), std::size_t{1});
+        QCOMPARE(panel.outcomes()[0].code, std::string("test.connection_lost"));
     }
 
     void declinedConsentSendsNothing() {

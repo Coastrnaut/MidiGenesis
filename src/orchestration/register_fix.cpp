@@ -8,6 +8,7 @@
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/register_plan.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/reimport_candidate.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -80,7 +81,12 @@ Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::s
                 if (pt.current) return theory::RegisterBand{pt.current->low, pt.current->high};
                 if (pt.observed.valid()) return theory::RegisterBand{pt.observed.low, pt.observed.high};
             }
-        return std::nullopt;
+        // MG-4278: the planner gives no parts when an engine cannot play its part of this plan; the written band still counts.
+        const auto& written = doc.tracks[t];
+        if (!written.registerLow || !written.registerHigh) return std::nullopt;
+        const auto low = mgl::pitchToMidi(*written.registerLow), high = mgl::pitchToMidi(*written.registerHigh);
+        if (!low.ok() || !high.ok() || low.value() > high.value()) return std::nullopt;
+        return theory::RegisterBand{low.value(), high.value()};
     };
     std::vector<Try> tries;
     for (std::size_t t : {pair->a, pair->b})

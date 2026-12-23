@@ -22,12 +22,13 @@
 
 #include "midigenesis/export/package.h"
 #include "midigenesis/export/production_midi.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
 namespace {
 std::unique_ptr<QSettings> openSettings(const QString& path) {
-    return std::unique_ptr<QSettings>(path.isEmpty() ? new QSettings() : new QSettings(path, QSettings::IniFormat));
+    return qt::openUserSettings(path);
 }
 }  // namespace
 
@@ -268,6 +269,9 @@ Result<exporter::AssistantResult> ExportAssistantDialog::run() {
                      (shared.isEmpty() ? QString() : QStringLiteral(". ") + shared));
     // MG-1533 (CAP-0178 AC-6): the register check's one line beside the success message.
     status_->setText(status_->text() + QLatin1Char('\n') + QString::fromStdString(exporter::registerCheck(doc_->comp()).line));
+    // MG-4292: each muted part, in the files unless "Leave out muted tracks" was ticked (no command-line hint here).
+    for (const auto& line : exporter::mutedPartLines(doc_->comp(), ch.excludeMuted, false))
+        status_->setText(status_->text() + QLatin1Char('\n') + QString::fromStdString(line));
     // MG-1517: the export report of the song file, the lines `midigenesis midi-export` prints for the same song.
     QStringList report;
     for (const auto& line : exporter::midiExportReportText(r.value().songFile, r.value().midiReport)) report << QString::fromStdString(line);

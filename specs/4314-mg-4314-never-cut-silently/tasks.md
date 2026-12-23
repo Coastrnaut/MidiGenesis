@@ -1,0 +1,96 @@
+# Tasks: MG-4314 A text for an AI is never cut silently
+
+**Input**: Design documents from `specs/4314-mg-4314-never-cut-silently/`
+
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/refusal.md
+
+**Tests**: asked for. They are written before the code. No test contacts an AI or a server outside this computer.
+
+A box is ticked only when the code was compiled and the named test ran. Until then every box stays open.
+
+## Phase 1: Setup
+
+- [ ] T001 List every route with its limit, what the person sees and what goes out, in `specs/4314-mg-4314-never-cut-silently/research.md`
+
+## Phase 2: Foundation (blocks all stories)
+
+- [ ] T002 Write the Qt-free test program `tests/ai/privacy/never_cut_check.cpp` with one case for each group below, and register `core.never_cut.*` in `tests/privacy_provider_r7.cmake`
+- [ ] T003 Add `longestText`, `longestPlace`, `textLimit`, `withheld` and `tooLong()` to `RedactionReport`, the constant `kMaxTextBytes` = 400,000 as the default of `maxTurnChars`, and `textTooLongFailure` in `include/midigenesis/ai/privacy.h` and `src/ai/consent/privacy.cpp`; `sanitizeRequest` measures and never shortens (FR-001, FR-004, FR-005, FR-006)
+- [ ] T004 Add `refusalBeforeSend` with the default "no refusal" to `ModelProvider` in `include/midigenesis/ai/provider.h`; answer it in `PrivacyFilteredProvider` and pass it on in `SongScopedProvider` (`src/ai/consent/privacy.cpp`) and `ProviderChain` (`src/qt/provider_factory.cpp`)
+
+## Phase 3: User Story 1 - A long song goes out whole (P1)
+
+**Goal**: 20,001 bytes and more arrive with no byte missing, on every route.
+
+**Independent test**: `core.never_cut.*` and `test_mg4314_never_cut` compare the text that was made with the text that arrived.
+
+- [ ] T005 [P] [US1] Case `whole` in `tests/ai/privacy/never_cut_check.cpp`: instructions, turn and tool answer of 20,001 bytes; exactly the limit with a last letter of two, three and four bytes; 20,000 bytes and less stay the same
+- [ ] T006 [P] [US1] Write `tests/qt/test_mg4314_never_cut.cpp`: chains for Claude (each entry), local server and Claude Code against a server on this computer or a scripted answer; the body that arrives holds the whole text
+- [ ] T007 [US1] Change the tests that expect a cut: `tests/unit/test_privacy.cpp`, `tests/core_standalone/r6_tool_result_redaction_check.cpp`
+
+## Phase 4: User Story 2 - A text that is too long is refused, free of charge (P1)
+
+**Goal**: one byte over the limit gives 0 requests, 0 bookings, the code and a plain message.
+
+**Independent test**: the same programs count requests and read the bookings.
+
+- [ ] T008 [P] [US2] Case `refused` in `tests/ai/privacy/never_cut_check.cpp`: the limit plus one byte in each place, a limit in the middle of a letter, a text over 8 MiB, the message of `contracts/refusal.md`, no part of the text in it
+- [ ] T009 [P] [US2] Case `verbs` in `tests/ai/privacy/never_cut_check.cpp`: `ApiVerbRoute` refuses before consent, writes no journal and no call record
+- [ ] T010 [P] [US2] Case `budgets` in `tests/ai/privacy/never_cut_check.cpp`: shared budget, role output budget, campaign, repeat policy, role calls and router count and reserve nothing; the role's report names the code (FR-011)
+- [ ] T011 [P] [US2] In `tests/qt/test_mg4314_never_cut.cpp`: 0 connections, budget ledger and persistent budget empty, on Claude and local chains; the batch sender refuses before saving; the note of a plan for Generate > Compose names the reason (FR-011)
+- [ ] T012 [P] [US2] Write `tests/gui/test_mg4314_never_cut_studio.cpp`, the person's way: tab AI verbs with the Claude API, Compose with AI, and AI Regenerate, Vary and Revise, each with a text over the limit; no request, the message on the screen
+- [ ] T013 [US2] Refuse in `PrivacyFilteredProvider::send` before anything behind it (`src/ai/consent/privacy.cpp`) (FR-002, FR-003)
+- [ ] T014 [US2] Ask in `ApiVerbRoute::preview` and before the consent check of `send` (`src/ai/api_verb_route.cpp`) (FR-008)
+- [ ] T015 [US2] Ask before reserving in `src/orchestration/parallel_roles.cpp`, `src/orchestration/role_output_budget.cpp`, `src/orchestration/batch_campaign.cpp`, `src/workspace/retry_policy.cpp`; pass the question on in `src/gui/composer_session.cpp` and `src/orchestration/roles/role.cpp` (FR-009)
+- [ ] T016 [US2] Do not count the refusal in `src/orchestration/roles/role.cpp`, `src/orchestration/routing.cpp`, `src/gui/ai_connection.cpp` (FR-009)
+- [ ] T017 [US2] Show the reason: `src/orchestration/contextual_actions.cpp`, `src/gui/ai_song_flow.cpp`, `src/ai/provider/resilience.cpp` (FR-011)
+- [ ] T018 [US2] Refuse a plan over 48,000 bytes in `src/cli/studio/studio_critique_s5a.cpp`, exit code in `src/cli/studio/studio_core.cpp`, cases in `tests/cli/studio/critique/critique_s5a_check.cpp` (FR-016)
+
+## Phase 5: User Story 3 - Later requests follow the same rule (P2)
+
+**Goal**: tool turns and repair turns go out whole or are refused.
+
+**Independent test**: case `later` counts the requests of a tool loop and of a repair.
+
+- [ ] T019 [P] [US3] Case `later` in `tests/ai/privacy/never_cut_check.cpp`: a tool answer of 20,001 bytes that the loop lets through; a second request over the limit; a repair turn; the loop's own limit with the same bytes as before and the full size in the record
+- [ ] T020 [US3] Add `shortenedFrom` to `ToolLoopEvent` in `include/midigenesis/ai/toolloop.h` and fill it in `src/ai/provider/toolloop.cpp` (FR-010)
+
+## Phase 6: User Story 4 - The program and its pages tell the truth (P3)
+
+**Goal**: no text says "cut" where the program refuses.
+
+**Independent test**: the texts after an accepted and a refused request; the public pages.
+
+- [ ] T021 [P] [US4] Change `tests/qt/test_send_report.cpp` and its registration in `tests/qt/CMakeLists.txt`: refused requests are counted for each model (FR-012)
+- [ ] T022 [P] [US4] Cases for the payload view in `tests/qt/test_mg4314_never_cut.cpp` and for the privacy summary and the audit link in `tests/ai/privacy/never_cut_check.cpp` (FR-013, FR-014)
+- [ ] T023 [US4] Send report version 2 in `include/midigenesis/ai/send_report.h`, `src/ai/consent/send_report.cpp`, `src/qt/provider_factory.cpp` (FR-012)
+- [ ] T024 [US4] Wording in `src/qt/payload.cpp` and `src/ai/consent/privacy_summary.cpp` (FR-013)
+- [ ] T025 [US4] Name an attempt only when the send made one, in `src/workspace/provider_audit.cpp` (FR-014)
+- [ ] T026 [US4] Public pages: `docs/guides/privacy-security.md`, `docs/guides/ai-composer.md`, `docs/cli/README.md` (FR-017)
+
+## Phase 7: Finish
+
+- [ ] T027 Write the planted fault (the old default of 20,000 bytes and the old cut) as `C:/GIT/MidiGenesis-tmp/spec-handover/planted-4314-old-default.patch`; it never goes into `src/`, `include/` or `tools/` on the branch (SC-003)
+- [ ] T028 Merge main after the next batch is on it; correct "Long texts are cut" and the sentences around it in `docs/guides/privacy-security.md`, and the condition for shown messages in `src/gui/ai_song_flow.cpp`
+- [ ] T029 Configure anew and build the targets of `quickstart.md`; run the tests of this feature; save the log
+- [ ] T030 Apply the planted fault, build, run, see one failure for each route class, take it out again, build and run; save both logs
+- [ ] T031 Run on the last commit: the tests of the changed folders and all of `policy.*`, `docs.*`, `governance.*`, `ux.*`, `cli.*parity*`, `ai.untrusted_text_boundary`, `core.r7_linux_build_*`, `core.shell_settings`, `test_keyboard_action_map`, the capability and the audit checks; compare the consent texts, the usage guard and the network rules with main: no difference (FR-015)
+- [ ] T032 Run the factory's tests and compare the bytes of the stored plans (SC-004)
+- [ ] T034 [US4] Say in a role's song summary when the value of a constraint was shortened: `src/orchestration/context_compression.cpp`, the page, and tests in `tests/unit/test_orch_context.cpp` and `tests/ai/privacy/never_cut_check.cpp`; planted fault without the remark (FR-018)
+- [ ] T033 Restore `.specify/feature.json` to the content of main
+
+## Dependencies
+
+- T002 to T004 come before everything else.
+- User Story 2 needs the measurement of T003. User Stories 3 and 4 need T013.
+- T028 waits for the lead. T029 to T032 wait for the go to build.
+
+## Parallel work
+
+The test tasks of one phase touch different cases and can be written side by side. T021, T023 and T024 are independent of T015
+to T018.
+
+## Strategy
+
+User Stories 1 and 2 belong together: without the refusal, the higher limit only moves the fault. They are the smallest part
+that may be delivered. User Stories 3 and 4 follow on the same branch.

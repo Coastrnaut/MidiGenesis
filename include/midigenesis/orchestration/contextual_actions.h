@@ -22,6 +22,7 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -164,6 +165,9 @@ struct ContextProviderCall {
     // MG-4443: set by the action's window. A seam calls it right before each request: which one (from 1), of how many, and how
     // to end that request while it runs. False: the person has cancelled; nothing more is sent (kContextCancelled).
     std::function<bool(int number, int of, std::function<void()> stop)> onRequest;
+    // MG-4036: set by the service from the base version: the song's origin and identity. The seam puts it on every
+    // request it sends, so the provider chain refuses an imported song the person has not confirmed. Never sent.
+    ai::sendrights::Material material;
 };
 inline constexpr const char* kContextCancelled = "ctx.cancelled";  // MG-4443: not asked for, because the person had cancelled
 // MG-4131: the failures of an answer that was received, and so paid for, but cannot be read.

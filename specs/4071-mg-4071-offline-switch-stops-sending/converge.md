@@ -1,6 +1,6 @@
 # Converge: MG-4071 (2026-12-22, batch P, by reading)
 
-Outcome: the code meets the 7 FR. SC-006 is not met: no log exists of the test failing on the unfixed build (T003 stays open).
+Outcome: the code meets the 7 FR. SC-006: the saved log C:/GIT/MidiGenesis-tmp/spec6-logs/mg4071/before-fix.log (built in slot-2b; it does not name its commit; its line numbers fit the tests of 0f7880fedb, which has the fix 36f24c043f, so the fix was taken back in place: reader EE, rechecks/read-ee-gate1.md item 9) shows the four studio cases failing as T003 expects, and C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log shows 8 of 8 passing after the fix.
 Two test gaps were reported to the lead, not ticked (rows FR-003 and FR-005). Checked against src/gui/ai_connection.h/.cpp and
 tests/gui/test_offline_switch_stops_sending.cpp (cited as test:line).
 
@@ -18,7 +18,7 @@ tests/gui/test_offline_switch_stops_sending.cpp (cited as test:line).
 | SC-003 | as FR-003 | test:222-227 | none |
 | SC-004 | as FR-001/002 | test:251, :260 (2 of 2) | none |
 | SC-005 | in-test planted keys | test:288-291; product plants `MG_PLANT_4071_KEY_WITHOUT_NETWORK` and `_KEY_MODE_ONLY` caught (plan.md Results) | none |
-| SC-006 | - | after the fix: evidence/after-fix.log | gap: the before-fix failing log (T003) was never made |
+| SC-006 | - | before: C:/GIT/MidiGenesis-tmp/spec6-logs/mg4071/before-fix.log (offlineFromModelsPanel, offlineWrittenElsewhere, runningRequestCancelled, hostAndLanServerRemoved fail; 3 of 7 pass); after: C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log (8 of 8) | the before log does not name the commit it was built from |
 | US1 | as FR-001/002 | test:185-214 | none |
 | US2 | as FR-003 | test:217-227 | as FR-003 |
 | US3 | as FR-001/005 | test:231-263 | as FR-005 |

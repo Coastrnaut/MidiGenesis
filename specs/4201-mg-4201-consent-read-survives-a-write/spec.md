@@ -17,8 +17,9 @@ run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
 
 ## Background: what was found
 
-- **The run**: 12 rounds of 8 programs at once, each recording consent for two songs in one shared store (96 runs, from the
-  shared build q-try-8aff65a9b8). 93 passed and 3 failed. Every failure was "song 2 call 1: ws.consent.store_io the consent
+- **The run**: 12 rounds of 8 programs at once, each recording consent for two songs (96 runs, from the shared build
+  q-try-8aff65a9b8). Each run used a consent store of its own, with two writers (two threads of the one program) inside it;
+  the 8 programs did not share a store (reader EE, 2026-12-23: mg4201-proof/run.sh gives each program its own folder). 93 passed and 3 failed. Every failure was "song 2 call 1: ws.consent.store_io the consent
   store cannot be opened".
 - **Why**: before taking the store's lock, a song's consent check reads the store once, to refuse a damaged store
   before the song is touched. On Windows another program's write briefly makes the file unopenable while its new copy
@@ -35,7 +36,7 @@ while other songs write the same store.
 
 **Why this priority**: this is the fault that was found. It makes batches fail without anything being wrong.
 
-**Independent Test**: the many-writers run above, against the fixed build. Every run passes, and no song is refused with
+**Independent Test**: 12 rounds of 8 programs at once on one shared store (T009), against the fixed build. Every run passes, and no song is refused with
 `ws.consent.store_io`.
 
 **Acceptance Scenarios**:
@@ -71,11 +72,11 @@ counts as consent.
 A consent that was recorded stays recorded, however many programs write at the same time (limits: the two older cases in
 the AC-4 section).
 
-**Independent Test**: after the many-writers run, every song that passed has its consent in the store.
+**Independent Test**: after the shared-store run (T009), every song that passed has its consent in the store.
 
 **Acceptance Scenarios**:
 
-1. **Given** the many-writers run, **When** it ends, **Then** every consent each program recorded is in the store.
+1. **Given** the shared-store run (T009), **When** it ends, **Then** every consent each program recorded is in the store.
 
 ### Edge Cases
 
@@ -114,7 +115,8 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
   be lost by another's write (limits: the two older cases in the AC-4 section).
 - **FR-005**: Nothing else changes: no new command, option, message or stored field.
 - **FR-006**: The many-writers run MUST stay repeatable: r6_consent_single_store's concurrent mode (in CTest) prints the
-  code of the first refusal per song, and the proof runs it 12 rounds of 8 at once (AC-1).
+  code of the first refusal per song, and the proof runs it 12 rounds of 8 at once, each program on a store of its own;
+  the shared-store run is T009 (AC-1).
 
 ### Key Entities
 
@@ -126,12 +128,13 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
 
 ### Measurable Outcomes
 
-- **SC-001**: In the many-writers run (12 rounds of 8 programs), 0 of 96 runs fail, against 3 of 96 before the fix.
+- **SC-001**: In 12 rounds of 8 programs on one shared store, 0 of 96 runs fail (before the fix 3 of 96 failed even with a
+  store for each program).
 - **SC-002**: A store unopenable for less than the wait is read, and the song's consent is recorded. The planted fault,
   a single attempt, fails this check.
 - **SC-003**: A store unopenable for longer than the wait ends with `ws.consent.store_io` after the wait. A damaged store
   ends with `ws.consent.store_damaged` without waiting. Neither gives consent.
-- **SC-004**: After the many-writers run, the store holds every consent the programs recorded.
+- **SC-004**: After the shared-store run (T009), the store holds every consent the programs recorded.
 
 ## Assumptions
 

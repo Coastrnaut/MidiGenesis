@@ -33,7 +33,7 @@
 ## Phase 5: Polish
 
 - [x] T009 Run the tests of quickstart.md; all pass
-- [x] T010 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `specs/4045-mg-4045-brief-session-offers-open-plan/evidence/results.md`
+- [x] T010 Plant the faults of quickstart.md one by one, note which test fails, take each back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4045-results.md` (result: 2 of 2 tests of quickstart.md passed, planted faults caught: 4045a by refusedBriefOffersTheOpenPlan, offerEndsWithTheSong; 4045b by noOfferWithoutThePlanOfTheSong; 4045c by refusedBriefOffersTheOpenPlan, offerEndsWithTheSong; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4045-results.md)
 
 ## Dependencies
 

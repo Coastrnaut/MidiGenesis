@@ -2,12 +2,13 @@
 // entries and what depends on them, and every report says so. Runs on a planted pipeline root (tests/r6/hb) with the
 // planted entries E81 to E86; an entry is sealed by the planted root's own sealed list and paid by its own results
 // registry. No registered entry of the repository is ever started.
-//   mg_core_tests run_all_skips <sealed|paid|named|dependent|counts> --mg-evidence EXE --midigenesis EXE
+//   mg_core_tests run_all_skips <sealed|paid|named|dependent|counts|nothing> --mg-evidence EXE --midigenesis EXE
 //                 --studio-core EXE --python EXE --source DIR
 #include "files.h"
 #include "hb_evidence.h"
 #include "hb_pipeline_root.h"
 #include "mg_test_main.h"
+#include "../../../tools/evidence/reproduce_track.h"
 #include "report.h"
 
 #include <system_error>
@@ -187,6 +188,44 @@ bool covers(const mgh::JsonValue* c) {
            reasons.at("E83") == "depends on skipped E82" && reasons.count("E86") && contains(reasons.at("E86"), "cost_class_paid");
 }
 
+// The detail of the reproduce_differs defect of a `release check` answer, "" when it has none.
+std::string reproduceDefect(const EvidenceRun& r) {
+    if (const auto* list = r.doc.find("defects"))
+        for (const auto& d : list->items)
+            if (hb::text(d.find("code")) == "reproduce_differs") return hb::text(d.find("detail"));
+    return "";
+}
+
+// MG-3925: a release whose reproduction compared nothing is never "verified". Seals the last entry too, assembles the run
+// `out` again and checks that release as it is (not of record) and then marked as of record.
+void releaseNothingCompared(mgh::Report& rep, PipelineRoot& p, const fs::path& out, const std::vector<std::string>& child) {
+    seal(p, "\"E81\", \"E82\"");
+    p.commit();
+    const fs::path rel = p.tmp() / "release-nothing";
+    std::vector<std::string> args = {"release", "assemble", "--run", out.string(), "--reproduce-build", p.binRoot().string(),
+                                     "--out", rel.string()};
+    args.insert(args.end(), child.begin(), child.end());
+    const auto as = p.run(args);
+    const fs::path manifest = rel / "release-manifest.json";
+    const auto m = readJson(manifest);
+    const auto* again = m.find("reproduce");
+    if (!rep.check(again && hb::text(again->find("outcome")) == "nothing_compared", "RSK-053",
+                   "the release's reproduction compares nothing: " + show(again) + as.brief()))
+        return;
+    const std::vector<std::string> check = {"release", "check", "--release", rel.string(), "--bundle", (out / "bundle.zip").string()};
+    const auto dev = p.run(check);
+    rep.check(dev.str("outcome") == "defects" && contains(reproduceDefect(dev), "nothing_compared"), "RSK-054",
+              "a release not of record that compared nothing is reported: " + dev.brief());
+    std::string text = hb::readText(manifest);
+    const std::string no = "\"of_record\": false", yes = "\"of_record\": true";
+    const auto pos = text.find(no);
+    if (!rep.check(pos != std::string::npos, "RSK-055", "the manifest says that it is not of record")) return;
+    mgh::writeBytes(manifest, text.replace(pos, no.size(), yes));
+    const auto record = p.run(check);
+    rep.check(contains(reproduceDefect(record), "nothing_compared: 0 entries were compared (4 skipped)"), "RSK-056",
+              "the defect of a release of record names the reason: " + reproduceDefect(record) + record.brief());
+}
+
 void counts(mgh::Report& rep, const Bins& bins) {
     hb::PlantOptions opt;
     opt.evidenceBuild = true;
@@ -257,6 +296,46 @@ void counts(mgh::Report& rep, const Bins& bins) {
     rep.check(contains(readme, "1 of 4 ran, 0 reused, 3 skipped (E82: holdout_sealed; E83: depends on skipped E82; E86: ") &&
                   !contains(readme, "Reproduce every number") && contains(readme, "Reproduction covered: 1 of 4 ran"),
               "RSK-052", "README: " + hb::tail(readme, 1500));
+    releaseNothingCompared(rep, p, out, child);
+}
+
+// MG-3925 (rp-statistics-wrap.md section 8): when every entry is skipped nothing is compared, so the reproduction is never
+// "reproduced": the outcome is nothing_compared, the exit is not 0 and the report states 0 compared entries. One entry
+// with equal files still gives "reproduced" (RSK-046 above).
+void nothingCompared(mgh::Report& rep, const Bins& bins) {
+    hb::PlantOptions opt;
+    opt.evidenceBuild = true;
+    PipelineRoot p(bins, {"E82", "E83"}, Deps{{"E83", {"E82"}}}, opt);
+    if (!planted(rep, p)) return;
+    const std::string binRoot = p.binRoot().string();
+    seal(p, "\"E82\"");  // E82 sealed, E83 depends on it: every entry is skipped
+    p.commit();
+    const std::vector<std::string> child = {"--python", bins.python.string(), "--runner",
+                                            (bins.source / "scripts" / "experiments" / "run_experiment.py").string()};
+    std::vector<std::string> args = {"reproduce", "--build-dir", binRoot, "--out", (p.tmp() / "repro").string()};
+    args.insert(args.end(), child.begin(), child.end());
+    const auto rp = p.run(args);
+    const auto* compared = rp.doc.find("compared");
+    rep.check(rp.code() != 0 && rp.str("outcome") == "nothing_compared", "RSK-060",
+              "every entry skipped: the outcome is not reproduced and the exit is not 0: " + rp.brief());
+    rep.check(compared && hb::text(compared->find("entries")) == "0", "RSK-061", "the report states 0 compared entries: " + show(compared));
+    rep.check(contains(rp.str("outcome_reason"), "0 entries were compared (2 skipped)"), "RSK-062",
+              "the report says why: " + rp.str("outcome_reason"));
+    const auto report = readJson(p.tmp() / "repro" / "reproduce-report.json");
+    rep.check(hb::text(report.find("outcome")) == "nothing_compared", "RSK-063", "reproduce-report.json: " + show(report.find("outcome")));
+    // --track: a track with no entries has no failing label, yet the exit is still not 0 (the pinned rules as repro_harness)
+    const auto pinned = p.git({"-C", bins.source.string(), "show",
+                               std::string(mgevidence::kReproductionRulesCommit) + ":" + mgevidence::kReproductionRules});
+    if (!rep.check(pinned.exitCode == 0, "RSK-064", "the pinned reproduction rules are in the source repository: " + pinned.err))
+        return;
+    const fs::path rules = p.tmp() / "rules-pinned.bin";
+    mgh::writeBytes(rules, pinned.out);
+    std::vector<std::string> tracked = {"reproduce", "--build-dir", binRoot, "--out", (p.tmp() / "repro-track").string(), "--track", "A",
+                                        "--rules-file", rules.string()};
+    tracked.insert(tracked.end(), child.begin(), child.end());
+    const auto tr = p.run(tracked);
+    rep.check(tr.code() != 0 && tr.str("outcome") == "nothing_compared", "RSK-065",
+              "every entry skipped, --track A: the exit is not 0: " + tr.brief());
 }
 
 }  // namespace
@@ -275,6 +354,7 @@ MG_TEST_MAIN_ARGS(run_all_skips, int argc, char** argv) {
         else if (mode == "named") named(rep, bins);
         else if (mode == "dependent") dependent(rep, bins);
         else if (mode == "counts") counts(rep, bins);
+        else if (mode == "nothing") nothingCompared(rep, bins);
         else rep.check(false, "RSK-901", "unknown mode " + mode);
     } catch (const std::exception& e) {
         rep.check(false, "RSK-902", std::string("exception: ") + e.what());

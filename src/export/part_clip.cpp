@@ -16,11 +16,10 @@ using R = Result<PartClip>;
 
 std::size_t framesOf(double seconds, int rate) { return static_cast<std::size_t>(std::llround(seconds * rate)); }
 
+// MG-3922: through the atomic writer, so an interrupted save leaves the old file or the whole new one.
 bool writeAll(const std::string& path, const std::vector<std::uint8_t>& bytes) {
-    std::ofstream out(pathFromUtf8(path), std::ios::binary | std::ios::trunc);
-    if (!out) return false;
-    out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-    return static_cast<bool>(out);
+    const Status s = midi::writeFileAtomic(path, bytes);
+    return s.ok() || s.error().code == "io.folder_flush";  // the new file is in place
 }
 
 }  // namespace

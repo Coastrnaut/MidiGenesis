@@ -19,6 +19,12 @@ namespace mg::ai::factory {
 
 namespace {
 
+// MG-4253: at a join a drum row that stops inside a bar may be lost text. Every reader in this file therefore
+// refuses such a row, as before that feature; a single reply's row is filled with rests.
+constexpr chart::ReadOptions kJoinReading{.wholeDrumRows = true};
+// The only way this file reads a chart text: nobody can forget the option (MG-4250 counts bars with it).
+chart::ChartDocument readAtJoin(std::string_view text, chart::Dialect dialect) { return chart::readChart(text, dialect, kJoinReading); }
+
 std::vector<std::string> splitLines(const std::string& s) {
     std::vector<std::string> out;
     std::size_t start = 0;
@@ -308,45 +314,149 @@ std::string seamShown(const std::string& before, const std::string& after) {
     return (left.size() > 200 ? left.substr(left.size() - 200) : left) + " <<SEAM>> " + right.substr(0, 200);
 }
 
+// Where the chart of a reply begins: at the SONG line, or at a CHART line above it with only blank and comment lines
+// between them, as midi-export reads the file.
+std::optional<std::size_t> chartStart(std::string_view text) {
+    std::size_t at = text.rfind("SONG ", 0) == 0 ? 0 : text.find("\nSONG ");
+    if (at == std::string_view::npos) return std::nullopt;
+    if (text[at] == '\n') ++at;
+    for (std::size_t lineStart = at; lineStart > 0;) {  // lineStart - 1 is the line break that ends the line above
+        const std::size_t breakBefore = lineStart >= 2 ? text.rfind('\n', lineStart - 2) : std::string_view::npos;
+        const std::size_t from = breakBefore == std::string_view::npos ? 0 : breakBefore + 1;
+        const std::string_view above = text.substr(from, lineStart - 1 - from);
+        if (above.rfind("CHART ", 0) == 0) return from;
+        const bool blankOrComment = above.find_first_not_of(" \t\r") == std::string_view::npos || above.front() == '#';
+        if (!blankOrComment) break;
+        lineStart = from;
+    }
+    return at;
+}
+
+// MG-4250: how many bars the lines of the pattern have written before line `before` (both lines from 1). The program's own
+// chart reader counts, so every metre, unit= and repeat is read as in the export. BARS lines only promise bars and are left
+// out. 0: the reader does not know the pattern.
+int barsWritten(const std::vector<std::string>& lines, const std::string& pattern, int patLine, int before, std::string_view dialect) {
+    std::string text;
+    for (int i = 1; i < before; ++i) {
+        const std::string& line = lines[static_cast<std::size_t>(i - 1)];
+        if (i < patLine || firstWord(line) != "BARS") text += line;
+        text += '\n';
+    }
+    const auto start = chartStart(text);
+    if (!start) return 0;
+    int bars = 0;
+    for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
+        if ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d)) continue;
+        const chart::ChartDocument doc = readAtJoin(std::string_view(text).substr(*start), d);
+        if (!doc.patterns.empty() && doc.patterns.back().name == pattern) bars = std::max(bars, doc.patterns.back().bars);
+    }
+    return bars;
+}
+
+// MG-4250: does a pattern of `bars` bars fill every plain place (no once, loop, from= or skip=) evenly? No plain place: false,
+// nothing confirms the length.
+bool fillsItsPlaces(const std::string& text, const std::string& pattern, int bars, std::string_view dialect) {
+    const auto start = chartStart(text);
+    if (!start || bars < 1) return false;
+    for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
+        if ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d)) continue;
+        const chart::ChartDocument doc = readAtJoin(std::string_view(text).substr(*start), d);
+        int places = 0, filled = 0;
+        for (const auto& section : doc.sections)
+            for (const auto& u : section.uses)
+                if (u.pattern == pattern && !u.once && !u.loop && u.start == 0 && u.skip.empty()) {
+                    ++places;
+                    filled += (u.b - u.a + 1) % bars == 0;
+                }
+        if (places > 0) return filled == places;
+    }
+    return false;
+}
+
+// MG-4250 FR-015: the lines at a seam that the text before the cut had already begun: the line that the cut goes through or follows, and
+// every line that the next text wrote again (the second copy stands in the song, from the seam's line on).
+void addCutLines(const Seam& s, std::set<int>& cutLines) {
+    if (s.reading == "as_sent") cutLines.insert(s.line);
+    if (s.kind != "repeat") return;
+    const int lines = 1 + static_cast<int>(std::count(s.removed.begin(), s.removed.end(), '\n'));
+    for (int k = 0; k < lines; ++k) cutLines.insert(s.line + k);
+}
+
 // What the BAR lines say against a join; "" when nothing does. A PAT copied from another one may leave bars out.
-std::string barProblem(const std::string& text, const std::set<int>& seamLines) {
+// Version 2 (MG-4250): bars count as the chart reader counts them, and the same BAR line may stand twice at the seam when
+// nothing is on it or between the two and the pattern has all its bars: no gap, no bar too many, the length it promises.
+// MG-4208: `twiceAt` (optional) gets, for each BAR line that stood twice and was let stand, the line of the empty first
+// one and the line of the second.
+// `cutLines`: the lines at a seam that the text before the cut had already begun (addCutLines). A PAT line among them is a cut in its
+// pattern; a PAT line that only the next text has is not, since a line lost at that cut stood before it.
+std::string barProblem(const std::string& text, const std::set<int>& seamLines, const std::set<int>& cutLines, std::string_view dialect,
+                       std::vector<std::pair<int, int>>* twiceAt = nullptr) {
+    const std::string rule = "bar rule " + std::to_string(kBarRuleVersion) + ": ";
     std::string pattern;
     bool copied = false, seam = false;
-    int last = 0, length = 0, n = 0;
-    int grid = 0;  // MG-4182 (lead 2026-12-22): the bars 1..grid that the pattern's drum grid lines cover count as present
-    bool firstBar = false;  // MG-4182: note lines before the first BAR line are bar 1
-    const auto endLost = [&] { return !pattern.empty() && seam && !copied && std::max({last, grid, firstBar ? 1 : 0}) < length; };
-    for (const auto& line : splitLines(text)) {
+    int last = 0, length = 0, n = 0, patLine = 0;
+    bool notes = false;  // the pattern has a note or drum line
+    bool empty = false;  // nothing on the last BAR line and nothing but blank lines and comments since
+    int twice = 0;       // the BAR that stands twice at the seam: every later BAR line and the whole length are judged; 0: none
+    int lastLine = 0, lastBefore = 0;  // the last BAR line, and the BAR number before it
+    bool startedBefore = false;        // a note or a BAR line stands before the last BAR line
+    const auto lines = splitLines(text);
+    const auto written = [&] { return std::max(last, notes ? std::max(1, barsWritten(lines, pattern, patLine, n, dialect)) : 0); };
+    const auto endLost = [&] { return !pattern.empty() && seam && !copied && last < length && written() < length; };
+    const auto twiceProblem = [&]() -> std::string {
+        if (pattern.empty() || twice == 0) return {};
+        const int bars = std::max(last, barsWritten(lines, pattern, patLine, n, dialect));
+        if (length > 0 ? bars == length : fillsItsPlaces(text, pattern, bars, dialect)) return {};
+        return rule + "BAR " + std::to_string(twice) + " of PAT " + pattern + " stands twice at the seam and the part has " + std::to_string(bars) +
+               (bars == 1 ? " bar" : " bars") + (length > 0 ? ", not " + std::to_string(length) + " as BARS says" : std::string(", which its places don't confirm"));
+    };
+    for (const auto& line : lines) {
         ++n;
-        seam = seam || seamLines.count(n) > 0;
+        seam = seam || twice > 0 || seamLines.count(n) > 0;
         std::istringstream words(line);
         std::string word, next;
         words >> word;
         if ((word == "PAT" || word == "SECTION" || word == "END") && endLost())
-            return "the last bar of PAT " + pattern + " may be missing at the seam before line " + std::to_string(n);
+            return rule + "the last bar of PAT " + pattern + " may be missing at the seam before line " + std::to_string(n);
+        if (word == "PAT" || word == "SECTION" || word == "END")
+            if (const std::string why = twiceProblem(); !why.empty()) return why;
         if (word == "PAT") {
             words >> pattern;
             copied = false;
             while (words >> next) copied = copied || next == "=";
-            last = length = grid = 0;
-            firstBar = false;
-            seam = false;
+            last = length = lastLine = lastBefore = twice = 0;
+            patLine = n;
+            notes = empty = startedBefore = false;
+            seam = cutLines.count(n) > 0;  // a PAT line with the cut in it or right behind it: the first BAR line of the part is judged too
         } else if (word == "SECTION" || word == "END") {
             pattern.clear();
         } else if (word == "BARS") {
             words >> length;
+            empty = false;  // FR-013: only blank lines and comments may stand between the two
         } else if (word == "BAR" && !pattern.empty()) {
             int bar = 0;
             words >> bar;
+            const bool bare = !(words >> next) || next[0] == '#';
             const std::string where = "BAR " + std::to_string(bar) + " of PAT " + pattern + " (line " + std::to_string(n) + ")";
             // MG-4182 (research 2026-12-22): only BAR lines at a seam are judged; the model's own text away from it is not
-            if (seam && bar <= last) return where + " repeats a bar or goes back";
-            if (seam && !copied && bar > std::max({last, grid, firstBar ? 1 : 0}) + 1) return "a bar may be missing at the seam before " + where;
+            if (seam && bar <= last) {
+                if (bar != last || !empty || !bare) return rule + where + " repeats a bar or goes back";
+                const int before = startedBefore ? std::max(lastBefore, barsWritten(lines, pattern, patLine, lastLine, dialect)) : 0;
+                if (!copied && before != bar - 1)
+                    return rule + where + " stands twice at the seam, after " + std::to_string(before) + (before == 1 ? " bar" : " bars");
+                twice = bar;
+                if (twiceAt) twiceAt->push_back({lastLine, n});
+            }
+            if (seam && !copied && bar > last + 1 && bar > written() + 1) return rule + "a bar may be missing at the seam before " + where;
+            empty = bare && bar != twice;  // twice, not three times
+            startedBefore = last > 0 || notes;
+            lastBefore = last;
             last = bar;
+            lastLine = n;
             seam = seamLines.count(n) > 0;  // a BAR line on the seam: the next BAR line is judged too
-        } else if (!pattern.empty()) {
-            if (const auto shape = drumShape(line); shape.second > 0) grid = std::max(grid, shape.first);
-            else if (last == 0 && (word == "M" || word == "G" || word == "N" || word == "S" || word == "A")) firstBar = true;
+        } else if (!pattern.empty() && !word.empty() && word[0] != '#') {
+            empty = false;
+            notes = notes || isBarOfNotes(line) || word == "N" || drumShape(line).second > 0;
         }
     }
     return {};
@@ -432,7 +542,8 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
             j.seams.push_back({"line_end", "joined at a line end"});
         } else {
             const std::string shown = "the replies meet inside line " + std::to_string(line) + ": " + seamShown(out, r.text);
-            if (dialect != "funk" && dialect != "industrial" && dialect != "mixed") return hold(shown);  // nothing to read against
+            if (dialect != "funk" && dialect != "industrial" && dialect != "mixed")
+                return hold(shown + "; no dialect was given to read the cut against (funk, industrial or mixed); give --dialect at the next factory run or factory rerun, for the songs sent from then on");  // MG-4210
             // research's ruling of 2026-12-22: digits directly on both sides of the cut hold the cell (a number may be cut in two)
             if (std::isdigit(static_cast<unsigned char>(out.back())) && std::isdigit(static_cast<unsigned char>(r.text.front())))
                 return hold(shown + "; digits stand on both sides of the cut, so a number may be cut in two");
@@ -448,16 +559,20 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
                 std::optional<std::string> midi;
                 std::string why;  // why it is not clean
             };
-            const auto read = [&](const std::string& text, std::set<int> at, bool breakRule) {
+            const auto read = [&](const std::string& text, std::set<int> at, std::set<int> in, bool breakRule) {
                 Reading x;
                 if (breakRule) { x.why = "a whole drum line meets the next lane (FR-029)"; return x; }
-                for (const auto& s : j.seams) at.insert(s.line);
-                if (std::string bars = barProblem(text + rest, at); !bars.empty()) { x.why = bars; return x; }
+                for (const auto& s : j.seams) {
+                    at.insert(s.line);
+                    addCutLines(s, in);
+                }
+                j.barRuleVersion = kBarRuleVersion;
+                if (std::string bars = barProblem(text + rest, at, in, dialect); !bars.empty()) { x.why = bars; return x; }
                 x.midi = chartMidi(text + rest, dialect);
                 if (!x.midi) x.why = "it does not export to MIDI";
                 return x;
             };
-            const Reading a = read(sent, {line}, drumBreak), b = read(broken, {line, line + 1}, false);
+            const Reading a = read(sent, {line}, {line}, drumBreak), b = read(broken, {line, line + 1}, {}, false);
             std::string reading, reason;
             if (a.midi && b.midi && *a.midi == *b.midi) reading = "as_sent", reason = "both readings give the same MIDI";
             else if (a.midi && b.midi) return hold(shown + "; both readings export to MIDI and the MIDI differs, so the rule cannot choose");
@@ -485,9 +600,23 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
             ended = ended || line.rfind("END OF SONG", 0) == 0;
         }
         if (songs > 1) return hold("a reply starts the song again");
-        std::set<int> seamLines;
-        for (const auto& s : j.seams) seamLines.insert(s.line);
-        if (const std::string problem = barProblem(out, seamLines); !problem.empty()) return hold(problem);
+        std::set<int> seamLines, cutLines;
+        for (const auto& s : j.seams) {
+            seamLines.insert(s.line);
+            addCutLines(s, cutLines);
+        }
+        j.barRuleVersion = kBarRuleVersion;
+        std::vector<std::pair<int, int>> twiceAt;
+        if (const std::string problem = barProblem(out, seamLines, cutLines, dialect, &twiceAt); !problem.empty()) return hold(problem);
+        for (const auto& [empty, second] : twiceAt) {  // MG-4208 FR-002: the seam names the empty BAR line it let stand
+            Seam* at = nullptr;
+            for (auto& s : j.seams)
+                if (s.line <= second && (!at || s.line > at->line)) at = &s;
+            if (!at) continue;
+            const std::string said = "; an empty BAR line (line " + std::to_string(empty) + ") was written twice at the cut and counted once";
+            at->note += said;
+            if (at->kind == "inside_line") at->reason += said;
+        }
         j.barRule = true;
         if (oneReading && !chartMidi(out, dialect))  // MG-4182 FR-005: the whole song, every seam as decided
             return hold("after every seam inside a line was decided, the whole song does not read as a song");
@@ -501,27 +630,14 @@ std::optional<std::string> chartMidi(std::string_view text, std::string_view dia
     std::vector<chart::Dialect> tries;
     if (dialect == "funk" || dialect == "mixed") tries.push_back(chart::Dialect::Funk);
     if (dialect == "industrial" || dialect == "mixed") tries.push_back(chart::Dialect::Industrial);
-    std::size_t at = text.rfind("SONG ", 0) == 0 ? 0 : text.find("\nSONG ");
-    if (at == std::string_view::npos) return std::nullopt;
-    if (text[at] == '\n') ++at;
-    // A CHART line above SONG belongs to the chart (only blank and comment lines between them), as midi-export reads the file.
-    for (std::size_t lineStart = at; lineStart > 0;) {  // lineStart - 1 is the line break that ends the line above
-        const std::size_t breakBefore = lineStart >= 2 ? text.rfind('\n', lineStart - 2) : std::string_view::npos;
-        const std::size_t from = breakBefore == std::string_view::npos ? 0 : breakBefore + 1;
-        const std::string_view above = text.substr(from, lineStart - 1 - from);
-        if (above.rfind("CHART ", 0) == 0) {
-            at = from;
-            break;
-        }
-        const bool blankOrComment = above.find_first_not_of(" \t\r") == std::string_view::npos || above.front() == '#';
-        if (!blankOrComment) break;
-        lineStart = from;
-    }
-    std::string_view part = text.substr(at);
+    const auto start = chartStart(text);
+    if (!start) return std::nullopt;
+    std::string_view part = text.substr(*start);
     if (const auto fence = part.find("\n```"); fence != std::string_view::npos) part = part.substr(0, fence);
     chart::ExpandOptions options;
     options.credit = "MG Chart";  // as midi-export of a standalone chart
     options.soundPrograms = false;
+    options.wholeDrumRows = kJoinReading.wholeDrumRows;
     for (const auto d : tries) {
         auto result = chart::compileChart(part, d, options);
         if (!result) continue;
@@ -539,7 +655,7 @@ std::string joinedChartProblem(const Join& j, std::string_view dialect) {
         std::string reason;
     };
     const auto firstError = [&](chart::Dialect d) -> std::optional<Found> {
-        const chart::ChartDocument doc = chart::readChart(j.text, d);
+        const chart::ChartDocument doc = readAtJoin(j.text, d);
         for (const auto& p : doc.problems)
             if (p.severity == chart::Severity::Error && p.phase == chart::Phase::Read && !p.songLevel && p.span.line > 0)
                 return Found{p.span.line, p.message};
@@ -606,6 +722,14 @@ StreamFacts streamFacts(std::string_view stream) {
         if (!parsed.ok() || !parsed.value().isObject()) continue;
         const Json& ev = parsed.value();
         const std::string type = ev["type"].asString();
+        if (type == "system" && ev["subtype"].asString() == "api_retry") {  // MG-4369: Claude Code repeated the request
+            CliRepeatLine r;
+            r.attempt = ev["attempt"].asInt();
+            r.error = ev["error"].asString();
+            if (ev["error_status"].isNumber()) r.status = ev["error_status"].asInt();
+            f.repeatLines.push_back(std::move(r));
+            continue;
+        }
         if (type == "system" && ev["subtype"].asString() == "model_refusal_no_fallback") {
             if (f.safetyCategory.empty()) f.safetyCategory = ev["api_refusal_category"].asString();
             f.refusalEvent = true;

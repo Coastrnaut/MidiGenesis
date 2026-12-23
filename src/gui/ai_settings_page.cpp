@@ -14,6 +14,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -21,12 +22,13 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
 namespace {
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 QPushButton* button(QWidget* parent, const QString& text, const QString& accessible) {
     auto* b = new QPushButton(text, parent);
@@ -159,6 +161,24 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     privacy_->setAccessibleName(tr("What is sent and to whom"));
     privacy_->setTabChangesFocus(true);
     pcol->addWidget(privacy_);
+    // MG-3942: the out-of-date mark and Refresh notice.
+    noticeMark_ = new QLabel(priv);
+    noticeMark_->setObjectName(QStringLiteral("aiPrivacyStale"));
+    noticeMark_->setAccessibleName(tr("Notice status"));
+    noticeMark_->setWordWrap(true);
+    noticeMark_->setVisible(false);
+    pcol->addWidget(noticeMark_);
+    refreshNotice_ = new QPushButton(tr("Refresh notice"), priv);
+    refreshNotice_->setObjectName(QStringLiteral("aiPrivacyRefresh"));
+    refreshNotice_->setAccessibleName(tr("Refresh notice"));
+    refreshNotice_->setAccessibleDescription(tr("Read \"What is sent and to whom\" again from the current settings"));
+    connect(refreshNotice_, &QPushButton::clicked, this, [this] { refreshPrivacy(); });
+    pcol->addWidget(refreshNotice_, 0, Qt::AlignLeft);
+    setTabOrder(privacy_, refreshNotice_);
+    noticeTimer_ = new QTimer(this);
+    noticeTimer_->setObjectName(QStringLiteral("aiPrivacyNoticeTimer"));
+    noticeTimer_->setInterval(2000);
+    connect(noticeTimer_, &QTimer::timeout, this, [this] { (void)checkNotice(); });
     column->addWidget(priv, 1);
 
     loadSettings();
@@ -387,11 +407,62 @@ void AiSettingsPage::refreshPrivacy() {
     const auto summary = mg::ai::describeWhatIsSent(qt::privacyInputFor(stored(), policy));  // MG-4318: never the page's old copy
     const QString text = QString::fromStdString(mg::ai::privacySummaryText(summary));
     if (privacy_->toPlainText() != text) privacy_->setPlainText(text);  // the reading place stays when nothing changed
+    shown_ = summary;  // MG-3942: the notice now on screen; any mark is cleared
+    announced_.clear();
+    if (noticeMark_) {
+        noticeMark_->clear();
+        noticeMark_->setVisible(false);
+    }
+}
+
+QString AiSettingsPage::noticeLineName(const std::string& id) {
+    if (id == "recipient_header") return tr("who receives it");
+    if (id == "retention_facts") return tr("retention facts");
+    if (id == "title") return tr("song title");
+    if (id == "track_names") return tr("track names");
+    if (id == "score_context") return tr("song summary");
+    return QString::fromStdString(id).replace(QLatin1Char('_'), QLatin1Char(' '));
+}
+
+QStringList AiSettingsPage::checkNotice() {
+    const auto policy = deps_.privacyPolicy ? deps_.privacyPolicy() : qt::defaultPrivacyPolicy();
+    QStringList ids;
+    for (const auto& id : mg::ai::noticeStaleIds(shown_, qt::privacyInputFor(stored(), policy))) ids << QString::fromStdString(id);
+    if (ids.isEmpty()) {
+        noticeMark_->clear();
+        noticeMark_->setVisible(false);
+        announced_.clear();
+        return ids;
+    }
+    QStringList names;
+    for (const auto& id : ids) names << noticeLineName(id.toStdString());
+    const QString text = ids.size() == 1
+                             ? tr("Out of date: 1 line of this notice no longer matches the current settings (%1). Choose Refresh notice to read it again.")
+                                   .arg(names.join(QStringLiteral(", ")))
+                             : tr("Out of date: %1 lines of this notice no longer match the current settings (%2). Choose Refresh notice to read it again.")
+                                   .arg(ids.size())
+                                   .arg(names.join(QStringLiteral(", ")));
+    noticeMark_->setText(text);
+    noticeMark_->setAccessibleDescription(text);
+    noticeMark_->setVisible(true);
+    if (ids != announced_) {  // once per new out-of-date state (FR-007)
+        announced_ = ids;
+        post(tr("The privacy notice in AI settings is out of date; choose Refresh notice to read it again."), false);
+    }
+    return ids;
+}
+
+QString AiSettingsPage::noticeMark() const { return noticeMark_->text(); }
+
+void AiSettingsPage::hideEvent(QHideEvent* e) {
+    noticeTimer_->stop();
+    QWidget::hideEvent(e);
 }
 
 void AiSettingsPage::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
     refreshPrivacy();  // MG-4318: a second program may have chosen another provider
+    noticeTimer_->start();  // MG-3942: a change while the page is open is marked
     if (deps_.detectOnOpen && !detectedOnce_) {
         detectedOnce_ = true;
         (void)detectLocalModel();  // opening the AI settings is the person's request to look (MG-589)

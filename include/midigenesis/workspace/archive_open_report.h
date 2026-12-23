@@ -36,6 +36,7 @@ struct ArchiveOpenReport {
     std::vector<std::int64_t> transcriptsNeverRecorded;  // policy carried and no transcript
     std::vector<std::int64_t> noCandidateOrApproval;     // neither a candidate nor a version linked
     std::size_t candidateNoApproval = 0;                 // candidate linked, no version
+    bool exchangeRecordsLeftOut = false;                 // MG-4207: the copy was made without the records of AI exchanges
     std::size_t transcriptsUnavailable() const {
         return transcriptsExcluded.size() + transcriptsProtected.size() + transcriptsNeverRecorded.size();
     }
@@ -46,9 +47,14 @@ struct ArchiveOpenReport {
 Result<ArchiveOpenReport> buildArchiveOpenReport(StoreReader& reader, ArchiveTranscriptPolicy policy,
                                                  TranscriptCipher* cipher = nullptr);
 
-// Three lines, in this order: music lost, transcripts unavailable, no candidate or approval followed.
+// MG-4207: the copy was made without the records of AI exchanges, so the report cannot speak of them.
+bool exchangeRecordsLeftOut(const BackupManifest& manifest);
+
+// Three lines, in this order: music lost, transcripts unavailable, no candidate or approval followed; a fourth when the
+// records of AI exchanges were left out.
 std::vector<std::string> archiveOpenReportLines(const ArchiveOpenReport& report);
-// {"music_lost", "transcripts_unavailable", "no_candidate_or_approval", "transcript_policy", "exchanges"}.
+// {"music_lost", "transcripts_unavailable", "no_candidate_or_approval", "transcript_policy", "exchanges"}, and
+// "exchange_records": "excluded" when they were left out.
 Json archiveOpenReportJson(const ArchiveOpenReport& report);
 
 }  // namespace mg::ws

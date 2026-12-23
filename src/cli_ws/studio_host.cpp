@@ -44,6 +44,7 @@
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/privacy.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #ifndef _WIN32
 #include <dlfcn.h>
@@ -662,6 +663,10 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
         out.reply = R::fail(code, message + (out.requestSent ? "; the request had been sent" : "; nothing was sent"));
         return out;
     };
+    // MG-4036 send-rights: material: the command's request carries the song's material (studio critique run and s5a set
+    // it); an imported song the person has not confirmed is refused here, before any network object exists.
+    if (auto rights = ai::sendrights::checkRequest(c.request.material); !rights.ok())
+        return fail("studio.consent.send_rights_unconfirmed", rights.error().message);
     qt::ProviderSettings ps;
     ps.provider = qt::ProviderChoice::LocalCompatible;
     ps.localModel = QString::fromStdString(c.request.model);
@@ -690,9 +695,8 @@ studio::LocalModelOutcome callLocalModel(const studio::LocalModelCall& c) {
                            j.value()["messages"].asArray()[0]["content"].asString() != c.request.system ||
                            j.value()["messages"].asArray()[1]["content"].asString() != c.request.turns.front().text;
     };
-    // The default privacy layer cuts a turn at 20000 characters, which would drop the end of a long plan and the facts
-    // behind it. The cap here is the longest text this command builds: the plan limit plus the facts limit, as the consent
-    // text says; the redaction of names, paths and e-mail addresses stays on.
+    // The privacy layer refuses a longer text (MG-4314). The limit here is the longest text this command builds: the plan
+    // limit plus the facts limit, as the consent text says; the redaction of names, paths and e-mail addresses stays on.
     ai::PrivacyPolicy privacy = qt::defaultPrivacyPolicy();
     privacy.maxTurnChars = orch::kS5aUserTextBound;
     o.privacy = privacy;

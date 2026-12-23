@@ -14,6 +14,7 @@ No step contacts an AI. All plans are made up or come from the built-in planner.
 | in `generationPlanText`, skip the pass over `from` (names only) | `ai.plan_edit_section`, `test_ai_song_flow` |
 | in `generationPlanText`, match rows by position | `ai.plan_edit_section` |
 | in `src/mgl/format.cpp`, write a section's energy before its type; or in `generationPlanText`, put the sections in the order of their names | `ai.plan_edit_section` (section lines written out; example plans) |
+| in `sectionNameProblem`, compare a row only with the first row of its name | `ai.plan_edit_section` |
 | in `readBriefFile`, don't read the key first | `ai.brief_key_text` |
 | in `planTranslation`, compare the texts of the keys | `ai.plan_edit_key`, `ai.brief_key_text` |
 

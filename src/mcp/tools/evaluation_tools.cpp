@@ -21,6 +21,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
@@ -297,6 +298,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
     Json r = Json::object();
     r["revision"] = Json(byBranch ? branchSnap->token.str() : t.value().revision);
     r["passed"] = Json(g.passed);
+    r["range_check_version"] = Json(static_cast<std::int64_t>(g.rangeCheckVersion));  // MG-4139
     r["errors"] = Json(errors);
     r["warnings"] = Json(warnings);
     r["truncated"] = Json(g.diagnostics.size() > kMaxDiagnostics);
@@ -654,6 +656,8 @@ ToolOutcome compare(const Json& a, ToolContext& ctx) {
     r["relation"] = Json(relation);
     r["note"] = Json("a dominance relation holds only for the stated objectives; it is not an overall ranking of the music");
     r["assessment"] = assessment();
+    // MG-2630: one realisation per side; says so and names the seed-aware comparison.
+    r["sample"] = analysis::comparisonSampleToJson(analysis::singleSampleStatement(2));
     return ok(std::move(r));
 }
 
@@ -782,8 +786,8 @@ void registerEvaluationTools(ToolRegistry& r) {
             "material, and the answer says it was not promoted (only the person approves in the studio). Read only; never "
             "refuses an invalid score.",
             std::move(gin),
-            parse(R"({"type":"object","required":["revision","passed","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
-              "revision":{"type":"string"},"passed":{"type":"boolean"},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
+            parse(R"({"type":"object","required":["revision","passed","range_check_version","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
+              "revision":{"type":"string"},"passed":{"type":"boolean"},"range_check_version":{"type":"integer","minimum":1},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
               "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none","main"]},
               "branch":{"type":"string"},"promoted":{"type":"boolean","enum":[false]},"promotion":{"type":"string"},
               "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","track","track_index","note_id","tick"],"properties":{
@@ -908,7 +912,9 @@ void registerEvaluationTools(ToolRegistry& r) {
               "objectives":{"type":"array","items":{"type":"object","required":["metric","sense"],"properties":{"metric":{"type":"string"},"sense":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"},
                 "a_score":{"type":"number"},"b_score":{"type":"number"},"a_value":{"type":"number"},"b_value":{"type":"number"}}}},
               "relation":{"type":"string","enum":["none","a_dominates","b_dominates","equal","incomparable"]},
-              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}},
+              "sample":{"type":"object","required":["per_side","seed_spread","interval","note"],"properties":{"per_side":{"type":"array","items":{"type":"integer"}},
+                "seed_spread":{"type":"boolean"},"interval":{"type":"boolean"},"note":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, compare);
 
     Json uin = targetSchema();

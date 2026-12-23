@@ -57,7 +57,7 @@ Nothing to set up: no new file, target or dependency.
 
 - [X] T014 [US2] In `src/workspace/plan_bridge.cpp` leave the region locks out of `sameMusic` (FR-010), and in `tests/core_standalone/workspace_plan_bridge_check.cpp` add `checkLockedBarsKeepAttached`; found by `comparisonNamesTheRegionLock` in a song folder
 - [X] T012 Build `mg_core_tests mg_qt_tests mg_studio_tests midigenesis midigenesis_ws` and run the tests of quickstart.md, `mgl.` , `cli.` plan and fix preview tests and the evidence kit's scoped tests
-- [X] T013 Plant the three faults of quickstart.md, note which tests fail, take them back; write `specs/3933-mg-3933-plan-apply-sees-region-locks/evidence/results.md`
+- [X] T013 Plant the three faults of quickstart.md, note which tests fail, take them back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3933-results.md` (result: 6 of 6 tests of quickstart.md passed, planted faults caught: 3933a by detectsLocks, regionLockStopsThePlan, loadPlanKeepsRegionLock; 3933b by composer_workbench_check.cpp, lockDigestTracksLockedBars, lockedBarsRefuseProposals and more; 3933c by workspace_plan_bridge_check.cpp, comparisonNamesTheRegionLock; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-3933-results.md)
 
 ## Dependencies & Execution Order
 

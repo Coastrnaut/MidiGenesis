@@ -47,6 +47,7 @@ struct BackupPolicy {
     std::uint64_t quotaBytes = kDefaultBackupQuotaBytes;
     std::string root;  // UTF-8 folder; the studio's default is <workspace>/backups
     std::vector<BackupTier> tiers;  // MG-2180; empty = keep-count rule
+    bool deleteNothing = false;     // MG-4379: the person's settings cannot be read, so every backup stays
 };
 Status validateBackupPolicy(const BackupPolicy& p);  // ws.backup.policy
 
@@ -77,6 +78,7 @@ struct BackupStatus {
     bool overQuota = false;
     std::vector<std::string> prunedLastRun;  // backup ids removed by the last rotation
     std::size_t keptUnique = 0;
+    bool deletesNothing = false;  // MG-4379
 };
 // One plain sentence (no paths): failure first, then last success, next due and space.
 std::string describeBackupStatus(const BackupStatus& s, UtcTime now);

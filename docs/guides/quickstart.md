@@ -113,6 +113,8 @@ takes back; rejecting changes nothing. Locked tracks, chords and notes are never
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
+   the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. While a connected model works,
    you can go on or press **Cancel request**. Regenerate and Vary can be
    sparser or denser, lower or higher, or follow another line. The offline engine keeps the new notes in the range of
@@ -153,6 +155,11 @@ changes nothing. If saving fails, nothing is opened either. The question says wh
 song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
 project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
 lose it: the status bar names the folder and the recent songs list it.
+
+**The song changes while you choose a file.** Compose goes on while the window for the file is open. If its song takes the
+place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
+says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
+and before another song is opened.
 
 **Watch experiment runs.** `midigenesis_studio.exe --monitor <folder>` opens a monitor window for the experiment
 runs saved in that folder: their state, each version of a song, the changed lines, the score changes and the saved
@@ -448,6 +455,8 @@ Tested by `test_approval_inbox_panel`, `core.approval_inbox` and `test_ai_song_f
    <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> and move them with <kbd>Up</kbd>, <kbd>Down</kbd>, <kbd>Left</kbd>
    and <kbd>Right</kbd>; <kbd>Delete</kbd> removes them.
 4. Or ask the AI about a selection: open the context menu and choose **AI Regenerate**, **AI Vary** or **AI Revise**.
+   They use the model you connected, Claude or a local one; with none connected the window says how to connect one, and
+   the offline engine still works.
    You see a preview first, and the result is a candidate for your approval, as in step 8. While a connected model works,
    you can go on or press **Cancel request**. Regenerate and Vary can be
    sparser or denser, lower or higher, or follow another line. The offline engine keeps the new notes in the range of
@@ -495,6 +504,11 @@ changes nothing. If saving fails, nothing is opened either. The question says wh
 song back after Discard: it can after an import or an exported song from the library, and it cannot after opening a
 project or a song folder. A new AI song is already saved in its own folder when the question comes, so Cancel does not
 lose it: the status bar names the folder and the recent songs list it.
+
+**The song changes while you choose a file.** Compose goes on while the window for the file is open. If its song takes the
+place of yours before you have chosen the file, nothing is saved, and nothing is closed, replaced or opened; the status bar
+says so. **Edit > Undo** brings your song back. This holds for **File > Save**, for closing the studio, for **File > New**
+and before another song is opened.
 
 ### Offline: the same song without AI
 
@@ -577,8 +591,10 @@ exits 5 only on errors. `analyze` prints JSON with the metrics, a composite scor
 `analyze --weights jazz` scores against another genre's weight profile, and `analyze --all` lists every metric of the
 catalogue instead of the 39 baseline metrics. When the hard gate fails, `analyze` adds
 `hardGateReasons` listing every reason; a range reason names the note, the instrument range used (from the track's
-PROGRAM, or the role default when the PROGRAM is not a catalogued instrument for the role) and any REGISTER, and
-`mgl compile` prints the same reasons after `gate: fail`. The metrics are explained estimates, not
+PROGRAM, also when that instrument is catalogued for another role, or the role default when the catalogue does not know
+the PROGRAM) and any REGISTER, and `mgl compile` prints the same reasons after `gate: fail (N reasons, range check 2)`.
+`analyze --gate-ranges` adds `hardGateRangeCheck`, the range every pitched track was judged by and the range check
+version; it is also written when a range check fails. The metrics are explained estimates, not
 judgements of quality ([metrics](engines.md#reference-metrics)). `render` uses the built-in oscillator synth
 (`midigenesis-osc-v1`), not a SoundFont; sampled preview with a user-installed FluidSynth is a studio feature
 ([instrument preview](professional.md#instrument-preview-and-the-optional-fluidsynth-backend-mg-294)).
@@ -623,7 +639,9 @@ one length, duplicate pitches, same-key overlaps and more) as one item with file
 prints its path and an `export_drop:` count per kind. Bundle contents: `full_composition.mid`, `tracks\NN_<role>.mid` (one file
 per track, all with the same tempo map), `variations\` (alternative melody, bass and arrangement), `score.musicxml`,
 `preview.wav`, `composition.json`, `chord_progression.json`, `musical_structure.json`, `quality_report.json`,
-`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). The independent oracle `oracle.cli_bundle`
+`generation_settings.json`, `export_report.json` and `manifest.json` (SHA-256 of every file). `quality_report.json` gives
+`hardGateRangeCheckVersion` beside `hardGatePassed`, the range check that gave the verdict (2 since MG-4139); a package
+written before that has no such field, and its verdict is from version 1. The independent oracle `oracle.cli_bundle`
 checks this bundle in CTest. An import into REAPER has been observed by an automated check; other DAWs have not been observed
 ([DAW compatibility](professional.md#reference-daw-compatibility-mg-104)).
 

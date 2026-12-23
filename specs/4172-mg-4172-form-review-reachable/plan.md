@@ -68,7 +68,7 @@ and one command-line test of the real executable (`cmake -P`)
   `review` equals `formReviewToJson(analyseForm(...))` of the same version; `score.form`'s `review` equals it too; the
   two are the same text; a song with a `form` intent constraint gets its constraint findings on the command route;
   no sections gives `orch.form.no_sections` on both; an unknown project and candidate give the MCP codes; MG-3551: a
-  song whose track name came from a file shows the plain name over MCP; the song folder bytes are unchanged; planted
+  song whose track name came from a file shows the plain name over MCP; no existing file of the song folder is changed; planted
   fault: a copy that drops `climax` from the review fails the equality on each route. Mode `oracle FILE` prints the
   library review of a `.mgproj` (for the command-line test).
 - Command-line test `cli.mg4172_form_review` (`tests/cli/studio/analyze_outputs/form_review_cli.cmake`): the real

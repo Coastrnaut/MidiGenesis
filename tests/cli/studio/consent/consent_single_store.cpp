@@ -1,22 +1,30 @@
 // MG-896: one consent store for the studio CLI and the studio window (cli.r6_consent_single_store).
 //   r6_consent_single_store <mode> <provider fixtures dir> <scratch dir>
 // Modes: store (file rules), concurrent (parallel recorders, stale lock), path (location order), cross (CLI <-> window),
-// migrate (version 1 rows and legacy settings keys), narrow (no widening across songs or models), all (every mode).
+// migrate (version 1 rows and legacy settings keys), narrow (no widening across songs or models), all (every mode so far).
+// MG-4201, on its own: many (`many <fixtures> <scratch> [rounds]`, default 2): 8 programs at once in every round, each
+// recording consent for two songs, all in ONE store file; at the end the store holds every consent that was recorded.
+// `shared <store file> <meeting folder> <programs>` is one of those programs; it uses the store as it finds it.
 // Offline: in-process mock provider only, in-memory songs, a scratch store file; never the person's real store.
 // Prints "r6_consent_single_store: OK <mode>" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QProcess>
 #include <QSettings>
 #include <QString>
+#include <QStringList>
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <memory>
+#include <optional>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -243,6 +251,113 @@ int modeConcurrent(const fs::path&, const fs::path& scratch) {
     return 0;
 }
 
+// ---------------- many programs, one store (MG-4201) ----------------
+constexpr int kPrograms = 8;
+
+// One program: it waits until all programs of the round are there, so that they write at the same moment, then records
+// consent for two songs at once, ten times each (the load of modeConcurrent). It prints one line per consent that the
+// store said is recorded, and one line per refusal.
+int modeShared(const fs::path& storePath, const fs::path& meeting, int programs) {
+    ws::MemoryWorkspaceStore stores[2];
+    std::vector<ws::WorkspaceService> songs;
+    for (auto& s : stores) songs.push_back(ws::WorkspaceService::create(s, "shared store").take());
+    writeFile(meeting / songs[0].info().id.str(), "here\n");
+    const auto giveUp = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+    for (;;) {
+        std::error_code ec;
+        int here = 0;
+        for (fs::directory_iterator it(meeting, ec), end; !ec && it != end; it.increment(ec)) ++here;
+        if (here >= programs) break;
+        if (std::chrono::steady_clock::now() > giveUp) {
+            std::printf("refused: only %d of %d programs came within 60 seconds\n", here, programs);
+            return 1;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    const char* const scopes[2] = {"mock", "replay"};
+    std::vector<std::string> refusals[2];
+    bool kept[2][2] = {{false, false}, {false, false}};
+    std::vector<std::thread> recorders;
+    for (int t = 0; t < 2; ++t)
+        recorders.emplace_back([&, t] {
+            ws::ConsentStoreFile store(storePath, ws::ConsentStoreOptions{std::chrono::milliseconds(20000)});
+            for (int i = 0; i < 10; ++i) {
+                const auto done = ws::recordSongConsent(store, songs[static_cast<std::size_t>(t)], scopes[i % 2], "cli", ws::utcNow());
+                if (done.ok()) kept[t][i % 2] = true;
+                else refusals[t].push_back("song " + std::to_string(t + 1) + " call " + std::to_string(i + 1) + ": " + done.error().code + " " + done.error().message);
+            }
+        });
+    for (auto& th : recorders) th.join();
+    bool refused = false;
+    for (int t = 0; t < 2; ++t) {
+        for (const auto& line : refusals[t]) {
+            std::printf("refused: %s\n", line.c_str());
+            refused = true;
+        }
+        auto& song = songs[static_cast<std::size_t>(t)];
+        for (int k = 0; k < 2; ++k)
+            if (kept[t][k])
+                std::printf("recorded: %s %s %s\n", song.info().id.str().c_str(), ws::songConsentAnchor(song).value().value_or(std::string()).c_str(), scopes[k]);
+    }
+    return refused ? 1 : 0;
+}
+
+int modeMany(const fs::path& scratch, int rounds) {
+    const fs::path d = freshDir(scratch, "many");
+    const fs::path storePath = d / "consent-store.json";  // one file for every program of every round
+    std::set<std::string> recordedLines;
+    int refusedRuns = 0, refusedRounds = 0;
+    for (int round = 1; round <= rounds; ++round) {
+        const fs::path meeting = d / ("round-" + std::to_string(round));
+        fs::create_directories(meeting);
+        std::vector<std::unique_ptr<QProcess>> programs;
+        for (int p = 0; p < kPrograms; ++p) {
+            programs.push_back(std::make_unique<QProcess>());
+            programs.back()->setProcessChannelMode(QProcess::MergedChannels);
+            programs.back()->start(QCoreApplication::applicationFilePath(),
+                                   QStringList{"r6_consent_single_store", "shared", QString::fromStdString(mg::pathToUtf8(storePath)),
+                                               QString::fromStdString(mg::pathToUtf8(meeting)), QString::number(kPrograms)});
+        }
+        int refusedHere = 0;
+        for (int p = 0; p < kPrograms; ++p) {
+            QProcess& program = *programs[static_cast<std::size_t>(p)];
+            const bool ended = program.waitForFinished(180000);
+            if (!ended) {
+                program.kill();
+                program.waitForFinished(5000);
+            }
+            std::istringstream lines(program.readAll().toStdString());
+            for (std::string line; std::getline(lines, line);) {
+                if (!line.empty() && line.back() == '\r') line.pop_back();
+                if (line.rfind("recorded: ", 0) == 0) recordedLines.insert(line);
+                else std::fprintf(stderr, "round %d program %d: %s\n", round, p + 1, line.c_str());
+            }
+            if (!ended || program.exitStatus() != QProcess::NormalExit || program.exitCode() != 0) ++refusedHere;
+        }
+        refusedRuns += refusedHere;
+        refusedRounds += refusedHere > 0 ? 1 : 0;
+    }
+    std::set<std::string> inStore;
+    ws::ConsentStoreFile store(storePath);
+    auto all = store.load();
+    CHECK_MSG(all.ok(), all.ok() ? std::string() : all.error().code + " " + all.error().message);
+    for (const auto& g : all.value().grants) inStore.insert("recorded: " + g.project + " " + g.anchor + " " + g.scope);
+    int lost = 0;
+    for (const auto& line : recordedLines)
+        if (!inStore.count(line)) {
+            std::fprintf(stderr, "not in the store, %s\n", line.c_str());
+            ++lost;
+        }
+    std::printf("many: %d rounds of %d programs, %d runs with a refusal in %d rounds; %d consents recorded, %d of them not in the store\n", rounds,
+                kPrograms, refusedRuns, refusedRounds, static_cast<int>(recordedLines.size()), lost);
+    CHECK(refusedRuns == 0);
+    CHECK(lost == 0);
+    CHECK(static_cast<int>(recordedLines.size()) == rounds * kPrograms * 2 * 2);  // two songs, two scopes per program
+    CHECK(inStore == recordedLines);
+    std::printf("r6_consent_single_store: OK many\n");
+    return 0;
+}
+
 // ---------------- path ----------------
 int modePath(const fs::path&, const fs::path& scratch) {
     const fs::path d = freshDir(scratch, "path");
@@ -272,8 +387,14 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     auto song = songOf(projects, "a");
     mg::qt::ConsentStore window(settings);
     CHECK(window.storePath() == QString::fromStdWString(storePath.wstring()));
-    CHECK(window.songGrant(song, "mock"));
-    CHECK(!window.songGrant(song, "replay"));
+    CHECK(window.songGrantInMemory(song, "mock"));
+    CHECK(!window.songGrantInMemory(song, "replay"));
+    // MG-4218: the folder form needs the folder; without it there is no grant (planted: an optional folder matched as before).
+    CHECK(!window.songGrant(song, "mock", QString()) && window.lastError() == QStringLiteral("ws.consent.place_required"));
+    // A folder that holds no song database has no place either: no grant, although this song has one without a place.
+    fs::create_directories(d / "no-database");
+    CHECK(!window.songGrant(song, "mock", QString::fromStdWString((d / "no-database").wstring())) &&
+          window.lastError() == QStringLiteral("ws.consent.place_required"));
     // The song holds the anchor only, never a consent row.
     CHECK(song.viewPreference(ws::kSongConsentScope, ws::kSongConsentAnchorKey).value().has_value());
     CHECK(!song.viewPreference(ws::kSongConsentScope, "mock").value().has_value());
@@ -296,7 +417,7 @@ int modeCross(const fs::path&, const fs::path& scratch) {
     // Dry run records nothing.
     auto dry = runStudio({"studio", "consent", "record", "--project", "a", "--scope", "replay", "--i-agree", "--dry-run"}, host);
     CHECK_MSG(dry.code == 0, describe(dry));
-    CHECK(!window.songGrant(song, "replay"));
+    CHECK(!window.songGrantInMemory(song, "replay"));
     std::printf("r6_consent_single_store: OK cross\n");
     return 0;
 }
@@ -418,22 +539,117 @@ int modeNarrow(const fs::path& fx, const fs::path& scratch) {
     return 0;
 }
 
+// MG-4218 (lead rulings 2026-12-22), through the test hook for the file identity:
+//   a song folder whose database file cannot be identified: consent show and a send are refused with
+//   studio.consent.place, nothing sent, and consent record records nothing;
+//   a file system with no creation time: consent show flags "file unknown" and nothing is refused;
+//   the rule: an old consent without a place may cover only the scopes that send nothing (mock, replay).
+int modePlace(const fs::path& fx, const fs::path& scratch) {
+    const fs::path d = freshDir(scratch, "place");
+    setEnv(ws::kConsentStoreEnv, mg::pathToUtf8(d / "consent-store.json"));
+    auto projects = std::make_shared<Projects>();
+    const st::Host host = testHost(projects);
+    const std::string mock = "mock:" + (fx / "ok.mock.json").generic_string();
+    const fs::path song = d / "Song";
+    fs::create_directories(song);
+    writeFile(song / ws::kSongDatabaseFileName, "x");  // the in-memory host serves the song; the place reads this file
+    const std::string dir = mg::pathToUtf8(song);
+    CHECK(runStudio({"studio", "consent", "record", "--project", dir, "--scope", "mock", "--i-agree"}, host).code == 0);
+    // A send also needs a budget session (studio budget set); it is not what this mode checks.
+    CHECK(runStudio({"studio", "budget", "set", "--project", dir, "--session", "studio", "--max-requests", "100"}, host).code == 0);
+    auto ok = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(ok.code == 0, describe(ok));
+    CHECK(!ok.result().isNull() && runStudio({"studio", "consent", "show", "--project", dir}, host).result()["place_file"].isNull());
+
+    // The file cannot be identified.
+    ws::setSongFileIdentityForTest([](const fs::path&, bool*) { return std::optional<std::string>{}; });
+    auto show = runStudio({"studio", "consent", "show", "--project", dir}, host);
+    CHECK_MSG(show.code != 0 && show.errCode() == "studio.consent.place", describe(show));
+    auto send = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(send.code != 0 && send.errCode() == "studio.consent.place" && send.out.find("\"reply\"") == std::string::npos, describe(send));
+    const std::string before = readFile(d / "consent-store.json");
+    auto rec = runStudio({"studio", "consent", "record", "--project", dir, "--scope", "replay", "--i-agree"}, host);
+    CHECK_MSG(rec.code != 0 && rec.errCode() == "studio.consent.place" && readFile(d / "consent-store.json") == before, describe(rec));
+    std::printf("place: an unidentified database file refuses show, send and record (studio.consent.place)\n");
+
+    // No creation time: matched on the folder and file number, flagged, nothing refused.
+    ws::setSongFileIdentityForTest([](const fs::path&, bool* complete) {
+        if (complete) *complete = false;
+        return std::optional<std::string>("1:2");
+    });
+    const std::string other = mg::pathToUtf8(d / "Other");
+    fs::create_directories(d / "Other");
+    writeFile(d / "Other" / ws::kSongDatabaseFileName, "x");
+    CHECK(runStudio({"studio", "consent", "record", "--project", other, "--scope", "mock", "--i-agree"}, host).code == 0);
+    CHECK(runStudio({"studio", "budget", "set", "--project", other, "--session", "studio", "--max-requests", "100"}, host).code == 0);
+    auto flagged = runStudio({"studio", "consent", "show", "--project", other}, host);
+    CHECK_MSG(flagged.code == 0 && flagged.result()["place_file"].asString() == "unknown" && recorded(flagged, "mock"), describe(flagged));
+    auto sent = runStudio({"studio", "provider", "send", "--project", other, "--prompt", "hello", "--provider", mock}, host);
+    CHECK_MSG(sent.code == 0, describe(sent));
+    ws::setSongFileIdentityForTest(nullptr);
+    std::printf("place: no creation time is flagged file unknown and not refused\n");
+
+    // The file system fails while the database file is looked up (reader round 3): that is an unreadable place, never
+    // "a song held in memory", which would match the consent of any copy. Two forms: no type at all, and a type that the
+    // file system would not tell. A file that is not there stays a song without a place.
+    for (const auto type : {fs::file_type::none, fs::file_type::unknown}) {
+        ws::setSongFileStatusForTest([type](const fs::path&, std::error_code& ec) {
+            ec = type == fs::file_type::none ? std::make_error_code(std::errc::io_error) : std::error_code();
+            return fs::file_status(type);
+        });
+        const auto place = ws::songPlaceOf(dir);
+        CHECK(!place.ok() && place.error().code == "ws.consent.place");
+        auto blindShow = runStudio({"studio", "consent", "show", "--project", dir}, host);
+        CHECK_MSG(blindShow.code != 0 && blindShow.errCode() == "studio.consent.place", describe(blindShow));
+        auto blindSend = runStudio({"studio", "provider", "send", "--project", dir, "--prompt", "hello", "--provider", mock}, host);
+        CHECK_MSG(blindSend.code != 0 && blindSend.errCode() == "studio.consent.place" && blindSend.out.find("\"reply\"") == std::string::npos,
+                  describe(blindSend));
+        const std::string held = readFile(d / "consent-store.json");
+        auto blindRecord = runStudio({"studio", "consent", "record", "--project", dir, "--scope", "replay", "--i-agree"}, host);
+        CHECK_MSG(blindRecord.code != 0 && blindRecord.errCode() == "studio.consent.place" && readFile(d / "consent-store.json") == held,
+                  describe(blindRecord));
+    }
+    ws::setSongFileStatusForTest([](const fs::path&, std::error_code& ec) {
+        ec = std::make_error_code(std::errc::no_such_file_or_directory);  // some libraries set the code for a missing file too
+        return fs::file_status(fs::file_type::not_found);
+    });
+    const auto missing = ws::songPlaceOf(dir);
+    CHECK(missing.ok() && !missing.value().known());
+    ws::setSongFileStatusForTest(nullptr);
+    const auto back = ws::songPlaceOf(dir);
+    CHECK(back.ok() && back.value().known());
+    std::printf("place: a file system error is an unreadable place (studio.consent.place), a missing file is not\n");
+
+    // The rule for old consents.
+    CHECK(ws::oldSongConsentMayCover("mock") && ws::oldSongConsentMayCover("replay"));
+    for (const char* real : {"claude", "local", "cloud", "remote", "api", ""}) CHECK(!ws::oldSongConsentMayCover(real));
+    std::printf("r6_consent_single_store: OK place\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_consent_single_store, int argc, char** argv) {
-    if (argc != 4) {
-        std::fprintf(stderr, "usage: r6_consent_single_store store|concurrent|path|cross|migrate|narrow|all <fixtures> <scratch>\n");
+    const std::string mode = argc > 1 ? argv[1] : "";
+    if (argc != 4 && !(argc == 5 && (mode == "many" || mode == "shared"))) {
+        std::fprintf(stderr, "usage: r6_consent_single_store store|concurrent|path|cross|migrate|narrow|place|all <fixtures> <scratch>\n"
+                             "       r6_consent_single_store many <fixtures> <scratch> [rounds]\n");
         return 2;
     }
     QCoreApplication app(argc, argv);
-    const std::string mode = argv[1];
+    if (mode == "shared") return modeShared(mg::pathFromUtf8(argv[2]), mg::pathFromUtf8(argv[3]), argc == 5 ? std::atoi(argv[4]) : kPrograms);
     const fs::path fx = mg::pathFromUtf8(argv[2]);
     const fs::path scratch = mg::pathFromUtf8(argv[3]);
     std::error_code ec;
     fs::create_directories(scratch, ec);
+    if (mode == "many") {
+        const int rounds = argc == 5 ? std::atoi(argv[4]) : 2;
+        return rounds < 1 ? 2 : modeMany(scratch, rounds);
+    }
     using Fn = int (*)(const fs::path&, const fs::path&);
     const std::vector<std::pair<std::string, Fn>> modes = {{"store", modeStore},     {"concurrent", modeConcurrent}, {"path", modePath},
-                                                           {"cross", modeCross},     {"migrate", modeMigrate},       {"narrow", modeNarrow}};
+                                                           {"cross", modeCross},     {"migrate", modeMigrate},       {"narrow", modeNarrow},
+                                                           {"place", modePlace}};
     int rc = 0;
     bool found = false;
     for (const auto& [name, fn] : modes)

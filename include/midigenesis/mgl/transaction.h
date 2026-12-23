@@ -6,6 +6,7 @@
 // changed (typed refusal). Receipts carry a semantic diff and an exact undo snapshot. Part of mg_core: no Qt, no I/O.
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -56,6 +57,9 @@ struct TxOp {
     std::optional<bool> mute;
     std::optional<int> transpose;       // -127..127 semitones
     std::optional<int> velocityOffset;  // -126..126, result clamped to 1..127
+    // MG-4160: adjust_track only, in memory: the track's whole PARAM map (used by mgl::planFill). Never parsed from or written
+    // to patch JSON; unset leaves the PARAMs as they are.
+    std::optional<std::map<std::string, double>> params;
 };
 
 struct Transaction {

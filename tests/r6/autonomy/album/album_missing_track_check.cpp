@@ -2,7 +2,7 @@
 //  - app: the way of the app (runAlbumOnStore) refuses a text that gives no song, names every such track, writes nothing.
 //  - no_request: the mock model that a good run asks is not asked by a refused run: a request needs a session, and none is made.
 //  - missing: a run whose second track produces nothing ends tracks_missing, names the track and why, and saves the album
-//    without a song there, also when the brief named an older one; the first song is the same as in a run without the fault.
+//    without a song and without song values there, also when the brief named an older one; the first song is the same as in a run without the fault.
 //    The view of the stored run gives the same list, and none for a good run.
 //  - other_stop: a run that stopped for another reason keeps that reason. all: every track is missing.
 //  - repaired: a repair of the song loop that gives the silent bass its notes takes the warning away; kept: a repair that
@@ -108,6 +108,7 @@ void checkMissing() {
 
     AlbumRunOptions o = twoTracks(songText("One"), kBadChord);
     o.album.tracks[1].branch = aw.w.song->snapshot("draft-auto").value().branch.id.str();  // an older song
+    o.album.tracks[1].song = album::SongValues{"D minor", 90, 0.4, "rev_00000000-0000-4000-8000-000000000001"};  // with the values read from it
     auto run = aw.album->run(o);
     expect(run.ok(), "missing: runs", run.ok() ? "" : run.error().message);
     if (!run.ok()) return;
@@ -124,12 +125,13 @@ void checkMissing() {
     expect(view["missing_tracks"].dump() == j["missing_tracks"].dump(), "missing: the view names the track", view["missing_tracks"].dump());
     const album::Album saved = savedAlbum(aw);
     expect(saved.tracks.size() == 2 && saved.tracks[0].branch && !saved.tracks[1].branch, "missing: the saved album names one song");
+    expect(saved.tracks.size() == 2 && saved.tracks[0].song && !saved.tracks[1].song, "missing: the values of the older song are not kept");  // MG-4154
     expect(aw.hashOf("auto-album/run-1/t1") == good.hashOf("auto-album/run-1/t1"), "missing: the first song is as in the good run");
 }
 
 void checkOthers() {
     AlbumWorld all;
-    auto none = all.album->run(twoTracks(kBadChord, ""));
+    auto none = all.album->run(twoTracks(kBadChord, kBadChord));
     expect(none.ok() && none->outcome == "tracks_missing" && none->missingTracks.size() == 2, "all: outcome", none.ok() ? none->outcome : none.error().message);
     const album::Album saved = savedAlbum(all);
     expect(saved.tracks.size() == 2 && !saved.tracks[0].branch && !saved.tracks[1].branch, "all: the saved album names no song");

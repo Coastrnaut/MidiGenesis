@@ -684,6 +684,7 @@ tool-result	mcp:evaluate.compare:out/objectives/*/sense	data-only	mcp-results	-
 tool-result	mcp:evaluate.compare:out/revision_a	data-only	mcp-results	-
 tool-result	mcp:evaluate.compare:out/revision_b	data-only	mcp-results	-
 tool-result	mcp:evaluate.compare:out/rows/*/metric	data-only	mcp-results	-
+tool-result	mcp:evaluate.compare:out/sample/note	data-only	mcp-results	-
 tool-result	mcp:evaluate.critique_support:out/basis	data-only	mcp-results	-
 tool-result	mcp:evaluate.critique_support:out/marked	data-only	mcp-results	-
 tool-result	mcp:evaluate.critique_support:out/schema	data-only	mcp-results	-

@@ -1,6 +1,7 @@
 // MG-294 studio instrument preview panel.
 #include "instrument_preview.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/qt/usersettings.h"
 
 #include <QComboBox>
 #include <QDir>
@@ -33,7 +34,7 @@ W* named(W* w, const char* objectName, const QString& accessible) {
 }
 
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 }  // namespace
 
