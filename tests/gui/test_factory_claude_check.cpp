@@ -10,6 +10,7 @@
 //                                 refuse, a new Prepare shows the new version
 //   unlistedEffortRefused         the studio's factory refuses an effort that --help does not confirm (the level or --effort not
 //                                 listed, the help failing or empty) on both pages, and when a run takes its route
+//   listedOrNoEffortPasses        no effort, or one that --help lists: both pages give a route, and nothing is sent by that
 //   findKeepsTheWindowAlive       Find Claude Code waits for a slow program without holding the window still
 #include "mg_test_main.h"
 #include <QFile>
@@ -237,6 +238,30 @@ private slots:
         QCOMPARE(s.page()->runStateText(), QStringLiteral("factory.cli_effort_unavailable: ") + words);
         QCOMPARE(QString::fromStdString(arm.error().message), words);
         QCOMPARE(QString::fromStdString(route.error().message), words);
+        QVERIFY(s.nothingSent());
+    }
+    void listedOrNoEffortPasses_data() {
+        QTest::addColumn<std::string>("effort");
+        QTest::newRow("no effort named") << std::string();
+        QTest::newRow("a listed level") << std::string("max");
+    }
+    void listedOrNoEffortPasses() {
+        QFETCH(std::string, effort);
+        Studio s;
+        QVERIFY(s.open("0.0.0-fake", effort));  // the stand-in's full help
+        QVERIFY(s.page());
+        const std::filesystem::path folder(s.runDir().toStdString());
+        const auto run = s.page()->routeResolver()(s.arm(effort), folder);  // the Run page's route, as Start takes it
+        QVERIFY2(run.ok(), run.ok() ? "" : run.error().message.c_str());
+        QVERIFY(run.value() && run.value()->name() == "cli");
+        auto env = FactoryAskView::envFor(s.w.get());
+        QVERIFY(env && env->arm && env->resolve);
+        const auto arm = env->arm();
+        QVERIFY2(arm.ok(), arm.ok() ? "" : arm.error().message.c_str());
+        QCOMPARE(QString::fromStdString(arm.value().effort), QString::fromStdString(effort));
+        const auto ask = env->resolve(arm.value(), folder);
+        QVERIFY2(ask.ok(), ask.ok() ? "" : ask.error().message.c_str());
+        QVERIFY(ask.value() && ask.value()->name() == "cli");
         QVERIFY(s.nothingSent());
     }
     void findKeepsTheWindowAlive() {
