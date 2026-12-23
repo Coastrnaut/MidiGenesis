@@ -202,3 +202,14 @@ stand at C. For a reader who relies on the record they matter more than the othe
 - **Open:** what the studio does with a task that was running with a provider when the program stopped ("a propose tool is never run twice", ai-composer:1302-1304) was not followed.
 - **Open:** whether Local only should stop Claude Code (A6), and whether Generate > Compose was left without limits on purpose (A8; a comment in the code says "ledger only").
 - "Nothing in `src` calls it" rests on a search by name over all source files at 86b04d6225, except files whose names this group may not open.
+
+## Second reading of group R63 by the research lead (2026-12-23, 03:07 EST)
+
+By reading only. At 86b04d6225 I read the code behind A6, A7, A8, A9 (stored request and refused plan), A10, A11, C12, M4 and M5: **all are right.** A6, A8 and A11 were
+read again at main 496b67fb6a, because the files have changed since: they still hold.
+
+- **A6.** The only network check on the Claude Code route asks for Offline (`offlineRefusal`). Consent and the click on Send stay in front of every send.
+- **A7.** There are two stores. The provider studio's store is the one that is never cleaned. The song's own transcripts have a button that deletes expired ones by hand (`transcript_controls.cpp:221-230`), but see C13.
+- **A8.** The builder of Generate > Compose sets no `budget` and no `persistentBudget`; the limit on requests per session and the price check do apply.
+
+Not read again: C13 to C21, C23, M3 and C22.
