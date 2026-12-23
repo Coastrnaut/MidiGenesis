@@ -94,7 +94,7 @@ T020 comes first. T021 to T024 are one commit, before T025 to T028. T029 and T03
 
 **Independent test**: `provider_chosen_again`, `typed_again_is_stored`, `parameters_typed_again`
 
-- [ ] T031 [US2] Tests in tests/gui/test_mg4318_settings_keep_newer.cpp: provider_chosen_again (US2 AC5; Models panel and Provider studio), typed_again_is_stored (US2 AC6; one row for each of 12 fields, key by key), parameters_typed_again, and the control passing_through_stores_nothing
+- [ ] T031 [US2] Tests in tests/gui/test_mg4318_settings_keep_newer.cpp: provider_chosen_again (US2 AC5; Models panel and Provider studio), typed_again_is_stored (US2 AC6; one row for each of 14 fields, key by key), parameters_typed_again, and the control passing_through_stores_nothing
 - [ ] T032 Register the 4 new named tests backlog.mg_4318.* in tests/qt/CMakeLists.txt
 - [ ] T033 [US2] Add src/gui/typed_again.h: it calls the page when the person typed the number a field shows already, with that number; an emptied field or leaving without typing calls nothing
 - [ ] T034 [US2] In src/gui/panels.cpp: the provider list listens to every choice; the 3 limits use typed_again.h; model, address and workspace id are stored when they were typed in
@@ -106,3 +106,22 @@ T020 comes first. T021 to T024 are one commit, before T025 to T028. T029 and T03
 - [ ] T040 Run T030 with the new tests and planted faults (log), after a new configure: tests/qt/CMakeLists.txt has 4 new names
 
 T031 and T032 are one commit, before T033 to T037. T039 and T040 need all fixes.
+
+## Phase 11: Convergence
+
+Read after FR-014, on 2026-12-23. **Nothing was compiled and no test was run**; that is T040, so no task is added. T = tests/gui/test_mg4318_settings_keep_newer.cpp.
+
+| Item | Code | Test in T | State |
+|---|---|---|---|
+| FR-014, US2 AC5: the provider chosen again | src/gui/panels.cpp:642, provider_studio.cpp:317 | providerChosenAgain, 2 rows | written |
+| FR-014: the network mode chosen again | src/gui/panels.cpp:568 (there before) | hostListsKeepNewer | written earlier |
+| FR-014, US2 AC6: the 3 limits of the Models panel | src/gui/typed_again.h, panels.cpp:686-688 | typedAgainIsStored, 3 rows | written |
+| FR-014: the 3 limits and the retention in the Provider studio | provider_studio.cpp:352-355 | typedAgainIsStored, 4 rows | written; the question of MG-4173 is not tested with a number typed again |
+| FR-014: model, address, workspace id | panels.cpp:651, 663, 704 | typedAgainIsStored, 3 rows | written |
+| FR-014: pinned model and local connection | ai_settings_page.cpp:87, 303-305 | typedAgainIsStored, 4 rows | written |
+| T036: Detect with an address typed again | ai_settings_page.cpp:340 | none | written, not tested |
+| FR-014: provider parameters | provider_parameters_panel.cpp:133-138 | parametersTypedAgain | written; tested for one of the 5 numbers and the effort |
+| FR-014: leaving a field stores nothing | typed_again.h, panels.cpp:651-704 | passingThroughStoresNothing | written |
+| SC-003 | as FR-014 | as FR-014 | written |
+| Assumption: an open page does not notice a second program | none | none | stated in the spec |
+| Guide | docs/guides/ai-composer.md:1365 | read by a person | written |
