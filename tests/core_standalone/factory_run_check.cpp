@@ -1657,6 +1657,17 @@ END OF SONG
             }
             const Join atEnd = joinContinued(pieces(twice, "BAR 3\n# the same", 6, false), "funk");
             check(atEnd.resolved && atEnd.text == twice, "cut at the line end between them: joined as it came: " + atEnd.unresolvedNote);
+            // MG-4208 FR-002: the seam names the empty BAR line that was let stand; a song without one says nothing of it
+            const auto marked = [](const Join& j) {
+                for (const auto& s : j.seams)
+                    if (s.note.find("an empty BAR line (line ") != std::string::npos && s.note.find("counted once") != std::string::npos) return true;
+                return false;
+            };
+            for (const auto& [marker, off] : {std::pair<const char*, std::size_t>{"again\n\nBAR 3", 9}, {"BAR 3", 2}, {"BAR 3\n# the same", 6}}) {
+                const Join j = joinContinued(pieces(twice, marker, off, false), "funk");
+                check(j.resolved && marked(j), std::string("the seam names the empty BAR line counted once: ") + marker + ": " + j.unresolvedNote);
+            }
+            check(!marked(joinContinued(pieces(fourBars, "BAR 4", 2, false), "funk")), "no empty BAR line, no such mark");
             // other bar lengths: a pattern's own metre, a sum of metres, unit=, a repeated group; cut before the last BAR line
             for (const std::string& pat : {std::string("PAT bassA BASS metre=9/8\nM @90 A1 18 C2 18\n"), std::string("PAT bassA BASS metre=5/8+6/8\nM @90 A1 22\nM @90 C2 22\n"),
                                            std::string("PAT bassA BASS unit=2\nM @90 A1 8 C2 8\n"), std::string("PAT bassA BASS\nN 1:4:A1:90 17:4:C2:90\n")}) {
