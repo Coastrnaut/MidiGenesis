@@ -12,7 +12,7 @@ Nothing here is stored; both entities live in memory for one command.
 | turn | 0 for the first reply, 1 for the repair reply (song create); 0 for provider send |
 | usable | true only for a whole JSON object reply |
 | kind | `cut`, `prose` (not a JSON object) or `whole` (selects the marker lines) |
-| inResult | the command's own result holds it (`reply`, or `received` after a fallback) |
+| inResult | the command's own returned result holds it (provider send's `reply`); a reply after a fallback stays unmarked, and the runner adds it |
 
 ## ArrivedReplies
 

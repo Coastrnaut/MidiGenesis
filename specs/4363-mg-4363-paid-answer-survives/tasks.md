@@ -23,7 +23,7 @@ They are written (b1f0d337f2, 26785c58cc) and not yet built; a test task is tick
 **Independent Test**: core.mg4363.answer_after_exception, core.mg4363.answer_after_write_failure
 
 - [ ] T006 [US1] The catch blocks of `run()` and `executeRequest()` emit with the holder and the FR-005 message when a reply has arrived ("the provider's reply had arrived and is returned with this error; it was booked once and nothing was resent"); otherwise today's message (src/cli/studio/studio_core.cpp)
-- [ ] T007 [US1] song create switches recording on, marks its replies kept with the draft once `saveRec("plan")` succeeded with a model plan, and marks a cut reply inResult when it puts `received` into a fallback result; drop its own cut-only text branch (src/cli/studio/studio_song.cpp)
+- [ ] T007 [US1] song create switches recording on, marks its replies kept with the draft once `saveRec("plan")` succeeded with a model plan, and leaves a reply after a fallback to the runner (unmarked, so a later error still returns it); drop its own cut-only text branch (src/cli/studio/studio_song.cpp)
 - [ ] T008 [US1] Resume rule (FR-010): a flow attempt with a stored proposed result and a flow record before the plan step is refused as `studio.song.uncertain` unless `--abandon-uncertain`; the message names the option (src/cli/studio/studio_song.cpp)
 - [ ] T009 [US1] provider send switches recording on and marks its reply inResult when it returns `reply` (src/cli/studio/studio_provider.cpp)
 

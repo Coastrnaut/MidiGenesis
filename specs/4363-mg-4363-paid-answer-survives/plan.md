@@ -107,8 +107,9 @@ tests/core/CMakeLists.txt  # the five core.mg4363.* tests
    on (`ArrivedReplies::on`, set by song create and provider send), so the album bible and other dispatch users are
    unchanged (spec Clarifications). The turn is the number of replies already recorded.
 3. **Mark**: provider send marks its reply inResult when it returns it as `reply`. song create marks every reply kept,
-   with the draft, once `saveRec("plan")` has succeeded with a model plan. It marks the cut reply inResult when it puts
-   `received` into a fallback result (MG-4205).
+   with the draft, once `saveRec("plan")` has succeeded with a model plan. After an announced fallback it leaves the
+   reply unmarked, so the runner puts it into whichever result the command ends with (the fallback's own result, or a
+   later error's, as in MG-4205's cut-later case).
 4. **Show** (`emit`): on an error, when the result is an object or absent, `received` and `received_earlier` are set
    from the holder. This replaces MG-4205's `withCutReply`; the object is the same plus `usable`. Without `--json` the
    blocks go to standard output in turn order. When the replies are kept, the result gets `draft` (json), or standard
