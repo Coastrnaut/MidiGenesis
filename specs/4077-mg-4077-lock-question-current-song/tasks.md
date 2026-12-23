@@ -41,7 +41,7 @@ None: MG-3931 and MG-3934 are on the branch.
 ## Phase 6: Polish
 
 - [X] T007 Build and run the tests of quickstart.md
-- [X] T008 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `evidence/results.md`
+- [X] T008 Plant the four faults of quickstart.md one by one, note which test fails, take each back; write `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4077-results.md` (result: 3 of 3 tests of quickstart.md passed, planted faults caught: 4077a by songChangesBehindTheQuestion, anotherWriterBehindTheQuestion; 3931a by refusedWithoutAQuestion, everyWayAgainstEveryLock, undoInPassage and more; 4077c by tempo_key_lock_warning_check.cpp; 3934d by changedKeyOverLocks, anotherWriterBehindTheQuestion; the full record moved out of the repository to C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/results/MG-4077-results.md)
 
 ## Dependencies
 
