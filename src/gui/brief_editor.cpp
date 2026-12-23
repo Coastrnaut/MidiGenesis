@@ -546,6 +546,7 @@ bool ProofEPanel::write() {
     }
     const br::Brief b = editor_->brief();
     if (!backend()) {  // FR-015: announced, never silent; nothing is sent
+        if (!mayDropUnusedReply(tr("Nothing was written. The earlier reply is kept below."))) return false;
         auto plan = br::offlineRequest(b);
         if (!plan.ok()) {
             setStatus(tr("Write refused (%1): %2").arg(q(plan.error().code), q(plan.error().message)));
@@ -695,11 +696,7 @@ bool ProofEPanel::confirmSend() {
     const std::optional<br::Brief> approved = pendingBrief_;
     const std::string sentence = pendingSentence_;
     const se::Transport dispatch = dispatcher(sentence);
-    if (unusedHere_ && mayLoseReply_ && !mayLoseReply_()) {  // MG-3939: the shown reply would be lost
-        setStatus(tr("Nothing was sent. The earlier reply is kept below."));
-        return false;
-    }
-    unusedHere_ = false;
+    if (!mayDropUnusedReply(tr("Nothing was sent. The earlier reply is kept below."))) return false;
     clearPreview();
     replies_.clear();
     replyFolder_.clear();
@@ -820,11 +817,14 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
         if (there) replyFolder_ = file.absolutePath();
         const QString path = QDir::toNativeSeparators(replies_[i].file);
         const bool here = !there && replies_[i].onlyHere && !replies_[i].text.isEmpty();  // MG-3939: shown below, kept nowhere else
+        // MG-4260: the song of the first reply is on the draft line of a stored song; its full text is still only here.
+        const bool drafted = here && i == 0 && !songInMemory_ && run_ && run_->songOnDraft;
         if (here) {
             unusedHere_ = true;
             lines << tr("The reply:") << replies_[i].text;
         }
-        last = here                   ? tr("The reply is only in this window, below. If the window closes, the program stops or the power fails, it is lost.")
+        last = drafted ? tr("The song of this reply is the draft line %1 of the open song. The full text of the reply is only in this window, below. If the window closes, the program stops or the power fails, the text is lost.").arg(q(run_->branch))
+               : here                 ? tr("The reply is only in this window, below. If the window closes, the program stops or the power fails, it is lost.")
                : !there               ? tr("The reply could not be saved.")
                : replies_[i].complete ? tr("The reply is saved in %1.").arg(path)
                                       : tr("The reply is saved in %1, with private parts removed.").arg(path);
@@ -833,6 +833,16 @@ void ProofEPanel::noteUnusedReplies(const QString& reason, QStringList lines) {
     if (!lines.isEmpty()) result_->setPlainText(lines.join('\n'));
     openReplyFolder_->setVisible(!replyFolder_.isEmpty());
     setStatus(last.isEmpty() ? reason : reason + QLatin1Char(' ') + last);
+}
+
+bool ProofEPanel::mayDropUnusedReply(const QString& nothingDone) {
+    if (!unusedHere_) return true;
+    if (mayLoseReply_ && !mayLoseReply_()) {
+        setStatus(nothingDone);
+        return false;
+    }
+    unusedHere_ = false;
+    return true;
 }
 
 void ProofEPanel::openReplyFolder() {
@@ -893,6 +903,7 @@ bool ProofEPanel::apply() {
 
 void ProofEPanel::cancelResult() {
     if (sending_) return;
+    if (!mayDropUnusedReply(tr("Nothing was discarded. The earlier reply is kept below."))) return;
     if (offline_) offline_.reset();
     else if (run_) se::cancelRun(*run_);
     result_->clear();

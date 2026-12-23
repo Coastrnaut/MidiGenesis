@@ -307,6 +307,8 @@ private slots:
     void briefReplyIsNamed_data();
     void briefReplyIsNamed();
     void unsavedBriefReply();
+    void briefReplyAskedBeforeWriteOrDiscard();
+    void closeAsksAboutBriefReply();
     void stoppedCodeSendKeepsThePlace();
 };
 
@@ -836,6 +838,71 @@ void TestVerbReplyKept::unsavedBriefReply() {
     QCOMPARE(asked.size(), 2);
     QCOMPARE(api.provider->calls(), 2);
     QCOMPARE(filesHolding(tmp.path(), "a tight groove at 104 BPM"), QStringList{});
+}
+
+// MG-3939: the offline Write and Discard would replace the shown, unused API brief reply: both ask first; No changes nothing.
+void TestVerbReplyKept::briefReplyAskedBeforeWriteOrDiscard() {
+    QTemporaryDir tmp;
+    Song s;
+    Api api(tmp.path(), {answer(kProse)});
+    ProofEPanel panel(*s.svc);
+    int asked = 0;
+    bool yes = false;
+    panel.setMayLoseReply([&] {
+        ++asked;
+        return yes;
+    });
+    panel.setTransport(api.transport);
+    panel.setSentence(kBand);
+    QVERIFY(panel.prepareAiBrief());
+    QVERIFY(!panel.confirmSend());
+    QVERIFY(panel.holdsUnsavedReply());
+    const QString shownReply = panel.resultText();
+    QVERIFY(shownReply.contains(QString::fromStdString(kProse).trimmed()));
+    QVERIFY2(panel.localBrief(), qPrintable(panel.statusText()));  // a brief for Write; the reply stays
+    QCOMPARE(asked, 0);
+    panel.setTransport(nullptr);  // no AI: Write is the announced offline one
+    QVERIFY(!panel.write());
+    QCOMPARE(asked, 1);
+    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was written. The earlier reply is kept below."));
+    QCOMPARE(panel.resultText(), shownReply);
+    QVERIFY(!panel.offlineResult());
+    panel.cancelResult();  // Discard: asked too
+    QCOMPARE(asked, 2);
+    QCOMPARE(panel.statusText(), QStringLiteral("Nothing was discarded. The earlier reply is kept below."));
+    QCOMPARE(panel.resultText(), shownReply);
+    yes = true;
+    QVERIFY2(panel.write(), qPrintable(panel.statusText()));
+    QCOMPARE(asked, 3);
+    QVERIFY(panel.offlineResult() && !panel.holdsUnsavedReply());
+    QVERIFY(panel.resultText().startsWith("OFFLINE:"));
+    QCOMPARE(api.provider->calls(), 1);
+}
+
+// MG-3939: closing the window asks about an unused brief reply that only the brief part holds; No keeps the window open.
+void TestVerbReplyKept::closeAsksAboutBriefReply() {
+    QTemporaryDir tmp;
+    Api api(tmp.filePath("api"), {answer(kProse)});
+    StudioDocument doc;
+    AiNewSongWindow win(&doc, tmp.filePath("songs"));
+    Person person;
+    person.answers(*win.panel());
+    win.show();
+    ProofEPanel* brief = win.findChild<ProofEPanel*>("proofEPanel");
+    QVERIFY(brief);
+    brief->setTransport(api.transport);
+    brief->setSentence(kBand);
+    QVERIFY(brief->prepareAiBrief());
+    QVERIFY(!brief->confirmSend());
+    QVERIFY(brief->holdsUnsavedReply() && !win.panel()->hasKeptReply());
+    QVERIFY(!win.close());
+    QVERIFY(win.isVisible());
+    QCOMPARE(person.asked, QStringList{kLoseQuestion});
+    QVERIFY(brief->resultText().contains(QString::fromStdString(kProse).trimmed()));
+    person.yes = true;
+    QVERIFY(win.close());
+    QCOMPARE(person.asked.size(), 2);
+    QCOMPARE(api.provider->calls(), 1);
 }
 
 // A reply of Claude Code that was complete when the person stopped the send: saved (MG-4067), or it could not be saved. And a

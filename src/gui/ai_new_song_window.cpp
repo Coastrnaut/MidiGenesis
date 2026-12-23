@@ -9,6 +9,7 @@
 #include <QVBoxLayout>
 
 #include "ai_verb_panel.h"
+#include "brief_editor.h"
 #include "document.h"
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/mgl/chart.h"
@@ -46,6 +47,7 @@ AiNewSongWindow::AiNewSongWindow(StudioDocument* doc, QString songsFolder, QWidg
     auto* scroll = new QScrollArea(this);
     scroll->setWidgetResizable(true);
     panel_ = new AiVerbPanel(*svc_, "main", scroll);
+    panel_->proofE()->setSongInMemory(true);  // MG-3939: the song is in memory, so its draft line keeps nothing
     scroll->setWidget(panel_);
     lay->addWidget(scroll, 1);
     auto* close = new QPushButton(tr("Close"), this);

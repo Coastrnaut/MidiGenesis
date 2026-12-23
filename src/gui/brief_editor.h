@@ -123,6 +123,8 @@ public:
     bool holdsUnsavedReply() const { return unusedHere_; }
     // Asked before the next send would drop such a reply; false = nothing is sent. Unset: nothing is asked.
     void setMayLoseReply(std::function<bool()> ask) { mayLoseReply_ = std::move(ask); }
+    // The song lives only in memory (the window for a new song): a draft line of it is no safe place either.
+    void setSongInMemory(bool on) { songInMemory_ = on; }
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
@@ -149,7 +151,9 @@ private:
     void openReplyFolder();
     std::vector<SavedReply> replies_;
     std::function<bool()> mayLoseReply_;
-    bool unusedHere_ = false;  // MG-3939: an unused reply is shown below and only this window holds it
+    bool unusedHere_ = false;
+    bool songInMemory_ = false;
+    bool mayDropUnusedReply(const QString& nothingDone);  // MG-3939: asks before a shown, unused, unstored reply is replaced  // MG-3939: an unused reply is shown below and only this window holds it
     QString replyFolder_;
     std::function<bool(const QString&)> openFolder_;
 
