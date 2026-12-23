@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -100,6 +101,33 @@ int checkLockOnlyKeepsAttached() {
     } else {
         CHECK(again.error().code == "ws.plan.invalid" || again.error().code == "ws.service.locked");
     }
+    return 0;
+}
+
+// MG-3933: the same for locked bars (a region lock): the plan stays attached, so the workbench still has its proposals.
+int checkLockedBarsKeepAttached() {
+    Fixture f;
+    auto& b = *f.bridge;
+    CHECK(compilePlan(b, {kPlan, 3, b.token(), "compile"}).ok());
+    mg::Composition locked = b.score();
+    mg::RegionLock bar;
+    bar.id = "rl1";
+    bar.start = locked.timeMap.barToTick(1);
+    bar.end = locked.timeMap.barToTick(2);
+    bar.tracks = {locked.tracks.front().id};
+    CHECK(mg::setRegionLocks(locked, {bar}).ok());
+    CHECK(sameMusic(locked, b.score()));
+    CHECK(b.edit(locked, "lock bar 2").ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    CHECK(b.score().metadata.count(kPlanMirrorKey) == 1);
+    CHECK(!mg::orch::wb::offlineProposals(b.score(), 1).proposals.empty());
+    // Unlocking the bars leaves it attached too; changed music still detaches it.
+    mg::Composition free = b.score();
+    CHECK(mg::setRegionLocks(free, {}).ok());
+    CHECK(b.edit(free, "unlock bar 2").ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    CHECK(b.edit(handEdit(b.score()), "nudge").ok());
+    CHECK(b.head().envelope.planState == PlanState::Detached);
     return 0;
 }
 
@@ -208,6 +236,7 @@ MG_TEST_MAIN(workspace_plan_bridge_core_check) {
     int fails = 0;
     fails += checkCompileAttachesAndEditDetaches();
     fails += checkLockOnlyKeepsAttached();
+    fails += checkLockedBarsKeepAttached();
     fails += checkCompileRefusalsAndUndo();
     fails += checkCompileWithPlanLock();
     fails += checkDrafts();

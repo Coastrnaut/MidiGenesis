@@ -55,6 +55,7 @@ Nothing to set up: no new file, target or dependency.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
+- [ ] T014 [US2] In `src/workspace/plan_bridge.cpp` leave the region locks out of `sameMusic` (FR-010), and in `tests/core_standalone/workspace_plan_bridge_check.cpp` add `checkLockedBarsKeepAttached`; found by `comparisonNamesTheRegionLock` in a song folder
 - [ ] T012 Build `mg_core_tests mg_qt_tests mg_studio_tests midigenesis midigenesis_ws` and run the tests of quickstart.md, `mgl.` , `cli.` plan and fix preview tests and the evidence kit's scoped tests
 - [ ] T013 Plant the two faults of quickstart.md, note which tests fail, take them back; write `specs/3933-mg-3933-plan-apply-sees-region-locks/evidence/results.md`
 

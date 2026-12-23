@@ -645,7 +645,7 @@ void TestComposerWorkbench::comparisonNamesTheRegionLock() {
         QVERIFY(lockBar3(*doc, "BASS"));
         const std::string locked = dump(doc->comp());
         const std::string record = wb::lockSnapshot(doc->comp());
-        QVERIFY(wbp.generateProposals());
+        QVERIFY2(wbp.generateProposals(), qPrintable(wbp.statusText()));
         const int row = rowOfRole(wbp, "harmony_specialist");
         QVERIFY(row >= 0);
         wbp.selectProposal(row);
