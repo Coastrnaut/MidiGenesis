@@ -58,7 +58,7 @@ Ownership: `[x]` means a reviewer who did not write the spec judged the item met
 - [x] CHK026 Is the case of a plan applied without locks (none of the old notes kept) told apart from a plan applied over locks? [Clarity, Spec §FR-015, Clarifications] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK027 Is the origin of a song defined when its `source` is empty or cannot be read? [Edge Case, Spec §FR-002] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
 - [x] CHK028 Is the gap of decompiled plans and imported charts stated the same way in the table, FR-012 and the Assumptions, each with the id that closes it? [Consistency, Spec §Ways, FR-012, Assumptions] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right)
-- [ ] CHK029 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-012] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: the guide privacy-security.md was not named or changed; corrected with II's text (9248d7b0c4); open for a second look)
+- [x] CHK029 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-012] (reader II at 90b2e863e0, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: wrong: the guide privacy-security.md was not named or changed; corrected with II's text (9248d7b0c4); open for a second look) -> reader II, C:/GIT/MidiGenesis-tmp/rechecks/read-ii-studio.md: right on second look at cf0460ec29 (9248d7b0c4): privacy-security.md:205-208 agrees with spec W1 to W3 and FR-006
 
 ## Notes
 
