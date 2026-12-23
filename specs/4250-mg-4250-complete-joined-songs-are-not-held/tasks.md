@@ -6,7 +6,7 @@ A task is ticked only when a test result shows it.
 
 ## Phase 1: Setup
 
-- [ ] T001 Bind MG-4250 to specs/4250-mg-4250-complete-joined-songs-are-not-held when its ledger row exists
+- [X] T001 Bind MG-4250 to specs/4250-mg-4250-complete-joined-songs-are-not-held
 
 ## Phase 2: Foundational
 
