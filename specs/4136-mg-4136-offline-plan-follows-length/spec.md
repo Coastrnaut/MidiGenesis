@@ -1,131 +1,103 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-4136 The offline way from a brief to a plan follows a length given in the text
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `fix/brief-faults`
 
-**Created**: [DATE]
+**Created**: 2026-12-22
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "The offline way from a brief to a plan follows a length given in the text. A length written only in the text
+('90 seconds', '3 minutes', '32 bars') is ignored today, so the plan keeps the default 20 bars (intro 4, verse 8, chorus 8). AC-1 a brief
+with a length in bars or minutes (or seconds) gives a plan of that length, within one section's rounding, and the plan names it [planted:
+today's fixed 20 bars]; AC-2 without a length the plan is as today and says that the length is a default. Stored briefs replay unchanged."
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A length written in the text is the plan's length (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person writes "a calm piano piece, 90 seconds" (or "3 minutes", or "32 bars") and leaves the length field empty. The offline plan
+made from that brief has that length, and the plan says the length came from the brief.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: today every such plan has the same 20 bars; the length the person asked for is lost without a word.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: make the offline plan of new briefs whose text states a length in seconds, minutes and bars, on the studio's song
+command, and compare the plan's length with the stated one.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a new brief with the text "a calm piano piece, 90 seconds" and no length field, **When** its offline plan is made, **Then**
+   the plan lasts 90 seconds within one section's rounding and its length row reads "90 s" and "kept".
+2. **Given** a new brief with the text "a slow jazz tune, 3 minutes", **When** its offline plan is made, **Then** it lasts 180 seconds
+   within one section's rounding and its length row names 180 s.
+3. **Given** a new brief with the text "a 32 bar song in 4/4", **When** its offline plan is made, **Then** it has 32 bars within one
+   section's rounding and its length row reads "32 bars".
+4. **Given** the planted fault (today's fixed 20 bars), **When** the same three briefs are planned, **Then** the check fails.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Without a length the plan is as today and says so (Priority: P1)
 
-[Describe this user journey in plain language]
+**Why this priority**: a person must be able to tell a length they chose from the program's own.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: make the offline plan of a brief that states no length, before and after the change.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a new brief "a calm piano piece" with no length, **When** its offline plan is made, **Then** its sections are the default
+   20 bars as today and every section row says "default".
+2. **Given** a brief whose length field is set, **When** its plan is made, **Then** the field wins over any length in the text, as today.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 3 - Stored briefs replay unchanged (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a stored brief without a "reading" field, or with "reading": 2, whose text says "90 seconds", **When** its plan draft is
+   made, **Then** the draft is byte for byte the one of today (default 20 bars, no target length) and the brief's note names the
+   difference ("the length in the text is not used").
+2. **Given** a new brief typed today whose text states a length, **When** it is saved, **Then** it carries "reading": 3.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- "8 bars of intro", "a 4 bar fill" or "16 bars each": a number of bars for a part of the song is not the song's length.
+- A length outside 1 to 3600 seconds, or more than 2048 bars, is not used; the plan says why and keeps the default.
+- Two lengths in one text: the first one is used, as for the composer's own reading.
+- The length field of the brief, when set, wins over the text.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: With the newest request reading, a length in seconds or minutes written only in the text MUST become the plan's target
+  length.
+- **FR-002**: With the newest request reading, a length in bars written only in the text MUST become the plan's length in bars, the
+  default sections scaled to it in their proportions.
+- **FR-003**: The plan made from such a brief MUST last the stated length within one section's rounding (at most one bar per section).
+- **FR-004**: The plan's report MUST name the length and that it came from the brief ("length 90 s ... kept", "length 32 bars ... kept").
+- **FR-005**: Without a stated length the plan MUST be as today and its section rows MUST say "default".
+- **FR-006**: Stored briefs (no reading or reading 2) MUST give today's plan draft, byte for byte; their note names the length in the text
+  that is not used. A new brief whose text states a length MUST be marked with the newest reading.
+- **FR-007**: The length field, when set, MUST win over the text. Nothing is sent and no provider is contacted.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Stated length**: seconds, minutes or bars read from the text (the first one), with the phrase as written.
+- **Plan length row**: the report row "length" with the brief's value, the plan's value and kept or changed.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: For 3 of 3 stated lengths (seconds, minutes, bars) the plan's length is within one section's rounding of the stated one;
+  the planted fixed 20 bars fails all 3.
+- **SC-002**: Each of those 3 plans names its length in its report.
+- **SC-003**: A brief without a length gives the same plan as today, with every section row "default".
+- **SC-004**: 0 stored briefs change their plan draft; the note names the unused length.
+- **SC-005**: The check runs on the person's way (the studio's song command with a brief file), with the planted fault.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The minutes and seconds forms are the ones the composer already reads from a text ("3 minutes", "90 seconds", "2.5 min").
+- The default draft (intro 4, verse 8, chorus 8) is scaled for a length in bars; for seconds the offline planner makes its own sections
+  for the target, as it already does for the length field.
+- Predecessor MG-3949 (key and length against an AI plan) is pending and not on this branch; this feature covers the offline plan only.
+- The composer's own route (compose with a brief) already follows minutes and seconds in the text; a length in bars there is out of scope.
