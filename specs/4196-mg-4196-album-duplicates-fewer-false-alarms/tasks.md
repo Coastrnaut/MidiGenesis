@@ -30,7 +30,7 @@
 
 ## Phase 6: User Story 4 - values unchanged, versioned (P2)
 
-- [ ] T011 [US4] Case `studio` in album_dup_hints_check.cpp: `studio album duplicates --json` through the in-process studio on a synthetic project gives schema mg.album.duplicates/2 and the verdict words of the contract
+- [ ] T011 [US4] Case `studio` in album_dup_hints_check.cpp: `studio album duplicates --json` through the in-process studio on a project the test builds in a memory store from the T001 songs (as tests/cli/studio/album_versions/album_versions_check.cpp does) gives schema mg.album.duplicates/2 and the verdict words of the contract
 - [ ] T012 [US4] src/cli/studio/studio_album_duplicates.cpp:85 output description "mg.album.duplicates/2"; tests/r6/autonomy/album_duplicates/album_dup_controls.cmake:77 expects /2; docs/cli/README.md row of `studio album duplicates` says that contour-only pairs are worth a look and bent reprises are masked
 
 ## Phase 7: Polish
