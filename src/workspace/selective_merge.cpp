@@ -421,6 +421,16 @@ void takeKey(Composition& song, const Composition& from) {
     song.keyDeclared = from.keyDeclared;
     song.keyChanges = from.keyChanges;
 }
+// MG-4120: the metre of `from` with the tempo of `song` (only for a song without notes).
+void takeMetre(Composition& song, const Composition& from) {
+    TimeMap map(song.timeMap.ppq());
+    map.setMeters(from.timeMap.meters());
+    map.setTempos(song.timeMap.tempos());
+    song.timeMap = std::move(map);
+}
+bool withoutNotes(const Composition& song) {
+    return std::all_of(song.tracks.begin(), song.tracks.end(), [](const Track& t) { return t.notes.empty(); });
+}
 std::optional<MotifDef> motifOf(const Composition& song, const std::string& id) {
     for (const auto& m : song.motifs)
         if (m.id == id) return m;
@@ -786,7 +796,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     }
     // MG-3563: the song-wide parts. Tempo and key come when only the other version changed them, the merge covers the whole song and
     // the locked music of the current version stays as it was; motifs when only the other version changed them; metre and region locks
-    // never. Every part not taken is named.
+    // never. Every part not taken is named. MG-4120: the title as tempo and key; the metre too when the current song has no notes.
     {
         const Composition &bs = base.score, &cs = current.score, &is = incoming.score;
         const bool wholeSong = scope.tracks.empty() && !scope.begin && !scope.end;
@@ -805,7 +815,11 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         };
         takeWhole("tempo", change(sameTempo(is, bs), sameTempo(is, cs), sameTempo(cs, bs)), [&](Composition& s) { takeTempo(s, is); });
         takeWhole("key", change(sameKey(is, bs), sameKey(is, cs), sameKey(cs, bs)), [&](Composition& s) { takeKey(s, is); });
-        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)))
+        // MG-4120: the title follows the key's rule; the metre comes only into a song without notes (no bar lines to keep).
+        takeWhole("title", change(is.title == bs.title, is.title == cs.title, cs.title == bs.title), [&](Composition& s) { s.title = is.title; });
+        if (const int how = change(sameMetre(is, bs), sameMetre(is, cs), sameMetre(cs, bs)); how && withoutNotes(cs))
+            takeWhole("metre", how, [&](Composition& s) { takeMetre(s, is); });
+        else if (how)
             leave("metre", how == 2 ? "both_changed" : "metre_not_merged");
         std::set<std::string> motifs;
         for (const Composition* song : {&bs, &cs, &is})
