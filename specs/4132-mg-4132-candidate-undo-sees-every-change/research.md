@@ -56,3 +56,9 @@
   (data-model.md), so a chart edit reads "notes" or "controllers", and a chart text change alone still reads "other".
 - Command line (AC-5): no command applies or undoes a kept candidate; `studio chart patch` keeps candidates under the
   shared rule (cli.studio.chart_patch). Open point for the lead (R4).
+- Planted faults (logs MidiGenesis-tmp/slot6-plantA.log, slot6-plantB.log): P1 undo by note hash caught by
+  core.candidate_records:321, core.candidate_flow:301 and test_candidate_every_change_gui (tempo undo not refused); P2
+  check by note hash with today's words caught by applyUsesTheSameRule; P4 recordText always writing result-content
+  caught by recordsKeptBefore (candidate_record_check.cpp:386); MG-4133's P3 and P5 caught too (its research.md). Reverted;
+  clean rebuild 20:24 (exes newer than the sources), rerun of the targeted set pending.
+
