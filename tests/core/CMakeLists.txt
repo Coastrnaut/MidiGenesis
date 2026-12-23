@@ -2809,6 +2809,16 @@ foreach(_planned cases:album_planned_cases old:album_planned_old_album help:albu
              "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_${_planned_name}")
     set_tests_properties(cli.studio.${_planned_name} PROPERTIES PASS_REGULAR_EXPRESSION "album_planned_check: OK ${_planned_mode}" TIMEOUT 600)
 endforeach()
+# MG-4117: the album stage record (version 3) names each song's version and bible; --check FILE reads records 1, 2 and 3.
+# In process on a memory workspace (mg_studio_cli, Qt-free, every preset) over MG-3824's planted cases (read only).
+mg_test_program(mg_core_tests album_versions_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_versions/album_versions_check.cpp")
+target_link_libraries(album_versions_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(album_versions_check)
+foreach(_versions_mode bible versions check old)
+    add_test(NAME cli.studio.album_versions_${_versions_mode} COMMAND mg_core_tests album_versions_check ${_versions_mode}
+             "${MG_FIXTURE_DIR}/album_stage/planted" "${CMAKE_CURRENT_BINARY_DIR}/cli_studio_album_versions_${_versions_mode}")
+    set_tests_properties(cli.studio.album_versions_${_versions_mode} PROPERTIES PASS_REGULAR_EXPRESSION "album_versions_check: OK ${_versions_mode}" TIMEOUT 600)
+endforeach()
 # R7-G147 album checks (MG-1422, MG-1423, MG-1880, MG-1983, MG-1984): one in-process driver on a memory workspace
 # (mg_studio_cli, Qt-free, every preset; synthetic MGL songs written by the test). Sources in tests/cli/studio/album_g147.
 mg_test_program(mg_core_tests album_g147_check "${PROJECT_SOURCE_DIR}/tests/cli/studio/album_g147/album_g147_check.cpp")
