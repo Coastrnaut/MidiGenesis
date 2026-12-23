@@ -342,11 +342,16 @@ int casePeople() {
     CHECK(beforeTempo == 40 && before[0].code != midi::kTracksLeftOut && tempoLines != beforeTempo);
     // Only warnings are counted: the three losses count, the 40 notes do not.
     CHECK(midi::importWarningCount(r) == static_cast<int>(r.warnings.size()) - 40);
-    // The three loss codes stay warnings; only the two MG-4163 codes are notes (PF-6: every open note as a note).
-    for (const char* loss : {midi::kTracksLeftOut, midi::kBytesLeftOut, midi::kReleaseVelocity}) {
-        CHECK(midi::isImportLoss(loss) && !midi::isNothingLostNote(loss));
-        CHECK(midi::isOpenNote(loss));  // PF-6 would print these as notes
+    // The three loss codes stay warnings; only the two MG-4163 codes are notes. The label is chosen as `midigenesis
+    // validate` chooses it; PF-6 chooses it with isOpenNote (every open line a note) and must call the losses notes.
+    const auto label = [](const std::string& code, bool (*note)(const std::string&)) { return note(code) ? "note" : "warning"; };
+    int realNotes = 0, plantedNotes = 0;
+    for (const auto& w : lines) {
+        realNotes += std::string(label(w.code, midi::isNothingLostNote)) == "note" ? 1 : 0;
+        plantedNotes += std::string(label(w.code, midi::isOpenNote)) == "note" ? 1 : 0;
+        if (midi::isImportLoss(w.code)) CHECK(std::string(label(w.code, midi::isNothingLostNote)) == "warning");
     }
+    CHECK(realNotes == 1 && plantedNotes == 4);  // the tempo line; PF-6 adds the three losses
     CHECK(midi::isNothingLostNote(midi::kTempoInsideBar) && midi::isNothingLostNote(midi::kTrackSplitByChannel));
     CHECK(!midi::isNothingLostNote(midi::kBassFromRegister) && !midi::isNothingLostNote(midi::kDefaultsAssumed));
     // One tempo note alone keeps its own text.
