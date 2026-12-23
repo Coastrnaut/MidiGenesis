@@ -76,7 +76,7 @@ Status admit(const ProviderBudgetRecord& b, const BudgetUsage& used, const Reser
         if (used.knownCostMicros + *r.costMicros > l.maxCostMicros)
             return refuse("cost", "ws.budget.exceeded", dimensionMessage("cost", b, used.knownCostMicros, *r.costMicros, l.maxCostMicros));
     }
-    return {};
+    return okStatus();
 }
 
 // MG-2529: the per-call cost ceiling of the session's cost policy.
