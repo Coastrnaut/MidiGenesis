@@ -159,18 +159,17 @@ These commands give the same list and number:
 
 - `studio plan diff` and `studio plan apply`, `studio song create` (for the song and for each attempt) and `studio song status`.
 - `studio analyze --seeds` and `studio metrics --seeds`, as `engine_swaps_by_seed`.
-- `studio album add-track` and `midigenesis_ws album add-track`, when the new track is a plan, and `midigenesis_ws compose`.
+- `midigenesis_ws compose`.
 - `midigenesis mgl patch`, `mgl fill`, `mgl fix-preview`, `mgl contrast` and `mgl effects`.
 
-Without `--json`, `midigenesis_ws compose`, `midigenesis_ws album add-track`, `mgl fix-preview`, `mgl contrast` and `mgl effects` print one line for each
-switch, as do `midigenesis batch` and `midigenesis reproduce`. In `generate`, the
-line of a track names the asked engine as `strategy=` and, when they differ, the engines that played as `played=`; `silent` stands there when nobody
+Without `--json`, `midigenesis_ws compose`, `mgl fix-preview`, `mgl contrast` and `mgl effects` print one line for each switch, as do
+`midigenesis batch` and `midigenesis reproduce`. In `generate`, the line of a track names the asked engine as `strategy=` and, when they differ, the engines that played as `played=`; `silent` stands there when nobody
 could write a section. The other commands of `studio lab`, `studio analyze seeds` and `studio critique consistency` add the list without a number.
 An AI role that checks or proposes a draft gets the list too.
 
 In the studio window a switch is named after a plan is applied in the plan editor or loaded in the composer workbench, when the workbench compares a
-proposal, behind the status of a composer session and behind each of its proposals. One message names at most three
-switches and says how many more there are.
+proposal, behind the status of a composer session and behind each of its proposals. One message names at most three switches and says how many
+more there are.
 
 A saved song keeps the engine that was asked for, not the one that played: the engine of a track, and `engines` in `score.summary`, are the asked
 engines. So look at `engine_swaps` in the answer that made the notes. The studio shows a composer session that you open again without these notices.

@@ -46,8 +46,8 @@ sections of four bars (passes the check; swaps in section B with seed 3, not wit
 - [ ] T010 [US2] Write `tests/cli/engine_swaps_commands.cmake`: each command of the contract with a swap and without one; later calls of a song flow; the same plan through the command and the tool gives the same list (FR-016)
 - [ ] T011 [P] [US2] `studio plan diff` and `studio plan apply` in `src/cli/studio/studio_plan.cpp`
 - [ ] T012 [P] [US2] `studio song create` with attempts and later calls, `studio song status` in `src/cli/studio/studio_song.cpp`, `studio_song_attempts.h`, `studio_song_attempts.cpp`
-- [ ] T013 [P] [US2] `studio analyze --seeds`, `studio metrics --seeds` and `studio album add-track` in `src/cli/studio/studio_album_export.cpp`; the list of a plan read as a song in `src/workspace/legacy_import.cpp` and its header
-- [ ] T014 [P] [US2] `midigenesis_ws compose` and `midigenesis_ws album add-track` in `src/cli_ws/ws_cli.cpp`, text and JSON
+- [ ] T013 [P] [US2] `studio analyze --seeds` and `studio metrics --seeds` in `src/cli/studio/studio_album_export.cpp`; the list of a plan read as a song in `src/workspace/legacy_import.cpp` and its header
+- [ ] T014 [P] [US2] `midigenesis_ws compose` in `src/cli_ws/ws_cli.cpp`, text and JSON
 - [ ] T015 [P] [US2] Receipts of `mgl patch` and `mgl fill` in `src/cli/mgl_cli.cpp`
 - [ ] T016 [P] [US2] `mgl contrast` and `mgl effects` in `src/mgl/contrast.cpp`, `src/mgl/direction_effects.cpp` and their headers
 - [ ] T017 [P] [US2] `mgl fix-preview` in `src/orchestration/fix_preview.cpp`, the staged register fix in `src/orchestration/register_fix.cpp` and their headers

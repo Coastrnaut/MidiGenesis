@@ -80,7 +80,13 @@ commands of the lab have no such check; there the plan with seven semitones is u
 ## Finding: a plan read as a song
 
 `ws::readLegacy` plays a plan when a command gets one as its song. It gave the warnings of the compiler in words. `studio` commands with `--input` and
-`midigenesis_ws import` show them. The two `album add-track` commands, `studio analyze seeds` and the lab commands threw them away; now they give the list.
+`midigenesis_ws import` show them. `studio analyze seeds` and the lab commands threw them away; now they give the list. The two `album add-track`
+commands threw them away too; that is repaired by MG-4262, so nothing is changed there here.
+
+## Open: the number in commands that experiments call
+
+`studio plan apply` is called by E05 and E08, `studio song create` by E42 and E65 and by the robustness run. They read single named fields, so these commands
+give the number (Clarifications). MG-4262 leaves it out where an experiment records the whole answer. The lead decides if the same holds here.
 
 ## Places with nobody to tell
 

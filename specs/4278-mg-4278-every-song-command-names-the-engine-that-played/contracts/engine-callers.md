@@ -29,7 +29,7 @@ A session that is opened again from the song folder shows the stored summaries w
 | `studio song create` | top of the result once the notes are made, also on later calls; each made entry of `attempts.list` | yes |
 | `studio song status` | top of the result when the flow recorded it | yes |
 | `studio analyze --seeds`, `studio metrics --seeds` | `engine_swaps_by_seed`: per seed `seed` and the two fields | yes |
-| `studio album add-track`, `midigenesis_ws album add-track --json` | top, when the new track is a plan | yes |
+| `studio album add-track`, `midigenesis_ws album add-track` | see MG-4262 | - |
 | `midigenesis_ws compose --json` | top, beside `title` | yes |
 | `midigenesis mgl patch`, `mgl fill` | receipt | yes |
 | `midigenesis mgl patch --dry-run` | none: a dry run makes no notes | - |
@@ -53,7 +53,7 @@ An answer that refuses or that made no notes has neither field. A plan given wit
 
 - `midigenesis batch`: `item '<name>': <sentence>` for each swap.
 - `midigenesis reproduce`: `engine: <sentence>` for each swap, after the result.
-- `midigenesis_ws compose`, `midigenesis_ws album add-track`, `mgl contrast`, `mgl effects`, `mgl fix-preview`: `engine: <sentence>` for each swap.
+- `midigenesis_ws compose`, `mgl contrast`, `mgl effects`, `mgl fix-preview`: `engine: <sentence>` for each swap.
 - text of a staged register fix: the notice, behind the text of before.
 - `midigenesis generate --strategy`: `track bass strategy=bass_walking played=tresillo_bass,silent notes=48`. `played=` is there only when another engine
   played in at least one section. It names each engine once, in the order of the sections, and the asked engine too when it played in some of them.

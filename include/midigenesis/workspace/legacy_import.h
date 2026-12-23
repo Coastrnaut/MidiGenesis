@@ -49,7 +49,7 @@ struct LegacyRead {
     std::vector<DroppedItem> dropped;
     std::vector<std::string> warnings;
     mgl::FamilyCounts familyCounts;  // MG-897: MGL plans only (zero otherwise)
-    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: MGL plans only; `warnings` says the same in words
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4262: MGL plans only; `warnings` has a sentence about each
 };
 
 // Errors: ws.import.format, ws.import.read (legacy reader error passed through), ws.import.plan (MGL errors, with the

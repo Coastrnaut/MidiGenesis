@@ -1811,11 +1811,9 @@ int cmdAlbum(Ctx& c, const std::vector<std::string>& args) {
             j["branch"] = added->branch.name;
             j["branchId"] = added->branch.id.str();
             j["songRevision"] = added->song.revision.str();
-            gen::addEngineSwaps(j, read->engineSwaps);  // MG-4278
             c.out << j.dump(1) << "\n";
         } else {
             c.out << "added track " << t.id << " as branch " << added->branch.name << " (version " << added->song.revision.str() << ")\n";
-            c.out << gen::engineSwapLines(read->engineSwaps);  // MG-4278
             printRevision(c.out, added->album);
         }
         return kExitOk;

@@ -17,7 +17,7 @@ src/arrange/part_proposals.cpp | 1 | warns | a remark at the proposed part
 src/arrange/song_from_source.cpp | 2 | warns | a note in the report; the second call plays the song of a test
 src/cli/main.cpp | 2 | tells | generate and batch
 src/cli/mgl_cli.cpp | 11 | tells | compile, patch and fill; seven calls are its own loadPlan, which only reads the plan; the dry run of patch says no engine
-src/cli/studio/studio_album_export.cpp | 2 | tells | analyze and metrics over seeds, a plan as a track of an album
+src/cli/studio/studio_album_export.cpp | 2 | tells | analyze and metrics over seeds; a plan as a track of an album: MG-4262
 src/cli/studio/studio_analyze_seeds.cpp | 1 | tells | list per seed (registered experiments)
 src/cli/studio/studio_auto.cpp | 1 | other work | MG-4262
 src/cli/studio/studio_bench.cpp | 2 | nobody | running times of fixed plans
@@ -29,7 +29,7 @@ src/cli/studio/studio_plan.cpp | 2 | tells | diff and apply
 src/cli/studio/studio_song.cpp | 2 | tells | the attempts and the kept song
 src/cli/studio/studio_toolsafety_inject.cpp | 1 | nobody | a fixed plan for a test of tool answers
 src/cli/studio/studio_validity_sets.cpp | 1 | nobody | builds test sets for metrics
-src/cli_ws/ws_cli.cpp | 3 | tells | album add-track; import prints the warnings; the third call reads a journal, which holds no plan
+src/cli_ws/ws_cli.cpp | 3 | tells | compose; import prints the warnings; album add-track: MG-4262; the third call reads a journal, which holds no plan
 src/composer/album_bible_arm.cpp | 1 | tells | list per song (an arm of an experiment)
 src/evolution/comparative_benchmark.cpp | 4 | tells | list per cell; two calls let no other engine play
 src/evolution/evolution.cpp | 1 | tells | list per version

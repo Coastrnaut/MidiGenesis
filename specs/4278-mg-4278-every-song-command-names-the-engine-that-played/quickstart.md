@@ -9,7 +9,7 @@ cmake -DROOT=<repository> -P tests/mgl/engine_callers.cmake
 After a build (a new configure is needed, the tests are new; window tests run offscreen):
 
 ```text
-ctest --test-dir build/windows-msvc-ninja -C Release -j 8 --timeout 900 -R "engine_callers|engine_swaps_window|engine_swaps_commands"
+ctest --test-dir build/windows-msvc-ninja -C Release -j 8 --timeout 900 -R "engine_callers|engine_swaps|engine_that_played|composer_resume_run|mg2321|untrusted_text_boundary"
 ```
 
 By hand, with two plans of eight bars in two sections: one with `TRACK BASS { ENGINE bass_walking; ROLE bass; REGISTER C2..G2 }`, one with
