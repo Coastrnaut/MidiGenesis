@@ -288,3 +288,9 @@ So the missing part of E41 cannot be run on the current program either. It needs
 - E39 keeps no recorded calls in its run of record. Its units come from its result file.
 - For E48 it was not checked how many findings the two cut reports would have had.
 - `mgchart-manuscript.md` was not searched, because it reports other studies.
+
+## Second reading by the research lead (2026-12-23, 06:15 EST)
+
+- Counted again with my own lines: E50 has 1,308 items in 83 codes, 31 codes with one item, 2,075 tried at 25 per code. E41's own notes say that the part on 24 songs was not run. The promise on E03 stands in the deviation log (line 38). The other four entries rest on the first reading.
+- All 20 edits of section 5 are applied. Table, number and key checks pass. No registered outcome was changed.
+- For E50 the papers now show how thin the base is. Whether its result would hold with 25 items for every code is open; that would be a new, exploratory entry.
