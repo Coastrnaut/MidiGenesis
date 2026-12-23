@@ -1042,6 +1042,16 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.approval_inbox.replacement_preview COMMAND mg_studio_tests test_approval_inbox_panel replacementPreview)
     set_tests_properties(gui.approval_inbox.replacement_preview PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
         "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-2468 (guided mode: edit before accepting, analysis without a click; offscreen, offline).
+    foreach(_mg2468 IN ITEMS "backlog.r8_195.ac02|autoAnalysis" "gui.approval_inbox.auto_analysis|autoAnalysis"
+                             "gui.approval_inbox.edit_candidate|editCandidate")
+        string(REPLACE "|" ";" _mg2468 "${_mg2468}")
+        list(GET _mg2468 0 _n)
+        list(GET _mg2468 1 _s)
+        add_test(NAME ${_n} COMMAND mg_studio_tests test_approval_inbox_panel ${_s})
+        set_tests_properties(${_n} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-1819: the Keyboard shortcuts dialog lists the piano roll's K, J and Ctrl+Shift+D (offscreen).
     # MG-1434: an armed track finds its same-named MIDI input again after a replug, with the measured input latency (MOCK).
     add_test(NAME gui.midi_input.reconnect_same_name COMMAND mg_studio_tests test_midi_input_reconnect)
