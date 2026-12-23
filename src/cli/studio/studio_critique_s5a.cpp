@@ -118,6 +118,10 @@ R cmdCritiqueS5a(Invocation& inv) {
     if (!song.ok()) return song.error();
     if (song->facts.empty())
         return failJ("studio.critique.no_facts", "the plan does not compile, so it has no measured facts to critique; nothing was sent or written");
+    if (song->text.size() > orch::kS5aPlanBound)  // MG-4314: refused, never cut
+        return failJ("studio.critique.plan_too_long", "the plan has " + std::to_string(song->text.size()) + " bytes, the limit is " +
+                                                          std::to_string(orch::kS5aPlanBound) +
+                                                          "; it was not cut and nothing was sent or written; use a shorter plan");
 
     // ---- consent, then loopback (FR-004) ----
     const std::string endpointText = inv.params["endpoint"].isString() ? inv.params["endpoint"].asString() : std::string(kS5aDefaultEndpoint);
@@ -141,7 +145,7 @@ R cmdCritiqueS5a(Invocation& inv) {
                                                        " has no network code, so it cannot reach a local model; nothing was sent or written");
 
     // ---- prompt.json before the request (FR-006) ----
-    const std::string plan = orch::boundedText(song->text, orch::kS5aPlanBound);
+    const std::string& plan = song->text;  // whole: a longer plan was refused above (MG-4314)
     LocalModelCall call;
     call.endpoint = ep->origin;
     call.timeoutSeconds = timeout;

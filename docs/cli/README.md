@@ -3382,7 +3382,8 @@ and refuses a redirect (`studio.provider.not_loopback`, exit 7; the request had 
 Nothing goes through a proxy.
 
 What is sent is the whole plan as written, with its title, comments and track names (up to 48000 characters), and up to
-12 facts. If the text contains this computer's user or host name, a file path, an e-mail address or a key-like secret,
+12 facts. The limit counts bytes; a letter such as é takes two or more. A longer plan is refused with
+`studio.critique.plan_too_long` (exit 7): it is not cut, and nothing is sent or written. If the text contains this computer's user or host name, a file path, an e-mail address or a key-like secret,
 that part is replaced before sending. `prompt.json` keeps the plan's own text, so the result and `hashes.json` also say
 `sent` (whether the request left the program), `redacted` (true: the text sent differs from `prompt.json`) and the sha256
 of the request body that was sent (`request_sha256`; in `hashes.json` it is `request_body`).
@@ -3944,6 +3945,7 @@ Studio error codes and their exit codes (`.*` is a family). Workspace codes (`ws
 | studio.proposals.not_staged | 7 |
 | studio.critique.provider_required | 7 |
 | studio.critique.no_facts | 7 |
+| studio.critique.plan_too_long | 7 |
 | studio.critique.reply_not_json | 10 |
 | studio.host.no_local_model | 7 |
 | studio.provider.not_loopback | 7 |
