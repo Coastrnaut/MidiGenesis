@@ -49,6 +49,7 @@ include/midigenesis/ai/privacy.h             redactJson: the one rule for a tool
 src/ai/consent/privacy.cpp                   redactJson (was private to sanitizeRequest), used by sanitizeRequest
 src/ai/consent/audit.cpp                     redacted tool calls, request text lines, flag (no walk of its own)
 include/midigenesis/ai/audit.h               AuditTranscript comments (flag meaning, tool calls redacted)
+docs/guides/ai-composer.md                   "Transcripts and replay": a password field in a tool call counts as redacted
 tests/unit/test_audit.cpp                    test cases (US1-US3), every credential name, equality with the send path
 tests/qt/test_audit_replay.cpp               the saved file, read back byte for byte
 tests/cli/studio/roles/replay_tool_results_check.cpp  the written file of a recorded role session (step 4)

@@ -44,6 +44,15 @@ Ownership: `[x]` means a reviewer who did not write the spec judged the item met
 - [ ] CHK016 - Is the assumption that the role run builds the same first request on replay stated and tied to a check? [Assumption, Spec §Assumptions]
 - [ ] CHK017 - Is the scope boundary with MG-4171 (audit writing and transcript redaction) stated? [Dependency, Spec §Assumptions]
 
+## A Redacted Recording (2026-12-23)
+
+- [ ] CHK018 - Is it stated what the message must say when an earlier answer was redacted at recording time, and which cause it must leave out? [Clarity, Spec §FR-008]
+- [ ] CHK019 - Is it stated that such a replay still stops, and why it can't run to its end? [Completeness, Spec §Clarifications 2026-12-23]
+- [ ] CHK020 - Does the requirement avoid claiming that the redaction is the only possible cause (the song may have changed too)? [Clarity, Spec §FR-008]
+- [ ] CHK021 - Are both forms of the message covered, the one for tool parts and the one for prompt or text? [Coverage, Spec §FR-008, §SC-007]
+- [ ] CHK022 - Is the behaviour of version-1 recordings with a redacted tool call stated? [Coverage, Spec §Clarifications 2026-12-23]
+- [ ] CHK023 - Which public page names this behaviour, and does it change with this feature? [Completeness, Plan, docs/guides/ai-composer.md "Transcripts and replay", docs/cli/README.md replay file]
+
 ## Notes
 
 - Judged by a reader who did not write the spec, before the id is recorded.

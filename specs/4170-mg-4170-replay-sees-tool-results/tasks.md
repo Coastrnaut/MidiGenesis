@@ -56,7 +56,18 @@ description: "Task list for MG-4170: a replay notices a different tool result"
 
 - [X] T013 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 
+## Phase 8: The message after a redacted answer (FR-008, SC-007, reader's finding, 2026-12-23)
+
+- [ ] T018 [P] [US1] Add `divergenceAfterRedactionNamesTheRedaction` to tests/unit/test_audit.cpp: three redacted recordings (a path and a name in a tool call, a value under a credential name, a name in the answer text) stop at record 2 with a message that names the redaction and not a new id or revision; the version-1 form of the two tool-call recordings replays to its end; without redaction the message stays
+- [ ] T019 [P] [US1] Add step 4 to tests/cli/studio/roles/replay_tool_results_check.cpp: a role session whose tool call held an invented password, replayed with `studio role run --provider replay:` on the unchanged song, exits 10 and says that the recording was redacted; the written file doesn't hold the password
+- [ ] T020 [US1] In `ReplayProvider::send` in src/ai/consent/audit.cpp add the clause of contracts/request-fingerprint.md to both messages when an answer served earlier was redacted
+- [ ] T021 [P] Say in docs/guides/ai-composer.md ("Transcripts and replay") and docs/cli/README.md (replay file) that a redacted recording can stop a replay on an unchanged song
+- [ ] T022 Build and run the regex of quickstart.md; save the log
+- [ ] T023 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4170-tool-blamed-after-redaction.patch in a build of its own: test_audit and core.mg4170_replay_tool_results are red; save the log
+
 ## Dependencies
+
+- T018 and T019 were written before T020; T022 after T018 to T021; T023 after T022.
 
 - T002, T003 before every later task; T004, T005 before T006; T009 before T010.
 

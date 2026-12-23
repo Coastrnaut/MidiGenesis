@@ -48,6 +48,17 @@ stay open until a reader who did not write the spec judges them (lead rule 2026-
 - [ ] CHK022 - Is the AC-1 decision backed by named file and line references that a reader can check? [Traceability, Spec §AC-1 decision]
 - [ ] CHK023 - Is it stated that no person can reach this path today, so no test the person's way exists in this part? [Assumption, Plan §Reachability]
 
+## Credential Names and One Rule (2026-12-23)
+
+- [ ] CHK024 - Is every credential name listed, with how spellings are compared (case, `_`, `-`)? [Completeness, Spec §Clarifications 2026-12-23]
+- [ ] CHK025 - Is it stated what is kept for a number, a list, an object and null under a credential name? [Completeness, Spec §FR-001, §Clarifications 2026-12-23]
+- [ ] CHK026 - Does FR-001 require one rule shared with the send path, so that a later change of the names reaches both? [Consistency, Spec §FR-001]
+- [ ] CHK027 - Is the difference between a credential and the product's own revision `token` stated? [Clarity, Spec §Clarifications 2026-12-23]
+- [ ] CHK028 - Do FR-003 and the edge cases agree on the flag for a value that already is `[secret]`? [Consistency, Spec §FR-003, §Edge Cases]
+- [ ] CHK029 - Does SC-001 name the saved file as well as the kept record as a place where no planted value may stand? [Measurability, Spec §SC-001]
+- [ ] CHK030 - Is it stated what happens to a file written before this rule? [Coverage, Spec §Edge Cases]
+- [ ] CHK031 - Which public page names this behaviour, and does it change with this feature? [Completeness, Plan, docs/guides/ai-composer.md "Transcripts and replay"]
+
 ## Notes
 
 - `/speckit-implement` reads checklist state but does not change markers.
