@@ -20,6 +20,24 @@ more. A model that copies the 88 writes a song at two thirds of the asked speed.
 
 The brief itself is in every one of these requests, so the number belongs there. No prompt sheet has to change.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Answered by the author with documented defaults, under the project rule for reversible choices.
+
+- Q: How does the remark know what was asked for? → A: From the request text itself: the `Tempo:` line directly followed
+  by the `Metre:` line. Two such pairs with different values mean that the request isn't known.
+- Q: Which file is the request when nothing is pinned? → A: `request.txt` in the folder of the reply, else `request.txt`
+  one folder up when the reply lies in a folder named `attempt-…`. No other place is searched.
+- Q: How can a reader of the record tell which request the remark speaks of? → A: The remark holds the request's
+  sha256. A record without a remark names nothing new, so its bytes stay.
+- Q: Sheets with a place for the counted metre already give the number. Do they get the new line too? → A: Yes. The line
+  belongs to the brief, one brief has one text in every sheet, and both places give the same number.
+- Q: Is a separate command needed to give an old pool the new text? → A: No. A seeded pool is made again with the same
+  seed and an imported one is imported again, each into a new file. The songs asked for are the same; only the tempo line
+  and the hashes differ.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The request says which tempo number to write (Priority: P1)
@@ -86,8 +104,8 @@ plans have the fault too.
 - A reply that writes 12/8 music as 4/4 with triplets at TEMPO 88 plays at the asked speed: no remark.
 - The song's TEMPO changes later in the song: only the first TEMPO is compared.
 - The reply is posted without a request that can be read: no remark, and the output is the one of today.
-- The request has no felt tempo or no metre line, or has either line twice with different values: treated as no known
-  request, no remark.
+- The request has no tempo line directly followed by a metre line, or has two such pairs with different values: treated
+  as no known request, no remark.
 - 9/8: the pool and brief commands refuse this metre today, with a message that lists the accepted ones, so no request
   in 9/8 is sent. The wording rule and the remark cover it all the same, so that nothing is missing when it is allowed.
 - A pool file is edited by hand so that a 4/4 brief claims the new tempo text, or any brief claims an unknown one: the
@@ -120,12 +138,14 @@ plans have the fault too.
   new one (make or import the pool again), when there is at least one. It changes nothing in the plan and the exit code.
 - **FR-009**: Posting a reply MUST add a remark with the code `factory.tempo.felt` when all of these hold: the request
   is known, it asks for a compound metre, the chart builds, its first metre is compound, and its first TEMPO equals the
-  felt number asked for. The remark names the felt number, the number expected and the metre.
+  felt number asked for. The remark names the felt number, the number
+  expected, the metre and the sha256 of the request.
 - **FR-010**: The remark MUST stay a remark: chart, MIDI, state, reasons, first-pass mark and exit code are those of the
   same post without a request. It is printed by `factory post`, and it is in the attempt record and in `--json`.
 - **FR-011**: The request is taken from the pinned prompt (`--pin prompt=FILE`) when there is one, else from the
-  request file the runner or the song record keeps beside the reply's cell. An absent or unreadable file means the
-  request isn't known; that is no error.
+  `request.txt` in the reply's folder, else from `request.txt` one folder up when the reply's folder is named
+  `attempt-…`. An absent, unreadable or larger than 1 MiB file, or one without exactly one asked tempo and metre, means
+  the request isn't known; that is no error.
 - **FR-012**: An attempt record without a remark MUST have the same bytes as before this change. Proving an archived
   song again MUST compare against the remark it was archived with, so that songs from before this change still pass.
 - **FR-013**: The regeneration of requests sent by the old harness (`factory prompt --x1-brief-sha256`) MUST keep giving
