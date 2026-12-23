@@ -1006,8 +1006,9 @@ with both branches as parents; locks are respected.
 When the active track or the bar range leaves changes behind, the window names them, the result has only the current branch
 as its parent, and a later merge brings the rest. What you answered, with whatever choice, is not asked again until the other
 branch changes it. Undo on the current branch also takes back what the song remembers of that merge, so its changes are
-offered again; after the undo of a merge that left nothing of the branch behind they are not. Changes that an earlier merge left behind are listed with their own row, where you can leave them out
-again.
+offered again; after the undo of a merge that left nothing of the branch behind they are not. Changes that an earlier merge left
+behind are listed with their own row, where you can leave them out again; a whole track has no row and is taken. What only a locked part
+of the current branch keeps out stays in the other branch: unlock it and merge again.
 
 Tested by `test_studio_merge`, `core.workspace_selective_merge_standalone` and
 `core.workspace_merge_conflicts_standalone`.

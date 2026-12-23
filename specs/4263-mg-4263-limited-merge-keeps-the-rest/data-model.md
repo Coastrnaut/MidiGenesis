@@ -1,7 +1,7 @@
 # Data model: MG-4263
 
 - **Partial merge version**: a normal version with one parent (main's version before the merge), scope text
-  `partial-merge <draft version id> <tracks|bars>`, reason the person's label. Its song has `merge.numbers[<draft version>]`
+  `partial-merge <draft version id> <tracks|bars|whole song>`, reason the person's label. Its song has `merge.numbers[<draft version>]`
   (existing MG-3559 format; an empty map when no number changed) and one more record in `merge.decided`.
 - **Record of a limited merge** (one element of `merge.decided`, a list; plan D22):
 

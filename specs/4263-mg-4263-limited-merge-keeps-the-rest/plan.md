@@ -191,12 +191,21 @@ tests/gui/test_studio_merge.cpp, tests/gui/test_studio_storage.cpp  # the window
 - **D25 Proof that the ways are complete**: `core.mg4263.merge_property` (400 made-up songs, fixed seeds, SC-009) keeps its
   own account of what each side knows and compares every merge with it. Limits named in its head: two branches; a new track
   is not undone.
+- **D26 What a lock keeps out** (third independent reader, FR-010): a question that a lock left only "keep current" for, and a tempo,
+  key or setting that a lock kept out, are part of the merge's `rest`, also when the whole draft was merged. So the existing rule
+  for a rest applies without a second one: one parent, the item is not in the record, it is named (`locked`), the cleanup keeps the
+  draft, and the next merge asks for it again while the lock stays and takes it after unlocking. The scope text is `whole song`
+  then, so a lost record is worked out again as in D23 (b); locked questions are no answers there either. In a two-parent merge of an
+  older program, a conflict kept because of a lock counts as left behind, not as decided. A lock that only the draft has
+  (`lock_not_merged`) is not part of the rest: merges never carry locks over.
+  Alternative, not chosen: keep two parents and remember the locked items beside them; every reader of the history would need that
+  second rule.
 
 ## Known limits
 
 - Undone complete merges and undone limited merges of older programs: MG-4371.
 - A partial acceptance (MG-508) writes no record: a part the person set back is taken again later and named in `taken`.
-- A locked item kept in a merge that is otherwise complete is not offered again after unlocking.
+- A whole track that an earlier merge left behind has no row in the window; it is taken, and the window says so.
 - Three branches that merge each other crosswise can lead to a question too many; that no change can be lost there is not
   shown by a test.
 - An answered item that someone later sets by hand to the value main had at that merge, while main went back to the common

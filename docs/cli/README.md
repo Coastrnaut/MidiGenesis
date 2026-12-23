@@ -4781,6 +4781,9 @@ whose content hash is `--hash` (`ws.promote.hash` / `ws.promote.candidate`, exit
 project lock (exit 7 while the studio holds it). Refusals write nothing. The stored version (kind merge, the incoming
 or candidate version as second parent, a merge or promote decision) is the one the studio would store.
 
+A change that only a lock of the target keeps out of a merge stays in the draft: it is named in `left_out` (`locked`), the reply says
+`partial: true`, and after unlocking the next merge brings it.
+
 After a merge limited to a track or bars (MG-4263) the song remembers what that merge took and how you answered. A later merge
 of the same draft brings the rest, asks nothing again that you answered (only a locked item is asked again) and leaves your later changes on the target alone; an
 item is offered again only when the draft changed it since. When nothing is left, the merge is refused with

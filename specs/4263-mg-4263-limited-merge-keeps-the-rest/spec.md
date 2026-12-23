@@ -47,6 +47,14 @@ Third round, after an independent reader found four more ways to lose or overwri
 - Q: What does a limited merge without such a memory mean (written by a program before this feature was finished, or read back from a project file)? → A: The memory is worked out again from the versions of that merge and its scope. When one of these versions cannot be read, the merge is named as unclear and nothing is taken for granted.
 - Q: Which undone merges does this feature cover? → A: Undone limited merges that this program wrote. An undone complete merge, also a limited one that took everything the draft had left, and an undone limited merge of an older program are MG-4371.
 
+Fourth round, after a third independent reader (documented defaults; reversible):
+
+- Q: What happens to a change that only a lock of main kept out, when the whole draft was merged? → A: Being locked is no decision.
+  The change stays in the draft and is named (`locked`), the draft counts as taken in part, and after unlocking the next merge brings
+  it. The same holds for a merge that an older program wrote: the item is named `earlier_partial` then.
+- Q: Can the person leave a whole track out again that an earlier merge left behind? → A: Not in the window's table; it has rows for
+  notes and settings. The window says that the track is taken as a whole.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The rest of a draft can still be merged (Priority: P1)
@@ -187,6 +195,9 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - Several limited merges in a row (track 1, then bars, then a newer version of the draft), with old and new records mixed:
   every change arrives once, none twice, none lost.
 - A rest item in a locked part of main is refused as in any other merge (locks stay strict).
+- A merge of the whole draft while a part of main is locked: what the lock keeps out stays in the draft and is named; as long as the
+  lock stays, a further merge asks for that item alone; after unlocking it arrives, and only it. A lock that only the draft has is
+  named as before and leaves nothing behind.
 - A limited merge that takes nothing is still refused as taking nothing (MG-4159); a limited merge that takes everything
   is recorded as a complete merge.
 - The memory of limited merges holds only version ids, item names and numbers: no notes, no text. It is never written into project files, export folders, MIDI or MusicXML, does not detach a plan and does not count as a musical change.
@@ -215,7 +226,8 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   itself, and its tracks and notes by their numbers in the draft's version.
 - **FR-003**: A limited merge that takes every change of the draft MUST be recorded as a complete merge, so a later merge
   of the same draft version is refused as having nothing to merge. This MUST hold for every complete merge, whatever the
-  answers to its questions were and when the draft also set or cleared a lock.
+  answers to its questions were and when the draft also set or cleared a lock. A merge that a lock of the target kept something out of
+  is not complete (FR-010).
 - **FR-004**: The preview and the reply of a limited merge, and the merge window, MUST name what stays in the draft (each
   change outside the scope by track and bars) with the reason `outside_scope`; an empty left-out list while a change
   stays behind is a fault.
@@ -235,11 +247,13 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
   since is a conflict; an item the three versions do not settle (the merge's value is neither its first parent's nor the
   draft's, or a version cannot be read) is listed in `unclear` and asked.
 - **FR-008**: In the window, an `earlier_partial` item the person leaves out again MUST count as decided (FR-006), also
-  when that merge is recorded as complete.
+  when that merge is recorded as complete. A whole track that was left behind has no row: it is taken, and the window says so.
 - **FR-009**: Every place that shows or uses whether a draft is merged (branch lists, ahead/behind, history view,
   promotion, deleting and archiving a draft) MUST treat a draft with something left over as not fully merged; deleting or
   archiving it MUST NOT be offered as safe.
-- **FR-010**: Locks MUST stay strict: a left-over change in a locked part of the target is refused as in any other merge.
+- **FR-010**: Locks MUST stay strict: a left-over change in a locked part of the target is refused as in any other merge. What only a
+  lock of the target kept out of a merge, limited or not, MUST be named with the reason `locked`, MUST stay in the draft (FR-001,
+  FR-009, FR-013), and MUST arrive with the next merge after unlocking.
 - **FR-011**: Workspaces written with this rule MUST still open and merge in older versions of the program (no new
   storage format; nothing existing is rewritten).
 - **FR-012**: The memory of limited merges MUST NOT appear in exported project files, export folders, MIDI or MusicXML,
@@ -291,7 +305,7 @@ merged, and deleting it asks for the same confirmation as deleting an unmerged d
 - **SC-009**: For 400 made-up songs with fixed seeds, each with a random order of limited merges, undos, edits on both sides,
   merges of main into the draft and a last whole merge, 0 notes or tracks of either side are missing without being asked or
   named as left behind, 0 later changes of the target are overwritten without a question, and the finished merge is offered 0
-  times again; in under a minute.
+  times again; in under a minute (the test is stopped after 60 seconds).
 
 ## Assumptions
 
