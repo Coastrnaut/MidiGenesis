@@ -191,7 +191,7 @@ the tools were not edited; every text below is a proposal. The six works of tabl
 **Proposed, ms:1423.** Old: "Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked."
 New: "Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few
 briefs such percentile intervals can be too narrow (Cameron et al. 2006, a study of regression with 5 to 30 groups)."
-The same sentence without the source is at tr:1597-1598; one place is enough. New entry, before the entries on "Ce": "A. Colin Cameron, Jonah B. Gelbach
+The same sentence without the source is at tr:1597-1598; one place is enough. New entry, before Cancino-Chacón (ms:2355): "A. Colin Cameron, Jonah B. Gelbach
 and Douglas L. Miller (2006). Bootstrap-Based Improvements for Inference with Clustered Errors. Working paper 06-21, Department of Economics, University of
 California, Davis." The order of the names differs between step 2 and step 3 above; check it on the title page before use.
 
@@ -205,7 +205,7 @@ arXiv v3 text of M6(GPT)3, read here in Sections 3.1 and 7, in the conclusions, 
 so the comparison with them stays open.** SeraEdit's source code was not opened.
 
 Agree with the texts, all numbers included: SeraEdit's 180 of 180 invalid patches after one detector fix, 9 fault families, 20 scores, 20 of 20 stale and
-20 of 20 protected, 3 of 20 valid controls, 0 of 73 scores with a side change, 34 of 110 refused (tr:205-209, tr:1894-1895, ms:234);
+20 of 20 protected, 3 of 20 valid controls, 0 of 73 scores changed outside the target, 34 of 110 refused (tr:205-209, tr:1894-1895, ms:234);
 fingerprint, scopes, rollback, undo by revision and user review (tr:200-204); the plan only mentioned (tr:138). M6(GPT)3's template fields, revision
 by the user, 23 listeners, five best pieces of each system, hand-picked, no significance test, no seed named (ms:199-201, ms:229, tr:107-113, tr:233).
 
@@ -213,12 +213,96 @@ Four places can be more exact. None is a wrong number.
 
 | Where | Today | What the text says | Proposed |
 |---|---|---|---|
-| tr:208-209 | None of 73 scores had a side change, but 34 of 110 tasks were refused | The main result is missing: strict success was 63 of 110 for the full pipeline, 65 for patches alone, 72 for rewriting the whole score (Section 3.1) | After "erroneously refused 34 of 110 executable tasks." add: "It completed 63 of 110 tasks, against 72 when the model rewrote the whole score, and the author claims no gain in editing success." |
+| tr:208-209 | None of 73 scores changed outside the target, but 34 of 110 tasks were refused | The main result is missing: strict success was 63 of 110 for the full pipeline, 65 for patches alone, 72 for rewriting the whole score (Section 3.1) | After "erroneously refused 34 of 110 executable tasks." add: "It completed 63 of 110 tasks, against 72 when the model rewrote the whole score, and the author claims no gain in editing success." |
 | tr:206, tr:1895 | "But 3 of 20 valid controls were also rejected."; "false refusals: ... 3 of 20 valid controls" | The author says this is a limit of the MusicXML export (grace-note dynamics change), not false alarms of the checker alone (Section 3.2). `mgchart-manuscript.md:1186` already says so | tr:206: "But 3 of 20 valid controls were also rejected, because grace-note dynamics changed in the MusicXML round trip." tr:1895: "and 3 of 20 valid controls, the latter from an export limit" |
 | ms:234, tr:310 | "LLM path not replayed" | Saved model answers were run again with repair switched off (62 of 120 correct, against 73), and all 360 metric rows were computed again with the same result. No test asks whether the model path repeats exactly | "no repeat test of the LLM path" |
 | tr:233 | "(23 listeners comparing it with ComposerX and another model)" | A second part asked how well five generated songs fit their descriptions: 3.80 of 5 overall, against 4.06 for the real songs (Table 6). This is close to what we call adherence | "(23 listeners comparing it with ComposerX and another model, and rating how well five songs fit their descriptions)" |
 
 Also for M6(GPT)3: the printed average scores are 3.29, 3.20 (MMT) and 2.97 (ComposerX), each with a 95% interval of about 0.09 to 0.10 either way. The lead over MMT
 is inside the intervals; "no significance test" is right, and intervals are given. The row order was worked out from the averages, because the
-extracted text mixes the lines. The text says that code is published, but the only address in it is a demo page, so "Released" at ms:229 does not rest on this text alone.
+extracted text mixes the lines. "Released" at ms:229 rests on the authors' statement and on the
+code repository seen earlier (`novelty-matrix.md:199`, no licence file); the only address in the text is a demo page.
 The published paper has 6 pages and arXiv v3 has 9, so the two may differ in what they report.
+
+### Step 4: is the change to the cited-only list made?
+
+**No.** `CITED_ONLY` (`tools/build_sources.py:711`) has 11 rows now and none has `kind`, `read` or `sentence`. `sources.json` has no such fields, and needs none.
+Newcombe is still an exception (line 706), and Hudak is still seen by no check. Nothing checks that a cited-only work is in the reference list.
+The proposal, as text to paste:
+
+1. In every row of `CITED_ONLY`: `"kind": ..., "read": ..., "sentence": ...`, from the table below.
+2. In `cited_only_problems`, inside the loop and in place of its last test (the one on `hashes`):
+
+```python
+        if entry.get("kind") not in ("method", "related work", "finding"):
+            problems.append(f"{name}: kind is not method, related work or finding")
+        if not entry.get("read"):
+            problems.append(f"{name}: does not say what was read")
+        if not entry.get("sentence") or entry["sentence"] not in " ".join(papers[entry["paper"]].split()):
+            problems.append(f"{name}: {entry['paper']} does not hold the words it supports")
+        if not entry["file"] and not entry.get("no_copy"):
+            problems.append(f"{name}: no archived copy and no reason")
+        if entry["file"] and hashes is not None and hashes.get(entry["file"]) != entry["sha256"]:
+            problems.append(f"{name}: cached copy {entry['file']} is missing or has other bytes than recorded")
+        # The two papers share the list in manuscript.md; mgchart-manuscript.md has none yet.
+        is_listed = {entry["id"], entry.get("also")} & in_list or (entry["id"].startswith("url:") and entry["id"][4:] in listed)
+        if entry["paper"] != "mgchart-manuscript.md" and not is_listed:
+            problems.append(f"{name}: not under ## References of manuscript.md")
+```
+
+3. Before that loop:
+
+```python
+    listed = papers["manuscript.md"].partition("\n## References\n")[2].partition("\n## ")[0]
+    in_list = {f"{kind}:{value}" for kind, value in cited_ids(listed)}
+```
+
+4. In `check_release`: a work without DOI and arXiv number gets the id `"url:" + url` without `https://www.` in `bib_ids`; `paths` leaves out rows with an
+   empty `file`. In the page builder (line 1296) two more columns, "Kind" and "Read".
+
+5. The planted cases in `tools/test_integrate_redteam.py:53-58` must get the three fields and a `manuscript.md` text with the reference in it, or they fail.
+
+The code above was put into a copy of the tool in memory and run; no file of the tool was changed. With the fields filled as below, 0 faults in 11 rows, so all 9 rows of the two papers are in the
+reference list; with today's rows, 33 (three missing fields each). Five planted faults were each found: an entry without its arXiv number, a wrong sentence, a
+row with neither copy nor reason, a wrong hash, and empty fields. A `url:` row for Hudak with a reason passes. The full release check was not run.
+
+| Key | kind | sentence (words in the paper today) | read |
+|---|---|---|---|
+| Li2024music | related work | poses over 14,000 music questions to 16 models | open |
+| Zhang2023loop | related work | has a language model pick specialised models | full text, v2 (`agents-1210b/b3-literature-tool-use-music.md:37`) |
+| Zhao2026failure | finding | 28% of 1,184 failed runs showed no visible failure signal | open |
+| Ferraz2024decrim | finding | resampling beat revision when the feedback was strong | open |
+| Harikumar2026plancompiler | finding | 278 of 300 data tasks succeeded | open |
+| Pape2026silent | finding | scored up to 16.6 points apart under different serving programs | open |
+| Row2026first | finding | correlation 0.70, five excerpts | open |
+| Zhang2025divide | finding | did better than resampling | open |
+| Fagerland2013mcnemar | method | which is known to be conservative | full text, tool summary (step 2) |
+| Yuan2025structured | finding | the effect was small for GPT-4o in most settings | open |
+| Kanishka2026structure | finding | when the reasoning field came before the answer | Table 1, p. 4624 (`lit-continuation-and-encoding.md:46`) |
+
+"Open" means that this group did not look for the reading record; it must be filled from the claim or review files, not guessed.
+Reference entries with neither a DOI nor an arXiv number are five: Anders 2007, Bernstein and others 1987, Gray and others 1976, Hudak 2012 and Pillai and others 2014. By the
+comparison above, only Hudak is missing from the register.
+
+### Same surname, same year: can the citations be told apart?
+
+Two scripts, kept in `C:/GIT/MidiGenesis-tmp/research-r/runs-56/`: `pairs.py` lists entries with the same first surname and year; `cites.py` reads every citation of the form "Name, co-authors or
+et al., year, letter" and names each entry that fits. Tried first on made-up papers: "Smith et al. 2024" with two such works was called unclear, also over a line end;
+"2024b", "Smith and Lee 2024" and "Smith, Jones and Wu 2024a" were not; a citation with no entry was reported.
+
+**Manuscript and technical report: none is unclear.** 134 entries, 307 places read. Three names occur twice in one year, each with letters in list and text: Gao 2023a
+(reward models) and b (PAL), Yang 2026a (roles) and b (work reports), Zhang 2025a (which agent failed) and b (Divide-Verify-Refine). All their
+citations carry the letter, and by the sentence around it each has the right one (ms:963, 1622, 1682; tr:151, 171, 185, 622, 1358, 1377, 1455, 2361). 52 places fitted no entry. They were read
+one by one: dates, venues, product names and codes, two works that ms says are left out on purpose (tr:2370), and three that the script misread (Hajič "jr.", a name over a line end, "LLM-42, Gond").
+
+**MGChart paper: one citation cannot be told apart from the shared list.** It has no reference list yet, only comments with keys. "Gao et al. 2023" (mg:68 and mg:1158) fits both
+Gao entries of the shared list; its comments name `Gao2023scaling`. Proposed at both places: "Gao, Schulman and Hilton 2023a", as in the other papers.
+Three more names fit two works of `bibliography.bib`, but only one that the papers cite, so they need care only if the other is ever cited: Kim and others 2026 (Decomposer is meant), Wang and others
+2025 (NotaGen), Wu and others 2022 (AI Chains).
+
+Limits: the scripts see "Name year" forms only, not a work named without its year or a citation such as "[Name2025key]"; the appendix lists of the technical report (from tr:2631) were not
+compared; a citation that names the wrong work but has a unique name and year is not found.
+
+### Still open
+
+SeraEdit and M6(GPT)3 against the published versions; a read source for rank-biserial r; the reading record of eight cited-only works; everything proposed here waits for whoever edits the papers and the tool.
