@@ -13,7 +13,8 @@ Prerequisites: a configured `windows-msvc-ninja` tree (re-run the configure: tes
 3. Red check on today's code: the same regex at acc3e44409 plus the test commit fails in every core.mg4363.* mode (each
    failing line names its planted fault).
 4. Plants: each `[planted: ...]` in tests/cli/studio/song/paid_answer_check.cpp is a patch kept under
-   C:/GIT/MidiGenesis-tmp/spec-handover/ (planted-4363-*.patch, 17 of them; the same copies stay in agent-alias-scratch);
+   C:/GIT/MidiGenesis-tmp/spec-handover/ (planted-4363-*.patch, 18 of them since the merge with MG-4260, which added
+   planted-4363-refused-text-dropped.patch for the broken-off case of the prose mode; the first 17 copies stay in agent-alias-scratch);
    applying one must turn its mode red. planted-4363-sigpipe.patch turns cli.mg4363.stdout_closed_pipe red (Linux, macOS).
 5. By hand (optional): `midigenesis_ws studio provider send --project P --prompt hi --provider mock:<script> --out
    C:/no/such/folder/run.json` ends with exit 3 before any send (`studio budget show` lists no new attempt).
