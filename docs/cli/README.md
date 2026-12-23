@@ -3367,6 +3367,13 @@ two measured iterations. To check run-to-run variation, pass earlier reports in 
 the median of the run medians, their range and the number of runs. The report includes build and hardware
 details and omits local paths and account names. It does not measure competing system load.
 
+The large project's `edit_latency` block also holds `active_track_edit` (MG-2500) unless the params set
+`"active_track_edit": false`: on the 1,000,000-note `notes1m` song, 3 untimed and 20 timed one-note edits of the lead
+track, each rebuilt into the piano-roll scene, which takes over every untouched track (`reused` min and max, 6 of 7
+`tracks`), against 2 untimed and 5 timed full rebuilds; median, p95 and max in milliseconds, and `comparable` (a Release
+build). When the song or the scene fails, `error` names the code, the timings are left out and the run lists
+`edit_latency/active_track_edit` among its failed stages.
+
 ### S5a critic on a local model
 
 `studio critique facts --song PLAN.mgl` prints the measured fact lines that the full-song runner gives its first-pass

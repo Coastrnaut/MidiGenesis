@@ -31,6 +31,13 @@ target_link_libraries(large_song_path_check PRIVATE mg_core)
 mg_apply_flags(large_song_path_check)
 add_test(NAME core.large_song_path COMMAND mg_core_tests large_song_path_check)
 set_tests_properties(core.large_song_path PROPERTIES PASS_REGULAR_EXPRESSION "large_song_path_check: OK" TIMEOUT 600 RUN_SERIAL TRUE)
+# MG-2500 (extends MG-430): one-note edits of the active track on notes1m rebuild the scene taking over the 6 other
+# tracks; optimised builds also require the active p95 below the full rebuild's and below 250 ms. RUN_SERIAL (timings).
+mg_test_program(mg_core_tests mg2500_active_track_edit_check core_standalone/mg2500_active_track_edit_check.cpp)
+target_link_libraries(mg2500_active_track_edit_check PRIVATE mg_core)
+mg_apply_flags(mg2500_active_track_edit_check)
+add_test(NAME backlog.r8_227.ac01 COMMAND mg_core_tests mg2500_active_track_edit_check)
+set_tests_properties(backlog.r8_227.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2500_active_track_edit_check: OK" TIMEOUT 900 RUN_SERIAL TRUE)
 if(WIN32)
     mg_test_program(mg_core_tests stress_fixture_tool tools/stress_fixture_tool.cpp)
     target_link_libraries(stress_fixture_tool PRIVATE mg_core psapi)
