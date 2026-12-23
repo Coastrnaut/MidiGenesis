@@ -35,8 +35,8 @@ combined build of written branches.
 
 ## Phase 6: User Story 4 - chart-morph and drum lanes (P2)
 
-- [ ] T013 [P] [US4] tests/cli/write_noop_overlap.cmake: chart-morph --policy {"transpose":0} preview, approve, write: parent's bytes, approval hash = parent, no note; chart-morph BASS section 2 transpose 12 prints the register note
-- [ ] T014 [P] [US4] tests/cli/chart_noop_receipt.cmake part 4: KICK section 3 unchanged extraction keeps the parent's bytes with empty stderr; a KICK velocity edit writes with no overlap note
+- [ ] T013 [P] [US4] tests/cli/write_noop_overlap.cmake: chart-morph --policy {"transpose":0} preview, approve, write: parent's bytes, approval hash = parent, no note; chart-morph BASS section 2 transpose 12 prints the register note; on that written chart a velocity-only chart-morph of BASS section 2 prints no note and has no register_overlaps (US4.3)
+- [ ] T014 [P] [US4] tests/cli/chart_noop_receipt.cmake part 4: KICK section 3 unchanged extraction keeps the parent's bytes with empty stderr; a KICK velocity edit writes with no overlap note (US4.4)
 
 ## Phase 7: Polish
 

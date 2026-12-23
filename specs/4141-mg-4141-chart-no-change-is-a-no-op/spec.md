@@ -109,7 +109,10 @@ file; compare the receipt with both files.
 1. **Given** funk-002, **When** `chart-morph --policy {"transpose":0}` is previewed and then written with its approval,
    **Then** the written file has the parent's bytes, the approval hash is the parent's hash and stderr has no note.
 2. **When** `chart-morph` raises BASS section 2 an octave, **Then** stderr has the register note.
-3. **Given** a drum lane (KICK), **When** its unchanged extraction is written, **Then** the parent's bytes are kept and
+3. **Given** a chart where BASS section 2 already shares its register with other lanes (BASS raised an octave), **When**
+   a velocity-only `chart-morph` of BASS section 2 is written, **Then** no overlap note is printed and the reply has no
+   `register_overlaps` (register overlaps the parent already had are not new).
+4. **Given** a drum lane (KICK), **When** its unchanged extraction is written, **Then** the parent's bytes are kept and
    no overlap note is printed; a real KICK edit prints no overlap note either.
 
 ### Edge Cases
@@ -153,7 +156,7 @@ file; compare the receipt with both files.
 
 ## Traceability
 
-AC-1 → US1, FR-001, FR-002, SC-001. AC-2 → US2.1, FR-003. AC-3 → US3, FR-001, FR-004, SC-002. AC-4 → US2.2, US4, SC-001.
+AC-1 → US1, FR-001, FR-002, SC-001. AC-2 → US2.1, FR-003. AC-3 → US3, FR-001, FR-004, SC-002. AC-4 → US2.2, US4 (morph no-op, its note, register overlaps the parent already had, drum lanes), SC-001.
 Byte rule → FR-005, SC-003.
 
 ## Assumptions
