@@ -18,7 +18,7 @@ the same text on. A person cannot tell which version of their song is hurt, when
 
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
-- Q: What is a version's number? → A: Its place in the song's history, counted from 1 in commit order over all branches (the order `history` lists), so the same version always has the same number.
+- Q: What is a version's number? → A: Its stored commit sequence number: global to the song over all branches, from 1, strictly increasing, so the same version always has the same number.
 - Q: Which version is "the newest" when several use the object? → A: The one with the highest number (latest commit), whatever its branch.
 - Q: Which date and which name are shown? → A: The commit date in UTC, written `YYYY-MM-DD HH:MM:SS UTC`; every name the person gave that version, in the order given, quoted; no name part when there is none.
 - Q: When does a version "use" an object? → A: When the object is the version record itself or one of the parts it names (music, plan, intent constraints, locks); the part shown is the one that matches.
