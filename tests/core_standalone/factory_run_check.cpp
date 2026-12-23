@@ -1907,6 +1907,14 @@ END OF SONG
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+        // MG-4250 FR-014: a song that only the program joined is named in the completion line until a person accepts it. Planted: not counted.
+        const std::string whole = "completion: delivered 1 of 1 (100%); target 95% attended: met";
+        check(completionLine(completion(run.run).value()) == whole + "; 1 of them was joined from several replies and not yet accepted by a person" &&
+                  runStatus(run.run).value()["completion"]["joined_not_accepted"].asInt(-1) == 1,
+              "the completion line names the joined song: " + completionLine(completion(run.run).value()));
+        const Status accepted = acceptJoin(run.run, 1, sha256Hex(base), "Person", 1);
+        check(accepted.ok() && completionLine(completion(run.run).value()) == whole && runStatus(run.run).value()["completion"]["joined_not_accepted"].asInt(-1) == 0,
+              "after a person accepted it the line is as for any other song: " + (accepted.ok() ? completionLine(completion(run.run).value()) : accepted.error().message));
 
 
         // --- reading Claude Code's cell record leaves it as it is, with and without a stream

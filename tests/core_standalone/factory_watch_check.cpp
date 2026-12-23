@@ -179,6 +179,11 @@ MG_TEST_MAIN(factory_watch_check) {
         check(c.ok() && !c.value().attended && c.value().target == 80 && c.value().delivered == 4 && c.value().met &&
                   completionLine(c.value()) == "completion: delivered 4 of 5 (80%); target 80% unattended: met",
               "decision 207: unattended 4 of 5 meets 80%");
+        check(runStatus(o.runDir).value()["completion"]["joined_not_accepted"].asInt(-1) == 0, "no joined song: the field says 0 and the line is as before");
+        Completion three = c.value();
+        three.joinedNotAccepted = 3;
+        check(completionLine(three) == completionLine(c.value()) + "; 3 of them were joined from several replies and not yet accepted by a person",
+              "MG-4250 FR-014: the number of joined songs follows the line: " + completionLine(three));
         auto out = planRun(arm, pool(1), "p", root / "MidiGenesis-out" / "run1");
         check(!out.ok() && out.error().code == "factory.out_repo" && !fs::exists(root / "MidiGenesis-out"),
               "decision 208: a run folder inside MidiGenesis-out is refused and nothing is written");
