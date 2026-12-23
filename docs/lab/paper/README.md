@@ -1,7 +1,7 @@
 # MidiGenesis research: reader guide
 
 > **Status: internal RC1 exploratory research. Not for submission.**
-> This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. A release candidate is a frozen version of the program. The owner set this label
+> This folder records exploratory work on one release-candidate build (RC1) of MidiGenesis. A release candidate is a version of the program that could be released; this one was frozen for the runs. The owner set this label
 > on 2026-12-09: RC1 is exploratory. The RC1 results were filled in on 2026-12-12; the Linux reproduction step is complete, Windows and macOS are still owed. This work is not peer reviewed and will
 > not be submitted. A later study, now on hold (current design: v7.1, see manuscript section 10.3; earlier candidates: [candidate-studies.md](candidate-studies.md)), is the only route to a
 > peer-reviewed paper. That paper may cite this work as design rationale, never as evidence.
@@ -11,7 +11,7 @@
 ## What this package is
 
 The paper package is a small set of plain Markdown files. Together they hold the internal RC1 paper, the claims with
-their literature and the list of runs. They also hold the disclosure log (what was done differently from the plan), the reviews, the findings handed to engineering and the
+their literature and the list of runs. They also hold the disclosure log (what was checked, corrected or done differently from the plan), the reviews, the findings handed to engineering and the
 design of the later study. The set has 11 files, listed below. Registered records (written down before the runs) and frozen records (no longer changed) sit beside them and
 are read-only.
 
@@ -85,7 +85,7 @@ Engineering keeps its own frozen contracts under `../engineering/` (for example
   paths and sha256 values.
 - **No prompt or answer text.** No prompt text or model answer text from any run is committed. Records hold counts,
   hashes, costs and status codes.
-- **Holdout.** The experiments' holdout (test material kept closed until the end) is sealed.
+- **Holdout.** The experiments' holdout (test material that stays closed) is sealed.
 - **Licence.** The repository is MIT. No copied music, corpora or source text is included.
 
 ## Rebuilding the generated files
@@ -299,7 +299,7 @@ This list was added on 2026-12-22. The signed closeout record and the merged tex
 | Term | Meaning |
 |---|---|
 | C and two digits (C13) | one of the 20 claims in `assertionoutline.md`; C13-R1 is its first reason |
-| E and two digits (E39) | one entry of the experiment registration, the first file in the table of frozen records; "-r3" is a repeated run |
+| E and two digits (E39) | one entry of the experiment registration, the first file in the table of frozen records; "-r3" is the third attempt at that entry |
 | X and one digit (X6) | one of the eight numbered experiments in `experiments.md` |
 | MG and a number | an engineering feature; the list is `.autonomy/ledger.json` on `main` |
 | RP and a number | a research work item; the list is `ledger.json` in this folder |
@@ -315,7 +315,11 @@ This list was added on 2026-12-22. The signed closeout record and the merged tex
 | MDE | smallest detectable effect: the smallest difference the design could have found with good chance |
 | null, contrary | null: no difference was shown; contrary: the result points against the claim |
 | grade A to D | how well a claim is backed; A is the best; the rules are in `v2/decision-rules.md` |
-| custody | the proof that run files are complete and unchanged |
+| custody | where the run files are kept, with the hashes that show they are complete and unchanged |
 | provider | the company or program that runs the language model |
 | DOI, arXiv id | permanent ids of a published paper and of a paper on the arXiv server |
 | rc 0 | the program ended without an error |
+| denominator | the total a count is taken from, for example 40 in "33 of 40" |
+| locator | the page, section or table of a source where the finding stands |
+| primary | the one main measure of a registered entry, fixed before the run |
+| by construction | the program is built so that the wrong case cannot occur; a check of the build, not a finding |

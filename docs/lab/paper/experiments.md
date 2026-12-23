@@ -1440,14 +1440,14 @@ This list was added on 2026-12-22. It explains words only. Sections 4 to 9 and t
 | brief | the short request for a song |
 | seed | the start number for random choices |
 | post hoc | decided after the results were seen |
-| per protocol | only the runs that went as planned are counted |
+| per protocol | failed, uncertain and not-started cells are left out, together with their partner in the pair |
 | p | how often a difference at least this large would appear by chance if there were no real difference |
 | 95% interval | a range of values that fit the data; a wide range means little is known |
 | Wilson, Newcombe | two methods to compute the interval of a share, and of a difference between shares |
 | McNemar b and c | in paired yes/no results, the pairs in which only the one arm, or only the other arm, said yes |
 | Wilcoxon test | a test on paired differences that uses their order of size |
 | Holm | a correction for testing several differences at once |
-| rho | rank correlation: 1 means two lists rise together, 0 means no link |
+| rho | rank correlation: 1 means two lists always rise together, 0 means no common direction, -1 means one falls when the other rises |
 | MDE | minimum detectable effect: the smallest difference the design could find with good chance |
 | byte-identical | two files are equal in every byte |
 | CRLF, LF | the two ways to end a line in a text file, on Windows and on Linux |

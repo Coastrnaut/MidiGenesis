@@ -45,7 +45,7 @@ Each node's Edges line is the source of truth. An edge is a link between two cla
 with inverse labels (such as "supports" and "supported by"). The others would be listed under "Not reciprocated" below and do not carry the argument.
 Reconciled 2026-12-03 (RP-002 phases 9-10; labels made exact inverses in phase 11). Every inferential edge is stated
 on both sides with inverse labels, and every non-inferential link uses "relates to" on both sides.
-- **P1 → P2:** the plan is where the control surfaces (the settings a person can change) live. C15, C16, C17 and C18 each depend on C01; C01 lists each
+- **P1 → P2:** the plan is where the control surfaces (the musical settings a plan can state) live. C15, C16, C17 and C18 each depend on C01; C01 lists each
   as "depended on by". C01 relates to C06 (non-inferential): plan fields are checkable targets a deterministic check
   can use; C06 states it too.
 - **P1 + P4 → re-execution:** the deterministic offline path is seeded generation, MGL compilation, export and metrics (X1).
@@ -204,4 +204,4 @@ This list was added on 2026-12-22. It explains words only. The thesis and the cl
 | cell | one planned run of a study |
 | replication | an independent repeat of a study, with new data or by other people |
 | red team | reviewers whose task is to find the strongest objections |
-| direct link, indirect link | the source studied the same thing as the reason; the source studied something similar |
+| direct link, indirect link | the source studied the same thing as the reason; the source fits only by analogy or gives background |
