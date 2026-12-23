@@ -1,6 +1,7 @@
 # Converge: MG-4123 (fix/lyric-fit, written 2026-12-23, not yet built or run)
 
-Outcome: converged on the written code; no task appended. T011 (the run from the combined drop with the four planted
+Outcome: converged on the written code; no task appended. Every task box is open until the combined drop has built and
+passed it (lead correction 2026-12-23). T011 (the run from the combined drop with the four planted
 faults of quickstart.md) is the one open task. Checklists lyric-fit.md (21) and requirements.md (16) are open for the
 reviewer, as committed.
 
