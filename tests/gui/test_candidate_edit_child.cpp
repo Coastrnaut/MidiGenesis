@@ -1,0 +1,213 @@
+// MG-4145: a person can edit a kept candidate as a child, in the studio window (offscreen)
+// (specs/4145-mg-4145-kept-candidate-edited-as-child). Kept candidate 1 raises bars 2-3 of Lead (one locked note kept);
+// kept record 2 is damaged. In the Kept candidates tab, Edit as child opens the candidate edit window on a copy of
+// candidate 1's notes; a change there (the window's document stands in for the roll gesture) and Keep as child add a child
+// that names candidate 1, with candidate 1 and the song unchanged. A change of the locked note or outside the scope is
+// refused in the window and keeps nothing. The damaged row does not offer Edit as child. Planted: keepEdit not called, or
+// keep with a proposal made from the head; these slots fail.
+#include "mg_test_main.h"
+#include <QDockWidget>
+#include <QPushButton>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QtTest>
+#include <optional>
+#include <string>
+
+#include "../core_standalone/damaged_candidate_plant.h"
+#include "candidate_edit_window.h"
+#include "candidate_flow_panel.h"
+#include "composer_tabs.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/generators/edit.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace_qt/project_lock.h"
+#include "midigenesis/workspace_qt/sqlite_store.h"
+
+using namespace mg;
+using namespace mg::gui;
+
+namespace {
+
+constexpr Tick kLockedStart = 2400;
+
+Composition song() {
+    Composition c;
+    c.title = "child edit";
+    Track t;
+    t.id = c.allocateId();
+    t.name = "Lead";
+    for (int beat = 0; beat < 16; ++beat) {
+        Note n{c.allocateId(), beat * 480, 400, 64 + beat % 5, 90};
+        n.locked = n.start == kLockedStart;
+        t.notes.push_back(n);
+    }
+    c.tracks = {t};
+    return c;
+}
+
+// Kept candidate 1, then a damaged kept record 2.
+std::optional<std::string> plantSong(const QString& folder) {
+    {
+        StudioDocument doc;
+        if (!doc.attachWorkspace(folder).ok()) return std::nullopt;
+        doc.setComposition(song(), "seed");
+        if (!doc.shutdown().ok()) return std::nullopt;
+    }
+    auto store = ws::sqliteStoreOpener()((folder + "/" + ws::kDatabaseFileName).toStdString(), false);
+    if (!store.ok()) return std::nullopt;
+    auto svc = ws::WorkspaceService::open(*store.value());
+    if (!svc.ok()) return std::nullopt;
+    auto head = svc->snapshot("main").value();
+    const Composition& base = head.envelope.score;
+    Composition r = base;
+    for (auto& n : r.tracks[0].notes)
+        if (n.start >= 1920 && n.start < 3840 && !n.locked) n.pitch += 2;
+    edit::RegenScope s;
+    s.tracks = {base.tracks[0].id};
+    s.begin = 1920;
+    s.end = 3840;
+    auto p = edit::makeScopedProposal(base, head.token.str(), r, s);
+    if (!p.ok()) return std::nullopt;
+    auto fl = orch::CandidateFlow::open(svc.value(), "main");
+    if (!fl.ok()) return std::nullopt;
+    edit::CandidateDetails d;
+    d.tool = "generator.apply";
+    d.seed = 1;
+    auto a = fl.value().keep(p.value(), d, orch::CandidateSource::Tool);
+    if (!a.ok()) return std::nullopt;
+    if (!test4186::plantKept(svc.value(), fl.value().find(a.value())->branch, "kept-damaged-2", R"({"schema":"mg.candidate/2"})")) return std::nullopt;
+    return a.value();
+}
+
+MainWindow::Options studio(QTemporaryDir& d, const QString& song) {
+    MainWindow::Options o;
+    o.settingsFile = d.filePath("settings.ini");
+    o.journalPath = d.filePath("recovery.mgj");
+    o.libraryPath = d.filePath("library.sqlite");
+    o.extensionDir = d.filePath("extensions");
+    o.autosaveMs = 0;
+    o.autosaveDebounceMs = 0;
+    o.audioDevice = false;
+    o.shell = QStringLiteral("studio2");
+    o.workspaceDir = song;
+    return o;
+}
+
+CandidateFlowPanel* keptTab(MainWindow& w) {
+    auto* dock = w.findChild<QDockWidget*>("dockComposer");
+    auto* tabs = dock ? dock->findChild<QTabWidget*>("composerTabs") : nullptr;
+    if (!tabs) return nullptr;
+    for (int i = 0; i < tabs->count(); ++i)
+        if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("kept_candidates")) {
+            auto* host = qobject_cast<WorkspacePanelHost*>(tabs->widget(i));
+            QWidget* panel = host ? host->ensurePanel() : nullptr;
+            return panel ? panel->findChild<CandidateFlowPanel*>() : nullptr;
+        }
+    return nullptr;
+}
+
+int rowOfId(CandidateFlowPanel& p, const std::string& id) {
+    for (int r = 0; r < p.rowCount(); ++r)
+        if (p.idAt(r) == QString::fromStdString(id)) return r;
+    return -1;
+}
+
+// The window's notes with the note at `start` raised a semitone (the roll gesture's result).
+void raiseInWindow(CandidateEditWindow& win, Tick start) {
+    Composition c = win.document()->comp();
+    for (auto& n : c.tracks[0].notes)
+        if (n.start == start) n.pitch += 1;
+    win.document()->setComposition(c, "edit");
+}
+
+std::string headOf(MainWindow& w) { return w.document()->workspaceService()->snapshot("main").value().revision.id.str(); }
+
+}  // namespace
+
+class TestCandidateEditChild : public QObject {
+    Q_OBJECT
+private slots:
+    // AC-1 in the Kept candidates tab.
+    void studioChild() {
+        QTemporaryDir d;
+        const QString folder = d.filePath("song");
+        const auto parent = plantSong(folder);
+        QVERIFY(parent);
+        MainWindow w(studio(d, folder));
+        w.show();
+        CandidateFlowPanel* tab = keptTab(w);
+        QVERIFY(tab);
+        const std::string head = headOf(w);
+        const int rows = tab->rowCount();
+        const int pr = rowOfId(*tab, *parent);
+        QVERIFY(pr >= 0);
+        const QString parentRow = tab->rowText(pr);
+        tab->selectRow(pr);
+        QVERIFY(tab->editButton()->isEnabled());
+        QVERIFY(tab->editButton()->text().contains(QLatin1Char('&')));  // FR-009: a mnemonic
+        QVERIFY(!tab->editButton()->accessibleName().isEmpty());
+        QVERIFY(tab->editSelectedAsChild());
+        CandidateEditWindow* win = tab->editWindow();
+        QVERIFY(win);
+        QVERIFY(win->windowTitle().contains(QStringLiteral("as a child")));
+        QVERIFY(win->keepButton()->text().contains(QLatin1Char('&')) && !win->keepButton()->accessibleName().isEmpty());
+        QVERIFY(win->closeButton()->text().contains(QLatin1Char('&')) && !win->closeButton()->accessibleName().isEmpty());
+        QCOMPARE(win->document()->comp().tracks.size(), std::size_t(1));  // a copy of the candidate's notes
+        raiseInWindow(*win, 1920);
+        win->keepButton()->click();
+        QVERIFY2(win->statusText().startsWith(QStringLiteral("Kept candidate ")), qPrintable(win->statusText()));
+        QCOMPARE(tab->rowCount(), rows + 1);
+        int childRow = -1;
+        for (int r = 0; r < tab->rowCount(); ++r)
+            if (auto* it = tab->findChild<QTableWidget*>("candidateFlowTable")->item(r, 0); it && it->toolTip() == QStringLiteral("child of kept candidate 1"))
+                childRow = r;
+        QVERIFY2(childRow >= 0, "no row names its parent");
+        QCOMPARE(tab->rowText(rowOfId(*tab, *parent)), parentRow);  // the parent is unchanged
+        QCOMPARE(QString::fromStdString(headOf(w)), QString::fromStdString(head));  // the song is unchanged
+        // the same candidate again raises the open window; the damaged row offers nothing
+        QVERIFY(tab->editSelectedAsChild());
+        QCOMPARE(tab->editWindow(), win);
+        for (int r = 0; r < tab->rowCount(); ++r)
+            if (tab->rowText(r).startsWith(QStringLiteral("kept candidate 2"))) {
+                tab->selectRow(r);
+                QVERIFY(!tab->editButton()->isEnabled());
+                QVERIFY(tab->editButton()->toolTip().contains(QStringLiteral("cannot be read")));
+            }
+    }
+
+    // AC-2: locks and scope hold for the child.
+    void studioLocksScope() {
+        QTemporaryDir d;
+        const QString folder = d.filePath("song");
+        const auto parent = plantSong(folder);
+        QVERIFY(parent);
+        MainWindow w(studio(d, folder));
+        w.show();
+        CandidateFlowPanel* tab = keptTab(w);
+        QVERIFY(tab);
+        const std::string head = headOf(w);
+        const int rows = tab->rowCount();
+        tab->selectRow(rowOfId(*tab, *parent));
+        QVERIFY(tab->editSelectedAsChild());
+        CandidateEditWindow* win = tab->editWindow();
+        QVERIFY(win);
+        const Composition start = win->document()->comp();
+        raiseInWindow(*win, kLockedStart);
+        win->keepButton()->click();
+        QVERIFY2(win->statusText().startsWith(QStringLiteral("Not kept (")), qPrintable(win->statusText()));
+        QCOMPARE(tab->rowCount(), rows);
+        win->document()->setComposition(start, "back");
+        raiseInWindow(*win, 0);  // outside the scope (bar 1)
+        win->keepButton()->click();
+        QVERIFY2(win->statusText().startsWith(QStringLiteral("Not kept (")), qPrintable(win->statusText()));
+        QCOMPARE(tab->rowCount(), rows);
+        QCOMPARE(QString::fromStdString(headOf(w)), QString::fromStdString(head));
+    }
+};
+
+MG_QTEST_MAIN(test_candidate_edit_child, TestCandidateEditChild)
+#include "test_candidate_edit_child.moc"
