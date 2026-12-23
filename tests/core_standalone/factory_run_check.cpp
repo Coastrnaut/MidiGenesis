@@ -12,6 +12,7 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <tuple>
 
 #include "midigenesis/ai/arm_envelope.h"
 #include "midigenesis/ai/claude_cli.h"
@@ -1609,6 +1610,9 @@ END OF SONG
             check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
             const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
             check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
+            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // MG-4250: held before; two bars, as BARS says
+            const Join same = joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk");
+            check(same.resolved && same.text == stutter, "an empty BAR line written twice at the seam loses nothing: " + same.unresolvedNote);
             std::vector<StreamReply> plan(2);
             plan[0].text = "# the plan, written first\n# then the chart";
             plan[1].text = base;
@@ -1683,6 +1687,31 @@ END OF SONG
                           j.unresolvedNote.find(w.why) != std::string::npos,
                       std::string("held: ") + w.what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
             }
+            // The same BAR line twice at the seam: joined only when nothing is on it or between the two and the part has all its bars.
+            const std::string one = "BAR 1\nM @90 A1 16\n", two = "BAR 2\nM @88 C2 16\n", pair = "BAR 3\nBAR 3\n", more = "M @92 D2 16\n";
+            for (const auto& [what, pat, places] : {std::tuple{"BARS 3 and three bars", "BARS 3\n" + one + two + pair + more, 3}, std::tuple{"three bars placed on six", one + two + pair + more, 6},
+                                                    std::tuple{"a comment on the line", one + two + "BAR 3 # again\nBAR 3\n" + more, 3}, std::tuple{"a fourth bar after them", one + two + pair + more + "BAR 4\n" + more, 4}}) {
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + pat, places);
+                const Join j = joinContinued(pieces(song, "\nBAR 3\n", 3, false), "funk");
+                check(j.resolved && j.text == song, std::string("BAR 3 twice, joined: ") + what + ": " + j.unresolvedNote);
+            }
+            for (const auto& [what, pat, places, why] :
+                 {std::tuple{"notes between the two", one + two + "BAR 3\n" + more + "BAR 3\n" + more, 3, "repeats a bar or goes back"},  // only this condition holds it
+                  std::tuple{"three times", one + two + "BAR 3\n" + pair + more, 3, "repeats a bar or goes back"},
+                  std::tuple{"a bar too many before them", one + two + more + pair + more, 3, "stands twice at the seam, after 3 bars"},
+                  std::tuple{"a bar too few before them", one + pair + more, 3, "stands twice at the seam, after 1 bar"},
+                  std::tuple{"a bar too few for the place", one + two + pair + more, 4, "stands twice at the seam and the part has 3 bars, which its places don't confirm"},
+                  std::tuple{"a bar too many for the place", one + two + pair + more + "BAR 4\n" + more, 3, "the part has 4 bars, which its places don't confirm"},
+                  std::tuple{"a bar too few for BARS", "BARS 4\n" + one + two + pair + more, 4, "the last bar of PAT bassA may be missing"},
+                  std::tuple{"a bar too many for BARS", "BARS 3\n" + one + two + pair + more + "BAR 4\n" + more, 4, "the part has 4 bars, not 3 as BARS says"},
+                  std::tuple{"a gap after them", one + two + pair + more + "BAR 5\n" + more, 5, "a bar may be missing at the seam before BAR 5"}}) {
+                const std::string song = bassSong("4/4", "PAT bassA BASS\n" + pat, places), marker = pat.find(pair) == std::string::npos ? more + "BAR 3" : pair;
+                const Join j = joinContinued(pieces(song, marker.c_str(), marker.size() - 2, false), "funk");
+                check(!j.resolved && j.unresolvedNote.find("bar rule 2: ") != std::string::npos && j.unresolvedNote.find(why) != std::string::npos,
+                      std::string("BAR 3 twice, held: ") + what + ": " + (j.resolved ? "taken" : j.unresolvedNote));
+            }
+            const std::string content = bassSong("4/4", "PAT bassA BASS\n" + one + two + "BAR 3\nBAR 3 A1\n" + more, 3);
+            check(!joinContinued(pieces(content, "BAR 3\nBAR 3", 8, false), "funk").resolved, "BAR 3 twice, held: a chord on the second line");
             for (const char* d : {"industrial", "mixed", "unknown", ""})  // the lane is known in both dialects
                 check(joinContinued(pieces(fourBars, "BAR 4", 0, false), d).resolved && !joinContinued(pieces(bassSong("4/4", notes + "BAR 6\n" + added, 6), "BAR 6", 0, false), d).resolved,
                       std::string("counted alike for the dialect \"") + d + "\"");

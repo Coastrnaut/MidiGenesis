@@ -941,7 +941,7 @@ no guess (`continuation.rule`):
   bars out. The record names the line of each seam.
   Version 2 of this BAR rule (MG-4250) counts the bars that the lines before a `BAR` line have written, with or without `BAR` lines:
   the chart reader itself counts, so an `M` line of 28 steps in 7/8 is two bars. `BAR 4` after four such bars is no gap. The same
-  `BAR` line may stand twice with only blank lines and comments between. The record of a song that the rule took or held has
+  `BAR` line may stand twice with only blank lines and comments between, if the part has all its bars (`BARS`, or the places it fills). The record of a song that the rule took or held has
   `bar_rule_version` 2, and the note of a held song begins with `bar rule 2:`. Records without the number were judged by an earlier rule.
   Repeated lines are joined once when the last line was cut off in the middle, when they are drum or `N` lines, or when the
   last bar is written again with the same lines (or its first copy was cut off). The record (`removed`) and the import warning show

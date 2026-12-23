@@ -347,33 +347,66 @@ int barsWritten(const std::vector<std::string>& lines, const std::string& patter
     return bars;
 }
 
+// MG-4250: does a pattern of `bars` bars fill every plain place (no once, loop, from= or skip=) evenly? No plain place: false,
+// nothing confirms the length.
+bool fillsItsPlaces(const std::string& text, const std::string& pattern, int bars, std::string_view dialect) {
+    const auto start = chartStart(text);
+    if (!start || bars < 1) return false;
+    for (const auto d : {chart::Dialect::Funk, chart::Dialect::Industrial}) {
+        if ((dialect == "funk" || dialect == "industrial") && dialect != chart::dialectName(d)) continue;
+        const chart::ChartDocument doc = chart::readChart(std::string_view(text).substr(*start), d);
+        int places = 0, filled = 0;
+        for (const auto& section : doc.sections)
+            for (const auto& u : section.uses)
+                if (u.pattern == pattern && !u.once && !u.loop && u.start == 0 && u.skip.empty()) {
+                    ++places;
+                    filled += (u.b - u.a + 1) % bars == 0;
+                }
+        if (places > 0) return filled == places;
+    }
+    return false;
+}
+
 // What the BAR lines say against a join; "" when nothing does. A PAT copied from another one may leave bars out.
-// Version 2 (MG-4250): bars count as the chart reader counts them, and the same empty BAR line may stand twice.
+// Version 2 (MG-4250): bars count as the chart reader counts them, and the same BAR line may stand twice at the seam when
+// nothing is on it or between the two and the pattern has all its bars: no gap, no bar too many, the length it promises.
 std::string barProblem(const std::string& text, const std::set<int>& seamLines, std::string_view dialect) {
     const std::string rule = "bar rule " + std::to_string(kBarRuleVersion) + ": ";
     std::string pattern;
     bool copied = false, seam = false;
     int last = 0, length = 0, n = 0, patLine = 0;
     bool notes = false;  // the pattern has a note or drum line
-    bool empty = false;  // nothing but blank lines and comments since the last BAR line
+    bool empty = false;  // nothing on the last BAR line and nothing but blank lines and comments since
+    int twice = 0;       // the BAR that stands twice at the seam: every later BAR line and the whole length are judged; 0: none
+    int lastLine = 0, lastBefore = 0;  // the last BAR line, and the BAR number before it
+    bool startedBefore = false;        // a note or a BAR line stands before the last BAR line
     const auto lines = splitLines(text);
     const auto written = [&] { return std::max(last, notes ? std::max(1, barsWritten(lines, pattern, patLine, n, dialect)) : 0); };
     const auto endLost = [&] { return !pattern.empty() && seam && !copied && last < length && written() < length; };
+    const auto twiceProblem = [&]() -> std::string {
+        if (pattern.empty() || twice == 0) return {};
+        const int bars = std::max(last, barsWritten(lines, pattern, patLine, n, dialect));
+        if (length > 0 ? bars == length : fillsItsPlaces(text, pattern, bars, dialect)) return {};
+        return rule + "BAR " + std::to_string(twice) + " of PAT " + pattern + " stands twice at the seam and the part has " + std::to_string(bars) +
+               (bars == 1 ? " bar" : " bars") + (length > 0 ? ", not " + std::to_string(length) + " as BARS says" : std::string(", which its places don't confirm"));
+    };
     for (const auto& line : lines) {
         ++n;
-        seam = seam || seamLines.count(n) > 0;
+        seam = seam || twice > 0 || seamLines.count(n) > 0;
         std::istringstream words(line);
         std::string word, next;
         words >> word;
         if ((word == "PAT" || word == "SECTION" || word == "END") && endLost())
             return rule + "the last bar of PAT " + pattern + " may be missing at the seam before line " + std::to_string(n);
+        if (word == "PAT" || word == "SECTION" || word == "END")
+            if (const std::string why = twiceProblem(); !why.empty()) return why;
         if (word == "PAT") {
             words >> pattern;
             copied = false;
             while (words >> next) copied = copied || next == "=";
-            last = length = 0;
+            last = length = lastLine = lastBefore = twice = 0;
             patLine = n;
-            notes = empty = seam = false;
+            notes = empty = seam = startedBefore = false;
         } else if (word == "SECTION" || word == "END") {
             pattern.clear();
         } else if (word == "BARS") {
@@ -381,12 +414,22 @@ std::string barProblem(const std::string& text, const std::set<int>& seamLines, 
         } else if (word == "BAR" && !pattern.empty()) {
             int bar = 0;
             words >> bar;
+            const bool bare = !(words >> next) || next[0] == '#';
             const std::string where = "BAR " + std::to_string(bar) + " of PAT " + pattern + " (line " + std::to_string(n) + ")";
             // MG-4182 (research 2026-12-22): only BAR lines at a seam are judged; the model's own text away from it is not
-            if (seam && bar <= last && !(bar == last && empty)) return rule + where + " repeats a bar or goes back";
+            if (seam && bar <= last) {
+                if (bar != last || !empty || !bare) return rule + where + " repeats a bar or goes back";
+                const int before = startedBefore ? std::max(lastBefore, barsWritten(lines, pattern, patLine, lastLine, dialect)) : 0;
+                if (!copied && before != bar - 1)
+                    return rule + where + " stands twice at the seam, after " + std::to_string(before) + (before == 1 ? " bar" : " bars");
+                twice = bar;
+            }
             if (seam && !copied && bar > last + 1 && bar > written() + 1) return rule + "a bar may be missing at the seam before " + where;
+            empty = bare && bar != twice;  // twice, not three times
+            startedBefore = last > 0 || notes;
+            lastBefore = last;
             last = bar;
-            empty = true;
+            lastLine = n;
             seam = seamLines.count(n) > 0;  // a BAR line on the seam: the next BAR line is judged too
         } else if (!pattern.empty() && !word.empty() && word[0] != '#') {
             empty = false;

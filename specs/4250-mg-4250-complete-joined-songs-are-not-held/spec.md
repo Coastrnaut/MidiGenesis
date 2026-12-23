@@ -49,6 +49,7 @@ complete.
    joined and delivered.
 3. **Given** a song in which the line `BAR 3` stands twice with nothing between the two, **When** the cut lies inside one of them, **Then** it is
    joined and delivered with both lines as they came. (When the cut lies exactly between them, the first is taken out as a repeated line, as today.)
+   This holds only when nothing is on either line and the part has all its bars (FR-013).
 
 ---
 
@@ -66,7 +67,9 @@ A person relies on the rule to find a song in which a bar was lost at the cut.
    says that a bar may be missing at the cut.
 2. **Given** the song of scenario 2, but with an `M` line of 14 steps (one bar), **When** it is joined, **Then** it is held.
 3. **Given** a line `BAR 3`, notes, and `BAR 3` again at the cut, **When** it is joined, **Then** it is held as a repeated bar.
-4. **Given** every damaged song that today's tests hold, **When** it is joined, **Then** it is still held.
+4. **Given** a line `BAR 3` twice at the cut in a part with a bar too many or too few, before, after or for its places, **When** it is joined,
+   **Then** it is held.
+5. **Given** every damaged song that today's tests hold, **When** it is joined, **Then** it is still held.
 
 ---
 
@@ -113,7 +116,7 @@ A person compares songs of two builds and wants to know whether the same rule ju
   of lines.
 - **FR-004**: The rule MUST hold a song when the `BAR` number at the cut is more than one above the bars counted so far.
 - **FR-005**: The rule MUST hold a song when the `BAR` number at the cut is not above the last `BAR` number of the pattern, except when it is the
-  same number and nothing but blank lines and comments stands between the two.
+  same number and FR-013 allows it.
 - **FR-006**: The rule MUST hold a song when a pattern with a cut ends before the bars that its `BARS` line promises.
 - **FR-007**: The joined text MUST stay exactly as it is today; the rule only decides whether it is taken.
 - **FR-008**: The record of a song that the bar rule judged, taken or held, MUST name the version of the rule: 2. The note of a held song MUST name
@@ -121,6 +124,10 @@ A person compares songs of two builds and wants to know whether the same rule ju
 - **FR-009**: A stored record MUST never be changed, and a record without a version MUST be shown with the same words as today.
 - **FR-010**: No song MUST be sent again because of this change; the request text stays as it is.
 - **FR-011**: The command guide MUST say how bars are counted, and that the rule still doesn't show that nothing is missing.
+- **FR-013**: The same `BAR` line MAY stand twice at the cut only when nothing but the number (and a comment) is on either line, nothing but blank
+  lines and comments stands between them, and the part has all its bars: exactly the bars up to the one before are there, every later `BAR` line of the
+  part passes the rule, and the part has as many bars as its `BARS` line says or, without one, fills every plain place evenly. A part that no
+  `BARS` line and no plain place confirms is held. (The lead's limits of 2026-12-22, 23:15 EST.)
 - **FR-012**: The three real songs and their text MUST NOT be copied into the repository. Tests use made-up songs.
 
 ### Key Entities
@@ -134,8 +141,10 @@ A person compares songs of two builds and wants to know whether the same rule ju
 
 - **SC-001**: The 3 made-up songs with the shapes of the 3 real ones are joined (today 0 of 3).
 - **SC-002**: 100% of the damaged made-up songs that today's tests hold are still held, and the 3 new damaged ones are held.
-- **SC-003**: With the rule switched off (the planted fault), the tests of the damaged songs fail.
+- **SC-003**: With the rule switched off (the planted fault), the tests of the damaged songs fail. So do they with only the "nothing between" part of
+  FR-013 switched off, and with only its bar count switched off.
 - **SC-004**: Every new record of a judged song names version 2; 0 bytes of a stored record change.
+- **SC-006**: Of the made-up songs with the same `BAR` line twice at the cut, 100% of the complete ones are joined and 100% of the damaged ones are held.
 - **SC-005**: Research repeats its test on the 3 real songs with the shared build and reports 3 of 3 joined. This is done outside the repository
   and stays open until then.
 

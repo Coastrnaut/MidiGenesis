@@ -26,6 +26,10 @@ A task is ticked only when a test result shows it.
 
 - [ ] T006 [US2] Tests in tests/core_standalone/factory_run_check.cpp: `BAR 6` after four bars; one bar in 7/8 and then `BAR 3`; `BAR 3`, notes, `BAR 3`; `BARS 8` with four `M` lines at the cut; a pattern's own `metre=`; every older damaged case unchanged (FR-004 to FR-006, SC-002)
 - [ ] T007 [US2] Planted fault: the rule switched off in src/ai/factory/factory_join.cpp; the tests of T006 and the older damaged cases fail; put it back (SC-003)
+- [ ] T014 [US2] The same `BAR` line twice at the cut: only when it's empty and the part has all its bars, in src/ai/factory/factory_join.cpp, with made-up
+  complete and damaged songs in tests/core_standalone/factory_run_check.cpp (FR-013, SC-006)
+- [ ] T015 [US2] Two planted faults in src/ai/factory/factory_join.cpp, each alone: notes between the two lines allowed; the bar count not asked. The tests
+  of T014 fail each time; put back (SC-003)
 
 ## Phase 5: User Story 3 - The record says which rule decided (P2)
 
