@@ -9,6 +9,7 @@
 // is unchanged and still verifies, and the cleanup is recorded; empty, ineligible, stale-code, read-only and assistant
 // requests remove nothing.
 #include "mg_test_main.h"
+#include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <map>
@@ -18,6 +19,8 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/workspace/candidate_promotion.h"
+#include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -334,10 +337,67 @@ int run() {
     return 0;
 }
 
+// MG-4263 (FR-013, SC-008): an assistant draft that a merge limited to bars took in part keeps the rest. The merge is
+// recorded with one parent and names the rest; the cleanup never offers the draft, and its only reason is
+// rest_not_merged [planted: a cleanup that ignores the rest offers it; the same draft before the merge is eligible]; a
+// whole merge afterwards takes the rest (not ws.merge.nothing).
+int checkPartialMergeKeepsDraft() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "Rest");
+    CHECK(svc.ok());
+    auto& s = svc.value();
+    CHECK(edit(s, "main", [](mg::Composition& c) { c = song(); }).ok());
+    auto head = s.snapshot("main");
+    CHECK(head.ok());
+    mg::Composition idea = head->envelope.score;
+    idea.tracks[0].notes[0].pitch += 2;   // tick 0: inside bar 1
+    idea.tracks[0].notes[15].pitch += 2;  // tick 3600: outside bar 1
+    const mg::StableId restNote = idea.tracks[0].notes[15].id;
+    auto draft = saveCandidate(s, head.value(), "candidate/rest", envelopeFromScore(idea).value(), "bass", "idea", "", ProviderRef{"local-qwen", "qwen3"});
+    CHECK(draft.ok());
+    const auto eligibleNow = [&](bool& eligible, std::vector<std::string>& reasons) {
+        auto rd = store.read();
+        if (!rd.ok()) return false;
+        auto l = cleanupCandidates(*rd.value());
+        if (!l.ok()) return false;
+        const auto* c = find(l.value(), draft->revision);
+        if (!c) return false;
+        eligible = c->eligible;
+        reasons = c->reasons;
+        return true;
+    };
+    bool eligible = false;
+    std::vector<std::string> reasons;
+    // The merge commit below becomes the newest version; before it, the draft is the newest (that reason is not the guard).
+    CHECK(edit(s, "main", [](mg::Composition& c) { c.title = "Rest 2"; }).ok());
+    CHECK(eligibleNow(eligible, reasons) && eligible);  // planted: without the guard the draft is removable
+    MergeScope bar1;
+    bar1.begin = 0;
+    bar1.end = 480;
+    auto staged = stageMerge(s, "main", draft->revision.str(), bar1);
+    CHECK(staged.ok() && staged->clean() && staged->partial());
+    const std::string restKey = "note:" + std::to_string(restNote);
+    CHECK(std::find(staged->rest.begin(), staged->rest.end(), restKey) != staged->rest.end());
+    CHECK(std::find(staged->leftOut.begin(), staged->leftOut.end(), MergeLeftOut{restKey, "outside_scope"}) != staged->leftOut.end());
+    {
+        auto person = DocumentBridge::attach(s, "main");
+        CHECK(person.ok() && commitMerge(person.value(), staged.value(), "take bar 1").ok());
+    }
+    auto mainHead = s.snapshot("main");
+    CHECK(mainHead.ok() && mainHead->revision.parents.size() == 1);
+    CHECK(eligibleNow(eligible, reasons) && !eligible);
+    CHECK(reasons == std::vector<std::string>{"rest_not_merged"});
+    auto again = stageMerge(s, "main", draft->revision.str(), MergeScope{});
+    CHECK(again.ok() && !again->partial());
+    CHECK(std::find(again->applied.begin(), again->applied.end(), restKey) != again->applied.end());
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_storage_budget_core_check) {
     if (run() != 0) return 1;
+    if (checkPartialMergeKeepsDraft() != 0) return 1;
     std::printf("workspace_storage_budget_check: OK\n");
     return 0;
 }
