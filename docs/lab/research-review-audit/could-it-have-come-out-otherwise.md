@@ -38,7 +38,7 @@ Notes on the reading of the code (RC1, 3190b5597):
 - **E02** `src/analysis/structure_adherence.cpp`, `formBarVectors`: for each bar and channel, the number of notes that start. Nothing else enters.
 - **E04** `transform_suite.cpp` (the planting) against `development_detector.h` and `metric_development.cpp` (the finder). Six of the seven changes keep every pitch step. The finder then accepts any transposition and any
   rhythm. It accepts one added note per note, a quarter of a beat late (the planting adds exactly that), stretches up to 4 (planted: up to 3), and fragments from 2 notes (planted: at least 2).
-  In 574 of 574 such copies its score is exactly 1.0. Only the 96 fragments get lower scores, and a hit with any score counts.
+  In 574 of 574 such copies its score is exactly 1.0. Only fragments get lower scores (84 of 96), and a hit with any score counts.
 - **E04, the registered falsifier.** If one kind of change falls below 0.5, the run adds a note, but the outcome stays "support" (`e04.cpp`, end of the analysis). The note would have been the only sign.
 - **E47** The critic works with six metrics (`critic_guided.cpp`, `defaultOfflineCriticMetrics`). The table of fault kinds allows three metrics for register collision, and only `harmony.dissonance_rate` is among the six. It takes pitch distances modulo 12.
   All 534 notes moved by this fault move by whole octaves, so the value stays (inferred). The records agree: 0 of 46 pairs gained a mention, and small and large faults give the same number of findings in 23 of 23 songs.
