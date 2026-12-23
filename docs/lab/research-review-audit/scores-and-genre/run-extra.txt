@@ -1,0 +1,36 @@
+E59, composite of the songs after import: score, share of the weights that had a value, metrics left out
+  main-01 pop      0.671  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-02 pop      0.675  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-03 pop      0.695  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-04 rock     0.503  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-05 rock     0.544  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-06 rock     0.525  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-07 jazz     0.490  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-08 jazz     0.525  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-09 jazz     0.612  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-10 folk     0.736  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-11 folk     0.728  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-12 folk     0.687  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-13 ambient  0.740  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-14 ambient  0.730  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-15 ambient  0.554  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-16 house    0.702  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-17 house    0.666  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-18 house    0.688  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-19 hiphop   0.653  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-20 hiphop   0.629  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-21 hiphop   0.678  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-22 chamber  0.699  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-23 chamber  0.685  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+  main-24 chamber  0.651  0.722  harmony.cadence_strength harmony.chord_tone_ratio longform.final_resolution longform.theme_recurrence
+random-note controls, score by the genre of their song:
+  pop      mean 0.524, from 0.518 to 0.530; share of the weights [0.556]
+  rock     mean 0.526, from 0.518 to 0.532; share of the weights [0.556]
+  jazz     mean 0.523, from 0.518 to 0.530; share of the weights [0.556]
+  folk     mean 0.557, from 0.516 to 0.582; share of the weights [0.556]
+  ambient  mean 0.524, from 0.518 to 0.530; share of the weights [0.556]
+  house    mean 0.526, from 0.519 to 0.533; share of the weights [0.556]
+  hiphop   mean 0.524, from 0.516 to 0.532; share of the weights [0.556]
+  chamber  mean 0.523, from 0.514 to 0.528; share of the weights [0.556]
+E09, fitness composite at the first seed, and how many of its four metrics had a value
+  main-01 pop 0.511 (4), main-02 pop 0.386 (4), main-03 pop 0.527 (4), main-04 rock 0.520 (4), main-05 rock 0.588 (4), main-06 rock 0.517 (4), main-07 jazz 0.597 (4), main-08 jazz 0.532 (4), main-09 jazz 0.677 (4), main-10 folk 0.854 (3), main-11 folk 0.745 (3), main-12 folk 0.793 (4), main-13 ambient 0.774 (3), main-14 ambient 0.523 (4), main-15 ambient 0.746 (3), main-16 house 0.774 (4), main-17 house 0.685 (4), main-18 house 0.434 (4), main-19 hiphop 0.920 (4), main-20 hiphop 0.477 (4), main-21 hiphop 0.921 (4), main-22 chamber 0.722 (4), main-23 chamber 0.561 (4), main-24 chamber 0.639 (4)

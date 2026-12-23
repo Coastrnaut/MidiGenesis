@@ -35,7 +35,7 @@ def measure(exe, out, folder):
             if time.strftime("%H:%M") >= "08:48":
                 sys.exit("stopped at 08:48")
             midi = out / f"rc1/offline/E65-r2/E-65/cells/{s}-{g}.mid"
-            run = subprocess.run([str(exe), "studio", "analyze", "--input", str(midi), "--all", "--json"], capture_output=True, timeout=60)
+            run = subprocess.run([str(exe), "studio", "analyze", "--input", str(midi), "--all", "--composite", "--json"], capture_output=True, timeout=60)
             if run.returncode:
                 print(s, g, "exit", run.returncode, run.stderr[-200:])
                 continue
