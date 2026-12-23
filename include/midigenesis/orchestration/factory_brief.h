@@ -59,6 +59,9 @@ struct FactoryBrief {
     std::string title;
     int tempo = 0;
     std::string metre;    // "4/4"
+    // MG-4204: which tempo line the request text gets. 1: the felt tempo only (every brief stored without the field
+    // `tempo_text`, for ever); 2: also the TEMPO number to write (every new brief in a compound metre).
+    int tempoText = 1;
     int swing = 50;
     std::string tonic, mode;
     std::string family;
@@ -132,5 +135,12 @@ bool nearPockets(std::string_view a, std::string_view b);
 std::vector<std::string> spelledScaleOf(const std::string& tonic, const std::string& mode);
 std::optional<int> notePitchOf(std::string_view note);
 int stepsPerBar(std::string_view metre);
+
+// MG-4204: a metre "N/8" with N a multiple of 3 from 6 up. Its beat is a dotted quarter, so a felt tempo is written as
+// 1.5 times itself (writtenTempo, halves up) on a TEMPO line, which counts quarters.
+bool isCompoundMetre(std::string_view metre);
+int writtenTempo(int feltTempo);
+// The compound briefs of a pool document whose requests give the felt tempo only (tempo text 1).
+int oldTempoTexts(const Json& pool);
 
 }  // namespace mg::factory

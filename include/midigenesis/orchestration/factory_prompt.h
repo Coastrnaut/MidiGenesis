@@ -6,6 +6,7 @@
 // MG-3589 Create (ai::buildVerbRequest) is not changed.
 // Contract: specs/3654-mg-3654-factory-prompt/contracts/cli.md and data-model.md.
 #include <cstddef>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -93,6 +94,15 @@ Status validateSheet(const PromptSheet& s);
 
 // FR-004 generated parts (each ends with one LF).
 std::string briefBlock(const FactoryBrief& b);
+
+// MG-4204: what a request text asks for: its "Tempo: N bpm (felt)" line (either tempo text) directly followed by its
+// "Metre: X" line. No such pair, or two pairs with different values: nullopt. requestSha256 is the text's hash.
+struct AskedTempo {
+    int felt = 0;
+    std::string metre;
+    std::string requestSha256;
+};
+std::optional<AskedTempo> askedTempoOf(std::string_view request);
 std::string laneText(std::string_view dialect);
 std::string scaleText(const FactoryBrief& b);
 std::string metreText(const FactoryBrief& b);

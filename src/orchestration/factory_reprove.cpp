@@ -556,6 +556,11 @@ void reproveSong(const Plan& plan, const Json& it, const Json& reprovedBy, Json&
         o.keymap = resolve(plan.base, it["keymap"]);
         o.requireSound = it["require_sound"].asBool(false);
         o.joinedReply = post["joined_reply"].asBool(false);
+        o.asked = mg::factory::AskedTempo{};  // MG-4204: what the archive knew of the request, not what a file says today
+        if (post["remarks"].isArray())
+            for (const auto& m : post["remarks"].asArray())
+                if (m["code"].asString() == "factory.tempo.felt")
+                    o.asked = mg::factory::AskedTempo{static_cast<int>(m["felt"].asInt()), m["metre"].asString(), m["request_sha256"].asString()};
         if (it["pins"].isObject())
             for (const auto& [n, p] : it["pins"].asObject()) o.pins.emplace_back(n, resolve(plan.base, p));
         std::optional<int> parent;
@@ -1047,6 +1052,7 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         o.credit = it["credit"].asString("MG Chart");
         o.number = it["number"].asString(id);
         o.joinedReply = false;
+        o.asked = mg::factory::AskedTempo{};  // MG-4204: the harness recorded no remark
         auto c = computeAttempt(o, bytes["source"], 1, std::nullopt, o.number);
         if (!c.ok()) return c.error();
         return judgeOf(c.value(), rules);
