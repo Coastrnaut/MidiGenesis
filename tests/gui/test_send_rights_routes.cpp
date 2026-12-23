@@ -131,7 +131,7 @@ struct ActionRunner {
         info.profile = QStringLiteral("pp_0011223344556677");
         info.model = QStringLiteral("mock-model");
         info.mock = true;
-        ContextActionDialog dlg(svc, branch, req, info);
+        ContextActionDialog dlg(svc, doc.activeBranch(), req, info);
         dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
         dlg.setRightsRecordDir(recordDir);
         dlg.setRightsRunner([this](const QString&) {
