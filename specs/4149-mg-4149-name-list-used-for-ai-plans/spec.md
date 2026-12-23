@@ -22,6 +22,7 @@ Nobody could be asked; the recommended answers were taken. They can be changed l
 
 - Q: Which file counts when there are several places? → A: The file beside the settings file, when the studio was started with its own settings file; else the file named in the environment (`MIDIGENESIS_NAME_LIST`); else `name-list.txt` in the settings folder of MidiGenesis. Only one file is used. This is the order in which the stored consents are found.
 - Q: Is a missing file that the environment names an error? → A: Yes. The person named it on purpose, so the program says that it cannot be read. Only the usual place may be empty.
+- Q: How does somebody run the program without the list that lies at the usual place? → A: The environment setting gets the value `none`. All tests of the project use it, so that a list on the computer of a tester changes no result.
 - Q: Does an unreadable list stop work without an AI? → A: No. It stops a question to an AI and the check of a repair, nothing else.
 - Q: Is a plan checked again that was accepted before the name was put on the list? → A: No. The list counts for answers and repairs that arrive while it is there.
 
@@ -70,7 +71,7 @@ A musician has a list, but the program cannot read it: it is a folder, it is far
 **Acceptance Scenarios**:
 
 1. **Given** a list that cannot be read, **When** the person asks an AI for a plan in the window, **Then** the window names the file and the cause, and 0 requests are made (AC-3). Planted: the list counts as empty; the request is sent and the check fails.
-2. **Given** the same list, **When** `studio song create` is about to ask an AI, **Then** it ends with an error that names the file and the cause, and 0 requests are made (AC-3).
+2. **Given** the same list, **When** `studio song create` is about to ask an AI, **Then** it ends with an error that names the file and the cause, and 0 requests are made (AC-3). The brief stays saved in its draft, as after a missing consent; `--resume` goes on from there.
 3. **Given** the same list, **When** the person checks a repaired plan, **Then** nothing is saved and the cause is shown.
 4. **Given** the same list, **When** a plan is made without an AI, **Then** it is made as before.
 5. **Given** the same list, **When** `studio song create` runs as a dry run, or with the wish to go on without an AI if the AI fails, **Then** it ends with the same error. The offline planner doesn't step in, because it would hide the cause.
@@ -108,7 +109,7 @@ The list says something about its owner. It stays in its file.
 
 ### Functional Requirements
 
-- **FR-001**: The person MUST be able to give the program a list by putting one plain text file at one documented place: `name-list.txt` in the folder of the program's settings. The environment setting `MIDIGENESIS_NAME_LIST` MUST be able to name another file. The order of the places is that of the Clarifications.
+- **FR-001**: The person MUST be able to give the program a list by putting one plain text file at one documented place: `name-list.txt` in the folder of the program's settings. The environment setting `MIDIGENESIS_NAME_LIST` MUST be able to name another file, or to say `none` for no list. The order of the places is that of the Clarifications.
 - **FR-002**: The studio window and `studio song create` MUST read the list each time just before they ask an AI for a plan, and use it for the first answer and for the answer to the repair request.
 - **FR-003**: A plan that holds a listed name MUST be refused with `plan.artist_reference` and its line, and MUST NOT be offered for approval.
 - **FR-004**: The repair field MUST check with the current list and show the same reason.

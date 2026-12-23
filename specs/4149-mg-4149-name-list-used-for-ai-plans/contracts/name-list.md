@@ -4,6 +4,8 @@
 `ws.name_list.unreadable`. The message names the path and one cause: not a file, larger than 256 KiB, cannot be opened, not plain UTF-8
 text, not there.
 
+`MIDIGENESIS_NAME_LIST=none`: no list. It doesn't change a list beside the window's own settings file.
+
 **Window**: "Ask AI for a plan" with an unreadable list: status text with the message, step unchanged, no request recorded. With a list the
 status text of the question ends with "N name(s) of your list are checked." The repair field: an unreadable list gives "Not saved" with the
 message; a listed name gives `plan.artist_reference (line N)`.

@@ -6,11 +6,11 @@ A box is ticked only after the code was compiled and its test passed. Names in t
 
 ## Phase 1: Setup
 
-- [ ] T001 [P] Register `ai.name_list` (new file tests/mgl/name_list_check.cpp) in tests/mgl/CMakeLists.txt and `cli.studio_song_name_list` (new file tests/cli/studio/song/name_list_check.cpp) in tests/cli/CMakeLists.txt
+- [ ] T001 [P] Register `ai.name_list` (new file tests/mgl/name_list_check.cpp) in tests/mgl/CMakeLists.txt and `cli.studio_song_name_list` (new file tests/cli/studio/song/name_list_check.cpp) in tests/cli/CMakeLists.txt; set `MIDIGENESIS_NAME_LIST=none` for every test in tests/CMakeLists.txt
 
 ## Phase 2: Foundation (blocks every story)
 
-- [ ] T002 Write tests/mgl/name_list_check.cpp for the reader: the order of the three places; "at most 256 KiB" (exactly 256 KiB is read, one byte more is an error); a mark at the start; remarks; names of one character; 0 names; no file; and each error case (folder, too large, zero bytes, invalid UTF-8, a named file that is missing) with the path and the cause in the message
+- [ ] T002 Write tests/mgl/name_list_check.cpp for the reader: the order of the three places; "at most 256 KiB" (exactly 256 KiB is read, one byte more is an error); a mark at the start; remarks; names of one character; 0 names; no file; and each error case (folder, too large, zero bytes, invalid UTF-8, a named file that is missing) and the value `none`, with the path and the cause in the message
 - [ ] T003 Make the settings folder a function of its own in include/midigenesis/workspace/consent_store.h and src/workspace/consent_store.cpp, with the same result for the consent store
 - [ ] T004 Write the reader in include/midigenesis/workspace/name_list.h and src/workspace/name_list.cpp (error `ws.name_list.unreadable`)
 

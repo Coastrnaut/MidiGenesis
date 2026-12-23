@@ -16,4 +16,8 @@ Alternative: guess the encoding. Rejected: a wrong guess is silent.
 º; × and ÷; U+2000 to U+206F; U+3000 to U+303F).
 Rationale: "Vel" must not match in a longer word with an accent, and must match between curly quotation marks.
 
+**Decision 4b**: `MIDIGENESIS_NAME_LIST=none` means no list.
+Rationale: without it, a private list on a tester's computer would change the results of the project's own tests.
+Alternative: name an empty file for the tests. Rejected: an empty list is a list, and the result then holds `names_checked: 0`.
+
 **Decision 5**: The refusal keeps the plan's own words, as MG-1977 decided. They are part of the answer that is stored and that the AI wrote.

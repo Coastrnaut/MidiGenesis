@@ -2,7 +2,7 @@
 
 | Entity | Field | Rule |
 |---|---|---|
-| Name list file | place | beside the settings file of the window; else `MIDIGENESIS_NAME_LIST`; else `name-list.txt` in the settings folder |
+| Name list file | place | beside the settings file of the window; else `MIDIGENESIS_NAME_LIST` (`none`: no list); else `name-list.txt` in the settings folder |
 | Name list file | size | at most 256 KiB |
 | Name list file | text | UTF-8, a mark at the start is skipped, one name per line, `#` starts a remark, names of one character are skipped |
 | Name list (in memory) | present | a file was there |

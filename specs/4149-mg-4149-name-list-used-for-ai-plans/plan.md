@@ -38,6 +38,8 @@ src/gui/ai_song_flow.h, ai_song_flow.cpp, studio_shell.cpp                the wi
 src/cli/studio/studio_song.cpp                                            studio song create
 tests/mgl/name_list_check.cpp, tests/mgl/plan_artist_scan_check.cpp       ai.name_list, ai.plan_artist_scan
 tests/cli/studio/song/name_list_check.cpp                                 cli.studio_song_name_list
+tests/mgl/long_plan_outline_check.cpp                                     a plan made in several steps
+tests/CMakeLists.txt                                                      no test uses the list of the computer it runs on
 tests/gui/test_refused_plan_view.cpp                                      the window: refused, repaired, unreadable
 docs/cli/README.md, docs/guides/ai-composer.md                          where the list goes
 ```
