@@ -121,6 +121,7 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
 
 ### Edge Cases
 
+- A login has no own state file and there is no previous file: it starts with no state, as in a new share folder.
 - The share folder is used by one login only: everything behaves as before, with the state in that login's own file.
 - A login's own state file is being replaced at the moment it is read: the reader tries again for up to 2 seconds before
   it decides the file cannot be read.
@@ -146,12 +147,12 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
   the login's own state, under the share folder's write lock, before it decides anything; the previous file MUST never
   be written, renamed or removed.
 - **FR-004**: When a login has no own state file and the previous program's file cannot be read as a usage state
-  (cannot be opened, damaged, another schema, or no login named), every usage read of that login MUST be refused with
+  (cannot be opened, damaged, another schema, or no login named, after retries for up to 2 seconds), every usage read of that login MUST be refused with
   the code `cli.usage.state_unreadable` and a message naming the file and what a person can do (check it, then repair or
   remove it); no read starts; a waiting factory run asks again at its usual interval. A file
   that names another login MUST be ignored for this login.
-- **FR-005**: When a login's own state file exists but cannot be read as that login's state (after retries for up to 2
-  seconds), every usage read of that login MUST be refused with `cli.usage.state_unreadable`, no read starts, and the
+- **FR-005**: When a login's own state file exists but cannot be read as that login's state (cannot be opened, damaged,
+  another schema, or another or no login named; after retries for up to 2 seconds), every usage read of that login MUST be refused with `cli.usage.state_unreadable`, no read starts, and the
   file MUST NOT be overwritten by any write of this program.
 - **FR-006**: Usage reads of all logins on one machine MUST still take turns (MG-3773); lanes of one login MUST still
   share one reading as in MG-3929 and MG-4108 (the 60-lane tests keep their counts).
