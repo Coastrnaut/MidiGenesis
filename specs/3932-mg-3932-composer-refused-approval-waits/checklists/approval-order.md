@@ -21,7 +21,7 @@
 
 ## Requirement Consistency
 
-- [ ] CHK008 Do "still approvable" and "not applied because the song changed" after an unlock agree with each other? [Consistency, Spec §SC-001, Story 2 scenario 2] - was a contradiction; SC-001 now separates unchanged from changed music, and story 2 scenario 2 and the assumptions point to amendments 002 and 003 (Opened again 2026-12-23: wrong in rechecks/round3-boxes-n.md; the text is corrected, a reader judges it again.)
+- [x] CHK008 Do "still approvable" and "not applied because the song changed" after an unlock agree with each other? [Consistency, Spec §SC-001, Story 2 scenario 2] - was a contradiction; SC-001 now separates unchanged from changed music, and story 2 scenario 2 and the assumptions point to amendments 002 and 003 (Opened again and corrected 2026-12-23; right in the second reading of rechecks/round3-boxes-n.md: US2 scenario 2, SC-001 and both assumptions say what amendments 002 and 003 say; it agrees with MG-4044 FR-006 and the code of the approval.)
 - [x] CHK009 Does the feature agree with MG-1590 about what is said when the session record itself cannot be saved? [Consistency, Assumption] - was missing; now an edge case that refers to MG-1590 unchanged
 - [x] CHK010 Do the texts and codes in the contract agree with "as before" in the spec? [Consistency, Spec §FR-005, §FR-007] - contract steps 1 and 3 keep the texts of today; FR-007 covers the accepted case
 
