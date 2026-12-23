@@ -343,6 +343,20 @@ const std::vector<Again>& againPresses() {
              click(page, "aiLocalSave");
          },
          "providers/local/endpoint"},
+        {"model of the local server in AI settings", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.localModel = "local-elsewhere"; }); },
+         [](StudioWindow& s) {
+             QWidget* page = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings();
+             retype(page, "aiLocalModel");
+             click(page, "aiLocalSave");
+         },
+         "providers/local/model"},
+        {"context length in AI settings", [](StudioWindow& s) { elsewhere(s, [](P& p) { p.local.contextTokens = 16384; }); },
+         [](StudioWindow& s) {
+             QWidget* page = s.w->findChild<AiConnectionWiring*>("aiConnectionWiring")->openAiSettings();
+             typeNumber(page, "aiLocalContext", "8192", /*enter=*/false);
+             click(page, "aiLocalSave");
+         },
+         "providers/local/contextTokens"},
         {"studio request limit", [](StudioWindow& s) { elsewhereStudio(s, [](W& p) { p.budgetMaxRequests = 90; }); },
          [](StudioWindow& s) { typeNumber(studio(s), "studioMaxRequests", "3"); }, "studio/budgetMaxRequests"},
         {"studio token limit", [](StudioWindow& s) { elsewhereStudio(s, [](W& p) { p.budgetMaxTotalTokens = 90000; }); },
@@ -993,6 +1007,8 @@ void TestMg4318SettingsKeepNewer::typedAgainIsStored() {
     auto* ai = aiSettings(s);
     QVERIFY(ai);
     type(ai, "aiClaudePinnedModel", "claude-test-pin");
+    set(ai, "aiLocalContext", 8192);
+    click(ai, "aiLocalSave");
     const Stored shownBefore = snapshot(s);
     QVERIFY2(shownBefore.count(a.key), a.key);
     a.elsewhere(s);
