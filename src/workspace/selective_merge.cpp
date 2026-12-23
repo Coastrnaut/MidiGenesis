@@ -1025,60 +1025,181 @@ ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, c
     return out;
 }
 
-// MG-4263 (D4): an earlier merge limited to tracks or bars that an older program recorded with the draft as a merge parent.
-// M is the newest full-parent merge on the target's line whose merge parent N is a version of the incoming line and that
-// is not a partial-merge record; P1 its first parent, base0 the common version of P1 and N. Compared item by item:
-// what N changed that M kept as P1 had it, where P1 had the common value, is the rest (taken now, named first); where P1
-// had its own value too, the person decided (kept, not asked again); a merged value of neither side is unclear (asked).
+// MG-4263 (D4, D10, D11): earlier merges limited to tracks or bars that an older program recorded with the draft as a merge
+// parent. Every full-parent merge M on the target's line whose merge parent N is a version of the incoming line, and that is
+// not a partial-merge record, is read, oldest first; P1 is its first parent and base0 the common version of P1 and N. Item
+// by item: what N changed that M kept as P1 had it, where P1 had the common value, is the rest (taken now, named first);
+// where P1 had its own value too, the person decided (kept, not asked again); a merged value of neither side is unclear
+// (asked). A rest of an older merge stays rest while the draft leaves the item alone and no later merge carries the draft's
+// value. `base0` is the common version to merge from: the draft's version at the newest merge, with every rest and unclear
+// item at its value before the merge that left it out (D9 for older workspaces: what M took counts as merged).
 struct OlderPartial {
-    std::string merge;                       // M
+    std::string merge;                       // the newest M
     std::optional<Snapshot> base0;           // empty: a version could not be read (the item "version:<M>" is unclear)
-    std::set<std::string> rest, decided, unclear;
+    std::set<std::string> rest, decided, unclear;    // in the numbering of the draft
     std::map<std::string, MergeConflict> decidedAs;  // the decision's conflict (P1's and N's values)
+    std::map<std::string, std::string> restFrom;     // item -> the merge that left it out
 };
 std::string itemKey(const MergeConflict& c) { return std::string(mergeItemKindName(c.kind)) + ":" + c.identity; }
+
+// MG-4263 fault 3 (D11): a key of a staged merge in the numbering of its other version, so stages that number new items
+// differently still name the same item alike. A number of the current side that the other version also used is marked.
+std::string inIncoming(const StagedMerge& s, const std::string& key) {
+    const auto colon = key.find(':');
+    if (colon == std::string::npos) return key;
+    const std::string kind = key.substr(0, colon), idText = key.substr(colon + 1);
+    if ((kind != "note" && kind != "track") || idText.empty() || idText.find_first_not_of("0123456789") != std::string::npos) return key;
+    const StableId id = std::stoull(idText);
+    for (const auto& [from, to] : s.numbers)
+        if (to == id) return kind + ":" + std::to_string(from);
+    if (s.numbers.count(id)) return key + "@current";
+    return key;
+}
+
+std::optional<MergeItemKind> itemKindOf(std::string_view name) {
+    for (MergeItemKind k : {MergeItemKind::Track, MergeItemKind::Note, MergeItemKind::Chord, MergeItemKind::Section, MergeItemKind::Constraint})
+        if (mergeItemKindName(k) == name) return k;
+    return std::nullopt;
+}
+
+// The value of an item (kind and identity as in a key) in a version; nullopt for a key that is not an item.
+std::optional<MergeValue> itemValue(const RevisionEnvelope& e, const std::string& key) {
+    const auto colon = key.find(':');
+    if (colon == std::string::npos) return std::nullopt;
+    const auto kind = itemKindOf(std::string_view(key).substr(0, colon));
+    const std::string id = key.substr(colon + 1);
+    if (!kind || id.empty() || id.find('@') != std::string::npos) return std::nullopt;
+    const Side side = sideOf(e);
+    const bool number = id.find_first_not_of("0123456789-") == std::string::npos;
+    switch (*kind) {
+        case MergeItemKind::Note: return number ? std::optional(noteValue(side, std::stoull(id))) : std::nullopt;
+        case MergeItemKind::Track: return number ? std::optional(trackValue(side, std::stoull(id))) : std::nullopt;
+        case MergeItemKind::Chord: return number ? std::optional(chordValue(side, static_cast<Tick>(std::stoll(id)))) : std::nullopt;
+        case MergeItemKind::Section: return number ? std::optional(sectionValue(side, std::stoi(id))) : std::nullopt;
+        case MergeItemKind::Constraint: return constraintValue(side, id);
+        case MergeItemKind::Plan: break;
+    }
+    return std::nullopt;
+}
+
+// Sets `key` in `to` to its value in `from` (both in the same numbering).
+void copyItem(RevisionEnvelope& to, const RevisionEnvelope& from, const std::string& key) {
+    if (auto v = itemValue(from, key)) {
+        const auto colon = key.find(':');
+        (void)applyMergeValue(to, *itemKindOf(std::string_view(key).substr(0, colon)), key.substr(colon + 1), *v);
+    } else if (key == "tempo") {
+        takeTempo(to.score, from.score);
+    } else if (key == "key") {
+        takeKey(to.score, from.score);
+    } else if (key == "metre") {
+        takeMetre(to.score, from.score);
+    } else if (key == "title") {
+        to.score.title = from.score.title;
+    } else if (key.rfind("setting:", 0) == 0) {
+        copyFact(to.score, from.score, key.substr(8));
+    }
+}
+
+bool sameItem(const RevisionEnvelope& a, const RevisionEnvelope& b, const std::string& key) {
+    const auto x = itemValue(a, key), y = itemValue(b, key);
+    if (x && y) return *x == *y;
+    if (key == "tempo") return sameTempo(a.score, b.score);
+    if (key == "key") return sameKey(a.score, b.score);
+    if (key == "metre") return sameMetre(a.score, b.score);
+    if (key == "title") return a.score.title == b.score.title;
+    if (key.rfind("setting:", 0) == 0) {
+        const auto fa = a.score.metadata.find(key.substr(8)), fb = b.score.metadata.find(key.substr(8));
+        return (fa == a.score.metadata.end()) == (fb == b.score.metadata.end()) && (fa == a.score.metadata.end() || fa->second == fb->second);
+    }
+    return false;
+}
+
+// The numbers that M remembers for its merge parent N, as known numbers for a comparison of N with P1 or M (D11).
+KnownNumbers rememberedFor(const Composition& merged, const std::string& n) {
+    KnownNumbers known;
+    const RememberedNumbers remembered = rememberedNumbers(merged);
+    if (auto it = remembered.find(n); it != remembered.end()) {
+        known.takenBefore = it->second;
+        known.incomingVersion = n;
+    }
+    return known;
+}
+
 std::optional<OlderPartial> olderPartial(WorkspaceService& service, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
-    const auto records = graph.records();
-    for (auto it = records.rbegin(); it != records.rend(); ++it) {
-        const RevisionRecord& m = *it;
+    std::optional<OlderPartial> out;
+    std::optional<RevisionEnvelope> moved;  // the common value so far, in the draft's numbering
+    for (const RevisionRecord& m : graph.records()) {  // oldest first
         if (m.parents.size() != 2 || !graph.isAncestor(m.id, current) || !graph.isAncestor(m.parents[1], incoming)) continue;
         if (m.scope.rfind(kPartialMergeScope, 0) == 0) continue;
         const auto base0Id = graph.nearestCommonAncestor(m.parents[0], m.parents[1]);
-        if (!base0Id) return std::nullopt;
+        if (!base0Id) continue;
+        if (!out) out = OlderPartial{};
+        out->merge = m.id.str();
         auto base0 = service.snapshotAt(base0Id->str());
         auto p1 = service.snapshotAt(m.parents[0].str());
         auto n = service.snapshotAt(m.parents[1].str());
         auto merged = service.snapshotAt(m.id.str());
-        OlderPartial out{m.id.str(), {}, {}, {}, {}, {}};
         if (!base0.ok() || !p1.ok() || !n.ok() || !merged.ok()) {
-            out.unclear.insert("version:" + m.id.str());  // unreadable: asked through the report, base unchanged
-            return out;
+            out->unclear.insert("version:" + m.id.str());  // unreadable: asked through the report
+            continue;
         }
         MergeScope whole;
         whole.chords = whole.sections = true;
-        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole);      // base0 -> P1 and N
-        auto sm = mergeEnvelopes(&p1->envelope, merged->envelope, n->envelope, whole);     // P1 -> M and N
+        const KnownNumbers known = rememberedFor(merged->envelope.score, m.parents[1].str());
+        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole, known);     // base0 -> P1 and N
+        auto sm = mergeEnvelopes(&p1->envelope, merged->envelope, n->envelope, whole, known);    // P1 -> M and N
         if (!s0.ok() || !sm.ok()) {
-            out.unclear.insert("version:" + m.id.str());
-            return out;
+            out->unclear.insert("version:" + m.id.str());
+            continue;
         }
-        const std::set<std::string> s0Applied(s0->applied.begin(), s0->applied.end());
+        if (!moved || !out->base0) {
+            out->base0 = base0.value();
+            moved = base0->envelope;
+        }
+        std::set<std::string> changed;  // what the draft changed since the last merge, in its numbering
+        for (const std::string& k : s0->applied) changed.insert(inIncoming(s0.value(), k));
         std::map<std::string, MergeConflict> s0Conflicts;
         for (const auto& c : s0->conflicts)
-            if (c.kind != MergeItemKind::Plan) s0Conflicts.emplace(itemKey(c), c);
-        for (const std::string& k : sm->applied) {  // M kept P1's value where N changed it
-            if (s0Applied.count(k)) out.rest.insert(k);
-            else if (auto c = s0Conflicts.find(k); c != s0Conflicts.end()) {
-                out.decided.insert(k);
-                out.decidedAs.emplace(k, c->second);
+            if (c.kind != MergeItemKind::Plan) {
+                const std::string k = inIncoming(s0.value(), itemKey(c));
+                changed.insert(k);
+                s0Conflicts.emplace(k, c);
+            }
+        // An older rest or unclear item stays while the draft left it alone and M does not carry the draft's value.
+        const auto stays = [&](const std::string& k) { return !changed.count(k) && !sameItem(merged->envelope, n->envelope, k); };
+        std::erase_if(out->rest, [&](const std::string& k) { return !stays(k); });
+        std::erase_if(out->unclear, [&](const std::string& k) { return k.rfind("version:", 0) != 0 && !stays(k); });
+        for (const std::string& k : changed) {
+            out->decided.erase(k);
+            out->decidedAs.erase(k);
+        }
+        std::set<std::string> leftNow;
+        for (const std::string& raw : sm->applied) {  // M kept P1's value where N changed it
+            const std::string k = inIncoming(sm.value(), raw);
+            if (!changed.count(k)) continue;
+            if (auto c = s0Conflicts.find(k); c != s0Conflicts.end()) {
+                out->decided.insert(k);
+                out->decidedAs.emplace(k, c->second);
+            } else {
+                out->rest.insert(k);
+                out->restFrom[k] = m.id.str();
+                leftNow.insert(k);
             }
         }
         for (const auto& c : sm->conflicts)  // M holds a value of neither side
-            if (c.kind != MergeItemKind::Plan) out.unclear.insert(itemKey(c));
-        out.base0 = std::move(base0).take();
-        return out;  // O(versions) per stage; bounded by the history length
+            if (c.kind != MergeItemKind::Plan) {
+                const std::string k = inIncoming(sm.value(), itemKey(c));
+                out->unclear.insert(k);
+                leftNow.insert(k);
+            }
+        // The common value moves to N, except the items still left out, which keep the value they had before.
+        RevisionEnvelope next = n->envelope;
+        for (const std::string& k : out->rest) copyItem(next, *moved, k);
+        for (const std::string& k : out->unclear) copyItem(next, *moved, k);
+        moved = std::move(next);
     }
-    return std::nullopt;
+    if (out && out->base0 && moved) out->base0->envelope = *moved;
+    return out;  // O(merges x versions) per stage; bounded by the history length
 }
 }  // namespace
 
@@ -1220,13 +1341,34 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
             auto d = older->decidedAs.find(itemKey(cf));
             return d != older->decidedAs.end() && cf.current == d->second.current && cf.incoming == d->second.incoming;
         });
+        // Only what this merge takes is named as taken now (the rest of an earlier merge outside this scope stays rest).
+        std::map<std::string, std::string> appliedAs;  // draft numbering -> key here
+        for (const std::string& k : out.applied) appliedAs.emplace(inIncoming(out, k), k);
         for (const std::string& k : older->rest)
-            out.earlierPartial.push_back({k, "left_out_by_earlier_merge", older->merge});
+            if (appliedAs.count(k)) {
+                auto from = older->restFrom.find(k);
+                out.earlierPartial.push_back({appliedAs.at(k), "left_out_by_earlier_merge", from != older->restFrom.end() ? from->second : older->merge});
+            }
         for (const std::string& k : older->unclear) {
-            out.unclear.push_back({k, k.rfind("version:", 0) == 0 ? "unreadable" : "neither_side", older->merge});
-            const bool asked = std::any_of(out.conflicts.begin(), out.conflicts.end(), [&](const MergeConflict& cf) { return itemKey(cf) == k; });
-            if (!asked) out.leftOut.push_back({k, "unclear"});  // named; the person decides (never guessed)
+            const bool unreadable = k.rfind("version:", 0) == 0;
+            std::string here = k;
+            if (auto a = appliedAs.find(k); a != appliedAs.end()) {
+                // FR-007: an unclear item is asked, never applied, also when the target holds the common value.
+                here = a->second;
+                const auto colon = here.find(':');
+                const auto kind = itemKindOf(std::string_view(here).substr(0, colon));
+                const auto bv = itemValue(out.base, here), cv = itemValue(out.current, here), iv = itemValue(out.incoming, here);
+                if (kind && bv && cv && iv) {
+                    (void)applyMergeValue(out.proposed, *kind, here.substr(colon + 1), *cv);
+                    std::erase(out.applied, here);
+                    out.conflicts.push_back(MergeConflict{*kind, here.substr(colon + 1), "unclear", *bv, *cv, *iv});
+                }
+            }
+            out.unclear.push_back({here, unreadable ? "unreadable" : "neither_side", older->merge});
+            const bool asked = std::any_of(out.conflicts.begin(), out.conflicts.end(), [&](const MergeConflict& cf) { return itemKey(cf) == here; });
+            if (!asked) out.leftOut.push_back({here, "unclear"});  // named; the person decides (never guessed)
         }
+        sortConflicts(out.conflicts);
     }
     // MG-4263 (FR-006): a conflict the person decided in an earlier partial merge of this draft is not asked again while the
     // draft's value is the one decided on (same fingerprint); a changed value is asked as usual.
