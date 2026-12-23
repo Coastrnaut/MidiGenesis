@@ -8,6 +8,7 @@
 // JSON-RPC message per line, protocol on stdout, logs on stderr, exit at end of input. No sockets, no child processes.
 // MG-3953: the server also has sessions in memory (no folder, no file): the song is listed there, can be refined with the
 // session tools and is proposed by its candidate id.
+#include <algorithm>
 #include <cstdio>
 #include <ctime>
 #include <filesystem>
@@ -34,6 +35,7 @@
 #include "midigenesis/mcp/song_workspace.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -223,6 +225,7 @@ int main(int argc, char** cargv) {
     struct HeadCheck {
         std::vector<mg::ai::sendrights::Material> imported;
         bool unreadable = false;
+        std::vector<mg::Error> damage;  // MG-4114: the stored-object damage behind `unreadable`, each once
     };
     auto checkHeads = [&]() {
         HeadCheck h;
@@ -236,6 +239,9 @@ int main(int argc, char** cargv) {
             auto snap = service.value().snapshot(br.id.str());
             if (!snap.ok()) {
                 h.unreadable = true;
+                const mg::Error& e = snap.error();
+                const bool known = std::any_of(h.damage.begin(), h.damage.end(), [&](const mg::Error& d) { return d.message == e.message; });
+                if (ws::isDamageCode(e.code) && !known) h.damage.push_back(e);
                 continue;
             }
             const auto& score = snap.value().envelope.score;
@@ -243,6 +249,12 @@ int main(int argc, char** cargv) {
             if (m.imported()) h.imported.push_back(std::move(m));
         }
         return h;
+    };
+    // MG-4114: a refusal because of damage names the damaged version in the words of the song tools and `validate`.
+    auto damageText = [&](const HeadCheck& h) {
+        std::string text;
+        for (const mg::Error& e : h.damage) text += "; " + e.code + ": " + ws::withDamageContext(*store, e.code, e.message);
+        return text;
     };
     bool unreadableAtStart = false;
     {
@@ -252,8 +264,8 @@ int main(int argc, char** cargv) {
             if (!rightsConfirmed) {
                 std::fprintf(stderr,
                              "midigenesis_ws_mcp: %s: this song was imported from a file (or a branch cannot be read); start with "
-                             "--send-rights-confirmed to confirm you may send it to the connected client; nothing was served\n",
-                             mg::ai::sendrights::kUnconfirmedCode);
+                             "--send-rights-confirmed to confirm you may send it to the connected client; nothing was served%s\n",
+                             mg::ai::sendrights::kUnconfirmedCode, damageText(h).c_str());
                 return 2;
             }
             std::vector<mg::ai::sendrights::Material> lines = h.imported;
@@ -274,7 +286,7 @@ int main(int argc, char** cargv) {
     auto refusalNow = [&]() -> std::optional<std::string> {
         const HeadCheck h = checkHeads();
         if (h.unreadable && !(rightsConfirmed && unreadableAtStart))
-            return std::string("a branch of the song can no longer be read, so its material cannot be checked");
+            return "a branch of the song can no longer be read, so its material cannot be checked" + damageText(h);
         for (const auto& m : h.imported)
             if (!mg::ai::sendrights::rightsBook().covers(m))
                 return std::string("a version of the song that this host did not write (an import, or a change by another program) holds "
