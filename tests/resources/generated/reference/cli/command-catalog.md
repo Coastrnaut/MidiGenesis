@@ -440,6 +440,13 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "engine_swaps_by_seed": {
+      "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "interpretation": {
       "type": "string"
     },
@@ -4288,6 +4295,13 @@ Output schema (`result`):
     "basis": {
       "type": "string"
     },
+    "engine_swaps_by_seed": {
+      "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "metrics": {
       "items": {
         "type": "string"
@@ -6136,6 +6150,13 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "engine_swaps_by_seed": {
+      "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "groove_baseline": {
       "description": "--all only: mg.groove_baseline/1, every groove descriptor with its shuffled-pairing baseline and style reference",
       "type": "object"
@@ -6313,6 +6334,13 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "engine_swaps_by_seed": {
+      "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "interpretation": {
       "enum": [
         "diagnostic, not quality"
@@ -10918,6 +10946,18 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "engine_swap_count": {
+      "description": "in how many parts of a section another engine than the asked one played, or none",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "file": {
       "type": "string"
     },
@@ -11117,6 +11157,18 @@ Output schema (`result`):
     },
     "content_hash": {
       "type": "string"
+    },
+    "engine_swap_count": {
+      "description": "in how many parts of a section another engine than the asked one played, or none",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "file": {
       "type": "string"
@@ -16893,7 +16945,7 @@ Output schema (`result`):
       "type": "array"
     },
     "attempts": {
-      "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)",
+      "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, engine_swap_count, engine_swaps, reason)",
       "type": "object"
     },
     "brief_file": {
@@ -16907,6 +16959,18 @@ Output schema (`result`):
     },
     "draft": {
       "type": "string"
+    },
+    "engine_swap_count": {
+      "description": "once the song is made: in how many parts of a section another engine than the asked one played, or none; absent in a flow made before this was recorded",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "fallback": {
       "properties": {
@@ -17124,6 +17188,17 @@ Output schema (`result`):
     "draft": {
       "description": "empty when the song has no flow",
       "type": "string"
+    },
+    "engine_swap_count": {
+      "description": "of the made song, as song create says it",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "flow_step": {
       "type": "string"
@@ -21943,7 +22018,7 @@ Output schema (`result`):
     "records": {
       "description": "one E17 record per seed: realisation checks, per-boundary rows (with bar, and cadence: its type or undefined), metrics, summary",
       "items": {
-        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary",
+        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason, summary, and engine_swaps when another engine than the asked one played",
         "type": "object"
       },
       "type": "array"

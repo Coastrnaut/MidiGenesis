@@ -110,3 +110,10 @@ First the texts and the window (T001 to T009): that alone is useful to a person.
 
 - [ ] T033 Show in `tests/gui/test_composer_resume_run.cpp` that a session resumed from its saved records names the swaps of its plan in the panel, and that one without a swap shows only the status, per FR-002 and US1/AC3 (partial)
 - [ ] T034 Add `studio metrics --seeds` and `studio lab rank` to `tests/cli/engine_swaps_commands.cmake`, each with a swap and without one, per FR-005, FR-006 and SC-001 (partial)
+
+## Phase 10: The field over listed seeds (ruling of 2026-12-23, 07:03 EST)
+
+- [ ] T035 [US2] Test: `studio analyze --seeds 1,3` and `studio metrics --seeds 1,3` have one entry for each listed seed, also the seed without a swap; without `--seeds` neither answer has anything about swaps; in tests/cli/engine_swaps_commands.cmake
+- [ ] T036 [US2] Describe `engine_swaps_by_seed` in src/cli/studio/studio_album_export.cpp (both commands), and in src/cli/studio/studio_analyze_seeds.cpp and src/cli/studio/studio_critique_consistency.cpp with the words that a missing field means no swap
+- [ ] T037 Renew the generated command pages command-catalog.md and cli-reference.md in tests/resources/generated/reference/cli/ for the nine commands whose description changed (plan diff, plan apply, song create, song status, analyze, metrics, analyze seeds, critique consistency, lab seam-table); written without a build, so the catalog tests must confirm them
+- [ ] T038 [US5] Say in docs/guides/engines.md that the `engines` in the manifest of an exported package are the asked engines, and what a missing `engine_swaps_by_seed` means

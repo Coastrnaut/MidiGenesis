@@ -124,6 +124,7 @@ CatalogInfo consistencyCatalog() {
         "properties": {"schema": {"type": "string", "enum": ["mg.critique.consistency/1"]}, "outcome": {"type": "string", "enum": ["measured"]},
         "seeds": {"type": "array", "items": {"type": "integer"}}, "threshold": {"type": "number"}, "precision": {"type": "number"}, "metrics": {"type": "array", "items": {"type": "string"}},
         "repeat_identity": {"type": "object"}, "pairs": {"type": "array", "items": {"type": "object"}}, "totals": {"type": "object"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap"},
         "mock": {"type": "object"}, "note": {"type": "string"}, "basis": {"type": "string"}}})J");
     c.outcomes = {"measured"};
     c.sideEffect = "read";

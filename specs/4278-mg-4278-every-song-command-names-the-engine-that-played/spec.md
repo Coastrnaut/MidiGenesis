@@ -26,6 +26,10 @@ No person was asked; each answer is the careful choice that can be taken back la
 - Q: May the swap text go into the stored summary of a staged change? → A: No. The summary is part of the song's history. The swaps stand beside it and are shown with it.
 - Q: How does the window show a plan with many swaps? → A: The first three, then the number of the others.
 - Q: What does the line of a track in `generate` look like when several engines played? → A: The asked engine stays where it is, and the engines that played follow, each once, in the order of the sections; when nobody could write one of the sections, "silent" stands last.
+- Q: Do `studio analyze --seeds` and `studio metrics --seeds` get a new field also when no engine was switched? → A: Yes, `engine_swaps_by_seed`, always, one entry for each listed seed, also with the number 0; without `--seeds` nothing is added (ruling of the research session, 2026-12-23). It is the second exception from "the same bytes as before", beside `engine_swap_count`.
+- Q: Does this change a recorded result of an experiment? → A: No, by research's reading: "E01, E02, E09 and E58 take only `values` from the answer to `metrics --seeds`", and "The answers stored in `recorded/` will differ by this field in a new run. `mg_evidence reproduce` leaves them out."
+- Q: What does a missing `engine_swaps_by_seed` mean in `studio critique consistency` and `studio analyze seeds`? → A: No swap, because these two always look. Elsewhere a missing field means that nobody looked, so the description of the field says it there (FR-006).
+- Q: Who tells the swaps of an album that is made in the album loop panel? → A: MG-4262, which also owns the command behind it.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -75,7 +79,8 @@ scripts.
    names the asked engine and the engine or engines that played.
 4. **Given** several songs or versions in one answer (batch, seeds, attempts, rounds), **When** some have a swap, **Then** each has its own list.
 5. **Given** a command of the lab or of an experiment that makes a song from a plan or a piece, **When** a swap happens, **Then** its answer lists it.
-6. **Given** any of these without a swap, **Then** the answer is byte for byte the one of before, apart from the number 0 where it is given.
+6. **Given** any of these without a swap, **Then** the answer is byte for byte the one of before, apart from `engine_swap_count` with 0 where it is
+   given and from `engine_swaps_by_seed` in the two commands that measure over listed seeds (FR-011).
 
 ---
 
@@ -160,6 +165,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
   commands that play a plan (planting and finding faults, ranking a pool for each song, critic ablation, quality-diversity search, seam table for each seed),
   the seed variance command and the consistency check (for each seed with a swap), the revision arms (for each round) and the album arm with a shared
   bible (for each song).
+  Where only the seeds with a swap are listed, the description of `engine_swaps_by_seed` MUST say that a missing field, or a missing seed, means no swap.
 - **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check that makes a package's
   song again. The function that makes a set of songs in one go MUST give the list beside each song (no window calls it so far). The text answers of the
   whole-song workflow, the preview of a fix and the two measuring commands MUST print the lines too.
@@ -170,7 +176,9 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - **FR-010**: One test MUST hold a list of every caller of the compiler and of the song generator, each with the way it tells a swap or the
   reason why there is nobody to tell. It MUST fail for a caller that is not in the list, for a listed caller that no longer exists, and for
   one that is listed as telling and does not use the shared list.
-- **FR-011**: Without a swap, every message, answer, record and file MUST be byte for byte the one of before, apart from the number 0 of FR-005 and FR-009.
+- **FR-011**: Without a swap, every message, answer, record and file MUST be byte for byte the one of before, with two exceptions: `engine_swap_count` with 0 in the
+  answers of FR-005 and FR-009, and `engine_swaps_by_seed` in `studio analyze --seeds` and `studio metrics --seeds`, which has one entry for each listed
+  seed, also when its number is 0. Without `--seeds` these two commands add nothing.
 - **FR-012**: Notes MUST NOT change. A stored record MUST NOT be rewritten, and what a saved song stores about its engines stays as it is.
 - **FR-013**: Nothing new is sent to a provider except the list and the number in the answer to a model's own check or proposal (FR-009).
 - **FR-014**: The musical core MUST stay free of the user interface and of the network.
@@ -180,7 +188,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - **FR-017**: A later call of the same song flow MUST give the list and the number that were recorded when the notes were made; a flow recorded before
   this feature gives neither.
 - **FR-018**: The stored summary of a staged change MUST stay as it is; its swaps are kept beside it.
-- **FR-019**: The public page about engine limits MUST say which commands and which places in the window tell a swap.
+- **FR-019**: The public page about engine limits MUST say which commands and which places in the window tell a swap, and that the
+  `engines` in the manifest of an exported package are the asked engines.
 
 ### Key Entities
 
@@ -194,7 +203,8 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - **SC-001**: For every place in FR-002, FR-003 and FR-005 to FR-009 a test makes a swap in the way a person would and finds both engines in the
   message or answer; each such test fails without this feature.
 - **SC-002**: 100% of the callers in the program are in the list of the test, and none of them is without a way to tell or a reason.
-- **SC-003**: The answers of the same commands for a plan without a swap are equal byte for byte before and after, once the number 0 is taken out.
+- **SC-003**: The answers of the same commands for a plan without a swap are equal byte for byte before and after, once `engine_swap_count` and the
+  `engine_swaps_by_seed` of `studio analyze --seeds` and `studio metrics --seeds` are taken out.
 - **SC-004**: No stored hash of a song, a record or a report changes.
 - **SC-005**: None of the places that read the two stored fields calls the asked engine the one that played or wrote the notes.
 
@@ -202,6 +212,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 
 - The routes in the window that make a song from a prompt or a brief tell a swap already (MG-1696); they stay as they are.
 - The auto album and its loop are the work of MG-4262. The list of callers names them as such until that work is merged.
+- The album loop panel shows what the auto album tells; it belongs to MG-4262.
 - What a saved song stores about engines was decided by the research session on 2026-12-23: it stays the asked engine.
 - The answers of FR-006 are read by registered experiments (E48, E56) or are arms of an experiment themselves.
 - The adherence check plays a plan only to know its bars and chords and throws the notes away. It has no engine to name, so nobody is told.

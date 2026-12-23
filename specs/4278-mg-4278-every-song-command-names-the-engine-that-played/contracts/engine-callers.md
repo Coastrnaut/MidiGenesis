@@ -28,7 +28,7 @@ A session that is opened again from the song folder shows the stored summaries w
 | `studio plan diff`, `studio plan apply` | top of the result | yes |
 | `studio song create` | top of the result once the notes are made, also on later calls; each made entry of `attempts.list` | yes |
 | `studio song status` | top of the result when the flow recorded it | yes |
-| `studio analyze --seeds`, `studio metrics --seeds` | `engine_swaps_by_seed`: per seed `seed` and the two fields | yes |
+| `studio analyze --seeds`, `studio metrics --seeds` | `engine_swaps_by_seed`: for each listed seed `seed` and the two fields, always; without `--seeds` nothing | yes, also 0 |
 | `studio album add-track`, `midigenesis_ws album add-track` | see MG-4262 | - |
 | `midigenesis_ws compose --json` | top, beside `title` | yes |
 | `midigenesis mgl patch`, `mgl fill` | receipt | yes |
@@ -42,7 +42,7 @@ A session that is opened again from the song folder shows the stored summaries w
 | `studio lab plant`, `detect`, `critic-ablation`, `qd` | top, for the song that was read | no: absent = none |
 | `studio lab rank` | each entry of `pool.members` | no: absent = none |
 | `studio lab seam-table` | the record of a seed | no: absent = none |
-| `studio critique consistency`, `studio analyze seeds` | `engine_swaps_by_seed`, only seeds with a swap | no: absent = none |
+| `studio critique consistency`, `studio analyze seeds` | `engine_swaps_by_seed`, only seeds with a swap; its description says that a missing field means no swap | no: absent = none |
 | revision arm | each entry of `rounds`; the arm that writes a part again names only that part | no: absent = none |
 | album arm with a shared bible | each entry of `songs` | no: absent = none |
 
@@ -62,6 +62,7 @@ An answer that refuses or that made no notes has neither field. A plan given wit
 ## The stored engine
 
 `engine` of a track, `engine.<part>` and `engines.bars.<number>` are the asked engine. Descriptions say so and point to `engine_swaps`.
+`engines` in the manifest of an exported package is the asked engine too; the public page says so.
 
 ## The table of callers
 
