@@ -89,3 +89,23 @@ MG-4227 is recorded only when both layers are gated.
 Run notes T019 (slot-2b, 23:55 EST, build of 08a6d3bcf4): no switch: factoryRunPageSendRefusedOffline and
 factoryRouteSendRefusedOffline pass; `MG_PLANT_4227_BEFORE_FIX=1`: both fail at `!out.response.ok`
 (evidence/t019-before-fix.txt). Logs are .txt because the repository ignores *.log.
+
+## Phase 8: Layer 2 on fix/mg-4227-layer2 (from batch Q 2545c2dbc6 with layer 1 a38c25e91e)
+
+Brought in from feat/r7-g010-privacy (MG-2335, needed for the live source only): 617a242b51, f61e12defd, 175093e9b0 (cherry-picked
+with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the studio chain builds) and the test file of 63b8b1ff84.
+
+- [ ] T021 [US2] The transport's running watch: src/qt/llm.cpp `LiveNetworkWatch` in the HTTPS and the plain-HTTP waits, the
+  `liveRefusal` field in include/midigenesis/qt/llm.h, reported by `transportFailure` per FR-008 (written, not built)
+- [ ] T022 [US3] The factory send's running watch: src/qt/factory_cli_route.cpp `CliSender::send` per FR-008, MG-4104 AC-2
+  (written, not built)
+- [ ] T023 [US2] Tests in tests/gui/test_studio_chain_live_network.cpp: runningCallStoppedByOffline,
+  runningListingStoppedByOffline, runningCallKeepsGoingWhenUnchanged (written, not built)
+- [ ] T024 [US3] Test factoryRunningProgramEndedByOffline in tests/gui/test_offline_stops_claude_code.cpp (written, not built)
+- [ ] T025 Planted fault: MidiGenesis-tmp/spec-handover/planted-4227-layer2.patch (`MG_PLANT_4227_RUNNING_OPEN`, both
+  watches off); applied only in the slot for the planted run, never committed (SC-008)
+- [ ] T026 Build mg_studio_tests and mg_qt_tests (targets only) after the gate on Q is through; green run, red run with the
+  planted patch, logs into evidence/ (also closes T016 and T018)
+- [ ] T027 Open: the AI settings page's loopback detection (src/qt/local_detect.cpp) and the Models panel's local check
+  (src/gui/ai_connection_wiring.cpp localCheck) set LocalOnly on purpose and get no live source; the Claude batch route and the
+  key check (claude_connect_service.cpp) get one only when their config carries it. Decide whether Offline must stop these too

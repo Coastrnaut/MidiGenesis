@@ -121,6 +121,11 @@ is refused net.offline and the stand-in is never started.
   studio MUST keep today's behaviour.
 - **FR-007**: Checks use scripted mocks or the stand-in program only, no key except one invented at run time, no network; a planted
   fault that leaves the handed-in path out of FR-001 is caught.
+- **FR-008**: (Amendment of 23 December, layer 2) A call that is already running when the person's stored settings stop allowing
+  it MUST be stopped, in every way out: the HTTP transport (Claude API, compatible HTTPS, LAN servers, LM Studio and the plain local
+  listing and detection requests) reads the live settings about every 250 ms while it waits, and a studio factory send reads the
+  studio's Offline check as often while its Claude Code program runs. The stop is a cancel (own PID only; what arrived stays and is
+  never resent) reported net.offline. A planted fault that leaves the running watch out is caught.
 
 ## Success Criteria *(mandatory)*
 
@@ -130,6 +135,9 @@ is refused net.offline and the stand-in is never started.
 - **SC-004**: An old studio provider used after Offline was stored with no signal sends 0 requests (1 of 1).
 - **SC-005**: A studio factory route sends after Offline: refused net.offline, 0 program starts (1 of 1).
 - **SC-006**: The planted fault of FR-007 is caught (1 of 1).
+- **SC-007**: A held chat request, a held local listing and a hanging factory program are each ended net.offline within 10
+  seconds of Offline with one connection or start only; an unchanged setting lets a slow answer arrive (FR-008, 1 of 1 each).
+- **SC-008**: The planted fault of FR-008 (`MG_PLANT_4227_RUNNING_OPEN`) is caught (1 of 1).
 
 ## Assumptions
 
