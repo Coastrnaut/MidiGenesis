@@ -232,6 +232,11 @@ void ProviderStudio::build() {
     costForm->addRow(tr("Cache read / MTok"), cacheReadPrice_);
     costForm->addRow(tr("Currency"), currency_);
     costForm->addRow(applyPrices_);
+    pricesNote_ = named(new QLabel(tr("The typed prices are not applied yet and not used. Press Apply prices to use them."), costBox), "studioPricesNote",
+                        tr("Typed prices that are not applied"));
+    pricesNote_->setWordWrap(true);
+    pricesNote_->setVisible(false);
+    costForm->addRow(pricesNote_);
     maxRequests_ = named(new QSpinBox(costBox), "studioMaxRequests", tr("Session request limit (0 = unlimited)"));
     maxRequests_->setRange(0, qt::kMaxStudioRequests);
     maxTokens_ = named(new QSpinBox(costBox), "studioMaxTokens", tr("Session token limit (0 = unlimited)"));
@@ -315,8 +320,11 @@ void ProviderStudio::build() {
     connect(applyPrices_, &QPushButton::clicked, this,
             [this] {
                 const QString write = cacheWritePrice_->text(), read = cacheReadPrice_->text();  // setPrices() refreshes the fields
-                if (setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text())) setCachePrices(write, read);
+                if (!qt::parsePrice(write).ok() || !qt::parsePrice(read).ok()) setCachePrices(write, read);  // MG-4318: refused, nothing is stored
+                else if (setPrices(priceModel_->text(), inputPrice_->text(), outputPrice_->text(), currency_->text())) setCachePrices(write, read);
             });
+    for (auto* field : {priceModel_, inputPrice_, outputPrice_, cacheWritePrice_, cacheReadPrice_, currency_})
+        connect(field, &QLineEdit::textChanged, this, &ProviderStudio::showPricesNote);
     connect(batchOptIn_, &QCheckBox::toggled, this, [this](bool on) {
         models_->setBatchOptIn(on);
         refresh();
@@ -781,15 +789,9 @@ void ProviderStudio::refresh() {
         if (keyFilePath_->text().isEmpty()) keyFilePath_->setText(models_->providerSettings().keyFilePath);
     }
     {
-        QSignalBlocker b1(priceModel_), b2(inputPrice_), b3(outputPrice_), b4(currency_), b5(maxRequests_), b6(maxTokens_), b7(maxCost_),
-            b8(retention_), b9(shareTitle_), b10(shareTracks_), b11(inspectPayload_), b12(allowUnpriced_), b13(batchOptIn_);
+        QSignalBlocker b1(maxRequests_), b2(maxTokens_), b3(maxCost_), b4(retention_), b5(shareTitle_), b6(shareTracks_), b7(inspectPayload_),
+            b8(allowUnpriced_), b9(batchOptIn_);
         batchOptIn_->setChecked(models_->providerSettings().batchOptIn);
-        cacheWritePrice_->setText(prefs_.cacheWritePerMTok ? QString::number(*prefs_.cacheWritePerMTok, 'g', 12) : QString());
-        cacheReadPrice_->setText(prefs_.cacheReadPerMTok ? QString::number(*prefs_.cacheReadPerMTok, 'g', 12) : QString());
-        priceModel_->setText(prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel);
-        inputPrice_->setText(prefs_.inputPerMTok ? QString::number(*prefs_.inputPerMTok, 'g', 12) : QString());
-        outputPrice_->setText(prefs_.outputPerMTok ? QString::number(*prefs_.outputPerMTok, 'g', 12) : QString());
-        currency_->setText(prefs_.currency);
         maxRequests_->setValue(prefs_.budgetMaxRequests);
         maxTokens_->setValue(static_cast<int>(prefs_.budgetMaxTotalTokens));
         maxCost_->setValue(prefs_.budgetMaxCost);
@@ -799,6 +801,8 @@ void ProviderStudio::refresh() {
         inspectPayload_->setChecked(prefs_.inspectPayload);
         allowUnpriced_->setChecked(prefs_.allowUnpricedBillable);
     }
+    if (!pricesTyped()) showPrices();
+    showPricesNote();
     cost_->setText(costText());
     capLabelName(cost_, tr("Cost estimate and session usage"));  // MG-2787
     sendReport_->setText(QString::fromStdString(factory_->sendReport().text()));
@@ -817,6 +821,22 @@ void ProviderStudio::refresh() {
     deleteHeld_->setVisible(heldEntries_ > 0);
     transcriptNote_->setText(note);
 }
+
+QStringList ProviderStudio::priceTexts() const {
+    return {priceModel_->text(), inputPrice_->text(), outputPrice_->text(), cacheWritePrice_->text(), cacheReadPrice_->text(), currency_->text()};
+}
+void ProviderStudio::showPrices() {
+    const auto text = [](const std::optional<double>& price) { return price ? QString::number(*price, 'g', 12) : QString(); };
+    pricesShown_ = {prefs_.priceModel.isEmpty() ? currentModel() : prefs_.priceModel,
+                    text(prefs_.inputPerMTok),
+                    text(prefs_.outputPerMTok),
+                    text(prefs_.cacheWritePerMTok),
+                    text(prefs_.cacheReadPerMTok),
+                    prefs_.currency};
+    QLineEdit* const fields[] = {priceModel_, inputPrice_, outputPrice_, cacheWritePrice_, cacheReadPrice_, currency_};
+    for (int i = 0; i < 6; ++i) fields[i]->setText(pricesShown_[i]);
+}
+void ProviderStudio::showPricesNote() { pricesNote_->setVisible(pricesTyped()); }
 
 // ---------------- settings ----------------
 bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok, const QString& outputPerMTok, const QString& currency) {
@@ -841,6 +861,7 @@ bool ProviderStudio::setPrices(const QString& model, const QString& inputPerMTok
         p.inputPerMTok = next.inputPerMTok;
         p.outputPerMTok = next.outputPerMTok;
     });
+    pricesShown_.clear();  // MG-4318: applied: the fields show what is stored
     refresh();
     return true;
 }
@@ -859,6 +880,7 @@ bool ProviderStudio::setCachePrices(const QString& writePerMTok, const QString& 
         p.cacheWritePerMTok = write.value();
         p.cacheReadPerMTok = read.value();
     });
+    pricesShown_.clear();
     refresh();
     return true;
 }
