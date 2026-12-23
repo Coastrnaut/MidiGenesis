@@ -1110,6 +1110,10 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-23 10:37 EST, macOS: **`regression.x1_census` for research (PM 10:14): passes.**
+  - Commit: `e16ba9958406e237409e55d24404407b454bcd6a`. Date: 2026-12-23, 10:37 EST. macOS arm64, AppleClang, Release, 4.13 s.
+  - The line, word for word except that `<repo>` stands for the private folder path of my checkout: `x1_census: OK 132 outputs (60 compile, 72 generate) match <repo>/tests/fixtures/x1_census/hashes_v2.tsv`
+  - Two differences from your command, for the record: I ran `ctest --test-dir build/t-qt -C Release -R "^regression\.x1_census$" -V`, because my tree isn't in the preset's folder; and the tree holds my three uncommitted `&` edits, all in two test files (`test_studio_chain_live_network.cpp`, `test_mg4146_ai_authorship.cpp`), with no product code changed.
 - 2026-12-23 09:44 EST, macOS: **`e16ba99584` full suite (with the three `&` edits): 4322/4324, every product test passes. One failure is new and I think it is a real product change that no gate sees: `research.r6_e06_dry_run`.** The other is `research.r6_e34` (known). `test_workspace_archive_import` passes now.
   1. **`research.r6_e06_dry_run`** (`tier_extended`, so not in the Windows gate; passed here on `661704bdfd`; fails every time, 3 of 3).
      - First lines: `FAIL E06D-02: bounded dry run: 4 pairs observed: not_estimable 2 pair(s) not observed for a reason other than a technical failure (first: E06-0002 not_observed: concurrent change refused (ws.merge.conflicts/plan_not_merged))` and `FAIL E06D-03: ... adjacent and disjoint proposals commit, nothing lost, locks intact`.
