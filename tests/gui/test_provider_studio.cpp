@@ -621,6 +621,9 @@ void TestProviderStudio::lowerRetentionAsksFirstAndDeclineKeepsAll() {
     QCOMPARE(asked.size(), 1);
     QVERIFY2(asked.back().contains("deletes 2 transcript file(s)"), qPrintable(asked.back()));
     QVERIFY2(asked.back().contains("removing 2 entr"), qPrintable(asked.back()));
+    QVERIFY2(asked.back().contains(base.addDays(-20).toLocalTime().date().toString(Qt::ISODate) + " to " +
+                                   base.addDays(-10).toLocalTime().date().toString(Qt::ISODate)),
+             qPrintable(asked.back()));  // the oldest and newest date (lead ruling 3)
     QCOMPARE(ps->prefs().transcriptRetentionDays, 30);
     QCOMPARE(box->value(), 30);
     QCOMPARE(reader.sessions().size(), 3);

@@ -131,33 +131,44 @@ TranscriptExpiry TranscriptStore::run(const QDateTime& now, bool apply) const {
         auto& entries = file.entries;
         const auto before = entries.size();
         bool undated = false;
-        if (days_ > 0) {
-            std::erase_if(entries, [&](const TranscriptEntry& t) {
-                if (!t.at.isValid()) {
-                    undated = true;  // no readable end date: it stays
-                    return false;
-                }
-                return t.at < cutoff;
-            });
-        } else {
-            entries.clear();  // retention switched off: nothing written by the studio may stay
-        }
+        QDateTime oldest, newest;  // of this file's removed entries
+        auto goes = [&](const TranscriptEntry& t) {
+            if (days_ <= 0) return true;  // retention switched off: nothing written by the studio may stay
+            if (!t.at.isValid()) {
+                undated = true;  // no readable end date: it stays
+                return false;
+            }
+            return t.at < cutoff;
+        };
+        std::erase_if(entries, [&](const TranscriptEntry& t) {
+            if (!goes(t)) return false;
+            if (t.at.isValid()) {
+                if (!oldest.isValid() || t.at < oldest) oldest = t.at;
+                if (!newest.isValid() || t.at > newest) newest = t.at;
+            }
+            return true;
+        });
         if (undated) out.undated << name;
         const int removed = static_cast<int>(before - entries.size());
+        auto count = [&] {
+            out.entriesRemoved += removed;
+            if (oldest.isValid() && (!out.oldestRemoved.isValid() || oldest < out.oldestRemoved)) out.oldestRemoved = oldest;
+            if (newest.isValid() && (!out.newestRemoved.isValid() || newest > out.newestRemoved)) out.newestRemoved = newest;
+        };
         if (entries.empty()) {
             if (apply && !QFile::remove(path)) {
                 out.failed << name;
                 continue;
             }
             out.filesDeleted += 1;
-            out.entriesRemoved += removed;
+            count();
         } else if (removed > 0) {
             if (apply && !writeFile(path, name.chopped(5), entries)) {
                 out.failed << name;  // QSaveFile: the old file stays whole
                 continue;
             }
             out.filesShortened += 1;
-            out.entriesRemoved += removed;
+            count();
         }
     }
     return out;

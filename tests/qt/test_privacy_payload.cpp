@@ -317,6 +317,8 @@ void TestPrivacyPayload::transcriptExpiryKeepsRecentAndPreviewsExactly() {
     QCOMPARE(plan.entriesRemoved, 2);
     QCOMPARE(plan.filesDeleted, 2);
     QCOMPARE(plan.filesShortened, 1);
+    QCOMPARE(plan.oldestRemoved, kNow.addDays(-8));  // MG-4173 ruling 3: the question names the oldest and newest date
+    QCOMPARE(plan.newestRemoved, kNow.addDays(-8));
     QCOMPARE(store.sessions().size(), 5);
     QCOMPARE(store.load("mixed").size(), size_t(2));
 

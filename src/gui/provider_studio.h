@@ -98,11 +98,14 @@ public:
     void setPayloadInspector(PayloadInspector i) { inspector_ = std::move(i); }
     int deleteAllTranscripts();
     // MG-4173: deletes expired transcripts now (also run at creation, on a folder change, after each write and every 60
-    // minutes) and shows what it removed, kept and could not delete in the transcript note.
+    // minutes) and shows what it removed, kept and could not delete in the transcript note. Each run reads the stored
+    // retention again (another window may have changed it) and deletes nothing when it cannot be used. Under a setting
+    // the person has not confirmed, it first asks with the number and the oldest and newest date; a no, or closing the
+    // question, keeps the files and is not asked again until the setting changes.
     qt::TranscriptExpiry expireTranscripts();
     QString transcriptNoteText() const;
-    // Test seams: the clock used for expiry (default: current UTC time) and the question before a lower retention
-    // deletes anything (default: a Yes/No box; true = delete).
+    // Test seams: the clock used for expiry (default: current UTC time) and the question before transcripts are deleted
+    // under a new or unconfirmed setting (default: a Yes/No box; true = delete; closing the box = No).
     void setTranscriptClock(std::function<QDateTime()> clock) { clock_ = std::move(clock); }
     void setTranscriptDeleteConfirmation(std::function<bool(const QString&)> confirm) { confirmDelete_ = std::move(confirm); }
     // MG-1330, MG-3801: the batch route for the status-check request. offerBatch() returns the offer or the first condition
@@ -153,6 +156,8 @@ private:
     std::function<QDateTime()> clock_;
     std::function<bool(const QString&)> confirmDelete_;
     QTimer* expiryTimer_ = nullptr;
+    bool started_ = false;  // MG-4173: a question at creation waits until the studio runs
+    bool asking_ = false;   // MG-4173: while the question is open, no other expiry runs
     std::optional<mg::ai::AccountNotice> lastNotice_;
     // Session usage across checks (the budget applies to the whole studio session).
     int usedRequests_ = 0;
@@ -206,7 +211,9 @@ private:
     QLabel* transcriptNote_ = nullptr;
 
     void build();
-    void persist();
+    // MG-4173: only a change of the retention itself writes it; every other save keeps the stored value.
+    void persist(bool writeRetention = false);
+    qt::StoredRetention readRetention();  // the stored retention; a usable value replaces prefs_'s
     void setLastCheck(const QString& text);
     QString currentModel() const;
     std::optional<qt::ConsentRequest> currentConsentRequest() const;

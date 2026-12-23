@@ -59,6 +59,10 @@ constexpr int kCheckMaxTokens = 8;
 std::unique_ptr<QSettings> openSettings(const QString& file) {
     return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
 }
+// MG-4173: the day of an entry as the person reads it, for the questions before deleting.
+QString localDate(const QDateTime& t) {
+    return t.isValid() ? t.toLocalTime().date().toString(Qt::ISODate) : QStringLiteral("no readable date");
+}
 QString scopeName(qt::ConsentScope s) {
     switch (s) {
         case qt::ConsentScope::Session: return QStringLiteral("session");
@@ -104,6 +108,7 @@ ProviderStudio::ProviderStudio(ModelManager* models, qt::ConsentStore* consent, 
     expiryTimer_->start();
     refresh();
     expireTranscripts();
+    started_ = true;
 }
 
 QString ProviderStudio::modeName(Mode m) {
@@ -336,9 +341,16 @@ void ProviderStudio::build() {
     connect(deleteTranscripts_, &QPushButton::clicked, this, [this] { deleteAllTranscripts(); });
 }
 
-void ProviderStudio::persist() {
+void ProviderStudio::persist(bool writeRetention) {
     auto st = openSettings(settingsFile_);
-    qt::saveStudioProviderPrefs(*st, prefs_);
+    qt::saveStudioProviderPrefs(*st, prefs_, writeRetention);
+}
+
+qt::StoredRetention ProviderStudio::readRetention() {
+    auto st = openSettings(settingsFile_);
+    auto r = qt::readStoredRetention(*st);
+    if (r.stored()) prefs_.transcriptRetentionDays = r.days;
+    return r;
 }
 
 void ProviderStudio::setLastCheck(const QString& text) {
@@ -841,18 +853,20 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         refresh();
         return false;
     }
-    if (days < prefs_.transcriptRetentionDays) {
-        // MG-4173: a shorter time or 0 says first what it deletes, and deletes only after the person agrees.
+    {
+        // MG-4173: a setting that would delete existing transcripts (a shorter time, 0, or any time while files from an
+        // unconfirmed setting remain) says first what it deletes, and deletes only after the person agrees.
         const auto plan = qt::TranscriptStore(transcriptDir_, days, qt::defaultPrivacyPolicy()).planExpiry(clock_());
         if (plan.filesDeleted > 0 || plan.filesShortened > 0 || plan.entriesRemoved > 0) {
             const QString question =
-                tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now. "
-                   "Musical work is not touched. Delete them?")
+                tr("Keeping transcripts for %1 deletes %2 transcript file(s) and shortens %3, removing %4 entr(y/ies) from %5 now, "
+                   "dated %6 to %7. Musical work is not touched. Delete them?")
                     .arg(days == 0 ? tr("0 days (off)") : tr("%1 days").arg(days))
                     .arg(plan.filesDeleted)
                     .arg(plan.filesShortened)
                     .arg(plan.entriesRemoved)
-                    .arg(QDir::toNativeSeparators(transcriptDir_));
+                    .arg(QDir::toNativeSeparators(transcriptDir_))
+                    .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved));
             if (!confirmDelete_ || !confirmDelete_(question)) {
                 expiryNote_ = tr("Retention not changed: nothing was deleted.");
                 refresh();  // the box shows the old value again
@@ -861,14 +875,77 @@ bool ProviderStudio::setTranscriptRetention(int days) {
         }
     }
     prefs_.transcriptRetentionDays = days;
-    persist();
+    persist(/*writeRetention=*/true);
+    {
+        auto st = openSettings(settingsFile_);
+        qt::saveRetentionAnswer(*st, days, true);  // the person chose this setting: later expiries under it ask nothing
+    }
     expireTranscripts();  // refreshes
     return true;
 }
 
 qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
-    qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, qt::defaultPrivacyPolicy());
-    auto result = store.expire(clock_ ? clock_() : QDateTime::currentDateTimeUtc());
+    if (asking_) return {};  // the open question decides first
+    const QDateTime now = clock_ ? clock_() : QDateTime::currentDateTimeUtc();
+    const auto policy = qt::defaultPrivacyPolicy();
+    auto removes = [](const qt::TranscriptExpiry& p) { return p.entriesRemoved > 0 || p.filesDeleted > 0 || p.filesShortened > 0; };
+    const auto stored = readRetention();
+    if (!stored.stored()) {
+        // Rule 1: a setting that was not really stored, or cannot be read, deletes nothing. Said in the note while there
+        // are transcripts it would concern; the note holds it once however often the check runs.
+        if (removes(qt::TranscriptStore(transcriptDir_, 0, policy).planExpiry(now)))
+            expiryNote_ = tr("Transcripts not expired: the stored transcript retention cannot be used (%1); nothing was deleted.")
+                              .arg(stored.reason());
+        if (transcriptNote_) refresh();
+        return {};
+    }
+    qt::TranscriptStore store(transcriptDir_, stored.days, policy);
+    if (stored.confirmedDays != stored.days) {
+        // Rule 3: under a setting the person has not confirmed (the first start after the update, or a value changed
+        // outside this studio), nothing goes without the person's yes.
+        const auto plan = store.planExpiry(now);
+        if (!removes(plan)) {
+            if (!plan.changedNothing()) expiryNote_ = QDateTime::currentDateTime().toString("HH:mm") + " - " + plan.text();
+            if (transcriptNote_) refresh();
+            return plan;
+        }
+        const QString kept = tr("%1 in %2 kept: you said no to deleting them under this setting, and you are not asked "
+                                "again until you change the setting.")
+                                 .arg(plan.entriesRemoved == 1 ? tr("1 transcript entry") : tr("%1 transcript entries").arg(plan.entriesRemoved))
+                                 .arg(plan.filesDeleted + plan.filesShortened == 1 ? tr("1 file") : tr("%1 files").arg(plan.filesDeleted + plan.filesShortened));
+        if (stored.declinedDays == stored.days) {
+            expiryNote_ = kept;
+            if (transcriptNote_) refresh();
+            return {};
+        }
+        if (!started_) {  // the studio is still being created: ask once it runs
+            QTimer::singleShot(0, this, [this] { expireTranscripts(); });
+            return {};
+        }
+        const int files = plan.filesDeleted + plan.filesShortened;
+        const QString question =
+            tr("%1 in %2 in %3, dated %4 to %5, %6 under the setting \"%7\". They were kept until now. Delete them? "
+               "Musical work is not touched. No keeps them, and you are not asked again until you change the setting.")
+                .arg(plan.entriesRemoved == 1 ? tr("1 transcript entry") : tr("%1 transcript entries").arg(plan.entriesRemoved))
+                .arg(files == 1 ? tr("1 file") : tr("%1 files").arg(files))
+                .arg(QDir::toNativeSeparators(transcriptDir_))
+                .arg(localDate(plan.oldestRemoved), localDate(plan.newestRemoved))
+                .arg(stored.days == 0 ? tr("would all go") : tr("are older than %1 days and would go").arg(stored.days))
+                .arg(stored.days == 0 ? tr("off") : tr("keep for %1 days").arg(stored.days));
+        asking_ = true;
+        const bool yes = confirmDelete_ && confirmDelete_(question);
+        asking_ = false;
+        {
+            auto st = openSettings(settingsFile_);
+            qt::saveRetentionAnswer(*st, stored.days, yes);
+        }
+        if (!yes) {
+            expiryNote_ = kept;
+            if (transcriptNote_) refresh();
+            return {};
+        }
+    }
+    auto result = store.expire(now);  // the same moment as the question: only what it counted goes
     if (!result.changedNothing())
         expiryNote_ = QDateTime::currentDateTime().toString("HH:mm") + " - " + result.text();
     if (transcriptNote_) refresh();
@@ -1136,7 +1213,13 @@ ProviderStudio::InspectorDecision ProviderStudio::inspectPayload(const PayloadRe
 }
 
 void ProviderStudio::recordTranscript(const QString& provider, const QString& model, const QString& request, const QString& response) {
+    const auto stored = readRetention();  // MG-4173: another window may have switched transcripts off
     if (prefs_.transcriptRetentionDays <= 0) return;  // off: nothing is written
+    if (!stored.stored()) {
+        transcriptError_ = tr("Transcript not written: the stored transcript retention cannot be used (%1).").arg(stored.reason());
+        refresh();
+        return;
+    }
     auto policy = qt::defaultPrivacyPolicy();
     qt::TranscriptStore store(transcriptDir_, prefs_.transcriptRetentionDays, policy);
     qt::TranscriptEntry e;

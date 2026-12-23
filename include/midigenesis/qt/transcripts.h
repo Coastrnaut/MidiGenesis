@@ -37,6 +37,8 @@ struct TranscriptExpiry {
     QStringList failed;      // could not be read, deleted or rewritten; their entries stay and are not counted
     QStringList undated;     // kept (whole or in part) because an entry date cannot be read
     QStringList foreign;     // .json files that are not studio transcripts; left in place, byte-identical
+    QDateTime oldestRemoved;  // MG-4173: the dates of the removed entries that have one (invalid when none)
+    QDateTime newestRemoved;
     bool changedNothing() const;
     QString text() const;    // person-facing summary; empty when changedNothing()
 };
