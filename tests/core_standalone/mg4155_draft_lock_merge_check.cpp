@@ -1,5 +1,5 @@
-// MG-4155: a draft that locks a track, note, chord or section can be merged. A merge never sets or clears a lock; it puts back the
-// common version's flag, merges the rest of the item and names each lock it leaves out (lock:<kind>:<identity>, lock_not_merged), so
+// MG-4155: a draft that locks a track, note, chord or section can be merged. A merge never sets or clears a lock; it gives each item the
+// current version's flag, merges the rest of the item and names each lock it leaves out (lock:<kind>:<identity>, lock_not_merged), so
 // the preview and the apply agree. A lock of the target still protects its notes. The doors: runMergeAction (midigenesis_ws merge and
 // studio branch merge), stageMerge + commitMerge on the person's DocumentBridge (the studio window) and a promotion.
 // Contract: specs/4155-mg-4155-draft-lock-can-be-merged/contracts/lock-left-out.md. Qt-free: links only mg_core. Planted versions only.
@@ -14,6 +14,7 @@
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/merge_action.h"
+#include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -221,6 +222,51 @@ int checkNamed() {
     return 0;
 }
 
+// T011 (FR-002, the answer clause): an answer that takes the draft's value comes with the song's lock flag. The common version has a
+// Lead note locked; the song unlocked it; the draft unlocked it too and raised it. The note is a both_changed conflict; the answer
+// "take the draft's" is stored, and the note stays unlocked. Planted fault PF-2: the answer with the common version's flag (what
+// keepLocksOfCommon did before T011) is refused at apply.
+int checkAnswerKeepsSongFlag() {
+    MemoryWorkspaceStore store;
+    auto svc = WorkspaceService::create(store, "answer flag").take();
+    Composition c = song();
+    const StableId note = c.tracks[1].notes[2].id;
+    CHECK(commitOn(svc, "main", c, ChangeKind::ManualEdit));
+    c.tracks[1].notes[2].locked = true;
+    CHECK(commitOn(svc, "main", c, ChangeKind::LockChange));
+    CHECK(svc.createBranch("draft", BranchKind::Draft, "main", Actor::user()).ok());
+    c.tracks[1].notes[2].locked = false;
+    CHECK(commitOn(svc, "main", c, ChangeKind::LockChange));
+    CHECK(commitOn(svc, "draft", c, ChangeKind::LockChange));
+    Composition raised = c;
+    raised.tracks[1].notes[2].pitch += 1;
+    CHECK(commitOn(svc, "draft", raised, ChangeKind::ManualEdit));
+    auto staged = stageMerge(svc, "main", "draft", {});
+    CHECK(staged.ok());
+    const auto rows = conflictRows(staged.value());
+    CHECK(rows.size() == 1 && rows[0].key == "note:" + std::to_string(note));
+    auto resolved = resolveConflicts(staged.value(), {ConflictResolution{rows[0].key, ConflictChoice::TakeIncoming, std::nullopt}});
+    if (!resolved.ok()) std::fprintf(stderr, "answer refused: %s %s\n", resolved.error().code.c_str(), resolved.error().message.c_str());
+    CHECK(resolved.ok() && resolved->clean());
+    {
+        StagedMerge planted = resolved.value();
+        for (auto& t : planted.proposed.score.tracks)
+            for (auto& n : t.notes)
+                if (n.id == note) n.locked = true;
+        planted.proposed.locks = mg::orch::lockSummaryOf(planted.proposed.score);
+        const std::string got = applyOutcome(svc, planted);
+        CHECK(got != "stored");
+        std::printf("PF-2 the answer with the common flag: apply refused with %s (caught)\n", got.c_str());
+    }
+    const std::string got = applyOutcome(svc, resolved.value());
+    CHECK(got == "stored");
+    const Composition merged = svc.snapshot("main").take().envelope.score;
+    CHECK(merged.tracks[1].notes[2].id == note && !merged.tracks[1].notes[2].locked);
+    CHECK(merged.tracks[1].notes[2].pitch == c.tracks[1].notes[2].pitch + 1);
+    std::printf("T011: the draft's answer is stored with the song's lock flag (unlocked)\n");
+    return 0;
+}
+
 // A lock-only draft through the action: never refused with ws.service.locked.
 int checkLockOnly() {
     MemoryWorkspaceStore store;
@@ -246,6 +292,7 @@ int checkLockOnly() {
 // AC-3: the same version through each door.
 int checkDoors() {
     std::string action, window, promoted;
+    Composition actionScore;
     {
         Fixture f;
         CHECK(f.built);
@@ -259,6 +306,7 @@ int checkDoors() {
         CHECK(out.ok() && out.report.has_value());
         CHECK(hasLeftOut(*out.report, "lock:track:" + std::to_string(f.bass), "lock_not_merged"));
         action = (*out.report)["result"]["score_hash"].asString();
+        actionScore = f.svc->snapshot("main").take().envelope.score;
     }
     {
         Fixture f;
@@ -289,12 +337,18 @@ int checkDoors() {
         if (!out.ok()) std::fprintf(stderr, "promotion refused: %s %s\n", out.error->code.c_str(), out.error->message.c_str());
         CHECK(out.ok() && out.report.has_value());
         CHECK(hasLeftOut(*out.report, "lock:track:" + std::to_string(f.bass), "lock_not_merged"));
-        CHECK(!f.svc->snapshot("main").take().envelope.score.tracks[0].locked);
+        const Composition got = f.svc->snapshot("main").take().envelope.score;
+        CHECK(!got.tracks[0].locked);
+        // T012 (SC-003): the promotion stores the other doors' score plus the candidate's one velocity change.
+        Composition expected = actionScore;
+        expected.tracks[1].notes[5].velocity = 70;
+        CHECK(got.tracks == expected.tracks && got.chords == expected.chords && got.sections == expected.sections);
         promoted = (*out.report)["result"]["score_hash"].asString();
     }
     CHECK(!action.empty() && action == window);
     CHECK(!promoted.empty());
-    std::printf("AC-3: action and studio window store score %s; the promotion names the lock too\n", action.c_str());
+    std::printf("AC-3: action and studio window store score %s; the promotion stores the same plus its own change and names the lock\n",
+                action.c_str());
     return 0;
 }
 
@@ -333,6 +387,7 @@ int checkTargetLock() {
 MG_TEST_MAIN(mg4155_draft_lock_merge_check) {
     if (checkPreviewAgrees()) return 1;
     if (checkNamed()) return 1;
+    if (checkAnswerKeepsSongFlag()) return 1;
     if (checkLockOnly()) return 1;
     if (checkDoors()) return 1;
     if (checkTargetLock()) return 1;

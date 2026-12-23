@@ -533,63 +533,53 @@ void placeMovedNotes(RevisionEnvelope& merged, const StagedMerge& staged, Stable
 }
 
 // MG-4155: a merge never sets or clears a lock (only the person's own lock change does). Each lock flag of a track, note, chord or
-// section that the other version changed since the common one is put back here, before any decision, so the rest of the item still
-// merges and no answer can bring the lock along; a new item comes unlocked. Each one is named (lock:<kind>:<identity>,
-// lock_not_merged) unless the current version already has that flag. A lock is yes or no, so there is no both-changed case.
+// section of the other version is set here, before any decision, to the flag the item has in the current version (the common
+// version's flag for an item the current version no longer has, unlocked for a new item). So the rest of the item still merges, and
+// no answer to a conflict can bring a lock along or put back a lock the current version cleared. Each lock the other version changed
+// since the common one is named (lock:<kind>:<identity>, lock_not_merged) unless the current version already has that flag. A lock
+// is yes or no, so there is no both-changed case.
 void keepLocksOfCommon(StagedMerge& out) {
     const Composition& common = out.base.score;
     const Composition& here = out.current.score;
     Composition& there = out.incoming.score;
-    auto name = [&](const std::string& part, bool wanted, std::optional<bool> current) {
-        if (current && *current == wanted) return;  // the current version made the same change
-        out.leftOut.push_back({part, "lock_not_merged"});
+    // `was`, `now`: the item's flag in the common and the current version, if it is there. Names a lock change of the other version
+    // and returns the flag the item takes.
+    auto settle = [&](const std::string& part, bool flag, std::optional<bool> was, std::optional<bool> now) {
+        const bool common_ = was.value_or(false);
+        if (flag != common_ && !(now && *now == flag)) out.leftOut.push_back({part, "lock_not_merged"});
+        return now ? *now : common_;
     };
-    auto trackIn = [](const Composition& song, StableId id) -> const Track* {
+    auto trackIn = [](const Composition& song, StableId id) -> std::optional<bool> {
         for (const Track& t : song.tracks)
-            if (t.id == id) return &t;
-        return nullptr;
+            if (t.id == id) return t.locked;
+        return std::nullopt;
     };
-    auto noteIn = [](const Composition& song, StableId id) -> const Note* {
+    auto noteIn = [](const Composition& song, StableId id) -> std::optional<bool> {
         for (const Track& t : song.tracks)
             for (const Note& n : t.notes)
-                if (n.id == id) return &n;
-        return nullptr;
+                if (n.id == id) return n.locked;
+        return std::nullopt;
     };
     for (Track& t : there.tracks) {
-        const Track* was = trackIn(common, t.id);
-        const bool keep = was ? was->locked : false;
-        if (t.locked != keep) {
-            const Track* now = trackIn(here, t.id);
-            name("lock:track:" + std::to_string(t.id), t.locked, now ? std::optional<bool>(now->locked) : std::nullopt);
-            t.locked = keep;
-        }
-        for (Note& n : t.notes) {
-            const Note* before = noteIn(common, n.id);
-            const bool keepNote = before ? before->locked : false;
-            if (n.locked == keepNote) continue;
-            const Note* now = noteIn(here, n.id);
-            name("lock:note:" + std::to_string(n.id), n.locked, now ? std::optional<bool>(now->locked) : std::nullopt);
-            n.locked = keepNote;
-        }
+        t.locked = settle("lock:track:" + std::to_string(t.id), t.locked, trackIn(common, t.id), trackIn(here, t.id));
+        for (Note& n : t.notes)
+            n.locked = settle("lock:note:" + std::to_string(n.id), n.locked, noteIn(common, n.id), noteIn(here, n.id));
     }
     for (ChordEvent& c : there.chords) {
-        auto same = [&](const ChordEvent& x) { return x.start == c.start; };
-        const auto was = std::find_if(common.chords.begin(), common.chords.end(), same);
-        const bool keep = was != common.chords.end() && was->locked;
-        if (c.locked == keep) continue;
-        const auto now = std::find_if(here.chords.begin(), here.chords.end(), same);
-        name("lock:chord:" + std::to_string(c.start), c.locked, now != here.chords.end() ? std::optional<bool>(now->locked) : std::nullopt);
-        c.locked = keep;
+        auto flagIn = [&](const Composition& song) -> std::optional<bool> {
+            for (const ChordEvent& x : song.chords)
+                if (x.start == c.start) return x.locked;
+            return std::nullopt;
+        };
+        c.locked = settle("lock:chord:" + std::to_string(c.start), c.locked, flagIn(common), flagIn(here));
     }
     for (Section& x : there.sections) {
-        auto same = [&](const Section& y) { return y.startBar == x.startBar; };
-        const auto was = std::find_if(common.sections.begin(), common.sections.end(), same);
-        const bool keep = was != common.sections.end() && was->locked;
-        if (x.locked == keep) continue;
-        const auto now = std::find_if(here.sections.begin(), here.sections.end(), same);
-        name("lock:section:" + std::to_string(x.startBar), x.locked,
-             now != here.sections.end() ? std::optional<bool>(now->locked) : std::nullopt);
-        x.locked = keep;
+        auto flagIn = [&](const Composition& song) -> std::optional<bool> {
+            for (const Section& y : song.sections)
+                if (y.startBar == x.startBar) return y.locked;
+            return std::nullopt;
+        };
+        x.locked = settle("lock:section:" + std::to_string(x.startBar), x.locked, flagIn(common), flagIn(here));
     }
     out.incoming.locks = orch::lockSummaryOf(there);
 }
