@@ -30,8 +30,7 @@ The studio offers AI generation first and falls back to offline. The safeguards:
   a refused provider switch moves the studio to offline composing with a message naming the reason; it never goes
   offline silently.
 - **No automatic provider switch.** Only you switch provider, with the new provider's consent.
-- **No automatic resend of uncertain requests.** Only a rate limit (refused before processing) is retried
-  automatically. Server errors, timeouts and dropped connections may already have been processed and charged: such a
+- **No automatic resend.** The studio repeats no request by itself, also not after a rate limit. Server errors, timeouts and dropped connections may already have been processed and charged: such a
   request is held as *outcome unknown* and sent again only when you retry and confirm the possible duplicate charge.
 
 Each request then passes these layers, outermost first:
@@ -84,9 +83,9 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget and audit rows; the words of your briefs and refused plans; transcript text only if switched on, encrypted | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and refused plans | You |
 | The folder `provider/claude-cli` of the song | Only with Claude Code: every answer as plain text, and one record line per call | You |
-| Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
+| Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
 | An approved server on another computer | Unknown to MidiGenesis | That server's operator |
@@ -168,7 +167,8 @@ Sources, quotes and what you can do for each recipient: [provider privacy notice
 
 Both transcript mechanisms are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts):
+**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
+is open, and no transcript is stored in a project. This is how they are built:
 
 - Switched on, the project keeps the redacted request and answer text of each exchange for 1 to 365 days (30
   suggested). Each transcript's expiry is fixed when it is saved.
@@ -208,7 +208,11 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 
 ## Audit records
 
-Every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
+**Not switched on yet.** The project has a table for audit rows, but the studio and the command lines do not fill it. What
+is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in
+`provider/claude-cli/calls.jsonl`.
+
+When it is switched on, every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
 request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool arguments,
 keys, e-mail addresses or paths. MidiGenesis never edits or deletes audit rows.
 
@@ -299,8 +303,7 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
-  Automatic resend happens only after a rate limit (HTTP 429 that is not a spend limit), which the provider refuses
-  before processing. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
+  After a rate limit (HTTP 429) the request fails with its reason, and you start it again. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
   sending and streams that ended early may already have been processed and charged: the request is held as *outcome
   unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
 
@@ -351,8 +354,9 @@ unless you turn on wider context, which adds summaries, never notes.
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows, audit rows; transcript text only if you switched transcripts on, encrypted | You |
-| Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and refused plans | You |
+| The folder `provider/claude-cli` of the song | Only with Claude Code: every answer as plain text, and one record line per call | You |
+| Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
 | An approved server on another computer | Unknown to MidiGenesis | That server's operator |
@@ -361,7 +365,8 @@ unless you turn on wider context, which adds summaries, never notes.
 
 There are two transcript mechanisms. Both are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts, for an open workspace project):
+**Workspace transcripts** (Tools > Transcripts) are **not connected yet**: the menu entry answers that no workspace project
+is open, and no transcript is stored in a project. This is how they are built and tested:
 
 - When you switch them on, the project keeps the redacted request and answer text of each exchange, for a retention
   you choose from 1 to 365 days (30 suggested). The expiry of each transcript is fixed when it is saved; changing the
@@ -420,6 +425,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 
 ### Audit records
 
+- **Not switched on yet.** The studio and the command lines do not fill the project's audit table. A request leaves its
+  budget rows, and with Claude Code one line in `provider/claude-cli/calls.jsonl`. The points below describe the table.
 - Every exchange through a project chain adds one row: provider, model, profile id, mock flag, fingerprints (SHA-256)
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.

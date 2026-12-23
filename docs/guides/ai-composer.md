@@ -163,9 +163,9 @@ In a song session of a workspace project:
 - **A checkpoint** is saved every 10 seconds while there are unsaved changes (adjustable 2 to 60 seconds).
 - **Save & close** pauses new work, saves a checkpoint and lists the open tasks.
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored unless you switch
-encrypted transcripts on (Tools > Transcripts, off by default). Some text is kept without that switch: the words of your
-briefs, the text of a refused plan, and every answer of Claude Code. The
+The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
+transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: the words of your briefs, the
+text of a refused plan, and every answer of Claude Code. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -176,8 +176,8 @@ When you reopen a project with unfinished provider work, nothing is sent. The re
 - **Requests with an unknown outcome** (sent, but no answer saved). The provider may already have billed them. You can
   retry only after confirming the possible duplicate charge, or abandon them. Agents cannot decide this for you.
 - **Interrupted tool loops**, which resume from their last saved step; a propose tool is never run twice.
-- **Provider pauses** (rate limit, spend limit, overload), pending until you choose: retry with the same provider,
-  continue offline, switch provider (after its consent) or cancel.
+- **Provider pauses.** This list stays empty for now. After a rate limit, a spend limit or an overload the request fails
+  with its reason. The studio repeats nothing by itself: you start the work again or continue offline.
 - **Continue offline**, an offer to finish unfinished tasks with the native algorithms.
 - **Provider handoff**, which moves a role's unfinished tasks to another provider or offline after a preview;
   consent and budget are checked again, and nothing is sent by the handoff itself.
@@ -242,7 +242,7 @@ provider says it keeps, see the [provider privacy notice](privacy-security.md#re
 | **Money** | None. | None charged by MidiGenesis or the server. Requests and tokens are still counted against your budget limits. | Billed by Anthropic to your account. MidiGenesis estimates cost only from prices you enter; without a price the cost is shown as unknown, never as zero. | Whatever that server's operator charges. MidiGenesis does not know. |
 | **Kept by the receiver** | Nothing is sent. | Whatever the server's own settings keep, on this computer. A local server can still forward requests elsewhere; MidiGenesis cannot see that. | What Anthropic states in its own terms (quoted in the privacy notice). MidiGenesis cannot verify it. | Unknown to MidiGenesis. |
 | **When it fails** | Native errors only. | The task fails with the reason. A rate or spend limit, or overload, pauses the work until you decide. | Same as local; a rejected key moves to your next key-file account only if you set one up. | Same as local. |
-| **Saved by MidiGenesis** | The musical work in your workspace project. | The same, plus counts, fingerprints and outcomes of every request (no prompt or answer text unless you switch transcripts on). | The same as local. | The same as local. |
+| **Saved by MidiGenesis** | The musical work in your workspace project. | The same, plus the use and outcome of requests that reserve a budget (see [Cost](#cost)), and the words of your briefs. | The same as local. | The same as local. |
 
 What is the same for all of them: requests go through one shared pipeline (validation, audit, privacy redaction,
 budget, consent, guarded transport). The studio never changes from one provider to another by itself, remote or
@@ -429,9 +429,9 @@ This is the actual behaviour of a song session in a workspace project.
 | The app stops while a request is out | Nothing more; on reopen the dispatched request is marked uncertain and stays charged at its reservation | See "Interrupted work" |
 | You reopen the project | Recovery marks running tasks interrupted or uncertain; it sends, retries and resumes nothing | The resume overview |
 
-The full text of the prompts and answers of the Claude API and of a local server is not stored unless you switch
-encrypted transcripts on (Tools > Transcripts, off by default). The words of your briefs, the text of a refused plan and
-every answer of Claude Code are kept without that switch; see
+The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
+transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
+briefs, the text of a refused plan and every answer of Claude Code are kept; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -447,9 +447,9 @@ choices that apply:
 - **Interrupted tool loops.** They resume from their last saved step. Saved answers and tool results are reused, so only
   turns that were never answered are requested again. A tool that can change the project (propose) is never run
   twice; if its result was lost, the model is told so instead.
-- **Provider pauses** (rate limit, spend limit, overload). The pause is stored and stays pending until you choose: wait
-  and retry with the same provider (a new, counted attempt), continue offline, switch to another provider (after its
-  consent), or cancel. Only you can resolve a pause, once.
+- **Provider pauses** (rate limit, spend limit, overload). The project can store such a pause, but the studio does not do
+  so yet, and this list stays empty. The request fails with its reason. The studio repeats nothing by itself: you start
+  the work again, continue offline, or switch to another provider yourself (after its consent).
 - **Continue offline.** After a provider failure, the composer offers to continue unfinished tasks with the native
   algorithms. It is an offer only, blocked while a request of that task has an unknown outcome.
 - **Provider handoff.** You can move a role's unfinished tasks to another provider or offline. The preview shows what
@@ -859,7 +859,8 @@ wrapped around any provider:
   total retry waiting of the request stays within `maxRetryWaitMs` (default 60 s). Every retry is a full, budget-checked and recorded
   attempt: no retry is hidden. A spend-limit 429 (`enforced_spend_limit_reached`, no `retry-after`)
   and responses carrying `x-should-retry: false` are never retried. Cancelling during a wait returns
-  within about 10 ms.
+  within about 10 ms. **The studio sets the number of repeats to 0:** after a rate limit the request fails with its reason,
+  and you start it again.
 
 Provider facts used here were verified on the official Claude documentation on 2026-11-30 (rate
 limits, errors, pricing pages); see `specs/176-mg-176-cost-and-rate-budget/research.md`.
@@ -902,21 +903,21 @@ never contains keys or prompt text:
 | 404 model or endpoint missing | `not_found` | no |
 | 400 / 413 bad request | `invalid_request` | no |
 | 400 "You have reached your specified ... API usage limits", 402, spend-cap 429 | `spend_limit` | never |
-| 429 rate limit (also ramp limit) | `rate_limited` | yes, honouring `retry-after` (the only automatic resend) |
+| 429 rate limit (also ramp limit) | `rate_limited` | only where repeats are allowed (the only automatic resend); the studio allows none |
 | 500/502/503 | `server_error` | never: the outcome is uncertain; held for your decision |
 | 408 / 504 / client timeout / dropped connection | `timeout`, `network` | never: the outcome is uncertain; held for your decision |
-| 529 / `overloaded_error` | `overloaded` | never: you choose to wait and retry, continue offline or switch |
+| 529 / `overloaded_error` | `overloaded` | never: you start it again later, continue offline or switch |
 | model declined | `refusal` | no |
 | answer not JSON, truncated or wrong shape | `malformed_response` | no |
 | request too long, or answer cut off because the context window filled | `context_exhausted` | no: shorten the request or score context |
 
-**Automatic resend rule.** MidiGenesis resends a request by itself only after a rate limit (HTTP 429 that is not a
-spend limit), which the API refuses before processing. A request whose outcome is uncertain is never resent
+**Automatic resend rule.** Only a rate limit (HTTP 429 that is not a spend limit), which the API refuses before
+processing, may be repeated automatically, and the studio does not use even that: it repeats nothing by itself. A request whose outcome is uncertain is never resent
 automatically: a server error (500/502/503) may arrive after the request body was processed and charged, and the same
 holds for timeouts (408, 504, client timeouts), connections dropped after sending and streams that ended early. Such a
 request is held: it is recorded as *outcome unknown* and listed for your decision, and it is sent again only when you
-choose retry and confirm the possible duplicate charge (MG-341/MG-372). Overload (529) pauses for your choice. The one
-other automatic repeat is a host name that could not be looked up: nothing left this computer, so nothing is resent.
+choose retry and confirm the possible duplicate charge (MG-341/MG-372). After an overload (529) the request fails and you
+decide. In the rule for stored requests, the one other automatic repeat is a host name that could not be looked up: nothing left this computer, so nothing is resent.
 
 Rate-limit retries happen in the single budget loop described above, so each one is budget-checked and shown in the
 ledger. The default policy is `rateLimitOnlyPolicy` (MG-176). `resilientRetryPolicy()` also retries rate limits only,
@@ -1207,15 +1208,18 @@ is always labeled `replay:...` and treated as a mock, never as a real model resu
 change a recorded answer (because it contained, say, a file path), the record says so and the replay
 reports that the score may differ.
 
-**Files.** Audits are saved per session as `<session>.mgaudit` in your application data folder
-(`audits/`), either plain (with a SHA-256 integrity line) or with the content encrypted for your
+**Files.** For developers: the studio does not save these audits yet, and no setting switches them on. Tests and the
+developer tool `real_validation` use them. The format is one file `<session>.mgaudit` per session, either plain (with a SHA-256 integrity line) or with the content encrypted for your
 Windows account using the Windows data protection API: only the same Windows user, normally on the
-same computer, can open it, and any modification is detected. They follow the same retention as
-transcripts (not saved by default; 1 to 365 days) and can be deleted per session or all at once.
+same computer, can open it, and any modification is detected.
 
 #### Workspace audit (MG-490)
 
-Besides the per-session audit files above, every exchange through a chain with a workspace audit binding (factory
+**Not switched on yet.** The project has a table for audit rows, but the studio and the command lines do not fill it. What
+the project keeps of a request today are its budget rows, and for Claude Code one line in
+`provider/claude-cli/calls.jsonl`. The rest of this section describes the table.
+
+An exchange through a chain with a workspace audit binding (factory
 layer `persistent_audit`, directly inside `audit`) is written to the project (migration `0003_provider_audit.sql`,
 `midigenesis/workspace/provider_audit.h`). One row per exchange holds provider name and kind, mock flag, model, profile
 id, session and role, the request-schema, request and response fingerprints (the same SHA-256 values as the MG-180
@@ -1233,8 +1237,11 @@ sending), failure kind, code and HTTP status, reported usage, and the MG-485 att
 
 #### Encrypted workspace transcripts (MG-491)
 
-The project can keep the redacted request and answer text of an exchange, but **only if you switch it on**
-(`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects keep no text.
+**Not connected yet.** No part of the studio or the command lines stores such a transcript today. This section describes
+how it is built.
+
+The project can keep the redacted request and answer text of an exchange, but **only if it is switched on**
+(`TranscriptVault::configure`, migration `0004_provider_transcripts.sql`). New and upgraded projects have it off.
 
 - **Encrypted for you.** Text is encrypted with the Windows data protection API for the current Windows user, plus a
   MidiGenesis-specific entropy, before it reaches the project file. The file holds ciphertext only. If encryption
@@ -1253,8 +1260,9 @@ The project can keep the redacted request and answer text of an exchange, but **
 
 #### Transcript controls (MG-492)
 
-**Tools > Transcripts** opens the controls for the open workspace project. While the studio has no workspace project
-open, the action says so. The controls show whether transcripts are kept (off by default) and the retention (1 to 365
+**Not connected yet.** **Tools > Transcripts** answers "Transcripts belong to workspace projects; no workspace project is
+open", also when a song is open. The rest of this section describes the window as it is built and tested. The controls
+show whether transcripts are kept (off by default) and the retention (1 to 365
 days, 30 suggested), and **Apply** stores both in the project. The list shows each stored transcript as metadata only:
 number, exchange, saved and expiry times (UTC) and encrypted size. The text is never shown and never decrypted
 there. **Delete selected**, **Delete all** and **Delete expired** each ask first, with "No" as the default answer.
@@ -1264,6 +1272,10 @@ elsewhere), that project exports never include transcripts or their settings (`w
 copies in earlier backups or exports can remain. Every control can be reached by keyboard and has an accessible name.
 
 #### Provider failover policy (MG-493)
+
+**Not switched on yet.** The studio and the command lines do not use this layer. Today a rate limit, a spend limit or an
+overload makes the request fail with its reason; no pause is stored, and nothing is repeated by itself. The first point
+below (another key-file account after a rejected key) works today. The rest describes the layer as it is built and tested.
 
 One rule (`mg::ai::decideFailover`) decides what happens after a failure. The factory layer `failover_policy`
 (between `budget` and `persistent_budget`) applies it:
@@ -1294,8 +1306,7 @@ When a request fails because the key is rejected or missing, the provider rate-l
 it, or the provider is unavailable or unreachable, MidiGenesis says so through the alert center (announced to screen
 readers without moving focus), continues offline and shows a **Retry** button. Retry checks the *same* provider once
 (for a server on this computer: its model list; for Claude: the key check, or your next AI request); it never resends
-the failed request, never uses another provider or account, and does not resolve paused requests, which stay in the
-Offline fallback panel for your decision (above). Problems of a single request (an invalid request, a refusal, a
+the failed request and never uses another provider or account. Problems of a single request (an invalid request, a refusal, a
 malformed answer, a context overflow, a cancellation) are reported where they happen and leave the status unchanged.
 The status is not saved: a reopened studio starts offline and contacts nobody until you ask.
 
