@@ -291,6 +291,12 @@ void lengthTable(const LengthReader& read) {
         {"a 10 second silence at the end", 0, 0},
         {"5 seconds", 5, 0},
         {"a song lasting two and a half minutes", 150, 0},
+        // the third reader's finding of 23 December: a unit right after the digits
+        {"3min techno", 180, 0},
+        {"a 2min track", 120, 0},
+        {"2mins of jazz", 120, 0},
+        {"90sec, lofi", 90, 0},
+        {"32bars of funk", 0, 32},
     };
     for (const Row& r : rows) {
         const auto got = read(r.text);
@@ -454,6 +460,13 @@ void runPlanted(const std::string& fixture) {
         {"a brief with its length field set is not marked (the reader's finding)", [&] {
              fieldMark([](composer::SongBrief& x) {
                  if (!x.durationSeconds) composer::markNewBrief(x);  // the earlier rule: the length counts only without the field
+             });
+         }},
+        {"a unit right after the digits is not read (the third reader's finding)", [&] {
+             lengthTable([](const std::string& t) {
+                 for (std::size_t i = 1; i < t.size(); ++i)
+                     if (std::isdigit(static_cast<unsigned char>(t[i - 1])) && std::isalpha(static_cast<unsigned char>(t[i]))) return composer::StatedLength{};
+                 return realLength(t);
              });
          }},
         {"the first N bars is the song's length (the reader's finding)", [&] {

@@ -502,9 +502,11 @@ std::size_t spaces(const std::string& s, std::size_t i) {
 
 enum class Unit { Bars, Minutes, Seconds };
 // A unit word at i (after one space or hyphen, or none): its kind, its end and whether it is the singular ("a 32-bar song").
-struct UnitWord { Unit unit; std::size_t end; bool singular; bool hyphen; };
+// The unit may also follow the digits directly ("3min techno", "32bars of funk": the third reader's finding of 23 December).
+struct UnitWord { Unit unit; std::size_t end; bool singular; bool hyphen; bool abbreviation; };
 std::optional<UnitWord> unitAt(const std::string& s, std::size_t i) {
     bool hyphen = false;
+    const bool glued = i > 0 && digitAt(s, i - 1) && alphaAt(s, i);
     if (i < s.size() && s[i] == '-') { hyphen = true; ++i; }
     else if (i < s.size() && s[i] == ' ') i = spaces(s, i);
     struct Form { const char* word; Unit unit; bool singular; };
@@ -512,8 +514,12 @@ std::optional<UnitWord> unitAt(const std::string& s, std::size_t i) {
                                       {"measure", Unit::Bars, true}, {"minutes", Unit::Minutes, false}, {"minute", Unit::Minutes, true},
                                       {"mins", Unit::Minutes, false}, {"min", Unit::Minutes, false}, {"seconds", Unit::Seconds, false},
                                       {"second", Unit::Seconds, true}, {"secs", Unit::Seconds, false}, {"sec", Unit::Seconds, false}};
-    for (const Form& f : kForms)
-        if (const auto e = wordIs(s, i, f.word)) return UnitWord{f.unit, *e, f.singular, hyphen};
+    for (const Form& f : kForms) {
+        const std::string_view w(f.word);
+        const auto e = glued ? (s.compare(i, w.size(), w) == 0 && !alnumAt(s, i + w.size()) ? std::optional<std::size_t>(i + w.size()) : std::nullopt)
+                             : wordIs(s, i, w);
+        if (e) return UnitWord{f.unit, *e, f.singular, hyphen, w == "min" || w == "mins" || w == "sec" || w == "secs"};
+    }
     return std::nullopt;
 }
 
@@ -584,8 +590,7 @@ std::vector<Found> findLengths(const std::string& s, const std::string& original
         f.at = i;
         f.end = u->end;
         f.adjectival = u->hyphen || (u->singular && c->value != 1) ||
-                       (!u->singular && (wordBefore(s, i) == "a" || wordBefore(s, i) == "an") && s.compare(c->end, 1, " ") == 0 &&
-                        (wordIs(s, spaces(s, c->end), "min") || wordIs(s, spaces(s, c->end), "sec")));  // "a 3 min song"
+                       (u->abbreviation && (wordBefore(s, i) == "a" || wordBefore(s, i) == "an"));  // "a 3 min song", "a 2min track"
         double seconds = u->unit == Unit::Minutes ? c->value * 60 : c->value;
         if (u->unit == Unit::Minutes) {  // "2 minutes 30 seconds", "1 minute 30 seconds", "3 min 30 sec", "2 minutes and 30 seconds"
             if (s.compare(f.end, 11, " and a half") == 0 && !alnumAt(s, f.end + 11)) {

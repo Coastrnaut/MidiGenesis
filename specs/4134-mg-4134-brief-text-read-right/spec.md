@@ -195,6 +195,9 @@ The contract page of the adherence check names the present key rule.
 
 ## Assumptions
 
+- Known limit, for a later entry (the lead, 23 December): a correction in spoken numbers ("one twenty bpm, no, one twenty-six")
+  is dropped without the line FR-003 promises.
+
 - Predecessors MG-3948 and MG-3952 are delivered on the same branch; their mark is reused, not a second one.
 - A refused part is reported rather than removed: the offline planner keeps the drums, bass, lead and pad of a preset, and removing parts
   is a change of the plan contract outside this fault (AC-2 allows the plain report).

@@ -172,13 +172,21 @@ command, and compare the plan's length with the stated one.
 - **SC-003**: A brief without a length gives the same plan as today, with every section row "default".
 - **SC-004**: 0 stored briefs change their plan draft; the note names the unused length.
 - **SC-005**: The check runs on the person's way (the studio's song command with a brief file), with the planted fault.
-- **SC-006**: Of the 151 rows of the length table (every text of the readings of 22 and 23 December, the earlier tables and the
-  made-up ones, 40 of them new on 23 December), each gives the length of its row (a time, a number of bars, or none); against
+- **SC-006**: Of the 156 rows of the length table (every text of the readings of 22 and 23 December, the earlier tables and the
+  made-up ones, 43 of them new on 23 December, and five with the unit right after the digits, "3min techno"), each gives the length of its row (a time, a number of bars, or none); against
   today's main no row is worse and no wrong length comes without a note; the planted reader that takes the first "N bars" fails
   rows, the planted route that says nothing about the default length fails on the person's way, and the planted compose route
   that follows the prompt compiler's time fails the compose rows.
 
 ## Assumptions
+
+- Known limits, for a later entry (the lead, 23 December; the third reader's list): a request word beside a part's length is
+  taken for the song without a note ("I want 4 bars of piano first", "I need 2 bars of noise", "give it 16 bars of tension",
+  "make 8 bars darker", "a trance track, 16 bars ambient, then full energy", "a waltz, 8 bars slow", "a jazz piece, 12 bars
+  swing, 12 bars latin"); the default with the note where main's compose took the time ("2 minutes of solo piano", "a 90 second
+  theme for a game", "a 90 second drum solo"); "2 minutes, 30 seconds" is read as two lengths, "a one minute intro song for my
+  podcast" as a part, and "a song of 2:30" is not seen (as on main). MG-4134: a correction in spoken numbers ("one twenty bpm,
+  no, one twenty-six") is dropped without the line.
 
 - The minutes and seconds forms are the ones the composer already reads from a text ("3 minutes", "90 seconds", "2.5 min").
 - The default draft (intro 4, verse 8, chorus 8) is scaled for a length in bars; for seconds the offline planner makes its own sections
