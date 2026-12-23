@@ -142,7 +142,7 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     outbound_->setReadOnly(true);
     outbound_->setAccessibleName(tr("The exact text that will be sent"));
     root->addWidget(outbound_);
-    copyNotice_ = new CopyNotice(this);  // MG-4260
+    copyNotice_ = new CopyNotice(song_, this);  // MG-4260
     copyNotice_->setObjectName("aiVerbCopyNotice");
     root->addWidget(copyNotice_);
     auto* srow = new QHBoxLayout();
@@ -531,7 +531,7 @@ bool AiVerbPanel::confirmSend() {
         return false;
     }
     if (!answerBox_->mayDrop(AiAnswerBox::Leave::Send)) {  // the new answer takes its place
-        setStatus(tr("Nothing was sent. The earlier reply is kept below."));
+        setStatus(tr("Nothing was sent. The earlier reply is kept above."));
         return false;
     }
     auto t = transport_;
@@ -695,7 +695,7 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
 // MG-4260 FR-011: the chain of the studio's connection keeps each call in the song's record, and with transcripts on its
 // encrypted text (MG-4207). The panel only says what became of it; it writes nothing.
 void AiVerbPanel::sayEncryptedCopy(std::int64_t exchange) {
-    ws::WorkspaceService* song = copyNotice_->otherSong() ? copyNotice_->sentSong() : song_;
+    ws::WorkspaceService* song = copyNotice_->sentSong();
     if (!song) return;
     ws::TranscriptVault vault(song->store());
     const auto set = vault.settings();

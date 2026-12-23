@@ -21,6 +21,8 @@ No step contacts an AI. All answers come from stand-ins in the tests.
 | a second writer beside the chain (planted inside the test) | `oneAnswerGivesOneRowAndOneTranscript` |
 | in the check of edits, compare the number of findings | `core` ai verbs: edits with a short row |
 | in the new-song window, don't tell the panel which song is open (`setRecordSong`) | `newSongWindowNamesTheSongThatKeepsACopy` |
+| in the line above Send, forget the panel's own song (`recordSong`) | `openSongPanelSaysTheCopyBeforeSending` |
+| in `~MainWindow`, free the consent record before the panels (the state of main) | `closingTheWindowAfterAPreview` in `test_verb_api_route_follows_limits`: the program crashes |
 | the API session that was made before a song was opened stays in use (in `StudioAiConnection`, don't compare the open song) | the same test, at the send after the song was opened: the call is in no song's record |
 
    The five gaps that the reader found, all in `test_verb_reply_kept`:

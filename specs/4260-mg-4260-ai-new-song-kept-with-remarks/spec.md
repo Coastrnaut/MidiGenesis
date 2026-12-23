@@ -145,6 +145,8 @@ change can be applied, and the remark is shown first.
 - A paid request is still running when the window closes: the program asks (US3 8). It ends while the question is open: its answer is asked
   about like any other. A stand-in's request is cancelled without a question.
 - The request was stopped for closing, and the answer arrives whole all the same: it isn't applied or repaired by itself; it is asked about.
+- The studio is closed after a request over the Claude API was only prepared, or was sent and settled: it closes normally. (Before, the
+  studio could crash here, because the consent record was removed before the panels that still used it. The fault is also on main.)
 - The person changes the kind of request or the selection while a paid answer is shown, also one to a question: the answer stays readable
   until the next Send, which asks first. A stand-in's usable answer is emptied.
 - The answer was refused and the person prepares another request: nothing is lost, so there is no question. The answer stays until Send.
@@ -203,7 +205,9 @@ change can be applied, and the remark is shown first.
   a refusal don't drop a paid answer. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
 - **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
   window and is lost if the window closes, the program stops or the power fails. The one exception is the song (not the rest of the answer)
-  that the brief part puts on a draft line of the open song: FR-027.
+  that the brief part puts on a draft line of the open song: FR-027. A usable edit is no exception to the text rule, but its result, the
+  AI's rows as notes, is kept in the open song as a candidate before the person decides (as before this feature); the panel shows it, and
+  Cancel discards it.
 - **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
   under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
   and left out of the portable archive. The panel MUST say whether this copy was kept.
@@ -285,9 +289,9 @@ also when transcripts are off, as MG-4207 defines it.
 
 The lead decided on 2026-12-23 that a stored copy nobody is told about isn't acceptable.
 
-**FR-021**: if the new-song window sends over the Claude API while a song is open whose transcripts are on, the preview MUST say before
-sending that an encrypted copy of the request and of the answer will be kept in that song, and MUST name it. The same holds for the brief
-part of the window and for the question before a repair request. The line MUST NOT appear when no song is open, when transcripts are off,
+**FR-021**: if the AI panel sends over the Claude API while a song is open whose transcripts are on, the preview MUST say before sending
+that an encrypted copy of the request and of the answer will be kept in that song, and MUST name it. This holds for the AI verbs of the open
+song and for the new-song window, in both for the brief part too, and for the question before a repair request. The line MUST NOT appear when no song is open, when transcripts are off,
 when the open song is read-only, when this computer can't encrypt, or for Claude Code, because then no such copy is kept. If what the line
 says has changed since the preview, Send MUST send nothing and show the new line. After the answer, the panel MUST name the song that holds
 the copy.
@@ -354,9 +358,10 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-002**: For each kind of refusal (error, cut-off song, broken rule, refused Apply) the shown answer has the received text without a
   missing or changed word, the saved file equals it byte for byte, and the number of requests sent stays 1.
 - **SC-003**: In every way of leaving listed in FR-009 an unsaved paid answer is dropped only after the person chose "discard".
-- **SC-004**: With transcripts off, no file and no record of the API route holds any line of the answer.
+- **SC-004**: With transcripts off, no file and no record of the API route holds any line of the answer. The song itself holds only what is
+  named in FR-010: the kept candidate of a usable edit and the brief part's draft line.
 - **SC-005**: Answers without remarks give the same preview, the same song and the same recorded outcome as before.
-- **SC-006**: In the new-song window, the line of FR-021 is there in every case in which a copy is then found in the open song, and in no other.
+- **SC-006**: In the new-song window and in the AI verbs of the open song, the line of FR-021 is there in every case in which a copy is then found in the open song, and in no other.
 - **SC-007**: For a reply cut at the output limit and for one refused by the connection's checks, the box holds every received
   character, one request was sent, and no file of the program holds a word of it while transcripts are off.
 

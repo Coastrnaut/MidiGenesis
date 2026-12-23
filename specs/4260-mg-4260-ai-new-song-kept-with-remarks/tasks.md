@@ -113,4 +113,6 @@ First User Story 1: paid songs stop being refused for a short row. Then 2 and 3 
 - [ ] T044 Show a Claude Code answer that was whole when it was stopped and couldn't be saved (`src/qt/cli_studio_route.cpp`, `src/gui/cli_verb_transport.cpp`, both parts of the panel; FR-012); tests `stoppedWholeAnswerThatWasNotSaved`, `test_claude_cli_mg4067_reply_kept`
 - [ ] T045 Bring `test_ai_verbs_gui`, `test_proof_e_gui` and the Claude Code row of `briefReplyIsNamed` up to the table in spec.md
 - [ ] T046 Guide: the question about a running request, answers to questions, the draft line (`docs/guides/ai-composer.md`)
+- [ ] T048 Say it also in the AI verbs of the open song and in its brief part (`src/gui/copy_notice.*`; FR-021); test `openSongPanelSaysTheCopyBeforeSending` in `tests/gui/test_verb_api_route_follows_limits.cpp`, red before the change
+- [ ] T049 Closing the studio after a preview over the Claude API must not crash (`~MainWindow` in `src/gui/mainwindow.cpp`; edge case in spec.md); test `closingTheWindowAfterAPreview` in the same file, red before the change
 - [ ] T047 Run the second table of planted faults in quickstart.md and note the failing tests in this folder

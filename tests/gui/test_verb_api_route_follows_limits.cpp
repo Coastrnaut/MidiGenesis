@@ -297,6 +297,7 @@ private slots:
     void windowOtherWriterRefusedAtSend();
     void oneAnswerGivesOneRowAndOneTranscript();  // MG-4260 FR-020
     void newSongWindowNamesTheSongThatKeepsACopy();  // MG-4260 FR-021
+    void openSongPanelSaysTheCopyBeforeSending();    // MG-4260 FR-021
     void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
@@ -619,6 +620,58 @@ void TestVerbApiRouteFollowsLimits::newSongWindowNamesTheSongThatKeepsACopy() {
     QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
     QVERIFY(idle());
     QCOMPARE(st.adapter->calls(), 2);
+}
+
+// The AI verbs panel of the open song, as the studio itself makes it, and its brief part. Planted fault: the line without a
+// song set by the window stays empty.
+void TestVerbApiRouteFollowsLimits::openSongPanelSaysTheCopyBeforeSending() {
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    const bool encrypts = cipher && cipher->scheme() != "unavailable";
+    Studio st;
+    QVERIFY(st.open());
+    ws::WorkspaceService* song = st.w->document()->workspaceService();
+    QVERIFY(song && ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(panel->statusText()));
+    auto* line = panel->findChild<QLabel*>(QStringLiteral("aiVerbCopyNotice"));
+    auto* briefLine = panel->findChild<QLabel*>(QStringLiteral("proofECopyNotice"));
+    QVERIFY(line && briefLine);
+    const QString title = QString::fromStdString(song->info().title.empty() ? song->info().id.str() : song->info().title);
+    const QString expected = encrypts ? QStringLiteral("Transcripts are on for the open song \"%1\": an encrypted copy of what you send and of "
+                                                       "the answer will be kept in that song.").arg(title)
+                                      : QString();
+    QCOMPARE(st.adapter->calls(), 0);
+    QCOMPARE(line->text(), expected);
+    QCOMPARE(line->isHidden(), !encrypts);
+    panel->proofE()->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(panel->proofE()->prepareAiBrief(), qPrintable(panel->proofE()->statusText()));
+    QCOMPARE(briefLine->text(), expected);
+
+    // What the line says is what happens.
+    const Kept before = keptIn(song->store());
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(QTest::qWaitFor([&] { return !panel->busy(); }, 20000));
+    QCOMPARE(st.adapter->calls(), 1);
+    const Kept after = keptIn(song->store());
+    QCOMPARE(after.rows - before.rows, 1);
+    QCOMPARE(after.transcripts - before.transcripts, encrypts ? 1 : 0);
+
+    // Transcripts off: nothing is said. Switched on after the preview: the first Send only shows the line.
+    QVERIFY(ws::TranscriptVault(song->store()).configure(false, 30).ok());
+    QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+    QVERIFY2(line->isHidden() && line->text().isEmpty(), qPrintable(line->text()));
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    if (encrypts) {
+        QVERIFY(!panel->confirmSend());
+        QCOMPARE(st.adapter->calls(), 1);
+        QCOMPARE(line->text(), expected);
+    }
 }
 
 // The studio is closed after an API request was prepared in the AI verbs panel. The panel and the connection hold the provider

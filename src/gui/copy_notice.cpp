@@ -10,7 +10,7 @@
 
 namespace mg::gui {
 
-CopyNotice::CopyNotice(QWidget* parent) : QLabel(parent) {
+CopyNotice::CopyNotice(ws::WorkspaceService* own, QWidget* parent) : QLabel(parent), own_(own) {
     setTextFormat(Qt::PlainText);
     setWordWrap(true);
     setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);

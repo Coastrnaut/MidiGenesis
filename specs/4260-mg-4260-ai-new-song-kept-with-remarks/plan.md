@@ -49,7 +49,7 @@ Claude Code route passes on the file it already writes. The API route passes on 
 2. **New findings of an edit**: compared by code, message and excerpt, and counted, not by position. For remarks of a section edit the
    baseline is the chart with the same pattern copies but without the reply's rows, so a copied old remark isn't new. For errors the
    baseline is the chart of the request, so nothing that was refused for an error passes now.
-3. **Cut-off song** (`holdsChartText`): a line that starts with `SONG ` or `PAT ` makes the text a chart. A new song like that without its
+3. **Cut-off song** (`holdsChartText`): a line that starts with `SONG ` makes the text a song (a single pattern doesn't). A new song like that without its
    markers and without the end line is now read, and refused as cut off. A paid "decline" is asked about in any case (design point 12).
 4. **Preview** (`ai_verb_preview.*`): lists `warnings` right after the headline for an answer that can be applied, and after the errors for a refused
    one. `showRefused(reason)` shows a refusal without a checked reply. Without remarks the text is the same as before.
@@ -67,8 +67,8 @@ Claude Code route passes on the file it already writes. The API route passes on 
    failure or before a cancel.
 10. **Encrypted copy**: written by the chain of the studio's connection (MG-4207), nowhere else. The panel looks in the song's transcripts for
     the row of this call and says whether a copy is there. The transcripts in the AI settings aren't encrypted and aren't used.
-11. **Announcement of a copy in another song** (`copy_notice.*`): a small line between the request text and Send, in the verbs part and in the
-    brief part. The new-song window tells it which song is open; other panels don't, so the line stays hidden there. It asks the transport
+11. **Announcement of a copy in the open song** (`copy_notice.*`): a small line between the request text and Send, in the verbs part and in the
+    brief part. It speaks of the panel's own song unless the window names another one, as the new-song window does. It asks the transport
     whether its connection has the record layer, then the open song's transcript setting, then the computer's cipher: the three conditions of
     the writer in `MainWindow::applySessionRecord`. `StudioAiConnection` remembers the open song a session was built for; with another song
     the session is replaced (`ApiVerbRoute::refuseNewSends`, which doesn't cancel a running send).

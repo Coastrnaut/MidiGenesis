@@ -369,7 +369,7 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     outbound_->setReadOnly(true);
     outbound_->setTabChangesFocus(true);
     root->addWidget(outbound_);
-    copyNotice_ = new CopyNotice(this);  // MG-4260
+    copyNotice_ = new CopyNotice(song_, this);  // MG-4260
     copyNotice_->setObjectName("proofECopyNotice");
     root->addWidget(copyNotice_);
     cost_ = markLabel(this);
@@ -704,7 +704,7 @@ bool ProofEPanel::confirmSend() {
     if (briefBox_ && pending_->step == "brief") lost.push_back(briefBox_);
     for (AiAnswerBox* box : lost)
         if (box && !box->mayDrop(AiAnswerBox::Leave::Cancel)) {
-            setStatus(tr("Nothing was sent. The earlier reply is kept below."));
+            setStatus(tr("Nothing was sent. The earlier reply is kept above."));
             return false;
         }
     // M2: the send holds its own references (run, song, transport); `this` is checked after every wait.
