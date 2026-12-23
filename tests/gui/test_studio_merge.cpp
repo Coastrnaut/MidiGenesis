@@ -50,6 +50,7 @@ private slots:
     void stalePartsShown();
     void noAncestorRefused();
     void wholeSongBringsAndNames();
+    void keepCurrentIsADecision();
 };
 
 void TestStudioMerge::prepareResolveAndMerge() {
@@ -222,6 +223,59 @@ void TestStudioMerge::wholeSongBringsAndNames() {
     QCOMPARE(doc.comp().chords.size(), std::size_t(1));
     QCOMPARE(doc.comp().sections.size(), std::size_t(1));
     QCOMPARE(QString::fromStdString(doc.comp().metadata.at("mood")), QStringLiteral("dark"));
+}
+
+// MG-4159 (lead ruling 2026-12-22): every conflict answered "keep current" is the person's decision. The window writes the
+// merge (main keeps its note), the branch then counts as merged, and the command line does the same (backlog.mg4159.ac03).
+// Planted: a merge with nothing to take and nothing to answer stays refused (the merge button is off).
+void TestStudioMerge::keepCurrentIsADecision() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[1].notes[2].pitch = 99;  // the only change, and a conflict
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    QVERIFY(doc.apply("main", [](Composition& c) { c.tracks[1].notes[2].pitch = 98; return okStatus(); }));
+    const std::size_t before = versions(doc);
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY(dlg.prepare());
+    QCOMPARE(dlg.table()->rowCount(), 1);
+    QVERIFY(dlg.staged()->applied.empty());
+    auto* choice = qobject_cast<QComboBox*>(dlg.table()->cellWidget(0, 5));
+    QVERIFY(choice && choice->currentData().toInt() == static_cast<int>(ws::ConflictChoice::KeepCurrent));
+    QVERIFY2(dlg.mergeButton()->isEnabled(), qPrintable(dlg.statusText()));
+    QVERIFY2(!dlg.statusText().contains("Nothing will be taken"), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(versions(doc), before + 1);
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 98);
+    auto meta = svc->revisionMetadata(doc.bridge()->head().revision.id.str()).take();
+    QCOMPARE(QString::fromStdString(meta.operation), QStringLiteral("merge"));
+    // The branch is now part of main: a second merge has nothing to bring.
+    MergeDialog again(&doc, 0);
+    again.sourceBox()->setCurrentText("alt");
+    QVERIFY(!again.prepare());
+    QVERIFY2(again.statusText().contains("already part"), qPrintable(again.statusText()));
+    // Planted: nothing to take and nothing to answer (a new alternative changed only the lead, the bass track's scope).
+    QVERIFY(svc->createBranch("alt2", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt2").take();
+        Composition a = alt.score();
+        a.tracks[1].notes[3].pitch = 97;
+        QVERIFY(alt.edit(a, "alt2").ok());
+    }
+    MergeDialog none(&doc, doc.comp().tracks[0].id);
+    none.sourceBox()->setCurrentText("alt2");
+    none.scopeBox()->setCurrentIndex(1);
+    QVERIFY(none.prepare());
+    QCOMPARE(none.table()->rowCount(), 0);
+    QVERIFY2(!none.mergeButton()->isEnabled() && none.statusText().contains("Nothing will be taken from alt2."), qPrintable(none.statusText()));
 }
 
 MG_QTEST_MAIN(test_studio_merge, TestStudioMerge)

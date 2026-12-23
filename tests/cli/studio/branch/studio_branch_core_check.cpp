@@ -690,12 +690,12 @@ void windowQuestions() {
     EXPECT(taken.env["result"]["answered"].size() == 1 && taken.env["result"]["answered"].asArray()[0].asString() == key + "=take_incoming",
            "answered listed" + why(taken));
     EXPECT(pitchAt("q-answer", 1) == 66, "take_incoming stores the branch's note");
-    // The rest (*=keep_current), the window's default. MG-4159: here that keeps every conflict and takes nothing, so the merge
-    // is refused as taking nothing and main is unchanged.
+    // The rest (*=keep_current), the window's default. MG-4159: answering every conflict "keep current" is a decision, so the
+    // merge is written (never refused as taking nothing), as the window does.
     project("q-rest", Fixture::Conflict);
-    const std::string rBefore = stateOf("q-rest");
     auto rest = merge("q-rest", {"--answers", "*=keep_current"});
-    EXPECT(rest.code == 7 && code(rest) == "ws.merge.nothing_taken" && stateOf("q-rest") == rBefore, "*=keep_current merge takes nothing" + why(rest));
+    EXPECT(rest.code == 0 && rest.env["result"]["applied"].asBool() && !rest.env["result"]["nothing_taken"].asBool(),
+           "*=keep_current merge" + why(rest));
     EXPECT(pitchAt("q-rest", 1) == 68, "keep_current keeps main's note");
 }
 

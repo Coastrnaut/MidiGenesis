@@ -25,7 +25,25 @@ Gaps left (coverage only, named in analysis.md C1 and C2): no acceptance test ch
 Effects on other tests: a promotion is a whole-song merge, so it now keeps the candidate's chords, sections and settings.
 The journeys goldens changed for that reason (tests/journeys/r6/goldens/cli.txt and mcp.txt, hashes only: the promoted
 song now has its 80 chords and 6 sections). In core.r6_studio_branch, a merge that takes nothing (`--bars 3-3`) and a merge
-whose every question is kept (`*=keep_current`) are now refused as `ws.merge.nothing_taken` (AC-4).
+whose every question is kept (`*=keep_current`) were refused as `ws.merge.nothing_taken` at 1614154549; the lead's ruling
+of 2026-12-22 (below) takes that refusal out again and restores the older case.
 
 Checklists: checklists/merge.md was ticked by script before the rule of 2026-12-22 21:00; it stays as it is until a reader
 who did not write it judges it.
+
+## After the independent reading (2026-12-22, lead ruling)
+
+- Every conflict answered "keep current" is a decision: written, the branch counts as merged, on the command line and
+  in the window (spec FR-006, US3 scenario 4, US4 scenario 3; src/workspace/merge_action.cpp `answeredAny`). Tests:
+  backlog.mg4159.ac03 (command line: exit 0, applied, main keeps its values, a later merge is `ws.merge.nothing`) and
+  backlog.mg4159.ac03_window (tests/gui/test_studio_merge.cpp keepCurrentIsADecision); core.r6_studio_branch restored to
+  "exit 0, applied". On the build before the ruling, ac03 fails at the keep_current case (the planted fault).
+- FR-003, intent constraints: backlog.mg4159.ac02 adds a constraint on the branch; the whole song and `--bars 1-2` name
+  `constraint:dark_mood=outside_scope` and never take it (fails on the build before MG-4159).
+- FR-002, `locked`: no stored setting changes locked music or how it sounds, so this reason cannot occur for today's
+  settings; backlog.mg4159.ac03 checks the other side (a setting is taken under a region lock on every track and bar).
+  Spec clarification added. Open: a test of the `locked` reason needs a setting that the lock trial reads; none exists.
+- A question whose only answer is keep current (the plan question, a locked item) is no choice: a merge that takes nothing
+  and asks only that is still refused as `ws.merge.nothing_taken` (backlog.mg4159.ac04), and the window turns its merge
+  button off the same way (src/gui/merge_dialog.cpp, rows with more than one option). Run: 18 of 18 targeted tests pass
+  (slot-1 scratch test69.log).

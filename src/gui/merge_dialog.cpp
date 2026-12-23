@@ -1,4 +1,5 @@
 #include "merge_dialog.h"
+#include <algorithm>
 
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -130,8 +131,10 @@ bool MergeDialog::prepare() {
             if (c != ws::ConflictChoice::Manual) choice->addItem(choiceText(c), static_cast<int>(c));
         table_->setCellWidget(r, 5, choice);
     }
-    // MG-4159: a merge that would take nothing and asks nothing says so, and there is nothing to merge.
-    const bool nothingTaken = staged_->applied.empty() && rows_.empty();
+    // MG-4159: a merge that would take nothing and asks nothing says so, and there is nothing to merge. As on the command line, a merge is nothing taken when it takes nothing and no row offers a choice (the plan
+    // question and a locked item have keep current as their only answer); answering real conflicts "keep current" is a decision.
+    const bool nothingTaken = staged_->applied.empty() &&
+                              std::none_of(rows_.begin(), rows_.end(), [](const ws::ConflictRow& row) { return row.options.size() > 1; });
     merge_->setEnabled(!nothingTaken);
     status_->setText(nothingTaken ? tr("Nothing will be taken from %1.").arg(source_->currentText())
                      : rows_.empty() ? tr("%1 change(s) will be taken; no conflicts.").arg(staged_->applied.size())
