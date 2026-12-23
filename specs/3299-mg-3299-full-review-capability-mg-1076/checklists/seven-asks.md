@@ -41,6 +41,12 @@
 - [ ] CHK019 Is the size over the 3-hour rule named, with a proposed split for the lead? [Completeness, Plan §Technical Context]
 - [ ] CHK020 Is AC-7's change of a public contract (the seedVariance promise and the analyze/metrics JSON) named? [Completeness, Spec §Assumptions]
 
+## Added by the checklist skill re-run
+
+- [ ] CHK021 Does the AC-7 contract give the row shapes, the `failed` field rule and the exit rule in one place, and name the round-6 contract it changes? [Completeness, contracts/analyze-seeds-rows.md]
+- [ ] CHK022 Is what the header shows when an audition stops (the head again) stated for AC-6, including a stop by the transport and by closing the candidate? [Coverage, Spec §US5]
+- [ ] CHK023 Is the behaviour above 48 tracks for AC-4 stated, with which non-colour cue still tells tracks apart? [Edge Case, Spec §Edge Cases]
+
 ## Notes
 
 - Items stay open for the reviewer.
