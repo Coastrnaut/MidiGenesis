@@ -10,6 +10,23 @@ autosave, the recovery summary, the storage warning, backups) happen today only 
 start. The start screen, the quick start and the new AI song miss some or all of them. Second part: closing on a draft
 branch gives a false "did not close normally" at the next open, and the plan text kept there is not offered.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead-side decision (CLAUDE.md: never
+stop to ask).
+
+- Q: After a normal close on a draft branch, should the next open record that close for the branch it opens, or open the
+  song on the branch that was last active? → A: Open the song on the branch the person last worked on (the branch with
+  the newest checkpoint of the song): its close record and its plan text are then read where they were left. A damaged
+  song still opens on the newest intact version of main (MG-4049), unchanged.
+- Q: Is a song opened into a window that already shows a song a door of this feature? → A: Yes: it goes through the same
+  place (after MG-4349's question about the song in the window) and is asked the same way.
+- Q: Is the question asked in a window made without the question on (the smoke test, tests that do not turn it on)? →
+  A: No: as MG-346 decided, such a window recovers without asking (Recover only records recovery marks); the window
+  the program starts (outside the smoke test) always has it on, whichever door is used later.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The question comes however the song is opened (Priority: P1)
@@ -71,8 +88,8 @@ song again.
 
 1. **Given** a normal close while a draft branch was active, **When** the song is opened again, **Then** no recovery
    question is asked.
-2. **Given** plan text left unsaved on that draft branch, **When** the song is opened again, **Then** that plan text is
-   offered in the plan editor, with the branch it belongs to named.
+2. **Given** plan text left unsaved on that draft branch, **When** the song is opened again, **Then** the song opens on
+   that branch (the one last worked on) and the plan text is in the plan editor; the status names the branch.
 
 ### Edge Cases
 
@@ -95,18 +112,19 @@ song again.
   second song in the same window, the quick start, the new AI song window) MUST go through one place that asks the
   recovery question and takes the window's after-open steps.
 - **FR-002**: The recovery question MUST be the one of MG-346 (Recover, Open read-only, Export; the reasons and the last
-  approved take of MG-3816), asked once per open, before anything is written for the new session, whenever the window is
-  allowed to ask (outside the smoke test).
+  approved take of MG-3816), asked once per open, before anything is written for the new session, in every window that
+  has the question on (the window the program starts, outside the smoke test), whichever door is used.
 - **FR-003**: Open read-only, Escape and closing the question MUST open the song read-only and write nothing; the same
   question MUST come again at the next open. No answer blocks opening: every choice opens the song or, for Export with a
   file, writes the copy and then opens read-only.
 - **FR-004**: The window's after-open steps (the unsaved plan text, the saved composer session with its open proposals,
   the autosave pause, the recovery summary, the storage warning, backups, the save badge) MUST run once after every
   successful attach, whichever door it came from.
-- **FR-005**: A normal close MUST be recorded so that the next open of the song reads it as a normal close, whichever
-  branch was active at the close.
-- **FR-006**: Plan text left unsaved on the branch that was active at a normal close MUST be offered at the next open, with
-  that branch named.
+- **FR-005**: A song MUST open on the branch the person last worked on (the branch with the song's newest checkpoint),
+  so that a normal close is read as a normal close whichever branch was active at the close; a damaged song keeps
+  MG-4049's rule (the newest intact version of main).
+- **FR-006**: Plan text left unsaved on the branch last worked on MUST be in the plan editor at the next open, and the
+  status MUST name that branch when it is not main.
 - **FR-007**: The order with MG-4349 MUST be: first its question about the unsaved song in the window, then the open with
   the recovery question; a Cancel in either opens nothing and writes nothing.
 - **FR-008**: The acceptance tests MUST go the person's way: the studio window offscreen with the question on, song folders
