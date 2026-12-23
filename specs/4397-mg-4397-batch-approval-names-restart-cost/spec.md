@@ -9,19 +9,32 @@
 **Input**: "A person approves a batch once. Starting it again costs again, and the approval text doesn't say so. The text says it plainly in the
 window, on the command line, in help and guide. Plans and prompts stay byte for byte, and approved plans stay valid." Ledger row MG-4397.
 
-**What really happens** (read in the code and run with stand-ins, research.md section 1). "Starting it again" means three different things:
+**What really happens** (read in the code, research.md section 1; the tests of user story 2 show it). "Starting it again" means three different things:
 
 | The person | Sent again | Costs again |
 |---|---|---|
-| starts the same batch again | only songs that were not sent yet; no finished, refused, failed or uncertain song | nothing for songs already sent |
+| starts the same batch again | only songs that were not tried yet; no finished, held, refused, failed or uncertain song | nothing for songs already tried |
 | reruns one song | this song | yes |
 | makes the batch again as a new plan | every song | yes; the new plan needs its own approval |
 
 The lead ruled on 2026-12-23: word it per case, and say in the approval that a rerun and a new batch cost again. The text is therefore:
 
-> If you start this batch again, only songs that were not sent yet are sent; a finished, refused, failed or uncertain song is not sent again by
-> itself. If you rerun a song, or make the batch again as a new plan, songs are sent again and cost again; an uncertain song may already have cost
+> If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, failed or uncertain song is not sent again
+> by itself. If you rerun a song, or make the batch again as a new plan, songs are sent again and cost again; an uncertain song may already have cost
 > once. This approval covers reruns as long as it holds; a new plan needs its own.
+
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked by this session. Each answer is the careful and reversible default.
+
+- Q: "Not sent yet" or "not tried yet"? → A: Not tried. A song that was refused before it left the computer counts as tried and waits for a rerun
+  (FR-005).
+- Q: Is the state "held" named? → A: Yes. The song table of the window uses the word, so the text would otherwise leave out one state (FR-005).
+- Q: Does the text name the hours that an approval holds? → A: No. They can be set (`--consent-max-age-hours`); the guide gives them (FR-009).
+- Q: Does a changed text need a new approval? → A: No. The approval belongs to the plan's fingerprint; running batches must go on (FR-006).
+- Q: Is the text kept in the approval file? → A: No, because the file has to keep every byte (FR-006).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -51,12 +64,12 @@ Each half of the text matches what the program does.
 
 **Why this priority**: an approval text that promises something else misleads about money.
 
-**Independent Test**: a batch with a stand-in that leaves one song finished, one refused, one failed, one uncertain and one not sent; then start
+**Independent Test**: a batch with a stand-in that leaves one song finished, one refused, one failed, one uncertain and one not tried; then start
 again, rerun, and plan again.
 
 **Acceptance Scenarios**:
 
-1. **Given** such a batch, **When** it is started again, **Then** exactly the song that was not sent yet is sent.
+1. **Given** such a batch, **When** it is started again, **Then** exactly the song that was not tried yet is sent.
 2. **Given** the same, **When** one song is rerun, **Then** exactly this song is sent again, with the same text, under the same approval.
 3. **Given** the same songs planned in a new folder, **When** it is started without a new approval, **Then** it is refused where an approval is
    needed; with one, every song is sent.
@@ -96,7 +109,7 @@ A person who approved a plan before this change goes on without a new approval.
 - **FR-003**: `factory ask`, `factory plan`, `factory run --dry-run` and `factory interleave --dry-run` MUST print it, and `factory consent` MUST
   print it when the approval is recorded.
 - **FR-004**: The words "nothing is resent" MUST be gone from the two texts that show the worst case of a batch before the approval.
-- **FR-005**: Every statement of the text MUST match what the program does for finished, refused, failed, uncertain and not yet sent songs.
+- **FR-005**: Every statement of the text MUST match what the program does for finished, held, refused, failed, uncertain and not yet tried songs.
 - **FR-006**: Plans, prompts, requests, the plan's fingerprint and the approval file MUST keep every byte, and approvals given before MUST stay valid.
 - **FR-007**: What is sent, when, and what a rerun does MUST NOT change.
 - **FR-008**: The lines that other programs read (`plan sha256 ...`, the approval command, "nothing was sent", the cell lines, the text between the
