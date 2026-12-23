@@ -688,7 +688,8 @@ bool ComposerSessionService::approveRow(int row) {
     QString why;
     // MG-4147 with MG-3947/MG-4044: the music shown is the prepared change with the song's locks as they are now. A stored
     // draft made on this version whose music equals it is committed exactly and named; otherwise the music shown is
-    // committed (one version / undo step, same checks as edits) and no draft is named.
+    // committed (one version / undo step, same checks as edits) and still names the stored draft, so a lock set since
+    // (its own version) leaves the approval naming its draft, read back as edited when the music differs (T010).
     const Composition shown = orch::withLocksOf(doc_->comp(), prepared->project.score);
     const auto draft = saved_.find(p.id);
     bool exact = false;
@@ -698,7 +699,9 @@ bool ComposerSessionService::approveRow(int row) {
     }
     if (exact ? !doc_->acceptStoredCandidate(q(draft->second.candidateRevision->str()), q(draft->second.candidateHash), songNow, label, &why, docBranch_)
               : !doc_->approve(shown, songNow, label, &why, docBranch_, author ? q(author->profile) : QString(),
-                               author ? q(author->model) : QString())) {
+                               author ? q(author->model) : QString(),
+                               draft != saved_.end() && draft->second.candidateRevision ? q(draft->second.candidateRevision->str())
+                                                                                        : QString())) {
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         refusedAi(doc_->lastErrorCode(), why);
         afterDecision();
