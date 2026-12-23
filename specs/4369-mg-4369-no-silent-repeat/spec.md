@@ -20,6 +20,24 @@ breaks, up to 10 times by default (its error page). Before each repeat it writes
 its readers count these lines among "unknown events". Research counted 3 such repeats in 923 factory sends of 2026-12-20
 (error "unknown", no status): their records say attempt 1 and class ok, so "sent once" was wrong for them. The songs stay valid.
 
+## Clarifications
+
+### Session 2026-12-23
+
+Autonomous run (lead's standing rule): each answer is the recommended default, recorded here.
+
+- Q: Which shapes of a stream count as a network fault, when the words are unknown? → A: Two shapes by structure only: (A)
+  Claude Code's error mark without an HTTP status; (B) the stream began (init seen) but has no result line and the program
+  ended with a non-zero exit by itself (not by the product's wall limit, cancellation or Offline, which keep their own
+  outcomes). Every other shape keeps today's outcome.
+- Q: Is a variable of the person's own named even when its value is 0? → A: Yes; the name goes into `not_passed` whenever
+  the parent environment held it, whatever its value; the value is never written.
+- Q: What does a factory run do after a network fault? → A: The cell stays uncertain and is never sent again by itself; the
+  run pauses like a rate limit and then goes on with the cells not yet sent; the faulted cell is sent again only by the
+  person's "again", which names the possible second charge.
+- Q: When is the number of repeats shown with the result? → A: In text only when above 0 ("Claude Code repeated the
+  request N times: ..."); in JSON outputs always when it was measured, absent when not measured.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A repeat is never hidden (Priority: P1)
@@ -99,8 +117,9 @@ of the model's text and after usage figures only; one with the same words but wi
 - A repeat line after part of the model's text (Claude Code repeats after thinking, not after a finished text block): counted
   the same; the joining rules for continued answers are unchanged.
 - MG-4119's retry after a safety stop (`refusal_retry`) is no `api_retry` line; it keeps its own count.
-- A stream that ends with no result line and a non-zero exit: today's outcome stays unless the structure rule (FR-009) says
-  network; an unknown shape is never called network on a guess.
+- A stream that began and ends with no result line after the program exited non-zero by itself: network (FR-009 B); the
+  same after the product's wall limit, cancellation or Offline keeps its own outcome; any other unknown shape is never called
+  network on a guess.
 - unknown_events drops by the counted lines in new records; the record's description says so; a reader that adds up fields
   of old and new records still works (no field is removed or renamed).
 - A lane that is resumed on a new build says so in its record (research's ruling).
@@ -122,19 +141,22 @@ of the model's text and after usage figures only; one with the same words but wi
 - **FR-004**: Every child environment of Claude Code MUST hold CLAUDE_CODE_MAX_RETRIES=0, set by one shared function used by
   every route, the tool loop included.
 - **FR-005**: A value of CLAUDE_CODE_MAX_RETRIES from the parent environment or from a caller's variables MUST NOT reach
-  Claude Code; when the parent held one, its name goes into `repeats.not_passed`.
+  Claude Code; when the parent held one (any value, 0 included), its name goes into `repeats.not_passed`; the value is never
+  written.
 - **FR-006**: The experiment lane's plan MUST hold `repeats` (`limit_requested` 0, `limit_confirmed` false) beside
   `isolation`; a lane resumed on a new build says so in its record.
-- **FR-007**: The result shown to the person (factory status and its JSON, the studio's result line, the lane's report)
-  MUST show the number of repeats when it is above 0.
+- **FR-007**: The result shown to the person (factory status, the studio's result line, the lane's report) MUST show the
+  number of repeats in text when it is above 0; JSON outputs hold it whenever it was measured and leave it out when not.
 - **FR-008**: A network fault MUST end the send with its own failure (`cli.network`) and factory class network, state
   uncertain, never retryable by itself, with `network.came_back` "nothing", "text" or "usage".
-- **FR-009**: A network fault MUST be found by the stream's structure: Claude Code's error mark (an `error` on its own
-  message, or `terminal_reason` "api_error" on the result) without an HTTP status. Words may be recorded as a supporting
-  note but never decide alone; any other shape keeps the outcome it has today.
+- **FR-009**: A network fault MUST be found by the stream's structure only: (A) Claude Code's error mark (an `error` on its
+  own message, or `terminal_reason` "api_error" on the result) without an HTTP status; or (B) a stream that began but has no
+  result line, from a program that ended by itself with a non-zero exit (not the product's wall limit, cancellation or
+  Offline). Words may be recorded as a supporting note but never decide alone; any other shape keeps the outcome it has today.
 - **FR-010**: 429 and 529 MUST stay refusals of the server (class rate_limit, state refused), as today.
-- **FR-011**: The factory's rerun question and the guides MUST say, for a network fault, that the request may have been
-  processed and that a repeat can cost again; nothing is sent again without the person's "again".
+- **FR-011**: After a network fault the factory MUST keep the cell uncertain, pause like a rate limit and then go on with
+  the cells not yet sent; the faulted cell is sent again only by the person's "again". The rerun question and the guides MUST
+  say that the request may have been processed and that a repeat can cost again.
 - **FR-012**: The guides MUST say "CLAUDE_CODE_MAX_RETRIES=0 asked for, not confirmed" until one start that rides along with
   an already approved real send has shown what 0 does; `limit_confirmed` stays false until then.
 - **FR-013**: No approved plan hash changes silently: the factory's plan hash does not cover the environment, and a new
