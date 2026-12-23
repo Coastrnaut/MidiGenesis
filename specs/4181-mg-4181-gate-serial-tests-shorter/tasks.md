@@ -18,17 +18,17 @@ No task: no shared part is needed.
 
 **Goal**: three long tests run beside others. **Independent test**: quickstart step 2 with only these three as the judged tests.
 
-- [ ] T002 [P] [US1] Take RUN_SERIAL off core.experiment_receipts, keep its lock and rewrite the comment in tests/cli/CMakeLists.txt
-- [ ] T003 [P] [US1] Take RUN_SERIAL off evidence.r7_run_entry and evidence.r6_fz01_freeze_tools and rewrite both comments in tests/evidence/CMakeLists.txt
+- [x] T002 [P] [US1] Take RUN_SERIAL off core.experiment_receipts, keep its lock and rewrite the comment in tests/cli/CMakeLists.txt
+- [x] T003 [P] [US1] Take RUN_SERIAL off evidence.r7_run_entry and evidence.r6_fz01_freeze_tools and rewrite both comments in tests/evidence/CMakeLists.txt
 
 ## Phase 4: User Story 2 - Crash and storage tests that share nothing (Priority: P2)
 
 **Goal**: twelve tests run beside others. **Independent test**: quickstart step 2, and the fault tally passes.
 
-- [ ] T004 [P] [US2] Take RUN_SERIAL off the five crash tests, with the reason, in tests/fault_injection.cmake
-- [ ] T005 [P] [US2] Take RUN_SERIAL off test_fault_disk_access and test_fault_edit_race, with the reason, in tests/fault_storage.cmake
-- [ ] T006 [P] [US2] Take RUN_SERIAL off test_workspace_powerloss, test_workspace_migration and test_workspace_persistence_e2e, with the reason, in tests/workspace_saving.cmake
-- [ ] T007 [P] [US2] Take RUN_SERIAL off backlog.r8_172.ac01 and backlog.r8_173.ac01, with the reason, in tests/qt/CMakeLists.txt
+- [x] T004 [P] [US2] Take RUN_SERIAL off the five crash tests, with the reason, in tests/fault_injection.cmake
+- [x] T005 [P] [US2] Take RUN_SERIAL off test_fault_disk_access and test_fault_edit_race, with the reason, in tests/fault_storage.cmake
+- [x] T006 [P] [US2] Take RUN_SERIAL off test_workspace_powerloss, test_workspace_migration and test_workspace_persistence_e2e, with the reason, in tests/workspace_saving.cmake
+- [x] T007 [P] [US2] Take RUN_SERIAL off backlog.r8_172.ac01 and backlog.r8_173.ac01, with the reason, in tests/qt/CMakeLists.txt
 
 ## Phase 5: User Story 3 - Everyone can see why a test runs alone (Priority: P3)
 
@@ -38,7 +38,7 @@ No task: no shared part is needed.
 
 ## Phase 6: Polish and proof
 
-- [ ] T009 Compare settings and test sources before and after: only RUN_SERIAL differs, on exactly the 15 tests; write it in specs/4181-mg-4181-gate-serial-tests-shorter/evidence/proof.md
+- [x] T009 Compare settings and test sources before and after: only RUN_SERIAL differs, on exactly the 15 tests; write it in specs/4181-mg-4181-gate-serial-tests-shorter/evidence/proof.md
 - [ ] T010 Proof runs in the slot the lead names (quickstart steps 1 to 3); put back any test that fails; write the results in specs/4181-mg-4181-gate-serial-tests-shorter/evidence/proof.md
 - [ ] T011 Hand the branch to the lead for the next batch; update specs/4181-mg-4181-gate-serial-tests-shorter/evidence/serial-tests.tsv if a test went back
 
