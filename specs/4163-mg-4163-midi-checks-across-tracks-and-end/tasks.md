@@ -77,7 +77,7 @@ Read on 2026-12-22 at d9cdbc961c, rows FR-005, FR-006, FR-007, SC-004, SC-005 an
 | SC-001 | the four rules above | tests/core_standalone/midi_checks_seen_check.cpp cases overlap, ring, split, tempo and their twins; tests/cli/midi_checks_seen.cmake:53-76 |
 | SC-002 | PF-1, PF-2 (and PF-3 in tests/cli/midi_checks_seen.cmake:46-52) | tests/core_standalone/midi_checks_seen_check.cpp:87, :162; tests/cli/midi_checks_seen.cmake expect() on the copy without the line |
 | SC-003 | existing rules unchanged: start rule findings.cpp:381-395 first, score.overlap loop untouched | findings_check caseForm (note ending at the end gives no finding), large_song_path oracle compares only duplicate_id and overlap; not run yet (T015) |
-| SC-004 | — | gap: list after the build (T014, T015), compared per plan as sets of lines |
+| SC-004 | checks/committed-plans.md: the list before (fb5dd0b012, 278 plans) is measured, 4 new lines in 3 plans are predicted | gap: the list after needs the combined build (T014, T015; commands in section 4 of that file), compared per plan as sets of lines |
 | SC-005 | as FR-005 and FR-006 | tests/cli/midi_checks_seen.cmake ritard.mid block; tests/gui/test_import_damaged.cpp lossesBeforeTempoNotes; not built or run (T020) |
 | US1/AC1-3 | as FR-001, FR-007 | tests/core_standalone/midi_checks_seen_check.cpp:84-87, :95; two ports :106-119 |
 | US2/AC1-4 | as FR-003, FR-007 | tests/core_standalone/midi_checks_seen_check.cpp:159-172 |
