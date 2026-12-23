@@ -338,6 +338,16 @@ std::optional<Error> offlineRefusal(const std::function<bool()>& offline) {
                  "Local only or Approved remote in Models > Network mode"};  // MG-4110: host and LAN edits store no mode
 }
 
+ProviderFailure offlineStopped(bool started) {
+    return started ? makeFailure(FailureKind::Offline, "net.offline",
+                                 "networking was turned off (or its settings could no longer be read) while Claude Code ran, so the "
+                                 "program was stopped before its whole answer came; the request had been given to it, so it may be "
+                                 "charged; what arrived is kept and nothing is resent")
+                   : makeFailure(FailureKind::Offline, "net.offline",
+                                 "networking was turned off (or its settings could no longer be read) before Claude Code started; "
+                                 "nothing was sent");
+}
+
 Result<CliSendPreview> CliStudioRoute::prepare(const std::string& projectId, const QString& projectDir, const std::string& verb,
                                                const std::string& system, const std::string& user) const {
     if (auto off = offlineRefusal(offline_)) return *off;  // MG-4104: before the preview

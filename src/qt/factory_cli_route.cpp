@@ -2,15 +2,11 @@
 #include "midigenesis/qt/factory_cli_route.h"
 
 #include <algorithm>
-#include <atomic>
-#include <chrono>
-#include <condition_variable>
-#include <mutex>
-#include <thread>
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/qt/claude_cli.h"
+#include "midigenesis/qt/offline_watch.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 
@@ -45,6 +41,11 @@ public:
         cfg.run.transcriptName = QStringLiteral("stream.jsonl");
         cfg.run.onContinuation = onContinuation;  // MG-3930
         cfg.run.checkTransmitted = makeFactoryTransmitCheck(req);  // MG-3719: system text, blank line, request
+        cfg.run.beforeStart = [offline = f_.offline](const std::vector<std::string>&, const std::string&) {
+            // MG-4227: Offline chosen after the check above; the last look before the program starts
+            auto off = offlineRefusal(offline);
+            return off ? makeFailure(FailureKind::PolicyRefused, off->code, off->message) : ProviderFailure{};
+        };
         cfg.model = QString::fromStdString(f_.model);
         cfg.maxTokens = f_.maxTokens;
         cfg.effort = QString::fromStdString(f_.effort);
@@ -66,37 +67,14 @@ public:
             return o;
         }
         // MG-4227 layer 2: while the program runs, the studio's Offline check is read about every 250 ms; Offline ends the
-        // program as a cancel does (own PID only; what arrived stays, nothing is resent) and the send reports net.offline.
+        // program (own PID only; what arrived stays, nothing is resent). An answer that arrived whole, or that ended by
+        // itself at the same moment, is paid for and stays the result; only a call that Offline really stopped reports it.
         auto* running = dynamic_cast<ClaudeCodeCliProvider*>(&chain.value()->adapter());
-        std::atomic<bool> stoppedOffline{false};
-        std::mutex m;
-        std::condition_variable cv;
-        bool done = false;
-        std::thread watch;
-        if (f_.offline && running)
-            watch = std::thread([&] {
-                std::unique_lock lock(m);
-                while (!cv.wait_for(lock, std::chrono::milliseconds(250), [&] { return done; })) {
-                    if (!f_.offline()) continue;
-                    stoppedOffline = true;
-                    running->cancel();
-                    return;
-                }
-            });
+        OfflineWatch watch(f_.offline, running ? std::function<void()>([running] { running->stopForOffline(); }) : nullptr);
         o.response = chain.value()->send(req);
-        if (watch.joinable()) {
-            {
-                std::lock_guard lock(m);
-                done = true;
-            }
-            cv.notify_all();
-            watch.join();
-        }
-        if (stoppedOffline) {
-            o.response.ok = false;
-            o.response.failure = makeFailure(FailureKind::Offline, "net.offline",
-                                             "networking was turned off while Claude Code ran; the program was stopped and nothing is resent");
-        }
+        const bool offlineStop = watch.end();
+        if (offlineStop && !o.response.ok && o.response.failure.code == "cli.cancelled")
+            o.response.failure = offlineStopped(running->lastStarted());
         Json cell;
         if (auto* cli = running) {
             cell = cli->lastCellRecord();

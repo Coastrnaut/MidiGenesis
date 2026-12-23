@@ -251,6 +251,9 @@ private:
 // MG-4104: the refusal while networking is off: net.offline, nothing prepared and no program started; the message says how
 // to go online again. Empty when `offline` is unset or answers false.
 std::optional<Error> offlineRefusal(const std::function<bool()>& offline);
+// MG-4227: the failure of a call that Offline stopped before its whole answer came. `started`: Claude Code had started, so
+// the call may be charged (one text for the factory's calls, the single sends and the usage reading).
+mg::ai::ProviderFailure offlineStopped(bool started);
 
 // The call record of one started attempt (schema mg.studio_cli_call/1, data-model.md). Names and hashes only.
 Json studioCliCallRecord(const CliSendPreview& p, std::int64_t callNumber, const mg::ai::UsageReading& reading,
