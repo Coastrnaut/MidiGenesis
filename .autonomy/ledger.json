@@ -223652,14 +223652,14 @@
         "MG-4071"
       ],
       "slug": "mg-4106-verb-route-follows-limits",
-      "spec_path": "specs/4106-mg-4106-verb-route-follows-limits",
+      "spec_path": "specs/4106-mg-4106-verb-api-route-follows-limits",
       "scope": "ApiVerbRoute keeps copies of the cost limit and prices (ai_connection.cpp:815 early return)",
       "acceptance": "AC-1: after the limit is lowered below the next request's cost the next verb is refused and nothing is sent [planted: the early return] | AC-2: a changed price shows in the next preview",
       "state": "pending",
-      "attempts": 1,
+      "attempts": 2,
       "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-23T07:15:51+00:00",
+      "updated_utc": "2026-12-23T07:40:51+00:00",
       "checks": [
         {
           "name": "configure",
@@ -223832,14 +223832,14 @@
         "MG-4104"
       ],
       "slug": "mg-4110-network-mode-shown-as-it-works",
-      "spec_path": "specs/4110-mg-4110-network-mode-shown-as-it-works",
+      "spec_path": "specs/4110-mg-4110-unchosen-network-mode",
       "scope": "When no network mode is stored the settings read as Offline (netpolicy.h:39), while a chosen Claude Code still sends, because choosing it is the person's switching on. The panel can so show Offline although a send is possible",
       "acceptance": "AC-1: with nothing stored and Claude Code chosen, the Models panel and the send preview say that a send goes online [planted: Offline shown] | AC-2: a person can store Offline although the panel already shows it, and Claude Code then refuses [planted: no change, nothing stored] | AC-3: an update cuts off nobody: the old route goes on until the person chooses | AC-4: tested in the window, also after a restart | AC-5: adding or removing a host or a LAN server while no mode was chosen does not store Offline by the way (panels.cpp:835 saves the whole settings) [planted: today's saving] | AC-6: the send preview says when no mode was chosen",
       "state": "pending",
-      "attempts": 1,
+      "attempts": 2,
       "source_revision": "5a4c65af3e954d99858f479e159820eb8b6abd36",
       "started_utc": null,
-      "updated_utc": "2026-12-23T07:17:07+00:00",
+      "updated_utc": "2026-12-23T07:41:44+00:00",
       "checks": [
         {
           "name": "configure",
@@ -225099,7 +225099,7 @@
       "slug": "mg-4149-name-list-used-for-ai-plans",
       "spec_path": "specs/4149-mg-4149-name-list-used-for-ai-plans",
       "scope": "The two functions that take the private list have no caller outside the test (llm_song_plan.h:405, plan_artist_scan.cpp:63)",
-      "acceptance": "AC-1: a listed name in TITLE is refused in the window and in studio song write [planted: setter call removed] | AC-2: the repair field shows the same reason | AC-3: an unreadable list is reported before a request | AC-4: the list is never stored in a song, export, log or request; tests use invented names only",
+      "acceptance": "AC-1: a listed name in TITLE is refused in the window and in studio song create [planted: setter call removed] | AC-2: the repair field shows the same reason | AC-3: an unreadable list is reported before a request | AC-4: the list is never stored in a song, export, log or request; tests use invented names only",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -225110,7 +225110,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "re-check of passed features, rows 65-71, 2026-12-22"
+        "re-check of passed features, rows 65-71, 2026-12-22",
+        "2026-12-23, lead: there is no command studio song write; the one that asks for a plan is studio song create."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -226443,7 +226444,7 @@
       "slug": "mg-4194-key-signature-of-near-keys",
       "spec_path": "specs/4194-mg-4194-key-signature-of-near-keys",
       "scope": "By research, repeated: KEY A_MINOR_PENTATONIC and A_BLUES are exported with three sharps; compile says approximated, but A minor without sharps would be right",
-      "acceptance": "AC-1: each scale the grammar allows gets the signature of the major or minor key with the same third and root, and the remark names it [planted: the present choice] | AC-2: no note changes | AC-3: files that change are listed; golden files of recorded runs are not touched",
+      "acceptance": "AC-1: each scale the grammar allows that has no exact signature gets the signature of the major or minor key with the same third and root, and the remark names it; the church modes keep the exact signature of their parent scale [planted: the present choice] | AC-2: no note changes | AC-3: files that change are listed; golden files of recorded runs are not touched",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
@@ -226454,7 +226455,8 @@
       "blocker": null,
       "divergence": null,
       "notes": [
-        "research RP-318, 2026-12-22"
+        "research RP-318, 2026-12-22",
+        "2026-12-23, lead ruling: AC-1 excepts the church modes, because a signature of the root's own major or minor key would drop notes of the mode."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228059,13 +228061,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-23T04:07:38+00:00",
+      "updated_utc": "2026-12-23T07:44:27+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "lead's agent, 2026-12-22"
+        "lead's agent, 2026-12-22",
+        "2026-12-23: under the earliest reading a stored-style brief also reads 'A thorny, pleading song about a crusade' as horn, lead and sad; the newest reading finds no instrument and no mood in it. More made-up rows for the test table: organic, harpsichord, monkeys, conundrum, padded, wilderness, simpler, epicentre. The check reads the prompt at brief_parse.cpp:155 with the default (earliest) reading."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -228183,9 +228186,359 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4259",
+      "name": "A refused save keeps the edit until the person decides",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4259-refused-save-keeps-the-edit",
+      "spec_path": "specs/4259-mg-4259-refused-save-keeps-the-edit",
+      "scope": "Work can be lost today: autosave.cpp:174-183 (isRefusal) drops the refused pending edit; only a code reaches the caller and a background save tells nobody. Keep refused edits durably, one record per edit, until the person decides: alert and notice in words; keep as a copy (draft branch, or a song of its own), apply only the parts the edit changed to the current version, or discard. The edit stays bound to its old version; no later save, undo, export, branch switch or close writes it over a newer version. If the record can't be written (disk full), the message says that the edit survives only while the window is open. Nothing is sent or retried by itself. Not: note-by-note merging",
+      "acceptance": "AC-1: after a refusal because another writer saved first, the edit is kept and said in words; the copy's head is the refused song, and the other writer's change is still there after 'apply' | AC-2: refused by a lock: kept with what is locked; apply is refused again; a copy names the locked material first and main stays unchanged | AC-3: a disk or store error: the edit stays, is offered again after a restart when the record could be written, and goes only by the person's click | AC-4: 'apply' is off, with the reason, when the other side changed the same part or the time grid (bars, metre, tempo) | AC-5: planted: today's discard fails each test; the head is unchanged until the person chooses",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent a930 and an independent reader, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4260",
+      "name": "The AI's new song is kept although a remark was made, and no paid answer is lost without a question",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3939"
+      ],
+      "slug": "mg-4260-ai-new-song-kept-when-a-drum-row-is-short",
+      "spec_path": "specs/4260-mg-4260-ai-new-song-kept-when-a-drum-row-is-short",
+      "scope": "verb_reply.cpp readerProblems refuses a new song for every remark, for example a drum row of 20 steps; the window shows only the remarks and an API answer is gone after closing",
+      "acceptance": "AC-1: a new song with a 20-step row and no error can be applied; the row and the steps taken as rests are named before Apply; same notes as midi-export | AC-2: a song with an error is refused, the whole answer is shown with the reasons and can be saved as a file, nothing is sent again | AC-3: API route: nothing is stored by itself, Cancel and Close ask while a paid answer is unsaved, with transcripts on it goes to the encrypted store and the window says so before the send; Claude Code route: the reply file is named | AC-4: a section edit or whole-song change whose only new remarks are warnings can be applied; locks and scope as before | AC-5: a planted fault per point; an answer cut off at the end stays refused",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent ab0e, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4261",
+      "name": "A cost that Claude Code reported is stored in the batch record",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3929"
+      ],
+      "slug": "mg-4261-reported-cost-is-stored",
+      "spec_path": "specs/4261-mg-4261-reported-cost-is-stored",
+      "scope": "bench.estimate_usd is null although Claude Code reported a cost: factory_cells.cpp:344 reads cell, the figure is in cell.stream",
+      "acceptance": "AC-1: a reported cost is stored in new records [planted: today's place] | AC-2: a missing cost stays null, never 0 | AC-3: old records stay unchanged and every reader copes with both",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent acd7, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4262",
+      "name": "studio auto album never reports success for a song that was not made",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4262-auto-album-names-only-songs-that-exist",
+      "spec_path": "specs/4262-mg-4262-auto-album-names-only-songs-that-exist",
+      "scope": "A track whose song text doesn't compile gives exit 0 and 'satisfied' without a warning, and the album names the one-bar starting song (research, trials nokey and nokey2; the decision log says plan_malformed, produced false)",
+      "acceptance": "AC-1: all song texts are compiled before the first track; one that doesn't compile refuses the run with the compiler's message and the track's name, nothing is written [planted: today's reply] | AC-2: a track that later produces nothing is never named as a song in the album; the outcome isn't 'satisfied', the message names it and the other tracks stay [planted: today's reply] | AC-3: a run in which every text compiles gives the same bytes as before | AC-4: compiler warnings (a part no engine can write, 0 notes) are passed on by album add-track, studio album add-track, auto run and auto album [planted: warnings dropped]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (false-success.md on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4263",
+      "name": "A merge limited to a track or bars leaves the rest of the draft mergeable",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4159"
+      ],
+      "slug": "mg-4263-limited-merge-keeps-the-rest-of-the-draft",
+      "spec_path": "specs/4263-mg-4263-limited-merge-keeps-the-rest-of-the-draft",
+      "scope": "A merge limited to a track or bars marks the whole draft as merged, so the draft's other changes can't be merged any more (research, false-success.md point 1, repeated twice)",
+      "acceptance": "AC-1: after a limited merge a later merge brings every change that was left out, for --track, --bars and the merge window [planted: today's parent rule] | AC-2: the first reply and the window name what stays in the draft (tracks, bars), never an empty left_out when something is missing [planted: an empty list]; the window shows it before Merge is clicked | AC-3: a draft that was merged completely is still refused as 'nothing' | AC-4: --track 99 names the real reason when changes lie outside the scope | AC-5: in older workspaces a draft whose earlier limited merge left something out can still be merged, or the reply says how",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4264",
+      "name": "Three small messages that report less than happened",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4264-small-false-success-messages",
+      "spec_path": "specs/4264-mg-4264-small-false-success-messages",
+      "scope": "chart-import and add-track --song don't name tracks left out when the MIDI header counts too few; song-from-source doesn't print arrangement.role_missing; and the three small points of research's false-success.md",
+      "acceptance": "AC-1: every track that was left out is named [planted: today's reply] | AC-2: song-from-source prints arrangement.role_missing | AC-3: each of the three small points of false-success.md has a test on the person's way | AC-4: replies without such a case keep their bytes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4265",
+      "name": "An edit made while a background save runs is never thrown away",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4265-newer-edits-survive-a-background-save",
+      "spec_path": "specs/4265-mg-4265-newer-edits-survive-a-background-save",
+      "scope": "Read in the code by an independent reader, not reproduced yet: finishAsync (src/workspace/autosave.cpp) throws the newer pending edits away when the running background save is refused, and also, without any message, when that save answers 'nothing changed' (ws.bridge.noop). The check of MG-563, 'already stored', is missing there, so a save that arrived is announced as not saved. If a case turns out not to be real, it's taken out with the evidence",
+      "acceptance": "AC-1: an edit made while a background save runs is still pending and saved next when that save is refused [planted: today's code] | AC-2: the same when that save finds nothing to save [planted: today's code] | AC-3: a save that did arrive is never announced as not saved | AC-4: no edit is stored twice and no older song is written over a newer one",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "independent reader, 2026-12-23 (rechecks/round2-read-d.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4266",
+      "name": "With Offline chosen, a model on this computer is looked for only after a click",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4227"
+      ],
+      "slug": "mg-4266-offline-asks-before-a-local-search",
+      "spec_path": "specs/4266-mg-4266-offline-asks-before-a-local-search",
+      "scope": "While Offline was chosen explicitly, opening the AI settings searches this computer for a local model by itself (accepted in MG-589 spec.md:24 and :71). Loopback only, no song content. This changes that accepted behaviour",
+      "acceptance": "AC-1: with Offline chosen explicitly, opening the AI settings starts no search; the button does [planted: search on opening] | AC-2: without an explicit choice MG-589's behaviour stays",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent a4f4 and lead, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4267",
+      "name": "Four checks that commit cf1b87619f unregistered run again",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4267-four-checks-registered-again",
+      "spec_path": "specs/4267-mg-4267-four-checks-registered-again",
+      "scope": "The checks of MG-1391, MG-2738, MG-3446 and MG-3447 exist but are no longer registered since cf1b87619f, so these four can't be recorded",
+      "acceptance": "AC-1: each of the four checks is registered and runs in the product tests | AC-2: each has a planted fault that it reports | AC-3: a check whose subject no longer exists is named with the reason instead of being registered",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "independent reader, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4268",
+      "name": "What the chart export leaves out is named",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4268-chart-export-names-what-it-leaves-out",
+      "spec_path": "specs/4268-mg-4268-chart-export-names-what-it-leaves-out",
+      "scope": "Remarks only, the MIDI stays as it is. Five cases without a message today (read at 86b04d6225, not run): a note moved outside 0..127 is left out (chart_expand.cpp:353, :447); a bend above two half steps is cut to two (:194); a LAYER is skipped where its lane already plays (:426, :430); a control line in a pattern bar that no placement plays is dropped (:342, :391); text after END OF SONG isn't read (chart_reader.cpp:515), which in a joined or restarted reply can be lost music. Research tried all five on build 1996e5c352 and counted 700 real songs: only the skipped LAYER happens (5 songs, 8 sections, 214 notes without their doubled voice; one short stab cancels the whole layer), the other four never. So the LAYER remark comes first, the other four have low priority. Made-up charts: docs/lab/research-review-audit/silent-cases/planted.py on research/paper. Not: letting a layer fill the gaps around a stab (a change of music and format, for the owner). First compare with MG-4187 and MG-4188",
+      "acceptance": "AC-1: one planted chart per case gives exactly one remark with its line and a count; for a skipped LAYER it names the layer's line, the section and the use that cancels it | AC-2: the same chart without the fault gives none | AC-3: the MIDI of all songs so far stays byte-identical and no remark becomes a reason for refusing | AC-4: no CHART reading under lock r2 changes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4269",
+      "name": "An AI's new song can be saved while another song is open",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4269-ai-new-song-saved-while-a-song-is-open",
+      "spec_path": "specs/4269-mg-4269-ai-new-song-saved-while-a-song-is-open",
+      "scope": "If a song is open when the answer arrives, Apply is refused ('A song is already open in this window; the new song was not saved.', ai_new_song_window.cpp:119) and the paid answer can only be saved as a text file; the batch view uses the same function. Offer 'Save as a new song' (its own folder by today's rule, the open song untouched), then 'Open it now' or 'Later'; the text file stays as a third way. Not: two open songs in one window, or the new song as a draft of the open one",
+      "acceptance": "AC-1: with song A open, 'Save as a new song' gives a complete song folder; A has the same head, drafts and open edits [planted: today's refusal] | AC-2: 'Open it now' asks about A's unsaved edits as File > Open does; after Cancel A stays open and the new song stays on disk [planted: open without asking] | AC-3: no folder or a full disk: the reason in words, the answer still there, nothing half-made left, nothing sent again | AC-4: the batch view offers the same | AC-5: with no song open the result has the same bytes as today",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent ab0e, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4270",
+      "name": "A factory brief or pool can ask for 9/8",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4204"
+      ],
+      "slug": "mg-4270-factory-brief-in-9-8",
+      "spec_path": "specs/4270-mg-4270-factory-brief-in-9-8",
+      "scope": "factory_brief.cpp:239-242, :427 and :577 refuse 9/8 although the program plays it. Adding it to the list alone would give groups of four sixteenths, simple hook rhythms and swing. Not: 9/8 in the weighted lists a pool draws from by itself; song specs stay",
+      "acceptance": "AC-1: a brief with 9/8 is accepted; its rows have 18 steps in three groups of six, swing 50, hook lengths from the compound list [planted: 9/8 only added to the list] | AC-2: the request has MG-4204's tempo line for 9/8 and a song made from it starts at the asked speed | AC-3: pools with the seeds of the tests keep their bytes [planted: 9/8 in a weighted list] | AC-4: every message, help text and tool schema that lists the metres names 9/8; 10/8 is still refused with the list",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent ab0e, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4271",
+      "name": "The report on brief and plan compares keys, not the words for them",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-3986"
+      ],
+      "slug": "mg-4271-plan-report-reads-keys",
+      "spec_path": "specs/4271-mg-4271-plan-report-reads-keys",
+      "scope": "plan_report.cpp:81-83 and :189 compare the key as words, so a brief with 'E' and a plan in E major gives 'changed', and the status line says that they differ",
+      "acceptance": "AC-1: E and E major, F#m and F# minor, B-flat and Bb major, A# and Bb major are 'kept' [planted: today's comparison] | AC-2: E and E minor, D minor and F major are 'changed' | AC-3: stored reports are read as they are and not computed again; reports of texts that were equal before keep their bytes",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T07:42:52+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "agent ab0e, 2026-12-23"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T07:39:58+00:00",
+  "updated_utc": "2026-12-23T07:44:45+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -228461,7 +228814,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2972,
+    "count": 2985,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
