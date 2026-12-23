@@ -84,3 +84,28 @@ MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch; "none" 
 | FR-008 / SC-005 | every AC has its planted fault; mock backends only | all slots | 5 switches (4146A..E), each noticed |
 | FR-009 / AC-6 | src/gui/ai_new_song_window.cpp:91, :124 (New song names the model, not an import); src/gui/factory_ask_view.cpp:317 (Open passes the plan's arm); src/gui/studio_shell.cpp:1925 | ac06 newSongWindowNamesModel, factoryOpenNamesModel (through the view: model changed, then disconnected, before Open) | 4146C: newSongWindowNamesModel, factoryOpenNamesModel; 4146D (Open reads the arm at click time): factoryOpenNamesModel ("other-model"); 4146B: newSongWindowNamesModel |
 
+
+## Record, round 2 run (branch fix/mg-4146-4147-locks-merge, after the gate on main 5a4c65af3e, lead's build go)
+
+Build: all targets, Release, slot 4, at e1a5989509 with the planted switches (build8.log); after the reconfigure that
+registers slot lockAfterDraftTakesOtherPath in backlog.mg_4147.ac01, `mg_studio_tests` again at 2396c13eb3 with the
+switches (build9.log, build10.log). 2396c13eb3 changes only the test file (the slot failed without any switch: the
+one-track song had no untouched track; it now adds a second track, chords and a second section and requires each lock
+kind on a changed part). An earlier run of the switches (planted2/) used the list of tests from before the reconfigure,
+so ac01 did not run that slot; it is replaced by the run below.
+
+Which tests ran on which commit: at 2396c13eb3 with the switches (switch code built in, every switch off), the 118 tests
+of `locks-follow-up-regex.txt` plus `backlog\.mg_414[67]\.|test_mg414[67]`: 118 of 118 passed (t118.log). At the same
+build, one run of the 9 acceptance tests (backlog.mg_4146.ac01..ac06, backlog.mg_4147.ac01..ac03) per switch
+(planted3/, planted3-summary.txt): no switch, 9 of 9 passed. Then the 9 src files were reverted with `git checkout`
+(no second build) and `git grep MG_PLANT_ -- src include` finds nothing. Logs in MidiGenesis-tmp/slot-4/mg4147/.
+
+| Switch | Planted fault | Noticed by (failing slots) |
+|--------|---------------|----------------------------|
+| 4146A | provider dropped in CandidateFlow::apply | ac01 panelApplyNamesModel, listApplyNamesModel; ac02 chartRepairAndMcpPatchNameUnknownModel |
+| 4146B | Create without provider, variants given one, the lookup reading AI work as the person's | ac02 createNamesModel; ac04 variantStaysUnmarked; ac05 oldApprovalsRead; ac06 newSongWindowNamesModel |
+| 4146C | the New song window records the song as a file import with no model | ac06 newSongWindowNamesModel, factoryOpenNamesModel |
+| 4146D | factory Open reads the arm chosen when Open is clicked, not the plan's arm | ac06 factoryOpenNamesModel |
+| 4146E | the export mark drops the model name | ac03 exportCarriesMark; ac06 newSongWindowNamesModel |
+
+5 of 5 switches noticed.

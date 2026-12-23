@@ -97,3 +97,39 @@ reached; slot lockAfterDraftTakesOtherPath shows this for each lock kind, on a p
 not, and checks that Approve gives the answer the song's own check of the music shown gives (stage, nothing stored).
 Planted fault 4147H takes the exact path on the music alone (no version and lock comparison).
 
+
+### Round 2 run (after the gate on main 5a4c65af3e, lead's build go)
+
+Build: all targets, Release, slot 4, at e1a5989509 with the planted switches (build8.log); after the reconfigure that
+registers slot lockAfterDraftTakesOtherPath in backlog.mg_4147.ac01, `mg_studio_tests` again at 2396c13eb3 with the
+switches (build9.log, build10.log). 2396c13eb3 changes only the test file (the slot failed without any switch: the
+one-track song had no untouched track; it now adds a second track, chords and a second section and requires each lock
+kind on a changed part). An earlier run of the switches (planted2/) used the list of tests from before the reconfigure,
+so ac01 did not run that slot; it is replaced by the run below.
+
+Which tests ran on which commit: at 2396c13eb3 with the switches (switch code built in, every switch off), the 118 tests
+of `locks-follow-up-regex.txt` plus `backlog\.mg_414[67]\.|test_mg414[67]`: 118 of 118 passed (t118.log). At the same
+build, one run of the 9 acceptance tests (backlog.mg_4146.ac01..ac06, backlog.mg_4147.ac01..ac03) per switch
+(planted3/, planted3-summary.txt): no switch, 9 of 9 passed. Then the 9 src files were reverted with `git checkout`
+(no second build) and `git grep MG_PLANT_ -- src include` finds nothing. Logs in MidiGenesis-tmp/slot-4/mg4147/.
+
+| Switch | Planted fault | Noticed by (failing slots) |
+|--------|---------------|----------------------------|
+| 4147A | acceptStoredCandidate passes no draft | ac01 approveNamesDraft, composerApproveNamesDraft, reopenAfterApprovalNotStale, resumedOtherNotesStoredAgain; ac02 commandsShowDraft; ac03 reopenShowsSame |
+| 4147B | acceptPartial passes no draft | ac01 partialNamesDraftEdited; ac02 commandsShowDraft |
+| 4147C | the draft fields are not printed | ac02 commandsShowDraft; ac03 reopenShowsSame |
+| 4147D | approveRow never takes the stored draft | ac01 composerApproveNamesDraft, resumedOtherNotesStoredAgain |
+| 4147E | every draft is stored with the role "composer", not its own | ac01 composerApproveNamesDraft |
+| 4147F | approveRow does not compare the stored draft with the music shown (composer_session.cpp:697) | not noticed: 9 of 9 pass (see below) |
+| 4147G | persist keeps an old draft (composer_session.cpp:944-955, the fix 056eeacc6c) | ac01 composerApproveNamesDraft, reopenAfterApprovalNotStale (ws.service.stale after reopening), resumedClosedReopenedCommitsShown ("the reopened session approved the old draft"), resumedOtherNotesStoredAgain |
+| 4147H | the exact path on the music alone: no version and no lock comparison (composer_session.cpp:60, :695) | ac01 lockAfterDraftTakesOtherPath (track/touched: refused, but with "lock changes need kind lock_change; this change clears track:Bass" instead of the other path's message) |
+| 4147F+4147G | both at once | the same four ac01 slots as 4147G, with the same messages |
+
+4147F is not reached by any test at this tip: a draft on the current version always equals the music shown (persist
+stores the shown music again, and 4147F+4147G fails exactly as 4147G alone). The comparison at :697 stays as a second
+guard; whether it stays or goes is the lead's call (open). 4147H shows the lock still wins on the exact path (the
+service refuses the lock change), but the person would see a different message and the slot fails on it.
+
+lockAfterDraftTakesOtherPath, no switch: ran track, note, chord, section and region, each on a part the draft changes,
+5 refused with the other path's code and message and nothing stored; not run (the session's change is the whole planned
+song and leaves no part alone): the five untouched cases.
