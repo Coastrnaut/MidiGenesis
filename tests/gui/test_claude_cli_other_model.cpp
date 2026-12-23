@@ -210,8 +210,8 @@ private slots:
         for (const auto& c : list) {
             if (c.record.id != *kept) continue;
             found = true;
-            QCOMPARE(c.record.details.parameters["model_served"].asString(), kOther);
-            QCOMPARE(c.record.details.parameters["model_pinned"].asString(), kAsked);
+            QCOMPARE(c.record.details.parameters.at("model_served"), kOther);
+            QCOMPARE(c.record.details.parameters.at("model_pinned"), kAsked);
         }
         QVERIFY(found);
         QVERIFY(b.panel->applyResult());
