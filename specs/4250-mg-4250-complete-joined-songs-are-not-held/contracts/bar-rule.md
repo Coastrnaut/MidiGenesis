@@ -1,4 +1,4 @@
-# Contract: the bar rule, version 2
+# Contract: the bar rule, version 3
 
 For every `BAR n` line at a cut, inside a pattern that has a last `BAR` number L (0 when none) and W bars written before the line:
 
@@ -14,16 +14,20 @@ the number after `BARS`, or, without `BARS`, fill every plain place (no `once`, 
 "BAR n of PAT p stands twice at the seam and the part has T bars, not M as BARS says" or "..., which its places don't confirm".
 
 A cut on or right after the `PAT` line is a cut of that pattern: L and W are 0 there, its first `BAR` line is judged with the table above and its end with the
-next rule (since 2026-12-23; before, such a cut was forgotten and a lost bar 1 was taken).
+next rule (version 3; in version 2 such a cut was forgotten and a lost bar 1 was taken).
 
 For a pattern with a cut that is no copy, when it ends: held when max(L, W) is smaller than the number after `BARS`: "the last bar of PAT p may be
 missing at the seam before line k".
 
-A note about the whole joined song begins with "bar rule 2: ". A cut inside a line that has no clean reading keeps today's note, with the reason
+A note about the whole joined song begins with "bar rule 3: ". A cut inside a line that has no clean reading keeps today's note, with the reason
 of each reading in brackets; the reason of the bar rule begins with the same words there.
 
-Words in `factory accept-join`, `factory post` and the studio for a join that the rule took: "accepted by the BAR rule, version 2, not by a person".
+Words in `factory accept-join`, `factory post` and the studio for a join that the rule took: "accepted by the BAR rule, version 3, not by a person" (the number in the record).
 Without a version in the record: "accepted by the BAR rule, not by a person", as before.
+
+Readers that name the number in the record, and nothing when there is none: `factory status` (`  (seam judged by the BAR rule, version N)` at the end of the song's
+line; `--json`: `bar_rule_version` of the cell, also after a person accepted the song), the warnings above, and `factory reprove` (`bar_rule_version` of a
+song's result, read from the warnings in the filed song's record, so only for a song that the rule took and no person accepted).
 
 What the rule can't see: the notes of a bar are lost and its `BAR` line stands.
 

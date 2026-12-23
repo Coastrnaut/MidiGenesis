@@ -24,8 +24,8 @@ without `BAR` lines between them.
   they already wrote, as in one of the three real songs. Only a number that a `BAR` line already reached is a repeat (FR-005).
 - Q: How does a line count that does not fill whole bars? → A: As the program places it: rounded up, at least one bar. Research's script rounds
   down; the lead asked for the program's own count (FR-003).
-- Q: Which number does the rule get, and which songs name it? → A: 2, in the record of every song that the rule judged, taken or held. Older records
-  stay without a number (FR-008, FR-009).
+- Q: Which number does the rule get, and which songs name it? → A: 2, and 3 since 2026-12-23 (see there), in the record of every song that the rule
+  judged, taken or held. Older records stay without a number (FR-008, FR-009).
 - Q: Does the new count notice a whole `M` line that comes twice before a `BAR` line? → A: No, and the rule before did not know it either: it held
   such songs only by chance. The check for equal lines belongs to MG-3912 FR-028 and to the next item of the ledger (Edge Cases).
 
@@ -38,6 +38,8 @@ The lead decided these after an independent reader had read the code.
   feature changes it (Edge Cases, FR-011).
 - Q: Does the line that says how many songs are finished show that some were only joined by the program? → A: Yes, how many of them no person has
   accepted yet. Without such songs the line stays as it is, byte for byte (FR-014).
+- Q: Does the rule keep the number 2 after the change for `PAT` lines? → A: No, it gets 3. A shared build with version 2 exists, so records with 2 can
+  come at any time, and one number must not mean two rules. Records with 2 stay readable and unchanged, and every reader names the number in the record (FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -95,9 +97,11 @@ A person compares songs of two builds and wants to know whether the same rule ju
 
 **Acceptance Scenarios**:
 
-1. **Given** a song that the new rule accepts or holds, **When** its record is read, **Then** it names version 2 of the bar rule.
+1. **Given** a song that the new rule accepts or holds, **When** its record is read, **Then** it names version 3 of the bar rule.
 2. **Given** a song stored before the change, **When** it is read, filed or built again, **Then** its record keeps every byte and its messages
    are as before.
+3. **Given** a song that version 2 judged, **When** its status, its warnings or its re-proof are read with the new program, **Then** they name version 2,
+   and the record keeps every byte.
 
 ---
 
@@ -152,7 +156,7 @@ has judged where they meet.
   same number and FR-013 allows it.
 - **FR-006**: The rule MUST hold a song when a pattern with a cut ends before the bars that its `BARS` line promises.
 - **FR-007**: The joined text MUST stay exactly as it is today; the rule only decides whether it is taken.
-- **FR-008**: The record of a song that the bar rule judged, taken or held, MUST name the version of the rule: 2. The note of a held song MUST name
+- **FR-008**: The record of a song that the bar rule judged, taken or held, MUST name the version of the rule: 3. The note of a held song MUST name
   it too.
 - **FR-009**: A stored record MUST never be changed, and a record without a version MUST be shown with the same words as today.
 - **FR-010**: No song MUST be sent again because of this change; the request text stays as it is.
@@ -165,6 +169,8 @@ has judged where they meet.
   FR-006 like at any other cut.
 - **FR-014**: Every line that says how many songs of a run are finished MUST also say how many of them the program joined from several replies and no
   person has accepted, when there are any. Without such songs it MUST stay byte for byte as before. The status for programs MUST hold the number, also when it is 0.
+- **FR-016**: Every change of what the rule takes or holds MUST get a new number. The status of a run (text and for programs), the warnings of a joined song
+  and the re-proof of a filed song MUST name the number that its record holds, never the number of the running program, and MUST name none when the record has none.
 - **FR-012**: The three real songs and their text MUST NOT be copied into the repository. Tests use made-up songs.
 
 ### Key Entities
@@ -180,7 +186,7 @@ has judged where they meet.
 - **SC-002**: 100% of the damaged made-up songs that today's tests hold are still held, and the 3 new damaged ones are held.
 - **SC-003**: With the rule switched off (the planted fault), the tests of the damaged songs fail. So do they with only the "nothing between" part of
   FR-013 switched off, and with only its bar count switched off.
-- **SC-004**: Every new record of a judged song names version 2; 0 bytes of a stored record change.
+- **SC-004**: Every new record of a judged song names version 3; a record with 2 is shown with 2 by all three readers; 0 bytes of a stored record change.
 - **SC-006**: Of the made-up songs with the same `BAR` line twice at the cut, 100% of the complete ones are joined and 100% of the damaged ones are held.
 - **SC-007**: The made-up song that lost bar 1 right after its `PAT` line is held (today it is joined), and the same song with bar 1 is joined.
 - **SC-008**: In a run with one joined song the line names 1 such song until a person accepts it, and 0 bytes of the line change in runs without one.
@@ -196,6 +202,7 @@ has judged where they meet.
 - One check of today's tests turns around: a `BAR` line that stands twice at the cut with nothing between was held on purpose. It is the third of
   the three shapes and loses nothing, so it is no damaged song in the sense of SC-002.
 - The version in the record is a new field; readers that don't know it are not affected.
+- Version 2 is the rule of the shared build of commit 751711186f. It differs from version 3 only at a cut right after a `PAT` line.
 - The rule before this change is called version 1 in the guide, although it had smaller changes under MG-3912, MG-4182 and MG-4199.
 
 ## Out of Scope

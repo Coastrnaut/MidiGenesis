@@ -5,8 +5,8 @@
 | Field | When | Meaning |
 |---|---|---|
 | `bar_rule` | taken by the rule | true, as before |
-| `bar_rule_version` | the rule judged the song, taken or held | 2; missing in records from before this change |
-| `note` | held | when the bar rule holds the song it begins with "bar rule 2: " |
+| `bar_rule_version` | the rule judged the song, taken or held | 3; 2 in records of the build before the change for `PAT` lines; missing in older records |
+| `note` | held | when the bar rule holds the song it begins with "bar rule 3: " (2 in records of version 2) |
 
 ## `completion` in `factory status --json`
 
