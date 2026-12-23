@@ -13,6 +13,7 @@
 #include "midigenesis/orchestration/recovery_take.h"
 #include "midigenesis/timeline/selection_carry.h"
 #include "midigenesis/workspace/branch_switch.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/workspace/autosave.h"
@@ -804,7 +805,17 @@ void StudioDocument::onCheckpointTimer() {
 }
 
 Status StudioDocument::attachWorkspace(const QString& dir, const QString& title, ws::OpenObserver observer) {
-    return attachImpl(dir, title, false, observer);
+    auto st = attachImpl(dir, title, false, observer);
+    // MG-4114: a stored-object damage message names the newest version using the object, its date, names and the part.
+    // Read-only open after the failed attach released everything; when it cannot be opened the message stays as it is.
+    if (st.ok() || !ws::isDamageCode(st.error().code) || !ws::firstContentHash(st.error().message)) return st;
+    ws::SqliteOptions o;
+    o.readOnly = true;
+    auto store = ws::SqliteWorkspaceStore::open((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), o);
+    if (!store.ok()) return st;
+    Error e = st.error();
+    e.message = ws::withDamageContext(*store.value(), e.code, e.message);
+    return e;
 }
 
 std::optional<ws::StagedMerge> StudioDocument::stageMerge(const QString& source, const ws::MergeScope& scope, QString* error) {
