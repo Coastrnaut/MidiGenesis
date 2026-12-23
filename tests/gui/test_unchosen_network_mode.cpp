@@ -1,20 +1,28 @@
-// MG-4110: while no network mode is stored, the Models panel shows Offline but Claude Code still goes online (MG-4104's old
-// route), so the panel and the Claude Code send preview say so; picking the Offline entry already shown stores it, also after a
-// restart; adding or removing a host or a LAN server stores no mode. Offscreen; the stand-in claude program only, never
+// MG-4110, MG-4436: while no network mode is stored, the Models panel shows "Not chosen yet" and Claude Code still goes online
+// (MG-4104's old route), so the panel and the Claude Code send preview say so; the first pick stores and shows a mode, also after
+// a restart; adding or removing a host or a LAN server stores no mode. Offscreen; the stand-in claude program only, never
 // started; no key; no network.
 // Cases:
 //   notesWhileUnchosen   fresh settings file: the panel note is shown and the preview carries its line; the old route goes on
-//   pickStoresOffline    picking the shown Offline stores it, the notes go away and Claude Code refuses net.offline with 0
+//   listSaysNotChosenYet (MG-4436)  the list shows "Not chosen yet", which is no entry; opening and closing it stores nothing
+//   messagesNameNoMode (MG-4436)    no text of the panel and no reason says that the mode is Offline before it is chosen
+//   firstPickIsStoredAndShown (MG-4436)  each mode is picked with the keyboard, stored and shown, also after a restart
+//   pickStoresOffline    picking Offline stores it, the notes go away and Claude Code refuses net.offline with 0
 //                        programs started; a second window on the same file (restart) keeps it
 //   listEditsStoreNoMode adding and removing a host and a LAN server stores no mode; the note stays; the old route goes on
 //   storedModeNoNotes    a stored mode shows neither note
+//   tooltipsNameTheBatchThatGoesOn (MG-4438)  the list is opened and the pointer rests on Offline and on Local only: the tooltip shown says
+//                        what the studio stops and names the song batch from the command line that goes on
 // Planted faults (scratchpad patch, environment variables): MG_PLANT_4110_NO_NOTE fails notesWhileUnchosen,
 // MG_PLANT_4110_PICK_NOT_STORED fails pickStoresOffline, MG_PLANT_4110_SAVE_ALL fails listEditsStoreNoMode.
 #include "mg_test_main.h"
+#include <QAbstractItemView>
 #include <QComboBox>
+#include <QHelpEvent>
 #include <QLabel>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QToolTip>
 #include <QtTest>
 
 #include "ai_connection_wiring.h"
@@ -79,8 +87,46 @@ std::shared_ptr<CliStudioRoute> connectRoute(MainWindow& w, QTemporaryDir& d) {
     route->setProgram(stand_in(d.filePath("rec.json")));
     return route;
 }
-Result<CliSendPreview> prepare(CliStudioRoute& r) { return r.prepare("proj-1", QString(), "ask", std::string(), "brighter chorus"); }
+Result<CliSendPreview> prepare(CliStudioRoute& r) { return r.prepare("proj-1", QString(), "ask", std::string(), "brighter chorus", mg::ai::SongContent::noSong()); }
 QLabel* panelNote(MainWindow& w) { return w.findChild<QLabel*>(QStringLiteral("networkModeUnchosen")); }
+// MG-4438: what a person reads when the pointer rests on an entry of the open list.
+QString tooltipOf(QComboBox& box, NetworkMode m) {
+    box.showPopup();
+    auto* view = box.view();
+    const QPoint at = view->visualRect(view->model()->index(box.findData(int(m)), box.modelColumn())).center();
+    QHelpEvent rest(QEvent::ToolTip, at, view->viewport()->mapToGlobal(at));
+    QCoreApplication::sendEvent(view->viewport(), &rest);
+    const QString text = QToolTip::text();
+    QToolTip::hideText();
+    box.hidePopup();
+    return text;
+}
+QComboBox* modeList(MainWindow& w) { return w.findChild<QComboBox*>(QStringLiteral("networkMode")); }
+// MG-4436: what a person reads in the closed list, and what a screen reader adds to its name.
+void compareNotChosen(MainWindow& w) {
+    auto* box = modeList(w);
+    QVERIFY(box);
+    QCOMPARE(box->currentIndex(), -1);
+    QVERIFY2(box->currentText().isEmpty(), qPrintable("the list shows " + box->currentText()));
+    QCOMPARE(box->placeholderText(), QStringLiteral("Not chosen yet"));
+    QCOMPARE(box->accessibleDescription(), QStringLiteral("Not chosen yet"));
+    QCOMPARE(box->count(), 3);
+    QCOMPARE(box->findText(QStringLiteral("Not chosen yet")), -1);  // nobody can pick it
+    QVERIFY(!panelNote(w)->isHidden());
+}
+// The list with the keyboard, as a person uses it: open it, go to the entry, press Return.
+void pickWithKeys(QComboBox& box, int row) {
+    box.showPopup();
+    auto* view = box.view();
+    QTest::keyClick(view, Qt::Key_Home);
+    for (int i = 0; i < row; ++i) QTest::keyClick(view, Qt::Key_Down);
+    QCOMPARE(view->currentIndex().row(), row);
+    QTest::keyClick(view, Qt::Key_Return);
+}
+void showWithParents(MainWindow& w, QWidget& box) {
+    w.show();
+    for (QWidget* p = box.parentWidget(); p; p = p->parentWidget()) p->show();
+}
 bool previewHasLine(CliStudioRoute& route, const CliSendPreview& p) {
     CliSendPreviewDialog dlg(route, p);
     auto* line = dlg.findChild<QLabel*>(QStringLiteral("cliPreviewNetworkMode"));
@@ -107,17 +153,96 @@ private slots:
         QVERIFY2(previewHasLine(*route, p.value()), "the send preview does not say that no mode was chosen");
         QCOMPARE(route->programStarts(), 0);
     }
+    void listSaysNotChosenYet() {
+        QTemporaryDir d;
+        {
+            MainWindow w(opts(d));
+            compareNotChosen(w);
+            showWithParents(w, *modeList(w));
+            modeList(w)->showPopup();
+            QTest::keyClick(modeList(w)->view(), Qt::Key_Escape);
+            compareNotChosen(w);
+            QVERIFY(w.models()->addCustomHost(QStringLiteral("api.example.test")));
+            compareNotChosen(w);
+            w.models()->removeAllowlistEntry(0);
+            compareNotChosen(w);
+            QVERIFY2(!modeInFile(d), "a mode was stored that nobody chose");
+        }
+        MainWindow again(opts(d));
+        compareNotChosen(again);
+        auto route = connectRoute(again, d);
+        QVERIFY(route);
+        const auto p = prepare(*route);  // FR-005: works as before
+        QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
+        QCOMPARE(route->programStarts(), 0);
+    }
+    void messagesNameNoMode() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        ModelManager* m = w.models();
+        m->setEndpoint(QStringLiteral("http://127.0.0.1:1234/v1"));
+        QCOMPARE(m->endpointStatus(), QStringLiteral("Endpoint accepted (loopback). Not contacted: no network mode was chosen yet."));
+        QCOMPARE(m->llmGateReason(), QStringLiteral("no network mode was chosen yet; choose Local only in the Models panel"));
+        m->setProvider(ProviderChoice::Claude);
+        QVERIFY(m->setProviderModel(QStringLiteral("test-model")));
+        QCOMPARE(m->providerGateReason(), QStringLiteral("no network mode was chosen yet; choose a network mode first"));
+        const auto refused = evaluateEndpoint(QStringLiteral("https://api.example.test/v1"), m->networkSettings());
+        QVERIFY(!refused.allowed);
+        QCOMPARE(refused.reason, QStringLiteral("the network mode is Offline or was not chosen yet; choose a network mode in the Models panel"));
+        for (const auto* l : m->findChildren<QLabel*>())
+            for (const char* claim : {"etworking is off", "ffline mode", "mode is Offline"})
+                QVERIFY2(!l->text().contains(QLatin1String(claim)), qPrintable(l->text()));
+        showWithParents(w, *modeList(w));
+        pickWithKeys(*modeList(w), 0);  // a chosen Offline: the words of before
+        QCOMPARE(m->llmGateReason(), QStringLiteral("networking is off (offline mode); choose Local only in the Models panel"));
+        QCOMPARE(m->providerGateReason(), QStringLiteral("networking is off (offline network mode); choose a network mode first"));
+        QVERIFY(m->endpointStatus().contains(QStringLiteral("networking is off")));
+    }
+    void firstPickIsStoredAndShown_data() {
+        QTest::addColumn<int>("mode");
+        QTest::addColumn<QString>("stored");
+        QTest::newRow("offline") << int(NetworkMode::Offline) << "offline";
+        QTest::newRow("local only") << int(NetworkMode::LocalOnly) << "local";
+        QTest::newRow("approved remote") << int(NetworkMode::ApprovedRemote) << "remote";
+    }
+    void firstPickIsStoredAndShown() {
+        QFETCH(int, mode);
+        QFETCH(QString, stored);
+        QTemporaryDir d;
+        const auto shows = [mode](MainWindow& w) {
+            QCOMPARE(modeList(w)->currentData().toInt(), mode);
+            QVERIFY(modeList(w)->accessibleDescription().isEmpty());
+            QVERIFY(panelNote(w)->isHidden());
+        };
+        {
+            MainWindow w(opts(d));
+            compareNotChosen(w);
+            showWithParents(w, *modeList(w));
+            pickWithKeys(*modeList(w), modeList(w)->findData(mode));
+            shows(w);
+            QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+            QCOMPARE(s.value(QStringLiteral("network/mode")).toString(), stored);
+        }
+        MainWindow again(opts(d));
+        shows(again);
+        auto route = connectRoute(again, d);
+        QVERIFY(route);
+        const auto p = prepare(*route);  // only Approved remote lets Claude Code send
+        QCOMPARE(p.ok(), mode == int(NetworkMode::ApprovedRemote));
+        QCOMPARE(route->programStarts(), 0);
+    }
     void pickStoresOffline() {
         QTemporaryDir d;
         {
             MainWindow w(opts(d));
             auto route = connectRoute(w, d);
             QVERIFY(route);
-            auto* box = w.findChild<QComboBox*>(QStringLiteral("networkMode"));
+            auto* box = modeList(w);
             QVERIFY(box);
-            QCOMPARE(box->currentData().toInt(), int(NetworkMode::Offline));
-            emit box->activated(box->currentIndex());  // the person picks the Offline already shown
-            QVERIFY2(modeInFile(d), "picking the shown Offline stored nothing");
+            compareNotChosen(w);
+            showWithParents(w, *box);
+            pickWithKeys(*box, box->findData(int(NetworkMode::Offline)));
+            QVERIFY2(modeInFile(d), "picking Offline stored nothing");
             QVERIFY(panelNote(w)->isHidden());
             auto p = prepare(*route);
             QVERIFY(!p.ok());
@@ -144,10 +269,10 @@ private slots:
             ModelManager* m = w.models();
             QVERIFY(m->addCustomHost(QStringLiteral("api.example.test")));
             QVERIFY(m->addLocalProfile(QStringLiteral("192.168.1.20"), 1234, QStringLiteral("LAN box")));
-            QVERIFY2(!modeInFile(d), "adding a host or a LAN server stored the Offline shown");
+            QVERIFY2(!modeInFile(d), "adding a host or a LAN server stored a mode");
             m->removeAllowlistEntry(0);
             m->removeLocalProfile(0);
-            QVERIFY2(!modeInFile(d), "removing a host or a LAN server stored the Offline shown");
+            QVERIFY2(!modeInFile(d), "removing a host or a LAN server stored a mode");
             QVERIFY(!panelNote(w)->isHidden());
         }
         MainWindow again(opts(d));  // restart: still unchosen, the old route goes on
@@ -162,7 +287,7 @@ private slots:
         {
             QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
             NetworkSettings n;
-            n.mode = NetworkMode::LocalOnly;
+            n.mode = NetworkMode::ApprovedRemote;  // MG-4279: Local only refuses Claude Code
             saveNetworkSettings(s, n);
             s.sync();
         }
@@ -174,6 +299,24 @@ private slots:
         QVERIFY2(p.ok(), p.ok() ? "" : p.error().code.c_str());
         QVERIFY(p.value().networkModeChosen);
         QVERIFY(!previewHasLine(*route, p.value()));
+    }
+    void tooltipsNameTheBatchThatGoesOn() {
+        QTemporaryDir d;
+        MainWindow w(opts(d));
+        auto* box = modeList(w);
+        QVERIFY(box);
+        showWithParents(w, *box);
+        const QString goesOn = QStringLiteral("A song batch that was started from the command line goes on sending to Anthropic; to stop it, "
+                                              "run factory stop with its run folder.");
+        QCOMPARE(tooltipOf(*box, NetworkMode::Offline),
+                 QStringLiteral("The studio sends nothing, and work that is already running in it is stopped. A model on this computer can still "
+                                "be found when you look for it. ") + goesOn);
+        QCOMPARE(tooltipOf(*box, NetworkMode::LocalOnly),
+                 QStringLiteral("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped when "
+                                "it is running, because it sends to Anthropic. ") + goesOn);
+        for (int i = 0; i < box->count(); ++i)
+            QVERIFY2(!box->itemData(i, Qt::ToolTipRole).toString().contains(QStringLiteral("nothing leaves"), Qt::CaseInsensitive),
+                     qPrintable(box->itemText(i)));
     }
 };
 

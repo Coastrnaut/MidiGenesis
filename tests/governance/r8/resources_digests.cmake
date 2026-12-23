@@ -51,6 +51,12 @@
 #   e0181d823dd49e5a0c7a05017388a482e4a9c2c3640359379d864d33e8fe7497
 # Re-pinned for Batch K: View-menu access keys (sound cues E, Reset layout T). Earlier value of resources/ux/ia-catalogue.json:
 #   f28946ee7736213aa6e3c9a830040954667a5cde510c26ca8ae4b70720ae9723
+# Re-pinned for MG-4123: Edit > Fit words to melody (action:actionFitLyric, Alt+E, W) and its dialog
+# (dialog:LyricFitDialog). Earlier value of resources/ux/ia-catalogue.json:
+#   d7db354aa6f18ca22bc7d7759dd9117ad12b4da75eaabb2ece4e69b82538087c
+# Re-pinned for MG-4341: Edit > Private parts (action:actionPrivateParts, Alt+E, I) and its dialog (dialog:PrivateMarksDialog).
+# with the other rows that came to main and to gate 2 since then. Earlier value of resources/ux/ia-catalogue.json:
+#   f0830c6df6456c88336b66c08b473ddc9fd765f358accbce857fcb9781922f4a
 # Then the sources the product configure generated (GEN) must embed exactly the working-copy bytes of each file, with the icons in file-name
 # order. Reads files only.
 cmake_minimum_required(VERSION 3.25)
@@ -77,7 +83,7 @@ set(want
     "resources/design/icons/stop.svg=b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb"
     "resources/design/icons/task.svg=13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53"
     "resources/design/icons/uncertain.svg=2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e"
-    "resources/ux/ia-catalogue.json=d7db354aa6f18ca22bc7d7759dd9117ad12b4da75eaabb2ece4e69b82538087c")
+    "resources/ux/ia-catalogue.json=e87500d61da9a981c655af44323f920a367be8719784d943862b3b7542c1e0e7")
 set(bad "")
 set(equal 0)
 foreach(pair IN LISTS want)

@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role_tool_session.h"
 
 namespace mg::orch {
@@ -53,6 +54,9 @@ public:
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
+    std::optional<ai::ProviderFailure> refusalBeforeSend(const ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_.refusalBeforeSend(req);
+    }
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ai::StructuredResponse refused;
         refused.ok = false;
@@ -96,6 +100,7 @@ public:
             lastStopRaw_ = stopRawOf(resp);
         }
         if (resp.ok && ms > maxMillis_) lateMillis_ = std::max(lateMillis_, ms);  // MG-832: kept, marked late
+        lastExchange_ = resp.recordedExchange;  // MG-4207: the loop's answer is its last call's
         return resp;
     }
     int sent() const { return sent_; }
@@ -105,8 +110,10 @@ public:
     int truncated() const { return truncated_; }
     ai::StopReason lastStop() const { return lastStop_; }
     const std::string& lastStopRaw() const { return lastStopRaw_; }
+    std::optional<std::int64_t> lastExchange() const { return lastExchange_; }
 
 private:
+    std::optional<std::int64_t> lastExchange_;
     ai::ModelProvider& inner_;
     int maxCalls_;
     std::int64_t maxTokens_, maxMillis_;
@@ -122,11 +129,16 @@ private:
     std::string lastStopRaw_;
 };
 
+// MG-4379: a lost limit is named in the run log with the way to confirm it, not only by its code.
+std::string lostLimitReason(const ai::ProviderFailure& f) { return f.code == ai::kLimitsUnconfirmedCode ? ": " + f.message : std::string(); }
+
 // MG-832: a request stopped after it was sent has an unknown outcome; it may be charged and is never resent.
 std::string providerFailureReason(const ai::ProviderFailure& f) {
     if (f.kind == ai::FailureKind::Cancelled && !ai::failedBeforeSending(f))
         return "cancelled in flight: outcome unknown (may be charged); not resent";
-    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")");
+    return "provider failed: " + ai::failureKindName(f.kind) + (f.code.empty() ? "" : " (" + f.code + ")") +
+           (f.code == "net.uncertain_delivery" ? "; outcome unknown (may be charged); not resent" : "") +  // MG-4227
+           lostLimitReason(f);
 }
 
 }  // namespace
@@ -282,6 +294,11 @@ const RoleProfile* findRoleProfile(std::string_view id) {
     for (const auto& p : builtinRoleProfiles())
         if (p.id == id) return &p;
     return nullptr;
+}
+
+bool roleMayPropose(std::string_view id) {
+    const RoleProfile* p = findRoleProfile(id);
+    return !p || p->proposesChanges;
 }
 
 std::string provenanceSourceName(ProvenanceSource s) {
@@ -477,6 +494,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 prov.usage.cacheReadInputTokens += u.cacheReadInputTokens;
             }
             prov.toolCalls += r.toolCallsExecuted;
+            prov.exchange = guard.lastExchange();  // MG-4207
             tools->addToolCalls(r.toolCallsExecuted);
             if (guard.lateMillis() > 0) prov.lateMillis = guard.lateMillis();  // MG-832
             prov.truncatedResponses += guard.truncated();  // MG-1141
@@ -487,7 +505,7 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
                 // MG-1141: a tool.truncated loop failure is classified by the last turn's stop reason.
                 const std::string code = failureCode(r.failure, guard.sent() > 0 ? guard.lastStop() : ai::StopReason::None);
                 const std::string reason = "tool loop failed: " + (r.failure.code.empty() ? ai::failureKindName(r.failure.kind) : r.failure.code) + " after " +
-                                std::to_string(guard.sent()) + " call(s)";
+                                std::to_string(guard.sent()) + " call(s)" + lostLimitReason(r.failure);
                 failWith(reason);
                 prov.fallbackCode = code;
                 return out;
@@ -511,7 +529,8 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     const std::int64_t t0 = clockMs(budget);
     const ai::StructuredResponse resp = provider.send(req);
     const std::int64_t elapsed = clockMs(budget) - t0;
-    ++prov.calls;
+    if (resp.ok || resp.failure.code != ai::kPrivacyTextTooLong) ++prov.calls;  // MG-4314: a refused text is no call
+    prov.exchange = resp.recordedExchange;  // MG-4207
     // MG-1141: count an answer stopped at the output limit (with or without text) and keep the last raw stop reason.
     if (!(resp.failure.kind != ai::FailureKind::None && ai::failedBeforeSending(resp.failure))) {
         if (resp.stopReason == ai::StopReason::MaxTokens) ++prov.truncatedResponses;

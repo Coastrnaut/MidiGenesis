@@ -219,6 +219,13 @@ std::vector<std::string> roleToolNames(std::string_view role) {
     return out;
 }
 
+std::vector<std::string> everyRoleToolName() {
+    std::set<std::string> names;
+    for (const auto& s : roleToolSets())
+        for (const auto& e : s.tools) names.insert(e.tool);
+    return {names.begin(), names.end()};
+}
+
 std::vector<RoleToolEntry> roleToolEntries(std::string_view role, ToolBinding binding) {
     std::vector<RoleToolEntry> out;
     if (const auto* s = roleToolSet(role))

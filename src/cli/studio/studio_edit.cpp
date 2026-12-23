@@ -13,6 +13,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "studio_core.h"
@@ -119,7 +120,7 @@ std::string lockedTracksOf(const Composition& c, const roll::NoteEdit& e) {
 
 // Piano-roll refusals: a lock is a refusal of the change (7, the lock named), the rest are invalid ops (5).
 Error mapRollError(std::size_t i, const Error& e, const std::string& lockedTracks = {}) {
-    if (e.code == "pianoroll.track_locked" || e.code == "pianoroll.note_locked")
+    if (e.code == "pianoroll.track_locked" || e.code == "pianoroll.note_locked" || e.code == "pianoroll.region_locked")
         return Error{"ws.service.locked", opText(i) + ": " + e.message + (lockedTracks.empty() ? "" : " (locked: " + lockedTracks + ")") + " (" +
                                               e.code + "); nothing was written"};
     return opError(i, e.message + " (" + e.code + ")");
@@ -260,9 +261,12 @@ Status applyOpWithReport(Composition& c, std::size_t i, const Json& op, std::vec
     if (before.empty()) return okStatus();
     std::vector<gen::motif::MovedNote> moved;
     for (const auto& [id, place] : pitchedPlaces(c, op["notes"]))
-        if (const auto was = before.find(id); was != before.end() && was->second.second != place.second)
+        if (const auto was = before.find(id); was != before.end() && was->second != place)  // MG-4152: a new place counts too
             moved.push_back({was->second.first, was->second.second, place.first, place.second});
-    if (const std::string text = gen::motif::leftKeyWarning(c, moved); !text.empty()) warnings.push_back(opText(i) + ": " + text);
+    std::string text = gen::motif::leftKeyWarning(c, moved);
+    constexpr std::string_view kTransposing = "transposing moves";
+    if (op["op"].asString() == "move" && text.rfind(kTransposing, 0) == 0) text = "moving puts" + text.substr(kTransposing.size());
+    if (!text.empty()) warnings.push_back(opText(i) + ": " + text);
     return okStatus();
 }
 

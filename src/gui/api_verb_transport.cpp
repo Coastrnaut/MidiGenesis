@@ -6,16 +6,13 @@
 #include <QMetaObject>
 #include <QThread>
 
+#include <algorithm>
 #include <filesystem>
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/platform.h"
 
 namespace mg::gui {
-
-namespace {
-QString usd(std::int64_t micros) { return QString::number(static_cast<double>(micros) / 1e6, 'f', 4) + QStringLiteral(" USD"); }
-}  // namespace
 
 ApiRouteVerbTransport::ApiRouteVerbTransport(std::shared_ptr<ai::apiroute::ApiVerbRoute> route, ConsentRunner runner, CurrentRoute current)
     : route_(std::move(route)), runner_(std::move(runner)), current_(std::move(current)) {}
@@ -28,6 +25,12 @@ QString ApiRouteVerbTransport::label() const {
 }
 
 bool ApiRouteVerbTransport::isMock() const { return route_->isMock(); }
+bool ApiRouteVerbTransport::replaced() const { return route_->retired() && !route_->stopping(); }
+
+bool ApiRouteVerbTransport::keptInSongRecord() const {
+    const auto& layers = route_->options().chainLayers;
+    return std::find(layers.begin(), layers.end(), "persistent_audit") != layers.end();
+}
 
 void ApiRouteVerbTransport::setProject(const std::string& projectId, const QString& projectDir) {
     (void)projectDir;  // the route keeps its records in its own data folder, per project
@@ -41,9 +44,7 @@ std::string ApiRouteVerbTransport::projectId() const {
 }
 
 bool askApiConsentBox(const ai::apiroute::Preview& p, const QString& songName) {
-    const QString text = QObject::tr("Allow the Claude API for the song \"%5\"?\n\nModel: %1\nKey: %2\nCost limit: %3\nWorst case of this request: %4\n\n"
-                                     "Each request is shown before it is sent. Nothing is sent again by itself.")
-                             .arg(QString::fromStdString(p.model), QString::fromStdString(p.keyLabel), usd(p.capMicros), usd(p.worstMicros), songName);
+    const QString text = QString::fromStdString(ai::apiroute::consentText(p, songName.toStdString()));  // MG-4437: the text the consent is compared with
     return QMessageBox::question(nullptr, QObject::tr("Claude API for this song"), text, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) ==
            QMessageBox::Yes;
 }
@@ -61,17 +62,30 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
         if (!qApp || QThread::currentThread() == qApp->thread()) check();
         else QMetaObject::invokeMethod(qApp, check, Qt::BlockingQueuedConnection);
         if (!same) {
-            route_->retire();
+            route_->refuseNewSends();  // MG-4260: a send of another window on the same session goes on
             out.failureCode = "route.api.retired";
-            out.failureText = "the AI settings changed after this preview was made; nothing was sent; prepare the change again";
+            out.failureText = "the AI settings or the open song changed after this preview was made; nothing was sent; prepare the change again";
             return out;
         }
     }
     const std::string project = projectId();
+    if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before every question, record and cost
+        out.failureCode = no->code;
+        out.failureText = no->message;
+        return out;
+    }
     if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
         out.failureCode = rights.error().code;  // MG-3449: before consent, the journal and any provider call
         out.failureText = rights.error().message;
         return out;
+    }
+    if (!route_->stopped()) {
+        // MG-4314: asked first, so a text that is too long leaves no consent question, rights record or call record behind.
+        if (const auto refusal = route_->refusalBeforeSend(request.text)) {
+            out.failureCode = refusal->code;
+            out.failureText = refusal->message;
+            return out;
+        }
     }
     if (!route_->stopped() && !route_->consentCovers(project)) {
         auto pv = route_->preview(request.text);
@@ -103,12 +117,13 @@ VerbSendResult ApiRouteVerbTransport::send(const ai::verbs::VerbRequest& request
             return out;
         }
     }
-    const ai::apiroute::SendOutcome o = route_->send(project, request.text);
+    const ai::apiroute::SendOutcome o = route_->send(project, request.text, request.content);
     out.callRecordId = o.callRecordId;
     out.cancelled = o.cancelled;
     out.ok = o.ok;
     out.reply = o.reply;
-    if (!o.ok && !o.cancelled) {
+    out.recordedExchange = o.recordedExchange;
+    if ((!o.ok && !o.cancelled) || o.failureCode == "route.api.stopped_by_settings") {  // MG-4260: a setting stopped it
         out.failureCode = o.failureCode;
         out.failureText = o.failureText;
     }

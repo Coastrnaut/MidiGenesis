@@ -215,6 +215,11 @@ MG_TEST_MAIN(cli_send_guard_check) {
         const auto xr = decideSend(f);
         check(xr.code == "cli.usage.extra_usage" && xr.setsSessionStop && xr.message.find("cost money") != std::string::npos,
               "extra usage stops the session");
+        f.reading->extraUsageNote = "the note X cannot be read";  // MG-4198: the pause names the file
+        const auto xn = decideSend(f);
+        check(xn.code == "cli.usage.extra_usage" && xn.setsSessionStop && xn.message.find("the note X cannot be read") != std::string::npos &&
+                  xn.message.find("cost money") != std::string::npos && xn.message.find("Claude Code reported") == std::string::npos,
+              "an extra-usage note that cannot be read is named: " + xn.message);
     }
     {
         auto f = allowed();

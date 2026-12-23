@@ -331,4 +331,50 @@ _case(full_build_integ_ok 0 ${_try} "${CMAKE_COMMAND}" -E true --build --preset 
 set(_case_cwd "${WORK}/perf-gs")
 _case(full_build_perf_ok 0 ${_try} "${CMAKE_COMMAND}" -E true --build --preset agent-ninja-release)
 set(_case_cwd "")
-message(STATUS "build token: OK (48 cases)")
+# 49. Every argument arrives whole: with semicolons, empty, with a backslash at its end, or with an open bracket. Until
+# 2026-12-22 `-DTARGETS=a;b` arrived as two arguments, so only target a was built, without a message. args.cmake prints
+# one line per argument it receives.
+file(WRITE "${WORK}/args.cmake" [=[
+math(EXPR last "${CMAKE_ARGC} - 1")
+foreach(i RANGE 4 ${last})
+    message("arg <${CMAKE_ARGV${i}}>")
+endforeach()
+]=])
+execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
+                        "${CMAKE_COMMAND}" -P "${WORK}/args.cmake" -- "-DTARGETS=a;b" "" "C:\\dir\\" "x[1;2" "last one"
+                RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+string(REPLACE "\r" "" _err "${_err}")
+string(FIND "${_err}" "arg <-DTARGETS=a;b>\narg <>\narg <C:\\dir\\>\narg <x[1;2>\narg <last one>\n" _at)
+if(NOT _rc STREQUAL "0" OR _at EQUAL -1)
+    message(FATAL_ERROR "build_token case 'arguments_whole': expected exit 0 and five unchanged arguments, got ${_rc}
+${_out}
+${_err}")
+endif()
+message(STATUS "build_token case 'arguments_whole': five arguments arrived unchanged")
+# 50-51. MG-4425: while the command runs, token-1.owner holds the folder it was started in and the command; afterwards
+# the record is gone, also when the command fails. record.cmake prints the record while it is the wrapped command.
+file(WRITE "${WORK}/record.cmake" [=[
+file(READ "${TOKEN_DIR}/token-1.owner" text)
+message("record <${text}>")
+if(FAIL)
+    message(FATAL_ERROR "planted failure")
+endif()
+]=])
+foreach(_fail OFF ON)
+    execute_process(COMMAND "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -P "${_wrap}" --
+                            "${CMAKE_COMMAND}" -DTOKEN_DIR=${_dir} -DFAIL=${_fail} -P "${WORK}/record.cmake"
+                    WORKING_DIRECTORY "${WORK}/perf-gs/sub/dir" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err)
+    string(REPLACE "\r" "" _err "${_err}")
+    set(_want 0)
+    if(_fail)
+        set(_want 1)
+    endif()
+    string(FIND "${_err}" "record <${WORK}/perf-gs/sub/dir\n" _at)
+    if(NOT _rc STREQUAL "${_want}" OR _at EQUAL -1 OR NOT _err MATCHES "dir\n[^\n]*-P [^\n]*/record.cmake\n>"
+       OR EXISTS "${_dir}/token-1.owner")
+        message(FATAL_ERROR "build_token case 'record_fail_${_fail}': expected exit ${_want}, a record with the folder and "
+                            "the command, and no record afterwards; got ${_rc}\n${_out}\n${_err}")
+    endif()
+    message(STATUS "build_token case 'record_fail_${_fail}': record there during the command and gone afterwards")
+endforeach()
+message(STATUS "build token: OK (51 cases)")

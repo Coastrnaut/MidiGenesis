@@ -32,5 +32,6 @@
 
 ## R4 Tempo formatting in the message
 
-- Decision: beats per minute at tick 0 via the time map (`bpmAt(0)`), whole number when integral, otherwise one decimal;
-  "with N later changes" when the tempo list has more than one entry after tick 0.
+- Decision: beats per minute with the fewest decimals, up to 6, that give the stored tempo again when typed in; the tempo at
+  tick 0, then every later change with its place in the song's bars, eight written out and the rest counted; for a longer
+  list the first differing place is named (reader II, 2026-12-23: "with N later changes" read the same for two lists).

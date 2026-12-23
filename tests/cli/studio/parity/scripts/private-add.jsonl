@@ -1,0 +1,2 @@
+{"command":"private add","params":{"kind":"bars","tracks":"1","start_bar":"0","end_bar":"2"}}
+{"command":"private list"}

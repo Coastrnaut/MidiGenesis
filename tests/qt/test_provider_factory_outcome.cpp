@@ -31,6 +31,7 @@ StructuredResponse failResponse(FailureKind k, int status) {
 }
 StructuredRequest simpleRequest() {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "mock-model";
     r.system = "system";
     r.turns = {{"user", "hello", {}, {}}};
@@ -64,7 +65,7 @@ private slots:
         o.local = loopbackConfig();
         auto chain = f.build(std::move(o));
         QVERIFY(chain.ok());
-        const std::vector<std::string> layers{"validation", "audit", "privacy", "budget", "adapter"};
+        const std::vector<std::string> layers{"validation", "audit", "private_gate", "privacy", "budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), layers);  // no new layer
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QCOMPARE(seen.size(), std::size_t(2));
@@ -133,6 +134,7 @@ private slots:
         o.local = loopbackConfig();
         auto chain = f.build(std::move(o));
         QVERIFY(chain.ok());
+        chain.value()->stateContent(mg::ai::SongContent::noSong());
         QVERIFY(chain.value()->complete("s", "u").ok);
         QCOMPARE(calls, 2);
     }

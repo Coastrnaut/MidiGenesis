@@ -5,7 +5,8 @@
 // still have main unchanged and the candidate on a draft branch by the assistant. The same checker runs against the
 // MG-968 stand-in (mg_core_tests mcp_buffering_standin): the faithful relay passes, and each planted mode (wrong read
 // reply, error on propose, buffering until input closes, hang after input closes, a stray stdout line) must fail at its
-// named step. Offline: a local stdio program only, no provider, no network. Stops only the processes it started.
+// named step. MG-3953: the same program also carries a refined song by its candidate id (list, open, evolve.refine_keep,
+// song.propose with no score text), and refuses the id once the song has moved on. Offline: a local stdio program only, no provider, no network. Stops only the processes it started.
 #include "mg_test_main.h"
 #include <QDir>
 #include <QElapsedTimer>
@@ -20,7 +21,10 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/evolution/mutation_catalog.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -63,6 +67,30 @@ bool buildWorkspace(const std::string& dir) {
     r.kind = ChangeKind::ManualEdit;
     r.reason = "W7-106 fixture";
     return svc->commit(r, Actor::user()).ok();
+}
+
+// MG-3953: a song of eight bars with a plan, so the assistant has something to refine.
+bool buildPlannedWorkspace(const std::string& dir) {
+    auto opened = openWorkspaceDirectory(dir, "test-ws-stdio-flow");
+    if (!opened.ok() || opened->readOnly) return false;
+    auto svc = WorkspaceService::create(*opened->store, "refined song");
+    if (!svc.ok()) return false;
+    auto bridge = DocumentBridge::attach(svc.value());
+    if (!bridge.ok()) return false;
+    CompileRequest plan;
+    plan.source = R"(MGL 1
+COMPOSITION "Paper lanterns"
+TEMPO 112
+KEY D_MINOR
+METER 4/4
+SECTION A 4 BARS
+SECTION B 4 BARS
+HARMONY main { i | VI | III | VII }
+TRACK BASS { ROLE bass; ENGINE bass_octave; FOLLOW HARMONY; REGISTER D2..D3 }
+TRACK LEAD { ROLE lead; ENGINE contour_arch }
+)";
+    plan.baseToken = bridge->token();
+    return compilePlan(bridge.value(), plan).ok();
 }
 
 struct FlowResult {
@@ -179,7 +207,101 @@ public:
         return result_;
     }
 
+    // MG-3953: the refined song goes from the session to a proposal by its id; no score text crosses the pipe. With
+    // `startRevision` set, that revision is given as the base instead of the current one (a planted stale call).
+    FlowResult runById(const std::string& startRevision = {}) {
+        p_.setProcessEnvironment(cmd_.env);
+        p_.start(cmd_.program, cmd_.args);
+        if (!p_.waitForStarted(kReplyBoundMs)) return fail("start", "cannot start: " + u8(p_.errorString()));
+        step_ = "initialize";
+        if (!call(1, R"({"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"w7-106","version":"1"}}})")) return result_;
+        send(R"({"jsonrpc":"2.0","method":"notifications/initialized"})");
+
+        auto read = tool(2, "song.read", mg::Json::object());
+        if (!read) return result_;
+        token_ = (*read)["revision_token"].asString();
+        auto session = tool(3, "workspace.open_session", mg::Json::object());
+        if (!session) return result_;
+        mg::Json in = mg::Json::object();
+        in["session_id"] = (*session)["session_id"];
+        auto listed = tool(4, "workspace.list_projects", in);
+        if (!listed) return result_;
+        const mg::Json projects = (*listed)["projects"];
+        for (const auto& p : projects.asArray())
+            if (p["root_id"].asString() == "song") in["project_id"] = p["project_id"];
+        if (!in.contains("project_id")) return fail("workspace.list_projects", "the song is not listed");
+        if (!tool(5, "workspace.open_project", in)) return result_;
+
+        mg::Json refine = in;
+        refine["method"] = mg::Json("hill_climb");
+        refine["iterations"] = mg::Json(20);
+        refine["seed"] = mg::Json(5);
+        refine["track"] = mg::Json(1);
+        refine["operators_version"] = mg::Json(mg::evo::kMutationCatalogVersion);
+        refine["objectives"] = mg::Json::parse(R"([{"metric":"pitch.range_semitones","sense":"more"},{"metric":"texture.polyphony_mean","sense":"target","low":0.2,"high":0.7}])").value();
+        auto kept = tool(6, "evolve.refine_keep", refine);
+        if (!kept) return result_;
+        mg::Json propose = mg::Json::object();
+        propose["base_revision"] = mg::Json(startRevision.empty() ? token_ : startRevision);
+        propose["session_id"] = in["session_id"];
+        propose["candidate_id"] = (*kept)["candidate_id"];
+        propose["reason"] = mg::Json("a wider lead");
+        auto stored = tool(7, "song.propose", propose);
+        if (!stored) return result_;
+        candidate_ = (*stored)["candidate_revision"].asString();
+        const std::int64_t changed = (*kept)["changed_notes"].asInt() + (*kept)["added_notes"].asInt() + (*kept)["removed_notes"].asInt();
+
+        step_ = "exit";
+        p_.closeWriteChannel();
+        if (!p_.waitForFinished(kExitBoundMs)) {
+            stop();
+            return fail("exit", "exit timeout");
+        }
+        drain();
+        if (p_.exitStatus() != QProcess::NormalExit || p_.exitCode() != 0) return fail("exit", "exit code " + std::to_string(p_.exitCode()));
+        if (lines_ != 7) return fail("exit", "extra stdout line (" + std::to_string(lines_) + " lines)");
+
+        SqliteOptions ro;
+        ro.readOnly = true;
+        auto store = SqliteWorkspaceStore::open(dir_ + "/" + std::string(kDatabaseFileName), ro);
+        if (!store.ok()) return fail("reopen", "cannot reopen the workspace");
+        auto svc = WorkspaceService::open(*store.value());
+        if (!svc.ok()) return fail("reopen", "cannot reopen the workspace");
+        auto main = svc->snapshot("main");
+        if (!main.ok() || main->token.str() != token_) return fail("reopen", "main changed");
+        auto cand = svc->snapshotAt(candidate_);
+        if (!cand.ok()) return fail("reopen", "candidate missing");
+        if (cand->branch.kind != BranchKind::Draft || cand->revision.author != "agent:assistant")
+            return fail("reopen", "candidate not a draft version by the assistant");
+        if (changed <= 0 || mg::toJson(cand->envelope.score)["tracks"].dump() == mg::toJson(main->envelope.score)["tracks"].dump())
+            return fail("reopen", "the candidate has the notes of the old song");
+        result_.ok = true;
+        result_.step = "done";
+        return result_;
+    }
+
 private:
+    // One tool call; the step is the tool's name. Its result object, or nothing when the reply is an error or missing.
+    std::optional<mg::Json> tool(int id, const std::string& name, const mg::Json& arguments) {
+        step_ = name;
+        mg::Json params = mg::Json::object();
+        params["name"] = mg::Json(name);
+        params["arguments"] = arguments;
+        mg::Json req = mg::Json::object();
+        req["jsonrpc"] = mg::Json("2.0");
+        req["id"] = mg::Json(id);
+        req["method"] = mg::Json("tools/call");
+        req["params"] = params;
+        auto reply = call(id, req.dump());
+        if (!reply) return std::nullopt;
+        const mg::Json& rr = *reply;
+        if (isError(rr)) {
+            fail(name, "wrong reply: " + rr["result"]["content"].dump());
+            return std::nullopt;
+        }
+        return rr["result"]["structuredContent"];
+    }
+
     static bool isError(const mg::Json& r) { return r.contains("error") || r["result"]["isError"].asBool(false); }
 
     FlowResult fail(const std::string& step, const std::string& reason) {
@@ -281,6 +403,29 @@ private slots:
         QVERIFY2(r.ok, (r.step + ": " + r.reason).c_str());
         qInfo("W7-106 real flow: all 7 steps passed in %lld ms", static_cast<long long>(t.elapsed()));
         QVERIFY(t.elapsed() < 60000);  // SC-001
+    }
+
+    // MG-3953: refined over the session tools and proposed by its id, over the pipe an assistant uses.
+    void refinedSongById() {
+        const std::string dir = u8(tmp_.path() + "/ws" + QString::number(++n_));
+        QDir().mkpath(QString::fromStdString(dir));
+        QVERIFY(buildPlannedWorkspace(dir));
+        FlowChecker c(real(dir), dir);
+        const FlowResult r = c.runById();
+        QVERIFY2(r.ok, (r.step + ": " + r.reason).c_str());
+        // Planted: a base revision the song never had, and a server that answers the proposal with an error.
+        FlowResult s;
+        {
+            FlowChecker stale(real(dir), dir);
+            s = stale.runById("w1-1-" + std::string(64, '0'));
+        }  // the refused server ends here: only one writer can hold the song, and the next one needs it
+        QVERIFY(!s.ok);
+        QCOMPARE(QString::fromStdString(s.step), QString("song.propose"));
+        QVERIFY2(s.reason.find("ws.service.stale") != std::string::npos, s.reason.c_str());
+        FlowChecker broken(standin(dir, "relay-error=song.propose"), dir);
+        const FlowResult b = broken.runById();
+        QVERIFY(!b.ok);
+        QVERIFY2(b.step == "song.propose", (b.step + ": " + b.reason).c_str());
     }
 
     // US2 control: the faithful relay passes, so a planted failure comes from the planted mode only.

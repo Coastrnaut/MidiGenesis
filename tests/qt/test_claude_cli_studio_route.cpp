@@ -2,7 +2,7 @@
 // evidence, never a real call): opt-in and announcement, consent per project (version + model), the guard at Send and
 // before the start, the personal cap, the durable proof budget across restarts, the call record (names and hashes only),
 // the raw reply kept in the project's provider folder, refusals that start nothing, cancel after start counts, and no
-// resend or fallback.
+// resend or fallback. MG-4374: a send without the window is refused too when the consent was given to another text.
 #include "mg_test_main.h"
 #include <QCryptographicHash>
 #include <QDir>
@@ -14,10 +14,12 @@
 #include <QSysInfo>
 #include <QTemporaryDir>
 #include <QtTest>
+#include <atomic>
 #include <thread>
 
 #include "claude_cli_test_util.h"
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/proof_budget.h"
 #include "midigenesis/ai/record_text.h"
@@ -74,7 +76,7 @@ struct Rig {
     }
     UsageReading reading(double five = 40, double week = 30) { return UsageReading{five, week, t, "entered"}; }
     CliSendPreview prepare(const std::string& user = "make the chorus brighter", const std::string& system = "You edit songs.") {
-        auto p = route->prepare("proj-1", project(), "section_edit", system, user);
+        auto p = route->prepare("proj-1", project(), "section_edit", system, user, mg::ai::SongContent::noSong());
         if (!p) qWarning("prepare: %s", p.error().code.c_str());
         return p.ok() ? p.value() : CliSendPreview{};
     }
@@ -99,6 +101,133 @@ bool holdsString(const QJsonValue& v, const QString& text) {
 class TestClaudeCliStudioRoute : public QObject {
     Q_OBJECT
 private slots:
+    // MG-4116 US1: a help that does not list a required flag refuses at Prepare (before the preview and consent) and at
+    // Send; the stand-in is never asked to send (no record is written; --help writes none).
+    void missingRequiredFlagRefusesPrepareAndSend() {
+        Rig r;
+        r.open();
+        const auto p = r.prepare();  // the full help: prepared
+        QVERIFY(!p.projectId.empty());
+        CliProgram lacking = r.program();
+        lacking.extraEnv["FAKE_CLAUDE_HELP"] = "no_flag:--no-session-persistence";
+        r.route->setProgram(lacking);
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "make the chorus brighter", mg::ai::SongContent::noSong());
+        QVERIFY(!q.ok());
+        QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+        QVERIFY2(QString::fromStdString(q.error().message).contains("--no-session-persistence"), q.error().message.c_str());
+        const auto out = r.route->send(p, r.reading(10, 20));
+        QCOMPARE(QString::fromStdString(out.decision.code), QString("cli.flags_missing"));
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116 (lead ruling 2026-12-23): an unreadable help is read once more; a stored help of the same program file and
+    // version confirms the flags; with neither, the send is refused naming the flags that could not be confirmed.
+    void unreadableHelpIsReadAgainThenStoredHelpConfirms() {
+        Rig r;
+        r.open();
+        const QString store = r.tmp.filePath("help-store");
+        CliProgram failing = r.program();
+        failing.helpStoreDir = store;
+        failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
+        r.route->setProgram(failing);  // no stored help yet: refused, the flags named
+        auto q = r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong());
+        QVERIFY(!q.ok());
+        QVERIFY2(QString::fromStdString(q.error().message).contains("could not be confirmed") &&
+                     QString::fromStdString(q.error().message).contains("--strict-mcp-config"),
+                 q.error().message.c_str());
+        CliProgram once = r.program();  // fails once, answers the second time
+        once.extraEnv["FAKE_CLAUDE_HELP"] = "fail_once:" + r.tmp.filePath("failed-once").toStdString();
+        r.route->setProgram(once);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
+        CliProgram good = r.program();  // a full read stores the help of this file and version
+        good.helpStoreDir = store;
+        r.route->setProgram(good);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
+        QVERIFY(!QDir(store).entryList(QDir::Files).isEmpty());
+        r.route->setProgram(failing);  // unreadable twice now, but the stored help confirms it
+        QVERIFY(r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
+        CliProgram otherVersion = failing;  // a stored help of another version is not used
+        otherVersion.cliVersion = "0.0.1-fake (Claude Code fake)";
+        r.route->setProgram(otherVersion);
+        QVERIFY(!r.route->prepare("proj-1", r.project(), "section_edit", "You edit songs.", "hi", mg::ai::SongContent::noSong()).ok());
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116 T023: the stored help belongs to one program file. The same path with other bytes is another program, although
+    // it names the same version: its unreadable help is not confirmed by the old file's.
+    void storedHelpOfAnotherFileIsNotUsed() {
+        Rig r;
+        r.open();
+        const QString copy = r.tmp.filePath("claude-copy.exe");
+        QVERIFY(QFile::copy(fakeProgram(), copy));
+        (void)QFile(copy).setPermissions(QFile(copy).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        CliProgram p = r.program();
+        p.program = copy;
+        p.helpStoreDir = r.tmp.filePath("help-store");
+        r.route->setProgram(p);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong()).ok());  // read in full and stored
+        CliProgram failing = p;
+        failing.extraEnv["FAKE_CLAUDE_HELP"] = "fail";
+        r.route->setProgram(failing);
+        QVERIFY(r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong()).ok());  // the same file: the stored help confirms it
+        QFile f(copy);
+        QVERIFY(f.open(QIODevice::Append) && f.write("updated") == 7);
+        f.close();
+        const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
+        QVERIFY(!q.ok());
+        QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+        QVERIFY(!QFile::exists(r.record()));
+    }
+    // MG-4116: a help that prints nothing or never ends is no answer; the refusal names the reason and the flags.
+    void silentOrEndlessHelpRefuses() {
+        for (const auto& [mode, reason] : {std::pair<const char*, const char*>{"empty", "printed nothing"}, {"hang", "did not end within"}}) {
+            Rig r;
+            r.open();
+            CliProgram p = r.program();
+            p.extraEnv["FAKE_CLAUDE_HELP"] = mode;
+            if (std::string(mode) == "hang") p.questionMs = 1500;
+            r.route->setProgram(p);
+            const auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
+            QVERIFY(!q.ok());
+            QCOMPARE(QString::fromStdString(q.error().code), QString("cli.flags_missing"));
+            const QString said = QString::fromStdString(q.error().message);
+            QVERIFY2(said.contains(reason) && said.contains("--no-session-persistence"), qPrintable(said));
+            QVERIFY(!QFile::exists(r.record()));
+        }
+    }
+    // MG-4116: a launcher script stays the same file when the program behind it is updated; its version tells the change.
+    void launcherScriptIsAskedAgainWhenItsVersionChanges() {
+        Rig r;
+        r.open();
+        // A planted stand-in written here: it only prints two text files, and carries the marker after its last line.
+        const QByteArray marker = QByteArray::fromStdString(ai::plantedStandInMarker());
+        const QString version = r.tmp.filePath("version.txt"), help = r.tmp.filePath("help.txt");
+        const auto put = [](const QString& path, const QByteArray& text) {
+            QFile f(path);
+            return f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(text) == text.size();
+        };
+        const QByteArray full = runFake({"--help"}, QProcessEnvironment::systemEnvironment(), {}).out;
+        QVERIFY(full.contains("--strict-mcp-config") && put(version, "1.0.0 (Claude Code)\n") && put(help, full));
+#ifdef _WIN32
+        const QString script = r.tmp.filePath("claude.cmd");
+        QVERIFY(put(script, "@echo off\r\nif \"%1\"==\"--help\" type \"%~dp0help.txt\"\r\nif \"%1\"==\"--version\" type \"%~dp0version.txt\"\r\nexit /b 0\r\n" + marker + "\r\n"));
+#else
+        const QString script = r.tmp.filePath("claude");
+        QVERIFY(put(script, "#!/bin/sh\nd=$(dirname \"$0\")\n[ \"$1\" = --help ] && cat \"$d/help.txt\"\n[ \"$1\" = --version ] && cat \"$d/version.txt\"\nexit 0\n" + marker + "\n"));
+        QVERIFY(QFile(script).setPermissions(QFile(script).permissions() | QFileDevice::ExeOwner | QFileDevice::ExeUser));
+#endif
+        CliProgram p;
+        p.program = script;
+        p.cliVersion = "1.0.0";
+        p.fake = true;  // no stored help
+        QVERIFY(!CliStudioRoute::confirmProgram(p, false));
+        QByteArray lacking = full;
+        lacking.replace("--strict-mcp-config", "--other-flag");
+        QVERIFY(put(version, "2.0.0 (Claude Code)\n") && put(help, lacking));
+        const auto refusal = CliStudioRoute::confirmProgram(p, false);
+        QVERIFY(refusal);
+        QCOMPARE(QString::fromStdString(refusal->code), QString("cli.flags_missing"));
+        QVERIFY(QString::fromStdString(refusal->message).contains("--strict-mcp-config"));
+        QCOMPARE(QString::fromStdString(p.cliVersion), QString("2.0.0"));
+    }
     // MG-3592 SC-003 (reader L1): a secret term registered between Prepare and Send changes the bytes the invoker would
     // write; the hash of those bytes differs from the preview's, so the send is refused before the start.
     void transmittedBytesDifferFromPreviewRefused() {
@@ -125,14 +254,14 @@ private slots:
         r.open(false);
         QVERIFY(!r.route->state().chosen);  // never chosen by itself, even with the program present
         QVERIFY(r.route->announcement().isEmpty());
-        auto p = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        auto p = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
         QVERIFY(!p.ok());
         QCOMPARE(QString::fromStdString(p.error().code), QString("route.not_chosen"));
         {  // without an entered model id nothing is prepared
             CliStudioRoute bare(r.tmp.filePath("bare/cli-route.json"), r.tmp.filePath("bare-data"));
             QVERIFY(bare.choose(true).ok());
             bare.setProgram(r.program());
-            auto q = bare.prepare("proj-1", r.project(), "ask", "", "hi");
+            auto q = bare.prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
             QVERIFY(!q.ok());
             QCOMPARE(QString::fromStdString(q.error().code), QString("cli.model_missing"));
         }
@@ -140,7 +269,7 @@ private slots:
         QCOMPARE(r.route->announcement(), QString("Claude Code (subscription) 0.0.0-fake (Claude Code fake)"));
         r.route->setProgram(std::nullopt);
         QCOMPARE(r.route->announcement(), QString::fromUtf8(kCliNotConnectedText));
-        auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi");
+        auto q = r.route->prepare("proj-1", r.project(), "ask", "", "hi", mg::ai::SongContent::noSong());
         QCOMPARE(QString::fromStdString(q.error().code), QString("cli.not_connected"));
         QVERIFY(!QFileInfo::exists(r.record()));
     }
@@ -176,6 +305,44 @@ private slots:
                 !wording.contains("79%") &&
                 wording.contains("95%") && wording.contains("leaves this computer"));
     }
+    // MG-4398: the whole text, letter by letter; the end is what the owner approved on 2026-12-23, the rest is unchanged.
+    void consentWordingIsTheApprovedText() {
+        QCOMPARE(CliStudioRoute::consentWording("1.2.3", "claude-opus-5-5"),
+                 QString("Use Claude Code (subscription), version 1.2.3, model claude-opus-5-5, for this project. Each send runs Claude Code "
+                         "on your Claude subscription: the text shown in the send preview (the instructions and your song text) leaves this "
+                         "computer. Before every send you see that text, your five-hour and weekly usage and the calls left. The usage guard "
+                         "pauses at your five-hour limit (95% unless you set it lower) and stops at 100% of the week. Nothing is sent without "
+                         "your Send, nothing is resent, and no other AI is used in its place. MidiGenesis never reads Claude Code's sign-in. "
+                         "MidiGenesis stores each answer as readable text in its own data folder on this computer; it stays there when you "
+                         "delete the song. The song itself can also contain parts of an answer, such as the chart, even before you accept them."));
+    }
+    // MG-4374 US3: no way around the question. The entry of a second song, given to today's text, stays valid.
+    void sendRefusesAConsentToAnotherText() {
+        for (const bool missing : {false, true}) {
+            Rig r;
+            r.open();
+            QVERIFY(r.route->recordConsent("proj-1").ok());
+            QVERIFY(r.route->recordConsent("proj-2").ok());
+            const QString file = r.tmp.filePath("settings/cli-route.json");
+            Json j = readJson(file);
+            QCOMPARE(j["consents"]["proj-1"]["wording_sha256"].asString().size(), std::size_t{64});
+            if (missing) j["consents"]["proj-1"].mutObject().erase("wording_sha256");
+            else j["consents"]["proj-1"]["wording_sha256"] = sha("an earlier consent text");
+            {
+                QFile f(file);
+                QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+                f.write(QByteArray::fromStdString(j.dump()));
+            }
+            r.open();  // the next start of the studio
+            QVERIFY(!r.route->hasConsent("proj-1"));
+            QVERIFY(r.route->hasConsent("proj-2"));
+            const auto out = r.route->send(r.prepare(), r.reading());
+            QCOMPARE(QString::fromStdString(out.decision.code), QString("consent.required"));
+            QVERIFY(!out.started);
+            QCOMPARE(r.route->programStarts(), 0);
+            QVERIFY(!QFileInfo::exists(r.record()));
+        }
+    }
     void allowedSendIsExactAndRecorded() {
         Rig r;
         r.open();
@@ -195,6 +362,8 @@ private slots:
         // The fake received the user text byte for byte on standard input.
         const Json fake = readJson(r.record());
         QCOMPARE(fake["stdin_sha256"].asString(), sha("make the chorus brighter"));
+        // MG-4369 T021: the studio's start asks Claude Code for no repeat of its own; the record names it, not confirmed
+        QCOMPARE(QString::fromStdString(fake["env"]["CLAUDE_CODE_MAX_RETRIES"].asString()), QString("0"));
         // The call record: every FR-009 field, names and hashes only.
         const Json& rec = out.callRecord;
         QCOMPARE(QString::fromStdString(rec["schema"].asString()), QString("mg.studio_cli_call/1"));
@@ -213,6 +382,9 @@ private slots:
         QCOMPARE(QString::fromStdString(rec["run_end"].asString()), QString("exited"));
         QVERIFY(rec["failure_code"].asString().empty());
         QVERIFY(rec["mock"].asBool());
+        QCOMPARE(rec["repeats"]["limit_requested"].asInt(-1), std::int64_t(0));
+        QVERIFY(rec["repeats"]["limit_confirmed"].isBool() && !rec["repeats"]["limit_confirmed"].asBool(true));
+        QCOMPARE(rec["repeats"]["count"].asInt(-1), std::int64_t(0));
         bool sawPrint = false, sawSystemHash = false, sawBare = false;
         for (const auto& f : rec["flags"].asArray()) {
             sawPrint |= f.asString() == "-p" || f.asString() == "--print";
@@ -239,6 +411,89 @@ private slots:
         QVERIFY(reopened.load().ok());
         QCOMPARE(reopened.state().personalCallsStarted, std::int64_t(1));
     }
+    // MG-4373: the counter is in the user's settings, the answers are in the song's folder. With the settings lost, the first
+    // send is call 1 again: the answer that is there stays as it is, the new one gets the next free name, and its record names it.
+    void lostCounterReplacesNoAnswer() {
+        Rig r;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto first = r.route->send(r.prepare(), r.reading());
+        QVERIFY2(first.started && first.response.ok, first.decision.code.c_str());
+        const QString folder = CliStudioRoute::providerFolder(r.project());
+        QCOMPARE(first.replyPath, folder + "/replies/call-1.txt");
+        QCOMPARE(QString::fromStdString(first.callRecord["reply_path"].asString()), QString("replies/call-1.txt"));
+        {  // the older answer has words of its own
+            QFile f(first.replyPath);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write("the older paid answer") > 0);
+        }
+        r.route.reset();
+        QVERIFY(QFile::remove(r.tmp.filePath("settings/cli-route.json")));
+        r.t += 10;
+        r.open();
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto second = r.route->send(r.prepare(), r.reading());
+        QVERIFY2(second.started && second.response.ok, second.decision.code.c_str());
+        QCOMPARE(second.callNumber, first.callNumber);
+        QCOMPARE(readAll(first.replyPath), QByteArray("the older paid answer"));
+        QCOMPARE(second.replyPath, folder + "/replies/call-1-2.txt");
+        QCOMPARE(readAll(second.replyPath), QByteArray("Fake plan text for tests."));
+        QCOMPARE(QString::fromStdString(second.callRecord["reply_path"].asString()), QString("replies/call-1-2.txt"));
+        QVERIFY(readAll(folder + "/calls.jsonl").contains("replies/call-1-2.txt"));
+        // The raw output of a failed call follows the same rule.
+        const QString one = keepNewCallFile(folder, 9, ".stream.jsonl", "one"), two = keepNewCallFile(folder, 9, ".stream.jsonl", "two");
+        QCOMPARE(two, folder + "/replies/call-9-2.stream.jsonl");
+        QCOMPARE(readAll(one) + readAll(two), QByteArray("onetwo"));
+    }
+    // MG-4373: two studio programs on one song save answers with the same numbers at the same time: every answer is there, whole.
+    void twoWritersLoseNoAnswer() {
+        QTemporaryDir tmp;
+        constexpr int kEach = 60;
+        std::atomic<int> ready{0};
+        QStringList paths[2];
+        const auto text = [](int writer, int i) { return std::string(2000, static_cast<char>('a' + writer)) + std::to_string(i); };
+        const auto run = [&](int writer) {
+            ++ready;
+            while (ready < 2) std::this_thread::yield();
+            for (int i = 0; i < kEach; ++i) paths[writer] << keepNewCallFile(tmp.path(), 1 + i / 10, ".txt", text(writer, i));
+        };
+        std::thread a(run, 0), b(run, 1);
+        a.join();
+        b.join();
+        for (int writer = 0; writer < 2; ++writer)
+            for (int i = 0; i < kEach; ++i)
+                QVERIFY2(!paths[writer][i].isEmpty() && readAll(paths[writer][i]).toStdString() == text(writer, i), qPrintable(paths[writer][i]));
+        QCOMPARE(QDir(tmp.filePath("replies")).entryList(QDir::Files).size(), 2 * kEach);
+    }
+    // MG-4373: a folder that cannot be made gives no path, so the window says that the answer is only there.
+    void unwritableFolderGivesNoPath() {
+        QTemporaryDir tmp;
+        QFile block(tmp.filePath("replies"));
+        QVERIFY(block.open(QIODevice::WriteOnly));
+        block.close();
+        QVERIFY(keepNewCallFile(tmp.path(), 1, ".txt", "text").isEmpty());
+    }
+    // MG-4369 T028: a broken connection is said in the studio's words: what had come back, that it may have been
+    // processed, and that it is not sent again by itself; one start only, and the call record holds what came back.
+    void networkFaultIsSaidAndNotResent() {
+        Rig r;
+        r.open(true, "net_fault_text.jsonl");
+        QVERIFY(r.route->recordConsent("proj-1").ok());
+        const auto p = r.prepare();
+        r.t += 5;
+        const auto out = r.route->send(p, UsageReading{40, 30, r.t - 2, "entered"});
+        QVERIFY2(out.started, out.decision.code.c_str());
+        QVERIFY(!out.response.ok);
+        QCOMPARE(QString::fromStdString(out.response.failure.code), QString("cli.network"));
+        const QString words = QString::fromStdString(out.response.failure.message);
+        QVERIFY2(words.contains("the connection to Claude broke during the send"), qPrintable(words));
+        QVERIFY(words.contains("part of the reply had come back"));
+        QVERIFY(words.contains("whether the request was processed is not known"));
+        QVERIFY(words.contains("it is not sent again by itself"));
+        QVERIFY(!out.response.failure.retryable);
+        QCOMPARE(r.route->programStarts(), 1);
+        QCOMPARE(QString::fromStdString(out.callRecord["network"]["came_back"].asString()), QString("text"));
+        QCOMPARE(QString::fromStdString(out.callRecord["failure_code"].asString()), QString("cli.network"));
+    }
     void guardRefusalsStartNothing() {
         Rig r;
         r.open();
@@ -263,7 +518,7 @@ private slots:
         QVERIFY2(ok.started, ok.decision.code.c_str());
         QVERIFY(!r.route->sessionStopped());
         // Too large: refused before the preview.
-        auto big = r.route->prepare("proj-1", r.project(), "ask", "", std::string(400001, 'x'));
+        auto big = r.route->prepare("proj-1", r.project(), "ask", "", std::string(400001, 'x'), mg::ai::SongContent::noSong());
         QCOMPARE(QString::fromStdString(big.error().code), QString("cli.request_too_large"));
         // Settings: a pause limit above 95 is refused at configuration.
         auto s = r.route->state().settings;
@@ -336,7 +591,7 @@ private slots:
         // Restart and another project: still spent.
         r.open(true, "success.jsonl", "replay", false);
         QVERIFY(r.route->recordConsent("proj-2").ok());
-        auto p2 = r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello");
+        auto p2 = r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong());
         QCOMPARE(p2.value().callsLeft.proof.value_or(-1), 0);
         r.t += 10;
         QCOMPARE(QString::fromStdString(r.route->send(p2.value(), r.reading()).decision.code), QString("cli.proof.budget_spent"));
@@ -345,11 +600,11 @@ private slots:
         s.proofRun = ProofRun::B;
         QVERIFY(r.route->setSettings(s).ok());
         r.t += 10;
-        QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello").value(), r.reading()).started);
+        QVERIFY(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(), r.reading()).started);
         // A missing record refuses budget_unknown.
         QVERIFY(QFile::remove(r.route->proofBudgetFile()));
         r.t += 10;
-        QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello").value(),
+        QCOMPARE(QString::fromStdString(r.route->send(r.route->prepare("proj-2", r.tmp.filePath("project-2"), "ask", "", "hello", mg::ai::SongContent::noSong()).value(),
                                                       r.reading()).decision.code),
                  QString("cli.proof.budget_unknown"));
     }

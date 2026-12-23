@@ -3,18 +3,33 @@
 #include "midigenesis/workspace/plan_bridge.h"
 
 #include <algorithm>
+#include <optional>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/private_marks.h"
+#include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/diagnostic.h"
 #include "midigenesis/mgl/format.h"
+#include "midigenesis/mgl/name_rules.h"
+#include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/semantic.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/orchestration/state.h"
 #include "midigenesis/orchestration/workbench.h"
+#include "midigenesis/workspace/merge_numbers.h"
 #include "midigenesis/workspace/provider_audit.h"
 
 namespace mg::ws {
 
 namespace {
+
+// MG-4263 (lead ruling 2026-12-23): what the song remembers about earlier merges (merge.numbers, merge.decided) changes no
+// note, so a merge that brings no music keeps an attached plan attached. merge.numbers stays in exported project files.
+Composition withoutMergeMemory(Composition c) {
+    c.metadata.erase(kMergeNumbersKey);
+    c.metadata.erase(kMergeDecidedKey);
+    return c;
+}
 
 Composition withoutLocks(Composition c) {
     for (auto& t : c.tracks) {
@@ -23,7 +38,12 @@ Composition withoutLocks(Composition c) {
     }
     for (auto& ch : c.chords) ch.locked = false;
     for (auto& s : c.sections) s.locked = false;
+    c.metadata.erase(kRegionLocksKey);  // MG-3933: locked bars are locks too; locking them changes no music
+    c.metadata.erase(kPrivateMarksKey);  // MG-4303: marking a part private changes no music
     c.metadata.erase(kPlanMirrorKey);
+    // MG-4123: words fitted to a part change no note, so a fit keeps the plan attached (the hook mark still counts).
+    const std::string lyric = midi::kLyricEntryPrefix;
+    for (auto it = c.metadata.lower_bound(lyric); it != c.metadata.end() && it->first.compare(0, lyric.size(), lyric) == 0;) it = c.metadata.erase(it);
     return c;
 }
 
@@ -59,6 +79,8 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         auto f = mgl::formatText(*e.plan);
         v.planText = f.ok() ? *f.text : mgl::dumpCanonical(*e.plan);
     }
+    const auto told = [&e](std::string text) { return hasPrivateMarks(e.score) ? withPrivateLine(std::move(text)) : text; };  // MG-4340
+    if (!v.planText.empty()) v.planText = told(std::move(v.planText));
     if (e.planState == PlanState::Detached) v.detachReason = e.detachReason;
     if (e.planState == PlanState::Detached && e.plan) {  // MG-2441: section lengths the song changed after the detach
         mgl::Document updated = *e.plan;
@@ -70,23 +92,29 @@ PlanView planViewOf(const RevisionEnvelope& e) {
         }
         if (!v.sectionLengths.empty() && mgl::validateSemantics(updated).ok()) {
             auto f = mgl::formatText(updated);
-            if (f.ok()) v.updatedPlanText = *f.text;
+            if (f.ok()) v.updatedPlanText = told(*f.text);
         }
     }
     return v;
 }
 
-bool sameMusic(const Composition& a, const Composition& b) { return toJson(withoutLocks(a)).dump() == toJson(withoutLocks(b)).dump(); }
+bool sameMusic(const Composition& a, const Composition& b) {
+    return toJson(withoutLocks(withoutMergeMemory(a))).dump() == toJson(withoutLocks(withoutMergeMemory(b))).dump();
+}
 
 Result<RevisionEnvelope> compiledEnvelope(const RevisionEnvelope& base, const mgl::Document& plan, Composition compiled) {
-    auto f = mgl::formatText(plan);
+    if (plan.privateText) markWholeSongPrivate(compiled);  // MG-4340: in the song its own marks say it, not the stored text
+    mgl::Document own = plan;
+    own.privateText = false;
+    auto f = mgl::formatText(own);
     if (!f.ok()) return Result<RevisionEnvelope>::fail("ws.plan.print", "the plan cannot be printed as canonical MGL text");
     compiled.metadata[kPlanMirrorKey] = *f.text;
-    return attachPlan(base, mgl::Project{plan, std::move(compiled)});
+    return attachPlan(base, mgl::Project{std::move(own), std::move(compiled)});
 }
 
 Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& req) {
     using R = Result<CommitResult>;
+    if (req.engineSwaps) req.engineSwaps->clear();
     if (req.source.size() > kMaxDraftTextBytes) return R::fail("ws.plan.too_large", "the plan text exceeds 1 MiB");
     // MG-1236: the named audit row must exist, be completed and name a model; resolved before anything is written.
     std::optional<PlanOrigin> origin;
@@ -117,6 +145,22 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     }
     auto st = orch::wb::planState(*loaded.composition);
     if (!st.project) return R::fail("ws.plan.compile", "the compiled plan could not be read back");
+    // MG-1970: an invisible code point in the title or a reserved entry name is refused before anything is written,
+    // unless the song's plan already has it (an older song stays editable).
+    {
+        std::optional<mgl::Document> parent;
+        const std::string headPlan = planViewOf(bridge.head().envelope).planText;
+        if (!headPlan.empty()) {
+            auto p = mgl::parseAny(headPlan);
+            if (p.ok()) parent = std::move(p.document);
+        }
+        const auto found = mgl::nameFindings(st.project->plan, parent ? &*parent : nullptr);
+        if (!found.empty()) {
+            std::string msg = "the plan was not stored: " + found.front().message;
+            if (found.size() > 1) msg += " (and " + std::to_string(found.size() - 1) + " more)";
+            return R::fail("ws.plan.name", msg);
+        }
+    }
     auto env = compiledEnvelope(bridge.head().envelope, st.project->plan, *loaded.composition);
     if (!env.ok()) return env.error();
     // Follow-up F2 (MG-552..557 journeys): a plan that declares LOCK changes the song's locks. The service accepts lock
@@ -127,12 +171,16 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     // stays and the error says that the plan's locks were not stored.
     std::optional<CompileRecall> recall;  // MG-3053: only on the compiled version, never on the lock-change version
     if (req.sourceId) recall = CompileRecall{req.source, *req.sourceId};
+    const auto told = [&](R r) {  // MG-4278: only a stored version has engines to tell about
+        if (r.ok() && req.engineSwaps) *req.engineSwaps = loaded.engineSwaps;
+        return r;
+    };
     const RevisionEnvelope base = bridge.head().envelope;
     if (lockKeyText(base.locks) == lockKeyText(env.value().locks))
-        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall);
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
     Composition music = withLocksOf(env.value().score, base.score);
     if (lockKeyText(orch::lockSummaryOf(music)) != lockKeyText(base.locks))  // a lock the song had is gone: the service decides
-        return bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall);
+        return told(bridge.commitCompiled(std::move(env).take(), req.baseToken, req.label, origin, recall));
     auto first = compiledEnvelope(base, st.project->plan, std::move(music));
     if (!first.ok()) return first.error();
     auto compiled = bridge.commitCompiled(std::move(first).take(), req.baseToken, req.label, origin, recall);
@@ -142,7 +190,7 @@ Result<CommitResult> compilePlan(DocumentBridge& bridge, const CompileRequest& r
     if (!locked.ok())
         return Error{locked.error().code, "the plan was compiled as version " + compiled.value().revision.str() +
                                               ", but the locks it declares were not stored: " + locked.error().message};
-    return locked;
+    return told(std::move(locked));
 }
 
 // ---------------- drafts ----------------

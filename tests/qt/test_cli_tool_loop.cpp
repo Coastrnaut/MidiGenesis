@@ -69,6 +69,7 @@ CliRunnerOptions runnerOptions(const char* scriptName) {
     o.bridgeProgram = MG_QT_TESTS_EXE;
     o.bridgeArgs = {"cli_bridge_server"};
     o.wallClockMs = 120000;
+    o.listsMaxTurns = o.listsResume = true;  // MG-4116: as if the help listed both; the tests below take them away
     o.extraEnv["MG_FAKE_CLAUDE_SCRIPT"] = fixture(scriptName).toStdString();
     o.extraEnv["ANTHROPIC_API_KEY"] = "planted-not-a-key";  // must never reach the child
     o.extraArgs = {"--bare"};                                // must never reach the child
@@ -207,6 +208,105 @@ private slots:
         QVERIFY(std::find(resumeArgs.begin(), resumeArgs.end(), "--resume") != resumeArgs.end());
         QVERIFY(std::find(resumeArgs.begin(), resumeArgs.end(), "--mcp-config") == resumeArgs.end());
     }
+    // MG-4116: a program whose help does not confirm --max-turns never gets it. The budget still holds: the runner ends the
+    // process after the last turn's tool results, and the loop reads the same as with the flag.
+    void turnBudgetHoldsWithoutMaxTurns() {
+        const Json s = script("long.json");
+        for (const int budget : {1, 3}) {
+            ToolLoopOptions opts;
+            opts.maxIterations = budget;
+            CliRunnerOptions ro = runnerOptions("long.json");
+            ro.listsMaxTurns = false;
+            RecordingInvoker inv;
+            const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+            QCOMPARE(inv.invocations.size(), std::size_t{1});
+            const auto& args = inv.invocations[0].args;
+            QVERIFY(std::find(args.begin(), args.end(), "--max-turns") == args.end());
+            QVERIFY(inv.runs[0].endedByCaller);
+            sameLoopFields(viaApi(s, opts), out.result);
+            QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+            QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+            QCOMPARE(out.record["max_turns_control"].asString(), std::string("enforced_by_parent"));
+        }
+        // A session that ends within its budget is not cut short.
+        CliRunnerOptions ro = runnerOptions("three_turn.json");
+        ro.listsMaxTurns = false;
+        RecordingInvoker inv;
+        const auto whole = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY2(whole.result.ok, whole.result.failure.message.c_str());
+        QVERIFY(!inv.runs[0].endedByCaller);
+        sameLoopFields(viaApi(script("three_turn.json"), {}), whole.result);
+        const auto passed = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv);
+        QCOMPARE(passed.record["max_turns_control"].asString(), std::string("passed"));
+        QCOMPARE(passed.record["calls_held"].asInt(-1), std::int64_t{0});  // MG-4433: Claude Code keeps the limit, nothing is held
+    }
+    // MG-4433: the stand-in sends every tool call before the stream lines that come before it (MG_FAKE_CLAUDE_CALL_FIRST),
+    // every time. The runner holds each call until the stream has shown it, so no tool runs past the limit, in any order.
+    void turnLimitHoldsWhenTheCallComesFirst() {
+        const Json s = script("long.json");
+        for (const int budget : {1, 3}) {
+            ToolLoopOptions opts;
+            opts.maxIterations = budget;
+            CliRunnerOptions ro = runnerOptions("long.json");
+            ro.listsMaxTurns = false;
+            ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+            RecordingInvoker inv;
+            const auto out = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+            QVERIFY(inv.runs[0].endedByCaller);
+            sameLoopFields(viaApi(s, opts), out.result);
+            QCOMPARE(out.result.toolCallsExecuted, budget);
+            QCOMPARE(out.result.failure.code, std::string("tool.loop_limit"));
+            QCOMPARE(out.record["stop"].asString(), std::string("limit_reached"));
+            QCOMPARE(out.record["max_turns_control"].asString(), std::string("enforced_by_parent"));
+            QVERIFY(out.record["calls_held"].asInt(0) > 0);  // the bad order really happened
+        }
+        // Within its budget (turn 2 has two calls): every call runs once, in order, and the session ends normally.
+        CliRunnerOptions ro = runnerOptions("three_turn.json");
+        ro.listsMaxTurns = false;
+        ro.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker inv;
+        const auto whole = runCliToolLoop(startRequest(), cellTools(), {}, ro, inv);
+        QVERIFY2(whole.result.ok, whole.result.failure.message.c_str());
+        QVERIFY(!inv.runs[0].endedByCaller);
+        sameLoopFields(viaApi(script("three_turn.json"), {}), whole.result);
+        QVERIFY(whole.record["calls_held"].asInt(0) > 0);
+        // A refused tool waits for its line too, and stops the loop like the API loop.
+        CliRunnerOptions ru = runnerOptions("unknown_tool.json");
+        ru.listsMaxTurns = false;
+        ru.extraEnv["MG_FAKE_CLAUDE_CALL_FIRST"] = "3000";
+        RecordingInvoker invU;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), {}, ru, invU);
+        QCOMPARE(refused.result.failure.code, std::string("tool.unknown"));
+        QCOMPARE(viaApi(script("unknown_tool.json"), {}).failure.code, std::string("tool.unknown"));
+        QCOMPARE(refused.result.toolCallsExecuted, 0);
+        QVERIFY(refused.record["calls_held"].asInt(0) > 0);
+    }
+    // MG-4116: the final turn needs --resume. Not confirmed: refused by name, nothing more starts. Confirmed: its line carries
+    // the isolation flags, and --max-turns only when that is confirmed too.
+    void finalTurnNeedsAConfirmedResume() {
+        ToolLoopOptions opts;
+        opts.maxIterations = 3;
+        opts.finalTurnWithoutTools = true;
+        CliRunnerOptions ro = runnerOptions("long.json");
+        ro.listsMaxTurns = ro.listsResume = false;
+        ro.extraArgs = {"--strict-mcp-config", "--bare"};
+        RecordingInvoker inv;
+        const auto refused = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv);
+        QVERIFY(!refused.result.ok);
+        QCOMPARE(refused.result.failure.code, std::string("cli.flags_missing"));
+        QVERIFY(refused.result.failure.message.find("--resume") != std::string::npos);
+        QCOMPARE(refused.record["final_turn"].asString(), std::string("not_sent"));
+        QCOMPARE(inv.invocations.size(), std::size_t{1});
+        ro.listsResume = true;
+        RecordingInvoker inv2;
+        const auto answered = runCliToolLoop(startRequest(), cellTools(), opts, ro, inv2);
+        QVERIFY2(answered.result.ok, answered.result.failure.message.c_str());
+        QCOMPARE(inv2.invocations.size(), std::size_t{2});
+        const auto& args = inv2.invocations[1].args;
+        QVERIFY(std::find(args.begin(), args.end(), "--strict-mcp-config") != args.end());
+        QVERIFY(std::find(args.begin(), args.end(), "--bare") == args.end());
+        QVERIFY(std::find(args.begin(), args.end(), "--max-turns") == args.end());
+    }
     // US3 scenario 2 / FR-005.
     void modelSwapRefused() {
         RecordingInvoker inv;
@@ -274,6 +374,30 @@ private slots:
         // The planted fake (the test runner carries the marker) still runs: runnerOptions uses it everywhere above.
     }
     // FR-001: the orch::ToolLoopRunner seam; the provider is never called.
+    // MG-4369: the tool loop's environment gets the number of Claude Code's own repeats from the same function as every other
+    // route, not from a copy of a list: 0 also when the caller's variables say 5.
+    void toolLoopEnvironmentAsksForNoRepeats() {
+        const auto env = allowListedEnvironment({{"CLAUDE_CODE_MAX_RETRIES", "5"}});
+        QVERIFY(env.count("CLAUDE_CODE_MAX_RETRIES") == 1);
+        QCOMPARE(QString::fromStdString(env.at("CLAUDE_CODE_MAX_RETRIES")), QString("0"));
+        QVERIFY(allowListedEnvironment().count("CLAUDE_CODE_MAX_RETRIES") == 1);
+    }
+    // MG-4369 T041: the loop counts Claude Code's own repeat lines into its record, by error and status; none gives 0
+    void toolLoopCountsRepeats() {
+        RecordingInvoker inv;
+        const auto out = runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("repeats.json"), inv);
+        QVERIFY2(out.result.ok, out.result.failure.message.c_str());
+        const Json& r = out.record["repeats"];
+        QCOMPARE(r["count"].asInt(-1), std::int64_t{2});
+        QCOMPARE(r["lines"].asArray().size(), std::size_t{2});
+        QCOMPARE(r["lines"].asArray()[0]["error"].asString(), std::string("unknown"));
+        QVERIFY(r["lines"].asArray()[0]["status"].isNull());
+        QCOMPARE(r["lines"].asArray()[1]["status"].asInt(), std::int64_t{429});
+        QCOMPARE(r["limit_requested"].asInt(-1), std::int64_t{0});
+        RecordingInvoker inv2;
+        QCOMPARE(runCliToolLoop(startRequest(), cellTools(), {}, runnerOptions("three_turn.json"), inv2).record["repeats"]["count"].asInt(-1),
+                 std::int64_t{0});
+    }
     void runnerSeamAdapter() {
         auto inv = std::make_shared<RecordingInvoker>();
         Json seen;

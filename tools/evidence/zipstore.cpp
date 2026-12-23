@@ -143,6 +143,7 @@ std::pair<std::optional<ZipArchive>, ZipReadError> zipRead(const std::string& b)
         const std::size_t local = concat + get32(b, at + 42);
         if (at + 46 + nlen > b.size()) return {std::nullopt, notZip};
         const std::string name = b.substr(at + 46, nlen);
+        const std::size_t nameAt = at + 46;
         at += 46 + nlen + xlen + clen;
         const std::string place = "entry " + std::to_string(i + 1);  // not its name, which may be one of the sealed set
         if (method != 0)
@@ -157,6 +158,7 @@ std::pair<std::optional<ZipArchive>, ZipReadError> zipRead(const std::string& b)
         const std::size_t start = local + 30 + lnlen + lxlen;
         if (start + csize > b.size()) return {std::nullopt, notZip};
         std::string data = b.substr(start, csize);
+        out.spans.insert(out.spans.end(), {{nameAt, nlen}, {local + 30, lnlen}, {start, csize}});
         out.crcOk.push_back(crc32(data) == crc);
         out.entries.emplace_back(name, std::move(data));
     }

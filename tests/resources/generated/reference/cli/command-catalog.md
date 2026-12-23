@@ -4,9 +4,9 @@ Generated from the studio registration table by `mg_core_tests r6_studio_catalog
 
 The same catalog is machine-readable: `midigenesis_ws studio --help --json` or `midigenesis_studio_core studio --help --json` (one `mg.studio.cli/1` envelope, command `help`, result schema [studio-catalog.schema.json](../../../../../docs/cli/schema/studio-catalog.schema.json)); `studio <group> --help --json` lists one group.
 
-Catalog version: mg.studio.catalog/1 minor 199
+Catalog version: mg.studio.catalog/1 minor 204
 
-Commands: 199. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
+Commands: 204. Parameters that do not match a command's parameter schema are refused with `studio.usage.params` (exit 2) before anything runs.
 
 ## Exit codes
 
@@ -440,6 +440,13 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "engine_swaps_by_seed": {
+      "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "interpretation": {
       "type": "string"
     },
@@ -554,6 +561,519 @@ Output schema (`result`):
     "registry_size",
     "metric_count",
     "metrics"
+  ],
+  "type": "object"
+}
+```
+
+## studio analyze seeds-compare
+
+seed-aware comparison of every registered metric between two MGL plans over seeds 1..N (--spec A --against B --n N)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze seeds-compare --spec {song} --against {song} --n 2 --json` -> exit 0: seed-aware comparison of every registered metric between two MGL plans over seeds 1 and 2
+- `studio analyze seeds-compare --spec {song} --against {song} --n 0 --json` -> exit 2: N outside 1..100 is a usage error
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "against": {
+      "description": "second MGL plan to compare with --spec over the same seeds",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "branch": {
+      "description": "branch whose head the envelope reports",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "n": {
+      "description": "number of seeds as a decimal string, 1..100 (seeds 1..N)",
+      "maxLength": 3,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
+    "spec": {
+      "description": "generator spec: an MGL plan (.mgl or .json)",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "against",
+    "n",
+    "spec"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "against": {
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "bootstrap": {
+      "properties": {
+        "level": {
+          "type": "number"
+        },
+        "quantile": {
+          "type": "string"
+        },
+        "resamples": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "statistic": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "seed",
+        "resamples",
+        "level",
+        "quantile",
+        "statistic"
+      ],
+      "type": "object"
+    },
+    "engine_swaps_by_seed": {
+      "description": "for each plan only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed of both plans was looked at, so a seed that is missing here, an empty list, or a missing field, means no swap",
+      "properties": {
+        "against": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "spec": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "spec",
+        "against"
+      ],
+      "type": "object"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "metric_count": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "metrics": {
+      "items": {
+        "description": "also difference, difference_low, difference_high (against - spec): a number, or null when absent (never 0 for an unknown)",
+        "properties": {
+          "against": {
+            "description": "also mean, sd, ci_low, ci_high: a number, or null when absent",
+            "properties": {
+              "known": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "unknown": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "known",
+              "unknown"
+            ],
+            "type": "object"
+          },
+          "evidence_status": {
+            "enum": [
+              "checked",
+              "literature-only",
+              "unchecked"
+            ],
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "spec": {
+            "description": "also mean, sd, ci_low, ci_high: a number, or null when absent",
+            "properties": {
+              "known": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "unknown": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "known",
+              "unknown"
+            ],
+            "type": "object"
+          },
+          "unknown_any": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "family",
+          "kind",
+          "evidence_status",
+          "spec",
+          "against",
+          "unknown_any"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "realisations": {
+      "properties": {
+        "against": {
+          "items": {
+            "properties": {
+              "score_hash": {
+                "type": "string"
+              },
+              "seed": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seed",
+              "score_hash"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "spec": {
+          "items": {
+            "properties": {
+              "score_hash": {
+                "type": "string"
+              },
+              "seed": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "seed",
+              "score_hash"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "spec",
+        "against"
+      ],
+      "type": "object"
+    },
+    "registry_size": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "sample": {
+      "properties": {
+        "interval": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string"
+        },
+        "per_side": {
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "seed_spread": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "per_side",
+        "seed_spread",
+        "interval",
+        "note"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "enum": [
+        "mg.analyze_seeds.compare.v1"
+      ],
+      "type": "string"
+    },
+    "seeds": {
+      "items": {
+        "minimum": 1,
+        "type": "integer"
+      },
+      "type": "array"
+    },
+    "spec": {
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "interpretation",
+    "spec",
+    "against",
+    "seeds",
+    "realisations",
+    "bootstrap",
+    "registry_size",
+    "metric_count",
+    "sample",
+    "metrics"
+  ],
+  "type": "object"
+}
+```
+
+## studio analyze leaps
+
+per-leap response report of the melody line: both leap rules per leap, coverage and shares (--input SONG)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze leaps --input {song} --json` -> exit 0: every leap of the melody line and how the two leap rules judged it
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is read",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "description": "reason (text) is present when the song has no melody line; step, coverage and share are null when absent (never 0)",
+  "properties": {
+    "interpretation": {
+      "type": "string"
+    },
+    "leaps": {
+      "items": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "up",
+              "down"
+            ],
+            "type": "string"
+          },
+          "gap_fill": {
+            "description": "also step: a whole number, or null when absent",
+            "properties": {
+              "answered": {
+                "type": "boolean"
+              },
+              "qualified": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "qualified",
+              "answered"
+            ],
+            "type": "object"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "interval": {
+            "type": "integer"
+          },
+          "position": {
+            "type": "string"
+          },
+          "recovery": {
+            "description": "also step: a whole number, or null when absent",
+            "properties": {
+              "answered": {
+                "type": "boolean"
+              },
+              "qualified": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "qualified",
+              "answered"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "index",
+          "position",
+          "interval",
+          "direction",
+          "recovery",
+          "gap_fill"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "leaps_listed": {
+      "maximum": 4096,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "leaps_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "rules": {
+      "items": {
+        "description": "also coverage and share: a number, or null (not 0) when absent",
+        "properties": {
+          "answered": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "answered_at_once": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "answered_late": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "leaps": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "metric": {
+            "enum": [
+              "melody.leap_recovery",
+              "interval.gap_fill"
+            ],
+            "type": "string"
+          },
+          "qualified": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "unknown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "metric",
+          "leaps",
+          "qualified",
+          "answered",
+          "answered_at_once",
+          "answered_late",
+          "unknown"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "enum": [
+        "mg.leap_report.v1"
+      ],
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "interpretation",
+    "leaps_total",
+    "leaps_listed",
+    "leaps",
+    "rules"
   ],
   "type": "object"
 }
@@ -1253,6 +1773,10 @@ Output schema (`result`):
     "cost_usd": {
       "type": "number"
     },
+    "cut": {
+      "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)",
+      "type": "boolean"
+    },
     "delivery": {
       "enum": [
         "delivered",
@@ -1269,6 +1793,10 @@ Output schema (`result`):
       "enum": [
         false
       ],
+      "type": "boolean"
+    },
+    "fence_removed": {
+      "description": "MG-4205: one code fence around the JSON object was taken off",
       "type": "boolean"
     },
     "format": {
@@ -1307,6 +1835,15 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "received_bytes": {
+      "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "received_sha256": {
+      "description": "MG-4205: SHA-256 of a refused reply's text",
+      "type": "string"
+    },
     "redaction_altered": {
       "type": "boolean"
     },
@@ -1324,6 +1861,14 @@ Output schema (`result`):
     },
     "sent": {
       "type": "boolean"
+    },
+    "stop_reason": {
+      "description": "MG-4205: the stop reason of the delivered reply (end_turn, max_tokens, none, unknown, ...)",
+      "type": "string"
+    },
+    "stop_reason_raw": {
+      "description": "the provider's own stop reason value",
+      "type": "string"
     },
     "switched": {
       "enum": [
@@ -1387,6 +1932,16 @@ Output schema (`result`):
     "consents": {
       "items": {
         "properties": {
+          "note": {
+            "enum": [
+              "moved",
+              "copy"
+            ],
+            "type": "string"
+          },
+          "note_text": {
+            "type": "string"
+          },
           "recorded": {
             "type": "boolean"
           },
@@ -1401,6 +1956,15 @@ Output schema (`result`):
         "type": "object"
       },
       "type": "array"
+    },
+    "place_file": {
+      "enum": [
+        "unknown"
+      ],
+      "type": "string"
+    },
+    "place_file_text": {
+      "type": "string"
     },
     "provider_grants": {
       "items": {
@@ -2627,6 +3191,12 @@ Parameter schema:
       "minItems": 1,
       "type": "array"
     },
+    "branch": {
+      "description": "the branch the role's tools read (default main); an unknown branch is refused before any provider call (studio.usage.role_branch, 2); a proposing role on a draft can stage nothing and says so first (draft_note)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
     "content_scope": {
       "description": "what the role's tools may share: literal-notes (default) or statistics-only (song.notes, song.plan, song.motifs, song.propose and song.read's include_score are not offered, so no change is staged)",
       "enum": [
@@ -2687,6 +3257,9 @@ Output schema (`result`):
     "cost_usd": {
       "type": "number"
     },
+    "draft_note": {
+      "type": "string"
+    },
     "failure": {
       "type": "string"
     },
@@ -2737,6 +3310,21 @@ Output schema (`result`):
     },
     "provider_class": {
       "type": "string"
+    },
+    "read": {
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "branch",
+        "revision"
+      ],
+      "type": "object"
     },
     "role": {
       "type": "string"
@@ -3443,6 +4031,10 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "send_rights_confirmed": {
+      "description": "local:qwen only: you confirm you may send this imported song (MG-4036)",
+      "type": "boolean"
+    },
     "timeout_s": {
       "description": "local:qwen only: default 300",
       "maximum": 900,
@@ -3901,6 +4493,10 @@ Output schema (`result`):
     "basis": {
       "type": "string"
     },
+    "checker_version": {
+      "minimum": 1,
+      "type": "integer"
+    },
     "citations": {
       "type": "object"
     },
@@ -4046,6 +4642,10 @@ Output schema (`result`):
     },
     "basis": {
       "type": "string"
+    },
+    "checker_version": {
+      "minimum": 1,
+      "type": "integer"
     },
     "false_accept": {
       "type": "object"
@@ -4287,6 +4887,17 @@ Output schema (`result`):
   "properties": {
     "basis": {
       "type": "string"
+    },
+    "checker_version": {
+      "minimum": 1,
+      "type": "integer"
+    },
+    "engine_swaps_by_seed": {
+      "description": "only seeds in which another engine than the asked one played, or none: seed and engine_swaps (track, section, bars, asked and played engine, reason); every seed was looked at, so a seed that is missing here, or a missing field, means no swap",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "metrics": {
       "items": {
@@ -4641,6 +5252,12 @@ Output schema (`result`):
     "baseline": {
       "description": "with --baseline (MG-2632): defaults, fields [{part, field, requested, default, target_is_default, pass}], attainment {given, passed, given_beyond_default, passed_beyond_default}",
       "type": "object"
+    },
+    "brief_reading": {
+      "description": "MG-4254: the reading of the brief's prompt (absent without a prompt)",
+      "maximum": 3,
+      "minimum": 1,
+      "type": "integer"
     },
     "brief_source": {
       "type": "string"
@@ -5718,7 +6335,7 @@ Parameter schema:
       "type": "string"
     },
     "song_marks": {
-      "description": "mid and package: write the chords and the role of each part as text events that a later import reads back (off by default)",
+      "description": "mid and package: write the chords, the role of each part, the sections (energy and tension) and the motifs as text events that a later import reads back (off by default)",
       "type": "boolean"
     }
   },
@@ -6136,6 +6753,13 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "engine_swaps_by_seed": {
+      "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "groove_baseline": {
       "description": "--all only: mg.groove_baseline/1, every groove descriptor with its shuffled-pairing baseline and style reference",
       "type": "object"
@@ -6313,6 +6937,13 @@ Output schema (`result`):
 ```json
 {
   "properties": {
+    "engine_swaps_by_seed": {
+      "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "interpretation": {
       "enum": [
         "diagnostic, not quality"
@@ -6701,11 +7332,22 @@ Output schema (`result`):
     "branch_id": {
       "type": "string"
     },
+    "engine_swaps": {
+      "description": "when another engine wrote a part of the song, or a part is silent: track, section, asked, played, silent, code, reason, message",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "enum": [
         "added"
       ],
       "type": "string"
+    },
+    "plan": {
+      "description": "the track's planned key, tempo and energy (kept as planned), the song's own values, the song version they were read from and which of key and tempo differ",
+      "type": "object"
     },
     "song_revision": {
       "type": "string"
@@ -6716,7 +7358,8 @@ Output schema (`result`):
     "album",
     "branch",
     "branch_id",
-    "song_revision"
+    "song_revision",
+    "plan"
   ],
   "type": "object"
 }
@@ -10239,6 +10882,19 @@ Output schema (`result`):
     "created_at": {
       "type": "string"
     },
+    "draft": {
+      "description": "MG-4147: only for an approval naming its draft: revision, hash",
+      "type": "object"
+    },
+    "draft_model": {
+      "type": "string"
+    },
+    "draft_role": {
+      "type": "string"
+    },
+    "edited": {
+      "type": "boolean"
+    },
     "notes": {
       "type": "integer"
     },
@@ -10355,6 +11011,18 @@ Output schema (`result`):
           },
           "branch": {
             "type": "string"
+          },
+          "draft": {
+            "type": "object"
+          },
+          "draft_model": {
+            "type": "string"
+          },
+          "draft_role": {
+            "type": "string"
+          },
+          "edited": {
+            "type": "boolean"
           },
           "id": {
             "type": "string"
@@ -10918,6 +11586,18 @@ Output schema (`result`):
       ],
       "type": "object"
     },
+    "engine_swap_count": {
+      "description": "in how many parts of a section another engine than the asked one played, or none",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "file": {
       "type": "string"
     },
@@ -10998,7 +11678,7 @@ Parameter schema:
       "type": "string"
     },
     "replace": {
-      "description": "replace music that did not come from the current plan (--replace)",
+      "description": "replace music that did not come from the current plan, and drop words fitted to the melody (--replace)",
       "type": "boolean"
     }
   },
@@ -11117,6 +11797,18 @@ Output schema (`result`):
     },
     "content_hash": {
       "type": "string"
+    },
+    "engine_swap_count": {
+      "description": "in how many parts of a section another engine than the asked one played, or none",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "file": {
       "type": "string"
@@ -11932,6 +12624,156 @@ Output schema (`result`):
 }
 ```
 
+## studio lyric fit
+
+fit marked words (--lyrics TEXT: syllables split by '-', a stressed one led by ') to the notes of one part (--track ID) and keep them in the song as one version; every note stays as it is; shows the stress share and the left-out syllables (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio lyric fit --track 999999 --lyrics 'ev-ery 'night --input {song} --dry-run --json` -> exit 5: a part id the song does not have is refused (studio.validation.lyric); nothing is written
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch name or id, default main",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    },
+    "lyrics": {
+      "description": "the marked words",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "id of the part",
+      "maxLength": 20,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track",
+    "lyrics"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "content_hash": {
+      "type": "string"
+    },
+    "groups": {
+      "items": {
+        "properties": {
+          "bar": {
+            "description": "1-based bar of the first note",
+            "type": "integer"
+          },
+          "notes": {
+            "type": "integer"
+          },
+          "stressed": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tick": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "text",
+          "stressed",
+          "bar",
+          "notes",
+          "tick"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "left_out": {
+      "type": "integer"
+    },
+    "left_out_text": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "name": {
+      "type": "string"
+    },
+    "revision": {
+      "description": "the new version; absent on a dry run, as are the next four",
+      "type": "string"
+    },
+    "score_hash": {
+      "type": "string"
+    },
+    "sequence": {
+      "type": "integer"
+    },
+    "set": {
+      "type": "integer"
+    },
+    "share": {
+      "description": "absent when no set syllable is stressed",
+      "type": "number"
+    },
+    "stress_marks": {
+      "type": "boolean"
+    },
+    "stressed": {
+      "type": "integer"
+    },
+    "stressed_on_strong": {
+      "type": "integer"
+    },
+    "text": {
+      "description": "the report lines",
+      "type": "string"
+    },
+    "token": {
+      "type": "string"
+    },
+    "track": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "track",
+    "name",
+    "set",
+    "left_out",
+    "left_out_text",
+    "stressed",
+    "stressed_on_strong",
+    "stress_marks",
+    "groups",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio part add
 
 write one new part that follows the chords, sections and tempo of the song, as a proposal (--role pad [--name TEXT] [--engine ID] [--section LABEL ...] [--seed N]); every other part stays as it is (needs --base-revision unless --dry-run)
@@ -12205,6 +13047,131 @@ Output schema (`result`):
     "track",
     "name",
     "versions"
+  ],
+  "type": "object"
+}
+```
+
+## studio motif answer
+
+answer bars of one part at a later bar, as a proposal (--track ID --start-bar A --end-bar B --at-bar T --semitones N | --steps N [--allow-octave]); prints the relation report and warns about notes that leave the key (needs --base-revision unless --dry-run)
+
+- Side effect: write
+- Needs: consent no, budget no, base revision required, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio motif answer --track 999999 --start-bar 0 --end-bar 1 --at-bar 2 --semitones 5 --input {song} --dry-run --json` -> exit 5: a track that the song does not have exits 5 and writes nothing (ids: studio snapshot --out song.json)
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "allow_octave": {
+      "description": "--allow-octave: move the whole answer by octaves to fit the part's range",
+      "type": "boolean"
+    },
+    "at_bar": {
+      "description": "bar the answer starts at, 0-based; its bars must not overlap the source bars",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "end_bar": {
+      "description": "end source bar, exclusive",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "semitones": {
+      "description": "--semitones N: a real answer N semitones away",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
+    "start_bar": {
+      "description": "first source bar, 0-based",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    },
+    "steps": {
+      "description": "--steps N: a diatonic answer N scale steps away",
+      "maxLength": 8,
+      "minLength": 1,
+      "type": "string"
+    },
+    "track": {
+      "description": "track id of the part (ids: studio snapshot --out song.json)",
+      "maxLength": 32,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [
+    "track",
+    "start_bar",
+    "end_bar",
+    "at_bar"
+  ],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "base_revision": {
+      "type": "string"
+    },
+    "holds": {
+      "type": "boolean"
+    },
+    "notes": {
+      "type": "integer"
+    },
+    "proposal": {
+      "properties": {
+        "candidate_branch": {
+          "type": "string"
+        },
+        "candidate_hash": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "candidate_branch",
+        "candidate_hash"
+      ],
+      "type": "object"
+    },
+    "relation": {
+      "type": "string"
+    },
+    "report": {
+      "type": "string"
+    },
+    "track": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "base_revision",
+    "track",
+    "relation",
+    "holds",
+    "notes",
+    "report"
   ],
   "type": "object"
 }
@@ -15696,7 +16663,7 @@ Output schema (`result`):
 the album-stage record: what the album declares beside what each song holds, per song and per join (--out FILE writes it)
 
 - Side effect: read
-- Needs: consent no, budget no, base revision optional, persistent project yes
+- Needs: consent no, budget no, base revision optional, persistent project no
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused)
 - Outcomes (`result.outcome`): none (no verdict field)
 
@@ -15713,6 +16680,12 @@ Parameter schema:
     "album": {
       "description": "album revision token, default the head",
       "maxLength": 128,
+      "minLength": 1,
+      "type": "string"
+    },
+    "check": {
+      "description": "read this written record and say whether this build can read it; opens no project",
+      "maxLength": 4096,
       "minLength": 1,
       "type": "string"
     },
@@ -15739,23 +16712,45 @@ Output schema (`result`):
     "album": {
       "type": "object"
     },
+    "album_revision": {
+      "description": "with --check: the album revision the record describes",
+      "type": "string"
+    },
     "note": {
+      "type": "string"
+    },
+    "outcome": {
+      "description": "with --check: readable (a refused record is an error album_stage.<reason>, exit 5)",
       "type": "string"
     },
     "output": {
       "description": "the written file: format, bytes, sha256, written (only with --out)",
       "type": "object"
     },
+    "plan": {
+      "description": "per track: planned key, tempo and energy (or unknown), the song version and the song's own values, and which of key and tempo differ",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "record": {
-      "description": "mg.album.stage/2; every field, one per line\n  schema\n      name and version of this record format\n  album_revision\n      the album revision the record describes\n  binary_sha256\n      SHA-256 of the program that wrote the record\n  bible\n      what the whole album declares; the record holds it once\n  bible.motifs[].name\n      name of an album motif\n  bible.motifs[].mgl\n      the motif's notes and rhythm in MGL\n  bible.harmonic_signature\n      the chord sequence the album declares, as roman numerals; empty if none\n  bible.palette[].part\n      name of a part in the instrument palette\n  bible.palette[].program\n      General MIDI program of that part, 0 to 127\n  bible.tempo_band.min\n      slowest tempo the album allows, in beats per minute\n  bible.tempo_band.max\n      fastest tempo the album allows, in beats per minute\n  bible.keys[]\n      the keys the album allows\n  not_declared[]\n      the parts of the bible that are empty; they are never counted as kept\n  seam_tempo_rule\n      what the tempo at a join is compared with\n  songs[].id\n      id of the song in the album\n  songs[].position\n      place of the song in the album, from 1\n  songs[].bible_sha256\n      SHA-256 of the bible the song was made under\n  songs[].declared.title\n      title the album gives the song\n  songs[].declared.tempo\n      tempo the album plans for the song, in beats per minute\n  songs[].declared.key\n      key the album plans for the song\n  songs[].realised\n      what the stored song really holds, or the word missing when the song has no version yet\n  songs[].realised.title\n      title stored in the song\n  songs[].realised.tempo_start\n      tempo at the first note position, in beats per minute\n  songs[].realised.tempo_end\n      tempo at the end of the song, in beats per minute\n  songs[].realised.keys[]\n      key at the start of the song, then every later key change\n  songs[].realised.programs[]\n      General MIDI programs of the pitched parts, each once\n  songs[].realised.motifs[]\n      the album motifs found in the song\n  songs[].realised.hooks[]\n      fingerprints of the song's hooks: figures of six notes the song states at least twice and that are no album motif; the same in every key and tempo\n  seams[].from\n      id of the song before the join\n  seams[].to\n      id of the song after the join\n  seams[].tempo.end\n      tempo at the end of the song before the join; absent when a song is missing\n  seams[].tempo.start\n      tempo at the start of the song after the join; absent when a song is missing\n  seams[].tempo.outcome\n      within_band, outside_band, or missing when a song has no version yet\n  seams[].key\n      the key relation the album declares for this join, or undeclared\n  seams[].key_outcome\n      holds, violated, undeclared (nothing is demanded) or missing (a song has no version yet)\n  sha256\n      SHA-256 of the record without this field; it shows damage\n",
+      "description": "mg.album.stage/3; every field, one per line\n  schema\n      name and version of this record format\n  album_revision\n      the album revision the record describes\n  album_head\n      the newest album revision when the record was written\n  songs_read\n      which version of each song was measured: always the newest version of each song, also for an older album revision\n  binary_sha256\n      SHA-256 of the program that wrote the record\n  bible\n      what the whole album declares; the record holds it once\n  bible.motifs[].name\n      name of an album motif\n  bible.motifs[].mgl\n      the motif's notes and rhythm in MGL\n  bible.harmonic_signature\n      the chord sequence the album declares, as roman numerals; empty if none\n  bible.palette[].part\n      name of a part in the instrument palette\n  bible.palette[].program\n      General MIDI program of that part, 0 to 127\n  bible.tempo_band.min\n      slowest tempo the album allows, in beats per minute\n  bible.tempo_band.max\n      fastest tempo the album allows, in beats per minute\n  bible.keys[]\n      the keys the album allows\n  not_declared[]\n      the parts of the bible that are empty; they are never counted as kept\n  seam_tempo_rule\n      what the tempo at a join is compared with\n  songs[].id\n      id of the song in the album\n  songs[].position\n      place of the song in the album, from 1\n  songs[].bible_sha256\n      SHA-256 of the bible of the album revision that stored the measured song version, or unknown; a song without a version names the record's bible\n  songs[].song_version\n      the song version that was measured (rev_...); absent when the song has no version yet\n  songs[].declared.title\n      title the album gives the song\n  songs[].declared.tempo\n      tempo the album plans for the song, in beats per minute\n  songs[].declared.key\n      key the album plans for the song\n  songs[].realised\n      what the stored song really holds, or the word missing when the song has no version yet\n  songs[].realised.title\n      title stored in the song\n  songs[].realised.tempo_start\n      tempo at the first note position, in beats per minute\n  songs[].realised.tempo_end\n      tempo at the end of the song, in beats per minute\n  songs[].realised.keys[]\n      key at the start of the song, then every later key change\n  songs[].realised.programs[]\n      General MIDI programs of the pitched parts, each once\n  songs[].realised.motifs[]\n      the album motifs found in the song\n  songs[].realised.hooks[]\n      fingerprints of the song's hooks: figures of six notes the song states at least twice and that are no album motif; the same in every key and tempo\n  seams[].from\n      id of the song before the join\n  seams[].to\n      id of the song after the join\n  seams[].tempo.end\n      tempo at the end of the song before the join; absent when a song is missing\n  seams[].tempo.start\n      tempo at the start of the song after the join; absent when a song is missing\n  seams[].tempo.outcome\n      within_band, outside_band, or missing when a song has no version yet\n  seams[].key\n      the key relation the album declares for this join, or undeclared\n  seams[].key_outcome\n      holds, violated, undeclared (nothing is demanded) or missing (a song has no version yet)\n  sha256\n      SHA-256 of the record without this field; it shows damage\n",
       "type": "object"
+    },
+    "schema": {
+      "description": "with --check: the record's version",
+      "type": "string"
+    },
+    "songs": {
+      "description": "with --check: the number of songs in the record",
+      "type": "integer"
+    },
+    "songs_note": {
+      "description": "with --album OLDER: the songs are today's newest versions, not those of that revision",
+      "type": "string"
     }
   },
-  "required": [
-    "album",
-    "record",
-    "note"
-  ],
   "type": "object"
 }
 ```
@@ -16581,6 +17576,17 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "received": {
+      "description": "MG-4363: the last provider reply a line received that was neither shown nor kept: text, bytes, sha256, stop_reason, turn, usable and line (the script line); returned here once, never in the transcript (which keeps result_sha256 only)",
+      "type": "object"
+    },
+    "received_earlier": {
+      "description": "MG-4363: the replies before it, in order, when there were several",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "script_sha256": {
       "type": "string"
     },
@@ -16720,6 +17726,17 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "received": {
+      "description": "MG-4363: as in studio run: a reply a replayed line received and that was neither shown nor kept",
+      "type": "object"
+    },
+    "received_earlier": {
+      "description": "MG-4363: the replies before it, when there were several",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "replay_outcome": {
       "type": "string"
     }
@@ -16842,7 +17859,7 @@ Parameter schema:
       "type": "string"
     },
     "plan_prompt": {
-      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 7 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
+      "description": "--plan-prompt N: prompt version of the plan request to the provider, 1 to 10 (default 2; 4 adds the role ranges and engine minimums; 5, 6 and 7 are 2, 3 and 4 with VOICING described as heard; 8, 9 and 10 are 5, 6 and 7 with FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY a TO b described as heard); needs --provider and a flow without a plan (studio.usage.plan_prompt)",
       "type": "integer"
     },
     "provider": {
@@ -16893,7 +17910,7 @@ Output schema (`result`):
       "type": "array"
     },
     "attempts": {
-      "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, reason)",
+      "description": "with --attempts N above 1: requested, kept_seed, profile, profile_note, list (seed, outcome kept | scored | failed, score, coverage, engine_swap_count, engine_swaps, reason)",
       "type": "object"
     },
     "brief_file": {
@@ -16907,6 +17924,18 @@ Output schema (`result`):
     },
     "draft": {
       "type": "string"
+    },
+    "engine_swap_count": {
+      "description": "once the song is made: in how many parts of a section another engine than the asked one played, or none; absent in a flow made before this was recorded",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "description": "when there are any: track, section, bars, asked and played engine, reason",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "fallback": {
       "properties": {
@@ -16967,6 +17996,10 @@ Output schema (`result`):
       "description": "when a number was chosen: chosen, plan_max_tokens (the answer tokens the plan may take), cost",
       "type": "object"
     },
+    "names_checked": {
+      "description": "how many names of the person's private name list the plan was checked for (absent without a list; also in the error result of a refused plan)",
+      "type": "integer"
+    },
     "outcome": {
       "enum": [
         "reached",
@@ -17008,9 +18041,27 @@ Output schema (`result`):
       "description": "class, name, is_mock (absent offline)",
       "type": "object"
     },
+    "received": {
+      "description": "MG-4205, MG-4363: a plan reply that arrived and was neither used nor kept (cut, not a JSON object, or any error after it; error result, also with --fallback offline): text, bytes, sha256, stop_reason, turn, usable; the text is returned here once and is not kept in the song",
+      "type": "object"
+    },
+    "received_earlier": {
+      "description": "MG-4363: the replies before `received`, in turn order, when two or more were neither used nor kept",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "refused_plan": {
       "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
+    },
+    "replies": {
+      "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "resumed": {
       "type": "boolean"
@@ -17046,6 +18097,13 @@ Output schema (`result`):
         "approve"
       ],
       "type": "string"
+    },
+    "unused_words": {
+      "description": "from plan on, when the built-in planner made the plan: the words of the brief that had no effect on the song",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -17121,9 +18179,24 @@ Output schema (`result`):
     "brief_saved": {
       "type": "boolean"
     },
+    "cut_reply": {
+      "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)",
+      "type": "object"
+    },
     "draft": {
       "description": "empty when the song has no flow",
       "type": "string"
+    },
+    "engine_swap_count": {
+      "description": "of the made song, as song create says it",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "engine_swaps": {
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "flow_step": {
       "type": "string"
@@ -19728,7 +20801,7 @@ Output schema (`result`):
 
 ## studio album duplicates
 
-near-duplicate passages between the album's songs in three representations, declared motif uses masked
+near-duplicate passages between the album's songs in three representations, declared motif uses masked (a bent reprise too); a pair alike only in its contour has the level `worth_a_look` beside its verdict (MG-4196)
 
 - Side effect: read
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -19790,7 +20863,7 @@ Output schema (`result`):
       "type": "string"
     },
     "report": {
-      "description": "mg.album.duplicates/1",
+      "description": "mg.album.duplicates/1; a pair whose flags are all contour flags also has level worth_a_look (its verdict stays flagged), bent motif reprises are masked with kind bent, and detector.hints_version names mg-4196/1 then (MG-4196)",
       "type": "object"
     },
     "tracks": {
@@ -20699,6 +21772,10 @@ Parameter schema:
       "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)",
       "type": "boolean"
     },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)",
+      "type": "string"
+    },
     "mock_script": {
       "description": "mg.auto.mock_script/1 file (provider mock)",
       "maxLength": 4096,
@@ -20770,6 +21847,13 @@ Output schema (`result`):
       "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
       "type": "object"
     },
+    "engine_swaps": {
+      "description": "when another engine wrote a part of the final song, or a part is silent: track, section, asked, played, silent, code, reason, message",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "evaluations": {
       "minimum": 0,
       "type": "integer"
@@ -20840,7 +21924,7 @@ autonomous album run on draft branches auto-album/run-N (offline or mock only; v
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
 - Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 4 (parse) 5 (validation) 7 (refused) 9 (budget)
-- Outcomes (`result.outcome`): `satisfied`, `patience`, `max_album_passes`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `no_tracks`
+- Outcomes (`result.outcome`): `satisfied`, `tracks_missing`, `patience`, `max_album_passes`, `budget_requests`, `budget_seconds`, `budget_cost`, `budget_evaluations`, `cancelled`, `no_tracks`
 
 Examples:
 
@@ -20883,6 +21967,10 @@ Parameter schema:
       "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)",
       "type": "boolean"
     },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck",
+      "type": "string"
+    },
     "passes": {
       "description": "album repair passes 1..10 (default 3)",
       "type": "integer"
@@ -20921,6 +22009,13 @@ Output schema (`result`):
     "album": {
       "description": "MG-1111: the album revision the run stored (the brief's album, each track naming its track branch); album commands read it as the head",
       "properties": {
+        "notes": {
+          "description": "MG-4154: one line per track whose song values the album cannot hold (not stored; lists read them from the song); only when there is one",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "number": {
           "minimum": 1,
           "type": "integer"
@@ -20983,6 +22078,13 @@ Output schema (`result`):
     "main_unchanged": {
       "type": "boolean"
     },
+    "missing_tracks": {
+      "description": "when a track got no song: track, title and code (why); track_branches has an empty text there, and the saved album has the track without a song",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "type": "string"
     },
@@ -21023,6 +22125,13 @@ Output schema (`result`):
     "track_runs": {
       "items": {
         "type": "integer"
+      },
+      "type": "array"
+    },
+    "track_warnings": {
+      "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent",
+      "items": {
+        "type": "object"
       },
       "type": "array"
     }
@@ -21113,6 +22222,13 @@ Output schema (`result`):
     "counts": {
       "description": "MG-1958: brief (SHA-256 of the brief, plan or mock-script file), refused, limit_stop, repeat_fail_stop, repeat_fail (null when off)",
       "type": "object"
+    },
+    "engine_swaps": {
+      "description": "when another engine wrote a part of the final song, or a part is silent: track, section, asked, played, silent, code, reason, message",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "evaluations": {
       "minimum": 0,
@@ -21450,11 +22566,25 @@ Output schema (`result`):
     "faults": {
       "type": "object"
     },
+    "missing_tracks": {
+      "description": "when a track got no song: track, title and code (why), as the run said it",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
+    },
     "outcome": {
       "type": "string"
     },
     "run": {
       "type": "integer"
+    },
+    "track_warnings": {
+      "description": "when the compiler warned about a song: track, warnings, and engine_swaps when another engine wrote a part or it is silent, as the run said it",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -21502,6 +22632,10 @@ Parameter schema:
     },
     "constraint": {
       "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi",
+      "type": "string"
+    },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key",
       "type": "string"
     },
     "plan": {
@@ -21759,6 +22893,75 @@ Output schema (`result`):
 }
 ```
 
+## studio analyze form-review
+
+the MG-214 form review of a branch head: sections with first bar and bars, roles, scheme, climax and findings (offline, read only)
+
+- Side effect: read
+- Needs: consent no, budget no, base revision optional, persistent project no
+- Exit codes: 0 (ok) 1 (internal) 2 (usage) 3 (io) 5 (validation)
+- Outcomes (`result.outcome`): none (no verdict field)
+
+Examples:
+
+- `studio analyze form-review --input {song} --json` -> exit 0: the form review of the head of main: sections with first bar and bars, roles, scheme, climax and findings
+
+Parameter schema:
+
+```json
+{
+  "additionalProperties": false,
+  "properties": {
+    "branch": {
+      "description": "branch whose head is reviewed (default main)",
+      "maxLength": 256,
+      "minLength": 1,
+      "type": "string"
+    }
+  },
+  "required": [],
+  "type": "object"
+}
+```
+
+Output schema (`result`):
+
+```json
+{
+  "properties": {
+    "branch": {
+      "type": "string"
+    },
+    "review": {
+      "description": "the MG-214 form review unchanged: sections (label, 1-based bar, bars, energy, density, similarities, role, reference, letter, exact_return), scheme, climax, constraints, findings, metrics, summary, commentary, provenance, error",
+      "type": "object"
+    },
+    "revision": {
+      "description": "the reviewed version",
+      "type": "string"
+    },
+    "schema": {
+      "enum": [
+        "mg.form_review/1"
+      ],
+      "type": "string"
+    },
+    "text": {
+      "description": "reading aid: one line per section, the scheme, the climax and one line per finding",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "branch",
+    "revision",
+    "review",
+    "text"
+  ],
+  "type": "object"
+}
+```
+
 ## studio lab attributes
 
 experimental research command: brief attribute verdicts (stated, realised, met), key_met, tempo and metre pass of a realised song (--brief F --score SONG --mode e56|e57|e63)
@@ -21943,7 +23146,7 @@ Output schema (`result`):
     "records": {
       "description": "one E17 record per seed: realisation checks, per-boundary rows (with bar, and cadence: its type or undefined), metrics, summary",
       "items": {
-        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason and summary",
+        "description": "seed, realisation, smf_sha256, assert_ok, smf_notes_match, identity_same, identity_check, boundaries, transition_counts, mg766_differs (null), mg766_reason, summary, and engine_swaps when another engine than the asked one played",
         "type": "object"
       },
       "type": "array"
@@ -22471,6 +23674,12 @@ Parameter schema:
       "description": "MG-3334: with --what notes, list every differing note as events",
       "type": "boolean"
     },
+    "target": {
+      "description": "TRACK:N or TRACK:N-M (MG-3436 cell scope): also count the note changes outside and inside those bars of that track",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "what": {
       "description": "what to compare (default events)",
       "enum": [
@@ -22523,6 +23732,9 @@ Output schema (`result`):
     "identical": {
       "type": "boolean"
     },
+    "in_scope_changes": {
+      "type": "integer"
+    },
     "inputs": {
       "type": "object"
     },
@@ -22536,6 +23748,9 @@ Output schema (`result`):
       "type": "integer"
     },
     "notes_b": {
+      "type": "integer"
+    },
+    "out_of_scope_changes": {
       "type": "integer"
     },
     "outcome": {
@@ -22555,6 +23770,9 @@ Output schema (`result`):
       "enum": [
         "mg.smf.diff/1"
       ],
+      "type": "string"
+    },
+    "target": {
       "type": "string"
     },
     "tempo_identical": {

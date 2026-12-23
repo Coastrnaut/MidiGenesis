@@ -23,6 +23,14 @@ target_link_libraries(ai_song_flow_check PRIVATE mg_core)
 mg_apply_flags(ai_song_flow_check)
 add_test(NAME core.ai_song_flow COMMAND mg_core_tests ai_song_flow_check)
 set_tests_properties(core.ai_song_flow PROPERTIES PASS_REGULAR_EXPRESSION "ai_song_flow_check: OK" TIMEOUT 300)
+# MG-3986: an edited key or section name of a plan is used in full or refused; a renamed section keeps its details (Qt-free).
+mg_test_program(mg_core_tests plan_edit_check core_standalone/plan_edit_check.cpp)
+target_link_libraries(plan_edit_check PRIVATE mg_core)
+mg_apply_flags(plan_edit_check)
+foreach(_mg_edit key section)
+    add_test(NAME ai.plan_edit_${_mg_edit} COMMAND mg_core_tests plan_edit_check ${_mg_edit})
+    set_tests_properties(ai.plan_edit_${_mg_edit} PROPERTIES PASS_REGULAR_EXPRESSION "plan_edit_check: OK" TIMEOUT 300)
+endforeach()
 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow)
     # The flow test opens on-disk song workspaces in temporary folders and runs the composer roles in a studio window.
@@ -76,3 +84,18 @@ set_tests_properties(backlog.cap_0214.ac02_all_20_roles_in_song_flow PROPERTIES 
 if(MIDIGENESIS_BUILD_QT AND TEST test_ai_song_flow_roles)
     set_tests_properties(test_ai_song_flow_roles PROPERTIES TIMEOUT 300)
 endif()
+
+# MG-1978 (specs/1978-mg-1978-mgl-plan-and-diagnostics-system-persist): the plan's length against the brief's, announced
+# and stored with the proposal; never a refusal reason (scripted mock providers only).
+mg_test_program(mg_core_tests plan_duration_fit_check core_standalone/plan_duration_fit_check.cpp)
+target_link_libraries(plan_duration_fit_check PRIVATE mg_core)
+mg_apply_flags(plan_duration_fit_check)
+add_test(NAME mgl.plan_duration_fit COMMAND mg_core_tests plan_duration_fit_check "${MG_FIXTURE_DIR}/mgl/mg1978")
+set_tests_properties(mgl.plan_duration_fit PROPERTIES PASS_REGULAR_EXPRESSION "plan_duration_fit_check: OK" TIMEOUT 300)
+
+# MG-3843: the generation specialists' provider requests carry their role label (mock providers only).
+mg_test_program(mg_core_tests specialist_role_label_check core_standalone/specialist_role_label_check.cpp)
+target_link_libraries(specialist_role_label_check PRIVATE mg_core)
+mg_apply_flags(specialist_role_label_check)
+add_test(NAME core.mg3843_specialist_role_label COMMAND mg_core_tests specialist_role_label_check)
+set_tests_properties(core.mg3843_specialist_role_label PROPERTIES PASS_REGULAR_EXPRESSION "mg3843_specialist_role_label_check: OK" TIMEOUT 300)

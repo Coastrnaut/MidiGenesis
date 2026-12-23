@@ -70,7 +70,7 @@ std::string ddl(int n) {
         {5, "0005_request_journal.sql"},   {6, "0006_request_journal_provider_link.sql"},
         {7, "0007_history_indexes.sql"},   {8, "0008_prompt_history.sql"},
         {9, "0009_revision_engine_version.sql"}, {10, "0010_revision_build_provenance.sql"},
-        {11, "0011_provider_audit_chain.sql"}};
+        {11, "0011_provider_audit_chain.sql"}, {12, "0012_provider_budget_guards.sql"}};
     return lfText(gRoot / "src" / "workspace" / "schema" / names.at(n));
 }
 
@@ -647,6 +647,28 @@ void testMigration0011() {
     R->check(con->fkClean(), "SCH-405", "foreign_key_check not empty after 0011");
 }
 
+// MG-2529: 0012 adds the budget guard columns; additive, existing budget and attempt rows keep NULL (the MG-485 route).
+void testMigration0012() {
+    const std::string d12 = ddl(12);
+    R->check(pinned(d12), "SCH-410",
+             "0012_provider_budget_guards.sql changed: add a new migration instead of editing a released one");
+    const std::string body = upper(withoutCommentLines(d12));
+    for (const char* word : {"DROP ", "DELETE ", "UPDATE ", "CREATE ", "VACUUM"}) {
+        R->check(!contains(body, word), "SCH-411", std::string("0012 must be additive (") + word + ")");
+    }
+    auto con = seeded();
+    must(con->script(ddl(5) + ddl(6) + ddl(7) + ddl(8) + ddl(9) + ddl(10) + ddl(11)), "0005..0011");
+    const auto tables = con->userTables();
+    const auto before = con->counts(tables);
+    must(con->script(d12), "0012");
+    R->equal(con->num("PRAGMA user_version"), 12LL, "SCH-412");
+    R->check(con->counts(tables) == before, "SCH-413", "row counts changed by 0012");
+    R->equal(con->num("select count(*) from provider_budgets where max_call_cost_micros is not null or breaker_threshold is not null"), 0LL,
+             "SCH-414");
+    R->equal(con->num("select count(*) from provider_attempts where retained_context_tokens is not null"), 0LL, "SCH-415");
+    R->check(con->fkClean(), "SCH-416", "foreign_key_check not empty after 0012");
+}
+
 void testMigration0009() {
     const std::string d9 = ddl(9);
     R->check(pinned(d9), "SCH-314",
@@ -891,6 +913,7 @@ MG_TEST_MAIN_ARGS(workspace_schema_oracle, int argc, char** argv) {
         testMigration0008();
         testMigration0010();
         testMigration0011();
+        testMigration0012();
         testMigration0009();
         testPinnedHashMatches();
         testV1UpgradesToV2();

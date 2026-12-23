@@ -1,0 +1,15 @@
+SONG "Meeting Hits"
+TEMPO 100
+METRE 4/4
+SEED 1
+# made up for MG-4221: an exact, soft TAKE note at the end of section one; the loud hit of section two is pushed to its place
+PAT push SNARE late=-50
+snare X... .... .... ....
+PAT foot KICK
+kick X... .... X... ....
+SECTION "One" bars=1
+1 foot
+TAKE SNARE 1860 60 38 50
+SECTION "Two" bars=1
+1 foot, push
+END OF SONG

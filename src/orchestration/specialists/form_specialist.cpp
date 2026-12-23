@@ -17,6 +17,7 @@
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/generators/family_strategies.h"
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/harmony.h"
 #include "midigenesis/mgl/semantic.h"
 #include "specialist_util.h"
 
@@ -189,6 +190,33 @@ mgl::Duration durationOf(Tick ticks, int ppq) {
     return d;
 }
 
+// MG-2376: the key in force at 0-based score bar `bar0` (the latest key change at or before it, else the score key).
+KeySignature keyAtBar(const Composition& c, int bar0) {
+    KeySignature k = c.key;
+    int best = -1;
+    for (const auto& kc : c.keyChanges)
+        if (kc.bar <= bar0 && kc.bar >= best) {
+            best = kc.bar;
+            k = kc.key;
+        }
+    return k;
+}
+
+// MG-2376: the realised chord that starts last inside section `s`, or null.
+const ChordEvent* lastChordIn(const Composition& c, const Section& s) {
+    const Tick a = c.timeMap.barToTick(s.startBar), b = c.timeMap.barToTick(s.startBar + s.bars);
+    const ChordEvent* last = nullptr;
+    for (const auto& ch : c.chords)
+        if (ch.start >= a && ch.start < b && (!last || ch.start >= last->start)) last = &ch;
+    return last;
+}
+
+// MG-2376: true when the last chord of `s` is rooted on the tonic of the key in force at the section's last bar.
+bool endsOnTonic(const Composition& c, const Section& s) {
+    const ChordEvent* ch = lastChordIn(c, s);
+    return ch && ch->root == keyAtBar(c, s.startBar + s.bars - 1).tonic;
+}
+
 }  // namespace
 
 std::string formDeviceName(FormDevice d) {
@@ -197,12 +225,13 @@ std::string formDeviceName(FormDevice d) {
         case FormDevice::Contrast: return "contrast";
         case FormDevice::Development: return "development";
         case FormDevice::Climax: return "climax";
+        case FormDevice::Open: return "open";
     }
     return "return";
 }
 
 std::optional<FormDevice> formDeviceFromName(const std::string& name) {
-    for (auto d : {FormDevice::Return, FormDevice::Contrast, FormDevice::Development, FormDevice::Climax})
+    for (auto d : {FormDevice::Return, FormDevice::Contrast, FormDevice::Development, FormDevice::Climax, FormDevice::Open})
         if (formDeviceName(d) == name) return d;
     return std::nullopt;
 }
@@ -527,6 +556,7 @@ Json formReviewToJson(const FormReview& r) {
     Json ms = Json::object();
     for (const auto& [k, v] : r.metrics) ms[k] = v;
     j["metrics"] = ms;
+    j["metrics_label"] = "registry estimates (MG-273 metrics), not quality or listening";  // MG-2376
     return j;
 }
 
@@ -541,7 +571,7 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
     const Composition& c = base.score;
     if (request.candidates < 1 || request.candidates > kMaxFormCandidates) return fail("orch.form.bad_request", "candidates must be 1..8");
     const auto device = formDeviceFromName(request.device);
-    if (!device) return fail("orch.form.bad_request", "unknown device '" + request.device + "' (return, contrast, development, climax)");
+    if (!device) return fail("orch.form.bad_request", "unknown device '" + request.device + "' (return, contrast, development, climax, open)");
     const auto planSecs = detail::planSections(base.plan);
     auto inPlan = [&](const std::string& l) { return std::any_of(planSecs.begin(), planSecs.end(), [&](const detail::PlanSection& s) { return s.name == l; }); };
     const Section* target = detail::sectionByLabel(c, request.section);
@@ -609,6 +639,94 @@ FormResult proposeForm(const Snapshot& snapshot, const FormRequest& request, con
         for (const auto& [label, e] : changes) what += (what.empty() ? "" : ", ") + label + " " + fmt2(e);
         cand.rationale = "form specialist: climax at section " + target->label + " by minimal energy changes (" + what + "); it is now the single highest-energy section.";
         cand.id = "form-1-climax-s" + std::to_string(planSeed);
+        out.candidates.push_back(std::move(cand));
+        return out;
+    }
+
+    // ---------------- open (MG-2376) ----------------
+    if (*device == FormDevice::Open) {
+        if (!request.reference.empty() || !request.track.empty() || !request.strategies.empty())
+            return fail("orch.form.bad_request", "the open device takes only a section (no reference, track or strategies)");
+        if (planSecs.back().name == target->label)
+            return fail("orch.form.bad_request", "section '" + target->label + "' is the last section; an open ending needs a following section");
+        mgl::Document plan = base.plan;
+        auto st = std::find_if(plan.sections.begin(), plan.sections.end(), [&](const mgl::SectionStmt& x) { return x.name == target->label; });
+        const std::string hname = st->harmony.value_or("main");
+        auto hit = std::find_if(plan.harmonies.begin(), plan.harmonies.end(), [&](const mgl::HarmonyStmt& h) { return h.name == hname; });
+        if (hit == plan.harmonies.end()) return fail("orch.form.bad_request", "section '" + target->label + "' has no harmony to end openly");
+        const mgl::HarmonyStmt orig = *hit;
+        const auto expanded = mgl::expandHarmonyBars(orig);
+        const int n = static_cast<int>(expanded.size());
+        const int bars = st->bars;
+        if (n < 1 || bars < 1) return fail("orch.form.bad_request", "section '" + target->label + "' has no harmony to end openly");
+        if (!orig.modulations.empty() && n != bars)
+            return fail("orch.form.bad_request", "harmony '" + hname + "' modulates and does not span section '" + target->label + "' exactly; open it by hand");
+        const std::string copyName = hname + "_open_" + target->label;
+        if (std::any_of(plan.harmonies.begin(), plan.harmonies.end(), [&](const mgl::HarmonyStmt& h) { return h.name == copyName; }))
+            return fail("orch.form.bad_request", "section '" + target->label + "' already has an open harmony ('" + copyName + "')");
+        const int lastHb = (bars - 1) % n + 1;  // harmony bar the section's last bar plays (MG-152 placement loops the progression)
+        if (target->locked) return fail("orch.form.locked", "section '" + target->label + "' is locked; only the user may unlock it");
+        for (const auto& l : orig.locks)
+            if (lastHb >= l.from && lastHb <= l.to)
+                return fail("orch.form.locked", "harmony '" + hname + "' locks bar " + std::to_string(lastHb) + ", the last chord of section '" + target->label + "'");
+        if (!endsOnTonic(c, *target)) return fail("orch.form.bad_request", "section '" + target->label + "' already ends away from the tonic");
+        // the section-owned copy: one plain bar per section bar, the last one on V with a half-cadence goal
+        mgl::HarmonyStmt copy;
+        copy.name = copyName;
+        copy.voicing = orig.voicing;
+        copy.modulations = orig.modulations;
+        copy.loc = orig.loc;
+        for (int j = 0; j < bars; ++j) {
+            mgl::HarmonyBar hb;
+            hb.chords = j + 1 == bars ? std::vector<std::string>{"V"} : expanded[static_cast<std::size_t>(j % n)];
+            copy.bars.push_back(std::move(hb));
+        }
+        for (int j = 1; j < bars; ++j) {  // copy bar j plays harmony bar (j - 1) % n + 1
+            const int hb = (j - 1) % n + 1;
+            for (const auto& g : orig.cadences)
+                if (g.bar.value_or(n) == hb) copy.cadences.push_back({g.type, j});
+            for (const auto& l : orig.locks)
+                if (hb >= l.from && hb <= l.to) copy.locks.push_back({j, j});
+        }
+        copy.cadences.push_back({"half", bars});
+        const std::string dropped = expanded[static_cast<std::size_t>(lastHb - 1)].empty() ? "?" : expanded[static_cast<std::size_t>(lastHb - 1)].back();
+        plan.harmonies.push_back(std::move(copy));
+        st->harmony = copyName;
+        FormCandidate cand;
+        cand.device = "open";
+        cand.strategy = "half_cadence";
+        cand.seed = planSeed;
+        cand.kind = ChangeKind::PlanRevision;
+        const auto dry = detail::planDryRun(base, plan, planSeed);
+        if (!dry.ok) {
+            out.dropped.push_back("half_cadence: " + dry.failure);
+            return fail("orch.form.infeasible", "the open plan revision failed its dry run: " + dry.failure);
+        }
+        const Composition& rc = dry.project.score;
+        const Section* rt = detail::sectionByLabel(rc, target->label);
+        if (!rt || !lastChordIn(rc, *rt) || endsOnTonic(rc, *rt))
+            return fail("orch.form.infeasible", "the revised harmony still ends section '" + target->label + "' on the tonic");
+        for (std::size_t i = 0; i < c.tracks.size() && i < rc.tracks.size(); ++i) {
+            auto outside = [&](const Composition& comp, const Note& nn) {
+                const Section* s = detail::sectionAtBar(comp, comp.timeMap.tickToBar(nn.start).bar);
+                return !s || s->label != target->label;
+            };
+            std::vector<std::tuple<Tick, int, Tick, int>> a, b;
+            for (const auto& nn : c.tracks[i].notes)
+                if (outside(c, nn)) a.push_back({nn.start, nn.pitch, nn.duration, nn.velocity});
+            for (const auto& nn : rc.tracks[i].notes)
+                if (outside(rc, nn)) b.push_back({nn.start, nn.pitch, nn.duration, nn.velocity});
+            std::sort(a.begin(), a.end());
+            std::sort(b.begin(), b.end());
+            if (a != b) return fail("orch.form.infeasible", "the open plan revision would change notes outside section '" + target->label + "' (" + c.tracks[i].name + ")");
+        }
+        cand.confirmed = true;
+        cand.plan = std::move(plan);
+        cand.metrics = formMetrics(rc);
+        cand.score = 1;
+        cand.rationale = "form specialist: open ending of section " + target->label + " by a half cadence: its own copy of harmony " + hname +
+                         " ends on V instead of " + dropped + ", so the section no longer closes on the tonic.";
+        cand.id = "form-1-open-s" + std::to_string(planSeed);
         out.candidates.push_back(std::move(cand));
         return out;
     }

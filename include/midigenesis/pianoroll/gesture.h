@@ -90,6 +90,11 @@ public:
     // (ties: time), re-evaluated on every move; releasing restores the free move. No effect on resizes.
     void setConstrain(bool held) { constrain_ = held; }
     bool constrained() const { return constrain_; }
+    // MG-1564: a move drag keeps the axis in which it first went kAxisPx pixels (ties: time) until the release, with or
+    // without Shift. Off at first. No effect on resizes.
+    static constexpr int kAxisPx = 6;
+    void setFirstAxisLock(bool on) { firstAxisLock_ = on; }
+    bool firstAxisLock() const { return firstAxisLock_; }
     // MG-421 keyboard edge resizing: moves the selection's start or end edge by `steps` grid positions of the anchor
     // (earliest start, ties lowest ID; one beat per step without snapping), clamped to the song range. One Resize /
     // ResizeStart edit, None when nothing changes, Refused (pianoroll.edit_nonpositive_length) when a selected note
@@ -180,6 +185,8 @@ private:
     std::vector<NoteTarget> selection_;
     std::vector<NoteTarget> preSelection_;  // MG-421: selection before the current note press (restored on cancel)
     bool constrain_ = false;
+    bool firstAxisLock_ = false;
+    Axis firstAxis_ = Axis::None;  // MG-1564: of the drag in progress, once it is known
     void reset();  // ends any gesture state without restoring the selection (completed gestures)
     DragPreview preview_;
     EditKind pressKind_ = EditKind::Move;

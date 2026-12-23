@@ -8,6 +8,7 @@
 // transaction path (StudioDocument today; the workspace service of MG-327 through the EditSink seam).
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -93,7 +94,9 @@ struct NoteEdit {
     std::vector<NewNote> creations;    // Create: notes to add (targets empty)
     std::vector<NoteVelocity> velocities;  // VelocityValues: velocities[i].noteId == targets[i].noteId
     Articulation articulation = Articulation::Normal;  // ArticulationSet
+    bool isPrivate = false;   // MG-4340: the new notes come from private music; their range is marked
     std::string scopeToken;   // EditScope::token() the gesture was made in
+    std::optional<std::string> source;  // MG-4036: a paste of notes from an imported song; the song takes it when it has none
     std::size_t trackCount() const;  // distinct target tracks
     std::string label() const;       // undo label, e.g. "Move 3 notes in 2 tracks"
     bool operator==(const NoteEdit&) const = default;
@@ -106,6 +109,8 @@ struct NoteEdit {
 // pianoroll.edit_timing_mismatch (Timing: timings do not pair 1:1 with the targets),
 // pianoroll.edit_nonpositive_length (MG-421: a Resize or ResizeStart would leave a note shorter than one tick),
 // pianoroll.edit_velocity_mismatch / pianoroll.velocity_out_of_range (MG-423 VelocityValues: pairing, 1..127).
+// applyEdit also refuses with pianoroll.region_locked (MG-3928) when the result would change material a region lock
+// protects (MG-443, MG-1559), naming the locks; the song is unchanged.
 // Create: pianoroll.edit_empty, pianoroll.edit_too_large, pianoroll.scope_changed, pianoroll.track_missing,
 // pianoroll.out_of_scope, pianoroll.track_locked, pianoroll.create_out_of_range.
 // PasteReplace / PasteInsert (MG-3777): the Create checks for `creations` (edit_empty when there are none), then for each

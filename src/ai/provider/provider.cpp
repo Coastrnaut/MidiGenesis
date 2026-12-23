@@ -1,6 +1,8 @@
 // MG-167 provider contract: offline and scripted providers, request/response validation, failure taxonomy.
 #include "midigenesis/ai/provider.h"
 
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+
 #include <set>
 
 namespace mg::ai {
@@ -185,6 +187,8 @@ std::optional<ProviderFailure> validateRequest(const StructuredRequest& r, const
     // Declared capabilities (fix 2026-12-03): the adapter's own statement, never measured by a probe request.
     if (!r.tools.empty() && !c.toolUse) return unsupported("this provider does not declare tool use support");
     if (r.outputSchema && !c.structuredOutput) return unsupported("this provider does not declare structured output support");
+    if (r.grammar && (!c.grammarConstrained || r.grammar->format != (c.grammarFormat.empty() ? "iso-14977-ebnf" : c.grammarFormat)))  // MG-1254
+        return unsupported("this provider does not accept a decoding grammar of format " + r.grammar->format);
     if (!r.system.empty() && !c.systemPrompt && c.kind != ProviderKind::Offline)
         return unsupported("this provider does not declare system prompt support");
     if (c.maxOutputTokens > 0 && r.maxTokens > c.maxOutputTokens) return invalid("maximum output tokens exceed the provider limit");
@@ -239,11 +243,24 @@ StructuredResponse ScriptedModelProvider::send(const StructuredRequest& req) {
     return r;
 }
 
-ModelPlanProvider::ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens) : p_(p), model_(std::move(model)), maxTokens_(maxTokens) {}
+std::optional<ProviderFailure> privateFailure(const SongContent& content) {
+    const auto no = privateRefusal(content);
+    if (!no) return std::nullopt;
+    return makeFailure(FailureKind::PolicyRefused, no->code, no->message);
+}
+
+StructuredResponse PrivateGateProvider::send(const StructuredRequest& req) {
+    if (auto no = privateFailure(req.content)) return failedResponse(*this, std::move(*no));
+    return inner_.send(req);
+}
+
+ModelPlanProvider::ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens, SongContent content)
+    : p_(p), model_(std::move(model)), maxTokens_(maxTokens), content_(std::move(content)) {}
 
 ProviderResponse ModelPlanProvider::complete(const std::string& system, const std::string& user) {
     StructuredRequest req;
     req.model = model_;
+    req.content = content_;
     req.system = system;
     req.turns = {{"user", user}};
     req.maxTokens = maxTokens_;
@@ -258,6 +275,7 @@ ProviderResponse ModelPlanProvider::complete(const std::string& system, const st
     out.text = r.text;
     out.model = r.model.empty() ? model_ : r.model;
     out.error = r.ok ? std::string() : describeFailure(r.failure);
+    out.sent = r.ok || !failedBeforeSending(r.failure);  // MG-4051
     return out;
 }
 
@@ -266,7 +284,7 @@ StructuredResponse sendWithLocalFallback(ModelProvider& primary, ModelProvider* 
         return failedResponse(primary, makeFailure(FailureKind::RemoteFallbackRefused, "fallback.remote",
                                                    "a remote provider cannot be used as a fallback; choose it explicitly instead"));
     auto r = primary.send(req);
-    if (r.ok || !fallback) return r;
+    if (r.ok || !fallback || isPrivateRefusal(r.failure.code)) return r;  // MG-4338: private is private for every model
     return fallback->send(req);
 }
 
@@ -274,7 +292,7 @@ Result<SongPlan> planWithModelFallback(ModelProvider* provider, const std::strin
                                        FallbackReport* report) {
     if (!provider) return planWithFallback(nullptr, prompt, maxAttempts, seed, report);
     const int cap = provider->capabilities().maxOutputTokens;
-    ModelPlanProvider adapter(*provider, std::string(), cap > 0 ? cap : 4096);
+    ModelPlanProvider adapter(*provider, std::string(), cap > 0 ? cap : 4096, SongContent::noSong());  // the prompt is what the person typed
     return planWithFallback(&adapter, prompt, maxAttempts, seed, report);
 }
 

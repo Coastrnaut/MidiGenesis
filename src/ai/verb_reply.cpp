@@ -102,10 +102,38 @@ Blocks parseBlocks(std::string_view reply) {
     return b;
 }
 
-std::vector<std::string> readerProblems(const chart::ChartDocument& doc) {
-    std::vector<std::string> out;
-    for (const auto& p : doc.problems)
-        if (!p.songLevel) out.push_back(p.text());
+// The findings of a chart as midi-export prints them: from reading it and from building it.
+chart::ChartDocument findingsOf(std::string_view text, chart::Dialect d) {
+    if (auto built = chart::compileChart(text, d); built.ok()) return std::move(built).take().doc;
+    return chart::readChart(text, d);
+}
+
+// An error of the reader refuses the reply; everything else is a remark. The missing end line has its own message.
+bool isError(const chart::Diagnostic& p) { return p.severity == chart::Severity::Error && p.phase == chart::Phase::Read; }
+bool isMissingEnd(const chart::Diagnostic& p, const chart::ChartDocument& doc) { return p.songLevel && !doc.finished && isError(p); }
+
+// The errors (or the remarks) of `after` that `before` does not have, compared by content and counted: line numbers move
+// when a pattern is copied, and one solved finding must not hide a new one. Remarks: warnings first, then notes.
+std::vector<std::string> newFindings(const chart::ChartDocument& before, const chart::ChartDocument& after, bool errors) {
+    const auto key = [](const chart::Diagnostic& p) { return p.code + "\n" + p.message + "\n" + p.excerpt; };
+    std::map<std::string, int> known;
+    for (const auto& p : before.problems)
+        if (isError(p) == errors) ++known[key(p)];
+    std::vector<std::string> out, notes;
+    for (const auto& p : after.problems) {
+        if (isError(p) != errors || isMissingEnd(p, after)) continue;
+        if (auto it = known.find(key(p)); it != known.end() && it->second > 0) {
+            --it->second;
+            continue;
+        }
+        (p.severity == chart::Severity::Note ? notes : out).push_back(p.text());
+    }
+    out.insert(out.end(), notes.begin(), notes.end());
+    return out;
+}
+
+std::vector<std::string> refusingFindings(const chart::ChartDocument& doc) {
+    std::vector<std::string> out = newFindings({}, doc, true);
     if (!doc.fatal.empty()) out.push_back(doc.fatal);
     if (!doc.finished) out.push_back("no END OF SONG line: the chart is cut off");
     return out;
@@ -225,10 +253,12 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
     std::set<std::string> allowed;
     for (const auto& p : req.placements) allowed.insert(p.substr(0, p.find(' ')));
     std::string text = req.chartText;
+    std::string copiesOnly = req.chartText;
     for (const auto& [id, body] : b.edits) {
         if (!allowed.count(id)) return refuse("ai.verb.unknown_target", "the reply edits placement " + id + ", which is not in the selected occurrence and lanes");
         auto copy = cp::copyPatternForPlacement(text, d, id);
         if (!copy.ok()) return refuse("ai.verb.unknown_target", "placement " + id + ": " + copy.error().message);
+        if (auto same = cp::copyPatternForPlacement(copiesOnly, d, id); same.ok()) copiesOnly = same.value().text;
         const auto doc = chart::readChart(copy.value().text, d);
         const chart::Pattern* pat = doc.pattern(copy.value().name);
         if (!pat) return refuse("ai.verb.unknown_target", "placement " + id + " has no pattern to copy");
@@ -274,10 +304,13 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
         text.clear();
         for (const auto& l : out) text += l + "\n";
     }
-    const auto before = chart::readChart(req.chartText, d);
-    const auto after = chart::readChart(text, d);
-    if (after.problems.size() > before.problems.size() || (!after.fatal.empty() && before.fatal.empty())) {
-        for (std::size_t i = before.problems.size(); i < after.problems.size(); ++i) chk.diagnostics.push_back(after.problems[i].text());
+    // MG-4260: new errors refuse, new remarks are shown. The errors are compared with the song of the request; the remarks
+    // with the same pattern copies without the reply's rows, so that an old remark in a copied pattern is not a new one.
+    const auto before = findingsOf(req.chartText, d);
+    const auto after = findingsOf(text, d);
+    chk.diagnostics = newFindings(before, after, true);
+    chk.warnings = newFindings(findingsOf(copiesOnly, d), after, false);
+    if (!chk.diagnostics.empty() || (!after.fatal.empty() && before.fatal.empty())) {
         if (!after.fatal.empty()) chk.diagnostics.push_back(after.fatal);
         chk.resultChart = text;
         return R(std::move(chk));
@@ -428,10 +461,11 @@ Result<VerbCheck> checkSectionEdit(const VerbRequest& req, const Composition& ba
 Result<VerbCheck> checkGlobal(const VerbRequest& req, const Composition& base, const std::string& chartText, VerbCheck chk) {
     using R = Result<VerbCheck>;
     const auto d = req.dialect;
-    const auto before = chart::readChart(req.chartText, d);
-    const auto after = chart::readChart(chartText, d);
-    if (after.problems.size() > before.problems.size() || !after.fatal.empty() || !after.finished) {
-        for (std::size_t i = before.problems.size(); i < after.problems.size(); ++i) chk.diagnostics.push_back(after.problems[i].text());
+    const auto before = findingsOf(req.chartText, d);
+    const auto after = findingsOf(chartText, d);
+    chk.diagnostics = newFindings(before, after, true);  // MG-4260: only new errors refuse
+    chk.warnings = newFindings(before, after, false);
+    if (!chk.diagnostics.empty() || !after.fatal.empty() || !after.finished) {
         if (!after.fatal.empty()) chk.diagnostics.push_back(after.fatal);
         if (!after.finished) chk.diagnostics.push_back("no END OF SONG line: the chart is cut off");
         chk.resultChart = chartText;
@@ -552,6 +586,13 @@ edit::ScopedProposal VerbCheck::proposal(const VerbRequest& request, const Compo
     return p;
 }
 
+bool holdsChartText(std::string_view text) {
+    for (const auto& line : splitLines(text)) {
+        if (trimmed(line).rfind("SONG ", 0) == 0) return true;
+    }
+    return false;
+}
+
 Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base, std::string_view reply, chart::Dialect createDialect) {
     using R = Result<VerbCheck>;
     VerbCheck chk;
@@ -568,6 +609,8 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
         std::optional<std::string> text = b.chart;
         if (!text && std::string(reply).find("END OF SONG") != std::string::npos && std::string(reply).find("SONG ") != std::string::npos)
             text = std::string(reply);
+        // MG-4260: a song that stops before its end line, without markers, is a cut-off song and not a decline.
+        if (!text && !b.decline && holdsChartText(reply)) text = std::string(reply);
         if (!text) {
             chk.kind = ReplyKind::Decline;
             chk.text = std::string(reply);
@@ -577,8 +620,9 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
         chk.dialect = d;
         chk.kind = ReplyKind::ChartSong;
         chk.resultChart = *text;
-        auto doc = chart::readChart(*text, d);
-        chk.diagnostics = readerProblems(doc);
+        const auto doc = findingsOf(*text, d);
+        chk.diagnostics = refusingFindings(doc);
+        chk.warnings = newFindings({}, doc, false);  // MG-4260: shown before Apply, never a refusal
         if (!chk.diagnostics.empty()) return R(std::move(chk));
         auto song = expandText(*text, d, nullptr);
         if (!song.ok()) {
@@ -602,6 +646,7 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
             chk.text = std::string(reply);
             return R(std::move(chk));
         }
+        chk.kind = ReplyKind::Fragment;  // also when it cannot be read: only Ask is answered with a text
         return checkSectionEdit(req, *base, b, std::move(chk));
     }
     if (!b.chart) {
@@ -609,6 +654,7 @@ Result<VerbCheck> checkVerbReply(const VerbRequest& req, const Composition* base
         chk.text = std::string(reply);
         return R(std::move(chk));
     }
+    chk.kind = ReplyKind::ChartFull;
     return checkGlobal(req, *base, *b.chart, std::move(chk));
 }
 

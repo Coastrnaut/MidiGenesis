@@ -2,6 +2,8 @@
 // visible local-only fallback. Core module: no Qt, no network.
 #include "midigenesis/ai/resilience.h"
 
+#include "midigenesis/ai/privacy.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -28,6 +30,28 @@ bool contains(const std::vector<FailureKind>& v, FailureKind k) { return std::fi
 
 // ---------------- retry policy ----------------
 bool isAutoResendable(FailureKind k) { return k == FailureKind::RateLimited; }
+
+// MG-2354 resend rule (replaces the wording of MG-177 FR-006):
+//   rate limit (429, not a spend limit)            repeated within the policy bound    not held
+//   refused before sending                         not repeated here                   not held
+//   spend limit                                    no                                  not held
+//   529, 5xx, timeout, network after sending,
+//   uncertain delivery, stream cut, cancel after   never                               held
+//   authentication, permission, not found, invalid, refusal, malformed, context exhausted: no, not held
+bool possiblyProcessed(const ProviderFailure& f) {
+    if (f.kind == FailureKind::RateLimited || f.kind == FailureKind::SpendLimit) return false;
+    if (f.code == "provider.stream_idle" || f.code.rfind("stream.", 0) == 0) return true;
+    switch (f.kind) {
+        case FailureKind::Overloaded:
+        case FailureKind::ServerError:
+        case FailureKind::Timeout:
+        case FailureKind::Network:
+        case FailureKind::Cancelled:
+            return true;
+        default:
+            return false;
+    }
+}
 
 RetryPolicy resilientRetryPolicy() { return RetryPolicy{}; }
 
@@ -105,6 +129,12 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         a.userAction = true;
         return a;
     }
+    if (f.code == kPrivacyTextTooLong) {  // MG-4314: refused on this computer; no provider or address is at fault
+        a.title = "Text too long";
+        a.remediation = "Nothing was sent. Choose fewer tracks or bars, or write a shorter text.";
+        a.userAction = true;
+        return a;
+    }
     auto set = [&](const char* title, const char* fix, bool user) {
         a.title = title;
         a.remediation = fix;
@@ -120,7 +150,7 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         case FailureKind::Authentication: set("API key rejected", "The provider did not accept the API key. Re-enter a valid key in the provider settings.", true); break;
         case FailureKind::Permission: set("Not permitted", "The key has no access to this model or resource. Check the account or workspace permissions or choose another model.", true); break;
         case FailureKind::NotFound: set("Not found", "The model or endpoint was not found. Check the model id and the provider address.", true); break;
-        case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. MidiGenesis waits and retries a bounded number of times; try again later or lower the pace.", false); break;
+        case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. Try again later or lower the pace.", false); break;
         case FailureKind::SpendLimit: set("Spend limit reached", "A spend limit at the provider was reached; retrying does not help until it is raised or resets. Check the provider console.", true); break;
         case FailureKind::Overloaded: set("Provider overloaded", "The provider is temporarily overloaded. MidiGenesis does not resend the request by itself; try again later or use the offline engines.", false); break;
         case FailureKind::ServerError: set("Provider error", "The provider had an internal error and may already have processed the request, so MidiGenesis does not resend it by itself. Retry it yourself if you accept a possible second charge.", false); break;
@@ -147,6 +177,7 @@ bool looksLikeContextExhaustion(std::string_view message) {
 StructuredResponse normalizeResponse(StructuredResponse r) {
     if (r.ok && r.stopReason == StopReason::ContextWindowExceeded) {
         r.ok = false;
+        r.refusedText = std::move(r.text);  // MG-4260 FR-033: the part that came is shown, never used
         r.text.clear();
         r.toolCalls.clear();
         r.failure = makeFailure(FailureKind::ContextExhausted, "context.exhausted",

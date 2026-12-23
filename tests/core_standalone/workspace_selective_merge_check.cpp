@@ -1467,11 +1467,11 @@ int checkMergeAgain() {
         CHECK(idea.edit(i, "more organ").ok());
         auto again = stageMerge(svc, "main", "idea", {});
         CHECK(again.ok());
-        if (leftOut) {  // the organ is missing here and changed there: one question, and the strings stay
-            CHECK(again->conflicts.size() == 1 && isWholeTrackConflict(again->conflicts[0]));
-            const auto taken = answered(again.value(), ConflictChoice::TakeIncoming);
-            CHECK(taken.ok() && sameMusic(named(taken->proposed.score, "Organ"), i.tracks[2]));
-            CHECK(*named(taken->proposed.score, "Strings") == m.tracks[2]);
+        if (leftOut) {  // MG-4263: the track merge left the organ in the draft (its rest), so it arrives now with its later
+                        // work, without a question, and the strings stay (before MG-4263: one question, organ missing here)
+            CHECK(again->clean());
+            CHECK(sameMusic(named(again->proposed.score, "Organ"), i.tracks[2]));
+            CHECK(*named(again->proposed.score, "Strings") == m.tracks[2]);
             continue;
         }
         CHECK(again->clean() && commitMerge(main, again.value(), "again").ok());
@@ -1559,10 +1559,10 @@ int checkLeftOutTrackThenThirdVersion() {
     note(i, 2, 0).pitch = 77;
     CHECK(idea.edit(i, "more organ").ok());
     const auto again = stageMerge(svc, "main", "idea", {});
-    CHECK(again.ok() && again->conflicts.size() == 1);
-    const auto taken = answered(again.value(), ConflictChoice::TakeIncoming);
-    CHECK(taken.ok() && sameMusic(named(taken->proposed.score, "Organ"), i.tracks[2]));
-    CHECK(*named(taken->proposed.score, "Flute") == *named(withFlute, "Flute"));
+    // MG-4263: the bass merge left the organ in the draft (its rest), so it arrives without a question (before: one).
+    CHECK(again.ok() && again->clean());
+    CHECK(sameMusic(named(again->proposed.score, "Organ"), i.tracks[2]));
+    CHECK(*named(again->proposed.score, "Flute") == *named(withFlute, "Flute"));
     return 0;
 }
 

@@ -1,4 +1,5 @@
 // Candidate export (MG-510). Contract: specs/510-mg-510-candidate-export/contracts/candidate-export.md.
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/orchestration/candidate_export.h"
 
 #include <algorithm>
@@ -127,7 +128,7 @@ Result<CandidateExportResult> exportCandidate(ws::WorkspaceService& service, con
         if (fs::exists(dir / pathFromUtf8(n), ec) || fs::is_symlink(dir / pathFromUtf8(n), ec))
             return R::fail("cand.export.exists", n + " already exists in the export folder; choose another name (nothing was written)");
 
-    const Composition& score = snap->envelope.score;
+    const Composition score = ws::withPresentPrivateMarks(std::move(snap->envelope.score), service.presentPrivateMarks().marks);  // MG-4340
     const auto midi = midi::writeSmf(midi::compositionToSmf(score));
     const std::string midiBytes(midi.begin(), midi.end());
     std::string wavBytes;
@@ -179,6 +180,8 @@ Result<CandidateExportResult> exportCandidate(ws::WorkspaceService& service, con
     CandidateExportResult out;
     out.revision = snap->revision.id;
     out.contentHash = snap->revision.envelopeHash;
+    if (has(req.formats, ExportFormat::Midi) || has(req.formats, ExportFormat::Bundle))
+        out.mutedParts = exporter::mutedPartLines(score, false, false);  // MG-4292: not part of the manifest
     Json files = Json::array();
     std::vector<std::tuple<std::string, std::string, const std::string*>> toWrite;
     if (has(req.formats, ExportFormat::Midi)) toWrite.emplace_back(stem + ".mid", "midi", &midiBytes);

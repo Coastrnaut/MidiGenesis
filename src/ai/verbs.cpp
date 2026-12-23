@@ -591,6 +591,10 @@ Result<VerbPrepared> buildVerbRequest(const VerbInput& in) {
     }
     if (in.verb != Verb::Create && !in.song) return verbError("ai.verb.no_song", "open a song first");
     VerbRequest r;
+    r.content = in.verb != Verb::Create ? SongContent::of(*in.song, in.privateMarks)
+                : in.privateMarks       ? SongContent::askedIn(in.privateMarks)
+                                        : SongContent::noSong();
+    if (auto no = privateRefusal(r.content)) return *no;  // MG-4338: before the song is written into a text
     r.verb = in.verb;
     r.sentence = in.sentence;
     r.baseRevision = in.baseRevision;

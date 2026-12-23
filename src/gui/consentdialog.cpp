@@ -2,6 +2,7 @@
 #include "consentdialog.h"
 
 #include "accessible_naming.h"
+#include "midigenesis/qt/llm.h"
 
 #include <QButtonGroup>
 #include <QHBoxLayout>
@@ -69,13 +70,41 @@ void ConsentDialog::deny() {
     reject();
 }
 
-qt::ConsentScope requestConsent(qt::ConsentStore& store, const qt::ConsentRequest& request, QWidget* parent) {
-    if (const auto existing = store.grantFor(request); existing != qt::ConsentScope::None) return existing;
-    ConsentDialog dlg(request, parent);
-    dlg.exec();
-    const auto scope = dlg.chosenScope();
-    if (scope != qt::ConsentScope::None) store.grant(request, scope);
+mg::ai::ProviderTarget recipientOf(const qt::ConsentRequest& request) {
+    mg::ai::ProviderTarget t;
+    t.name = request.providerName.toStdString();
+    t.kind = request.providerName.startsWith(QLatin1String("claude")) ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible;
+    t.remote = t.kind == mg::ai::ProviderKind::Claude || !qt::endpointIsLoopback(request.destination);
+    t.model = request.model.toStdString();
+    t.destination = request.destination.toStdString();
+    return t;
+}
+
+qt::ConsentScope confirmRecipient(qt::ConsentStore& store, const qt::ConsentRequest& request, bool needed, const QString& feature,
+                                  const ConsentPrompt& prompter, QWidget* parent) {
+    const qt::ConsentScope recorded = needed ? store.grantFor(request) : qt::ConsentScope::Session;
+    const bool another = store.isSwitch(request);
+    qt::ConsentScope scope = recorded;
+    if (recorded == qt::ConsentScope::None || another) {
+        qt::ConsentRequest asked = request;
+        if (another)
+            asked.outboundFields.prepend(QObject::tr("This goes to another AI, destination or model than your last request; check it before anything is sent."));
+        for (const std::string& line : mg::ai::sendDisclosureLines(mg::ai::sendDisclosureFor(recipientOf(request), feature.toStdString())))
+            asked.outboundFields << QString::fromStdString(line);
+        scope = prompter ? prompter(asked) : [&] {
+            ConsentDialog dlg(asked, parent);
+            dlg.exec();
+            return dlg.chosenScope();
+        }();
+        if (scope == qt::ConsentScope::None) return scope;  // a recorded grant stays as it is
+        if (recorded == qt::ConsentScope::None) store.grant(request, scope);
+    }
+    store.noteRecipient(request);
     return scope;
+}
+
+qt::ConsentScope requestConsent(qt::ConsentStore& store, const qt::ConsentRequest& request, QWidget* parent) {
+    return confirmRecipient(store, request, true, QObject::tr("an AI request"), {}, parent);
 }
 
 }  // namespace mg::gui

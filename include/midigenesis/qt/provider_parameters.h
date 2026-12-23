@@ -31,6 +31,9 @@ public:
     Result<Outcome> deriveAndApply(const mg::ai::ModelMetadata& m);
     // Validate against the saved metadata of the kind; on success save and apply. On failure nothing changes.
     Result<mg::ai::DerivedParameters> applyOverrides(mg::ai::ProviderKind k, const mg::ai::ParameterOverrides& o);
+    // MG-4318: as above for the parameters in `edited` only (one set to its automatic value becomes automatic). The other saved
+    // parameters stay, and so does a provider limit that was changed elsewhere, unless it does not fit a context length set now.
+    Result<mg::ai::DerivedParameters> applyChanges(mg::ai::ProviderKind k, const mg::ai::ParameterOverrides& edited);
     Result<mg::ai::DerivedParameters> reset(mg::ai::ProviderKind k);  // clear overrides, derive again, apply
     mg::ai::ParameterOverrides overrides(mg::ai::ProviderKind k) const;  // malformed -> none
     std::optional<mg::ai::ModelMetadata> metadata(mg::ai::ProviderKind k) const;
@@ -39,7 +42,12 @@ public:
 
 private:
     std::unique_ptr<QSettings> open() const;
-    Status save(const mg::ai::ModelMetadata& m, const mg::ai::ParameterOverrides& o, const mg::ai::DerivedParameters& p);
+    struct Change {  // MG-4318: what was in effect before, and the parameters the person edited
+        mg::ai::DerivedParameters before;
+        mg::ai::ParameterOverrides edited;
+    };
+    Status save(const mg::ai::ModelMetadata& m, const mg::ai::ParameterOverrides& o, const mg::ai::DerivedParameters& p,
+                const Change* change = nullptr);  // null: every limit is written
     QString settingsFile_;
 };
 

@@ -33,6 +33,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <iterator>
 #include <optional>
 #include <string>
@@ -934,6 +935,225 @@ int caseCombined() {
     return 0;
 }
 
+// ---------------- MG-3382: a local match is stated beside the global value ----------------
+
+const Json& summaryOf(const Json& report, std::size_t reference) { return report["local_summary"].asArray()[reference]; }
+
+std::vector<int> joined(std::initializer_list<std::vector<int>> parts) {
+    std::vector<int> out;
+    for (const auto& p : parts) out.insert(out.end(), p.begin(), p.end());
+    return out;
+}
+
+// One passage under the threshold, a copy at another tempo, a copy with changed notes, the whole reference, pieces below
+// the minimum, an unrelated reference; then eight short passages against one long one, which only the longest run and the
+// number of places tell apart (planted fault "total only": the run is taken from the total); then more places than listed.
+int caseLocalSummary() {
+    using analysis::ScreenMode;
+    const std::vector<int> line = wander(5, 64, kReferenceLow);
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("reference", quarters("REF", line)), sourceOf("unrelated", unrelatedRef())};
+
+    const Composition motif = quoting(part(line, 16, 8), kQuarter);
+    const Json one = screened(motif, refs, ScreenMode::Combined);
+    CHECK(one["local_summary"].asArray().size() == 2);
+    const Json& s = summaryOf(one, 0);
+    CHECK(s["source"].asString() == "reference" && s["status"].asString() == "local_under_global");
+    CHECK(s["global"]["value"].asDouble() > 0.0 && s["global"]["value"].asDouble() < 0.35 && !s["global"].contains("note"));
+    CHECK(s["global"]["threshold"].asDouble() == 0.35 && s["global"]["threshold_status"].asString() == "uncalibrated");
+    CHECK(s["maximum_run"]["notes_equal"].asInt() == 8 && s["maximum_run"]["notes_changed"].asInt() == 0 && s["maximum_run"]["beats"].asDouble() == 8.0);
+    CHECK(s["maximum_run"]["song_bars"].dump() == "[5,6]" && s["maximum_run"]["reference_bars"].dump() == "[5,6]");
+    CHECK(s["places"].asInt() == 1 && s["total_equal_notes"].asInt() == 8 && s["places_dropped"].asInt() == 0);
+    CHECK(s["places_listed"].asArray().size() == 1 && s["places_listed"].asArray()[0]["notes_equal"].asInt() == 8);
+    CHECK(s["places_listed"].asArray()[0]["song_bars"].dump() == "[5,6]");
+    CHECK(s["statement"].asString() == "local match under the global threshold: longest 8 notes (8 beats) in 1 place, 8 notes in all");
+    const Json& none = summaryOf(one, 1);
+    CHECK(none["status"].asString() == "no_local_match" && none["statement"].asString() == "no local match");
+    CHECK(none["global"]["value"].asDouble() == 0.0 && none["global"]["note"].asString() == "no top-line rows");
+    CHECK(!none.contains("maximum_run") && none["places"].asInt() == 0 && none["places_listed"].asArray().empty());
+    CHECK(screened(motif, refs, ScreenMode::Combined).dump() == one.dump());
+    for (const auto mode : {ScreenMode::Top, ScreenMode::AllVoice}) CHECK(!screened(motif, refs, mode).contains("local_summary"));
+
+    // The motif at 0.8 of its lengths: the beats are the reference's.
+    const Json fast = screened(quoting(part(line, 16, 8), kQuarter * 4 / 5), refs, ScreenMode::Combined);
+    CHECK(summaryOf(fast, 0)["places"].asInt() == 1);
+    CHECK(summaryOf(fast, 0)["maximum_run"]["notes_equal"].asInt() == 8 && summaryOf(fast, 0)["maximum_run"]["beats"].asDouble() == 8.0);
+
+    // 32 notes a fourth up, three of them changed.
+    std::vector<int> changed = part(line, 16, 32, 5);
+    for (const int i : {10, 11, 20}) changed[static_cast<std::size_t>(i)] += 1;
+    const Json c = screened(quoting(changed, kQuarter), refs, ScreenMode::Combined);
+    CHECK(summaryOf(c, 0)["maximum_run"]["notes_changed"].asInt() == 3);
+    CHECK(summaryOf(c, 0)["statement"].asString() ==
+          "local match under the global threshold: longest 29 equal notes with 3 changed between them (32 beats) in 1 place, 29 notes in all");
+
+    const Json whole = screened(quarters("LEAD", line), refs, ScreenMode::Combined);
+    CHECK(summaryOf(whole, 0)["status"].asString() == "global_and_local" && summaryOf(whole, 0)["global"]["value"].asDouble() == 1.0);
+    CHECK(summaryOf(whole, 0)["statement"].asString() ==
+          "global overlap at or over the threshold and a local match: longest 64 notes (64 beats) in 1 place, 64 notes in all");
+
+    // Notes 1-7, 3-9, 5-11 and so on of a reference of 40, each followed by three other notes.
+    const std::vector<int> shortRef = part(line, 0, 40), between = wander(76, 51, kFillerLow);
+    std::vector<int> pieces;
+    for (int i = 0; i < 17; ++i) pieces = joined({pieces, part(shortRef, 2 * i, 7), part(between, 3 * i, 3)});
+    const Json p = screened(quarters("LEAD", pieces), {sourceOf("reference", quarters("REF", shortRef))}, ScreenMode::Combined);
+    CHECK(p["outcome"].asString() == "clear");  // the outcome rule of the combined mode stays
+    CHECK(summaryOf(p, 0)["status"].asString() == "global_only" && summaryOf(p, 0)["global"]["value"].asDouble() == 0.5);
+    CHECK(!summaryOf(p, 0).contains("maximum_run") && summaryOf(p, 0)["places"].asInt() == 0);
+    CHECK(summaryOf(p, 0)["statement"].asString() == "global overlap at or over the threshold, no passage reaches the minimum span");
+
+    // R1 shares eight passages of 8 notes with the song, R2 one of 64; both references and the song have 320 notes.
+    const std::vector<int> ownR1 = wander(230, 32, 72), ownSong = wander(231, 32, kFillerLow), longOne = wander(220, 64, kReferenceLow);
+    std::vector<int> r1, song;
+    for (int i = 0; i < 8; ++i) {
+        const std::vector<int> passage = wander(200 + static_cast<std::uint32_t>(i), 8, kReferenceLow);
+        r1 = joined({r1, passage, part(ownR1, 4 * i, 4)});
+        song = joined({song, passage, part(ownSong, 4 * i, 4)});
+    }
+    r1 = joined({r1, wander(232, 224, 72)});
+    song = joined({song, longOne, wander(233, 160, kFillerLow)});
+    const std::vector<int> r2 = joined({longOne, wander(234, 256, 72)});
+    CHECK(r1.size() == 320 && r2.size() == 320 && song.size() == 320);
+    const Json two = screened(quarters("LEAD", song), {sourceOf("eight short", quarters("REF", r1)), sourceOf("one long", quarters("REF", r2))},
+                              ScreenMode::Combined);
+    const Json& eight = summaryOf(two, 0);
+    const Json& single = summaryOf(two, 1);
+    CHECK(eight["status"].asString() == "local_under_global" && single["status"].asString() == "local_under_global");
+    CHECK(eight["total_equal_notes"].asInt() == 64 && single["total_equal_notes"].asInt() == 64);
+    CHECK(eight["maximum_run"]["notes_equal"].asInt() == 8 && eight["places"].asInt() == 8);  // "total only" fails here
+    CHECK(single["maximum_run"]["notes_equal"].asInt() == 64 && single["places"].asInt() == 1);
+    CHECK(eight["maximum_run"]["song_bars"].dump() == "[1,2]");  // of equally long passages the first
+    CHECK(eight["statement"].asString() == "local match under the global threshold: longest 8 notes (8 beats) in 8 places, 64 notes in all");
+    CHECK(single["statement"].asString() == "local match under the global threshold: longest 64 notes (64 beats) in 1 place, 64 notes in all");
+
+    // 40 places of each of two themes: the list of 64 entries is shared, the counts are not cut.
+    const std::vector<int> a = wander(5, 8, kReferenceLow), b = wander(6, 8, kReferenceLow);
+    std::vector<int> many;
+    for (int i = 0; i < 80; ++i) many = joined({many, i < 40 ? a : b, {kFillerLow, kFillerLow + 1 + i % 7, kFillerLow + 9}});
+    const Json m = screened(quarters("LEAD", many), {sourceOf("a", quarters("REF", a)), sourceOf("b", quarters("REF", b))}, ScreenMode::Combined);
+    CHECK(summaryOf(m, 0)["places"].asInt() == 40 && summaryOf(m, 0)["places_listed"].asArray().size() == 40);
+    CHECK(summaryOf(m, 0)["places_dropped"].asInt() == 0 && summaryOf(m, 0)["total_equal_notes"].asInt() == 320);
+    CHECK(summaryOf(m, 1)["places"].asInt() == 40 && summaryOf(m, 1)["places_listed"].asArray().size() == 24);
+    CHECK(summaryOf(m, 1)["places_dropped"].asInt() == 16 && m["spans"]["dropped"].asInt() == 16);
+    CHECK(summaryOf(m, 1)["total_equal_notes"].asInt() == 320);
+    return 0;
+}
+
+// ---------------- MG-3383: common pattern or near copy ----------------
+
+// Root, third, fifth, sixth of each chord of a twelve-bar blues, one note per beat.
+std::vector<int> bluesWalk(int tonic) {
+    std::vector<int> out;
+    for (const int root : {0, 0, 0, 0, 5, 5, 0, 0, 7, 5, 0, 7})
+        for (const int step : {0, 4, 7, 9}) out.push_back(tonic + root + step);
+    return out;
+}
+
+Composition bassAndLead(const std::vector<int>& bass, std::uint32_t leadSeed) {
+    Composition c = quarters("BASS", bass);
+    c.tracks[0].role = TrackRole::Bass;
+    c.tracks.push_back(quarters("LEAD", wander(leadSeed, 48, 72)).tracks[0]);
+    return c;
+}
+
+const Json* rowOf(const Json& report, const std::string& track) {
+    for (const auto& m : report["matches"].asArray())
+        if (m["track"].asString() == track) return &m;
+    return nullptr;
+}
+
+// The report with a background, after a check that the background changes no hit, order or outcome and that without one no
+// row has a classification.
+Json classified(const Composition& song, const Composition& reference, const std::vector<std::pair<std::string, Composition>>& background,
+                analysis::ScreenMode mode = analysis::ScreenMode::Top) {
+    const std::vector<analysis::ScreenSource> refs = {sourceOf("reference", reference)};
+    analysis::ScreenOptions options;
+    options.mode = mode;
+    const auto plain = analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, options);
+    for (const auto& [label, piece] : background) options.background.push_back(sourceOf(label, piece));
+    const auto with = analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, options);
+    if (!plain.ok() || !with.ok()) return Json();
+    const Json& p = plain.value();
+    const Json& w = with.value();
+    bool same = p["matches"].size() == w["matches"].size() && p["outcome"].dump() == w["outcome"].dump() && p["max_overlap"].dump() == w["max_overlap"].dump();
+    for (std::size_t i = 0; same && i < p["matches"].size(); ++i) {
+        const Json& a = p["matches"].asArray()[i];
+        const Json& b = w["matches"].asArray()[i];
+        for (const char* k : {"source", "track", "overlap", "hit", "run_hit"}) same = same && a[k].dump() == b[k].dump();
+        same = same && !a.contains("classification") && b.contains("classification");
+    }
+    const auto again = analysis::originalityScreenJson(song, refs, analysis::kScreenDefaultThreshold, false, options);
+    return same && again.ok() && again.value().dump() == w.dump() ? w : Json();
+}
+
+int caseCommonLabel() {
+    // A walking bass over a blues, which three of five background pieces play in other keys.
+    const Json blues = classified(bassAndLead(bluesWalk(36), 41), bassAndLead(bluesWalk(36), 42),
+                                  {{"blues in D", bassAndLead(bluesWalk(38), 43)}, {"other 1", bassAndLead(wander(44, 48, 36), 45)},
+                                   {"blues in A", bassAndLead(bluesWalk(33), 46)}, {"other 2", bassAndLead(wander(47, 48, 36), 48)},
+                                   {"blues in F", bassAndLead(bluesWalk(41), 49)}});
+    CHECK(blues.isObject() && blues["outcome"].asString() == "hit");
+    const Json* bass = rowOf(blues, "BASS");
+    CHECK(bass && (*bass)["hit"].asBool());
+    const Json& common = (*bass)["classification"];
+    CHECK(common["label"].asString() == "common_pattern" && common["common_share"].asDouble() == 1.0);
+    const auto& holders = common["sources"].asArray();
+    CHECK(holders.size() == 3 && common["sources_dropped"].asInt() == 0);
+    CHECK(holders[0]["label"].asString() == "blues in A" && holders[1]["label"].asString() == "blues in D" && holders[2]["label"].asString() == "blues in F");
+    for (const Json& h : holders) CHECK(h["sequences"].asInt() > 0 && h["sequences"].asInt() == holders[0]["sequences"].asInt());
+    CHECK(common["rule"].asString() ==
+          "common = held by at least 2 background pieces; common_pattern when at least 0.8 of the shared sequences are common; describes the "
+          "declared background only, never a legal or merit judgement; hits are unchanged; the numbers 2 and 0.8 are not calibrated");
+    CHECK((*bass)["passage"]["located"].asBool());  // the place to look at
+
+    // A motif of 16 notes taken from the reference; two pieces have its first seven notes only.
+    const std::vector<int> motif = wander(31, 16, kReferenceLow);
+    const auto piece = [&](int notes, std::uint32_t seed) { return quarters("X", joined({part(motif, 0, notes), wander(seed, 12, kFillerLow)})); };
+    const Json copy = classified(quarters("LEAD", motif), quarters("REF", joined({motif, wander(32, 16, 72)})), {{"b", piece(7, 33)}, {"a", piece(7, 34)}});
+    CHECK(copy.isObject() && copy["matches"].size() == 1);
+    const Json& near = copy["matches"].asArray()[0];
+    CHECK(near["hit"].asBool());
+    CHECK(near["classification"]["label"].asString() == "near_copy");  // planted fault "any common sequence" fails here
+    CHECK(near["classification"]["common_share"].asDouble() == 0.1);
+    CHECK(near["classification"]["sources"].asArray().size() == 2);
+    CHECK(near["classification"]["sources"].asArray()[0]["label"].asString() == "a" && near["classification"]["sources"].asArray()[0]["sequences"].asInt() == 1);
+
+    // Five shared sequences, four of them common: exactly 0.8. The reference itself, declared as background, is one piece.
+    const Composition ref5 = quarters("REF", joined({part(motif, 0, 11), wander(35, 8, 72)}));
+    const Json edge = classified(quarters("LEAD", part(motif, 0, 11)), ref5, {{"a", piece(10, 36)}, {"b", piece(10, 37)}, {"the reference", ref5}});
+    CHECK(edge.isObject() && edge["matches"].size() == 1);
+    const Json& atEdge = edge["matches"].asArray()[0]["classification"];
+    CHECK(atEdge["label"].asString() == "common_pattern" && atEdge["common_share"].asDouble() == 0.8);
+    CHECK(atEdge["sources"].asArray().size() == 3 && atEdge["sources"].asArray()[0]["label"].asString() == "the reference");
+    CHECK(atEdge["sources"].asArray()[0]["sequences"].asInt() == 5 && atEdge["sources"].asArray()[1]["sequences"].asInt() == 4);
+
+    // Seven notes in common with a long reference are a row and no hit, whatever the background holds.
+    const std::vector<int> line = wander(5, 64, kReferenceLow);
+    const Json little = classified(quarters("LEAD", joined({wander(38, 8, kFillerLow), part(line, 0, 7), wander(39, 8, kFillerLow)})), quarters("REF", line),
+                                   {{"a", quarters("X", part(line, 0, 7))}, {"b", quarters("X", part(line, 0, 7))}});
+    CHECK(little.isObject() && little["matches"].size() == 1 && !little["matches"].asArray()[0]["hit"].asBool());
+    const Json& quiet = little["matches"].asArray()[0]["classification"];
+    CHECK(quiet["label"].asString() == "no_hit" && quiet["sources"].asArray().empty() && quiet["sources_dropped"].asInt() == 0);
+
+    // The combined mode judges a row by its final flags: pieces below the minimum span are no hit there.
+    std::vector<int> pieces;
+    for (int i = 0; i < 17; ++i) pieces = joined({pieces, part(line, 2 * i, 7), part(wander(76, 51, kFillerLow), 3 * i, 3)});
+    const Composition lineSong = quarters("REF", part(line, 0, 40));
+    const Json top = classified(quarters("LEAD", pieces), lineSong, {{"a", lineSong}, {"b", lineSong}});
+    CHECK(top.isObject() && top["matches"].asArray()[0]["classification"]["label"].asString() == "common_pattern");
+    const Json both = classified(quarters("LEAD", pieces), lineSong, {{"a", lineSong}, {"b", lineSong}}, analysis::ScreenMode::Combined);
+    CHECK(both.isObject() && both["matches"].asArray()[0]["below_minimum_span"].asBool());
+    CHECK(both["matches"].asArray()[0]["classification"]["label"].asString() == "no_hit");
+
+    // Ten pieces hold it: eight are named.
+    std::vector<std::pair<std::string, Composition>> ten;
+    for (int i = 0; i < 10; ++i) ten.push_back({"piece " + std::to_string(9 - i), bassAndLead(bluesWalk(30 + i), 60)});
+    const Json crowd = classified(bassAndLead(bluesWalk(36), 41), bassAndLead(bluesWalk(36), 42), ten);
+    CHECK(crowd.isObject() && rowOf(crowd, "BASS"));
+    const Json& named = (*rowOf(crowd, "BASS"))["classification"];
+    CHECK(named["sources"].asArray().size() == 8 && named["sources_dropped"].asInt() == 2 && named["sources"].asArray()[0]["label"].asString() == "piece 0");
+    return 0;
+}
+
 Json exportedScreen(const Composition& song, const std::vector<analysis::ScreenSource>& refs, const std::string& name) {
     namespace fs = std::filesystem;
     const fs::path work = fs::current_path() / "screen_modes_baseline_work";
@@ -1009,6 +1229,8 @@ MG_TEST_MAIN_ARGS(screen_modes_check, int argc, char** argv) {
     else if (which == "both_spans") rc = caseBothSpans();
     else if (which == "combined") rc = caseCombined();
     else if (which == "baseline") rc = caseBaseline();
+    else if (which == "local_summary") rc = caseLocalSummary();
+    else if (which == "common_label") rc = caseCommonLabel();
     else std::fprintf(stderr, "unknown case %s\n", which.c_str());
     if (rc == 0) std::printf("screen_modes_check %s: OK\n", which.c_str());
     return rc;

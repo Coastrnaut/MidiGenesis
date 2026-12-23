@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 
@@ -140,6 +141,7 @@ Json BatchRecord::toJson() const {
                      {"structured", Json(r.structured)},
                      {"uncached_cost", amountJson(r.uncached)}};
         if (r.outcome) o["outcome"] = Json(*r.outcome);  // MG-3847: stopped batches only
+        if (r.servedModel) o["served_model"] = Json(*r.servedModel);  // MG-1329: another model, or none, answered
         list.push_back(Json(std::move(o)));
     }
     return Json(JsonObject{{"batch_id", Json(batchId)},
@@ -198,6 +200,10 @@ Result<BatchRecord> BatchRecord::fromJson(const Json& j) {
             const std::string v = r["outcome"].isString() ? r["outcome"].asString() : std::string();
             if (v != "answered" && v != "cancelled") return bad("outcome");
             q.outcome = v;
+        }
+        if (r.contains("served_model")) {  // MG-1329
+            if (!r["served_model"].isString() || r["served_model"].asString().size() > kModelNameMaxBytes) return bad("served_model");
+            q.servedModel = r["served_model"].asString();
         }
         out.requests.push_back(std::move(q));
     }
@@ -316,6 +322,12 @@ BatchOffer BatchSender::offer(const std::vector<BatchItem>& items) {
         o.message = problem + "; nothing was sent";
         return o;
     }
+    for (const auto& i : items)  // MG-4338: before the person is asked anything
+        if (const auto no = privateRefusal(i.request.content)) {
+            o.code = no->code;
+            o.message = "request " + i.name + ": " + no->message;
+            return o;
+        }
     o.checked = inputFor(items);
     const BatchRouteDecision d = decideBatchRoute(o.checked);
     if (!d.allowed) {
@@ -362,6 +374,7 @@ BatchSendResult BatchSender::send(int offerId, const std::vector<BatchItem>& ite
     if (const BatchRouteDecision d = decideBatchRoute(inputFor(items)); !d.allowed) return refuse(d.code, d.message);
     std::vector<BatchItem> filtered;
     for (const auto& i : items) {
+        if (const auto no = privateRefusal(i.request.content)) return refuse(no->code, "request " + i.name + ": " + no->message);  // MG-4338
         Holder holder;
         PrivacyFilteredProvider filter(holder, policy_);
         const StructuredResponse r = filter.send(i.request);
@@ -413,6 +426,12 @@ void BatchSender::book(const std::string& model, const BatchRequestRecord& worst
         a.chargedInput = u.inputTokens + u.cacheCreationInputTokens + u.cacheReadInputTokens;
         a.chargedOutput = u.outputTokens;
         a.cost = estimateCost(u, prices_, a.model);  // full prices: a batch discount is never assumed
+        if (worst.servedModel) {  // MG-1329 FR-013: the provider bills the model that answered
+            const CostEstimate served = estimateCost(u, prices_, *worst.servedModel);
+            if (served.known && (!a.cost.known || served.amount > a.cost.amount)) a.cost = served;
+            a.cost.reason += served.known ? "; another model answered, the higher price is booked"
+                                          : "; another model answered and its price is not known, the price of the model asked for is booked";
+        }
     } else if (response != nullptr && !response->ok && response->failure.httpStatus >= 400) {
         a.cost = {true, 0, {}, "error result without usage; assumed not billed"};
     } else {
@@ -442,6 +461,7 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         return out;
     }
     Open& open = it->second;
+    out.model = open.record.model;
     if (open.record.destination != route_.destination()) {
         out.pending = true;
         out.code = kBatchOtherDestinationCode;
@@ -476,6 +496,8 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
         const StructuredResponse* got = byName[r.name];
         // MG-3847: what a stopped batch did with each request, kept in its record.
         if (cancelled) r.outcome = got == nullptr || (!got->ok && got->failure.kind == FailureKind::Cancelled) ? "cancelled" : "answered";
+        if (got != nullptr && got->ok && got->model != open.record.model) r.servedModel = clipModelName(got->model);
+        o.servedModel = r.servedModel;
         book(open.record.model, r, got);
         o.missing = got == nullptr;
         if (got != nullptr) {
@@ -510,6 +532,28 @@ BatchCollected BatchSender::close(const std::string& batchId, bool cancelled) {
     if (!save_(open.record).ok()) out.message += out.message.empty() ? "the batch record could not be updated" : "; the batch record could not be updated";
     open_.erase(it);
     return out;
+}
+
+Result<OutcomeTally> tallyBatch(const BatchCollected& c, const std::vector<std::string>& planned,
+                                const std::function<bool(const BatchItemOutcome&)>& musicStored) {
+    if (c.pending) return Result<OutcomeTally>::fail("outcome.tally_invalid", "the batch is still pending; its outcomes are not known yet");
+    if (!c.ok) return Result<OutcomeTally>::fail("outcome.tally_invalid", "the batch was not collected: " + c.code);
+    std::vector<UnitOutcome> outcomes;
+    for (const auto& item : c.items) {
+        UnitOutcome u;
+        u.name = item.name;
+        u.sent = true;
+        u.response = item.response;
+        u.mock = item.response.isMock;
+        if (item.missing) {
+            u.response.ok = false;
+            u.response.failure = makeFailure(FailureKind::Network, "batch.missing", "the batch gave no result for this request");
+        } else {
+            u.musicStored = item.response.ok && musicStored && musicStored(item);
+        }
+        outcomes.push_back(std::move(u));
+    }
+    return tallyOutcomes(planned, outcomes);
 }
 
 }  // namespace mg::ai

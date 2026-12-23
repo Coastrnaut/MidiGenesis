@@ -122,6 +122,8 @@
 #include <QFileInfo>
 #include "motif_lane_panel.h"
 #include "album_panel.h"  // MG-1414
+#include "boundary_cadence_panel.h"  // MG-3030
+#include "punch_join_panel.h"        // MG-3030
 #include "ab_audition_controller.h"
 #include "finding_audition_panel.h"  // MG-3794
 #include "section_edit_panel.h"
@@ -136,8 +138,10 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
@@ -181,6 +185,16 @@ QAction* shellAction(QMenu* menu, const char* name, const QString& text) {
     return a;
 }
 // Named dock of the shell (`mg_repo_check ux-gui-inventory` reads the literal name argument).
+// MG-3030: whether a QMainWindow::saveState() names a dock (QDataStream writes object names as UTF-16, big endian).
+bool stateNamesDock(const QByteArray& state, const QString& name) {
+    QByteArray utf16;
+    for (QChar c : name) {
+        utf16.append(char(c.unicode() >> 8));
+        utf16.append(char(c.unicode() & 0xff));
+    }
+    return state.contains(utf16);
+}
+
 QDockWidget* shellDock(QMainWindow* w, QWidget* content, const QString& title, const char* name, Qt::DockWidgetArea area) {
     auto* d = new QDockWidget(title, w);
     d->setObjectName(QString::fromLatin1(name));
@@ -421,7 +435,7 @@ StudioShell::~StudioShell() {
 
 std::unique_ptr<QSettings> StudioShell::settings() const {
     const QString f = w_->opt_.settingsFile;
-    return std::unique_ptr<QSettings>(f.isEmpty() ? new QSettings() : new QSettings(f, QSettings::IniFormat));
+    return qt::openUserSettings(f);
 }
 
 void StudioShell::buildHeader() {
@@ -986,12 +1000,44 @@ void StudioShell::buildShellDocks() {
     });
     d = shellDock(w_, sectionEdit, tr("Section inspector"), "dockSectionEdit", Qt::RightDockWidgetArea);
     if (chords) w_->splitDockWidget(chords, d, Qt::Vertical);
+    // MG-3030: the punch join view on the Edit page beside the Section inspector, over the shared selection: a range on
+    // one track is its scope; anything else shows the panel's no-range sentence. Read only.
+    {
+        QDockWidget* sectionDock = d;
+        auto* punch = new PunchJoinPanel(w_->document(), w_);
+        d = shellDock(w_, punch, tr("Punch joins"), "dockPunchJoins", Qt::RightDockWidgetArea);
+        w_->tabifyDockWidget(sectionDock, d);
+        sectionDock->raise();
+        QPointer<PunchJoinPanel> view(punch);
+        auto follow = [view](const tl::SharedSelection& s) {
+            if (!view) return;
+            const auto& r = s.range();
+            if (r && r->tracks.size() == 1 && r->end > r->begin) view->setScope(r->tracks.front(), r->begin, r->end);
+            else view->setScope(0, 0, 0);
+        };
+        (void)selection_.subscribe(follow);
+        follow(selection_);
+    }
     for (QDockWidget* b : {shellDock(w_, new HarmonyLanePanel(w_->document(), w_), tr("Harmony lane"), "dockHarmonyLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new MotifLanePanel(w_->document(), w_), tr("Motif lane"), "dockMotifLane", Qt::BottomDockWidgetArea),
                            shellDock(w_, new EnergyCurvePanel(w_->document(), w_), tr("Energy curve"), "dockEnergyCurve", Qt::BottomDockWidgetArea),
-                           // MG-1414: the album panel (studio album commands on the open song workspace).
-                           shellDock(w_, new AlbumPanel(w_->document(), QString(), w_), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
+                           // MG-1414: the album panel (studio album commands on the open song workspace); MG-3946: it
+                           // plays a selected boundary range through the window's one transport.
+                           shellDock(w_, [this] {
+                               auto* album = new AlbumPanel(w_->document(), QString(), w_);
+                               album->setTransport(w_->transport());
+                               return album;
+                           }(), tr("Album"), "dockAlbum", Qt::BottomDockWidgetArea)})
         if (quality) w_->tabifyDockWidget(quality, b);
+    // MG-3030: the boundary cadence list on the Arrange page, tabbed beside the Harmony lane; choosing a boundary moves
+    // the song position to its bar (the panel's bars are 1-based, as goToBar's). Read only.
+    if (auto* harmony = w_->findChild<QDockWidget*>(QStringLiteral("dockHarmonyLane"))) {
+        auto* cadences = new BoundaryCadencePanel(w_->document(), w_);
+        QDockWidget* bd = shellDock(w_, cadences, tr("Boundary cadences"), "dockBoundaryCadences", Qt::BottomDockWidgetArea);
+        w_->tabifyDockWidget(harmony, bd);
+        harmony->raise();
+        connect(cadences, &BoundaryCadencePanel::barRequested, this, [this](int bar) { (void)w_->goToBar(bar); });
+    }
     // MG-2967: an occurrence chosen in the motif lane becomes the active track and the shared range (view state only).
     if (auto* motifs = w_->findChild<MotifLanePanel*>()) {
         connect(motifs, &MotifLanePanel::occurrenceActivated, this, [this](quint64 track, qint64 begin, qint64 end) {
@@ -1048,6 +1094,7 @@ void StudioShell::buildShellDocks() {
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
     // MG-481: the Roles dock (role views of the open song workspace), opened from View > Roles.
     roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
+    roleViews_->setProfileSource([w = w_] { return w->providerProfiles(); });  // MG-2523
     d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
     // MG-596: the four built panels that no menu reached are hosted on their catalogue pages (Edit: region locks;
@@ -1062,7 +1109,8 @@ void StudioShell::buildShellDocks() {
     if (quality) w_->tabifyDockWidget(quality, d);
     // (Timeline comparison: its one instance lives in Review > History, created by the MG-600 hub.)
     for (const char* name : {"dockTrackManager", "dockSectionEdit", "dockHarmonyLane", "dockMotifLane", "dockEnergyCurve", "dockInspector", "dockFindingAudition",
-                             "dockNotifications", "dockRoles", "dockRegionLocks", "dockArrangementTemplates", "dockAgentOverlay"})
+                             "dockNotifications", "dockRoles", "dockRegionLocks", "dockArrangementTemplates", "dockAgentOverlay",
+                             "dockBoundaryCadences", "dockPunchJoins"})
         if (auto* x = w_->findChild<QDockWidget*>(QString::fromLatin1(name))) x->hide();
 }
 
@@ -1080,9 +1128,10 @@ std::shared_ptr<qt::CliStudioRoute> studioCliRoute(const QPointer<QWidget>& win)
 }
 
 // MG-3661: the Song factory Run page's route resolver. The scripted mock (never a real model), or Claude Code through
-// MG-3665's shared route (mg::qt::makeFactoryCliRoute) with the program of the studio's connected route, whose version
-// must equal the arm's. Any other route is refused; nothing is sent and nothing falls back. The runner may call this on
-// its worker thread, so the connected route is read on the window's thread.
+// MG-3665's shared route (mg::qt::makeCheckedFactoryCliRoute) with the program of the studio's connected route, whose version
+// must equal the arm's and whose help must confirm the flags every call needs (MG-4116). Any other route is refused; nothing
+// is sent and nothing falls back. The runner may call this on its worker thread, so the connected route is read on the
+// window's thread.
 ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
     QPointer<QWidget> win(window);
     return [win](const ai::factory::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<ai::factory::Route>> {
@@ -1092,19 +1141,18 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
             return R::fail("factory.route_unavailable", "the " + arm.route + " route is not in the studio yet; nothing was sent");
         std::optional<qt::CliProgram> program;
         std::optional<Error> offline;
+        qt::NetworkCheck offlineCheck;  // MG-4227: asked again before every send of the run
         auto read = [&] {
             auto* wiring = win ? win->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
             auto route = wiring ? wiring->cliRoute() : nullptr;
             if (route) offline = qt::offlineRefusal(route->offlineCheck());  // MG-4104
+            if (route) offlineCheck = route->offlineCheck();
             if (route && route->connected() && route->program()) program = *route->program();
         };
         if (!win || QThread::currentThread() == win->thread()) read();
         else QMetaObject::invokeMethod(win, read, Qt::BlockingQueuedConnection);
         if (offline) return R::fail(offline->code, offline->message);  // MG-4104: no program starts
         if (!program) return R::fail("factory.cli_missing", "Claude Code is not connected in the studio; connect it first. Nothing was sent");
-        if (!ai::sameCliVersion(program->cliVersion, arm.cliVersion))
-            return R::fail("factory.cli_version", "the arm names Claude Code " + arm.cliVersion + " but the connected program is " +
-                                                      program->cliVersion + "; a new version is a new factory arm label. Nothing was sent");
         qt::FactoryCliRouteFacts f;
         f.program = *program;
         f.model = arm.model;
@@ -1112,7 +1160,8 @@ ai::factory::RouteResolver factoryPanelRoutes(QWidget* window) {
         f.maxTokens = arm.maxTokens;
         f.allowContinuation = arm.allowContinuation;
         f.timeoutMs = arm.wallLimitS * 1000;
-        return R(qt::makeFactoryCliRoute(std::move(f)));
+        f.offline = offlineCheck;  // MG-4227: a later Offline refuses the run's next send
+        return qt::makeCheckedFactoryCliRoute(std::move(f), arm.cliVersion);  // MG-4116: before consent and any send
     };
 }
 }  // namespace
@@ -1164,6 +1213,7 @@ void StudioShell::consolidateDocks() {
         ComposerSessionService* composerService = w_->composerSession() ? w_->composerSession()->service() : nullptr;
         auto* flow = new AiSongFlow(w_->document(), composerService, w_);
         flow->setObjectName(QStringLiteral("aiSongFlow"));
+        flow->setSettingsFile(w_->opt_.settingsFile);  // MG-4149: the name list lies beside it
         aiFlow_ = flow;
         auto* flowPanel = new AiSongFlowPanel(flow, composer);
         addTab(flowPanel, "ai_song", tr("Compose with AI"));
@@ -1253,6 +1303,7 @@ void StudioShell::consolidateDocks() {
         addTab(host(tr("the approval inbox"),
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* inbox = new ApprovalInboxPanel(s.song, s.sessions, p);
+                        inbox->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
                         // F6: an approval commits through the workspace service; the studio shows the new version at once.
                         connect(inbox, &ApprovalInboxPanel::decided, this, [this](bool) { followStoredSong(); });
                         // MG-2522: a refused decision is announced (focus stays in the inbox).
@@ -1274,6 +1325,10 @@ void StudioShell::consolidateDocks() {
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* verbs = new AiVerbPanel(s.song, "main", scroll);
+                        verbs->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
+                        verbs->setRightsRecorder([w = w_](ws::WorkspaceService& song, const std::string& origin, bool yes) {
+                            return w->consentStore().recordRightsAnswer(song, origin, yes);  // MG-1290
+                        });
                         connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
                         connect(w_->presentation(), &ShellPresentation::songPublished, verbs, [verbs] { verbs->refreshSong(); });  // MG-3781
@@ -1304,15 +1359,17 @@ void StudioShell::consolidateDocks() {
                             made->deleteLater();
                         });
                         connect(newSong_, &AiNewSongWindow::songStored, this, [this](const QString&) { followStoredSong(); });
+                        connect(newSong_, &AiNewSongWindow::songKept, this, &StudioShell::tellSongKept);  // MG-4349
                     }
                     newSong_->prepareCreate(sentence);
-                    return QString();
+                    return newSong_->panel()->busy() ? AiVerbPanel::busyText() : QString();  // MG-4260 FR-030
                 }
                 QWidget* host = verbsHost->ensurePanel();
                 auto* verbs = host ? host->findChild<AiVerbPanel*>() : nullptr;
                 if (!verbs) return tr("Open or start a song first: the AI verbs need a song workspace.");
                 if (auto* dock = qobject_cast<QDockWidget*>(composer->parentWidget() ? composer->parentWidget()->parentWidget() : nullptr)) dock->show();
                 composer->setCurrentWidget(verbsHost);
+                if (verbs->busy()) return AiVerbPanel::busyText();  // MG-4260 FR-030: the running request stays as it is
                 verbs->setVerb(ai::verbs::Verb::Create);
                 verbs->setSentence(sentence);
                 (void)verbs->prepare();
@@ -1350,6 +1407,8 @@ void StudioShell::consolidateDocks() {
                         scroll->setWidgetResizable(true);
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* kept = new CandidateFlowPanel(s.song, "main", scroll);
+                        // MG-4132: pending edits are stored before Apply or Undo writes the song (as the compare dock)
+                        kept->setBeforeWrite([this] { return storePendingEdits(); });
                         connect(kept, &CandidateFlowPanel::songChanged, this, [this] { followStoredSong(); });
                         scroll->setWidget(kept);
                         return scroll;
@@ -1386,9 +1445,21 @@ void StudioShell::consolidateDocks() {
                     [this](ComposerServices& s, QWidget* p) -> QWidget* {
                         auto* b = new SessionControlsBar(s.controls, p);
                         if (auto sid = s.latestOpenSession()) b->setSession(*sid);
+                        // MG-3940: Resume first shows what it will continue, read from the saved session when it opens.
+                        b->setResumeItemsSource([&s](const ws::SessionId& sid) {
+                            auto view = s.sessions.load(sid);
+                            return view.ok() ? resumableItems(view.value()) : std::vector<ResumeItem>{};
+                        });
+                        // MG-4405: Save & close closes this window as its own close does; only that records a normal close.
+                        connect(b, &SessionControlsBar::closeRequested, w_, [this, bar = QPointer<SessionControlsBar>(b)] {
+                            if (w_->isVisible() && !w_->close() && bar) bar->closeRefused();  // not visible: a second press
+                        }, Qt::QueuedConnection);
                         // MG-369 follow-up: the person's explicit promotion of the session's draft (autonomous or
                         // collaborative) into main, through the mode authority (one merge version, decision recorded).
                         b->setPromoter([this, &s](const ws::SessionId& sid) -> Result<QString> {
+                            // MG-4132 FR-007: the merge writes main, so an edit made just before is stored first
+                            if (const QString why = storePendingEdits(); !why.isEmpty())
+                                return Error{"ws.edits.unsaved", why.toStdString() + " Nothing was promoted."};
                             auto view = s.sessions.load(sid);
                             if (!view.ok()) return view.error();
                             const auto mode = view.value().record.mode;
@@ -1507,12 +1578,7 @@ void StudioShell::consolidateDocks() {
             auto* doc = w_->document();
             return doc && doc->attached() ? doc->bridge() : nullptr;
         });
-        cmp->setBeforeWrite([this]() -> QString {
-            auto* doc = w_->document();
-            if (!doc || !doc->attached()) return {};
-            (void)doc->revisionToken();  // stores pending edits
-            return doc->displayToken() == doc->committedRevisionToken() ? QString() : tr("Your latest edits could not be saved yet; save them first.");
-        });
+        cmp->setBeforeWrite([this] { return storePendingEdits(); });
         connect(cmp, &CompareDock::workspaceChanged, this, &StudioShell::followStoredSong);
     }
     w_->setPanelRedirect([this](const QString& name) { return redirectPanel(name); });
@@ -1576,6 +1642,11 @@ void StudioShell::applyLayout(bool force) {
     if (!saved.isEmpty()) {
         (void)w_->restoreState(saved, shell::kLayoutVersion);
         w_->dropRetiredDockTabBars();  // every tab group was rebuilt; the old strips must not stay on the page
+        // MG-3030 FR-007: a layout saved before these docks existed does not name them; Qt leaves such a dock as the
+        // defaults set it, so it is hidden here until the person shows it (the saved arrangement stays as it was).
+        for (const char* name : {"dockBoundaryCadences", "dockPunchJoins"})
+            if (auto* dock = w_->findChild<QDockWidget*>(QString::fromLatin1(name)); dock && !stateNamesDock(saved, dock->objectName()))
+                dock->hide();
     }
     // MG-399: the consolidated docks are never shown in this shell (a saved arrangement cannot bring them back).
     for (const auto& c : shell::consolidatedDocks())
@@ -1804,6 +1875,10 @@ void StudioShell::installMenus() {
                 [this] { w_->showPanel(QStringLiteral("dockEnergyCurve")); });
         connect(shellAction(panels, "actionShowAlbum", tr("Al&bum")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockAlbum")); });  // MG-1414
+        connect(shellAction(panels, "actionShowBoundaryCadences", tr("Boundary ca&dences")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockBoundaryCadences")); });  // MG-3030
+        connect(shellAction(panels, "actionShowPunchJoins", tr("P&unch joins")), &QAction::triggered, this,
+                [this] { w_->showPanel(QStringLiteral("dockPunchJoins")); });  // MG-3030
         connect(shellAction(panels, "actionShowInspector", tr("Conte&xt inspector")), &QAction::triggered, this,
                 [this] { w_->showPanel(QStringLiteral("dockInspector")); });  // MG-398
         QAction* findingAction = shellAction(panels, "actionShowFindingAudition", tr("Finding &audition"));  // MG-3794
@@ -1926,10 +2001,18 @@ bool StudioShell::composeWithAi() {
     return ok;
 }
 
+QString StudioShell::storePendingEdits() {
+    auto* doc = w_->document();
+    return doc ? doc->storePendingEdits() : QString();
+}
+
 void StudioShell::followStoredSong() {
     QString why;
-    if (w_->document() && !w_->document()->followCommittedHead(&why))
-        w_->statusBar()->showMessage(tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
+    if (!w_->document() || w_->document()->followCommittedHead(&why)) return;
+    // MG-4132: edits that could not be saved stay in the window, whatever was decided meanwhile.
+    w_->statusBar()->showMessage(w_->document()->hasPendingEdits()
+                                     ? why
+                                     : tr("The new version is stored, but the studio could not show it yet: %1").arg(why));
 }
 
 // ---- MG-586 start screen ----
@@ -1948,9 +2031,16 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
     auto env = FactoryAskView::envFor(w_);
     if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
-    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
-        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude");
+    // MG-4146: a delivered song is opened as the work of the arm that made it (its route and model, kept by the view from
+    // the plan), never as the person's import and never as the arm chosen when Open is clicked.
+    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect, const mg::ai::factory::Arm& a) -> QString {
+        const ws::ProviderRef model{!a.route.empty() ? "factory." + a.route : std::string("factory"), ws::modelLabel(a.model)};
+        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude", model);
         if (!stored.ok()) return QString::fromStdString(stored.error().message);
+        if (!stored->notOpened.isEmpty()) {
+            tellSongKept(stored->folder, stored->notOpened);
+            return stored->notOpened;
+        }
         followStoredSong();
         return QString();
     };
@@ -2101,7 +2191,16 @@ void StudioShell::recordRecentSong() {
     const StudioDocument* doc = w_->document();
     if (!doc) return;
     const QString loc = doc->attached() ? doc->workspaceFolder() : doc->path();
-    if (loc.isEmpty()) return;
+    if (!loc.isEmpty()) addRecentSong(loc);
+}
+
+void StudioShell::tellSongKept(const QString& folder, const QString& text) {
+    addRecentSong(folder);
+    if (notifications_) notifications_->center().post(shell::statusNotice(text.toStdString()));
+    w_->statusBar()->showMessage(text);
+}
+
+void StudioShell::addRecentSong(const QString& loc) {
     auto user = settings();
     auto s = migratedRecentStore(w_->opt_.settingsFile, *user);
     auto r = shell::RecentSongs::decode(s->value(recentKey()).toString().toStdString());
@@ -2394,6 +2493,7 @@ void StudioShell::stepView(bool back) {
         viewRest_->stop();
         viewHistory_.visit(shownPlace());
     }
+    const std::vector<StableId> broughtBack = viewHistory_.keptHere();  // MG-4127: selected by the step to this place
     const auto to = back ? viewHistory_.back(shownPlace()) : viewHistory_.forward();
     if (!to) {
         w_->statusBar()->showMessage(back ? tr("There is no earlier view.") : tr("There is no later view."));
@@ -2411,11 +2511,11 @@ void StudioShell::stepView(bool back) {
     roll_->manualHorizontalNavigation();  // while playing, the view stays where the person went
     if (vp.validate().ok()) roll_->restoreUnfoldedViewport(vp);
     // MG-4127: back at a place a finding was opened from, its notes are selected again, unless the person chose
-    // something else meanwhile (a held note that is not among them). Notes deleted or not editable here are left out.
+    // something else meanwhile (a held note that is not among them, nor among those an earlier step brought back). Notes
+    // deleted or not editable here are left out.
     if (!to->keptNotes.empty()) {
-        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) {
-            return std::find(to->keptNotes.begin(), to->keptNotes.end(), n) == to->keptNotes.end();
-        });
+        const auto among = [](const std::vector<StableId>& ids, StableId n) { return std::find(ids.begin(), ids.end(), n) != ids.end(); };
+        const bool chosenElse = std::any_of(held.begin(), held.end(), [&](StableId n) { return !among(to->keptNotes, n) && !among(broughtBack, n); });
         if (!chosenElse) roll_->adoptSelection(to->keptNotes);
     }
     viewRestoring_ = false;
@@ -2430,7 +2530,7 @@ void StudioShell::showPlace(int track, Tick tick, int pitch) {
     viewRest_->stop();
     shell::ViewPlace here = shownPlace();
     here.keptNotes = roll_->gesture().selectedIds();  // MG-4127: the notes come back with this place
-    viewHistory_.visit(here);
+    viewHistory_.visit(here, true);  // MG-4127 (reader W): nothing selected now means no notes come back here
     (void)showTopTab(shell::TopTab::Studio);
     if (workspace() != Workspace::Edit) (void)switchTo(Workspace::Edit, CommandSource::Button);
     const Composition& c = w_->document()->comp();

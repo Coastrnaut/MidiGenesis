@@ -15,6 +15,8 @@
 #include "document.h"
 #include "merge_dialog.h"
 #include "midigenesis/workspace/document_bridge.h"
+#include "midigenesis/workspace/merge_conflicts.h"
+#include "midigenesis/workspace/selective_merge.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -51,6 +53,9 @@ private slots:
     void noAncestorRefused();
     void wholeSongBringsAndNames();
     void keepCurrentIsADecision();
+    void limitedThenWhole();
+    void leftBehindCanBeLeftAgain();
+    void undoneLimitedMergeComesBack();
 };
 
 void TestStudioMerge::prepareResolveAndMerge() {
@@ -276,6 +281,149 @@ void TestStudioMerge::keepCurrentIsADecision() {
     QVERIFY(none.prepare());
     QCOMPARE(none.table()->rowCount(), 0);
     QVERIFY2(!none.mergeButton()->isEnabled() && none.statusText().contains("Nothing will be taken from alt2."), qPrintable(none.statusText()));
+}
+
+// MG-4263 (US1, US2): "Active track only" names what stays in the draft before Merge is clicked, keeps it mergeable, and the
+// whole song then brings it. [planted: today's parent rule; the second window is refused "already part of branch main"]
+void TestStudioMerge::limitedThenWhole() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[0].notes[1].pitch = 30;  // Bass: taken by the first merge
+        a.tracks[1].notes[2].pitch = 99;  // Lead: stays in the draft
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    const StableId bass = doc.comp().tracks[0].id;
+    const Composition before = doc.comp();
+    const QString restPlace = QStringLiteral("track %1 (Lead) bar %2, 1 change (outside_scope)")
+                                  .arg(before.tracks[1].id)
+                                  .arg(before.timeMap.tickToBar(before.tracks[1].notes[2].start).bar + 1);
+    {
+        MergeDialog dlg(&doc, bass);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(1);
+        QVERIFY(dlg.prepare());
+        QVERIFY(dlg.staged()->partial());
+        // Named before Merge is clicked, by track and bars. [planted: the notes by their numbers]
+        QVERIFY2(dlg.statusText().contains(restPlace), qPrintable(dlg.statusText()));
+        QVERIFY2(!dlg.statusText().contains(QStringLiteral("note:")), qPrintable(dlg.statusText()));
+        QVERIFY2(dlg.statusText().contains(QStringLiteral("stay in alt and can be merged later")), qPrintable(dlg.statusText()));
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    }
+    QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 60 + 2);
+    QCOMPARE(svc->revisionMetadata(doc.bridge()->head().revision.id.str()).take().mergeParents.size(), std::size_t(0));
+    {
+        MergeDialog dlg(&doc, 0);
+        dlg.sourceBox()->setCurrentText("alt");
+        QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+        QVERIFY(!dlg.staged()->partial());
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    }
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
+    QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
+}
+
+// MG-4263 (US4, FR-008): an older program merged only the Bass of alt and recorded alt as merged. The window lists both notes
+// it left behind, each with "take incoming" chosen; one is left out again. That is a decision: the next merge of alt has
+// nothing to do and does not bring the note back. [planted: a complete merge that forgets the answer: the note is taken again]
+void TestStudioMerge::leftBehindCanBeLeftAgain() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    StableId left = 0, taken = 0;
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[0].notes[1].pitch = 30;
+        a.tracks[1].notes[2].pitch = 99;
+        a.tracks[1].notes[5].pitch = 98;
+        left = a.tracks[1].notes[2].id;
+        taken = a.tracks[1].notes[5].id;
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    {
+        ws::MergeScope bass;
+        bass.tracks = {doc.comp().tracks[0].id};
+        const auto staged = ws::stageMerge(*svc, "main", "alt", bass);
+        QVERIFY(staged.ok());
+        auto old = ws::DocumentBridge::attach(*svc, "main").take();
+        QVERIFY(old.merge(staged->proposed, staged->currentToken, {staged->incomingRevision}, "old program: Bass only", staged->target.id).ok());
+        QVERIFY(doc.bridge()->refresh().ok());
+    }
+    {
+        MergeDialog dlg(&doc, 0);
+        dlg.sourceBox()->setCurrentText("alt");
+        QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+        QCOMPARE(dlg.table()->rowCount(), 2);
+        QVERIFY2(dlg.statusText().contains(QStringLiteral("2 change(s) will be taken; no conflicts")), qPrintable(dlg.statusText()));
+        int row = -1;
+        for (int r = 0; r < 2; ++r) {
+            auto* choice = qobject_cast<QComboBox*>(dlg.table()->cellWidget(r, 5));
+            QVERIFY(choice);
+            QCOMPARE(choice->currentData().toInt(), static_cast<int>(ws::ConflictChoice::TakeIncoming));
+            if (dlg.table()->item(r, 0)->text().startsWith(QStringLiteral("Note %1 ").arg(left))) row = r;
+        }
+        QVERIFY(row >= 0 && dlg.setChoice(row, ws::ConflictChoice::KeepCurrent));
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    }
+    const auto pitchOf = [&](StableId id) {
+        for (const auto& n : doc.comp().tracks[1].notes)
+            if (n.id == id) return n.pitch;
+        return -1;
+    };
+    QCOMPARE(pitchOf(left), 60 + 2);
+    QCOMPARE(pitchOf(taken), 98);
+    MergeDialog again(&doc, 0);
+    again.sourceBox()->setCurrentText("alt");
+    QVERIFY2(!again.prepare(), qPrintable(again.statusText()));
+    QVERIFY2(again.statusText().contains(QStringLiteral("ws.merge.nothing")), qPrintable(again.statusText()));
+}
+
+// MG-4263: "Active track only" for the Bass, then for the Lead, then the second merge is undone in the studio. The whole song brings the
+// Lead's note again. [planted: a limited merge known by the draft's version only: the note stays out and the window says nothing]
+void TestStudioMerge::undoneLimitedMergeComesBack() {
+    QTemporaryDir dir;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+    doc.setComposition(seed(), "seed");
+    auto* svc = doc.workspaceService();
+    QVERIFY(svc->createBranch("alt", ws::BranchKind::Alternative, "main", ws::Actor::user()).ok());
+    {
+        auto alt = ws::DocumentBridge::attach(*svc, "alt").take();
+        Composition a = alt.score();
+        a.tracks[0].notes[1].pitch = 30;
+        a.tracks[1].notes[2].pitch = 99;
+        a.metadata["mood"] = "dark";  // no track has it, so both merges stay limited
+        QVERIFY(alt.edit(a, "alt").ok());
+    }
+    const StableId bass = doc.comp().tracks[0].id, lead = doc.comp().tracks[1].id;
+    for (const StableId track : {bass, lead}) {
+        MergeDialog dlg(&doc, track);
+        dlg.sourceBox()->setCurrentText("alt");
+        dlg.scopeBox()->setCurrentIndex(1);
+        QVERIFY(dlg.prepare() && dlg.staged()->partial());
+        QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    }
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
+    doc.undo();
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 60 + 2);
+    QCOMPARE(doc.comp().tracks[0].notes[1].pitch, 30);
+    MergeDialog dlg(&doc, 0);
+    dlg.sourceBox()->setCurrentText("alt");
+    QVERIFY2(dlg.prepare(), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.statusText().contains(QStringLiteral("2 change(s) will be taken")), qPrintable(dlg.statusText()));
+    QVERIFY2(dlg.mergeNow(), qPrintable(dlg.statusText()));
+    QCOMPARE(doc.comp().tracks[1].notes[2].pitch, 99);
 }
 
 MG_QTEST_MAIN(test_studio_merge, TestStudioMerge)

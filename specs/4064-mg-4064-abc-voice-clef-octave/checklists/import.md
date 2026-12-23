@@ -10,8 +10,8 @@
 
 - [x] CHK001 Is the octave rule stated for both spellings, with and without `clef=`? [Completeness, Spec §FR-001] Note: FR-001 "with or without `clef=`"; US1/1-2.
 - [x] CHK002 Are the plain clef and layout words that still import listed by name? [Completeness, Spec §FR-002] Note: FR-002 lists treble, bass, alto, tenor, perc, none, middle=, stafflines=, stem=.
-- [x] CHK003 Are header places required for every header field the plan checks (metre, tempo, key, unit length)? [Completeness, Spec §FR-003] Note: fixed in this review: FR-003 names M:, Q:, K: and says why L: needs no new place.
-- [x] CHK004 Is the note-list place of each header value named (`/meter`, `/tempo`, `/key`, `/ppq`)? [Completeness, Spec §FR-003] Note: fixed in this review: FR-003, data model and contract now name /meter, /tempo, /key, /ppq alike.
+- [x] CHK003 Are header places required for every header field the plan checks (metre, tempo, key, unit length)? [Completeness, Spec §FR-003] Note: fixed in this review: FR-003 names M:, Q:, K: and says why L: needs no new place. -> right on second look, reader GG A13 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands
+- [x] CHK004 Is the note-list place of each header value named (`/meter`, `/tempo`, `/key`, `/ppq`)? [Completeness, Spec §FR-003] Note: fixed in this review: FR-003, data model and contract now name /meter, /tempo, /key, /ppq alike. -> right on second look, reader GG A13 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands
 - [x] CHK005 Is the size limit given as an exact byte count, and is "before its text is read" stated? [Completeness, Spec §FR-004] Note: FR-004 gives 1048576 bytes and "before its text is read".
 
 ## Requirement Clarity
@@ -24,7 +24,7 @@
 
 - [x] CHK009 Do the spec, the contract and the quickstart use the same octave message and the same place format? [Consistency] Note: spec FR-001, contract item 1 and quickstart step 1 share the message; place format "line <L>, column <C>".
 - [x] CHK010 Does the octave rule agree with the MG-1600 rule that octave and transpose settings are refused? [Consistency, Spec §Assumptions] Note: Assumptions item 1 and research R1.
-- [x] CHK011 Does FR-003's list of header fields match the data model's place fields? [Consistency, Spec §FR-003, data-model] Note: after the CHK004 fix, FR-003 and data-model list the same four places.
+- [x] CHK011 Does FR-003's list of header fields match the data model's place fields? [Consistency, Spec §FR-003, data-model] Note: after the CHK004 fix, FR-003 and data-model list the same four places. -> right on second look, reader GG A13 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: stands
 
 ## Acceptance Criteria Quality
 

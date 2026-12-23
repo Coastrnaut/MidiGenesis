@@ -9,6 +9,13 @@ mg_apply_flags(workspace_autosave_core_check)
 add_test(NAME core.workspace_autosave_standalone COMMAND mg_core_tests workspace_autosave_core_check)
 set_tests_properties(core.workspace_autosave_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_autosave_check: OK")
 
+# MG-4265: edits made while a background save runs survive a refusal and "nothing to save"; a save that arrived is confirmed.
+mg_test_program(mg_core_tests mg4265_newer_edits_core_check core_standalone/mg4265_newer_edits_check.cpp)
+target_link_libraries(mg4265_newer_edits_core_check PRIVATE mg_core)
+mg_apply_flags(mg4265_newer_edits_core_check)
+add_test(NAME core.mg4265_newer_edits COMMAND mg_core_tests mg4265_newer_edits_core_check)
+set_tests_properties(core.mg4265_newer_edits PROPERTIES PASS_REGULAR_EXPRESSION "mg4265_newer_edits_check: OK")
+
 # MG-343: periodic checkpoint - clean never writes, dirty drafts written once per interval (simulated clock), stage /
 # close / manual at once, sticky failures that keep data dirty and pause paid work, reserved AI-outcome keys refused,
 # no versions from checkpoints while the MG-342 autosave stays event-driven.
@@ -41,6 +48,13 @@ mg_apply_flags(workspace_shutdown_core_check)
 add_test(NAME core.workspace_shutdown_standalone COMMAND mg_core_tests workspace_shutdown_core_check)
 set_tests_properties(core.workspace_shutdown_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_shutdown_check: OK")
 
+# MG-4370: the file that keeps edits the song refused or could not store, and which close is then recorded as normal.
+mg_test_program(mg_core_tests mg4370_kept_edits_core_check core_standalone/mg4370_kept_edits_check.cpp)
+target_link_libraries(mg4370_kept_edits_core_check PRIVATE mg_core)
+mg_apply_flags(mg4370_kept_edits_core_check)
+add_test(NAME core.mg4370_kept_edits COMMAND mg_core_tests mg4370_kept_edits_core_check)
+set_tests_properties(core.mg4370_kept_edits PROPERTIES PASS_REGULAR_EXPRESSION "mg4370_kept_edits_check: OK")
+
 # Integration (MG-340/341 x MG-357/359): the request journal moves orchestration tasks only through lifecycle
 # transitions, so sessions stay loadable through dispatch, receipt, failure, graceful close and crash recovery.
 mg_test_program(mg_core_tests workspace_journal_lifecycle_core_check core_standalone/workspace_journal_lifecycle_check.cpp)
@@ -67,7 +81,8 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_powerloss workspace_qt/test_workspace_powerloss.cpp)
     target_link_libraries(test_workspace_powerloss PRIVATE mg_workspace_qt)
     target_compile_definitions(test_workspace_powerloss PRIVATE MG_POWERLOSS_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_POWERLOSS_CHILD_PROGRAM="workspace_powerloss_child")
-    set_tests_properties(test_workspace_powerloss PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
+    set_tests_properties(test_workspace_powerloss PROPERTIES TIMEOUT 900)
 endif()
 
 # MG-350: disk failure handling - classification, failed commits never saved (memory store), recovery copies; real
@@ -142,7 +157,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     mg_add_qtest(mg_qt_tests test_workspace_migration workspace_qt/test_workspace_migration.cpp)
     target_link_libraries(test_workspace_migration PRIVATE mg_workspace_qt Qt6::Sql)
     target_compile_definitions(test_workspace_migration PRIVATE MG_MIGRATION_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_MIGRATION_CHILD_PROGRAM="workspace_migration_child")
-    set_tests_properties(test_workspace_migration PROPERTIES RUN_SERIAL TRUE)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
 endif()
 
 # MG-353: portable archive - container (CRC-32, round trip, format/overlap/limit refusals), mg.archive/1 manifest and
@@ -261,7 +276,7 @@ if(COMMAND mg_add_qtest AND TARGET mg_workspace_qt)
     target_link_libraries(test_workspace_persistence_e2e PRIVATE mg_workspace_qt)
     target_include_directories(test_workspace_persistence_e2e PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
     target_compile_definitions(test_workspace_persistence_e2e PRIVATE MG_E2E_CHILD="$<TARGET_FILE:mg_qt_tests>" MG_E2E_CHILD_PROGRAM="workspace_e2e_child")
-    set_tests_properties(test_workspace_persistence_e2e PROPERTIES RUN_SERIAL TRUE)
+    # MG-4181: not RUN_SERIAL; own temporary folder, own helper processes (killed by handle, never by name), no time judged.
 endif()
 
 # MG-1632 (CAP-0228 AC-3): Escape keeps the recovery journal, and discarding it asks for confirmation

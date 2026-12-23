@@ -179,13 +179,14 @@ bool oracle06(const EnergyTransitionReport& r) {
     expect(a && a->outcome == "chord_tone" && a->pitch == 64 && a->chord == "C", "E over C: chord tone");
     const auto* b = arrival(r, "b");
     expect(b && b->outcome == "non_chord_tone" && b->pitch == 66, "F# over C: non-chord tone");
+    if (!b) return false;
     const auto* c = arrival(r, "c");
     expect(c && c->outcome == "no_chord" && c->pitch == 60, "no chord sounding");
     const auto* d = arrival(r, "d");
     expect(d && d->outcome == "no_melody_note" && !d->pitch, "no melody note");
     const auto* e = arrival(r, "e");
     expect(e && e->outcome == "chord_tone" && e->chord == "D", "empty pitch classes: the root counts");
-    expect(r.text().find("b arrives on non_chord_tone (pitch 66 over C)") != std::string::npos, "arrival text");
+    expect(r.text().find("b arrives on non_chord_tone (bar " + std::to_string(b->bar + 1) + ", pitch 66 over C)") != std::string::npos, "arrival text names the bar");
     return g_failures == before;
 }
 

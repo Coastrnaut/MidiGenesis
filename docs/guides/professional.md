@@ -66,6 +66,10 @@ Drag a lasso (Shift adds, Ctrl toggles), Shift+click to add a note, Ctrl+click t
 <kbd>Ctrl+Shift+End</kbd> extend, <kbd>Ctrl+A</kbd> selects all and <kbd>Esc</kbd> clears. Where several notes
 overlap, the roll asks which one you mean: Up and Down choose, Enter selects, Escape cancels.
 
+The note cursor also stops on locked notes, so you can read every note of a passage. There the status line ends with
+"(locked, read only)" and nothing is selected, so no key changes the note. On a track that is locked as a whole the cursor
+does not walk.
+
 ### Create, move and resize
 
 <kbd>B</kbd> toggles the draw tool: click to add a note to the active track, drag to set its length.
@@ -144,7 +148,8 @@ In a song workspace every change is a version, and nothing is ever deleted from 
 - **Edit > Undo** (<kbd>Ctrl+Z</kbd>) and **Edit > Redo** (<kbd>Ctrl+Y</kbd>) move through versions and keep working
   after you close and reopen the song.
 - **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and
-  pending work.
+  pending work. A song opens on the branch that this window last showed, and the status line names the branch when it isn't
+  main. The same command goes back to main.
 - **Edit > Merge from branch...** picks the branch and what to merge (for example only the active track, or a bar
   range). Where both branches changed the same thing, you choose Keep current, Take incoming, Take base or a manual
   value. The result is one version with both branches as parents; locks are respected. Two answers that are fine alone
@@ -157,8 +162,27 @@ In a song workspace every change is a version, and nothing is ever deleted from 
 - **Tools > Storage and cleanup...** sets a storage budget, previews which stored candidates would be removed and
   removes exactly those. Versions are not removed.
 
-Manual edits are saved on their own, half a second after the last edit. If a save fails (disk full, permission), the
-song is not marked saved, paid work pauses, and **Edit > Retry save** tries again.
+Manual edits are saved on their own, half a second after the last edit. An edit you make while a save is running stays and
+is saved next. If another version was stored meanwhile, it stays in the window unsaved, and the save status says why. If a save fails (disk full, permission), the song is not marked saved, paid work pauses, and
+**Edit > Retry save** tries again. Your edits stay in the window meanwhile.
+
+A save can also be refused, for example because another window, an AI session or a command has stored a version of the song under
+your edit. The other version is never overwritten. What happens to your edit depends on what started the save:
+
+- **Something you clicked** (Save, Retry save, Apply, Approve, Redo, opening another song and so on): nothing else is done, your
+  edits stay in the window, and the message names them and the reason. **Edit > Save Recovery Copy...** keeps them in
+  a file. **Edit > Undo** takes them all out and shows the stored song. They are tried again with every later save, and
+  they are refused for as long as the reason lasts.
+- **Edit > Undo** as the first click after several quick edits: when another version was stored, only your last edit is taken back.
+  The others stay in the window, and the next Undo takes them out.
+- **The automatic save**, when no earlier edit was kept and you made no edit while it ran: the edit it saved is taken back and
+  a message names it, so you can make it again. If you made another edit meanwhile, both stay in the window.
+
+If edits are still unsaved when you close the window, the studio asks first: try again, save a recovery copy, close anyway or
+stay. It cannot ask when Windows logs off or shuts down: the edits are tried once more, and those that are refused again are kept
+in a file. About a quarter of a second after a save was refused or failed, the unsaved edits are in that file too, so a crash does
+not cost them. The studio offers them when you open the song again (see [Recovery](#recovery)). Only an edit from the last moment
+before a crash can be lost.
 
 ### Backups and restore
 
@@ -187,13 +211,35 @@ When the last session of a song did not close normally, the studio checks it bef
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted.
 - **Open read-only** shows the song without changing it.
-- **Export...** saves a copy of the song as a `.mgproj` file.
+- **Export...** saves a copy of the song as a `.mgproj` file and then shows the song without changing it. An existing file
+  is never overwritten; when nothing could be written, the window says why.
+
+The question comes whichever way you open the song, at the start or from the recent songs, and for the branch you were on when
+the studio stopped.
+
+**Edits that were not saved.** When an earlier session ended with edits that the song refused or that could not be stored, the
+studio offers them each time you open the song, until you decide. The question names the edits, the time and the reason:
+
+- **Put them back** (the default) stores them as a new version, and Undo takes them out again. If the song has other versions
+  since then, the edits go to a new branch named *Unsaved edits* with the date and time, and the song as it is now does not change.
+  **Edit > Switch branch...** shows them.
+- **Save as a file...** writes the music with these edits as a `.mgproj` file into a folder you choose, and asks again.
+- **Keep for later** (also Escape) changes nothing.
+- **Discard...** deletes them after you confirm.
+
+The edits are in the folder `kept-edits` of the song. If that folder cannot be written, they are in `kept-edits` in the
+studio's application data folder. They are not part of a backup or an archive. A song that is opened read-only is not asked about.
 
 Recovery is tested by stopping the process abruptly (killing it), not with a real power cut.
 
+If the song file is damaged, the song opens read-only and nothing is stored into it. The message names the damage and the
+ways on: look at it here, restore a backup as a new workspace, or save a recovery copy. A damaged song that an older
+version wrote is not opened and not changed; restore a backup as a new workspace. If the newest version is damaged,
+the newest readable one is shown and named.
+
 Classic `.mgproj` projects use a recovery journal instead: on start the studio asks *A recovery journal was found.
-Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** discards the journal. More in
-[troubleshooting](troubleshooting.md).
+Restore the last autosaved state?* **Yes** restores the newest valid snapshot; **No** keeps the journal and the studio asks
+again at the next start; **Discard** deletes it after you confirm. More in [troubleshooting](troubleshooting.md).
 
 ## Alternatives
 
@@ -220,6 +266,11 @@ the expected values for that export. An existing folder is never overwritten, an
 lanes are applied only to the exported copy. The command line equivalent is `midigenesis midi-export`
 ([more detail](#production-midi-export-mg-295)); the full manual procedure for checking an
 import in a DAW is the [DAW import checklist](#daw-import-checklist-mg-295).
+
+A muted part is still written into the files, so it plays in the DAW. After **File > Export bundle...**,
+**File > Export production MIDI...** or **File > Export MIDI file...**, the status bar message names each muted part, for example "track 2 'Pad' is muted in the song
+but is in the MIDI files with its 1 note, so it plays there"; the candidate panel's export names them in its result
+text. Tick "Leave out muted tracks" in the export assistant to leave them out (MG-4292).
 
 For visuals, `midigenesis av` writes an audiovisual package with a frame-accurate visual feed for an external
 visualizer such as projectM ([visual bridge](#reference-visual-bridge-and-audiovisual-export-mg-130-mg-131-mg-296)).
@@ -285,13 +336,21 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
     the written file, so REAPER and the file agree. The rewrite is reported, not silent: `SmfExportReport` lists each
     one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10). Since MG-830
     every MIDI export path reports it the same way: `midigenesis generate --out`, `midi-export`, `mgl compile --out`,
+    `pipeline --out`, `preview --out`, `additive-compare --out`, `recipes compose --out` and `seam-preview --out` (these five
+    since MG-4193, as the message of the studio's generator browser),
     `midigenesis_ws export` and `album export` print an `export_report: <file> items=N` block on standard error
-    (`midi_rewritten:`, `midi_key_approximated:` and `export_drop:` lines; nothing when the file changed nothing), and
+    (`midi_rewritten:`, `midi_key_approximated:`, `midi_value_limited:` (MG-4193, a value outside its MIDI range written
+    as the nearest one), `midi_lyric_left_out:` (MG-4123, fitted syllables whose note has moved) and `export_drop:` lines; nothing when the file changed nothing), and
     the MCP tools `export.midi` and `song.export` return the same lines in the result field `export_report`.
 - SMF export version 3 (chore RP-178, 2026-12-04; current; files that differ from version 2 only, the REAPER runs above
   stay version 2 evidence):
   - A modal key is written with its parent scale's key signature (D dorian: no sharps or flats, minor flag) instead of
     the tonic's major signature, plus a text event `mg:key D dorian` that `midigenesis_ws import` reads back.
+  - MG-4194: any other key that has no exact signature is written with the signature of the major or minor key on its
+    root with the same third: a scale with a minor third and no major third (minor pentatonic, blues, hungarian minor,
+    hirajoshi, octatonic whole-half) gets the root's minor signature (A minor pentatonic: no sharps or flats), the rest
+    the root's major one; the `mg:key` text is written as before, and files written earlier still read back. The
+    score (`score.musicxml`) gets the same signature for these keys.
   - Bank select (controllers 0 and 32) is written before the program change at the same tick, and import keeps the first tick-0
     program as the track program, so no extra `program 0` is written.
   - A song that declares no key or tempo (an imported file without those events) is written without a key signature
@@ -463,7 +522,8 @@ midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME]
 
 Output: `DIR/NAME/` with `NAME.mid`, `stems/NN-<track>.mid`, `stems.json`, `daw_import_checklist.md`. An existing
 `DIR/NAME` is refused (exit 3), never overwritten; a failed export leaves nothing behind. Exit codes: 2 usage,
-3 I/O, 4 input not readable, 5 invalid map/lanes/composition. With default options the song file is byte-identical
+3 I/O (also an input that is missing or cannot be read), 4 an input that cannot be parsed, 5 invalid
+map/lanes/composition. With default options the song file is byte-identical
 to the regular MIDI export (`generate --out`), and repeated exports are byte-identical.
 
 #### Articulation maps
@@ -595,8 +655,11 @@ Windows error dialogs are suppressed during loading.
 
 ##### Limitations
 
-- Paths with non-ASCII characters may not be accepted by FluidSynth's SoundFont loader on Windows.
-- The CLI (`midigenesis`) is core-only and always uses the oscillator.
+- On Windows the studio tries several spellings of a SoundFont path with non-ASCII characters. If FluidSynth opens
+  none of them, the studio names the character that caused it (`soundfont.path_encoding`); move the file to a folder
+  whose path uses plain letters.
+- The CLI (`midigenesis`) is core-only and always uses the oscillator. `midigenesis_ws studio listen packet` can use
+  FluidSynth.
 - Audibility, sound quality and a check on your own speakers are for you to judge; MidiGenesis records only
   measured render facts.
 
@@ -742,6 +805,22 @@ does the opposite for one drag.
   sets the length by hand.
 - More, Hear notes while dragging them, plays a note with the sound of the active track each time it reaches another key.
   It is off at the start.
+- More, Keep the first drag direction, holds a dragged note on its line. The first 6 pixels decide: go sideways and only the
+  time changes, go up or down and only the pitch changes, until you let go. It is off at the start of the studio. Without it,
+  Shift does the same for one drag, but follows the longer way so far, so the direction can still change.
+- While you hold a note, a change on another track does not take it out of your hand, for example when you accept a new drum
+  part or the song is saved. Your note lands where you let go, as one step to undo. The drag ends and nothing moves when the
+  tracks you can edit change, or one of their notes or locks, the tempo, the metre, the isolated bars or the rows of the
+  folded drum view.
+
+#### Voice-leading findings
+
+- More, List voice-leading findings, checks the tracks shown for parallel fifths and octaves, crossed voices and the like,
+  and lists what it finds below the roll. It reads songs in 4/4 whose notes start and end on sixteenths or eighth triplets;
+  tracks with chords are left out. The status line says when there is nothing to list or the song cannot be checked.
+- Enter on a finding makes the track of its first note the active one, shows its bar and selects its notes. When the other
+  note is on a track you are not editing, the status line names that track.
+- The list belongs to the song as it was when you opened it. After edits, choose the entry off and on again.
 
 #### Going back
 
@@ -831,10 +910,11 @@ step.
 
 Activate a track in the Tracks panel (arrow keys, then <kbd>Enter</kbd>), or press <kbd>Alt+Down</kbd> and
 <kbd>Alt+Up</kbd> in the roll to move to the next or previous visible, editable track. Other tracks are ghost context:
-visible, never editable or selectable. Hiding a layer is not muting it, and layer changes leave the song unchanged.
-Track colours are set in the Track manager panel and are a view preference, not part of the song. Choosing focus
-mode or the multi-track scope has no studio control yet; in the multi-track scope the studio asks you to confirm the
-tracks once with <kbd>Enter</kbd>, and every target track changes or none does.
+visible, but not editable or selectable, unless you use the **All tracks** button
+([all tracks for a moment](#all-tracks-for-a-moment)). Hiding a layer is not muting it, and layer changes leave the song
+unchanged. Track colours are set in the Track manager panel and are a view preference, not part of the song. When an edit
+covers several tracks the studio asks you to confirm the tracks once with <kbd>Enter</kbd>, and every target track changes
+or none does.
 
 Tested by `core.pianoroll_layers`, `core.pianoroll_ghosts`, `test_layered_roll_focus`, `test_layered_roll_multiedit`
 and `core.pianoroll_palette`.
@@ -845,7 +925,8 @@ Drag a lasso (Shift adds, Ctrl toggles), Shift+click to add a note, Ctrl+click t
 <kbd>Ctrl+Right</kbd> and <kbd>Ctrl+Left</kbd> move the note cursor (and select it), <kbd>Ctrl+Up</kbd> and
 <kbd>Ctrl+Down</kbd> move within a chord, <kbd>Ctrl+Space</kbd> toggles, <kbd>Ctrl+Shift+Home</kbd> and
 <kbd>Ctrl+Shift+End</kbd> extend, <kbd>Ctrl+A</kbd> selects all
-that have a row in the view (the folded drum view hides some) and <kbd>Esc</kbd> clears. Where several notes
+that have a row in the view (the folded drum view hides some) and <kbd>Esc</kbd> clears. On a locked note the note
+cursor stops without selecting it. Where several notes
 overlap, the roll asks which one you mean: Up and Down choose, Enter selects, Escape cancels; picking never edits.
 
 Tested by `test_layered_roll_selection` and `test_layered_roll_overlap`.
@@ -872,15 +953,14 @@ Tested by `test_layered_roll_clipboard` and `core.pianoroll_clipboard`.
 
 #### Grid, snap, zoom and guides
 
-The status line shows the grid and snap. Holding Alt while dragging bypasses snapping for that one gesture; there is
-no separate snap switch yet. A quantize preview shows what would change and changes nothing. Zoom time with
+The status line shows the grid and snap. The **Snap** button switches snapping on or off; holding Alt while dragging does
+the opposite for that one gesture. A quantize preview shows what would change and changes nothing. Zoom time with
 <kbd>Ctrl+=</kbd> and <kbd>Ctrl+-</kbd>, rows with <kbd>Ctrl+Shift+=</kbd> and <kbd>Ctrl+Shift+-</kbd>; scroll an
 octave with <kbd>Page Up</kbd> and <kbd>Page Down</kbd>, a view width with <kbd>Ctrl+Page Up</kbd> or
 Down; <kbd>Z</kbd> fits the selection (or the song) and <kbd>X</kbd> fits the song. The mouse
 wheel scrolls, Shift+wheel scrolls in time, Ctrl+wheel zooms time at the pointer. The view changes; the song and the
 selection do not. Scale and chord guides (both off at first) and the drum-lane view of percussion tracks with General
-MIDI drum names are switched in the roll itself (keys K, J and Ctrl+Shift+D, which the keyboard map does not list yet);
-they only change the display.
+MIDI drum names are switched in the roll itself (keys K, J and Ctrl+Shift+D); they only change the display.
 
 Tested by `test_layered_roll_snap`, `test_layered_roll_navigation`, `test_layered_roll_guides` and
 `test_layered_roll_drums`.
@@ -969,7 +1049,7 @@ Tested by `test_workspace_versions`, `test_document_workspace` and `core.workspa
 #### Switch branches
 
 **Edit > Switch branch...** (<kbd>Ctrl+Alt+B</kbd>) makes another branch active, with its own versions, undo and pending
-work; work prepared for other branches stays with them.
+work; work prepared for other branches stays with them. The next time, the song opens on the branch you were on.
 
 Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalone`.
 
@@ -979,6 +1059,13 @@ Tested by `test_studio_branch_switch` and `core.workspace_branch_switch_standalo
 range), then Prepare merge. Where both branches changed the same thing, a table shows base, current and incoming
 values and you choose Keep current, Take incoming, Take base or a manual value before Merge. The result is one version
 with both branches as parents; locks are respected.
+
+When the active track or the bar range leaves changes behind, the window names them, the result has only the current branch
+as its parent, and a later merge brings the rest. What you answered, with whatever choice, is not asked again until the other
+branch changes it. Undo on the current branch also takes back what the song remembers of that merge, so its changes are
+offered again; after the undo of a merge that left nothing of the branch behind they are not. Changes that an earlier merge left
+behind are listed with their own row, where you can leave them out again; a whole track has no row and is taken. What only a locked part
+of the current branch keeps out stays in the other branch: unlock it and merge again.
 
 Tested by `test_studio_merge`, `core.workspace_selective_merge_standalone` and
 `core.workspace_merge_conflicts_standalone`.
@@ -999,7 +1086,7 @@ Tested by `test_studio_history_search` and `core.workspace_history_search_standa
 
 #### Make every version again
 
-`midigenesis studio song replay --input SONG --json` makes every version of a branch again from the plan kept with it
+`midigenesis_ws studio song replay --input SONG --json` makes every version of a branch again from the plan kept with it
 and compares the notes. It names the first version that differs, with the part and the first event, and for each version
 its author, the model that answered and the build that saved it. A version without its own kept plan, for example a hand
 edit, is listed as not replayable. The command only reads. An exported song carries the same build data in
@@ -1013,12 +1100,27 @@ Tested by `backlog.mg_2609.ac01_history_replayed` and `backlog.mg_2609.ac01_firs
 stages it into the active branch after a confirmation. The candidate itself is kept unchanged; a conflict points you
 to Merge from branch.
 
+A kept candidate that can't be read is listed at the end of the Kept candidates tab as 'damaged', with its number and the
+reason. It stays stored, but it can't be applied or discarded; the others work as usual.
+
 Tested by `test_studio_promotion` and `core.workspace_candidate_promotion_standalone`.
+
+#### Change an AI candidate before you apply it
+
+In the composer workbench, the Kept candidates tab offers **Edit as child** for a kept candidate. Change notes there, choose
+**Keep as child** and apply the child. The piano roll then shows the notes you wrote or changed as yours, and the notes of
+the AI that you left alone as the AI's. The version names the AI model, and an export with the AI mark on carries the mark,
+also when you changed every note of the AI. Songs in which you applied such a child earlier keep the marks they have.
+
+Tested by `backlog.mg_4428.ac01_window_two_authors` and `backlog.mg_4428.ac03_export_and_history_name_model`.
 
 #### Keep history storage in bounds
 
 **Tools > Storage and cleanup...** sets a storage budget and a warning level, previews which stored candidates would
 be removed and removes exactly the previewed ones, nothing else. Versions are not removed.
+
+A draft that was merged only in part is kept. The list names the changes that only this draft holds, by track and bar, and
+removing it asks a second question first, because those changes are lost for good.
 
 Tested by `test_studio_storage` and `core.workspace_storage_budget_standalone`.
 

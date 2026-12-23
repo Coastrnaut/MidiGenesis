@@ -6,11 +6,9 @@
 **Ledger**: MG-4128, an unmet promise found by the re-check of MG-3308 (C:/GIT/MidiGenesis-tmp/rechecks/MG-3308.md, G1 and
 G2). The promise is MG-483's "missing profile actionable on import".
 
-**Confirmed on fb5dd0b012**: the New Song wizard stores the provider choice with the song (src/gui/quick_start_wizard.cpp,
-storeNewSongDrafts; draft key `composer.provider`), but no product code reads it back: `parseProviderChoice`
-(src/composer/quickstart.cpp:226), `referencesFromJson` and `resolveReferences` (src/ai/provider/provider_profile.cpp:272
-and 343) have no caller outside their own definitions and tests. A refusal for an unknown kind repeats the raw kind
-text (provider_profile.cpp:220).
+**Confirmed on fb5dd0b012** (by reading): the New Song wizard stores the provider choice with the song, but nothing in the
+program reads it back, and a refusal for an unknown kind repeats the stored kind text. The places in the code are in
+plan.md, "Code facts".
 
 ## Clarifications
 
@@ -18,9 +16,13 @@ text (provider_profile.cpp:220).
 
 Autonomous spec-ahead run: documented reversible defaults under the owner's standing authorization (decisions 311 and 323), not owner approvals.
 
-- Q: Which branch's choice is read when a song opens? → A: The active branch's latest drafts (the branch the studio shows); on the command line, the main branch, which is the branch the wizard writes.
-- Q: Where does the studio show the notice? → A: As a warning in the studio's notifications (banner and list, key `song.provider`), and once in the status line. It is resolved when another song is opened or the provider is now set up.
+- Q: Which branch's choice is read when a song opens? → A: That of the branch the studio shows, or of the main branch when that one has none (added 2026-12-23: since MG-4350 a song can open on a draft, and a draft starts without a recorded choice); on the command line, the main branch, which is the branch the wizard writes.
+- Q: Where does the studio show the notice? → A: As a warning in the studio's notifications (banner and list, key `song.provider`), and once in the status line. It stays with the window's song (see Session 2026-12-23).
 - Q: Does a damaged choice show its stored text? → A: No. Only the error code (for example composer.provider.json) and the action; never the stored text.
+
+### Session 2026-12-23
+
+- Q: What happens to the notice when another song is opened in the same window? → A: That cannot happen (the lead's decision, 2026-12-23): a window belongs to one song folder; the notice names that song's choice and stays with it; opening a second folder in the same window is refused and leaves the notice as it was (FR-009, proved by the test backlog.mg_4128.fr009_one_song_per_window). The line that clears the notice when the opened song needs none is a safety line without a test (converge.md names it); for this reason planted-4128-keep, which removes that line, is not caught and is not counted among the caught plants (11 of 12). If MG-4349 or a later id lets a window change songs, the case comes back and must be tested there.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -84,16 +86,20 @@ kind, id or address of a recorded provider.
 
 - No recorded choice (older songs, songs made without the wizard): nothing is said.
 - Offline was chosen: nothing is said.
+- The song opens on a draft without a recorded choice of its own: the choice of the main branch is named.
 - The command line cannot read this computer's provider settings: it names the recorded provider and says that the
   studio checks whether it is set up.
 - A legacy project file (no song folder): nothing is said.
-- Opening another song afterwards removes the notice of the earlier song.
+- Opening a second song folder in the same window is refused (a window belongs to one song folder); the notice of the
+  window's song stays as it was. A later id that lets a window change songs (for example MG-4349) brings back the case
+  of removing the earlier song's notice, with its own test.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: Opening a song in the studio MUST read the recorded provider choice of the branch it shows.
+- **FR-001**: Opening a song in the studio MUST read the recorded provider choice of the branch it shows, or of the main branch
+  when that branch has none.
 - **FR-002**: When that provider is not set up on this computer, the studio MUST show a notice naming its kind, address,
   model and identifier and the action (set it up, or assign the work to another provider or offline).
 - **FR-003**: The song MUST open as usual whatever the choice says.
@@ -103,7 +109,10 @@ kind, id or address of a recorded provider.
   machine-readable output, and say that the studio checks whether it is set up.
 - **FR-007**: A damaged recorded choice MUST be named as unreadable, with its error code and the action, in all the
   places above, never with its stored text.
-- **FR-009**: The studio notice MUST be removed when another song is opened whose choice needs no notice.
+- **FR-009**: A window belongs to one song folder; the notice names that song's choice and stays with it; opening a second
+  folder in the same window is refused and leaves the notice as it was. (Reworded 2026-12-23, lead decision: the earlier
+  wording, removing the notice when another song is opened, cannot happen in one window; the line that would do it
+  is a safety net without a test, see Clarifications.)
 - **FR-008**: No refusal of the provider-choice readers may repeat text from a recorded kind, id or origin; notices name
   only fields of a valid reference.
 
@@ -126,5 +135,8 @@ kind, id or address of a recorded provider.
 
 - "Set up here" means the studio's provider profiles on this computer contain the recorded identifier.
 - The command line does not read the studio's per-user provider settings; it names the recorded provider only.
+- The notice is worked out when a song opens. Setting the provider up as it asks, or giving the roles another provider,
+  does not clear it until the song is opened again, and a person cannot dismiss it for good or record a new choice; that
+  is MG-4385 (reader W, 2026-12-23). FR-009 (the notice stays with the window's song) is not broken by it.
 - The text of the action reuses the existing missing-profile wording (MG-483) so the person sees one wording.
 - Tests use made-up providers at loopback or example addresses; no key is planted except a made-up key-like string.

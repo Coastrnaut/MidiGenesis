@@ -269,6 +269,8 @@ const std::vector<EmptyRule>& emptyRules() {
         {"dock:dockHarmonyLane", K::NoNotes, nullptr},
         {"dock:dockMotifLane", K::NoNotes, nullptr},
         {"dock:dockAlbum", K::NoWorkspace, nullptr},  // MG-1414
+        {"dock:dockBoundaryCadences", K::NoNotes, nullptr},  // MG-3030
+        {"dock:dockPunchJoins", K::NoNotes, nullptr},        // MG-3030 (the no-range case is the panel's own sentence)
         {"dock:dockInspector", K::NoNotes, nullptr},
         {"dock:dockFindingAudition", K::NoNotes, nullptr},  // MG-3794
         {"dock:dockNotifications", K::Never, kStatus},

@@ -16,9 +16,7 @@ std::string text(const Json& v) {
 
 AdherenceCard adherenceCard(const std::string& description, const Composition& song) {
     AdherenceCard card;
-    Json j = Json::object();
-    j["prompt"] = Json(description);
-    auto brief = analysis::adherenceBriefFromJson(j);
+    auto brief = analysis::adherenceBriefFromJson(analysis::typedBriefJson(description));  // MG-4254: typed now, the newest reading
     if (!brief) {
         card.note = "The description cannot be checked: " + brief.error().message + ".";
         return card;

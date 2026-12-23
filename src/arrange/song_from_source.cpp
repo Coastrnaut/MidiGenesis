@@ -1,4 +1,5 @@
 // MG-1066 song from an 8-bar source (see song_from_source.h). Original implementation.
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/arrange/song_from_source.h"
 
 #include <algorithm>
@@ -10,6 +11,7 @@
 
 #include "midigenesis/core/preview_sound.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
 #include "midigenesis/generators/pipeline.h"
@@ -155,6 +157,7 @@ Composition skeleton(const Composition& source, const std::vector<SourceSection>
     c.keyDeclared = source.keyDeclared;
     c.tempoDeclared = source.tempoDeclared;
     if (const auto beats = source.metadata.find(gen::kBeatsMetadata); beats != source.metadata.end()) c.metadata.insert(*beats);  // MG-1645
+    keepImportOrigin(c, source);  // MG-4036
     c.sections = toSections(sections);
     if (const auto* tuning = theory::tuningOfSong(source)) c.metadata[theory::kLowTunedMetadata] = tuning->id;  // MG-3549
     for (const auto& s : c.sections) {
@@ -424,8 +427,24 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song_from_source.invalid", "the song failed validation:\n" + formatDiagnostics(diags));
     const auto roles = sectionRoles(c);
-    for (std::size_t i = 0; i < c.sections.size(); ++i) rep.rolesPerSection.push_back({c.sections[i].label, roles[i]});
+    for (std::size_t i = 0; i < c.sections.size(); ++i) {
+        rep.rolesPerSection.push_back({c.sections[i].label, roles[i]});
+        // MG-4264: a part that the plan lists here and nobody plays
+        const SourceSection& planned = req.sections[i];
+        std::set<TrackRole> told;
+        for (const TrackRole role : planned.roles) {
+            if (!told.insert(role).second || std::find(roles[i].begin(), roles[i].end(), roleName(role)) != roles[i].end()) continue;
+            const auto& generated = preset.value().roles;
+            std::string why;
+            if (sourceRoles.count(role) && planned.carriesSource) why = "the source has no note of it there";
+            else if (sourceRoles.count(role)) why = "the part comes from the source, and the section does not carry the source";
+            else if (std::any_of(generated.begin(), generated.end(), [role](const auto& r) { return r.role == role; })) why = "its engine wrote no note";
+            else why = "neither the source nor the preset " + req.preset + " has this part";
+            rep.notes.push_back("arrangement.role_missing: section \"" + planned.label + "\" lists " + roleName(role) + ", but no note of it sounds there: " + why);
+        }
+    }
     if (report) *report = rep;
+    if (hasPrivateMarks(src)) markWholeSongPrivate(c);  // MG-4340
     return c;
 }
 

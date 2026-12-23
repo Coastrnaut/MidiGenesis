@@ -8,4 +8,32 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport)
     add_test(NAME cli.r6_consent_single_store COMMAND mg_qt_tests r6_consent_single_store all
              "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/r6_consent_single_store")
     set_tests_properties(cli.r6_consent_single_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK all")
+    # MG-4201: 8 programs at once record consent in ONE store file, 2 rounds here. The proof run of the spec takes 12:
+    #   mg_qt_tests r6_consent_single_store many <fixtures> <scratch> 12
+    add_test(NAME backlog.mg4201.ac01_programs_share_one_store COMMAND mg_qt_tests r6_consent_single_store many
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/mg4201_shared_store")
+    set_tests_properties(backlog.mg4201.ac01_programs_share_one_store PROPERTIES PASS_REGULAR_EXPRESSION "r6_consent_single_store: OK many"
+                         RUN_SERIAL TRUE TIMEOUT 300)
+    # MG-1290: the rights answer of imported material, apart from the send consent (scratch store, in-memory songs).
+    mg_test_program(mg_qt_tests rights_answer_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/rights_answer_check.cpp")
+    target_link_libraries(rights_answer_check PRIVATE mg_studio_cli mg_core)
+    mg_apply_flags(rights_answer_check)
+    add_test(NAME backlog.mg_1290.ac01_rights_answer COMMAND mg_qt_tests rights_answer_check "${CMAKE_CURRENT_BINARY_DIR}/rights_answer_check")
+    set_tests_properties(backlog.mg_1290.ac01_rights_answer PROPERTIES PASS_REGULAR_EXPRESSION "rights_answer_check: OK" TIMEOUT 300)
+endif()
+
+# MG-4218: a copied, restored, unpacked or moved song carries no consent; the released midigenesis_ws over real song
+# folders and a scratch consent store, mock scope only (offline, 0 USD).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_workspace_qt AND TARGET midigenesis_ws)
+    mg_test_program(mg_qt_tests consent_place_check "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/consent/consent_place_check.cpp")
+    target_link_libraries(consent_place_check PRIVATE mg_workspace_qt mg_core Qt6::Core)
+    mg_apply_flags(consent_place_check)
+    set(_mg4218_writer "")
+    if(TARGET midigenesis_ws_mcp)  # SC-003: the song's writer ended during a write
+        set(_mg4218_writer "$<TARGET_FILE:midigenesis_ws_mcp>")
+    endif()
+    add_test(NAME cli.consent_place COMMAND mg_qt_tests consent_place_check "$<TARGET_FILE:midigenesis_ws>"
+             "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/fixtures" "${CMAKE_CURRENT_BINARY_DIR}/consent_place" ${_mg4218_writer})
+    set_tests_properties(cli.consent_place PROPERTIES PASS_REGULAR_EXPRESSION "consent_place_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

@@ -1,7 +1,7 @@
 // MG-1205: fake `claude` executable for the Claude Code CLI backend tests. NOT a model and never evidence: it replays a
 // recorded stream-json fixture and records how it was started, so tests can check the command line, working folder and
 // environment a caller used. It opens no network connection, starts no program (except one copy of itself in
-// hang_tree mode, MG-3668) and reads no file except its fixture.
+// hang_tree mode, MG-3668) and reads no file except its fixture (and, MG-3909, its sequence counter file).
 // Contract: specs/1205-mg-1205-cli-fake-and-flags/contracts/fake-claude.md.
 //
 //   FAKE_CLAUDE_RECORD   file that receives the record (written before any output)
@@ -18,6 +18,8 @@
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //                        MG-3929: FAKE_CLAUDE_USAGE_DELAY_MS delays the report.
+//   FAKE_CLAUDE_FIXTURE_SEQ  MG-3909: fixture paths separated by ';' with FAKE_CLAUDE_SEQ_COUNTER (a counter file): the
+//                        Nth replay start replays the Nth fixture (the last one repeats); usage calls do not count.
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
 //                        fake refuses (exit 4, "fake.case_mismatch" on stderr) when MG_FAKE_CLAUDE_CASE_ID differs from
 //                        case.json's id or the transmitted text (system prompt, blank line, standard input; just the
@@ -89,18 +91,47 @@ std::string currentDir() {
 
 // MG-3915: FAKE_CLAUDE_HELP plants a help listing: unset = as Claude Code 2.1.355 ("--effort <level>" and, on the next
 // line, "(low, medium, high, xhigh, max)"); "no_effort" leaves the flag out; "no_level" lists (low, medium, high);
-// "empty" prints nothing; "fail" prints nothing and exits 3.
+// "empty" prints nothing; "hang" never ends; "fail" prints nothing and exits 3. MG-4116: "no_flag:<name>" leaves that one flag out;
+// "fail_once:<file>" fails as "fail" while <file> does not exist (and creates it), then answers as unset.
+// MG-4369: FAKE_CLAUDE_HELP_FILE=<file>: while the file exists, its first line is the FAKE_CLAUDE_HELP value. The studio
+// starts --help with the child environment of a send (the parent's variables are not passed), so a test that changes the
+// help in mid-run (Claude Code updated itself) writes this file instead of its own environment.
+std::string plantedHelp() {
+    if (const std::string file = envOr("FAKE_CLAUDE_HELP_FILE"); !file.empty()) {
+        std::ifstream in(file, std::ios::binary);
+        std::string line;
+        if (in && std::getline(in, line)) {
+            while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+            return line;
+        }
+    }
+    return envOr("FAKE_CLAUDE_HELP");
+}
+
+// MG-4116: FAKE_CLAUDE_HELP=fail_once:<file>: true on the first --help (the file is created then), false afterwards.
+bool gHelpFailed = false;
+bool helpFailsOnce() {
+    const std::string mode = plantedHelp();
+    if (mode.rfind("fail_once:", 0) != 0) return false;
+    const std::string marker = mode.substr(10);
+    if (std::ifstream(marker).good()) return false;
+    std::ofstream(marker) << "failed once\n";
+    gHelpFailed = true;
+    return true;
+}
+bool helpFailedThisTime() { return gHelpFailed; }
+
 std::string helpText() {
-    const char* planted = std::getenv("FAKE_CLAUDE_HELP");
-    const std::string mode = planted ? planted : "";
-    if (mode == "empty" || mode == "fail") return {};
+    const std::string mode = plantedHelp();
+    if (mode == "empty" || mode == "fail" || helpFailsOnce()) return {};
+    const std::string leftOut = mode.rfind("no_flag:", 0) == 0 ? mode.substr(8) : std::string();
     std::string out =
         "Usage: claude [options] [command] [prompt]\n\n"
         "Fake Claude Code for MidiGenesis tests (not a model)\n\n"
         "Options:\n"
         "  -p, --print                           Print response and exit\n";
     for (const auto& f : mg::ai::cliBackendFlags()) {
-        if (f.name == "--print") continue;
+        if (f.name == "--print" || f.name == leftOut) continue;
         if (f.name == "--effort") {
             if (mode == "no_effort") continue;
             out += "  --effort <level>                      Effort level for the current session\n"
@@ -229,10 +260,25 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
+    // MG-4369: FAKE_CLAUDE_QUESTION_ENV names a file that gets one line per --version or --help start: the question, the
+    // value of CLAUDE_CODE_MAX_RETRIES ("unset" when absent) and how many credential-named variables were set. These two
+    // questions write no record (fakeHelpAndVersionWriteNoRecord), so this is how a test reads their environment.
+    if (const std::string notes = envOr("FAKE_CLAUDE_QUESTION_ENV");
+        !notes.empty() && args.size() == 1 && (args[0] == "--help" || args[0] == "--version")) {
+        int credentials = 0;
+        for (char** e = MG_FAKE_ENVIRON; e && *e; ++e) {
+            const std::string kv(*e);
+            const auto eq = kv.find('=');
+            if (eq != std::string::npos && eq > 0 && credentialNamed(kv.substr(0, eq))) ++credentials;
+        }
+        const char* repeats = std::getenv("CLAUDE_CODE_MAX_RETRIES");
+        std::ofstream(notes, std::ios::binary | std::ios::app)
+            << args[0] << " " << (repeats ? std::string(repeats) : std::string("unset")) << " credentials=" << credentials << "\n";
+    }
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
+        if (plantedHelp() == "hang") sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
-        const char* planted = std::getenv("FAKE_CLAUDE_HELP");
-        return planted && std::string(planted) == "fail" ? 3 : 0;
+        return plantedHelp() == "fail" || helpFailedThisTime() ? 3 : 0;
     }
     // MG-3929 test seam: `--hold-file PATH` holds PATH open (as an ordinary reader would, without delete sharing) for
     // FAKE_CLAUDE_HOLD_MS (default 3000) ms, printing "held" once it is open; a test writes the file meanwhile.
@@ -348,10 +394,25 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     if (mode.rfind("slow:", 0) == 0) delayMs = toInt(mode.substr(5), 0, 60000, 0);
     if (mode.rfind("exit:", 0) == 0) exitCode = toInt(mode.substr(5), 0, 255, 0);
 
-    if (!fixture.empty()) {
-        std::ifstream in(fixture, std::ios::binary);
+    std::string replay = fixture;
+    if (const std::string seq = envOr("FAKE_CLAUDE_FIXTURE_SEQ"); !seq.empty()) {  // MG-3909: one fixture per start
+        std::vector<std::string> list;
+        std::stringstream ss(seq);
+        for (std::string item; std::getline(ss, item, ';');)
+            if (!item.empty()) list.push_back(item);
+        const std::string counter = envOr("FAKE_CLAUDE_SEQ_COUNTER");
+        long n = 0;
+        if (!counter.empty()) {
+            std::ifstream c(counter);
+            c >> n;
+        }
+        if (!list.empty()) replay = list[static_cast<std::size_t>(std::min<long>(n, static_cast<long>(list.size()) - 1))];
+        if (!counter.empty()) std::ofstream(counter, std::ios::trunc) << (n + 1) << "\n";
+    }
+    if (!replay.empty()) {
+        std::ifstream in(replay, std::ios::binary);
         if (!in) {
-            std::cerr << "fake_claude_cli: fixture not found: " << fixture << "\n";
+            std::cerr << "fake_claude_cli: fixture not found: " << replay << "\n";
             return 3;
         }
         std::string line;

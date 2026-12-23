@@ -4,8 +4,8 @@
 // bars with its state symbol and word; a proposal marker (stored candidate) sits at the start bar of its task region.
 // Clicking a bar or marker, or Enter on the focused one, selects exactly the task's region in the studio's shared
 // selection (bars and scope tracks through the MG-435 range selection) and shows the task's details (MG-468 card).
-// Left/Right move between events. Reads stored records only; writes, starts and sends nothing. Not docked yet (shell
-// integration seam): a host places it under an ArrangementTimelineView.
+// Left/Right move between events. Reads stored records only; writes, starts and sends nothing. Shown on the Arrange
+// page under the arrangement timeline.
 #include <QString>
 #include <QWidget>
 #include <optional>

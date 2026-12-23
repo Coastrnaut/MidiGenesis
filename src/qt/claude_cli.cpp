@@ -138,6 +138,9 @@ CliRunResult refused(CliRunResult r, FailureKind kind, std::string code, std::st
 
 }  // namespace
 
+static std::atomic<int> runsNow{0};
+int claudeCliRunsNow() { return runsNow.load(); }
+
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel) {
     CliRunResult r;
@@ -161,6 +164,11 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
     if (r.binarySha256.empty())
         return refused(std::move(r), FailureKind::Unsupported, "cli.binary_unreadable",
                        "the Claude Code program file could not be read; nothing was started");
+    // MG-4116: a help report counts only for the program file it came from; this is the last look before the start.
+    if (inv.support.helpRead && inv.support.programSha256 != r.binarySha256) {
+        ProviderFailure f = cliProgramChangedRefusal(!inv.allowedTools.empty());
+        return refused(std::move(r), f.kind, f.code, f.message);
+    }
     // MG-3774: no live model call outside a consented run (MG_NO_LIVE_CALLS=1 refuses unless a planted stand-in).
     if (const auto live = cliLiveCallRefusal(cfg.program))
         return refused(std::move(r), FailureKind::PolicyRefused, live->code, live->message);
@@ -187,6 +195,7 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
                        "the CLI cell folder lies inside a git repository; nothing was started");
 
     const EnvMap childEnv = buildCliEnvironment(parent, cfg.extraEnv, cfg.maxOutputTokens);
+    r.repeatNotPassed = cliRepeatVariablesNotPassed(parent, cfg.extraEnv);  // MG-4369: named, never passed
     QProcessEnvironment env;
     for (const auto& [k, v] : childEnv) {
         env.insert(QString::fromStdString(k), QString::fromStdString(v));
@@ -236,6 +245,10 @@ CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const CliInvocation& inv, 
         return r;
     }
     r.started = true;
+    struct Running {  // MG-4279: counted until this run returns
+        Running() { ++runsNow; }
+        ~Running() { --runsNow; }
+    } running;
 #ifdef _WIN32
     // MG-3668: the child joins a job object (kill on close); processes it starts later join it too. A process the child
     // starts before this assignment would not (the CLI starts its helpers much later than this).

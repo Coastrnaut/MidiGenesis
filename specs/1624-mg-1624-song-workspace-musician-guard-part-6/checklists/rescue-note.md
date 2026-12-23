@@ -1,0 +1,36 @@
+# Rescue Note Requirements Checklist: MG-1624
+
+**Purpose**: Unit tests for the requirements on the rescue note counts, formats, wording and outputs
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+`[x]` means the reviewer judged the requirement-quality item met; it does not mean the work is built.
+
+## Requirement Completeness
+
+- [x] CHK001 Are all one-version export formats that carry the note named? [Completeness, Spec §FR-001] (met: FR-001: project file, MIDI, score text)
+- [x] CHK002 Are the three counts defined, including how shared versions are counted once? [Completeness, Spec §FR-001, Clarifications] (met: FR-001 fixed in review: shared versions counted once; Clarifications define each count)
+- [x] CHK003 Are all entry points that rescue a song named (workspace command line, studio command family, studio dialogs)? [Completeness, Spec §On main] (met: On main paragraph: ws export, studio snapshot --out, recovery dialog; Assumptions add Export song)
+
+## Requirement Clarity
+
+- [x] CHK004 Is the empty case's wording defined so the note is never silent? [Clarity, Spec §FR-003] (met: FR-003 and Scenario 3: says nothing else is left behind)
+- [x] CHK005 Is where the note appears (error stream, machine-readable field) defined? [Clarity, Clarifications] (met: Clarifications: error stream text, not_kept in JSON)
+
+## Requirement Consistency
+
+- [x] CHK006 Are the archive's exclusion and the note's pointer to the archive consistent? [Consistency, Spec §FR-002, §FR-004] (met: FR-002 points to the archive; FR-004 archive carries no note)
+- [x] CHK007 Is "exported bytes unchanged" consistent with adding a note? [Consistency, Spec §FR-005] (met: FR-005: only the report changes, bytes unchanged)
+
+## Scenario and Edge Coverage
+
+- [x] CHK008 Are refused exports and exports of an earlier version covered? [Coverage, Edge Case] (met: Edge Cases: refused export no note; earlier version counts other versions)
+- [x] CHK009 Is the read-only workspace case covered? [Coverage, Edge Case] (met: Edge Cases: read-only still exports with the note)
+
+## Dependencies and Constraints
+
+- [x] CHK010 Are song kinds, the studio split, offline, no spend and no metric rows stated? [Assumption] (met: Assumptions: workspace songs, studio window split, offline, no spend, no metric rows)
+
+## Notes
+
+- `/speckit-implement` reads this state; it never changes the markers.

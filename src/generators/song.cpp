@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <optional>
 #include <set>
@@ -990,6 +992,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     std::map<std::size_t, std::vector<Note>> drumsBySection;  // coordinated route only: section index -> drum notes
     std::vector<std::optional<Track>> built(roles.size());
     std::map<std::size_t, std::vector<PadBassSpan>> playedBy;  // MG-1544, only with the guard: role index -> engine per section
+    std::map<std::string, std::string> asked;  // MG-4274: track name -> requested engine, for the song's metadata
     for (std::size_t ri : genOrder) {
         const RoleSpec& rs = roles[ri];
         RoleLane lane = roleLane(rs);
@@ -1024,6 +1027,8 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 }
             }
         }
+        bool swapped = false;
+        std::vector<std::string> writers;
         for (std::size_t si = 0; si < c.sections.size(); ++si) {
             const auto& s = c.sections[si];
             if (s.energy < rs.minEnergy) continue;
@@ -1077,8 +1082,12 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             auto run = guided ? *guided : fromPlan ? *fromPlan : runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) {
                 rep.notes.push_back(describeFallback(*run.fallback, t.name, s.label));
-                rep.fallbacks.push_back({t.name, s.label, *run.fallback});
+                rep.fallbacks.push_back({t.name, s.label, *run.fallback, s.startBar, s.bars});
+                swapped = true;
             }
+            // MG-4274: the engines that wrote this track, each once, in the order of the sections.
+            const std::string wrote = guided ? std::string("bi_kick_guided") : run.fallback ? run.fallback->used : rs.strategy;
+            if (!wrote.empty() && std::find(writers.begin(), writers.end(), wrote) == writers.end()) writers.push_back(wrote);
             std::vector<Note> sectionNotes = scaleSectionVelocity(run.notes, s.energy);
             // Same mapping as the MGL compiler's section TENSION (gen::applyTension): dynamics and the tension-tone /
             // stable-tone share of this section's engine notes; bass notes on chord changes keep their pitch.
@@ -1096,7 +1105,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
             // alone, and a pad is judged by its whole chord. Each repair is listed with its reasons.
             if (req.guardPadBass && (rs.role == TrackRole::Pad || rs.role == TrackRole::Bass) &&
                 std::find(req.oneNoteRiff.begin(), req.oneNoteRiff.end(), rs.role) == req.oneNoteRiff.end()) {
-                const std::string played = guided ? std::string("bi_kick_guided") : run.fallback ? run.fallback->used : rs.strategy;
+                const std::string& played = wrote;
                 const auto playedInfo = reg.info(played);
                 const bool sustained = playedInfo.ok() && playedInfo.value().sustained;
                 const bool wholeChord = rs.role == TrackRole::Pad;
@@ -1154,7 +1163,10 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 }
             }
         }
-        rep.engines[t.name] = rs.strategy;
+        asked[t.name] = rs.strategy;
+        std::string played;
+        for (const auto& id : writers) played += (played.empty() ? "" : ", ") + id;
+        rep.engines[t.name] = writers.empty() && !swapped ? rs.strategy : played;  // no section at all: the requested engine
         built[ri] = std::move(t);
     }
     for (auto& bt : built) c.tracks.push_back(std::move(*bt));
@@ -1316,12 +1328,58 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
         for (auto& n : t.notes) n.id = c.allocateId();
         t.sortEvents();
     }
+    // MG-3844: the theme track holds no note in a theme section whose energy is below the track's minimum energy (the
+    // genre profile's entry rule). Done last, after every note step and the note ids, so every other note, track and id
+    // stays as it was; the theme statements at or above the threshold are untouched. A lyric's verse is left as placed.
+    if (!req.themeBelowEntryEnergy && themeTrack >= 0 && static_cast<std::size_t>(themeTrack) < c.tracks.size() &&
+        roles[static_cast<std::size_t>(themeTrack)].minEnergy > 0.0) {
+        const double threshold = roles[static_cast<std::size_t>(themeTrack)].minEnergy;
+        Track& tt = c.tracks[static_cast<std::size_t>(themeTrack)];
+        const Tick early = c.timeMap.ticksPerBeat(0) / 8;  // a note up to 1/8 beat early belongs to the next section
+        const auto sectionAt = [&](Tick start) -> int {
+            const Tick t = start + early;
+            for (std::size_t i = 0; i < c.sections.size(); ++i)
+                if (t >= c.timeMap.barToTick(c.sections[i].startBar) && t < c.timeMap.barToTick(c.sections[i].startBar + c.sections[i].bars)) return static_cast<int>(i);
+            return c.sections.empty() ? -1 : static_cast<int>(c.sections.size()) - 1;
+        };
+        int lyricSection = -1;
+        if (!req.lyrics.empty())
+            for (std::size_t i = 0; i < c.sections.size(); ++i)
+                if (c.sections[i].type == "verse") { lyricSection = static_cast<int>(i); break; }
+        std::vector<bool> quiet(c.sections.size(), false);
+        for (std::size_t i = 0; i < c.sections.size(); ++i)
+            quiet[i] = c.sections[i].energy < threshold && static_cast<int>(i) != lyricSection &&
+                       std::find(themeSections.begin(), themeSections.end(), c.sections[i].label) != themeSections.end();
+        std::map<int, int> dropped;  // section index -> notes left out
+        tt.notes.erase(std::remove_if(tt.notes.begin(), tt.notes.end(),
+                                      [&](const Note& n) {
+                                          const int si = sectionAt(n.start);
+                                          if (si < 0 || !quiet[static_cast<std::size_t>(si)]) return false;
+                                          ++dropped[si];
+                                          return true;
+                                      }),
+                       tt.notes.end());
+        if (!dropped.empty()) {
+            const std::string prefix = "theme " + theme.id + " recurs in ";
+            for (auto& line : rep.notes)
+                if (line.rfind(prefix, 0) == 0) {
+                    const int n = std::atoi(line.c_str() + prefix.size());
+                    line = prefix + std::to_string(std::max(0, n - static_cast<int>(dropped.size()))) + " sections";
+                }
+            for (const auto& [si, count] : dropped) {
+                char buf[160];
+                std::snprintf(buf, sizeof buf, "theme not stated in %s: energy %.2f below the %s entry energy %.2f (%d notes)",
+                              c.sections[static_cast<std::size_t>(si)].label.c_str(), c.sections[static_cast<std::size_t>(si)].energy, tt.name.c_str(), threshold, count);
+                rep.notes.push_back(buf);
+            }
+        }
+    }
     c.metadata["generator"] = std::string("midigenesis ") + MIDIGENESIS_VERSION;
     c.metadata["preset"] = preset.id;
     c.metadata["form"] = formSpec;
     c.metadata["engine"] = "algorithmic";
     if (req.compoundBeats) c.metadata[kBeatsMetadata] = kDottedBeats;  // MG-1645
-    for (const auto& [k, v] : rep.engines) c.metadata["engine." + k] = v;
+    for (const auto& [k, v] : asked) c.metadata["engine." + k] = v;  // MG-4274: the saved song keeps the requested engine
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song.invalid", "generated composition failed validation:\n" + formatDiagnostics(diags));
     return c;

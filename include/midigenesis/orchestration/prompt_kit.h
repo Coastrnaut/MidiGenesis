@@ -56,15 +56,23 @@ inline constexpr int kRolePromptVersionGuide = 2;       // v1 plus the part exce
 // The generation specialists with a part excerpt: form_specialist, melody_specialist, bass_specialist,
 // rhythm_specialist, orchestrator.
 const std::vector<std::string>& songwriterGuideRoles();
-// Newest songwriter.role.<role> entry; nullptr for roles without one.
-const PromptEntry* songwriterRoleExcerpt(std::string_view role);
+// The version of songwriter.role.<role> that role comments send. A newly registered version is sent only after its number is written
+// here, and that needs an approval (MG-3950: form version 3 and melody version 2 are registered and wait for the owner's yes).
+struct SentRoleText {
+    const char* role;
+    int version;
+};
+inline constexpr SentRoleText kSentRoleTexts[] = {
+    {"form_specialist", 2}, {"melody_specialist", 1}, {"bass_specialist", 1}, {"rhythm_specialist", 1}, {"orchestrator", 1}};
+// The entry of `catalogue` that role comments send for `role`; nullptr for roles without one.
+const PromptEntry* songwriterRoleExcerpt(std::string_view role, const std::vector<PromptEntry>& catalogue = promptCatalogue());
 // The commentary system prompt: role.commentary.system v2 with the excerpt when `guideRole` has one, else v1 (also the
 // fallback if rendering fails). v1 equals the earlier inline text byte for byte.
 std::string roleCommentarySystem(std::string_view roleTitle, std::string_view guideRole = {});
 // The planner system prompt of a plan prompt version. 1 and 2: plan.system vN, a blank line, mgl::modelReference()
 // (unchanged since MG-625). 3: plan.system v3, songwriter.guide, mgl::modelReference() and
-// mgl.reference.songwriting. 4 (MG-3793): plan.system v2, mgl::modelReferenceLintClean() and planRangesText(). Any other value:
-// version 2.
+// mgl.reference.songwriting. 4 (MG-3793): plan.system v2, mgl::modelReferenceLintClean() and planRangesText(). 5 to 7: 2 to 4 with
+// the MG-3829 texts. 8 to 10: 5 to 7 with the MG-3950 texts. Any other value: version 2.
 std::string composedPlanSystemPrompt(int version);
 
 // Engines and constructs the plan prompt tells the model to avoid (lab K3/K4, engine cookbook, songs trials).

@@ -5,6 +5,8 @@
 // uses; one plain text line sums them up. checkExcludedBars cross-checks a listing against the context bytes so the
 // preview cannot name a sent bar as withheld or leave a withheld range out. Rows hold bar numbers and track references
 // only, never notes or metadata. Qt-free; sends nothing, reads no key, changes no context byte.
+// The private tracks and regions of this file are those the calling code names. The private marks that a person sets are
+// another thing: ai/private_gate.h keeps such a song away from every AI as a whole (MG-4338).
 #include <string>
 #include <vector>
 

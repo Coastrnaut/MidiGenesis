@@ -7,18 +7,21 @@
 // provider, no network. Arguments: the fixture folder (tests/fixtures/ai_verbs) [--write-expected].
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <optional>
 #include <sstream>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include "midigenesis/ai/verbs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/midi/smf.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
@@ -79,10 +82,24 @@ bool expectedText(const std::string& name, const std::string& text) {
     return want == text;
 }
 
+// MG-4260: the song's notes as start, pitch, velocity and length, in one order for every track layout.
+std::vector<std::tuple<Tick, int, int, Tick>> soundingNotes(const Composition& c) {
+    std::vector<std::tuple<Tick, int, int, Tick>> out;
+    for (const auto& t : c.tracks)
+        for (const auto& n : t.notes) out.emplace_back(n.start, n.pitch, n.velocity, n.duration);
+    std::sort(out.begin(), out.end());
+    return out;
+}
+
+bool holds(const std::vector<std::string>& lines, const std::string& part) {
+    return std::any_of(lines.begin(), lines.end(), [&](const std::string& l) { return l.find(part) != std::string::npos; });
+}
+
 Tick barTick(const Composition& c, int bar1) { return c.timeMap.barToTick(bar1 - 1); }
 
 v::VerbInput editInput(const Composition& song, const std::string& token) {
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::SectionEdit;
     in.sentence = "make the drums half-time here";
     in.baseRevision = "rev_test";
@@ -101,11 +118,131 @@ v::VerbRequest requestOf(const v::VerbInput& in) {
     return *p.value().request;
 }
 
+// MG-4260 AC-1: a new song with a drum row that stops inside a bar and no error can be applied, with the row and the added
+// rests named, and has the notes that midi-export writes. An error or a missing end line still refuses.
+// Planted fault: every finding goes into `diagnostics`.
+int newSongWithRemarks() {
+    v::VerbInput c;
+    c.verb = v::Verb::Create;
+    c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
+    const auto req = requestOf(c);
+    const std::string row = "snare .... X... .... X...\n";
+    std::string whole = slurp(dir + "/replies/create_valid.txt");
+    whole = replaceAll(replaceAll(whole, "bars=2", "bars=3"), "1-2 ", "1-3 ");
+    CHECK(whole.find(row) != std::string::npos);
+    const auto plain = v::checkVerbReply(req, nullptr, whole);
+    CHECK(plain.ok() && plain.value().canApply() && !holds(plain.value().warnings, "stops inside a bar"));
+    struct Case { std::string row, says; };
+    for (const Case& k : {Case{"snare .... X... .... X... ....\n", "line 9: the drum row stops inside a bar: 20 steps, bars here have 16; filled with 12 rests to 2 bars"},
+                          Case{"snare .... X... .... X... .... X... .... X... ....\n",
+                               "line 9: the drum row stops inside a bar: 36 steps, bars here have 16; filled with 12 rests to 3 bars"}}) {
+        const std::string text = replaceAll(whole, row, k.row);
+        const auto got = v::checkVerbReply(req, nullptr, text);
+        CHECK(got.ok() && got.value().kind == v::ReplyKind::ChartSong);
+        for (const auto& d : got.value().diagnostics) std::printf("refused: %s\n", d.c_str());
+        CHECK(got.value().canApply() && got.value().diagnostics.empty());
+        CHECK(holds(got.value().warnings, k.says));
+        const auto compiled = chart::compileChart(got.value().resultChart, chart::Dialect::Industrial);
+        CHECK(compiled.ok());
+        const auto file = midi::readSmf(compiled.value().smf);
+        CHECK(file.ok());
+        midi::ImportReport report;
+        const auto exported = midi::smfToComposition(file.value(), report);
+        CHECK(exported.ok() && !soundingNotes(exported.value()).empty());
+        CHECK(soundingNotes(exported.value()) == soundingNotes(*got.value().result));
+    }
+    const std::string shortRow = replaceAll(whole, row, "snare .... X... .... X... ....\n");
+    {  // an error refuses; the short row is still named
+        const auto bad = v::checkVerbReply(req, nullptr, replaceAll(shortRow, "SECTION \"Bridge\"", "WOBBLE\nSECTION \"Bridge\""));
+        CHECK(bad.ok() && !bad.value().canApply() && !bad.value().result);
+        CHECK(holds(bad.value().diagnostics, "WOBBLE") && !holds(bad.value().diagnostics, "stops inside a bar"));
+        CHECK(holds(bad.value().warnings, "stops inside a bar"));
+    }
+    {  // cut off at the end: with the markers, and without them (before: reported as a decline)
+        const std::string marked = whole.substr(0, whole.find("SECTION \"Bridge\""));
+        const std::string bare = marked.substr(marked.find("SONG "));
+        for (const auto& text : {marked, bare}) {
+            const auto cut = v::checkVerbReply(req, nullptr, text);
+            CHECK(cut.ok() && cut.value().kind == v::ReplyKind::ChartSong && !cut.value().canApply() && !cut.value().result);
+            CHECK(cut.value().diagnostics.size() == 1 && holds(cut.value().diagnostics, "cut off"));
+        }
+        CHECK(v::holdsChartText(bare) && !v::holdsChartText("I can't write this SONG today.\nPlease ask for a PATtern."));
+        const auto pattern = v::checkVerbReply(req, nullptr, "PAT hook LEAD\nM A4 4 r 12\n");  // no first line of a song: as before, a decline
+        CHECK(pattern.ok() && pattern.value().kind == v::ReplyKind::Decline);
+    }
+    return 0;
+}
+
+// MG-4260 AC-4: an edit whose only new findings are remarks can be applied, with the new remarks named; errors, scope and
+// locks refuse as before. Planted fault: the number of findings is compared.
+int editsWithRemarks(const std::string& chartText) {
+    const std::string says = "the drum row stops inside a bar: 20 steps, bars here have 16; filled with 12 rests to 2 bars";
+    const std::string shortBeat = "PAT beatShort KIT\nkick  X... .... .... ....\nsnare .... .... X... .... ....\nhat   (x.x.)x8\n";
+    auto baseOf = [](const std::string& text) { return cp::chartEnvelope(text, chart::Dialect::Industrial, "claude-test"); };
+    auto edit = [](const v::VerbRequest& r, const std::string& pattern) {
+        return "BEGIN EDIT " + r.placements.front().substr(0, r.placements.front().find(' ')) + "\n" + pattern + "END EDIT\n" + contextBlock(r) + "\nREMOVED none\n";
+    };
+    const auto env = baseOf(chartText);
+    CHECK(env.ok());
+    const Composition base = env.value().score;
+    const auto req = requestOf(editInput(base, "w1-2-test"));
+    {
+        const auto got = v::checkVerbReply(req, &base, edit(req, shortBeat));
+        if (!got.ok()) std::printf("refused: %s: %s\n", got.error().code.c_str(), got.error().message.c_str());
+        CHECK(got.ok() && got.value().kind == v::ReplyKind::Fragment);
+        for (const auto& d : got.value().diagnostics) std::printf("refused: %s\n", d.c_str());
+        CHECK(got.value().canApply() && holds(got.value().warnings, says));
+        CHECK(v::wholeScoreEventDiff(base, *got.value().result, got.value().scope) == 0);
+    }
+    {  // with an error as well
+        const auto bad = v::checkVerbReply(req, &base, edit(req, shortBeat + "WOBBLE this is not a chart line\n"));
+        CHECK(bad.ok() && !bad.value().canApply() && holds(bad.value().diagnostics, "WOBBLE") && !holds(bad.value().diagnostics, says));
+    }
+    {  // outside the selection (bars 5-6 only, the pattern also plays in bars 7-8), and on a locked lane
+        v::VerbInput narrow = editInput(base, "w1-2-test");
+        narrow.scope.end = barTick(base, 7);
+        const auto nreq = requestOf(narrow);
+        CHECK(CODE(v::checkVerbReply(nreq, &base, edit(nreq, shortBeat)), "regen.outside_scope"));
+        Composition locked = base;
+        for (auto& t : locked.tracks)
+            if (t.name == "02 Snare") t.locked = true;
+        const auto lreq = requestOf(editInput(locked, "w1-2-test"));
+        CHECK(CODE(v::checkVerbReply(lreq, &locked, edit(lreq, shortBeat)), "regen.lock_violation"));
+    }
+    {  // the song already has the short row: kept in the edit it is not a new remark
+        const std::string oldRow = "snare .... X... .... X... ....\n";
+        const auto had = baseOf(replaceAll(chartText, "snare .... X... .... X...\n", oldRow));
+        CHECK(had.ok());
+        const Composition old = had.value().score;
+        const auto oreq = requestOf(editInput(old, "w1-2-test"));
+        const auto got = v::checkVerbReply(oreq, &old, edit(oreq, "PAT beatX KIT\nkick  X... X... X... X...\n" + oldRow + "hat   (x.x.)x4\n"));
+        CHECK(got.ok() && got.value().canApply() && !holds(got.value().warnings, "stops inside a bar"));
+    }
+    {  // the whole song a step up, with a new pattern that nothing plays and that has a short row: no note is added
+        v::VerbInput in = editInput(base, "w1-2-test");
+        in.verb = v::Verb::GlobalChange;
+        in.sentence = "raise the whole song by a whole step";
+        in.scope = {};
+        in.scope.permittedFields = {v::Field::Pitch};
+        const auto greq = requestOf(in);
+        const std::string raised = slurp(dir + "/replies/global_pitch.txt");
+        const std::string spare = "PAT spare KIT\nsnare .... X... .... X... ....\nPAT padL PAD\n";
+        const auto got = v::checkVerbReply(greq, &base, replaceAll(raised, "PAT padL PAD\n", spare));
+        CHECK(got.ok() && got.value().kind == v::ReplyKind::ChartFull);
+        for (const auto& d : got.value().diagnostics) std::printf("refused: %s\n", d.c_str());
+        CHECK(got.value().canApply() && holds(got.value().warnings, says));
+        const auto bad = v::checkVerbReply(greq, &base, replaceAll(raised, "PAT padL PAD\n", "WOBBLE\nPAT padL PAD\n"));
+        CHECK(bad.ok() && !bad.value().canApply() && holds(bad.value().diagnostics, "WOBBLE"));
+    }
+    return 0;
+}
+
 int requests(const Composition& song, const std::string& chartText) {
     const std::string token = "w1-2-test";
     // determinism and the stored bytes
     {
         v::VerbInput ask;
+        ask.privateMarks = [] { return mg::PrivateMarks{}; };
         ask.verb = v::Verb::Ask;
         ask.sentence = "why does the second chorus feel weaker than the verse?";
         ask.baseRevision = "rev_test";
@@ -135,6 +272,7 @@ int requests(const Composition& song, const std::string& chartText) {
         CHECK(g.scope.permittedFields == std::vector<v::Field>{v::Field::Pitch});
         CHECK(expectedText("global_change.txt", requestOf(g).text));
         v::VerbInput c;
+        c.privateMarks = [] { return mg::PrivateMarks{}; };
         c.verb = v::Verb::Create;
         c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
         const auto cr = requestOf(c);
@@ -160,6 +298,7 @@ int requests(const Composition& song, const std::string& chartText) {
         plain.metadata.clear();
         CHECK(CODE(v::buildVerbRequest(editInput(plain, token)), "ai.verb.no_chart_source"));
         v::VerbInput ask;
+        ask.privateMarks = [] { return mg::PrivateMarks{}; };
         ask.verb = v::Verb::Ask;
         ask.sentence = "what key is this in?";
         ask.song = &plain;
@@ -185,6 +324,7 @@ int requests(const Composition& song, const std::string& chartText) {
         g.scope.permittedFields = {v::Field::Pitch};
         CHECK(CODE(v::buildVerbRequest(g), "ai.verb.chart_stale"));
         v::VerbInput ask;
+        ask.privateMarks = [] { return mg::PrivateMarks{}; };
         ask.verb = v::Verb::Ask;
         ask.sentence = "what changed?";
         ask.song = &edited;
@@ -251,7 +391,7 @@ int sectionEdits(const std::string& chartText) {
         CHECK(CODE(v::checkVerbReply(req, &base, reply("section_wrong_part.txt", req)), "ai.verb.unknown_target"));
         CHECK(CODE(v::checkVerbReply(req, &base, reply("section_context_mismatch.txt", req)), "ai.verb.context_mismatch"));
         auto u = v::checkVerbReply(req, &base, reply("section_unreadable.txt", req));
-        CHECK(u.ok() && !u.value().diagnostics.empty() && !u.value().canApply());
+        CHECK(u.ok() && u.value().kind == v::ReplyKind::Fragment && !u.value().diagnostics.empty() && !u.value().canApply());
         CHECK(u.value().diagnostics.front().find("line ") == 0);
         CHECK(CODE(v::checkVerbReply(req, &base, reply("section_noop.txt", req)), "ai.verb.no_op"));
         v::VerbInput narrow = editInput(base, token);
@@ -320,6 +460,7 @@ int sectionEdits(const std::string& chartText) {
     // the crossing pad note (bar 16 into bar 17) is kept while the outro's pad is edited
     {
         v::VerbInput in;
+        in.privateMarks = [] { return mg::PrivateMarks{}; };
         in.verb = v::Verb::SectionEdit;
         in.sentence = "make the outro pad softer and higher";
         in.baseToken = token;
@@ -417,6 +558,7 @@ int globalCreateAsk(const std::string& chartText) {
     // create
     {
         v::VerbInput c;
+        c.privateMarks = [] { return mg::PrivateMarks{}; };
         c.verb = v::Verb::Create;
         c.sentence = "an industrial metal song at 140 BPM with a half-time bridge";
         const auto creq = requestOf(c);
@@ -435,6 +577,7 @@ int globalCreateAsk(const std::string& chartText) {
     // ask: read only, bar references
     {
         v::VerbInput a;
+        a.privateMarks = [] { return mg::PrivateMarks{}; };
         a.verb = v::Verb::Ask;
         a.sentence = "why is the chorus weak?";
         a.song = &base;
@@ -475,11 +618,14 @@ MG_TEST_MAIN_ARGS(ai_verbs_check, int argc, char** argv) {
     if (int r = requests(song, chartText)) return r;
     if (int r = sectionEdits(chartText)) return r;
     if (int r = globalCreateAsk(chartText)) return r;
+    if (int r = newSongWithRemarks()) return r;
+    if (int r = editsWithRemarks(chartText)) return r;
     {  // the funk fixture builds and gives a chart request
         const std::string funk = slurp(dir + "/funk-small.mgchart");
         auto fenv = cp::chartEnvelope(funk, chart::Dialect::Funk, "claude-test");
         CHECK(fenv.ok());
         v::VerbInput a;
+        a.privateMarks = [] { return mg::PrivateMarks{}; };
         a.verb = v::Verb::Ask;
         a.sentence = "is the clav too busy?";
         a.song = &fenv.value().score;

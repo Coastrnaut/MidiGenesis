@@ -97,6 +97,35 @@ class TestBatchControl : public QObject {
 private slots:
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
 
+    // MG-1291: the grant is recorded, but the last request went to another recipient: the batch shows the new one first.
+    void aBatchAfterASwitchShowsTheRecipientFirst() {
+        Bench b;
+        b.ready();
+        QVERIFY(b.studio->setBudget(3, 0, 1.0));
+        qt::ConsentRequest elsewhere;
+        elsewhere.providerName = "local";
+        elsewhere.destination = "http://127.0.0.1:1";
+        elsewhere.model = "other-model";
+        b.window->consentStore().noteRecipient(elsewhere);
+        QStringList shown;
+        qt::ConsentScope answer = qt::ConsentScope::None;
+        b.studio->setConsentPrompter([&](const qt::ConsentRequest& r) {
+            shown = r.outboundFields;
+            return answer;
+        });
+        (void)b.press("studioBatchOffer");
+        QVERIFY(b.canSend());
+        const QString refused = b.press("studioBatchSend");
+        QVERIFY2(refused.contains("Nothing was sent") && refused.contains("test-model"), qPrintable(refused));
+        QVERIFY2(shown.join('\n').contains("another AI") && shown.join('\n').contains("test-model"), qPrintable(shown.join('\n')));
+        QCOMPARE(b.server.connections, 0);
+        answer = qt::ConsentScope::Session;
+        (void)b.press("studioBatchOffer");
+        const QString sent = b.press("studioBatchSend");
+        QVERIFY2(sent.contains("Sent once"), qPrintable(sent));
+        QCOMPARE(b.server.requests.size(), 1);
+    }
+
     // Scenarios 1 to 3 and 5.
     void acceptedOfferIsSentOnce() {
         Bench b;
@@ -150,6 +179,53 @@ private slots:
         for (const auto& r : b.server.requests) posts += r.startsWith("POST");
         QCOMPARE(posts, 1);
         QVERIFY(b.saved.back().state == ai::BatchState::Finished);
+    }
+
+    // MG-1329 FR-012: the paid answer of another model is shown with both names, kept in the record, and sent once.
+    void anAnswerOfAnotherModelIsKeptAndNamed() {
+        const auto result = [](const QByteArray& model) {
+            return R"({"custom_id":"status-check","result":{"type":"succeeded","message":)" + QByteArray(kReply).replace(R"("model":"test-model",)", model) + "}}\n";
+        };
+        const auto posts = [](const Bench& b) {
+            int n = 0;
+            for (const auto& r : b.server.requests) n += r.startsWith("POST /v1/messages/batches HTTP");
+            return n;
+        };
+        Bench b;
+        b.ready();
+        (void)b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("Sent once"), qPrintable(b.note()));
+        b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", result(R"("model":"another-model",)"), {}}};
+        const QString done = b.press("studioBatchCollect");
+        QVERIFY2(done.contains("answered \"OK\"") && done.contains("'another-model' answered, not 'test-model'") && done.contains("it is kept"), qPrintable(done));
+        QCOMPARE(posts(b), 1);
+        QVERIFY(b.saved.back().state == ai::BatchState::Finished);
+        QCOMPARE(b.saved.back().requests[0].servedModel.value_or("no note"), std::string("another-model"));
+
+        // No model named: kept, and the model asked for is not given as the one that answered. The earlier answer stops nothing.
+        b.server.body = kAccepted;
+        (void)b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("Sent once"), qPrintable(b.note()));
+        b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", result(""), {}}};
+        const QString unnamed = b.press("studioBatchCollect");
+        QVERIFY2(unnamed.contains("answered \"OK\"") && unnamed.contains("does not say which model"), qPrintable(unnamed));
+        QCOMPARE(b.saved.back().requests[0].servedModel.value_or("no note"), std::string());
+
+        // The model asked for: no note.
+        (void)b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("Sent once"), qPrintable(b.note()));
+        b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", result(R"("model":"test-model",)"), {}}};
+        const QString same = b.press("studioBatchCollect");
+        QVERIFY2(same.contains("answered \"OK\"") && !same.contains("asked for"), qPrintable(same));
+        QVERIFY(!b.saved.back().requests[0].servedModel);
+
+        // Stopped after another model had answered: named as well.
+        (void)b.press("studioBatchOffer");
+        QVERIFY2(b.press("studioBatchSend").contains("Sent once"), qPrintable(b.note()));
+        b.server.script = {{200, "OK", b.ended(), {}}, {200, "OK", b.ended(), {}}, {200, "OK", result(R"("model":"another-model",)"), {}}};
+        const QString stopped = b.press("studioBatchStop");
+        QVERIFY2(stopped.contains("Answered: status-check") && stopped.contains("'another-model' answered"), qPrintable(stopped));
+        QCOMPARE(posts(b), 4);
     }
 
     // Scenario 4: every kind of change withdraws the offer.

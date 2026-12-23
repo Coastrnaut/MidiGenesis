@@ -406,6 +406,7 @@ LocalDetectResult detectLocalModels(const LocalDetectOptions& o, const std::atom
 ProviderSettings applyLocalOffer(ProviderSettings base, const LocalModelOffer& offer) {
     base.provider = ProviderChoice::LocalCompatible;
     base.localModel = offer.model.id;
+    if (base.localEndpoint.trimmed() != offer.model.baseUrl) base.local.supportsGrammar = false;  // MG-1254: stated about the old server
     base.localEndpoint = offer.model.baseUrl;
     base.limits.maxOutputTokens = offer.params.maxOutputTokens;
     base.local.contextTokens = offer.params.contextTokens;

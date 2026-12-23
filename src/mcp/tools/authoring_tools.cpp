@@ -164,6 +164,7 @@ ToolOutcome compileSession(const Json& a, ToolContext& ctx, const std::string& s
     r["notes"] = Json(notes);
     r["warnings"] = Json(warnings(compiled.diagnostics));
     addHeard(r, compiled.diagnostics);
+    noteEngineSwaps(r, mgl::engineSwaps(compiled));
     r["project_changed"] = Json(false);
     for (const auto& [key, value] : reports.asObject()) r[key] = value;
     return ok(std::move(r));
@@ -202,6 +203,7 @@ ToolOutcome compileSong(const Json& a, ToolContext& ctx, const std::string& sour
     r["approval"] = Json("pending");
     r["warnings"] = Json(warnings(loaded.diagnostics));
     addHeard(r, loaded.diagnostics);
+    noteEngineSwaps(r, loaded.engineSwaps);
     addSongReports(r, *loaded.composition, {});
     r["note"] = Json("stored as a candidate on a draft branch; only the person can approve it in the studio; song.export returns it once approved");
     return ok(std::move(r));
@@ -253,7 +255,7 @@ void registerAuthoringTools(ToolRegistry& r) {
             "servers only): the assistant's candidate on a new draft branch for the person's approval in the studio; stale "
             "tokens, locked material and lock changes are refused. A song without notes is stored with a flag and is not a success. Refusals store nothing. Takes no path and writes no file; "
             "the project, its file and the song's main branch never change.",
-            std::move(in), std::move(out), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, compileCandidate);
+            std::move(in), withEngineSwaps(std::move(out)), {"candidate.write", "score.read"}, SideEffect::CandidateWrite, compileCandidate);
 }
 
 }  // namespace mg::mcp

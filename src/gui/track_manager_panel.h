@@ -1,7 +1,8 @@
 #pragma once
 // MG-438 track manager panel: rename, reorder, add/remove (with confirmation), instrument, group and colour tracks.
 // Song operations go through StudioDocument::apply, one undo step each (the MG-327 workspace bridge seam); colours are
-// view preferences written to the shared track layer model (MG-409/MG-410), never to the song. Not docked yet.
+// view preferences written to the shared track layer model (MG-409/MG-410), never to the song.
+// Shown on the Edit and Arrange pages as the Track manager dock.
 #include <QWidget>
 
 #include <functional>

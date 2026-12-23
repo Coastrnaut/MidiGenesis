@@ -2,8 +2,9 @@
 // MG-451 plan card panel: a read-only, plain-language view of the song's plan (sections, chords, themes, tracks, key,
 // tempo, meter, estimated duration) with an "Advanced" toggle that shows the canonical MGL text of exactly the same
 // plan. It shows the accepted (or detached) plan of the current version, or an offline preview planned from the brief
-// in a BriefPanel. Nothing here writes: no version, plan, draft or history changes, no provider contact. Not docked yet
-// (seam for MG-402..406).
+// in a BriefPanel. Nothing here writes: no version, plan, draft or history changes, no provider contact.
+// Shown in the composer tabs
+// (Plan card).
 #include <QString>
 #include <QWidget>
 #include <optional>

@@ -1,11 +1,14 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/tuning_table.h"
+#include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/midi/plan_marks.h"
+#include "midigenesis/midi/song_open.h"
 #include "midigenesis/core/call_guard.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/text.h"
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
@@ -153,6 +156,16 @@ Status readTrack(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std:
     return okStatus();
 }
 std::string bytesText(std::size_t n) { return std::to_string(n) + (n == 1 ? " byte" : " bytes"); }
+
+// MG-4264: the first name in the track from `pos` to `end`, as far as the track can be read; the limits hold for all such tracks together.
+constexpr std::size_t kMaxLeftOutNames = 256, kMaxLeftOutNameBytes = 128;
+std::string trackName(const std::vector<std::uint8_t>& b, const ReadLimits& lim, std::size_t pos, std::size_t end, std::size_t& totalEvents) {
+    TrackRead t;
+    (void)readTrack(b, lim, pos, end, totalEvents, t);  // damage ends the reading; the events before it count
+    for (const RawEvent& e : t.track.events)
+        if (e.isMeta() && e.metaType == 0x03) return text::cutBetweenLetters(text::oneLine(std::string(e.data.begin(), e.data.end())), kMaxLeftOutNameBytes);
+    return {};
+}
 }  // namespace
 
 Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& lim) {
@@ -193,14 +206,32 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
         pos = end;
         f.tracks.push_back(std::move(t.track));
     }
+    std::size_t leftOutEvents = 0;
     while (pos + 8 <= b.size()) {
-        if (b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k') ++f.tracksLeftOut;
+        const bool isTrack = b[pos] == 'M' && b[pos + 1] == 'T' && b[pos + 2] == 'r' && b[pos + 3] == 'k';
         const std::uint32_t clen = be32(b, pos + 4);
         pos += 8;
+        if (isTrack && ++f.tracksLeftOut <= kMaxLeftOutNames) {
+            f.leftOut.push_back({static_cast<int>(f.tracks.size() + f.tracksLeftOut), trackName(b, lim, pos, pos + std::min<std::size_t>(clen, b.size() - pos), leftOutEvents)});
+        }
         if (clen > b.size() - pos) break;
         pos += clen;
     }
     return f;
+}
+
+std::string leftOutTracksText(const SmfFile& file) {
+    const std::size_t n = file.tracksLeftOut;
+    if (n == 0) return {};
+    std::string text = "the file has " + std::to_string(n) + (n == 1 ? " more track" : " more tracks") + " than its header names, not imported";
+    const char* before = ": ";
+    for (const LeftOutTrack& t : file.leftOut) {
+        const std::string number = "track " + std::to_string(t.number);
+        text += before + (t.name.empty() ? number : "\"" + t.name + "\" (" + number + ")");
+        before = ", ";
+    }
+    if (n > file.leftOut.size()) text += " and " + std::to_string(n - file.leftOut.size()) + " more";
+    return text;
 }
 
 // specs/1604-mg-1604-song-import-musician-create-cap-0220-part-5/data-model.md
@@ -402,8 +433,21 @@ WrittenKey v3KeySignature(const KeySignature& k) {
     else if (k.scale == "lydian") offset = 5;
     else if (k.scale == "mixolydian") offset = 7;
     else if (k.scale == "locrian") { offset = 11; minor = true; }
-    if (offset < 0) return legacyKeySignature(k);
+    if (offset < 0) {
+        // MG-4194: any other scale gets the signature of the major or minor key with its root and its third: a minor third
+        // (3 semitones) without a major third (4) gives the root's minor signature (A minor_pentatonic, A blues: no sharps
+        // or flats), everything else the root's major signature (no third or both thirds included).
+        if (theory::minorThirdOnly(k.scale)) return {majorSf(k.tonic + 3), true};  // the shared rule (theory.h)
+        return {majorSf(k.tonic), false};
+    }
     return {majorSf(k.tonic - offset), minor};
+}
+// The version 3 signature written before MG-4194 (every scale that is not a church mode as in version 2). Reader only: a
+// file written then keeps three sharps beside "mg:key A minor_pentatonic", and its exact key must still be read back.
+WrittenKey v3KeySignatureBefore4194(const KeySignature& k) {
+    if (k.scale == "dorian" || k.scale == "phrygian" || k.scale == "lydian" || k.scale == "mixolydian" || k.scale == "locrian")
+        return v3KeySignature(k);
+    return legacyKeySignature(k);
 }
 const std::string kKeyTextPrefix = "mg:key ";
 std::string keyText(const KeySignature& k) { return kKeyTextPrefix + theory::spellPitchClass(k.tonic, theory::keyPrefersFlats(k.tonic, k.scale)) + " " + k.scale; }
@@ -477,8 +521,48 @@ std::vector<std::string> SmfExportReport::describe() const {
     }
     for (const auto& g : tuningGaps) {  // MG-1424
         out.push_back(g.track < 0 ? "the song's tuning cannot be read, so the file has the ordinary tuning"
-                                  : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
-                                        " notes could not be tuned, because the file's 15 melodic channels are used");
+                                  : g.keyTuned == 0
+                                      ? "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes could not be tuned, because the file's 15 melodic channels are used"
+                                      : "track " + std::to_string(g.track + 1) + " '" + g.trackName + "': " + std::to_string(g.notes) +
+                                            " notes found no free channel for their bend, because the file's 15 melodic channels are used; " +
+                                            std::to_string(g.keyTuned) + " tuned by key" +
+                                            (g.notKept > 0 ? ", " + std::to_string(g.notKept) + " could not be tuned" : std::string()));
+    }
+    return out;
+}
+
+std::vector<std::string> SmfExportReport::limitLines() const {  // MG-4193
+    constexpr std::size_t kMaxLines = 100;
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < limited.size() && i < kMaxLines; ++i) {
+        const auto& l = limited[i];
+        std::string s = "track " + std::to_string(l.track + 1) + " '" + l.trackName + "': ";
+        if (l.noteId != 0) s += "note " + std::to_string(l.noteId) + " " + (l.number >= 0 ? "key " + std::to_string(l.number) + " " : std::string());
+        s += l.kind + " ";
+        if (l.noteId == 0 && l.number >= 0) s += std::to_string(l.number) + " ";
+        s += std::to_string(l.value) + " at tick " + std::to_string(l.tick) + " (" + l.position + ") written as " + std::to_string(l.written);
+        out.push_back(std::move(s));
+    }
+    if (limited.size() > kMaxLines) out.push_back(std::to_string(limited.size() - kMaxLines) + " more values limited");
+    return out;
+}
+
+std::vector<std::string> SmfExportReport::lyricLines() const {  // MG-4123
+    constexpr std::size_t kMaxNamed = 50;
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < lyricsLeftOut.size();) {
+        std::size_t end = i;
+        while (end < lyricsLeftOut.size() && lyricsLeftOut[end].track == lyricsLeftOut[i].track) ++end;
+        const std::size_t count = end - i;
+        std::string s = "track " + std::to_string(lyricsLeftOut[i].track + 1) + " '" + lyricsLeftOut[i].trackName + "': " + std::to_string(count) +
+                        (count == 1 ? " fitted syllable left out, no note starts at its place any more: "
+                                    : " fitted syllables left out, no note starts at their place any more: ");
+        for (std::size_t k = i; k < end && k < i + kMaxNamed; ++k)
+            s += (k > i ? ", " : "") + lyricsLeftOut[k].text + " (bar " + std::to_string(lyricsLeftOut[k].bar) + ")";
+        if (count > kMaxNamed) s += " and " + std::to_string(count - kMaxNamed) + " more";
+        out.push_back(std::move(s));
+        i = end;
     }
     return out;
 }
@@ -603,40 +687,88 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
         const Track& t = c.tracks[ti];
         RawTrack tr;
         int ch = t.channel & 0x0F;
+        // MG-4193: a value outside its range is limited to the range and recorded; never cut to seven bits. The written
+        // events are the same with or without a report; a value inside its range is written as it is.
+        auto fit = [&](int value, int lo, int hi, const char* kind, int number, StableId noteId, Tick tick) {
+            const int written = std::clamp(value, lo, hi);
+            if (written != value && report) {
+                SmfValueLimit l;
+                l.track = static_cast<int>(ti);
+                l.trackName = t.name.empty() ? roleName(t.role) : t.name;
+                l.kind = kind;
+                l.number = number;
+                l.noteId = noteId;
+                l.tick = tick;
+                l.position = tick >= 0 ? formatPosition(c.timeMap.positionAt(tick)) : "before the start";
+                l.value = value;
+                l.written = written;
+                report->limited.push_back(std::move(l));
+            }
+            return written;
+        };
+        auto byte = [&](int value, const char* kind, int number, Tick tick) {
+            return static_cast<std::uint8_t>(fit(value, 0, 127, kind, number, 0, tick));
+        };
         tr.events.push_back(meta(0, 0x03, textBytes(t.name.empty() ? roleName(t.role) : t.name)));
+        // MG-4123: the part's fitted words, one lyric event per set syllable at its first note; none without an entry.
+        // A syllable whose note has moved is left out and named in the report.
+        if (auto lyric = lyricEntryOf(c, t.id)) {
+            std::vector<std::pair<Tick, std::string>> leftOut;
+            appendLyricEvents(t, *lyric, tr, &leftOut);
+            if (report)
+                for (auto& [tick, text] : leftOut) {
+                    std::replace_if(text.begin(), text.end(), [](char x) { return static_cast<unsigned char>(x) < 0x20; }, ' ');
+                    report->lyricsLeftOut.push_back(
+                        {static_cast<int>(ti), t.name.empty() ? roleName(t.role) : t.name, tick, c.timeMap.tickToBar(tick).bar + 1, std::move(text)});
+                }
+        }
         bool initialProgram = (ch != kPercussionChannel || t.program != 0) && !hasOnlyPreviewSound(c, t);  // MG-3552
         std::vector<ControlEvent> controls = t.controls;
         std::size_t programAfter = 0;  // number of leading controls written before the initial program
         if (v3) {
-            // V3 (F3-05): at tick 0 the bank select controls (CC0/CC32) come first, then the program, then the other
+            // V3 (F3-05): at tick 0 the bank select controls (CC0, then CC32) come first, then the program, then the other
             // controls (each group in score order). A tick-0 program change stored in the controls (projects imported
             // before this fix) is the track's program, so the track program is not written in front of it.
             auto zeroEnd = std::find_if(controls.begin(), controls.end(), [](const ControlEvent& ce) { return ce.tick != 0; });
             auto bankEnd = std::stable_partition(controls.begin(), zeroEnd, [](const ControlEvent& ce) {
                 return ce.type == ControlType::ControlChange && (ce.a == 0 || ce.a == 32);
             });
+            // MG-3921: inside the bank group the MSB (CC0) comes before the LSB (CC32), as General MIDI 2 asks; a stored
+            // LSB-first pair was written LSB first and some synthesizers then ignored the LSB.
+            std::stable_partition(controls.begin(), bankEnd, [](const ControlEvent& ce) { return ce.a == 0; });
             auto pcEnd = std::stable_partition(bankEnd, zeroEnd, [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (pcEnd != bankEnd) initialProgram = false;
             programAfter = static_cast<std::size_t>(bankEnd - controls.begin());
         }
-        auto addInitialProgram = [&] { tr.events.push_back(chan(0, 0xC0, ch, {static_cast<std::uint8_t>(t.program & 0x7F)})); };
+        auto addInitialProgram = [&] { tr.events.push_back(chan(0, 0xC0, ch, {byte(t.program, "program", -1, 0)})); };  // MG-4193
         if (initialProgram && programAfter == 0) addInitialProgram();
         for (std::size_t ci = 0; ci < controls.size(); ++ci) {
             const auto& ce = controls[ci];
             switch (ce.type) {
-                case ControlType::ProgramChange: tr.events.push_back(chan(ce.tick, 0xC0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F)})); break;
-                case ControlType::ControlChange: tr.events.push_back(chan(ce.tick, 0xB0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F), static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
+                case ControlType::ProgramChange: tr.events.push_back(chan(ce.tick, 0xC0, ch, {byte(ce.a, "program", -1, ce.tick)})); break;
+                case ControlType::ControlChange: {
+                    const std::uint8_t number = byte(ce.a, "controller number", -1, ce.tick);
+                    tr.events.push_back(chan(ce.tick, 0xB0, ch, {number, byte(ce.b, "controller", number, ce.tick)}));
+                    break;
+                }
                 case ControlType::PitchBend: {
-                    int v = std::clamp(ce.b, -8192, 8191) + 8192;
+                    const int v = fit(ce.b, -8192, 8191, "pitch bend", -1, 0, ce.tick) + 8192;
                     tr.events.push_back(chan(ce.tick, 0xE0, ch, {static_cast<std::uint8_t>(v & 0x7F), static_cast<std::uint8_t>((v >> 7) & 0x7F)}));
                     break;
                 }
-                case ControlType::ChannelPressure: tr.events.push_back(chan(ce.tick, 0xD0, ch, {static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
-                case ControlType::PolyPressure: tr.events.push_back(chan(ce.tick, 0xA0, ch, {static_cast<std::uint8_t>(ce.a & 0x7F), static_cast<std::uint8_t>(ce.b & 0x7F)})); break;
+                case ControlType::ChannelPressure: tr.events.push_back(chan(ce.tick, 0xD0, ch, {byte(ce.b, "channel pressure", -1, ce.tick)})); break;
+                case ControlType::PolyPressure: {
+                    const std::uint8_t key = byte(ce.a, "poly pressure key", -1, ce.tick);
+                    tr.events.push_back(chan(ce.tick, 0xA0, ch, {key, byte(ce.b, "poly pressure", key, ce.tick)}));
+                    break;
+                }
             }
             if (initialProgram && programAfter == ci + 1) addInitialProgram();
         }
         std::vector<Note> notes = t.notes;
+        // MG-4193: the last guard for a key outside 0..127 in a song built in memory (the known ways in check the range):
+        // limited before the same-key check and named, never another note by a seven-bit cut.
+        for (auto& n : notes) n.pitch = fit(n.pitch, 0, 127, "key", -1, n.id, n.start);
         std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
             return a.start != b.start ? a.start < b.start : (a.pitch != b.pitch ? a.pitch < b.pitch : a.id < b.id);
         });
@@ -644,9 +776,13 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
             resolveSameKeyOverlaps(notes, static_cast<int>(ti), t.name.empty() ? roleName(t.role) : t.name, report);
         Tick trackEnd = 0;
         for (const auto& n : notes) {
-            tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(std::clamp(n.velocity, 1, 127))}));
-            const int release = n.releaseVelocity >= 1 && n.releaseVelocity <= 127 ? n.releaseVelocity : 64;  // MG-3556
-            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch & 0x7F), static_cast<std::uint8_t>(release)}));
+            const int velocity = fit(n.velocity, 1, 127, "velocity", n.pitch, n.id, n.start);  // MG-4193
+            tr.events.push_back(chan(n.start, 0x90, ch, {static_cast<std::uint8_t>(n.pitch), static_cast<std::uint8_t>(velocity)}));
+            // MG-3556: 0 = not set, written as 64. MG-4193: above 127 limited to 127, below 0 written as 64 (not set), both named.
+            const int release = n.releaseVelocity == 0 ? 64
+                                : n.releaseVelocity < 0 ? fit(n.releaseVelocity, 64, 64, "release velocity", n.pitch, n.id, n.end())
+                                                        : fit(n.releaseVelocity, 1, 127, "release velocity", n.pitch, n.id, n.end());
+            tr.events.push_back(chan(n.end(), 0x80, ch, {static_cast<std::uint8_t>(n.pitch), static_cast<std::uint8_t>(release)}));
             trackEnd = std::max(trackEnd, n.end());
         }
         tr.events.push_back(meta(std::max(trackEnd, end), 0x2F, {}));
@@ -680,6 +816,25 @@ TrackRole inferRole(int channel, int program) {
     return TrackRole::Other;
 }
 }  // namespace
+
+std::string roleReadingName(RoleReading r) { return r == RoleReading::NamesV2 ? "names_v2" : "program_v1"; }
+
+std::optional<TrackRole> roleNamedByTrackName(const std::string& name) {
+    std::size_t b = 0, e = name.size();
+    while (b < e && (name[b] == ' ' || name[b] == '\t')) ++b;
+    while (e > b && (name[e - 1] == ' ' || name[e - 1] == '\t')) --e;
+    std::string s = name.substr(b, e - b);
+    for (char& ch : s)
+        if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+    if (auto r = roleFromName(s); r.ok()) return r.value();
+    std::size_t digits = 0;  // a role name, one separator, 1 to 3 digits
+    while (digits < s.size() && digits < 4 && s[s.size() - 1 - digits] >= '0' && s[s.size() - 1 - digits] <= '9') ++digits;
+    if (digits == 0 || digits > 3 || s.size() < digits + 2) return std::nullopt;
+    const char sep = s[s.size() - 1 - digits];
+    if (sep != ' ' && sep != '_' && sep != '-') return std::nullopt;
+    if (auto r = roleFromName(s.substr(0, s.size() - 1 - digits)); r.ok()) return r.value();
+    return std::nullopt;
+}
 
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) { return smfToComposition(smf, rep, ImportOptions{}); }
 
@@ -765,6 +920,16 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             rep.warnings.push_back({"import.bad_meter", ex.what(), -1, m.tick});
         }
     }
+    // MG-4163: a tempo change off a bar line is kept at its tick; a note says where (nothing was lost).
+    for (const auto& t : tempos) {
+        if (t.tick <= 0 || c.timeMap.tickToBar(t.tick).tickInBar == 0) continue;
+        const MusicalPosition at = c.timeMap.positionAt(t.tick);
+        char bpm[32];
+        std::snprintf(bpm, sizeof bpm, "%.6g", 60000000.0 / t.microsPerQuarter);
+        rep.warnings.push_back({kTempoInsideBar, std::string("tempo change to ") + bpm + " BPM at bar " + std::to_string(at.bar + 1) + " beat " +
+                                                     std::to_string(at.beat + 1) + " (tick " + std::to_string(t.tick) + ") is inside a bar; it is kept at its tick",
+                                -1, t.tick});
+    }
     // The bar that starts at or after `tick` (a tick inside a bar moves to the next bar line).
     auto barAtOrAfter = [&](Tick tick, bool& misaligned) {
         const auto pos = c.timeMap.tickToBar(tick);
@@ -776,20 +941,29 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
     // scale than the signature itself; no further text can agree with it then.
     using Place = std::tuple<Tick, int, int, std::string>;  // tick, track, tonic and scale of the written signature
     std::map<Place, std::deque<PendingKeyText*>> textsAt;
+    // MG-4194: a text also waits under the signature written before MG-4194 when that differs, so older files read back;
+    // a text taken from one queue is skipped in the other.
     for (auto& kt : keyTexts)
         if (kt.key) {
-            const WrittenKey w = v3KeySignature(*kt.key);
-            const KeySignature written = signatureKey(w.sf, w.minor);
-            textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+            const WrittenKey now = v3KeySignature(*kt.key), before = v3KeySignatureBefore4194(*kt.key);
+            std::vector<WrittenKey> signatures{now};
+            if (before.sf != now.sf || before.minor != now.minor) signatures.push_back(before);
+            for (const WrittenKey& w : signatures) {
+                const KeySignature written = signatureKey(w.sf, w.minor);
+                textsAt[{kt.tick, kt.track, written.tonic, written.scale}].push_back(&kt);
+            }
         }
     for (auto& k : keys) {
         const KeySignature written = k.key;
         const auto waiting = textsAt.find({k.tick, k.track, written.tonic, written.scale});
         if (waiting == textsAt.end()) continue;
-        while (!waiting->second.empty() && k.key == written) {
-            k.key = *waiting->second.front()->key;
-            waiting->second.front()->used = true;
-            waiting->second.pop_front();
+        auto& queue = waiting->second;
+        while (true) {
+            while (!queue.empty() && queue.front()->used) queue.pop_front();
+            if (queue.empty() || !(k.key == written)) break;
+            k.key = *queue.front()->key;
+            queue.front()->used = true;
+            queue.pop_front();
         }
     }
     for (const auto& kt : keyTexts)
@@ -966,7 +1140,22 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             for (auto& n : tr.notes) n.id = c.allocateId();
             const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
-            tr.role = markedRole(smf.tracks[ti], ch).value_or(inferRole(ch, tr.program));
+            if (const auto marked = markedRole(smf.tracks[ti], ch)) {
+                tr.role = *marked;  // MG-4177: a mark wins over the name, without a remark
+            } else {
+                // MG-4177: the role the file track name says. Drums and percussion belong to channel 10 and only to it: on
+                // another channel the song would not validate and no workspace would store it, so the part keeps today's
+                // role and is reported.
+                const auto named = options.roleReading == RoleReading::NamesV2 ? roleNamedByTrackName(name) : std::nullopt;
+                const bool saysDrums = named == TrackRole::Drums || named == TrackRole::Percussion;
+                if (named && saysDrums == (ch == kPercussionChannel)) {
+                    tr.role = *named;
+                    rep.namedRoles.push_back(tr.id);
+                } else {
+                    tr.role = inferRole(ch, tr.program);
+                    if (saysDrums) rep.drumNamesOffChannel10.push_back(tr.id);
+                }
+            }
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";
             tr.sourcePort = std::max(port, 0);  // MG-3591: the route the track came from, replayed at export (MG-3582)
@@ -975,6 +1164,17 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             rep.sourceTracks.push_back({tr.id, static_cast<int>(ti), name});
             tr.sortEvents();
             c.tracks.push_back(std::move(tr));
+        }
+        // MG-4163: one file track of a format 1 or 2 file that became more than one part (one per channel) is named in a note.
+        if (smf.format != 0 && c.tracks.size() > tracksBefore + 1) {
+            std::string channels, parts;
+            for (std::size_t k = tracksBefore; k < c.tracks.size(); ++k) {
+                channels += (k == tracksBefore ? "" : ", ") + std::to_string(c.tracks[k].channel + 1);
+                parts += (k == tracksBefore ? "'" : ", '") + c.tracks[k].name + "'";
+            }
+            rep.warnings.push_back({kTrackSplitByChannel, "file track " + std::to_string(ti + 1) + (name.empty() ? std::string() : " '" + name + "'") +
+                                                              " plays on channels " + channels + "; it became the parts " + parts,
+                                    static_cast<int>(ti), 0});
         }
         // MG-3581: a named empty part track stays a lane when the caller asks for it (FR-003).
         if (options.keepEmptyLanes && smf.format == 1 && ti > 0 && !name.empty() && c.tracks.size() == tracksBefore) {

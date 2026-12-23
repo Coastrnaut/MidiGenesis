@@ -5,10 +5,13 @@
 #include <cctype>
 #include <chrono>
 #include <map>
+#include <memory>
 #include <set>
 
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/chart_patch.h"
+#include "midigenesis/orchestration/workbench.h"  // kPlanMetadataKey
+#include "midigenesis/pianoroll/authorship.h"     // changedNotes
 #include "midigenesis/workspace/content_hash.h"
 #include "midigenesis/workspace/envelope.h"
 
@@ -90,6 +93,46 @@ const char* candidateStateName(CandidateState s) {
 
 std::string candidateChangeLabel(const std::string& label, const std::string& id) { return label + " [candidate " + id + "]"; }
 
+std::optional<std::string> candidateModel(const FlowCandidate& c) {  // MG-4146
+    if (c.edit) return c.edit->model;  // MG-4428
+    const auto& p = c.record.details.parameters;
+    const auto it = p.find("provider");
+    const bool named = it != p.end() && !it->second.empty();
+    if (!named && c.source != CandidateSource::AiVerb) return std::nullopt;
+    return ws::modelLabel(named ? std::string_view(it->second) : std::string_view());
+}
+
+ws::ApprovalAuthorLookup approvalAuthorLookup(ws::WorkspaceService& service) {  // MG-4146 (AC-5)
+    struct Flows {
+        std::map<std::string, std::shared_ptr<CandidateFlow>> byBranch;  // null: the branch's candidates cannot be read
+    };
+    auto flows = std::make_shared<Flows>();
+    ws::WorkspaceService* svc = &service;
+    return [svc, flows](const ws::RevisionMetadata& m) -> std::optional<ws::ApprovalAuthor> {
+        const bool edited = m.provider && m.provider->profile == ws::kEditedCandidateProfile;  // MG-4428
+        if (m.operation != "approval" || (m.provider && !edited) || m.authorType != ws::ActorKind::User) return std::nullopt;
+        static const std::string kTag = " [candidate ";
+        const std::string& why = m.rationale;
+        const auto at = why.rfind(kTag);
+        if (at == std::string::npos || why.empty() || why.back() != ']') return std::nullopt;
+        const std::string id = why.substr(at + kTag.size(), why.size() - 1 - at - kTag.size());
+        if (id.empty()) return std::nullopt;
+        const std::string branch = m.branch.str();
+        auto found = flows->byBranch.find(branch);
+        if (found == flows->byBranch.end()) {
+            auto opened = CandidateFlow::open(*svc, branch);
+            found = flows->byBranch.emplace(branch, opened.ok() ? std::make_shared<CandidateFlow>(std::move(opened).take()) : nullptr).first;
+        }
+        if (const CandidateEdit* e = found->second ? found->second->editOf(id) : nullptr)  // MG-4428
+            return ws::ApprovalAuthor{ws::StoredAuthor::Model, e->model, e->personNotes};
+        if (edited) return ws::ApprovalAuthor{ws::StoredAuthor::Unknown, {}};
+        const FlowCandidate* c = found->second ? found->second->find(id) : nullptr;
+        if (!c) return ws::ApprovalAuthor{ws::StoredAuthor::Unknown, {}};
+        if (auto model = candidateModel(*c)) return ws::ApprovalAuthor{ws::StoredAuthor::Model, *model};
+        return ws::ApprovalAuthor{ws::StoredAuthor::Person, {}};
+    };
+}
+
 Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const Composition& result) {
     const auto& r = c.record;
     Json j = Json::object();
@@ -121,6 +164,12 @@ Json flowCandidateToJson(const FlowCandidate& c, const Composition& base, const 
     j["createdAt"] = Json(c.createdAt);
     j["extraProtected"] = idsJson(c.extraProtected);
     j["note"] = Json(c.note);
+    if (c.edit) {  // MG-4428: absent for every other candidate
+        Json e = Json::object();
+        e["model"] = Json(c.edit->model);
+        e["personNotes"] = idsJson(c.edit->personNotes);
+        j["editedBy"] = e;
+    }
     j["base"] = toJson(base);
     j["result"] = toJson(result);
     return j;
@@ -179,6 +228,18 @@ Result<ParsedFlowCandidate> flowCandidateFromJson(const Json& j) {
     if (!base.ok() || !result.ok()) return bad("scores");
     out.base = std::move(base).take();
     out.result = std::move(result).take();
+    if (j.contains("editedBy")) {  // MG-4428: optional; records without it read as before
+        const Json& e = j["editedBy"];
+        if (!e.isObject() || e.asObject().size() != 2 || !e["model"].isString()) return bad("editedBy");
+        auto notes = idsFrom(e["personNotes"]);
+        if (!notes.ok() || ws::modelLabel(e["model"].asString()) != e["model"].asString()) return bad("editedBy");
+        std::set<StableId> held;
+        for (const auto& t : out.result.tracks)
+            for (const auto& n : t.notes) held.insert(n.id);
+        for (std::size_t i = 0; i < notes.value().size(); ++i)  // ascending, each once, each a note of the child
+            if (!held.count(notes.value()[i]) || (i > 0 && notes.value()[i - 1] >= notes.value()[i])) return bad("editedBy");
+        c.edit = CandidateEdit{e["model"].asString(), std::move(notes).take()};
+    }
     return out;
 }
 
@@ -209,6 +270,7 @@ Status CandidateFlow::reload() {
     legacy_.clear();
     damaged_.clear();
     keptNumbers_.clear();
+    edits_.clear();
     // MG-4186: a kept record that cannot be read or restored is set aside (named by number, code and fixed words) and the
     // reading goes on; a later readable copy of the same id, or a discard, clears it. Nothing is written.
     std::map<std::string, DamagedCandidate> damagedById;
@@ -293,7 +355,12 @@ Status CandidateFlow::reload() {
     const std::string headReason = head.value().revision.reason;
     for (const auto& id : order) {
         Folded& f = byId[id];
-        if (f.discarded) continue;
+        if (f.discarded) {  // MG-4428: a version made from it may still be in the history
+            const auto& was = f.parsed.candidate;
+            if (was.edit && edit::CandidateStore{}.restore(was.record, f.parsed.base, f.parsed.result, was.extraProtected).ok())
+                edits_[id] = *was.edit;
+            continue;
+        }
         FlowCandidate c = f.parsed.candidate;
         c.blobHash = f.blob;
         c.record.approval = f.approval;
@@ -308,6 +375,7 @@ Status CandidateFlow::reload() {
                                                             : "the saved record cannot be restored");
             continue;
         }
+        if (c.edit) edits_[id] = *c.edit;
         c.state = c.record.approval.approved ? CandidateState::Approved : CandidateState::Open;
         if (c.baseRevision.empty() || !service_->snapshotAt(c.baseRevision).ok()) c.state = CandidateState::Orphan;
         entries_.push_back(std::move(c));
@@ -329,6 +397,11 @@ Status CandidateFlow::reload() {
     for (auto& [id, d] : damagedById) damaged_.push_back(std::move(d));
     std::sort(damaged_.begin(), damaged_.end(), [](const DamagedCandidate& x, const DamagedCandidate& y) { return x.number < y.number; });
     return okStatus();
+}
+
+const CandidateEdit* CandidateFlow::editOf(const std::string& id) const {
+    const auto it = edits_.find(id);
+    return it == edits_.end() ? nullptr : &it->second;
 }
 
 int CandidateFlow::keptNumber(const std::string& id) const {
@@ -356,7 +429,7 @@ Status CandidateFlow::appendEvent(ws::StoreTransaction& tx, const char* kind, co
     return tx.appendEvent(ev.value());
 }
 
-Result<std::string> CandidateFlow::save(const std::string& id, CandidateSource source, std::string note) {
+Result<std::string> CandidateFlow::save(const std::string& id, CandidateSource source, std::string note, std::optional<CandidateEdit> edit) {
     const auto* rec = store_.find(id);
     FlowCandidate c;
     c.record = *rec;
@@ -366,6 +439,7 @@ Result<std::string> CandidateFlow::save(const std::string& id, CandidateSource s
     c.createdAt = clock_();
     c.extraProtected = *store_.extraProtectedOf(id);
     c.note = std::move(note);
+    c.edit = std::move(edit);
     const std::string bytes = flowCandidateToJson(c, *store_.baseOf(id), *store_.resultOf(id)).dump();
     Json extra = Json::object();
     extra["record"] = Json(ws::contentHash(ws::BlobKind::Candidate, bytes));
@@ -379,6 +453,7 @@ Result<std::string> CandidateFlow::save(const std::string& id, CandidateSource s
     if (auto s = tx.value()->commit(); !s.ok()) return s.error();
     c.blobHash = put.value().ref.hash;
     c.state = c.baseRevision.empty() ? CandidateState::Orphan : CandidateState::Open;
+    if (c.edit) edits_[id] = *c.edit;
     entries_.push_back(std::move(c));
     return id;
 }
@@ -400,11 +475,27 @@ Result<std::string> CandidateFlow::keepEdit(const std::string& parentId, const C
                                             CandidateSource source, std::string note) {
     if (auto st = checkParameters(details.parameters); !st.ok()) return st.error();
     if (service_->readOnly()) return Result<std::string>::fail("ws.service.read_only", "the project is read-only; the candidate is not kept");
+    // MG-4145: a child with the same notes as its parent is refused (the store compares with the song only)
+    if (const Composition* parent = resultOf(parentId); parent && edit::canonicalEventHash(*parent) == edit::canonicalEventHash(result))
+        return Result<std::string>::fail("candidate.unchanged", "the edit changes no note of the candidate");
     edit::CandidateStore trial = store_;
     auto id = trial.edit(parentId, result, std::move(details));
     if (!id.ok()) return id.error();
+    std::optional<CandidateEdit> edit;  // MG-4428: what is the person's in a model's candidate
+    if (const FlowCandidate* from = find(parentId))
+        if (auto model = candidateModel(*from)) {
+            edit = CandidateEdit{*model, roll::changedNotes(*resultOf(parentId), result)};
+            if (from->edit) {  // an edit of an edit: the earlier notes that are still there stay the person's
+                std::set<StableId> persons(edit->personNotes.begin(), edit->personNotes.end());
+                const std::set<StableId> earlier(from->edit->personNotes.begin(), from->edit->personNotes.end());
+                for (const auto& t : result.tracks)
+                    for (const auto& n : t.notes)
+                        if (earlier.count(n.id)) persons.insert(n.id);
+                edit->personNotes.assign(persons.begin(), persons.end());
+            }
+        }
     std::swap(trial, store_);
-    auto saved = save(id.value(), source, std::move(note));
+    auto saved = save(id.value(), source, std::move(note), std::move(edit));
     if (!saved.ok()) std::swap(trial, store_);
     return saved;
 }
@@ -482,6 +573,10 @@ Result<ws::CommitResult> CandidateFlow::apply(const std::string& id, const ws::A
     req.reason = candidateChangeLabel(label, id);
     req.scope = edit::regenScopeText(c->record.scope);
     req.decision = ws::DecisionInput{ws::DecisionKind::Approve, std::nullopt, "the person applied candidate " + id};
+    // MG-4146: a model's work stays the person's approval and names the model (the roll and the export mark read it).
+    // MG-4428: an edited one says so; the kept candidate names the person's notes.
+    if (auto model = candidateModel(*c))
+        req.provider = ws::ProviderRef{c->edit ? std::string(ws::kEditedCandidateProfile) : std::string("candidate.") + candidateSourceName(c->source), *model};
     req.alsoInTransaction = [this, id, x](ws::StoreTransaction& tx, const ws::RevisionId&) {
         return appendEvent(tx, kCandidateApprovedEvent, id, x);
     };
@@ -526,11 +621,55 @@ Result<ws::CommitResult> CandidateFlow::undo(const std::string& id, const ws::Ac
     if (c->state == CandidateState::Orphan) return refusal("candidate.orphan", "the version this candidate was made on is gone");
     auto head = service_->snapshot(branchId_);
     if (!head.ok()) return head.error();
-    edit::CandidateStore trial = store_;
-    auto base = trial.undo(id, head.value().envelope.score);
-    if (!base.ok()) return base.error();
     auto target = service_->snapshotAt(c->baseRevision);
     if (!target.ok()) return refusal("candidate.orphan", "the version this candidate was made on is gone");
+    // MG-4132: Undo writes the whole base version back, so what Apply wrote besides the score (its plan and intent
+    // constraints) must still be the head's; a later change there would be dropped as well.
+    std::vector<std::string> beyondScore;
+    // MG-4132 with MG-4053: Apply may take the plan text ("mgl.plan") out of the stored song, so the song is compared
+    // without it, and the plan text on its own: unchanged when it is the candidate's or what Apply writes today (songs
+    // applied by an older build keep it), otherwise named "plan".
+    Composition current = head.value().envelope.score;
+    if (c->record.approval.approved)
+        if (const Composition* result = store_.resultOf(id)) {
+            auto applied = ws::applyManualEdit(target.value().envelope, *result, "candidate " + id + " applied");
+            const ws::RevisionEnvelope& was = applied.ok() ? applied.value() : target.value().envelope;
+            const ws::RevisionEnvelope& now = head.value().envelope;
+            const auto planText = [](const Composition& song) -> std::optional<std::string> {
+                const auto it = song.metadata.find(wb::kPlanMetadataKey);
+                if (it == song.metadata.end()) return std::nullopt;
+                return it->second;
+            };
+            const auto headText = planText(current), keptText = planText(*result), wroteText = planText(was.score);
+            // a removed copy is no change (Apply and later edits remove it; the plan itself is compared below)
+            if (headText && headText != keptText && headText != wroteText) beyondScore.push_back("plan");
+            if (keptText) current.metadata[wb::kPlanMetadataKey] = *keptText;
+            else current.metadata.erase(wb::kPlanMetadataKey);
+            auto planHash = [](const ws::RevisionEnvelope& e) {
+                auto enc = ws::encodeEnvelope(e);
+                return enc.ok() && enc.value().plan ? enc.value().plan->hash : std::string();
+            };
+            if ((was.planState != now.planState || was.detachReason != now.detachReason || planHash(was) != planHash(now)) &&
+                beyondScore.empty())
+                beyondScore.push_back("plan");
+            if (was.constraints != now.constraints) beyondScore.push_back("intent constraints");
+        }
+    edit::CandidateStore trial = store_;
+    auto base = trial.undo(id, current);
+    if (!base.ok()) {
+        if (base.error().code == "candidate.stale" && !beyondScore.empty()) {  // name every change, score kinds first
+            if (const Composition* result = store_.resultOf(id)) {
+                auto kinds = edit::songChanges(*result, current);
+                if (!kinds.empty()) {
+                    kinds.insert(kinds.end(), beyondScore.begin(), beyondScore.end());
+                    return refusal("candidate.stale", "the song changed after Apply (" + edit::songChangeText(kinds) + ")");
+                }
+            }
+        }
+        return base.error();
+    }
+    if (!beyondScore.empty())
+        return refusal("candidate.stale", "the song changed after Apply (" + edit::songChangeText(beyondScore) + ")");
     if (edit::canonicalEventHash(target.value().envelope.score) != c->record.baseHash)
         return refusal("candidate.altered", "the saved base version no longer matches the record");
     ws::ChangeRequest req;

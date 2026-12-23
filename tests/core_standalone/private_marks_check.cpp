@@ -1,0 +1,460 @@
+// MG-4303: private marks stay with their music (Qt-free). One case for each argument; see specs/4303-mg-4303-private-marks.
+//   life     save, copy, move, insert, delete, undo, merge, take over a draft: no step loses a mark
+//   damage   marks that can't be read count as "the whole song is private"
+//   old      songs without marks keep every byte; a song with marks can't be opened by an older program
+//   history  a mark holds on every branch, also where a version from before it is the newest one
+//   actors   a role, an assistant or an AI's answer can't drop a mark or change marked music
+//   rebuild  a song that is made anew keeps its marks, or is private as a whole
+#include "mg_test_main.h"
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/workspace/private_present.h"
+#include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/workspace/service.h"
+#include "private_canary.h"
+
+#define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
+
+namespace {
+using namespace mg;
+using namespace mg::ws;
+namespace pc = private_canary;
+
+std::string code(const auto& r) { return r.ok() ? std::string() : r.error().code; }
+
+ChangeRequest request(WorkspaceService& s, const std::string& branch, const Composition& song, ChangeKind kind = ChangeKind::ManualEdit) {
+    ChangeRequest r;
+    r.branch = branch;
+    auto head = s.snapshot(branch);
+    r.baseToken = head->token.str();
+    r.proposed = envelopeFromScore(song).value();
+    r.kind = kind;
+    r.reason = "test";
+    return r;
+}
+PrivateMarks marksAt(WorkspaceService& s, const std::string& branch) {
+    auto head = s.snapshot(branch);
+    return privateMarksOf(head->envelope.score);
+}
+Composition songAt(WorkspaceService& s, const std::string& branch) {
+    auto head = s.snapshot(branch);
+    return head->envelope.score;
+}
+const PrivateMark* find(const PrivateMarks& m, const std::string& id) {
+    for (const auto& x : m.marks)
+        if (x.id == id) return &x;
+    return nullptr;
+}
+PrivateMarksChange adding(PrivateMark m, std::string branch = "main") {
+    PrivateMarksChange c;
+    c.branch = std::move(branch);
+    c.add = std::move(m);
+    return c;
+}
+PrivateMarksChange removing(std::string id) {
+    PrivateMarksChange c;
+    c.remove = {std::move(id)};
+    return c;
+}
+
+int life() {
+    const Composition plain = pc::song();
+    const StableId lead = plain.tracks[0].id;
+    // 1. Written and read again.
+    {
+        const auto marked = pc::withParts();
+        auto back = compositionFromJson(Json::parse(toJson(marked).dump()).value());
+        CHECK(back.ok() && privateMarksOf(back.value()) .marks == privateMarksOf(marked).marks);
+        CHECK(privateMarksOf(marked).marks.size() == 3 && privateMarksOf(marked).state == PrivateState::Some);
+        CHECK(back->schemaVersion == 1 && toJson(back.value()).dump() == toJson(marked).dump());
+    }
+    // 2. Bars put in before the marked ones move the mark; bars put in inside are marked too.
+    {
+        auto before = plain;
+        CHECK(setPrivateMarks(before, {pc::barsMark(plain, 9, 12, {lead}, "pm1")}).ok());
+        auto after = plain;  // without the mark, as an editor that knows nothing of it
+        const Tick two = pc::bar(plain, 3);
+        for (auto& t : after.tracks)
+            for (auto& n : t.notes)
+                if (n.start >= pc::bar(plain, 5)) n.start += two;
+        auto moved = after;
+        keepPrivateMarks(before, moved);
+        CHECK(privateMarksOf(moved).marks.size() == 1);
+        CHECK(privateMarksOf(moved).marks[0].start == pc::bar(plain, 11) && privateMarksOf(moved).marks[0].end == pc::bar(plain, 15));
+        auto inside = plain;
+        for (auto& t : inside.tracks)
+            for (auto& n : t.notes)
+                if (n.start >= pc::bar(plain, 11)) n.start += two;
+        keepPrivateMarks(before, inside);
+        CHECK(privateMarksOf(inside).marks.size() == 1);
+        CHECK(privateMarksOf(inside).marks[0].start == pc::bar(plain, 9) && privateMarksOf(inside).marks[0].end == pc::bar(plain, 15));
+        // Twice the same step changes nothing more.
+        auto again = inside;
+        keepPrivateMarks(before, again);
+        CHECK(again.metadata == inside.metadata);
+    }
+    // 3. A copy in the song, also at another pitch, and a doubled track.
+    {
+        auto before = plain;
+        CHECK(setPrivateMarks(before, {pc::barsMark(plain, 9, 12, {lead}, "pm1"), pc::trackMark(plain, 2, "pm2")}).ok());
+        auto after = before;
+        const Tick to = pc::bar(plain, 41);
+        std::vector<Note> copies;
+        for (const auto& n : after.tracks[0].notes)
+            if (n.start >= pc::bar(plain, 9) && n.start < pc::bar(plain, 13)) copies.push_back(n);
+        for (auto n : copies) {
+            n.id = after.allocateId();
+            n.start += to - pc::bar(plain, 9);
+            n.pitch += 5;
+            after.tracks[0].notes.push_back(n);
+        }
+        Track doubled = after.tracks[2];
+        doubled.id = after.allocateId();
+        doubled.name = "Copy";
+        for (auto& n : doubled.notes) n.id = after.allocateId();
+        after.tracks.push_back(doubled);
+        keepPrivateMarks(before, after);
+        const auto m = privateMarksOf(after);
+        CHECK(m.marks.size() == 4);
+        bool range = false, track = false;
+        for (const auto& x : m.marks) {
+            range = range || (x.by == "program" && x.kind == PrivateMarkKind::Bars && x.start == to && x.tracks == std::vector<StableId>{lead});
+            track = track || (x.by == "program" && x.kind == PrivateMarkKind::Track && x.tracks == std::vector<StableId>{doubled.id});
+        }
+        CHECK(range && track);
+        // A line of its own is no copy.
+        auto own = before;
+        for (int i = 0; i < 4; ++i) own.tracks[1].notes.push_back(pc::note(own, to + i * 100, 77, 40 + i * i));
+        keepPrivateMarks(before, own);
+        CHECK(privateMarksOf(own).marks.size() == 2);
+    }
+    // 4. The marked track is deleted, and comes back.
+    {
+        auto before = plain;
+        CHECK(setPrivateMarks(before, {pc::trackMark(plain, 2)}).ok());
+        auto after = before;
+        after.tracks.pop_back();
+        keepPrivateMarks(before, after);
+        CHECK(!hasPrivateMarks(after));
+        auto back = before;
+        keepPrivateMarks(after, back);
+        CHECK(find(privateMarksOf(back), "pm1") && privateMarksOf(back).state == PrivateState::Some);
+    }
+    // 5. In a song folder: set, edit, undo, redo, restore.
+    MemoryWorkspaceStore store;
+    auto made = WorkspaceService::create(store, "Morning Yard");
+    CHECK(made.ok());
+    WorkspaceService& s = made.value();
+    CHECK(s.commit(request(s, "main", plain), Actor::user()).ok());
+    const std::string unmarked = s.snapshot("main")->revision.id.str();
+    auto set = s.changePrivateMarks(adding(pc::trackMark(plain, 2, "")), Actor::user());
+    if (!set.ok()) std::fprintf(stderr, "%s: %s\n", set.error().code.c_str(), set.error().message.c_str());
+    CHECK(set.ok() && set->mark == "pm1" && set->version.has_value());
+    CHECK(marksAt(s, "main").marks.size() == 1);
+    auto edited = plain;  // an edit that was made without looking at the mark
+    edited.tracks[0].notes[0].pitch += 1;
+    CHECK(s.commit(request(s, "main", edited), Actor::user()).ok());
+    CHECK(find(marksAt(s, "main"), "pm1"));
+    for (int i = 0; i < 2; ++i) {  // back over the setting of the mark: the notes go back, the mark stays
+        auto u = s.undoState("main");
+        CHECK(u.ok() && u->undoTarget);
+        const auto target = u->undoTarget->str();
+        auto r = s.restore("main", s.snapshot("main")->token.str(), target, ChangeKind::Undo, "undo", Actor::user());
+        CHECK(r.ok());
+        CHECK(find(marksAt(s, "main"), "pm1"));
+    }
+    CHECK(s.restore("main", s.snapshot("main")->token.str(), s.undoState("main")->redoTarget->str(), ChangeKind::Redo, "redo", Actor::user()).ok());
+    CHECK(find(marksAt(s, "main"), "pm1"));
+    CHECK(s.restore("main", s.snapshot("main")->token.str(), unmarked, ChangeKind::Restore, "restore", Actor::user()).ok());
+    CHECK(find(marksAt(s, "main"), "pm1"));
+    // 6. Merge: the marks of both sides.
+    CHECK(s.createBranch("Other", BranchKind::Alternative, "main", Actor::user()).ok());
+    auto other = songAt(s, "Other");
+    auto two = privateMarksOf(other).marks;
+    two.push_back(pc::barsMark(plain, 3, 4, {lead}, "pm7"));  // as a version that another computer wrote
+    CHECK(setPrivateMarks(other, two).ok());
+    other.tracks[0].notes.back().pitch += 2;
+    CHECK(s.commit(request(s, "Other", other), Actor::user()).ok());
+    auto merge = request(s, "main", songAt(s, "main"), ChangeKind::Merge);
+    merge.mergeParents = {s.snapshot("Other")->revision.id};
+    CHECK(s.commit(merge, Actor::user()).ok());
+    CHECK(find(marksAt(s, "main"), "pm1") && find(marksAt(s, "main"), "pm7"));
+    // 7. Removing takes the mark from every branch and its number isn't used again.
+    CHECK(s.changePrivateMarks(removing("pm1"), Actor::user()).ok());
+    CHECK(!find(marksAt(s, "main"), "pm1") && !find(marksAt(s, "Other"), "pm1") && find(marksAt(s, "Other"), "pm7"));
+    auto next = s.changePrivateMarks(adding(pc::barsMark(plain, 20, 21, {}, "")), Actor::user());
+    CHECK(next.ok() && next->mark == "pm8");
+    CHECK(find(marksAt(s, "main"), "pm8") && find(marksAt(s, "Other"), "pm8"));
+    std::puts("private_marks_check life: OK");
+    return 0;
+}
+
+int damage() {
+    const Composition plain = pc::song();
+    const std::string good = privateMarksJson({pc::barsMark(plain, 9, 12, {plain.tracks[0].id})});
+    std::vector<std::string> forms{"", "null", "[]", "{}", "7", "\"pm1\"", "[null]", "[[]]", "[{}]", good + "]", good.substr(0, good.size() - 4), "unreadable"};
+    const auto changed = [&](const std::string& from, const std::string& to) {
+        std::string t = good;
+        const auto at = t.find(from);
+        if (at != std::string::npos) t.replace(at, from.size(), to);
+        if (t != good) forms.push_back(t);
+        return t != good;
+    };
+    CHECK(changed("\"kind\":\"bars\"", "\"kind\":\"voice\""));
+    CHECK(changed("\"kind\":\"bars\"", "\"kind\":\"track\""));
+    CHECK(changed("\"kind\":\"bars\"", "\"kind\":3"));
+    CHECK(changed("\"id\":\"pm1\"", "\"id\":\"pm01\""));
+    CHECK(changed("\"id\":\"pm1\"", "\"id\":\"mark\""));
+    CHECK(changed("\"by\":\"person\"", "\"by\":\"somebody\""));
+    CHECK(changed("\"at\":", "\"note\":\"x\",\"at\":"));
+    CHECK(changed("\"start\":", "\"start\":-"));
+    CHECK(changed("\"end\":", "\"end\":1,\"ende\":"));
+    CHECK(changed("\"tracks\":[", "\"tracks\":[0,"));
+    CHECK(changed("\"tracks\":[", "\"tracks\":[\"a\","));
+    forms.push_back("[" + good.substr(1, good.size() - 2) + "," + good.substr(1));  // a number twice
+    {
+        std::string many = "[";
+        for (int i = 1; i <= 257; ++i) many += (i > 1 ? "," : "") + std::string("{\"at\":\"\",\"by\":\"person\",\"id\":\"pm") + std::to_string(i) + "\",\"kind\":\"song\"}";
+        forms.push_back(many + "]");
+    }
+    CHECK(forms.size() >= 24);
+    for (const auto& f : forms) {
+        auto c = plain;
+        c.metadata[kPrivateMarksKey] = f;
+        const auto m = privateMarksOf(c);
+        if (m.state != PrivateState::Unreadable) {
+            std::fprintf(stderr, "read as marks: %s\n", f.c_str());
+            return 1;
+        }
+        CHECK(privateMarksFingerprint(m) == "unreadable");
+        auto after = plain;  // a step on such a song keeps it private
+        keepPrivateMarks(c, after);
+        CHECK(privateMarksOf(after).state == PrivateState::Unreadable);
+        CHECK(trackHasPrivatePart(m, plain.tracks[1].id));
+    }
+    // Version and list belong together.
+    Json two = toJson(plain);
+    two["schemaVersion"] = Json(2);
+    auto noList = compositionFromJson(two);
+    CHECK(noList.ok() && privateMarksOf(noList.value()).state == PrivateState::Unreadable);
+    Json one = toJson(pc::withParts());
+    one["schemaVersion"] = Json(1);
+    auto oldNumber = compositionFromJson(one);
+    CHECK(oldNumber.ok() && privateMarksOf(oldNumber.value()).state == PrivateState::Unreadable);
+    // Too many marks become one on the whole song.
+    auto c = plain;
+    std::vector<PrivateMark> many;
+    for (int i = 1; i <= 257; ++i) many.push_back(pc::barsMark(plain, 1 + i % 20, 1 + i % 20, {}, "pm" + std::to_string(i)));
+    CHECK(setPrivateMarks(c, many).ok() && privateMarksOf(c).state == PrivateState::Whole && privateMarksOf(c).marks.size() == 1);
+    // A wrong mark isn't stored.
+    auto wrong = pc::barsMark(plain, 5, 6);
+    wrong.end = wrong.start;
+    CHECK(code(setPrivateMarks(c, {wrong})) == "private.bad_mark");
+    // A song folder with unreadable marks: nothing is set until they are settled, then the whole song is private.
+    MemoryWorkspaceStore store;
+    auto s = WorkspaceService::create(store, "Yard");
+    CHECK(s.ok());
+    CHECK(s->commit(request(s.value(), "main", pc::unreadable()), Actor::user()).ok());
+    CHECK(s->presentPrivateMarks().marks.state == PrivateState::Unreadable);
+    CHECK(code(s->changePrivateMarks(adding(pc::trackMark(plain, 0)), Actor::user())) == "private.unreadable");
+    PrivateMarksChange settle;
+    settle.settle = true;
+    CHECK(s->changePrivateMarks(settle, Actor::user()).ok());
+    CHECK(s->presentPrivateMarks().marks.state == PrivateState::Whole);
+    // A store that can't be read is private.
+    CHECK(presentPrivateMarksFrom({}).state == PrivateState::Unreadable);
+    CHECK(presentPrivateMarksFrom([]() -> Result<std::unique_ptr<WorkspaceStore>> { return Error{"ws.store.io", "gone"}; }).state == PrivateState::Unreadable);
+    std::printf("private_marks_check damage: OK (%zu damaged forms)\n", forms.size());
+    return 0;
+}
+
+int old() {
+    const Composition plain = pc::song();
+    const std::string text = toJson(plain).dump();
+    CHECK(text.find("\"schemaVersion\":1") != std::string::npos && text.find("privacy") == std::string::npos);
+    auto c = plain;  // set and removed again: the same bytes
+    CHECK(setPrivateMarks(c, {pc::trackMark(plain, 2)}).ok());
+    CHECK(toJson(c).dump() != text);
+    CHECK(setPrivateMarks(c, {}).ok());
+    CHECK(toJson(c).dump() == text);
+    auto same = plain;
+    keepPrivateMarks(plain, same);
+    CHECK(toJson(same).dump() == text);
+    CHECK(privateMarksFingerprint(privateMarksOf(plain)) == "none");
+    // The rule of a reader from before the marks: any version above 1 is refused.
+    const Json marked = Json::parse(toJson(pc::withParts()).dump()).value();
+    CHECK(marked["schemaVersion"].asInt() == 2);
+    CHECK(marked["schemaVersion"].asInt() > kSchemaVersion);
+    Json three = toJson(plain);
+    three["schemaVersion"] = Json(3);
+    CHECK(!compositionFromJson(three).ok());
+    // A song folder stores a song without marks under the same hash as before.
+    MemoryWorkspaceStore store;
+    auto s = WorkspaceService::create(store, "Yard");
+    CHECK(s.ok() && s->commit(request(s.value(), "main", plain), Actor::user()).ok());
+    CHECK(s->snapshot("main")->revision.envelopeHash == encodeEnvelope(envelopeFromScore(plain).value())->envelope.hash);
+    CHECK(!s->presentPrivateMarks().marks.any());
+    std::puts("private_marks_check old: OK");
+    return 0;
+}
+
+int history() {
+    const Composition plain = pc::song();
+    MemoryWorkspaceStore store;
+    auto made = WorkspaceService::create(store, "Yard");
+    CHECK(made.ok());
+    WorkspaceService& s = made.value();
+    CHECK(s.commit(request(s, "main", plain), Actor::user()).ok());
+    const std::string early = s.snapshot("main")->revision.id.str();
+    CHECK(s.createBranch("Kept", BranchKind::Alternative, "main", Actor::user()).ok());
+    CHECK(s.changePrivateMarks(adding(pc::trackMark(plain, 2)), Actor::user()).ok());
+    CHECK(find(marksAt(s, "Kept"), "pm1"));
+    // A branch from the version before the mark: the version itself has none, the song has.
+    CHECK(s.createBranch("Early", BranchKind::Alternative, early, Actor::user()).ok());
+    CHECK(!marksAt(s, "Early").any());
+    CHECK(find(s.presentPrivateMarks().marks, "pm1"));
+    // The main branch loses the marked track. The other branches still have it, so the mark holds.
+    auto without = songAt(s, "main");
+    without.tracks.pop_back();
+    CHECK(s.commit(request(s, "main", without), Actor::user()).ok());
+    CHECK(find(s.presentPrivateMarks().marks, "pm1"));
+    // Removing reaches every branch.
+    CHECK(s.changePrivateMarks(removing("pm1"), Actor::user()).ok());
+    CHECK(!s.presentPrivateMarks().marks.any());
+    CHECK(code(s.changePrivateMarks(removing("pm1"), Actor::user())) == "private.no_mark");
+    // A mark set while an assistant's draft waits: the draft keeps its version, and the mark holds.
+    CHECK(s.createBranch("Draft", BranchKind::Draft, "Kept", Actor::user()).ok());
+    auto idea = songAt(s, "Draft");
+    idea.tracks[1].notes[0].pitch += 1;
+    CHECK(s.commit(request(s, "Draft", idea, ChangeKind::AgentPatch), Actor::agent("bassist")).ok());
+    const std::string draft = s.snapshot("Draft")->token.str();
+    CHECK(s.changePrivateMarks(adding(pc::trackMark(plain, 0)), Actor::user()).ok());
+    CHECK(s.snapshot("Draft")->token.str() == draft);
+    CHECK(find(s.presentPrivateMarks().marks, "pm2"));
+    // An old draft that still holds a removed mark doesn't bring it back.
+    CHECK(s.createBranch("Draft 2", BranchKind::Draft, "Kept", Actor::user()).ok());
+    auto second = songAt(s, "Draft 2");
+    CHECK(find(privateMarksOf(second), "pm2"));
+    second.tracks[1].notes[2].pitch += 1;
+    CHECK(s.commit(request(s, "Draft 2", second, ChangeKind::AgentPatch), Actor::agent("bassist")).ok());
+    CHECK(s.changePrivateMarks(removing("pm2"), Actor::user()).ok());
+    CHECK(find(marksAt(s, "Draft 2"), "pm2") && !s.presentPrivateMarks().marks.any());
+    auto take = request(s, "Kept", songAt(s, "Draft 2"), ChangeKind::Approval);
+    CHECK(s.commit(take, Actor::user()).ok());
+    CHECK(!marksAt(s, "Kept").any() && !s.presentPrivateMarks().marks.any());
+    std::puts("private_marks_check history: OK");
+    return 0;
+}
+
+int actors() {
+    const Composition plain = pc::song();
+    MemoryWorkspaceStore store;
+    auto made = WorkspaceService::create(store, "Yard");
+    CHECK(made.ok());
+    WorkspaceService& s = made.value();
+    CHECK(s.commit(request(s, "main", plain), Actor::user()).ok());
+    CHECK(s.createBranch("Before", BranchKind::Draft, "main", Actor::user()).ok());
+    CHECK(s.changePrivateMarks(adding(pc::trackMark(plain, 2)), Actor::user()).ok());
+    CHECK(s.createBranch("Draft", BranchKind::Draft, "main", Actor::user()).ok());
+    const auto marked = songAt(s, "main");
+    const Actor role = Actor::agent("arranger");
+    // A role drops the mark.
+    auto dropped = withoutPrivateMarks(marked);
+    dropped.tracks[0].notes[0].pitch += 1;
+    CHECK(code(s.commit(request(s, "Draft", dropped, ChangeKind::AgentPatch), role)) == "private.marks_changed");
+    // A role changes marked music.
+    auto touched = marked;
+    touched.tracks[2].notes[0].pitch += 1;
+    CHECK(code(s.commit(request(s, "Draft", touched, ChangeKind::AgentPatch), role)) == "private.part");
+    // The same as an answer that the person accepts, also when the answer is older than the mark.
+    auto answer = plain;
+    answer.tracks[2].notes[0].pitch += 1;
+    CHECK(code(s.commit(request(s, "main", answer, ChangeKind::Approval), Actor::user())) == "private.part");
+    // Unmarked music may change, and the mark stays.
+    auto fine = plain;
+    fine.tracks[0].notes[0].pitch += 1;
+    CHECK(s.commit(request(s, "main", fine, ChangeKind::Approval), Actor::user()).ok());
+    CHECK(find(marksAt(s, "main"), "pm1"));
+    // Only a person changes marks; an assistant's session on the command line may add, not remove.
+    CHECK(code(s.changePrivateMarks(adding(pc::trackMark(plain, 1)), role)) == "private.not_a_person");
+    const Actor session = Actor::cli(false, CliDriver::AgentSession);
+    CHECK(code(s.changePrivateMarks(removing("pm1"), session)) == "private.not_a_person");
+    PrivateMarksChange settle;
+    settle.settle = true;
+    CHECK(code(s.changePrivateMarks(settle, session)) == "private.not_a_person");
+    CHECK(s.changePrivateMarks(adding(pc::trackMark(plain, 1)), session).ok());
+    CHECK(s.changePrivateMarks(removing("pm2"), Actor::cli(false, CliDriver::Person)).ok());
+    CHECK(find(s.presentPrivateMarks().marks, "pm1"));
+    std::puts("private_marks_check actors: OK");
+    return 0;
+}
+
+int rebuild() {
+    const Composition plain = pc::song();
+    KeepPrivateMarks rebuilt;
+    rebuilt.rebuilt = true;
+    auto before = plain;
+    CHECK(setPrivateMarks(before, {pc::trackMark(plain, 2, "pm1"), pc::barsMark(plain, 9, 12, {plain.tracks[0].id}, "pm2")}).ok());
+    // Made anew with other numbers: found by name and by music.
+    auto same = plain;
+    for (auto& t : same.tracks) {
+        t.id += 1000;
+        for (auto& n : t.notes) n.id += 1000;
+    }
+    same.nextId += 2000;
+    keepPrivateMarks(before, same, rebuilt);
+    const auto m = privateMarksOf(same);
+    CHECK(m.state == PrivateState::Some && m.marks.size() == 2);
+    CHECK(find(m, "pm1")->tracks == std::vector<StableId>{plain.tracks[2].id + 1000} && find(m, "pm2")->tracks == std::vector<StableId>{plain.tracks[0].id + 1000});
+    // The marked track isn't there any more: the whole song is private, and it says which mark is lost.
+    auto gone = plain;
+    gone.tracks[2].name = "Flute";
+    gone.tracks[2].id += 1000;
+    keepPrivateMarks(before, gone, rebuilt);
+    CHECK(privateMarksOf(gone).state == PrivateState::Unsettled);
+    CHECK(privateMarksOf(gone).marks.back().lost == std::vector<std::string>{"pm1"});
+    auto twice = gone;
+    keepPrivateMarks(before, twice, rebuilt);
+    CHECK(twice.metadata == gone.metadata);
+    // Other music in the marked bars: nobody knows where the marked music went.
+    auto other = plain;
+    for (auto& n : other.tracks[0].notes) n.pitch += 1;
+    for (auto& n : other.tracks[1].notes) n.pitch += 1;
+    keepPrivateMarks(before, other, rebuilt);
+    CHECK(privateMarksOf(other).state == PrivateState::Unsettled);
+    // In a song folder, through the compile of a plan; then settled by the person.
+    MemoryWorkspaceStore store;
+    auto s = WorkspaceService::create(store, "Yard");
+    CHECK(s.ok() && s->commit(request(s.value(), "main", before), Actor::user()).ok());
+    auto compiled = plain;
+    compiled.tracks[2].name = "Flute";
+    compiled.tracks[2].id += 1000;
+    compiled.nextId += 2000;
+    CHECK(s->commit(request(s.value(), "main", compiled, ChangeKind::MglCompile), Actor::user()).ok());
+    CHECK(marksAt(s.value(), "main").state == PrivateState::Unsettled);
+    CHECK(code(s->changePrivateMarks(removing(marksAt(s.value(), "main").marks.back().id), Actor::user())) == "private.unsettled");
+    PrivateMarksChange settle;
+    settle.settle = true;
+    CHECK(s->changePrivateMarks(settle, Actor::user()).ok());
+    CHECK(marksAt(s.value(), "main").state == PrivateState::Whole && marksAt(s.value(), "main").marks.size() == 1);
+    std::puts("private_marks_check rebuild: OK");
+    return 0;
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(private_marks_check, int argc, char** argv) {
+    const std::string which = argc > 1 ? argv[1] : "";
+    if (which == "life") return life();
+    if (which == "damage") return damage();
+    if (which == "old") return old();
+    if (which == "history") return history();
+    if (which == "actors") return actors();
+    if (which == "rebuild") return rebuild();
+    std::fprintf(stderr, "unknown case\n");
+    return 2;
+}

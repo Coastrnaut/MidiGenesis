@@ -58,6 +58,7 @@ PrivacyPolicy policy() {
 std::string mail() { return std::string("someone") + "@" + "example.com"; }
 StructuredRequest request(const std::string& text = "a calm intro in C major") {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.system = "You are a composer.";
     r.turns = {{"user", text + " (see D:\\Music\\drafts\\song.mid, mail me at " + mail() + ", key " + kKey + ", " + kRegistered + ")", {}, {}}};
     r.maxTokens = 32;

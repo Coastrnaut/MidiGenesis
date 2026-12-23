@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include "midigenesis/generators/math.h"
+#include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/semantic.h"
 #include "midigenesis/theory/theory.h"
 
@@ -343,6 +344,30 @@ std::vector<Diagnostic> checkArrangement(const Document& doc, const gen::Generat
             }
         }
     }
+    // MG-1972: a REGISTER the track's engine refuses is named at validation, with the narrowest span it accepts and an
+    // engine of the role that plays the written band. Pitched tracks with REGISTER only; the plan still compiles (the
+    // compiler's engine fallback or the engine's own refusal decides what plays). One probe per (engine, role, band).
+    {
+        ProbeCache probes;
+        for (std::size_t i = 0; i < doc.tracks.size(); ++i) {
+            const TrackStmt& t = doc.tracks[i];
+            const TrackRole role = resolveRole(t);
+            if (isDrumRole(role) || !t.registerLow || !t.registerHigh) continue;
+            const auto lo = pitchToMidi(*t.registerLow), hi = pitchToMidi(*t.registerHigh);
+            if (!lo.ok() || !hi.ok() || lo.value() > hi.value()) continue;  // a bad REGISTER has its own error
+            std::vector<std::string> engines;
+            if (t.engine) engines.push_back(*t.engine);
+            for (const auto& o : t.overrides)
+                if (o.engine && std::find(engines.begin(), engines.end(), *o.engine) == engines.end()) engines.push_back(*o.engine);
+            for (const auto& e : engines) {
+                if (!reg.contains(e)) continue;  // unknown engines are their own error
+                const RegisterFit fit = registerFit(e, role, lo.value(), hi.value(), reg, probes);
+                if (!fit.known || fit.feasible) continue;
+                sink.warning(kRegisterEngineFitCode, registerFitMessage(t.name, fit), tpath(i) + "/register", t.loc,
+                             "widen REGISTER or choose another ENGINE; the plan still compiles");
+            }
+        }
+    }
     // Channel exhaustion is a warning here so that plans valid before MG-154 (e.g. many tracks without channels) stay
     // valid; compileArrangement refuses them with the same code as an error.
     for (auto& d : assignChannels(doc).diagnostics) {
@@ -436,6 +461,7 @@ ArrangementResult compileArrangement(const Document& doc, const MusicalTimeline&
             // MG-617: an override THEME replaces the track's engine in that section; an override ENGINE still wins.
             cell.engine = (o && o->engine) ? *o->engine : (o && o->theme) ? std::string() : t.engine.value_or("");
             cell.theme = (o && o->theme) ? *o->theme : t.theme.value_or("");
+            if (o && o->theme) cell.themeTransforms = o->themeTransforms;  // MG-2370
             if (o && !o->anchors.empty()) {  // MG-3812: like an override THEME, the anchored melody replaces the track's material
                 cell.engine.clear();
                 cell.theme.clear();

@@ -197,6 +197,7 @@ Result<Json> cmdBranchDiff(Invocation& inv) {
     c["notes_removed"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Removed)));
     c["notes_modified"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Modified)));
     c["notes_moved"] = Json(static_cast<std::uint64_t>(v.count(DiffKind::Moved)));
+    c["notes_renumbered"] = Json(static_cast<std::uint64_t>(v.renumbered.size()));  // MG-4161
     c["tracks"] = Json(static_cast<std::uint64_t>(v.tracks.size()));
     c["chords"] = Json(static_cast<std::uint64_t>(v.chords.size()));
     c["sections"] = Json(static_cast<std::uint64_t>(v.sections.size()));
@@ -304,6 +305,22 @@ Result<Json> cmdRevisionRestore(Invocation& inv) {
     return out;
 }
 
+// MG-4147: an approval naming the draft it accepted (MG-2887) shows the draft, the draft's role and model (read from the
+// draft version's own record; left out when it cannot be read or names none) and whether the person edited it. Other
+// versions show none of these keys.
+void addDraft(Json& out, WorkspaceService& service, const RevisionMetadata& meta) {
+    if (!meta.draftSource) return;
+    Json d = Json::object();
+    d["revision"] = meta.draftSource->revision.str();
+    d["hash"] = meta.draftSource->hash;
+    out["draft"] = d;
+    if (auto dm = service.revisionMetadata(meta.draftSource->revision.str()); dm.ok()) {
+        if (!dm->role.empty()) out["draft_role"] = dm->role;
+        if (dm->provider && !dm->provider->model.empty()) out["draft_model"] = dm->provider->model;
+    }
+    out["edited"] = Json(meta.editedBeforeApproval);
+}
+
 // ---------------- revision show ----------------
 Result<Json> cmdRevisionShow(Invocation& inv) {
     auto snap = inv.params["revision"].isString() ? inv.service.snapshotAt(inv.params["revision"].asString()) : inv.service.snapshot(inv.branch());
@@ -335,6 +352,7 @@ Result<Json> cmdRevisionShow(Invocation& inv) {
         out["plan_model"] = meta->planOrigin->model;
         out["plan_audit_id"] = Json(meta->planOrigin->auditId);
     }
+    addDraft(out, inv.service, meta.value());  // MG-4147
     out["created_at"] = formatUtc(r.createdAt);
     std::uint64_t notes = 0;
     for (const auto& t : snap->envelope.score.tracks) notes += t.notes.size();
@@ -355,9 +373,12 @@ Result<Json> cmdHistoryList(Invocation& inv) {
     for (const auto& r : h.value()) {
         Json row = revisionToJson(r.record, r.token);
         // MG-1236 (FR-006): a compiled version whose plan a provider wrote names that model and audit row.
-        if (auto meta = inv.service.revisionMetadata(r.record.id.str()); meta.ok() && meta->planOrigin) {
-            row["plan_model"] = meta->planOrigin->model;
-            row["plan_audit_id"] = Json(meta->planOrigin->auditId);
+        if (auto meta = inv.service.revisionMetadata(r.record.id.str()); meta.ok()) {
+            if (meta->planOrigin) {
+                row["plan_model"] = meta->planOrigin->model;
+                row["plan_audit_id"] = Json(meta->planOrigin->auditId);
+            }
+            addDraft(row, inv.service, meta.value());  // MG-4147
         }
         arr.push(row);
     }
@@ -610,6 +631,8 @@ void addBranchCommands(Registry& r) {
                 "author": {"type": "string"}, "author_type": {"type": "string"}, "role": {"type": "string"}, "reason": {"type": "string"},
                 "parents": {"type": "array", "items": {"type": "string"}}, "restore_target": {"type": "string"},
                 "provider": {"type": "object"}, "plan_model": {"type": "string"}, "plan_audit_id": {"type": "integer"},
+                "draft": {"type": "object", "description": "MG-4147: only for an approval naming its draft: revision, hash"},
+                "draft_role": {"type": "string"}, "draft_model": {"type": "string"}, "edited": {"type": "boolean"},
                 "created_at": {"type": "string"}, "tracks": {"type": "integer"}, "notes": {"type": "integer"},
                 "album": {"type": "object", "description": "MG-3038: only for a track of the workspace's album: id, title, track, track_title, position"}}})",
              "read", {{{"studio", "revision", "show", "--input", "{song}", "--json"}, 0, "facts of the head of main"}}));
@@ -620,7 +643,8 @@ void addBranchCommands(Registry& r) {
              R"({"type": "object", "required": ["branch", "revisions"], "properties": {"branch": {"type": "string"},
                 "revisions": {"type": "array", "items": {"type": "object", "required": ["id", "sequence", "token", "branch", "author"], "properties": {
                 "id": {"type": "string"}, "sequence": {"type": "integer"}, "token": {"type": "string"}, "branch": {"type": "string"},
-                "author": {"type": "string"}}}}}})",
+                "author": {"type": "string"}, "draft": {"type": "object"}, "draft_role": {"type": "string"},
+                "draft_model": {"type": "string"}, "edited": {"type": "boolean"}}}}}})",
              "read", {{{"studio", "history", "list", "--input", "{song}", "--json"}, 0, "the versions of main"}}));
 
     add(r, "history search",

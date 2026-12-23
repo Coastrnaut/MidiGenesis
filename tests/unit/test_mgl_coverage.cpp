@@ -115,6 +115,8 @@ std::map<std::string, Case> cases() {
     m["section.ending_bars"] = {P("SECTION S 2 BARS { ENDING FADE 1 BARS }\n" + kEngineTrack), P("SECTION S 2 BARS { ENDING FADE 2 BARS }\n" + kEngineTrack)};
     m["track.key_change"] = {P("KEY C_MAJOR\n" + S2 + "HARMONY { C | D; MODULATE D_MAJOR AT BAR 2 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M; KEY_CHANGE KEEP }\n"),
                              P("KEY C_MAJOR\n" + S2 + "HARMONY { C | D; MODULATE D_MAJOR AT BAR 2 }\nTHEME M { MOTIF C5 }\nTRACK T { ROLE LEAD; THEME M }\n")};  // MG-3760
+    m["document.cue"] = {P("TEMPO 120\nCUE 4.3 SECONDS\n" + S2 + kEngineTrack), P("TEMPO 120\n" + S2 + kEngineTrack), P("CUE 0 SECONDS\n" + S1),
+                         "mgl.sem.range", ""};  // MG-2339: one fit tempo, the notes keep their ticks
     m["document.channels"] = {P("CHANNELS REPEAT\n" + S1 + leads(16)), P(S1 + leads(15))};  // 16 without CHANNELS is refused
     m["document.tuning"] = {P("TUNING JUST 0 204 386 498 702 884 1088\n" + S1 + kEngineTrack), P(S1 + kEngineTrack), P("TUNING JUST 0 204\n" + S1), "mgl.sem.tuning_length", "/tuning"};  // MG-1424
     m["document.genre"] = {P("GENRE POP\n" + S1 + kEngineTrack), P(S1 + kEngineTrack)};  // MG-3763: the open BASS track takes the preset's instrument
@@ -208,6 +210,8 @@ std::map<std::string, Case> cases() {
     m["override.engine"] = {P(S2 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { ENGINE bass_walking } }\n"), P(S2 + kEngineTrack)};
     m["override.theme"] = {P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\nTRACK T { ENGINE bass_octave; ROLE BASS; IN S { THEME H } }\n"),
                            P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\n" + kEngineTrack)};  // MG-617
+    m["override.theme_transforms"] = {P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\nTRACK T { ENGINE bass_octave; ROLE BASS; IN S { THEME H TRANSPOSE 5 } }\n"),
+                                      P(S2 + "THEME H { MOTIF C5 E5; RHYTHM 1/2 1/2 }\nTRACK T { ENGINE bass_octave; ROLE BASS; IN S { THEME H } }\n")};  // MG-2370
     m["override.density"] = {P(S2 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { DENSITY 0.5 } }\n"), P(S2 + kEngineTrack)};
     m["override.param"] = {P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD; IN S { PARAM rest = 0.4 } }\n"), P(S2 + "TRACK T { ENGINE contour_arch; ROLE LEAD }\n")};
     m["override.variation"] = {P(S1 + "TRACK T { ENGINE bass_octave; ROLE BASS; IN S { VARIATION 1 } }\n"), P(S1 + kEngineTrack)};  // MG-637 realized

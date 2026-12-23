@@ -1,0 +1,1042 @@
+{
+  "interpretation" : "diagnostic, not quality",
+  "leaps" : 
+  [
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 1,
+      "interval" : 9,
+      "position" : "5.1.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 4,
+      "interval" : -5,
+      "position" : "5.3.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 6,
+      "interval" : 9,
+      "position" : "6.1.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 9,
+      "interval" : -5,
+      "position" : "6.3.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 11,
+      "interval" : 9,
+      "position" : "7.1.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 17,
+      "interval" : 11,
+      "position" : "8.2.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 19,
+      "interval" : -7,
+      "position" : "8.3.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 21,
+      "interval" : 9,
+      "position" : "9.1.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 24,
+      "interval" : -5,
+      "position" : "9.3.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 26,
+      "interval" : 9,
+      "position" : "10.1.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 29,
+      "interval" : -5,
+      "position" : "10.3.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 31,
+      "interval" : 9,
+      "position" : "11.1.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      },
+      "index" : 37,
+      "interval" : 11,
+      "position" : "12.2.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 39,
+      "interval" : 14,
+      "position" : "12.3.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 42,
+      "interval" : -5,
+      "position" : "17.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 44,
+      "interval" : 7,
+      "position" : "17.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 52,
+      "interval" : 5,
+      "position" : "19.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 55,
+      "interval" : 12,
+      "position" : "20.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 58,
+      "interval" : -5,
+      "position" : "21.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 60,
+      "interval" : 7,
+      "position" : "21.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 68,
+      "interval" : 5,
+      "position" : "23.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 71,
+      "interval" : -9,
+      "position" : "24.3.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      },
+      "index" : 76,
+      "interval" : -5,
+      "position" : "25.4.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      },
+      "index" : 81,
+      "interval" : -5,
+      "position" : "27.1.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      },
+      "index" : 91,
+      "interval" : -7,
+      "position" : "29.2.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      },
+      "index" : 96,
+      "interval" : -5,
+      "position" : "30.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      },
+      "index" : 101,
+      "interval" : -5,
+      "position" : "31.3.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      },
+      "index" : 107,
+      "interval" : 19,
+      "position" : "32.4.240",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 110,
+      "interval" : -5,
+      "position" : "37.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 112,
+      "interval" : 7,
+      "position" : "37.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 120,
+      "interval" : 5,
+      "position" : "39.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 123,
+      "interval" : 12,
+      "position" : "40.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 126,
+      "interval" : -5,
+      "position" : "41.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 128,
+      "interval" : 7,
+      "position" : "41.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 136,
+      "interval" : 5,
+      "position" : "43.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 139,
+      "interval" : -9,
+      "position" : "44.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 142,
+      "interval" : 11,
+      "position" : "45.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 144,
+      "interval" : -9,
+      "position" : "46.1.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 147,
+      "interval" : 11,
+      "position" : "46.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 149,
+      "interval" : -9,
+      "position" : "47.2.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 152,
+      "interval" : 11,
+      "position" : "48.1.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      },
+      "index" : 154,
+      "interval" : -7,
+      "position" : "48.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      },
+      "index" : 158,
+      "interval" : 11,
+      "position" : "49.3.0",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 159,
+      "interval" : -11,
+      "position" : "49.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 162,
+      "interval" : 11,
+      "position" : "50.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 164,
+      "interval" : -9,
+      "position" : "51.1.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 167,
+      "interval" : 11,
+      "position" : "51.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 169,
+      "interval" : -9,
+      "position" : "52.2.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      },
+      "index" : 171,
+      "interval" : 19,
+      "position" : "52.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 174,
+      "interval" : -5,
+      "position" : "53.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 176,
+      "interval" : 7,
+      "position" : "53.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 184,
+      "interval" : 5,
+      "position" : "55.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 3
+      },
+      "index" : 187,
+      "interval" : 12,
+      "position" : "56.3.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "down",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 190,
+      "interval" : -5,
+      "position" : "57.2.240",
+      "recovery" : 
+      {
+        "answered" : false,
+        "qualified" : true,
+        "step" : null
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 192,
+      "interval" : 7,
+      "position" : "57.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    },
+    {
+      "direction" : "up",
+      "gap_fill" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 2
+      },
+      "index" : 200,
+      "interval" : 5,
+      "position" : "59.4.0",
+      "recovery" : 
+      {
+        "answered" : true,
+        "qualified" : true,
+        "step" : 1
+      }
+    }
+  ],
+  "leaps_listed" : 56,
+  "leaps_total" : 56,
+  "rules" : 
+  [
+    {
+      "answered" : 41,
+      "answered_at_once" : 41,
+      "answered_late" : 0,
+      "coverage" : 1.0,
+      "leaps" : 56,
+      "metric" : "melody.leap_recovery",
+      "qualified" : 56,
+      "share" : 0.7321428571428571,
+      "unknown" : false
+    },
+    {
+      "answered" : 52,
+      "answered_at_once" : 6,
+      "answered_late" : 46,
+      "coverage" : 1.0,
+      "leaps" : 56,
+      "metric" : "interval.gap_fill",
+      "qualified" : 56,
+      "share" : 0.9285714285714286,
+      "unknown" : false
+    }
+  ],
+  "schema" : "mg.leap_report.v1"
+}

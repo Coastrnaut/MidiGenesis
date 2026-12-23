@@ -42,6 +42,13 @@ mg_apply_flags(mg4048_context_answers_kept)
 add_test(NAME backlog.mg4048.ac01_answers_kept_core COMMAND mg_core_tests mg4048_context_answers_kept)
 set_tests_properties(backlog.mg4048.ac01_answers_kept_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4048_context_answers_kept ac01: OK" TIMEOUT 300)
 
+# MG-4400: the answers stored before a later one could not be stored are listed at once; the hand-over can be tried again.
+mg_test_program(mg_core_tests mg4400_earlier_answers_check core_standalone/mg4400_earlier_answers_check.cpp)
+target_link_libraries(mg4400_earlier_answers_check PRIVATE mg_core)
+mg_apply_flags(mg4400_earlier_answers_check)
+add_test(NAME backlog.mg4400.ac01_answers_listed_core COMMAND mg_core_tests mg4400_earlier_answers_check)
+set_tests_properties(backlog.mg4400.ac01_answers_listed_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4400_earlier_answers_check: OK" TIMEOUT 300)
+
 # MG-4131: an AI answer is judged with the tuning of its song (tuned_answer_check); a refused answer that was received says why
 # in words and is kept (refused_answer_check). Scripted MOCK answers only.
 foreach(_ta_program tuned_answer_check refused_answer_check)

@@ -27,9 +27,10 @@ add_executable(mg_repo_check
     helpers/ctest_json.cpp
     ${MG_REPO_CHECK_CHECKS})
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-# MG-3448: Windows passes the arguments as UTF-8, as the other platforms do, so `search` finds non-English text.
+# MG-3448: Windows passes the arguments as UTF-8, as the other platforms do, so `search` finds non-English text
+# (the manifest is shared with midigenesis, midigenesis_mcp and midigenesis_visualhost since MG-3462).
 if(MSVC)
-    target_sources(mg_repo_check PRIVATE utf8_arguments.manifest)
+    target_sources(mg_repo_check PRIVATE "${PROJECT_SOURCE_DIR}/cmake/utf8_arguments.manifest")
 endif()
 # MG-867: the Round 6 migration audit (checks/migration_audit.cpp) uses the ordered Python-semantics JSON, the
 # round6_bootstrap ports and the in-process ledger validator of mg_ledger_lib (tools/ledger; Qt-free, no process start

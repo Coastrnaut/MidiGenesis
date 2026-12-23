@@ -47,6 +47,8 @@ std::string fingerprint(const Composition& c);
 
 // Canonical JSON (and its SHA-256 in lockDigest) of all locked material: locked tracks (whole track), locked notes of
 // unlocked tracks, locked chord events, locked sections and the stored plan's harmony lock ranges with their chords.
+// MG-3933: with region locks also `regions` (their summary keys), and with locked sections or region locks `bars`: what these
+// protect of the notes, controllers and chords in their range. A song without them keeps the text it had before.
 std::string lockSnapshot(const Composition& c);
 std::string lockDigest(const Composition& c);
 
@@ -54,6 +56,7 @@ struct LoadResult {
     std::optional<Composition> composition;  // compiled piece with the plan stored; set iff no error diagnostics
     std::vector<mgl::Diagnostic> diagnostics;
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: only with the pad and bass guard
+    std::vector<gen::EngineSwap> engineSwaps;        // MG-4274: parts that another engine wrote, or that are silent
     bool ok() const { return composition.has_value(); }
 };
 // Parses `text` (MGL text or JSON), compiles it with `seed` over `current` when `current` holds locks (locks kept or
@@ -122,6 +125,7 @@ struct Preview {
     std::optional<Composition> candidate;       // set iff ok
     CriticSummary currentCritic, candidateCritic;
     std::vector<mgl::Diagnostic> diagnostics;   // refusals (mgl.tx.*, workbench.no_plan, workbench.empty_proposal)
+    std::vector<gen::EngineSwap> engineSwaps;   // MG-4278: parts of the candidate that another engine wrote, or that are silent
 };
 // Applies the proposal to a copy; never modifies `current`. Critic summaries only when `withCritic`.
 Preview preview(const Composition& current, const Proposal& p, bool withCritic = true);

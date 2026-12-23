@@ -9,7 +9,7 @@ Each item was judged on its own; the note names the section that meets it.
 
 ## Content Quality
 
-- [x] No implementation details (languages, frameworks, APIs) (met: Met: the product-facing command name and diagnostic codes are named as the repo rules allow; the Background's file:line cites the fault, not a design; Assumptions name the owned areas only to bound scope.)
+- [x] No implementation details (languages, frameworks, APIs) (reader W 2026-12-23: Assumptions named CandidateFlow::reload, CandidateStore and candidate_record.cpp; now "only the reading of the kept candidates, the tab and the new command change"; for the reader) -> wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: Background named a source path and two line numbers; removed; open for a second look (right on second look, reader GG round 2, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md)
 - [x] Focused on user value and business needs (met: Met: User Story 1 says why (one bad record hides all kept work).)
 - [x] Written for non-technical stakeholders (met: Met: stories are in plain words (tab, apply, command line).)
 - [x] All mandatory sections completed (met: Met: background, stories, edge cases, requirements, entities, success criteria and assumptions are all filled.)
@@ -29,8 +29,8 @@ Each item was judged on its own; the note names the section that meets it.
 
 - [x] All functional requirements have clear acceptance criteria (met: Met: FR-001..004 map to US1 scenarios 1-4, FR-005 to US1.3, FR-006 to US1.1, FR-007 to US2.1-3, FR-008/009 to edge cases and SC.)
 - [x] User scenarios cover primary flows (met: Met: the tab and the command line, the two places the lead named.)
-- [x] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC-001..005 follow from FR-001..007.)
-- [x] No implementation details leak into specification (met: Met: the only code names are product-facing (command, codes); internal names appear in Assumptions for scope only.)
+- [ ] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC-001..005 follow from FR-001..007.) -> reopened, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: converge.md says SC-005 is not met for the tab (no planted fault has made ac01_tab_names_damaged fail; T014 open)
+- [x] No implementation details leak into specification (reader W 2026-12-23: as above, the internal names are out of Assumptions; for the reader) -> wrong, reader HH at 0be85dc972, C:/GIT/MidiGenesis-tmp/rechecks/read-hh-lost-work.md: as above; removed; open for a second look (right on second look, reader GG round 2, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md)
 
 ## Notes
 

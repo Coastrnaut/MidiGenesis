@@ -56,8 +56,8 @@ set(MG_GATE_FULL_GOVERNANCE
     build_token cmake_script_policy cmake_script_policy_selftest distribution gate_core_step_dropped_list
     gate_build_manifest gate_core_step_dropped_list_selftest gate_family_parity gate_pinned_script
     gate_preset_family_manifest gate_quiet gate_unknown_option gate_waiver job_run lab_bin_drop ledger_archived_rows ledger_batch
-    ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_cmake r6_agent_slot_refusals
-    r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home
+    ledger_crash_safety ledger_validator qt_attribution r6_agent_slot_builds r6_agent_slot_cmake r6_agent_slot_refusals
+    r6_experiment_scaffold r6_fuzz_oracle_selftest r6_gate_known_flaky r6_gate_redact_home r6_gate_temp
     r6_gate_workflow_manifest_equal r6_gate_workflow_resume r6_ledger_cpp_bind_diff
     r6_ledger_cpp_bind_start_failure r6_ledger_cpp_bind_quotes r6_ledger_cpp_evidence_diff r6_ledger_cpp_lint_diff
     r6_ledger_cpp_negative r6_ledger_cpp_record_diff r6_ledger_cpp_roundtrip r6_ledger_cpp_set_diff
@@ -89,13 +89,13 @@ set(MG_GATE_FULL_TESTS
 # --- gate: governance.* and docs.* product guards (exact names; every other governance/docs name is refused) ---
 set(MG_GATE_GOVERNANCE
     accessibility_claims accessibility_claims_negative accessibility_review accessibility_review_negative
-    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest
+    frozen_files frozen_files_selftest interface_index interface_index_selftest architecture architecture_indirect architecture_negative hashed_files_lf cli_auth cli_auth_selftest connection_sites
     edit_paths edit_paths_negative generated_staleness_labels handoff handoff_negative ia_catalogue
     ia_catalogue_negative keyboard_journey keyboard_journey_negative msvc_flags_guard
     network_census network_census_plant_file network_census_plant_policy
-    offline_probe_negative offline_probe_selftest oracle_independence owner_scripts
+    offline_probe_negative offline_probe_selftest oracle_independence owner_scripts panels_docked panels_docked_selftest
     owner_scripts_selftest owner_walkthrough owner_walkthrough_negative portable_math_calls
-    portable_math_calls_selftest provider_privacy provider_privacy_negative qt_forward_decl
+    portable_math_calls_selftest provider_privacy provider_privacy_negative send_rights_routes send_rights_routes_selftest qt_forward_decl
     qt_forward_decl_negative qt_free_core qt_free_core_selftest qt_tests_headless quality_gate
     quality_gate_negative r6_auto_dependency_direction r6_bench_report_schema r6_boundary_engine_heldout
     r6_boundary_transition_heldout r6_brief_robustness_selftest r6_cli_docs r6_cli_parity
@@ -131,7 +131,7 @@ set(MG_GATE_GOVERNANCE
     r6_citations_recount r8_citations_rule_parity)
 set(MG_GATE_DOCS
     artwork audit_fields audit_fields_selftest bench_field_name build_guide_commands_exist check check_negative
-    cli_runbook cli_runbook_selftest documented_commands_run guide_ai_composer guide_audit_facts
+    cli_runbook cli_runbook_selftest command_line_batches documented_commands_run guide_ai_composer guide_audit_facts
     guide_audit_facts_negative guide_developer_architecture guide_facts_negative guide_privacy_security
     ia_catalogue_view jargon_check jargon_check_negative jargon_check_selftest mgl_grammar_complete
     mgl_grammar_complete_negative online_offer_policy panel_reference panel_reference_negative r6_cli_cookbook_runs

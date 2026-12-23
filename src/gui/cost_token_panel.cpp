@@ -71,7 +71,8 @@ CostTokenPanel::CostTokenPanel(StoreSource store, LabelSource labels, QWidget* p
 
     auto* note = new QLabel(tr("Values come from the song's saved provider ledger. Costs are estimates from your prices; the "
                                "provider's bill is not known here. Unknown means no price was available, not zero. Prices and limits are "
-                               "set in Provider studio (Cost and budget)."),
+                               "set in Provider studio (Cost and budget). Batch requests sent from the Provider studio are not included here; the "
+                               "Provider studio counts them (Cost and budget)."),
                             this);
     note->setWordWrap(true);
     note->setTextFormat(Qt::PlainText);

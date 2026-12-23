@@ -3,7 +3,7 @@
 // their exact overlap, in two tables; for the selected proposal conflict the person may Compare (stores nothing), Rebase
 // A or B onto the current version (carried forward only when nothing overlaps; otherwise the conflict is recorded) or
 // Reject A or B (the person's recorded decision). There is no merge button: conflicting changes are never combined.
-// Result and full view as text, status line. Not docked yet.
+// Result and full view as text, status line. Shown in the Roles dock (Conflicts tab).
 #include <QString>
 #include <QWidget>
 

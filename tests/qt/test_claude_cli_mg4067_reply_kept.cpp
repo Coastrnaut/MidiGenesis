@@ -5,7 +5,10 @@
 //        reply_kept complete_after_end, one start;
 //   ac02 Cancel after the complete stream: the send reports cancelled, the reply is saved unused (reply_kept
 //        unused_after_cancel), one start; Cancel with a stream cut off before its result line stays a plain cancel;
-//   ac03 a stream cut off before its result line: a failure, the raw stream saved in the provider folder, no reply file.
+//   ac03 a stream cut off before its result line: a failure, the raw stream saved in the provider folder, no reply file;
+//   ac01 wall (reader finding, q-read-privacy.md): the total time limit (1.5 s, idle limit 20 s) ends a program that
+//        stays alive after the whole success stream: the reply is kept as after the idle limit (run_end timeout);
+//        a complete result line marked as an error stays a failure after that limit, with no reply kept.
 // Nothing is sent again by itself in any case.
 #include "mg_test_main.h"
 #include <QDir>
@@ -35,7 +38,7 @@ struct Rig {
     std::unique_ptr<CliStudioRoute> route;
     QString project() const { return tmp.filePath("project"); }
     QString replayedMark() const { return tmp.filePath("fake-replayed"); }
-    void open(const char* fixtureName, const char* mode, int idleMs) {
+    void open(const char* fixtureName, const char* mode, int idleMs, int wallMs = 20000) {
         route = std::make_unique<CliStudioRoute>(tmp.filePath("settings/cli-route.json"), tmp.filePath("data"));
         route->setClock([this] { return t; });
         QVERIFY(route->load().ok());
@@ -55,13 +58,13 @@ struct Rig {
                       {"FAKE_CLAUDE_FIXTURE", fixture(fixtureName).toStdString()},
                       {"FAKE_CLAUDE_MODE", mode},
                       {"FAKE_CLAUDE_REPLAYED", replayedMark().toStdString()}};
-        p.timeoutMs = 20000;
+        p.timeoutMs = wallMs;
         p.idleTimeoutMs = idleMs;
         route->setProgram(p);
         QVERIFY(route->recordConsent("proj-1").ok());
     }
     CliSendPreview prepare() {
-        auto p = route->prepare("proj-1", project(), "section_edit", "You edit songs.", "make the chorus brighter");
+        auto p = route->prepare("proj-1", project(), "section_edit", "You edit songs.", "make the chorus brighter", mg::ai::SongContent::noSong());
         if (!p) qWarning("prepare: %s", p.error().code.c_str());
         return p.ok() ? p.value() : CliSendPreview{};
     }
@@ -115,6 +118,32 @@ private slots:
         QVERIFY(out.streamPath.isEmpty());  // a usable reply needs no stream file
         qInfo("mg4067 ac01: complete reply kept after idle_timeout, reply file %s, 1 start", qPrintable(QFileInfo(out.replyPath).fileName()));
     }
+    void completeReplyKeptAtWallLimit() {
+        Rig r;
+        r.open("success.jsonl", "hang", 20000, 1500);
+        const std::string expected = fixtureResultText("success.jsonl");
+        QVERIFY(!expected.empty());
+        const auto out = r.route->send(r.prepare(), r.reading());
+        QVERIFY(out.started);
+        QVERIFY2(out.response.ok, out.response.failure.code.c_str());
+        QCOMPARE(QString::fromStdString(out.response.text), QString::fromStdString(expected));
+        QCOMPARE(r.route->programStarts(), 1);
+        QCOMPARE(QString::fromStdString(out.callRecord["run_end"].asString()), QString("timeout"));
+        QCOMPARE(QString::fromStdString(out.callRecord["reply_kept"].asString()), QString("complete_after_end"));
+        QVERIFY(!out.replyPath.isEmpty());
+        QCOMPARE(fileText(out.replyPath), QString::fromStdString(expected));
+        // A complete result line marked as an error is no reply to keep, after the same limit.
+        Rig e;
+        e.open("error_other.jsonl", "hang", 20000, 1500);
+        const auto err = e.route->send(e.prepare(), e.reading());
+        QVERIFY(err.started && !err.response.ok);
+        QCOMPARE(QString::fromStdString(err.callRecord["run_end"].asString()), QString("timeout"));
+        QVERIFY(!err.callRecord.contains("reply_kept"));
+        QVERIFY(err.replyPath.isEmpty());
+        QCOMPARE(e.route->programStarts(), 1);
+        qInfo("mg4067 ac01 wall: complete reply kept after the total time limit; an error result stays a failure (%s)",
+              err.response.failure.code.c_str());
+    }
     void cancelKeepsUnused() {
         Rig r;
         r.open("success.jsonl", "hang", 10000);
@@ -126,7 +155,21 @@ private slots:
         QCOMPARE(QString::fromStdString(out.callRecord["reply_kept"].asString()), QString("unused_after_cancel"));
         QVERIFY(!out.replyPath.isEmpty());
         QCOMPARE(fileText(out.replyPath), QString::fromStdString(expected));
+        QVERIFY(out.stoppedWithReply);
         QCOMPARE(r.route->programStarts(), 1);
+        // MG-4046: the reply cannot be saved (a file stands where its folder goes); the outcome still says that it arrived.
+        Rig b;
+        b.open("success.jsonl", "hang", 10000);
+        const QString folder = CliStudioRoute::providerFolder(b.project());
+        QVERIFY(QDir().mkpath(folder));
+        QFile block(folder + "/replies");
+        QVERIFY(block.open(QIODevice::WriteOnly) && block.write("x") == 1);
+        block.close();
+        const auto unsaved = b.sendWithCancelAfterReplay();
+        QVERIFY(unsaved.started && !unsaved.response.ok);
+        QVERIFY(unsaved.replyPath.isEmpty());
+        QVERIFY(unsaved.stoppedWithReply);
+        QCOMPARE(QString::fromStdString(unsaved.keptReply), QString::fromStdString(expected));  // MG-4260: the studio shows it
         // Cancel with a stream cut off before its result line: a plain cancel, no reply file.
         Rig c;
         c.open("truncated.jsonl", "hang", 10000);
@@ -134,7 +177,7 @@ private slots:
         QVERIFY(plain.started && !plain.response.ok);
         QCOMPARE(QString::fromStdString(plain.callRecord["run_end"].asString()), QString("cancelled"));
         QVERIFY(!plain.callRecord.contains("reply_kept"));
-        QVERIFY(plain.replyPath.isEmpty());
+        QVERIFY(plain.replyPath.isEmpty() && !plain.stoppedWithReply && plain.keptReply.empty());
         QCOMPARE(c.route->programStarts(), 1);
         qInfo("mg4067 ac02: cancel after the result keeps the reply unused; cancel before it is a plain cancel");
     }

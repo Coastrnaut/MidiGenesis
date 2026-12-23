@@ -1,15 +1,23 @@
 // MG-594 contextual AI action dialog. See context_action_dialog.h.
 #include "context_action_dialog.h"
+#include "private_line.h"
+
+#include <filesystem>
 
 #include <QComboBox>
 #include <QDateTime>
 #include <QDialogButtonBox>
 #include <QFormLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSpinBox>
+#include <QStandardPaths>
 #include <QVBoxLayout>
+
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/generators/edit.h"
 
 namespace mg::gui {
 
@@ -96,7 +104,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     route_->addItem(tr("Offline engine (no model)"), int(ContextRoute::Offline));
     const QString providerLabel = provider_.seam ? tr("Connected model: %1%2").arg(provider_.model.isEmpty() ? provider_.profile : provider_.model,
                                                                                  provider_.mock ? tr(" (mock)") : QString())
-                                                 : tr("Connected model (none available)");
+                                                 : noProviderLabel();
     route_->addItem(providerLabel, int(ContextRoute::Provider));
     route_->setCurrentIndex(base_.route == ContextRoute::Provider ? 1 : 0);
     route_->setAccessibleName(tr("Route"));
@@ -114,6 +122,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     status_->setAccessibleName(tr("Status"));
     lay->addWidget(status_);
 
+    lay->addWidget(new PrivateLine(song_->privateMarksSource(), this));  // MG-4341
     auto* buttons = new QDialogButtonBox(this);
     refresh_ = buttons->addButton(tr("&Preview again"), QDialogButtonBox::ActionRole);
     refresh_->setObjectName(QStringLiteral("contextActionRefresh"));
@@ -130,7 +139,7 @@ ContextActionDialog::ContextActionDialog(ws::WorkspaceService& song, QString bra
     disconnect(buttons, &QDialogButtonBox::accepted, this, nullptr);
     connect(refresh_, &QPushButton::clicked, this, [this] { (void)refreshPreview(); });
     connect(create_, &QPushButton::clicked, this, [this] { (void)createCandidates(); });
-    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::approvalsRequested);
+    connect(approvals_, &QPushButton::clicked, this, &ContextActionDialog::openApprovals);
     connect(close, &QPushButton::clicked, this, &QDialog::reject);
     auto again = [this] { (void)refreshPreview(); };
     connect(count_, &QSpinBox::valueChanged, this, again);
@@ -185,7 +194,7 @@ bool ContextActionDialog::refreshPreview() {
     const ContextActionRequest req = request();
     if (req.route == ContextRoute::Provider && !provider_.seam) {
         previewBox_->setPlainText(tr("No preview: no provider is connected.\n\nNothing has been stored or sent."));
-        status_->setText(tr("No provider is available. Choose the offline engine to do this without a model."));
+        status_->setText(noProviderStatus());
         return false;
     }
     SessionService sessions(song_->store());
@@ -195,7 +204,7 @@ bool ContextActionDialog::refreshPreview() {
         const QString why = QString::fromStdString(p.error().message);
         previewBox_->setPlainText(tr("No preview: %1\n\nNothing has been stored or sent.").arg(why));
         if (p.error().code == "ctx.provider_unavailable")
-            status_->setText(tr("No provider is available. Choose the offline engine to do this without a model."));
+            status_->setText(noProviderStatus());
         else
             status_->setText(tr("Not available: %1").arg(why));
         target_->setText(tr("(not resolved)"));
@@ -225,14 +234,95 @@ QString ContextActionDialog::storedStatusText(const orch::ContextActionView& vie
         .arg(n)
         .arg(view.count)
         .arg(QString::fromStdString(view.failure))
-        .arg(view.requests) + refused;
+        .arg(view.requests) + (view.unstored > 0 ? QLatin1Char(' ') + QString::fromStdString(view.unstoredText()) : QString()) + refused;
+}
+
+// MG-4400: the answers are in the song, but the song could not be written any more to list them, or to record the action's end.
+void ContextActionDialog::showUnfinished() {
+    const QString said = unfinished_->listed
+        ? tr("%1 of %2 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: %3. "
+             "Open approvals records it when the song can be written.")
+        : tr("%1 of %2 answers are stored in the song but are not listed in Approvals yet: %3. Press Open approvals to list them when "
+             "the song can be written; opening the song again lists them too.");
+    QString text = said.arg(unfinished_->candidates.size()).arg(unfinished_->asked).arg(QString::fromStdString(unfinished_->reason));
+    if (!unfinished_->unstoredText.empty()) text += QLatin1Char(' ') + QString::fromStdString(unfinished_->unstoredText);
+    status_->setText(text + tr(" Nothing was sent again. The song has not changed."));
+    approvals_->setEnabled(true);
+}
+
+bool ContextActionDialog::listUnfinished() {
+    if (!unfinished_) return true;
+    SessionService sessions(song_->store());
+    ContextActionService svc(*song_, sessions);
+    if (!svc.finish(*unfinished_).ok()) {
+        showUnfinished();
+        return false;
+    }
+    const std::string id = unfinished_->id;
+    unfinished_.reset();
+    if (const auto v = svc.load(id); v.ok()) status_->setText(storedStatusText(v.value()));
+    emit created(QString::fromStdString(id));
+    return true;
+}
+
+void ContextActionDialog::openApprovals() {
+    if (listUnfinished() || unfinished_->listed) emit approvalsRequested();
+}
+
+// MG-4036: before the first send of an imported song in this run, the person confirms they may send it (No by default).
+// The Yes is recorded with the song's identity and covers later sends of the same song only.
+bool ContextActionDialog::confirmRights(QString* why) {
+    if (preview_->request.route != ContextRoute::Provider) return true;  // the offline engine sends nothing
+    auto snap = song_->snapshotAt(preview_->base.str());
+    if (!snap.ok()) {
+        *why = QString::fromStdString(snap.error().message);
+        return false;  // material that cannot be read is never sent
+    }
+    const Composition& score = snap.value().envelope.score;
+    const auto material = ai::sendrights::materialOf(&score, edit::canonicalEventHash(score), song_->info().id.str());
+    if (!material.imported() || ai::sendrights::rightsBook().covers(material)) return true;
+    const std::string route = provider_.model.isEmpty() ? std::string("the AI") : provider_.model.toStdString();
+    const std::string name = song_->info().title.empty() ? song_->info().id.str() : song_->info().title;
+    const QString question = QString::fromStdString(ai::sendrights::questionText(material, route, name, ai::sendrights::YesCovers::ThisRun));
+    bool yes = false;
+    if (rightsRunner_) {
+        yes = rightsRunner_(question);
+    } else {
+        QMessageBox box(QMessageBox::Question, tr("Imported song"), question, QMessageBox::Yes | QMessageBox::No, this);
+        box.setAccessibleName(tr("Confirm you may send this imported song"));
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        yes = box.exec() == QMessageBox::Yes;
+    }
+    if (!yes) {
+        *why = tr("you did not confirm that you may send this imported song (%1)").arg(QString::fromUtf8(ai::sendrights::kDeclinedCode));
+        return false;
+    }
+    const QString dir = rightsDir_.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : rightsDir_;
+    const std::int64_t at = QDateTime::currentSecsSinceEpoch();
+    if (auto s = ai::sendrights::appendSongRecord(std::filesystem::path(dir.toStdWString()), material, route, at); !s.ok()) {
+        *why = QString::fromStdString(s.error().code + ": " + s.error().message);
+        return false;
+    }
+    ai::sendrights::rightsBook().grant(material, route, at);
+    return true;
 }
 
 bool ContextActionDialog::createCandidates() {
-    if (!preview_) return false;
+    if (!preview_ || !listUnfinished()) return false;  // MG-4400: nothing new is asked for before the paid answers are listed
+    if (QString why; !confirmRights(&why)) {
+        status_->setText(tr("Not created: %1. Nothing was sent.").arg(why));
+        return false;
+    }
     SessionService sessions(song_->store());
     ContextActionService svc(*song_, sessions);
-    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam);
+    auto v = svc.create(branch_.toStdString(), preview_->request, preview_->digest, TaskActor::user(), provider_.seam, &unfinished_);
+    if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again
+        create_->setEnabled(false);
+        showUnfinished();
+        if (unfinished_->listed) emit created(QString::fromStdString(unfinished_->id));  // an open Approvals tab shows them now
+        return true;
+    }
     if (!v.ok()) {
         status_->setText(tr("Not created: %1").arg(QString::fromStdString(v.error().message)));
         if (v.error().code == "ctx.stale") (void)refreshPreview();
@@ -252,5 +342,16 @@ bool ContextActionDialog::createCandidates() {
 
 QString ContextActionDialog::previewText() const { return previewBox_->toPlainText(); }
 QString ContextActionDialog::statusText() const { return status_->text(); }
+
+QString ContextActionDialog::noProviderLabel() const {
+    if (provider_.unavailable.isEmpty()) return tr("Connected model (none available)");
+    return tr("Connected model (none: %1)").arg(provider_.unavailable);
+}
+
+QString ContextActionDialog::noProviderStatus() const {
+    if (provider_.unavailable.isEmpty())
+        return tr("No provider is available. Choose the offline engine to do this without a model.");
+    return tr("No model can be used: %1. Choose the offline engine to do this without a model.").arg(provider_.unavailable);
+}
 
 }  // namespace mg::gui

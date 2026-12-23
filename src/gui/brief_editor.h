@@ -7,14 +7,17 @@
 // brief comparison beside Apply, the person's Apply (orch::sentence::applyKept) and Cancel (nothing on main). With no AI
 // backend, Write uses the local engines from the brief, says so and sends nothing; the result is labelled offline. The
 // panel never switches backend or route by itself.
+#include <QStringList>
 #include <QWidget>
 
 #include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "ai_verb_transport.h"
+#include "copy_notice.h"
 #include "midigenesis/ai/brief.h"
 #include "midigenesis/orchestration/sentence_song.h"
 #include "midigenesis/workspace/service.h"
@@ -25,8 +28,11 @@ class QLabel;
 class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
+class QVBoxLayout;
 
 namespace mg::gui {
+
+class AiAnswerBox;
 
 class BriefEditor : public QWidget {
     Q_OBJECT
@@ -94,6 +100,9 @@ public:
     // box with the four choices, Cancel the default and the Escape answer.
     void setPersonalChoice(std::function<ai::personal::Choice(const QString& question)> choice) { personalChoice_ = std::move(choice); }
 
+    // MG-4046: opens a folder for the person; false when it cannot. Unset: the file manager of the system.
+    void setFolderOpener(std::function<bool(const QString& folder)> open) { openFolder_ = std::move(open); }
+
     bool localBrief();      // Brief: the local brief (0 calls, nothing sent)
     bool prepareAiBrief();  // the AI brief's preview (outbound text and cost); sent only by confirmSend
     bool write();           // Write: the writer send's preview, or with no backend the announced offline song
@@ -104,20 +113,37 @@ public:
     bool closeOpenSends();
     QPushButton* closeSendButton() const { return closeSend_; }
     bool apply();           // the person's Apply
+    // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
+    // stored, and then Apply does not run (the song made stays for Apply). Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store) { beforeWrite_ = std::move(store); }
     void cancelResult();    // the person's Cancel: main gets nothing
 
     BriefEditor* editor() const { return editor_; }
     QString outboundText() const;
     QString resultText() const;
     QString statusText() const;
+    QString modelNote() const;
     QString routeText() const;
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
+    QPushButton* replyFolderButton() const { return openReplyFolder_; }
+    CopyNotice* copyNotice() const { return copyNotice_; }  // MG-4260
     const orch::sentence::Run* run() const { return run_.get(); }
     bool offlineResult() const { return offline_.has_value(); }
 
+    // MG-4260: one box for each reply of the last send, and one for the AI brief in the editor.
+    void setReplyQuestionRunner(std::function<bool(const QString&)> runner);
+    void setSongInMemory(bool on) { songInMemory_ = on; }  // the new-song window: only a stored folder makes a reply safe
+    bool sending() const { return sending_; }
+    void settingsChanged(const QString& note);  // MG-4260 FR-032: a send that still runs on the old AI settings says so
+    bool paidSend() const { return sending_ && runTransport_ && !runTransport_->isMock(); }
+    void resultStored(bool briefToo);            // the window stored the applied song in a folder, with its brief or without
+    void resultNotStored(const QString& reason);  // it could not
+
 signals:
     void songChanged();
+    void applied(const QString& sentence, bool offline);  // before songChanged; the new-song window stores the song now
+    void sendEnded();
 
 private:
     std::shared_ptr<VerbTransport> backend() const;
@@ -125,12 +151,44 @@ private:
     orch::sentence::Transport dispatcher(const std::string& sentence);
     // MG-3450: asks about the sentence's personal details; Go = prepare it, Sanitised = prepare `*sanitised`, Stop = nothing.
     enum class PersonalOutcome { Go, Sanitised, Stop };
-    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised);
+    // `keptSha`: the sentence's hash when the person pressed Keep now, for a run that starts after the question (MG-4260:
+    // the question comes before a new run, so its Cancel leaves the earlier song's Apply in place).
+    PersonalOutcome reviewPersonal(const std::string& sentence, std::string* sanitised, std::string* keptSha = nullptr);
+    void carryKept(const std::string& keptSha);
+    bool runStaysOpen() const;  // ensureRun() keeps the current run
     QString personalNote(const ai::personal::Review& review) const;  // " The brief holds 2 personal details: ...; kept."
+    // MG-4046: a reply of the send that runs or ran last, and where the backend saved it ("" when it could not). Only the
+    // window knows the path; it goes into no record.
+    struct SavedReply {
+        QString file;
+        bool complete = false;  // the file equals the reply; otherwise paths, addresses and keys were removed
+        std::string text;       // MG-4260: "" when only the backend knows that there was one
+        std::string callId;
+        bool notSaved = false;  // MG-4260: the backend tried to save it and could not
+    };
+    std::vector<AiAnswerBox*> answerBoxes_;  // MG-4260: the replies of the last send; hidden while the backend's file holds one
+    AiAnswerBox* briefBox_ = nullptr;        // MG-4260: the reply that became the brief in the editor
+    std::function<bool(const QString&)> replyQuestion_;
+    QString notStored_;  // resultNotStored's reason while apply() runs
+    bool songInMemory_ = false;
+    QVBoxLayout* answers_ = nullptr;
+    AiAnswerBox* addBox(const SavedReply& reply, const QString& name);
+    void addBoxes();
+    void dropBoxes();
+    QString songGone();
+    QString draftText() const;  // where the song of the run is stored, "" when nowhere
+    void noteUnusedReplies(const QString& reason, QStringList lines = {});
+    void openReplyFolder();
+    std::vector<SavedReply> replies_;
+    QStringList repeatsNotes_;  // MG-4369: Claude Code's own repeats in the sends of the running send, in plain words
+    QString replyFolder_;
+    std::function<bool(const QString&)> openFolder_;
+
     void showResult();
     void setStatus(const QString& s);
     void updateButtons();
     void clearPreview();
+    CopyNotice* copyNotice_ = nullptr;
 
     ws::WorkspaceService* song_;
     std::shared_ptr<VerbTransport> transport_;
@@ -138,6 +196,7 @@ private:
     std::function<bool(const QString&)> repairConfirm_;
     std::function<ai::personal::Choice(const QString&)> personalChoice_;  // MG-3450
     std::function<bool()> padBassGuard_;  // MG-1544
+    std::function<QString()> beforeWrite_;
     std::shared_ptr<orch::sentence::Run> run_;  // M2: a running send holds its own reference
     std::shared_ptr<VerbTransport> runTransport_;
     std::optional<orch::sentence::PreparedSend> pending_;
@@ -149,7 +208,7 @@ private:
         std::string mainToken;
     };
     std::optional<Offline> offline_;
-    bool sending_ = false;
+    bool sending_ = false, stopped_ = false;
 
     QLabel* route_ = nullptr;
     QPlainTextEdit* sentence_ = nullptr;
@@ -165,7 +224,9 @@ private:
     QPlainTextEdit* result_ = nullptr;
     QPushButton* apply_ = nullptr;
     QPushButton* cancel_ = nullptr;
+    QPushButton* openReplyFolder_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* modelNote_ = nullptr;  // MG-1329 FR-012: which model wrote a kept answer of another model; until the next send
 };
 
 }  // namespace mg::gui

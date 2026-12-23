@@ -10,6 +10,7 @@
 #include <filesystem>
 
 #include "cli_send_preview.h"
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::gui {
@@ -41,6 +42,11 @@ QString CliRouteVerbTransport::projectDir() const {
 
 VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& request) {
     VerbSendResult out;
+    if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338: before the record of rights and the preview
+        out.failureCode = no->code;
+        out.failureText = no->message;
+        return out;
+    }
     if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
         out.failureCode = rights.error().code;  // MG-3449: before the preview, the guard and any provider call
         out.failureText = rights.error().message;
@@ -56,7 +62,8 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
         }
     }
     // The verb's one user turn, with no system prompt (the transmitted text is the request text byte for byte).
-    auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text);
+    auto p = route_->prepare(projectId(), projectDir(), ai::verbs::verbName(request.verb), std::string(), request.text,
+                             request.content);
     if (!p) {
         out.failureCode = p.error().code;
         out.failureText = p.error().message;
@@ -89,6 +96,7 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     }
     const auto& r = *o;
     if (r.started) out.callRecordId = "call-" + std::to_string(r.callNumber);
+    if (r.started) out.repeatsNote = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(r.callRecord["repeats"]));  // MG-4369
     if (route_->program()) out.cliVersion = route_->program()->cliVersion;
     if (!r.started) {
         out.failureCode = r.decision.code.empty() ? std::string("cli.refused") : r.decision.code;
@@ -98,10 +106,24 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
+        // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
+        if (const auto hold = route_->networkHold(); hold) {
+            out.failureCode = "route.cli.stopped_by_settings";
+            out.failureText = hold.reason == qt::NetworkHold::LocalOnly ? "the AI connection was set to Local only"
+                                                                         : "the AI connection was set to Offline";
+        }
+        out.reply = r.response.text.empty() ? r.keptReply : r.response.text;  // MG-4260: shown, never used
+        out.unusedReply = r.stoppedWithReply;
+        out.replyFile = r.replyPath.toStdString();  // MG-4046: a reply that was complete before the stop (MG-4067)
+        out.replyFileComplete = !r.replyPath.isEmpty();
         return out;
     }
     out.ok = r.response.ok;
     out.reply = r.response.text;
+    out.replyFile = r.replyPath.toStdString();  // the raw reply (MG-3588 FR-016)
+    out.replyFileComplete = !r.replyPath.isEmpty();
+    out.modelServed = r.servedModel;
+    if (r.servedModel) out.modelAsked = p.value().model;
     if (!r.response.ok) {
         out.failureCode = r.response.failure.code.empty() ? std::string("cli.failed") : r.response.failure.code;
         out.failureText = r.response.failure.message;

@@ -94,6 +94,7 @@ ai::SessionAudit auditOf(const std::vector<std::string>& pins, const std::string
     ai::RecordingProvider rec(inner, audit, false, ai::PrivacyPolicy{});
     for (const auto& pin : pins) {
         audit.modelSelection.model = audit.modelSelection.pinnedModel = pin;
+        audit.pinStop.reset();  // MG-1329: another pin is another run; an answer from another model stops only its own
         ai::StructuredRequest q;
         q.model = pin;
         q.system = std::string(kPrompt) + " " + kKey;
@@ -170,7 +171,7 @@ void outputs(const fs::path& root) {
     price.outputPerMTok = 50.0;
     (void)api.prices.set(price);
     auto route = ai::apiroute::ApiVerbRoute::create(std::make_shared<Planted>(), api);
-    CHECK(route.ok() && route.value()->grantConsent("p").ok() && route.value()->send("p", kPrompt).ok);
+    CHECK(route.ok() && route.value()->grantConsent("p").ok() && route.value()->send("p", kPrompt, ai::SongContent::noSong()).ok);
     const std::string calls = readFile(root / "api" / "projects" / ai::apiroute::projectKey("p") / "calls.jsonl");
     all.emplace_back("direct call record", lastLine(calls));
     CHECK(all.back().second["model_served"].asString() == kServed && all.back().second["model_pinned"].asString() == kPinned);

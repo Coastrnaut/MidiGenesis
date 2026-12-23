@@ -1,0 +1,103 @@
+# Evidence: MG-3844 theme respects the theme track's entry energy
+
+## Old hashes
+
+I built `mg_core_tests` with `src/generators/song.cpp` before the change and ran `mg_core_tests theme_entry_energy_check`.
+Both routes were identical for 59 of 59 default songs, so its hashes are the old ones. After the change, the earlier
+route (`themeBelowEntryEnergy = true`) still reproduces each of those 59 hashes.
+
+## New songs only (2026-12-21)
+
+The owner rule of MG-1544 holds: a request built in code (a new song) gets the new rule. A stored request records it as
+`themeEntryEnergy: true`. This covers the package manifest request, the song metadata `request` and campaign jobs. A
+stored request without that key was written before MG-3844, so it reads back with `themeBelowEntryEnergy = true` and
+replays the old notes. `reproduce` has no fallback. `core.mg3844_theme_entry_energy` proves it on progressive_trance:
+a request with the key removed regenerates the old hash, a new request regenerates the new hash, and a package
+manifest with the key removed reproduces as "identical canonical MIDI". Campaign files follow the same rule: a shorthand job
+without the key is a stored request, so the MG-986 campaign pins stay unchanged. The guard check
+`core.r6_campaign_guards` builds its request in code. Its short form is all below the Lead entry energy, so it keeps
+the earlier route. The targeted rerun (1011 tests) changed no golden beyond those listed below.
+
+## Default songs changed (17 of 59)
+
+Each default song below is the canonical MIDI of `composeSong` for that genre profile's default request, as SHA-256.
+Only theme-track notes in the named sections are removed. All other tracks, notes and note ids are unchanged, and the
+check proves this.
+
+| Profile | Theme track | Sections | Notes removed | Old MIDI sha256 | New MIDI sha256 |
+|---|---|---|---|---|---|
+| progressive_trance | lead | breakdown | 6 | c1fb89d06f9bc1d2417accab03a33e65e901e39232a4c53cb9b07f9d58163fb0 | 263814f1b2f2b3762d1725cac5171e0411c53a6c676da20aa553b8ac3c3b607f |
+| techno | lead | breakdown | 6 | 38a1138fe3fcded40d6c1da70481950589f434a839318f266571d25f63926570 | 69b141431c21448cf18e14a49619057649ce8e962c71c1ead5bb467f0488d5c3 |
+| ambient | lead | emerge,drift | 12 | 171faa0400cf0954ff35180d723744226df8c6db0ac6c9baee12d78fc858b953 | 1c120b504da69bded3eda57270903f806fb14b39a835f537bd7c1642d7709c22 |
+| experimental | lead | emerge | 6 | 1466c455c282547e7d46bab34ae532fc7fbde99bc72c9cacf6a8d00aa3d80996 | 5fafd71a2dae7782c33d1658c3b1d22aafc3c5530544fee74228da2106345cb9 |
+| drum_and_bass | lead | breakdown | 6 | a80d5f24857a9621f78d0265d3c21cc92ae7cfeac52d524f8fddb51dd7647f48 | 2b073f1b5404935f9d2a3a1821f20332f7771123cc013d7a1053fdee608841e7 |
+| halftime_bass | lead | breakdown | 6 | 8aba33f54a7cf03ba860b4e896fdce3b94dacfccd71e70cfa8babfd63552e85f | b04d4b4efc25e0523cf845b4e3746e85c70969e062b92aff9347b7957bbef46c |
+| breakbeat | guitar | breakdown | 6 | 672488122ffe231d1d52a2aeb7be9d0e94abe3d626aafe4ad788d2280dc58922 | 6e7a47b4420b1bf8d5659bc7d0466f97ff195037e721e1fb2d09316172dcdbef |
+| uk_two_step | lead | intro | 6 | 446515d0aa3e0c1bc6bb3183bbcdd3015e6e62ee164928d3368c348f7dbf4d01 | 9d6dfc95bc5a0e0ab269abd7603e01f6fcd61aca20d8e7a4601f8f958bf828b8 |
+| electro | lead | intro | 6 | 7d5a0a0b0d16e7cefed60f22375942d66bb89f3567e91eb3068703755455facb | b0581675de3c51313b4244ba4ceb10b6c721da571c3d84823bc86646bbd9fd01 |
+| downtempo | lead | intro | 6 | 3a86446014ec561d2f0a06499a48b0c49d38d0f7547ae4d96d27a5a3ea09d1b1 | a41d1f0f8d0880040764f71fd6f2092273a2d46f31d3024552c028adfe859b6f |
+| trip_hop | lead | intro | 6 | ae3d98723d4a67665402da81962309b7084802c7456a33111f3f64838fa962ae | aaee0b249df294259fa5273478e6129be153a14f23b840703e5779524ced94a9 |
+| dark_ambient | lead | emerge,dissolve | 12 | 8927a525063ca7a3cc9d6faa3dbdadb3da5389ae7b2421a68041d65d8c3df4e1 | 9019099197f1c0cd00fafd39c9917169922c2ddf02ab8098abd3f34771de3b21 |
+| generative_ambient | lead | emerge | 6 | dceb8d43f8048d7e8d22cdfa2e1b922ff3000ec53cdb5d7ecff615967e1cebde | 740c355dae32ae40fe5527bbcfa5b6ded33925f947f2a78c8999d6545e261835 |
+| boom_bap | lead | intro | 6 | 64e293bacf128b54e3101585e9bebe34080f63561ad4a946270bfc26e74f3769 | 7e29faba043ec2d16906c6d9b4cd326bfe6469ca94bee4fc109d3266c200919f |
+| lofi_hiphop | lead | intro | 6 | 56045a648caa14f6cfbb80eaaf99bce6a030199a04012493a9741e5ff62eac0a | 00dba8f008a5a061eff128fb130c8161f0bd0129697ceaf3dff4313713efa970 |
+| trap | lead | intro | 6 | bd8f88956a4831559d915c65003c69a72d08efb15acfa41b0dbbc1d0dfddc0d4 | 5bcbd7a547fb0289b717018ae8a99b4eda270207e705a9d8355cec555f2770b2 |
+| industrial_metal | lead | breakdown | 6 | b3dad6f04ad905f5001bda2818c581db7ecb7fa929cf256198b6ab86170a8dce | 728ae8ee64676de1fd9e07525231fef6d5573015a5f699c4ff533e57d75eb374 |
+
+The other 42 default songs are byte-identical.
+
+## Goldens changed
+
+`cli.presets_unchanged_mg3743` (tests/cli/expected/presets_unchanged_mg3743/hashes.txt, `midigenesis generate --preset <id> --seed 1`): 16 of 57 rows re-recorded. They change only through this rule (the same profiles as above; industrial_metal is not in this list).
+
+| Preset | Old sha256 | New sha256 |
+|---|---|---|
+| progressive_trance | ec6225cd8d59440a7178927db29d86609733a0c8e0c2513fa8d7904b3e8ec7ef | c4fb82931b420afed3cc0ea17f4a0af3d1c59636ddc67070639af8f1ec1e9791 |
+| techno | d8ddcb2d7a0325bb11e9953506fb3d8e3a62f5db2a4b4c2f9a2fb712af347f39 | f3a62a14f383ffdbb813b6d32beef0896be412531a6bb3a8ad65c9941b8fde3b |
+| ambient | 7b7ba1cd5e86ca3a7ce082a0b041a82fea8b6420e877b9071e77b3c48e92d2bb | 58a9a1751688de6fb5154703c02f1fd9a09d97961f3db9bd5e7c19c4a164ec40 |
+| experimental | 900d0a512d1a505f618811b27eeec13cdb3fcd20b1b8d59c585c29a813e66354 | 29a189fb4b95eb4dad47ba91256ebfc306a587583a3d90c23e1244c4755e5c61 |
+| drum_and_bass | 092e10f239f8d25737f3d7c1ba68e0771bf10e9b2673dfaaf8c8ee428cda33db | 6f1cb528aac6d8b1fba899ee032ec9fdaaf258e5f233edcf9f13542d8953df88 |
+| halftime_bass | 8362719a8fad1ffedbc7086706638e3f8ba6b1c31dda9750a301aa64b04c4477 | a16e3c84defe732e53ae4d2f3b301935667e6739ec84377274c4be933ea17dee |
+| breakbeat | 446935840b7eacd9251d8c6bf2bc928c90187a6442473fdd7bc1885bbd1abc3b | 93ab388f7dcfb6a9fb8a9e2bff9d8939ef8b66a4a4fa09b76d046a61258f4867 |
+| uk_two_step | 312e04e6598b919b45e5ff5c37408ea0e03ac56e3504ecc66d1a58b5a116b8cd | 9f53ef7bd4f34a8ff88deb554f03f6e0d2be642e418cf229efb3a90d58eec4aa |
+| electro | 9c447e6e00f6331a424c9ce77e4a9e086099931881ec750cda88cb2dac71a2dd | 025ccd864aadeb4c66b009b64c71ae2ff4255e8663d5c45427936a40494752fa |
+| downtempo | d0259eaca1195013e47274d0f2126b67c7012533263658c073c098d6c15c1a38 | fa14fd439da107e154ae8765f50e81cae6a601cd34b604ce1c9fc4adf9b11eb1 |
+| trip_hop | ee1190469b7a2aca02a3af61afc17a73641bbe1461c1c210d9ff05771188ec3c | 1b7229ab37347d0f5770e50c00959ad6e1eb5ae4b688de010e27fcf4090f51fb |
+| dark_ambient | 70b4dc8baac4b8a3c9bd1dc19878924028399857b6772615a3f6c244be2af7f3 | 06989b8de973cceb741cf6905c187a0a4451dee648d7887016e7aacf2f29c199 |
+| generative_ambient | 10b5478f12a91ce52437b4627d4c110583ee7d3dec2a093c61e80a4038261869 | 55de15b813913f0a273f8c123cd5f2e7def1aea55bc6369c9117845d8f4b3aed |
+| boom_bap | 078e7e817f9305dc7115aac9aa2e6428d8fbd26480cf240fac2c73dd379615be | d693ea3a11febe0cd2650066a4f6d3ace980ae91b8922fbdc2dea635aaa1f461 |
+| lofi_hiphop | 0ae121b0b2d68d4d5d016900b9b6af95bfd32fbf135755c1d27edc6505b6c4e6 | 0820e1e00ae3ba032f82d6628954b8d036f35950d15068ba4e0798774851a451 |
+| trap | 61d1709227c9c459d5363177b510e7b0bde9105d7adaa2a4e9c122aa2c974616 | e4cdee075b1f4a5074c1ad6a9316211a42cd72241c19f403b517a3c77916c864 |
+
+Other goldens re-recorded. Each one changes only through this rule; the other tracks are identical by construction:
+
+| Golden | Item | Old | New |
+|---|---|---|---|
+| tests/cli/preview_fit.cmake | `generate --seed 4 --bars 8` g3.mid | b0a627c0cf85dc31eb7cff328bf599e369989f76f6152956cd39a8d90e3bcadb | 70336f7384f2bee353893a28c6181802bf0de53ba678b553fc65ee1bb47ae918 |
+| tests/journeys/r6/goldens/cli.txt, mcp.txt | compose proposal hash | 58b4b84fb023b5a4a5c1d107883630efa80ff05a293913b376e16aed0e3d1ac3 | 621b47bea0c49d90181c835ab2e05764823417e3505885529076ca9ebfc32b92 |
+| same | promote envelope/content hash | c3c0e40ea1e41f82eb96f7b3c2b0f2f93a5c50b8a57e63bb71104658a92e9761 | 2cf7cf4ac06a3b17e5a66743085be2454e27245b30ffa9db40ad575ed21b1226 |
+| same | promote score hash | ec895a3e2854656e22cbfd5b7a10710f1f2c7ef22fc4d08ed11eb8a1ae79870e | 84b9a139139a0b3127979c5b3fba85cbef32837c1ab9c61150f266242ee87f6f |
+| same | m-compose notes | 6934 | 6928 |
+| cli.r6_studio_analyze_composite (fixture a = techno seed 7) | studio analyze report | 3747269a162073bc895abbceb742d708e6166069ff2d572173a2a45a56769528 | 1bc157c82a6166f1bf69eb67b8a554cb96d2aeb0c9133b70e9e5cc6573a1e6cc |
+| same | studio analyze --all report (tests/fixtures/r6_registry_report/analyze_composite_all_report.json) | e202d697bc61c1bb9ee8feedc3fe2cbd45fb604363e8e281f175ea1a3e501fac | 54bc490537ad748afeb4b712923e9c9d81b71e06c32dde3884e702187fd39f2c |
+| same | legacy analyze | 0875593e7561f22de9a37036d4aa2baa547f754d5217e0e70e09ba6df6c9a4f3 | 883935806df7fef1eff7e8caab465894ffc7114974d0ff8e59bf681bbeed27bb |
+| same | legacy analyze --weights jazz | 0ad0c59ec3cf1be09b242f793b1cc29fe5a0e62189e88315aa7a769987df579e | dfd536d563392255cd54a052499153ff22f3cda089edcb0d797bf6be762fdea8 |
+| tests/fixtures/mg1127/defaults-identity.json (+ pins-manifest.json entry) | fullsong mock final song hash (plan_only, tool_use) | fa0fce46ebf1bfb3f6c773acf9aabb9ac2aff020ff0c6bb716d2812d4838ebac | 6334836003dd359ea6feb50da04a2557983777c794f30ed9e186944595a54e50 (request digests unchanged) |
+
+Kept on the earlier route (`themeBelowEntryEnergy = true`) because they are frozen records of one reference song:
+tests/support/metric_reference_fixtures.h `reference_trance`, and the AutoCreator reference fixture in tests/unit/test_song.cpp
+(the same progressive_trance seed 2026 song). With the new default, that song states its theme in 2 sections, not the 3 that
+the AutoCreator fixture asks for. Follow-up proposed to the lead: choose the theme sections among
+those at or above the theme track's entry energy, so that three statements remain.
+
+## Metric (CHART-read) changes in pinned files
+
+- The `analyze_composite_all_report.json` metric report of techno seed 7 changes. It is pinned per runtime: Windows is
+  re-recorded here. The Linux (glibc-2.39, glibc-2.43) and macOS (libsystem_m-macos-27) runtime pin sets under
+  tests/fixtures/runtime-pins/*/goldens/tests/fixtures/r6_registry_report/ must be re-recorded on those runtimes. They
+  are open, as with that test's version 6.
+- The frozen metric baselines (tests/fixtures/metrics/baseline_v1.txt, baseline_v2.txt and the runtime-pins metric
+  baselines) are unchanged. Their `reference_trance` fixture (tests/support/metric_reference_fixtures.h) keeps the earlier
+  route (`themeBelowEntryEnergy = true`). Measured with the new route, its `longform.theme_recurrence` would go from 0.5
+  to 0.333 and about 25 other metric values would move slightly.
+- No lock-r2 or Music folder is touched.

@@ -188,6 +188,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/composer.cmake")
 
 # AI song flow (MG-592, MG-593): Qt-free planner check in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ai_song_flow.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/orchestration/song_outcome/song_outcome.cmake")
 # Refused plan retention (MG-624).
 include("${CMAKE_CURRENT_SOURCE_DIR}/refused_plan.cmake")
 # Prompt kit in the product (MG-625).
@@ -249,6 +250,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/metric_validity.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/mock_provider_faults.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/registry_report.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/adherence.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/mgl_musician.cmake")  # MG-2238
 include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider.cmake")  # MG-2299, MG-2574, MG-2620, MG-2623, MG-1325, MG-1330
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/screen_alerts.cmake")  # MG-3348
@@ -258,6 +260,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/screen_modes_core.cmake")  # MG-1241..1245
 include("${CMAKE_CURRENT_SOURCE_DIR}/originality_error_rates.cmake")  # MG-3807
 include("${CMAKE_CURRENT_SOURCE_DIR}/campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/task_runs.cmake")  # MG-2188, MG-3019, MG-2802, MG-2538, MG-2975, MG-3110
+include("${CMAKE_CURRENT_SOURCE_DIR}/temp_root.cmake")  # MG-4426
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Platform and tooling G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_outputs/analysis_outputs.cmake")
@@ -273,6 +276,7 @@ endif()
 # MG-3840: window user flows (gui.window_user_flows, gui.studio_missing_runtime).
 include("${CMAKE_CURRENT_SOURCE_DIR}/gui/window_user_flows.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/privacy_provider_r7.cmake")  # R7-G006 (privacy and provider, local models)
+include("${CMAKE_CURRENT_SOURCE_DIR}/private_marks.cmake")        # MG-4303, MG-4338 to MG-4342 (private marks)
 
 # Link every mg_test_program into its runner (mg_core_tests, mg_qt_tests, mg_studio_tests).
 # MG-1035 (refactor group F25): native fixtures replacing recorded entry archives (pilot E07); declares a core-runner program, so
@@ -287,11 +291,15 @@ mg_finalize_test_runners()
 get_property(_mg_all_tests DIRECTORY PROPERTY TESTS)
 if(_mg_all_tests)
     set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_TEST_SYSTEM_PREFS=neutral")
+    # MG-4149: no test uses the private name list of the person whose computer it runs on.
+    set_property(TEST ${_mg_all_tests} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_NAME_LIST=none")
     # MG-896: every test gets its own consent store file, so no test reads or writes the person's real store (and tests
     # do not see each other's grants). Song grants are bound to a random per-song anchor, so repeated runs are independent.
     foreach(_mg_t IN LISTS _mg_all_tests)
         string(MAKE_C_IDENTIFIER "${_mg_t}" _mg_t_file)
         set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_CONSENT_STORE=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}.json")
+        # MG-4227: the command line follows the studio's stored Offline; no test reads the person's studio settings (this file does not exist).
+        set_property(TEST ${_mg_t} APPEND PROPERTY ENVIRONMENT "MIDIGENESIS_STUDIO_SETTINGS=${CMAKE_CURRENT_BINARY_DIR}/test-consent/${_mg_t_file}-studio-settings.ini")
     endforeach()
 endif()
 

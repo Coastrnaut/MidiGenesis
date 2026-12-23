@@ -10,11 +10,23 @@ add_test(NAME core.r6_studio_role_run COMMAND mg_core_tests r6_studio_roles_chec
 set_tests_properties(core.r6_studio_role_run PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK role_run")
 add_test(NAME core.r6_studio_proposal_accept COMMAND mg_core_tests r6_studio_roles_check proposal_accept "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles")
 set_tests_properties(core.r6_studio_proposal_accept PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK proposal_accept")
+# MG-1319 (CAP-0033 AC-1): the dry run's price is the real run's first reservation, with 0 requests dispatched.
+add_test(NAME backlog.cap_0033.ac01_price_dry_run_role_call_real_limit
+         COMMAND mg_core_tests r6_studio_roles_check dry_run_price "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_roles_price")
+set_tests_properties(backlog.cap_0033.ac01_price_dry_run_role_call_real_limit PROPERTIES
+    PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK dry_run_price" TIMEOUT 600)
 # MG-2169 (CAP-0534 AC-2): an older proposal is merged into the newer song only with --merge-stale; overlaps are refused.
 add_test(NAME backlog.cap_0534.ac02_stale_proposal_merged_when_asked
          COMMAND mg_core_tests r6_studio_roles_check merge_stale "${CMAKE_CURRENT_BINARY_DIR}/backlog_cap_0534_merge_stale")
 set_tests_properties(backlog.cap_0534.ac02_stale_proposal_merged_when_asked PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK merge_stale")
+
+# MG-4170: a replay of a recorded role session stops when a tool returned something else, and says why.
+mg_test_program(mg_core_tests mg4170_replay_tool_results_check "${_mg688_dir}/replay_tool_results_check.cpp")
+target_link_libraries(mg4170_replay_tool_results_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(mg4170_replay_tool_results_check)
+add_test(NAME core.mg4170_replay_tool_results COMMAND mg_core_tests mg4170_replay_tool_results_check "${CMAKE_CURRENT_BINARY_DIR}/mg4170_replay_tool_results")
+set_tests_properties(core.mg4170_replay_tool_results PROPERTIES PASS_REGULAR_EXPRESSION "mg4170_replay_tool_results_check: OK")
 
 # MG-2588: every propose command of the catalogue leaves the song unchanged; a role's tools are fixed first.
 mg_test_program(mg_core_tests propose_only_check "${_mg688_dir}/propose_only_check.cpp")
@@ -32,3 +44,14 @@ if(TARGET midigenesis_ws)
     set_tests_properties(cli.r6_studio_roles PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_roles_check: OK cli" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4150: `studio role run --branch` reads the draft and names what it read; an unknown branch is refused before any
+# provider call; a proposing role on a draft says first that it can stage nothing. Mock provider only, 0 USD.
+mg_test_program(mg_core_tests role_draft_check "${_mg688_dir}/role_draft_check.cpp")
+target_link_libraries(role_draft_check PRIVATE mg_studio_cli mg_core)
+mg_apply_flags(role_draft_check)
+foreach(_mode draft read unknown note)
+    add_test(NAME cli.studio.role_draft_${_mode} COMMAND mg_core_tests role_draft_check ${_mode} "${CMAKE_CURRENT_BINARY_DIR}/role_draft"
+             "${MG_FIXTURE_DIR}/album_stage/planted")
+    set_tests_properties(cli.studio.role_draft_${_mode} PROPERTIES PASS_REGULAR_EXPRESSION "role_draft_check: OK ${_mode}" TIMEOUT 600)
+endforeach()

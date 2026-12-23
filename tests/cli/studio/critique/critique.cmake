@@ -67,4 +67,27 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_qtsupport AND TARGET midigenesis_ws)
              "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_local_qwen_ws")
     set_tests_properties(cli.studio_critique.local_qwen PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1329 (CAP-0043 AC-2): the same check under its acceptance name: without recorded consent the command exits 8 and
+    # the stand-in sees no connection; with consent it sees one request.
+    add_test(NAME backlog.cap_0043.ac02_apply_real_provider_studio_cli COMMAND mg_qt_tests studio_critique_local_ws_check
+             "$<TARGET_FILE:midigenesis_ws>" "${CMAKE_CURRENT_BINARY_DIR}/cap_0043_ac02")
+    set_tests_properties(backlog.cap_0043.ac02_apply_real_provider_studio_cli PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # MG-1331 (CAP-0045 AC-2): addresses that only look like this computer are refused before any connection.
+    add_test(NAME backlog.cap_0045.ac02_local_plan_call_loopback_bypass COMMAND mg_qt_tests studio_critique_local_ws_check
+             "$<TARGET_FILE:midigenesis_ws>" "${CMAKE_CURRENT_BINARY_DIR}/cap_0045_ac02" bypass)
+    set_tests_properties(backlog.cap_0045.ac02_local_plan_call_loopback_bypass PROPERTIES PASS_REGULAR_EXPRESSION "studio_critique_local_ws_check: OK bypass" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+
+# MG-4291: the critique check compares a sentence with the finding at its place. In-process and offline; the scripted model is
+# a stand-in, never a real model.
+mg_test_program(mg_core_tests critique_right_finding_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/critique/check/right_finding_check.cpp")
+target_link_libraries(critique_right_finding_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(critique_right_finding_check)
+add_test(NAME core.critique_right_finding COMMAND mg_core_tests critique_right_finding_check core)
+add_test(NAME mcp.critique_right_finding COMMAND mg_core_tests critique_right_finding_check mcp)
+add_test(NAME core.studio_critique_right_finding COMMAND mg_core_tests critique_right_finding_check studio
+         "${CMAKE_CURRENT_BINARY_DIR}/studio_critique_right_finding")
+set_tests_properties(core.critique_right_finding mcp.critique_right_finding core.studio_critique_right_finding PROPERTIES
+    PASS_REGULAR_EXPRESSION "critique_right_finding_check [a-z]+: OK" TIMEOUT 300)

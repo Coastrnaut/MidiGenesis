@@ -14,6 +14,7 @@
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/orchestration/factory_prompt.h"
 
 namespace mg::orch::factory {
 
@@ -54,9 +55,20 @@ struct PostOptions {
     // MG-3680: set by a re-proof to the archived record's joined_reply (the runner's attempt record beside the reply is
     // not part of the archive); unset: read from the record beside the reply, as MG-3681 does.
     std::optional<bool> joinedReply;
+    // MG-4204: the tempo and metre asked for, set by a re-proof from the archived record's remark (felt 0: the archive knew
+    // of none). Unset: read from the request (the pin named "prompt", else request.txt beside the reply or, for a reply in
+    // an attempt-N folder, one folder up). A compound song that starts at the felt number gets the remark
+    // factory.tempo.felt in the record's optional list `remarks`; a remark never holds a song and changes no note.
+    std::optional<mg::factory::AskedTempo> asked;
     // MG-4253: read drum rows as before that feature (chart::ReadOptions::wholeDrumRows): a row that stops inside a bar
     // holds the song. Set by a re-proof of a record made with that reading. A joined reply is always read so.
     bool wholeDrumRows = false;
+    // MG-4187: check without its notes (chart::CheckOptions::marks), as the check rules /3 to /9 did. Set by a re-proof of a
+    // record made under those rules, so the record is re-proved by its own rules.
+    bool checkMarks = true;
+    // MG-4221: check and read as before it (chart::CheckOptions::hits, chart::ReadOptions::hitsLine), as the check rules /3 to
+    // /15 did. Set by a re-proof of a record made under those rules.
+    bool checkHits = true;
     // MG-3689: an mg.edit.trace/1 file (MG-3649) for this chart; another schema is factory.post_trace. For a version 2
     // record the chart event carries trace {state none|pending|recorded, sha256}; version 1 events are unchanged.
     std::string trace;

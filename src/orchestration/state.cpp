@@ -9,10 +9,12 @@
 #include <set>
 #include <utility>
 
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/section_place.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/orchestration/lock_check.h"
+#include "midigenesis/orchestration/session_locks.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::orch {
@@ -565,6 +567,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
 
     mgl::Project next = cur->project;
     std::vector<std::string> exempt, locksChanged;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278
     switch (request.kind) {
         case ChangeKind::Transaction: {
             if (request.transaction.ops.empty()) return refuse(fail("orch.state.invalid_request", "transaction has no operations"));
@@ -573,6 +576,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             if (tx.baseRevision != request.baseRevision) return refuse(fail("orch.state.stale", "transaction base revision differs from the request base"));
             auto rec = mgl::applyTransaction(next, tx);
             if (!rec.ok) return refuse(fail("orch.state.mgl", "the MGL transaction was refused", rec.diagnostics));
+            engineSwaps = std::move(rec.engineSwaps);
             break;
         }
         case ChangeKind::PlanRevision: {
@@ -596,8 +600,10 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
                 c = mgl::compile(*request.plan, o);
             }
             if (!c.ok()) return refuse(fail("orch.state.mgl", "the revised plan does not compile over the current score", c.diagnostics));
+            engineSwaps = mgl::engineSwaps(c);
             next.plan = *request.plan;
             next.score = std::move(*c.composition);
+            keepImportOrigin(next.score, cur->project.score);  // MG-4036: also when compiled fresh
             break;
         }
         case ChangeKind::ConstraintUpdate:
@@ -638,6 +644,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
     preview.resultRevision = mgl::revisionOf(next);
     if (preview.diff.empty() && preview.resultRevision == cur->contentRevision && constraintsChanged.empty() && locksChanged.empty())
         return refuse(fail("orch.state.empty_change", "the change produces no difference"));
+    preview.engineSwaps = std::move(engineSwaps);
     preview.summary = summarize(request.kind, preview.diff, constraintsChanged, locksChanged);
     auto result = std::make_shared<const Snapshot>(buildSnapshot(std::move(next), std::move(constraints), 0, 0));
 
@@ -659,34 +666,36 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
     return out;
 }
 
+StateError CompositionState::checkApproval(const Approval& approval) const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return approvalError(approval);
+}
+
+StateError CompositionState::approvalError(const Approval& approval) const {
+    const auto n = pendingNumber(approval.pendingId);
+    const auto it = n ? pending_.find(*n) : pending_.end();
+    if (it == pending_.end()) return fail("orch.state.unknown_pending", "no pending change '" + approval.pendingId + "'");
+    const PendingInfo& info = it->second.info;
+    if (info.status != PendingStatus::Pending)
+        return fail("orch.state.not_pending", "change '" + info.id + "' is " + pendingStatusName(info.status));
+    if (approval.approver.empty() || approval.contentRevision != info.baseRevision)
+        return fail("orch.state.bad_approval", "an approval needs an approver and the content revision the change was staged on");
+    if (current_->sequence != info.baseSequence || current_->contentRevision != info.baseRevision)
+        return fail("orch.state.stale", "change '" + info.id + "' was staged on sequence " + std::to_string(info.baseSequence) +
+                                            " but the current sequence is " + std::to_string(current_->sequence));
+    if (history_.size() >= limits_.maxHistory) return fail("orch.state.limit", "revision history is full");
+    return {};
+}
+
 CommitResult CompositionState::approve(const Approval& approval) {
     CommitResult out;
     std::lock_guard<std::mutex> lock(mutex_);
-    const auto n = pendingNumber(approval.pendingId);
-    auto it = n ? pending_.find(*n) : pending_.end();
-    if (it == pending_.end()) {
-        out.error = fail("orch.state.unknown_pending", "no pending change '" + approval.pendingId + "'");
+    out.error = approvalError(approval);
+    if (!out.error.ok()) {
+        if (out.error.code == "orch.state.stale") pending_.at(*pendingNumber(approval.pendingId)).info.status = PendingStatus::Stale;
         return out;
     }
-    Pending& p = it->second;
-    if (p.info.status != PendingStatus::Pending) {
-        out.error = fail("orch.state.not_pending", "change '" + p.info.id + "' is " + pendingStatusName(p.info.status));
-        return out;
-    }
-    if (approval.approver.empty() || approval.contentRevision != p.info.baseRevision) {
-        out.error = fail("orch.state.bad_approval", "an approval needs an approver and the content revision the change was staged on");
-        return out;
-    }
-    if (current_->sequence != p.info.baseSequence || current_->contentRevision != p.info.baseRevision) {
-        p.info.status = PendingStatus::Stale;
-        out.error = fail("orch.state.stale", "change '" + p.info.id + "' was staged on sequence " + std::to_string(p.info.baseSequence) +
-                                                 " but the current sequence is " + std::to_string(current_->sequence));
-        return out;
-    }
-    if (history_.size() >= limits_.maxHistory) {
-        out.error = fail("orch.state.limit", "revision history is full");
-        return out;
-    }
+    Pending& p = pending_.at(*pendingNumber(approval.pendingId));
     Snapshot s = *p.result;
     s.sequence = current_->sequence + 1;
     s.parent = current_->sequence;
@@ -706,6 +715,34 @@ CommitResult CompositionState::approve(const Approval& approval) {
     history_.push_back(std::move(rec));
     p.info.status = PendingStatus::Applied;
     p.result.reset();
+    out.snapshot = snap;
+    return out;
+}
+
+CommitResult CompositionState::takeLocks(const Composition& song) {
+    CommitResult out;
+    std::lock_guard<std::mutex> lock(mutex_);
+    mgl::Project next = current_->project;
+    next.score = withLocksOf(song, std::move(next.score));
+    if (toJson(next.score).dump() == toJson(current_->project.score).dump()) {
+        out.error = fail("orch.state.empty_change", "the locks are the same already");
+        return out;
+    }
+    if (history_.size() >= limits_.maxHistory) {
+        out.error = fail("orch.state.limit", "revision history is full");
+        return out;
+    }
+    auto snap = std::make_shared<const Snapshot>(buildSnapshot(std::move(next), current_->constraints, current_->sequence + 1, current_->sequence));
+    current_ = snap;
+    retain(snap);
+    RevisionRecord rec;
+    rec.sequence = snap->sequence;
+    rec.parent = snap->parent;
+    rec.contentRevision = snap->contentRevision;
+    rec.author = kUserAuthor;
+    rec.kind = changeKindName(ChangeKind::LockUpdate);
+    rec.summary = "locks taken over from the open song";
+    history_.push_back(std::move(rec));
     out.snapshot = snap;
     return out;
 }

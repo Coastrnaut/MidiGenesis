@@ -1,0 +1,15 @@
+SONG "t"
+TEMPO 100
+METRE 4/4
+SWING 50
+KEY C D E F G A B
+LAYER SAX from TPT up=-12
+PAT horn TPT
+M C5 4 E5 4 G5 8
+PAT alto SAX
+M E4 16
+SECTION "A" bars=1
+1 horn
+SECTION "B" bars=1
+1 horn, alto
+END OF SONG

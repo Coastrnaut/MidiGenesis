@@ -28,6 +28,8 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/providersettings.h"
+#include "midigenesis/qt/usersettings.h"
+#include "panels.h"
 
 namespace mg::gui {
 
@@ -91,7 +93,7 @@ void AiConnectionWiring::apply(const qt::ChainOutcome& o) {
 
 AiConnectionWiring::CheckResult AiConnectionWiring::localCheck() const {
     CheckResult r;
-    std::unique_ptr<QSettings> settings(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    std::unique_ptr<QSettings> settings = qt::openUserSettings(settingsFile_);
     const auto p = qt::loadProviderSettings(*settings);
     if (p.provider != qt::ProviderChoice::LocalCompatible || p.localEndpoint.trimmed().isEmpty() || !qt::endpointIsLoopback(p.localEndpoint)) {
         r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "status.no_local_connection",
@@ -122,7 +124,7 @@ void AiConnectionWiring::runCheck(int providerKind) {
     const auto kind = static_cast<mg::ai::ProviderKind>(providerKind);
     Checker check;
     if (kind == mg::ai::ProviderKind::LocalCompatible) check = localChecker_ ? localChecker_ : Checker([this] { return localCheck(); });
-    else if (kind == mg::ai::ProviderKind::Claude) check = claudeChecker_;
+    else if (kind == mg::ai::ProviderKind::Claude) check = claudeChecker_ || !claudeCheckerSource_ ? claudeChecker_ : claudeCheckerSource_();
     if (!check) return;  // Claude without a checker: the person's next AI request reports the outcome
     ++checks_;
     auto* watcher = new QFutureWatcher<CheckResult>(this);
@@ -150,6 +152,8 @@ AiSettingsPage* AiConnectionWiring::createAiSettingsPage(QWidget* parent) {
     auto* page = new AiSettingsPage(std::move(deps), parent);
     connect(page, &AiSettingsPage::settingsChanged, this, &AiConnectionWiring::providerSettingsChanged);
     connect(page, &AiSettingsPage::settingsChanged, this, [this] { (void)announceCliRoute(); });
+    if (ModelManager* m = window_ ? window_->models() : nullptr)  // MG-4318: "What is sent and to whom" names the receiver in use
+        connect(m, &ModelManager::providerChanged, page, &AiSettingsPage::refreshPrivacy);
     return page;
 }
 
@@ -160,15 +164,16 @@ std::shared_ptr<qt::CliStudioRoute> AiConnectionWiring::cliRoute() {
         const QString dir = QDir(base).filePath(QStringLiteral("claude-cli"));
         cliRoute_ = std::make_shared<qt::CliStudioRoute>(QDir(dir).filePath(QStringLiteral("cli-route.json")), dir);
         (void)cliRoute_->load();  // an unreadable file leaves the route off (not chosen)
-        // MG-4104: Claude Code honours the window's stored network mode, read at the start of every send. A window that has
-        // never stored a mode keeps the old route (Claude Code chosen in AI settings sets none).
-        cliRoute_->setOfflineCheck([file = settingsFile_] {
-            std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
-            return s->contains(QStringLiteral("network/mode")) && qt::loadNetworkSettings(*s).mode == qt::NetworkMode::Offline;
+        // MG-4104, MG-4279: Claude Code honours the window's stored network mode, read at the start of every send: Offline and
+        // "Local only" (it sends to Anthropic, so it is remote) both refuse it. A window that has never stored a mode keeps the
+        // old route (Claude Code chosen in AI settings sets none).
+        cliRoute_->setOfflineCheck([file = settingsFile_]() -> qt::NetworkHold {
+            // MG-4227, MG-4379: settings that cannot be read, and a mode that was lost, hold it back (unknown is never "allowed").
+            return qt::networkHoldFrom(*qt::openUserSettings(file));
         });
         // MG-4110: the send preview says when no mode was chosen (the same file, read at every prepare).
         cliRoute_->setModeChosenCheck([file = settingsFile_] {
-            std::unique_ptr<QSettings> s(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+            std::unique_ptr<QSettings> s = qt::openUserSettings(file);
             return qt::networkModeStored(*s);
         });
         // MG-3589 T016: the verb panel sends through this route (its preview, consent and guard) while Claude Code is

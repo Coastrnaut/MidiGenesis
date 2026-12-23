@@ -3,6 +3,7 @@
 //   r6_studio_roles_check role_run        <scratch dir>                       core.r6_studio_role_run
 //   r6_studio_roles_check proposal_accept <scratch dir>                       core.r6_studio_proposal_accept
 //   r6_studio_roles_check merge_stale     <scratch dir>                       backlog.cap_0534.ac02_stale_proposal_merged_when_asked
+//   r6_studio_roles_check dry_run_price   <scratch dir>                       backlog.cap_0033.ac01_price_dry_run_role_call_real_limit
 //   r6_studio_roles_check cli <midigenesis_ws> <work dir> <transcript file>   cli.r6_studio_roles
 // The in-process modes serve one in-memory workspace per --project name (a persistent-like store across commands).
 // Prints "r6_studio_roles_check: OK <mode>" on success.
@@ -22,8 +23,10 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/orchestration/role.h"
 #include "midigenesis/workspace/envelope.h"
+#include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
 #include "studio_core.h"
@@ -268,6 +271,173 @@ void unfinishedWorkAfterRefusal(const fs::path& dir) {
         const auto draft = svc.snapshot(r.result()["candidate_branch"].asString());
         EXPECT(draft.ok() && draft.value().envelope.score.tracks[0].notes[2].pitch == 43, name + ": its draft branch holds the changed note");
     }
+}
+
+// ---------------- mode dry_run_price (MG-1319) ----------------
+// What a dry run showed and what it left behind, against the first reservation of the real run.
+struct PriceSeen {
+    std::int64_t inputTokens = -1, outputTokens = -1;
+    double costUsd = -1;
+    std::int64_t providerCalls = -1;
+    std::int64_t newAttempts = -1;  // attempts the call added to the budget ledger
+};
+std::int64_t micros(double usd) { return static_cast<std::int64_t>(usd * 1e6 + 0.5); }
+std::vector<std::string> priceProblems(const PriceSeen& dry, const Json& first) {
+    std::vector<std::string> p;
+    if (dry.inputTokens != first["input_tokens"].asInt(-2)) p.push_back("input tokens differ");
+    if (dry.outputTokens != first["output_tokens"].asInt(-2)) p.push_back("output tokens differ");
+    if (micros(dry.costUsd) != micros(first["cost_usd"].asDouble(-2))) p.push_back("cost differs");
+    if (dry.providerCalls != 0) p.push_back("the dry run dispatched " + std::to_string(dry.providerCalls) + " requests");
+    if (dry.newAttempts != 0) p.push_back("the dry run reserved " + std::to_string(dry.newAttempts) + " attempts");
+    return p;
+}
+std::string joined(const std::vector<std::string>& v) {
+    std::string s;
+    for (const auto& x : v) s += (s.empty() ? "" : "; ") + x;
+    return s;
+}
+
+struct PricedSong : Song {
+    static constexpr const char* kPrices = R"([{"model":"studio-cli","input_per_mtok":3.0,"output_per_mtok":15.0}])";
+    std::string script;
+    explicit PricedSong(const fs::path& dir, const std::string& name) {
+        const auto h = head();
+        mg::Composition c = h.envelope.score;
+        c.tracks[0].notes[0].pitch += 1;
+        script = "mock:" + mockScript(dir / (name + ".mock.json"), {toolReply({proposeCall("call_1", h.token.str(), c)}), endReply("done")}).generic_string();
+    }
+    void budget(ws::BudgetLimitValues limits) {
+        EXPECT(ws::ProviderBudgetLedger(*store).openSession("s", limits).ok(), "open the budget session");
+    }
+    std::int64_t attempts() { return static_cast<std::int64_t>(ws::ProviderBudgetLedger(*store).attempts("s").value().size()); }
+    RunOut call(bool dry, bool session = true, const std::string& prices = kPrices) {
+        std::vector<std::string> a{"studio", "role", "run", "bass_specialist", "--task", "raise the first note", "--provider", script, "--project", "p"};
+        if (session) a.insert(a.end(), {"--session", "s"});
+        if (!prices.empty()) a.insert(a.end(), {"--prices", prices});
+        if (dry) a.push_back("--dry-run");
+        return runStudio(a, host);
+    }
+    // One dry run with everything it could have left behind.
+    PriceSeen dryPrice(Json* price = nullptr) {
+        const auto had = attempts();
+        const auto main = head().revision.id;
+        const RunOut r = call(true);
+        EXPECT(r.code == 0 && r.result()["outcome"].asString() == "would_run", "dry run " + describe(r));
+        EXPECT(head().revision.id == main && r.result()["proposals"].size() == 0, "the dry run changes and stages nothing");
+        EXPECT(r.result()["is_mock"].asBool() && !r.result()["live"].asBool(true), "a price never makes the mock a real model");
+        const RunOut listed = runStudio({"studio", "proposals", "list", "--project", "p"}, host);
+        EXPECT(listed.result()["count"].asInt(-1) == 0, "no proposal record after the dry run");
+        const Json& p = r.result()["price"];
+        if (price) *price = p;
+        return {p["input_tokens"].asInt(-1), p["output_tokens"].asInt(-1), p["cost_usd"].asDouble(-1), r.result()["provider_calls"].asInt(-1), attempts() - had};
+    }
+};
+
+int modeDryRunPrice(const fs::path& dir) {
+    // 1. Equal prices, nothing dispatched or reserved; the real run then charges what the dry run showed.
+    {
+        PricedSong song(dir, "equal");
+        song.budget({10, 100000, 10000, 5000000, "USD"});
+        Json price;
+        const PriceSeen dry = song.dryPrice(&price);
+        EXPECT(price["admission"].asString() == "would_admit" && price["dimension"].isNull() && price["budget"].isNull(), "admitted " + price.dump());
+        EXPECT(price["session"].asString() == "s" && price["limits"]["max_requests"].asInt() == 10 && price["used"]["requests"].asInt(-1) == 0,
+               "the session's limits and use " + price.dump());
+        EXPECT(price["estimate_label"].asString() == mg::ai::kPreflightEstimateLabel, "the price is labelled an estimate");
+        EXPECT(dry.inputTokens > 0 && dry.outputTokens > 0 && dry.costUsd > 0, "a price from the given prices " + price.dump());
+        const RunOut real = song.call(false);
+        EXPECT(real.code == 0 && real.result()["outcome"].asString() == "staged" && real.result()["provider_calls"].asInt() == 2, "real run " + describe(real));
+        const Json first = real.result()["first_reservation"];
+        EXPECT(first["attempt"].asString() == real.result()["provider_attempts"].asArray()[0].asString(), "first_reservation is the first attempt");
+        EXPECT(priceProblems(dry, first).empty(), "dry-run price equals the real first reservation: " + joined(priceProblems(dry, first)));
+        const auto used = ws::ProviderBudgetLedger(*song.store).usage("s").value();
+        EXPECT(used.requests == 2 && used.unknownCostAttempts == 0, "both calls settled at a known cost");
+
+        // Planted P1: the "dry run" is one real role call that reports its first reservation. Prices match; the count does not.
+        PricedSong p1(dir, "p1");
+        p1.budget({10, 100000, 10000, 5000000, "USD"});
+        const RunOut sent = p1.call(false);
+        const Json& f1 = sent.result()["first_reservation"];
+        const PriceSeen planted{f1["input_tokens"].asInt(), f1["output_tokens"].asInt(), f1["cost_usd"].asDouble(), sent.result()["provider_calls"].asInt(),
+                                p1.attempts()};
+        const auto c1 = priceProblems(planted, first);
+        EXPECT(planted.inputTokens == dry.inputTokens && micros(planted.costUsd) == micros(dry.costUsd), "P1: the planted price matches");
+        EXPECT(c1.size() == 2, "P1: matching prices with a real dispatch are rejected: " + joined(c1));
+        // Planted P2: the priced request without its tool definitions.
+        mg::ai::StructuredRequest bare;
+        bare.turns = {{"user", "raise the first note", {}, {}}};
+        PriceSeen p2 = dry;
+        p2.inputTokens = mg::ai::estimateInputTokensUpperBound(bare);
+        EXPECT(!priceProblems(p2, first).empty(), "P2: a price without the offered tools is rejected");
+    }
+    // 2. Refusals: the dry run's verdict is the real run's, for each kind of limit.
+    struct Refusal {
+        const char* name;
+        ws::BudgetLimitValues session, role;  // role: all 0 = no role budget
+        const char* dimension;
+        const char* budget;
+    };
+    const Refusal refusals[] = {
+        {"input", {10, 50, 0, 0, "USD"}, {}, "input_tokens", "session"},
+        {"output", {10, 0, 100, 0, "USD"}, {}, "output_tokens", "session"},
+        {"cost", {10, 0, 0, 10, "USD"}, {}, "cost", "session"},
+        {"role", {10, 0, 0, 0, "USD"}, {0, 50, 0, 0, "USD"}, "input_tokens", "role"},
+    };
+    for (const auto& c : refusals) {
+        PricedSong song(dir, std::string("refuse_") + c.name);
+        song.budget(c.session);
+        if (c.role.maxInputTokens > 0)
+            EXPECT(ws::ProviderBudgetLedger(*song.store).setRoleBudget("s", "bass_specialist", c.role).ok(), "set the role budget");
+        Json price;
+        const PriceSeen dry = song.dryPrice(&price);
+        EXPECT(dry.providerCalls == 0 && dry.newAttempts == 0, std::string(c.name) + ": nothing sent or reserved");
+        EXPECT(price["admission"].asString() == "would_refuse" && price["dimension"].asString() == c.dimension && price["budget"].asString() == c.budget &&
+                   !price["reason"].asString().empty(),
+               std::string(c.name) + ": would_refuse with its dimension and budget " + price.dump());
+        const RunOut real = song.call(false);
+        EXPECT(real.code == 10 && real.result()["failure"].asString() == "budget.persistent_refused" && song.attempts() == 0,
+               std::string(c.name) + ": the real run is refused before sending " + describe(real));
+        EXPECT(!real.result().contains("first_reservation"), std::string(c.name) + ": no reservation was made");
+    }
+    // A used-up session: one request allowed, already spent.
+    {
+        PricedSong song(dir, "used_up");
+        song.budget({2, 0, 0, 0, "USD"});
+        EXPECT(song.call(false).code == 0, "the first run fits its two requests");
+        const auto had = song.attempts();
+        const RunOut r = song.call(true);
+        EXPECT(r.result()["price"]["admission"].asString() == "would_refuse" && r.result()["price"]["dimension"].asString() == "requests" &&
+                   r.result()["price"]["used"]["requests"].asInt() == 2 && song.attempts() == had,
+               "a used-up session refuses on requests " + describe(r));
+    }
+    // 3. No session, no prices, wrong prices.
+    {
+        PricedSong song(dir, "no_session");
+        RunOut r = song.call(true, false);
+        EXPECT(r.code == 0 && r.result()["price"]["admission"].asString() == "no_session" && r.result()["price"]["limits"].isNull() &&
+                   r.result()["price"]["cost_usd"].asDouble() > 0,
+               "no session: the per-call price without limits " + describe(r));
+        r = song.call(true, false, "");
+        EXPECT(r.code == 0 && r.result()["price"]["cost_usd"].asDouble(-1) == 0.0 && r.result()["price"]["input_tokens"].asInt() > 0,
+               "no prices: 0 USD with the real token counts " + describe(r));
+        r = song.call(true);
+        EXPECT(r.code == 9 && r.errCode() == "studio.budget.no_session", "an unknown session is refused " + describe(r));
+        for (const bool dry : {true, false}) {
+            r = song.call(dry, false, R"([{"model":"another-model","input_per_mtok":3.0,"output_per_mtok":15.0}])");
+            EXPECT(r.code == 2 && r.errCode() == "studio.usage.prices", "a missing model price is refused, never 0 USD " + describe(r));
+            r = song.call(dry, false, R"([{"model":"studio-cli","input_per_mtok":3.0}])");
+            EXPECT(r.code == 2 && r.errCode() == "studio.usage.prices", "a price without output is refused " + describe(r));
+            r = song.call(dry, false, "cheap");
+            EXPECT(r.code == 2, "prices that are not a list are refused " + describe(r));
+        }
+        EXPECT(runStudio({"studio", "proposals", "list", "--project", "p"}, song.host).result()["count"].asInt(-1) == 0, "refusals stage nothing");
+        r = song.call(false, false);
+        EXPECT(r.code == 0 && !r.result().contains("first_reservation") && r.out.find("--prices changed nothing") != std::string::npos,
+               "prices without a session are named as unused " + describe(r));
+    }
+    if (g_failures) return 1;
+    std::printf("r6_studio_roles_check: OK dry_run_price\n");
+    return 0;
 }
 
 // ---------------- mode role_run ----------------
@@ -593,16 +763,28 @@ int modeMergeStale(const fs::path& dir) {
            "a tempo change does not make the proposal stale " + describe(r));
     EXPECT(pitch(0) == before0 + 1 && std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 100, "the proposal's note and the new tempo");
     // A proposal that set its own tempo, while the person set another: the person chooses.
-    const std::string seventh = song.stage(dir, 0, "seventh", 1, [](mg::Composition& c) { c.timeMap.setTempo(0, 90); });
+    const std::string seventh = song.stage(dir, 0, "seventh", 1, [](mg::Composition& c) {
+        c.timeMap.setTempo(0, 90);
+        c.timeMap.setTempo(c.timeMap.barToTick(1), 80.5);
+    });
     const std::string beforeClash = song.head().revision.id.str();
     edit([](mg::Composition& c) { c.timeMap.setTempo(0, 110); });
-    refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm)");
+    refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm with 80.5 bpm from bar 2)");
     // The first way the message names: accepted on the newest version, the proposal's note comes and the song keeps its tempo.
     const int beforeSeventh = pitch(0);
     r = accept(seventh, song.head().revision.id.str(), {});
     EXPECT(r.code == 0 && r.result()["applied"].asBool() && pitch(0) == beforeSeventh + 1 &&
                std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 110,
            "accepted on the newest version: the note comes and the song keeps 110 bpm " + describe(r));
+    // The second way: accepted like this, the tempo of the message is an ordinary edit; nothing is asked or refused again.
+    edit([](mg::Composition& c) {
+        c.timeMap.setTempo(0, 90);
+        c.timeMap.setTempo(c.timeMap.barToTick(1), 80.5);
+    });
+    const auto tempos = song.head().envelope.score.timeMap.tempos();
+    EXPECT(tempos.size() == 2 && tempos[0].microsPerQuarter == mg::TempoChange::microsFromBpm(90) &&
+               tempos[1].microsPerQuarter == mg::TempoChange::microsFromBpm(80.5) && pitch(0) == beforeSeventh + 1,
+           "the song has the proposal's note and its whole tempo");
     // MG-4156 SC-005: an accept against a head that has not moved since the proposal was made reports no check.
     const std::string eighth = song.stage(dir, 0, "eighth");
     r = accept(eighth, song.head().revision.id.str(), {});
@@ -721,10 +903,11 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
     const std::string mode = argc > 1 ? argv[1] : "";
     std::error_code ec;
     try {
-        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale") && argc == 3) {
+        if ((mode == "role_run" || mode == "proposal_accept" || mode == "merge_stale" || mode == "dry_run_price") && argc == 3) {
             const fs::path dir = fs::path(argv[2]) / mode;
             fs::remove_all(dir, ec);
             fs::create_directories(dir, ec);
+            if (mode == "dry_run_price") return modeDryRunPrice(dir);
             return mode == "role_run" ? modeRoleRun(dir) : mode == "merge_stale" ? modeMergeStale(dir) : modeProposalAccept(dir);
         }
         if (mode == "cli" && argc == 5) {
@@ -737,6 +920,6 @@ MG_TEST_MAIN_ARGS(r6_studio_roles_check, int argc, char** argv) {
         std::printf("FAIL exception: %s\n", e.what());
         return 1;
     }
-    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
+    std::printf("usage: r6_studio_roles_check role_run|proposal_accept|merge_stale|dry_run_price <scratch> | cli <midigenesis_ws> <work> <transcript>\n");
     return 2;
 }

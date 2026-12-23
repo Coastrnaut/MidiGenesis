@@ -5,6 +5,7 @@
 // check and message, invalid-input limit, clipping or byte bound, event notes and journal hooks. The bridge cannot see
 // CLI turns, so the per-turn call limit becomes a whole-loop cap (clamp(maxIterations,1,32) x maxToolCallsPerTurn), a
 // recorded divergence. Locks and staging live in the handlers. Contract: specs/1211-mg-1211-bridge-host/contracts/host.md.
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -68,6 +69,12 @@ public:
     // Accepts the first connection, answers every complete line, closes extra connections; waits up to `ms`.
     // Returns false once the served connection has closed (or never can).
     bool poll(int ms);
+    // MG-4433: asked for every complete, parsed line before it is answered; true holds the line (first in the buffer,
+    // unanswered, asked again at the next poll). A line that does not parse or is too long is never held. Unset: nothing
+    // is held. A held line is dropped unanswered when the connection closes.
+    void setHold(std::function<bool(const Json& message)> hold);
+    // Lines held at least once.
+    int callsHeld() const;
     bool connected() const;
     int extraConnectionsRefused() const;
 

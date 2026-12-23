@@ -6,6 +6,9 @@
 
 #include <algorithm>
 
+#include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
+#include "midigenesis/ai/send_rights.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -17,7 +20,8 @@ using namespace mg::ai;
 // Outermost layer: a request that is invalid for the chain's capabilities never reaches audit, budget, consent or
 // the adapter; a response whose tool calls are malformed is reported as a malformed response; MG-489: every response
 // is isolated as untrusted data (injection, malformed JSON, oversized content, unexpected tools and hidden
-// characters are denied; the content is dropped, usage, model, request id and stop reason are kept).
+// characters are denied; no content reaches `text`, usage, model, request id and stop reason are kept). MG-4260: the words
+// stand in `refusedText`, for showing them to the person only, and the reply still names its row in the song's record.
 class ValidatingProvider : public ModelProvider {
 public:
     ValidatingProvider(ModelProvider& inner, IsolationLimits limits) : inner_(inner), limits_(limits) {}
@@ -42,6 +46,8 @@ public:
                 // still known as truncated (it fails as malformed JSON here) and counted per role.
                 bad.stopReason = r.stopReason;
                 bad.stopReasonRaw = r.stopReasonRaw;
+                bad.recordedExchange = r.recordedExchange;
+                bad.refusedText = std::move(r.text);
                 return bad;
             }
         }
@@ -133,8 +139,15 @@ void ProviderChain::cancel() {
     top_->cancel();
 }
 void ProviderChain::resetCancel() { top_->resetCancel(); }
+std::optional<mg::ai::ProviderFailure> ProviderChain::refusalBeforeSend(const mg::ai::StructuredRequest& req) const {
+    return privacy_->refusalBeforeSend(withCaching(req));
+}
 
 mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& req) {
+    // MG-4036: the common send-rights check of every way, before any layer, observer or connection: imported material
+    // passes only when the person confirmed its song in this run.
+    if (auto rights = mg::ai::sendrights::checkRequest(req.material); !rights.ok())
+        return mg::ai::failedResponse(*top_, mg::ai::makeFailure(mg::ai::FailureKind::ConsentRequired, rights.error().code, rights.error().message));
     // MG-590: the outcome observer (studio connection status) sees the start and the typed outcome; nothing else.
     ChainOutcome outcome;
     if (outcome_) {
@@ -149,14 +162,17 @@ mg::ai::StructuredResponse ProviderChain::send(const mg::ai::StructuredRequest& 
     // MG-3799: the transport runs on this thread, so the difference is what this send started (repeats included).
     const std::int64_t preparedBefore = privacy_->preparedCount();
     const std::uint64_t startedBefore = networkRequestsOfThisThread();
-    auto r = top_->send(withCaching(req));
+    auto outgoing = withCaching(req);
+    if (outgoing.content.kind() == mg::ai::SongContent::Kind::Unstated) outgoing.content = statedContent_;  // MG-4338
+    auto r = top_->send(outgoing);
     mg::ai::SendObservation seen;
     seen.route = cliCfg_ ? mg::ai::SendRoute::ClaudeCode : localCfg_ ? mg::ai::SendRoute::LocalServer : mg::ai::SendRoute::ClaudeApi;
     seen.model = req.model.empty() ? planModel_ : req.model;
     seen.prepared = privacy_->preparedCount() > preparedBefore;
     if (seen.prepared) {
-        seen.cut = privacy_->lastReport().truncated;
         seen.replacements = privacy_->lastReport().total();
+    } else {
+        seen.tooLong = !r.ok && r.failure.code == mg::ai::kPrivacyTextTooLong;  // MG-4314: refused whole, never cut
     }
     if (localCfg_) seen.bind = endpointIsLoopback(localCfg_->baseUrl) ? mg::ai::BindCheck::ThisComputer : mg::ai::BindCheck::NotThisComputer;
     seen.networkRequests = networkRequestsOfThisThread() - startedBefore;
@@ -180,12 +196,14 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     req.system = system;
     req.turns = {{"user", user, {}, {}}};
     req.maxTokens = planMaxTokens_ > 0 ? planMaxTokens_ : 1;
+    req.reasoning = planReasoning_;
     const auto r = send(req);
     mg::ai::ProviderResponse out;
     out.ok = r.ok;
     out.text = r.text;
     out.model = r.ok ? r.model : planModel_;
     out.error = r.ok ? std::string() : mg::ai::describeFailure(r.failure);
+    out.sent = r.ok || !mg::ai::failedBeforeSending(r.failure);  // MG-4051: a local refusal left nothing on the wire
     return out;
 }
 
@@ -225,6 +243,11 @@ void ProviderFactory::setOutcomeObserver(ChainOutcomeObserver o) {
     std::lock_guard lock(m_);
     outcomeObserver_ = std::move(o);
 }
+void ProviderFactory::clearPinStops() {
+    std::lock_guard<std::mutex> lock(m_);
+    for (auto& [pin, stop] : pinStops_) stop->store(mg::ai::PinStopReason::None);
+}
+
 void ProviderFactory::setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log) {
     std::lock_guard lock(m_);
     identityLog_ = std::move(log);
@@ -266,6 +289,13 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         return fail("factory.cli_options", "key ring, key-file accounts and payload approval belong to the API path and cannot be used with the CLI backend");
     if ((o.consentStore == nullptr) != !o.consentRequest.has_value())
         return fail("factory.consent_incomplete", "a consent gate needs both the consent store and the consent request");
+    // MG-2334: the consent names the address the provider will use; the transport then sends only there.
+    if (o.consentStore && o.local) {
+        if (!sameOrigin(o.consentRequest->destination, o.local->baseUrl))
+            return fail("factory.consent_destination_mismatch",
+                        "the consent was asked for another address than the provider would use; nothing was built");
+        if (o.local->checkedOrigin.isEmpty()) o.local->checkedOrigin = o.consentRequest->destination;
+    }
     if (o.accounts && o.local)
         return fail("factory.accounts_local", "key-file account failover applies to Claude only");
     if (o.keyRing && o.local) return fail("factory.key_ring_local", "the multi-key Claude key ring applies to Claude only");
@@ -306,6 +336,11 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         if (o.claude) o.claude->payloadGate = payloadGateFor(o.payloadApproval);
         else if (o.local) o.local->payloadGate = payloadGateFor(o.payloadApproval);
     }
+    // MG-2335: the live network settings source reaches the adapter's transport.
+    if (o.liveNetwork) {
+        if (o.claude && !o.claude->liveNetwork) o.claude->liveNetwork = o.liveNetwork;
+        else if (o.local && !o.local->liveNetwork) o.local->liveNetwork = o.liveNetwork;
+    }
     AdapterSpec spec;
     spec.kind = o.local ? ProviderKind::LocalCompatible : ProviderKind::Claude;
     spec.claude = o.claude ? &*o.claude : nullptr;
@@ -337,6 +372,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     } else if (o.local) {
         chain->planModel_ = o.local->model.toStdString();
         chain->planMaxTokens_ = o.local->maxTokens;
+        if (o.entry == ProviderEntryPoint::StudioComposeLocal && !remote) chain->planReasoning_ = mg::orch::kDefaultPlanReasoning;
     } else {
         chain->planModel_ = o.claudeCli->model.toStdString();
         chain->planMaxTokens_ = o.claudeCli->maxTokens;
@@ -358,6 +394,8 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->identityLog_ = identityLog;
         push(std::make_unique<IdentityRecordingProvider>(*cur, *identityLog, identityResolverFor(o, chain->planModel_)), "call_identity");
     }
+    // MG-4338: asked again directly before each attempt, because a retry can wait for minutes and a mark can come meanwhile.
+    push(std::make_unique<PrivateGateProvider>(*cur), "private_check");
     if (o.innerGuard) {
         auto g = o.innerGuard(*cur);
         if (!g) return fail("factory.adapter_null", "the inner guard returned no provider");
@@ -392,13 +430,17 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
              "failover_policy");
     }
     {
+        // MG-4379: a limit that was lost stops every request that can cost money, also with a mock adapter in its place. A model
+        // on this computer and the Claude Code subscription are not paid per request and go on.
+        const bool paidDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
+        if (!paidDestination) limits.unconfirmed.clear();
         auto b = std::make_unique<BudgetedProvider>(*cur, limits, std::move(o.prices), std::move(o.approver));
         b->setDefaultModel(chain->planModel_);
+        if (o.budgetSession) b->continueFrom(o.budgetSession->used);  // MG-4280
         // RP-179 C12-R1: a real adapter at a non-loopback destination is billable; without a price it needs the
         // person's recorded approval (budget.price_missing otherwise, nothing sent).
         // MG-1208 (owner Q3): the CLI backend runs on the person's Claude Code subscription; not billable per token.
-        const bool billableDestination = o.claude ? !endpointIsLoopback(o.claude->baseUrl) : o.local ? remote : false;
-        b->setUnpricedAdmission({billableDestination && !mockAdapter, o.unpricedApproved});
+        b->setUnpricedAdmission({paidDestination && !mockAdapter, o.unpricedApproved});
         if (o.accountLabel) b->setAccountLabel(std::move(o.accountLabel));
         if (o.retryOwner == RetryOwner::DurablePolicy) {
             RetryPolicy none;  // MG-177 loop disabled: one call per send
@@ -419,6 +461,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     chain->privacy_ = privacyLayer.get();
     chain->sendReport_ = sendReport_;
     push(std::move(privacyLayer), "privacy");
+    push(std::make_unique<PrivateGateProvider>(*cur), "private_gate");  // MG-4338: before consent, cost and network
     if (o.persistentAudit) {
         chain->auditPort_ = o.persistentAudit->port;
         mg::ws::PersistentAuditProvider::AttemptSource attempts;
@@ -427,6 +470,9 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
             *cur, *chain->auditPort_,
             mg::ws::AuditBinding{o.persistentAudit->sessionLabel, o.persistentAudit->role, o.persistentAudit->providerProfile},
             std::move(attempts));
+        if (o.persistentAudit->onRecorded)  // MG-4207
+            layer->setRecordedHook([cb = o.persistentAudit->onRecorded, policy](std::int64_t seq, const StructuredRequest& req,
+                                                                               const StructuredResponse& resp) { cb(seq, req, resp, policy); });
         chain->persistentAudit_ = layer.get();
         push(std::move(layer), "persistent_audit");
     }
@@ -438,6 +484,19 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->audit_ = chain->ownAudit_.get();
     }
     chain->audit_->transcriptIncluded = chain->audit_->transcriptIncluded || o.auditTranscript;
+    // MG-2357: the run setup records what this chain enforces and sends, not what a caller says about it.
+    chain->audit_->declaredBudget = limits;
+    // MG-1329: a chain for the pinned model is a pinned run: the audit layer keeps only answers that name that model.
+    if (o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model) {
+        auto& sel = chain->audit_->modelSelection;
+        sel.selection = mg::ai::SelectionReason::Pinned;
+        sel.model = sel.pinnedModel = o.claude->pinnedModel.toStdString();
+        std::lock_guard<std::mutex> lock(m_);
+        auto& stop = pinStops_[sel.pinnedModel];
+        if (!stop) stop = std::make_shared<mg::ai::PinStop>(mg::ai::PinStopReason::None);
+        chain->audit_->pinStop = stop;
+    }
+    chain->audit_->declaredTemperature = o.local ? std::optional<double>(o.local->temperature) : std::nullopt;
     push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
     push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     chain->top_ = cur;

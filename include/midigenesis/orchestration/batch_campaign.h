@@ -136,7 +136,7 @@ std::string_view campaignPointName(CampaignPoint p);  // before_send | after_sen
 using CampaignStopHook = std::function<bool(CampaignPoint, std::string_view stepKey)>;
 
 struct CampaignRunReport {
-    std::string stop;  // completed | budget | interrupted | persistence
+    std::string stop;  // completed | budget | interrupted | persistence | text_too_long (MG-4314)
     std::string stopDetail;
     std::size_t sent = 0, released = 0, finishedFromStored = 0, offlineSteps = 0, repairs = 0;
     std::size_t briefsDone = 0, briefsHeld = 0, briefsFailed = 0, briefsAbandoned = 0, uncertain = 0;

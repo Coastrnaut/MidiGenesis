@@ -2,6 +2,8 @@
 #include "ai_settings_page.h"
 #include "cli_route_settings_panel.h"
 
+#include <QCheckBox>
+#include <QFileInfo>
 #include <QFormLayout>
 #include <QFutureWatcher>
 #include <QGroupBox>
@@ -12,19 +14,23 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QSettings>
+#include <QSignalBlocker>
 #include <QSpinBox>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include "midigenesis/ai/keyfile.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/localserver.h"
 #include "midigenesis/qt/payload.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::gui {
 
 namespace {
 std::unique_ptr<QSettings> openSettings(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 QPushButton* button(QWidget* parent, const QString& text, const QString& accessible) {
     auto* b = new QPushButton(text, parent);
@@ -72,17 +78,23 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     keyStatus_->setObjectName(QStringLiteral("aiKeyStatus"));
     keyStatus_->setWordWrap(true);
     keyStatus_->setFocusPolicy(Qt::TabFocus);
+    pinStatus_ = new QLabel(claude);  // MG-4318: a line of its own, so that a message about the key does not replace it
+    pinStatus_->setObjectName(QStringLiteral("aiPinnedModelStatus"));
+    pinStatus_->setWordWrap(true);
+    pinStatus_->setFocusPolicy(Qt::TabFocus);
+    pinStatus_->setVisible(false);  // until there is a message
     pin_ = new QLineEdit(claude);
     pin_->setObjectName(QStringLiteral("aiClaudePinnedModel"));
     pin_->setAccessibleName(tr("Pinned Claude model id (empty: the newest Opus available to the key)"));
     pin_->setPlaceholderText(tr("Pin a model id, or leave empty for the newest Opus"));
     connect(pin_, &QLineEdit::editingFinished, this, [this] {
-        if (pin_->text().trimmed() != settings_.claudePinnedModel) setPinnedModel(pin_->text());
+        if (pin_->isModified() || pin_->text().trimmed() != settings_.claudePinnedModel) setPinnedModel(pin_->text());
     });
     cform->addWidget(keyState_);
     cform->addWidget(key_);
     cform->addLayout(keyRow);
     cform->addWidget(pin_);
+    cform->addWidget(pinStatus_);
     cform->addWidget(keyStatus_);
     column->addWidget(claude);
 
@@ -103,10 +115,24 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     context_->setRange(0, qt::kMaxLocalContextTokens);
     context_->setSpecialValueText(tr("unknown"));
     context_->setAccessibleName(tr("Context length in tokens"));
+    connect(context_->findChild<QLineEdit*>(), &QLineEdit::textEdited, this, [this] { contextTyped_ = true; });
     lform->addRow(tr("&Address:"), endpoint_);
     lform->addRow(tr("&Model:"), model_);
     lform->addRow(tr("&Context length:"), context_);
     lcol->addLayout(lform);
+    grammarServer_ = new QCheckBox(tr("This server accepts a GBNF &grammar (llama.cpp server)"), local);
+    grammarServer_->setObjectName(QStringLiteral("aiLocalGrammarServer"));
+    grammarServer_->setAccessibleName(tr("This server accepts a GBNF grammar"));
+    grammarServer_->setAccessibleDescription(tr("Tick this only if your server's documentation says so; MidiGenesis does not test it."));
+    grammarPlans_ = new QCheckBox(tr("&Constrain plans to the MGL grammar"), local);
+    grammarPlans_->setObjectName(QStringLiteral("aiLocalGrammarPlans"));
+    grammarPlans_->setAccessibleName(tr("Constrain plans to the MGL grammar"));
+    grammarPlans_->setAccessibleDescription(
+        tr("The local model can then only write text that follows the MGL grammar. A model that takes no grammar is refused, not used without it."));
+    for (auto* box : {grammarServer_, grammarPlans_}) {
+        connect(box, &QCheckBox::toggled, this, [this] { setGrammarOptions(grammarServer_->isChecked(), grammarPlans_->isChecked()); });
+        lcol->addWidget(box);
+    }
     auto* lrow = new QHBoxLayout();
     auto* detect = button(local, tr("Detect"), tr("Look for a running LM Studio on this computer"));
     detect->setObjectName(QStringLiteral("aiLocalDetect"));
@@ -150,6 +176,24 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     privacy_->setAccessibleName(tr("What is sent and to whom"));
     privacy_->setTabChangesFocus(true);
     pcol->addWidget(privacy_);
+    // MG-3942: the out-of-date mark and Refresh notice.
+    noticeMark_ = new QLabel(priv);
+    noticeMark_->setObjectName(QStringLiteral("aiPrivacyStale"));
+    noticeMark_->setAccessibleName(tr("Notice status"));
+    noticeMark_->setWordWrap(true);
+    noticeMark_->setVisible(false);
+    pcol->addWidget(noticeMark_);
+    refreshNotice_ = new QPushButton(tr("Refresh notice"), priv);
+    refreshNotice_->setObjectName(QStringLiteral("aiPrivacyRefresh"));
+    refreshNotice_->setAccessibleName(tr("Refresh notice"));
+    refreshNotice_->setAccessibleDescription(tr("Read \"What is sent and to whom\" again from the current settings"));
+    connect(refreshNotice_, &QPushButton::clicked, this, [this] { refreshPrivacy(); });
+    pcol->addWidget(refreshNotice_, 0, Qt::AlignLeft);
+    setTabOrder(privacy_, refreshNotice_);
+    noticeTimer_ = new QTimer(this);
+    noticeTimer_->setObjectName(QStringLiteral("aiPrivacyNoticeTimer"));
+    noticeTimer_->setInterval(2000);
+    connect(noticeTimer_, &QTimer::timeout, this, [this] { (void)checkNotice(); });
     column->addWidget(priv, 1);
 
     loadSettings();
@@ -166,19 +210,38 @@ void AiSettingsPage::post(const QString& text, bool assertive) {
 }
 
 void AiSettingsPage::loadSettings() {
-    auto st = openSettings(deps_.settingsFile);
-    settings_ = qt::loadProviderSettings(*st);
+    settings_ = stored();
+    outputLimitRead_ = settings_.limits.maxOutputTokens;
     pin_->setText(settings_.claudePinnedModel);
+    showLocalConnection();
+}
+
+qt::ProviderSettings AiSettingsPage::stored() const { return qt::loadProviderSettings(*openSettings(deps_.settingsFile)); }
+
+// MG-4318: `now` is what is stored with only this step's change in it. The page then shows it; a field with text that is not
+// saved yet keeps the text.
+void AiSettingsPage::save(const qt::ProviderSettings& now) {
+    {
+        auto st = openSettings(deps_.settingsFile);
+        qt::saveProviderSettings(*st, now);
+        st->sync();
+    }
+    if (pin_->text().trimmed() == settings_.claudePinnedModel) pin_->setText(now.claudePinnedModel);
+    if (!endpoint_->isModified() && endpoint_->text().trimmed() == settings_.localEndpoint) endpoint_->setText(now.localEndpoint);
+    if (!model_->isModified() && model_->text().trimmed() == settings_.localModel) model_->setText(now.localModel);
+    if (!contextTyped_ && context_->value() == settings_.local.contextTokens) context_->setValue(now.local.contextTokens);
+    settings_ = now;
+    showGrammarOptions();  // MG-1254: a new server address drops what was said about the old one
+    refreshPrivacy();
+    emit settingsChanged();
+}
+
+void AiSettingsPage::showLocalConnection() {
     endpoint_->setText(settings_.localEndpoint);
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
-}
-
-void AiSettingsPage::saveSettings() {
-    auto st = openSettings(deps_.settingsFile);
-    qt::saveProviderSettings(*st, settings_);
-    st->sync();
-    emit settingsChanged();
+    contextTyped_ = false;
+    showGrammarOptions();
 }
 
 void AiSettingsPage::refreshKeyState() {
@@ -192,20 +255,43 @@ QString AiSettingsPage::privacyText() const { return privacy_->toPlainText(); }
 
 QString AiSettingsPage::setPinnedModel(const QString& id) {
     QString text;
+    auto now = stored();
     if (id.trimmed().isEmpty()) {
-        settings_.claudePinnedModel.clear();
-        saveSettings();
+        now.claudePinnedModel.clear();
+        save(now);
         text = tr("No model is pinned: Connect picks the newest Opus model available to the key.");
     } else if (auto v = qt::validateModelId(id); v.ok()) {
-        settings_.claudePinnedModel = v.value();
-        saveSettings();
+        now.claudePinnedModel = v.value();
+        save(now);
         text = tr("Pinned model %1: Connect uses exactly this model, or stops if the key cannot use it (no other model "
                   "is chosen).").arg(v.value());
     } else {
         text = tr("The pinned model was not changed: %1").arg(QString::fromStdString(v.error().message));
     }
     pin_->setText(settings_.claudePinnedModel);
-    keyStatus_->setText(text);
+    pinStatus_->setText(text);
+    pinStatus_->setVisible(true);
+    post(text, false);
+    return text;
+}
+
+void AiSettingsPage::showGrammarOptions() {
+    const QSignalBlocker server(grammarServer_), plans(grammarPlans_);
+    grammarServer_->setChecked(settings_.local.supportsGrammar);
+    grammarPlans_->setChecked(settings_.local.constrainPlans);
+}
+
+QString AiSettingsPage::setGrammarOptions(bool serverAccepts, bool constrainPlans) {
+    auto now = stored();  // MG-4318: only the box that was changed here
+    if (serverAccepts != settings_.local.supportsGrammar) now.local.supportsGrammar = serverAccepts;
+    if (constrainPlans != settings_.local.constrainPlans) now.local.constrainPlans = constrainPlans;
+    save(now);
+    serverAccepts = now.local.supportsGrammar;
+    constrainPlans = now.local.constrainPlans;
+    const QString text = !constrainPlans ? tr("Plans are not constrained to the grammar.")
+                         : serverAccepts ? tr("Plans from the local model are constrained to the MGL grammar.")
+                                         : tr("Plans will be refused until the connected server is ticked as accepting a grammar.");
+    localStatus_->setText(text);
     post(text, false);
     return text;
 }
@@ -214,8 +300,17 @@ QString AiSettingsPage::replaceKey(const QString& key) {
     const auto r = account_->replaceKey(key);
     key_->clear();  // never kept in the widget
     QString text;
-    if (r.ok()) text = tr("The new key is stored in %1. Test it to check it with Claude.").arg(account_->backendName());
-    else text = tr("The key was not stored: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
+    if (r.ok()) {
+        auto now = stored();
+        if (!now.keyFilePath.isEmpty() || !now.selectedAccount.isEmpty()) {  // MG-4286: the pasted key is the choice
+            now.selectedAccount = QString::fromLatin1(mg::ai::kCredentialManagerAccount);
+            save(now);
+        }
+        text = tr("The new key is stored in %1. Claude requests use this key from now on.").arg(account_->backendName());
+        if (!now.keyFilePath.isEmpty())
+            text += tr(" The accounts of the key file %1 are not used until you choose one in the Models panel.").arg(QFileInfo(now.keyFilePath).fileName());
+        text += tr(" Test it to check it with Claude.");
+    } else text = tr("The key was not stored: %1").arg(qt::redactSecrets(QString::fromStdString(r.error().message), {key}));
     keyStatus_->setText(text);
     refreshKeyState();
     post(text, !r.ok());
@@ -261,43 +356,47 @@ QString AiSettingsPage::removeKey() {
 }
 
 QString AiSettingsPage::saveLocalConnection() {
-    const auto r = account_->updateLocalConnection(settings_, endpoint_->text(), model_->text(), context_->value());
+    // MG-4318: a field the person neither changed nor typed again keeps the stored value.
+    const auto now = stored();
+    const bool address = endpoint_->isModified() || endpoint_->text().trimmed() != settings_.localEndpoint,
+               model = model_->isModified() || model_->text().trimmed() != settings_.localModel,
+               context = contextTyped_ || context_->value() != settings_.local.contextTokens;
+    const auto r = account_->updateLocalConnection(now, address ? endpoint_->text() : now.localEndpoint, model ? model_->text() : now.localModel,
+                                                   context ? context_->value() : now.local.contextTokens);
     QString text;
     if (r.ok()) {
-        settings_ = r.value();
-        saveSettings();
+        save(r.value());
+        showLocalConnection();
         text = tr("Local connection saved: %1 at %2.").arg(settings_.localModel, settings_.localEndpoint);
     } else {
         text = tr("Not saved: %1").arg(QString::fromStdString(r.error().message));
     }
     localStatus_->setText(text);
-    refreshPrivacy();
     post(text, !r.ok());
     return text;
 }
 
 QString AiSettingsPage::removeLocalConnection() {
     bool tokenDeleted = false;
-    settings_ = account_->removeLocalConnection(settings_, &tokenDeleted);
-    saveSettings();
-    endpoint_->clear();
-    model_->clear();
-    context_->setValue(0);
+    save(account_->removeLocalConnection(stored(), &tokenDeleted));
+    showLocalConnection();
     offer_.reset();
     useDetected_->setEnabled(false);
     const QString text = tokenDeleted ? tr("Local connection removed, and its token was deleted from %1.").arg(account_->backendName())
                                       : tr("Local connection removed.");
     localStatus_->setText(text);
-    refreshPrivacy();
     post(text, false);
     return text;
 }
 
 bool AiSettingsPage::detectLocalModel() {
+    // MG-4318: the consent and the address as they are stored now; the page's copy may be old. A typed address is used.
+    const auto now = stored();
+    const QString typed = endpoint_->text().trimmed();
     qt::LocalDetectOptions o;
     o.trigger = qt::ProbeTrigger::AiSettingsOpened;
-    o.configuredEndpoint = endpoint_->text().trimmed().isEmpty() ? settings_.localEndpoint : endpoint_->text().trimmed();
-    o.consentPolicy.loopback = settings_.loopbackConsent;
+    o.configuredEndpoint = typed.isEmpty() || (typed == settings_.localEndpoint && !endpoint_->isModified()) ? now.localEndpoint : typed;
+    o.consentPolicy.loopback = now.loopbackConsent;
     auto store = store_;
     o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };
     if (detector_->running()) return false;
@@ -327,26 +426,81 @@ void AiSettingsPage::onDetected(const qt::LocalDetectResult& r) {
 
 QString AiSettingsPage::useDetectedModel() {
     if (!offer_) return localStatus_->text();
-    settings_ = qt::applyLocalOffer(settings_, *offer_);
-    saveSettings();
-    endpoint_->setText(settings_.localEndpoint);
-    model_->setText(settings_.localModel);
-    context_->setValue(settings_.local.contextTokens);
+    auto now = stored();
+    const int limit = now.limits.maxOutputTokens;
+    now = qt::applyLocalOffer(now, *offer_);
+    // MG-4318: an output limit changed elsewhere since this page was opened stays, if it fits the model's context.
+    if (limit != outputLimitRead_ && qt::validateLocalModelSettings(now.local, limit).ok()) now.limits.maxOutputTokens = limit;
+    else outputLimitRead_ = now.limits.maxOutputTokens;
+    save(now);
+    showLocalConnection();
     const QString text = tr("Using local model %1. Nothing was sent; the values stay editable here.").arg(settings_.localModel);
     localStatus_->setText(text);
-    refreshPrivacy();
     post(text, false);
     return text;
 }
 
 void AiSettingsPage::refreshPrivacy() {
     const auto policy = deps_.privacyPolicy ? deps_.privacyPolicy() : qt::defaultPrivacyPolicy();
-    const auto summary = mg::ai::describeWhatIsSent(qt::privacyInputFor(settings_, policy));
-    privacy_->setPlainText(QString::fromStdString(mg::ai::privacySummaryText(summary)));
+    const auto summary = mg::ai::describeWhatIsSent(qt::privacyInputFor(stored(), policy));  // MG-4318: never the page's old copy
+    const QString text = QString::fromStdString(mg::ai::privacySummaryText(summary));
+    if (privacy_->toPlainText() != text) privacy_->setPlainText(text);  // the reading place stays when nothing changed
+    shown_ = summary;  // MG-3942: the notice now on screen; any mark is cleared
+    announced_.clear();
+    if (noticeMark_) {
+        noticeMark_->clear();
+        noticeMark_->setVisible(false);
+    }
+}
+
+QString AiSettingsPage::noticeLineName(const std::string& id) {
+    if (id == "recipient_header") return tr("who receives it");
+    if (id == "retention_facts") return tr("retention facts");
+    if (id == "title") return tr("song title");
+    if (id == "track_names") return tr("track names");
+    if (id == "score_context") return tr("song summary");
+    return QString::fromStdString(id).replace(QLatin1Char('_'), QLatin1Char(' '));
+}
+
+QStringList AiSettingsPage::checkNotice() {
+    const auto policy = deps_.privacyPolicy ? deps_.privacyPolicy() : qt::defaultPrivacyPolicy();
+    QStringList ids;
+    for (const auto& id : mg::ai::noticeStaleIds(shown_, qt::privacyInputFor(stored(), policy))) ids << QString::fromStdString(id);
+    if (ids.isEmpty()) {
+        noticeMark_->clear();
+        noticeMark_->setVisible(false);
+        announced_.clear();
+        return ids;
+    }
+    QStringList names;
+    for (const auto& id : ids) names << noticeLineName(id.toStdString());
+    const QString text = ids.size() == 1
+                             ? tr("Out of date: 1 line of this notice no longer matches the current settings (%1). Choose Refresh notice to read it again.")
+                                   .arg(names.join(QStringLiteral(", ")))
+                             : tr("Out of date: %1 lines of this notice no longer match the current settings (%2). Choose Refresh notice to read it again.")
+                                   .arg(ids.size())
+                                   .arg(names.join(QStringLiteral(", ")));
+    noticeMark_->setText(text);
+    noticeMark_->setAccessibleDescription(text);
+    noticeMark_->setVisible(true);
+    if (ids != announced_) {  // once per new out-of-date state (FR-007)
+        announced_ = ids;
+        post(tr("The privacy notice in AI settings is out of date; choose Refresh notice to read it again."), false);
+    }
+    return ids;
+}
+
+QString AiSettingsPage::noticeMark() const { return noticeMark_->text(); }
+
+void AiSettingsPage::hideEvent(QHideEvent* e) {
+    noticeTimer_->stop();
+    QWidget::hideEvent(e);
 }
 
 void AiSettingsPage::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
+    refreshPrivacy();  // MG-4318: a second program may have chosen another provider
+    noticeTimer_->start();  // MG-3942: a change while the page is open is marked
     if (deps_.detectOnOpen && !detectedOnce_) {
         detectedOnce_ = true;
         (void)detectLocalModel();  // opening the AI settings is the person's request to look (MG-589)

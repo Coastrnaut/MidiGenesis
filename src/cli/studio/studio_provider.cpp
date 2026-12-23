@@ -7,7 +7,9 @@
 
 #include <filesystem>
 #include <optional>
+#include <ostream>
 #include <set>
+#include <tuple>
 #include <vector>
 #include <string_view>
 
@@ -17,9 +19,14 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/orchestration/provider_handoff.h"
+#include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/song_layers.h"
+#include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/workspace/consent_store.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/utc_time.h"
@@ -170,10 +177,15 @@ Error consentStoreError(const Error& e) {
 
 // MG-896: the song grant from the one consent store (a version 1 row of an older build is imported once; not in a dry
 // run). A damaged or busy store is not consent (fail closed): the caller gets the error.
-Result<std::optional<Json>> consentRecord(Invocation& inv, const std::string& scope) {
+// MG-4218: the grant must also be for this song's place (its --project folder and database file); `note` names why a
+// grant of the same song elsewhere does not count (moved or copy).
+Result<std::optional<Json>> consentRecord(Invocation& inv, const std::string& scope, std::string* note = nullptr) {
     using RC = Result<std::optional<Json>>;
+    auto place = ws::songPlaceOf(inv.projectDir);
+    if (!place.ok()) return RC(consentStoreError(place.error()));
     ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-    auto g = ws::findSongConsent(store, inv.service, scope, !inv.dryRun && !inv.service.readOnly(), inv.now ? inv.now() : ws::utcNow());
+    auto g = ws::findSongConsent(store, inv.service, scope, !inv.dryRun && !inv.service.readOnly(), inv.now ? inv.now() : ws::utcNow(),
+                                 place.value(), note);
     if (!g.ok()) return RC(consentStoreError(g.error()));
     if (!g.value()) return std::optional<Json>{};
     Json j = Json::object();
@@ -212,30 +224,30 @@ struct Admission {
     std::string outcome;  // admitted | refused | no_session
     std::string dimension;
     std::string message;
+    ws::PlanEligibility eligibility;
 };
 
-// The ledger's admission rule computed without reserving (budget check, dry runs).
-Result<Admission> admission(ws::ProviderBudgetLedger& ledger, const ws::ReservationRequest& r) {
+// MG-2529: the ledger's own rule, read-only (budget check, dry runs and the pre-send check), so the CLI and the ledger
+// cannot drift. calls = 1 is reserve()'s verdict; a larger plan reports how many calls fit.
+Result<Admission> admission(ws::ProviderBudgetLedger& ledger, const ws::ReservationRequest& r, int calls = 1) {
     using RA = Result<Admission>;
-    auto b = ledger.sessionBudget(r.sessionLabel);
-    if (!b.ok()) return RA(b.error());
-    if (!b.value()) return Admission{"no_session", "", "no budget session '" + r.sessionLabel + "'; open one with studio budget set"};
-    auto u = ledger.usage(r.sessionLabel);
-    if (!u.ok()) return RA(u.error());
-    const auto& l = b.value()->limits;
-    const auto& used = u.value();
-    auto over = [&](const char* dim, std::int64_t usedV, std::int64_t add, std::int64_t lim) -> std::optional<Admission> {
-        if (lim > 0 && usedV + add > lim)
-            return Admission{"refused", dim,
-                             std::string("budget session '") + r.sessionLabel + "' " + dim + ": used " + std::to_string(usedV) + " + " +
-                                 std::to_string(add) + " would exceed the limit " + std::to_string(lim)};
-        return std::nullopt;
-    };
-    if (auto a = over("requests", used.requests, 1, l.maxRequests)) return *a;
-    if (auto a = over("input_tokens", used.inputTokens, r.inputTokens, l.maxInputTokens)) return *a;
-    if (auto a = over("output_tokens", used.outputTokens, r.outputTokens, l.maxOutputTokens)) return *a;
-    if (auto a = over("cost", used.knownCostMicros, r.costMicros.value_or(0), l.maxCostMicros)) return *a;
-    return Admission{"admitted", "", ""};
+    auto e = ledger.eligibility(r, calls);
+    if (!e.ok()) {
+        if (e.error().code == "ws.budget.no_session")
+            return Admission{"no_session", "", "no budget session '" + r.sessionLabel + "'; open one with studio budget set", {}};
+        return RA(e.error());
+    }
+    Admission a;
+    a.eligibility = e.value();
+    // The verdict of the first call is the single-call admission; the plan's answer is in eligibility.
+    if (e->callsThatFit == 0) {
+        a.outcome = "refused";
+        a.dimension = e->bindingLimit;
+        a.message = "budget session '" + r.sessionLabel + "' " + e->bindingLimit + ": " + e->message;
+    } else {
+        a.outcome = "admitted";
+    }
+    return a;
 }
 
 double usd(std::int64_t micros) { return static_cast<double>(micros) / 1e6; }
@@ -259,6 +271,39 @@ std::string providerErrorCode(const ai::StructuredResponse& r) {
 bool isJsonObjectText(const std::string& text) {
     auto j = Json::parse(text);
     return j.ok() && j.value().isObject();
+}
+
+// MG-4205: the inner text of a reply that is exactly one code fence around a JSON object: after trimming, a first line of
+// three backticks (optionally one word of letters, digits, - or _), a last line of exactly three backticks, no other line
+// starting with three backticks, and a JSON object between. Anything else gives nothing.
+std::optional<std::string> oneFenceInner(const std::string& text) {
+    auto isSpace = [](char c) { return c == ' ' || c == '\t' || c == '\r' || c == '\n'; };
+    std::size_t b = 0, e = text.size();
+    while (b < e && isSpace(text[b])) ++b;
+    while (e > b && isSpace(text[e - 1])) --e;
+    const std::string t = text.substr(b, e - b);
+    std::vector<std::string> lines;
+    std::size_t at = 0;
+    while (at <= t.size()) {
+        const std::size_t nl = t.find('\n', at);
+        std::string line = t.substr(at, nl == std::string::npos ? std::string::npos : nl - at);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        lines.push_back(line);
+        if (nl == std::string::npos) break;
+        at = nl + 1;
+    }
+    if (lines.size() < 3 || lines.back() != "```" || lines.front().rfind("```", 0) != 0) return std::nullopt;
+    const std::string word = lines.front().substr(3);
+    for (char c : word)
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_')) return std::nullopt;
+    std::string inner;
+    for (std::size_t i = 1; i + 1 < lines.size(); ++i) {
+        if (lines[i].rfind("```", 0) == 0) return std::nullopt;
+        inner += lines[i];
+        inner += '\n';
+    }
+    if (!isJsonObjectText(inner)) return std::nullopt;
+    return inner;
 }
 
 Json baseManifest(const ResolvedProvider& p, const std::string& session, const std::string& requestHash) {
@@ -312,6 +357,25 @@ ai::StructuredRequest providerRequest(const std::string& prompt, const std::stri
     t.text = prompt;
     r.turns.push_back(std::move(t));
     return r;
+}
+
+std::optional<Error> refusedAsPrivate(Invocation& inv, std::string_view text) {
+    const PrivateMarks present = inv.service.presentPrivateMarks().marks;
+    if (auto no = ai::privateRefusal(present)) return no;
+    if (auto no = ai::privateRefusal(ai::SongContent::ofText(text))) return no;
+    sayPrivateState(inv, present);
+    return std::nullopt;
+}
+
+void sayPrivateState(Invocation& inv, const PrivateMarks& marks) {
+    if (!inv.err || inv.dryRun || inv.privateStateSaid) return;
+    inv.privateStateSaid = true;
+    const std::string line = ai::privateSendLine(marks);
+    if (inv.params["events"].asBool()) {
+        Json j = Json::object();
+        j["private_parts"] = line;
+        *inv.err << j.dump() << "\n" << std::flush;
+    } else *inv.err << "private_parts: " << line << "\n" << std::flush;
 }
 
 Result<ResolvedProvider> resolveProvider(const std::string& spec) {
@@ -371,8 +435,29 @@ void categoryReport(Json& m) {
     m["absent_categories"] = absent;
 }
 
+bool replyIsCut(const ai::StructuredResponse& r) {
+    return r.ok ? r.stopReason == ai::StopReason::MaxTokens : r.failure.code == "response.truncated";
+}
+
+Json receivedReply(const Json& manifest, const std::string& text, int turn) {
+    if (manifest["outcome"].asString() != "cut" || !manifest["received_sha256"].isString()) return Json();
+    Json r = Json::object();
+    r["text"] = text;
+    r["bytes"] = manifest["received_bytes"];
+    r["sha256"] = manifest["received_sha256"];
+    r["stop_reason"] = manifest["stop_reason"];
+    r["turn"] = turn;
+    return r;
+}
+
+std::string cutReplyNote(const Json& received) {
+    if (!received.isObject()) return ". The provider returned no text of the cut reply";
+    return ". The received text is returned once with this error (as received.text with --json, else between two marker lines) and is not kept in "
+           "the song; to keep it, save this output to a file of your choice";
+}
+
 Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, const ai::StructuredRequest& req, const std::string& session,
-                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories) {
+                                        Json* manifestOnError, const std::vector<std::string>& declaredCategories, std::string* receivedOnError) {
     using RD = Result<DispatchResult>;
     DispatchResult out;
     Json& m = out.manifest;
@@ -396,13 +481,16 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
         m["outcome"] = "offline";
         return out;
     }
+    if (auto no = refusedAsPrivate(inv, req.turns.empty() ? std::string_view() : std::string_view(req.turns.front().text)))
+        return fail("private", no->code, no->message);  // MG-4338
     // 1. consent for the class scope
-    auto consent = consentRecord(inv, p.providerClass);
+    std::string note;  // MG-4218
+    auto consent = consentRecord(inv, p.providerClass, &note);
     if (!consent.ok()) return fail("consent_required", consent.error().code, consent.error().message);
     if (!consent.value())
         return fail("consent_required", "studio.consent.required",
-                    "no consent is recorded for scope '" + p.providerClass + "'; record it with: studio consent record --scope " + p.providerClass +
-                        " --i-agree. Nothing was sent or reserved");
+                    "no consent is recorded for scope '" + p.providerClass + "'" + (note.empty() ? "" : " (" + ws::consentNoteSentence(note) + ")") +
+                        "; record it with: studio consent record --scope " + p.providerClass + " --i-agree. Nothing was sent or reserved");
     // 2. budget admission
     auto ledger = ledgerFor(inv);
     const auto reservation = reservationFor(req, session, p.providerClass);
@@ -417,7 +505,7 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     auto reserved = ledger.reserve(reservation);
     if (!reserved.ok()) {
         const auto& code = reserved.error().code;
-        if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown")
+        if (code == "ws.budget.exceeded" || code == "ws.budget.cost_unknown" || code == "ws.budget.cost_policy" || code == "ws.budget.breaker_open")
             return fail("budget_refused", "studio.budget.exhausted", reserved.error().message + "; nothing was sent");
         if (code == "ws.budget.no_session") return fail("budget_refused", "studio.budget.no_session", reserved.error().message + "; nothing was sent");
         return fail("budget_refused", code, reserved.error().message + "; nothing was sent");
@@ -439,11 +527,24 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     m["payload_categories"] = payloadCategories(req);
     categoryReport(m);
     const ai::StructuredResponse r = p.provider->send(req);
+    // MG-4363: from here on the delivered reply is held by the runner, before anything else can fail or throw.
+    if (r.ok && inv.arrived && inv.arrived->on) inv.arrived->add(r.text, ai::stopReasonName(r.stopReason), replyIsCut(r) ? "cut" : "whole");
+    // MG-4260: what came of a refused or broken answer (refusedText) is held too, as a cut one: shown, never used.
+    if (!r.ok && !r.refusedText.empty() && inv.arrived && inv.arrived->on) inv.arrived->add(r.refusedText, ai::stopReasonName(r.stopReason), "cut");
     m["provider_calls"] = 1;
     const bool replayRefused = !r.ok && startsWith(r.failure.code, "replay.");
     const bool uncertain = !r.ok && r.failure.code == "mock.uncertain_delivery";
     m["delivery"] = r.ok ? "delivered" : uncertain ? "uncertain" : replayRefused ? "not_sent" : "failed";
     if (r.ok) m["response_hash"] = ai::responseHash(r);
+    // MG-4205: the stop reason of a delivered reply is named; a reply stopped at the output limit is cut.
+    const bool cut = replyIsCut(r);
+    if (r.ok) {
+        m["stop_reason"] = ai::stopReasonName(r.stopReason);
+        m["stop_reason_raw"] = r.stopReasonRaw;
+    }
+    if (r.ok || cut) m["cut"] = cut;
+    // MG-4363: said before the attempt is settled, which can fail: a reply that is not a JSON object is not usable.
+    if (r.ok && !cut && inv.arrived && inv.arrived->on && !isJsonObjectText(r.text) && !oneFenceInner(r.text)) inv.arrived->replies.back().kind = "prose";
     m["redaction_altered"] = p.redactionAltered();
     ws::Settlement s;
     if (r.ok) {
@@ -463,14 +564,36 @@ Result<DispatchResult> dispatchProvider(Invocation& inv, ResolvedProvider& p, co
     if (!settled.ok()) inv.warnings.push_back("the budget attempt could not be settled (" + settled.error().code + "); it stays charged at its reservation");
     const std::string terminal = "attempt " + m["attempt"]["state"].asString() + ", delivery " + m["delivery"].asString() +
                                  ", 1 provider call; no other provider was tried and nothing was resent";
+    // MG-4205: a delivered reply that is refused keeps its size and SHA-256 in the manifest; its text goes to the caller.
+    auto keepReceived = [&]() {
+        m["received_bytes"] = static_cast<std::int64_t>(r.text.size());
+        m["received_sha256"] = sha256Hex(r.text);
+        if (receivedOnError) *receivedOnError = r.text;
+    };
+    if (cut) {  // checked before anything else about the text: a cut reply is never a finished one
+        if (r.ok) keepReceived();
+        const std::string why = r.ok ? "stop reason " + ai::stopReasonName(r.stopReason) + ", " + std::to_string(r.text.size()) + " bytes received"
+                                     : "provider failure " + ai::describeFailure(r.failure);
+        return fail("cut", "studio.provider.reply_cut", "the reply was cut at the output limit (" + why + ") and was not used; " + terminal);
+    }
     if (!r.ok) {
         const std::string code = providerErrorCode(r);
         return fail("provider_failure", code, "provider failure " + ai::describeFailure(r.failure) + "; " + terminal);
     }
-    if (!isJsonObjectText(r.text))
+    std::string text = r.text;
+    bool fenceRemoved = false;
+    if (!isJsonObjectText(text))
+        if (auto inner = oneFenceInner(text)) {
+            text = std::move(*inner);
+            fenceRemoved = true;
+        }
+    m["fence_removed"] = fenceRemoved;
+    if (!isJsonObjectText(text)) {
+        keepReceived();
         return fail("provider_failure", "studio.provider.malformed_reply", "the reply is not a JSON object and was not used; " + terminal);
+    }
     m["outcome"] = "sent";
-    out.reply = r.text;
+    out.reply = std::move(text);
     return out;
 }
 
@@ -525,6 +648,7 @@ R cmdProviderSelect(Invocation& inv) {
 }
 
 R cmdProviderSend(Invocation& inv) {
+    if (inv.arrived) inv.arrived->on = true;  // MG-4363
     const std::string session = sessionOf(inv.params);
     const std::string model = inv.params["model"].isString() ? inv.params["model"].asString() : std::string(kDefaultRequestModel);
     const int maxTokens = inv.params["max_tokens"].isInt() ? static_cast<int>(inv.params["max_tokens"].asInt()) : kDefaultMaxTokens;
@@ -537,35 +661,126 @@ R cmdProviderSend(Invocation& inv) {
     }
     auto p = resolveProvider(inv.params["provider"].asString());
     if (!p.ok()) return R(p.error());
+    // MG-4363: the place of the run file is checked before anything is reserved or sent, a probe file included.
+    OutputSave save;
+    if (inv.host) save.failAt = inv.host->exportFaults.manifestSave;  // test switch
+    if (out.isString())
+        if (auto place = inv.checkOutputPlace(out.asString(), true, &save); !place.ok())
+            return R(Error{place.error().code, place.error().message + ". Nothing was sent"});
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     Json manifestOnError;
-    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError);
+    std::string received;
+    auto d = dispatchProvider(inv, p.value(), req, session, &manifestOnError, {"system", "user_text"}, &received);
     auto writeManifest = [&](const Json& m) -> Result<Json> {
         if (!out.isString()) return Json();
-        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json");
+        return inv.writeOutput(out.asString(), m.dump(1) + "\n", "json", &save);
     };
     if (!d.ok()) {
-        if (auto w = writeManifest(manifestOnError); !w.ok())
-            inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        // MG-4363 FR-007: when a reply arrived (cut or prose), a run file that could not be written wins: the error names
+        // the file and the reason and ends with exit 3; the reply is still shown and the provider's error follows.
+        const bool replyArrived = inv.arrived && !inv.arrived->replies.empty();
+        std::optional<Error> runFileFailed;
+        if (auto w = writeManifest(manifestOnError); !w.ok()) {
+            if (replyArrived) runFileFailed = Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message + "); "};
+            else inv.warnings.push_back("the run manifest was not written: " + w.error().code);
+        }
+        const auto failWith = [&](const std::string& note) {
+            if (runFileFailed) return R(Error{runFileFailed->code, runFileFailed->message + d.error().code + ": " + d.error().message + note});
+            return R(Error{d.error().code, d.error().message + note});
+        };
+        // MG-4205: a cut reply is named and its text kept in the error result (never in the run file).
+        if (manifestOnError["outcome"].asString() == "cut") {
+            Json er = Json::object();
+            er["cut"] = true;
+            er["stop_reason"] = manifestOnError["stop_reason"].isString() ? manifestOnError["stop_reason"] : Json();
+            const Json reply = receivedReply(manifestOnError, received, 0);
+            if (reply.isObject()) er["received"] = reply;  // the runner adds usable (MG-4363)
+            inv.errorResult = er;
+            return failWith(cutReplyNote(reply));
+        }
+        // MG-4363: a reply that is not a JSON object is returned too (as received, marked not usable).
+        if (d.error().code == "studio.provider.malformed_reply" && replyArrived) return failWith(cutReplyNote(Json::object()));
+        if (runFileFailed) return failWith("");
         return R(d.error());
     }
     Json j = d->manifest;
     j["sent"] = j["outcome"].asString() == "sent";
     if (j["sent"].asBool()) j["reply"] = d->reply;
     auto w = writeManifest(d->manifest);
-    if (!w.ok()) return w;
+    if (!w.ok())  // MG-4363: the reply is not in a result yet, so the runner returns it with this error
+        return R(Error{w.error().code, "the run file " + out.asString() + " was not written (" + w.error().message +
+                                           "); the reply is returned with this error and nothing was resent"});
+    if (j["sent"].asBool() && inv.arrived) inv.arrived->markInResult();
     if (out.isString()) j["output"] = w.value();
+    return j;
+}
+
+// MG-1290: the import source of the song's head ("" = the person's own material), read from the song, never from a flag.
+Result<std::string> importOriginOf(Invocation& inv) {
+    auto snap = inv.service.snapshot(inv.branch());
+    if (!snap.ok()) return Result<std::string>(snap.error());
+    return ai::sendrights::materialOf(&snap->envelope.score).origin;
+}
+
+// MG-1290: the rights answer apart from the send consent. It is read from its own record only.
+Result<Json> rightsJson(Invocation& inv, const ws::ConsentStoreFile& store) {
+    auto origin = importOriginOf(inv);
+    if (!origin.ok()) return R(origin.error());
+    std::optional<ws::RightsAnswer> a;
+    if (!origin->empty()) {
+        auto found = ws::findRightsAnswer(store, inv.service, origin.value());
+        if (!found.ok()) return R(consentStoreError(found.error()));
+        a = found.value();
+    }
+    Json j = Json::object();
+    j["imported"] = !origin->empty();
+    j["origin"] = origin->empty() ? Json() : Json(origin.value());
+    j["answer"] = origin->empty() ? Json() : Json(!a ? "not_answered" : a->yes ? "yes" : "no");
+    j["statement"] = a ? Json(a->statement) : Json();
+    j["actor"] = a ? Json(a->actor) : Json();
+    j["recorded_at"] = a ? Json(a->recordedAt) : Json();
+    j["note"] = "A rights answer is not permission to send; send consent is listed under consents and provider_grants.";
+    return j;
+}
+
+R cmdConsentRights(Invocation& inv) {
+    const bool clear = inv.params["clear"].isBool() && inv.params["clear"].asBool();
+    const std::string answer = inv.params["answer"].asString();
+    if (clear == !answer.empty()) return failJ("studio.usage.params", "give either --answer yes|no or --clear; nothing was recorded");
+    auto origin = importOriginOf(inv);
+    if (!origin.ok()) return R(origin.error());
+    if (origin->empty())
+        return failJ("studio.rights.not_imported", "this song was not read from a MIDI file or a song text: there is no rights question; nothing was recorded");
+    const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+    if (!inv.dryRun) {
+        ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+        auto s = clear ? ws::clearRightsAnswer(store, inv.service, origin.value())
+                       : ws::recordRightsAnswer(store, inv.service, origin.value(), answer == "yes", "cli", at);
+        if (!s.ok()) return R(consentStoreError(s.error()));
+    }
+    Json j = Json::object();
+    j["outcome"] = std::string(inv.dryRun ? "would_" : "") + (inv.dryRun ? (clear ? "clear" : "record") : (clear ? "cleared" : "recorded"));
+    j["origin"] = origin.value();
+    j["answer"] = clear ? Json() : Json(answer);
+    j["statement"] = clear ? Json() : Json(ws::kConsentRightsStatement);
+    j["actor"] = "cli";
+    j["recorded_at"] = clear ? Json() : Json(ws::formatUtc(at));
     return j;
 }
 
 R cmdConsentShow(Invocation& inv) {
     Json arr = Json::array();
     for (const char* scope : {"mock", "replay"}) {
-        auto c = consentRecord(inv, scope);
+        std::string note;  // MG-4218
+        auto c = consentRecord(inv, scope, &note);
         if (!c.ok()) return R(c.error());
         Json e = Json::object();
         e["scope"] = scope;
         e["recorded"] = c.value().has_value();
+        if (!note.empty()) {
+            e["note"] = note;
+            e["note_text"] = ws::consentNoteSentence(note);
+        }
         e["flag"] = c.value() ? Json((*c.value())["flag"].asString()) : Json();
         e["actor"] = c.value() ? Json((*c.value())["actor"].asString()) : Json();
         e["recorded_at"] = c.value() ? Json((*c.value())["recorded_at"].asString()) : Json();
@@ -584,9 +799,18 @@ R cmdConsentShow(Invocation& inv) {
         e["recorded_at"] = g.recordedAt;
         grants.push(e);
     }
+    auto rights = rightsJson(inv, store);
+    if (!rights.ok()) return rights;
     Json j = Json::object();
     j["consents"] = arr;
     j["provider_grants"] = grants;
+    j["rights"] = rights.value();  // MG-1290
+    // MG-4218: the file system gives no creation time for the song's database file (some Linux file systems), so its
+    // consents are matched on the folder and the device and inode number only.
+    if (auto place = ws::songPlaceOf(inv.projectDir); place.ok() && place.value().known() && !place.value().fileKnown) {
+        j["place_file"] = "unknown";
+        j["place_file_text"] = "file unknown: this file system gives no creation time, so the song is recognised by its folder and file number only";
+    }
     return j;
 }
 
@@ -599,9 +823,12 @@ R cmdConsentRecord(Invocation& inv) {
     if (!inv.params["i_agree"].isBool() || !inv.params["i_agree"].asBool())
         return failJ("studio.usage.params", "consent is recorded only with --i-agree; nothing was recorded");
     const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+    // MG-4218: and to its place; a place that cannot be read records nothing.
+    auto place = ws::songPlaceOf(inv.projectDir);
+    if (!place.ok()) return R(consentStoreError(place.error()));
     if (!inv.dryRun) {  // MG-896: the one per-user consent store, bound to this song (project id and consent anchor)
         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
-        if (auto s = ws::recordSongConsent(store, inv.service, scope, "cli", at); !s.ok()) return R(consentStoreError(s.error()));
+        if (auto s = ws::recordSongConsent(store, inv.service, scope, "cli", at, place.value()); !s.ok()) return R(consentStoreError(s.error()));
     }
     Json j = Json::object();
     j["outcome"] = "recorded";
@@ -730,7 +957,9 @@ R cmdBudgetCheck(Invocation& inv) {
     const auto req = providerRequest(inv.params["prompt"].asString(), model, maxTokens);
     const auto reservation = reservationFor(req, session, cls);
     auto ledger = ledgerFor(inv);
-    auto a = admission(ledger, reservation);
+    const int calls = inv.params["calls"].isInt() ? static_cast<int>(inv.params["calls"].asInt()) : 1;
+    if (calls < 1 || calls > ws::kMaxPlanCalls) return failJ("studio.usage.limits", "--calls must be between 1 and 10000");
+    auto a = admission(ledger, reservation, calls);
     if (!a.ok()) return R(a.error());
     Json j = Json::object();
     j["outcome"] = a->outcome;
@@ -741,6 +970,144 @@ R cmdBudgetCheck(Invocation& inv) {
     res["cost_usd"] = 0;
     j["reservation"] = res;
     j["dimension"] = a->dimension.empty() ? Json() : Json(a->dimension);
+    if (a->outcome != "no_session") {  // MG-2529
+        Json el = Json::object();
+        el["eligible"] = a->eligibility.eligible;
+        el["calls"] = static_cast<std::int64_t>(a->eligibility.callsRequested);
+        el["calls_that_fit"] = static_cast<std::int64_t>(a->eligibility.callsThatFit);
+        el["binding_limit"] = a->eligibility.bindingLimit.empty() ? Json() : Json(a->eligibility.bindingLimit);
+        j["eligibility"] = el;
+    }
+    return j;
+}
+
+// MG-2529: the session's attempts grouped as uncertain, retained, completed without a result, failed, cancelled and
+// open, with each group's charge. Reads stored state only; sends nothing.
+R cmdBudgetUncertainty(Invocation& inv) {
+    const std::string session = sessionOf(inv.params);
+    auto ledger = ledgerFor(inv);
+    auto v = ledger.uncertaintyView(session);
+    if (!v.ok()) {
+        if (v.error().code == "ws.budget.no_session") return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+        return R(v.error());
+    }
+    Json groups = Json::object();
+    for (const auto& [name, g] : v->groups) {
+        Json arr = Json::array();
+        for (const auto& a : g.attempts) {
+            Json e = Json::object();
+            e["id"] = a.id.str();
+            e["role"] = a.role;
+            e["model"] = a.model;
+            e["is_mock"] = a.mock;
+            arr.push(e);
+        }
+        Json c = Json::object();
+        c["requests"] = Json(g.charge.requests);
+        c["input_tokens"] = Json(g.charge.inputTokens);
+        c["output_tokens"] = Json(g.charge.outputTokens);
+        c["cost_usd"] = g.charge.costMicros ? Json(usd(*g.charge.costMicros)) : Json();
+        Json gj = Json::object();
+        gj["count"] = static_cast<std::int64_t>(g.attempts.size());
+        gj["attempts"] = arr;
+        gj["charge"] = c;
+        groups[name] = gj;
+    }
+    Json j = Json::object();
+    j["session"] = session;
+    j["groups"] = groups;
+    return j;
+}
+
+// MG-2725: the person checks the session's uncertain calls against stored proof (request-journal receipts and intents
+// that were never dispatched). Reconciles only with proof; the rest is held. Sends nothing.
+R cmdBudgetVerify(Invocation& inv) {
+    const std::string session = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto b = ledger.sessionBudget(session);
+    if (!b.ok()) return R(b.error());
+    if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+    Json reconciled = Json::array();
+    Json held = Json::array();
+    if (!inv.dryRun) {
+        auto rep = ledger.verifyUncertain(session, ws::hostActor(ws::Host::Cli));
+        if (!rep.ok()) return R(rep.error());
+        for (const auto& [list, to, proof] : {std::tuple{&rep->reconciledCompleted, "completed", "receipt"},
+                                              std::tuple{&rep->reconciledUnsent, "failed_unsent", "never_dispatched"}})
+            for (const auto& id : *list) {
+                Json e = Json::object();
+                e["attempt"] = id.str();
+                e["to"] = to;
+                e["proof"] = proof;
+                reconciled.push(e);
+            }
+        for (const auto& h : rep->held) {
+            Json e = Json::object();
+            e["attempt"] = h.attempt.str();
+            e["reason"] = h.reason;
+            e["mock"] = h.mock;
+            held.push(e);
+        }
+    }
+    Json j = Json::object();
+    j["session"] = session;
+    j["reconciled"] = reconciled;
+    j["held"] = held;
+    j["sent"] = 0;
+    return j;
+}
+
+// MG-2518: the approved handoffs of a session (orch.handoff.applied records), oldest first. Reads only; sends nothing.
+R cmdHandoffShow(Invocation& inv) {
+    auto sid = ws::SessionId::parse(inv.params["session"].asString());
+    if (!sid.ok()) return failJ("studio.usage.session", "--session must be a session id (ses_...)");
+    {
+        auto rd = inv.service.store().read();
+        if (!rd.ok()) return R(rd.error());
+        auto s = rd.value()->session(sid.value());
+        if (!s.ok()) return R(s.error());
+        if (!s.value()) return failJ("orch.session.not_found", "no session " + sid.value().str());
+    }
+    auto approvals = orch::handoffApprovals(inv.service.store(), sid.value());
+    if (!approvals.ok()) return R(approvals.error());
+    Json list = Json::array();
+    // FR-012: every stored result of each moved task, with its provenance (the handoff block when it carries one).
+    Json results = Json::array();
+    for (const auto& a : approvals.value()) {
+        list.push(orch::handoffApprovalToJson(a));
+        for (const auto& m : a.moved) {
+            auto stored = orch::listCandidates(inv.service, m.task);
+            if (!stored.ok()) return R(stored.error());
+            for (const auto& c : stored.value()) {
+                Json row = Json::object();
+                row["approval"] = a.approval;
+                row["task"] = m.task.str();
+                row["key"] = m.key;
+                row["record_hash"] = c.recordHash;
+                row["provenance"] = orch::candidateRecordToJson(c.record)["provenance"];
+                results.push(row);
+            }
+        }
+    }
+    Json j = Json::object();
+    j["session"] = sid.value().str();
+    j["approvals"] = list;
+    j["results"] = results;
+    return j;
+}
+
+// MG-2529: the person closes the session's call breaker; recorded as budget.breaker_reset. Sends nothing.
+R cmdBudgetBreakerReset(Invocation& inv) {
+    const std::string session = inv.params["session"].asString();
+    auto ledger = ledgerFor(inv);
+    auto b = ledger.sessionBudget(session);
+    if (!b.ok()) return R(b.error());
+    if (!b.value()) return failJ("studio.budget.no_session", "no budget session '" + session + "'");
+    if (!inv.dryRun)
+        if (auto st = ledger.resetBreaker(session, ws::hostActor(ws::Host::Cli)); !st.ok()) return R(st.error());
+    Json j = Json::object();
+    j["outcome"] = "reset";
+    j["session"] = session;
     return j;
 }
 
@@ -753,28 +1120,51 @@ R cmdBudgetSet(Invocation& inv) {
     const double cost = inv.params["max_cost_usd"].asDouble(0);
     if (cost < 0 || cost > 1e6) return failJ("studio.usage.limits", "--max-cost-usd must be between 0 and 1000000");
     l.maxCostMicros = static_cast<std::int64_t>(cost * 1e6 + 0.5);
+    // MG-2529: the session's guards (person only); on an existing session they are the only change allowed.
+    const bool guards = inv.params["max_call_cost_micros"].isInt() || inv.params["breaker_threshold"].isInt();
+    const bool limitsGiven = inv.params["max_requests"].isInt() || inv.params["max_input_tokens"].isInt() ||
+                             inv.params["max_output_tokens"].isInt() || inv.params["max_cost_usd"].isNumber();
     auto ledger = ledgerFor(inv);
     auto existing = ledger.sessionBudget(session);
     if (!existing.ok()) return R(existing.error());
-    if (existing.value())
+    if (existing.value() && (!guards || limitsGiven))
         return failJ("ws.service.exists", "budget session '" + session + "' already exists and keeps its limits; use another --session label");
+    const std::int64_t callCeiling = inv.params["max_call_cost_micros"].asInt(existing.value() ? existing.value()->maxCallCostMicros.value_or(0) : 0);
+    const std::int64_t breaker = inv.params["breaker_threshold"].asInt(existing.value() ? existing.value()->breakerThreshold.value_or(0) : 0);
+    if (callCeiling < 0 || callCeiling > ws::kMaxCostMicros || breaker < 0 || breaker > ws::kMaxBreakerThreshold)
+        return failJ("studio.usage.limits", "--max-call-cost-micros must be 0 or more and --breaker-threshold 0..1000");
     if (!inv.dryRun) {
-        auto opened = ledger.openSession(session, l);
-        if (!opened.ok()) {
-            if (opened.error().code == "ws.budget.limits" || opened.error().code == "ws.budget.label")
-                return failJ("studio.usage.limits", opened.error().message);
-            return R(opened.error());
+        if (!existing.value()) {
+            auto opened = ledger.openSession(session, l);
+            if (!opened.ok()) {
+                if (opened.error().code == "ws.budget.limits" || opened.error().code == "ws.budget.label")
+                    return failJ("studio.usage.limits", opened.error().message);
+                return R(opened.error());
+            }
+        }
+        if (guards) {
+            auto set = ledger.setGuards(session, callCeiling, static_cast<int>(breaker), ws::hostActor(ws::Host::Cli));
+            if (!set.ok()) {
+                if (set.error().code == "ws.budget.limits") return failJ("studio.usage.limits", set.error().message);
+                return R(set.error());
+            }
         }
     }
     Json j = Json::object();
-    j["outcome"] = "opened";
+    j["outcome"] = existing.value() ? "guards_set" : "opened";
     j["session"] = session;
-    j["limits"] = limitsJson(l);
+    j["limits"] = limitsJson(existing.value() ? existing.value()->limits : l);
+    if (guards) {
+        Json g = Json::object();
+        g["max_call_cost_micros"] = callCeiling;
+        g["breaker_threshold"] = breaker;
+        j["guards"] = g;
+    }
     return j;
 }
 
 // ---------------- catalog records ----------------
-const char* kManifestProps = R"("format": {"type": "string"}, "version": {"type": "integer"},
+const char* kManifestProps = R"js("format": {"type": "string"}, "version": {"type": "integer"},
     "provider_class": {"type": "string", "enum": ["offline", "mock", "replay"]}, "provider": {"type": "string"},
     "is_mock": {"type": "boolean"}, "live": {"type": "boolean", "enum": [false]}, "cost_usd": {"type": "number"},
     "provider_calls": {"type": "integer", "minimum": 0, "maximum": 1}, "resent": {"type": "boolean", "enum": [false]},
@@ -782,7 +1172,13 @@ const char* kManifestProps = R"("format": {"type": "string"}, "version": {"type"
     "delivery": {"type": "string", "enum": ["delivered", "failed", "uncertain", "not_sent"]},
     "outcome": {"type": "string", "enum": ["sent", "offline", "would_send"]}, "request_hash": {"type": "string"},
     "redaction_altered": {"type": "boolean"}, "sent": {"type": "boolean"}, "reply": {"type": "string"},
-    "exit": {"type": "integer"})";
+    "exit": {"type": "integer"},
+    "stop_reason": {"type": "string", "description": "MG-4205: the stop reason of the delivered reply (end_turn, max_tokens, none, unknown, ...)"},
+    "stop_reason_raw": {"type": "string", "description": "the provider's own stop reason value"},
+    "cut": {"type": "boolean", "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)"},
+    "fence_removed": {"type": "boolean", "description": "MG-4205: one code fence around the JSON object was taken off"},
+    "received_bytes": {"type": "integer", "minimum": 0, "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)"},
+    "received_sha256": {"type": "string", "description": "MG-4205: SHA-256 of a refused reply's text"})js";
 
 CatalogInfo info(const char* params, const std::string& output, const char* side, std::vector<CatalogExample> examples,
                  std::vector<std::string> outcomes = {}) {
@@ -880,10 +1276,14 @@ void addProviderCommands(Registry& r) {
         send.writes = [](const Json& p) { return p["provider"].isString() && p["provider"].asString() != "offline"; };
         r.add(std::move(send));
     }
-    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store", false, false, readCodes, cmdConsentShow,
+    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, the provider grants of the per-user consent store and, apart from them, the rights answer about imported material", false, false, readCodes, cmdConsentShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
-                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"consents": {"type": "array", "items": {"type": "object",
-                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"}}}},
+                   R"({"type": "object", "required": ["consents", "provider_grants", "rights"], "properties": {"rights": {"type": "object",
+                       "required": ["imported", "note"], "description": "also origin and answer, each a text or null", "properties": {"imported": {"type": "boolean"},
+                       "note": {"type": "string"}}}, "place_file": {"type": "string", "enum": ["unknown"]},
+                       "place_file_text": {"type": "string"}, "consents": {"type": "array", "items": {"type": "object",
+                       "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"},
+                       "note": {"type": "string", "enum": ["moved", "copy"]}, "note_text": {"type": "string"}}}},
                        "provider_grants": {"type": "array", "items": {"type": "object", "required": ["provider", "destination", "model", "actor", "recorded_at"],
                        "properties": {"provider": {"type": "string"}, "destination": {"type": "string"}, "model": {"type": "string"},
                        "actor": {"type": "string"}, "recorded_at": {"type": "string"}}}}}})",
@@ -902,6 +1302,19 @@ void addProviderCommands(Registry& r) {
                     {{"studio", "consent", "record", "--project", "{project}", "--scope", "mock", "--json"}, 2,
                      "without --i-agree nothing is recorded (studio.usage.params)"}},
                    {"recorded"})));
+    r.add(row("consent rights", "record (--answer yes|no) or remove (--clear) your answer to whether you may use and send this song's imported material; it never allows a send", true, true,
+              readCodes, cmdConsentRights,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {
+                       "answer": {"type": "string", "enum": ["yes", "no"], "description": "your answer"},
+                       "clear": {"type": "boolean", "description": "remove the recorded answer"}}})",
+                   R"({"type": "object", "required": ["outcome", "origin", "actor"], "description": "also answer, statement and recorded_at, each a text or null", "properties": {
+                       "outcome": {"type": "string", "enum": ["recorded", "cleared", "would_record", "would_clear"]}, "origin": {"type": "string"},
+                       "actor": {"type": "string"}}})",
+                   "write",
+                   {{{"studio", "consent", "rights", "--project", "{project}", "--answer", "no", "--json"}, 7,
+                     "a song of your own has no rights question (studio.rights.not_imported)"},
+                    {{"studio", "consent", "rights", "--project", "{project}", "--json"}, 2, "without --answer or --clear nothing is recorded"}},
+                   {"recorded", "cleared"})));
     r.add(row("budget show", "budget sessions of the song with limits, usage and attempts by state", false, false, {0, 1, 2, 3, 4, 5, 7, 9},
               cmdBudgetShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {
@@ -927,10 +1340,13 @@ void addProviderCommands(Registry& r) {
                        "provider": {"type": "string", "minLength": 1, "maxLength": 4100, "description": "mock:<file> or replay:<file>; default mock"},
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"},
                        "model": {"type": "string", "minLength": 1, "maxLength": 128},
-                       "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096}}})",
+                       "max_tokens": {"type": "integer", "minimum": 1, "maximum": 4096},
+                       "calls": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "planned calls of this shape, default 1; read-only eligibility"}}})",
                    R"({"type": "object", "required": ["outcome", "session", "reservation"], "properties": {
                        "outcome": {"type": "string", "enum": ["admitted", "refused", "no_session"]}, "session": {"type": "string"},
-                       "reservation": {"type": "object"}}})",
+                       "reservation": {"type": "object"},
+                       "eligibility": {"type": "object", "required": ["eligible", "calls", "calls_that_fit"], "description": "also binding_limit, a text, or null when nothing binds", "properties": {
+                         "eligible": {"type": "boolean"}, "calls": {"type": "integer"}, "calls_that_fit": {"type": "integer"}}}}})",
                    "read",
                    {{{"studio", "budget", "check", "--input", "{song}", "--prompt", "hello", "--json"}, 0,
                      "a song without a budget session reports no_session"}},
@@ -942,13 +1358,65 @@ void addProviderCommands(Registry& r) {
                        "max_requests": {"type": "integer", "minimum": 0, "maximum": 1000000000},
                        "max_input_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
                        "max_output_tokens": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
-                       "max_cost_usd": {"type": "number", "minimum": 0, "maximum": 1000000}}})",
+                       "max_cost_usd": {"type": "number", "minimum": 0, "maximum": 1000000},
+                       "max_call_cost_micros": {"type": "integer", "minimum": 0, "maximum": 1000000000000000, "description": "per-call worst-case cost ceiling in micro-units, 0 = none"},
+                       "breaker_threshold": {"type": "integer", "minimum": 0, "maximum": 1000, "description": "stop after this many consecutive failed or uncertain calls, 0 = none"}}})",
                    R"({"type": "object", "required": ["outcome", "session", "limits"], "properties": {
-                       "outcome": {"type": "string", "enum": ["opened"]}, "session": {"type": "string"}, "limits": {"type": "object"}}})",
+                       "outcome": {"type": "string", "enum": ["opened", "guards_set"]}, "session": {"type": "string"}, "limits": {"type": "object"},
+                       "guards": {"type": "object", "required": ["max_call_cost_micros", "breaker_threshold"], "properties": {
+                         "max_call_cost_micros": {"type": "integer"}, "breaker_threshold": {"type": "integer"}}}}})",
                    "write",
                    {{{"studio", "budget", "set", "--project", "{project}", "--session", "studio", "--max-requests", "10", "--json"}, 0,
                      "open the default budget session with at most 10 requests"}},
-                   {"opened"})));
+                   {"opened", "guards_set"})));
+    r.add(row("budget uncertainty", "a budget session's attempts grouped as uncertain, retained, completed without a result, failed, cancelled and open, with each group's charge (reads only; sends nothing)",
+              false, false, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetUncertainty,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"}}})",
+                   R"({"type": "object", "required": ["session", "groups"], "properties": {"session": {"type": "string"},
+                       "groups": {"type": "object", "description": "one object per group name: count, attempts [{id, role, model, is_mock}] and charge {requests, input_tokens, output_tokens, cost_usd (number, or null)}"}}})",
+                   "read",
+                   {{{"studio", "budget", "uncertainty", "--input", "{song}", "--json"}, 9,
+                     "a song without a budget session is refused with studio.budget.no_session"}})));
+    r.add(row("budget verify", "check a budget session's uncertain calls against stored proof: a stored receipt completes a call, a request never dispatched releases it, the rest is held (sends nothing)",
+              true, true, {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetVerify,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label"}}})",
+                   R"({"type": "object", "required": ["session", "reconciled", "held", "sent"], "properties": {"session": {"type": "string"},
+                       "reconciled": {"type": "array", "items": {"type": "object", "required": ["attempt", "to", "proof"], "properties": {
+                         "attempt": {"type": "string"}, "to": {"type": "string", "enum": ["completed", "failed_unsent"]},
+                         "proof": {"type": "string", "enum": ["receipt", "never_dispatched"]}}}},
+                       "held": {"type": "array", "items": {"type": "object", "required": ["attempt", "reason", "mock"], "properties": {
+                         "attempt": {"type": "string"}, "reason": {"type": "string"}, "mock": {"type": "boolean"}}}},
+                       "sent": {"type": "integer", "enum": [0]}}})",
+                   "write",
+                   {{{"studio", "budget", "verify", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
+                     "a session that does not exist is refused with studio.budget.no_session"}})));
+    r.add(row("budget breaker-reset", "the person closes a budget session's call breaker (recorded as budget.breaker_reset; sends nothing)", true, true,
+              {0, 1, 2, 3, 4, 5, 7, 9}, cmdBudgetBreakerReset,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label"}}})",
+                   R"({"type": "object", "required": ["outcome", "session"], "properties": {
+                       "outcome": {"type": "string", "enum": ["reset"]}, "session": {"type": "string"}}})",
+                   "write",
+                   {{{"studio", "budget", "breaker-reset", "--project", "{project}", "--session", "nosuch", "--json"}, 9,
+                     "a session that does not exist is refused with studio.budget.no_session"}},
+                   {"reset"})));
+    r.add(row("handoff show", "the handoffs the person approved in a session with the moved tasks and scope hash, and the stored results of each moved task with their provenance; reads only, sends nothing", false, true,
+              {0, 1, 2, 3, 4, 5, 7}, cmdHandoffShow,
+              info(R"({"type": "object", "additionalProperties": false, "required": ["session"], "properties": {
+                       "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "session id: ses_ and a UUID"}}})",
+                   R"({"type": "object", "required": ["session", "approvals", "results"], "properties": {"session": {"type": "string"},
+                       "results": {"type": "array", "items": {"type": "object", "required": ["approval", "task", "key", "record_hash", "provenance"],
+                         "properties": {"approval": {"type": "string"}, "task": {"type": "string"}, "key": {"type": "string"},
+                         "record_hash": {"type": "string"}, "provenance": {"type": "object"}}}},
+                       "approvals": {"type": "array", "items": {"type": "object", "required": ["schema", "approval", "actor", "at", "scope", "scope_sha256"],
+                         "properties": {"schema": {"type": "string", "enum": ["mg.handoff.approval/1"]}, "approval": {"type": "string"},
+                         "actor": {"type": "string", "enum": ["user"]}, "at": {"type": "integer"}, "scope": {"type": "object"},
+                         "scope_sha256": {"type": "string"}}}}}})",
+                   "read",
+                   {{{"studio", "handoff", "show", "--project", "{project}", "--session", "nosuch", "--json"}, 2,
+                     "a value that is not a session id is refused with studio.usage.session"}})));
 }
 
 }  // namespace mg::studio

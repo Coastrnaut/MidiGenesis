@@ -26,6 +26,8 @@ using CredentialSource = std::function<std::optional<QString>()>;
 struct ClaudeConfig {
     QString baseUrl = kAnthropicApiBase;
     QString model;                      // user-selected model id; no built-in default
+    // MG-1329: the pinned model id of the settings (empty: none). When it is `model`, the chain keeps only answers that name it.
+    QString pinnedModel;
     QString apiVersion = kAnthropicApiVersion;
     int timeoutMs = 120000;
     int maxTokens = 4096;
@@ -47,6 +49,7 @@ struct ClaudeConfig {
     // MG-2876: name lookup for the resolved-address check of every request (the account failover's too). Empty = the system
     // lookup; the product never sets it, so only tests plant one.
     HostResolver resolver;
+    NetworkSettingsSource liveNetwork;  // MG-2335: the person's current settings, judged before every request; empty = set-up only
 };
 
 // MG-172: `wrkspc_` followed by 1..64 ASCII letters or digits (official API overview, verified 2026-11-30). Returns the

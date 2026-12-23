@@ -139,6 +139,12 @@ private:
     // ---------------- timing values (positions and exactness are MG-151) ----------------
     void timing() {
         if (d_.ppq && (*d_.ppq < 24 || *d_.ppq > 9600)) range("/ppq", d_.loc, "PPQ", std::to_string(*d_.ppq), "24..9600");
+        if (d_.cueSeconds) {  // MG-2339: 0 < cue <= 3600 s with at most 3 decimals
+            const double v = *d_.cueSeconds;
+            const bool thousandths = std::isfinite(v) && std::abs(v * 1000.0 - std::round(v * 1000.0)) < 1e-6;
+            if (!std::isfinite(v) || v <= 0.0 || v > 3600.0 || !thousandths)
+                range("/cue_seconds", d_.cueLoc, "cue", fmt(v) + " s", "0 < seconds <= 3600 with at most 3 decimals");
+        }
         std::map<std::tuple<int, std::int64_t, std::int64_t>, std::size_t> tempoAt;
         for (std::size_t i = 0; i < d_.tempos.size(); ++i) {
             const TempoStmt& t = d_.tempos[i];
@@ -589,6 +595,100 @@ std::vector<Diagnostic> checkPlanAgainstBrief(const Document& doc, const std::op
     return out;
 }
 
+std::optional<int> tonicPitchClass(std::string_view tonic) {
+    if (tonic.empty()) return std::nullopt;
+    static const int base[7] = {9, 11, 0, 2, 4, 5, 7};  // A B C D E F G
+    const char letter = static_cast<char>(std::toupper(static_cast<unsigned char>(tonic[0])));
+    if (letter < 'A' || letter > 'G') return std::nullopt;
+    int pc = base[letter - 'A'];
+    for (std::size_t i = 1; i < tonic.size(); ++i) {
+        if (tonic[i] == '#') ++pc;
+        else if (tonic[i] == 'b') --pc;
+        else return std::nullopt;
+    }
+    return ((pc % 12) + 12) % 12;
+}
+
+std::string modeFamily(std::string_view mode) {
+    std::string m;
+    for (char ch : mode) m += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    if (m == "ionian" || m == "major") return "major";
+    if (m == "aeolian" || m == "minor") return "minor";
+    return m;
+}
+
+bool sameKey(const KeySpec& a, const KeySpec& b) {
+    const auto pa = tonicPitchClass(a.tonic), pb = tonicPitchClass(b.tonic);
+    return pa && pb && *pa == *pb && modeFamily(a.mode) == modeFamily(b.mode);
+}
+
+std::optional<KeySpec> keySpecFromText(std::string_view text) {
+    std::string t(text);
+    for (char& ch : t)
+        if (ch == '_' || ch == '-') ch = ' ';
+    std::istringstream in(t);
+    std::string tonic, mode, extra;
+    in >> tonic >> mode >> extra;
+    if (tonic.empty() || !extra.empty() || !tonicPitchClass(tonic)) return std::nullopt;
+    KeySpec k;
+    k.tonic = tonic;
+    k.tonic[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(k.tonic[0])));
+    k.mode = mode.empty() ? std::string("major") : modeFamily(mode);
+    return k;
+}
+
+namespace {
+std::string numberText(double v) {
+    std::ostringstream o;
+    o << v;
+    return o.str();
+}
+}  // namespace
+
+std::vector<Diagnostic> checkPlanAgainstBrief(const Document& doc, const BriefValues& brief) {
+    std::vector<Diagnostic> out = checkPlanAgainstBrief(doc, brief.genre);
+    auto add = [&](Severity sv, const char* code, std::string msg, const char* path, std::string hint) {
+        Diagnostic d;
+        d.severity = sv;
+        d.code = code;
+        d.message = std::move(msg);
+        d.path = path;
+        d.location = tokenSpan(doc, path, doc.loc);
+        d.hint = std::move(hint);
+        out.push_back(std::move(d));
+    };
+    if (doc.key) {
+        const std::string planKey = doc.key->tonic + " " + doc.key->mode;
+        if (!brief.key)
+            add(Severity::Note, "mgl.sem.brief_no_key", "the brief states no key, so KEY " + planKey + " is the plan's choice", "/key", "");
+        else if (!sameKey(*doc.key, *brief.key))
+            add(Severity::Error, "mgl.sem.brief_key_mismatch",
+                "KEY " + planKey + " contradicts the brief key " + brief.key->tonic + " " + brief.key->mode, "/key",
+                "use the brief's key, or change the brief");
+    }
+    if (!doc.tempos.empty()) {
+        const double bpm = doc.tempos.front().bpm;
+        if (!brief.tempo)
+            add(Severity::Note, "mgl.sem.brief_no_tempo", "the brief states no tempo, so TEMPO " + numberText(bpm) + " is the plan's choice", "/tempos/0", "");
+        else if (std::fabs(bpm - *brief.tempo) > 0.5)
+            add(Severity::Error, "mgl.sem.brief_tempo_mismatch",
+                "TEMPO " + numberText(bpm) + " contradicts the brief tempo " + numberText(*brief.tempo) + " BPM (allowed 0.5 BPM)", "/tempos/0",
+                "use TEMPO " + numberText(*brief.tempo) + ", or change the brief");
+    }
+    if (!doc.meters.empty()) {
+        const auto& m = doc.meters.front();
+        const std::string planMetre = std::to_string(m.numerator) + "/" + std::to_string(m.denominator);
+        if (!brief.metre)
+            add(Severity::Note, "mgl.sem.brief_no_metre", "the brief states no metre, so METER " + planMetre + " is the plan's choice", "/meters/0", "");
+        else if (m.numerator != brief.metre->first || m.denominator != brief.metre->second) {
+            const std::string want = std::to_string(brief.metre->first) + "/" + std::to_string(brief.metre->second);
+            add(Severity::Error, "mgl.sem.brief_metre_mismatch", "METER " + planMetre + " contradicts the brief metre " + want, "/meters/0",
+                "use METER " + want + ", or change the brief");
+        }
+    }
+    return out;
+}
+
 Result<int> pitchToMidi(std::string_view name) {
     if (!isPitchName(name)) return Result<int>::fail("mgl.pitch", "invalid pitch name '" + std::string(name) + "'");
     static const int base[7] = {9, 11, 0, 2, 4, 5, 7};  // A B C D E F G
@@ -613,6 +713,112 @@ std::optional<std::string> nearestName(std::string_view word, const std::vector<
     const std::size_t limit = std::max<std::size_t>(2, w.size() / 3);
     if (bestDist > limit) return std::nullopt;
     return best;
+}
+
+std::optional<double> planLengthSeconds(const Document& doc) {
+    if (doc.sections.empty()) return std::nullopt;
+    int totalBars = 0;
+    for (const auto& s : doc.sections) totalBars += std::max(0, s.bars);
+    const auto meterAt = [&](int bar) {
+        std::pair<int, int> m{4, 4};
+        for (const auto& x : doc.meters)
+            if (!x.bar || *x.bar <= bar) m = {x.numerator, x.denominator};
+        return m;
+    };
+    // Tempo events as (bar, offset in whole notes from the bar start, bpm), in written order.
+    struct Ev { int bar; double off; double bpm; };
+    std::vector<Ev> evs;
+    for (const auto& t : doc.tempos) {
+        if (!t.at) evs.push_back({0, 0.0, t.bpm});
+        else {
+            const auto m = meterAt(t.at->bar);
+            const double beat = double(t.at->beat.num) / double(t.at->beat.den);
+            evs.push_back({t.at->bar, (beat - 1.0) / m.second, t.bpm});
+        }
+    }
+    std::stable_sort(evs.begin(), evs.end(), [](const Ev& a, const Ev& b) { return a.bar != b.bar ? a.bar < b.bar : a.off < b.off; });
+    const auto bpmAt = [&](int bar, double off) {
+        double bpm = 120.0;
+        for (const auto& e : evs)
+            if (e.bar < bar || (e.bar == bar && e.off <= off)) bpm = e.bpm;
+        return bpm;
+    };
+    // Seconds of one bar of `whole` whole notes, split at the tempo changes written inside it.
+    const auto barSeconds = [&](int bar, double whole) {
+        std::vector<double> cuts{0.0};
+        for (const auto& e : evs)
+            if (e.bar == bar && e.off > 0.0 && e.off < whole) cuts.push_back(e.off);
+        cuts.push_back(whole);
+        double s = 0;
+        for (std::size_t i = 0; i + 1 < cuts.size(); ++i) {
+            const double bpm = bpmAt(bar, cuts[i]);
+            if (bpm > 0) s += (cuts[i + 1] - cuts[i]) * 4.0 * 60.0 / bpm;
+        }
+        return s;
+    };
+    double seconds = 0;
+    if (doc.pickup) {
+        const Rational v = doc.pickup->value();
+        seconds += barSeconds(0, double(v.num) / double(v.den));
+    }
+    for (int b = 1; b <= totalBars; ++b) {
+        const auto m = meterAt(b);
+        seconds += barSeconds(b, double(m.first) / double(m.second));
+    }
+    return seconds;
+}
+
+std::optional<PlanLengthFit> planLengthFit(const Document& doc, double briefSeconds) {
+    if (!(briefSeconds > 0)) return std::nullopt;
+    const auto plan = planLengthSeconds(doc);
+    if (!plan) return std::nullopt;
+    int totalBars = 0;
+    for (const auto& s : doc.sections) totalBars += std::max(0, s.bars);
+    // One bar of the plan's last bar: the length of the whole plan with that bar removed, subtracted.
+    Document shorter = doc;
+    double lastBar = 0;
+    if (totalBars > 0) {
+        for (auto it = shorter.sections.rbegin(); it != shorter.sections.rend(); ++it)
+            if (it->bars > 0) {
+                --it->bars;
+                break;
+            }
+        lastBar = *plan - planLengthSeconds(shorter).value_or(*plan);
+    }
+    PlanLengthFit f;
+    f.planSeconds = *plan;
+    f.briefSeconds = briefSeconds;
+    f.toleranceSeconds = std::max(0.1 * briefSeconds, lastBar);
+    f.fits = std::abs(f.planSeconds - f.briefSeconds) <= f.toleranceSeconds;
+    return f;
+}
+
+std::string formatMinSec(double seconds) {
+    const long long s = std::llround(std::max(0.0, seconds));
+    const long long r = s % 60;
+    return std::to_string(s / 60) + ":" + (r < 10 ? "0" : "") + std::to_string(r);
+}
+
+std::string lengthFitText(const PlanLengthFit& f) {
+    return "The plan lasts " + formatMinSec(f.planSeconds) + "; your brief asked for " + formatMinSec(f.briefSeconds) + " (allowed " +
+           formatMinSec(f.briefSeconds - f.toleranceSeconds) + " to " + formatMinSec(f.briefSeconds + f.toleranceSeconds) + ").";
+}
+
+std::vector<Diagnostic> checkPlanDurationAgainstBrief(const Document& doc, std::optional<double> briefSeconds) {
+    std::vector<Diagnostic> out;
+    if (!briefSeconds) return out;
+    const auto f = planLengthFit(doc, *briefSeconds);
+    if (!f || f->fits) return out;
+    Diagnostic d;
+    d.severity = Severity::Warning;
+    d.code = kBriefDurationMismatchCode;
+    d.message = "plan lasts " + formatMinSec(f->planSeconds) + "; the brief asks for " + formatMinSec(f->briefSeconds) + " (allowed " +
+                formatMinSec(f->briefSeconds - f->toleranceSeconds) + " to " + formatMinSec(f->briefSeconds + f->toleranceSeconds) + ")";
+    d.path = "/sections/0";
+    d.location = doc.sections.front().loc;
+    d.hint = "change the section lengths or the tempo, or the brief's length";
+    out.push_back(std::move(d));
+    return out;
 }
 
 SemanticResult validateSemantics(const Document& doc, const SemanticOptions& options) {

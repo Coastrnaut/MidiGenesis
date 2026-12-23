@@ -1,6 +1,8 @@
 #include "session_controls_bar.h"
 
+#include <QGuiApplication>
 #include <QHBoxLayout>
+#include <QScreen>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -36,7 +38,7 @@ SessionControlsBar::SessionControlsBar(mg::orch::SessionControls& controls, QWid
     name(cancel_, tr("Cancel run"), tr("Stop the run; finished results and candidates are kept"));
     close_ = new QPushButton(tr("Save && c&lose"), this);
     close_->setObjectName(QStringLiteral("sessionSaveClose"));
-    name(close_, tr("Save and close"), tr("Pause new work, save a close checkpoint and record what is still open"));
+    name(close_, tr("Save and close"), tr("Pause new work, record what is still open and close the studio"));
     promote_ = new QPushButton(tr("Pro&mote draft..."), this);
     promote_->setObjectName(QStringLiteral("sessionPromote"));
     name(promote_, tr("Promote draft"), tr("Merge the session's draft into main as one new version; you decide, main changes only now"));
@@ -120,8 +122,8 @@ void SessionControlsBar::setStatus(const QString& text) {
 
 bool SessionControlsBar::finish(const mg::Result<mg::orch::SessionControlState>& r, const QString& done) {
     if (!r.ok()) {
+        refresh();  // first: it writes the state's own sentence
         setStatus(tr("Not done: %1").arg(QString::fromStdString(r.error().message)));
-        refresh();
         return false;
     }
     showState(r.value());
@@ -170,6 +172,28 @@ bool SessionControlsBar::pause() {
 
 bool SessionControlsBar::resume() {
     if (!session_) return false;
+    // MG-3940: the resume choice. Not now changes nothing (no controls call); Resume runs the existing path only.
+    if (items_) {
+        std::vector<ResumeItem> items = items_(*session_);
+        if (items.empty()) {
+            setStatus(tr("Nothing to resume."));
+            return false;
+        }
+        std::optional<QSize> available;
+        if (screen_) {
+            available = screen_();
+        } else {
+            QScreen* sc = QGuiApplication::screenAt(window()->geometry().center());
+            if (!sc) sc = screen();
+            if (sc) available = sc->availableGeometry().size();
+        }
+        ResumeChoiceDialog choice(std::move(items), available, this);
+        const bool go = chooser_ ? chooser_(choice) : choice.exec() == QDialog::Accepted;
+        if (!go) {
+            setStatus(tr("Nothing was resumed."));
+            return false;
+        }
+    }
     return finish(controls_.resume(*session_, mg::orch::TaskActor::user()), tr("Resumed from the saved records."));
 }
 
@@ -184,12 +208,12 @@ bool SessionControlsBar::saveAndClose() {
     if (!session_) return false;
     auto r = controls_.saveAndClose(*session_, mg::orch::TaskActor::user());
     if (!r.ok()) {
+        refresh();  // first: it writes the state's own sentence, which hid the reason (MG-4405)
         setStatus(tr("Not closed: %1").arg(QString::fromStdString(r.error().message)));
-        refresh();
         return false;
     }
     refresh();
-    QString text = tr("Saved (close checkpoint).");
+    QString text = tr("Saved. The studio closes now.");
     if (!r.value().running.empty())
         text += QLatin1Char(' ') + tr("%1 task(s) were still running; on reopening they are shown as interrupted or uncertain, and nothing runs until you resume.")
                                        .arg(r.value().running.size());
@@ -197,6 +221,13 @@ bool SessionControlsBar::saveAndClose() {
     setStatus(text);
     emit closeRequested();
     return true;
+}
+
+void SessionControlsBar::closeRefused() {
+    refresh();
+    QString text = tr("Saved, but the studio stayed open.");
+    if (state_ && state_->status == mg::ws::SessionStatus::Paused) text += QLatin1Char(' ') + tr("The run is paused; Resume goes on.");
+    setStatus(text);
 }
 
 bool SessionControlsBar::reopen() {

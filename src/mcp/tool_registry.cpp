@@ -5,8 +5,11 @@
 #include <algorithm>
 #include <cctype>
 #include <exception>
+#include <map>
+#include <optional>
 #include <stdexcept>
 #include <set>
+#include <utility>
 
 #include "midigenesis/core/text.h"
 #include "midigenesis/mcp/music_tools.h"
@@ -16,6 +19,8 @@
 #include "midigenesis/mcp/schema_validator.h"
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mcp/write_class.h"
+#include "midigenesis/orchestration/candidate_flow.h"
+#include "midigenesis/workspace/service.h"
 
 namespace mg::mcp {
 
@@ -53,6 +58,101 @@ ToolOutcome issuesOutcome(const std::string& lead, const std::vector<ValidationI
     o.text = lead;
     for (const auto& i : issues) o.text += "\n" + (i.path.empty() ? std::string("(root)") : i.path) + ": " + i.message;
     return o;
+}
+
+// MG-4285: one thing that a storing tool can leave behind: a candidate, a proposal, a song, an open project, a session, a branch or a
+// candidate kept with the song (chart.patch).
+struct KeptItem {
+    std::string version;                      // the newest version of a song or branch; empty for the others
+    ws::WorkspaceService* service = nullptr;  // where `version` can be read
+    std::string session;                      // the item that this one goes away with; empty = none
+};
+using KeptItems = std::map<std::string, KeptItem>;  // by the words that name it to the caller
+
+// Everything the tools of this call could change. Empty when a song cannot be read.
+std::optional<KeptItems> keptItems(const ToolContext& ctx) {
+    KeptItems kept;
+    if (ctx.workspace)
+        for (const auto& id : ctx.workspace->sessionIds()) {
+            const Session* s = ctx.workspace->session(id);
+            const std::string session = "session " + id;
+            kept[session];
+            for (const auto& [project, open] : s->open) {
+                (void)open;
+                kept["open project " + project].session = session;
+            }
+            for (const auto& [candidate, content] : s->candidates) {
+                (void)content;
+                kept["candidate " + candidate].session = session;
+            }
+            for (const auto& [song, content] : s->songs) {
+                auto branches = content.service->branches();
+                if (!branches.ok()) return std::nullopt;
+                KeptItem& item = kept["song " + song];
+                item.session = session;
+                item.service = content.service.get();
+                for (const auto& b : branches.value())
+                    if (b.name == kSongBranch && b.head) item.version = b.head->str();
+                for (const auto& [proposal, change] : content.proposals) {
+                    (void)change;
+                    kept["proposal " + proposal + " of song " + song].session = session;
+                }
+            }
+        }
+    if (ctx.songWorkspace) {
+        auto branches = ctx.songWorkspace->branches();
+        if (!branches.ok()) return std::nullopt;
+        auto reader = ctx.songWorkspace->store().read();
+        if (!reader.ok()) return std::nullopt;
+        for (const auto& b : branches.value()) {
+            kept["branch " + b.name] = KeptItem{b.head ? b.head->str() : std::string(), ctx.songWorkspace, {}};
+            // Only the ids are read, not the candidates: this runs before every storing call.
+            auto events = reader.value()->eventsFor(b.id.str());
+            if (!events.ok()) return std::nullopt;
+            for (const auto& e : events.value()) {
+                const bool added = e.kind == orch::kCandidateKeptEvent;
+                if (!added && e.kind != orch::kCandidateDiscardedEvent) continue;
+                const auto payload = Json::parse(e.payload);
+                if (!payload.ok() || !payload.value()["id"].isString()) continue;
+                const std::string name = "kept candidate " + payload.value()["id"].asString();
+                if (added) kept[name];
+                else kept.erase(name);
+            }
+        }
+    }
+    return kept;
+}
+
+std::string listed(const std::vector<std::string>& names) {
+    constexpr std::size_t kMost = 20;
+    std::string text;
+    for (std::size_t i = 0; i < names.size() && i < kMost; ++i) text += (i ? ", " : "") + names[i];
+    if (names.size() > kMost) text += " and " + std::to_string(names.size() - kMost) + " more";
+    return text;
+}
+
+// What the call changed, in words that follow "; ". Empty when nothing was changed.
+std::string storedSince(const std::optional<KeptItems>& before, const ToolContext& ctx) {
+    const auto after = keptItems(ctx);
+    if (!before || !after) return "it is not known whether something was stored: look before you send the call again";
+    std::vector<std::string> added, gone;
+    for (const auto& [name, item] : *after) {
+        const auto old = before->find(name);
+        if (old != before->end() && old->second.version == item.version) continue;
+        std::string text = name;
+        if (!item.version.empty()) {
+            text += " at version " + item.version;
+            if (auto stored = item.service->snapshotAt(item.version); stored.ok()) text += " (revision token " + stored->token.str() + ")";
+        }
+        added.push_back(std::move(text));
+    }
+    for (const auto& [name, item] : *before)
+        if (!after->count(name) && (item.session.empty() || after->count(item.session))) gone.push_back(name);
+    if (added.empty() && gone.empty()) return {};
+    std::string text;
+    if (!added.empty()) text = "stored during this call: " + listed(added) + "; ";
+    if (!gone.empty()) text += "no longer there: " + listed(gone) + "; ";
+    return text + "do not send the call again";
 }
 
 Json annotationsFor(SideEffect s) {
@@ -271,23 +371,51 @@ std::optional<ToolOutcome> ToolRegistry::call(std::string_view name, const Json&
                                 " is a host control for the person and is closed to AI roles; nothing was changed");
     }
     if (auto issues = validate(spec->inputSchema, args); !issues.empty()) return issuesOutcome("mcp.tool.invalid_arguments: invalid arguments for " + spec->name, issues);
+    // MG-4285: a tool that stores is not started without time, and once it has run its own answer is sent, late or not: the
+    // caller must learn what was stored. When that answer is lost, or the tool refuses, the reply names what the call stored.
+    const bool stores = spec->sideEffect == SideEffect::CandidateWrite || spec->sideEffect == SideEffect::ProjectMutation;
+    if (stores && ctx.expired()) return errorOutcome("mcp.tool.timeout: the time limit was over before " + spec->name + " started; nothing was stored");
+    const std::optional<KeptItems> before = stores ? keptItems(ctx) : std::nullopt;
+    const auto lost = [&](std::string message) {
+        if (!stores) return message;
+        const std::string stored = storedSince(before, ctx);
+        return message + "; " + (stored.empty() ? std::string("nothing was stored") : stored);
+    };
     ToolOutcome out;
     try {
         out = spec->handler(args, ctx);
     } catch (const std::exception&) {
-        return errorOutcome("mcp.tool.internal_error: internal tool error");
+        return errorOutcome(lost("mcp.tool.internal_error: internal tool error"));
     } catch (...) {
-        return errorOutcome("mcp.tool.internal_error: internal tool error");
+        return errorOutcome(lost("mcp.tool.internal_error: internal tool error"));
     }
     // MG-199: every error of the registry itself carries a typed code (mcp.tool.*), like the tools' own errors.
-    if (ctx.expired()) return errorOutcome("mcp.tool.timeout: tool exceeded its time budget; retry with a smaller request");
+    if (!stores && ctx.expired()) return errorOutcome("mcp.tool.timeout: tool exceeded its time budget; retry with a smaller request");
     if (out.isError) {
-        if (!out.structured.isObject() || !out.structured["errors"].isArray()) return errorOutcome(out.text.empty() ? std::string("mcp.tool.internal_error: tool error") : out.text);
+        if (stores && out.text.rfind("mcp.inspect.too_large: ", 0) == 0)
+            return errorOutcome(lost("mcp.inspect.too_large: the result exceeds 256 KiB and was left out"));
+        if (!out.structured.isObject() || !out.structured["errors"].isArray())
+            out = errorOutcome(out.text.empty() ? std::string("mcp.tool.internal_error: tool error") : out.text);
         if (out.text.empty()) out.text = out.structured.dump();
+        if (stores)
+            if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
+                out.text += "; " + stored;
+                Json e = Json::object();
+                e["path"] = Json("");
+                e["message"] = Json(stored);
+                out.structured["errors"].push(std::move(e));
+            }
         return out;
     }
     if (auto issues = validate(spec->outputSchema, out.structured); !issues.empty())
-        return issuesOutcome("mcp.tool.bad_output: tool output failed its output schema", issues);
+        return issuesOutcome(lost("mcp.tool.bad_output: tool output failed its output schema"), issues);
+    // chart.patch refuses in a result, not in an error: its last reason names what is there all the same.
+    if (stores && std::as_const(out.structured)["verdict"].asString() == "refused" && !std::as_const(out.structured)["refusals"].asArray().empty())
+        if (const std::string stored = storedSince(before, ctx); !stored.empty()) {
+            Json& reason = out.structured["refusals"].mutArray().back();
+            reason["message"] = Json(std::as_const(reason)["message"].asString() + "; " + stored);
+            if (!out.text.empty()) out.text += "; " + stored;
+        }
     if (out.text.empty()) out.text = out.structured.dump();
     return out;
 }

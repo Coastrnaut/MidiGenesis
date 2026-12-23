@@ -40,7 +40,11 @@ struct ReservationRequest {
     std::int64_t inputTokens = 0;  // worst case
     std::int64_t outputTokens = 0;
     std::optional<std::int64_t> costMicros;  // worst case; nullopt = unknown (refused under a cost limit)
+    // MG-2529: input tokens the conversation already holds; added to inputTokens for every input-token check and charged
+    // with the reservation (0..kMaxReservedTokens).
+    std::int64_t retainedContextTokens = 0;
 };
+
 
 enum class SettleOutcome { Completed, FailedUnsent, FailedSent, Cancelled };
 
@@ -62,6 +66,47 @@ struct AttemptCharge {
 };
 AttemptCharge attemptCharge(const ProviderAttemptRecord& a);
 
+// MG-2529: the answer for a plan of N worst-case calls of one shape (read-only; never an admission).
+struct PlanEligibility {
+    bool eligible = false;
+    int callsRequested = 0;   // 1..10000
+    int callsThatFit = 0;     // 0..callsRequested
+    std::string bindingLimit; // requests | input_tokens | output_tokens | cost | cost_policy | breaker | "" when eligible
+    std::string bindingBudget;  // session | role | "" when eligible
+    std::string code;         // the refusal code of the first call that does not fit ("" when eligible)
+    std::string message;
+};
+
+// MG-2529: a session's attempts grouped for the person after a limit. Every attempt is in exactly one group.
+struct UncertaintyGroupEntry {
+    ProviderAttemptId id;
+    std::string role;
+    std::string model;
+    bool mock = false;  // a mock:/replay: provider profile; never a real model's result
+};
+struct UncertaintyGroup {
+    std::vector<UncertaintyGroupEntry> attempts;
+    AttemptCharge charge;  // sum of the attempts' charges (costMicros nullopt when any is unknown)
+};
+struct UncertaintyView {
+    std::string sessionLabel;
+    // uncertain, retained, completed_no_result, failed, cancelled, open (this order)
+    std::vector<std::pair<std::string, UncertaintyGroup>> groups;
+};
+// MG-2725: the outcome of verifyUncertain. sent is always 0 (nothing is sent).
+struct VerifyHeld {
+    ProviderAttemptId attempt;
+    std::string reason;
+    bool mock = false;
+};
+struct VerifyReport {
+    std::vector<ProviderAttemptId> reconciledCompleted, reconciledUnsent;
+    std::vector<VerifyHeld> held;
+    int sent = 0;
+};
+inline constexpr int kMaxPlanCalls = 10000;
+inline constexpr int kMaxBreakerThreshold = 1000;
+
 struct BudgetUsage {
     std::int64_t requests = 0;
     std::int64_t inputTokens = 0;
@@ -76,6 +121,15 @@ struct BudgetUsage {
 };
 BudgetUsage sumUsage(const std::vector<ProviderAttemptRecord>& attempts);
 
+// MG-1319: what a reservation would meet, without making it.
+struct AdmissionCheck {
+    bool admitted = true;
+    std::string code;       // ws.budget.exceeded | cost_unknown | cost_policy | breaker_open; empty when admitted
+    std::string dimension;  // requests | input_tokens | output_tokens | cost | cost_policy | breaker; empty when admitted
+    std::string budget;     // which budget refuses: session | role; empty when admitted
+    std::string message;
+};
+
 class ProviderBudgetLedger {
 public:
     using Clock = std::function<UtcTime()>;
@@ -89,6 +143,9 @@ public:
     // Admission in one write transaction. Errors: ws.budget.no_session, ws.budget.exceeded, ws.budget.cost_unknown,
     // ws.budget.text, ws.budget.reservation, ws.store.read_only, ws.store.*.
     Result<ProviderAttemptRecord> reserve(const ReservationRequest& request);
+    // MG-1319: the admission rule of `reserve` (role budget first, then session) from a read transaction; reserves and
+    // writes nothing. Errors: as `reserve`, without ws.budget.exceeded and ws.budget.cost_unknown, which are the answer.
+    Result<AdmissionCheck> check(const ReservationRequest& request);
     // reserved -> dispatched. Errors: ws.budget.attempt, ws.budget.state.
     Result<ProviderAttemptRecord> markDispatched(const ProviderAttemptId& id);
     // Final state. Errors: ws.budget.attempt, ws.budget.state (already settled), ws.budget.usage, ws.budget.text.
@@ -104,6 +161,24 @@ public:
     // (subject = the new session budget). Never automatic. Errors: ws.budget.not_permitted (not a user),
     // ws.budget.no_session, ws.budget.exists (`to` already exists), ws.budget.label, ws.budget.limits, ws.store.*.
     Result<ProviderBudgetRecord> renewSession(std::string_view from, std::string to, BudgetLimitValues limits, const Actor& actor);
+    // MG-2529: the session's per-call cost ceiling (0 = none) and call breaker threshold K (0 = none). A person only;
+    // records a `budget.guards_set` event. Errors: ws.budget.not_permitted, ws.budget.no_session, ws.budget.limits.
+    Result<ProviderBudgetRecord> setGuards(std::string_view label, std::int64_t maxCallCostMicros, int breakerThreshold, const Actor& actor);
+    // MG-2529: closes the breaker: a person only; writes `budget.breaker_reset` (subject = the session budget); the
+    // consecutive failure count restarts after it. Sends nothing. Errors: ws.budget.not_permitted, ws.budget.no_session.
+    Status resetBreaker(std::string_view label, const Actor& actor);
+    // MG-2529: read-only: N calls of the request's shape, admitted cumulatively by the reserve() rule (breaker, cost
+    // policy, role, session). N = 1 gives reserve()'s verdict and code. Never implies a later admission.
+    // Errors: ws.budget.plan (calls outside 1..10000), ws.budget.text, ws.budget.reservation, ws.budget.no_session.
+    Result<PlanEligibility> eligibility(const ReservationRequest& request, int calls);
+    // MG-2529: read-only grouping of the session's attempts (see UncertaintyView). Errors: ws.budget.no_session.
+    Result<UncertaintyView> uncertaintyView(std::string_view label);
+    // MG-2725: checks every uncertain attempt of the session against stored proof, in one write transaction; sends
+    // nothing; idempotent; only uncertain attempts change. A linked request-journal receipt (journal attempt completed)
+    // -> completed with the journal usage (unknown cost: charged at the reservation); a linked journal attempt still at
+    // intent (never dispatched) -> failed_unsent (charge released); anything else is held. One budget.attempt_reconciled
+    // event per change (actor system, invoked_by the caller). Errors: ws.budget.no_session, ws.store.read_only, ws.store.*.
+    Result<VerifyReport> verifyUncertain(std::string_view sessionLabel, const Actor& actor);
 
     // Totals from stored rows; an empty role means the whole session. Errors: ws.budget.no_session.
     Result<BudgetUsage> usage(std::string_view label, std::string_view role = {});

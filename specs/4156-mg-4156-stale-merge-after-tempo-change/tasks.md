@@ -72,3 +72,14 @@ US1 first (the fault), then US2 and US3 in the same new test, then US4. One buil
   choice (merge_dialog.cpp:141-143). The message in `checkStaleCandidate` (stale_edit.cpp) now names the two ways that exist;
   mg4156_stale_tempo_check asserts both and the absence of "choose in the studio"; roles_check merge_stale accepts the refused
   proposal on the newest version (exit 0, the note comes, the song keeps 110 bpm). FR-003, US2 AC1, plan and contract reworded per FR-003
+- [X] T020 Reader's finding (2026-12-22): 92.25 bpm was shown as 92.3, and a song set to 92.3 was refused again. `tempoText`
+  (stale_edit.cpp) now shows the fewest decimals, up to 6, that give back exactly the stored tempo when typed in; tests for 92.25
+  (shown 92.25, setting it merges) and 92.3 (shown 92.3, and the two read apart) in mg4156_stale_tempo_check per FR-003
+
+## Phase 9: Reader II (2026-12-23)
+
+- [ ] T021 src/workspace/stale_edit.cpp: the refusal writes every later tempo change with its place (eight, then the number of the rest and
+  the first difference) and names a way to the proposal's tempo that works; a proposal that only declares its tempo is no clash.
+  mg4156_stale_tempo_check (checkLaterTempos) and roles_check merge_stale follow both ways to the end per FR-003, US2 AC4, AC5, SC-002.
+  Planted fault: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4156-later-tempos.patch
+- [ ] T022 docs/cli/README.md, "What no longer fits": the tempo clash with its two ways, and `skipped`

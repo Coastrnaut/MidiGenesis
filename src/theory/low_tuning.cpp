@@ -149,4 +149,12 @@ std::optional<NoteRange> noteRangeInSong(const Composition& song, TrackRole role
     return NoteRange{p.name, std::min(p.low, usual.profile->low), std::max(p.high, usual.profile->high)};
 }
 
+ResolvedInstrument instrumentForRangeCheck(const Composition& song, TrackRole role, int program) {  // MG-4139
+    const ResolvedInstrument inSong = instrumentInSong(song, role, program);
+    if (inSong.source != RangeSource::RoleDefault) return inSong;  // opened synth bass, tuning, or own-role entry
+    if (openedSynthBass(song, role, program)) return inSong;        // the widened synth bass range stays first
+    if (const InstrumentProfile* other = catalogueInstrumentForProgram(program)) return {other, RangeSource::Program};
+    return inSong;
+}
+
 }  // namespace mg::theory

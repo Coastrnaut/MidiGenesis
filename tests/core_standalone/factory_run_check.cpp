@@ -23,6 +23,9 @@
 #include "midigenesis/core/project.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -62,6 +65,7 @@ struct Planted {
     std::function<SendOutcome(int cell)> answer;
     std::map<std::string, int> numberByText;
     std::function<void(const fs::path& attemptDir)> onFolder;  // called before the answer
+    std::function<std::optional<Error>()> hold;                // MG-4227: why the route can send nothing now
     std::function<void(RouteSender&)> during;                  // MG-4200: called while the send runs
 };
 class PlantedSender : public RouteSender {
@@ -93,6 +97,7 @@ public:
     bool isMock() const override { return true; }
     bool usesSubscriptionGuard() const override { return p_.subscription; }
     Json identity() const override { return Json(JsonObject{{"route", Json("planted")}}); }
+    std::optional<Error> sendHold() const override { return p_.hold ? p_.hold() : std::nullopt; }
     std::unique_ptr<RouteSender> makeSender() override {
         ++p_.senders;
         return std::make_unique<PlantedSender>(p_);
@@ -130,6 +135,7 @@ struct Runner {
     Result<RunResult> go(const Arm& arm, const std::vector<Cell>& cells, RunOptions o = {}) {
         for (const auto& c : cells) planted.numberByText[cellRequestText(c).value()] = c.number;
         o.runDir = run;
+        if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
         if (!o.clock) o.clock = [this] { return clock; };
         o.print = [this](const std::string& l) {
             std::lock_guard<std::mutex> lock(m);
@@ -300,8 +306,8 @@ MG_TEST_MAIN(factory_run_check) {
         auto planned = r.go(arm, pool(3), plan);
         auto noConsent = r.go(arm, pool(3));
         check(!noConsent.ok() && noConsent.error().code == "consent.required" && r.planted.sends == 0, "no consent: nothing sent");
-        check(!writeConsent(r.run, "0000", r.clock).ok(), "consent with the wrong hash refused");
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "consent recorded for the plan");
+        check(!writeConsent(r.run, "0000", r.clock, kTestProgramSha256).ok(), "consent with the wrong hash refused");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "consent recorded for the plan");
         auto unknown = r.go(arm, pool(3));
         check(unknown.ok() && unknown.value().code == "factory.usage_unknown" && r.planted.sends == 0, "no reading: paused, nothing sent");
         check(writeUsage(r.run, 10, 20, r.clock - 700).ok(), "old reading written");
@@ -338,7 +344,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(3), plan);
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "MG-3907: consent");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-3907: consent");
         int want = 0;
         for (const double w : {79.0, 99.0}) {
             r.clock += 5;
@@ -366,7 +372,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(3), plan);
-        check(writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "weekly-only: consent");
+        check(writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "weekly-only: consent");
         check(writeUsage(r.run, 0, 20, r.clock, false).ok(), "weekly-only reading written");
         const Json u = readJson(r.run / "usage.json");
         check(u["five_hour_percent"].isNull() && u["five_hour_reported"].isBool() && !u["five_hour_reported"].asBool(true) &&
@@ -533,7 +539,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(1), plan);
-        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock).ok(), "reader note: consent");
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "reader note: consent");
         RunOptions o;
         o.usage = [] {
             UsageReading failed;
@@ -692,6 +698,36 @@ MG_TEST_MAIN(factory_run_check) {
         check(went.ok() && went.value().state == "incomplete" && mixed.planted.sends == 5, "an unknown error that does not repeat keeps today's behaviour");
     }
 
+    // --- MG-4369 T036 (SC-005): an old record without `repeats` reads as before (not measured, no note); one with it says so
+    {
+        Runner r;
+        r.run = root / "old_records";
+        r.planted.answer = [](int) { return ok("x"); };
+        auto done = r.go(arm, pool(2));
+        check(done.ok() && r.planted.sends == 2, "old records: two mock cells sent");
+        const fs::path oldPath = r.run / "cells" / "001" / "attempt-1" / "record.json";
+        const fs::path newPath = r.run / "cells" / "002" / "attempt-1" / "record.json";
+        check(!readJson(oldPath).contains("repeats"), "a route with no stream writes no repeats (absent = not measured)");
+        const auto before = runStatus(r.run, r.clock + 10);
+        Json measured = readJson(newPath);
+        CliRepeatLine a1, a2;
+        a1.attempt = 1;
+        a1.error = "unknown";
+        a2.attempt = 2;
+        a2.error = "rate_limit";
+        a2.status = 429;
+        measured["repeats"] = cliRepeatsJson({a1, a2}, {});
+        writeFile(newPath, measured.dump());
+        const auto after = runStatus(r.run, r.clock + 10);
+        const Json o0 = before.value()["cells"].asArray().at(0), o1 = after.value()["cells"].asArray().at(0);
+        check(before.ok() && after.ok() && o0.dump() == o1.dump() && !o1.contains("repeats") && !o1.contains("repeats_note"),
+              "the old record reads exactly as before: no repeats, no note");
+        const Json n1 = after.value()["cells"].asArray().at(1);
+        check(n1["repeats"]["count"].asInt(-1) == 2 && n1["repeats_note"].asString().find("repeated the request 2 times") != std::string::npos,
+              "a record with repeats shows the count and the plain words");
+        check(cellStates(r.run).value()[0].repeats.isNull() && cellStates(r.run).value()[0].repeatsNote.empty(),
+              "the old record's cell holds no repeats");
+    }
     // --- interrupted cell: uncertain, skipped; rerun is attempt 2 with the same request
     {
         Runner r;
@@ -865,7 +901,7 @@ MG_TEST_MAIN(factory_run_check) {
         RunOptions plan;
         plan.dryRun = true;
         auto planned = r.go(arm, pool(12), plan);
-        (void)writeConsent(r.run, planned.value().planSha256, r.clock);
+        (void)writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256);
         RunOptions o;
         o.jobs = 12;
         o.clock = [&t] { return ++t; };
@@ -890,7 +926,7 @@ MG_TEST_MAIN(factory_run_check) {
         q.planted.gather = 4;
         q.planted.answer = [](int) { return ok("x"); };
         auto planned2 = q.go(arm, pool(12), plan);
-        (void)writeConsent(q.run, planned2.value().planSha256, q.clock);
+        (void)writeConsent(q.run, planned2.value().planSha256, q.clock, kTestProgramSha256);
         readings = 0;
         plantAfter = 4;
         auto paused = q.go(arm, pool(12), o);
@@ -922,8 +958,8 @@ MG_TEST_MAIN(factory_run_check) {
         auto rec = [&](int n) { return readJson(r.run / "cells" / ("00" + std::to_string(n)) / "attempt-1" / "record.json"); };
         check(res.ok() && r.planted.sends == 6, "no class stops the run except spend and rate limit");
         check(rec(1)["class"].asString() == "refused_by_model" && rec(1)["state"].asString() == "held" &&
-                  rec(1)["next_action"].asString().find("reword the brief") != std::string::npos,
-              "model refusal: held, reword the brief");
+                  rec(1)["next_action"].asString() == "write the brief differently in a new plan, or leave this song out",
+              "model refusal: held, a new plan or without the song");
         check(rec(2)["class"].asString() == "malformed" && rec(2)["state"].asString() == "failed", "malformed: failed");
         check(rec(3)["class"].asString() == "timeout" && rec(3)["state"].asString() == "uncertain", "timeout: uncertain");
         check(rec(4)["class"].asString() == "malformed", "empty reply: malformed");
@@ -1637,6 +1673,25 @@ END OF SONG
             check(!chartMidi(chords, "funk") && chartMidi("CHART 2\n" + chords, "funk") && chartMidi("Here it is:\nCHART 2\n\n# two\n" + chords, "funk") &&
                       !chartMidi("CHART 2\nTEMPO 90\n" + chords, "funk"),
                   "chartMidi starts at a CHART line above SONG, with only blank and comment lines between them");
+        }
+        {  // MG-4221: so is a HITS louder line there: a joined song that lost it would play the softer hits again
+            const std::string meet = "SONG \"Meet\"\nTEMPO 100\nMETRE 4/4\nSEED 1\nPAT hard SNARE\nsnare ....X... ....X...\nPAT ghost SNARE\n"
+                                     "snare ....g... ....g...\nSECTION \"A\" bars=2\n1-2 hard, ghost\nEND OF SONG\n";
+            const auto plain = chartMidi(meet, "funk"), louder = chartMidi("HITS louder\n" + meet, "funk");
+            check(plain && louder && *plain != *louder && chartMidi("Here it is:\nHITS louder\n\n# the accents\n" + meet, "funk") == louder,
+                  "chartMidi keeps a HITS louder line above SONG");
+            const auto declared = chartMidi("CHART 2\n" + meet, "funk"), both = chartMidi("Here:\nCHART 2\nHITS louder\n" + meet, "funk");
+            check(declared && both && *both != *declared && chartMidi("Here:\nHITS louder\nCHART 2\n" + meet, "funk") == both,
+                  "and a CHART line beside it");
+            check(chartMidi("Words about\nHITS softer\n" + meet, "funk") == plain, "any other line above SONG is no part of the chart, as before");
+            std::vector<StreamReply> v(2);
+            v[0].text = "CHART 2\n";
+            v[1].text = "HITS louder\n" + meet;
+            const Join seam = joinContinued(v, "funk");
+            check(seam.resolved && seam.text == v[0].text + v[1].text && chartMidi(seam.text, "funk") == both, "a cut before the line is a line end: " + seam.unresolvedNote);
+            v[0].text = "Some words.\n";
+            const Join alone = joinContinued(v, "funk");
+            check(alone.resolved && alone.rule == "last_alone" && alone.text == v[1].text, "a last reply that begins with the line begins the song: " + alone.unresolvedNote);
         }
         const std::string grid = "pedal .... x... .... x... | .... x... .... x... | ";
         const std::string four = swap(swap(base, "BARS 8\nkick", "BARS 4\nkick"), "bars=8\n1-8 kitB", "bars=4\n1-4 kitB");
@@ -2402,6 +2457,115 @@ END OF SONG
         }
         fs::resize_file(root / "accept-repeat" / "cells" / "001" / "attempt-1" / "joined.txt", 10);
         check(!offerJoin(root / "accept-repeat", 1).ok(), "a changed joined.txt is not offered");
+    }
+
+    // --- MG-4227: Offline while a batch runs
+    const auto offline = [](bool started) {
+        SendOutcome o = failed(started ? FailureKind::Offline : FailureKind::PolicyRefused, "net.offline", "networking is off");
+        o.reachedModel = started;
+        return o;
+    };
+    {  // a call that Offline stopped after its program had started: it may be charged, and the batch pauses
+        Runner r;
+        r.run = root / "offline_stopped";
+        r.planted.answer = [&](int n) { return n == 2 ? offline(true) : ok("x"); };
+        RunOptions o;
+        o.jobs = 1;  // the default is 8 at once
+        auto res = r.go(arm, pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "uncertain" && rec["class"].asString() == "offline_stopped" && rec["code"].asString() == "net.offline",
+              "MG-4227: a call stopped by Offline after its start is uncertain, not failed: " + rec["state"].asString() + " " + rec["class"].asString());
+        check(rec["next_action"].asString().find("may be charged") != std::string::npos &&
+                  rec["next_action"].asString().find("factory rerun --cell 2") != std::string::npos,
+              "MG-4227: its next action says that it may be charged: " + rec["next_action"].asString());
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.offline" && res.value().exitCode == 4 && r.planted.sends == 2,
+              "MG-4227: the batch pauses at it; sends " + std::to_string(r.planted.sends));
+        const auto s = cellStates(r.run).value();
+        check(s[2].state == "pending" && s[3].state == "pending", "MG-4227: the songs after it are not marked");
+        auto again = r.go(arm, pool(4), o);  // the person starts it again
+        check(again.ok() && r.planted.sends == 4 && cellStates(r.run).value()[1].attempt == 1 && cellStates(r.run).value()[1].state == "uncertain",
+              "MG-4227: a new start sends songs 3 and 4 and never resends song 2");
+    }
+    {  // Offline between the runner's look and the start: nothing was sent, the batch pauses at that song
+        Runner r;
+        r.run = root / "offline_refused";
+        r.planted.answer = [&](int n) { return n == 2 ? offline(false) : ok("x"); };
+        RunOptions o;
+        o.jobs = 1;  // the default is 8 at once
+        auto res = r.go(arm, pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        check(rec["state"].asString() == "refused" && rec["class"].asString() == "offline" &&
+                  rec["next_action"].asString().find("may be charged") == std::string::npos,
+              "MG-4227: a send refused before its start is refused and not called charged: " + rec["state"].asString());
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.offline" && r.planted.sends == 2,
+              "MG-4227: the batch pauses at the first refused send; sends " + std::to_string(r.planted.sends));
+        const auto s = cellStates(r.run).value();
+        check(s[2].state == "pending" && s[3].state == "pending", "MG-4227: the remaining songs are not marked failed");
+    }
+    for (const bool started : {true, false}) {  // MG-4279: "Local only" follows the rules of Offline, under its own name
+        Runner r;
+        r.run = root / (started ? "local_only_stopped" : "local_only_refused");
+        r.planted.answer = [&](int n) {
+            if (n != 2) return ok("x");
+            SendOutcome o = failed(started ? FailureKind::Offline : FailureKind::PolicyRefused, "net.local_only", "the network mode is Local only");
+            o.reachedModel = started;
+            return o;
+        };
+        RunOptions o;
+        o.jobs = 1;
+        auto res = r.go(arm, pool(4), o);
+        const Json rec = readJson(r.run / "cells" / "002" / "attempt-1" / "record.json");
+        const std::string next = rec["next_action"].asString();
+        check(rec["state"].asString() == (started ? "uncertain" : "refused") && rec["code"].asString() == "net.local_only",
+              "MG-4279: the song's state under Local only: " + rec["state"].asString() + " " + rec["code"].asString());
+        check(next.find("Approved remote") != std::string::npos && (next.find("may be charged") != std::string::npos) == started,
+              "MG-4279: its next action names the way out, and a charge only when it had started: " + next);
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.local_only" && res.value().exitCode == 4 && r.planted.sends == 2,
+              "MG-4279: the batch pauses by name; sends " + std::to_string(r.planted.sends));
+        const auto s = cellStates(r.run).value();
+        check(s[2].state == "pending" && s[3].state == "pending", "MG-4279: the remaining songs are not marked failed");
+    }
+    {  // Offline seen by the runner before a send: no song is touched and the usage is not read (a read starts Claude Code)
+        Runner r;
+        r.run = root / "offline_held";
+        r.planted.subscription = true;
+        std::atomic<bool> off{false};
+        r.planted.answer = [&](int) {
+            off = true;  // chosen while song 1 is written; its answer still comes whole
+            return ok("SONG \"x\"\n");
+        };
+        r.planted.hold = [&]() -> std::optional<Error> {
+            if (!off) return std::nullopt;
+            return Error{"net.offline", "networking is off"};
+        };
+        RunOptions plan;
+        plan.dryRun = true;
+        auto planned = r.go(arm, pool(3), plan);
+        check(planned.ok() && writeConsent(r.run, planned.value().planSha256, r.clock, kTestProgramSha256).ok(), "MG-4227: consent");
+        RunOptions o;
+        o.jobs = 1;
+        int reads = 0;
+        o.usage = [&]() -> std::optional<UsageReading> {
+            ++reads;
+            if (off) return std::nullopt;  // as the studio's reader: refused while Offline
+            return UsageReading{10, 20, r.clock, "reader"};
+        };
+        auto res = r.go(arm, pool(3), o);
+        const auto s = cellStates(r.run).value();
+        check(s[0].state == "replied", "MG-4227: the answer that came whole is kept: " + s[0].state);
+        check(res.ok() && res.value().state == "paused" && res.value().code == "net.offline" && res.value().exitCode == 4 && r.planted.sends == 1,
+              "MG-4227: the batch pauses by name: " + (res.ok() ? res.value().code : res.error().code));
+        check(!fs::exists(r.run / "cells" / "002" / "attempt-1"), "MG-4227: song 2 has no attempt");
+        check(readFile(r.run / "status.json").find("start it again") != std::string::npos, "MG-4227: the pause says that only a new start goes on");
+        const int before = reads;
+        auto still = r.go(arm, pool(3), o);  // started again while still Offline
+        check(still.ok() && still.value().code == "net.offline" && reads == before && r.planted.sends == 1,
+              "MG-4227: while Offline a new start reads no usage and sends nothing");
+        off = false;
+        r.clock += 5;
+        r.planted.answer = [](int) { return ok("x"); };
+        auto on = r.go(arm, pool(3), o);
+        check(on.ok() && r.planted.sends >= 2 && cellStates(r.run).value()[1].state == "replied", "MG-4227: online again, a new start goes on");
     }
 
     // --- join_turns

@@ -30,6 +30,21 @@ mg_apply_flags(chord_fit_span_check)
 add_test(NAME evaluation.chord_fit_span COMMAND mg_core_tests chord_fit_span_check)
 set_tests_properties(evaluation.chord_fit_span PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_span_check: OK" TIMEOUT 300)
 
+# MG-3375: the parts of each note under its own chord, the person's way: `studio adherence --segments` with and without
+# --json on saved songs (mg_studio_cli, in process) and MCP evaluate.adherence `segments: true`.
+mg_test_program(mg_core_tests chord_fit_segments_check core_standalone/chord_fit_segments_check.cpp)
+target_link_libraries(chord_fit_segments_check PRIVATE mg_studio_cli mg_mcp)
+mg_apply_flags(chord_fit_segments_check)
+add_test(NAME evaluation.chord_fit_segments COMMAND mg_core_tests chord_fit_segments_check "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/chord_fit_segments")
+set_tests_properties(evaluation.chord_fit_segments PROPERTIES PASS_REGULAR_EXPRESSION "chord_fit_segments_check: OK" TIMEOUT 300)
+
+# MG-3380: the class of each non-chord tone (suspension, passing, neighbour, appoggiatura, unexplained). Qt-free.
+mg_test_program(mg_core_tests non_chord_class_check core_standalone/non_chord_class_check.cpp)
+target_link_libraries(non_chord_class_check PRIVATE mg_core)
+mg_apply_flags(non_chord_class_check)
+add_test(NAME evaluation.non_chord_class COMMAND mg_core_tests non_chord_class_check)
+set_tests_properties(evaluation.non_chord_class PROPERTIES PASS_REGULAR_EXPRESSION "non_chord_class_check: OK" TIMEOUT 300)
+
 # MG-2035: local-key section cadences, three-voice counterpoint review, distinct voicing modes. Qt-free.
 mg_test_program(mg_core_tests harmony_create_check core_standalone/harmony_create_check.cpp)
 target_link_libraries(harmony_create_check PRIVATE mg_core)
@@ -77,6 +92,25 @@ add_test(NAME backlog.r8_359.ac02 COMMAND mg_core_tests adherence_baseline_check
                                           "${CMAKE_CURRENT_BINARY_DIR}/adherence_baseline")
 set_tests_properties(backlog.r8_359.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "adherence_baseline_check: OK" TIMEOUT 300)
 
+# MG-2376 (extends MG-214): theme_return across instruments (ac01), the form device `open` asserted on song.mid (ac02)
+# and the form review's metrics_label (ac03). Qt-free.
+mg_test_program(mg_core_tests mg2376_form_extensions_check core_standalone/mg2376_form_extensions_check.cpp)
+target_link_libraries(mg2376_form_extensions_check PRIVATE mg_core)
+mg_apply_flags(mg2376_form_extensions_check)
+foreach(_mg2376_ac ac01 ac02 ac03)
+    add_test(NAME backlog.r8_103.${_mg2376_ac} COMMAND mg_core_tests mg2376_form_extensions_check ${_mg2376_ac})
+    set_tests_properties(backlog.r8_103.${_mg2376_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2376_form_extensions_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2303 (extends MG-078): the played-harmony report (ac01 changes, ac03 transitions, ac04 agreement) and the melody and
+# voicing chord-fit groups of studio adherence (ac02). Qt-free, planted songs only.
+mg_test_program(mg_core_tests mg2303_harmony_report_check core_standalone/mg2303_harmony_report_check.cpp)
+target_link_libraries(mg2303_harmony_report_check PRIVATE mg_core)
+mg_apply_flags(mg2303_harmony_report_check)
+foreach(_mg2303_ac ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_030.${_mg2303_ac} COMMAND mg_core_tests mg2303_harmony_report_check ${_mg2303_ac})
+    set_tests_properties(backlog.r8_030.${_mg2303_ac} PROPERTIES PASS_REGULAR_EXPRESSION "mg2303_harmony_report_check: OK" TIMEOUT 300)
+endforeach()
 # MG-1878: brief adherence by constraint load (rows per number of given fields, descriptive rate). Qt-free.
 mg_test_program(mg_core_tests adherence_load_check core_standalone/adherence_load_check.cpp)
 target_link_libraries(adherence_load_check PRIVATE mg_core)

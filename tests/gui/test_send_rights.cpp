@@ -19,6 +19,7 @@
 #include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/qt/consent.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
@@ -104,6 +105,7 @@ void ask(AiVerbPanel& panel) {
 v::VerbRequest importedRequest(Song& s) {
     const Composition base = s.score();
     v::VerbInput in;
+    in.privateMarks = [] { return mg::PrivateMarks{}; };
     in.verb = v::Verb::Ask;
     in.sentence = "why is the chorus weak?";
     in.song = &base;
@@ -141,6 +143,8 @@ private slots:
         QVERIFY(!panel.confirmSend());
         QCOMPARE(asked, 1);
         QVERIFY(question.contains("MIDI file") && question.contains("Claude API"));
+        // This way (W1) asks before every send, and its question says so.
+        QVERIFY2(question.contains("asked again for each send") && !question.contains("until you close"), qPrintable(question));
         QCOMPARE(consentAsked, 0);  // the rights question is its own question, before the route's consent
         QCOMPARE(p->calls(), 0);
         QVERIFY(!panel.busy());
@@ -217,6 +221,65 @@ private slots:
         QCOMPARE(p->calls(), 1);
         for (const auto& e : fs::recursive_directory_iterator(fs::path(dir.path().toStdWString())))
             QVERIFY(e.path().filename() != sr::kFileName);
+    }
+
+    // MG-1290: the answer to the question is kept, No as well as Yes, apart from every send permission.
+    void theAnswerIsKeptApartFromSendConsent() {
+        QTemporaryDir dir;
+        const QString settingsFile = dir.path() + "/settings.ini";  // the consent store is kept beside it
+        Song s(true);
+        auto p = provider(fixture("replies/ask_answer.txt"));
+        auto t = std::make_shared<ApiRouteVerbTransport>(route(p, dir.path()), [](const ar::Preview&, const QString&) { return true; });
+        qt::ConsentStore consent(settingsFile);
+        AiVerbPanel panel(*s.svc, "main");
+        panel.setTransport(t);
+        bool answer = false;
+        QString question;
+        panel.setRightsRunner([&](const QString& qn) {
+            question = qn;
+            return answer;
+        });
+        const auto kept = [&]() -> std::optional<bool> {  // as another start of the studio reads it
+            qt::ConsentStore reopened(settingsFile);
+            return reopened.rightsAnswer(*s.svc, "smf-import");
+        };
+        const auto grants = [&] { return ws::ConsentStoreFile(fs::path(consent.storePath().toStdWString())).load().value().grants.size(); };
+        // planted: a dialog that asks but drops the answer leaves nothing to read
+        panel.setRightsRecorder([](ws::WorkspaceService&, const std::string&, bool) { return okStatus(); });
+        ask(panel);
+        QVERIFY(panel.prepare() && !panel.confirmSend());
+        QVERIFY(!kept());
+        // No is kept, nothing is sent and no send permission appears
+        panel.setRightsRecorder([&](ws::WorkspaceService& song, const std::string& origin, bool yes) { return consent.recordRightsAnswer(song, origin, yes); });
+        ask(panel);
+        QVERIFY(panel.prepare() && !panel.confirmSend());
+        QVERIFY(question.contains("is kept on this computer"));
+        QVERIFY(kept() == std::optional<bool>(false));
+        QCOMPARE(p->calls(), 0);
+        QCOMPARE(grants(), std::size_t{0});
+        // Yes replaces it; it sends this one request and gives no send permission
+        answer = true;
+        ask(panel);
+        QVERIFY(panel.prepare() && panel.confirmSend());
+        QTRY_VERIFY_WITH_TIMEOUT(!panel.busy() && !panel.answerText().isEmpty(), 10000);
+        QCOMPARE(p->calls(), 1);
+        QVERIFY(kept() == std::optional<bool>(true));
+        QCOMPARE(grants(), std::size_t{0});
+        // the kept Yes is not an answer to the next question: it is asked again, and No sends nothing
+        question.clear();
+        answer = false;
+        ask(panel);
+        QVERIFY(panel.prepare() && !panel.confirmSend());
+        QVERIFY(!question.isEmpty());
+        QCOMPARE(p->calls(), 1);
+        QVERIFY(kept() == std::optional<bool>(false));
+        answer = true;
+        // an answer that can not be stored: nothing is sent
+        panel.setRightsRecorder([](ws::WorkspaceService&, const std::string&, bool) -> Status { return Error{"ws.consent.store_damaged", "planted"}; });
+        ask(panel);
+        QVERIFY(panel.prepare() && !panel.confirmSend());
+        QCOMPARE(p->calls(), 1);
+        QVERIFY(panel.statusText().contains("ws.consent.store_damaged"));
     }
 
     void transportsRefuseUnconfirmed() {

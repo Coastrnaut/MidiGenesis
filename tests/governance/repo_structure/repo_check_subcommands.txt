@@ -129,6 +129,7 @@ run-honesty
 sbom
 screenshot-inventory
 search
+send-rights-routes
 song-album-guide
 songwriter-guide-ab
 source-bytes

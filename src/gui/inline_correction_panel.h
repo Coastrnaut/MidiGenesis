@@ -3,7 +3,8 @@
 // candidate (bars, tracks, chosen notes, instruction text) and picks an offline correction (transpose, velocity,
 // remove, lengthen). Request correction records the request, builds the correction on the candidate's music and stores
 // it as a NEW child candidate of the same task; the original candidate stays exactly as it was. The lineage list
-// shows every original -> correction link of the task. Locked notes are never touched and are named. Not docked yet.
+// shows every original -> correction link of the task. Locked notes are never touched and are named.
+// Shown in the composer tabs (Correction).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

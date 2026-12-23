@@ -3,7 +3,7 @@
 // ticked), the notes chosen in the editor (setChosenNotes), constraints and a role - and presses Show scope to see the
 // exact payload scope (bars and ticks, tracks, notes included, notes and tracks left out, protected material, the song
 // version) before anything could be sent. Save stores the instruction in the workspace (person only); typing stores
-// nothing. Nothing here contacts a provider. Not docked yet (the studio shell hosts it later).
+// nothing. Nothing here contacts a provider. Shown in the composer tabs (Regions).
 #include <QString>
 #include <QStringList>
 #include <QWidget>

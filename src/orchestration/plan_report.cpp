@@ -5,6 +5,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <set>
 
 #include "midigenesis/core/score.h"
@@ -81,6 +82,18 @@ std::string metre(int numerator, int denominator) { return std::to_string(numera
 PlanPart compared(std::string part, std::string brief, std::string plan) {
     const char* result = plan.empty() ? kPartBriefUsed : plainWords(plan) == plainWords(brief) ? kPartKept : kPartChanged;
     return {std::move(part), std::move(brief), std::move(plan), result};
+}
+
+// MG-3986: the keys are compared as they are read, so "F#m" and F# minor are the same key. A text that is no key is compared as text.
+PlanPart comparedKey(const std::string& brief, const mgl::Document& plan) {
+    PlanPart row = compared("key", brief, plan.key ? plan.key->tonic + " " + plan.key->mode : std::string());
+    if (!plan.key) return row;
+    const auto wanted = planKeyFromText(brief);
+    if (!wanted.ok()) return row;
+    const auto a = theory::pitchClassFromName(wanted.value().tonic), b = theory::pitchClassFromName(plan.key->tonic);
+    const bool same = a.ok() && b.ok() && a.value() == b.value() && plainWords(wanted.value().mode) == plainWords(plan.key->mode);
+    row.result = same ? kPartKept : kPartChanged;
+    return row;
 }
 
 // ---- statements of a plan text ----
@@ -186,7 +199,7 @@ std::vector<Statement> statementsOf(std::string_view text) {
 std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Document& plan) {
     const PlanBrief& brief = draft.brief;
     std::vector<PlanPart> out;
-    if (!brief.key.empty()) out.push_back(compared("key", brief.key, plan.key ? plan.key->tonic + " " + plan.key->mode : std::string()));
+    if (!brief.key.empty()) out.push_back(comparedKey(brief.key, plan));
     const auto unlessDefault = [](PlanPart row, bool isDefault) {
         if (isDefault) row.result = kPartDefault;
         return row;
@@ -203,6 +216,12 @@ std::vector<PlanPart> planTranslation(const PlanDraft& draft, const mgl::Documen
         const double seconds = estimatePlanSeconds(bars, brief.tempoBpm, brief.meterNumerator, brief.meterDenominator);
         const bool near = std::abs(seconds - brief.targetSeconds) <= kLengthTolerance * brief.targetSeconds;
         out.push_back({"length", std::to_string(brief.targetSeconds) + " s", std::to_string(static_cast<int>(seconds + 0.5)) + " s", near ? kPartKept : kPartChanged});
+    } else if (draft.defaults.statedBars > 0) {  // MG-4136: a length in bars from the brief's text, kept within one bar per section
+        int bars = 0;
+        for (const auto& s : plan.sections) bars += s.bars;
+        const int slack = std::max(1, static_cast<int>(plan.sections.size()));
+        const bool near = std::abs(bars - draft.defaults.statedBars) <= slack;
+        out.push_back({"length", std::to_string(draft.defaults.statedBars) + " bars", std::to_string(bars) + " bars", near ? kPartKept : kPartChanged});
     }
     if (brief.layers != 0) out.push_back(compared("layers", std::to_string(brief.layers), std::to_string(plan.tracks.size())));  // MG-3538
     const std::vector<std::string> tracks = tracksOfInstruments(plan, brief);

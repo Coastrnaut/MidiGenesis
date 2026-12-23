@@ -60,6 +60,15 @@ CredentialSource makeKeyRingCredentialSource(std::shared_ptr<CredentialKeyVault>
     };
 }
 
+mg::Result<CredentialSource> connectCredentialSource(const QString& keyRingLabel, std::shared_ptr<CredentialKeyVault> vault,
+                                                     const std::function<CredentialSource()>& oldRoute) {
+    const std::string label = keyRingLabel.toStdString();
+    const auto plan = mg::ai::connectKeyPlan(label, vault && vault->has(label));
+    if (plan.oldRoute) return oldRoute ? oldRoute() : CredentialSource{};
+    if (!plan.refusal.ok()) return plan.refusal.error();
+    return CredentialSource([vault, label] { return vault->read(label); });
+}
+
 QString defaultKeyRingLedgerPath() {
     return QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + QStringLiteral("/keyring-ledger.json");
 }

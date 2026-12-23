@@ -137,8 +137,16 @@ struct MetricFinding {
     Json witness = Json::object();
 };
 
+// MG-4190: a place the version-1 formula counts that is not what its rule says, kept outside the findings so that no
+// reader reports it while (findings + counted) / observations still equals each version-1 raw value.
+struct CountedPlace {
+    MetricFinding finding;  // as it would have been as a finding
+    std::string mark;       // crossed_parts | repeated_then_resolved | repeated
+};
+
 struct MetricReport {
     std::vector<MetricFinding> findings;
+    std::vector<CountedPlace> counted;                // MG-4190; JSON "counted" only when non-empty
     std::map<std::string, std::size_t> observations;  // the four rate metric ids
 };
 

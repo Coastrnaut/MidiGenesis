@@ -33,9 +33,9 @@ bool startsWith(const std::string& s, const char* p) { return s.rfind(p, 0) == 0
 
 MG_TEST_MAIN(shell_recovery_check) {
     const auto& codes = knownRecoveryCodes();
-    CHECK(codes.size() == 28);
+    CHECK(codes.size() == 47);  // MG-3461: 18 network refusals added; MG-1358: net.relay_endpoint
     std::set<std::string> unique;
-    int brief = 0, exportCodes = 0, wizard = 0;
+    int brief = 0, exportCodes = 0, wizard = 0, net = 0;
     for (auto c : codes) {
         const std::string code(c);
         CHECK(unique.insert(code).second);
@@ -48,12 +48,14 @@ MG_TEST_MAIN(shell_recovery_check) {
         CHECK(m.code == code);
         CHECK(recoveryText(m) == m.cause + " " + m.action);
         const bool isExport = startsWith(code, "production.") || startsWith(code, "bundle.") || startsWith(code, "export.");
-        CHECK(m.focus == (isExport ? RecoveryFocus::Command : RecoveryFocus::BriefField));
+        const bool isNet = startsWith(code, "net.");
+        CHECK(m.focus == (isExport ? RecoveryFocus::Command : isNet ? RecoveryFocus::None : RecoveryFocus::BriefField));
         brief += startsWith(code, "shell.simple.");
         exportCodes += isExport;
         wizard += startsWith(code, "composer.");
+        net += isNet;
     }
-    CHECK(brief == 7 && exportCodes == 16 && wizard == 5);
+    CHECK(brief == 7 && exportCodes == 16 && wizard == 5 && net == 19);
     CHECK(recoveryText(recoveryMessage("bundle.injected")) == recoveryText(recoveryMessage("bundle.io")));
     CHECK(recoveryText(recoveryMessage("bundle.io")) == recoveryText(recoveryMessage("production.io")));
     // generic fallback
@@ -95,6 +97,16 @@ MG_TEST_MAIN(shell_recovery_check) {
     CHECK(recoveryMessage("bundle.exists", foreign).cause == "A file or folder named song is already there and is not a song bundle, so it was not changed.");
     CHECK(recoveryMessage("bundle.exists", foreign).action == "Choose another folder, or change the song's title.");
     CHECK(displayName("plain") == "plain" && displayName("a/b\\c") == "c");
+    // MG-3461: the refused redirect explains itself; network texts are fixed (facts never change them).
+    const auto redirect = recoveryMessage("net.redirect");
+    CHECK(redirect.cause == "The model address tried to send the request to another address, and the request did not follow it.");
+    CHECK(redirect.action == "Check the endpoint address in the AI settings, then try again.");
+    RecoveryFacts noisy;
+    noisy.name = "https://example.invalid/v1";
+    noisy.value = "sk-ant-secret";
+    for (auto c : codes)
+        if (startsWith(std::string(c), "net.")) CHECK(recoveryText(recoveryMessage(c, noisy)) == recoveryText(recoveryMessage(c)));
+    CHECK(recoveryMessage("net.zzz").generic);
     std::printf("shell_recovery_check: OK (%zu codes)\n", codes.size());
     return 0;
 }

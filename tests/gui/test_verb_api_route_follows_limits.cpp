@@ -9,9 +9,15 @@
 // writer: the person's Send is refused with route.api.retired and the adapter gets 0 calls; the kept session is retired at
 // once on the first three.
 #include "mg_test_main.h"
+#include <QTimer>
+#include <QDir>
+#include <QLabel>
+#include <QPlainTextEdit>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QtTest>
+#include <atomic>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -19,14 +25,22 @@
 #include <mutex>
 #include <vector>
 
+#include "ai_answer_box.h"
 #include "ai_connection.h"
+#include "ai_new_song_window.h"
 #include "ai_verb_panel.h"
 #include "ai_verb_transport.h"
+#include "brief_editor.h"
+#include "document.h"
 #include "mainwindow.h"
 #include "panels.h"
 #include "provider_studio.h"
+#include "simple_compose_page.h"
+#include "studio_shell.h"
+#include "midigenesis/workspace/provider_audit.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "midigenesis/qt/consent.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/netpolicy.h"
@@ -35,6 +49,7 @@
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/qt/studioprefs.h"
+#include "midigenesis/qt/transcript_cipher.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -111,11 +126,18 @@ public:
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
-        std::lock_guard<std::mutex> l(m_);
-        ++calls_;
+        {
+            std::lock_guard<std::mutex> l(m_);
+            ++calls_;
+        }
+        for (int i = 0; i < 2000 && hold && !stopped; ++i) QThread::msleep(10);
         ai::StructuredResponse out;
-        out.ok = true;
         out.isMock = true;
+        if (stopped) {
+            out.failure = ai::makeFailure(ai::FailureKind::Cancelled, "provider.cancelled", "cancelled");
+            return out;
+        }
+        out.ok = true;
         out.model = r.model;
         out.text = "CHART (mock)";
         out.stopReason = ai::StopReason::EndTurn;
@@ -128,6 +150,13 @@ public:
         std::lock_guard<std::mutex> l(m_);
         return calls_;
     }
+    void cancel() override {
+        ++cancels;
+        stopped = true;
+    }
+    void resetCancel() override { stopped = false; }
+    std::atomic<bool> hold{false}, stopped{false};  // hold: the answer waits until it is let go, or stopped
+    std::atomic<int> cancels{0};
 
 private:
     mutable std::mutex m_;
@@ -141,6 +170,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return p_->capabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override { return p_->send(r); }
     void cancel() override { p_->cancel(); }
+    void resetCancel() override { p_->resetCancel(); }
 
 private:
     std::shared_ptr<ai::ModelProvider> p_;
@@ -168,7 +198,7 @@ struct Studio {
     std::shared_ptr<ar::ApiVerbRoute> session;  // the session the panel's preview was prepared on
 
     QString ini() const { return d.filePath("settings.ini"); }
-    bool open() {
+    bool open(bool withSong = true) {
         {
             QSettings s(ini(), QSettings::IniFormat);
             qt::saveProviderSettings(s, settings());
@@ -191,7 +221,7 @@ struct Studio {
         o.audioDevice = false;
         o.credentialStore = keys;
         o.shell = QStringLiteral("studio2");
-        o.workspaceDir = d.filePath("preview.mgworkspace");
+        if (withSong) o.workspaceDir = d.filePath("preview.mgworkspace");
         w = std::make_unique<MainWindow>(o);
         conn = findStudioAiConnection(w.get());
         if (!conn || !w->providerStudio() || !w->models()) return false;
@@ -223,6 +253,51 @@ struct Studio {
     }
 };
 
+// MG-4260 FR-020: what one song's record holds.
+struct Kept {
+    int rows = 0, transcripts = 0;
+};
+Kept keptIn(ws::WorkspaceStore& store) {
+    const auto rows = ws::ProviderAuditLog(store).entries(100);
+    const auto transcripts = ws::TranscriptVault(store).list();
+    return {rows.ok() ? int(rows.value().size()) : -1, transcripts.ok() ? int(transcripts.value().size()) : -1};
+}
+class PlainCipher : public ws::TranscriptCipher {  // NOT encryption: lets the planted writer work on every platform
+public:
+    std::string scheme() const override { return "test-only-v1"; }
+    Result<std::string> protect(std::string_view t) override { return std::string(t.rbegin(), t.rend()); }
+    Result<std::string> unprotect(std::string_view t) override { return std::string(t.rbegin(), t.rend()); }
+};
+// The planted fault: a second writer beside the chain, as the panel itself was before MG-4207 came.
+class SecondWriter : public VerbTransport {
+public:
+    SecondWriter(std::shared_ptr<VerbTransport> inner, StudioDocument::WorkerStoreFactory open) : inner_(std::move(inner)), open_(std::move(open)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    void cancel() override { inner_->cancel(); }
+    void recordOutcome(const ai::verbs::VerbOutcome& o) override { inner_->recordOutcome(o); }
+    void setProject(const std::string& id, const QString& dir) override { inner_->setProject(id, dir); }
+    VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        VerbSendResult r = inner_->send(request);
+        auto store = open_();
+        if (!store.ok()) return r;
+        ws::ProviderAuditLog log(*store.value());
+        const auto rows = log.entries(100);
+        if (!rows.ok() || rows.value().empty()) return r;
+        ws::ProviderAuditRecord again = rows.value().front();
+        again.seq = 0;
+        again.attempt.reset();
+        PlainCipher cipher;
+        const auto seq = log.append(again);
+        if (seq.ok()) (void)ws::keepExchangeTranscript(*store.value(), seq.value(), {request.text, r.reply}, cipher);
+        return r;
+    }
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+    StudioDocument::WorkerStoreFactory open_;
+};
+
 }  // namespace
 
 class TestVerbApiRouteFollowsLimits : public QObject {
@@ -234,9 +309,17 @@ private slots:
     void priceShowsInNextPreview();
     void windowPriceAndCapFollow();
     void windowOfflineRetiresSession();  // MG-4071 FR-005
+    void closingTheWindowAfterAPreview();
     void windowStudioCapOrPriceRetiresPreview();
     void windowModelOrConnectionRetiresPreview();
     void windowOtherWriterRefusedAtSend();
+    void oneAnswerGivesOneRowAndOneTranscript();  // MG-4260 FR-020
+    void newSongWindowNamesTheSongThatKeepsACopy();  // MG-4260 FR-021
+    void openSongPanelSaysTheCopyBeforeSending();    // MG-4260 FR-021
+    void changedSettingsLeaveTheRunningRequest_data();  // MG-4260 FR-032
+    void changedSettingsLeaveTheRunningRequest();
+    void briefPartNamesTheSettingThatStopped();  // MG-4260 FR-032, reader HH 1
+    void windowNetworkChangeRetiresPreview();  // MG-4105 FR-001: another network mode (not Offline) in the Models panel
 };
 
 // US1, SC-001: the cap, each price, the output limit and the model (4 kinds, 8 values).
@@ -354,7 +437,7 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     const auto after = next->preview(kText);
     QVERIFY(after.ok() && after.value().worstMicros > before.value().worstMicros);
     // A preview made before still holds the old session: its send is refused, nothing sent.
-    const ar::SendOutcome stale = old->send(kProject, kText);
+    const ar::SendOutcome stale = old->send(kProject, kText, mg::ai::SongContent::noSong());
     QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
     QVERIFY(!stale.providerCalled);
 
@@ -367,7 +450,7 @@ void TestVerbApiRouteFollowsLimits::windowPriceAndCapFollow() {
     QVERIFY(low && low != next);
     QCOMPARE(low->preview(kText).value().capMicros, std::int64_t{10'000});
     QVERIFY(low->grantConsent(kProject).ok());
-    const ar::SendOutcome refused = low->send(kProject, kText);
+    const ar::SendOutcome refused = low->send(kProject, kText, mg::ai::SongContent::noSong());
     QVERIFY2(!refused.ok && refused.failureCode.rfind("journal.over", 0) == 0, refused.failureCode.c_str());
     QVERIFY(!refused.providerCalled);
     QCOMPARE(adapter->calls(), 0);
@@ -418,7 +501,7 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
 
     w.models()->setNetworkMode(qt::NetworkMode::Offline);
     QVERIFY2(!conn->verbApiRoute(), "the session built online was handed out after Offline was chosen");
-    const ar::SendOutcome stale = old->send(kProject, kText);
+    const ar::SendOutcome stale = old->send(kProject, kText, mg::ai::SongContent::noSong());
     QCOMPARE(QString::fromStdString(stale.failureCode), QString("route.api.retired"));
     QVERIFY(!stale.providerCalled);
     // A click while offline builds nothing or a new session, never the old one. A send on a new session is refused by the
@@ -437,6 +520,207 @@ void TestVerbApiRouteFollowsLimits::windowOfflineRetiresSession() {
     QVERIFY(next && next != old);
     QVERIFY(next->preview(kText).ok());
     QCOMPARE(adapter->calls(), 0);
+}
+
+// MG-4260 FR-020: one answer of the AI panel over the Claude API gives one row and one transcript in the open song, in a studio
+// window with the real chain (its adapter is a MOCK). With transcripts off: one row, no transcript. Planted fault: a second
+// writer beside the chain; the same count finds it.
+void TestVerbApiRouteFollowsLimits::oneAnswerGivesOneRowAndOneTranscript() {
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    const bool encrypts = cipher && cipher->scheme() != "unavailable";
+    Studio st;
+    QVERIFY(st.open());
+    ws::WorkspaceService* song = st.w->document()->workspaceService();
+    const auto open = st.w->document()->workerStoreFactory();
+    QVERIFY(song && open);
+    QVERIFY2(st.conn->buildVerbApiRoute().isEmpty(), qPrintable(st.conn->verbApiUnavailable()));
+    const auto transport = currentVerbTransport();
+    QVERIFY(transport);
+
+    AiVerbPanel panel(*song, "main");
+    panel.answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    panel.setVerb(ai::verbs::Verb::Create);
+    panel.setSentence("a funk song at 100 BPM");
+    const auto sendOnce = [&](std::shared_ptr<VerbTransport> t) {  // what one send added to the song's record
+        const Kept before = keptIn(song->store());
+        const int calls = st.adapter->calls();
+        panel.setTransport(std::move(t));
+        if (!panel.prepare() || !panel.confirmSend() || !QTest::qWaitFor([&] { return !panel.busy(); }, 20000)) return Kept{-1, -1};
+        if (st.adapter->calls() != calls + 1) return Kept{-2, -2};
+        const Kept after = keptIn(song->store());
+        return Kept{after.rows - before.rows, after.transcripts - before.transcripts};
+    };
+    const Kept off = sendOnce(transport);
+    QVERIFY2(off.rows == 1 && off.transcripts == 0, qPrintable(QStringLiteral("%1 rows, %2 transcripts: %3").arg(off.rows).arg(off.transcripts).arg(panel.statusText())));
+    QVERIFY(!panel.answerBox()->whereText().contains("encrypted"));
+
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    const Kept on = sendOnce(transport);
+    QVERIFY2(on.rows == 1 && on.transcripts == (encrypts ? 1 : 0), qPrintable(QStringLiteral("%1 rows, %2 transcripts").arg(on.rows).arg(on.transcripts)));
+    QVERIFY2(panel.answerBox()->whereText().contains(encrypts ? "An encrypted copy is in this song's transcripts." : "No encrypted copy was kept."),
+             qPrintable(panel.answerBox()->whereText()));
+
+    const Kept twice = sendOnce(std::make_shared<SecondWriter>(transport, open));
+    QCOMPARE(twice.rows, 2);
+    QCOMPARE(twice.transcripts, encrypts ? 2 : 1);
+}
+
+// MG-4260 FR-021: the new-song window works on a song in memory, but the studio keeps its calls in the record of the open
+// song. With transcripts on there, the preview names that song before anything is sent; otherwise it says nothing. A song
+// opened, or transcripts switched on, after the preview: Send sends nothing until the line is up to date.
+void TestVerbApiRouteFollowsLimits::newSongWindowNamesTheSongThatKeepsACopy() {
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    const bool encrypts = cipher && cipher->scheme() != "unavailable";
+    Studio st;
+    QVERIFY(st.open(false));
+    StudioDocument* doc = st.w->document();
+    QVERIFY(!doc->workspaceService());
+    AiNewSongWindow window(doc, st.d.filePath("songs"));
+    AiVerbPanel* panel = window.panel();
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    auto* line = panel->findChild<QLabel*>(QStringLiteral("aiVerbCopyNotice"));
+    auto* briefLine = panel->findChild<QLabel*>(QStringLiteral("proofECopyNotice"));
+    QVERIFY(line && briefLine);
+    const auto prepare = [&] {
+        window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));
+        return !panel->outboundText().isEmpty();
+    };
+    const auto idle = [&] { return QTest::qWaitFor([&] { return !panel->busy(); }, 20000); };
+
+    // No song is open: nothing is kept anywhere, nothing is said.
+    QVERIFY2(prepare(), qPrintable(panel->statusText()));
+    QVERIFY2(line->isHidden() && line->text().isEmpty(), qPrintable(line->text()));
+
+    // A song with transcripts is opened after that preview: Send refuses the old session, 0 calls.
+    const QString title = QStringLiteral("Harbour Lights Test");
+    QVERIFY(QDir().mkpath(st.d.filePath("open.mgworkspace")));
+    QVERIFY(doc->attachWorkspace(st.d.filePath("open.mgworkspace"), title).ok());
+    ws::WorkspaceService* song = doc->workspaceService();
+    QVERIFY(song);
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    QVERIFY(panel->confirmSend());
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 0);
+    QVERIFY2(panel->statusText().contains(QStringLiteral("route.api.retired")), qPrintable(panel->statusText()));
+
+    // Transcripts on: the song is named before the send.
+    const QString expected = encrypts ? QStringLiteral("Transcripts are on for the open song \"%1\": an encrypted copy of what you send and of "
+                                                       "the answer will be kept in that song.").arg(title)
+                                      : QString();
+    QVERIFY2(prepare(), qPrintable(panel->statusText()));
+    QCOMPARE(line->text(), expected);
+    QCOMPARE(line->isHidden(), !encrypts);
+    QCOMPARE(st.adapter->calls(), 0);
+    // The same window's brief part has its own Send.
+    panel->proofE()->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(panel->proofE()->prepareAiBrief(), qPrintable(panel->proofE()->statusText()));
+    QCOMPARE(briefLine->text(), expected);
+
+    // What the line says is what happens: one row and one transcript in that song.
+    const Kept before = keptIn(song->store());
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 1);
+    const Kept after = keptIn(song->store());
+    QCOMPARE(after.rows - before.rows, 1);
+    QCOMPARE(after.transcripts - before.transcripts, encrypts ? 1 : 0);
+    QVERIFY2(panel->answerBox()->whereText().contains(title), qPrintable(panel->answerBox()->whereText()));
+
+    // Transcripts off: nothing is said.
+    QVERIFY(ws::TranscriptVault(song->store()).configure(false, 30).ok());
+    QVERIFY2(prepare(), qPrintable(panel->statusText()));
+    QVERIFY2(line->isHidden() && line->text().isEmpty(), qPrintable(line->text()));
+
+    // Switched on after the preview: the first Send only shows the line, the second one sends.
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    if (encrypts) {
+        QVERIFY(!panel->confirmSend());
+        QCOMPARE(st.adapter->calls(), 1);
+        QCOMPARE(line->text(), expected);
+    }
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(idle());
+    QCOMPARE(st.adapter->calls(), 2);
+}
+
+// The AI verbs panel of the open song, as the studio itself makes it, and its brief part. Planted fault: the line without a
+// song set by the window stays empty.
+void TestVerbApiRouteFollowsLimits::openSongPanelSaysTheCopyBeforeSending() {
+    const auto cipher = qt::makePlatformTranscriptCipher();
+    const bool encrypts = cipher && cipher->scheme() != "unavailable";
+    Studio st;
+    QVERIFY(st.open());
+    ws::WorkspaceService* song = st.w->document()->workspaceService();
+    QVERIFY(song && ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(panel->statusText()));
+    auto* line = panel->findChild<QLabel*>(QStringLiteral("aiVerbCopyNotice"));
+    auto* briefLine = panel->findChild<QLabel*>(QStringLiteral("proofECopyNotice"));
+    QVERIFY(line && briefLine);
+    const QString title = QString::fromStdString(song->info().title.empty() ? song->info().id.str() : song->info().title);
+    const QString expected = encrypts ? QStringLiteral("Transcripts are on for the open song \"%1\": an encrypted copy of what you send and of "
+                                                       "the answer will be kept in that song.").arg(title)
+                                      : QString();
+    QCOMPARE(st.adapter->calls(), 0);
+    QCOMPARE(line->text(), expected);
+    QCOMPARE(line->isHidden(), !encrypts);
+    panel->proofE()->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(panel->proofE()->prepareAiBrief(), qPrintable(panel->proofE()->statusText()));
+    QCOMPARE(briefLine->text(), expected);
+
+    // What the line says is what happens.
+    const Kept before = keptIn(song->store());
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QVERIFY(QTest::qWaitFor([&] { return !panel->busy(); }, 20000));
+    QCOMPARE(st.adapter->calls(), 1);
+    const Kept after = keptIn(song->store());
+    QCOMPARE(after.rows - before.rows, 1);
+    QCOMPARE(after.transcripts - before.transcripts, encrypts ? 1 : 0);
+
+    // Transcripts off: nothing is said. Switched on after the preview: the first Send only shows the line.
+    QVERIFY(ws::TranscriptVault(song->store()).configure(false, 30).ok());
+    QVERIFY2(panel->prepare(), qPrintable(panel->statusText()));
+    QVERIFY2(line->isHidden() && line->text().isEmpty(), qPrintable(line->text()));
+    QVERIFY(ws::TranscriptVault(song->store()).configure(true, 30).ok());
+    if (encrypts) {
+        QVERIFY(!panel->confirmSend());
+        QCOMPARE(st.adapter->calls(), 1);
+        QCOMPARE(line->text(), expected);
+    }
+}
+
+// The studio is closed after an API request was prepared in the AI verbs panel. The panel and the connection hold the provider
+// chain, whose consent gate leaves the consent store when it is destroyed: the store must still be there. Planted fault: the
+// window frees the store before its panels (heap corruption when the program closes).
+void TestVerbApiRouteFollowsLimits::closingTheWindowAfterAPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());  // opens the panel with the request prepared
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    QVERIFY2(!panel->outboundText().isEmpty(), qPrintable(panel->statusText()));
+    auto token = std::make_shared<int>(0);  // lives as long as the store
+    const std::weak_ptr<int> store = token;
+    st.w->consentStore().addRevocationListener([token](const QString&) {});
+    token.reset();
+    bool forPanel = false, forConnection = false;
+    connect(panel, &QObject::destroyed, this, [&] { forPanel = !store.expired(); });
+    connect(st.conn, &QObject::destroyed, this, [&] { forConnection = !store.expired(); });
+    st.w->close();
+    st.w.reset();
+    QVERIFY2(forPanel, "the consent store was gone before the AI verbs panel");
+    QVERIFY2(forConnection, "the consent store was gone before the AI connection");
+    QVERIFY(store.expired());
+    QCOMPARE(st.adapter->calls(), 0);
 }
 
 // MG-4106 gap 1: the cap lowered (still above this request's worst case) and then the output price raised in the Provider
@@ -484,6 +768,132 @@ void TestVerbApiRouteFollowsLimits::windowOtherWriterRefusedAtSend() {
     storePrefs(st.ini(), lower);
     QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
     QVERIFY(st.session->retired());
+}
+
+// MG-4260 FR-032: a request of the AI panel runs, and the person changes a setting. A cap, a price, the model, the connection or
+// a host more: it finishes, the panel says under which settings, and its session sends nothing more. Offline, Local only, its own
+// host taken off the list or a withdrawn consent: it is stopped at once, also when another change came first. Planted faults:
+// the change cancels it; Offline after another change doesn't reach it any more.
+void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest_data() {
+    QTest::addColumn<QStringList>("changes");
+    QTest::addColumn<bool>("stops");
+    for (const char* c : {"cap", "price", "model", "connection", "another writer", "host added"}) QTest::newRow(c) << QStringList{c} << false;
+    for (const char* c : {"offline", "local only", "host removed", "consent"}) QTest::newRow(c) << QStringList{c} << true;
+    QTest::newRow("cap, then offline") << QStringList{"cap", "offline"} << true;
+}
+
+void TestVerbApiRouteFollowsLimits::changedSettingsLeaveTheRunningRequest() {
+    QFETCH(QStringList, changes);
+    QFETCH(bool, stops);
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.conn->buildVerbApiRoute().isEmpty());
+    const auto session = st.conn->verbApiRoute();
+    auto* page = st.w->studioShell()->composePage();
+    page->promptEdit()->setPlainText(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY(page->create());
+    auto* panel = st.w->findChild<AiVerbPanel*>();
+    QVERIFY(panel);
+    panel->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    st.adapter->hold = true;
+    QVERIFY2(panel->confirmSend(), qPrintable(panel->statusText()));
+    QTRY_COMPARE_WITH_TIMEOUT(st.adapter->calls(), 1, 10000);
+
+    const auto p = prefs();
+    for (const QString& c : changes) {
+        QCOMPARE(st.adapter->cancels, 0);
+        if (c == "cap") QVERIFY(st.w->providerStudio()->setBudget(p.budgetMaxRequests, p.budgetMaxTotalTokens, 4.0));
+        if (c == "price") QVERIFY(st.w->providerStudio()->setPrices(p.priceModel, QStringLiteral("10"), QStringLiteral("75"), p.currency));
+        if (c == "model") QVERIFY(st.w->models()->setProviderModel(QStringLiteral("claude-test-model-2")));
+        if (c == "connection") st.conn->configurationChanged();
+        if (c == "another writer") {
+            auto lower = p;
+            lower.budgetMaxCost = 4.0;
+            storePrefs(st.ini(), lower);
+            (void)currentVerbTransport();  // any look at the AI finds the session old
+        }
+        if (c.startsWith("host")) {
+            QSettings s(st.ini(), QSettings::IniFormat);
+            auto n = qt::loadNetworkSettings(s);
+            if (c == "host removed") n.allowlist.clear();
+            else n.allowlist.push_back({QStringLiteral("api.example.com"), 443, QStringLiteral("another host"), true});
+            qt::saveNetworkSettings(s, n);
+            s.sync();
+            st.conn->networkSettingsChanged();
+        }
+        if (c == "offline") st.w->models()->setNetworkMode(qt::NetworkMode::Offline);
+        if (c == "local only") st.w->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+        if (c == "consent") st.w->consentStore().revokeAll();
+    }
+    const QString finishes = QStringLiteral("This request finishes under the settings it was sent with; the new ones count from the next request.");
+    if (stops) {
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QVERIFY(st.adapter->cancels > 0);
+        QVERIFY2(!panel->statusText().contains(finishes), qPrintable(panel->statusText()));
+        // MG-4260 (reader AA 8): a setting that stops the request is named, never the person's Cancel.
+        // [planted: retire() without its reason in stopForbiddenVerbApiSends (src/gui/ai_connection.cpp)]
+        const QString last = changes.back();
+        const QString why = last == "offline"      ? QStringLiteral("the AI connection was set to Offline")
+                            : last == "local only" ? QStringLiteral("the network was set to Local only")
+                            : last == "host removed" ? QStringLiteral("the network settings no longer allow this host")
+                                                     : QString();
+        if (!why.isEmpty())
+            QVERIFY2(panel->statusText().startsWith(QStringLiteral("Stopped (route.api.stopped_by_settings): ") + why), qPrintable(panel->statusText()));
+        QVERIFY2(!panel->statusText().startsWith(QStringLiteral("Cancelled.")), qPrintable(panel->statusText()));
+        QVERIFY(panel->answerBox()->bytes().empty());
+    } else {
+        QTest::qWait(100);
+        QVERIFY(panel->busy() && st.adapter->cancels == 0);
+        QVERIFY2(panel->statusText().endsWith(finishes), qPrintable(panel->statusText()));
+        st.adapter->hold = false;
+        QTRY_VERIFY_WITH_TIMEOUT(!panel->busy(), 10000);
+        QCOMPARE(panel->answerBox()->bytes(), std::string("CHART (mock)"));
+        QVERIFY(session->retired());
+        QCOMPARE(QString::fromStdString(session->send(kProject, kText, mg::ai::SongContent::noSong()).failureCode), QString("route.api.retired"));
+    }
+    QCOMPARE(st.adapter->calls(), 1);
+}
+
+// MG-4260 FR-032 (reader HH 1): the brief part of the panel names the setting that stopped its running request, as the AI
+// verbs do, never "cancelled after it started". One call, nothing sent again.
+// [planted: the brief part's dispatcher drops the words of a stop by a setting (src/gui/brief_editor.cpp)]
+void TestVerbApiRouteFollowsLimits::briefPartNamesTheSettingThatStopped() {
+    Studio st;
+    QVERIFY(st.open(false));
+    AiNewSongWindow window(st.w->document(), st.d.filePath("songs"));
+    window.panel()->answerBox()->setDropRunner([] { return AiAnswerBox::Choice::Discard; });
+    window.prepareCreate(QStringLiteral("a funk song at 100 BPM"));  // connects the window to the studio's AI
+    QVERIFY2(!window.panel()->outboundText().isEmpty(), qPrintable(window.panel()->statusText()));
+    ProofEPanel* brief = window.panel()->proofE();
+    brief->setSentence(QStringLiteral("a funk song at 100 BPM"));
+    QVERIFY2(brief->prepareAiBrief(), qPrintable(brief->statusText()));
+    st.adapter->hold = true;
+    QTimer offline;
+    offline.setInterval(10);
+    QObject::connect(&offline, &QTimer::timeout, [&] {
+        if (st.adapter->calls() < 1) return;
+        offline.stop();
+        st.w->models()->setNetworkMode(qt::NetworkMode::Offline);
+    });
+    offline.start();
+    (void)brief->confirmSend();
+    QTRY_VERIFY_WITH_TIMEOUT(!offline.isActive(), 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(brief->statusText().contains(QStringLiteral("the AI connection was set to Offline")), 10000);
+    QVERIFY2(brief->statusText().contains(QStringLiteral("proof_e.send_stopped_by_settings")), qPrintable(brief->statusText()));
+    QVERIFY2(!brief->statusText().contains(QStringLiteral("cancelled after it started")), qPrintable(brief->statusText()));
+    QVERIFY(st.adapter->cancels > 0);
+    QCOMPARE(st.adapter->calls(), 1);
+}
+
+// MG-4105 FR-001, FR-002: Approved remote changed to Local only in the Models panel after the preview: the kept Claude API
+// session is retired at the change itself (not only at the next Send), and Send is refused, 0 adapter calls.
+void TestVerbApiRouteFollowsLimits::windowNetworkChangeRetiresPreview() {
+    Studio st;
+    QVERIFY(st.open());
+    QVERIFY(st.prepare());
+    st.w->models()->setNetworkMode(qt::NetworkMode::LocalOnly);
+    QVERIFY2(st.session->retired(), "the session built under Approved remote was not retired when Local only was chosen");
+    QVERIFY2(st.sendRefusedAsRetired(0), qPrintable(st.panel->statusText()));
 }
 
 MG_QTEST_MAIN(test_verb_api_route_follows_limits, TestVerbApiRouteFollowsLimits)

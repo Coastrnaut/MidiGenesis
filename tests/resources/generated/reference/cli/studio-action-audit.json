@@ -276,6 +276,14 @@
       "value": "extensions run inside the studio host only"
     },
     {
+      "coverage": "studio",
+      "id": "action:actionFitLyric",
+      "kind": "action",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
+    },
+    {
       "coverage": "none",
       "id": "action:actionFocusEditor",
       "kind": "action",
@@ -877,6 +885,14 @@
     },
     {
       "coverage": "studio",
+      "id": "dialog:LyricFitDialog",
+      "kind": "dialog",
+      "name": "Fit words to melody",
+      "task": "song",
+      "value": "lyric fit"
+    },
+    {
+      "coverage": "studio",
       "id": "dialog:MergeDialog",
       "kind": "dialog",
       "name": "Merge from branch",
@@ -1081,6 +1097,14 @@
       "kind": "dialog",
       "name": "Save project",
       "task": "song",
+      "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:QFileDialog:Save the AI's answer",
+      "kind": "dialog",
+      "name": "Save the AI's answer",
+      "task": "create",
       "value": "every studio command commits atomically to the song workspace; there is nothing to save, retry or recover"
     },
     {
@@ -1325,6 +1349,14 @@
     },
     {
       "coverage": "none",
+      "id": "dialog:QMessageBox:Settings file damaged",
+      "kind": "dialog",
+      "name": "Settings file damaged",
+      "task": "song",
+      "value": "studio setting; headless commands take their options per call"
+    },
+    {
+      "coverage": "none",
       "id": "dialog:QMessageBox:Start a new composer session",
       "kind": "dialog",
       "name": "Start a new composer session",
@@ -1354,6 +1386,14 @@
       "name": "Register planner",
       "task": "arrange",
       "value": "proposes a whole-mix register layout for the plan; headless through the MCP tool mgl.registers or midigenesis mgl registers, then plan apply"
+    },
+    {
+      "coverage": "none",
+      "id": "dialog:ResumeChoiceDialog",
+      "kind": "dialog",
+      "name": "Resume this run?",
+      "task": "create",
+      "value": "a confirmation of another action; headless commands take explicit flags instead (--dry-run, --base-revision, --replace, --allow-lock-override)"
     },
     {
       "coverage": "none",
@@ -2038,6 +2078,18 @@
       "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
     },
     {
+      "command": "candidate edit",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
+      "command": "candidate export",
+      "coverage": "legacy",
+      "program": "midigenesis_ws",
+      "value": "workspace upkeep command of midigenesis_ws outside the studio family; stays available"
+    },
+    {
       "command": "candidates",
       "coverage": "legacy",
       "program": "midigenesis_ws",
@@ -2690,6 +2742,12 @@
     {
       "coverage": "mcp",
       "matched": "score.*",
+      "tool": "score.form",
+      "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
+    },
+    {
+      "coverage": "mcp",
+      "matched": "score.*",
       "tool": "score.harmony",
       "value": "musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels"
     },
@@ -2786,24 +2844,24 @@
         "studio": 17
       },
       "ia": {
-        "none": 107,
-        "studio": 48
+        "none": 110,
+        "studio": 50
       },
       "legacy": {
-        "legacy": 103,
+        "legacy": 105,
         "planned": 5,
         "studio": 21
       },
       "mcp": {
-        "mcp": 79,
+        "mcp": 80,
         "planned": 3,
         "studio": 20
       }
     },
     "experiments": 18,
-    "ia": 155,
-    "legacy": 129,
-    "mcp": 102,
+    "ia": 160,
+    "legacy": 131,
+    "mcp": 103,
     "unmapped": 0,
     "violations": 0
   }

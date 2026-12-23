@@ -8,6 +8,7 @@
 #include "midigenesis/mgl/lint.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/register_plan.h"
+#include "midigenesis/mgl/semantic.h"
 #include "midigenesis/orchestration/reimport_candidate.h"
 #include "midigenesis/theory/theory.h"
 #include "midigenesis/workspace/plan_bridge.h"
@@ -53,8 +54,9 @@ struct Try { std::size_t track; theory::RegisterBand band; std::string how; };
 }  // namespace
 
 std::string StagedRegisterFix::text() const {
+    const std::string notice = gen::engineSwapNotice(engineSwaps);
     return "REGISTER of '" + track + "' " + (oldBand ? theory::bandText(*oldBand) : std::string("(none)")) + " -> " +
-           theory::bandText(newBand) + " (" + how + ") staged on branch " + branch + "; the current version is unchanged";
+           theory::bandText(newBand) + " (" + how + ") staged on branch " + branch + "; the current version is unchanged" + (notice.empty() ? "" : ". " + notice);
 }
 
 Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::string_view branch, const ws::Actor& actor) {
@@ -79,7 +81,12 @@ Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::s
                 if (pt.current) return theory::RegisterBand{pt.current->low, pt.current->high};
                 if (pt.observed.valid()) return theory::RegisterBand{pt.observed.low, pt.observed.high};
             }
-        return std::nullopt;
+        // MG-4278: the planner gives no parts when an engine cannot play its part of this plan; the written band still counts.
+        const auto& written = doc.tracks[t];
+        if (!written.registerLow || !written.registerHigh) return std::nullopt;
+        const auto low = mgl::pitchToMidi(*written.registerLow), high = mgl::pitchToMidi(*written.registerHigh);
+        if (!low.ok() || !high.ok() || low.value() > high.value()) return std::nullopt;
+        return theory::RegisterBand{low.value(), high.value()};
     };
     std::vector<Try> tries;
     for (std::size_t t : {pair->a, pair->b})
@@ -116,9 +123,10 @@ Result<StagedRegisterFix> stageRegisterFix(ws::WorkspaceService& service, std::s
         if (!start.ok()) return start.error();
         req.baseToken = start.value().token.str();
         req.label = "stage register fix for '" + d.tracks[tr.track].name + "'";
+        R fix;
+        req.engineSwaps = &fix.engineSwaps;
         auto compiled = ws::compilePlan(bridge.value(), req);
         if (!compiled.ok()) return compiled.error();
-        R fix;
         fix.track = d.tracks[tr.track].name;
         fix.oldBand = bandOf(tr.track);
         if (!doc.tracks[tr.track].registerLow) fix.oldBand.reset();

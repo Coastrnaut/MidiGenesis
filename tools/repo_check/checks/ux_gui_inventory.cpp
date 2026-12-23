@@ -92,12 +92,15 @@ const std::set<std::pair<std::string, std::string>> kKnownDynamic = {
     {"provider_parameters_panel.cpp", "source->setObjectName(QString(\"paramsSource_%1\").arg(row.key));"},  // MG-588
     {"review_hub.cpp", "void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }"},  // MG-600 families
     {"settings_window.cpp", "void nameObject(QObject* o, const QString& n) { o->setObjectName(n); }"},  // MG-601
+    {"brief_editor.cpp", "box->setObjectName(name);"},  // MG-4260 addBox() body
 };
 
 // Dynamic families: one map row with a trailing '*' covers every generated name (dict order of the script).
 const std::vector<std::pair<std::string, std::string>> kFamilies = {
     {"generatorParam_*", "generator_browser.cpp"},
     {"promptTemplateParam_*", "template_panel.cpp"},
+    {"proofEBriefAnswerBox", "brief_editor.cpp"},  // MG-4260: the answer that filled in the brief
+    {"proofEAnswerBox*", "brief_editor.cpp"},  // MG-4260: one box per answer of a Write
     {"paramsEdit_*", "provider_parameters_panel.cpp"},  // MG-588: one editor per derived parameter key
     {"paramsRow_*", "provider_parameters_panel.cpp"},
     {"paramsSource_*", "provider_parameters_panel.cpp"},

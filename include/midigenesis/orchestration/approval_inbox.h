@@ -61,6 +61,15 @@ struct InboxItem {
     std::string replacedBy, replaces;
     // MG-1456: a stored, undecided candidate of an Interrupted or Uncertain task (listed in ApprovalInbox::recovered).
     bool recovered = false;
+    // MG-2468 (guided patch items only, in memory, never stored): the offline analysis shown on every refresh without a
+    // click: "Analysis: N added, N removed, N changed; tracks ...; locks ok | locks refused: ...; measures ..." or why it
+    // could not be made (analysisFailed: the candidate can still be rejected, never approved by default).
+    std::string analysis;
+    bool analysisFailed = false;
+    // MG-2468: the person's edit names the role's original candidate (record hash); an earlier edit of the same original
+    // is superseded while a newer one waits. A discarded edit (MG-509 rejection) is not listed.
+    std::string editedFrom;
+    bool superseded = false;
     ws::UtcTime createdAt;
     std::string title() const;  // short label, e.g. "Patch - bass_specialist - verse bars 5-12"
     std::string text() const;   // full readable line with every field, no colour or symbol needed

@@ -188,6 +188,44 @@ mg_apply_flags(lane_id_fields_check)
 add_test(NAME mcp.lane_id_fields COMMAND mg_core_tests lane_id_fields_check)
 set_tests_properties(mcp.lane_id_fields PROPERTIES PASS_REGULAR_EXPRESSION "lane_id_fields_check: OK" TIMEOUT 300)
 
+# MG-4285: a storing tool that finishes after its time limit names what it stored; a refusal at the time limit stored nothing. The same when
+# the answer of song.merge or another storing tool is lost in another way (too large, wrong form, unexpected error).
+# MG-4283: the approval sentence of edit.apply says how the music is kept, and that way works; full storage names what can be done.
+mg_test_program(mg_core_tests mcp_late_answer_check core_standalone/mcp_late_answer_check.cpp)
+target_link_libraries(mcp_late_answer_check PRIVATE mg_mcp)
+target_include_directories(mcp_late_answer_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+mg_apply_flags(mcp_late_answer_check)
+add_test(NAME mcp.mg4285.late_answers COMMAND mg_core_tests mcp_late_answer_check late)
+add_test(NAME mcp.mg4285.stored_merge COMMAND mg_core_tests mcp_late_answer_check merge)
+add_test(NAME mcp.mg4285.lost_answers COMMAND mg_core_tests mcp_late_answer_check lost)
+add_test(NAME mcp.mg4285.kept_patch COMMAND mg_core_tests mcp_late_answer_check patch)
+add_test(NAME mcp.mg4283.approval_sentence COMMAND mg_core_tests mcp_late_answer_check approval)
+add_test(NAME mcp.mg4283.full_storage COMMAND mg_core_tests mcp_late_answer_check storage)
+set_tests_properties(mcp.mg4285.late_answers mcp.mg4285.stored_merge mcp.mg4285.lost_answers mcp.mg4285.kept_patch mcp.mg4283.approval_sentence mcp.mg4283.full_storage PROPERTIES PASS_REGULAR_EXPRESSION "mcp_late_answer_check: OK" TIMEOUT 300)
+
+# MG-4283: the introduction of both servers, the tool descriptions and the refusal of song.merge tell an AI client the truth.
+mg_test_program(mg_core_tests mcp_texts_check core_standalone/mcp_texts_check.cpp)
+target_link_libraries(mcp_texts_check PRIVATE mg_mcp)
+target_include_directories(mcp_texts_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/support")
+mg_apply_flags(mcp_texts_check)
+add_test(NAME mcp.mg4283.ai_texts COMMAND mg_core_tests mcp_texts_check)
+set_tests_properties(mcp.mg4283.ai_texts PROPERTIES PASS_REGULAR_EXPRESSION "mcp_texts_check: OK" TIMEOUT 300)
+
+# MG-4283: the studio's own AI roles are sent the same tool descriptions as before.
+mg_test_program(mg_core_tests role_tool_texts_check core_standalone/role_tool_texts_check.cpp)
+target_link_libraries(role_tool_texts_check PRIVATE mg_mcp)
+mg_apply_flags(role_tool_texts_check)
+add_test(NAME mcp.mg4283.role_texts COMMAND mg_core_tests role_tool_texts_check "${MG_FIXTURE_DIR}/mcp/role-tool-texts.tsv")
+set_tests_properties(mcp.mg4283.role_texts PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_texts_check: OK" TIMEOUT 300)
+
+# MG-4292 (US3): export.midi, export.musicxml and song.export name each muted part in `muted_parts`; every other field is
+# as before. Qt-free, in-process registry and server, temporary folders, no network or provider.
+mg_test_program(mg_core_tests mg4292_muted_part_mcp_check core_standalone/mg4292_muted_part_mcp_check.cpp)
+target_link_libraries(mg4292_muted_part_mcp_check PRIVATE mg_mcp)
+mg_apply_flags(mg4292_muted_part_mcp_check)
+add_test(NAME mcp.mg4292.muted_part COMMAND mg_core_tests mg4292_muted_part_mcp_check)
+set_tests_properties(mcp.mg4292.muted_part PROPERTIES PASS_REGULAR_EXPRESSION "mg4292_muted_part_mcp_check: OK" TIMEOUT 300)
+
 # MG-2366 (extends MG-196): resources are listed only under their read-only grant and read only when listed; the planted
 # MG-196 unfiltered list is caught. Qt-free, in-process servers, no network or provider.
 mg_test_program(mg_core_tests resource_grant_check mcp/resource_grant_check.cpp)
@@ -219,6 +257,13 @@ add_test(NAME mcp.chart_cli_parity
             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_cli_parity" "-DPYTHON=${MG_EXPERIMENT_PYTHON}"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_cli_parity.cmake")
 set_tests_properties(mcp.chart_cli_parity PROPERTIES PASS_REGULAR_EXPRESSION "chart_cli_parity_check: OK" TIMEOUT 600)
+# MG-4141: MCP chart.write and chart.morph keep the parent's text for an edit that changes no note and return the
+# register-overlap list of the command line (midigenesis_mcp over stdio).
+add_test(NAME mcp.chart_noop
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DMCP=$<TARGET_FILE:midigenesis_mcp>"
+            "-DFIXTURE=${MG_FIXTURE_DIR}/chart/funk-002.mgchart" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/chart_noop"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/mcp/chart_noop.cmake")
+set_tests_properties(mcp.chart_noop PROPERTIES PASS_REGULAR_EXPRESSION "chart_noop: OK" TIMEOUT 600)
 
 # MG-1709 (CAP-0254 AC-2): one plan size limit and message for `midigenesis mgl validate|format` and MCP
 # mgl.validate|format. tests/mcp/plan_size_parity.cmake runs the CLI, plan_size_parity_check the tools and the comparison.
@@ -316,6 +361,17 @@ mg_apply_flags(mgl_lint_invalid_check)
 add_test(NAME backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok COMMAND mg_core_tests mgl_lint_invalid_check)
 set_tests_properties(backlog.cap_0255.ac02_mgl_lint_invalid_plan_not_ok PROPERTIES TIMEOUT 300
     PASS_REGULAR_EXPRESSION "mgl_lint_invalid_check: OK \\(2 invalid plans not ok, valid plan ok\\)")
+# MG-4121 (re-check of MG-1710): mgl.lint agrees with mgl.validate on "not ok" (named plans, every invalid fixture,
+# valid plans unchanged), each case with today's handler as the planted fault.
+mg_test_program(mg_core_tests mgl_lint_validate_check core_standalone/mgl_lint_validate_check.cpp)
+target_link_libraries(mgl_lint_validate_check PRIVATE mg_mcp)
+mg_apply_flags(mgl_lint_validate_check)
+foreach(_mg4121_case IN ITEMS named fixtures valid)
+    add_test(NAME mcp.mg4121_lint_validate.${_mg4121_case}
+             COMMAND mg_core_tests mgl_lint_validate_check ${_mg4121_case} "${CMAKE_SOURCE_DIR}/tests/fixtures/mgl")
+    set_tests_properties(mcp.mg4121_lint_validate.${_mg4121_case} PROPERTIES TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "mgl_lint_validate_check ${_mg4121_case}: OK")
+endforeach()
 if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt)
     mg_test_program(mg_qt_tests grant_merge_branch "${CMAKE_CURRENT_SOURCE_DIR}/mcp/grant_merge_branch_test.cpp")
     target_link_libraries(grant_merge_branch PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core)
@@ -326,6 +382,30 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET mg_workspace_qt
     add_test(NAME backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch COMMAND mg_qt_tests grant_merge_branch)
     set_tests_properties(backlog.cap_0255.ac03_grant_refuses_missing_or_pathlike_branch PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-4384 (specs/4384-mg-4384-mcp-server-refuses-damaged-song): the real midigenesis_ws_mcp with a grant refuses every
+# song-writing tool on a damaged song with midigenesis_ws's code and words, reading still works and says so, no byte of
+# the database changes. Planted faults: spec-handover/planted-4384-*.patch (applied for a run, reverted after).
+if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_ws AND TARGET mg_workspace_qt)
+    mg_test_program(mg_qt_tests mcp_damaged_song "${CMAKE_CURRENT_SOURCE_DIR}/mcp/mcp_damaged_song_test.cpp")
+    target_link_libraries(mcp_damaged_song PRIVATE mg_core mg_workspace_qt Qt6::Test Qt6::Core Qt6::Sql)
+    target_compile_definitions(mcp_damaged_song PRIVATE MG_WS_MCP_EXE="$<TARGET_FILE:midigenesis_ws_mcp>"
+                                                        MG_WS_EXE="$<TARGET_FILE:midigenesis_ws>")
+    set_target_properties(mcp_damaged_song PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mcp_damaged_song)
+    add_dependencies(mcp_damaged_song midigenesis_ws_mcp midigenesis_ws)
+    foreach(_mg4384 IN ITEMS "ac01_propose_refused;proposeRefused;propose" "ac01_merge_refused;mergeRefused;merge"
+                             "ac02_reading_names_damage;readingNamesDamage;reading" "fr003_recheck_before_write;recheckBeforeWrite;recheck"
+                             "fr007_undamaged_unchanged;undamagedUnchanged;intact" "fr001_history_damage_refused;historyDamageRefused;history")
+        list(GET _mg4384 0 _name)
+        list(GET _mg4384 1 _slot)
+        list(GET _mg4384 2 _word)
+        add_test(NAME backlog.mg_4384.${_name} COMMAND mg_qt_tests mcp_damaged_song ${_slot})
+        set_tests_properties(backlog.mg_4384.${_name} PROPERTIES TIMEOUT 300
+            PASS_REGULAR_EXPRESSION "mcp_damaged_song: OK ${_word} "
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
 endif()
 
 # MG-1711 (specs/1711-mg-1711-mcp-and-role-tools-operator-interact): the song workspace host leaves song.propose and

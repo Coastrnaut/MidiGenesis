@@ -952,6 +952,25 @@
         },
         "budget_note": {
           "type": "string"
+        },
+        "active_track_edit": {
+          "type": "object",
+          "description": "MG-2500: one-note edits of the notes1m song's lead track rebuilt into the scene (Scene::rebuild takes over the untouched tracks) against full rebuilds; present unless the params set active_track_edit false; timings absent when error is set",
+          "required": ["case", "notes", "active_track", "warmups", "edits", "tracks", "comparable", "rule", "error"],
+          "properties": {
+            "case": {"type": "string"},
+            "notes": {"type": "integer", "minimum": 0},
+            "active_track": {"type": "string"},
+            "warmups": {"type": "integer", "minimum": 0},
+            "edits": {"type": "integer", "minimum": 0},
+            "tracks": {"type": "integer", "minimum": 0},
+            "comparable": {"type": "boolean"},
+            "rule": {"type": "string"},
+            "error": {"description": "null, or the stress or scene error code"},
+            "active": {"type": "object", "required": ["median_ms", "p95_ms", "max_ms"]},
+            "full": {"type": "object", "required": ["warmups", "edits", "median_ms", "p95_ms", "max_ms"]},
+            "reused": {"type": "object", "required": ["min", "max"]}
+          }
         }
       }
     },

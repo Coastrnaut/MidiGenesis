@@ -40,6 +40,7 @@ CliInvocation basicInvocation() {
     inv.model = "claude-opus-5-5";
     inv.systemPrompt = "You are a test system prompt.";
     inv.allowedTools = {"mcp__mgcell__score_summary", "mcp__mgcell__harmony_progression"};
+    inv.support.helpNotAsked = true;  // MG-4116: the command line alone is under test
     return inv;
 }
 
@@ -127,6 +128,7 @@ private slots:
         };
         c.extraEnv["GITHUB_API_KEY"] = "x-extra";            // a caller cannot add one either
         c.extraEnv["CLAUDE_CODE_DISABLE_CLAUDE_MDS"] = "0";  // nor override an isolation variable
+        c.extraEnv["CLAUDE_CODE_MAX_RETRIES"] = "5";          // MG-4369: nor the number of Claude Code's own repeats
         c.maxOutputTokens = 4096;
         const CliRunResult r = runClaudeCli(c, basicInvocation(), "p");
         QVERIFY2(r.failure.kind == FailureKind::None, r.failure.code.c_str());
@@ -136,6 +138,7 @@ private slots:
         QVERIFY(!readAll(rec).contains("x-planted") && !readAll(rec).contains("x-extra"));
         for (const auto& [k, v] : cliIsolationVariables()) QCOMPARE(QString::fromStdString(env[k].asString()), QString::fromStdString(v));
         QCOMPARE(QString::fromStdString(env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"].asString()), QString("4096"));
+        QCOMPARE(QString::fromStdString(env["CLAUDE_CODE_MAX_RETRIES"].asString()), QString("0"));  // MG-4369: every send of every route
         bool path = false;
         for (const auto& [k, v] : env.asObject()) path = path || QString::fromStdString(k).compare("PATH", Qt::CaseInsensitive) == 0;
         QVERIFY(path);
@@ -315,7 +318,7 @@ private slots:
         QVERIFY(!has(none.args->args, "--max-turns") && !has(none.args->args, "--effort"));
         QCOMPARE(QString::fromStdString(none.args->maxTurnsControl), QString("not_controlled_by_cli"));
         QCOMPARE(QString::fromStdString(none.args->effortControl), QString("not_controlled_by_cli"));
-        inv.support = {true, true};
+        inv.support.maxTurns = inv.support.effort = true;
         CliArgsResult both = buildCliArgs(inv);
         QVERIFY(has(both.args->args, "--max-turns") && has(both.args->args, "--effort"));
         const auto mt = std::find(both.args->args.begin(), both.args->args.end(), "--max-turns");

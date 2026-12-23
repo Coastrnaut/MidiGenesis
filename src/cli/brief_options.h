@@ -11,6 +11,7 @@
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/mgl/semantic.h"
 
 namespace mg::cli {
 
@@ -30,5 +31,13 @@ BriefOptions readBriefOptions(const std::map<std::string, std::string>& options)
 // file is a composer brief or a brief file with hints. nullopt: the brief states no genre. Used by `analyze --brief`
 // and `mgl validate --brief`.
 Result<std::optional<std::string>> briefGenre(const std::string& path);
+
+// MG-1966: the genre (as briefGenre), key, tempo and metre a brief states, for `mgl validate --brief`. A brief file with
+// hints gives hints.genre and hints.key; a composer brief gives its genre, tempo and meter fields and the first key its
+// prompt states (ai::statedKeysInPrompt).
+Result<mgl::BriefValues> briefValues(const std::string& path);
+// MG-1978: the length in seconds a composer brief states (duration_seconds); nullopt for a brief without one and for a
+// brief file with hints. Used by `mgl validate --brief`.
+Result<std::optional<double>> briefDurationSeconds(const std::string& path);
 
 }  // namespace mg::cli

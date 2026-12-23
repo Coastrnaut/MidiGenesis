@@ -1,0 +1,6 @@
+# MG-2592: plans without RELATIVE compile to the same bytes as the build before MG-2592.
+# Recorded 2026-12-22 from the pre-RELATIVE binary (`midigenesis mgl compile <plan> --seed 1`); the library path
+# (mgl::compile, then writeSmf(compositionToSmf)) of this build gives the same SHA-256 for all three.
+27c798b70bfdd99f7e7c9131bfa73bfc9a9a17097756ed143f789c161f318fa4  round5/pre-repair/pop_bright_window.mgl
+785d3b0d8172d83faebd5419b1a6ad4e5bc2b5cc55b5cb336d66b786ab1b2533  round5/mg620/pop_bright_window_follow.mgl
+cd4edb780d98a6e79d65e4dea6c28fd181354a9f2c3a51d8e3297caaa0b64104  round5/mg620/pop_bright_window_transpose.mgl

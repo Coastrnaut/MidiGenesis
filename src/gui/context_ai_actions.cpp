@@ -1,5 +1,7 @@
 // MG-594 contextual AI actions in the editors. See context_ai_actions.h.
 #include "context_ai_actions.h"
+#include "approval_inbox_panel.h"
+#include "composer_tabs.h"
 
 #include "ai_connection.h"
 
@@ -18,6 +20,7 @@
 #include "editors.h"
 #include "mainwindow.h"
 #include "pianoroll_raster.h"
+#include "review_hub.h"
 #include "studio_shell.h"
 #include "timeline_view.h"
 
@@ -108,8 +111,8 @@ QAction* ContextAiActions::toolbarAction(ContextActionKind kind) const {
     return kind == ContextActionKind::Regenerate ? regenerate_ : kind == ContextActionKind::Vary ? vary_ : revise_;
 }
 
-void ContextAiActions::setProviderSeam(ContextProviderSeam seam, QString profile, QString model, bool mock) {
-    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock};
+void ContextAiActions::setProviderSeam(ContextProviderSeam seam, QString profile, QString model, bool mock, QString unavailable) {
+    provider_ = ContextProviderInfo{std::move(seam), std::move(profile), std::move(model), mock, std::move(unavailable)};
 }
 
 void ContextAiActions::post(const QString& text) {
@@ -287,7 +290,20 @@ ContextAiActions* installContextAiActions(MainWindow* w) {
     // (the toolbar starts hidden there and can be shown from the window's toolbar menu); the Studio 2.0 shell shows it.
     for (auto k : {ContextActionKind::Regenerate, ContextActionKind::Vary, ContextActionKind::Revise}) w->addAction(acts->toolbarAction(k));
     if (!w->studioShell()) acts->toolbar()->hide();
-    QObject::connect(acts, &ContextAiActions::approvalsRequested, w, [w] {
+    // MG-4400: an Approvals tab that was opened before shows the new answers at once.
+    const auto refreshApprovals = [w] {
+        if (auto* inbox = w->findChild<ApprovalInboxPanel*>()) inbox->refreshKeepingSelection();
+    };
+    QObject::connect(acts, &ContextAiActions::actionCreated, w, refreshApprovals);
+    QObject::connect(acts, &ContextAiActions::approvalsRequested, w, [w, refreshApprovals] {
+        // The Studio 2.0 shell keeps the approvals in its Review page (as the AI activity links do).
+        if (auto* sh = w->studioShell(); sh && sh->reviewHub() && sh->reviewHub()->view(QStringLiteral("approvals"))) {
+            (void)sh->openCataloguePanel(QStringLiteral("tab:dockComposer/approvals"));
+            if (auto* host = qobject_cast<WorkspacePanelHost*>(sh->reviewHub()->view(QStringLiteral("approvals")))) (void)host->ensurePanel();
+            refreshApprovals();
+            return;
+        }
+        refreshApprovals();
         auto* tabs = w->findChild<QTabWidget*>(QStringLiteral("composerTabs"));
         if (tabs)
             for (int i = 0; i < tabs->count(); ++i)

@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/provider_profile.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -60,7 +61,11 @@ struct TaskCard {
     TaskRegion regionScope;           // the same region as stored (whole song, or label and 1-based inclusive bars)
     std::vector<std::string> tracks;  // empty = every track of the region
     std::string providerProfile;      // "offline" or an opaque "pp_" id
-    std::string providerText;         // "offline (native algorithms)" | "provider profile pp_..."
+    std::string providerText;         // "offline (native algorithms)" | "provider profile pp_..."; with the configured
+                                      // profiles (MG-2523) "<name> (<kind>, model <model>), profile pp_..." or
+                                      // "profile pp_... is not configured on this computer"
+    std::optional<std::string> profileName;  // MG-2523, only with the configured profiles and a configured profile
+    std::optional<bool> profileConfigured;   // MG-2523, only with the configured profiles and a task that is not offline
     std::string model;                // recorded model label, "" when none recorded
     bool mock = false;                // the recorded exchange used a mock provider
     std::string modelText() const;    // "model claude-x" | "mock provider (protocol test, not a real model)" | "model not recorded" | "no model (offline)"
@@ -76,8 +81,13 @@ struct TaskCard {
     std::string text() const;               // lines joined
 };
 
-// Pure: one card from the stored records of one task.
-TaskCard buildTaskCard(const SessionTaskView& task, const std::vector<TaskAttemptView>& attempts, const std::vector<StoredCandidate>& candidates);
+// MG-2523: the name a person knows a profile by: its label (at most 60 characters, then "..."), or "<kind>, model
+// <model>" when it has none or the redaction rules would change it.
+std::string profileDisplayName(const ai::ProviderProfile& p);
+// Pure: one card from the stored records of one task. `profiles` = the profiles configured on this computer (MG-2523);
+// null keeps the MG-468 text.
+TaskCard buildTaskCard(const SessionTaskView& task, const std::vector<TaskAttemptView>& attempts, const std::vector<StoredCandidate>& candidates,
+                       const ai::ProviderProfileRegistry* profiles = nullptr);
 
 struct TaskCardSet {
     ws::SessionId session;
@@ -87,6 +97,7 @@ struct TaskCardSet {
 };
 // Loads the session, each task's attempts (journal and provider ledger links) and candidates, one snapshot at a time.
 // Errors: orch.session.not_found, orch.session.corrupt, cand.*, ws.store.*.
-Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session);
+Result<TaskCardSet> roleTaskCardsFor(ws::WorkspaceService& service, const ws::SessionId& session,
+                                     const ai::ProviderProfileRegistry* profiles = nullptr);
 
 }  // namespace mg::orch

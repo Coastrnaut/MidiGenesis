@@ -2,6 +2,7 @@
 #include "midigenesis/analysis/theme_search.h"
 
 #include <algorithm>
+#include <string>
 #include <tuple>
 
 #include "midigenesis/analysis/motif_search.h"
@@ -78,7 +79,30 @@ Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector
     return r;
 }
 
-Json themeSearchReportJson(const ThemeSearchReport& r, const DevelopmentOptions& opt) {
+int themeFragmentMinimumV2(int n, int m) {
+    const int want = std::max({3, (3 * n + 3) / 4, m});
+    return std::max(2, std::min(n - 1, want));
+}
+
+Result<ThemeSearchReport> searchTheme(const Composition& song, const std::vector<Note>& theme, const DevelopmentOptions& options,
+                                      int reportVersion) {
+    if (reportVersion == 1) return searchTheme(song, theme, options);
+    if (reportVersion != 2)
+        return Result<ThemeSearchReport>::fail("development.bad_version",
+                                               "theme search report version " + std::to_string(reportVersion) + " is unknown (1 or 2)");
+    DevelopmentOptions v2 = options;
+    v2.minFragmentNotes = themeFragmentMinimumV2(static_cast<int>(theme.size()), options.minFragmentNotes);
+    auto r = searchTheme(song, theme, v2);
+    if (!r.ok()) return r;
+    ThemeSearchReport out = r.value();
+    out.version = 2;
+    out.minFragmentNotes = v2.minFragmentNotes;
+    return out;
+}
+
+Json themeSearchReportJson(const ThemeSearchReport& r, const DevelopmentOptions& options) {
+    DevelopmentOptions opt = options;
+    if (r.version == 2) opt.minFragmentNotes = r.minFragmentNotes;  // the options the version 2 search ran with
     DevelopmentReport dev;
     dev.onsetToleranceTicks = r.onsetToleranceTicks;
     const Json d = developmentReportJson(dev, opt);  // the MG-680 options, serialised as MG-680 does
@@ -111,6 +135,15 @@ Json themeSearchReportJson(const ThemeSearchReport& r, const DevelopmentOptions&
         hits.push(e);
     }
     j["hits"] = hits;
+    if (r.version == 2) {  // MG-3845: named change; the version 1 JSON has none of these keys
+        j["schema"] = kThemeSearchReportSchemaV2;
+        j["report_version"] = 2;
+        j["min_fragment_notes"] = r.minFragmentNotes;
+        Json ch = Json::array();
+        ch.push(Json("MG-3845: fragments need at least " + std::to_string(r.minFragmentNotes) + " of " + std::to_string(r.themeNotes) +
+                     " theme notes (version 1: 2)"));
+        j["changes"] = ch;
+    }
     return j;
 }
 

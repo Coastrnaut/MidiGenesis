@@ -11,9 +11,16 @@
 //             with the built-in plan, announced as used in the result and the plan provenance; consent (8) and budget
 //             (9) refuse before any call; a mock plan reply is adopted as a model plan; an uncertain request is refused
 //             on resume (7) until --abandon-uncertain.
-// Usage: r6_studio_song_flow_check <flow|fallback> <repo root> <work dir>. Prints "r6_studio_song_flow_check: OK".
+//   cut       core.mg4205.cut_reply (MG-4205): a plan or provider-send reply cut at the output limit (stop reason
+//             max_tokens) exits 10 with studio.provider.reply_cut, returns the received text once (result.received with --json, two
+//             marker lines without it, also when a later step fails) and never stores it in the song; the run file stays
+//             content-free; --fallback offline follows a cut, announced; every reply's stop
+//             reason is named (plan.replies); one code fence around a correct plan is taken off, prose or two fences
+//             are refused as before.
+// Usage: r6_studio_song_flow_check <flow|fallback|cut> <repo root> <work dir>. Prints "r6_studio_song_flow_check: OK".
 #include "mg_test_main.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -21,6 +28,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/ai/audit.h"
@@ -29,6 +37,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -129,6 +138,12 @@ struct RunOut {
     std::string errCode() const { return env["error"]["code"].asString(); }
 };
 
+// Entry i of a JSON array; null when it is absent (Json's own [] takes a name).
+const Json& item(const Json& list, std::size_t i) {
+    static const Json none;
+    return list.isArray() && i < list.asArray().size() ? list.asArray()[i] : none;
+}
+
 RunOut run(std::vector<std::string> args) {
     args.insert(args.begin(), "studio");
     args.push_back("--json");
@@ -140,6 +155,18 @@ RunOut run(std::vector<std::string> args) {
     r.err = err.str();
     auto j = Json::parse(r.out);
     if (j.ok()) r.env = j.value();
+    return r;
+}
+
+// The same command as a person types it: without --json (code, out and err only).
+RunOut runPlain(std::vector<std::string> args) {
+    args.insert(args.begin(), "studio");
+    std::ostringstream out, err;
+    std::istringstream in;
+    RunOut r;
+    r.code = st::run(args, testHost(), out, err, in);
+    r.out = out.str();
+    r.err = err.str();
     return r;
 }
 
@@ -328,7 +355,13 @@ void flowMode() {
         EXPECT(r.code == 0, std::string("sidecar ") + nn + ": " + describe(r));
         const Json& g = r.result()["genre"];
         EXPECT(g["used"].isString() && g["default"].asString() == "synthwave" && g["available"].size() > 1, std::string("genre block ") + nn);
+        // MG-4135 US3: "available" is the program's one style list, item for item.
+        const auto& ids = mg::gen::genreProfileIds();
+        bool same = g["available"].size() == ids.size();
+        for (std::size_t i = 0; same && i < ids.size(); ++i) same = g["available"].asArray()[i].asString() == ids[i];
+        EXPECT(same, std::string("available is the style list ") + nn);
         EXPECT(g["fallback_announced"].asBool() == (g["requested"].asString() != g["used"].asString()), "announced exactly when the preset differs");
+        EXPECT(r.result()["unused_words"].isNull(), std::string("targets have no words of a person ") + nn);  // MG-4264
         EXPECT(fs::exists(mg::pathFromUtf8(mid)) && fs::exists(mg::pathFromUtf8(mgl)), "outputs written");
         auto adh = run({"adherence", "--plan", mgl, "--brief", sidecar(nn), "--score", mid});
         EXPECT(adh.code == 0 && adh.result()["outcome"].isString(), std::string("adherence scores the outputs ") + nn + ": " + describe(adh));
@@ -351,11 +384,14 @@ void flowMode() {
 }
 
 // ---------------- fallback ----------------
-std::string mockScript(const std::string& name, const std::vector<std::string>& replies, const std::string& fault) {
+// MG-4205: `stops` gives the stop reason of each reply in order (missing: the mock's default end_turn).
+std::string mockScript(const std::string& name, const std::vector<std::string>& replies, const std::string& fault,
+                       const std::vector<std::string>& stops = {}) {
     Json rs = Json::array();
-    for (const auto& t : replies) {
+    for (std::size_t i = 0; i < replies.size(); ++i) {
         Json r = Json::object();
-        r["text"] = t;
+        r["text"] = replies[i];
+        if (i < stops.size()) r["stop_reason"] = stops[i];
         rs.push(r);
     }
     Json authored = Json::object();
@@ -443,6 +479,7 @@ void fallbackMode() {
     EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && m.result()["calls"].asInt() == 1 &&
                m.result()["outcome"].asString() == "approved" && !m.result()["fallback"]["used"].asBool(),
            "mock plan adopted: " + describe(m) + " " + m.result()["plan"]["status"].asString());
+    EXPECT(m.result()["unused_words"].isNull(), "no list of unused words for the plan of a model");  // MG-4264
     // T016 (SC-001): the CLI's model plan equals the studio planner's reply check of the same mock reply.
     {
         project("par-mock");
@@ -513,11 +550,344 @@ void fallbackMode() {
     EXPECT(status.code == 0 && status.result()["step"].asString() == "plan", "status after the abandoned attempt");
 }
 
+// ---------------- MG-4205: cut replies, stop reasons, one code fence ----------------
+// core.mg4205.cut_reply. Each block names the planted fault it catches.
+bool hasKey(const Json& j, const std::string& key) {
+    if (j.isObject()) {
+        for (const auto& [k, v] : j.asObject())
+            if (k == key || hasKey(v, key)) return true;
+    } else if (j.isArray()) {
+        for (const auto& v : j.asArray())
+            if (hasKey(v, key)) return true;
+    }
+    return false;
+}
+
+const char* kBrokenPlan =
+    "MGL 1\nCOMPOSITION \"Refused\"\nKEY A_MINOR\nTEMPO 96\nMETER 4/4\nSECTION VERSE1 8 BARS { TYPE VERSE; HARMONY main }\n"
+    "HARMONY main { Am | F | C | G }\nTRACK LEAD { ENGINE no_such_engine_mg4205; ROLE LEAD }\n";
+
+void cutMode() {
+    const std::string planFile = mg::pathToUtf8(g_work / "reply-plan.mgl");
+    auto off = run({"song", "create", "--brief", brief("01"), "--until", "generate", "--input", song("01"), "--seed", kSeed, "--plan-out", planFile,
+                    "--overwrite"});
+    EXPECT(off.code == 0, "offline plan for the scripted reply: " + describe(off));
+    Json reply = Json::object();
+    reply["mgl"] = slurp(mg::pathFromUtf8(planFile));
+    const std::string whole = reply.dump();
+    Json broken = Json::object();
+    broken["mgl"] = kBrokenPlan;
+
+    // AC-2/AC-3 song create: a whole plan that stopped at the output limit is cut, not used, returned once and never
+    // stored in the song (MG-4131 FR-014; transcripts are off: the studio CLI has none).
+    // [planted: the stop reason ignored -> exit 0, plan.source model]  [planted: received dropped -> no received object]
+    // [planted: the text stored as cut_reply in the flow record (the first MG-4205 version) -> marker found in the song]
+    {
+        Json marked = reply;
+        marked["note"] = "MG4205-CUT-MARKER-q7x";
+        const std::string cutText = marked.dump();
+        const std::string script = mockScript("cut-plan", {cutText}, "", {"max_tokens"});
+        project("cut");
+        consentAndBudget("cut");
+        const std::string before = mainHead("cut");
+        auto r = run(create("cut", brief("01"), "plan", {"--provider", "mock:" + script}));
+        EXPECT(r.code == 10 && r.errCode() == "studio.provider.reply_cut", "cut plan: exit 10 reply_cut: " + describe(r));
+        const std::string msg = r.env["error"]["message"].asString();
+        EXPECT(msg.find("cut at the output limit") != std::string::npos && msg.find("was not used") != std::string::npos &&
+                   msg.find("not kept in the song") != std::string::npos && msg.find("save this output") != std::string::npos,
+               "cut plan: the message names the cut, that the text is not kept in the song and how to keep it: " + msg);
+        const Json& got = r.result()["received"];
+        EXPECT(got["text"].asString() == cutText && got["bytes"].asInt() == static_cast<std::int64_t>(cutText.size()) &&
+                   got["sha256"].asString() == mg::sha256Hex(cutText) && got["stop_reason"].asString() == "max_tokens" && got["turn"].asInt() == 0,
+               "cut plan: the received text is returned once and named: " + got.dump());
+        const Json& rs = r.result()["replies"];
+        EXPECT(rs.isArray() && rs.asArray().size() == 1 && item(rs, 0)["stop_reason"].asString() == "max_tokens" && item(rs, 0)["turn"].asInt() == 0,
+               "cut plan: the reply's stop reason is listed: " + rs.dump());
+        EXPECT(r.result()["calls"].asInt() == 1 && !r.result()["fallback"]["used"].asBool(), "cut plan: one call, no fallback");
+        EXPECT(mainHead("cut") == before, "cut plan: main unchanged");
+        auto st = run({"song", "status", "--project", "cut", "--brief", brief("01")});
+        const Json& facts = st.result()["cut_reply"];
+        EXPECT(st.code == 0 && facts["cut"].asBool() && facts["sha256"].asString() == mg::sha256Hex(cutText) && facts["stop_reason"].asString() == "max_tokens" &&
+                   facts["bytes"].asInt() == static_cast<std::int64_t>(cutText.size()) && facts["turn"].asInt() == 0 && !facts.contains("text"),
+               "cut plan: song status shows the cut's facts, not its text: " + describe(st) + " " + facts.dump());
+        EXPECT(st.out.find("MG4205-CUT-MARKER") == std::string::npos, "cut plan: song status does not print the text");
+        // Nowhere in the song: every branch's stored drafts (the flow record lives there) hold no part of the reply
+        // text; the provider audit and attempt records hold hashes only by type.
+        auto svc = WorkspaceService::open(*g_stores["cut"]);
+        EXPECT(svc.ok(), "cut plan: the song opens");
+        if (svc.ok()) {
+            auto bs = svc->branches();
+            EXPECT(bs.ok() && !bs.value().empty(), "cut plan: branches");
+            if (bs.ok())
+                for (const auto& b : bs.value()) {
+                    auto drafts = mg::ws::latestDrafts(svc.value(), b.name);
+                    EXPECT(drafts.ok() && drafts->dump().find("MG4205-CUT-MARKER") == std::string::npos, "cut plan: no reply text in the drafts of " + b.name);
+                }
+        }
+    }
+    // Without --json the text is shown too: exactly as received, between two lines that say it is cut off and not used
+    // (reader's finding 2026-12-23: only the error line was printed, and the text was lost).
+    // [planted: emit prints nothing for an error -> no text on standard output]
+    {
+        const auto block = [](const std::string& text) {
+            return "----- start of the cut-off reply: not complete, not used (stop reason max_tokens, " + std::to_string(text.size()) + " bytes, SHA-256 " +
+                   mg::sha256Hex(text) + ") -----\n" + text + "\n----- end of the cut-off reply: it is not stored in the song -----\n";
+        };
+        Json marked = reply;
+        marked["note"] = "MG4205-PLAIN-MARKER-w2d";
+        const std::string cutText = marked.dump(1);  // several lines, as a model writes
+        project("cut-plain");
+        consentAndBudget("cut-plain");
+        auto r = runPlain(create("cut-plain", brief("01"), "plan", {"--provider", "mock:" + mockScript("cut-plain", {cutText}, "", {"max_tokens"})}));
+        EXPECT(r.code == 10 && r.err.find("error: studio.provider.reply_cut: ") != std::string::npos, "cut plan without --json: exit 10 and the error line: " + r.err);
+        EXPECT(r.out == block(cutText), "cut plan without --json: the text as received between the marker lines: " + r.out);
+        EXPECT(r.err.find("MG4205-PLAIN-MARKER") == std::string::npos && r.err.find("two marker lines") != std::string::npos,
+               "cut plan without --json: the error line says where the text is and does not repeat it: " + r.err);
+        auto svc = WorkspaceService::open(*g_stores["cut-plain"]);
+        EXPECT(svc.ok(), "cut plan without --json: the song opens");
+        if (svc.ok()) {
+            auto bs = svc->branches();
+            EXPECT(bs.ok() && !bs.value().empty(), "cut plan without --json: branches");
+            if (bs.ok())
+                for (const auto& b : bs.value()) {
+                    auto drafts = mg::ws::latestDrafts(svc.value(), b.name);
+                    EXPECT(drafts.ok() && drafts->dump().find("MG4205-PLAIN-MARKER") == std::string::npos, "cut plan without --json: no reply text in the drafts of " + b.name);
+                }
+        }
+
+        auto s = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
+                           "mock:" + mockScript("cut-plain-send", {cutText}, "", {"max_tokens"})});
+        EXPECT(s.code == 10 && s.out == block(cutText), "send cut without --json: the text as received between the marker lines: " + s.out);
+
+        auto e = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
+                           "mock:" + mockScript("cut-plain-empty", {""}, "", {"max_tokens"})});
+        EXPECT(e.code == 10 && e.out.find("----- cut-off reply without any text (stop reason max_tokens, 0 bytes") == 0, "send cut without text: said so: " + e.out);
+
+        // A reply that is not a JSON object is shown too, marked not usable (MG-4363 FR-008; MG-4205 amendment 001 replaces
+        // "every other error prints nothing on standard output" for it).
+        auto m = runPlain({"provider", "send", "--project", "cut-plain", "--prompt", "hi", "--provider",
+                           "mock:" + mockScript("cut-plain-prose", {"no object"}, "", {"end_turn"})});
+        EXPECT(m.code == 10 && m.out == "----- start of the provider's reply: not a JSON object, not usable (stop reason end_turn, 9 bytes, SHA-256 " +
+                                            mg::sha256Hex("no object") + ") -----\nno object\n----- end of the provider's reply: it is not stored in the song -----\n",
+               "a prose reply without --json: shown, marked not usable (MG-4363): " + m.out);
+
+        // With --fallback offline the command succeeds: the whole result is printed, the cut text in it, and a warning names it.
+        project("cut-plain-fb");
+        consentAndBudget("cut-plain-fb");
+        auto f = runPlain(create("cut-plain-fb", brief("01"), "plan",
+                                 {"--provider", "mock:" + mockScript("cut-plain-fb", {cutText}, "", {"max_tokens"}), "--fallback", "offline"}));
+        EXPECT(f.code == 0 && f.out.find("MG4205-PLAIN-MARKER") != std::string::npos && f.err.find("the plan reply was cut off and not used") != std::string::npos,
+               "cut + fallback without --json: text in the result, warning: " + f.err);
+    }
+    // A later error of the same command doesn't lose the text: the cut is followed by the offline plan, and then a file
+    // that is already there stops the command. [planted: cutReply not kept on the invocation -> no text]
+    {
+        const std::string taken = writeFile("taken-plan.mgl", "already here");
+        for (const bool json : {true, false}) {
+            const std::string name = json ? "cut-later-json" : "cut-later";
+            project(name);
+            consentAndBudget(name);
+            const auto args = create(name, brief("01"), "generate",
+                                     {"--provider", "mock:" + mockScript(name, {whole}, "", {"max_tokens"}), "--fallback", "offline", "--plan-out", taken});
+            auto r = json ? run(args) : runPlain(args);
+            EXPECT(r.code != 0 && r.err.find("studio.output.exists") != std::string::npos, name + ": the later error: " + r.err);
+            if (json) EXPECT(r.result()["received"]["text"].asString() == whole, name + ": received in the error result: " + describe(r));
+            else EXPECT(r.out.find("\n" + whole + "\n----- end of the cut-off reply") != std::string::npos, name + ": the text is printed: " + r.out);
+        }
+    }
+    // What the message says about the text is true with and without a text (response.truncated brings none).
+    EXPECT(st::cutReplyNote(Json()).find("returned no text") != std::string::npos && st::cutReplyNote(Json()).find("received.text") == std::string::npos,
+           "a cut without a text doesn't promise one");
+    {
+        Json m = Json::object();
+        m["outcome"] = "cut";
+        EXPECT(!st::receivedReply(m, "", 0).isObject(), "a cut without a text has no received object");
+    }
+    // T021: a provider failure response.truncated is a cut too (the Claude adapter's way of reporting one); the mock
+    // cannot give that code, so the shared check is tested directly. [planted: the response.truncated branch removed]
+    {
+        mg::ai::StructuredResponse truncated;
+        truncated.ok = false;
+        truncated.failure = mg::ai::makeFailure(mg::ai::FailureKind::LimitExceeded, "response.truncated", "cut at the output limit");
+        mg::ai::StructuredResponse maxTokens;
+        maxTokens.ok = true;
+        maxTokens.stopReason = mg::ai::StopReason::MaxTokens;
+        mg::ai::StructuredResponse endTurn;
+        endTurn.ok = true;
+        endTurn.stopReason = mg::ai::StopReason::EndTurn;
+        mg::ai::StructuredResponse timeout;
+        timeout.ok = false;
+        timeout.failure = mg::ai::makeFailure(mg::ai::FailureKind::Timeout, "transport.timeout", "timed out");
+        EXPECT(st::replyIsCut(truncated) && st::replyIsCut(maxTokens) && !st::replyIsCut(endTurn) && !st::replyIsCut(timeout),
+               "replyIsCut: response.truncated and max_tokens are cut, end_turn and a timeout are not");
+    }
+    // FR-006: --fallback offline follows a cut, announced, and the cut reply stays named. [planted: received dropped]
+    {
+        const std::string script = mockScript("cut-fb", {whole}, "", {"max_tokens"});
+        project("cut-fb");
+        consentAndBudget("cut-fb");
+        auto f = run(create("cut-fb", brief("01"), "plan", {"--provider", "mock:" + script, "--fallback", "offline"}));
+        EXPECT(f.code == 0 && f.result()["fallback"]["used"].asBool() &&
+                   f.result()["fallback"]["reason"].asString() == "the plan request failed (studio.provider.reply_cut)",
+               "cut + fallback: offline plan announced with the cut: " + describe(f) + " " + f.result()["fallback"].dump());
+        EXPECT(f.result()["plan"]["source"].asString() == "offline_fallback" && f.result()["calls"].asInt() == 1, "cut + fallback: one call, offline plan");
+        EXPECT(f.result()["received"]["sha256"].asString() == mg::sha256Hex(whole), "cut + fallback: the cut reply is still named");
+        EXPECT(!f.env["warnings"].asArray().empty(), "cut + fallback: the fallback is a warning");
+    }
+    // AC-1: a normal reply's stop reason is named per turn. [planted: replies left empty]
+    {
+        const std::string script = mockScript("end-turn", {whole}, "", {"end_turn"});
+        project("end-turn");
+        consentAndBudget("end-turn");
+        auto m = run(create("end-turn", brief("01"), "plan", {"--provider", "mock:" + script}));
+        const Json& rs = m.result()["plan"]["replies"];
+        EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && rs.isArray() && rs.asArray().size() == 1 &&
+                   item(rs, 0)["stop_reason"].asString() == "end_turn" && item(rs, 0)["turn"].asInt() == 0 && !item(rs, 0)["fence_removed"].asBool(),
+               "end_turn: plan.replies names the reply: " + describe(m) + " " + rs.dump());
+    }
+    // Edge cases: an empty cut reply (0 bytes), a cut reply that is not JSON (the cut is named first), missing and unknown
+    // stop reasons (named none and unknown, handled as today).
+    {
+        project("cut-empty");
+        consentAndBudget("cut-empty");
+        auto e = run(create("cut-empty", brief("01"), "plan", {"--provider", "mock:" + mockScript("cut-empty", {""}, "", {"max_tokens"})}));
+        EXPECT(e.code == 10 && e.errCode() == "studio.provider.reply_cut" && e.result()["received"]["bytes"].asInt() == 0, "empty cut: " + describe(e));
+        project("cut-prose");
+        consentAndBudget("cut-prose");
+        auto n = run(create("cut-prose", brief("01"), "plan", {"--provider", "mock:" + mockScript("cut-prose", {"Here is the plan: MGL 1"}, "", {"max_tokens"})}));
+        EXPECT(n.code == 10 && n.errCode() == "studio.provider.reply_cut", "cut non-JSON reply is cut, not malformed: " + describe(n));
+        for (const auto& [raw, name] : std::vector<std::pair<std::string, std::string>>{{"", "none"}, {"zzz", "unknown"}}) {
+            project("stop-" + name);
+            consentAndBudget("stop-" + name);
+            auto k = run(create("stop-" + name, brief("01"), "plan", {"--provider", "mock:" + mockScript("stop-" + name, {whole}, "", {raw})}));
+            EXPECT(k.code == 0 && item(k.result()["plan"]["replies"], 0)["stop_reason"].asString() == name, name + " stop reason named: " + describe(k));
+        }
+    }
+    // A cut repair reply ends the request like a cut first reply; both turns are named.
+    {
+        project("cut-repair");
+        consentAndBudget("cut-repair");
+        auto r = run(create("cut-repair", brief("01"), "plan",
+                            {"--provider", "mock:" + mockScript("cut-repair", {broken.dump(), whole}, "", {"end_turn", "max_tokens"})}));
+        const Json& rs = r.result()["replies"];
+        EXPECT(r.code == 10 && r.errCode() == "studio.provider.reply_cut" && r.result()["calls"].asInt() == 2, "cut repair reply: " + describe(r));
+        EXPECT(rs.isArray() && rs.asArray().size() == 2 && item(rs, 0)["stop_reason"].asString() == "end_turn" && item(rs, 1)["stop_reason"].asString() == "max_tokens" &&
+                   item(rs, 1)["turn"].asInt() == 1 && r.result()["received"]["turn"].asInt() == 1,
+               "cut repair reply: both turns named, received turn 1: " + rs.dump());
+    }
+    // AC-4: one code fence around a correct plan is taken off and named. [planted: no fence step -> malformed_reply]
+    // [planted: a fence taken off around prose -> exit 0]
+    {
+        const std::string fenced = "```json\n" + whole + "\n```\n";
+        project("fenced");
+        consentAndBudget("fenced");
+        auto m = run(create("fenced", brief("01"), "plan", {"--provider", "mock:" + mockScript("fenced", {fenced}, "", {"end_turn"})}));
+        EXPECT(m.code == 0 && m.result()["plan"]["source"].asString() == "model" && item(m.result()["plan"]["replies"], 0)["fence_removed"].asBool(),
+               "one fence: read and named: " + describe(m));
+        project("bare");
+        consentAndBudget("bare");
+        auto b = run(create("bare", brief("01"), "plan", {"--provider", "mock:" + mockScript("bare", {whole}, "")}));
+        EXPECT(b.code == 0 && !b.result()["plan"]["text_sha256"].asString().empty() &&
+                   b.result()["plan"]["text_sha256"].asString() == m.result()["plan"]["text_sha256"].asString(),
+               "one fence: the same plan as the bare reply");
+        for (const auto& [name, text] : std::vector<std::pair<std::string, std::string>>{
+                 {"prose", "Here is your plan:\n" + fenced}, {"two", fenced + "```json\n{}\n```\n"}}) {
+            project("fence-" + name);
+            consentAndBudget("fence-" + name);
+            auto x = run(create("fence-" + name, brief("01"), "plan", {"--provider", "mock:" + mockScript("fence-" + name, {text}, "")}));
+            EXPECT(x.code == 10 && x.errCode() == "studio.provider.malformed_reply", name + " around a fence is refused as today: " + describe(x));
+        }
+        const std::string badFenced = "```\n" + broken.dump() + "\n```";
+        project("fence-broken");
+        consentAndBudget("fence-broken");
+        auto k = run(create("fence-broken", brief("01"), "plan", {"--provider", "mock:" + mockScript("fence-broken", {badFenced, badFenced}, "")}));
+        EXPECT(k.errCode() == "studio.song.plan" && k.result()["calls"].asInt() == 2, "broken plan in one fence: its own error and the repair turn: " + describe(k));
+    }
+    // AC-2/AC-3 provider send: a cut reply is refused and kept; the run file stays content-free.
+    // [planted: the stop reason ignored -> exit 0, sent true]
+    {
+        project("send");
+        consentAndBudget("send");
+        const std::string answer = R"({"answer":"ok"})";
+        const std::string runFile = mg::pathToUtf8(g_work / "send-cut.run.json");
+        auto c = run({"provider", "send", "--project", "send", "--prompt", "hi", "--provider", "mock:" + mockScript("send-cut", {answer}, "", {"max_tokens"}),
+                      "--out", runFile, "--overwrite"});
+        EXPECT(c.code == 10 && c.errCode() == "studio.provider.reply_cut", "send cut: exit 10 reply_cut: " + describe(c));
+        EXPECT(c.result()["received"]["text"].asString() == answer && c.result()["stop_reason"].asString() == "max_tokens" && c.result()["cut"].asBool(),
+               "send cut: stop reason named and text kept: " + c.result().dump());
+        // The run file carries the request's payload categories (MG-1281) but never the reply: neither its text nor a
+        // received or reply field.
+        const std::string runText = slurp(mg::pathFromUtf8(runFile));
+        auto m = Json::parse(runText);
+        EXPECT(m.ok() && m.value()["outcome"].asString() == "cut" && m.value()["stop_reason"].asString() == "max_tokens" && m.value()["cut"].asBool() &&
+                   m.value()["received_sha256"].asString() == mg::sha256Hex(answer) && !hasKey(m.value(), "received") && !hasKey(m.value(), "reply") &&
+                   runText.find("answer") == std::string::npos && m.value()["provider_calls"].asInt() == 1,
+               "send cut: the run file names the cut without the text");
+        const std::string okFile = mg::pathToUtf8(g_work / "send-ok.run.json");
+        auto o = run({"provider", "send", "--project", "send", "--prompt", "hi", "--provider", "mock:" + mockScript("send-ok", {answer}, "", {"end_turn"}),
+                      "--out", okFile, "--overwrite"});
+        auto om = Json::parse(slurp(mg::pathFromUtf8(okFile)));
+        EXPECT(o.code == 0 && o.result()["sent"].asBool() && o.result()["stop_reason"].asString() == "end_turn" && om.ok() &&
+                   om.value()["stop_reason"].asString() == "end_turn",
+               "send normal: stop reason named in result and run file: " + describe(o));
+    }
+}
+
+// MG-1978: a mock plan reply of 1:00 for a brief of 3:00 carries length_fit with the contract text; a fitting reply none.
+std::string lengthPlan(int bars) {
+    return "MGL 1\nCOMPOSITION \"Length study\"\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A " + std::to_string(bars) +
+           " BARS { TYPE VERSE }\nHARMONY main { C | F | G | C }\nTRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\n"
+           "TRACK LEAD { ENGINE contour_arch; ROLE LEAD; REGISTER C4..C6 }\n";
+}
+
+void lengthFitCase() {
+    const std::string briefFile =
+        writeFile("brief-180.json", "{\"schema\": \"mg.composer.brief/1\", \"prompt\": \"A song for bass and lead.\", \"tempo\": 120, "
+                                    "\"meter\": {\"numerator\": 4, \"denominator\": 4}, \"duration_seconds\": 180}");
+    for (const int bars : {30, 90}) {
+        Json reply = Json::object();
+        reply["mgl"] = lengthPlan(bars);
+        const std::string script = mockScript("length-" + std::to_string(bars), {reply.dump()}, "");
+        const std::string name = "length-" + std::to_string(bars);
+        project(name);
+        consentAndBudget(name);
+        auto r = run(create(name, briefFile, "plan", {"--provider", "mock:" + script}));
+        EXPECT(r.code == 0 && r.result()["plan"]["source"].asString() == "model", "length " + std::to_string(bars) + " bars: " + describe(r));
+        if (bars == 30)
+            EXPECT(r.result()["plan"]["length_fit"].asString() == "The plan lasts 1:00; your brief asked for 3:00 (allowed 2:42 to 3:18).",
+                   "length: a 1:00 plan for a 3:00 brief carries length_fit: " + r.result()["plan"]["length_fit"].asString());
+        else
+            EXPECT(!r.result()["plan"].contains("length_fit"), "length: a fitting plan carries no length_fit");
+    }
+}
+
+// MG-1980: a mock attempt whose first reply is rejected lists the rejected turn (codes, hash, availability; never the text).
+void rejectedTurnCase() {
+    Json bad = Json::object();
+    bad["mgl"] = "MGL 1\nSECTION\n";
+    Json good = Json::object();
+    good["mgl"] = lengthPlan(8);
+    const std::string script = mockScript("rejected-turn", {bad.dump(), good.dump()}, "");
+    project("rejected-turn");
+    consentAndBudget("rejected-turn");
+    auto r = run(create("rejected-turn", brief("01"), "plan", {"--provider", "mock:" + script}));
+    EXPECT(r.code == 0 && r.result()["plan"]["source"].asString() == "model" && r.result()["calls"].asInt() == 2, "rejected turn: " + describe(r));
+    const Json& turns = r.result()["plan"]["rejected_turns"];
+    EXPECT(turns.isArray() && turns.size() == 1, "rejected turn: one rejected turn listed");
+    if (turns.isArray() && turns.size() == 1) {
+        EXPECT(turns.asArray().at(0)["turn"].asInt() == 1 && turns.asArray().at(0)["codes"].size() >= 1 &&
+                   turns.asArray().at(0)["text"].asString() == "present" && turns.asArray().at(0)["text_sha256"].asString().size() == 64,
+               "rejected turn: turn 1, its codes, its hash, present");
+    }
+    EXPECT(r.out.find("\"MGL 1\\nSECTION\\n\"") == std::string::npos,
+           "rejected turn: the rejected text is never printed");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
     if (argc < 4) {
-        std::printf("usage: r6_studio_song_flow_check <flow|fallback> <repo root> <work dir>\n");
+        std::printf("usage: r6_studio_song_flow_check <flow|fallback|cut> <repo root> <work dir>\n");
         return 2;
     }
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -529,8 +899,12 @@ MG_TEST_MAIN_ARGS(r6_studio_song_flow_check, int argc, char** argv) {
     fs::create_directories(g_work, ec);
     if (mode == "flow") {
         flowMode();
+        lengthFitCase();  // MG-1978
+        rejectedTurnCase();  // MG-1980
     } else if (mode == "fallback") {
         fallbackMode();
+    } else if (mode == "cut") {
+        cutMode();
     } else {
         std::printf("unknown mode %s\n", mode.c_str());
         return 2;

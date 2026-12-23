@@ -42,6 +42,7 @@ ClaudeCliConfig fakeConfig(const QString& record, std::function<EnvMap()> env = 
 CliInvocation inv() {
     CliInvocation i;
     i.model = "claude-opus-5-5";
+    i.support.helpNotAsked = true;  // MG-4116: the command line alone is under test
     return i;
 }
 

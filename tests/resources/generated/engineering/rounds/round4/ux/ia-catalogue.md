@@ -32,11 +32,11 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 |---|---|
 | Command palette only | 15 |
 | In Arrange:  | 15 |
-| In Create:  | 26 |
+| In Create:  | 28 |
 | In Edit:  | 12 |
-| In Header:  | 72 |
+| In Header:  | 74 |
 | In Review:  | 42 |
-| In Start:  | 22 |
+| In Start:  | 23 |
 | Panels > AI roles | 7 |
 | Panels > Create and AI composer | 3 |
 | Panels > Edit | 1 |
@@ -111,7 +111,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | AI setup (Models) (`tab:dockProviders/setup`) | Provider choice, model, key file, accounts, request and token limits, connection test. | new_user, composer, developer | rare | ai_setup | no | AI providers > Setup (classic: Models dock) | Settings > AI | AI setup and cost | Header connection status, then Setup | MG-601 | Choose the AI provider and model, test the connection and set request limits. Keys are kept by Windows, never in songs. |
-| Provider studio (`tab:dockProviders/providerStudio`) | Consent, session budgets, retention, payload inspection and provider check. | composer, reviewer, developer | rare | ai_setup | no | AI providers > Provider studio (classic: dock) | Settings > AI | AI setup and cost | Header connection status, then Provider studio | MG-601 | Review consent, budgets and what is sent before a request. Checking here never sends music by itself. |
+| Provider studio (`tab:dockProviders/providerStudio`) | Consent, session budgets, retention, payload inspection and provider check. | composer, reviewer, developer | rare | ai_setup | no | AI providers > Provider studio (classic: dock) | Settings > AI | AI setup and cost | Ctrl+K, Provider studio, Enter | MG-601 | Review consent, budgets and what is sent before a request. Checking here never sends music by itself. |
 | Composer session (`tab:dockComposer/session`) | In-memory role session from a brief with staged changes to approve (older composer surface); the musical tools switch lets roles use tools (MG-611). | composer, reviewer | sometimes | create | no | AI composer > Session (classic: dock) | In Create: session | Create and AI composer | Ctrl+1, then Session | MG-592 | Run the AI roles on a brief without a song workspace. With tools on, roles may use musical tools (about 2x the cost). Changes apply only when you approve them. |
 | Composer workbench (`tab:dockComposer/workbench`) | Plan, proposals, tools and roles; generate proposals, compare, approve. | new_user, composer, reviewer | sometimes | review | yes | AI composer > Workbench (classic: dock) | In Review: proposals | Review and compare | Ctrl+4, then Proposals | MG-600 | See proposed changes, compare each with the song, listen, and approve one as a single change. |
 | Compose with AI steps (`tab:dockComposer/ai_song`) | The guided AI song steps and their status; Continue offline when AI is not available. | new_user, composer | every session | create | yes | AI composer > Compose with AI | Studio > Create | Create and AI composer | Ctrl+1 | MG-592 | Follow the steps: brief, AI plan, review, generate, approve. If AI is not available you can continue offline. |
@@ -183,7 +183,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | View > Go submenu (`menu:View/Go`) | Go back and forward through the views of the piano roll. | composer, producer | sometimes | navigate | no | Menu bar | In Header: menu bar | - | Alt+V, G | MG-596 | Return to a place you looked at before, or go forward again. |
 | Transport > Count-in submenu (`menu:Transport/Count-in`) | Count-in before recording: off, 1 bar or 2 bars, with drums optional. | composer, producer | rare | edit | no | Transport > Count-in | In Header: transport | - | Alt+N, C | MG-596 | Hear a click for one or two bars before the recording starts. |
 
-## Menu commands (79)
+## Menu commands (80)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -217,6 +217,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Tuning (`action:actionSongTuning`) | Choose how low the bass and the guitars of the song may play. | composer, producer | rare | song | no | Edit > Tuning... | In Header: song menu | - | Alt+E, G | MG-596 | Standard or a low tuning for bass and guitars; set from the lowest notes when a song is opened. One undo step, no note changes. |
 | Mark selection as hook (`action:actionMarkHook`) | Say which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Mark selection as hook | In Header: song menu | - | Alt+E, K | MG-596 | The selected bars of the selected track become the hook; the recurrence report measures it. One undo step, no note changes. |
 | Remove hook mark (`action:actionRemoveHookMark`) | Forget which bars are the hook of the song. | composer, producer | rare | song | no | Edit > Remove hook mark | In Header: song menu | - | Alt+E, E | MG-596 | The song has no marked hook again. One undo step, no note changes. |
+| Fit words to melody (`action:actionFitLyric`) | Fit your own words to a melody the song already has. | composer, producer | rare | song | no | Edit > Fit words to melody | In Header: song menu | - | Alt+E, W | MG-596 | Marked words (syllables split by -, a stressed one led by ') are fitted to one part's notes; the stress share and the left-out syllables are shown; Save keeps them as one undo step, no note changes. |
 | Pad and bass guard (`action:actionPadBassGuard`) | Let new music repair pad and bass lines that hold one pitch too long. | composer, producer | rare | song | no | Generate > Pad and bass guard | In Header: song menu | - | Alt+G, P | MG-596 | Off by default. When on, a song made or changed here keeps the setting and each repaired line is named in a notice. |
 | Compose (all options) (`action:actionCompose`) | Composition wizard with every setting, including planning with a configured model. | composer, producer | sometimes | create | no | Generate > Compose... | In Create: more options | - | Ctrl+G | MG-592 | Compose with every setting: genre, key, tempo, instruments, seed, and planning with a model you set up. |
 | Regenerate selection (`action:actionRegenerate`) | Regenerate the selected bars or track. | composer, producer | sometimes | edit | no | Generate > Regenerate selection | In Edit: selection actions | - | Ctrl+R | MG-594 | Make new music for the selected bars. Locked notes stay. |
@@ -267,7 +268,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Connect AI (`action:actionConnectAi`) | Connect Claude with an API key or use a model running on this computer. | new_user, composer | rare | ai_setup | no | File > Connect AI... | In Header: connection | - | Alt+F, E | MG-586 | Connect Claude with your API key, or use a model on this computer. Nothing is sent until you agree. |
 | Settings (`action:actionSettings`) | Opens the one Settings window: AI, audio and MIDI, appearance, keyboard and advanced. | new_user, composer, producer, reviewer, developer | sometimes | settings | no | Tools > Settings... (MG-601) | In Header: menu bar | - | Ctrl+, | MG-601 | Opens all settings in one window. Search with Ctrl+F to find any setting by name. |
 
-## Dialogs (76)
+## Dialogs (80)
 
 | Name | Purpose | Users | Frequency | Task | Primary | Today | Round 4 home | Panels group | Keys | Moved by | Help |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -281,6 +282,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Keyboard reference (`dialog:KeyboardReferenceDialog`) | Searchable key list. | new_user, composer, producer, reviewer | sometimes | help | no | Help > Keyboard reference | In Header: help | - | F1 | MG-604 | Search every key and the command it runs. |
 | Guided tour (`dialog:GuidedTourDialog`) | Seven short steps that explain the start screen, Compose with AI, connecting a model, generating, editing, the Panels tab and Review. | new_user, composer | rare | help | no | Help > Guided tour...; offered once on the first start screen | In Header: help | - | Alt+H, G; Enter next, Escape skips | MG-603 | A short tour you can skip at any step. It only explains and never opens again by itself. |
 | Keyboard shortcuts (`dialog:KeyboardShortcutsDialog`) | Change key assignments. | composer, producer, developer | rare | settings | no | Tools > Keyboard shortcuts | Settings > Keyboard | - | Alt+T, K | MG-601 | Change which keys run which commands; conflicts are shown before saving. |
+| Fit words to melody (`dialog:LyricFitDialog`) | Fit marked words to a part's notes and keep them with the song. | composer, producer | rare | song | no | Edit > Fit words to melody | In Header: song menu | - | Alt+E, W | MG-596 | Part, words, Fit (the report, nothing changes), Save (one undo step), Close. A part without notes has no melody to fit. |
 | Merge from branch (`dialog:MergeDialog`) | Pick tracks and bars to merge from another branch. | composer, producer | rare | review | no | Edit > Merge from branch | In Review: history | - | Alt+E, M | MG-600 | Pick what to take from another branch. You see the result before it is applied. |
 | MIDI devices (`dialog:MidiDevicesDialog`) | MIDI inputs and outputs. | producer | rare | settings | no | Transport > MIDI devices | Settings > Audio and MIDI | - | Alt+N, D | MG-601 | Choose MIDI keyboards and outputs. |
 | Payload inspector (`dialog:PayloadInspectorDialog`) | Shows exactly what a provider request would contain. | reviewer, developer | rare | ai_setup | no | Provider studio > Inspect | Settings > AI | - | Settings > AI, then Inspect | MG-601 | See exactly what would be sent to the AI provider, before anything is sent. |
@@ -306,6 +308,7 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Open project (`dialog:QFileDialog:Open project`) | Pick a song file to open. | new_user, composer | every session | song | no | File > Open | In Start: open | - | Ctrl+O | MG-586 | Pick the song to open. |
 | Save alternative as new song (`dialog:QFileDialog:Save alternative as new song`) | Save an arrangement-template alternative as a new file. | composer, producer | rare | arrange | no | Arrangement templates > Create alternative | In Arrange: templates | - | Ctrl+3, Templates | MG-596 | Choose where to save the alternative as a new song. Existing files are never replaced. |
 | Save project (`dialog:QFileDialog:Save project`) | Pick where to save a song file. | new_user, composer | sometimes | song | no | File > Save (first time) | In Header: save state | - | Ctrl+S | MG-596 | Choose where to save the song the first time. |
+| Save the AI's answer (`dialog:QFileDialog:Save the AI's answer`) | Save a paid AI answer that is only in the window as a text file. | new_user, composer | rare | create | no | AI composer > the answer box > Save as a file | In Create: ai verbs | - | Tab to Save as a file... in the answer box, then Enter | MG-596 | Choose where to save the full text of the answer. The song does not change. |
 | SoundFont (`dialog:QFileDialog:SoundFont`) | Pick a SoundFont file. | producer | rare | settings | no | Instrument preview > SoundFont | Settings > Audio and MIDI | - | Settings > Audio and MIDI | MG-601 | Pick a SoundFont file for richer instrument sound. |
 | Generate with extension (`dialog:QInputDialog:Generate with extension`) | Pick the extension to generate with. | producer, developer | rare | create | no | Tools > Generate (extension) | Command palette only | - | Alt+T, G | MG-598 | Pick which extension fills the selected track. |
 | Named backup (`dialog:QInputDialog:Named backup`) | Name a backup. | composer | rare | song | no | File > Create Named Backup | In Review: history | - | Alt+F, M | MG-600 | Give the backup a name you will recognise. |
@@ -337,8 +340,10 @@ Design document: [information-architecture.md](../../../../../../../docs/lab/eng
 | Restore backup (result) (`dialog:QMessageBox:Restore backup`) | Backup restored or refused. | composer | rare | song | no | File > Restore Backup | In Start: open | - | Alt+F, R | MG-586 | Tells you whether the backup was restored, or why not. |
 | Restore version (confirm) (`dialog:QMessageBox:Restore version`) | Confirm restoring an older version. | composer, producer | sometimes | review | no | Edit > Restore version | In Review: history | - | Alt+E, V | MG-600 | Confirms bringing back the older version as a new version. |
 | Send again (`dialog:QMessageBox:Send again`) | Confirm re-sending a revision request. | composer, reviewer | rare | review | no | Revision requests > Send | In Review: compare | - | Ctrl+4, Compare, Revision | MG-600 | Confirms sending a request again. Uncertain requests are never re-sent by themselves. |
+| Settings file damaged (`dialog:QMessageBox:Settings file damaged`) | Tell at start that the settings file could not be read. | new_user, composer | rare | song | no | At start when the settings file is damaged | In Start: recovery | - | Shown at start | MG-586 | The settings file could not be read. The message says what became of it. |
 | Start a new composer session (`dialog:QMessageBox:Start a new composer session`) | Confirm replacing the in-memory session. | composer | sometimes | create | no | Composer session > New | In Create: session | - | Ctrl+1, Session | MG-592 | Confirms starting a new session; staged changes you did not approve are dropped. |
 | Unsaved changes (`dialog:QMessageBox:Unsaved changes`) | Offer to save before closing. | new_user, composer | sometimes | song | no | On close | In Header: save state | - | Shown on close | MG-596 | Save your changes before closing, close without saving, or cancel. |
+| Resume this run? (`dialog:ResumeChoiceDialog`) | Show what continues before a stopped AI run is resumed. | new_user, composer | sometimes | create | no | Run controls > Resume | In Create: progress | - | Ctrl+1, then Resume | MG-595 | Shows which parts are finished and which continue from the saved records. Not now changes nothing. |
 | Storage and clean-up (`dialog:StorageDialog`) | Storage use and candidate removal. | composer, developer | rare | settings | no | Tools > Storage and cleanup | Settings > Advanced | - | Alt+T, S | MG-601 | See storage use and remove old candidates. |
 | Register planner (`dialog:RegisterPlannerDialog`) | Per-part bands, colliding parts and collisions before and after the proposal. | composer, producer | sometimes | arrange | no | Tools > Register planner... | In Arrange: lanes | - | Alt+T, R | MG-596 | Review the suggested octave moves. Apply makes them one undoable step; Close changes nothing. |
 | Transcripts (`dialog:TranscriptControlsDialog`) | Transcript keeping, export and deletion. | composer, reviewer, developer | rare | settings | no | Tools > Transcripts | Settings > AI | - | Alt+T, T | MG-601 | Choose whether AI transcripts are kept (encrypted, off by default) and delete them. |

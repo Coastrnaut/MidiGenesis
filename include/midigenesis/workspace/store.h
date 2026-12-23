@@ -9,6 +9,7 @@
 #include <atomic>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -251,6 +252,10 @@ struct ProviderBudgetRecord {
     std::string role;                // role budgets only, 1..32
     BudgetLimitValues limits;
     UtcTime createdAt;
+    // MG-2529 (migration 0012, session budgets): the per-call cost ceiling (0..kMaxCostMicros) and the call breaker K
+    // (0..1000); nullopt or 0 = no policy (the MG-485 route).
+    std::optional<std::int64_t> maxCallCostMicros;
+    std::optional<int> breakerThreshold;
 };
 
 struct ProviderAttemptRecord {
@@ -271,6 +276,7 @@ struct ProviderAttemptRecord {
     bool overrun = false;
     std::string failureCode;  // <= 64 bytes, empty on success
     UtcTime createdAt, updatedAt;
+    std::int64_t retainedContextTokens = 0;  // MG-2529: context tokens carried into its input-token checks (NULL reads 0)
 };
 
 // ---------------- MG-490 provider audit records (migration 0003) ----------------
@@ -393,6 +399,11 @@ public:
     virtual Result<std::vector<ProposalRecord>> proposals(std::optional<ProposalStatus> status, std::size_t limit) = 0;
     // MG-340
     virtual Result<std::optional<JournalEntry>> journalEntry(const AttemptId& attempt) = 0;
+    // MG-2529: the journal entry linked to a provider ledger attempt (migration 0006), if any.
+    virtual Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) {
+        (void)id;
+        return Result<std::optional<JournalEntry>>::fail("ws.store.unsupported", "this store cannot look up journal entries by provider attempt");
+    }
     virtual Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) = 0;  // oldest first
 
     // MG-485 provider budget ledger.
@@ -479,11 +490,23 @@ public:
     virtual Status updateJournalEntry(const JournalEntry& e) = 0;
     // MG-485. Updates replace every mutable attempt field (state, dispatched, usage, cost, overrun, failure, updatedAt).
     virtual Status insertProviderBudget(const ProviderBudgetRecord& b) = 0;
+    // MG-2529: rewrites only the guard fields (maxCallCostMicros, breakerThreshold) of an existing budget.
+    virtual Status updateProviderBudgetGuards(const ProviderBudgetRecord& b) {
+        (void)b;
+        return Status::fail("ws.store.unsupported", "this store cannot change budget guards");
+    }
     virtual Status insertProviderAttempt(const ProviderAttemptRecord& a) = 0;
     virtual Status updateProviderAttempt(const ProviderAttemptRecord& a) = 0;
     // MG-490. Append returns the assigned sequence; link sets the result columns once (linkedAt = `at`).
     virtual Result<std::int64_t> appendProviderAudit(const ProviderAuditRecord& e) = 0;
     virtual Status linkProviderAudit(std::int64_t seq, const ResultLink& link, UtcTime at) = 0;
+    // MG-4207: deletes every audit row and what was stored with it (the kAuditBuildEvent events). All of them, because the
+    // rows are chained by hash; the next row starts a new chain. A number that was given once is never given again, so a
+    // change that still waits cannot be linked to a later exchange. ws.store.constraint while a transcript refers to a row.
+    virtual Status eraseProviderAudit(UtcTime at) {
+        (void)at;
+        return Status::fail("ws.store.not_supported", "this store cannot delete the records of AI exchanges");
+    }
     // MG-491. eraseTranscript overwrites the ciphertext with zeros, then deletes the row.
     virtual Status putTranscriptSettings(const TranscriptSettingsRecord& s) = 0;
     virtual Result<std::int64_t> insertTranscript(const ProviderTranscriptRecord& t) = 0;
@@ -580,7 +603,7 @@ public:
     }
     // MG-347: writes a consistent snapshot of the committed state into the new file `path` (never by copying the live
     // file), then removes the rows of `scrubTables` (only names from workspaceExportExclusions(), plus the MG-624
-    // kLocalOnlyDraftsExclusion "local_only_drafts") from the copy alone.
+    // kLocalOnlyDraftsExclusion "local_only_drafts" and the MG-4207 kExchangeRecordsExclusion) from the copy alone.
     // Outside any transaction on this store. Stores without a file format report ws.store.not_supported (default).
     virtual Status snapshotInto(const std::string& path, const std::vector<std::string>& scrubTables) {
         (void)path;
@@ -591,6 +614,10 @@ public:
     virtual Result<std::vector<std::string>> integrityProblems() {
         return Result<std::vector<std::string>>::fail("ws.store.not_supported", "this store has no integrity report");
     }
+    // MG-4338: opens the same song for reading once more, on whatever thread asks, also after this store is gone. Empty: this store
+    // can't do that (default).
+    using ReadingOpener = std::function<Result<std::unique_ptr<WorkspaceStore>>()>;
+    virtual ReadingOpener readingOpener() const { return {}; }
 };
 
 // Thread-safe in-memory reference store: copy-on-write state, one writer at a time (timed mutex; ws.store.busy after
@@ -606,6 +633,7 @@ public:
     Result<std::unique_ptr<StoreTransaction>> write() override;
     bool readOnly() const override;
     void setReadOnly(bool readOnly);
+    ReadingOpener readingOpener() const override;
 
     // Test hooks: make the next commit() fail (ws.store.io) after all writes were staged; overwrite a stored blob's
     // bytes to simulate on-disk corruption (returns false if absent).
@@ -617,6 +645,8 @@ public:
     // MG-563: the next commit() publishes the transaction and then reports ws.store.io (an uncertain outcome: the change
     // is stored although the caller sees a failure).
     void reportNextCommitFailedForTest();
+    // MG-4169: from now on every eventsFor() (readers and transactions) returns ws.store.io; other reads are unchanged.
+    void failSubjectReadsForTest();
     bool corruptBlobForTest(std::string_view hash, std::string bytes);
 
     struct State;
@@ -624,8 +654,11 @@ public:
 private:
     friend class MemoryTransaction;
     std::shared_ptr<const State> current() const;
-    std::shared_ptr<const State> state_;
-    mutable std::mutex stateMutex_;
+    struct Published {  // shared with the stores of readingOpener()
+        std::shared_ptr<const State> state;
+        std::mutex mutex;
+    };
+    std::shared_ptr<Published> published_;
     std::timed_mutex writer_;
     std::chrono::milliseconds busyTimeout_;
     std::atomic<bool> readOnly_{false};

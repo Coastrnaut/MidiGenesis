@@ -4,19 +4,30 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
 
 #include "midigenesis/core/engine_record.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/core/private_marks.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/mgl/engine_coverage.h"
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/state.h"
+#include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/branch_switch.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/merge_numbers.h"
+#include "midigenesis/workspace/merge_record.h"
 #include "midigenesis/workspace/plan_bridge.h"
 #include "midigenesis/workspace/version_diff.h"
 
@@ -113,6 +124,30 @@ MergeValue constraintValue(const Side& s, const std::string& id) {
     if (auto* p = find(s.constraints, id)) v.constraint = *p;
     return v;
 }
+
+// The value of an item ("<kind>:<identity>") of one side; nullopt for a key that is no track, note, chord, section or constraint.
+std::optional<MergeValue> valueIn(const Side& side, const std::string& item) {
+    const auto colon = item.find(':');
+    if (colon == std::string::npos) return std::nullopt;
+    const std::string kind = item.substr(0, colon), id = item.substr(colon + 1);
+    if (kind == "constraint") return constraintValue(side, id);
+    if (id.empty() || id.size() > 18 || id.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+    if (kind == "note") return noteValue(side, std::stoull(id));
+    if (kind == "track") return trackValue(side, std::stoull(id));
+    if (kind == "chord") return chordValue(side, static_cast<Tick>(std::stoll(id)));
+    if (kind == "section") return sectionValue(side, static_cast<int>(std::stoll(id)));
+    return std::nullopt;
+}
+
+MergeValue withoutLock(MergeValue v) {
+    if (v.note) v.note->locked = false;
+    if (v.track) v.track->locked = false;
+    if (v.chord) v.chord->locked = false;
+    if (v.section) v.section->locked = false;
+    return v;
+}
+// MG-4263 (AC-3): a merge never brings a lock flag along (MG-4155), so a different flag alone is no change of the music.
+bool sameButLock(const MergeValue& a, const MergeValue& b) { return a == b || withoutLock(a) == withoutLock(b); }
 
 std::string reasonFor(const MergeValue& b, const MergeValue& c, const MergeValue& i) {
     if (!b.present() && c.present() && i.present()) return "add_add";
@@ -307,7 +342,7 @@ MergeSide sideOfSound(const Track& track, const Composition& base, const Composi
     return soundUnchanged && !ours->locked ? MergeSide::Incoming : MergeSide::Current;
 }
 
-// MG-2232: the engine that wrote each bar of the merged track, from the version whose notes are in the bar. Empty optional: the
+// MG-2232: the engine that was asked for each bar of the merged track, from the version whose notes are in the bar. Empty optional: the
 // record of the current version stays as it is.
 std::optional<std::vector<EngineBars>> mergedEngineBars(const Track& track, const Composition& merged, const StagedMerge& staged,
                                                        const CurrentLocks& locks) {
@@ -618,8 +653,45 @@ std::vector<std::pair<StableId, StableId>> newNumbersIn(const Composition& song,
     return out;
 }
 
-Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const RevisionEnvelope& current, const RevisionEnvelope& theirs,
-                                   const MergeScope& chosen, const KnownNumbers& known) {
+namespace {
+
+// MG-4263: items whose common version is not the one of the history (merge_record.h).
+struct CommonValues {
+    std::set<std::string> items;   // their value in StagedMerge::base was set from their own common version
+    std::set<std::string> unsure;  // several common versions disagree, or one can't be read: a difference is asked, never taken
+};
+// Sets those values in `base` of a merge whose three versions already have the same numbers.
+using CommonOf = std::function<CommonValues(StagedMerge&)>;
+
+// MG-4263: what says nothing new about an item with its own common version. A track that came with an earlier merge may have got
+// another channel here (separateChannels), and a merge never brings a lock flag (keepLocksOfCommon).
+void alignChannels(StagedMerge& out, const CommonValues& own, const std::map<StableId, int>& channelsThere) {
+    for (Track& t : out.incoming.score.tracks) {
+        if (!own.items.count("track:" + std::to_string(t.id))) continue;
+        Track* before = out.base.score.findTrack(t.id);
+        if (!before) continue;
+        t.channel = channelsThere.at(t.id);
+        if (t.channel != before->channel) continue;  // the other version changed it
+        if (const Track* here = trackOf(out.current.score, t.id)) t.channel = before->channel = here->channel;
+    }
+}
+void alignLocks(StagedMerge& out, const CommonValues& own) {
+    if (own.items.empty()) return;
+    const Side here = sideOf(out.current);
+    const auto mine = [&](const std::string& item) { return own.items.count(item) > 0; };
+    for (Track& t : out.base.score.tracks) {
+        if (const auto* c = find(here.tracks, t.id); c && mine("track:" + std::to_string(t.id))) t.locked = c->locked;
+        for (Note& n : t.notes)
+            if (const auto* c = find(here.notes, n.id); c && mine("note:" + std::to_string(n.id))) n.locked = c->first.locked;
+    }
+    for (ChordEvent& x : out.base.score.chords)
+        if (const auto* c = find(here.chords, x.start); c && mine("chord:" + std::to_string(x.start))) x.locked = c->locked;
+    for (Section& x : out.base.score.sections)
+        if (const auto* c = find(here.sections, x.startBar); c && mine("section:" + std::to_string(x.startBar))) x.locked = c->locked;
+}
+
+Result<StagedMerge> mergeWith(const RevisionEnvelope* common, const RevisionEnvelope& current, const RevisionEnvelope& theirs,
+                              const MergeScope& chosen, const KnownNumbers& known, const CommonOf& commonOf) {
     if (auto s = validateMergeScope(chosen); !s.ok()) return s.error();
     if (!common) return Error{"ws.merge.no_ancestor", "the common ancestor of the two versions is not available; nothing can be merged"};
     StagedMerge out;
@@ -631,8 +703,15 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     out.numbersOf = known.incomingVersion;
     out.base = withNumbers(*common, known.inCurrent);
     out.incoming = withNumbers(theirs, out.numbers);
-    separateChannels(out.base.score, current.score, out.incoming.score);
+    for (const auto& [from, to] : out.numbers) out.numbersThere[to] = from;
+    std::map<StableId, int> channelsThere;
+    for (const Track& t : out.incoming.score.tracks) channelsThere[t.id] = t.channel;
+    const Composition ofHistory = out.base.score;
+    const CommonValues own = commonOf ? commonOf(out) : CommonValues{};  // MG-4263
+    separateChannels(ofHistory, current.score, out.incoming.score);
+    alignChannels(out, own, channelsThere);
     keepLocksOfCommon(out);  // MG-4155: before any decision; needs out.current
+    alignLocks(out, own);    // after it: a lock that an earlier merge named is not named again
     out.scope = chosen;  // the chosen tracks are those of the other version
     const Side other = tracksOf(theirs.score);
     for (StableId& id : out.scope.tracks)
@@ -650,7 +729,16 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     // Decides one item: apply incoming, keep, or conflict.
     auto decide = [&](MergeItemKind kind, const std::string& id, const MergeValue& b, const MergeValue& c, const MergeValue& i,
                       bool lockedInCurrent) -> Status {
-        if (i == b || c == i) return okStatus();  // nothing new from incoming, or already identical
+        const std::string item = std::string(mergeItemKindName(kind)) + ":" + id;
+        if (c == i) {  // already identical
+            if (!(i == b)) out.settled.push_back(item);
+            return okStatus();
+        }
+        if (own.unsure.count(item)) {  // MG-4263: nobody can tell which side changed it
+            out.conflicts.push_back(MergeConflict{kind, id, lockedInCurrent ? "locked" : reasonFor(b, c, i), b, c, i});
+            return okStatus();
+        }
+        if (sameButLock(i, b)) return okStatus();  // nothing new from incoming
         if (c == b) {
             if (lockedInCurrent) {
                 out.conflicts.push_back(MergeConflict{kind, id, "locked", b, c, i});
@@ -660,7 +748,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
                 out.conflicts.push_back(MergeConflict{kind, id, "missing_track", b, c, i});
                 return okStatus();
             }
-            out.applied.push_back(std::string(mergeItemKindName(kind)) + ":" + id);
+            out.applied.push_back(item);
             return okStatus();
         }
         out.conflicts.push_back(MergeConflict{kind, id, lockedInCurrent ? "locked" : reasonFor(b, c, i), b, c, i});
@@ -700,7 +788,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         if (!trackInScope(scope, id)) continue;
         const MergeValue b = trackValue(B, id), c = trackValue(C, id), i = trackValue(I, id);
         if (b.track && c.track.has_value() != i.track.has_value() &&
-            (changedSinceBase(id, c.track ? C : I, c.track.has_value()) || (c.track && lockedMusicInTheWay(id)))) {
+            (changedSinceBase(id, c.track ? C : I, c.track.has_value()) || (c.track && lockedMusicInTheWay(id)) ||
+             own.unsure.count("track:" + std::to_string(id)) > 0)) {
             wholeTracks.insert(id);
             out.conflicts.push_back(MergeConflict{MergeItemKind::Track, std::to_string(id), "delete_modify", b, c, i});
             continue;
@@ -833,7 +922,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
             for (const auto& m : song->motifs) motifs.insert(m.id);
         for (const auto& id : motifs) {
             const auto b = motifOf(bs, id), c = motifOf(cs, id), i = motifOf(is, id);
-            const int how = change(i == b, i == c, c == b);
+            if (i == c && !(i == b)) out.settled.push_back("motif:" + id);
+            const int how = own.unsure.count("motif:" + id) && !(i == c) ? 2 : change(i == b, i == c, c == b);
             if (how == 2) leave("motif:" + id, "both_changed");
             if (how != 1) continue;
             std::erase_if(R.score.motifs, [&](const MotifDef& m) { return m.id == id; });
@@ -857,7 +947,8 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         // its own rules are not settings: each track's engine record and preview sound, the region locks, the merge's note numbers, the
         // copy of the plan (never merged) and the project id.
         auto isSetting = [](const std::string& k) {
-            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey &&
+            return k.rfind("engines.bars.", 0) != 0 && k.rfind("preview.sound.", 0) != 0 && k != kRegionLocksKey && k != kMergeNumbersKey && k != kMergeDecidedKey &&
+                   k != kPrivateMarksKey &&  // MG-4303: the marks of both sides hold; the song folder joins them
                    k != kPlanMirrorKey && k != kProjectIdMetadataKey;
         };
         auto settingOf = [](const Composition& song, const std::string& k) {
@@ -900,7 +991,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         }
         if (!asked.incomingFits) asked.reason = "locked";
     }
-    // MG-3552, MG-2232: whether a sound is only for listening, and which engine wrote which bars. A track with an open conflict has the
+    // MG-3552, MG-2232: whether a sound is only for listening, and which engine was asked for which bars. A track with an open conflict has the
     // value of the current version so far, so its facts come from there too.
     std::map<StableId, MergeSide> openTracks;
     for (const MergeConflict& c : out.conflicts)
@@ -924,19 +1015,41 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
             if (fromThere) out.leftOut.push_back({"engine_record:" + std::to_string(track.id), "engine_record_lost"});
         }
     }
-    // 4. The plan is never merged.
-    auto planOf = [](const RevisionEnvelope& e) {
+    // MG-4303: private marks of the other version hold too, whatever the merge takes. The report names them.
+    if (hasPrivateMarks(incoming.score)) {
+        KeepPrivateMarks options;
+        options.missingIsGone = true;
+        options.usedNumbers = highestPrivateMarkNumber(privateMarksOf(current.score).marks);
+        keepPrivateMarks(incoming.score, R.score, options);
+        const auto had = privateMarksOf(current.score).marks;
+        for (const PrivateMark& m : privateMarksOf(R.score).marks)
+            if (std::none_of(had.begin(), had.end(), [&](const PrivateMark& k) { return k.id == m.id; }))
+                out.applied.push_back("private_mark:" + m.id);
+    }
+    // 4. The plan is never merged. MG-4112: a side's plan is compared by the plan itself ("none" or its hash); attached or
+    // detached does not count, so a version whose music changed (its plan detached, MG-328/MG-4053) asks no plan question.
+    // The values shown in the conflict keep the state. A song from a project file has its plan only as text in the song until its
+    // music changes; that text is the same plan as the stored one it becomes then (envelopeWithScore), so it is compared too.
+    auto planOf = [](const RevisionEnvelope& e, std::string* key) {
         MergeValue v;
         auto enc = encodeEnvelope(e);
-        v.planHash = std::string(planStateName(e.planState)) + ":" + (enc.ok() && enc->plan ? enc->plan->hash : std::string());
+        std::string hash = enc.ok() && enc->plan ? enc->plan->hash : std::string();
+        if (const auto text = e.score.metadata.find(kPlanMirrorKey); e.planState == PlanState::None && text != e.score.metadata.end()) {
+            const auto read = orch::wb::planState(e.score);
+            hash = read.project ? contentHash(BlobKind::Plan, mgl::toJson(read.project->plan).dump()) : "unread-" + sha256Hex(text->second);
+        }
+        v.planHash = std::string(planStateName(e.planState)) + ":" + hash;
+        *key = hash.empty() ? std::string("none") : hash;
         return v;
     };
-    const MergeValue pb = planOf(*common), pc = planOf(current), pi = planOf(theirs);
-    if (!(pi == pb) && !(pi == pc)) out.conflicts.push_back(MergeConflict{MergeItemKind::Plan, "plan", "plan_not_merged", pb, pc, pi});
+    std::string kb, kc, ki;
+    const MergeValue pb = planOf(*common, &kb), pc = planOf(current, &kc), pi = planOf(theirs, &ki);
+    if (ki != kb && ki != kc) out.conflicts.push_back(MergeConflict{MergeItemKind::Plan, "plan", "plan_not_merged", pb, pc, pi});
     rememberNumbers(R.score, numbersAfterMerge(current.score, incoming.score, out.numbers, out.numbersOf));
     out.renumbered = newNumbersIn(R.score, out);
     // 5. Envelope: the merged music on top of the current version (an attached plan is detached when the music changed;
     // MG-328 rules); constraints as merged. Region-lock violations that remain are reported as lock conflicts.
+    if (!out.applied.empty()) keepImportOrigin(R.score, incoming.score);  // MG-4036
     auto env = envelopeWithScore(current, R.score, "merge of " + std::to_string(out.applied.size()) + " change(s)");
     if (!env.ok()) return env.error();
     if (scope.constraints) {
@@ -970,13 +1083,24 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
     std::sort(out.droppedNotes.begin(), out.droppedNotes.end());
     out.droppedNotes.erase(std::unique(out.droppedNotes.begin(), out.droppedNotes.end()), out.droppedNotes.end());
     std::sort(out.applied.begin(), out.applied.end());
+    std::sort(out.settled.begin(), out.settled.end());
     sortConflicts(out.conflicts);
     std::sort(out.leftOut.begin(), out.leftOut.end(), [](const MergeLeftOut& a, const MergeLeftOut& b) { return a.part < b.part; });
     return out;
 }
 
+}  // namespace
+
+Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const RevisionEnvelope& current, const RevisionEnvelope& theirs,
+                                   const MergeScope& chosen, const KnownNumbers& known) {
+    return mergeWith(common, current, theirs, chosen, known, {});
+}
+
 
 namespace {
+// MG-4263: a stored version by its id, read through the service (a merge) or on one snapshot (the draft cleanup).
+using VersionReader = std::function<Result<Snapshot>(const std::string&)>;
+
 // MG-3559: the numbers that the items of the common version have in a song, from what the song remembers. The entry of the version that
 // is nearest to the common one counts, and only the items of the common version are read from it: later items of that version can have
 // the same numbers as later items of another one.
@@ -998,7 +1122,7 @@ ItemNumbers knownFrom(const RememberedNumbers& remembered, const RevisionGraph& 
 
 // A version that was taken in part is no parent of the song, but the song remembers it. All its items are known in both songs: in the one
 // that remembers it, and in the one that goes on from it. Result: number in the other version -> number in the current one.
-ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, const Snapshot& common, const Snapshot& current, const Snapshot& incoming) {
+ItemNumbers takenInPart(const VersionReader& read, const RevisionGraph& graph, const Snapshot& common, const Snapshot& current, const Snapshot& incoming) {
     const RememberedNumbers here = rememberedNumbers(current.envelope.score), there = rememberedNumbers(incoming.envelope.score);
     std::set<std::string> versions;
     const auto collect = [&](const RememberedNumbers& remembered, const RevisionId& line) {
@@ -1011,7 +1135,7 @@ ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, c
     collect(there, current.revision.id);
     ItemNumbers out;
     for (const std::string& version : versions) {
-        const auto taken = service.snapshotAt(version);
+        const auto taken = read(version);
         if (!taken.ok()) continue;
         const ItemNumbers toCurrent = knownFrom(here, graph, taken.value()), toIncoming = knownFrom(there, graph, taken.value());
         const auto add = [&](StableId id) { out.emplace(numberIn(toIncoming, id), numberIn(toCurrent, id)); };
@@ -1020,6 +1144,792 @@ ItemNumbers takenInPart(WorkspaceService& service, const RevisionGraph& graph, c
             for (const Note& n : t.notes) add(n.id);
         }
     }
+    return out;
+}
+
+// MG-4263 (D4, D10, D11): earlier merges limited to tracks or bars that an older program recorded with the draft as a merge
+// parent. Every full-parent merge M on the target's line whose merge parent N is a version of the incoming line, and that is
+// not a partial-merge record, is read, oldest first; P1 is its first parent and base0 the common version of P1 and N. Item
+// by item: what N changed that M kept as P1 had it, where P1 had the common value, is the rest (taken now, named first);
+// where P1 had its own value too, the person decided (kept, not asked again); a merged value of neither side is unclear
+// (asked). A rest of an older merge stays rest while the draft leaves the item alone and no later merge carries the draft's
+// value. `base0` is the common version to merge from: the draft's version at the newest merge, with every rest and unclear
+// item at its value before the merge that left it out (D9 for older workspaces: what M took counts as merged). Its tracks and notes
+// have the draft's numbers: a draft that took the song before can have other numbers for the same notes than the common version.
+struct OlderPartial {
+    std::string merge;                       // the newest M
+    std::optional<Snapshot> base0;           // empty: a version could not be read (the item "version:<M>" is unclear)
+    std::optional<RevisionRecord> numbersOf;  // the draft's version whose numbers `base0` has
+    std::set<std::string> rest, decided, unclear;    // in the numbering of the draft
+    std::map<std::string, MergeConflict> decidedAs;  // the decision's conflict (P1's and N's values)
+    std::map<std::string, std::string> restFrom;     // item -> the merge that left it out
+};
+std::string renamed(const std::string& item, const ItemNumbers& numbers);
+bool named(const std::vector<StagedMerge::EarlierItem>& v, const std::string& item) {
+    return std::any_of(v.begin(), v.end(), [&](const StagedMerge::EarlierItem& e) { return e.item == item; });
+}
+std::string itemKey(const MergeConflict& c) { return std::string(mergeItemKindName(c.kind)) + ":" + c.identity; }
+
+// MG-4263 fault 3 (D11): a key of a staged merge in the numbering of its other version, so stages that number new items
+// differently still name the same item alike. A number of the current side that the other version also used is marked.
+std::string inIncoming(const StagedMerge& s, const std::string& key) {
+    const auto colon = key.find(':');
+    if (colon == std::string::npos) return key;
+    const std::string kind = key.substr(0, colon), idText = key.substr(colon + 1);
+    if ((kind != "note" && kind != "track") || idText.empty() || idText.find_first_not_of("0123456789") != std::string::npos) return key;
+    const StableId id = std::stoull(idText);
+    for (const auto& [from, to] : s.numbers)
+        if (to == id) return kind + ":" + std::to_string(from);
+    if (s.numbers.count(id)) return key + "@current";
+    return key;
+}
+
+std::optional<MergeItemKind> itemKindOf(std::string_view name) {
+    for (MergeItemKind k : {MergeItemKind::Track, MergeItemKind::Note, MergeItemKind::Chord, MergeItemKind::Section, MergeItemKind::Constraint})
+        if (mergeItemKindName(k) == name) return k;
+    return std::nullopt;
+}
+
+// The value of an item (kind and identity as in a key) in a version; nullopt for a key that is not an item.
+std::optional<MergeValue> itemValue(const RevisionEnvelope& e, const std::string& key) { return valueIn(sideOf(e), key); }
+
+// Sets `key` in `to` to its value in `from` (both in the same numbering).
+void copyItem(RevisionEnvelope& to, const RevisionEnvelope& from, const std::string& key) {
+    if (auto v = itemValue(from, key)) {
+        const auto colon = key.find(':');
+        (void)applyMergeValue(to, *itemKindOf(std::string_view(key).substr(0, colon)), key.substr(colon + 1), *v);
+    } else if (key == "tempo") {
+        takeTempo(to.score, from.score);
+    } else if (key == "key") {
+        takeKey(to.score, from.score);
+    } else if (key == "metre") {
+        takeMetre(to.score, from.score);
+    } else if (key == "title") {
+        to.score.title = from.score.title;
+    } else if (key.rfind("setting:", 0) == 0) {
+        copyFact(to.score, from.score, key.substr(8));
+    } else if (key.rfind("motif:", 0) == 0) {
+        const std::string id = key.substr(6);
+        std::erase_if(to.score.motifs, [&](const MotifDef& m) { return m.id == id; });
+        if (const auto motif = motifOf(from.score, id)) to.score.motifs.push_back(*motif);
+    }
+}
+
+bool sameItem(const RevisionEnvelope& a, const RevisionEnvelope& b, const std::string& key) {
+    const auto x = itemValue(a, key), y = itemValue(b, key);
+    if (x && y) return sameButLock(*x, *y);  // a lock flag is no music and never merged (AC-3)
+    if (key == "tempo") return sameTempo(a.score, b.score);
+    if (key == "key") return sameKey(a.score, b.score);
+    if (key == "metre") return sameMetre(a.score, b.score);
+    if (key == "title") return a.score.title == b.score.title;
+    if (key.rfind("setting:", 0) == 0) {
+        const auto fa = a.score.metadata.find(key.substr(8)), fb = b.score.metadata.find(key.substr(8));
+        return (fa == a.score.metadata.end()) == (fb == b.score.metadata.end()) && (fa == a.score.metadata.end() || fa->second == fb->second);
+    }
+    if (key.rfind("motif:", 0) == 0) return motifOf(a.score, key.substr(6)) == motifOf(b.score, key.substr(6));
+    return true;  // a part this check does not read (a region lock) counts as carried, as the older program did
+}
+
+// The numbers that M remembers for its merge parent N and that M holds (D11): number in N -> number in M. An item M left
+// out never got its number there.
+ItemNumbers numbersInMerge(const Composition& merged, const std::string& n) {
+    ItemNumbers out;
+    const RememberedNumbers remembered = rememberedNumbers(merged);
+    const Side held = tracksOf(merged);
+    if (auto it = remembered.find(n); it != remembered.end())
+        for (const auto& [from, to] : it->second)
+            if (held.tracks.count(to) || held.notes.count(to)) out[from] = to;
+    return out;
+}
+
+// Whether M holds N's value of an item (key in N's numbering); notes and tracks are found under M's numbers.
+// A track new in N may get another channel in the merge (two new tracks on one channel), so its channel is not compared.
+bool carries(const RevisionEnvelope& merged, const RevisionEnvelope& n, const RevisionEnvelope& base0, const std::string& key,
+             const ItemNumbers& toMerged) {
+    const auto colon = key.find(':');
+    const std::string kind = colon == std::string::npos ? key : key.substr(0, colon);
+    if ((kind == "note" || kind == "track") && key.find('@') == std::string::npos) {
+        const auto there = itemValue(n, key);
+        if (!there) return false;
+        const StableId id = std::stoull(key.substr(colon + 1));
+        const auto here = itemValue(merged, kind + ":" + std::to_string(numberIn(toMerged, id)));
+        if (!here) return false;
+        MergeValue want = *there;
+        if (want.note) {
+            want.note->id = numberIn(toMerged, want.note->id);
+            want.noteTrack = numberIn(toMerged, want.noteTrack);
+        }
+        const bool newTrack = want.track && !itemValue(base0, key)->track;
+        if (want.track) want.track->id = numberIn(toMerged, want.track->id);
+        if (newTrack && here->track) want.track->channel = here->track->channel;
+        if (sameButLock(want, *here)) return true;
+        // Not under the remembered number (a merge that renumbered without remembering): the same item under any number.
+        const Side side = sideOf(merged);
+        if (there->track) {
+            for (const auto& [tid, t] : side.tracks) {
+                Track same = *there->track;
+                same.id = tid;
+                same.locked = t.locked;
+                if (newTrack) same.channel = t.channel;
+                if (same == t) return true;
+            }
+        } else if (there->note) {
+            for (const auto& [nid, held] : side.notes) {
+                mg::Note same = *there->note;
+                same.id = nid;
+                same.locked = held.first.locked;
+                if (same == held.first) return true;
+            }
+        }
+        return false;
+    }
+    return sameItem(merged, n, key);
+}
+
+// Whether a merge with two parents was recorded as complete by this program (rememberMerge), or by one before the records: that one
+// wrote its answers about the merged version only when it had also asked about everything an older merge had left behind.
+bool isComplete(const Composition& merged, const RevisionRecord& merge) {
+    const MergeRecord own{merge.parents[0].str(), merge.parents[1].str(), {}, {}, {}};
+    if (keptWithoutRecord(merged).count(own.from)) return true;
+    const auto records = mergeRecords(merged);
+    return std::any_of(records.begin(), records.end(), [&](const MergeRecord& r) { return r.complete && r.sameMerge(own); });
+}
+
+std::optional<OlderPartial> olderPartial(const VersionReader& read, const RevisionGraph& graph, const RevisionId& current, const RevisionId& incoming) {
+    std::optional<OlderPartial> out;
+    std::optional<RevisionEnvelope> moved;  // the common value so far, in the draft's numbering
+    for (const RevisionRecord& m : graph.records()) {  // oldest first
+        if (m.parents.size() != 2 || !graph.isAncestor(m.id, current) || !graph.isAncestor(m.parents[1], incoming)) continue;
+        if (m.scope.rfind(kPartialMergeScope, 0) == 0) continue;
+        if (graph.isAncestor(m.id, incoming)) continue;  // that merge is part of both: the common version already has its result
+        const auto base0Id = graph.nearestCommonAncestor(m.parents[0], m.parents[1]);
+        if (!base0Id) continue;
+        auto n = read(m.parents[1].str());
+        auto merged = read(m.id.str());
+        // This program says of its own complete merges that they are complete, wherever the notes alone could look otherwise (an
+        // answer with the common or a typed value, a later change of the song that stood). Nothing of that version is left then.
+        if (merged.ok() && n.ok() && isComplete(merged->envelope.score, m)) {
+            if (!out) continue;
+            out->rest.clear();
+            std::erase_if(out->unclear, [](const std::string& k) { return k.rfind("version:", 0) != 0; });
+            out->decided.clear();
+            out->decidedAs.clear();
+            if (out->base0) {
+                moved = n->envelope;
+                out->numbersOf = n->revision;
+            }
+            continue;
+        }
+        if (!out) out = OlderPartial{};
+        out->merge = m.id.str();
+        auto base0 = read(base0Id->str());
+        auto p1 = read(m.parents[0].str());
+        if (!base0.ok() || !p1.ok() || !n.ok() || !merged.ok()) {
+            out->unclear.insert("version:" + m.id.str());  // unreadable: asked through the report
+            continue;
+        }
+        MergeScope whole;
+        whole.chords = whole.sections = true;
+        KnownNumbers known;  // as in the merge itself: the same note can have another number in each of the three versions
+        known.incomingVersion = n->revision.id.str();
+        known.inCurrent = knownFrom(rememberedNumbers(p1->envelope.score), graph, base0.value());
+        known.inIncoming = knownFrom(rememberedNumbers(n->envelope.score), graph, base0.value());
+        known.takenBefore = takenInPart(read, graph, base0.value(), p1.value(), n.value());
+        const RevisionEnvelope common = withNumbers(base0->envelope, known.inIncoming);
+        auto s0 = mergeEnvelopes(&base0->envelope, p1->envelope, n->envelope, whole, known);  // base0 -> P1 and N
+        if (!s0.ok()) {
+            out->unclear.insert("version:" + m.id.str() + " (" + s0.error().code + ")");
+            continue;
+        }
+        if (!moved || !out->base0) {
+            out->base0 = base0.value();
+            moved = common;
+        }
+        // The numbers M remembers for N; where it remembers none (a path that did not), the ones this same merge of base0, P1
+        // and N gives, for items M holds.
+        ItemNumbers toMerged = numbersInMerge(merged->envelope.score, m.parents[1].str());
+        {
+            const Side held = tracksOf(merged->envelope.score);
+            for (const auto& [from, to] : s0->numbers)
+                if (!toMerged.count(from) && (held.tracks.count(to) || held.notes.count(to))) toMerged[from] = to;
+        }
+        std::set<std::string> changed;  // what the draft changed since the last merge, in its numbering
+        for (const std::string& k : s0->applied) changed.insert(inIncoming(s0.value(), k));
+        std::map<std::string, MergeConflict> s0Conflicts;
+        for (const auto& c : s0->conflicts)
+            if (c.kind != MergeItemKind::Plan) {
+                const std::string k = inIncoming(s0.value(), itemKey(c));
+                changed.insert(k);
+                s0Conflicts.emplace(k, c);
+            }
+        // An older rest or unclear item stays while the draft left it alone and M does not carry the draft's value.
+        const auto stays = [&](const std::string& k) { return !changed.count(k) && !carries(merged->envelope, n->envelope, common, k, toMerged); };
+        std::erase_if(out->rest, [&](const std::string& k) { return !stays(k); });
+        std::erase_if(out->unclear, [&](const std::string& k) { return k.rfind("version:", 0) != 0 && !stays(k); });
+        for (const std::string& k : changed) {
+            out->decided.erase(k);
+            out->decidedAs.erase(k);
+        }
+        // Each item the draft changed: M carries the draft's value (taken), or keeps P1's (left out where P1 had the
+        // common value; decided where P1 had its own), or holds a value of neither side (unclear).
+        for (const std::string& k : changed) {
+            if (carries(merged->envelope, n->envelope, common, k, toMerged)) continue;
+            const bool keptP1 = sameItem(merged->envelope, p1->envelope, renamed(k, s0->numbers));
+            if (keptP1 && s0Conflicts.count(k) && s0Conflicts.at(k).reason != "locked") {  // kept because of a lock: no decision
+                out->decided.insert(k);
+                out->decidedAs.emplace(k, s0Conflicts.at(k));
+            } else if (keptP1) {
+                out->rest.insert(k);
+                out->restFrom[k] = m.id.str();
+            } else {
+                out->unclear.insert(k);
+            }
+        }
+        // What this program recorded as settled is not left: by M itself, or by a limited merge before M when the draft did not change
+        // the item again.
+        const auto settledBy = [&](const MergeRecord& r, bool byM) {
+            std::set<std::string> items = r.items;
+            for (const std::string& k : r.gone) items.insert(inIncoming(s0.value(), k));
+            for (const std::string& k : items) {
+                if (!byM && changed.count(k)) continue;
+                out->rest.erase(k);
+                out->unclear.erase(k);
+            }
+        };
+        const auto before = mergeRecords(p1->envelope.score), ofMerge = mergeRecords(merged->envelope.score);
+        for (const MergeRecord& r : before)
+            if (const auto from = RevisionId::parse(r.from); from.ok() && graph.isAncestor(from.value(), m.parents[1])) settledBy(r, false);
+        for (const MergeRecord& r : ofMerge)
+            if (r.into == m.parents[0].str() && r.from == m.parents[1].str()) settledBy(r, true);
+        // The common value moves to N, except the items still left out, which keep the value they had before.
+        RevisionEnvelope next = n->envelope;
+        for (const std::string& k : out->rest) copyItem(next, *moved, k);
+        for (const std::string& k : out->unclear) copyItem(next, *moved, k);
+        moved = std::move(next);
+        out->numbersOf = n->revision;
+    }
+    if (out && out->base0 && moved) out->base0->envelope = *moved;
+    return out;  // O(merges x versions) per stage; bounded by the history length
+}
+}  // namespace
+
+namespace {
+constexpr const char* kWholeSong = "whole song";
+}
+
+std::string partialScopeText(const MergeScope& scope) {
+    std::string what;
+    if (!scope.tracks.empty()) {
+        what = "tracks";
+        for (StableId t : scope.tracks) what += " " + std::to_string(t);
+    }
+    if (scope.begin && scope.end)
+        what += (what.empty() ? "" : "; ") + std::string("ticks ") + std::to_string(*scope.begin) + "-" + std::to_string(*scope.end);
+    if (what.empty()) what = kWholeSong;  // a merge of the whole song that a lock kept something out of
+    if (scope.chords) what += "; chords";
+    if (scope.sections) what += "; sections";
+    if (scope.constraints) what += "; constraints";
+    return what;
+}
+
+std::optional<std::pair<std::string, MergeScope>> parsePartialRecord(std::string_view recordScope) {
+    const std::string_view prefix = kPartialMergeScope;
+    if (recordScope.substr(0, prefix.size()) != prefix) return std::nullopt;
+    std::string_view rest = recordScope.substr(prefix.size());
+    const auto space = rest.find(' ');
+    std::pair<std::string, MergeScope> out{std::string(rest.substr(0, space)), MergeScope{}};
+    if (space == std::string_view::npos) return std::nullopt;
+    rest = rest.substr(space + 1);
+    bool any = false;
+    while (!rest.empty()) {
+        const auto end = rest.find("; ");
+        const std::string_view part = rest.substr(0, end);
+        rest = end == std::string_view::npos ? std::string_view() : rest.substr(end + 2);
+        if (part.substr(0, 7) == "tracks ") {
+            std::string_view ids = part.substr(7);
+            while (!ids.empty()) {
+                const auto sp = ids.find(' ');
+                const std::string id(ids.substr(0, sp));
+                if (id.empty() || id.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+                out.second.tracks.push_back(static_cast<StableId>(std::stoull(id)));
+                ids = sp == std::string_view::npos ? std::string_view() : ids.substr(sp + 1);
+            }
+            any = true;
+        } else if (part.substr(0, 6) == "ticks ") {
+            const std::string range(part.substr(6));
+            const auto dash = range.find('-');
+            if (dash == std::string::npos || dash == 0 || range.find_first_not_of("0123456789-") != std::string::npos) return std::nullopt;
+            out.second.begin = static_cast<Tick>(std::stoll(range.substr(0, dash)));
+            out.second.end = static_cast<Tick>(std::stoll(range.substr(dash + 1)));
+            any = true;
+        } else if (part == kWholeSong) {
+            any = true;
+        } else if (part == "chords") {
+            out.second.chords = true;
+        } else if (part == "sections") {
+            out.second.sections = true;
+        } else if (part == "constraints") {
+            out.second.constraints = true;
+        }  // other parts (the semantic note, a promotion's hash) are not part of the scope
+    }
+    if (!any || !validateMergeScope(out.second).ok()) return std::nullopt;
+    return out;
+}
+
+namespace {
+
+// An item with its number changed (tracks and notes; every other item keeps its name).
+std::string renamed(const std::string& item, const ItemNumbers& numbers) {
+    const bool note = item.rfind("note:", 0) == 0, track = item.rfind("track:", 0) == 0;
+    if ((!note && !track) || numbers.empty()) return item;
+    const std::string kind = note ? "note:" : "track:", id = item.substr(kind.size());
+    if (id.empty() || id.size() > 18 || id.find_first_not_of("0123456789") != std::string::npos) return item;
+    return kind + std::to_string(numberIn(numbers, std::stoull(id)));
+}
+
+// MG-4263: the record of a merge that settled `items` (names as in `staged`).
+MergeRecord recordOf(const StagedMerge& staged, const std::set<std::string>& items, const std::string& into, const std::string& from) {
+    MergeRecord record{into, from, {}, {}, {}};
+    const Side there = sideOf(staged.incoming);
+    for (const std::string& item : items) {
+        const auto value = valueIn(there, item);
+        if (value && !value->present()) record.gone.insert(item);
+        else record.items.insert(renamed(item, staged.numbersThere));
+    }
+    return record;
+}
+
+// MG-4263: what a song says about the limited merges in it.
+struct SongRecords {
+    std::vector<MergeRecord> records;
+    std::vector<std::string> unreadable;  // limited merges without a record whose versions can't be read
+};
+
+// The versions on the line of `version` that made the song what it is, newest first. An undo or a restore puts a stored version back
+// exactly, so everything between the two is left out.
+std::vector<const RevisionRecord*> versionsInForce(const RevisionGraph& graph, const RevisionId& version) {
+    std::vector<const RevisionRecord*> line;
+    for (const RevisionRecord* r = graph.node(version); r && line.size() < graph.size(); r = r->parents.empty() ? nullptr : graph.node(r->parents[0]))
+        line.push_back(r);
+    std::map<std::string, std::size_t> oldest;  // content -> the first version with it
+    for (std::size_t k = 0; k < line.size(); ++k) oldest[line[k]->envelopeHash] = k;
+    std::vector<const RevisionRecord*> out;
+    for (std::size_t k = 0; k < line.size(); ++k) {
+        k = oldest.at(line[k]->envelopeHash);
+        out.push_back(line[k]);
+    }
+    return out;
+}
+
+// The records of a version. A limited merge can be without one: a program before these records wrote it, or the song went through a
+// project file since, which leaves the records out. Then there is its scope text ("partial-merge <version> tracks ...", with the numbers
+// of the song), the numbers of the other version and perhaps the questions answered with "keep current". Its record is worked out again
+// from the versions of that merge: what it took, what was the same already, and every question it asked, because a merge is only
+// written when all are answered.
+SongRecords recordsIn(const VersionReader& read, const RevisionGraph& graph, const Snapshot& version) {
+    SongRecords out;
+    const Composition& song = version.envelope.score;
+    out.records = mergeRecords(song);
+    const RememberedNumbers remembered = rememberedNumbers(song);
+    const auto kept = keptWithoutRecord(song);
+    if (remembered.empty()) return out;
+    for (const RevisionRecord* merge : versionsInForce(graph, version.revision.id)) {
+        if (merge->parents.empty()) continue;
+        const std::string into = merge->parents[0].str();
+        const auto part = parsePartialRecord(merge->scope);
+        if (!part || !remembered.count(part->first)) continue;
+        const std::string from = part->first;
+        const auto other = RevisionId::parse(from);
+        const MergeRecord key{into, from, {}, {}, {}};
+        if (!other.ok() || !graph.node(other.value()) || graph.isAncestor(other.value(), version.revision.id) ||
+            std::any_of(out.records.begin(), out.records.end(), [&](const MergeRecord& r) { return r.sameMerge(key); }))
+            continue;
+        const auto before = read(into), there = read(from);
+        const auto commonId = graph.nearestCommonAncestor(merge->parents[0], other.value());
+        const auto common = commonId ? read(commonId->str()) : Result<Snapshot>(Error{"ws.merge.no_ancestor", ""});
+        if (!before.ok() || !there.ok() || !common.ok()) {
+            out.unreadable.push_back(merge->id.str());
+            continue;
+        }
+        MergeScope scope = part->second;
+        ItemNumbers toThere;
+        for (const auto& [number, here] : remembered.at(from)) toThere[here] = number;
+        for (StableId& track : scope.tracks) track = numberIn(toThere, track);
+        KnownNumbers known;
+        known.incomingVersion = from;
+        known.inCurrent = knownFrom(rememberedNumbers(before->envelope.score), graph, common.value());
+        known.inIncoming = knownFrom(rememberedNumbers(there->envelope.score), graph, common.value());
+        known.takenBefore = takenInPart(read, graph, common.value(), before.value(), there.value());
+        const auto again = mergeEnvelopes(&common->envelope, before->envelope, there->envelope, scope, known);
+        if (!again.ok()) {
+            out.unreadable.push_back(merge->id.str());
+            continue;
+        }
+        std::set<std::string> items(again->applied.begin(), again->applied.end());
+        items.insert(again->settled.begin(), again->settled.end());
+        for (const MergeConflict& c : again->conflicts)
+            if (c.kind != MergeItemKind::Plan && c.reason != "locked") items.insert(itemKey(c));
+        const auto answers = kept.find(from);
+        if (answers != kept.end()) items.insert(answers->second.begin(), answers->second.end());
+        MergeRecord record = recordOf(again.value(), items, into, from);
+        if (answers != kept.end()) record.answered = answers->second;
+        out.records.push_back(std::move(record));
+    }
+    return out;
+}
+
+// The numbers that the items of version `from` have in the current song, if the song knows that version: it is part of its history or
+// was merged into it in part.
+std::optional<ItemNumbers> numbersHere(const VersionReader& read, const RevisionGraph& graph, const Snapshot& song, const RememberedNumbers& remembered,
+                                       const std::string& from) {
+    const auto id = RevisionId::parse(from);
+    if (!id.ok()) return std::nullopt;
+    const bool known = graph.isAncestor(id.value(), song.revision.id) ||
+                       std::any_of(remembered.begin(), remembered.end(), [&](const auto& entry) {
+                           const auto version = RevisionId::parse(entry.first);
+                           return version.ok() && graph.isAncestor(id.value(), version.value());
+                       });
+    if (!known) return std::nullopt;
+    const auto there = read(from);
+    if (there.ok()) return knownFrom(remembered, graph, there.value());
+    const auto stored = remembered.find(from);
+    return stored == remembered.end() ? ItemNumbers{} : stored->second;
+}
+
+// MG-4263: the common version of each item, from the records of both songs (merge_record.h).
+class CommonVersions {
+public:
+    // `older`: the newest merge by an older program that is worked out by olderPartial, into the current song (`olderHere`) or into the
+    // other one. Its result has the records before it already.
+    CommonVersions(VersionReader read, const RevisionGraph& graph, const Snapshot& current, const Snapshot& other, std::optional<RevisionId> older,
+                   bool olderHere)
+        : read_(std::move(read)), graph_(graph), current_(current), other_(other), older_(older), olderHere_(olderHere),
+          numbers_(rememberedNumbers(current.envelope.score)) {}
+
+    CommonValues apply(StagedMerge& out) {
+        const auto here = named(recordsOf(current_), current_, {});
+        const auto there = named(recordsOf(other_), other_, out.numbers);
+        for (const auto* side : {&here, &there})
+            for (const KnownRecord& r : *side) {
+                const auto from = RevisionId::parse(r.record.from);
+                // After an older program's limited merge the history has the other version, but not all that was taken from it.
+                const bool complete = !(olderHere_ && isInForce(r));
+                out.records.push_back({r, side == &there, complete && from.ok() && graph_.isAncestor(from.value(), current_.revision.id),
+                                       from.ok() && graph_.isAncestor(from.value(), other_.revision.id)});
+            }
+        const auto recordsAt = [&](const RevisionId& version) {
+            const auto& at = snapshot(version);
+            if (!at.ok()) return std::vector<KnownRecord>{};
+            return inForce(named(recordsOf(at.value()), at.value(), knownFrom(numbers_, graph_, at.value())));
+        };
+        const auto groups = commonOfItems(graph_, current_.revision.id, other_.revision.id, inForce(here), inForce(there), recordsAt);
+        return setValues(out, groups);
+    }
+    const std::set<std::string>& unreadable() const { return unreadable_; }
+
+private:
+    const Result<Snapshot>& snapshot(const RevisionId& version) {
+        const auto known = snapshots_.find(version);
+        if (known != snapshots_.end()) return known->second;
+        return snapshots_.emplace(version, read_(version.str())).first->second;
+    }
+    const std::vector<MergeRecord>& recordsOf(const Snapshot& song) {
+        const auto known = records_.find(song.revision.id);
+        if (known != records_.end()) return known->second;
+        SongRecords found = recordsIn(read_, graph_, song);
+        unreadable_.insert(found.unreadable.begin(), found.unreadable.end());
+        return records_.emplace(song.revision.id, std::move(found.records)).first->second;
+    }
+    // The records of `song` with the names their items have in this merge. `toMerge`: number in `song` -> number in the merge.
+    std::vector<KnownRecord> named(const std::vector<MergeRecord>& records, const Snapshot& song, const ItemNumbers& toMerge) {
+        std::vector<KnownRecord> out;
+        const RememberedNumbers inSong = rememberedNumbers(song.envelope.score);
+        for (const MergeRecord& record : records) {
+            KnownRecord known{record, {}};
+            // The current song's own memory first: it also has the numbers of items that the other song has lost since.
+            const auto direct = numbersHere(read_, graph_, current_, numbers_, record.from);
+            const auto through = direct ? std::nullopt : numbersHere(read_, graph_, song, inSong, record.from);
+            for (const std::string& item : record.items)
+                known.items.emplace(direct ? renamed(item, *direct) : renamed(renamed(item, through.value_or(ItemNumbers{})), toMerge), item);
+            for (const std::string& item : record.gone) known.items.emplace(renamed(item, toMerge), item);
+            out.push_back(std::move(known));
+        }
+        return out;
+    }
+    bool isInForce(const KnownRecord& r) const {
+        if (!older_) return true;
+        const auto into = RevisionId::parse(r.record.into);
+        return into.ok() && graph_.isAncestor(*older_, into.value());
+    }
+    std::vector<KnownRecord> inForce(std::vector<KnownRecord> records) const {
+        std::erase_if(records, [&](const KnownRecord& r) { return !isInForce(r); });
+        return records;
+    }
+    // The music of a version with the numbers of the merge.
+    std::optional<RevisionEnvelope> valuesAt(const RevisionId& version) {
+        const auto& at = snapshot(version);
+        if (!at.ok()) return std::nullopt;
+        return withNumbers(at->envelope, knownFrom(numbers_, graph_, at.value()));
+    }
+    CommonValues setValues(StagedMerge& out, const std::vector<CommonOfItems>& groups) {
+        CommonValues own;
+        const Side before = sideOf(out.base), here = sideOf(out.current), there = sideOf(out.incoming);
+        std::map<std::string, MergeValue> values;
+        // 0: nothing new from the other version, 1: only that one changed it, 2: both did.
+        const auto outcome = [&](const MergeValue& common, const MergeValue& ours, const MergeValue& theirs) {
+            return sameButLock(theirs, common) || sameButLock(theirs, ours) ? 0 : sameButLock(ours, common) ? 1 : 2;
+        };
+        for (const CommonOfItems& group : groups) {
+            const auto common = valuesAt(group.version);
+            if (!common) {
+                own.unsure.insert(group.items.begin(), group.items.end());
+                continue;
+            }
+            const Side commonSide = sideOf(*common);
+            std::vector<std::optional<RevisionEnvelope>> others;
+            std::vector<Side> otherSides;
+            for (const RevisionId& version : group.others) {
+                others.push_back(valuesAt(version));
+                otherSides.push_back(others.back() ? sideOf(*others.back()) : Side{});
+            }
+            for (const std::string& item : group.items) {
+                const auto value = valueIn(commonSide, item);
+                if (!value) {  // a motif: no note, track, chord, section or constraint
+                    for (const auto& other : others)
+                        if (!other || !sameItem(*other, *common, item)) own.unsure.insert(item);
+                    if (!sameItem(out.base, *common, item)) out.ownRecord = true;
+                    copyItem(out.base, *common, item);
+                    own.items.insert(item);
+                    continue;
+                }
+                const auto ours = valueIn(here, item), theirs = valueIn(there, item), was = valueIn(before, item);
+                for (std::size_t k = 0; k < others.size(); ++k)
+                    if (!others[k] || outcome(*valueIn(otherSides[k], item), *ours, *theirs) != outcome(*value, *ours, *theirs)) own.unsure.insert(item);
+                if (!sameButLock(*value, *was)) out.ownRecord = true;
+                own.items.insert(item);
+                if (!(*value == *was)) values.emplace(item, *value);
+            }
+        }
+        if (!own.unsure.empty()) out.ownRecord = true;
+        // Tracks first, so that every note finds its track; tracks that go last, with the notes in them.
+        const auto set = [&](const std::string& item, const MergeValue& value) {
+            const auto colon = item.find(':');
+            if (!applyMergeValue(out.base, *itemKindOf(std::string_view(item).substr(0, colon)), item.substr(colon + 1), value).ok()) own.unsure.insert(item);
+        };
+        const auto isTrack = [](const std::string& item) { return item.rfind("track:", 0) == 0; };
+        for (const auto& [item, value] : values)
+            if (isTrack(item) && value.track) set(item, value);
+        for (const auto& [item, value] : values)
+            if (!isTrack(item)) set(item, value);
+        for (const auto& [item, value] : values)
+            if (isTrack(item) && !value.track) set(item, value);
+        return own;
+    }
+
+    VersionReader read_;
+    const RevisionGraph& graph_;
+    const Snapshot &current_, &other_;
+    std::optional<RevisionId> older_;
+    bool olderHere_;
+    RememberedNumbers numbers_;  // of the current song
+    std::map<RevisionId, Result<Snapshot>> snapshots_;
+    std::map<RevisionId, std::vector<MergeRecord>> records_;
+    std::set<std::string> unreadable_;
+};
+
+}  // namespace
+
+namespace {
+// The merge of version `inc` into version `cur` of branch `tb`; `read` gives the other versions it needs. Writes nothing.
+Result<StagedMerge> stageVersions(const VersionReader& read, const RevisionGraph& graph, const BranchRecord& tb, const Snapshot& cur,
+                                  const Snapshot& inc, const MergeScope& scope) {
+    const RevisionId& c = cur.revision.id;
+    const RevisionId& i = inc.revision.id;
+    // MG-4263 (D4): an older program's record of a limited merge does not hide the rest of the draft.
+    std::optional<OlderPartial> older;
+    if (auto o = olderPartial(read, graph, c, i); o && (!o->rest.empty() || !o->unclear.empty())) older = std::move(o);
+    if (graph.isAncestor(i, c) && !older) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb.name + "'"};
+    const auto nca = graph.nearestCommonAncestor(c, i);
+    // The other direction: the song goes back into its draft (main into the draft). The draft version that merge joined
+    // would be the common one, so the song's old value of a left-out item would count as a change and replace the draft's.
+    std::optional<OlderPartial> behind;
+    if (!older)
+        if (auto o = olderPartial(read, graph, i, c); o && (!o->rest.empty() || !o->unclear.empty())) behind = std::move(o);
+    std::optional<Snapshot> base;
+    if (older && older->base0) {
+        base = older->base0;
+    } else if (behind && behind->base0) {
+        base = behind->base0;
+    } else if (nca) {
+        auto b = read(nca->str());
+        if (b.ok()) base = std::move(b).take();
+    }
+    KnownNumbers known;
+    known.incomingVersion = i.str();
+    if (base) {
+        Snapshot numbered = *base;
+        if (const auto& earlier = older ? older : behind; earlier && earlier->base0 && earlier->numbersOf) numbered.revision = *earlier->numbersOf;
+        known.inCurrent = knownFrom(rememberedNumbers(cur.envelope.score), graph, numbered);
+        known.inIncoming = knownFrom(rememberedNumbers(inc.envelope.score), graph, numbered);
+        known.takenBefore = takenInPart(read, graph, *base, cur, inc);
+    }
+    // MG-4263: what an earlier limited merge settled has a newer common version than the rest: the other version at that merge. So a
+    // later change here stands, a later change there is taken, and both are a question, whatever the answer was then.
+    std::optional<RevisionId> olderMerge;
+    if (older || behind)
+        if (const auto id = RevisionId::parse(older ? older->merge : behind->merge); id.ok()) olderMerge = id.value();
+    CommonVersions versions(read, graph, cur, inc, olderMerge, older.has_value());
+    const CommonOf commonOf = [&](StagedMerge& staged) { return versions.apply(staged); };
+    auto merged = mergeWith(base ? &base->envelope : nullptr, cur.envelope, inc.envelope, scope, known, commonOf);
+    if (!merged.ok()) return merged.error();
+    StagedMerge out = std::move(merged).take();
+    out.ownRecord = out.ownRecord || older.has_value() || behind.has_value();
+    for (const std::string& version : versions.unreadable()) {  // a limited merge that can't be worked out: said, never guessed
+        out.unclear.push_back({"version:" + version, "unreadable", version});
+        out.leftOut.push_back({"version:" + version, "unclear"});
+    }
+    if (older) {
+        // Decided items stay decided while both sides still hold the values of that decision; anything else is asked.
+        std::erase_if(out.conflicts, [&](const MergeConflict& cf) {
+            auto d = older->decidedAs.find(inIncoming(out, itemKey(cf)));
+            if (d == older->decidedAs.end() || !(cf.current == d->second.current && cf.incoming == d->second.incoming)) return false;
+            out.decidedEarlier.push_back({itemKey(cf), "decided_earlier", older->merge});  // FR-006: named
+            return true;
+        });
+        // Only what this merge takes is named as taken now (the rest of an earlier merge outside this scope stays rest).
+        std::map<std::string, std::string> appliedAs;  // draft numbering -> key here
+        for (const std::string& k : out.applied) appliedAs.emplace(inIncoming(out, k), k);
+        for (const std::string& k : older->rest)
+            if (appliedAs.count(k)) {
+                auto from = older->restFrom.find(k);
+                out.earlierPartial.push_back({appliedAs.at(k), "left_out_by_earlier_merge", from != older->restFrom.end() ? from->second : older->merge});
+            }
+        for (const std::string& k : older->unclear) {
+            const bool unreadable = k.rfind("version:", 0) == 0;
+            std::string here = k;
+            if (!unreadable && !appliedAs.count(k)) {
+                // Nothing to ask when both sides are the same by now, or the draft went back to the common value.
+                const std::string item = renamed(k, out.numbers);
+                const auto bv = itemValue(out.base, item), cv = itemValue(out.current, item), iv = itemValue(out.incoming, item);
+                if (bv && cv && iv && (sameButLock(*iv, *cv) || sameButLock(*iv, *bv))) continue;
+                here = item;
+            }
+            if (auto a = appliedAs.find(k); a != appliedAs.end()) {
+                // FR-007: an unclear item is asked, never applied, also when the target holds the common value.
+                here = a->second;
+                const auto colon = here.find(':');
+                const auto kind = itemKindOf(std::string_view(here).substr(0, colon));
+                const auto bv = itemValue(out.base, here), cv = itemValue(out.current, here), iv = itemValue(out.incoming, here);
+                if (kind && bv && cv && iv) {
+                    (void)applyMergeValue(out.proposed, *kind, here.substr(colon + 1), *cv);
+                    std::erase(out.applied, here);
+                    out.conflicts.push_back(MergeConflict{*kind, here.substr(colon + 1), "unclear", *bv, *cv, *iv});
+                }
+            }
+            out.unclear.push_back({here, unreadable ? "unreadable" : "neither_side", older->merge});
+            const bool asked = std::any_of(out.conflicts.begin(), out.conflicts.end(), [&](const MergeConflict& cf) { return itemKey(cf) == here; });
+            if (!asked) out.leftOut.push_back({here, "unclear"});  // named; the person decides (never guessed)
+        }
+        sortConflicts(out.conflicts);
+    }
+    // MG-4263 (FR-006): the questions of earlier merges that were answered with something else than the draft's value, while the draft
+    // still has that value: named, not asked again.
+    {
+        const Side common = sideOf(out.base), theirs = sideOf(out.incoming);
+        const std::set<std::string> taken(out.applied.begin(), out.applied.end());
+        for (const StagedMerge::HeldRecord& h : out.records) {
+            if (h.fromOther || h.inCurrentHistory) continue;
+            for (const std::string& item : h.known.record.answered) {
+                const auto was = valueIn(common, item), is = valueIn(theirs, item);
+                const bool asked = std::any_of(out.conflicts.begin(), out.conflicts.end(), [&](const MergeConflict& cf) { return itemKey(cf) == item; });
+                if (!was || !is || !sameButLock(*was, *is) || asked || taken.count(item) || named(out.decidedEarlier, item)) continue;
+                out.decidedEarlier.push_back({item, "decided_earlier", h.known.record.from});
+            }
+        }
+    }
+    const auto olderDecided = [&](const StagedMerge& m, const MergeConflict& cf) {
+        if (!older) return false;
+        auto d = older->decidedAs.find(inIncoming(m, itemKey(cf)));
+        return d != older->decidedAs.end() && cf.current == d->second.current && cf.incoming == d->second.incoming;
+    };
+    std::sort(out.decidedEarlier.begin(), out.decidedEarlier.end(),
+              [](const StagedMerge::EarlierItem& a, const StagedMerge::EarlierItem& b) { return a.item < b.item; });
+    // MG-4263: a merge limited to tracks or bars is compared with a whole-song merge of the same versions. What that one
+    // takes or asks and this one does not is the rest: it is named, and the merge is recorded with one parent so the rest
+    // stays mergeable. A whole-song merge that cannot be prepared counts as a rest (the draft is never lost by guessing).
+    if (!scope.tracks.empty() || scope.begin || scope.end) {
+        MergeScope whole;
+        whole.chords = whole.sections = true;
+        whole.constraints = scope.constraints;
+        auto all = mergeWith(base ? &base->envelope : nullptr, cur.envelope, inc.envelope, whole, known, commonOf);
+        if (all.ok()) std::erase_if(all->conflicts, [&](const MergeConflict& cf) { return olderDecided(all.value(), cf); });
+        const auto keysOf = [](const StagedMerge& m) {
+            std::set<std::string> k(m.applied.begin(), m.applied.end());
+            for (const auto& c : m.conflicts) k.insert(std::string(mergeItemKindName(c.kind)) + ":" + c.identity);
+            return k;
+        };
+        std::set<std::string> rest;
+        if (all.ok()) {
+            const std::set<std::string> here = keysOf(out);
+            for (const std::string& k : keysOf(all.value()))
+                if (!here.count(k)) rest.insert(k);
+        } else {
+            rest.insert("rest:" + all.error().code);
+        }
+        out.rest.assign(rest.begin(), rest.end());
+        std::set<std::string> named;
+        for (const auto& l : out.leftOut) named.insert(l.part);
+        for (const std::string& k : out.rest)
+            if (!named.count(k)) out.leftOut.push_back({k, k.rfind("rest:", 0) == 0 ? "whole_song_merge_refused" : "outside_scope"});
+        std::sort(out.leftOut.begin(), out.leftOut.end(), [](const MergeLeftOut& a, const MergeLeftOut& b) {
+            return a.part != b.part ? a.part < b.part : a.reason < b.reason;
+        });
+    }
+    // What only a lock of this song keeps out stays in the other version too, so it can be merged after unlocking (FR-010).
+    {
+        std::set<std::string> rest(out.rest.begin(), out.rest.end());
+        for (const MergeLeftOut& l : out.leftOut)
+            if (l.reason == "locked") rest.insert(l.part);
+        out.rest.assign(rest.begin(), rest.end());
+    }
+    // The draft was merged before and everything that merge left behind is decided: nothing is left. An item that is only named
+    // (left out, unclear) is no decision and keeps the report.
+    if (graph.isAncestor(i, c) && older && !out.partial() && out.applied.empty() && out.conflicts.empty() &&
+        std::all_of(out.unclear.begin(), out.unclear.end(), [&](const StagedMerge::EarlierItem& u) { return named(out.decidedEarlier, u.item); }) &&
+        std::none_of(out.leftOut.begin(), out.leftOut.end(), [&](const MergeLeftOut& l) { return older->rest.count(inIncoming(out, l.part)) > 0; }))
+        return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb.name + "'"};
+    out.target = tb;
+    out.baseRevision = base->revision.id;  // set: mergeEnvelopes refuses without a base
+    out.currentRevision = c;
+    out.incomingRevision = i;
+    out.currentToken = cur.token.str();
+    return out;
+}
+
+// A version with its verified content, on the reader's snapshot.
+Result<Snapshot> versionIn(StoreReader& reader, const std::string& id) {
+    const auto rev = RevisionId::parse(id);
+    if (!rev.ok()) return rev.error();
+    auto record = reader.revision(rev.value());
+    if (!record.ok()) return record.error();
+    if (!record.value()) return Error{"ws.service.revision", "no revision " + id};
+    auto branches = reader.branches();
+    if (!branches.ok()) return branches.error();
+    Snapshot out;
+    out.revision = *record.value();
+    out.token = RevisionToken{out.revision.sequence, out.revision.envelopeHash};
+    for (const auto& b : branches.value())
+        if (b.id == out.revision.branch) out.branch = b;
+    const BlobStore& blobs = reader.blobs();
+    auto bytes = blobs.get(out.revision.envelopeHash, BlobKind::Envelope);
+    if (!bytes.ok()) return bytes.error();
+    auto envelope = decodeEnvelope(bytes.value(), [&](const std::string& hash) -> std::optional<std::string> {
+        auto part = blobs.get(hash);
+        if (!part.ok()) return std::nullopt;
+        return part.value();
+    });
+    if (!envelope.ok()) return envelope.error();
+    out.envelope = std::move(envelope).take();
     return out;
 }
 }  // namespace
@@ -1041,31 +1951,181 @@ Result<StagedMerge> stageMerge(WorkspaceService& service, std::string_view targe
     }
     auto graph = service.graph();
     if (!graph.ok()) return graph.error();
-    const RevisionId& c = cur->revision.id;
-    const RevisionId& i = inc->revision.id;
-    if (graph->isAncestor(i, c)) return Error{"ws.merge.nothing", "the chosen version is already part of branch '" + tb->name + "'"};
-    const auto nca = graph->nearestCommonAncestor(c, i);
-    std::optional<Snapshot> base;
-    if (nca) {
-        auto b = service.snapshotAt(nca->str());
-        if (b.ok()) base = std::move(b).take();
+    const VersionReader read = [&service](const std::string& id) { return service.snapshotAt(id); };
+    return stageVersions(read, graph.value(), *tb, cur.value(), inc.value(), scope);
+}
+
+std::vector<RestPart> restParts(const StagedMerge& staged, const std::vector<std::string>& items) {
+    const auto noteAt = [](const Composition& song, StableId id) -> std::optional<std::pair<const Track*, Tick>> {
+        for (const Track& t : song.tracks)
+            for (const Note& n : t.notes)
+                if (n.id == id) return std::pair<const Track*, Tick>{&t, n.start};
+        return std::nullopt;
+    };
+    std::map<StableId, RestPart> tracks;
+    RestPart song;  // track 0: a change that is no note
+    for (const std::string& k : items) {
+        std::optional<std::pair<const Track*, Tick>> at;
+        if (k.rfind("note:", 0) == 0 && k.size() > 5 && k.find_first_not_of("0123456789", 5) == std::string::npos) {
+            const StableId id = std::stoull(k.substr(5));
+            at = noteAt(staged.incoming.score, id);
+            if (!at) at = noteAt(staged.current.score, id);  // a note the other version removed
+        }
+        if (!at) {
+            ++song.changes;
+            continue;
+        }
+        const int bar = staged.incoming.score.timeMap.tickToBar(at->second).bar + 1;
+        RestPart& part = tracks.try_emplace(at->first->id, RestPart{at->first->id, at->first->name, bar, bar, 0}).first->second;
+        part.fromBar = std::min(part.fromBar, bar);
+        part.toBar = std::max(part.toBar, bar);
+        ++part.changes;
     }
-    KnownNumbers known;
-    known.incomingVersion = i.str();
-    if (base) {
-        known.inCurrent = knownFrom(rememberedNumbers(cur->envelope.score), graph.value(), *base);
-        known.inIncoming = knownFrom(rememberedNumbers(inc->envelope.score), graph.value(), *base);
-        known.takenBefore = takenInPart(service, graph.value(), *base, cur.value(), inc.value());
-    }
-    auto merged = mergeEnvelopes(base ? &base->envelope : nullptr, cur->envelope, inc->envelope, scope, known);
-    if (!merged.ok()) return merged.error();
-    StagedMerge out = std::move(merged).take();
-    out.target = *tb;
-    out.baseRevision = base->revision.id;  // set: mergeEnvelopes refuses without a base
-    out.currentRevision = c;
-    out.incomingRevision = i;
-    out.currentToken = cur->token.str();
+    std::vector<RestPart> out;
+    for (const auto& [id, part] : tracks) out.push_back(part);
+    if (song.changes) out.push_back(song);
     return out;
+}
+
+std::string restPartText(const RestPart& p) {
+    std::string text;
+    if (p.track) {
+        text = "track " + std::to_string(p.track) + (p.trackName.empty() ? std::string() : " (" + p.trackName + ")");
+        text += p.fromBar == p.toBar ? " bar " + std::to_string(p.fromBar) : " bars " + std::to_string(p.fromBar) + "-" + std::to_string(p.toBar);
+    } else {
+        text = "tracks, chords, sections or settings";
+    }
+    return text + ", " + std::to_string(p.changes) + (p.changes == 1 ? " change" : " changes");
+}
+
+std::string changesText(const StagedMerge& staged, const std::vector<std::string>& items) {
+    std::vector<std::string> texts;
+    for (const RestPart& part : restParts(staged, items))
+        if (part.track) texts.push_back(restPartText(part));
+    const auto barOf = [&](Tick tick) { return std::to_string(staged.incoming.score.timeMap.tickToBar(tick).bar + 1); };
+    const auto nameOf = [&](StableId id) {
+        const Track* track = trackOf(staged.incoming.score, id);
+        if (!track) track = trackOf(staged.current.score, id);
+        return "track " + std::to_string(id) + (track && !track->name.empty() ? " (" + track->name + ")" : std::string());
+    };
+    for (const std::string& item : items) {
+        const bool lock = item.rfind("lock:", 0) == 0;
+        const std::string key = lock ? item.substr(5) : item, before = lock ? "the lock of " : "";
+        const auto colon = key.find(':');
+        const std::string kind = key.substr(0, colon), id = colon == std::string::npos ? std::string() : key.substr(colon + 1);
+        const bool number = !id.empty() && id.size() <= 18 && id.find_first_not_of("0123456789") == std::string::npos;
+        if (kind == "note" && number) {
+            if (lock)
+                for (const RestPart& part : restParts(staged, {key}))
+                    texts.push_back(part.track ? before + "a note, " + nameOf(part.track) + " bar " + std::to_string(part.fromBar) : before + "a note");
+            continue;  // the notes themselves are above
+        }
+        if (kind == "track" && number) texts.push_back(before + nameOf(std::stoull(id)));
+        else if (kind == "chord" && number) texts.push_back(before + "the chord in bar " + barOf(static_cast<Tick>(std::stoll(id))));
+        else if (kind == "section" && number) texts.push_back(before + "the section at bar " + std::to_string(std::stoll(id) + 1));
+        else if (kind == "version") texts.push_back("an earlier merge whose versions cannot be read");
+        else texts.push_back(item);
+    }
+    std::string out;
+    for (const std::string& text : texts) out += (out.empty() ? "" : "; ") + text;
+    return out;
+}
+
+DraftRest draftRest(StoreReader& reader, const RevisionGraph& graph, const RevisionId& into, const RevisionId& version) {
+    DraftRest out;
+    const VersionReader read = [&reader](const std::string& id) { return versionIn(reader, id); };
+    const auto cur = read(into.str());
+    const auto inc = read(version.str());
+    if (!cur.ok()) {
+        out.unknown = cur.error().code;
+        return out;
+    }
+    if (!inc.ok()) {
+        out.unknown = inc.error().code;
+        return out;
+    }
+    const auto staged = stageVersions(read, graph, cur->branch, cur.value(), inc.value(), MergeScope{});
+    if (!staged.ok()) {
+        if (staged.error().code != "ws.merge.nothing") out.unknown = staged.error().code;
+        return out;
+    }
+    std::set<std::string> items(staged->applied.begin(), staged->applied.end());
+    for (const MergeConflict& c : staged->conflicts) items.insert(itemKey(c));
+    for (const MergeLeftOut& l : staged->leftOut) items.insert(l.part);
+    for (const StagedMerge::EarlierItem& u : staged->unclear)
+        if (u.reason == "unreadable") {  // an earlier merge whose versions cannot be read: nobody can tell what it left out
+            items.erase(u.item);
+            out.unknown = "ws.merge.unreadable";
+        }
+    out.items.assign(items.begin(), items.end());
+    out.parts = restParts(staged.value(), out.items);
+    return out;
+}
+
+std::vector<std::string> askLeftBehind(StagedMerge& staged) {
+    std::vector<std::string> asked;
+    for (const StagedMerge::EarlierItem& e : staged.earlierPartial) {
+        const auto colon = e.item.find(':');
+        const auto kind = itemKindOf(std::string_view(e.item).substr(0, colon));
+        if (!kind || *kind == MergeItemKind::Track) continue;
+        if (std::find(staged.applied.begin(), staged.applied.end(), e.item) == staged.applied.end()) continue;
+        const std::string id = e.item.substr(colon + 1);
+        const auto common = itemValue(staged.base, e.item), ours = itemValue(staged.current, e.item), theirs = itemValue(staged.incoming, e.item);
+        if (!common || !ours || !theirs || !applyMergeValue(staged.proposed, *kind, id, *ours).ok()) continue;
+        MergeConflict question{*kind, id, "left_behind_earlier", *common, *ours, *theirs};
+        question.baseFits = false;  // take it or leave it
+        staged.conflicts.push_back(std::move(question));
+        std::erase(staged.applied, e.item);
+        asked.push_back(e.item);
+    }
+    sortConflicts(staged.conflicts);
+    return asked;
+}
+
+void rememberMerge(Composition& song, const StagedMerge& staged) {
+    const bool complete = !staged.partial();
+    std::set<std::string> items(staged.applied.begin(), staged.applied.end());
+    items.insert(staged.settled.begin(), staged.settled.end());
+    std::vector<MergeRecord> records;
+    const auto add = [&](MergeRecord record) {
+        for (MergeRecord& r : records)
+            if (r.sameMerge(record)) {
+                r.items.insert(record.items.begin(), record.items.end());
+                r.gone.insert(record.gone.begin(), record.gone.end());
+                r.answered.insert(record.answered.begin(), record.answered.end());
+                return;
+            }
+        records.push_back(std::move(record));
+    };
+    for (const StagedMerge::HeldRecord& held : staged.records) {
+        // A version that is part of the history needs no record any more; a complete merge makes the other version's history part of it.
+        if (held.inCurrentHistory || (complete && held.inOtherHistory)) continue;
+        if (!held.fromOther) {
+            add(held.known.record);
+            continue;
+        }
+        MergeRecord carried{held.known.record.into, held.known.record.from, {}, {}, {}};  // the other song knew it: so does this one now
+        for (const auto& [item, stored] : held.known.items) {
+            if (!complete && !items.count(item)) continue;
+            if (held.known.record.items.count(stored)) carried.items.insert(stored);
+            else carried.gone.insert(item);
+        }
+        for (const std::string& stored : held.known.record.answered)
+            if (const std::string item = renamed(stored, staged.numbers); complete || items.count(item)) carried.answered.insert(item);
+        if (complete || !carried.items.empty() || !carried.gone.empty()) add(std::move(carried));
+    }
+    const std::string into = staged.currentRevision.str(), from = staged.incomingRevision.str();
+    if (!complete) {
+        MergeRecord own = recordOf(staged, items, into, from);
+        own.answered.insert(staged.answered.begin(), staged.answered.end());
+        add(std::move(own));
+        auto numbers = rememberedNumbers(song);  // MG-3559: also when no number changed, so its items are known when the rest comes
+        numbers.emplace(from, ItemNumbers{});
+        rememberNumbers(song, numbers);
+    } else if (staged.ownRecord) {
+        add(MergeRecord{into, from, {}, {}, {}, true});  // whatever its notes look like, this merge was complete (isComplete)
+    }
+    setMergeRecords(song, records);
 }
 
 Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& staged, std::string label, const MergeCommitOptions& options) {
@@ -1085,8 +2145,17 @@ Result<CommitResult> commitMerge(DocumentBridge& person, const StagedMerge& stag
         scope = "merge; accept_semantic=" + std::to_string(findings.size()) + ": " + keys;
         if (scope.size() > kMaxScopeBytes) scope.resize(kMaxScopeBytes);
     }
-    return person.merge(staged.proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id,
-                        std::move(scope));
+    if (staged.partial()) {
+        // MG-4263: one parent, and the song remembers what this merge settled, so the rest is known when it is merged later.
+        RevisionEnvelope proposed = staged.proposed;
+        rememberMerge(proposed.score, staged);
+        std::string what = partialScopeText(staged.scope);
+        if (scope != "merge") what += "; " + scope;
+        return person.partialMerge(std::move(proposed), staged.currentToken, staged.incomingRevision, what, std::move(label), staged.target.id);
+    }
+    RevisionEnvelope proposed = staged.proposed;
+    rememberMerge(proposed.score, staged);
+    return person.merge(proposed, staged.currentToken, {staged.incomingRevision}, std::move(label), staged.target.id, std::move(scope));
 }
 
 }  // namespace mg::ws

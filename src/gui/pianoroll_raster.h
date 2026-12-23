@@ -83,8 +83,10 @@ class LayeredRollWidget : public QWidget {
 public:
     explicit LayeredRollWidget(QWidget* parent = nullptr);
     // `whole` (MG-1562): the scene of the whole song when `scene` holds only isolated bars; proposals compare with it.
+    // `keepDrag` (MG-2432, here and in the two calls below): a held note drag goes on. Only for a refresh after which the
+    // same tracks can be edited, with the same notes at the same places; every other refresh ends the drag (MG-421).
     void setScene(std::shared_ptr<const mg::roll::Scene> scene, const mg::TimeMap* timeMap = nullptr,
-                  std::shared_ptr<const mg::roll::Scene> whole = nullptr);
+                  std::shared_ptr<const mg::roll::Scene> whole = nullptr, bool keepDrag = false);
     // MG-423 companion views (velocity lane): the current scene and theme, and the single edit path. submitEdit hands a
     // NoteEdit made elsewhere to the same handling as a roll gesture (EditSink -> one undo step; status and signals).
     std::shared_ptr<const mg::roll::Scene> scene() const { return scene_; }
@@ -104,7 +106,7 @@ public:
     void setTheme(const mg::roll::RenderTheme& theme);
     // MG-411: the view consumes the MG-409 layer model (render order: visibility, order, active) and the MG-410 palette
     // theme. Neither call changes the song or persists anything.
-    void setLayerModel(const mg::roll::TrackLayerModel& model);
+    void setLayerModel(const mg::roll::TrackLayerModel& model, bool keepDrag = false);
     void setTrackPalette(const mg::roll::TrackPalette& palette, mg::roll::Theme theme,
                          const mg::roll::TrackLayerModel* layers = nullptr);
     // MG-1558: the system high-contrast pairs, applied after the token theme of every later setTrackPalette call
@@ -118,7 +120,7 @@ public:
 
     // MG-413 editing.
     void setEditSink(mg::roll::EditSink* sink) { sink_ = sink; }
-    void setEditScope(const mg::roll::EditScope& scope);  // updates the gesture scope and the mode text
+    void setEditScope(const mg::roll::EditScope& scope, bool keepDrag = false);  // updates the gesture scope and the mode text
     mg::roll::RollGesture& gesture() { return gesture_; }
     const mg::roll::RollGesture& gesture() const { return gesture_; }
     // e.g. "Focus mode: editing track 6 only; other tracks are context." plus the MG-426 lane mode and channel notice.
@@ -198,6 +200,10 @@ public:
     mg::roll::PasteMode pasteMode() const { return pasteMode_; }
     // MG-1565: voice-leading findings listed below the roll (hidden while empty). Enter on a row (or selectFinding)
     // resolves the finding against the current song and selects its two notes, the note cursor on the first voice's.
+    // MG-1564: the first note's track becomes the active one and the view goes to its bar; a second note that cannot be
+    // edited there is not selected and named in the status text. listVoiceFindings(true) checks the tracks shown and lists
+    // what it finds, false hides the list.
+    void listVoiceFindings(bool on);
     void setVoiceFindings(const std::vector<mg::theory::Finding>& findings);
     QListWidget* voiceFindingsList() const { return findingsList_; }
     bool selectFinding(int row);
@@ -268,6 +274,7 @@ public:
     // MG-530: Alt+Down / Alt+Up make the next / previous visible, editable track active (song order, wrapping). In
     // focus mode the edit scope follows; the draw track follows. View state only; emits activeTrackChanged.
     void switchActiveTrack(int step);
+    void activateTrack(StableId next);  // MG-1564: also for a finding's track
     // MG-2161: the active track is about to become `next`. A gesture that still holds the button is given up (no edit,
     // the selection from before the press returns) and refused with a message naming both tracks, read from `song`.
     // Returns true when a gesture was refused; does nothing when `next` is already active or no gesture is held.
@@ -296,6 +303,8 @@ public:
     void setAuditionOutput(mg::roll::AuditionOutput* out) { audition_.setOutput(out); }
     void setHearMoves(bool on);
     bool hearMoves() const { return hearMoves_; }
+    void setKeepDragDirection(bool on);  // MG-1564: RollGesture::setFirstAxisLock, off at first and never stored
+    QString lockedStopText() const;      // MG-1564: "<note> (locked, read only)" while the note cursor is on a locked note
     // MG-1566: every selected note gets this velocity (1..127), one undo step.
     void setSelectionVelocity(int velocity);
     // MG-1574: the editor says whether the wider edit scope is on at the moment.
@@ -341,6 +350,7 @@ signals:
     void wideScopeEndRequested();              // MG-1574: Escape
     void wideScopeChanged();                   // MG-1574
     void drumFoldChanged();                    // MG-1503
+    void voiceFindingsShown(bool on);          // MG-1564: the findings list came or went
     void scopeConfirmationRequested();                       // Enter pressed (MG-414)
     void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 
@@ -399,6 +409,7 @@ private:
     QMenu* noteMenu_ = nullptr;                    // MG-1565
     StableId menuCursor_ = 0;                      // MG-1565: the cursor note when the menu opened
     void placeFindings();
+    void showFindingPlace(StableId noteId);
     mg::roll::TrackMapping mapping_;
     mg::roll::PasteMode pasteMode_ = mg::roll::PasteMode::Merge;  // MG-3777
     int nextPasteBar_ = -1;
@@ -442,7 +453,7 @@ private:
     bool drumFold_ = false;                        // MG-1503
     std::vector<int> addedDrumRows_;
     std::optional<mg::roll::Viewport> unfolded_;   // the view from before folding
-    void refreshDrumRows();
+    void refreshDrumRows(bool keepDrag = false);
     mg::roll::VelocityAudition audition_;          // MG-1560
     bool hearMoves_ = false;
     int heardPitch_ = -1;

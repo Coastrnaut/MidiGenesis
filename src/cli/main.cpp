@@ -1,6 +1,5 @@
 // midigenesis command line (MG-121). Uses the same mg_core as the studio; never links Qt or opens the network.
-// Exit codes (MG-3749): 0 ok, 2 bad argument (unknown option, value or name), 3 file I/O, 4 input not understood,
-// 5 refused by a rule, 6 generation/export or write failure, 7 unknown verdict (chart check).
+// Exit codes (MG-3749, MG-4283): the line "exit codes:" of usageText() below.
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -36,12 +35,14 @@
 #include <utility>
 #include <vector>
 
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/brief_readback.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/theory/low_tuning.h"
 #include "midigenesis/analysis/expression_report.h"
+#include "midigenesis/analysis/markov_compare.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/metrics_batch.h"
@@ -117,6 +118,7 @@ int runChartCommand(const std::vector<std::string>&, const std::map<std::string,
 int runMglCommand(int argc, char** argv);  // src/cli/mgl_cli.cpp (MG-161)
 int runJudgeCommand(int argc, char** argv);  // src/cli/judge_cli.cpp (MG-631)
 int runFactoryCommand(int argc, char** argv);  // src/cli/factory_cli.cpp (MG-3653)
+void writeFactoryToolUsage(std::ostream& os);  // src/cli/factory_cli.cpp: the usage of brief, pool, record, ...
 int runNollmCommand(int argc, char** argv);    // src/cli/nollm_cli.cpp (MG-3674)
 int runListenCommand(int argc, char** argv);  // src/cli/listen_cli.cpp (MG-632)
 int runTargetCommand(int argc, char** argv);  // src/cli/target_cli.cpp (MG-3715)
@@ -154,7 +156,7 @@ const std::map<std::string, cli::OptionTable>& commandOptions() {
         {"harmonize", {{"melody", "grammar", "name", "out"}, {"no-split"}}},
         {"restyle", {{"track", "bars", "seed", "ornament", "passing", "neighbor", "syncopation", "octave", "out"}, {}}},
         {"validate", {{}, {"lenient"}}},
-        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums"}}},
+        {"analyze", {{"weights", "brief", "melody-track", "range-profile-file"}, {"all", "weight-details", "drums", "gate-ranges", "markov-compare"}}},
         {"suggest", {{"reference-midi","dialect","weights","lead","require-above","limit","source-sha256","midi-sha256","plan","prior","bar","lane","batch","score-batch","midi-dir","out","proof"}, {"json"}}},
         {"events", {{"tolerance", "match", "map", "o-sha256"}, {"json"}}},
         {"chart-morph", {{"base", "out", "policy", "input-policy", "strength", "strategy", "indices", "seed", "params", "approve-sha256", "lane", "section", "dialect", "source-sha256"}, {"catalog"}}},
@@ -220,21 +222,23 @@ int chartRefusal(const Error& e, const std::string& dialect = {}) {
 
 // MG-3558: call this after a change and before the first file is written. Prints which lock is touched and returns 5, or
 // returns 0. Use: `if (int rc = refuseLocked(before, comp); rc != 0) return rc;` with `before` a copy of the song as read.
-int refuseLocked(const Composition& before, const Composition& after) {
+// MG-3937: a command with a code of its own for this refusal passes it; the text is the same for all. A new command that
+// writes a song also needs a line in tests/cli/song_writers.tsv (MG-3936).
+int refuseLocked(const Composition& before, const Composition& after, const std::string& code = {}) {
     const auto st = orch::checkLocksBeforeSaving(before, after);
-    return st.ok() ? 0 : fail(5, "[" + st.error().code + "] " + st.error().message);
+    return st.ok() ? 0 : fail(5, "[" + (code.empty() ? st.error().code : code) + "] " + st.error().message);
 }
 
 // MG-3750: the one general usage text; usage() prints it, commandUsage() cuts one command's block out of it.
 const char* usageText() {
     return "midigenesis " MIDIGENESIS_VERSION " - local-first algorithmic MIDI composition (offline)\n"
                  "usage:   (a song file may also be a MusicXML score: .musicxml or .xml)\n"
-                 "exit codes: 0 ok, 2 bad argument (unknown option, value or name), 3 file not readable or writable, 4 input not understood, 5 refused by a rule, 6 export or write failed, 7 unknown (chart check)\n"
+                 "exit codes: 0 ok, 2 bad argument (unknown option or value, unknown lane or weights profile), 3 file not readable or writable, 4 input not understood, 5 refused by a rule (also an unknown preset, strategy, role, key or instrument), 6 export or write failed, 7 unknown (chart check) or refused, 1 nothing written (export-guided), not as stated (additive-compare) or wrong use (review-stdio)\n"
                  "  midigenesis --version [--json]   (--json: build provenance as one JSON object)\n"
                  "  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--bars N | --duration SECONDS|M:SS] [--meter N/D] [--beats dotted] [--instruments A,B] [--mood TEXT] [--constraints A;B] [--layers N] [--tuning ID] [--lyrics TEXT] [--strategy ROLE=ID[,ROLE=ID]] [--strict] [--reuse-theme] [--independent-bass] [--drums-follow-bass | --drums-follow-parts | --kick-bass [--bass-budget N]] [--drum-rules 1|2] [--no-guard-pad-bass | --one-note-riff ROLE[,ROLE]] [--boundary-melody] --out FILE.mid [--project FILE.mgproj] [--chords PLAN | --fit-parent CHART --dialect D --section N|NAME|KIND[N]|KIND[last] [--lane CODE]] [--fit-report FILE.json]\n"
                  "  midigenesis generate --prompt TEXT --read-back [--json] [--tempo BPM] [--key NOTE:scale] [--meter N/D] [--bars N] [--seed N]   (MG-3329: how the brief was read; writes no file)\n"
                  "  midigenesis validate FILE.mid|FILE.musicxml [--lenient]   (does not list mistakes in the notation of a score; score-check does)\n"
-                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums]   (--drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
+                 "  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--weight-details] [--all] [--brief BRIEF.json] [--melody-track NAME] [--drums] [--gate-ranges] [--markov-compare]   (--markov-compare: add markovMotifComparison, each motif under the baseline and the song's own Markov model; --gate-ranges: add hardGateRangeCheck, the range each pitched track was judged by and the range check version, also written when a range check fails; --drums: add drumReview, the percussion review with fill intents apart from playability findings; --all: every catalogue metric, not only the 39 baseline ones; --brief: compare the genre the plan states with the brief; --melody-track: exact name of one pitched track)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav\n"
                  "  midigenesis render A.mgproj --ab B.mgproj --out A.wav --out-b B.wav [--match-loudness]   (two versions to compare; matching turns the louder one down)\n"
                  "  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]   (a loop; the lead-in plays once, the file is not changed)\n"
@@ -453,7 +457,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     if (a.has("prompt")) {
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
         ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405: a new brief
         auto plan = ai::planFromConstraints(pc, seed);
@@ -800,7 +804,7 @@ int cmdGenerate(const Args& a) {
     std::string keyLine, tempoLine;
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-2603/MG-1405: as requestFrom read it
@@ -854,7 +858,7 @@ int cmdGenerate(const Args& a) {
         }
     }
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
         ai::applyTempoWords(tw, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405
@@ -893,7 +897,7 @@ int cmdGenerate(const Args& a) {
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
         // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
-        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+        for (const auto& entry : ai::instrumentReport(ai::compileNewPrompt(a.get("prompt")).instrumentRequests, c.value()))
             std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
@@ -911,14 +915,17 @@ int cmdGenerate(const Args& a) {
     std::cout << "wrote " << a.get("out") << " bars=" << c.value().totalBars() << " tracks=" << c.value().tracks.size() << " notes=" << notes
               << " seconds=" << c.value().timeMap.tickToSeconds(c.value().endTick()) << " engine=algorithmic\n";
     if (a.has("strategy"))
-        for (const auto& t : c.value().tracks) std::cout << "track " << roleName(t.role) << " strategy=" << t.engine << " notes=" << t.notes.size() << "\n";
+        for (const auto& t : c.value().tracks) {
+            const std::string played = gen::enginesPlayed(report, t.name);  // MG-4278: empty when the asked engine wrote all of it
+            std::cout << "track " << roleName(t.role) << " strategy=" << t.engine << (played.empty() ? "" : " played=" + played) << " notes=" << t.notes.size() << "\n";
+        }
     if (fit.value().on) {  // MG-3646: one line per track, after every existing line
         const auto& f = fit.value();
         for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
     }
     if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);
         const auto meter = c.value().timeMap.meterAtBar(0);
         ai::SourceItem m{"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator), "default", ""};
@@ -949,8 +956,11 @@ int cmdValidate(const Args& a) {
     if (!opened) return fail(4, "[" + opened.error().code + "] " + opened.error().message);
     const Composition& song = opened->song;
     for (const auto& loss : opened->losses) std::cout << "loss [" << loss.code << "] " << loss.message << "\n";  // MG-1604
-    for (const auto& w : opened->report.warnings) {
+    // MG-4163: loss lines first; the tempo notes as one line when there are several; only the two MG-4163 notes print as
+    // notes (nothing was lost), every other line as a warning, as before.
+    for (const auto& w : midi::importLinesForPeople(opened->report)) {
         if (midi::isPlausibilityWarning(w.code)) std::cout << "warning " << midi::describeImportWarning(w) << "\n";  // MG-879
+        else if (midi::isNothingLostNote(w.code)) std::cout << "note [" << w.code << "] " << w.message << "\n";
         else std::cout << "warning [" << w.code << "] " << w.message << "\n";
     }
     auto diags = validateComposition(song);
@@ -1046,6 +1056,8 @@ int cmdAnalyze(const Args& a) {
         }
         out["melodyChordFit"] = Json(std::move(fits));
     }
+    if (a.has("markov-compare"))  // MG-2288: additive; without the flag the output is unchanged
+        out["markovMotifComparison"] = analysis::toJson(analysis::markovMotifComparison(c.value(), selected));
     if (const auto expression = analysis::expressionReport(c.value()); !expression.empty())  // MG-1393
         out["expression"] = analysis::expressionReportToJson(expression);
     if (const auto playing = analysis::playingReport(c.value()); !all && !playing.empty())  // MG-3056
@@ -1131,6 +1143,10 @@ int cmdAnalyze(const Args& a) {
     }
     const auto gate = analysis::hardGate(c.value(), {});
     out["hardGatePassed"] = gate.passed;
+    // MG-4139: the range each track was judged by and the check version, when asked or when a range check fails; without
+    // either the output is as before.
+    const bool rangeFailed = std::any_of(gate.diagnostics.begin(), gate.diagnostics.end(), [](const Diagnostic& d) { return d.code == "gate.range"; });
+    if (a.has("gate-ranges") || rangeFailed) out["hardGateRangeCheck"] = analysis::gateRangesJson(gate);
     if (!gate.passed) out["hardGateReasons"] = analysis::gateReasonsJson(c.value(), gate);  // MG-618: never a silent failure
     out["note"] = "Metrics are explained estimates, not aesthetic judgements.";
     std::cout << out.dump(1) << "\n";
@@ -1245,6 +1261,8 @@ int exportOne(const Composition& c, const gen::ComposeRequest* req, const std::s
     std::cout << "bundle " << b.value().directory << " files=" << b.value().files.size() << "\n";
     // MG-1533 (CAP-0178 AC-6): the register check beside the success line; it never blocks the export.
     std::cout << "register_check: " << exporter::registerCheck(c).line.substr(std::string("register check: ").size()) << "\n";
+    // MG-4195: each muted part, and whether it is in the MIDI files; the files do not change.
+    for (const auto& l : exporter::mutedPartLines(c, bo.excludeMuted)) std::cout << "muted_part: " << l << "\n";
     // MG-1041 amendment 001: an earlier interrupted export (old bundle put back, older copy kept); nothing otherwise.
     for (const auto& n : b.value().notes) std::cout << "bundle_note: " << n << "\n";
     // MusicXML fidelity report (research mismatch item 10): what score.musicxml does not carry, also in quality_report.json.
@@ -1384,6 +1402,8 @@ int cmdExportPlanned(const Args& a) {
     }
     for (const auto& line : routingLines) std::cout << line << "\n";
     for (const auto& line : exporter::plannedExportReportLines(planned.value())) std::cout << line << "\n";
+    // MG-4195: each muted part is in the MIDI file; named without the hint to --exclude-muted, which --out refuses.
+    for (const auto& l : exporter::mutedPartLines(song, false, false)) std::cout << "muted_part: " << l << "\n";
     for (const auto& f : planned.value().files) std::cout << "wrote " << f.name << " sha256=" << f.sha256 << "\n";
     return 0;
 }
@@ -1422,6 +1442,12 @@ int cmdExport(const Args& a) {
 }
 
 // MG-296: MG-131 audiovisual package plus the versioned visual feed (visual_feed.json) for an external visualiser.
+// MG-4292: a muted part of the song is in the written MIDI file and plays there; each one is named before the command's
+// summary line (these commands have no --exclude-muted).
+void printMutedParts(const Composition& song) {
+    for (const auto& line : exporter::mutedPartLines(song, false, false)) std::cout << "muted_part: " << line << "\n";
+}
+
 int cmdAv(const Args& a) {
     if (a.positional.size() != 1 || !a.has("dir")) return usage();
     int fps = 30;
@@ -1444,6 +1470,7 @@ int cmdAv(const Args& a) {
     if (!doc) return fail(6, doc.error().message);
     auto sum = exporter::validateVisualFeed(doc.value());
     if (!sum) return fail(6, sum.error().message);
+    printMutedParts(c.value());
     std::cout << "av " << av.value().directory << " feed_frames=" << sum.value().frames << " section_cues=" << sum.value().sectionCues
               << " beat_cues=" << sum.value().beatCues << " fps=" << sum.value().fps << "\n";
     return 0;
@@ -1465,7 +1492,8 @@ int cmdBatch(const Args& a) {
         r.form = it["form"].asString();
         r.title = it["name"].asString("untitled");
         r.guardPadBass = it["guardPadBass"].asBool(true);  // MG-1544: on for a new song; false in the item turns it off
-        auto c = gen::composeSong(r);
+        gen::ComposeReport report;
+        auto c = gen::composeSong(r, &report);
         if (!c) { ++failures; std::cerr << "item '" << r.title << "' failed: " << c.error().message << "\n"; continue; }
         if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), withoutAudio) != 0) { ++failures; continue; }
         // MG-2973: `"av": true` (only the JSON value true) also writes the MG-131 audiovisual package next to the bundle.
@@ -1478,6 +1506,7 @@ int cmdBatch(const Args& a) {
             }
         }
         ++done;
+        std::cout << gen::engineSwapLines(gen::engineSwaps(report), "item '" + r.title + "': ");  // MG-4278
     }
     std::cout << "batch done=" << done << " failed=" << failures << "\n";
     return failures ? 6 : 0;
@@ -1494,7 +1523,17 @@ int campaignExit(const Error& e) {
 int cmdCampaign(const Args& a) {
     evo::CampaignOptions opt;
     if (a.has("max-jobs")) opt.maxJobs = std::stoi(a.get("max-jobs"));
-    opt.onJobDone = [](const evo::JobResult& r, int done, int total) {
+    const auto joined = [](const std::vector<std::string>& codes) {
+        std::string t;
+        for (const auto& c : codes) t += (t.empty() ? "" : ",") + c;
+        return t;
+    };
+    opt.onJobDone = [joined](const evo::JobResult& r, int done, int total) {
+        if (r.status == "rejected") {  // MG-4180: the campaign goes on after a rejected job
+            std::cout << "job " << r.id << " rejected " << done << "/" << total << " flagged=" << r.flagged << " codes=" << joined(r.codes) << "\n"
+                      << std::flush;
+            return;
+        }
         std::cout << "job " << r.id << " done " << done << "/" << total << " score=" << r.bestScore << " generations=" << r.generationsRun
                   << " wall_s=" << r.wallSeconds << " best_sha256=" << r.bestMidiSha256 << " guard=" << r.guard << " flagged=" << r.flagged << "\n"
                   << std::flush;
@@ -1529,11 +1568,14 @@ int cmdCampaign(const Args& a) {
     }
     if (!rep) return fail(campaignExit(rep.error()), "[" + rep.error().code + "] " + rep.error().message);
     const auto& r = rep.value();
+    for (const auto& n : r.notes) std::cerr << "campaign note: " << n << "\n";  // MG-4138: a job seed has no effect
     std::cout << "campaign status=" << r.status << " stop=" << r.stopReason << " completed=" << r.jobsCompleted << "/" << r.jobsTotal
               << " ran=" << r.jobsRunThisSession << (r.resumed ? " resumed" : "") << " wall_s=" << r.session.wallSeconds
               << " cpu_user_s=" << r.session.cpuUserSeconds << " cpu_kernel_s=" << r.session.cpuKernelSeconds << " cpu_source=" << r.session.cpuTimeSource
-              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size() << " guard=" << guardState << "\n";
-    return 0;
+              << " total_wall_s=" << r.totalWallSeconds << " sessions=" << r.sessions.size()
+              << (r.jobsRejected > 0 ? " rejected=" + std::to_string(r.jobsRejected) : std::string()) << " guard=" << guardState << "\n";
+    for (const auto& x : r.rejected) std::cerr << "campaign: job '" << x.id << "' rejected: " << joined(x.codes) << "\n";
+    return r.jobsRejected > 0 ? 6 : 0;  // MG-4180: 6, the code of a failed job (campaignExit), when a job was rejected
 }
 
 int cmdReproduce(const Args& a) {
@@ -1545,7 +1587,7 @@ int cmdReproduce(const Args& a) {
     if (auto s = exporter::checkBundleFiles(pathToUtf8(pathFromUtf8(a.positional[0]).parent_path())); !s.ok())  // MG-2609
         return fail(4, "[" + s.error().code + "] " + s.error().message);
     auto r = exporter::reproduce(m.value(), m.value()["midiSha256"].asString());
-    std::cout << (r.identical ? "identical" : "not reproduced") << ": " << r.reason << "\n";
+    std::cout << (r.identical ? "identical" : "not reproduced") << ": " << r.reason << "\n" << gen::engineSwapLines(r.engineSwaps);
     return r.identical ? 0 : 5;
 }
 
@@ -1806,15 +1848,6 @@ int cmdStrategies(const Args& a) {
 // MG-1536: shapes the notes of one track with an ex_* expression strategy (velocity, timing, duration and articulation;
 // pitches, order and count never change) and, opt-in, writes its tempo map (--tempo-map), sustain pedal (--pedal, CC64)
 // and expression controller (--expression, CC11). Writes a project (.mgproj) or a MIDI file; the input is not changed.
-// Compare the final score before saving so indirect changes also respect region locks.
-int refuseLockViolations(const std::string& code, const Composition& before, const Composition& after) {
-    const auto v = orch::lockViolations(before, after);
-    if (v.empty()) return 0;
-    std::string list;
-    for (const auto& k : v) list += (list.empty() ? "" : ", ") + k;
-    return fail(5, "[" + code + "] the change would alter locked material (" + list + "); nothing was written");
-}
-
 int cmdShape(const Args& a) {
     if (a.positional.size() != 1 || !a.has("track") || !a.has("strategy") || !a.has("out")) return usage();
     if (sameFile(a.get("out"), a.positional[0])) return fail(2, "--out names the input file: " + a.get("out"));
@@ -1887,7 +1920,7 @@ int cmdShape(const Args& a) {
         controls = ec.value().controls.size();
     }
     comp.metadata[markerKey] = id + (o.tempo ? ";tempo-map" : "") + (o.pedal ? ";pedal" : "") + (o.expression ? ";expression" : "");
-    if (int rc = refuseLockViolations("shape.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp, "shape.lock_violation"); rc != 0) return rc;
     const std::string out = a.get("out");
     if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
         auto ps = saveProject(out, comp);
@@ -1898,6 +1931,7 @@ int cmdShape(const Args& a) {
         auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+        printMutedParts(comp);
     }
     std::cout << "shaped track=" << track->name << " strategy=" << id << " notes=" << track->notes.size() << " pitches_unchanged=true"
               << " tempo_changes=" << tempos << " controls=" << controls << "\n";
@@ -1920,8 +1954,10 @@ std::vector<std::string> splitOn(const std::string& s, char sep) {
     v.push_back(s.substr(a));
     return v;
 }
-int saveAny(const std::string& out, const Composition& comp) {
-    if (out.size() > 7 && out.substr(out.size() - 7) == ".mgproj") {
+bool isProjectPath(const std::string& out) { return out.size() > 7 && out.substr(out.size() - 7) == ".mgproj"; }
+// nameMuted: false when the command puts the muted parts into its own JSON answer.
+int saveAny(const std::string& out, const Composition& comp, bool nameMuted = true) {
+    if (isProjectPath(out)) {
         auto ps = saveProject(out, comp);
         if (!ps) return fail(3, ps.error().message);
         return 0;
@@ -1930,6 +1966,7 @@ int saveAny(const std::string& out, const Composition& comp) {
     auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(comp, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) return fail(3, st.error().message);
     exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+    if (nameMuted) printMutedParts(comp);
     return 0;
 }
 }  // namespace
@@ -2055,6 +2092,7 @@ int cmdBassLag(const Args& a) {
 // MG-3762: the kick/bass lock as an edit on an existing song (gen::lockBassToKick). Input .mid/.mgproj (song opener) or
 // .mgchart with --dialect; output by extension: .mid, .mgproj, or .mgchart through the whole-song importer (needs
 // --dialect). Refusals write nothing. Contract: specs/3762-mg-3762-kick-bass-lock-edit/contracts/kick-lock-cli.md.
+// MG-3936: a run that would change locked notes, or what is heard in locked bars, is refused as a whole.
 int cmdKickLock(const Args& a) {
     if (a.positional.size() != 1 || !a.has("bass") || !a.has("drums") || a.get("out").empty())
         return fail(2, "kick-lock needs SONG --bass NAME --drums NAME [--window TICKS] [--kick-pitches A,B] [--dialect funk|industrial] [--json] --out OUT");
@@ -2134,8 +2172,10 @@ int cmdKickLock(const Args& a) {
     if (const int* rc = std::get_if<int>(&drumsAt)) return *rc;
     const std::size_t bi = std::get<std::size_t>(bassAt), di = std::get<std::size_t>(drumsAt);
     if (bi == di) return fail(5, "[kick_lock.same_track] --bass and --drums name the same track");
+    const Composition before = comp;
     auto locked = gen::lockBassToKick(comp.tracks[bi], comp.tracks[di], comp.timeMap.ppq(), options);
     if (!locked) return fail(5, "[" + locked.error().code + "] " + locked.error().message);
+    if (int rc = refuseLocked(before, comp); rc != 0) return rc;
     const auto& rep = locked.value();
     if (outChart) {
         chart::ImportOptions io;
@@ -2145,7 +2185,7 @@ int cmdKickLock(const Args& a) {
         const auto imported = chart::importMidi(bytes, io);
         if (!imported.ok()) return fail(5, "[" + imported.refusalCode + "] " + imported.refusalMessage);
         if (auto st = writeTextAtomic(out, imported.chart, false); !st) return fail(3, st.error().message);
-    } else if (int rc = saveAny(out, comp); rc != 0) {
+    } else if (int rc = saveAny(out, comp, !a.has("json")); rc != 0) {
         return rc;
     }
     if (a.has("json")) {
@@ -2161,6 +2201,11 @@ int cmdKickLock(const Args& a) {
                      {"on_kick_before", Json(static_cast<std::int64_t>(rep.onKickBefore))},
                      {"on_kick_after", Json(static_cast<std::int64_t>(rep.onKickAfter))},
                      {"moved", Json(std::move(moved))}};
+        if (!outChart && !isProjectPath(out)) {  // MG-4292: only a MIDI file plays a muted part
+            JsonArray muted;
+            for (const auto& line : exporter::mutedPartLines(comp, false, false)) muted.push_back(Json(line));
+            if (!muted.empty()) o["muted_parts"] = Json(std::move(muted));
+        }
         std::cout << Json(std::move(o)).dump() << "\n";
     } else {
         std::cout << "kick_lock bass=" << comp.tracks[bi].name << " drums=" << comp.tracks[di].name << " window=" << rep.window
@@ -2198,7 +2243,7 @@ int cmdHarmonize(const Args& a) {
     if (r.keyAssumed) std::cout << "note: the file declares no key; harmonizing in " << assumedKeyText(before.key) << " (assumed)\n";
     if (!done) return fail(5, "[" + done.error().code + "] " + done.error().message + (done.error().code == "harmonize.name_taken" ? "; pass --name" : ""));
     const gen::HarmonizeReport& rep = r.chords;
-    if (int rc = refuseLockViolations("harmonize.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp, "harmonize.lock_violation"); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "harmonize melody=" << melName << " grammar=" << o.grammar << " bars=" << (r.firstBar + 1) << "-" << (r.lastBar + 1)
               << " spans=" << rep.spans << " strong_notes=" << rep.strongNotes << " chord_tones=" << rep.strongChordTones << " share=";
@@ -2275,7 +2320,7 @@ int cmdRestyle(const Args& a) {
     track->notes = out.value();
     for (auto& n : track->notes)
         if (n.id == 0) n.id = comp.allocateId();
-    if (int rc = refuseLockViolations("restyle.lock_violation", before, comp); rc != 0) return rc;
+    if (int rc = refuseLocked(before, comp, "restyle.lock_violation"); rc != 0) return rc;
     if (int rc = saveAny(a.get("out"), comp); rc != 0) return rc;
     std::cout << "restyle track=" << track->name << " bars=" << first << "-" << last << " seed=" << seed << " notes_in=" << rep.notesIn
               << " notes_out=" << rep.notesOut << " outside_kept=" << rep.outsideKept << " kept_original=" << rep.keptOriginal << "\n";
@@ -2375,6 +2420,7 @@ int cmdSongFromSource(const Args& a) {
         auto st = midi::writeFileAtomic(out, midi::writeSmf(midi::compositionToSmf(song.value(), midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(out).filename()), midiReport);
+        printMutedParts(song.value());  // a part of the source keeps its mute
     }
     for (const auto& n : report.notes) std::cout << "note: " << n << "\n";
     for (const auto& r : report.padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
@@ -2553,63 +2599,6 @@ int cmdChartPatchProfile(const Args& a) {
     return 0;
 }
 
-// MG-3752: the bars (1-based, by note onset) where an edit makes LANE's pitch range share a pitch with another pitched
-// lane's range in the same bar, and the parent did not. One entry per other lane: {lane, with, bars}.
-Json registerOverlaps(const std::string& before, const std::string& after, const std::string& dialectName, const std::string& lane) {
-    JsonArray found;
-    const auto dialect = chart::dialectFromName(dialectName);
-    if (!dialect) return Json(std::move(found));
-    using Ranges = std::map<std::string, std::map<int, std::pair<int, int>>>;  // lane -> bar -> [low, high]
-    const auto ranges = [&](const std::string& text) -> std::optional<Ranges> {
-        auto built = chart::compileChart(text, *dialect);
-        if (!built) return std::nullopt;
-        const auto& song = built.value().song;
-        std::vector<std::pair<int, int>> metres{{0, song.ppq * 4}};  // (tick, bar length) from the metre events
-        for (const auto& m : song.meta)
-            if (m.kind == 0x58 && m.data.size() >= 2)
-                metres.emplace_back(m.tick, song.ppq * 4 * m.data[0] / (1 << m.data[1]));
-        std::stable_sort(metres.begin(), metres.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
-        const auto barOf = [&](int tick) {
-            int bar = 1, at = 0;
-            for (std::size_t i = 0; i < metres.size(); ++i) {
-                const int length = std::max(1, metres[i].second);
-                const int end = i + 1 < metres.size() ? metres[i + 1].first : std::numeric_limits<int>::max();
-                if (tick < end) return bar + (tick - at) / length;
-                bar += (end - at + length - 1) / length;
-                at = end;
-            }
-            return bar;
-        };
-        Ranges out;
-        for (const auto& l : song.lanes) {
-            if (l.info.channel == 9) continue;  // drum lanes are never compared
-            auto& bars = out[l.info.code];
-            for (const auto& n : l.notes) {
-                auto [it, fresh] = bars.try_emplace(barOf(n.start), n.pitch, n.pitch);
-                if (!fresh) it->second = {std::min(it->second.first, n.pitch), std::max(it->second.second, n.pitch)};
-            }
-        }
-        return out;
-    };
-    const auto old = ranges(before);
-    const auto now = ranges(after);
-    if (!old || !now || !now->contains(lane)) return Json(std::move(found));
-    const auto shares = [](const Ranges& r, const std::string& x, const std::string& y, int bar) {
-        const auto a = r.find(x), b = r.find(y);
-        if (a == r.end() || b == r.end()) return false;
-        const auto p = a->second.find(bar), q = b->second.find(bar);
-        return p != a->second.end() && q != b->second.end() && p->second.first <= q->second.second && q->second.first <= p->second.second;
-    };
-    for (const auto& [other, bars] : *now) {
-        if (other == lane) continue;
-        JsonArray list;
-        for (const auto& [bar, range] : now->at(lane))
-            if (shares(*now, lane, other, bar) && !shares(*old, lane, other, bar)) list.push_back(bar);
-        if (!list.empty()) found.push_back(JsonObject{{"lane", lane}, {"with", other}, {"bars", std::move(list)}});
-    }
-    return Json(std::move(found));
-}
-
 int cmdChartWrite(const Args& a, bool morph = false) {
     if (morph && a.has("catalog")) {
         if (!a.positional.empty() || a.opts.size()!=1) return usage();
@@ -2698,41 +2687,19 @@ int cmdChartWrite(const Args& a, bool morph = false) {
         if (!value) return fail(2, "Invalid number or comma-separated list for --" + option);
         request.value()[key] = value.value();
     }
-    // (contains first: operator[] on a mutable Json would add a null source to a new-chart request)
-    const std::string parentText = request.value().contains("source") && request.value()["source"].isString()
-                                       ? request.value()["source"].asString() : std::string{};
-    auto result = morph ? chart::morphChart(request.value()) : chart::writeChart(request.value());
+    // MG-3752, MG-4141: the writer's edit path keeps the parent's bytes for an edit that adds and removes no note
+    // (unchanged: true, receipt and trace naming them) and lists new register overlaps; the note is printed from that list.
+    auto result = morph ? chart::morphChartEdit(request.value()) : chart::writeChartEdit(request.value());
     if (!result) return fail(5, "[" + result.error().code + "] " + result.error().message);
-    // MG-3752: an edit that adds and removes no note leaves the parent's bytes as they are.
-    auto& edit = result.value();
-    const Json& seen = edit;  // reads through a const view add no null members
-    const bool noOp = seen["added"].isArray() && seen["added"].asArray().empty() && seen["removed"].isArray() &&
-                      seen["removed"].asArray().empty() && !parentText.empty();
-    if (noOp) {
-        const auto parentSha = sha256Hex(parentText);
-        edit["source"] = parentText;
-        edit["source_sha256"] = parentSha;
-        if (seen["edit_trace"].isObject()) edit["edit_trace"]["after_sha256"] = parentSha;
-        edit["unchanged"] = true;
-        if (seen.contains("warnings")) {  // MG-4253: the line numbers of the text that is written
-            Json rows = Json::array();
-            for (const auto& row : chart::filledRowWarnings(chart::readChart(parentText, *chart::dialectFromName(request.value()["dialect"].asString()))))
-                rows.push(Json(row));
-            edit["warnings"] = std::move(rows);
-        }
-    } else if (!parentText.empty() && seen["source"].isString()) {
-        const Json& asked = request.value();
-        const auto overlaps = registerOverlaps(parentText, seen["source"].asString(), asked["dialect"].asString(),
-                                               seen["lane"].asString());
-        for (const auto& o : overlaps.asArray()) {
+    const Json& seen = result.value();  // reads through a const view add no null members
+    if (seen["register_overlaps"].isArray())
+        for (const auto& o : seen["register_overlaps"].asArray()) {
             const auto& bars = o["bars"].asArray();
             std::cerr << "note: after this edit " << o["lane"].asString() << " shares its register with " << o["with"].asString()
                       << " in bar " << bars.front().asInt();
             if (bars.size() > 1) std::cerr << " and " << bars.size() - 1 << " more bar" << (bars.size() > 2 ? "s" : "");
             std::cerr << '\n';
         }
-        if (!overlaps.asArray().empty()) edit["register_overlaps"] = overlaps;
-    }
     if (morph && a.has("approve-sha256") && (!a.has("out") || a.get("approve-sha256") != result.value()["source_sha256"].asString()))
         return fail(5, "Approval must match the preview source_sha256 and name a new output");
     if (morph && a.has("out") && (a.has("lane") || result->contains("input_policy") || result->contains("policy") || a.has("approve-sha256"))) {
@@ -2778,6 +2745,7 @@ int cmdChartImport(const Args& a) {
         if (d["code"].asString() == "chart.import.lane_by_order")
             std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
                       << " part(s) took a lane by order (no lane name, no fitting program)\n";
+    if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
     if (auto st = writeTextAtomic(a.get("out"), result.chart, false); !st) return fail(6, st.error().message);
     if (a.has("report"))
         if (auto st = writeTextAtomic(a.get("report"), report, false); !st) return fail(6, st.error().message);
@@ -3250,6 +3218,8 @@ int cmdMidiExport(const Args& a) {
     for (const auto& line : v.bendsCentred) std::cout << "midi_bend_centred: " << line << "\n";  // MG-2112
     for (const auto& w : v.dawWarnings) std::cout << "daw_warning: " << w << "\n";  // MG-2318
     for (const auto& n : exporter::exportNotices()) std::cout << "notice: " << n.code << ": " << n.text << "\n";  // MG-2120
+    // MG-4195: each muted part, and whether it is in the MIDI files (a .mid input has no mute flag, so no line).
+    for (const auto& l : exporter::mutedPartLines(c.value(), o.excludeMuted)) std::cout << "muted_part: " << l << "\n";
     std::cout << "midi-export " << v.directory << " stems=" << v.stems << " excluded=" << v.excluded << " keyswitches=" << v.keyswitches
               << " lane_events=" << v.laneEvents << " song_sha256=" << v.songSha256;
     if (!o.clips.empty()) std::cout << " clips=" << v.clips.size();
@@ -3359,6 +3329,7 @@ int cmdAdditiveCompare(const Args& a) {
             auto st = midi::writeFileAtomic(pathToUtf8(file), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
             if (!st) return fail(3, st.error().message);
             std::cout << "wrote " << pathToUtf8(file) << "\n";
+            exporter::printMidiExportReport(std::cerr, pathToUtf8(file.filename()), midiReport);  // MG-4193
         }
     }
     for (const auto* roles : {&cmp.value().a, &cmp.value().b})
@@ -3501,9 +3472,11 @@ int cmdPreview(const Args& a) {
         if (!st) return fail(3, st.error().message);
     }
     if (a.has("out")) {
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base))));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base), midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     // One line per given value, after the existing preview/wrote lines that scripts parse.
     for (const auto& e : record.entries)
@@ -3560,9 +3533,12 @@ int cmdPipeline(const Args& a) {
     for (const auto& r : rep.value().padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     if (a.has("out")) {
         if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
+        printMutedParts(c);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     return 0;
 }
@@ -3671,7 +3647,35 @@ static int runExperiment(int argc, char** argv) {
     }
 }
 
+namespace {
+// MG-4340: a command that wrote files from a song with private parts says so, whichever command it was.
+void sayPrivateParts(int argc, char** argv) {
+    const std::vector<std::string> words(argv + 1, argv + argc);
+    if (std::none_of(words.begin(), words.end(), [](const std::string& w) { return w.rfind("--out", 0) == 0 || w == "--dir" || w == "--project"; })) return;
+    for (const auto& w : words) {
+        const auto path = pathFromUtf8(w);
+        const auto kind = path.extension().string();
+        std::error_code ec;
+        if ((kind != ".mgproj" && kind != ".mgl" && kind != ".mgchart" && kind != ".txt" && kind != ".json") || !std::filesystem::is_regular_file(path, ec)) continue;
+        std::ifstream in(path, std::ios::binary);
+        const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        if (!isPrivateText(text) && text.find(kPrivateMarksKey) == std::string::npos) continue;
+        std::cerr << "private_parts: " << pathToUtf8(path.filename())
+                  << " holds parts that are marked private. A file made from it holds them too: whoever gets the file can read them, and so can an AI that gets it.\n";
+        return;
+    }
+}
+int runMain(int argc, char** argv);
+}  // namespace
+
 int main(int argc, char** argv) {
+    const int rc = runMain(argc, argv);
+    if (rc == 0) sayPrivateParts(argc, argv);
+    return rc;
+}
+
+namespace {
+int runMain(int argc, char** argv) {
     if (argc < 2) return usage();
     std::string cmd = argv[1];
     {  // MG-1646: one rule for a repeated option, checked on the command line before any command reads anything
@@ -3687,6 +3691,13 @@ int main(int argc, char** argv) {
             return fail(2, cli::repeatedOptionMessage(twice, command) + " (run midigenesis without arguments for the usage)");
     }
     if (cmd == "experiment") return runExperiment(argc, argv);
+    if (cmd == "factory" && argc == 3 && (std::string(argv[2]) == "--help" || std::string(argv[2]) == "-h")) {
+        // Asking for help is no error: the batch runner's usage (with the text about a restart, MG-4397) and the usage of
+        // brief, pool, record, ... (MG-3653), both on stdout, exit 0. `factory` alone is still a usage error (exit 2).
+        const int rc = mg::cli::runFactoryCommand(std::vector<std::string>{"--help"}, std::cout, std::cerr, mg::cli::mockOnlyRoutes());
+        writeFactoryToolUsage(std::cout);
+        return rc;
+    }
     if (cmd == "factory" && argc >= 3 && mg::cli::isFactoryBatchCommand(argv[2])) {
         // MG-3656: the song factory batch runner (mock route here; cli in midigenesis_ws). Other factory commands
         // (brief, pool, record, ...) go to MG-3653's runFactoryCommand below.
@@ -3868,3 +3879,4 @@ int main(int argc, char** argv) {
     }
     return usage();
 }
+}  // namespace

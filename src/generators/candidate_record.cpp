@@ -216,7 +216,14 @@ Result<std::string> CandidateStore::edit(const std::string& parentId, const Comp
     r.baseToken = it->second.record.baseToken;
     r.scope = it->second.record.scope;
     // F3b: the same scope and lock check as makeScopedProposal, against the parent's scope and protected notes.
-    if (auto ok = checkScopedResult(it->second.base, result, r.scope, it->second.extraProtected); !ok) return ok.error();
+    // MG-4145: a kept AI edit may change more than notes (controllers, bends, its chart text; MG-4133), and its child keeps
+    // that. So the child is checked against the song's notes with everything else as the parent has it.
+    Composition before = it->second.result;
+    for (auto& t : before.tracks)
+        if (const auto b = std::find_if(it->second.base.tracks.begin(), it->second.base.tracks.end(), [&](const Track& x) { return x.id == t.id; });
+            b != it->second.base.tracks.end())
+            t.notes = b->notes;
+    if (auto ok = checkScopedResult(before, result, r.scope, it->second.extraProtected); !ok) return ok.error();
     // std::map keeps references valid when store() inserts the child, so the parent's base is passed as is.
     return store(std::move(r), it->second.base, result, it->second.extraProtected);
 }

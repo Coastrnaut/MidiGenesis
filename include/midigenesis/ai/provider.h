@@ -10,6 +10,8 @@
 #include <vector>
 
 #include "midigenesis/ai/ai.h"
+#include "midigenesis/ai/private_gate.h"
+#include "midigenesis/ai/send_material.h"
 #include "midigenesis/core/json.h"
 
 namespace mg::ai {
@@ -31,9 +33,10 @@ struct ProviderCapabilities {
     bool requiresCredential = false;
     bool requiresConsent = false;
     int maxOutputTokens = 0;         // 0 = unknown / not applicable
-    // MG-1254: the backend can restrict decoding to an attached grammar. No shipped factory sets it (mock backends only
-    // until a real server's grammar format is verified).
+    // MG-1254: the backend can restrict decoding to an attached grammar of this format ("" = iso-14977-ebnf). Only the
+    // OpenAI-compatible adapter sets it, when the person states that their local server accepts GBNF grammars.
     bool grammarConstrained = false;
+    std::string grammarFormat;
 };
 ProviderCapabilities offlineCapabilities();
 ProviderCapabilities localCompatibleCapabilities(bool remote);
@@ -86,15 +89,17 @@ struct StructuredRequest {
     std::string reasoning;
     // MG-611/MG-179: the song's tracks for the privacy layer (SongScopedProvider sets them); never serialised or hashed.
     std::vector<TrackAlias> songTracks;
+    // MG-4338: what the request holds of a song. Nothing said: the shared chain refuses it. Never serialised or hashed.
+    SongContent content;
     // MG-833: the role that makes this request (0..32 printable characters, e.g. "lead_composer"); a label for the
     // workspace provider ledger and audit only: never serialised to a provider and never hashed.
     std::string role;
     // MG-1254: optional decoding grammar (ai/grammar_decoding.h attaches it only when the person's option is on and the
-    // backend advertises grammarConstrained). Absent: nothing changes (not serialised by the shipped adapters; hashed
-    // only when present).
+    // backend advertises grammarConstrained). Absent: nothing changes (serialised and hashed only when present); a
+    // provider that does not accept its format refuses the request before sending (validateRequest).
     struct Grammar {
         std::string id;      // midigenesis.mgl.grammar.v1
-        std::string format;  // iso-14977-ebnf
+        std::string format;  // iso-14977-ebnf | gbnf
         std::string text;
         std::string sha256;  // 64 lowercase hex of text
     };
@@ -103,6 +108,10 @@ struct StructuredRequest {
     // Claude adapter marks the system block and the last tool as a cache breakpoint; the local adapter sends nothing for
     // it. Hashed only when true.
     bool cachePrefix = false;
+    // MG-4036: the opened song this request carries material of (origin and identity), set by the way that builds it
+    // from a song; absent = a way that sends no opened song (or one checked by its caller, MG-3449). Read only by the
+    // send-rights check of the provider chain and the consent gate: never serialised, shown to a model or hashed.
+    std::optional<sendrights::Material> material;
 };
 bool validReasoningSetting(std::string_view value);  // "", off, low, medium, high
 
@@ -150,6 +159,7 @@ struct ProviderFailure {
     int httpStatus = 0;
     bool retryable = false;
     int retryAfterMs = -1;  // -1: none given
+    bool held = false;  // MG-2354: sent and possibly processed; not repeated unless the person chooses to retry
 };
 ProviderFailure makeFailure(FailureKind kind, std::string code, std::string message, int httpStatus = 0, int retryAfterMs = -1);
 std::string describeFailure(const ProviderFailure& f);  // "[kind] code: message"
@@ -178,6 +188,15 @@ struct StructuredResponse {
     // output_config.effort; local reasoning_effort or "off"); empty when none was sent or nothing was handed over.
     // Copied into the audit record; never serialised to a provider, hashed or shown as model text.
     std::string sentEffort;
+    // MG-4207: the song record row of this exchange (the MG-490 audit seq), set by the song record layer after the row
+    // was stored; nullopt when none was stored. A record annotation, not part of the answer: never sent, hashed, shown or
+    // written to a transcript. It lets a result say which exchange it came from.
+    std::optional<std::int64_t> recordedExchange;
+    // MG-4260: the words of a reply that arrived and was then refused by the outermost checks (MG-489), or the part of one that
+    // came before its stream broke, so `text` is empty.
+    // Only for showing it, as plain text, to the person who paid for it: never parsed, applied, sent, hashed, logged or
+    // written to a record; with transcripts on it is in the song's encrypted copy.
+    std::string refusedText;
 };
 
 std::optional<ProviderFailure> validateRequest(const StructuredRequest& req, const ProviderCapabilities& caps);
@@ -194,7 +213,30 @@ public:
     // MG-832 (R6-256): the cancel was consumed by the request it stopped (or refused); the next request may be sent.
     // Decorators forward it to their inner provider; adapters clear their own cancel flag. Never sends anything.
     virtual void resetCancel() {}
+    // MG-4314: the refusal that send() is sure to give before anything leaves or is booked (a text that is too long, raw
+    // media), or nothing. Budgets, consent questions and call records outside the privacy step ask this first. Decorators
+    // forward it to their inner provider. It sends, books and changes nothing; nothing also means "not known here".
+    virtual std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest&) const { return std::nullopt; }
 };
+
+// MG-4338: refuses a request whose song has a private mark now, or that doesn't say what it holds. Nothing leaves and no layer
+// inside it is asked, so a refusal costs nothing.
+class PrivateGateProvider : public ModelProvider {
+public:
+    explicit PrivateGateProvider(ModelProvider& inner) : inner_(inner) {}
+    std::string name() const override { return inner_.name(); }
+    bool isMock() const override { return inner_.isMock(); }
+    ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
+    StructuredResponse send(const StructuredRequest& req) override;
+    std::optional<ProviderFailure> refusalBeforeSend(const StructuredRequest& req) const override { return inner_.refusalBeforeSend(req); }  // MG-4314
+    void cancel() override { inner_.cancel(); }
+    void resetCancel() override { inner_.resetCancel(); }
+
+private:
+    ModelProvider& inner_;
+};
+// The refusal as a failure of the kind "refused by a rule" (failedBeforeSending: nothing was sent), or nothing.
+std::optional<ProviderFailure> privateFailure(const SongContent& content);
 
 // Response skeleton carrying the provider identity and a failure.
 StructuredResponse failedResponse(const ModelProvider& p, ProviderFailure f);
@@ -234,7 +276,8 @@ private:
 // Adapts a ModelProvider to the MG-061 PlanProvider interface so requestPlan/planWithFallback keep working.
 class ModelPlanProvider : public PlanProvider {
 public:
-    ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens);
+    // `content`: what the prompts of this provider hold of a song (MG-4338).
+    ModelPlanProvider(ModelProvider& p, std::string model, int maxTokens, SongContent content);
     std::string name() const override { return p_.name(); }
     bool isMock() const override { return p_.isMock(); }
     ProviderResponse complete(const std::string& system, const std::string& user) override;
@@ -244,6 +287,7 @@ private:
     ModelProvider& p_;
     std::string model_;
     int maxTokens_;
+    SongContent content_;
     ProviderFailure lastFailure_;
 };
 

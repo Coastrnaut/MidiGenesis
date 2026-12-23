@@ -30,12 +30,16 @@ struct ViewPlace {
 
 class ViewHistory {
 public:
-    void visit(const ViewPlace& p);  // a new place after the current one; the same place only takes p's keptNotes, if any
+    // A new place after the current one. The same place takes p's keptNotes when there are any, and always when
+    // `notesChosen` (a finding opened from here: what is selected now, even nothing, replaces the earlier notes).
+    void visit(const ViewPlace& p, bool notesChosen = false);
     // The place to show next, or nullopt at the end. back() first returns to the current place when `shown` differs from
     // it (playback has scrolled the view away).
     std::optional<ViewPlace> back(const ViewPlace& shown);
     std::optional<ViewPlace> forward();
     void settle(const ViewPlace& shown);  // the current place as the screen really shows it after a restore (keptNotes kept)
+    // MG-4127: the notes remembered with the current place. A step to it selected them, so they are no new choice.
+    std::vector<StableId> keptHere() const { return places_.empty() ? std::vector<StableId>{} : places_[at_].keptNotes; }
     void clear();
     std::size_t size() const { return places_.size(); }
 

@@ -47,6 +47,11 @@ inline constexpr const char* kRoleSharesRule =
     "rest (share - used - open) is split evenly among the jobs not yet ended, the remainder one each in plan order; ended "
     "jobs receive nothing; a rest with no job left to receive it is stranded (never used)";
 
+// MG-1370: a full song ends when the AI service declines a request. The declined job fails with the first code; a job
+// that then starts or continues no request ends with the second, which counts as cancelled.
+inline constexpr const char* kSongRefusedCode = "orch.fullsong.refused";
+inline constexpr const char* kSongStoppedCode = "orch.fullsong.stopped";
+
 struct SharedBudgetLimits {
     std::int64_t maxCalls = 0;   // 0 = unlimited (every dimension)
     std::int64_t maxTokens = 0;  // input + output, reserved worst case until settled
@@ -130,6 +135,7 @@ private:
 // One per worker: every send reserves one call and inputEstimate + req.maxTokens tokens before the inner provider is
 // called; a refusal returns a LimitExceeded failure with code budget.shared_exhausted and the inner provider is not
 // called. Reported usage (input + cache + output) settles the reservation; otherwise the reservation stays charged.
+// MG-4314: a request that the privacy step would refuse (a text that is too long) is refused before the reservation.
 class SharedBudgetProvider final : public mg::ai::ModelProvider {
 public:
     SharedBudgetProvider(mg::ai::ModelProvider& inner, SharedBudget& budget, std::int64_t inputEstimate = 0);
@@ -137,6 +143,9 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     mg::ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
+    std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override {  // MG-4314
+        return inner_.refusalBeforeSend(req);
+    }
     void cancel() override { inner_.cancel(); }
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
     int sent() const { return sent_; }

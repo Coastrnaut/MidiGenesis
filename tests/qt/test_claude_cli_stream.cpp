@@ -95,6 +95,49 @@ private slots:
         QCOMPARE(r.unknownEvents, 1);
     }
 
+    // MG-4369: Claude Code's own repeats are counted by error and status in the stream record ("repeats", the one name on
+    // every route); a stream without such a line says 0, so 0 means "measured, none". The counted lines are no unknown events.
+    void apiRetriesAreCounted() {
+        const CliStreamRecord two = parseFixture("api_retry_two.jsonl");
+        QVERIFY2(two.response.ok, two.response.failure.code.c_str());
+        const Json j = streamRecordJson(two);
+        QVERIFY2(j["repeats"].isObject(), j.dump().c_str());
+        QCOMPARE(j["repeats"]["count"].asInt(-1), std::int64_t(2));
+        const Json& lines = j["repeats"]["lines"];
+        QVERIFY(lines.isArray() && lines.asArray().size() == 2);
+        QCOMPARE(QString::fromStdString(lines.asArray()[0]["error"].asString()), QString("unknown"));
+        QVERIFY(lines.asArray()[0]["status"].isNull());
+        QCOMPARE(QString::fromStdString(lines.asArray()[1]["error"].asString()), QString("rate_limit"));
+        QCOMPARE(lines.asArray()[1]["status"].asInt(), std::int64_t(429));
+        QCOMPARE(two.unknownEvents, 0);  // unknown_events drops by the counted lines
+        const Json none = streamRecordJson(parseFixture("success.jsonl"));
+        QCOMPARE(none["repeats"]["count"].asInt(-1), std::int64_t(0));
+    }
+    // MG-4369: a network fault is its own failure, found by the stream's structure (Claude Code's error mark without an HTTP
+    // status), and says what had come back before the break. Whether the request was processed is not known, so it is never
+    // marked for a repeat. The words alone decide nothing. 429 and 529 stay refusals of the server.
+    void networkFaultSaysWhatCameBack() {
+        for (const auto& [file, back] : {std::pair{"net_fault_nothing.jsonl", "nothing"}, std::pair{"net_fault_text.jsonl", "text"},
+                                         std::pair{"net_fault_usage.jsonl", "usage"}}) {
+            const CliStreamRecord r = parseFixture(file);
+            QVERIFY2(!r.response.ok, file);
+            QCOMPARE(code(r), QString("cli.network"));
+            QVERIFY(!r.response.failure.retryable);
+            QCOMPARE(QString::fromStdString(streamRecordJson(r)["network"]["came_back"].asString()), QString(back));
+        }
+        // research ruling 262: an error class not known here is uncertain, never a network fault; the recorded output-limit
+        // shape (max_output_tokens, terminal_reason api_error, no status) keeps its ending
+        QCOMPARE(code(parseFixture("net_fault_other_class.jsonl")), QString("cli.uncertain"));
+        QVERIFY(streamRecordJson(parseFixture("net_fault_other_class.jsonl"))["network"].isNull());
+        QVERIFY(code(parseFixture("factory_limit_error_thinking.jsonl")) != QString("cli.network"));
+        QVERIFY(streamRecordJson(parseFixture("factory_limit_error_thinking.jsonl"))["network"].isNull());
+        QCOMPARE(code(parseFixture("net_fault_words_only.jsonl")), QString("cli.error_result"));
+        QVERIFY(streamRecordJson(parseFixture("net_fault_words_only.jsonl"))["network"].isNull());
+        QCOMPARE(code(parseFixture("rate_429.jsonl")), QString("cli.rate_limited"));
+        QCOMPARE(code(parseFixture("overloaded.jsonl")), QString("cli.overload"));
+        QVERIFY(streamRecordJson(parseFixture("success.jsonl"))["network"].isNull());
+    }
+
     // ---- US2 ----
     void errorEndings() {
         struct C {

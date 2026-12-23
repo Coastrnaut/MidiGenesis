@@ -194,12 +194,12 @@ struct PhraseStmt {
 
 enum class FollowKind { Harmony, Track };
 // MG-620: how a theme track realizes FOLLOW HARMONY (absent = Snap). Engines ignore it.
-enum class FollowMode { Snap, Transpose };
+enum class FollowMode { Snap, Transpose, Relative };  // MG-2592: Relative
 
 struct FollowSpec {
     FollowKind kind = FollowKind::Harmony;
     std::string target;
-    std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE`; only with kind Harmony
+    std::optional<FollowMode> mode;  // MG-620: `FOLLOW HARMONY <name> SNAP|TRANSPOSE` (MG-2592: |RELATIVE); only with kind Harmony
 };
 
 // MG-1465: a MIDI controller over one section, on a straight line from `from` to `to`; without `to` one event at its start.
@@ -226,6 +226,7 @@ struct SectionOverride {
     std::optional<double> variation;    // 0..1
     bool mute = false;
     std::optional<std::string> theme;   // MG-617: THEME or PHRASE played in this section (replaces the track's material)
+    std::vector<MotifTransform> themeTransforms;  // MG-2370: phrase-item transforms of that THEME in this section; only with theme
     std::vector<ControllerCurve> controllers;  // MG-1465: each controller at most once
     std::vector<AnchorStmt> anchors;    // MG-3812: 1..64 notes that a melody made around them keeps (replaces the track's material)
 };
@@ -289,12 +290,15 @@ struct Document {
     std::optional<std::string> style;  // MG-1959: a free style word (1-32 of a-z, 0-9, _), lower case; recorded only
     bool repeatChannels = false;       // MG-3546: CHANNELS REPEAT, melodic tracks may share channels (for a DAW)
     bool arrangeEnergy = false;        // MG-3756: ARRANGE ENERGY, section ENERGY also shapes density, roles and register
+    bool privateText = false;          // MG-4340: from a song with private parts; written as a comment line, not in JSON, ignored by sameAst
     std::optional<int> ppq;
     std::optional<Duration> pickup;
     std::optional<KeySpec> key;
     std::optional<std::string> scale;  // MG-1404: the notes the engines use; chord numerals and key changes keep to the key
     std::optional<TuningStmt> tuning;  // MG-1424: only the exported MIDI follows it
     std::vector<TempoStmt> tempos;
+    std::optional<double> cueSeconds;  // MG-2339: CUE n SECONDS, 0 < n <= 3600, at most 3 decimals; the last section ends on it
+    SourceLocation cueLoc;             // text: the CUE statement (not serialized)
     std::vector<MeterStmt> meters;
     std::vector<SectionStmt> sections;
     std::vector<HarmonyStmt> harmonies;

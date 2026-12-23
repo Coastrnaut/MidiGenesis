@@ -1,7 +1,6 @@
 // MG-3588 US2: the Claude Code send preview (see the header).
 #include "cli_send_preview.h"
 
-#include <QDateTime>
 #include <QDialogButtonBox>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
@@ -10,6 +9,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QShowEvent>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
@@ -17,6 +17,8 @@
 #include <thread>
 
 #include "midigenesis/ai/cli_usage_reader.h"
+#include "midigenesis/ai/factory.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -27,6 +29,14 @@ struct CliSendJob {
     ~CliSendJob() {
         if (worker.joinable()) worker.join();
     }
+};
+
+// MG-4439: a usage reading beside the window. `stop` ends it.
+struct CliUsageJob {
+    std::thread worker;
+    std::atomic<bool> stop{false};
+    std::atomic<bool> done{false};
+    Result<ai::UsageReading> out = Error{"cli.usage.reader_failed", "the usage was not read"};
 };
 
 namespace {
@@ -116,6 +126,9 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     status_->setWordWrap(true);
     status_->setFocusPolicy(Qt::TabFocus);
     column->addWidget(status_);
+    openNetworkMode_ = new NetworkModeButton(this);  // MG-4279: closes this preview (nothing is sent) and opens the setting
+    openNetworkMode_->setObjectName(QStringLiteral("cliPreviewOpenNetworkMode"));
+    column->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
 
     auto* buttons = new QHBoxLayout();
     send_ = new QPushButton(tr("Send"), this);
@@ -131,6 +144,7 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
     connect(send_, &QPushButton::clicked, this, [this] { (void)pressSend(); });
     connect(stop_, &QPushButton::clicked, this, &CliSendPreviewDialog::pressStop);
     connect(cancel_, &QPushButton::clicked, this, &QDialog::reject);
+    connect(this, &QDialog::finished, this, &CliSendPreviewDialog::endReading);
     buttons->addStretch(1);
     buttons->addWidget(send_);
     buttons->addWidget(stop_);
@@ -146,38 +160,132 @@ CliSendPreviewDialog::CliSendPreviewDialog(qt::CliStudioRoute& route, qt::CliSen
 }
 
 CliSendPreviewDialog::~CliSendPreviewDialog() {
+    endReading();
     if (job_ && !job_->done) route_.cancel();
 }
 
 void CliSendPreviewDialog::enterReading(double fiveHourPercent, double weeklyPercent) {
+    endReading();  // these figures count, not the ones that would still come
+    usageFailure_.clear();
     five_->setValue(fiveHourPercent);
     week_->setValue(weeklyPercent);
-    reading_ = mg::ai::UsageReading{fiveHourPercent, weeklyPercent, QDateTime::currentSecsSinceEpoch(), "entered"};
+    reading_ = mg::ai::UsageReading{fiveHourPercent, weeklyPercent, route_.clockNow(), "entered"};
     refreshReading();
 }
 
 void CliSendPreviewDialog::refreshReading() {
+    if (usageJob_) {
+        reading_label_->setText(tr("Reading your five-hour and weekly usage from Claude Code. This can take a few minutes; Send waits for "
+                                   "it. You can also enter both figures and press \"Use these readings\"."));
+        return;
+    }
+    if (!usageFailure_.isEmpty()) {
+        reading_label_->setText(tr("Your usage could not be read (%1). Nothing is sent without it. Press Send to read it again, or enter "
+                                   "both figures that Claude Code shows and press \"Use these readings\".")
+                                    .arg(usageFailure_));
+        return;
+    }
+    if (!reading_ && !outcome_ && usageDue() && !route_.hasConsent(preview_.projectId)) {
+        reading_label_->setText(tr("Your five-hour and weekly usage is read after you allow Claude Code for this song; Send asks you "
+                                   "first. Nothing is sent before your usage is shown here. You can also enter both figures and press "
+                                   "\"Use these readings\"."));
+        return;
+    }
     if (!reading_) {
         reading_label_->setText(tr("No usage reading yet. Enter the five-hour and weekly usage that Claude Code shows, then "
                                    "press \"Use these readings\". Without a reading nothing is sent."));
         return;
     }
-    const qint64 age = std::max<qint64>(0, QDateTime::currentSecsSinceEpoch() - reading_->readAt);
+    const qint64 age = std::max<qint64>(0, route_.clockNow() - reading_->readAt);
     reading_label_->setText(tr("Five-hour usage %1, weekly usage %2 (source: %3, %4 s old; valid for 10 minutes, not after "
                                "a send). Pause at %5 five-hour, stop at 100% weekly.")
-                                .arg(pct(reading_->fiveHourPercent), pct(reading_->weeklyPercent),
+                                .arg(reading_->fiveHourReported ? pct(reading_->fiveHourPercent) : tr("not reported"),
+                                     reading_->weeklyReported ? pct(reading_->weeklyPercent) : tr("not reported"),
                                      QString::fromStdString(reading_->source))
                                 .arg(age)
                                 .arg(pct(route_.state().settings.pauseLimitPercent)));
 }
 
+void CliSendPreviewDialog::setAutoUsageRead(bool on) {
+    autoRead_ = on;
+    refreshReading();
+}
+
+bool CliSendPreviewDialog::usageDue() const {
+    return autoRead_ && route_.connected() && mg::ai::readingDue(reading_, route_.clockNow());
+}
+
+// MG-4439: the usage is read when the window opens, so that the person sees it before Send. Reading it starts Claude Code, so
+// nothing is read before the person's consent or while the network mode keeps Claude Code from running.
+void CliSendPreviewDialog::showEvent(QShowEvent* event) {
+    QDialog::showEvent(event);
+    if (event->spontaneous() || job_ || usageJob_ || !usageDue()) return;
+    if (!route_.hasConsent(preview_.projectId) || qt::offlineRefusal(route_.offlineCheck())) return;
+    (void)readUsage(false);
+}
+
+QString CliSendPreviewDialog::readUsage(bool pressed) {
+    reading_.reset();
+    usageFailure_.clear();
+    if (synchronous_) {
+        usageCame(route_.readUsage(), pressed);
+        return reading_ ? QStringLiteral("usage.shown") : refusedCode_;
+    }
+    auto job = std::make_shared<CliUsageJob>();
+    usageJob_ = job;
+    send_->setEnabled(false);
+    setStatus(QString());
+    refreshReading();
+    job->worker = std::thread([this, job] {
+        job->out = route_.readUsage(std::nullopt, &job->stop);
+        job->done = true;
+    });
+    auto* poll = new QTimer(this);
+    poll->setInterval(50);
+    connect(poll, &QTimer::timeout, this, [this, poll, job, pressed] {
+        if (usageJob_ == job && !job->done) return;
+        poll->stop();
+        poll->deleteLater();
+        if (usageJob_ != job) return;  // ended by endReading()
+        job->worker.join();
+        usageJob_.reset();
+        usageCame(job->out, pressed);
+    });
+    poll->start();
+    return QStringLiteral("usage.reading");
+}
+
+void CliSendPreviewDialog::usageCame(const Result<mg::ai::UsageReading>& r, bool pressed) {
+    send_->setEnabled(true);
+    if (r) {
+        reading_ = r.value();
+        if (pressed) setStatus(tr("Your usage is shown above. Nothing was sent yet; press Send to send."));
+    } else {
+        usageFailure_ = QString::fromStdString(r.error().code + ": " + r.error().message);
+        if (pressed) {
+            refusedCode_ = QString::fromStdString(r.error().code);
+            setStatus(usageFailure_ + QStringLiteral("; nothing was sent."));
+        }
+    }
+    refreshReading();
+}
+
+void CliSendPreviewDialog::endReading() {
+    if (!usageJob_) return;
+    usageJob_->stop = true;
+    usageJob_->worker.join();
+    usageJob_.reset();
+    send_->setEnabled(true);
+}
+
 QString CliSendPreviewDialog::pressSend() {
-    if (job_) return QStringLiteral("cli.busy");
+    if (job_ || usageJob_) return QStringLiteral("cli.busy");
+    refusedCode_.clear();
     // MG-4104: Offline chosen after this preview: refused first, before the consent question and the usage read (which
     // starts Claude Code); nothing is started or sent.
     if (auto off = qt::offlineRefusal(route_.offlineCheck())) {
         refusedCode_ = QString::fromStdString(off->code);
-        status_->setText(QString::fromStdString(off->code + ": " + off->message));
+        setStatus(QString::fromStdString(off->code + ": " + off->message));
         return refusedCode_;
     }
     // Consent: once per project, for this CLI version and model.
@@ -197,39 +305,29 @@ QString CliSendPreviewDialog::pressSend() {
         }
         if (!accepted) {
             refusedCode_ = QStringLiteral("consent.required");
-            status_->setText(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
+            setStatus(tr("consent.required: Claude Code was not allowed for this project; nothing was sent."));
             return QStringLiteral("consent.required");
         }
         if (auto c = route_.recordConsent(preview_.projectId); !c) {
-            status_->setText(QString::fromStdString(c.error().code + ": " + c.error().message));
+            setStatus(QString::fromStdString(c.error().code + ": " + c.error().message));
             return QString::fromStdString(c.error().code);
         }
     }
-    // MG-3662: no fresh reading -> Claude Code's own usage report, read now (the person pressed Send). A failure is
-    // shown with its code and nothing is sent; nothing is guessed.
-    if (autoRead_ && route_.connected() && mg::ai::readingDue(reading_, QDateTime::currentSecsSinceEpoch())) {
-        auto r = route_.readUsage();
-        if (!r) {
-            refusedCode_ = QString::fromStdString(r.error().code);
-            status_->setText(QString::fromStdString(r.error().code + ": " + r.error().message + "; nothing was sent."));
-            refreshReading();
-            return refusedCode_;
-        }
-        reading_ = r.value();
-        refreshReading();
-    }
+    // MG-3662, MG-4439: no fresh reading -> Claude Code's own usage report. This press only reads and shows it; the next one
+    // sends. A failure is shown with its code; nothing is guessed.
+    if (usageDue()) return readUsage(true);
     const mg::ai::GuardDecision d = route_.check(preview_, reading_);
     if (!d.allow) {
         route_.recordRefusal(preview_, d);  // refusals.jsonl in the project's provider folder; nothing started
         refusedCode_ = QString::fromStdString(d.code);
-        status_->setText(QString::fromStdString(d.code + ": " + d.message));
+        setStatus(QString::fromStdString(d.code + ": " + d.message));
         refreshReading();
         return QString::fromStdString(d.code);
     }
     send_->setEnabled(false);
     cancel_->setEnabled(false);
     stop_->setEnabled(true);
-    status_->setText(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
+    setStatus(tr("Sending to Claude Code. Press Stop to stop it; a started send counts and is not resent."));
     job_ = std::make_shared<CliSendJob>();
     const auto reading = reading_;
     if (synchronous_) {
@@ -266,17 +364,26 @@ void CliSendPreviewDialog::finish(qt::CliSendOutcome out) {
     reading_.reset();  // a reading is never valid after a send
     refreshReading();
     if (!outcome_->started) {
-        status_->setText(QString::fromStdString(outcome_->decision.code + ": " + outcome_->decision.message));
+        setStatus(QString::fromStdString(outcome_->decision.code + ": " + outcome_->decision.message));
         send_->setEnabled(true);
         job_.reset();
     } else if (outcome_->response.ok) {
-        status_->setText(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
+        setStatus(tr("Call %1 finished. The reply is shown in the studio; nothing was applied yet.").arg(outcome_->callNumber));
+    } else if (ai::factory::networkHolds(outcome_->response.failure.code)) {  // MG-4227, MG-4279: stopped by the network mode; it may be charged
+        setStatus(tr("Call %1 was stopped (%2): %3. It counted as a call.")
+                             .arg(outcome_->callNumber)
+                             .arg(QString::fromStdString(outcome_->response.failure.code), QString::fromStdString(outcome_->response.failure.message)));
     } else {
-        status_->setText(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
+        setStatus(tr("Call %1 failed (%2). It counted as a call; it is not resent and no other AI is used.")
                              .arg(outcome_->callNumber)
                              .arg(QString::fromStdString(outcome_->response.failure.code)));
     }
     emit sendFinished();
+}
+
+void CliSendPreviewDialog::setStatus(const QString& text) {
+    status_->setText(text);
+    openNetworkMode_->follow(text);
 }
 
 QString CliSendPreviewDialog::outboundText() const { return text_->toPlainText(); }

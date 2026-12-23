@@ -6,7 +6,11 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#include "midigenesis/ai/grammar_decoding.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/outbound_summary.h"
+#include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/qt/lmstudio_log.h"
 
 namespace mg::qt {
@@ -27,11 +31,14 @@ constexpr const char* kClaudeCache = "providers/claude/cachePrompts";  // MG-133
 constexpr const char* kClaudeBatch = "providers/claude/batchOptIn";    // MG-1330
 constexpr const char* kClaudeEffort = "providers/claude/effort";  // MG-588
 constexpr const char* kClaudePinned = "providers/claude/pinnedModel";  // fix 2026-12-03: empty = newest Opus
+constexpr const char* kClaudeRingLabel = "providers/claude/keyRingLabel";  // MG-1329: a label, never a key
 // MG-178 local model settings
 constexpr const char* kLocalContext = "providers/local/contextTokens";
 constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
 constexpr const char* kLocalTools = "providers/local/supportsTools";
 constexpr const char* kLocalStructured = "providers/local/supportsStructuredOutput";
+constexpr const char* kLocalGrammar = "providers/local/supportsGrammar";        // MG-1254
+constexpr const char* kLocalConstrainPlans = "providers/local/constrainPlans";  // MG-1254
 // MG-169/MG-172 amendment: key-file path and selected account (e-mail); never a key.
 constexpr const char* kClaudeKeyFile = "providers/claude/keyFile";
 constexpr const char* kClaudeAccount = "providers/claude/account";
@@ -78,7 +85,8 @@ bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
                               kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kClaudeCache, kClaudeBatch, kLocalContext, kLocalTimeout, kLocalTools,
-                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned})
+                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned, kClaudeRingLabel,
+                              kLocalGrammar, kLocalConstrainPlans})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
     return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
@@ -133,6 +141,22 @@ Result<LocalModelSettings> validateLocalModelSettings(const LocalModelSettings& 
     return l;
 }
 
+// MG-4430: each value on its own; an output limit that does not fit the context length changes none of them.
+static LocalModelSettings withinRanges(LocalModelSettings l) {
+    if (!inRange(l.contextTokens, 0, kMaxLocalContextTokens)) l.contextTokens = 0;
+    if (!inRange(l.timeoutSeconds, 0, kMaxLocalTimeoutSeconds)) l.timeoutSeconds = 0;
+    return l;
+}
+
+QString localLimitProblem(const ProviderSettings& p) {
+    const int context = p.local.contextTokens, limit = p.limits.maxOutputTokens;
+    if (p.provider != ProviderChoice::LocalCompatible || context == 0 || limit < context) return QString();
+    return QStringLiteral("The output limit (%1 tokens) does not fit the local model's context length (%2). A request that needs more than the context "
+                          "length is not sent. Set a lower limit here, or a larger context length in AI settings.")
+        .arg(limit)
+        .arg(context);
+}
+
 ProviderSettings loadProviderSettings(QSettings& s) {
     ProviderSettings p;
     bool ok = false;
@@ -154,12 +178,15 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     p.batchOptIn = s.value(kClaudeBatch).toString() == "true";
     if (auto e = validateEffort(s.value(kClaudeEffort).toString()); e.ok()) p.claudeEffort = e.value();  // MG-588: invalid -> empty
     p.claudePinnedModel = modelOrEmpty(s.value(kClaudePinned));  // invalid -> no pin
+    p.keyRingLabel = s.value(kClaudeRingLabel).toString();  // MG-1329
     LocalModelSettings local;
     local.contextTokens = intOr(s, kLocalContext, 0, 0, kMaxLocalContextTokens);
     local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
     local.supportsTools = s.value(kLocalTools).toString() != "false";
     local.supportsStructuredOutput = s.value(kLocalStructured).toString() != "false";
-    if (validateLocalModelSettings(local, p.limits.maxOutputTokens)) p.local = local;  // inconsistent -> defaults
+    local.supportsGrammar = s.value(kLocalGrammar).toString() == "true";
+    local.constrainPlans = s.value(kLocalConstrainPlans).toString() == "true";
+    p.local = local;
     p.keyFilePath = sanitizeKeyFilePath(s.value(kClaudeKeyFile).toString());
     p.selectedAccount = sanitizeAccountSelection(s.value(kClaudeAccount).toString());
     if (s.contains(kLoopbackConsent)) p.loopbackConsent = mg::ai::parseLoopbackConsent(s.value(kLoopbackConsent).toString().toStdString());
@@ -187,12 +214,17 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     else s.remove(kClaudeEffort);
     if (const QString pin = modelOrEmpty(p.claudePinnedModel); !pin.isEmpty()) s.setValue(kClaudePinned, pin);
     else s.remove(kClaudePinned);
-    const auto loc = validateLocalModelSettings(p.local, v.maxOutputTokens);
-    const LocalModelSettings lv = loc ? loc.value() : LocalModelSettings{};
+    if (mg::ai::validateKeyLabel(p.keyRingLabel.toStdString()).ok()) s.setValue(kClaudeRingLabel, p.keyRingLabel);  // MG-1329
+    else if (p.keyRingLabel.isEmpty()) s.remove(kClaudeRingLabel);  // any other text is never written; a stored one stays
+    const LocalModelSettings lv = withinRanges(p.local);
     s.setValue(kLocalContext, lv.contextTokens);
     s.setValue(kLocalTimeout, lv.timeoutSeconds);
     s.setValue(kLocalTools, lv.supportsTools ? "true" : "false");
     s.setValue(kLocalStructured, lv.supportsStructuredOutput ? "true" : "false");
+    for (const auto& [key, on] : {std::pair{kLocalGrammar, lv.supportsGrammar}, std::pair{kLocalConstrainPlans, lv.constrainPlans}}) {
+        if (on) s.setValue(key, "true");
+        else s.remove(key);
+    }
     s.setValue(kClaudeKeyFile, sanitizeKeyFilePath(p.keyFilePath));
     s.setValue(kClaudeAccount, sanitizeAccountSelection(p.selectedAccount));
     s.setValue(kLoopbackConsent, QString::fromStdString(mg::ai::loopbackConsentName(p.loopbackConsent)));
@@ -261,6 +293,8 @@ mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p) {
     if (p.provider == ProviderChoice::LocalCompatible) {  // MG-178: what the user says the loaded model supports
         c.toolUse = c.toolUse && p.local.supportsTools;
         c.structuredOutput = c.structuredOutput && p.local.supportsStructuredOutput;
+        c.grammarConstrained = p.local.supportsGrammar;  // MG-1254
+        if (c.grammarConstrained) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     }
     return c;
 }
@@ -271,6 +305,7 @@ QString describeCapabilities(const mg::ai::ProviderCapabilities& c) {
     parts << (c.remote ? QStringLiteral("remote (data leaves this computer)") : QStringLiteral("this computer only"));
     if (c.toolUse) parts << QStringLiteral("tool use");
     if (c.structuredOutput) parts << QStringLiteral("structured output");
+    if (c.grammarConstrained) parts << QStringLiteral("accepts a grammar");
     if (c.streaming) parts << QStringLiteral("streaming");
     if (c.requiresCredential) parts << QStringLiteral("needs an API key");
     if (c.requiresConsent) parts << QStringLiteral("asks for your consent before sending");
@@ -282,6 +317,7 @@ ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& 
     ClaudeConfig c;
     c.baseUrl = claudeBase(p);
     c.model = modelOrEmpty(p.claudeModel);
+    c.pinnedModel = modelOrEmpty(p.claudePinnedModel);  // MG-1329
     c.maxTokens = p.limits.maxOutputTokens;
     c.timeoutMs = p.limits.timeoutSeconds * 1000;
     c.network = net;
@@ -302,13 +338,13 @@ LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettin
     c.timeoutMs = p.limits.timeoutSeconds * 1000;
     c.network = net;
     c.consent = std::move(consent);
-    // MG-178: large local models; invalid local settings fall back to the defaults (no context check, tools on).
-    const auto loc = validateLocalModelSettings(p.local, p.limits.maxOutputTokens);
-    const LocalModelSettings l = loc ? loc.value() : LocalModelSettings{};
+    // MG-178, MG-4430: with an output limit that does not fit, the context length refuses each request that is too long.
+    const LocalModelSettings l = withinRanges(p.local);
     if (l.timeoutSeconds > 0) c.timeoutMs = l.timeoutSeconds * 1000;
     c.contextTokens = l.contextTokens;
     c.supportsTools = l.supportsTools;
     c.supportsStructuredOutput = l.supportsStructuredOutput;
+    c.supportsGrammar = l.supportsGrammar;
     c.apiToken = std::move(apiToken);
     c.consentPolicy.loopback = p.loopbackConsent;  // MG-486
     return c;
@@ -321,16 +357,29 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     r.providerName = (claude ? QStringLiteral("claude@") : QStringLiteral("openai-compatible@")) + hostAndPort(base);
     r.destination = origin(base);
     // MG-1196: a server on this computer may also get the whole plan from `studio critique s5a`; its text says so and a
-    // grant given under the earlier text is asked for again. Claude and approved remote servers keep their text.
+    // grant given under the earlier text is asked for again.
     const bool onThisComputer = !claude && hostIsLoopback(base);
     r.dataCategories = onThisComputer ? localServerDataCategories() : defaultDataCategories();
     if (onThisComputer) r.textVersion = mg::ws::kLocalConsentTextVersion;
+    // MG-2528: a grant covers every later job for this destination and model, so the dialog names every part and tool.
+    QStringList tools;
+    for (const auto& t : mg::orch::everyRoleToolName()) tools << QString::fromStdString(t);
+    r.outboundFields = {QStringLiteral("Parts a request can have: ") + QString::fromStdString(mg::ai::outboundEveryPartText()),
+                        QStringLiteral("Tools the model can be offered (many jobs offer none): ") + tools.join(QStringLiteral(", "))};
     r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);
     r.maxOutputTokensPerRequest = p.limits.maxOutputTokens;
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;
     r.costNote = claude ? QStringLiteral("Billed by the provider per token to your account; MidiGenesis does not estimate the cost")
                         : QStringLiteral("Runs on a server you operate; any cost is yours");
-    if (!claude) r.localServerLogNote = localServerLogNoticeText();  // read-only probe of LM Studio's server settings
+    if (!claude && !isPrivateLanHost(base)) r.localServerLogNote = localServerLogNoticeText();  // read-only probe of LM Studio's server settings
+    // MG-2334: a server on another computer of the local network: its own text and version; that computer is never probed.
+    if (!claude && isPrivateLanHost(base)) {
+        r.otherComputer = true;
+        r.unencrypted = QUrl(base).scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0;
+        r.dataCategories = localServerDataCategories();
+        r.textVersion = mg::ws::kLanConsentTextVersion;
+        r.localServerLogNote = lanServerLogNoteText();
+    }
     return r;
 }
 

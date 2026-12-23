@@ -20,6 +20,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/musicxml_import.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/mgl/input_kind.h"
 #include "midigenesis/theory/opened_song.h"
 
 namespace mg::analysis {
@@ -64,16 +65,15 @@ BatchRow failedRow(BatchRow row, std::string status) {
 }  // namespace
 
 Result<Composition> openSongForAnalysis(const std::string& path, std::ostream& notes, std::ostream* warnings) {
+    // MG-2238: a plan given as the song is refused by its content; every other input keeps its branch.
+    if (const auto kind = mgl::classifyFile(path); kind == mgl::InputKind::MglText || kind == mgl::InputKind::MglJson)
+        return Result<Composition>::fail(mgl::kInputMglPlanCode, mgl::kInputMglPlanMessage);
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, notes);
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, notes);  // MG-1603
     auto opened = midi::openSongFile(path);
     if (!opened) return opened.error();
-    for (const auto& w : opened->report.warnings) {  // MG-2234
-        if (midi::isOpenNote(w.code)) notes << "note: " << w.message << "\n";
-        else if (warnings && midi::isPlausibilityWarning(w.code)) *warnings << "warning " << midi::describeImportWarning(w) << "\n";  // MG-2742
-        else if (warnings) *warnings << "warning [" << w.code << "] " << w.message << "\n";  // MG-2742: as midigenesis validate prints it
-    }
+    midi::writeImportLines(opened->report, notes, warnings);  // MG-2234, MG-2742, MG-4163
     midi::OpenedSong song = std::move(opened).take();
     for (const std::string& remark : theory::completeOpenedSong(song.song, song.report.tracksWithoutProgram))
         notes << "remark: " << remark << "\n";  // MG-3549, MG-3552

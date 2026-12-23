@@ -23,6 +23,7 @@ struct SectionRequest {
     std::vector<TrackRole> requiredRoles;  // hard: the role has a note starting in the section
     std::vector<TrackRole> excludedRoles;  // hard: no note of the role starts in the section
     std::optional<std::string> motifReturn;  // soft: a note tagged with this motif id starts in the section
+    std::optional<std::string> themeReturn;  // MG-2376 soft: an earlier section's theme returns here, on any instrument
     std::optional<KeySignature> key;     // declared key hard, estimated key soft
     bool silent = false;                 // MG-1054 brief field: the section may hold no note (findings only)
 };

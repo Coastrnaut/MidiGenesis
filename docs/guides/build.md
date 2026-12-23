@@ -410,6 +410,22 @@ fails to start under load (0xc0000142) ends with its status instead of an "Appli
 test steps through the runner too, without a token. While a gate runs, agents get only 3 of the 5 tokens
 (`MG_BUILD_TOKEN_GATE_SLOTS` changes the 3).
 
+Build trees of finished or idle work folders take most of the disk space. One command lists them, each with its size and
+the reason, and changes nothing:
+
+```powershell
+cmake -DACTION=builds -P cmake/agent_slot.cmake                # what would go and what stays
+cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake    # remove the trees marked "would go"
+```
+
+A build tree goes when the branch of its work folder is merged into main and nobody used it for 2 hours, or when nobody
+used it for 3 days (`-DMERGED_HOURS=2`, `-DIDLE_HOURS=72`, `-DBASE=main`). These stay: a tree whose work folder has
+changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; the main
+checkout, the folder the command runs in, folders locked in Git, and folders with a protected name (listed at the top of
+`cmake/idle_builds.cmake`; `-DPROTECT=name1,name2` adds more). An entry inside a tree with a protected name is neither
+opened nor removed; the line then says how many such entries keep the folder. Only build trees are removed, never a work
+folder or a branch. During a gate nothing is removed. Nothing starts this command by itself.
+
 ### 7. Research binary drop
 
 The lead runs this after each merge to main, once the Release build of that commit is done, so research sessions
@@ -459,7 +475,16 @@ resume it later. Each run reports the wall time and CPU time it measured.
 
 - `id`: 1-64 characters from `[A-Za-z0-9._-]`, unique within the campaign. It is also the job's directory name.
 - A job can give the shorthand fields `preset`, `seed`, `form`, `title` and `tempo`, or a full `request`
-  object in the format of `generation_settings.json`.
+  object in the format of `generation_settings.json`. That format holds `seed`; remove it for a version 2 file.
+- `evolutionSeed` (default 1) sets a job's songs: the evolution gives every candidate its own seed from it. A job's `seed`
+  (its own field, also beside a `request` object, or `request.seed`) has no effect in a campaign (MG-4138). In a version 1 file, as in the example,
+  it is accepted as before and the run says so: one line per job on standard error,
+  `campaign note: job 'trance-1': seed 2026 has no effect; evolutionSeed 1 sets this job's songs (campaign version 1)`,
+  and the same sentence in the report's `notes`. Resuming a version 1 campaign names every job, also one that gave no
+  seed, because its copy `campaign.json` always holds the request seed; the resumed note names that seed.
+- `"version": 2` is the same file without job seeds: a `seed` (anywhere in a job) is refused before anything
+  is written (`campaign.seed_ignored`, exit 5, with a message that names evolutionSeed), and the copy `campaign.json` and
+  each `result.json`, also one of a rejected job, hold no request seed. Any other version is refused (`campaign.bad_version`, exit 4).
 - `weightProfile` (optional): the analysis weight profile used for scoring. The default is the job's preset.
 - `timeBudgetSeconds`: the time limit for one session. When it is used up, no new job is started. A job
   that is already running is never cut short, and the first job of each session always runs.
@@ -480,9 +505,11 @@ midigenesis campaign --resume out\camp                         # finish the rema
 ```
 
 You can also interrupt a campaign by killing the process. Any job that was still running is discarded,
-and on resume it is re-run from its seed. Exit codes: 0 ok (finished or cleanly interrupted), 2 usage,
-3 I/O or missing campaign, 4 parse error or corrupt checkpoint, 5 validation error or config mismatch,
-6 generation failure.
+and on resume it is re-run from its evolutionSeed. Exit codes: 0 ok (finished or cleanly interrupted, without a
+rejected job), 2 usage,
+3 I/O or missing campaign, 4 parse error, unsupported version or corrupt checkpoint, 5 validation error (including
+`campaign.seed_ignored`) or config mismatch,
+6 generation failure or a rejected job (MG-4180; the summary line and the `rejected` line on standard error tell them apart).
 
 Output directory:
 
@@ -491,8 +518,8 @@ Output directory:
 | `campaign.json` | Canonical copy of the config. Its SHA-256 is recorded in the checkpoint. |
 | `checkpoint.json` | Schema `midigenesis.campaign-checkpoint` v1: `configSha256`, the completed jobs (best MIDI SHA-256, score, generations), per-session measurements, `integritySha256` |
 | `jobs/<id>/best.mid` | The job's best candidate |
-| `jobs/<id>/result.json` | Request, seeds, weight profile, score per generation, lineage of the best candidate |
-| `campaign_report.json` | Schema `midigenesis.campaign-report`: status, stop reason, this session, all sessions, totals, jobs, best job |
+| `jobs/<id>/result.json` | Request, seeds, weight profile, score per generation, lineage of the best candidate; for a job rejected by the guard `status` "rejected", its `codes` and the guard block, and no song |
+| `campaign_report.json` | Schema `midigenesis.campaign-report`: status, stop reason, this session, all sessions, totals, jobs, best job; `jobsRejected` and `rejected` (MG-4180) only when a job was rejected, and `notes` (MG-4138) only when there is a note (a version 1 job's seed, or any version 1 job after a resume) |
 
 All files are written atomically (a temp file, then a rename). Resume refuses to continue in these cases:
 - `campaign.json` no longer matches the checkpoint's config hash (`campaign.config_mismatch`). The same
@@ -506,8 +533,11 @@ share of 4-note windows of the melody line, compared on exact pitch and on onset
 grid, that occur more than once (no transposition; durations are ignored because the humanizer varies them). A
 candidate is flagged when that value is above the ceiling, or when a hard song-scope melody guard of
 `mg.melody_guards.v1` fails. With the guard on (the default) a flagged candidate is rejected: it scores -1 inside the
-search, so it is never selected, and nothing is repaired. A job whose best candidate is still flagged fails
-(`campaign.job_failed`, "no candidate passed the guards"). With `--guard off` nothing is rejected.
+search, so it is never selected, and nothing is repaired. A job whose best candidate is still flagged is rejected
+(MG-4180): `jobs/<id>/result.json` gets `status` `rejected` with the guard codes and no song, the checkpoint keeps the
+entry (a resume does not run it again), and the campaign goes on with the next job. The run then reports
+`rejected=N`, names each rejected job with its codes and ends with exit 6. A job with no candidate at all still stops
+the campaign (`campaign.job_failed`). With `--guard off` nothing is rejected.
 `jobs/<id>/result.json` holds a `guard` block: `state`, `version`, `melodyGuards`, `ceiling`, `ceilingSource`
 (`job`, `campaign` or `none`), `selected` (id, `exactRecurrence`, `overCeiling`, codes), `flagged[]` (evaluation
 index, `exactRecurrence`, codes, `action` `rejected` or `recorded`; the first 64) and `flaggedTotal`. Staged
@@ -597,3 +627,9 @@ the registered inputs. If an approved move changes spec references, record the o
   `mgtest::cleanupTemp()`. Repository checks can use `TempTree` or the job driver's scratch directory when
   exiting between rounds. Python drivers can use `tempfile.TemporaryDirectory`. Use the build tree for CMake
   scratch files. Set `MG_KEEP_TEMP=1` only to debug a failure. It disables leak counting.
+- Each run of a test program (`mg_core_tests`, `mg_qt_tests`, `mg_studio_tests`) has a temporary folder of its own,
+  `mgt-<code>-<process>`, and removes it at the end. After a kill or crash, the next run of the same program removes the
+  folder that was left; it never touches a folder that is in use or belongs to another program. With `MG_KEEP_TEMP=1` the
+  folder stays and its path is printed.
+- The test steps of a gate share one folder, `mgg-<time>`. It goes after a pass and stays after a failure; the output
+  names it. A later gate removes it when nobody has used it for an hour. `-DGATE_PRUNE_TEMP=OFF` switches that off.

@@ -1,6 +1,7 @@
 // MG-3591 (FR-006, SC-004): every MCP tool with a track (lane) field accepts "id:<n>". Qt-free; links mg_mcp.
 //   registry  every string field named track or part in any tool's input schema says it takes "id:<n>"; the list of
-//             such tools is printed, and the tools of the feature must be in it.
+//             such tools is printed, and the tools of the feature must be in it. One field is left out by its place, not
+//             its tool: evaluate.critique_support facts.facts[].track is compared text (MG-3591 amendment 002).
 //   calls     two score tracks named BASS: a plan tool given the id of one of them refuses (lane.ambiguous) rather than
 //             changing the other; a unique track's id acts like its name; an unknown id is lane.unknown.
 //   export    export.midi returns the channel plan and one file per used port.
@@ -39,27 +40,38 @@ bool contains(const std::string& text, const std::string& part) { return text.fi
 int registryScan() {
     const auto registry = mg::mcp::builtinRegistry();
     std::set<std::string> withTrack;
-    int missing = 0;
-    std::function<void(const std::string&, const Json&)> walk = [&](const std::string& tool, const Json& schema) {
+    int missing = 0, comparedText = 0;
+    std::function<void(const std::string&, const std::string&, const Json&)> walk = [&](const std::string& tool, const std::string& at,
+                                                                                         const Json& schema) {
         if (schema.isObject()) {
             const Json& props = schema["properties"];
             if (props.isObject())
                 for (const char* field : {"track", "part"}) {
                     const Json& f = props[field];
                     if (!f.isObject() || f["type"].asString() != "string") continue;  // integer track indexes are positions
+                    if (tool + " " + at + field == "evaluate.critique_support facts.facts[].track") {
+                        if (contains(f["description"].asString(), "no track is looked up")) ++comparedText;
+                        continue;
+                    }
                     withTrack.insert(tool);
                     if (!contains(f["description"].asString(), "id:<n>")) {
                         std::fprintf(stderr, "%s: field '%s' does not take id:<n>\n", tool.c_str(), field);
                         ++missing;
                     }
                 }
-            for (const auto& [key, value] : schema.asObject()) walk(tool, value);
+            for (const auto& [key, value] : schema.asObject()) {
+                if (key == "properties" && value.isObject())
+                    for (const auto& [name, field] : value.asObject()) walk(tool, at + name + (field["type"].asString() == "array" ? "[]." : "."), field);
+                else
+                    walk(tool, at, value);
+            }
         } else if (schema.isArray()) {
-            for (const auto& value : schema.asArray()) walk(tool, value);
+            for (const auto& value : schema.asArray()) walk(tool, at, value);
         }
     };
-    for (const auto* spec : registry.tools()) walk(spec->name, spec->inputSchema);
+    for (const auto* spec : registry.tools()) walk(spec->name, "", spec->inputSchema);
     CHECK(missing == 0);
+    CHECK(comparedText == 1);  // the one field left out is there and says so
     for (const char* t : {"arrangement.apply", "generator.apply", "rhythm.apply", "evaluate.metrics", "score.notes", "evolve.search", "export.lanes"})
         CHECK(withTrack.count(t) == 1);
     std::string list;

@@ -1,0 +1,10 @@
+MGL 1
+// MG-2304 plan-diff fixture (original material written for this feature): a seeded lead line moving mostly by step.
+COMPOSITION "MG-2304 steps"
+TEMPO 100
+KEY C_MAJOR
+METER 4/4
+SECTION A 4 BARS
+HARMONY { C | F | G | C }
+TRACK Lead { ENGINE contour_arch; ROLE LEAD; REGISTER C5..C6 }
+TRACK Bass { ENGINE bass_octave; ROLE BASS }

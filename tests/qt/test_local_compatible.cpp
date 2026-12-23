@@ -19,6 +19,7 @@
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/platform.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/resilience.h"
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/llm.h"
@@ -107,6 +108,7 @@ private slots:
     void configRangesAreValidated();
     void contextLimitRefusedBeforeSending();
     void unsupportedToolsAndSchemaRefused();
+    void grammarSentOnlyWhenSupported();
     void structuredOutputAndToolsAreSent();
     void timeoutAboveMaximumRefusedAtSend();
     void remotePolicyRefusalsMakeNoConnection();
@@ -477,6 +479,25 @@ void TestLocalCompatible::unsupportedToolsAndSchemaRefused() {
     QCOMPARE(OpenAiCompatibleProvider(c).send(withSchema).failure.kind, FailureKind::Unsupported);
     QTest::qWait(50);
     QCOMPARE(srv.connections, 0);
+}
+
+// MG-1254: the body holds "grammar" only when one is attached; a server not stated to take one is not contacted with it.
+void TestLocalCompatible::grammarSentOnlyWhenSupported() {
+    MockHttpServer srv;
+    srv.body = kLocalOk;
+    auto c = localFor(srv);
+    c.maxTokens = 800;
+    c.contextTokens = 0;  // no configured context limit: the grammar text is long
+    auto r = req("short", 100);
+    r.grammar = mg::ai::mglDecodingGrammar(mg::ai::kGrammarFormatGbnf);
+    QCOMPARE(OpenAiCompatibleProvider(c).send(r).failure.kind, FailureKind::Unsupported);
+    QTest::qWait(50);
+    QCOMPARE(srv.connections, 0);
+    c.supportsGrammar = true;
+    QVERIFY(OpenAiCompatibleProvider(c).send(r).ok);
+    QCOMPARE(QJsonDocument::fromJson(srv.lastBody()).object()["grammar"].toString().toStdString(), r.grammar->text);
+    QVERIFY(OpenAiCompatibleProvider(c).send(req("short", 100)).ok);
+    QVERIFY(!QJsonDocument::fromJson(srv.lastBody()).object().contains("grammar"));
 }
 
 void TestLocalCompatible::structuredOutputAndToolsAreSent() {

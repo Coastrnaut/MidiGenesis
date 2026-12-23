@@ -9,7 +9,6 @@
 #include <tuple>
 #include <utility>
 
-#include "midigenesis/core/region_locks.h"
 #include "midigenesis/midi/live.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -89,12 +88,6 @@ std::string metreOf(const mgl::Document& doc) {
     std::string out;
     for (const auto& [bar, metre] : byBar) out += (out.empty() ? "bar " : ", bar ") + std::to_string(bar) + ": " + metre;
     return out;
-}
-
-bool hasLocks(const Composition& song) {
-    if (mgl::compositionHasLocks(song)) return true;
-    const auto regions = regionLocksOf(song);
-    return !regions.ok() || !regions.value().empty();
 }
 
 int barOf(const Composition& song, Tick tick) { return song.timeMap.tickToBar(std::max<Tick>(tick, 0)).bar + 1; }
@@ -196,6 +189,7 @@ Result<FixPreview> previewFixOf(std::string_view plan, const mgl::Diagnostic& pr
         compile.seed = options.seed;
         compile.base = options.base;
         mgl::CompileResult made = mgl::compile(*after.document, compile);
+        if (made.ok()) p.engineSwaps = mgl::engineSwaps(made);
         songAfter = std::move(made.composition);
         // The check compiles with its own seed, so an error of this seed is still to be told.
         for (mgl::Diagnostic& d : made.diagnostics)
@@ -236,7 +230,7 @@ Result<FixPreview> previewFixOf(std::string_view plan, const mgl::Diagnostic& pr
         p.reasons.push_back({"mgl.fix.metre_changed", "the metre changes from " + p.metreBefore + " to " + p.metreAfter});
 
     // Locked music
-    if (!options.base || !hasLocks(*options.base)) {
+    if (!options.base || !mgl::compositionHasLocks(*options.base)) {
         p.lockState = "none";
     } else if (!songAfter) {
         p.lockState = "not_known";
@@ -316,6 +310,7 @@ std::string fixPreviewText(const FixPreview& p) {
             out += "; outside the passage " + std::to_string(p.addedOutside) + " added, " + std::to_string(p.removedOutside) + " removed";
         out += "\n";
     }
+    if (p.engineSwaps) out += gen::engineSwapLines(*p.engineSwaps);
     out += "problems left: " + std::to_string(p.left.size()) + "\n";
     for (const mgl::Diagnostic& d : p.left) out += "  " + mgl::formatDiagnostic(d) + "\n";
     for (const PreviewReason& r : p.reasons) out += r.code + ": " + r.text + "\n";
@@ -363,6 +358,7 @@ Json fixPreviewJson(const FixPreview& p) {
     };
     Json j = Json::object();
     j["schema"] = kFixPreviewSchema;
+    if (p.engineSwaps) gen::addEngineSwaps(j, *p.engineSwaps);
     j["safe"] = Json(p.safe());
     Json problem = problemJson(p.problem);
     if (p.number > 0) problem["number"] = count(p.number);

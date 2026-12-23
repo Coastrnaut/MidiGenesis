@@ -4,8 +4,7 @@
 // checkpoint keeps it); nothing is sent or started while typing. "Plan song" stores the exact brief first
 // (composer::saveForDispatch over the attached workspace) and emits planRequested(ticket) only after the stored draft
 // was re-read and matched; otherwise the status says the brief was not saved and nothing was started. No provider
-// handle lives here. Not docked yet: the Studio 2.0 shell pages (MG-402..406) host it later (seam: construct with the
-// studio document and connect planRequested).
+// handle lives here. Shown in the composer tabs (Brief) and in the quick-start wizard.
 #include <QString>
 #include <QWidget>
 
@@ -65,6 +64,10 @@ private:
     QLabel* status_ = nullptr;
     bool loading_ = false;
     bool busy_ = false;
+    // MG-3948: the text as the widget showed it after setBrief, and the brief's reading mark then. An unchanged text keeps
+    // the mark; a new or changed text is marked new (composer::markNewBrief).
+    std::string loadedPrompt_;
+    std::optional<int> loadedReading_;
     int issueCount_ = 0;
 };
 

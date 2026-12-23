@@ -27,6 +27,7 @@
 #include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/factory_cells.h"
+#include "network_mode_link.h"
 
 namespace mg::gui {
 
@@ -151,8 +152,12 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
     v->addWidget(request_);
     sha_ = named(new QLabel(this), QStringLiteral("factoryPlanSha"), tr("Plan sha256"));
     sha_->setTextFormat(Qt::PlainText);
+    sha_->setWordWrap(true);  // MG-4397: the text about a restart is a long line
     sha_->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
     v->addWidget(sha_);
+    auto* privateNote = named(new QLabel(tr("A song batch sends no part of the open song."), this), QStringLiteral("factoryPrivateNote"), tr("Private parts"));  // MG-4341
+    privateNote->setWordWrap(true);
+    v->addWidget(privateNote);
     approve_ = makeButton(this, tr("App&rove this plan"), QStringLiteral("factoryApprove"), tr("Approve this plan"));
     approve_->setEnabled(false);
     v->addWidget(approve_);
@@ -194,6 +199,9 @@ FactoryRunPage::FactoryRunPage(fac::RouteResolver routes, FactoryPanel* panel, Q
     state_->setTextFormat(Qt::PlainText);
     state_->setWordWrap(true);
     v->addWidget(state_);
+    openNetworkMode_ = new NetworkModeButton(this);
+    openNetworkMode_->setObjectName(QStringLiteral("factoryRunOpenNetworkMode"));
+    v->addWidget(openNetworkMode_, 0, Qt::AlignLeft);
     cells_ = makeTable(this, QStringLiteral("factoryCells"), tr("Cells"),
                        {tr("Cell"), tr("Title"), tr("Attempt"), tr("State"), tr("Code"), tr("Next action"), tr("Tokens"), tr("Cost")});
     v->addWidget(cells_, 3);
@@ -249,9 +257,14 @@ void FactoryRunPage::post(const QString& text, bool assertive) {
     if (panel_) emit panel_->statusPosted(text, assertive);
 }
 
+void FactoryRunPage::setState(const QString& text) {
+    state_->setText(text);
+    openNetworkMode_->follow(text);
+}
+
 bool FactoryRunPage::refuse(const std::string& code, const std::string& message) {
     lastCode_ = qs(code);
-    state_->setText(qs(code) + QStringLiteral(": ") + qs(message));
+    setState(qs(code) + QStringLiteral(": ") + qs(message));
     post(state_->text(), true);
     return false;
 }
@@ -329,9 +342,10 @@ bool FactoryRunPage::plan() {
     sha_->setText(tr("Plan sha256 %1 (arm %2, %n cell(s); %3). Approving names exactly this plan; any other bytes are refused.", nullptr,
                      int(planned_.size()))
                       .arg(planSha_, qs(in->arm.label), caps) +
+                  QStringLiteral("\n") + tr(fac::kRestartCostText) +  // MG-4397
                   (warning.empty() ? QString() : QStringLiteral("\n") + tr("Warning: %1").arg(qs(warning))));
     lastCode_.clear();
-    state_->setText(tr("Planned; nothing was sent. Read the plan, then approve it."));
+    setState(tr("Planned; nothing was sent. Read the plan, then approve it."));
     post(tr("Plan made: %n cell(s), plan sha256 %1; nothing was sent.", nullptr, int(planned_.size())).arg(planSha_));
     setRunning(false);
     refresh();
@@ -355,7 +369,7 @@ bool FactoryRunPage::approve() {
     auto s = fac::writeConsent(pathFromUtf8(panel_->runDir().toStdString()), planSha_.toStdString(), now(), options().programSha256);
     if (!s.ok()) return refuse(s.error().code, s.error().message);
     lastCode_.clear();
-    state_->setText(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
+    setState(tr("Approved: plan sha256 %1. Any send whose bytes differ from this plan is refused.").arg(planSha_));
     post(state_->text());
     return true;
 }
@@ -432,7 +446,7 @@ bool FactoryRunPage::launch(std::optional<int> rerunCell) {
     };
     lastCode_.clear();
     setRunning(true);
-    state_->setText(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
+    setState(rerunCell ? tr("Rerunning cell %1 (a new attempt of that cell only)...").arg(*rerunCell) : tr("Running..."));
     post(state_->text());
     auto routes = routes_;
     if (synchronous_) {
@@ -462,7 +476,7 @@ void FactoryRunPage::done(const Result<fac::RunResult>& r) {
                                                     v.message.empty() ? QString() : QStringLiteral(": ") + qs(v.message))
                       .arg(v.sends);
         if (auto c = fac::completion(pathFromUtf8(panel_->runDir().toStdString())); c.ok()) result_ += QStringLiteral("; ") + qs(fac::completionLine(c.value()));
-        state_->setText(result_);
+        setState(result_);
         post(result_, !v.code.empty());
     }
     refresh();
@@ -529,7 +543,7 @@ void FactoryRunPage::refresh() {
     auto states = fac::cellStates(run, fac::runnerAlive(run, now()).value_or(false));
     if (!states.ok()) {
         cells_->setRowCount(0);
-        if (!running_ && planSha_.isEmpty()) state_->setText(tr("Not planned in this folder."));
+        if (!running_ && planSha_.isEmpty()) setState(tr("Not planned in this folder."));
         return;
     }
     const int keep = selectedRow(cells_);
@@ -549,7 +563,10 @@ void FactoryRunPage::refresh() {
             }
         }
         setRow(cells_, row,
-               {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code), qs(c.nextAction), tokens, cost});
+               {QString::number(c.number), qs(c.title), QString::number(c.attempt), qs(c.state), qs(c.code),
+                // MG-4369: a repeat by Claude Code in spite of the 0 is said in plain words beside the next action
+                c.repeatsNote.empty() ? qs(c.nextAction) : qs(c.nextAction.empty() ? c.repeatsNote : c.nextAction + "  " + c.repeatsNote),
+                tokens, cost});
         if (row < int(before.size()) && before[std::size_t(row)] != qs(c.state) && !before[std::size_t(row)].isEmpty())
             post(tr("Cell %1 is %2.").arg(c.number).arg(qs(c.state)));
         ++row;

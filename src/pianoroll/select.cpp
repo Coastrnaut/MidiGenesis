@@ -22,6 +22,19 @@ bool intersects(const PixelRect& a, const PixelRect& b) {
 
 auto orderKey(const NoteItem& n) { return std::make_tuple(n.start, n.pitch, n.noteId); }
 
+std::vector<NoteTarget> ordered(const Scene& scene, const EditScope& scope, const std::vector<int>& rows, bool withLocked) {
+    std::vector<const NoteItem*> v;
+    for (const auto& t : scene.tracks())
+        if (scope.contains(t.trackId))
+            for (const auto& n : t.items)
+                if ((withLocked || !n.locked) && pitchShown(rows, n.pitch)) v.push_back(&n);
+    std::sort(v.begin(), v.end(), [](const NoteItem* a, const NoteItem* b) { return orderKey(*a) < orderKey(*b); });
+    std::vector<NoteTarget> out;
+    out.reserve(v.size());
+    for (const NoteItem* n : v) out.push_back({n->noteId, n->trackId});
+    return out;
+}
+
 }  // namespace
 
 bool pitchShown(const std::vector<int>& rows, int pitch) { return rows.empty() || std::find(rows.begin(), rows.end(), pitch) != rows.end(); }
@@ -81,20 +94,15 @@ std::vector<NoteTarget> combineSelection(const std::vector<NoteTarget>& current,
 }
 
 std::vector<NoteTarget> scopeOrder(const Scene& scene, const EditScope& scope, const std::vector<int>& rows) {
-    std::vector<const NoteItem*> v;
-    for (const auto& t : scene.tracks())
-        if (scope.contains(t.trackId))
-            for (const auto& n : t.items)
-                if (selectable(scope, n, rows)) v.push_back(&n);
-    std::sort(v.begin(), v.end(), [](const NoteItem* a, const NoteItem* b) { return orderKey(*a) < orderKey(*b); });
-    std::vector<NoteTarget> out;
-    out.reserve(v.size());
-    for (const NoteItem* n : v) out.push_back({n->noteId, n->trackId});
-    return out;
+    return ordered(scene, scope, rows, false);
+}
+
+std::vector<NoteTarget> cursorOrder(const Scene& scene, const EditScope& scope, const std::vector<int>& rows) {
+    return ordered(scene, scope, rows, true);
 }
 
 StableId stepCursor(const Scene& scene, const EditScope& scope, StableId cursor, CursorStep step, const std::vector<int>& rows) {
-    const std::vector<NoteTarget> order = scopeOrder(scene, scope, rows);
+    const std::vector<NoteTarget> order = cursorOrder(scene, scope, rows);
     if (order.empty()) return 0;
     std::size_t at = order.size();
     for (std::size_t i = 0; i < order.size(); ++i)

@@ -19,6 +19,9 @@
 #include "midigenesis/core/project.h"
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 int failures = 0;
 void check(bool ok, const std::string& what) {
     if (!ok) {
@@ -80,7 +83,7 @@ struct Rig {
         planSha = go(plan).value().planSha256;
         approve();
     }
-    void approve() { check(writeConsent(run, planSha, clock).ok(), "consent recorded"); }
+    void approve() { check(writeConsent(run, planSha, clock, kTestProgramSha256).ok(), "consent recorded"); }
     std::int64_t tick() {
         const std::int64_t t = clock += step;
         if (onClock) onClock(t);
@@ -142,6 +145,7 @@ private:
 
 Result<RunResult> Rig::go(RunOptions o) {
     o.runDir = run;
+    if (o.programSha256.empty() || o.programSha256 == "unknown") o.programSha256 = kTestProgramSha256;  // MG-4369 (the default is "unknown")
     o.clock = [this] { return tick(); };
     o.print = [this](const std::string& l) {
         std::lock_guard<std::mutex> lock(m);
@@ -298,6 +302,19 @@ void resets(const fs::path& root) {
         };
         check(ended(r.wait(), "stopped", "cli.usage.extra_usage", 5), "extra usage during the wait: stopped");
         check(r.sent == std::vector<int>{1} && r.readAt.size() == 4, "nothing more is sent or read");
+    }
+    for (const int from : {1, 4}) {  // MG-4198: a note that cannot be read is named, before the first song and during the wait
+        Rig r(root, "overage_note" + std::to_string(from), 2);
+        r.figures = [&](int call) -> std::optional<UsageReading> {
+            UsageReading u = r.reading(call == 2 || call == 3 ? 100 : 3);
+            u.usingOverage = call >= from;
+            if (u.usingOverage) u.extraUsageNote = "the note X cannot be read";
+            return u;
+        };
+        const auto res = r.wait();
+        check(ended(res, "stopped", "cli.usage.extra_usage", 5), "an unreadable extra-usage note stops the run");
+        check(res.ok() && res.value().message.find("the note X cannot be read") != std::string::npos, "and the stop names it");
+        check(r.sent.size() == (from == 1 ? 0u : 1u), "nothing more is sent");
     }
     {  // MG-4047: Claude Code names the session or the weekly limit: the wait begins as for the older wording
         for (const char* code : {"cli.session_limit", "cli.weekly_limit"}) {

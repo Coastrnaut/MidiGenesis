@@ -43,11 +43,22 @@ std::string utcNow() {
 
 std::string profileName(const CampaignJob& j) { return j.weightProfile.empty() ? j.request.preset : j.weightProfile; }
 
+// MG-4138: the request as campaign.json and every result.json store it; version 2 has no job seed, so none is written.
+Json storedRequest(const CampaignConfig& cfg, const CampaignJob& job) {
+    Json r = exporter::requestToJson(job.request);
+    if (cfg.version == 2) r.mutObject().erase("seed");
+    return r;
+}
+
 Json jobResultToJson(const JobResult& r) {
     Json j = Json::object();
     j["id"] = r.id; j["bestMidiSha256"] = r.bestMidiSha256; j["bestScore"] = r.bestScore;
     j["generationsRun"] = r.generationsRun; j["stopReason"] = r.stopReason; j["wallSeconds"] = r.wallSeconds;
     j["guard"] = r.guard; j["flagged"] = r.flagged;
+    if (r.status == "rejected") {  // MG-4180: only then, so every other checkpoint and report keeps its bytes
+        j["status"] = r.status;
+        Json codes = Json::array(); for (const auto& c : r.codes) codes.push(c); j["codes"] = codes;
+    }
     return j;
 }
 JobResult jobResultFromJson(const Json& j) {
@@ -55,6 +66,8 @@ JobResult jobResultFromJson(const Json& j) {
     r.id = j["id"].asString(); r.bestMidiSha256 = j["bestMidiSha256"].asString(); r.bestScore = j["bestScore"].asDouble();
     r.generationsRun = static_cast<int>(j["generationsRun"].asInt()); r.stopReason = j["stopReason"].asString(); r.wallSeconds = j["wallSeconds"].asDouble();
     r.guard = j["guard"].asString("on"); r.flagged = static_cast<int>(j["flagged"].asInt(0));
+    r.status = j["status"].asString("done");  // MG-4180
+    if (j["codes"].isArray()) for (const auto& c : j["codes"].asArray()) r.codes.push_back(c.asString());
     return r;
 }
 Json sessionToJson(const SessionUsage& s) {
@@ -160,9 +173,32 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         }
         const CampaignGuardVerdict selected = campaignGuardVerdict(er.best.comp, analysis::computeMetrics(er.best.comp), ceiling);
         if (cfg.guard && selected.flagged) {  // reject and record: no repair, no fallback selection
-            (void)persist();
-            return R::fail("campaign.job_failed", "job '" + job.id + "': no candidate passed the guards (" + std::to_string(guard.flaggedTotal()) +
-                                                      " flagged; best: " + selected.codes.front() + ")");
+            // MG-4180: the job is recorded as rejected (codes, guard block, no song) and the campaign goes on; a resume
+            // skips it. Write faults below still stop the campaign.
+            JobResult res;
+            res.id = job.id;
+            res.generationsRun = er.generationsRun;
+            res.stopReason = er.stopReason;
+            res.wallSeconds = since(j0);
+            res.guard = "on";
+            res.flagged = static_cast<int>(guard.flaggedTotal());
+            res.status = "rejected";
+            res.codes = selected.codes;
+            Json rj = jobResultToJson(res);
+            rj["guard"] = guard.toJson(er.best.id, selected);
+            rj["schema"] = "midigenesis.campaign-job";
+            rj["request"] = storedRequest(cfg, job);  // MG-4138: no request seed in version 2, also for a rejected job
+            rj["evolutionSeed"] = job.evolutionSeed;
+            rj["weightProfile"] = profileName(job);
+            std::error_code dirErr;
+            fs::create_directories(pathFromUtf8(join(dir, "jobs", job.id)), dirErr);
+            if (auto st = writeTextAtomic(join(dir, "jobs", job.id) + "/result.json", rj.dump(1), false); !st) return st.error();
+            cp.completed.push_back(res);
+            done.insert(job.id);
+            ++session.jobsRun;
+            if (auto st = persist(); !st) return st.error();
+            if (opt.onJobDone) opt.onJobDone(res, static_cast<int>(cp.completed.size()), static_cast<int>(cfg.jobs.size()));
+            continue;
         }
         const auto bytes = midi::writeSmf(midi::compositionToSmf(er.best.comp));
         std::error_code fsErr;
@@ -180,12 +216,13 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
         Json rj = jobResultToJson(res);
         rj["guard"] = guard.toJson(er.best.id, selected);
         rj["schema"] = "midigenesis.campaign-job";
-        rj["request"] = exporter::requestToJson(job.request);
+        rj["request"] = storedRequest(cfg, job);
         rj["evolutionSeed"] = job.evolutionSeed;
         rj["weightProfile"] = profileName(job);
         rj["bestCandidateId"] = er.best.id;
         Json gens = Json::array(); for (double s : er.bestPerGeneration) gens.push(s); rj["bestPerGeneration"] = gens;
         Json lin = Json::array(); for (const auto& l : er.best.lineage) lin.push(l); rj["bestLineage"] = lin;
+        gen::addEngineSwapList(rj, er.best.engineSwaps);  // MG-4274
         if (auto st = writeTextAtomic(join(dir, "jobs", job.id) + "/result.json", rj.dump(1), false); !st) return st.error();
         cp.completed.push_back(res);
         done.insert(job.id);
@@ -202,15 +239,24 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
     rep.stopReason = stop;
     rep.status = stop == "complete" ? "complete" : "interrupted";
     rep.jobsTotal = static_cast<int>(cfg.jobs.size());
-    rep.jobsCompleted = static_cast<int>(cp.completed.size());
+    for (const auto& r : cp.completed) {  // MG-4180: jobsCompleted counts jobs with a song; rejected ones are listed apart
+        if (r.status == "rejected") ++rep.jobsRejected;
+        else ++rep.jobsCompleted;
+    }
     rep.jobsRunThisSession = session.jobsRun;
     rep.resumed = resumed;
     rep.session = session;
     rep.sessions = cp.sessions;
     rep.configSha256 = cp.configSha256;
+    rep.notes = cfg.seedNotes;  // MG-4138
     std::map<std::string, JobResult> byId;
     for (const auto& r : cp.completed) byId[r.id] = r;
-    for (const auto& job : cfg.jobs) { auto it = byId.find(job.id); if (it != byId.end()) rep.jobs.push_back(it->second); }
+    for (const auto& job : cfg.jobs) {
+        auto it = byId.find(job.id);
+        if (it == byId.end()) continue;
+        rep.jobs.push_back(it->second);
+        if (it->second.status == "rejected") rep.rejected.push_back(it->second);  // MG-4180, in job order
+    }
     addTotals(rep);
     if (auto st = writeTextAtomic(join(dir, "campaign_report.json"), reportToJson(rep).dump(1), false); !st) return st.error();
     return rep;
@@ -221,7 +267,7 @@ Result<CampaignReport> execute(const CampaignConfig& cfg, const std::string& dir
 Json campaignToJson(const CampaignConfig& cfg) {
     Json j = Json::object();
     j["schema"] = kCampaignSchema;
-    j["version"] = kCampaignVersion;
+    j["version"] = cfg.version;  // MG-4138: 1 as before, or 2
     j["name"] = cfg.name;
     j["timeBudgetSeconds"] = cfg.timeBudgetSeconds;
     Json e = Json::object();
@@ -234,7 +280,7 @@ Json campaignToJson(const CampaignConfig& cfg) {
     for (const auto& job : cfg.jobs) {
         Json o = Json::object();
         o["id"] = job.id; o["evolutionSeed"] = job.evolutionSeed; o["weightProfile"] = job.weightProfile;
-        o["request"] = exporter::requestToJson(job.request);
+        o["request"] = storedRequest(cfg, job);
         if (job.recurrenceCeiling) o["theme"] = themeJson(*job.recurrenceCeiling);  // MG-671: only when set
         jobs.push(o);
     }
@@ -247,8 +293,11 @@ Json campaignToJson(const CampaignConfig& cfg) {
 Result<CampaignConfig> campaignFromJson(const Json& j) {
     using R = Result<CampaignConfig>;
     if (!j.isObject() || j["schema"].asString() != kCampaignSchema) return R::fail("campaign.bad_schema", std::string("not a ") + kCampaignSchema + " document");
-    if (j.contains("version") && j["version"].asInt() != kCampaignVersion) return R::fail("campaign.bad_version", "unsupported campaign version " + std::to_string(j["version"].asInt()));
+    // MG-4138: versions 1 and 2 (2 refuses a job seed); any other version is refused as before.
+    const std::int64_t version = j.contains("version") ? j["version"].asInt() : kCampaignVersion;
+    if (version != kCampaignVersion && version != 2) return R::fail("campaign.bad_version", "unsupported campaign version " + std::to_string(version));
     CampaignConfig cfg;
+    cfg.version = static_cast<int>(version);
     cfg.name = j["name"].asString("campaign");
     cfg.timeBudgetSeconds = j["timeBudgetSeconds"].asDouble(0.0);
     const Json& e = j["evolution"];
@@ -277,7 +326,22 @@ Result<CampaignConfig> campaignFromJson(const Json& j) {
             job.request.form = o["form"].asString();
             job.request.title = o["title"].asString(job.id);
             if (o.contains("tempo")) job.request.tempo = o["tempo"].asDouble();
+            // MG-3844 new songs only: a stored campaign job without the key was written before the theme entry rule.
+            job.request.themeBelowEntryEnergy = !o["themeEntryEnergy"].asBool(false);
         }
+        // MG-4138: the evolution reseeds every candidate from evolutionSeed, so a job's seed has no effect.
+        // A seed counts wherever it stands: the job's own `seed` (also beside a `request` object) and `request.seed`.
+        std::vector<std::string> given;
+        if (o.contains("seed")) given.push_back(std::to_string(static_cast<std::uint64_t>(o["seed"].asInt(1))));
+        if (o["request"].isObject() && o["request"].contains("seed")) given.push_back(std::to_string(job.request.seed));
+        const bool givesSeed = !given.empty();
+        if (givesSeed && cfg.version == 2)
+            return R::fail("campaign.seed_ignored", "job '" + job.id + "': campaign version 2 has no job seed; remove 'seed' (or request.seed): "
+                                                    "evolutionSeed sets this job's songs");
+        if (givesSeed)
+            cfg.seedNotes.push_back("job '" + job.id + "': " + (given.size() == 1 ? "seed " + given[0] + " has" : "seeds " + given[0] + " and " + given[1] + " have") +
+                                    " no effect; evolutionSeed " +
+                                    std::to_string(job.evolutionSeed) + " sets this job's songs (campaign version 1)");
         auto jc = parseThemeCeiling(o["theme"], "job '" + job.id + "'");
         if (!jc) return jc.error();
         job.recurrenceCeiling = jc.value();
@@ -348,7 +412,9 @@ Result<CampaignCheckpoint> loadCheckpoint(const std::string& dir) {
     if (stored.empty() || sha256Hex(checkpointBody(cp).dump()) != stored) return corrupt("integrity hash mismatch (edited or damaged)");
     std::set<std::string> ids;
     for (const auto& r : cp.completed) {
-        if (!safeId(r.id) || !ids.insert(r.id).second || r.bestMidiSha256.size() != 64) return corrupt("invalid completed job entry '" + r.id + "'");
+        const bool rejected = r.status == "rejected" && r.bestMidiSha256.empty();  // MG-4180: a rejected job has no song
+        if (r.status != "done" && !rejected) return corrupt("invalid completed job entry '" + r.id + "'");
+        if (!safeId(r.id) || !ids.insert(r.id).second || (!rejected && r.bestMidiSha256.size() != 64)) return corrupt("invalid completed job entry '" + r.id + "'");
     }
     return cp;
 }
@@ -364,6 +430,15 @@ Json reportToJson(const CampaignReport& r) {
     j["jobsTotal"] = r.jobsTotal;
     j["jobsCompleted"] = r.jobsCompleted;
     j["jobsRunThisSession"] = r.jobsRunThisSession;
+    if (r.jobsRejected > 0) {  // MG-4180: only then, so reports without a rejection keep their bytes
+        j["jobsRejected"] = r.jobsRejected;
+        Json rej = Json::array();
+        for (const auto& x : r.rejected) {
+            Json codes = Json::array(); for (const auto& c : x.codes) codes.push(c);
+            rej.push(Json(JsonObject{{"id", Json(x.id)}, {"codes", codes}}));
+        }
+        j["rejected"] = rej;
+    }
     j["resumed"] = r.resumed;
     j["configSha256"] = r.configSha256;
     j["session"] = sessionToJson(r.session);
@@ -373,9 +448,17 @@ Json reportToJson(const CampaignReport& r) {
     j["totals"] = tot;
     Json jobs = Json::array();
     double best = -1; std::string bestId;
-    for (const auto& x : r.jobs) { jobs.push(jobResultToJson(x)); if (x.bestScore > best) { best = x.bestScore; bestId = x.id; } }
+    for (const auto& x : r.jobs) {
+        jobs.push(jobResultToJson(x));
+        if (x.status != "rejected" && x.bestScore > best) { best = x.bestScore; bestId = x.id; }  // MG-4180: done jobs only
+    }
     j["jobs"] = jobs;
     if (!bestId.empty()) j["bestJob"] = Json(JsonObject{{"id", Json(bestId)}, {"score", Json(best)}});
+    if (!r.notes.empty()) {  // MG-4138: only when there is a note, so other reports keep their keys
+        Json notes = Json::array();
+        for (const auto& n : r.notes) notes.push(n);
+        j["notes"] = notes;
+    }
     j["note"] = "Wall and CPU times are measured for this process on this machine (CPU = process user+kernel time). "
                 "The engine runs on the CPU only; GPU usage is not measured. "
                 "Scores are explained metric estimates, not aesthetic judgements.";

@@ -8,12 +8,14 @@
 // any connection; (3) success: one request, the three files, the S5a system text; (4) a redirect: refused, not
 // followed, one request only, reported as sent; (5) a server error: never retried; (6) a truncated reply: marked; (7) a
 // server that is not running: reported as not sent; (8) a plan with an e-mail address: replaced in the request, and the
-// result says the sent text differs from prompt.json; (9) a grant given under the earlier consent text: asked for again. Prints "studio_critique_s5a_ws_check: OK" on success.
+// result says the sent text differs from prompt.json; (9) a grant given under the earlier consent text: asked for again;
+// (10) MG-4227: Offline stored in the studio (a scratch settings file, MIDIGENESIS_STUDIO_SETTINGS): refused, not sent. Prints "studio_critique_s5a_ws_check: OK" on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QProcess>
+#include <QSettings>
 #include <QTimer>
 
 #include <cstdio>
@@ -49,6 +51,7 @@ int g_failures = 0;
     } while (0)
 
 const char* kModel = "qwen/qwen3.8-27b";
+QString g_studioSettings;  // MG-4227: the scratch studio settings file every run reads (never the person's)
 
 std::string readFile(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
@@ -68,6 +71,7 @@ Run runWs(const QString& exe, const QStringList& args, const fs::path& store) {
     QProcess p;
     auto env = QProcessEnvironment::systemEnvironment();
     env.insert(QString::fromUtf8(ws::kConsentStoreEnv), QString::fromStdString(mg::pathToUtf8(store)));
+    env.insert(QStringLiteral("MIDIGENESIS_STUDIO_SETTINGS"), g_studioSettings);
     p.setProcessEnvironment(env);
     QEventLoop loop;
     QObject::connect(&p, &QProcess::finished, &loop, &QEventLoop::quit);
@@ -138,6 +142,7 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         EXPECT(text.size() > 25000, "the long plan is over the default cap");
     }
     const fs::path store = scratch / "consent-store.json";
+    g_studioSettings = QString::fromStdString(mg::pathToUtf8(scratch / "studio-settings.ini"));
 
     mgtest::MockHttpServer server;
     const int port = server.server.serverPort();
@@ -173,7 +178,7 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
     // (9) A grant given under the earlier consent text does not cover the plan: refused before any connection.
     {
         ws::ConsentStoreFile cs(store);
-        EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:" + std::to_string(port), origin, kModel, "studio", ws::utcNow()).ok(),
+        EXPECT(cs.recordProvider("openai-compatible@127.0.0.1:" + std::to_string(port), origin, kModel, "studio", ws::utcNow(), "recorded", {}, 2).ok(),
                "grant under the earlier text");
         const fs::path out = scratch / "old-consent";
         fs::create_directories(out);
@@ -289,6 +294,24 @@ MG_TEST_MAIN_ARGS(studio_critique_s5a_ws_check, int argc, char** argv) {
         const auto h = Json::parse(readFile(out / "hashes.json"));
         EXPECT(r.env["result"]["redacted"].asBool() && h.ok() && h.value()["redacted"].asBool() && h.value()["request_body"].asString() == mg::sha256Hex(body),
                "redacted: recorded with the hash of the body sent");
+    }
+
+    // (10) MG-4227: Offline stored in the studio refuses the request before any connection; the files say that nothing was sent.
+    {
+        {
+            QSettings s(g_studioSettings, QSettings::IniFormat);
+            s.setValue(QStringLiteral("network/mode"), QStringLiteral("offline"));
+            s.sync();
+        }
+        const int before = server.connections;
+        const fs::path out = scratch / "offline";
+        fs::create_directories(out);
+        const auto r = runWs(exe, args(origin, out), store);
+        EXPECT(r.code == 7 && errCode(r) == "studio.provider.offline", "stored Offline: exit 7 studio.provider.offline " + describe(r));
+        const auto h = Json::parse(readFile(out / "hashes.json"));
+        EXPECT(server.connections == before && r.env["result"]["sent"].isBool() && !r.env["result"]["sent"].asBool() && h.ok() &&
+                   !h.value()["sent"].asBool() && !fs::exists(out / "reply.txt"),
+               "stored Offline: zero connections, not sent");
     }
 
     if (g_failures) {

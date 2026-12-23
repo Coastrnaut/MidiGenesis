@@ -24,7 +24,7 @@ mg_add_repo_check(NAME perf.frame_budget_record CHECK frame-budget ARGS "${_mg_p
 # drag-release fix: the recorded report after the fix (schema v2, store_ui_block rows) (was
 # scripts/interaction_latency_check.py).
 mg_add_repo_check(NAME perf.interaction_latency_checker CHECK interaction-latency ARGS --selftest "${_mg_perf_fixtures}"
-    PASS_REGULAR_EXPRESSION "interaction_latency_check: selftest OK cases=18")
+    PASS_REGULAR_EXPRESSION "interaction_latency_check: selftest OK cases=24")
 mg_add_repo_check(NAME perf.interaction_latency_fix_record CHECK interaction-latency
     ARGS "${_mg_perf_ev}/MG-545/fix-after.json" --record
     PASS_REGULAR_EXPRESSION "interaction_latency_check: OK rows=18")

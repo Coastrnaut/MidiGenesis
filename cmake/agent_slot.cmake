@@ -8,6 +8,8 @@
 #   cmake -DSLOT=2 -DACTION=release -P cmake/agent_slot.cmake          # after the merge: detach the slot at BASE
 #   cmake -DSLOT=2 -DACTION=check -P cmake/agent_slot.cmake            # before merging: pre-merge check of the slot's branch
 #   cmake -DACTION=list -P cmake/agent_slot.cmake                      # slots, their branch, clean or not, built or cold
+#   cmake -DACTION=builds -P cmake/agent_slot.cmake                    # build trees nobody needs: folder, GB, reason (MG-4425)
+#   cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake        # remove these trees; rules: cmake/idle_builds.cmake
 #   cmake -DACTION=host -P cmake/agent_slot.cmake                      # host rule: default preset family, exe suffix
 #
 # Options: BASE (default main), RESET_BRANCH=ON (MG-3441: allow moving an existing branch that has commits BASE does not
@@ -117,8 +119,8 @@ endfunction()
 if(NOT DEFINED ACTION OR ACTION STREQUAL "")
     set(ACTION prepare)
 endif()
-if(NOT ACTION MATCHES "^(prepare|release|check|list|host)$")
-    _slot_fail("agent_slot: unknown ACTION '${ACTION}' (prepare, release, check, list, host)")
+if(NOT ACTION MATCHES "^(prepare|release|check|list|builds|host)$")
+    _slot_fail("agent_slot: unknown ACTION '${ACTION}' (prepare, release, check, list, builds, host)")
 endif()
 if(ACTION STREQUAL "host")
     # MG-988: the host rule this script applies (governance.r7_cmake_scripts_portable); no git, nothing changed.
@@ -168,6 +170,15 @@ if(ACTION STREQUAL "list")
         endif()
         _slot_say("${_s}  ${_b}  ${_clean}  ${_built}")
     endforeach()
+    return()
+endif()
+
+# ---------------------------------------------------------------------------------------------------------------
+# builds
+# ---------------------------------------------------------------------------------------------------------------
+if(ACTION STREQUAL "builds")
+    include("${CMAKE_CURRENT_LIST_DIR}/idle_builds.cmake")
+    mg_idle_builds()
     return()
 endif()
 

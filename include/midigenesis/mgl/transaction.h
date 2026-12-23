@@ -6,6 +6,7 @@
 // changed (typed refusal). Receipts carry a semantic diff and an exact undo snapshot. Part of mg_core: no Qt, no I/O.
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -13,6 +14,7 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
@@ -55,6 +57,9 @@ struct TxOp {
     std::optional<bool> mute;
     std::optional<int> transpose;       // -127..127 semitones
     std::optional<int> velocityOffset;  // -126..126, result clamped to 1..127
+    // MG-4160: adjust_track only, in memory: the track's whole PARAM map (used by mgl::planFill). Never parsed from or written
+    // to patch JSON; unset leaves the PARAMs as they are.
+    std::optional<std::map<std::string, double>> params;
 };
 
 struct Transaction {
@@ -96,6 +101,7 @@ struct TxReceipt {
     ScoreDiff diff;
     std::optional<Project> undo;  // snapshot of the project before the transaction
     std::vector<gen::PadBassRepair> padBassRepairs;  // MG-1544: what the guard repaired in the regenerated bars
+    std::vector<gen::EngineSwap> engineSwaps;        // MG-4274: regenerated bars that another engine wrote, or that are silent
 };
 
 // All-or-nothing: on any error `p` is unchanged.

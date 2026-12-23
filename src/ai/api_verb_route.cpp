@@ -5,6 +5,8 @@
 #include <chrono>
 #include <cmath>
 #include <fstream>
+#include <iomanip>
+#include <locale>
 #include <map>
 #include <set>
 #include <sstream>
@@ -42,14 +44,25 @@ std::vector<Json> readLines(const fs::path& file) {
     return out;
 }
 
-StructuredRequest requestFor(const Options& o, const std::string& text) {
+StructuredRequest requestFor(const Options& o, const std::string& text, const SongContent& content) {
     StructuredRequest req;  // the CLI route's shape: one user turn, no system text, no tools
     req.model = o.model;
+    req.content = content;
     req.maxTokens = o.maxOutputTokens;
     req.role = "ai_verb";
     req.turns.push_back(ChatTurn{"user", text, {}, {}, {}});
     return req;
 }
+
+std::string usd(std::int64_t micros) {
+    std::ostringstream s;
+    s.imbue(std::locale::classic());
+    s << std::fixed << std::setprecision(4) << static_cast<double>(micros) / 1e6 << " USD";
+    return s.str();
+}
+
+// MG-4437: the fingerprint of the question for this model, key and cost limit.
+std::string wordingOf(const Options& o) { return sha256Hex(consentText(Preview{o.model, o.keyLabel, {}, 0, o.capMicros}, {})); }
 
 // What the journal books for a failed answer (MG-1079 settle outcomes).
 SettleOutcome settleFor(const ProviderFailure& f) {
@@ -92,6 +105,12 @@ Status checkArmsNotPooled(const std::vector<Json>& records) {
     return bad("gen.arms_mixed", "records from different arms are never read as one set (" + names + ")");
 }
 
+std::string consentText(const Preview& p, const std::string& song) {
+    return "Allow the Claude API for the song \"" + song + "\"?\n\nModel: " + p.model + "\nKey: " + p.keyLabel + "\nCost limit: " + usd(p.capMicros) +
+           "\nWorst case of this request: " + usd(p.worstMicros) +
+           "\n\nEach request is shown before it is sent. Nothing is sent again by itself.";
+}
+
 std::string projectKey(const std::string& projectId) { return sha256Hex(projectId).substr(0, 16); }
 
 std::vector<OpenCall> openCalls(const fs::path& folder) {
@@ -130,8 +149,13 @@ Result<std::shared_ptr<ApiVerbRoute>> ApiVerbRoute::create(std::shared_ptr<Model
 
 std::string ApiVerbRoute::armLabel() const { return apiroute::armLabel("api", o_.sheet, o_.model); }
 
+std::optional<ProviderFailure> ApiVerbRoute::refusalBeforeSend(const std::string& text) const {
+    return provider_->refusalBeforeSend(requestFor(o_, text, {}));  // only measured here, never sent
+}
+
 Result<Preview> ApiVerbRoute::preview(const std::string& text) const {
-    const StructuredRequest req = requestFor(o_, text);
+    if (const auto refusal = refusalBeforeSend(text)) return bad(refusal->code, refusal->message);  // MG-4314
+    const StructuredRequest req = requestFor(o_, text, {});  // only measured here, never sent
     TokenUsage worst;
     worst.inputTokens = estimateInputTokensUpperBound(req);
     worst.outputTokens = o_.maxOutputTokens;
@@ -153,7 +177,7 @@ bool ApiVerbRoute::consentCovers(const std::string& projectId) const {
     if (!j.ok() || !j.value().isObject()) return false;
     const Json& c = j.value();
     return c["schema"].asString() == kConsentSchema && c["model"].asString() == o_.model && c["cap_micros"].asInt(-1) == o_.capMicros &&
-           c["key_label"].asString() == o_.keyLabel;
+           c["key_label"].asString() == o_.keyLabel && c["wording_sha256"].asString() == wordingOf(o_);
 }
 
 Status ApiVerbRoute::grantConsent(const std::string& projectId) {
@@ -164,6 +188,7 @@ Status ApiVerbRoute::grantConsent(const std::string& projectId) {
     c["model"] = o_.model;
     c["cap_micros"] = Json(o_.capMicros);
     c["key_label"] = o_.keyLabel;
+    c["wording_sha256"] = wordingOf(o_);
     c["at"] = Json(nowMs());
     return writeTextAtomic((projectDir(projectId) / "consent.json").string(), c.dump() + "\n", false);
 }
@@ -192,12 +217,19 @@ void ApiVerbRoute::cancel() {
     provider_->cancel();
 }
 
-void ApiVerbRoute::retire() {
+void ApiVerbRoute::retire(std::string why) {
     {
         std::lock_guard<std::mutex> l(m_);
-        retired_ = true;
+        if (retiredWhy_.empty()) retiredWhy_ = std::move(why);
+        retiredStop_ = true;  // merge note "Meaning" 1: only retire() stops the running call; refuseNewSends() doesn't
     }
+    refuseNewSends();
     cancel();
+}
+
+void ApiVerbRoute::refuseNewSends() {
+    std::lock_guard<std::mutex> l(m_);
+    retired_ = true;
 }
 
 bool ApiVerbRoute::retired() const {
@@ -205,7 +237,7 @@ bool ApiVerbRoute::retired() const {
     return retired_;
 }
 
-SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text) {
+SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& text, const SongContent& content) {
     SendOutcome out;
     out.outcome = "refused";
     auto refuse = [&](const std::string& code, const std::string& message) {
@@ -236,6 +268,9 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         return refuse("route.api.retired",
                       "the AI settings changed after this Claude API route was made; nothing was sent; prepare the change again");
 
+    if (const auto no = privateRefusal(content)) return refuse(no->code, no->message);  // MG-4338
+    // MG-4314: a text that is too long is refused before the consent, the reservation and the call record.
+    if (const auto refusal = refusalBeforeSend(text)) return refuse(refusal->code, refusal->message);
     if (!consentCovers(projectId))
         return refuse("route.api.consent_required", "the Claude API is not allowed for this song with model " + o_.model + " and this cap; nothing was sent");
     auto pv = preview(text);
@@ -283,23 +318,53 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
 
     out.callRecordId = id;
     out.providerCalled = true;
-    const StructuredResponse r = provider_->send(requestFor(o_, text));  // exactly one call; never repeated here
+    const StructuredResponse r = provider_->send(requestFor(o_, text, content));  // exactly one call; never repeated here
+    out.recordedExchange = r.recordedExchange;
     out.usage = r.usage;
+    // MG-4260: also what came with a failure, before a cancel, or in a reply that the chain refused. Shown, never recorded.
+    out.reply = r.text.empty() ? r.refusedText : r.text;
     SettleOutcome settle = SettleOutcome::Uncertain;
     std::int64_t charge = 0;
     if (r.usage.reported) {
         const CostEstimate c = estimateCost(r.usage, o_.prices, o_.model);
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
     }
-    if (cancelled_) {
+    // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
+    // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
+    // own Cancel, and any other cancelled call, ends as cancelled.
+    // Merge with MG-4260: refuseNewSends() (a changed cap, say) marks the route retired too, but lets the call go on; the
+    // person's Cancel after it is still a Cancel, so only a stop by retire() is asked here.
+    bool stoppedBySettings = false;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        stoppedBySettings = retiredStop_;
+    }
+    const bool endsCancelled = cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
+    if (endsCancelled) {
         out.cancelled = true;
         out.outcome = "cancelled";
         out.failureCode = "route.api.cancelled";
+        {
+            std::lock_guard<std::mutex> l(m_);
+            if (!retiredWhy_.empty()) {  // MG-4260: stopped by a setting, not by the person
+                out.failureCode = "route.api.stopped_by_settings";
+                out.failureText = retiredWhy_;
+            }
+        }
         settle = SettleOutcome::Uncertain;  // it may have reached the provider: held, never resent
+    } else if (r.ok && r.stopReason == StopReason::MaxTokens) {
+        // MG-4048 x MG-4131: a reply cut at the output limit was received and paid for, but it is not used (the words of
+        // MG-4205); the call record keeps its code, usage and served model, and nothing is sent again.
+        out.outcome = "failed";
+        out.failureCode = "route.api.reply_cut_off";
+        out.failureText = "the AI reply was cut at the output limit and was not used; nothing was sent again";
+        if (out.costMicros) {
+            settle = SettleOutcome::Charged;
+            charge = *out.costMicros;
+        }
     } else if (r.ok) {
         out.ok = true;
         out.outcome = "ok";
-        out.reply = r.text;
         if (out.costMicros) {
             settle = SettleOutcome::Charged;
             charge = *out.costMicros;
@@ -308,7 +373,26 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         out.failureCode = r.failure.code.empty() ? std::string("ai.provider.failed") : r.failure.code;
         out.failureText = r.failure.message;
         settle = settleFor(r.failure);
-        if (settle == SettleOutcome::SpendRefused) {
+        // MG-4131: a reply the chain refused after it arrived (response.*, provider.malformed) was paid for: booked as
+        // charged when its cost is known, not as uncertain.
+        if ((out.failureCode.rfind("response.", 0) == 0 || out.failureCode == "provider.malformed") && out.costMicros) {
+            settle = SettleOutcome::Charged;
+            charge = *out.costMicros;
+        }
+        // MG-4260 FR-032 (converge T065): a setting retired the route with its reason (Offline, Local only, a host taken off
+        // the list), and the call then ended as a failure of its own, for example MG-4227's watch aborting it
+        // (net.uncertain_delivery): the window names the setting, with the transport's words after it. Booked as before.
+        std::string why;
+        if (stoppedBySettings && settle != SettleOutcome::SpendRefused) {
+            std::lock_guard<std::mutex> l(m_);
+            why = retiredWhy_;
+        }
+        if (!why.empty()) {
+            out.cancelled = true;
+            out.outcome = "cancelled";
+            out.failureText = r.failure.message.empty() ? why : why + " (" + out.failureCode + ": " + r.failure.message + ")";
+            out.failureCode = "route.api.stopped_by_settings";
+        } else if (settle == SettleOutcome::SpendRefused) {
             out.outcome = "spend_refused";
             std::lock_guard<std::mutex> l(m_);
             stopped_ = true;

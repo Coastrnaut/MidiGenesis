@@ -52,7 +52,12 @@ normally, the studio checks it before anything is written and asks **Recover son
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
 - **Open read-only** shows the song without changing it.
-- **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+- **Export...** saves a copy of the song as a new `.mgproj` file that you choose, then shows the song without changing it.
+  An existing file is never overwritten; when nothing could be written, the window says why.
+
+If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
+or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the
+only copy of those edits.
 
 In the studio, see [Recovery](professional.md#recovery) in the professional guide. The storage details are in
 [After a crash](../architecture/README.md#after-a-crash) of the workspace format reference.
@@ -68,6 +73,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
   start. **Discard** asks once more and deletes the journal only when you confirm. Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
+- When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
+  the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
 ## Library database
 
@@ -85,7 +92,8 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 
 - Location: `%LOCALAPPDATA%\MidiGenesis\MidiGenesis Studio\provider-calls.jsonl`, one line per AI request.
 - Each line holds the model, the sampling settings that were sent and what is known about the server that ran the
-  model. It holds no prompt, answer, key or file path.
+  model. It holds no prompt, answer, key or file path, and no server address: only the kind of provider is named.
+- The file can be moved, renamed or copied while the studio is closed. The studio starts a new file on the next request.
 - The line is written before the request is sent. If it cannot be written (full disk, read-only folder), the request
   is not sent and the message names `identity.write_failed`. Free some space or fix the folder and try again.
 - A damaged line does no harm: the other lines stay readable and new ones are added after it.
@@ -93,9 +101,10 @@ In the studio, see [Recovery](professional.md#recovery) in the professional guid
 ## Layout and settings
 
 *View > Save layout* (classic studio) stores dock positions in the per-user Qt settings
-(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
-key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
-current workspace and level.
+(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`, in the key `window` inside it). If the docks become
+unusable, close the studio and delete only that key `window`. Keep the rest: the key above it also holds your
+provider choice, spending limits and prices, shortcuts and recent songs. In the default studio, *View > Reset layout*
+forgets the saved layout of the current workspace and level.
 
 ## Piano roll draws without the graphics card
 
@@ -122,8 +131,9 @@ Tested by `cli.r6_studio_script_kill_census`.
 
 ## Build and test problems
 
-- Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
-  CMake did not find Python 3.10 or newer when it configured, so those optional developer checks were not registered.
+- Fewer `governance.*` tests than expected, only when you build MidiGenesis from source: CMake did not find Python 3.10
+  or newer when it configured, so the developer checks that need Python were not registered. The other checks run
+  without it, but `oracle.theory_parity` is always registered and fails without Python.
   The studio itself needs no Python. If you want these checks, install Python and configure again.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.
@@ -195,7 +205,12 @@ normally, the studio checks it before anything is written and asks **Recover son
   uncertain and tasks that were running are marked interrupted; nothing is resent, no task is resumed and nothing is
   deleted. An uncertain request is retried only by you, after you confirm the possible duplicate charge.
 - **Open read-only** shows the song without changing it.
-- **Export...** saves a copy of the song as a `.mgproj` file that you choose.
+- **Export...** saves a copy of the song as a new `.mgproj` file that you choose, then shows the song without changing it.
+  An existing file is never overwritten; when nothing could be written, the window says why.
+
+If edits could not be saved before the crash, the studio then offers them: put them back, save them as a file, keep them for later
+or discard them ([Recovery](professional.md#recovery)). Do not delete the folder `kept-edits` of the song before that; it is the
+only copy of those edits.
 
 The details are in [After a crash](../architecture/README.md#after-a-crash) of the workspace format page
 (tested by `test_studio_recovery` and `core.workspace_recovery_standalone`).
@@ -212,6 +227,8 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
   `test_recovery_journal_kept`). Save often with `Ctrl+S`.
 - Do not delete `recovery.mgj` before you have started the studio once after a crash; it is the only copy of the
   unsaved changes. To discard it, choose **Discard** at the prompt and confirm.
+- When you open another project or song folder and answer **Discard** to *The song has unsaved changes*, the journal of
+  the discarded song is deleted once the other song is open. After **Cancel** it stays.
 
 ### Library database
 
@@ -228,9 +245,10 @@ The details are in [After a crash](../architecture/README.md#after-a-crash) of t
 ### Layout and settings
 
 *View > Save layout* (classic studio) stores dock positions in the per-user Qt settings
-(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`). If the docks become unusable, delete that
-key while the studio is closed. In the default studio, *View > Reset layout* forgets the saved layout of the
-current workspace and level.
+(`HKEY_CURRENT_USER\Software\MidiGenesis\MidiGenesis Studio`, in the key `window` inside it). If the docks become
+unusable, close the studio and delete only that key `window`. Keep the rest: the key above it also holds your
+provider choice, spending limits and prices, shortcuts and recent songs. In the default studio, *View > Reset layout*
+forgets the saved layout of the current workspace and level.
 
 ### Piano roll draws without the graphics card
 
@@ -257,8 +275,9 @@ Tested by `cli.r6_studio_script_kill_census`.
 
 ### Build and test problems
 
-- Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
-  CMake did not find Python 3.10 or newer when it configured, so those optional developer checks were not registered.
+- Fewer `governance.*` tests than expected, only when you build MidiGenesis from source: CMake did not find Python 3.10
+  or newer when it configured, so the developer checks that need Python were not registered. The other checks run
+  without it, but `oracle.theory_parity` is always registered and fails without Python.
   The studio itself needs no Python. If you want these checks, install Python and configure again.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.

@@ -221,14 +221,15 @@ int cursor() {
     Lcg g{0xc0c0};
     for (int i = 0; i < 200; ++i) {
         Rig r(g);
-        const std::vector<NoteTarget> order = scopeOrder(r.sc, r.scope);
-        // Order is (start, pitch, ID) over editable scope notes.
+        // Order is (start, pitch, ID) over the scope's notes. MG-1564: with the locked ones, which are read and not selected.
+        const std::vector<NoteTarget> order = cursorOrder(r.sc, r.scope);
+        const auto selectedAt = [&](const NoteTarget& t) { return r.sc.findNote(t.noteId)->locked ? std::set<StableId>{} : std::set<StableId>{t.noteId}; };
         for (std::size_t k = 1; k < order.size(); ++k) {
             const NoteItem* p = r.sc.findNote(order[k - 1].noteId);
             const NoteItem* q = r.sc.findNote(order[k].noteId);
             CHECK(std::tie(p->start, p->pitch, p->noteId) < std::tie(q->start, q->pitch, q->noteId));
         }
-        CHECK(order.size() == r.editable().size());
+        CHECK(scopeOrder(r.sc, r.scope).size() == r.editable().size());
         RollGesture gest;
         gest.setScope(r.scope);
         if (order.empty()) {
@@ -240,7 +241,7 @@ int cursor() {
         for (std::size_t k = 1; k < order.size(); ++k) {
             gest.stepCursor(r.sc, CursorStep::Next, false);
             CHECK(gest.cursor() == order[k].noteId);
-            CHECK(ids(gest.selection()) == std::set<StableId>{order[k].noteId});  // replace
+            CHECK(ids(gest.selection()) == selectedAt(order[k]));  // replace
         }
         gest.stepCursor(r.sc, CursorStep::Next, false);  // at the end: stays
         CHECK(gest.cursor() == order.back().noteId);
@@ -248,7 +249,7 @@ int cursor() {
             gest.stepCursor(r.sc, CursorStep::Prev, true);  // extend
             CHECK(gest.cursor() == order[k - 1].noteId);
         }
-        CHECK(gest.selection().size() == order.size());
+        CHECK(gest.selection().size() == r.editable().size());
         // Up/Down: result has a higher/lower pitch than the cursor note (or none exists).
         for (const auto& t : order) {
             const NoteItem* c = r.sc.findNote(t.noteId);
@@ -291,7 +292,8 @@ int cursor() {
 }
 
 // Keyboard-only rebuild of a target set (in a fresh gesture): Ctrl+Right, Ctrl+Shift+End (all), then walk back with
-// Ctrl+Shift+Left toggling off (Ctrl+Space) the notes not in the target; Escape for an empty target.
+// Ctrl+Shift+Left (over locked notes too, MG-1564) toggling off (Ctrl+Space) the notes not in the target; Escape for an
+// empty target.
 std::set<StableId> keyboardBuild(const Rig& r, const std::set<StableId>& target) {
     RollGesture k;
     k.setScope(r.scope);
@@ -304,7 +306,9 @@ std::set<StableId> keyboardBuild(const Rig& r, const std::set<StableId>& target)
     k.extendCursorTo(r.sc, false);  // all; cursor on the last
     for (std::size_t i = order.size(); i-- > 0;) {
         if (!target.count(order[i].noteId)) k.toggleCursor(r.sc);
-        if (i > 0) k.stepCursor(r.sc, CursorStep::Prev, true);
+        if (i > 0)
+            do k.stepCursor(r.sc, CursorStep::Prev, true);
+            while (k.cursor() != order[i - 1].noteId);
     }
     return ids(k.selection());
 }

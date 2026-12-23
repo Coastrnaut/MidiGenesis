@@ -161,6 +161,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
     S("mgl.time.inexact", "plan", "PPQ 24\nTEMPO 90 AT BAR 2 BEAT <<{v}>>", {"8/7", "9/7", "10/7", "12/11"});
     S("mgl.time.pickup_too_long", "plan", "PICKUP <<{v}>>", {"1/1", "2/1", "1/1."});
     S("mgl.time.pickup_unrepresentable", "plan", "PICKUP <<{v}>>", {"1/8t", "1/4t3:2", "1/16t"});
+    S("mgl.cue.unreachable", "plan", "TEMPO 120\nCUE <<{v}>> SECONDS\nSECTION A 4 BARS", {"60", "90", "120"});  // MG-2339
     S("mgl.time.ppq_indivisible", "plan", "PPQ 25\nMETER <<{v}>>", {"3/8", "7/8", "5/16"});
 
     // ---- motif ----
@@ -281,6 +282,7 @@ std::vector<DiagnosticSeed> buildSeeds() {
       "KEY C_MAJOR\nSECTION A 4 BARS\n<<HARMONY>> { C | Am | F | G; VOICING {v} }\nTRACK PAD { ENGINE pad_voice_led; ROLE PAD; REGISTER C2..C7 }",
       {"CLOSE", "OPEN", "DROP2"}, {}, "-");
     S("mgl.compile.sound_rules", "plan", "KEY A_MINOR\nSECTION A 2 BARS\nTRACK <<{v}>> { ENGINE arp_up; ROLE ARPEGGIO; REGISTER C4..C6 }", {"ARP", "A2", "RIFF"}, {}, "-");
+    S("mgl.compile.setting_silences", "plan", song + "TRACK <<{v}>> { ENGINE bass_octave; ROLE bass; REGISTER A1..A2; DENSITY 0 }", {"BASS", "LOW", "B2"}, {}, "-");  // MG-4183
     S("mgl.compile.theme_loop", "plan",
       "KEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 4 BARS { HARMONY h }\nHARMONY h { C | Am | F | G }\n"
       "THEME T { MOTIF C5 E5 G5; RHYTHM 1/1 1/1 1/1 }\nTRACK <<{v}>> { ROLE lead; THEME T; FOLLOW HARMONY h }",

@@ -540,7 +540,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
     for (int i = 0; i < 100 && child > 0 && alive(child); ++i) QThread::msleep(100);
     check(child > 0 && !alive(child), "the hung call's own child was ended with it");
     Out status = run(ws, {"factory", "status", "--run", run3});
-    check(status.out.contains("next: reword the brief") && status.out.contains("factory rerun --cell 3") &&
+    check(status.out.contains("next: write the brief differently in a new plan, or leave this song out") && status.out.contains("factory rerun --cell 3") &&
               status.out.contains(" class refused_by_model") && status.out.contains(" class malformed"),
           "status prints each cell's class and next action");
     fresh();
@@ -1117,6 +1117,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             mg::ai::CliInvocation inv;
             inv.model = "claude-opus-5-5";
             inv.systemPrompt = system;
+            inv.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
             return mg::qt::runClaudeCli(c, inv, user, nullptr);
         };
         const auto same = invoke("SYSTEM S\n", "USER U");
@@ -1138,6 +1139,7 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             pc.run = cliBase;
             pc.run.checkTransmitted = mg::qt::makeFactoryTransmitCheck(plan);
             pc.model = QStringLiteral("claude-opus-5-5");
+            pc.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
             pc.consent = [] { return true; };
             pc.fake = true;
             return pc;
@@ -1220,6 +1222,75 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
               "and the cell is held with the text of both replies in its record: " + shown);
         check(res.ok() && res.value().state == "stopped" && res.value().code == "factory.reply_unsaved" && !QDir(d + "/runBlocked/cells/002/attempt-1").exists(),
               "and the run stops before the next song");
+
+        // MG-4116: Claude Code updates itself between two songs of one run, and the new program does not list a needed flag:
+        // the song after the update is refused by name before the program starts, and the run stops there.
+        // MG-4369: the new program's help is read from helpFile (FAKE_CLAUDE_HELP_FILE): --help runs with the child
+        // environment of a send, so a variable of this process would not reach it.
+        const QString helpFile = d + "/update-help.txt";
+        struct Updating : fac::RouteSender {
+            std::unique_ptr<fac::RouteSender> inner;
+            QString program, helpFile;
+            int sends = 0;
+            fac::SendOutcome send(const mg::ai::StructuredRequest& req, const std::filesystem::path& dir) override {
+                if (++sends == 2) {  // other bytes under the same path
+                    QFile f(program);
+                    if (f.open(QIODevice::Append)) (void)f.write("updated");
+                    QFile h(helpFile);
+                    if (h.open(QIODevice::WriteOnly | QIODevice::Truncate)) (void)h.write("no_flag:--no-session-persistence");
+                }
+                return inner->send(req, dir);
+            }
+        };
+        struct UpdatingRoute : fac::Route {
+            fac::Route& inner;
+            QString program, helpFile;
+            UpdatingRoute(fac::Route& r, QString p, QString h) : inner(r), program(std::move(p)), helpFile(std::move(h)) {}
+            std::string name() const override { return inner.name(); }
+            bool isMock() const override { return inner.isMock(); }
+            bool usesSubscriptionGuard() const override { return false; }
+            mg::Json identity() const override { return inner.identity(); }
+            std::unique_ptr<fac::RouteSender> makeSender() override {
+                auto s = std::make_unique<Updating>();
+                s->inner = inner.makeSender();
+                s->program = program;
+                s->helpFile = helpFile;
+                return s;
+            }
+        };
+        const QString copy = d + "/claude-copy.exe", starts = d + "/update-starts.txt";
+        check(QFile::copy(fake, copy), "a copy of the stand-in");
+        (void)QFile(copy).setPermissions(QFile(copy).permissions() | QFileDevice::WriteOwner | QFileDevice::ExeOwner);
+        mg::qt::FactoryCliRouteFacts u;
+        u.program.program = copy;
+        u.program.prefixArgs = cliBase.programPrefixArgs;
+        u.program.fake = true;
+        u.program.cliVersion = "0.0.0-fake (Claude Code)";
+        u.program.environmentSource = cliBase.environmentSource;
+        u.program.extraEnv = cliBase.extraEnv;
+        u.program.extraEnv["FAKE_CLAUDE_COUNT"] = starts.toStdString();  // one line per send; --help and --version write none
+        u.program.extraEnv["FAKE_CLAUDE_HELP_FILE"] = helpFile.toStdString();
+        u.model = "claude-opus-5-5";
+        u.timeoutMs = 60000;
+        auto updatingInner = mg::qt::makeFactoryCliRoute(std::move(u));
+        const auto threeSongs = fac::parsePool(mg::Json::parse(R"({"schema":"mg.factory.cells/1","cells":[)"
+                                                          R"({"number":1,"title":"One","brief":"a short funk song","seed":1},)"
+                                                          R"({"number":2,"title":"Two","brief":"a second funk song","seed":2},)"
+                                                          R"({"number":3,"title":"Three","brief":"a third funk song","seed":3}]})")
+                                              .value());
+        o.runDir = std::filesystem::path((d + "/runUpdated").toStdWString());
+        const auto updated = fac::runFactory(arm.value(), threeSongs.value(), "pool-sha",
+                                             [&](const fac::Arm&, const std::filesystem::path&) -> mg::Result<std::unique_ptr<fac::Route>> {
+                                                 return std::unique_ptr<fac::Route>(new UpdatingRoute(*updatingInner, copy, helpFile));
+                                             }, o);
+        const QJsonObject second = record(d + "/runUpdated", 2, 1);
+        check(record(d + "/runUpdated", 1, 1).value("state").toString() == "replied" && read(starts).count('\n') == 1,
+              "the song before the update is answered; the program was started for it alone");
+        check(second.value("code").toString() == "cli.flags_missing" && second.value("state").toString() == "refused",
+              "the song after the update is refused with cli.flags_missing: " + QJsonDocument(second).toJson().left(1200).toStdString());
+        check(updated.ok() && updated.value().state == "stopped" && updated.value().code == "factory.claude_check" &&
+                  !QDir(d + "/runUpdated/cells/003/attempt-1").exists(),
+              "the run stops there: no further song is tried");
     }
 
     if (failures == 0) std::printf("factory_cli_route: OK\n");

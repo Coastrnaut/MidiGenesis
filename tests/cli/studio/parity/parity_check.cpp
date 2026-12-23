@@ -24,9 +24,13 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/export/package.h"
@@ -42,6 +46,7 @@
 #include "midigenesis/workspace/revision_restore.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/storage_budget.h"
 #include "midigenesis/workspace/store.h"
 #include "midigenesis/workspace/utc_time.h"
 #include "midigenesis/workspace/workbench_bridge.h"
@@ -672,6 +677,73 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          }
                          return std::make_pair(r.result()["score_hash"].asString(), direct);
                      }});
+    // MG-4123: Edit > Fit words to melody saves gen::fitLyricToTrack on the shown song as one gesture; the CLI commits the
+    // same envelope. The labels differ by design, so the score hash is compared.
+    cases.push_back({"lyric fit", [] {
+                         Fixture a, b;
+                         const auto part = a.head().envelope.score.tracks.front().id;
+                         RunOut r = studio({"studio", "lyric", "fit", "--track", std::to_string(part), "--lyrics", "'la-la 'la", "--base-revision",
+                                            a.head().revision.id.str()}, a.store);
+                         EXPECT(r.code == 0, "lyric fit through the CLI " + describe(r));
+                         auto svc = b.service();
+                         auto bridge = ws::DocumentBridge::attach(svc, "main");
+                         std::string direct = "?";
+                         if (bridge.ok()) {
+                             mg::Composition next = bridge->head().envelope.score;
+                             if (mg::gen::fitLyricToTrack(next, part, "'la-la 'la").ok())
+                                 if (auto c = bridge->edit(std::move(next), "Fit words to melody"); c.ok())
+                                     if (auto s = b.service().snapshotAt(c->revision.str()); s.ok()) direct = s->revision.scoreHash;
+                         }
+                         return std::make_pair(r.result()["score_hash"].asString(), direct);
+                     }});
+    // MG-4341: Edit > Private parts and `studio private` give the same change to WorkspaceService::changePrivateMarks. The compared
+    // value is the list of marks in words; who set a mark and when is left out.
+    auto markWords = [](Fixture& f) {
+        const auto c = f.head().envelope.score;
+        const mg::PrivateMarks marks = mg::privateMarksOf(c);
+        std::string out = "state " + std::to_string(static_cast<int>(marks.state));
+        for (const auto& m : marks.marks) out += "; " + m.id + " " + mg::describePrivateMark(m, c);
+        return out;
+    };
+    auto markBars = [](Fixture& a, Fixture& b) {
+        const auto part = a.head().envelope.score.tracks.front().id;
+        RunOut r = studio({"studio", "private", "add", "--kind", "bars", "--tracks", std::to_string(part), "--start-bar", "0", "--end-bar", "2"}, a.store);
+        EXPECT(r.code == 0, "private add through the CLI " + describe(r));
+        mg::PrivateMarkPlace place;
+        place.kind = mg::PrivateMarkKind::Bars;
+        place.tracks = {part};
+        place.startBar = 0;
+        place.endBar = 2;
+        ws::PrivateMarksChange step;
+        step.branch = "main";
+        if (auto m = mg::privateMarkFor(b.head().envelope.score, place); m.ok()) step.add = std::move(m).take();
+        EXPECT(step.add && b.service().changePrivateMarks(step, ws::Actor::user()).ok(), "private add through the service");
+    };
+    cases.push_back({"private add", [markWords, markBars] {
+                         Fixture a, b;
+                         markBars(a, b);
+                         return std::make_pair(markWords(a), markWords(b));
+                     }});
+    cases.push_back({"private remove", [markWords, markBars] {
+                         Fixture a, b;
+                         markBars(a, b);
+                         RunOut r = studio({"studio", "private", "remove", "--mark", "pm1", "--confirm-visible-to-ai"}, a.store);
+                         EXPECT(r.code == 0, "private remove through the CLI " + describe(r));
+                         ws::PrivateMarksChange step;
+                         step.remove = {"pm1"};
+                         EXPECT(b.service().changePrivateMarks(step, ws::Actor::user()).ok(), "private remove through the service");
+                         return std::make_pair(markWords(a), markWords(b));
+                     }});
+    cases.push_back({"private settle", [markWords, markBars] {
+                         Fixture a, b;
+                         markBars(a, b);
+                         RunOut r = studio({"studio", "private", "settle"}, a.store);
+                         EXPECT(r.code == 0, "private settle through the CLI " + describe(r));
+                         ws::PrivateMarksChange step;
+                         step.settle = true;
+                         EXPECT(b.service().changePrivateMarks(step, ws::Actor::user()).ok(), "private settle through the service");
+                         return std::make_pair(markWords(a), markWords(b));
+                     }});
     // MG-2107: the Region Lock panel adds each lock with arrange::addRegionLock (StudioDocument::apply, then the
     // autosave's DocumentBridge::edit) and removes it with arrange::removeRegionLock; `studio lock add|remove --kind region`
     // commits the same change. The compared value is the song's region locks after five adds, and after five removes.
@@ -717,6 +789,27 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
     };
     cases.push_back({"lock add", [lockState] { return lockState(false); }});
     cases.push_back({"lock remove", [lockState] { return lockState(true); }});
+    // MG-4263: the preview and the removal of one assistant's draft: the code of the plan, then what is left.
+    cases.push_back({"storage cleanup", [] {
+                         Fixture a, b;
+                         RunOut shown = studio({"studio", "storage", "cleanup", "--drafts", a.candidate}, a.store);
+                         EXPECT(shown.code == 0, "storage cleanup preview through the CLI " + describe(shown));
+                         const std::string code = shown.result()["plan"]["code"].asString();
+                         RunOut gone = studio({"studio", "storage", "cleanup", "--drafts", a.candidate, "--confirm", code}, a.store);
+                         EXPECT(gone.code == 0 && gone.result()["removed"].asBool(), "storage cleanup through the CLI " + describe(gone));
+                         const std::string cli = code + (a.hashAt(a.candidate) == "?" ? " removed" : " kept");
+                         std::string direct;
+                         auto svc = b.service();
+                         {
+                             auto rd = b.store->read();
+                             if (rd.ok())
+                                 if (auto plan = ws::previewCleanup(*rd.value(), {ws::RevisionId::parse(b.candidate).value()}, true); plan.ok()) direct = plan->code;
+                         }
+                         const auto done = svc.cleanupCandidates({ws::RevisionId::parse(b.candidate).value()}, direct, ws::Actor::user());
+                         EXPECT(done.ok(), "the window's removal");
+                         direct += b.hashAt(b.candidate) == "?" ? " removed" : " kept";
+                         return std::make_pair(cli, direct);
+                     }});
     cases.push_back({"history search", [] {
                          Fixture a, b;
                          RunOut r = studio({"studio", "history", "search", "--author", "user"}, a.store);
@@ -772,6 +865,29 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          ws::ConsentStoreFile store(ws::resolveConsentStorePath());
                          EXPECT(ws::recordSongConsent(store, sb, "mock", "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the direct song grant");
                          return std::make_pair(grantText(sa, "mock"), grantText(sb, "mock"));
+                     }});
+    // MG-1290: the answer about imported material, written by the CLI and by the window's facade call.
+    cases.push_back({"consent rights", [] {
+                         Fixture a, b;
+                         for (Fixture* f : {&a, &b}) {
+                             mg::Composition c = song(0, 0);
+                             c.metadata[mg::kSourceKey] = "smf-import";
+                             EXPECT(f->commit("main", c), "the imported fixture song");
+                         }
+                         RunOut r = studio({"studio", "consent", "rights", "--answer", "no"}, a.store);
+                         EXPECT(r.code == 0, "consent rights through the CLI " + describe(r));
+                         auto sa = a.service();
+                         auto sb = b.service();
+                         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+                         EXPECT(ws::recordRightsAnswer(store, sb, "smf-import", false, "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the direct answer");
+                         auto read = [&store](ws::WorkspaceService& svc) {
+                             auto found = ws::findRightsAnswer(store, svc, "smf-import");
+                             if (!found.ok() || !found.value()) return std::string("none");
+                             return std::string(found.value()->yes ? "yes " : "no ") + found.value()->statement + " " + found.value()->actor + " " + found.value()->recordedAt;
+                         };
+                         const std::string cli = read(sa);
+                         EXPECT(cli != "none", "the answer is in the store");
+                         return std::make_pair(cli, read(sb));
                      }});
     cases.push_back({"consent show", [grantText] {
                          Fixture a;

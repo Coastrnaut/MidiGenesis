@@ -46,6 +46,7 @@ StructuredResponse failResponse(FailureKind k, int status) {
 }
 StructuredRequest simpleRequest() {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = "mock-model";
     r.system = "system";
     r.turns = {{"user", "hello", {}, {}}};
@@ -99,7 +100,7 @@ private slots:
         o.local = loopbackConfig();
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "adapter"};
+        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         auto r = chain.value()->send(simpleRequest());
         QVERIFY(r.ok);
@@ -108,6 +109,41 @@ private slots:
         QCOMPARE(chain.value()->audit().records.size(), std::size_t(1));
         QCOMPARE(QString::fromStdString(chain.value()->audit().records.front().model), QString("mock-model"));
         QVERIFY(!chain.value()->audit().transcriptIncluded);
+    }
+
+    // MG-2357: the run setup of a chain holds the caps the chain enforces and the temperature its local route sends; the
+    // Claude route sends no temperature, so none is recorded.
+    void runSetupRecordsTheEnforcedCaps() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::Test;
+        o.local = loopbackConfig();
+        o.local->temperature = 0.3;
+        o.budget = BudgetLimits{};
+        o.budget->maxRequests = 7;
+        o.budget->maxCost = 0.25;
+        QVERIFY(o.prices.set(ModelPrice{"mock-model", 1.0, 1.0, 1.0, 1.0, "USD"}).ok());  // a cost cap needs a price
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        QVERIFY(!chain.value()->audit().runSetup);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        const auto& setup = chain.value()->audit().runSetup;
+        QVERIFY(setup && setup->budget);
+        QCOMPARE(setup->budget->maxRequests, 7);
+        QCOMPARE(setup->budget->maxCost, 0.25);
+        QVERIFY(setup->temperature && *setup->temperature == 0.3);
+
+        ProviderChainOptions c;
+        c.entry = ProviderEntryPoint::Test;
+        c.claude = ClaudeConfig{};
+        c.claude->baseUrl = QStringLiteral("http://127.0.0.1:9");
+        c.claude->consent = [] { return true; };
+        auto claude = f.build(std::move(c));
+        QVERIFY2(claude.ok(), claude.ok() ? "" : claude.error().message.c_str());
+        QVERIFY(claude.value()->send(simpleRequest()).ok);
+        QVERIFY(claude.value()->audit().runSetup && !claude.value()->audit().runSetup->temperature);
     }
 
     void layerOrderClaudeFullChain() {
@@ -136,7 +172,7 @@ private slots:
         };
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "consent_gate", "account_failover", "inner_guard", "adapter"};
+        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "consent_gate", "account_failover", "inner_guard", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QCOMPARE(*guardCalls, 1);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
@@ -446,7 +482,7 @@ private slots:
                                                                     "melody", "prof_local"};
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "persistent_budget", "adapter"};
+        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "persistent_budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
@@ -485,7 +521,7 @@ private slots:
         o.budget = lim;
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "privacy", "budget", "call_identity", "adapter"};
+        const std::vector<std::string> want{"validation", "audit", "private_gate", "privacy", "budget", "private_check", "call_identity", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
@@ -562,7 +598,7 @@ private slots:
                                                                   "melody", "prof_local"};
         auto chain = f.build(std::move(o));
         QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
-        const std::vector<std::string> want{"validation", "audit", "persistent_audit", "privacy", "budget", "persistent_budget", "adapter"};
+        const std::vector<std::string> want{"validation", "audit", "persistent_audit", "private_gate", "privacy", "budget", "persistent_budget", "private_check", "adapter"};
         QCOMPARE(chain.value()->layers(), want);
         QVERIFY(chain.value()->send(simpleRequest()).ok);
         QVERIFY(!chain.value()->send(simpleRequest()).ok);  // budget refusal is audited too
@@ -817,6 +853,9 @@ private slots:
         o.local = loopbackConfig();
         auto chain = f.build(o);
         QVERIFY(chain.ok());
+        QVERIFY(!chain.value()->complete("sys", "user text").ok);  // MG-4338: what the text holds of a song isn't said
+        QCOMPARE(seam.last->calls(), 0);
+        chain.value()->stateContent(mg::ai::SongContent::noSong());
         auto r = chain.value()->complete("sys", "user text");
         QVERIFY(r.ok);
         QCOMPARE(QString::fromStdString(seam.last->lastRequest().model), QString("mock-model"));
@@ -828,6 +867,7 @@ private slots:
         failing.install(f);
         auto chain2 = f.build(o);
         QVERIFY(chain2.ok());
+        chain2.value()->stateContent(mg::ai::SongContent::noSong());
         auto r2 = chain2.value()->complete("sys", "user");
         QVERIFY(!r2.ok);
         QCOMPARE(QString::fromStdString(r2.model), QString("mock-model"));

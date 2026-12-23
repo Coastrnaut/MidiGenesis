@@ -20,6 +20,8 @@ class QSpinBox;
 
 namespace mg::gui {
 
+class NetworkModeButton;
+
 class CliRouteSettingsPanel : public QWidget {
     Q_OBJECT
 public:
@@ -44,7 +46,8 @@ private:
     QString show(const QString& text);
 
     std::shared_ptr<qt::CliStudioRoute> route_;
-    Finder finder_;
+    Finder finder_;            // called on another thread (MG-4116)
+    bool finding_ = false;
     QCheckBox* chosen_ = nullptr;
     QLineEdit* program_ = nullptr;
     QLineEdit* model_ = nullptr;
@@ -55,6 +58,7 @@ private:
     QComboBox* proof_ = nullptr;
     QLabel* announcement_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
 };
 
 }  // namespace mg::gui

@@ -39,7 +39,7 @@ command line in process through `mg::wscli::run` (mg_qt_tests, links mg_ws_cli).
    when it is not set up here."; Unreadable = "The song's recorded provider choice cannot be read (<code>). The song
    opens as usual; nothing was contacted. Choose a provider for the song's roles again." (code only).
 2. provider_profile.cpp:220: "unknown provider kind (a provider profile is offline, local-compatible or claude)".
-3. MainWindow::announceSongProvider(): only with a song folder; reads the active branch; Missing/Unreadable -> post a
+3. MainWindow::announceSongProvider(): only with a song folder; reads the active branch, or main when that one has no recorded choice; Missing/Unreadable -> post a
    Warning notice (key `song.provider`, source Provider) when the studio2 hub exists, and statusBar message; else resolve
    the key. Connected to `projectOpened` right after `build()` (so the startup open is covered).
 4. MainWindow::importArchive: after a success message, open the new folder's store read-only, read `main`, append the

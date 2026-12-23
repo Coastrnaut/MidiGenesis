@@ -1504,6 +1504,10 @@ struct Checkpoint {
     std::set<std::string> loopDispatched;
     std::map<std::string, int> loopOrdinals;
     int loopsReplayed = 0, loopsUncertain = 0, loopsRefused = 0;
+    // MG-4369: the program build the CLI lane last ran with (the newest checkpoint_build line), and whether this process
+    // resumes the lane on another build; such a lane says so in its records.
+    std::string build;
+    bool resumedOnNewBuild = false;
     // MG-1134 (fullsong only; unset elsewhere): the test-only planted stop and the pause file.
     int killSend = 0, killMs = 0, sent = 0;
     QString pauseFile;
@@ -1543,6 +1547,10 @@ private:
     }
     void apply(const Json& o) {
         const std::string ev = o["event"].asString();
+        if (ev == "checkpoint_build") {  // MG-4369: no answer and no dispatch; it leaves the checkpoint fresh or not
+            build = o["build_sha256"].asString();
+            return;
+        }
         if (ev == "settings" || ev == "paused") return;  // MG-1134: no answers and no dispatches
         fresh = false;
         if (ev == "checkpoint_backend") backend = o["backend"].asString();
@@ -1775,6 +1783,18 @@ std::shared_ptr<Checkpoint> makeCheckpoint(const Args& a) {
         cp->backend = want;
     } else if (cp->backend.empty()) {
         cp->backend = cp->fresh ? want : std::string("api");
+    }
+    if (want == "cli") {  // MG-4369: a lane resumed on another build says so; the newest build is written once
+        const std::string now = qt::cliBinarySha256(QCoreApplication::applicationFilePath());
+        cp->resumedOnNewBuild = !cp->fresh && !cp->build.empty() && cp->build != now;
+        if (cp->build != now) {
+            Json b = Json::object();
+            b["event"] = "checkpoint_build";
+            b["build_sha256"] = now;
+            b["utc"] = nowUtc();
+            recordLine(cp->path, b);
+            cp->build = now;
+        }
     }
     return cp;
 }
@@ -2287,6 +2307,7 @@ struct CliBackend {
     QStringList programArgs, loopProgramArgs, bridgeArgs;  // test seams (mock only)
     std::string cliVersion, binarySha256, authMode, preflightLine, supportSource = "default";
     ai::CliOptionalSupport support;
+    bool listsResume = false;  // MG-4116: the recorded help lists --resume (a tool loop's final turn needs it)
     QString outDir;
     int attempt = 1;
     std::atomic<int> cells{0}, loops{0};
@@ -2445,6 +2466,17 @@ void appendCliCell(Json rec) {
     rec["binary_sha256"] = g_cli->binarySha256;
     rec["auth_mode"] = g_cli->authMode;
     rec["isolation"] = cliIsolationJson();
+    {  // MG-4369: Claude Code's own repeats beside isolation, when the cell was measured (absent = not measured)
+        const Json& seen = rec;
+        // a copy, taken before rec changes: a single cell's record, or a tool loop's record
+        const Json repeats = seen["cell"]["repeats"].isObject() ? seen["cell"]["repeats"] : seen["loop"]["repeats"];
+        if (repeats.isObject()) rec["repeats"] = repeats;
+        if (const std::string said = ai::cliRepeatsSentence(ai::cliRepeatLinesFromJson(repeats)); !said.empty()) {
+            std::printf("cli cell %s: %s\n", seen["key"].asString().c_str(), said.c_str());  // the lane's report, plain words
+            std::fflush(stdout);
+        }
+        if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) rec["resumed_on_new_build"] = true;
+    }
     rec["attempt"] = g_cli->attempt;
     rec["utc"] = nowUtc();
     ++g_cli->cells;
@@ -2458,6 +2490,8 @@ Json cliRunJson() {
     j["cli_version"] = g_cli->cliVersion;
     j["auth_mode"] = g_cli->authMode;
     j["isolation"] = cliIsolationJson();
+    j["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: 0 asked for, not confirmed
+    if (g_cliCheckpoint && g_cliCheckpoint->resumedOnNewBuild) j["resumed_on_new_build"] = true;
     j["cells"] = g_cli->cells.load();
     j["loops"] = g_cli->loops.load();
     j["arm"] = "cli";
@@ -2571,7 +2605,11 @@ int parseBackend(const Args& a, const std::string& cmd) {
     c->bridgeProgram = a.get("cli-bridge-program");
     c->bridgeArgs = split(a.get("cli-bridge-args"));
     c->cliVersion = version;
-    c->support.maxTurns = true;  // without a recorded help text: --max-turns is passed, effort is recorded not controlled
+    // MG-4116 FR-005: without a recorded help text no optional flag is passed (the parent enforces the turn cap and
+    // effort is recorded not controlled), and the flag source says no help was read.
+    c->support.maxTurns = false;
+    c->support.helpNotAsked = true;  // said openly: the flag source below names it in every record
+    c->supportSource = "no help read";
     if (a.v.count("cli-help")) {
         QFile hf(a.get("cli-help"));
         if (!hf.open(QIODevice::ReadOnly) || hf.size() > (1 << 20)) {
@@ -2588,8 +2626,10 @@ int parseBackend(const Args& a, const std::string& cmd) {
         }
         c->support = ai::cliOptionalSupport(report);
         c->supportSource = "help_file";
+        c->listsResume = ai::cliHelpListsFlag(std::string_view(help.constData(), static_cast<std::size_t>(help.size())), "--resume");
     }
     c->binarySha256 = qt::cliBinarySha256(c->program);
+    c->support.programSha256 = c->binarySha256;  // MG-4116: the recorded help counts for the program file of this run's start
     const ai::CliPreflight pf = ai::cliAuthPreflight(qt::processEnvironmentMap(), ai::EnvMap{}, version, c->binarySha256);
     if (!pf.ok) {
         std::string names;
@@ -2820,8 +2860,11 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         t.push(Json(QFileInfo(prog).fileName().toStdString()));
         for (const char* x : {"-p", "--output-format", "stream-json", "--verbose", "--model"}) t.push(Json(x));
         t.push(Json(model));
-        t.push(Json("--max-turns"));
-        t.push(Json(std::to_string(loopBudget)));
+        if (c.support.maxTurns) {
+            t.push(Json("--max-turns"));
+            t.push(Json(std::to_string(loopBudget)));
+        }
+        lp["max_turns_control"] = c.support.maxTurns ? "passed" : "enforced_by_parent";  // MG-4116
         t.push(Json("--system-prompt"));
         t.push(Json(kPromptPlaceholder));
         t.push(Json("--mcp-config"));
@@ -2846,6 +2889,7 @@ Json cliDryPlan(const std::string& model, const QString& effort, bool loops, int
         plan["loop"] = lp;
     }
     plan["isolation"] = cliIsolationJson();
+    plan["repeats"] = ai::cliRepeatsPlanJson();  // MG-4369: beside isolation, never in it
     plan["preflight"] = c.preflightLine;
     Json fs = Json::object();
     fs["source"] = c.supportSource;
@@ -2938,6 +2982,24 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
             return halted;
         }
     }
+    // MG-4116: the recorded help belongs to the program file of the run's start; an updated program starts nothing.
+    if (c.support.helpRead && c.loopProgram.isEmpty() && qt::cliBinarySha256(c.program) != c.support.programSha256) {
+        halted.ok = false;
+        halted.failure = ai::cliProgramChangedRefusal(true);
+        Json rec = Json::object();  // the refused loop is in the records, as a refused request is
+        rec["kind"] = "loop";
+        rec["key"] = key;
+        rec["ok"] = false;
+        rec["failure_code"] = halted.failure.code;
+        rec["started"] = false;
+        appendCliCell(rec);
+        std::lock_guard<std::mutex> lk(wire->m);
+        if (!wire->halted) {  // the run stops with this reason (exit 3); the parts before it are kept
+            wire->halted = true;
+            wire->haltReason = halted.failure.code;
+        }
+        return halted;
+    }
     std::optional<double> reading;
     if (auto stop = cliUsageGate(wire, reading)) {  // MG-1217: the weekly usage stop; nothing started
         halted.ok = false;
@@ -3016,6 +3078,8 @@ ai::ToolLoopResult runCliLoopCell(const std::string& key, const ai::StructuredRe
     ro.mock = c.mock;
     ro.wallClockMs = std::max(1, c.timeCap.value_or(timeoutSeconds)) * 1000;  // MG-1217: the per-cell time cap
     ro.extraArgs = cliLoopExtraArgs();
+    ro.listsMaxTurns = c.support.maxTurns;  // MG-4116
+    ro.listsResume = c.listsResume;
     if (req.maxTokens > 0) ro.extraEnv["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = std::to_string(req.maxTokens);  // MG-1217: the output cap
     for (const auto& [k, v] : ai::cliIsolationVariables()) ro.extraEnv[k] = v;
     for (const auto& [k, v] : cliMockEnv()) ro.extraEnv[k] = v;
@@ -3270,6 +3334,12 @@ struct ChainBuilder {
     }
 
     // remainingUsd: the in-memory budget layer's cost limit (second, independent enforcement of the cap).
+    // MG-4338: every request of this tool is about a song that the tool makes itself.
+    static Result<std::unique_ptr<qt::ProviderChain>> ofOwnSongs(Result<std::unique_ptr<qt::ProviderChain>> chain) {
+        if (chain.ok()) chain.value()->stateContent(ai::SongContent::noSong());
+        return chain;
+    }
+
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
         ++g_spy.chainBuilds;
@@ -3288,7 +3358,7 @@ struct ChainBuilder {
             auto cw = wire;
             const int ts = timeoutSeconds;
             o.innerGuard = [cw, ts](ai::ModelProvider& adapter) { return makeCliGuard(adapter, cw, ts); };
-            return factory.build(std::move(o));
+            return ofOwnSongs(factory.build(std::move(o)));
         }
         o.audit = newRunAudit(o.entry);  // MG-1155 T015
         if (provider == "claude") {
@@ -3316,7 +3386,7 @@ struct ChainBuilder {
             o.persistentAudit = qt::ProviderChainOptions::PersistentAudit{std::make_shared<ws::DirectAuditPort>(*store), budgetLabel, role, profile};
             o.failoverPolicy = qt::ProviderChainOptions::FailoverPolicy{std::make_shared<ws::DirectPausePort>(*store)};
         }
-        return factory.build(std::move(o));
+        return ofOwnSongs(factory.build(std::move(o)));
     }
 };
 
@@ -4726,13 +4796,15 @@ struct FullsongOptions {
     bool checkDraftMetric = true;  // MG-1144 FR-008: --check-draft-metric
     bool fsd = false;              // MG-1144 FR-010: study mode (plan_feedback or a new option given)
     std::optional<bool> repairTurnLocation;  // MG-3817: --repair-turn-location (not given = off and not recorded)
+    bool acceptOnCheck = false;    // MG-1342: --accept-on-check
 };
 const std::set<std::string>& fullsongMockScripts() {
     static const std::set<std::string> k = {"ok", "local_fail", "gen_f16", "gen_f16_fail_window", "window_ok", "window_repair", "window_tools", "window_loop",
                                             "window_uncertain", "comparison_planted",
                                             "fsd_invalid_then_valid", "fsd_25_issues", "fsd_all_invalid",  // MG-1144
                                             "fsd_check_tool",  // MG-3820
-                                            "fsd_repair_changes_note", "fsd_generator_and_tool"};  // MG-3818, MG-3819
+                                            "fsd_repair_changes_note", "fsd_generator_and_tool",  // MG-3818, MG-3819
+                                            "accept_on_check"};  // MG-1342
     return k;
 }
 std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string& provider) {
@@ -4788,7 +4860,7 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
         !range("max-tokens", local ? 8192 : 3000, 1, 128000, o.maxTokens) || !range("timeout", local ? 900 : 300, 1, 3600, o.timeout))
         return std::nullopt;
     for (auto [name, into] : {std::pair<const char*, bool*>{"check-draft", &o.checkDraft}, {"rich-tools", &o.richTools}, {"no-think", &o.noThink},
-                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}}) {
+                              {"mock", &o.mock}, {"dry-run", &o.dryRun}, {"comparison", &o.comparison}, {"accept-on-check", &o.acceptOnCheck}}) {
         const auto v = strictYesNo(a, name, false);
         if (!v) return std::nullopt;
         *into = *v;
@@ -4801,6 +4873,10 @@ std::optional<FullsongOptions> fullsongOptions(const Args& a, const std::string&
             if (a.v.count(gen))
                 return usage("--comparison yes cannot be used with the GEN route options (--tool-subset, --request-bytes, "
                              "--tool-result-bytes, --guard-families, --guard-families-sha256)");
+    // MG-1342: only where window_check_draft is offered and the run can stop between tool turns.
+    if (o.acceptOnCheck && (!o.richTools || o.comparison)) return usage("--accept-on-check yes needs --variant tool_use --rich-tools yes and no --comparison yes");
+    if (o.acceptOnCheck && a.v.count("tool-subset")) return usage("--accept-on-check yes cannot be used with --tool-subset");
+    if (o.acceptOnCheck && g_cli) return usage("--accept-on-check yes needs the API backend: the CLI backend runs the whole tool loop as one process");
     o.windows = a.get("windows", "all");
     if (o.windows.startsWith("keys:")) {  // known keys are checked once the song is known (fullsongCheckKeys)
         for (const auto& k : o.windows.mid(5).split(',', Qt::SkipEmptyParts)) o.keys.insert(k.toStdString());
@@ -5199,6 +5275,7 @@ std::vector<std::pair<std::string, Json>> fullsongSettings(const Args& a, const 
             {"system_suffix_sha256", Json(sha256Hex(fullsongSystemSuffix(fo)))}};
     // MG-3518: a comparison run adds its flag at the end (a run without it keeps the settings it had).
     if (fo.comparison) v.push_back({"comparison", Json("yes")});
+    if (fo.acceptOnCheck) v.push_back({"accept_on_check", Json("yes")});  // MG-1342: likewise
     if (fo.fsd) {  // MG-1144: a study-mode run adds its FS-D options at the end (a run without them keeps its settings)
         v.push_back({"issue_text_sha256", fo.issueTextPin.empty() ? Json() : Json(fo.issueTextPin)});
         v.push_back({"check_draft_metric", flag(fo.checkDraftMetric)});
@@ -5856,6 +5933,13 @@ int cmdFullSong(const Args& a) {
         o.toolLoop.maxIterations = fo.toolTurns;  // MG-1133 FR-005; MG-1144 FR-006: the same N per P+ attempt
     o.maxOutputTokens = cb.maxTokens;
     o.inputTokenEstimate = 4000;
+    if (fo.acceptOnCheck)
+        o.acceptedDraftOf = [](const ai::ToolCall& call, const ai::ToolOutcome& result) -> std::optional<std::string> {
+            if (call.name != "window_check_draft" || !result.ok) return std::nullopt;
+            const auto said = Json::parse(result.content);
+            if (!said.ok() || !said.value()["accepted"].asBool()) return std::nullopt;
+            return call.input["draft"].asString();
+        };
     if (selection == "first-window-per-track") o.providerWindows = [](const orch::StudyWindow& w) { return w.section == 0 && w.index == 0; };
     // windows=keys:<comma-separated window keys> (a matched subset: the same windows in both variants)
     if (selection.startsWith("keys:")) {
@@ -6154,6 +6238,7 @@ int cmdFullSong(const Args& a) {
     }
     out["form"] = formRecord(reference, windows.size());
     if (variant == orch::WorkflowVariant::ToolUse) out["tool_turns"] = fo.toolTurns;
+    if (fo.acceptOnCheck) out["accept_on_check"] = true;  // MG-1342
     if (fo.fsd) out["fsd"] = fsdRecord(fo, r.ok() ? &r.value() : nullptr);  // MG-1144 FR-010 (study mode only)
     else if (fo.richTools) out["issue_text"] = issueTextRecord();  // MG-3820: window_check_draft sends issue text too
     out["final_turn_without_tools"] = false;
@@ -6226,7 +6311,8 @@ public:
         out.isMock = true;
         out.model = r.model;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
-        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0) return windowAnswer(r, std::move(out));  // MG-1127, MG-1144
+        if (s_->script.rfind("window_", 0) == 0 || s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check")
+            return windowAnswer(r, std::move(out));  // MG-1127, MG-1144, MG-1342
         if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
             out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
             return out;
@@ -6373,7 +6459,7 @@ private:
                         patch.add.front().pitch += patch.add.front().pitch < 127 ? 1 : -1;
                         patch.add.pop_back();
                     }
-                    if (s_->script.rfind("fsd_", 0) == 0 && (firstDraft || s_->script == "fsd_all_invalid")) {
+                    if ((s_->script.rfind("fsd_", 0) == 0 || s_->script == "accept_on_check") && (firstDraft || s_->script == "fsd_all_invalid")) {
                         const Tick at = s_->reference->timeMap.barToTick(w.fromBar - 1);
                         if (s_->script == "fsd_25_issues") {
                             for (int i = 0; i < 25; ++i) patch.add.push_back({w.track, 200, at + i, 60, 90});
@@ -6384,7 +6470,11 @@ private:
                     }
                     out.text = orch::roleResultDocument("scripted mock window", {}, patch).dump();
                     const bool checkOffered = std::any_of(r.tools.begin(), r.tools.end(), [](const auto& t) { return t.name == "window_check_draft"; });
-                    if (s_->script == "fsd_check_tool" && firstDraft && checkOffered) {
+                    // MG-1342: a rejected draft goes to the check, then an accepted one with unusual spacing, then another answer.
+                    const bool secondCheck = s_->script == "accept_on_check" && !task.contains("repair") && r.turns.size() == 3;
+                    if (secondCheck) out.text = "  " + out.text + " \n";
+                    else if (s_->script == "accept_on_check" && !firstDraft) out.text = orch::roleResultDocument("a later answer", {}, patch).dump();
+                    if (checkOffered && ((s_->script == "fsd_check_tool" && firstDraft) || (s_->script == "accept_on_check" && (firstDraft || secondCheck)))) {
                         Json input = Json::object();
                         input["draft"] = out.text;
                         out.text.clear();
@@ -6692,6 +6782,13 @@ int cmdBench(const Args& a) {
                 currentKey = key;
                 bench::Cell cell;
                 std::string mgl;
+                // MG-1354: the saved answers the checkpoint serves while this cell runs (0 without a checkpoint)
+                auto replayedNow = [&checkpoint] {
+                    if (!checkpoint) return 0;
+                    std::lock_guard<std::mutex> lock(checkpoint->m);
+                    return checkpoint->replayed;
+                };
+                const int replayedBefore = replayedNow();
                 auto comp = bench::generateRealArm(arm, prompt, seed, cfg, budget, p, &cell, &mgl);
                 // refused before sending (cap, halted run, uncertain earlier request): not a result, stop here
                 // (also a refusal by the chain's own budget layer, e.g. budget.cost: nothing of the cell was answered)
@@ -6712,13 +6809,17 @@ int cmdBench(const Args& a) {
                         copyRows.push_back(CopyRow{kept, std::to_string(pos + 1), usd6(cell.usd)});
                     }
                 }
-                recordLine(cellsPath, cellJson(cell));
+                Json row = cellJson(cell);
+                row["replayed_requests"] = static_cast<std::int64_t>(replayedNow() - replayedBefore);
+                recordLine(cellsPath, row);
                 done.insert(key);
                 ++ran;
                 if (a4 && arm == "claude-direct-mgl" && comp.ok()) {
                     bench::Cell c4;
                     bench::refineToA4(comp.value(), prompt, seed, cfg, cell, &c4);
-                    recordLine(cellsPath, cellJson(c4));
+                    Json row4 = cellJson(c4);
+                    row4["replayed_requests"] = std::int64_t{0};  // MG-1354: A4 sends no request
+                    recordLine(cellsPath, row4);
                 }
                 std::printf("%s %s %s requests %d tokens %lld/%lld %s\n", key.c_str(), cell.status.c_str(), cell.error.c_str(), cell.requests,
                             static_cast<long long>(cell.inputTokens), static_cast<long long>(cell.outputTokens), cell.model.c_str());
@@ -6842,6 +6943,10 @@ int cmdConnect(const Args& a) {
     const bool mock = a.get("mock") == "yes";
     const bool doClaude = a.get("claude", "yes") != "no";
     const bool doLocal = a.get("local", "yes") != "no";
+    if (g_share.ring && a.v.count("key-file")) {  // MG-3452: one key source only; the ring never reads a key file
+        std::fprintf(stderr, "usage: connect takes its key from the key ring with --share; drop --key-file\n");
+        return 2;
+    }
     const auto before = qt::transportCounters();
     Json out = Json::object();
     out["command"] = "connect";
@@ -6854,8 +6959,43 @@ int cmdConnect(const Args& a) {
         Json c = Json::object();
         c["requests"] = 0;
         std::string key;
-        auto kf = qt::loadKeyFile(a.get("key-file"));
-        if (!kf || kf.value().accounts.empty()) {
+        if (g_share.ring) {
+            // MG-3452: the key ring route of bench and aisong (chore C15). The key file is never read; only the label,
+            // length and masked tail are recorded. Listing models books nothing to the ring or the share.
+            std::string error;
+            if (!ensureRing(error)) {
+                c["error_code"] = "keyring.unavailable";
+                c["error_message"] = error;
+                failed = true;
+            } else {
+                std::function<std::optional<QString>()> credential;
+                if (g_share.mock) {
+                    g_ring->setCredentialCheck([](const std::string&) { return true; });
+                    const std::string label = g_ring->activeLabel();
+                    if (!label.empty()) key = "sk-ant-mock-c15-" + label + std::string(24, '0');  // MOCK key, never real
+                } else {
+                    auto vault = std::make_shared<qt::CredentialKeyVault>(std::make_shared<qt::WindowsCredentialStore>());
+                    g_ring->setCredentialCheck([vault](const std::string& label) { return vault->has(label); });
+                    credential = qt::makeKeyRingCredentialSource(vault, g_ring);
+                    if (auto k = credential()) {
+                        key = k->toStdString();
+                        k->fill(QChar(u'x'));
+                    }
+                }
+                if (key.empty()) {
+                    c["error_code"] = "keyring.no_usable_key";
+                    failed = true;
+                } else {
+                    ai::registerSessionSecret(key);
+                    Json k = Json::object();
+                    k["masked"] = ai::maskApiKey(key);
+                    k["length"] = static_cast<std::int64_t>(key.size());
+                    k["label"] = g_ring->activeLabel();
+                    k["source"] = "key ring";
+                    out["key"] = k;
+                }
+            }
+        } else if (auto kf = qt::loadKeyFile(a.get("key-file")); !kf || kf.value().accounts.empty()) {
             c["error_code"] = kf ? std::string("keyfile.no_account") : kf.error().code;
             failed = true;
         } else {
@@ -6940,6 +7080,7 @@ int cmdConnect(const Args& a) {
             c["credential"] = cr;
             if (!res.connected || !absent) failed = true;
         }
+        ai::wipeString(key);
         out["claude"] = c;
     }
 
@@ -7582,6 +7723,7 @@ int cmdAiSong(const Args& a) {
     cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 32), 0, 32);  // the AI song flow default (MG-607 follow-up)
     StageShaper roleProvider(p, "", maxTokensOpt);  // MG-1128: role requests keep --max-tokens
     cfg.provider = &roleProvider;
+    cfg.privateMarks = song.privateMarksSource();
     cfg.model = model;
     cfg.tools = policy;
     if (auto bad = orch::validateSessionConfig(cfg)) {
@@ -9675,8 +9817,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
         // MG-1127: no key-file on fullsong (FR-002); song-cap-usd (FR-004). MG-1215..1217: the CLI backend options. MG-3518: comparison.
-        // MG-1144: check-draft-metric, issue-text-sha256.
-        {"fullsong", {"attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
+        // MG-1144: check-draft-metric, issue-text-sha256. MG-1342: accept-on-check.
+        {"fullsong", {"accept-on-check", "attempt", "brief-file", "brief-id", "brief-sha256", "cell-time-cap", "check-draft", "check-draft-metric", "checkpoint", "comparison", "cli-bridge-args", "cli-bridge-program",
                       "cli-help", "cli-loop-program", "cli-loop-program-args", "cli-program", "cli-program-args", "cli-version", "critique", "effort",
                       "guard-families", "guard-families-sha256", "issue-text-sha256", "kill-ms", "kill-send", "loop-turn-budget", "max-tokens", "mock-fail-window", "mock-script", "no-think",
                       "pause-file", "repairs",
@@ -9726,6 +9868,23 @@ int run(const QStringList& args) {
     // name of another command or a repeated name is refused before anything else (exit 2), so a misspelled or misplaced
     // safety flag can never be ignored silently.
     const std::string command = args[1].toStdString();
+    // MG-3467: `mg_real_run --help` prints each command's options from the option table above (one line per command),
+    // so the CLI backend runbook's check can compare its command lines with it. It reads nothing and sends nothing.
+    if (command == "--help" && args.size() == 2) {
+        static const char* kCommands[] = {"resume", "resolve", "fullsong", "fullsong-summary", "bench", "connect", "aisong", "production", "spend-total",
+                                          "gen-census", "gen-replay"};
+        std::printf("usage: mg_real_run <command> --key value ...\ncommands:");
+        for (const char* c : kCommands) std::printf(" %s", c);
+        std::printf(" tool-bridge\n");
+        for (const char* c : kCommands) {
+            std::printf("%s:", c);
+            for (const auto& o : optionNamesFor(c)) std::printf(" --%s", o.c_str());
+            std::printf("\n");
+        }
+        std::printf("tool-bridge: --pipe\n");
+        std::fflush(stdout);
+        return 0;
+    }
     // MG-1215: the tool bridge of a CLI tool loop (MG-1210), started by Claude Code from the loop's MCP configuration:
     // `mg_real_run tool-bridge --pipe NAME`. No authorization, share, key or chain; it serves only the named local pipe.
     if (command == "tool-bridge") {

@@ -103,7 +103,9 @@ expect("expected 3 CRLF lines" ncrlf EQUAL 3)
 file(STRINGS "${DIR}/index.csv" rows)
 list(GET rows 2 row)
 string(REPLACE "\r" "" row "${row}")
-expect("index row: ${row}" row MATCHES "^${album_sha},\"album/002 [^\"]*\\.mid\",not listened to,[0-9]+,Dev funk,$")
+# MG-4188: the note names the marks of the dev song that have no effect (the chart check's unplayed-control codes); the
+# "." stands for the ";" after "to", which would split the macro's arguments
+expect("index row: ${row}" row MATCHES "^${album_sha},\"album/002 [^\"]*\\.mid\",\"not listened to. marks with no effect: chart\\.mark\\.short_ignored 24 notes, chart\\.control\\.outside 1 controls, chart\\.velocity\\.rest_only 5 controls, chart\\.velocity\\.not_carried 7 notes\",[0-9]+,Dev funk,$")
 # The song's events record the delivery and the song folder still checks clean; its state is delivered.
 run(0 factory state "${S}" --json)
 string(JSON st GET "${out}" state)

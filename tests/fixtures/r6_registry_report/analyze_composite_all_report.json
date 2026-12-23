@@ -9,32 +9,32 @@
       "family" : "baseline.harmony",
       "id" : "harmony.scale_alignment",
       "kind" : "conformance",
-      "raw" : 0.96895712670070944,
+      "raw" : 0.96859495536101237,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.96895712670070944
+      "value" : 0.96859495536101237
     },
     {
       "confidence" : 1.0,
-      "explanation" : "141 of 220 on-beat notes are chord tones",
+      "explanation" : "141 of 219 on-beat notes are chord tones",
       "family" : "baseline.harmony",
       "id" : "harmony.chord_tone_ratio",
       "kind" : "conformance",
-      "raw" : 0.64090909090909087,
+      "raw" : 0.64383561643835618,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.64090909090909087
+      "value" : 0.64383561643835618
     },
     {
       "confidence" : 1.0,
-      "explanation" : "711 of 3954 simultaneous pairs are dissonant (2nds, tritones, 7ths)",
+      "explanation" : "706 of 3908 simultaneous pairs are dissonant (2nds, tritones, 7ths)",
       "family" : "baseline.harmony",
       "id" : "harmony.dissonance_rate",
       "kind" : "descriptor",
-      "raw" : 0.17981790591805766,
+      "raw" : 0.18065506653019447,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.17981790591805766
+      "value" : 0.18065506653019447
     },
     {
       "confidence" : 1.0,
@@ -82,47 +82,47 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "170 steps of 195 moves [melody: lead tracks lead]",
+      "explanation" : "167 steps of 189 moves [melody: lead tracks lead]",
       "family" : "baseline.melody",
       "id" : "melody.stepwise_ratio",
       "kind" : "descriptor",
-      "raw" : 0.87179487179487181,
+      "raw" : 0.8835978835978836,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.87179487179487181
+      "value" : 0.8835978835978836
     },
     {
       "confidence" : 1.0,
-      "explanation" : "15 of 22 leaps recovered by contrary step [melody: lead tracks lead]",
+      "explanation" : "13 of 20 leaps recovered by contrary step [melody: lead tracks lead]",
       "family" : "baseline.melody",
       "id" : "melody.leap_recovery",
       "kind" : "conformance",
-      "raw" : 0.68181818181818177,
+      "raw" : 0.65000000000000002,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.68181818181818177
+      "value" : 0.65000000000000002
     },
     {
       "confidence" : 1.0,
-      "explanation" : "197 of 314 interval 4-grams recur [melody: lead tracks lead]",
+      "explanation" : "193 of 308 interval 4-grams recur [melody: lead tracks lead]",
       "family" : "baseline.melody",
       "id" : "melody.motif_recurrence",
       "kind" : "descriptor",
-      "raw" : 0.62738853503184711,
+      "raw" : 0.62662337662337664,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.62738853503184711
+      "value" : 0.62662337662337664
     },
     {
       "confidence" : 1.0,
-      "explanation" : "70 direction changes [melody: lead tracks lead]",
+      "explanation" : "66 direction changes [melody: lead tracks lead]",
       "family" : "baseline.melody",
       "id" : "melody.contour_variety",
       "kind" : "descriptor",
-      "raw" : 0.22082018927444794,
+      "raw" : 0.21221864951768488,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.22082018927444794
+      "value" : 0.21221864951768488
     },
     {
       "confidence" : 1.0,
@@ -141,32 +141,32 @@
       "family" : "baseline.melody",
       "id" : "melody.pitch_entropy",
       "kind" : "descriptor",
-      "raw" : 0.7743506522628838,
+      "raw" : 0.7729886376183347,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.7743506522628838
+      "value" : 0.7729886376183347
     },
     {
       "confidence" : 1.0,
-      "explanation" : "interval entropy 1.94 bits [melody: lead tracks lead]",
+      "explanation" : "interval entropy 1.90 bits [melody: lead tracks lead]",
       "family" : "baseline.melody",
       "id" : "melody.interval_entropy",
       "kind" : "descriptor",
-      "raw" : 0.52637630008523828,
+      "raw" : 0.51374770356775001,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.52637630008523828
+      "value" : 0.51374770356775001
     },
     {
       "confidence" : 1.0,
-      "explanation" : "9 of 25 phrase pairs related but varied [melody: lead tracks lead]",
+      "explanation" : "9 of 23 phrase pairs related but varied [melody: lead tracks lead]",
       "family" : "baseline.melody",
       "id" : "melody.phrase_development",
       "kind" : "conformance",
-      "raw" : 0.35999999999999999,
+      "raw" : 0.39130434782608697,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.35999999999999999
+      "value" : 0.39130434782608697
     },
     {
       "confidence" : 1.0,
@@ -174,21 +174,21 @@
       "family" : "baseline.rhythm",
       "id" : "rhythm.syncopation",
       "kind" : "descriptor",
-      "raw" : 0.63191030616646304,
+      "raw" : 0.63149589277995133,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.63191030616646304
+      "value" : 0.63149589277995133
     },
     {
       "confidence" : 1.0,
-      "explanation" : "602 of 2319 onsets on beats",
+      "explanation" : "601 of 2313 onsets on beats",
       "family" : "baseline.rhythm",
       "id" : "rhythm.meter_coherence",
       "kind" : "descriptor",
-      "raw" : 0.25959465286761535,
+      "raw" : 0.25983571119757892,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.25959465286761535
+      "value" : 0.25983571119757892
     },
     {
       "confidence" : 1.0,
@@ -196,10 +196,10 @@
       "family" : "baseline.rhythm",
       "id" : "rhythm.diversity",
       "kind" : "descriptor",
-      "raw" : 0.58536598657015548,
+      "raw" : 0.58202511528852696,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.58536598657015548
+      "value" : 0.58202511528852696
     },
     {
       "confidence" : 1.0,
@@ -207,10 +207,10 @@
       "family" : "baseline.rhythm",
       "id" : "rhythm.density_consistency",
       "kind" : "descriptor",
-      "raw" : 0.54758284839362381,
+      "raw" : 0.54501691162209798,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.54758284839362381
+      "value" : 0.54501691162209798
     },
     {
       "confidence" : 1.0,
@@ -218,32 +218,32 @@
       "family" : "baseline.rhythm",
       "id" : "rhythm.groove_consistency",
       "kind" : "descriptor",
-      "raw" : 0.85500972907689332,
+      "raw" : 0.85512932341290548,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.85500972907689332
+      "value" : 0.85512932341290548
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean on-beat velocity minus off-beat velocity 22.61",
+      "explanation" : "mean on-beat velocity minus off-beat velocity 22.64",
       "family" : "baseline.rhythm",
       "id" : "rhythm.accent_alignment",
       "kind" : "conformance",
-      "raw" : 0.85333320957901915,
+      "raw" : 0.85389856894953109,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.85333320957901915
+      "value" : 0.85389856894953109
     },
     {
       "confidence" : 1.0,
-      "explanation" : "136 of 1261 notes in register collision with another track",
+      "explanation" : "136 of 1255 notes in register collision with another track",
       "family" : "baseline.arrangement",
       "id" : "arrangement.register_collisions",
       "kind" : "descriptor",
-      "raw" : 0.10785091197462332,
+      "raw" : 0.10836653386454183,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.10785091197462332
+      "value" : 0.10836653386454183
     },
     {
       "confidence" : 0.66666666666666663,
@@ -262,10 +262,10 @@
       "family" : "baseline.arrangement",
       "id" : "arrangement.density_balance",
       "kind" : "conformance",
-      "raw" : 0.45804949224127522,
+      "raw" : 0.45547248543018015,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.45804949224127522
+      "value" : 0.45547248543018015
     },
     {
       "confidence" : 0.83333333333333337,
@@ -280,47 +280,47 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "section density coefficient of variation 0.50",
+      "explanation" : "section density coefficient of variation 0.51",
       "family" : "baseline.arrangement",
       "id" : "arrangement.section_contrast",
       "kind" : "descriptor",
-      "raw" : 0.50781058108066834,
+      "raw" : 0.51107797027533464,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.50781058108066834
+      "value" : 0.51107797027533464
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean simultaneous notes 2.42",
+      "explanation" : "mean simultaneous notes 2.39",
       "family" : "baseline.arrangement",
       "id" : "arrangement.polyphony",
       "kind" : "descriptor",
-      "raw" : 0.3029513888888889,
+      "raw" : 0.2990451388888889,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.3029513888888889
+      "value" : 0.2990451388888889
     },
     {
       "confidence" : 1.0,
-      "explanation" : "energy/density correlation 0.899",
+      "explanation" : "energy/density correlation 0.900",
       "family" : "baseline.longform",
       "id" : "longform.energy_arc_fit",
       "kind" : "conformance",
-      "raw" : 0.94974785561778041,
+      "raw" : 0.95045348977036059,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.94974785561778041
+      "value" : 0.95045348977036059
     },
     {
       "confidence" : 1.0,
-      "explanation" : "theme theme-a927f304 present in 4 of 7 sections",
+      "explanation" : "theme theme-a927f304 present in 3 of 7 sections",
       "family" : "baseline.longform",
       "id" : "longform.theme_recurrence",
       "kind" : "conformance",
-      "raw" : 0.5714285714285714,
+      "raw" : 0.42857142857142855,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.5714285714285714
+      "value" : 0.42857142857142855
     },
     {
       "confidence" : 1.0,
@@ -335,14 +335,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "41 of 247 one-bar track patterns repeat",
+      "explanation" : "41 of 244 one-bar track patterns repeat",
       "family" : "baseline.longform",
       "id" : "longform.repetition_balance",
       "kind" : "descriptor",
-      "raw" : 0.16599190283400811,
+      "raw" : 0.16803278688524589,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.16599190283400811
+      "value" : 0.16803278688524589
     },
     {
       "confidence" : 1.0,
@@ -350,10 +350,10 @@
       "family" : "baseline.longform",
       "id" : "longform.transition_smoothness",
       "kind" : "conformance",
-      "raw" : 0.56837606837606836,
+      "raw" : 0.5641025641025641,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.56837606837606836
+      "value" : 0.5641025641025641
     },
     {
       "confidence" : 1.0,
@@ -394,14 +394,14 @@
       "family" : "baseline.expression",
       "id" : "expression.velocity_arc",
       "kind" : "descriptor",
-      "raw" : 0.22144405322363253,
+      "raw" : 0.22310338646461725,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.22144405322363253
+      "value" : 0.22310338646461725
     },
     {
       "confidence" : 1.0,
-      "explanation" : "878 of 1261 onsets off the sixteenth grid",
+      "explanation" : "873 of 1255 onsets off the sixteenth grid",
       "family" : "baseline.expression",
       "id" : "expression.microtiming",
       "kind" : "descriptor",
@@ -416,21 +416,21 @@
       "family" : "baseline.expression",
       "id" : "expression.articulation_variety",
       "kind" : "descriptor",
-      "raw" : 0.78728979134043831,
+      "raw" : 0.78754827805544603,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.78728979134043831
+      "value" : 0.78754827805544603
     },
     {
       "confidence" : 1.0,
-      "explanation" : "energy/velocity correlation 0.739",
+      "explanation" : "energy/velocity correlation 0.745",
       "family" : "baseline.expression",
       "id" : "expression.dynamic_arc_fit",
       "kind" : "conformance",
-      "raw" : 0.86974452584783224,
+      "raw" : 0.87252098172544468,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.86974452584783224
+      "value" : 0.87252098172544468
     },
     {
       "confidence" : 1.0,
@@ -445,25 +445,25 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "duration-weighted pitch-class entropy 1.892 bits over 9 classes",
+      "explanation" : "duration-weighted pitch-class entropy 1.869 bits over 9 classes",
       "family" : "pitch",
       "id" : "pitch.class_entropy_weighted",
       "kind" : "descriptor",
-      "raw" : 1.8929144523325905,
+      "raw" : 1.8697890870511198,
       "units" : "bits",
       "unknown" : false,
-      "value" : 0.52801513319924798
+      "value" : 0.52156447568837616
     },
     {
       "confidence" : 1.0,
-      "explanation" : "H(next pitch class | current) 1.592 bits over 1236 transitions",
+      "explanation" : "H(next pitch class | current) 1.584 bits over 1230 transitions",
       "family" : "pitch",
       "id" : "pitch.class_transition_entropy",
       "kind" : "descriptor",
-      "raw" : 1.5929773189252288,
+      "raw" : 1.5847722638350139,
       "units" : "bits",
       "unknown" : false,
-      "value" : 0.44434978569644262
+      "value" : 0.4420610434603483
     },
     {
       "confidence" : 1.0,
@@ -478,113 +478,113 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "683 of 1236 transitions repeat the pitch",
+      "explanation" : "683 of 1230 transitions repeat the pitch",
       "family" : "pitch",
       "id" : "pitch.repeated_ratio",
       "kind" : "descriptor",
-      "raw" : 0.55258899676375406,
+      "raw" : 0.55528455284552847,
       "units" : "share of transitions",
       "unknown" : false,
-      "value" : 0.55258899676375406
+      "value" : 0.55528455284552847
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean register JS divergence 0.161 over 6 section pairs",
+      "explanation" : "mean register JS divergence 0.199 over 6 section pairs",
       "family" : "pitch",
       "id" : "pitch.register_shift_jsd",
       "kind" : "descriptor",
-      "raw" : 0.16197086372487376,
+      "raw" : 0.19983201908208947,
       "units" : "JS divergence (bits, 0..1)",
       "unknown" : false,
-      "value" : 0.16197086372487376
+      "value" : 0.19983201908208947
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean |interval| 1.526 semitones over 317 intervals",
+      "explanation" : "mean |interval| 1.498 semitones over 311 intervals",
       "family" : "interval",
       "id" : "interval.mean_abs",
       "kind" : "descriptor",
-      "raw" : 1.526813880126183,
+      "raw" : 1.4983922829581993,
       "units" : "semitones",
       "unknown" : false,
-      "value" : 0.12723449001051526
+      "value" : 0.12486602357984994
     },
     {
       "confidence" : 1.0,
-      "explanation" : "22 of 317 intervals are a fourth or larger",
+      "explanation" : "20 of 311 intervals are a fourth or larger",
       "family" : "interval",
       "id" : "interval.leap_ratio",
       "kind" : "descriptor",
-      "raw" : 0.069400630914826497,
+      "raw" : 0.064308681672025719,
       "units" : "share of intervals",
       "unknown" : false,
-      "value" : 0.069400630914826497
+      "value" : 0.064308681672025719
     },
     {
       "confidence" : 1.0,
-      "explanation" : "110 reversals over 194 contour steps",
+      "explanation" : "106 reversals over 188 contour steps",
       "family" : "interval",
       "id" : "interval.contour_reversal_rate",
       "kind" : "descriptor",
-      "raw" : 0.5670103092783505,
+      "raw" : 0.56382978723404253,
       "units" : "reversals per contour step",
       "unknown" : false,
-      "value" : 0.5670103092783505
+      "value" : 0.56382978723404253
     },
     {
       "confidence" : 1.0,
-      "explanation" : "longest repeated interval figure 11 intervals (max possible 158)",
+      "explanation" : "longest repeated interval figure 11 intervals (max possible 155)",
       "family" : "interval",
       "id" : "interval.longest_repeat",
       "kind" : "descriptor",
       "raw" : 11.0,
       "units" : "intervals",
       "unknown" : false,
-      "value" : 0.069620253164556958
+      "value" : 0.070967741935483872
     },
     {
       "confidence" : 1.0,
-      "explanation" : "8 of 22 leaps half-filled by contrary motion within three intervals",
+      "explanation" : "7 of 20 leaps half-filled by contrary motion within three intervals",
       "family" : "interval",
       "id" : "interval.gap_fill",
       "kind" : "conformance",
-      "raw" : 0.36363636363636365,
+      "raw" : 0.34999999999999998,
       "units" : "share of leaps",
       "unknown" : false,
-      "value" : 0.36363636363636365
+      "value" : 0.34999999999999998
     },
     {
       "confidence" : 1.0,
-      "explanation" : "H(next interval | current) 1.918 bits over 316 pairs",
+      "explanation" : "H(next interval | current) 1.931 bits over 310 pairs",
       "family" : "interval",
       "id" : "interval.transition_entropy",
       "kind" : "descriptor",
-      "raw" : 1.9189706515436211,
+      "raw" : 1.9316948995537722,
       "units" : "bits",
       "unknown" : false,
-      "value" : 0.41322783762533166
+      "value" : 0.4159678552938737
     },
     {
       "confidence" : 1.0,
-      "explanation" : "chord tones cover 63.65% of note-chord overlap time",
+      "explanation" : "chord tones cover 64.06% of note-chord overlap time",
       "family" : "harmony.ext",
       "id" : "harmony.chord_tone_duration",
       "kind" : "conformance",
-      "raw" : 0.63651598752527505,
+      "raw" : 0.64061367773251277,
       "units" : "share of sounding time",
       "unknown" : false,
-      "value" : 0.63651598752527505
+      "value" : 0.64061367773251277
     },
     {
       "confidence" : 1.0,
-      "explanation" : "9 of 28 accented non-chord tones resolve by step to a chord tone",
+      "explanation" : "8 of 27 accented non-chord tones resolve by step to a chord tone",
       "family" : "harmony.ext",
       "id" : "harmony.accented_nct_resolution",
       "kind" : "conformance",
-      "raw" : 0.32142857142857145,
+      "raw" : 0.29629629629629628,
       "units" : "share of accented non-chord tones",
       "unknown" : false,
-      "value" : 0.32142857142857145
+      "value" : 0.29629629629629628
     },
     {
       "confidence" : 1.0,
@@ -632,47 +632,47 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean minimal pitch-class displacement 2.259 semitones over 581 transitions",
+      "explanation" : "mean minimal pitch-class displacement 2.266 semitones over 575 transitions",
       "family" : "voice",
       "id" : "voice.assignment_cost",
       "kind" : "descriptor",
-      "raw" : 2.2598967297762478,
+      "raw" : 2.2660869565217392,
       "units" : "semitones per transition",
       "unknown" : false,
-      "value" : 0.18832472748135398
+      "value" : 0.18884057971014492
     },
     {
       "confidence" : 1.0,
-      "explanation" : "14 of 52 outer-voice transitions contrary",
+      "explanation" : "14 of 51 outer-voice transitions contrary",
       "family" : "voice",
       "id" : "voice.outer_contrary_motion",
       "kind" : "descriptor",
-      "raw" : 0.26923076923076922,
+      "raw" : 0.27450980392156865,
       "units" : "share of outer-voice transitions",
       "unknown" : false,
-      "value" : 0.26923076923076922
+      "value" : 0.27450980392156865
     },
     {
       "confidence" : 1.0,
-      "explanation" : "133 crossings in 2156 part-pair observations (4 parts)",
+      "explanation" : "133 crossings in 2133 part-pair observations (4 parts)",
       "family" : "voice",
       "id" : "voice.crossing_rate",
       "kind" : "descriptor",
-      "raw" : 0.061688311688311688,
+      "raw" : 0.06235349273323957,
       "units" : "share of part-pair observations",
       "unknown" : false,
-      "value" : 0.061688311688311688
+      "value" : 0.06235349273323957
     },
     {
       "confidence" : 1.0,
-      "explanation" : "102 of 543 sonorities have upper voices more than an octave apart",
+      "explanation" : "101 of 541 sonorities have upper voices more than an octave apart",
       "family" : "voice",
       "id" : "voice.spacing_wide_rate",
       "kind" : "descriptor",
-      "raw" : 0.18784530386740331,
+      "raw" : 0.1866913123844732,
       "units" : "share of sonorities",
       "unknown" : false,
-      "value" : 0.18784530386740331
+      "value" : 0.1866913123844732
     },
     {
       "confidence" : 1.0,
@@ -687,58 +687,58 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "6 parallel perfect intervals in 152 moving voice pairs",
+      "explanation" : "6 parallel perfect intervals in 147 moving voice pairs",
       "family" : "voice",
       "id" : "voice.parallel_perfect_rate",
       "kind" : "descriptor",
-      "raw" : 0.039473684210526314,
+      "raw" : 0.040816326530612242,
       "units" : "share of moving voice pairs",
       "unknown" : false,
-      "value" : 0.039473684210526314
+      "value" : 0.040816326530612242
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean circle-of-fifths dispersion 0.1698 over 67 bars",
+      "explanation" : "mean circle-of-fifths dispersion 0.1623 over 67 bars",
       "family" : "tension",
       "id" : "tension.pc_dispersion",
       "kind" : "descriptor",
-      "raw" : 0.16987132591876303,
+      "raw" : 0.16230282131165133,
       "units" : "1 - resultant length (0..1)",
       "unknown" : false,
-      "value" : 0.16987132591876303
+      "value" : 0.16230282131165133
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean centroid motion 0.1404 per bar change over 66 changes",
+      "explanation" : "mean centroid motion 0.1326 per bar change over 66 changes",
       "family" : "tension",
       "id" : "tension.centroid_motion",
       "kind" : "descriptor",
-      "raw" : 0.1404092683279074,
+      "raw" : 0.13261461712833209,
       "units" : "circle-of-fifths distance per window change (0..2)",
       "unknown" : false,
-      "value" : 0.0702046341639537
+      "value" : 0.066307308564166043
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean distance from the tonic-triad centroid 0.3017 over 67 bars",
+      "explanation" : "mean distance from the tonic-triad centroid 0.3093 over 67 bars",
       "family" : "tension",
       "id" : "tension.key_distance",
       "kind" : "descriptor",
-      "raw" : 0.30172687269920367,
+      "raw" : 0.30931429196136151,
       "units" : "circle-of-fifths distance (0..2)",
       "unknown" : false,
-      "value" : 0.15086343634960184
+      "value" : 0.15465714598068075
     },
     {
       "confidence" : 1.0,
-      "explanation" : "Pearson 0.4780 between planned section tension and the tonal tension proxy over 7 sections",
+      "explanation" : "Pearson 0.4940 between planned section tension and the tonal tension proxy over 7 sections",
       "family" : "tension",
       "id" : "tension.curve_correlation",
       "kind" : "descriptor",
-      "raw" : 0.47808846026788709,
+      "raw" : 0.4940374985629391,
       "units" : "correlation -1..1",
       "unknown" : false,
-      "value" : 0.73904423013394349
+      "value" : 0.7470187492814695
     },
     {
       "confidence" : 1.0,
@@ -775,25 +775,25 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "duration entropy 0.9408 bits over 2319 notes, 5 duration classes",
+      "explanation" : "duration entropy 0.9193 bits over 2313 notes, 5 duration classes",
       "family" : "rhythm.ext",
       "id" : "rhythm.duration_entropy",
       "kind" : "descriptor",
-      "raw" : 0.94087206088698772,
+      "raw" : 0.91939818249066885,
       "units" : "bits",
       "unknown" : false,
-      "value" : 0.15681201014783128
+      "value" : 0.15323303041511147
     },
     {
       "confidence" : 1.0,
-      "explanation" : "syncopation 471.00 level units over 2056 onset pairs",
+      "explanation" : "syncopation 469.00 level units over 2050 onset pairs",
       "family" : "rhythm.ext",
       "id" : "rhythm.lhl_syncopation",
       "kind" : "descriptor",
-      "raw" : 0.22908560311284046,
+      "raw" : 0.22878048780487806,
       "units" : "metrical levels per onset pair",
       "unknown" : false,
-      "value" : 0.057271400778210114
+      "value" : 0.057195121951219514
     },
     {
       "confidence" : 1.0,
@@ -808,14 +808,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "Pearson 0.6309 between summed onset velocity and metrical strength over 894 onsets",
+      "explanation" : "Pearson 0.6263 between summed onset velocity and metrical strength over 894 onsets",
       "family" : "rhythm.ext",
       "id" : "rhythm.metric_accent_alignment",
       "kind" : "descriptor",
-      "raw" : 0.63091934749831957,
+      "raw" : 0.62633419185483785,
       "units" : "correlation -1..1",
       "unknown" : false,
-      "value" : 0.81545967374915973
+      "value" : 0.81316709592741887
     },
     {
       "confidence" : 1.0,
@@ -841,14 +841,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean accent-profile correlation 0.8476 over 6 part pairs",
+      "explanation" : "mean accent-profile correlation 0.8174 over 6 part pairs",
       "family" : "groove",
       "id" : "groove.accent_agreement",
       "kind" : "descriptor",
-      "raw" : 0.84760848220611396,
+      "raw" : 0.81744438203773162,
       "units" : "correlation -1..1",
       "unknown" : false,
-      "value" : 0.92380424110305692
+      "value" : 0.90872219101886587
     },
     {
       "confidence" : 1.0,
@@ -863,36 +863,36 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean inter-part offset 0.8455 ms over 1732 near-coincident onset pairs",
+      "explanation" : "mean inter-part offset 0.8451 ms over 1719 near-coincident onset pairs",
       "family" : "groove",
       "id" : "groove.timing_deviation",
       "kind" : "descriptor",
-      "raw" : 0.84550901414567126,
+      "raw" : 0.84519090314152723,
       "units" : "milliseconds",
       "unknown" : false,
-      "value" : 0.028183633804855709
+      "value" : 0.028173030104717573
     },
     {
       "confidence" : 1.0,
-      "explanation" : "time-weighted mean 2.2777 distinct pitches over 123857 sounding ticks",
+      "explanation" : "time-weighted mean 2.2521 distinct pitches over 123770 sounding ticks",
       "family" : "texture",
       "id" : "texture.polyphony_mean",
       "kind" : "descriptor",
-      "raw" : 2.2777477251992218,
+      "raw" : 2.252161266865961,
       "units" : "pitches",
       "unknown" : false,
-      "value" : 0.18253538931417454
+      "value" : 0.17888018098085157
     },
     {
       "confidence" : 1.0,
-      "explanation" : "time-weighted variance 1.5253 of the sounding pitch count",
+      "explanation" : "time-weighted variance 1.5052 of the sounding pitch count",
       "family" : "texture",
       "id" : "texture.polyphony_variance",
       "kind" : "descriptor",
-      "raw" : 1.5253251774661234,
+      "raw" : 1.5052762936181125,
       "units" : "pitches squared",
       "unknown" : false,
-      "value" : 0.38133129436653085
+      "value" : 0.37631907340452814
     },
     {
       "confidence" : 1.0,
@@ -907,58 +907,58 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "877 of 1084 pitched onset times enter over a held note",
+      "explanation" : "869 of 1080 pitched onset times enter over a held note",
       "family" : "texture",
       "id" : "texture.sustained_overlap",
       "kind" : "descriptor",
-      "raw" : 0.80904059040590404,
+      "raw" : 0.80462962962962958,
       "units" : "share of onset times",
       "unknown" : false,
-      "value" : 0.80904059040590404
+      "value" : 0.80462962962962958
     },
     {
       "confidence" : 1.0,
-      "explanation" : "time-weighted mean 2.0489 octave bands sounding together",
+      "explanation" : "time-weighted mean 2.0272 octave bands sounding together",
       "family" : "texture",
       "id" : "texture.register_occupancy",
       "kind" : "descriptor",
-      "raw" : 2.04898390886264,
+      "raw" : 2.0272198432576554,
       "units" : "octave bands",
       "unknown" : false,
-      "value" : 0.26224597721566001
+      "value" : 0.25680496081441384
     },
     {
       "confidence" : 1.0,
-      "explanation" : "variance 1.7067 of sounding tracks per beat (mean 3.5415) over 277 beats",
+      "explanation" : "variance 1.7372 of sounding tracks per beat (mean 3.5126) over 277 beats",
       "family" : "texture",
       "id" : "texture.active_track_variance",
       "kind" : "descriptor",
-      "raw" : 1.7067601558732695,
+      "raw" : 1.7372049681346078,
       "units" : "tracks squared",
       "unknown" : false,
-      "value" : 0.42669003896831736
+      "value" : 0.43430124203365195
     },
     {
       "confidence" : 1.0,
-      "explanation" : "density-arch correlation 0.4352 over 69 bars",
+      "explanation" : "density-arch correlation 0.4255 over 69 bars",
       "family" : "texture",
       "id" : "texture.density_arc",
       "kind" : "descriptor",
-      "raw" : 0.43525082346663663,
+      "raw" : 0.42559341735381295,
       "units" : "correlation -1..1",
       "unknown" : false,
-      "value" : 0.71762541173331829
+      "value" : 0.71279670867690648
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean bar similarity 0.2944 over 2145 bar pairs",
+      "explanation" : "mean bar similarity 0.2978 over 2145 bar pairs",
       "family" : "form",
       "id" : "form.self_similarity_mean",
       "kind" : "descriptor",
-      "raw" : 0.2944867714461703,
+      "raw" : 0.29782456405389029,
       "units" : "similarity 0..1",
       "unknown" : false,
-      "value" : 0.2944867714461703
+      "value" : 0.29782456405389029
     },
     {
       "confidence" : 1.0,
@@ -973,14 +973,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean material contrast 0.7564 over 6 consecutive section pairs",
+      "explanation" : "mean material contrast 0.7552 over 6 consecutive section pairs",
       "family" : "form",
       "id" : "form.section_contrast",
       "kind" : "descriptor",
-      "raw" : 0.75645520145299605,
+      "raw" : 0.7552617688668013,
       "units" : "dissimilarity 0..1",
       "unknown" : false,
-      "value" : 0.75645520145299605
+      "value" : 0.7552617688668013
     },
     {
       "confidence" : 1.0,
@@ -995,36 +995,36 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean checkerboard novelty 0.1390 at 6 declared boundaries",
+      "explanation" : "mean checkerboard novelty 0.1542 at 6 declared boundaries",
       "family" : "form",
       "id" : "form.boundary_novelty",
       "kind" : "descriptor",
-      "raw" : 0.1390549426866706,
+      "raw" : 0.15426301147210508,
       "units" : "novelty -1..1",
       "unknown" : false,
-      "value" : 0.56952747134333526
+      "value" : 0.57713150573605254
     },
     {
-      "confidence" : 0.3125,
-      "explanation" : "phrase-length entropy 1.9219 bits over 5 phrases",
+      "confidence" : 0.25,
+      "explanation" : "phrase-length entropy 1.0000 bits over 4 phrases",
       "family" : "form",
       "id" : "form.phrase_length_entropy",
       "kind" : "descriptor",
-      "raw" : 1.9219280948873623,
+      "raw" : 1.0,
       "units" : "bits",
       "unknown" : false,
-      "value" : 0.64064269829578746
+      "value" : 0.33333333333333331
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean edit distance 3.0000 to the opening motif over 78 later cells",
+      "explanation" : "mean edit distance 2.9210 to the opening motif over 76 later cells",
       "family" : "development",
       "id" : "development.motif_edit_distance",
       "kind" : "descriptor",
-      "raw" : 3.0,
+      "raw" : 2.9210526315789473,
       "units" : "edits per cell (0..4)",
       "unknown" : false,
-      "value" : 0.75
+      "value" : 0.73026315789473684
     },
     {
       "confidence" : 1.0,
@@ -1050,36 +1050,36 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "181 of 313 later four-interval windows are new",
+      "explanation" : "178 of 307 later four-interval windows are new",
       "family" : "development",
       "id" : "development.novelty_ratio",
       "kind" : "descriptor",
-      "raw" : 0.57827476038338654,
+      "raw" : 0.57980456026058635,
       "units" : "share of windows",
       "unknown" : false,
-      "value" : 0.57827476038338654
+      "value" : 0.57980456026058635
     },
     {
       "confidence" : 1.0,
-      "explanation" : "related share 0.0128 of later cells",
+      "explanation" : "related share 0.0131 of later cells",
       "family" : "development",
       "id" : "development.repetition_balance",
       "kind" : "conformance",
-      "raw" : 0.050624589086127547,
+      "raw" : 0.051939058171745149,
       "units" : "0..1",
       "unknown" : false,
-      "value" : 0.050624589086127547
+      "value" : 0.051939058171745149
     },
     {
       "confidence" : 1.0,
-      "explanation" : "pitch-velocity correlation -0.074 over 318 melody notes",
+      "explanation" : "pitch-velocity correlation -0.067 over 312 melody notes",
       "family" : "expressive",
       "id" : "expressive.velocity_contour_correlation",
       "kind" : "descriptor",
-      "raw" : -0.074868817316347355,
+      "raw" : -0.067100902834976731,
       "units" : "correlation -1..1",
       "unknown" : false,
-      "value" : 0.46256559134182634
+      "value" : 0.46644954858251164
     },
     {
       "confidence" : 1.0,
@@ -1094,14 +1094,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean gate ratio 0.7255 over 1255 notes",
+      "explanation" : "mean gate ratio 0.7252 over 1249 notes",
       "family" : "expressive",
       "id" : "expressive.articulation_ratio",
       "kind" : "descriptor",
-      "raw" : 0.72557361283221755,
+      "raw" : 0.72523385522361672,
       "units" : "gate ratio 0..1",
       "unknown" : false,
-      "value" : 0.72557361283221755
+      "value" : 0.72523385522361672
     },
     {
       "confidence" : 1.0,
@@ -1115,37 +1115,37 @@
       "value" : 0.0
     },
     {
-      "confidence" : 0.3125,
-      "explanation" : "phrase-final notes 1.7763 x the other notes over 5 phrases",
+      "confidence" : 0.25,
+      "explanation" : "phrase-final notes 1.3322 x the other notes over 4 phrases",
       "family" : "expressive",
       "id" : "expressive.phrase_end_lengthening",
       "kind" : "descriptor",
-      "raw" : 1.7763980212672039,
+      "raw" : 1.3322207592335271,
       "units" : "ratio",
       "unknown" : false,
-      "value" : 0.44409950531680098
+      "value" : 0.33305518980838178
     },
     {
       "confidence" : 1.0,
-      "explanation" : "bar position explains 0.3991 of the velocity variance of 2319 notes",
+      "explanation" : "bar position explains 0.3984 of the velocity variance of 2313 notes",
       "family" : "expressive",
       "id" : "expressive.accent_consistency",
       "kind" : "descriptor",
-      "raw" : 0.39913556888271828,
+      "raw" : 0.39845299204607654,
       "units" : "share of velocity variance",
       "unknown" : false,
-      "value" : 0.39913556888271828
+      "value" : 0.39845299204607654
     },
     {
       "confidence" : 1.0,
-      "explanation" : "RMS -21.516 dBFS over 133.923 s; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
+      "explanation" : "RMS -21.570 dBFS over 133.923 s; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
       "family" : "audio",
       "id" : "audio.rms_dbfs",
       "kind" : "descriptor",
-      "raw" : -21.516309545061929,
+      "raw" : -21.569529493394583,
       "units" : "dBFS (digital full scale, not loudness)",
       "unknown" : false,
-      "value" : 0.64139484091563448
+      "value" : 0.6405078417767569
     },
     {
       "confidence" : 1.0,
@@ -1171,14 +1171,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "crest factor 15.835 dB; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
+      "explanation" : "crest factor 15.889 dB; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
       "family" : "audio",
       "id" : "audio.crest_factor_db",
       "kind" : "descriptor",
-      "raw" : 15.83542822272217,
+      "raw" : 15.888648171054822,
       "units" : "dB",
       "unknown" : false,
-      "value" : 0.79177141113610849
+      "value" : 0.79443240855274111
     },
     {
       "confidence" : 1.0,
@@ -1193,25 +1193,25 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "305 energy onsets in 133.923 s; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
+      "explanation" : "317 energy onsets in 133.923 s; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
       "family" : "audio",
       "id" : "audio.transient_density",
       "kind" : "descriptor",
-      "raw" : 2.2774289612499281,
+      "raw" : 2.3670327236597615,
       "units" : "transients per second",
       "unknown" : false,
-      "value" : 0.22774289612499282
+      "value" : 0.23670327236597616
     },
     {
       "confidence" : 1.0,
-      "explanation" : "spectral centroid 2767.100 Hz over 2657 blocks; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
+      "explanation" : "spectral centroid 2748.572 Hz over 2657 blocks; render of instrument set midigenesis-osc-v1, describes the preview audio (timbre, mix, limiter), not the composition",
       "family" : "audio",
       "id" : "audio.spectral_centroid_hz",
       "kind" : "descriptor",
-      "raw" : 2767.0997654317571,
+      "raw" : 2748.5718968010337,
       "units" : "Hz",
       "unknown" : false,
-      "value" : 0.25098410570809587
+      "value" : 0.24930357340598946
     },
     {
       "confidence" : 0.0,
@@ -1237,14 +1237,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "chord-tone share of melody time 0.350 over melody tracks lead [melody: lead tracks lead]",
+      "explanation" : "chord-tone share of melody time 0.344 over melody tracks lead [melody: lead tracks lead]",
       "family" : "song",
       "id" : "song.melody_chord_tone_time",
       "kind" : "guard",
-      "raw" : 0.3508220448223614,
+      "raw" : 0.34447055367895435,
       "units" : "share of melody note time 0..1",
       "unknown" : false,
-      "value" : 0.3508220448223614
+      "value" : 0.34447055367895435
     },
     {
       "confidence" : 0.6875,
@@ -1281,73 +1281,73 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean contrast 0.436 over 6 consecutive pairs of declared sections, 72 bars measured; largest 0.652 at drop2 -> outro",
+      "explanation" : "mean contrast 0.460 over 6 consecutive pairs of declared sections, 72 bars measured; largest 0.652 at drop2 -> outro",
       "family" : "song",
       "id" : "song.section_contrast",
       "kind" : "descriptor",
-      "raw" : 0.43663843027003074,
+      "raw" : 0.46062974363137393,
       "units" : "contrast 0..1",
       "unknown" : false,
-      "value" : 0.43663843027003074
+      "value" : 0.46062974363137393
     },
     {
       "confidence" : 1.0,
-      "explanation" : "normalized measured energy vs plan ENERGY: mean gap 0.244 over 7 sections; largest 0.475 at breakdown",
+      "explanation" : "normalized measured energy vs plan ENERGY: mean gap 0.230 over 7 sections; largest 0.441 at intro",
       "family" : "song",
       "id" : "song.energy_curve_fit",
       "kind" : "guard",
-      "raw" : 0.75516239098606719,
+      "raw" : 0.76968260804822575,
       "units" : "fit 0..1",
       "unknown" : false,
-      "value" : 0.75516239098606719
+      "value" : 0.76968260804822575
     },
     {
-      "confidence" : 1.0,
-      "explanation" : "6 boundaries, 4 defined; per boundary: bar 9: no_melody_before; bar 17: 3; bar 33: 3; bar 41: 1; bar 49: 10; bar 65: no_melody_after; cadence scope monophonic_tracks",
+      "confidence" : 0.5,
+      "explanation" : "6 boundaries, 2 defined; per boundary: bar 9: no_melody_before; bar 17: 3; bar 33: no_melody_after; bar 41: no_melody_before; bar 49: 10; bar 65: no_melody_after; cadence scope monophonic_tracks",
       "family" : "seam",
       "id" : "seam.pitch_jump",
       "kind" : "descriptor",
-      "raw" : 4.25,
+      "raw" : 6.5,
       "units" : "semitones",
       "unknown" : false,
-      "value" : 0.35416666666666669
+      "value" : 0.54166666666666663
     },
     {
       "confidence" : 1.0,
-      "explanation" : "6 boundaries, 6 defined; per boundary: bar 9: 0.421053; bar 17: 0.195652; bar 33: 0.428571; bar 41: 0.421053; bar 49: 0.159091; bar 65: 0.95122; cadence scope monophonic_tracks",
+      "explanation" : "6 boundaries, 6 defined; per boundary: bar 9: 0.421053; bar 17: 0.195652; bar 33: 0.463415; bar 41: 0.421053; bar 49: 0.159091; bar 65: 0.95122; cadence scope monophonic_tracks",
       "family" : "seam",
       "id" : "seam.density_step",
       "kind" : "descriptor",
-      "raw" : 0.42943988115473292,
+      "raw" : 0.43524708208388513,
       "units" : "ratio 0..1",
       "unknown" : false,
-      "value" : 0.42943988115473292
+      "value" : 0.43524708208388513
     },
     {
       "confidence" : 1.0,
-      "explanation" : "6 boundaries, 6 defined; per boundary: bar 9: 0.166667; bar 17: 0.4; bar 33: 0.75; bar 41: 0.25; bar 49: 0.8; bar 65: 0.2; cadence scope monophonic_tracks",
+      "explanation" : "6 boundaries, 6 defined; per boundary: bar 9: 0.166667; bar 17: 0.4; bar 33: 0.5; bar 41: 0.25; bar 49: 0.8; bar 65: 0.2; cadence scope monophonic_tracks",
       "family" : "seam",
       "id" : "seam.harmonic_continuity",
       "kind" : "descriptor",
-      "raw" : 0.42777777777777781,
+      "raw" : 0.38611111111111113,
       "units" : "similarity 0..1",
       "unknown" : false,
-      "value" : 0.42777777777777781
+      "value" : 0.38611111111111113
     },
     {
-      "confidence" : 0.25,
-      "explanation" : "6 boundaries, 1 defined; per boundary: bar 9: no_penultimate; bar 17: unlabelled_span; bar 33: unlabelled_span; bar 41: unlabelled_span; bar 49: 0 (none); bar 65: unknown_phrase_end; cadence scope monophonic_tracks",
+      "confidence" : 0.0,
+      "explanation" : "unknown: no_defined_boundary; per boundary: bar 9: no_penultimate; bar 17: unlabelled_span; bar 33: unknown_phrase_end; bar 41: unknown_chord; bar 49: unknown_chord; bar 65: unknown_phrase_end; cadence scope monophonic_tracks",
       "family" : "seam",
       "id" : "seam.cadence_at_boundary",
       "kind" : "descriptor",
-      "raw" : 0.0,
+      "raw" : null,
       "units" : "share of boundaries",
-      "unknown" : false,
-      "value" : 0.0
+      "unknown" : true,
+      "value" : null
     },
     {
       "confidence" : 1.0,
-      "explanation" : "6 boundaries, 5 defined; per boundary: bar 9: no_melody_before; bar 17: 0; bar 33: 0; bar 41: 0; bar 49: 0; bar 65: 0; cadence scope monophonic_tracks",
+      "explanation" : "6 boundaries, 4 defined; per boundary: bar 9: no_melody_before; bar 17: 0; bar 33: 0; bar 41: no_melody_before; bar 49: 0; bar 65: 0; cadence scope monophonic_tracks",
       "family" : "seam",
       "id" : "seam.closing_long_note",
       "kind" : "descriptor",
@@ -1358,58 +1358,58 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "6 boundaries, 5 defined; per boundary: bar 9: no_melody_before; bar 17: 1; bar 33: 1; bar 41: 0; bar 49: 0; bar 65: 0; cadence scope monophonic_tracks",
+      "explanation" : "6 boundaries, 4 defined; per boundary: bar 9: no_melody_before; bar 17: 1; bar 33: 0; bar 41: no_melody_before; bar 49: 0; bar 65: 0; cadence scope monophonic_tracks",
       "family" : "seam",
       "id" : "seam.closing_tonic",
       "kind" : "descriptor",
-      "raw" : 0.40000000000000002,
+      "raw" : 0.25,
       "units" : "share of boundaries",
       "unknown" : false,
-      "value" : 0.40000000000000002
+      "value" : 0.25
     },
     {
       "confidence" : 1.0,
-      "explanation" : "109 of 318 melody onsets on chord tones",
+      "explanation" : "106 of 312 melody onsets on chord tones",
       "family" : "literature",
       "id" : "harmony.melody_onset_chord_tone_ratio",
       "kind" : "descriptor",
-      "raw" : 0.34276729559748426,
+      "raw" : 0.33974358974358976,
       "units" : "share of melody onsets",
       "unknown" : false,
-      "value" : 0.34276729559748426
+      "value" : 0.33974358974358976
     },
     {
       "confidence" : 1.0,
-      "explanation" : "18 of 49 structural melody notes on chord tones; 269 inflection notes skipped",
+      "explanation" : "16 of 45 structural melody notes on chord tones; 267 inflection notes skipped",
       "family" : "literature",
       "id" : "harmony.melodic_anchoring_index",
       "kind" : "descriptor",
-      "raw" : 0.36734693877551022,
+      "raw" : 0.35555555555555557,
       "units" : "share of structural melody notes",
       "unknown" : false,
-      "value" : 0.36734693877551022
+      "value" : 0.35555555555555557
     },
     {
       "confidence" : 1.0,
-      "explanation" : "fittest segment bars 8..9 repeated 31 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 60..61 repeated 31 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_short",
       "kind" : "descriptor",
-      "raw" : 0.91372690110789556,
+      "raw" : 0.91694139060199398,
       "units" : "fitness 0..1",
       "unknown" : false,
-      "value" : 0.91372690110789556
+      "value" : 0.91694139060199398
     },
     {
       "confidence" : 1.0,
-      "explanation" : "fittest segment bars 0..7 repeated 7 time(s) over 70 bars",
+      "explanation" : "fittest segment bars 32..39 repeated 7 time(s) over 70 bars",
       "family" : "literature",
       "id" : "form.structureness_mid",
       "kind" : "descriptor",
-      "raw" : 0.86688294655370357,
+      "raw" : 0.86792716758063171,
       "units" : "fitness 0..1",
       "unknown" : false,
-      "value" : 0.86688294655370357
+      "value" : 0.86792716758063171
     },
     {
       "confidence" : 1.0,
@@ -1417,10 +1417,10 @@
       "family" : "literature",
       "id" : "form.structureness_long",
       "kind" : "descriptor",
-      "raw" : 0.81477263198251404,
+      "raw" : 0.81501401973183318,
       "units" : "fitness 0..1",
       "unknown" : false,
-      "value" : 0.81477263198251404
+      "value" : 0.81501401973183318
     },
     {
       "confidence" : 1.0,
@@ -1428,25 +1428,25 @@
       "family" : "literature",
       "id" : "rhythm.cross_track_beat_sync",
       "kind" : "descriptor",
-      "raw" : 0.33662624169527661,
+      "raw" : 0.33309430609341528,
       "units" : "Jaccard 0..1",
       "unknown" : false,
-      "value" : 0.33662624169527661
+      "value" : 0.33309430609341528
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean onset spread 0.001087 beats over 256 shared beat(s)",
+      "explanation" : "mean onset spread 0.001079 beats over 256 shared beat(s)",
       "family" : "literature",
       "id" : "rhythm.cross_track_beat_dispersion",
       "kind" : "descriptor",
-      "raw" : 0.0010867862206762162,
+      "raw" : 0.0010788091745652071,
       "units" : "beats",
       "unknown" : false,
-      "value" : 0.0086942897654097295
+      "value" : 0.0086304733965216571
     },
     {
       "confidence" : 1.0,
-      "explanation" : "median long:short ratio 1 over 399 eighth pairs",
+      "explanation" : "median long:short ratio 1 over 398 eighth pairs",
       "family" : "literature",
       "id" : "rhythm.measured_swing_ratio",
       "kind" : "descriptor",
@@ -1468,36 +1468,36 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "mean relative-register JS divergence 0.1196 over 6 section pairs (bands from the lowest pitched note)",
+      "explanation" : "mean relative-register JS divergence 0.1361 over 6 section pairs (bands from the lowest pitched note)",
       "family" : "relative_register",
       "id" : "pitch.relative_register_shift_jsd",
       "kind" : "descriptor",
-      "raw" : 0.11961098417587324,
+      "raw" : 0.13614348541105231,
       "units" : "JS divergence (bits, 0..1)",
       "unknown" : false,
-      "value" : 0.11961098417587324
+      "value" : 0.13614348541105231
     },
     {
       "confidence" : 1.0,
-      "explanation" : "time-weighted mean 1.924 octave bands, counted from the lowest pitched note, sounding together",
+      "explanation" : "time-weighted mean 1.899 octave bands, counted from the lowest pitched note, sounding together",
       "family" : "relative_register",
       "id" : "texture.relative_register_occupancy",
       "kind" : "descriptor",
-      "raw" : 1.924210985249118,
+      "raw" : 1.8985052920740082,
       "units" : "octave bands",
       "unknown" : false,
-      "value" : 0.23105274631227951
+      "value" : 0.22462632301850205
     },
     {
       "confidence" : 1.0,
-      "explanation" : "value 0.5435, reference 0.4853, excess 0.05829 over 16 part pairs",
+      "explanation" : "value 0.54, reference 0.4818, excess 0.05825 over 16 part pairs",
       "family" : "coordination",
       "id" : "texture.onset_alignment_excess",
       "kind" : "descriptor",
-      "raw" : 0.05828811303990733,
+      "raw" : 0.058250227801216858,
       "units" : "share (-1..1)",
       "unknown" : false,
-      "value" : 0.52914405651995366
+      "value" : 0.52912511390060846
     },
     {
       "confidence" : 1.0,
@@ -1512,14 +1512,14 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "late 1.623 bits, early 4.275 bits, late - early -2.652, predictability -1.623 (318 lead notes)",
+      "explanation" : "late 1.629 bits, early 4.275 bits, late - early -2.647, predictability -1.629 (312 lead notes)",
       "family" : "coordination",
       "id" : "melody.late_song_surprise",
       "kind" : "descriptor",
-      "raw" : 1.6232230962408745,
+      "raw" : 1.6286189162730209,
       "units" : "bits",
       "unknown" : false,
-      "value" : 0.23188901374869636
+      "value" : 0.23265984518186014
     },
     {
       "confidence" : 1.0,
@@ -1567,47 +1567,47 @@
     },
     {
       "confidence" : 1.0,
-      "explanation" : "single lead: 170 steps of 195 moves [melody: lead tracks lead]",
+      "explanation" : "single lead: 167 steps of 189 moves [melody: lead tracks lead]",
       "family" : "versioned",
       "id" : "melody.stepwise_ratio_v2",
       "kind" : "descriptor",
-      "raw" : 0.87179487179487181,
+      "raw" : 0.8835978835978836,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.87179487179487181
+      "value" : 0.8835978835978836
     },
     {
       "confidence" : 1.0,
-      "explanation" : "single lead: 15 of 22 leaps recovered by contrary step [melody: lead tracks lead]",
+      "explanation" : "single lead: 13 of 20 leaps recovered by contrary step [melody: lead tracks lead]",
       "family" : "versioned",
       "id" : "melody.leap_recovery_v2",
       "kind" : "conformance",
-      "raw" : 0.68181818181818177,
+      "raw" : 0.65000000000000002,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.68181818181818177
+      "value" : 0.65000000000000002
     },
     {
       "confidence" : 1.0,
-      "explanation" : "single lead: 197 of 314 interval 4-grams recur [melody: lead tracks lead]",
+      "explanation" : "single lead: 193 of 308 interval 4-grams recur [melody: lead tracks lead]",
       "family" : "versioned",
       "id" : "melody.motif_recurrence_v2",
       "kind" : "descriptor",
-      "raw" : 0.62738853503184711,
+      "raw" : 0.62662337662337664,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.62738853503184711
+      "value" : 0.62662337662337664
     },
     {
       "confidence" : 1.0,
-      "explanation" : "single lead: 70 direction changes [melody: lead tracks lead]",
+      "explanation" : "single lead: 66 direction changes [melody: lead tracks lead]",
       "family" : "versioned",
       "id" : "melody.contour_variety_v2",
       "kind" : "descriptor",
-      "raw" : 0.22082018927444794,
+      "raw" : 0.21221864951768488,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.22082018927444794
+      "value" : 0.21221864951768488
     },
     {
       "confidence" : 1.0,
@@ -1626,54 +1626,54 @@
       "family" : "versioned",
       "id" : "melody.pitch_entropy_v2",
       "kind" : "descriptor",
-      "raw" : 0.7743506522628838,
+      "raw" : 0.7729886376183347,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.7743506522628838
+      "value" : 0.7729886376183347
     },
     {
       "confidence" : 1.0,
-      "explanation" : "single lead: interval entropy 1.94 bits [melody: lead tracks lead]",
+      "explanation" : "single lead: interval entropy 1.90 bits [melody: lead tracks lead]",
       "family" : "versioned",
       "id" : "melody.interval_entropy_v2",
       "kind" : "descriptor",
-      "raw" : 0.52637630008523828,
+      "raw" : 0.51374770356775001,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.52637630008523828
+      "value" : 0.51374770356775001
     },
     {
       "confidence" : 1.0,
-      "explanation" : "single lead: 9 of 25 phrase pairs related but varied [melody: lead tracks lead]",
+      "explanation" : "single lead: 9 of 23 phrase pairs related but varied [melody: lead tracks lead]",
       "family" : "versioned",
       "id" : "melody.phrase_development_v2",
       "kind" : "conformance",
-      "raw" : 0.35999999999999999,
+      "raw" : 0.39130434782608697,
       "units" : "ratio 0..1 (normalized; raw = value)",
       "unknown" : false,
-      "value" : 0.35999999999999999
+      "value" : 0.39130434782608697
     },
     {
       "confidence" : 1.0,
-      "explanation" : "weighted 0.3725 (count 2 distinct non-scale pitch classes)",
+      "explanation" : "weighted 0.3769 (count 2 distinct non-scale pitch classes)",
       "family" : "versioned",
       "id" : "harmony.chromaticism_weighted",
       "kind" : "descriptor",
-      "raw" : 0.37251447959148704,
+      "raw" : 0.37686053566785127,
       "units" : "weighted pitch classes (0..5)",
       "unknown" : false,
-      "value" : 0.07450289591829741
+      "value" : 0.07537210713357026
     },
     {
       "confidence" : 1.0,
-      "explanation" : "strong minus weak velocity 22.61 (grouping 1+1+1+1)",
+      "explanation" : "strong minus weak velocity 22.65 (grouping 1+1+1+1)",
       "family" : "versioned",
       "id" : "rhythm.accent_alignment_v2",
       "kind" : "conformance",
-      "raw" : 0.85333320957901915,
+      "raw" : 0.85389856894953109,
       "units" : "velocity balance (0.5 = none)",
       "unknown" : false,
-      "value" : 0.85333320957901915
+      "value" : 0.85389856894953109
     },
     {
       "confidence" : 1.0,

@@ -594,6 +594,13 @@ void Reader::line(int n, const std::string& ln) {
         importLine(n, word, rest);
         return;
     }
+    // MG-4221: of two drum hits that meet at one place the louder stays. A header line like CHART, in every version; an
+    // unknown line anywhere else, as it always was.
+    if (word == "HITS" && options_.hitsLine && d_.patterns.empty() && d_.sections.empty()) {
+        if (rest != "louder") bad("unknown option '" + rest + "' on the HITS line (known: louder)");
+        d_.hitsLouder = true;
+        return;
+    }
     static const std::vector<std::string> headInd = {"SONG", "TEMPO", "METRE", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     static const std::vector<std::string> headFunk = {"SONG", "TEMPO", "METRE", "SWING", "SEED", "KEY", "PART", "SOUND", "LAYER", "PAT", "SECTION"};
     const auto& head = funk || v3() ? headFunk : headInd;
@@ -849,7 +856,10 @@ void Reader::doSound(int n, const std::string& r) {  // preview sounds only: che
         if (v < 0 || v > 127) bad("values go from 0 to 127");
     if (program) d_.soundPrograms[w[0]] = {static_cast<int>(values.front()), n};  // MG-3747
     // MG-3695: a clean SOUND line writes nothing into the MIDI; CHART 3 says so (earlier versions unchanged).
-    if (v3()) say(n, "warning: SOUND writes nothing into the MIDI (a preview setting only)");
+    // MG-4283: a program number is written by an export with --sound-programs; volume, pan and the sends never are.
+    if (v3())
+        say(n, program ? "warning: SOUND writes nothing into the MIDI unless you export with --sound-programs (a LANE program still comes first)"
+                       : "warning: SOUND writes nothing into the MIDI (a preview setting only)");
 }
 
 void Reader::doPart(int n, const std::string& r) {

@@ -32,6 +32,21 @@ inline bool plantEvent(ws::WorkspaceService& svc, const char* kind, const std::s
     return tx.value()->commit().ok();
 }
 
+// A kept-candidate event that names a record blob by `hash` without storing it (a record that cannot be fetched).
+inline bool plantKeptHash(ws::WorkspaceService& svc, const std::string& branchId, const std::string& id, const std::string& hash) {
+    auto tx = svc.store().write();
+    if (!tx.ok()) return false;
+    Json payload = Json::object();
+    payload["schema"] = Json(orch::kCandidateFlowEventSchema);
+    payload["id"] = Json(id);
+    payload["record"] = Json(hash);
+    auto eid = ws::processIdGenerator().next<ws::IdKind::Event>();
+    if (!eid.ok()) return false;
+    if (!tx.value()->appendEvent(ws::EventRecord{eid.value(), orch::kCandidateKeptEvent, branchId, payload.dump(), ws::UtcTime{1}}).ok())
+        return false;
+    return tx.value()->commit().ok();
+}
+
 inline bool plantKept(ws::WorkspaceService& svc, const std::string& branchId, const std::string& id, const std::string& bytes) {
     return plantEvent(svc, orch::kCandidateKeptEvent, branchId, id, &bytes);
 }

@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "midigenesis/core/random.h"
+#include "midigenesis/generators/engine_limits.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mgl/arrangement.h"
 #include "midigenesis/mgl/compiler.h"
@@ -306,15 +307,13 @@ void checkEngineRegisters(Collector& c, const Document& doc, const gen::Generato
         const auto [lo, hi] = r ? *r : defaultGenerationRange(t, role);
         for (const auto& e : engines) {
             if (!reg.contains(e)) continue;  // unknown engines are a validation error
-            auto key = std::make_tuple(e, static_cast<int>(role), lo, hi);
-            auto it = cache.find(key);
-            if (it == cache.end()) it = cache.emplace(key, probeEngine(e, role, lo, hi, reg)).first;
-            const EngineProbe& p = it->second;
+            const RegisterFit fit = registerFit(e, role, lo, hi, reg, cache);  // MG-1972: names an engine that fits
+            const EngineProbe& p = cache.at(std::make_tuple(e, static_cast<int>(role), lo, hi));
             if (!p.known || p.registerFeasible) continue;
             std::string hint = p.minimumSpan ? "widen REGISTER to at least " + std::to_string(*p.minimumSpan) + " semitones, e.g. " + pitchName(lo) + ".." +
                                                    pitchName(std::min(127, lo + *p.minimumSpan))
                                              : std::string("choose an engine that accepts this register");
-            hint += ", or choose an engine that works in a narrower band";
+            hint += registerFitSentence(fit);
             c.add(kEngineMin, Severity::Error, t.loc, tpath(i) + "/register",
                   "engine " + e + " refuses track '" + t.name + "' register " + rangeText(lo, hi) + " (" + std::to_string(hi - lo) + " semitones): " + p.failure,
                   hint, t.name, {}, {}, t.name + "|" + e);
@@ -690,6 +689,56 @@ EngineProbe probeEngine(const std::string& engine, TrackRole role, int low, int 
     return p;
 }
 
+RegisterFit registerFit(const std::string& engine, TrackRole role, int low, int high, const gen::GeneratorRegistry& reg, ProbeCache& cache) {
+    auto probe = [&](const std::string& e) -> const EngineProbe& {
+        const auto key = std::make_tuple(e, static_cast<int>(role), low, high);
+        auto it = cache.find(key);
+        if (it == cache.end()) it = cache.emplace(key, probeEngine(e, role, low, high, reg)).first;
+        return it->second;
+    };
+    RegisterFit f;
+    f.engine = engine;
+    f.role = role;
+    f.low = low;
+    f.high = high;
+    const EngineProbe& p = probe(engine);
+    f.known = p.known;
+    f.feasible = !p.known || p.registerFeasible;
+    f.minimumSpan = p.minimumSpan;
+    if (f.feasible) return f;
+    std::vector<std::string> candidates;
+    auto add = [&](const std::string& id) {
+        if (id != engine && std::find(candidates.begin(), candidates.end(), id) == candidates.end()) candidates.push_back(id);
+    };
+    for (const auto& id : gen::fallbackChain(role)) add(id);
+    for (const auto& s : reg.list(true))
+        if (std::find(s.roles.begin(), s.roles.end(), role) != s.roles.end()) add(s.id);
+    for (const auto& id : candidates) {
+        const EngineProbe& c = probe(id);
+        if (c.known && c.registerFeasible) {  // its own probe says it plays this register
+            f.fit = id;
+            break;
+        }
+    }
+    return f;
+}
+
+std::string registerFitSentence(const RegisterFit& f) {
+    const std::string range = pitchName(f.low) + ".." + pitchName(f.high);
+    if (f.fit) return "; or use " + *f.fit + ", which works in " + range;
+    return "; no built-in engine of role " + roleName(f.role) + " works in " + range;
+}
+
+std::string registerFitMessage(const std::string& track, const RegisterFit& f) {
+    std::string m = "engine " + f.engine + " cannot play track '" + track + "' in REGISTER " + pitchName(f.low) + ".." + pitchName(f.high) + " (" +
+                    std::to_string(f.high - f.low) + " semitones); ";
+    if (f.minimumSpan)
+        m += "it needs at least " + std::to_string(*f.minimumSpan) + " semitones, e.g. " + pitchName(f.low) + ".." + pitchName(std::min(127, f.low + *f.minimumSpan));
+    else
+        m += "it refuses this register at every width up to " + std::to_string(kMaxProbeSpan) + " semitones";
+    return m + registerFitSentence(f);
+}
+
 LintReport lintPlan(const Document& doc, const LintOptions& options) {
     const gen::GeneratorRegistry& reg = options.registry ? *options.registry : gen::GeneratorRegistry::builtin();
     LintReport report;
@@ -759,7 +808,21 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
             co.seed = 1;
             co.engineFallback = true;
             co.registry = &reg;
+            co.classifyRefusals = true;  // MG-1976: each refusing cell carries its cause
             const CompileResult cr = compile(doc, co);
+            std::map<std::string, int> songMinBars;  // measured once per engine for this lint call
+            auto minBarsInSong = [&](const std::string& engine) {
+                auto it = songMinBars.find(engine);
+                if (it != songMinBars.end()) return it->second;
+                int n = 0;
+                if (auto info = reg.info(engine); info.ok()) n = gen::measureEngineLimits(reg, info.value(), gen::LimitSituation::Song).minBars;
+                return songMinBars.emplace(engine, n).first->second;
+            };
+            auto sectionBars = [&](const std::string& name) {
+                for (const auto& s : doc.sections)
+                    if (s.name == name) return s.bars;
+                return 0;
+            };
             std::vector<const Diagnostic*> notes;
             for (const auto& d : cr.diagnostics)
                 if (d.code == "mgl.compile.engine_fallback") notes.push_back(&d);
@@ -769,8 +832,26 @@ LintReport lintPlan(const Document& doc, const LintOptions& options) {
                 const auto& cell = cells[i];
                 if (registerKnown.count({cell.track, cell.requested})) continue;
                 const Diagnostic& d = *notes[i];
-                c.add(kEnginePrecondition, Severity::Error, d.location, d.path,
-                      "before compile: " + d.message, d.hint, cell.track, cell.section);
+                // MG-1976: a longer section only explains the refusal when this section is below the engine's measured
+                // minimum in a song; otherwise the chords run decides.
+                std::string cause = cell.cause;
+                const int bars = sectionBars(cell.section);
+                int needed = 0;
+                if (cause == "section_length") {
+                    needed = minBarsInSong(cell.requested);
+                    if (!(needed > bars)) cause = cell.chordsFit ? "chords" : "other";
+                }
+                std::string message = "before compile: " + d.message, hint = d.hint;
+                if (cause == "section_length") {
+                    message = "before compile: section '" + cell.section + "' is " + std::to_string(bars) + (bars == 1 ? " bar" : " bars") + "; engine " +
+                              cell.requested + " needs at least " + std::to_string(needed) + " bars in a song (track " + cell.track + ")";
+                    hint = "lengthen the section to " + std::to_string(needed) + " bars or choose another engine";
+                } else if (cause == "chords") {
+                    message = "before compile: engine " + cell.requested + " refuses the chords of section '" + cell.section + "' ([" + cell.code + "]) (track " + cell.track + ")";
+                    hint = "change the section's harmony or choose an engine that follows any chords";
+                }
+                c.add(kEnginePrecondition, Severity::Error, d.location, d.path, message, hint, cell.track, cell.section);
+                if (!c.out.empty() && c.out.back().rule == kEnginePrecondition) c.out.back().cause = cause;
                 ++reported;
             }
             if (reported) report.rulesRun.emplace_back(kEnginePrecondition);
@@ -823,6 +904,7 @@ Json lintReportJson(const LintReport& r) {
         e["track"] = Json(f.track);
         e["section"] = Json(f.section);
         e["theme"] = Json(f.theme);
+        if (!f.cause.empty()) e["cause"] = Json(f.cause);  // MG-1976: only lint.engine.precondition carries one
         fs.push_back(std::move(e));
     }
     j["findings"] = Json(std::move(fs));

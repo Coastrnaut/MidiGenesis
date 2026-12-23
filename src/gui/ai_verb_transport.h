@@ -8,8 +8,10 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -22,11 +24,20 @@ namespace mg::gui {
 struct VerbSendResult {
     bool ok = false;           // a reply arrived
     bool cancelled = false;    // the person cancelled (nothing applied, nothing resent)
-    std::string reply;         // the reply text (ok)
+    std::string reply;         // the reply text (ok); also the text that arrived with a failed call
+    std::string replyFile;     // MG-3939: the file (UTF-8 path) to which the backend saved the reply, "" when there is none
+    bool replyFileComplete = false;  // that file equals `reply` byte for byte
+    bool unusedReply = false;  // MG-4046: cancelled, but `reply` had arrived whole; replyFile is "" when it could not be saved
     std::string failureCode;   // !ok: the backend's refusal or failure code
     std::string failureText;
     std::string callRecordId;  // the backend's call record id (MG-3588 route: the call record), "" when none started
+    // MG-1329 FR-012: a kept answer of another model than `modelAsked`; "" = the answer named no model. Shown and recorded.
+    std::optional<std::string> modelServed;
+    std::string modelAsked;    // set with modelServed
     std::string cliVersion;    // recorded in the candidate details when known
+    std::string repeatsNote;   // MG-4369: plain words when Claude Code repeated the request in spite of the 0, else ""
+    // MG-4260: `reply` may also hold what came with a failure or before a cancel (shown, never applied).
+    std::optional<std::int64_t> recordedExchange;  // MG-4207: the row of this call in the song's record
 };
 
 class VerbTransport {
@@ -35,6 +46,11 @@ public:
     // The announced backend, shown beside the sentence (FR-001), e.g. "Claude Code (subscription) 2.1.0".
     virtual QString label() const = 0;
     virtual bool isMock() const = 0;
+    // MG-4207, MG-4260: the studio's connection keeps each call in the record of the open song.
+    virtual bool keptInSongRecord() const { return false; }
+    // MG-4260 FR-032: the AI settings or the open song changed after this transport was made; a running send
+    // goes on (false when it is being stopped), the next is refused.
+    virtual bool replaced() const { return false; }
     // Blocking; called off the GUI thread. One attempt.
     virtual VerbSendResult send(const ai::verbs::VerbRequest& request) = 0;
     virtual void cancel() = 0;  // from the GUI thread while send() runs
@@ -57,6 +73,12 @@ public:
     QString label() const override { return label_; }
     bool isMock() const override { return provider_->isMock(); }
     VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+        if (const auto no = ai::privateRefusal(request.content)) {  // MG-4338
+            VerbSendResult refused;
+            refused.failureCode = no->code;
+            refused.failureText = no->message;
+            return refused;
+        }
         if (auto rights = ai::sendrights::checkSend(request.material, request.rights, request.textSha256); !rights.ok()) {
             VerbSendResult refused;  // MG-3449: imported material without the person's confirmation: no provider call
             refused.failureCode = rights.error().code;
@@ -68,6 +90,7 @@ public:
         ai::StructuredRequest req;
         req.maxTokens = maxTokens_;
         req.role = "ai_verb";
+        req.content = request.content;
         req.turns.push_back(ai::ChatTurn{"user", request.text, {}, {}, {}});
         const auto r = provider_->send(req);
         VerbSendResult out;

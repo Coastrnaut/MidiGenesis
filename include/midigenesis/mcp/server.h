@@ -37,6 +37,9 @@ struct ServerOptions {
     // MG-654: the target branch the person named when starting the host (midigenesis_ws_mcp --grant-merge BRANCH); only
     // then are song.merge / song.promote registered and project.mutate granted. Empty = no merge grant.
     std::optional<std::string> songMergeTarget;
+    // MG-4036: called with each revision a song tool of this server wrote (song.propose's candidate, an applied merge or
+    // promotion), right after the write succeeded; the song host covers it with the confirmation it started with.
+    std::function<void(const std::string& revision)> songWritten;
     // MG-196 (replaces the MG-195 grantExport flag): capabilities granted to this server. Default: read only. The user adds
     // candidate.write / export.render at launch (midigenesis_mcp --grant CAP); export tools run only with export.render.
     PermissionPolicy permissions;
@@ -51,7 +54,16 @@ struct ServerOptions {
     // MG-1713: the sentence a permission refusal for candidate.write ends with (how to grant it). Empty = the general
     // server's sentence (midigenesis_mcp --grant CAP); the song workspace host names --grant-propose instead.
     std::string permissionHint;
+    // MG-4384: the host's check before a write to its song (midigenesis_ws_mcp: ws::recheckBeforeWrite). When set, it runs
+    // before every tool of class candidate_write or project_mutation; a failure refuses the call with the check's
+    // code and words and "Nothing was run.". songSaveState returns the last result (empty = saving works) for song.info.
+    std::function<Status()> songWriteCheck;
+    std::function<std::optional<Error>()> songSaveState;
 };
+
+// MG-4339: tools that look up MidiGenesis itself (metrics, engines, templates) and never a song. Every other tool counts as one that
+// holds content of the song.
+bool toolHoldsNoSong(std::string_view tool);
 
 class McpServer {
 public:
@@ -73,6 +85,8 @@ private:
     Json discoverResult() const;
     Json initializeResult(const std::string& revision) const;
     Json toolsCall(const Json& params, std::optional<ProtocolError>& error);
+    // MG-4339: why the call isn't answered for private marks: the real code, or nothing. `sessionId` as the call gives it.
+    std::optional<std::string> refusedAsPrivate(const Json& sessionId) const;
     void log(LogLevel level, const std::string& text) const;
 
     ToolRegistry registry_;

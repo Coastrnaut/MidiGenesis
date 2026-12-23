@@ -67,6 +67,7 @@ struct CliRunResult {
     qint64 elapsedMs = 0;
     std::vector<std::string> args;        // the command line after the program name (prefix arguments excluded)
     std::vector<std::string> envNames;    // names of the child's variables (never values)
+    std::vector<std::string> repeatNotPassed;  // MG-4369: reserved repeat variables of the parent or extra not passed (names)
     QString cellFolder;                   // removed after the run
     std::string maxTurnsControl;          // passed | not_controlled_by_cli | not_requested
     std::string effortControl;
@@ -97,6 +98,8 @@ mg::ai::EnvMap processEnvironmentMap();
 // One bounded run. `cancel` may be null; it is polled every 50 ms. Never throws; the child is stopped before return.
 CliRunResult runClaudeCli(const ClaudeCliConfig& cfg, const mg::ai::CliInvocation& inv, const std::string& stdinText,
                           const std::atomic<bool>* cancel = nullptr);
+// MG-4279: how many such runs of this process have started Claude Code and not ended yet (a send, a factory song).
+int claudeCliRunsNow();
 
 // ---------------- MG-1208: the CLI model provider ----------------
 
@@ -111,9 +114,15 @@ struct ClaudeCodeCliConfig {
     mg::ai::CliOptionalSupport support;   // from the MG-1205 flag report
     ConsentCheck consent;                 // empty or false -> consent.required, nothing started
     bool fake = false;                    // the fake claude: every response and record is a mock
+    // MG-1329 FR-012: an answer from another model than `model` is kept as an ok answer (lastStreamModel() names the model
+    // that wrote it) instead of failing with cli.model_swap. The studio sets it; experiments and the factory do not.
+    bool keepOtherModel = false;
     std::string authMode;                 // MG-1209 preflight label, e.g. "subscription (no API-key variables set)"
     std::string cliVersion;               // `claude --version` text, recorded per cell (owner Q5)
     std::string binarySha256;             // SHA-256 of the claude executable (MG-1209)
+    // MG-3909: the factory CLI route only: `model` may be the alias opus, sonnet or haiku; the stream must then answer
+    // with one model of that family. Every other caller keeps the full-id rule.
+    bool allowModelAlias = false;
 };
 
 class ClaudeCodeCliProvider : public mg::ai::ModelProvider {
@@ -125,12 +134,17 @@ public:
     // Single-turn only; checks shape, model, consent and a pending cancel before starting (spec 1208 FR-013); one bounded
     // run; never retries or resends. Never throws.
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;
-    void cancel() override { cancel_ = true; }
-    void resetCancel() override { cancel_ = false; }
+    // The person's own Cancel: a complete reply that arrived is saved and left unused (MG-4067).
+    void cancel() override { personCancel_ = true; cancel_ = true; }
+    // MG-4227: Offline ends the program the same way, but the person did not give up the answer: a complete reply that
+    // arrived is the result of the send ("complete_after_offline"). A Cancel by the person in the same send still counts.
+    void stopForOffline() { cancel_ = true; }
+    void resetCancel() override { cancel_ = false; personCancel_ = false; }
     // Schema mg.claude_cli.cell_record/1 of the last started run; null Json before any run.
     const Json& lastCellRecord() const { return lastRecord_; }
     // MG-3719: whether the last send started the program (CliRunResult::started), and the model its stream reported
-    // ("" when it did not start or reported none; never the pinned model). Reset at the start of every send.
+    // ("" when it did not start or reported none; never filled in with the pinned model). With keepOtherModel it is the first
+    // model of the stream that is not the pinned one, when there is one. Reset at the start of every send.
     bool lastStarted() const { return lastStarted_; }
     const std::string& lastStreamModel() const { return lastStreamModel_; }
     // MG-4067: the raw standard output of the last started run, and the text of a complete reply that a Cancel after its
@@ -144,7 +158,8 @@ public:
 
 private:
     ClaudeCodeCliConfig cfg_;
-    std::atomic<bool> cancel_{false};
+    std::atomic<bool> cancel_{false};        // ends the run
+    std::atomic<bool> personCancel_{false};  // MG-4227: the person asked for it, not Offline
     Json lastRecord_;
     bool lastStarted_ = false;
     std::string lastStreamModel_;

@@ -50,14 +50,15 @@ std::string counted(std::uint64_t n, const std::string& noun) {
 }  // namespace
 
 void SendReport::add(const SendObservation& o) {
-    if (!o.prepared && o.networkRequests == 0) return;
+    if (!o.prepared && !o.tooLong && o.networkRequests == 0) return;
     std::lock_guard lock(m_);
     Route& r = routes_[o.route];
     if (o.prepared) {
         ModelCount& m = r.models[o.model];
         ++m.prepared;
-        if (o.cut) ++m.cut;
         r.replacements += o.replacements;
+    } else if (o.tooLong) {
+        ++r.models[o.model].tooLong;
     }
     r.bind = std::max(r.bind, o.bind);
     if (o.route != SendRoute::ClaudeCode) r.networkRequests = r.networkRequests.value_or(0) + o.networkRequests;
@@ -72,7 +73,7 @@ Json SendReport::toJson() const {
             Json m = Json::object();
             m["model"] = name;
             m["prepared"] = count.prepared;
-            m["cut"] = count.cut;
+            m["too_long"] = count.tooLong;
             models.push(std::move(m));
         }
         Json j = Json::object();
@@ -100,11 +101,11 @@ std::string SendReport::text() const {
                " replaced before sending; " + bindText(r.bind) + "; ";
         out += r.networkRequests ? counted(*r.networkRequests, "network request") + " started."
                                  : std::string("network requests not counted (") + kNotCountedReason + ").";
-        std::string cut;
+        std::string refused;  // MG-4314
         for (const auto& [name, count] : r.models)
-            cut += (cut.empty() ? "" : ", ") + name + " " + std::to_string(count.cut) + " of " +
-                   counted(static_cast<std::uint64_t>(count.prepared), "request");
-        if (!cut.empty()) out += " Text cut to fit: " + cut + ".";
+            if (count.tooLong > 0)
+                refused += (refused.empty() ? "" : ", ") + name + " " + counted(static_cast<std::uint64_t>(count.tooLong), "request");
+        if (!refused.empty()) out += " Not sent because a text was too long: " + refused + ".";
     }
     return out;
 }

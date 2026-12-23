@@ -47,6 +47,7 @@ struct Model {
     std::optional<FallbackReason> lastFallback;
     std::size_t announcements = 0;
     ConsentPolicy consent;
+    std::optional<ProviderTarget> shown;  // MG-1291: the recipient the person was shown last (none before the first connect)
 };
 bool sameT(const ProviderTarget& a, const ProviderTarget& b) { return a.name == b.name && a.kind == b.kind && a.remote == b.remote; }
 std::string oracleCode(const Model& m, const ProviderTarget& p, bool consentRecorded) {
@@ -54,6 +55,7 @@ std::string oracleCode(const Model& m, const ProviderTarget& p, bool consentReco
     if (m.mode == OfferMode::Offered) return "offer.not_accepted";
     if (!m.target || !sameT(*m.target, p)) return "offer.provider_mismatch";
     if (consentRequired(p.kind, p.remote, m.consent) && !consentRecorded) return "offer.consent_missing";
+    if (m.shown && !sameT(*m.shown, p)) return "offer.disclosure_pending";
     return "";
 }
 
@@ -278,7 +280,10 @@ int randomSequences() {
                 case 2: {
                     const bool inUse = m.mode == OfferMode::Accepted || m.mode == OfferMode::Connected;
                     CHECK(p.connected().ok() == inUse);
-                    if (inUse) m.mode = OfferMode::Connected;
+                    if (inUse) {
+                        m.mode = OfferMode::Connected;
+                        if (!m.shown) m.shown = m.target;
+                    }
                     break;
                 }
                 case 3: {

@@ -1,6 +1,6 @@
 {
   "schema": "mg.r8.dispositions/1",
-  "note": "MG-1004 (Round 8 F03-a, R8F03): one row per registered governance.* CTest test: the invariant it protects, who consumes its result, the planted case or self-test that proves it can fail (none = a gap), and its disposition. Records only: no check is retired here (MG-1087). A change that adds, renames or removes a governance test updates its row in the same change. Checked by governance.r8_dispositions against the build's CTest json-v1 list.",
+  "note": "MG-1004 (Round 8 F03-a, R8F03): one row per registered governance.* CTest test: the invariant it protects, who consumes its result, the planted case or self-test that proves it can fail (none = a gap), and its disposition. Records only: no check is retired here (MG-1087). A change that adds, renames or removes a governance test updates its row in the same change. Not checked by anything since 2026-12-15: commit cf1b87619f retired governance.r8_dispositions, which compared this table with the registered tests, on purpose, and nothing replaced it (MG-4203). No registered test, gate step or CI step reads this file; only the unregistered tools under tools/repo_check do. Rows and registered tests differ since then; the last comparison is in specs/4203-mg-4203-refusals-and-tables-without-a-test/evidence/dispositions-comparison.md.",
   "rows": [
     {
       "test": "governance.accessibility_claims",
@@ -952,6 +952,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r6_agent_slot_builds",
+      "invariant": "governance.r6_agent_slot_builds (MG-4425): ACTION=builds of cmake/agent_slot.cmake lists and removes only build trees nobody needs. cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_builds_test.cmake",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/r6/agent_slot/slot_builds_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r6_agent_slot_cmake",
       "invariant": "governance.r6_agent_slot_cmake (MG-842, R6-266): prepare, list, check and release with cmake/agent_slot.cmake. cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_cmake_test.cmake",
       "consumers": [
@@ -1504,6 +1515,17 @@
         "ci"
       ],
       "mutation_group": "planted cases in tests/r6/gate_workflow/known_flaky_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r6_gate_temp",
+      "invariant": "MG-4426: the test steps of a gate get one temporary folder of their own, removed after a pass; a later gate removes only the folders of ended gates, and never an entry with a protected name or a work folder of Git.",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted folders in tests/r6/gate_workflow/temp_test.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3651,26 +3673,26 @@
     },
     {
       "test": "governance.r8_dispositions",
-      "invariant": "MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract); R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governa...",
+      "invariant": "Not run since 2026-12-15: MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract); R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governa...",
       "consumers": [
         "gate",
         "ci",
         "label:governance"
       ],
       "mutation_group": "governance.r8_dispositions_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "retired on purpose on 2026-12-15 by commit cf1b87619f (historical checks); nothing replaced it; consumers are the ones it had until then (MG-4203)"
     },
     {
       "test": "governance.r8_dispositions_selftest",
-      "invariant": "MG-1004: every registered governance test has one disposition row (invariant, consumers, mutation group) (planted self-test cases of the check)",
+      "invariant": "Not run since 2026-12-15: MG-1004: every registered governance test has one disposition row (invariant, consumers, mutation group) (planted self-test cases of the check)",
       "consumers": [
         "gate",
         "ci"
       ],
       "mutation_group": "governance.r8_dispositions_selftest",
-      "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+      "disposition": "retire-candidate",
+      "reason": "retired on purpose on 2026-12-15 by commit cf1b87619f (historical checks); nothing replaced it; consumers are the ones it had until then (MG-4203)"
     },
     {
       "test": "governance.r8_docs_count_live",
@@ -5052,7 +5074,7 @@
     },
     {
       "test": "governance.temp_leak_extended",
-      "invariant": "MG-1199: research.r6_e51 (extended tier) leaves nothing in its temporary folder; extended-tier copy of governance.temp_leak",
+      "invariant": "MG-1199, MG-4426: research.r6_e51 and research.r7_equiv_e04, e50, e56 and e58 (extended tier) leave nothing in its temporary folder; extended-tier copy of governance.temp_leak",
       "consumers": [
         "gate",
         "ci",

@@ -9,6 +9,7 @@
 #include <QByteArray>
 #include <QUrl>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <vector>
 
@@ -39,6 +40,7 @@ struct NetworkSettings {
     NetworkMode mode = NetworkMode::Offline;
     std::vector<AllowlistEntry> allowlist;    // explicit user allowlist (approved-remote mode only)
     std::vector<LocalProfile> localProfiles;  // MG-170: explicit private-network approvals (local and remote modes)
+    bool modeLost = false;                    // MG-4379: see networkModeLost; choosing a mode clears it
 };
 
 struct PolicyDecision {
@@ -49,6 +51,9 @@ struct PolicyDecision {
                      //         net.resolved_private, net.dns_failed; MG-1358: net.relay_endpoint
     QString reason;  // human-readable
     QUrl url;        // normalised URL when allowed
+    // MG-2335: true only when the settings the work started with allowed the request and the person's current
+    // settings refused it (a tool-time refusal); the code is then the live code and nothing is sent.
+    bool toolTime = false;
 };
 
 inline constexpr int kMaxEndpointUrlLength = 2048;
@@ -79,11 +84,49 @@ bool requestGoesDirect(const PolicyDecision& decision);
 
 // Per-user persistence under network/mode, network/allowlist and network/localProfiles. Invalid or missing
 // values -> Offline, empty.
+// MG-4379: a lost mode (see networkModeLost) loads as Offline with modeLost set; hosts and LAN servers that can be read stay.
 NetworkSettings loadNetworkSettings(QSettings& s);
+// Stores the mode, the lists and the mark that a mode was chosen. While modeLost is set and the mode is still Offline (nobody
+// chose it), only the lists are stored, so editing a host does not pass for a choice.
 void saveNetworkSettings(QSettings& s, const NetworkSettings& n);
-// MG-4110: whether the person ever stored a network mode (network/mode present; a damaged value counts as stored).
+// MG-4110: whether the person ever stored a network mode (network/mode present; a damaged or lost one counts as stored).
 bool networkModeStored(QSettings& s);
+// MG-4379: a mode was chosen, but it cannot be known any more: its value makes no sense, its line is gone although the mark that
+// a mode was chosen is there, or the settings text is or was damaged. It counts as Offline until the person chooses again.
+bool networkModeLost(QSettings& s);
+// The plain sentence for it, for refusals and pages.
+QString networkModeLostText();
+// Settings of an earlier build carry no mark: one is added beside a mode that can be read (at a normal close of the window).
+void markChosenNetworkMode(QSettings& s);
 // MG-4110: stores only the allowlist and the LAN servers, never the mode (used while no mode was chosen).
 void saveNetworkLists(QSettings& s, const NetworkSettings& n);
+
+// MG-2335: the person's current network settings, read again before every request.
+// An empty function means no live check (the old route: only the settings the work started with are judged).
+// std::nullopt means the settings could not be read; it is judged as NetworkSettings{} (offline, empty).
+using NetworkSettingsSource = std::function<std::optional<NetworkSettings>()>;
+// Opens the per-user settings (or the given INI file) afresh on every call and reads only network/*; nullopt when
+// they cannot be read.
+NetworkSettingsSource perUserNetworkSettingsSource(QString settingsFile = {});
+// MG-4227: for requests whose own setting does not come from the person's settings (the Claude key check of MG-587, which
+// admits only the official origin before any mode is chosen): an explicitly stored Offline (or settings that cannot be read)
+// stops them, before or while they run; any other stored mode, or none stored, leaves `setup` as it is.
+NetworkSettingsSource offlineStopsSource(QString settingsFile, NetworkSettings setup);
+// The same for a program that is not the studio (the command line) and opens the studio's settings itself.
+NetworkSettingsSource offlineStopsSource(std::function<std::unique_ptr<QSettings>()> open, NetworkSettings setup);
+// Judged at send time, in every round of a tool loop: the set-up decision first (a refusal is returned unchanged,
+// so a wider live setting never widens a running session); with no source, the set-up decision; otherwise the live
+// settings are read once and a live refusal is returned with its own code, the reason suffix
+// " (network settings changed after the work started)", or networkModeLostText() when they cannot be read, and toolTime = true;
+// when both allow, the set-up decision.
+// No lookup and no I/O apart from calling `live` once.
+PolicyDecision evaluateAtSendTime(const QString& url, const NetworkSettings& setup, const NetworkSettingsSource& live);
+
+// MG-2334: true only for a canonical IP literal host in 10/8, 172.16/12, 192.168/16 or fc00::/7 (the local-profile
+// ranges); no lookup.
+bool isPrivateLanHost(const QString& url);
+// MG-2334: same scheme (case ignored), host (lower case, no trailing dot or brackets) and effective port (80/443 by
+// default); path, query and user info are ignored.
+bool sameOrigin(const QString& a, const QString& b);
 
 }  // namespace mg::qt

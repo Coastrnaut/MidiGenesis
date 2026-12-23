@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <istream>
 #include <iterator>
 #include <map>
@@ -17,12 +18,14 @@
 #include <set>
 #include <sstream>
 
+#include "midigenesis/workspace/private_present.h"
 #include "midigenesis/analysis/corpus.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/paths.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
+#include "midigenesis/workspace/damage_context.h"
 #include "midigenesis/workspace/ids.h"
 #include "midigenesis/workspace/legacy_import.h"
 #include "midigenesis/workspace/store.h"
@@ -112,10 +115,13 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.proposals.not_staged", kExitRefused},        // MG-688
         {"studio.critique.provider_required", kExitRefused},  // MG-731
         {"studio.critique.no_facts", kExitRefused},           // MG-1196: nothing measurable to critique
+        {"studio.critique.plan_too_long", kExitRefused},      // MG-4314: the plan is over the limit; refused, never cut
         {"studio.critique.reply_not_json", kExitProvider},    // MG-1196: the reply is written but is not one JSON object
         {"studio.host.no_local_model", kExitRefused},         // MG-1196: this host has no network code
         {"studio.provider.not_loopback", kExitRefused},       // MG-1196: exact code ahead of studio.provider.*
+        {"studio.provider.offline", kExitRefused},          // MG-4227: Offline is stored in the studio; nothing was sent
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
+        {"studio.rights.not_imported", kExitRefused},   // MG-1290: a song of the person's own has no rights question
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
@@ -166,7 +172,10 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.role.provider_required" || code == "studio.role.tool_refused" || code == "studio.proposals.not_staged" ||
             code == "studio.theory.realisation_unknown" ||  // MG-757 red-team M1
             code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
+            code == "studio.critique.plan_too_long" ||  // MG-4314
             code == "studio.host.no_local_model" || code == "studio.provider.not_loopback" ||
+            code == "studio.provider.offline" ||  // MG-4227
+            code == "studio.rights.not_imported" ||  // MG-1290
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
         if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
@@ -184,6 +193,10 @@ int exitCodeFor(std::string_view codeView) {
         if (startsWith(code, "studio.provider.")) return kExitProvider;
         return kExitInternal;  // an undocumented studio code is a bug
     }
+    // MG-4338: a rule of the private marks refused (nothing sent, nothing changed).
+    if (startsWith(code, "private.")) return kExitRefused;
+    // MG-4172: analyze form-review of a song with no sections keeps the library code (the validation class).
+    if (code == "orch.form.no_sections") return kExitValidation;
     // MG-3852: region regeneration context refusals keep their library code (part alternatives --context-section).
     if (code == "regen.context_section" || code == "regen.context_required") return kExitValidation;
     // MG-1140: studio listen packet|unblind (contracts/studio-listen.md).
@@ -244,6 +257,7 @@ int exitCodeFor(std::string_view codeView) {
     if (code == "ws.album.parse") return kExitParse;
     if (code.rfind("ws.album.export", 0) == 0) return kExitExport;
     if (code.rfind("ws.album.", 0) == 0) return kExitValidation;
+    if (code.rfind("album_stage.", 0) == 0) return kExitValidation;  // MG-4117: a refused album-stage record (album stage --check)
     if (usageCodes.count(code)) return kExitUsage;
     if (code == "ws.merge.no_ancestor" || code == "ws.merge.track") return kExitValidation;
     // MG-690 (R6-068): exact mappings for the branch, revision and history commands (no new exit code).
@@ -251,6 +265,9 @@ int exitCodeFor(std::string_view codeView) {
         code == "ws.version.unknown")
         return kExitUsage;
     if (code == "ws.restore.nothing" || code == "ws.switch.archived") return kExitRefused;
+    // MG-4263: storage cleanup (no new exit code).
+    if (code == "ws.cleanup.empty" || code == "ws.cleanup.too_many") return kExitUsage;
+    if (code.rfind("ws.cleanup.", 0) == 0) return kExitRefused;  // ineligible, left_over, changed
     // MG-686 (R6-066): plan apply/diff (no new exit code).
     if (code == "ws.plan.replace") return kExitRefused;
     if (code == "ws.plan.invalid" || code == "ws.plan.compile" || code == "ws.plan.print") return kExitValidation;
@@ -379,24 +396,51 @@ void Invocation::warnFolderNotFlushed(const std::string& reason) {
                        reason + ")");
 }
 
-Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save) {
+Status Invocation::checkOutputPlace(const std::string& path, bool probe, const OutputSave* save) const {
     const fs::path target = pathFromUtf8(path);
     std::error_code ec;
     if (!projectDir.empty() && insideDir(target, pathFromUtf8(projectDir)))
-        return Result<Json>::fail("studio.output.inside_project",
-                                  "outputs are copies and are never written inside the project directory; choose a path outside it");
+        return Status::fail("studio.output.inside_project",
+                            "outputs are copies and are never written inside the project directory; choose a path outside it");
     if (fs::exists(target, ec) && !params["overwrite"].asBool())
-        return Result<Json>::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
+        return Status::fail("studio.output.exists", "the output file already exists and was not changed; pass --overwrite to replace it");
     const fs::path parent = fs::absolute(target, ec).parent_path();
-    if (!fs::is_directory(parent, ec)) return Result<Json>::fail("studio.io.output", "the output folder does not exist; create it first");
+    if (!fs::is_directory(parent, ec)) return Status::fail("studio.io.output", "the output folder does not exist; create it first");
+    if (probe && !dryRun) {  // MG-4363: a file can be made there; the probe is removed at once
+        if (save && save->failAt == platform::SaveStep::Create)
+            return Status::fail("studio.io.output", "no file can be made in the output folder (planted fault)");
+        fs::path probePath;
+        for (int i = 0; i < 100; ++i) {
+            probePath = target;
+            probePath += ".mg-probe-" + std::to_string(i);
+            if (!fs::exists(probePath, ec)) break;
+        }
+        bool made = false;
+        {
+            std::ofstream f(probePath, std::ios::binary);
+            made = static_cast<bool>(f);
+        }
+        fs::remove(probePath, ec);
+        if (!made) return Status::fail("studio.io.output", "no file can be made in the output folder " + pathToUtf8(parent));
+    }
+    return okStatus();
+}
+
+Result<Json> Invocation::writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save) {
+    const fs::path target = pathFromUtf8(path);
+    if (auto place = checkOutputPlace(path); !place.ok()) return Result<Json>(place.error());
     bool written = false;
     if (!dryRun) {
         const platform::SaveStep failAt = save ? save->failAt : platform::SaveStep::None;
-        Status s = failAt == platform::SaveStep::None || failAt == platform::SaveStep::FolderFlush
-                       ? writeTextAtomic(pathToUtf8(target), bytes, false)
-                       : Status::fail("io.write", "write failed; original preserved");
-        if (s.ok() && failAt == platform::SaveStep::FolderFlush)
-            s = Status::fail("io.folder_flush", "replaced, but the folder could not be flushed");
+        // MG-3922: a test fault runs through the real atomic writer and fails at that step (its temporary file is made
+        // and removed as in a real failure), instead of skipping the write. No product host sets the switch.
+        Status s = failAt == platform::SaveStep::None ? writeTextAtomic(pathToUtf8(target), bytes, false) : [&] {
+            platform::SaveOptions options;
+            options.failAt = failAt;
+            Status f = platform::saveAtomic(target, bytes, options);
+            if (!f.ok() && f.error().code == "io.write") return Status::fail("io.write", "write failed; original preserved");
+            return f;
+        }();
         if (!s.ok() && s.error().code == "io.folder_flush") {  // the file is in place
             warnFolderNotFlushed(s.error().message);
         } else if (!s.ok()) {
@@ -411,6 +455,101 @@ Result<Json> Invocation::writeOutput(const std::string& path, const std::string&
     j["sha256"] = sha256Hex(bytes);
     j["written"] = written;
     return j;
+}
+
+// ---------------- MG-4363: the replies a command received ----------------
+Json ArrivedReply::toJson() const {
+    Json r = Json::object();
+    r["text"] = text;
+    r["bytes"] = static_cast<std::int64_t>(text.size());
+    r["sha256"] = sha256;
+    r["stop_reason"] = stopReason;
+    r["turn"] = turn;
+    r["usable"] = usable();
+    if (line > 0) r["line"] = line;
+    return r;
+}
+
+void ArrivedReplies::add(const std::string& text, const std::string& stopReason, const std::string& kind) {
+    ArrivedReply r;
+    r.text = text;
+    r.sha256 = sha256Hex(text);
+    r.stopReason = stopReason;
+    r.turn = static_cast<int>(replies.size());
+    r.kind = kind;
+    replies.push_back(std::move(r));
+}
+
+void ArrivedReplies::refuseLast() {
+    if (!replies.empty() && replies.back().kind == "whole") replies.back().kind = "refused";
+}
+
+void ArrivedReplies::markInResult() {
+    for (auto& r : replies) r.inResult = true;
+}
+
+void ArrivedReplies::resultLost() {
+    for (auto& r : replies) r.inResult = false;
+}
+
+std::vector<const ArrivedReply*> ArrivedReplies::unaccounted() const {
+    std::vector<const ArrivedReply*> u;
+    if (!keptDraft.empty()) return u;
+    for (const auto& r : replies)
+        if (!r.inResult) u.push_back(&r);
+    return u;
+}
+
+void ArrivedReplies::fill(Json& result) const {
+    if (!result.isObject()) return;
+    const auto u = unaccounted();
+    if (!u.empty()) {
+        result["received"] = u.back()->toJson();  // MG-4205's object, plus usable
+        if (u.size() > 1) {
+            Json earlier = Json::array();
+            for (std::size_t i = 0; i + 1 < u.size(); ++i) earlier.push(u[i]->toJson());
+            result["received_earlier"] = earlier;
+        }
+    }
+    if (!keptDraft.empty() && !result.contains("draft")) result["draft"] = keptDraft;
+}
+
+std::string ArrivedReplies::blocks() const {
+    std::string o;
+    for (const ArrivedReply* r : unaccounted()) {
+        const std::string facts = (r->line > 0 ? "script line " + std::to_string(r->line) + ", " : std::string()) + "stop reason " + r->stopReason +
+                                  ", " + std::to_string(r->text.size()) + " bytes, SHA-256 " + r->sha256;
+        if (r->kind == "cut") {  // MG-4205's lines, unchanged
+            if (r->text.empty()) o += "----- cut-off reply without any text (" + facts + ") -----\n";
+            else
+                o += "----- start of the cut-off reply: not complete, not used (" + facts + ") -----\n" + r->text +
+                     "\n----- end of the cut-off reply: it is not stored in the song -----\n";
+            continue;
+        }
+        const char* what = r->kind == "prose" ? "not a JSON object, not usable" : r->kind == "refused" ? "refused, not usable" : "received, not used";
+        o += std::string("----- start of the provider's reply: ") + what + " (" + facts + ") -----\n" + r->text +
+             "\n----- end of the provider's reply: it is not stored in the song -----\n";
+    }
+    return o;
+}
+
+std::string ArrivedReplies::arrivedNote() const {
+    if (replies.empty()) return "";
+    const bool several = replies.size() > 1;
+    if (!keptDraft.empty())
+        return std::string("the plan made from the provider's ") + (several ? "replies" : "reply") + " is kept in the song on draft branch " + keptDraft +
+               "; it was booked once and nothing was resent";
+    return std::string("the provider's ") + (several ? "replies had arrived and are" : "reply had arrived and is") +
+           " returned with this error; " + (several ? "each was" : "it was") + " booked once and nothing was resent";
+}
+
+std::string ArrivedReplies::lostNote() const {
+    if (replies.empty() || !keptDraft.empty()) return "";
+    std::string facts;
+    for (const auto& r : replies) facts += (facts.empty() ? "" : "; ") + std::to_string(r.text.size()) + " bytes, SHA-256 " + r.sha256;
+    const bool several = replies.size() > 1;
+    return std::string("; the provider's ") + (several ? "replies (" : "reply (") + facts + ") could not be shown anywhere and " +
+           (several ? "are" : "is") + " not stored; " + (several ? "each was" : "it was") + " booked once and nothing was resent";
 }
 
 // ---------------- run ----------------
@@ -437,7 +576,8 @@ const std::set<std::string> kFlags = {"json", "dry-run", "overwrite", "help", "a
                                        "no-regenerate", "self-test",  // MG-926: theory fixtures check
                                        "trace",                 // MG-922: auto log --trace
                                        "findings",              // MG-1055: adherence --findings
-                                       "context"};              // MG-3852: part alternatives --context
+                                       "context",               // MG-3852: part alternatives --context
+                                       "send-rights-confirmed"};  // MG-4036: critique run / s5a on an imported song
 
 struct Parsed {
     std::vector<std::string> words;
@@ -557,11 +697,31 @@ struct Outcome {
     std::vector<std::string> warnings;
     bool dryRun = false;
     std::optional<std::string> text;  // MG-1196: CommandRow::printsText
+    const ArrivedReplies* arrived = nullptr;  // MG-4363 (replaces MG-4205's cutReply): the replies the command received
 };
 
+// MG-4363: the result with every reply the person has not seen and the song does not keep (MG-4205's received, for every
+// kind of reply), and the draft that keeps them on an error.
+std::optional<Json> withArrived(std::optional<Json> result, const ArrivedReplies* a, bool failed) {
+    if (!a || (a->unaccounted().empty() && (!failed || a->keptDraft.empty()))) return result;
+    if (!result) result = Json::object();
+    a->fill(*result);
+    return result;
+}
+
 int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
+    const ArrivedReplies* a = o.arrived;
+    const bool shows = a && !a->unaccounted().empty();
     for (const auto& w : o.warnings) err << "warning: " << w << "\n";
-    if (o.error) err << "error: " << o.error->code << ": " << o.error->message << "\n";
+    if (o.error) {
+        std::string message = o.error->message;
+        if (shows && message.find("returned once with this error") == std::string::npos && message.find("returned with this error") == std::string::npos)
+            message += "; the provider's reply is returned with this error and is not stored in the song";  // MG-4363
+        err << "error: " << o.error->code << ": " << message << "\n";
+        if (!json && a && !a->keptDraft.empty() && !a->replies.empty())  // MG-4363 FR-013
+            err << "the plan made from the provider's reply is kept in the song on draft branch " << a->keptDraft << "; studio song status shows it\n";
+    }
+    const std::optional<Json> result = withArrived(o.result, a, o.error.has_value());
     if (json) {
         Json j = Json::object();
         j["schema"] = kEnvelopeSchema;
@@ -570,11 +730,14 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
         if (o.error) {
             Json e = Json::object();
             e["code"] = o.error->code;
-            e["message"] = o.error->message;
+            std::string message = o.error->message;
+            if (shows && message.find("returned once with this error") == std::string::npos && message.find("returned with this error") == std::string::npos)
+                message += "; the provider's reply is returned with this error and is not stored in the song";  // MG-4363
+            e["message"] = message;
             j["error"] = e;
-            if (o.result) j["result"] = *o.result;  // MG-690: details of a refusal (the merge conflict report)
+            if (result) j["result"] = *result;  // MG-690: details of a refusal (the merge conflict report); MG-4363: received
         } else {
-            j["result"] = o.result ? *o.result : Json::object();
+            j["result"] = result ? *result : Json::object();
         }
         j["revision"] = o.revision ? Json(*o.revision) : Json();
         j["content_hash"] = o.contentHash ? Json(*o.contentHash) : Json();
@@ -588,7 +751,15 @@ int emit(const Outcome& o, bool json, std::ostream& out, std::ostream& err) {
     } else if (!o.error) {
         out << "ok " << o.command.value_or("") << (o.dryRun ? " (dry run: nothing was written)" : "") << " revision "
             << o.revision.value_or("-") << " content_hash " << o.contentHash.value_or("-") << "\n"
-            << (o.result ? o.result->dump(1) : std::string("{}")) << "\n";
+            << (result ? result->dump(1) : std::string("{}")) << "\n";
+    } else if (shows) {
+        out << a->blocks();  // MG-4205, MG-4363: the person may have paid for it, and nothing else shows it
+    }
+    // MG-4363 FR-011: a failed or closed standard output is never silent.
+    out.flush();
+    if (!out) {
+        err << "error: studio.io.stdout: standard output could not be written" << (a ? a->lostNote() : std::string()) << "\n";
+        return exitCodeFor("studio.io.stdout");
     }
     return o.error ? exitCodeFor(o.error->code) : kExitOk;
 }
@@ -606,6 +777,8 @@ void fillHead(WorkspaceService& svc, const std::string& branch, Outcome& o) {
 int run(const std::vector<std::string>& args, const Host& host, std::ostream& out, std::ostream& err, std::istream& in,
         const Registry& registry) {
     Outcome o;
+    ArrivedReplies arrived;  // MG-4363: outside the try, so no way the command ends loses a reply
+    o.arrived = &arrived;
     Parsed p = parse(args);
     // MG-917: a command's own value-less options and its own --input file (CommandRow::flags, inputIsFile).
     std::optional<std::string> fileInput;
@@ -618,7 +791,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
     }
     const bool json = p.has("json");
     o.dryRun = p.has("dry-run");
+    // MG-4114: once a stored song is open, a stored-object damage message names the newest version using the object.
+    std::shared_ptr<WorkspaceStore> damageStore;
     auto fail = [&](std::string code, std::string message) {
+        if (damageStore) message = withDamageContext(*damageStore, code, std::move(message));
         o.error = Error{std::move(code), std::move(message)};
         return emit(o, json, out, err);
     };
@@ -638,6 +814,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 const CommandRow* named = registry.match(p.words);
                 if (named && !named->details.empty()) out << host.program << " studio " << named->name << "\n" << named->summary << "\n\n" << named->details;
                 else out << usageText(host, registry);
+                out.flush();  // MG-4363 FR-011: the help page too is never lost silently
+                if (!out) {
+                    err << "error: studio.io.stdout: standard output could not be written\n";
+                    return exitCodeFor("studio.io.stdout");
+                }
                 return kExitOk;
             }
             // MG-684: the machine-readable catalog of the registration table (one envelope, command "help"); no song opens.
@@ -737,7 +918,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if (p.has("all")) params["all"] = true;  // MG-730: metrics card --all
             for (const char* k : {"results", "markdown"})  // MG-733: metrics card --results, --markdown
                 if (p.has(k)) params[k] = p.get(k);
-            for (const char* k : {"spec", "n"})  // MG-667: analyze seeds
+            for (const char* k : {"spec", "n", "against"})  // MG-667: analyze seeds; MG-2630: analyze seeds-compare --against
                 if (p.has(k)) params[k] = p.get(k);
             for (const char* k : {"references", "threshold"})  // MG-669: screen
                 if (p.has(k)) params[k] = p.get(k);
@@ -765,6 +946,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k] = p.get(k);
             if (p.has("start-bar")) params["start_bar"] = p.get("start-bar");
             if (p.has("end-bar")) params["end_bar"] = p.get("end-bar");
+            if (p.has("lyrics")) params["lyrics"] = p.get("lyrics");  // MG-4123: lyric fit
             if (p.has("context")) params["context"] = true;                                // MG-3852: part alternatives
             if (p.has("context-section")) params["context_section"] = p.get("context-section");
             if (p.has("recorded")) params["recorded"] = p.get("recorded");  // MG-670: reproduce
@@ -831,6 +1013,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             // MG-702/703/746/765: album analysis commands.
             if (p.has("order-profile")) params["order_profile"] = p.get("order-profile");
             if (p.has("album")) params["album"] = p.get("album");
+            if (row->name == "album stage" && p.has("check")) {  // MG-4117: reads a written record and opens no project
+                if (p.has("project") || p.has("album") || p.has("out") || p.has("input"))
+                    return fail("studio.usage.album_stage_check", "--check FILE reads a written record; give it without --project, --album, --out and --input");
+                params["check"] = p.get("check");
+            }
             if (p.has("approval")) params["approval"] = p.get("approval");  // MG-3825: album bible, album opinion
             if (p.has("base-revision")) baseRevision = p.get("base-revision");
             for (const char* k : {"explain", "info"})  // MG-751: mgl diagnostics --explain, mgl repair --info
@@ -852,7 +1039,14 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                 if (p.has(k)) params[k == std::string("album-brief") ? "album_brief" : "scripts"] = p.get(k);
             if (row->name == "auto album" && p.has("guard")) params["guard"] = p.get("guard");  // chore C57
             if (row->name == "auto run" && p.has("novelty-guard")) params["novelty_guard"] = p.get("novelty-guard");  // MG-1256
+            if ((row->name == "auto run" || row->name == "auto album" || row->name == "auto revise") && p.has("key-recheck"))
+                params["key_recheck"] = p.get("key-recheck");  // MG-4237
             if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
+            if (row->name == "role run" && p.has("prices")) {  // MG-1319: one JSON array; anything else is refused by the schema
+                if (p.repeated.count("prices")) return fail("studio.usage.repeated_option", cli::repeatedOptionMessage("prices", "studio role run"));
+                auto j = Json::parse(p.get("prices"));
+                params["prices"] = j.ok() ? j.value() : Json(p.get("prices"));
+            }
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
                                                                                          {"album-patience", "album_patience"},
@@ -868,6 +1062,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             }
             if (p.has("census-runs")) params["census_runs"] = p.get("census-runs");
             if (p.has("events")) params["events"] = true;
+            if (p.has("send-rights-confirmed")) params["send_rights_confirmed"] = true;  // MG-4036
             if (p.has("critic")) params["critic"] = p.get("critic");  // MG-731: critique run|list
             for (const char* k : {"critique", "facts"})  // MG-747: critique check
                 if (p.has(k)) params[k] = p.get(k);
@@ -1097,6 +1292,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             auto a = host.openProject(projectDir, write, o.dryRun);
             if (!a.ok()) return fail(a.error().code, a.error().message);
             access = std::move(a).take();
+            damageStore = access.store;  // MG-4114
             // MG-883: a pinned run (--seed and --clock) on a project derives its identifier stream from the number of
             // stored events created at the pinned clock, so a repeated pinned run never re-mints an earlier run's
             // identifiers; a first pinned run (ordinal 0) is unchanged.
@@ -1161,6 +1357,7 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         inv.host = &host;  // MG-872, MG-691
         inv.in = &in;
         inv.err = &err;  // MG-688
+        inv.arrived = &arrived;  // MG-4363
 
         // ---- base revision (compare-and-run) ----
         if (baseRevision) {
@@ -1172,31 +1369,40 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
         }
 
         auto result = row->handler(inv);
+        if (result.ok() && !songless && inv.params["out"].isString() && !inv.params["out"].asString().empty())  // MG-4340
+            if (const std::string note = privateFileNote(svc->presentPrivateMarks().marks); !note.empty()) inv.warnings.push_back("private_parts: " + note);
         for (auto& w : inv.warnings) o.warnings.push_back(std::move(w));
         if (!songless) fillHead(*svc, inv.branch(), o);
         if (!result.ok()) {
             o.error = result.error();
-            if (inv.errorResult) o.result = std::move(*inv.errorResult);  // MG-690
+            if (damageStore) o.error->message = withDamageContext(*damageStore, o.error->code, o.error->message);  // MG-4114
+            o.result = std::move(inv.errorResult);  // MG-690; emit adds the replies (MG-4205, MG-4363)
             return emit(o, json, out, err);
         }
         o.result = std::move(result).take();
         if (row->printsText && (*o.result)["text"].isString()) o.text = (*o.result)["text"].asString();  // MG-1196
         return emit(o, json, out, err);
-    } catch (const std::exception& e) {
-        return fail("studio.internal", std::string("unexpected failure: ") + e.what() + "; nothing further was written");
+    } catch (const std::exception& e) {  // MG-4363: after a send, the reply is returned and the message is true
+        arrived.resultLost();
+        return fail("studio.internal", std::string("unexpected failure: ") + e.what() + "; " +
+                                           (arrived.replies.empty() ? std::string("nothing further was written") : arrived.arrivedNote()));
     } catch (...) {
-        return fail("studio.internal", "unexpected failure; nothing further was written");
+        arrived.resultLost();
+        return fail("studio.internal", "unexpected failure; " + (arrived.replies.empty() ? std::string("nothing further was written") : arrived.arrivedNote()));
     }
 }
 
 // ---------------- MG-697: one request against an opened song ----------------
 Executed executeRequest(const Registry& registry, WorkspaceService& service, const Json& request, const RequestOptions& options) {
     Executed ex;
+    ArrivedReplies arrived;  // MG-4363: outside the try
     Json env = Json::object();
     env["schema"] = kEnvelopeSchema;
     env["command"] = Json();
     std::vector<std::string> warnings;
     auto finish = [&](std::optional<Error> error, std::optional<Json> result, const std::string& branch) {
+        result = withArrived(std::move(result), &arrived, error.has_value());  // MG-4205, MG-4363
+        for (const ArrivedReply* r : arrived.unaccounted()) ex.received.push_back(*r);  // MG-4363: for studio run and replay
         env["ok"] = !error.has_value();
         if (error) {
             Json e = Json::object();
@@ -1251,6 +1457,7 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         inv.store = options.store;  // MG-767
         inv.ids = options.ids;
         inv.now = options.now;
+        inv.arrived = &arrived;  // MG-4363
         if (request.contains("base_revision")) inv.baseRevision = request["base_revision"].asString();
         const std::string branch = inv.branch();
         if (inv.baseRevision) {
@@ -1263,10 +1470,12 @@ Executed executeRequest(const Registry& registry, WorkspaceService& service, con
         }
         auto result = row->handler(inv);
         for (auto& w : inv.warnings) warnings.push_back(std::move(w));
-        if (!result.ok()) return finish(result.error(), inv.errorResult, branch);
+        if (!result.ok()) return finish(result.error(), std::move(inv.errorResult), branch);
         return finish(std::nullopt, std::move(result).take(), branch);
     } catch (const std::exception& e) {
-        return finish(Error{"studio.internal", std::string("unexpected failure: ") + e.what()}, std::nullopt, {});
+        arrived.resultLost();  // MG-4363
+        return finish(Error{"studio.internal", std::string("unexpected failure: ") + e.what() + (arrived.replies.empty() ? std::string() : "; " + arrived.arrivedNote())},
+                      std::nullopt, {});
     }
 }
 

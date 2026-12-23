@@ -284,6 +284,7 @@ private:
 
 StructuredRequest roleRequest(const char* model) {
     StructuredRequest r;
+    r.content = mg::ai::SongContent::noSong();
     r.model = model;
     r.system = "You are the bass specialist.";
     r.turns = {{"user", kPrompt, {}, {}}};

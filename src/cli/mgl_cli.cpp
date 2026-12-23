@@ -26,6 +26,7 @@
 #include "midigenesis/core/plan_size.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/compiler.h"
@@ -45,11 +46,13 @@
 #include "brief_options.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/lint.h"
+#include "midigenesis/mgl/transition_report.h"
 #include "midigenesis/mgl/value_ranges.h"
 #include "midigenesis/mgl/note_import.h"
 #include "midigenesis/mgl/parser.h"
 #include "midigenesis/mgl/preview.h"
 #include "midigenesis/mgl/register_plan.h"
+#include "midigenesis/mgl/phrase_ends.h"
 #include "midigenesis/mgl/robustness.h"
 #include "midigenesis/mgl/scaffold.h"
 #include "midigenesis/mgl/transaction.h"
@@ -77,6 +80,10 @@ int usage(const std::string& why = {}) {
                  "      compares the canonical forms of two plans: 'same' (0) or the changed lines (5); layout and comments do not count\n"
                  "  midigenesis mgl compile PLAN --out FILE.mid [--seed N] [--project FILE.mgproj] [--base FILE.mgproj] [--source-map FILE.json]\n"
                  "      [--engine-mode default|boundary-aware] [--follow-chords] [--drum-feel PERCENT] [--song-theme] [--sound-rules 1|2|3]\n"
+                 "      [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE[,ROLE]]\n"
+                 "      --guard-pad-bass repairs a pad or bass line that stays on one pitch or one held note. It is on for a new song;\n"
+                 "      with --base the setting of the base holds. --one-note-riff names the roles whose one-note line is intended\n"
+                 "      [--seed-keys name|position] --seed-keys position keeps a part's notes when it is renamed (default name)\n"
                  "      --sound-rules 1 gives the notes of earlier builds: an arpeggio without a chord plays a major third in a minor key too;\n"
                  "      --sound-rules 3 lets TENSION change no loudness in a section with an ENERGY (default 2)\n"
                  "      --song-theme draws every section of a lead track from one stream for the song and prints its phrase structure\n"
@@ -99,11 +106,17 @@ int usage(const std::string& why = {}) {
                  "      lists, for each pair of neighbouring sections, what each track plays; a report, never a score\n"
                  "  midigenesis mgl effects PLAN [--seed N] [--sound-rules 1|2|3] [--json]\n"
                  "      compiles PLAN without each ENERGY, TENSION, VOICING, CADENCE, PARAM and so on, and says what it changes in the notes\n"
-                 "  midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--json]\n"
+                 "  midigenesis mgl spec SPEC.json [--plan PLAN] [--prompt plan] [--prompt-version 1|2] [--json]\n"
                  "  midigenesis mgl spec --prompt spec --brief TEXT [--json]\n"
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
+                 "      --prompt-version 2: the prompt and the check allow FOLLOW HARMONY, VARIATION, DEVELOPMENT and ENERGY a TO b (default 1)\n"
+                 "  midigenesis mgl phrase-ends PLAN [--json]\n"
+                 "      says for each planned phrase end whether a long note and a harmonic arrival meet it; a report, never a score\n"
+                 "  midigenesis mgl transitions PLAN|FOLDER... [--json] [--out FILE]\n"
+                 "      says which section changes of each plan carry a transition; information only\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
+                 "      the fill goes into the project only; the plan file stays the plan without it\n"
                  "  midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]\n"
                  "      shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;\n"
                  "      N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not\n"
@@ -142,11 +155,36 @@ int refuseLocked(const Composition& before, const Composition& after, orch::Cont
     return code(CliExit::Validation);
 }
 
-void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds) {
-    for (const auto& d : ds) std::cerr << file << ": " << mgl::formatDiagnostic(d) << "\n";
+// MG-2238: formatDiagnostic with the offending text quoted after its location ("7:15 \"pianno\": error ..."), only when
+// the source text is given and the quote is not empty; without a text the line is formatDiagnostic's.
+std::string quotedDiagnostic(const mgl::Diagnostic& d, std::string_view text) {
+    std::string line = mgl::formatDiagnostic(d);
+    if (text.empty()) return line;
+    const std::string q = mgl::diagnosticQuote(d, text);
+    if (q.empty()) return line;
+    const std::string at = d.location.known() ? std::to_string(d.location.line) + ":" + std::to_string(d.location.column)
+                                              : (d.path.empty() ? std::string() : mgl::sanitizeText(d.path));
+    if (at.empty() || line.rfind(at + ": ", 0) != 0) return line;
+    return at + " \"" + q + "\"" + line.substr(at.size());
 }
 
-Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
+// The same for a lint finding with a source location.
+std::string quotedLintFinding(const mgl::LintFinding& f, std::string_view text) {
+    std::string line = mgl::formatLintFinding(f);
+    if (!f.location.known()) return line;
+    mgl::Diagnostic d;
+    d.location = f.location;
+    const std::string q = mgl::diagnosticQuote(d, text);
+    const std::string at = std::to_string(f.location.line) + ":" + std::to_string(f.location.column);
+    if (q.empty() || line.rfind(at + ": ", 0) != 0) return line;
+    return at + " \"" + q + "\"" + line.substr(at.size());
+}
+
+void printDiagnostics(const std::string& file, const std::vector<mgl::Diagnostic>& ds, std::string_view text = {}) {
+    for (const auto& d : ds) std::cerr << file << ": " << quotedDiagnostic(d, text) << "\n";
+}
+
+Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds, std::string_view text = {}) {
     Json a = Json::array();
     for (const auto& d : ds) {
         Json e = Json::object();
@@ -157,6 +195,8 @@ Json diagnosticsJson(const std::vector<mgl::Diagnostic>& ds) {
         if (d.location.known()) { e["line"] = d.location.line; e["column"] = d.location.column; }
         if (!d.hint.empty()) e["hint"] = d.hint;
         if (!d.fixes.empty()) e["fixes"] = mgl::fixesToJson(d);  // MG-750: additive, the shared serialiser
+        if (!text.empty())
+            if (const std::string q = mgl::diagnosticQuote(d, text); !q.empty()) e["quote"] = q;  // MG-2238: additive
         a.push(e);
     }
     return a;
@@ -232,9 +272,11 @@ int refuseLexFailure(const std::string& path, const std::string& text) {
 }
 
 // MGL text, or JSON migrated to the current version (MG-156).
-std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode) {
+// MG-2238: with `textOut` the read text is handed back and the load diagnostics quote it.
+std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode, std::string* textOut = nullptr) {
     auto text = readInput(path, exitCode);
     if (!text) return std::nullopt;
+    if (textOut) *textOut = *text;
     std::vector<mgl::Diagnostic> ds;
     std::optional<mgl::Document> doc;
     if (looksLikeJson(*text)) {
@@ -258,7 +300,7 @@ std::optional<mgl::Document> loadPlan(const std::string& path, int& exitCode) {
         ds = r.diagnostics;
         doc = r.document;
     }
-    printDiagnostics(path, ds);
+    printDiagnostics(path, ds, textOut ? std::string_view(*text) : std::string_view());
     if (!doc) {
         CliExit e = mgl::cliExitCode(ds);
         if (e == CliExit::Ok) e = CliExit::Parse;
@@ -303,6 +345,11 @@ int writeText(const std::string& path, const std::string& text) {
 
 // Canonical plan text, or canonical JSON when `json`; formatting failures are generation errors (6).
 std::optional<std::string> planText(const mgl::Document& d, bool json, const std::string& label, int& exitCode) {
+    if (json && d.privateText) {  // MG-4340
+        std::cerr << "error: private.no_json: this plan comes from a song with private parts, and the JSON form can't say so; write it as .mgl text\n";
+        exitCode = code(CliExit::Generation);
+        return std::nullopt;
+    }
     if (json) return mgl::dumpCanonical(d);
     auto f = mgl::formatText(d);
     if (!f.ok()) {
@@ -330,6 +377,9 @@ int printValueRanges(const mgl::Document& plan) {
     std::cout << "value ranges: " << report.ranges.size() << " of " << report.valuesTried << " numbers have neighbours with the same notes";
     if (report.valuesLeft > 0) std::cout << "; " << report.valuesLeft << " numbers were not tried";
     std::cout << "\n";
+    std::string notTried;  // MG-4184: the settings the command never tries, so "no range" is not read as "it matters"
+    for (const auto& s : mgl::settingsNotTried()) notTried += (notTried.empty() ? "" : ", ") + s;
+    std::cout << "not tried: " << notTried << "\n";
     return 0;
 }
 
@@ -346,28 +396,40 @@ int cmdValidate(const Args& a) {
     // MG-1959: --brief compares GENRE and STYLE with the brief's genre (the reader of `analyze --brief`); its diagnostics
     // join the validation diagnostics, so every output form shows and counts them and a contradiction exits 5.
     if (a.has("brief")) {
-        auto genre = mg::cli::briefGenre(a.get("brief"));
-        if (!genre) {
-            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << genre.error().message << "\n";
+        // MG-1966: and KEY, TEMPO and METER with the values the brief states.
+        auto values = mg::cli::briefValues(a.get("brief"));
+        if (!values) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << values.error().message << "\n";
             return code(CliExit::Io);
         }
         if (check.document && check.preview) {
-            for (auto& d : mgl::checkPlanAgainstBrief(*check.document, genre.value())) {
+            for (auto& d : mgl::checkPlanAgainstBrief(*check.document, values.value())) {
                 if (d.severity == mgl::Severity::Error) check.preview->ok = false;
                 check.preview->diagnostics.push_back(d);
                 check.diagnostics.push_back(std::move(d));
             }
         }
+        // MG-1978: and the plan's length with the brief's duration_seconds (a warning; the exit code is unchanged).
+        auto seconds = mg::cli::briefDurationSeconds(a.get("brief"));
+        if (!seconds) {
+            std::cerr << a.positional[0] << ": cannot read brief " << a.get("brief") << ": " << seconds.error().message << "\n";
+            return code(CliExit::Io);
+        }
+        if (check.document && check.preview)
+            for (auto& d : mgl::checkPlanDurationAgainstBrief(*check.document, seconds.value())) {
+                check.preview->diagnostics.push_back(d);
+                check.diagnostics.push_back(std::move(d));
+            }
     }
     // MG-1723: `--lint` in text mode prints each problem once and one summary line (printed below, after the lint ran).
     const bool lintText = a.has("lint") && !a.has("json") && check.document.has_value();
-    if (!lintText) printDiagnostics(a.positional[0], check.diagnostics);
+    if (!lintText) printDiagnostics(a.positional[0], check.diagnostics, *text);  // MG-2238: quoted
     if (a.has("json") && !a.has("lint")) {
         // MG-750: plain `validate --json` prints {ok, diagnostics} (the MCP mgl_validate shape, with offered fixes) on
         // stdout; the stderr text and the exit code are unchanged. Before MG-750 --json was ignored here.
         Json out = Json::object();
         out["ok"] = Json(check.ok());
-        out["diagnostics"] = validateDiagnosticsJson(check.diagnostics);  // MG-2369
+        out["diagnostics"] = validateDiagnosticsJson(check.diagnostics);  // MG-2369: equal to MCP, so without MG-2238's quote
         if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
         std::cout << out.dump(2) << "\n";
         if (!check.document) {
@@ -389,7 +451,7 @@ int cmdValidate(const Args& a) {
         const auto lint = mgl::lintPlan(*doc, lo);
         if (a.has("json")) {
             Json out = mgl::lintReportJson(lint);
-            out["validation"] = diagnosticsJson(r.diagnostics);
+            out["validation"] = diagnosticsJson(r.diagnostics, *text);
             out["validationOk"] = Json(r.ok);
             if (!check.flags.empty()) out["flags"] = mgl::songFlagsJson(check.flags);  // MG-1982
             std::cout << out.dump(2) << "\n";
@@ -414,11 +476,11 @@ int cmdValidate(const Args& a) {
                     });
                     if (repeated) continue;
                 }
-                std::cerr << a.positional[0] << ": " << mgl::formatDiagnostic(d) << "\n";
+                std::cerr << a.positional[0] << ": " << quotedDiagnostic(d, *text) << "\n";
                 tally(d.severity);
             }
             for (const auto& f : lint.findings) {
-                std::cout << a.positional[0] << ": " << mgl::formatLintFinding(f) << "\n";
+                std::cout << a.positional[0] << ": " << quotedLintFinding(f, *text) << "\n";
                 tally(f.severity);
             }
             for (const auto& [rule, why] : lint.rulesSkipped) std::cout << a.positional[0] << ": skipped " << rule << ": " << why << "\n";
@@ -603,6 +665,12 @@ int cmdCompile(const Args& a) {
         }
     }
     o.songTheme = a.has("song-theme");  // MG-1474: one song-level stream per lead track (off by default)
+    if (a.has("seed-keys")) {  // MG-4160: MG-1271's stable mode, reachable by choice (name is the default and unchanged)
+        const std::string k = a.get("seed-keys");
+        if (k == "name") o.cellSeedKeys = mgl::CellSeedKeys::Name;
+        else if (k == "position") o.cellSeedKeys = mgl::CellSeedKeys::Position;
+        else return usage("--seed-keys must be one of name|position");
+    }
     if (a.has("sound-rules")) {  // MG-3487
         const auto rules = soundRulesOf(a.get("sound-rules"));
         if (!rules) return usage("--sound-rules must be one of 1|2|3");
@@ -620,10 +688,11 @@ int cmdCompile(const Args& a) {
         if (!base) return ec;
         o.base = &*base;
     }
-    auto doc = loadPlan(a.positional[0], ec);
+    std::string planText;  // MG-2238: the diagnostics quote it
+    auto doc = loadPlan(a.positional[0], ec, &planText);
     if (!doc) return ec;
     auto r = mgl::compile(*doc, o);
-    printDiagnostics(a.positional[0], r.diagnostics);
+    printDiagnostics(a.positional[0], r.diagnostics, planText);
     for (const auto& e : r.phraseStructure) {  // MG-1474: only with --song-theme
         std::cerr << "phrase structure: " << e.track << " " << e.section << ":";
         for (const auto& l : e.labels) std::cerr << " " << l;
@@ -634,6 +703,19 @@ int cmdCompile(const Args& a) {
     const Composition& c = *r.composition;
     if (base)
         if (int rc = refuseLocked(*base, c, orch::ControllerSource::PlanOnly); rc != 0) return rc;  // MG-3558: before the first file
+    if (base && o.cellSeedKeys == mgl::CellSeedKeys::Name) {  // MG-4160: a renamed part draws its engine notes again; say so first
+        const auto inBase = [&](const std::string& name) {
+            return std::any_of(base->tracks.begin(), base->tracks.end(), [&](const Track& t) { return t.name == name; });
+        };
+        for (std::size_t i = 0; i < doc->tracks.size() && i < base->tracks.size(); ++i) {
+            const std::string& now = doc->tracks[i].name;
+            const std::string& was = base->tracks[i].name;
+            if (now != was && !inBase(now))
+                std::cerr << "warning: [mgl.compile.part_renamed] part " << (i + 1) << " is " << now << " here but " << was
+                          << " in the base song; its engine notes are drawn again (renamed or replaced). Compile with --seed-keys"
+                             " position from the first compile to keep notes across renames.\n";
+        }
+    }
     midi::SmfExportReport midiReport;  // MG-830: the same export report as every MIDI export path (stderr)
     auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
     if (!st) {
@@ -654,6 +736,8 @@ int cmdCompile(const Args& a) {
         if (int w = writeText(a.get("source-map"), sourceMapJson(r.sourceMap).dump(1) + "\n")) return w;
     std::size_t notes = 0;
     for (const auto& t : c.tracks) notes += t.notes.size();
+    // MG-4292: a locked muted part of --base is kept as it is and written with sound (no --exclude-muted here).
+    for (const auto& line : exporter::mutedPartLines(c, false, false)) std::cout << "muted_part: " << line << "\n";
     std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << " notes=" << notes << " bars=" << c.totalBars() << " seed=" << o.seed << "\n";
     printFlags(mgl::songFlags(c));
     // MG-618: run the hard gate with the plan's REGISTERs and list every reason when it fails (the compile still succeeded).
@@ -667,7 +751,7 @@ int cmdCompile(const Args& a) {
     if (!gate.passed) {
         std::size_t n = 0;
         for (const auto& d : gate.diagnostics) n += d.severity == Severity::Error ? 1 : 0;
-        std::cout << "gate: fail (" << n << (n == 1 ? " reason)" : " reasons)") << "\n";
+        std::cout << "gate: fail (" << n << (n == 1 ? " reason" : " reasons") << ", range check " << gate.rangeCheckVersion << ")\n";  // MG-4139
         for (const auto& d : gate.diagnostics)
             if (d.severity == Severity::Error) std::cout << "  [" << d.code << "] " << d.message << "\n";
     }
@@ -715,6 +799,24 @@ Json previewJson(const mgl::PreviewReport& r) {
         root["planPaths"] = p;
     }
     if (!r.revision.empty()) root["revision"] = r.revision;
+    if (r.cue) {  // MG-2339: plans with CUE only
+        auto r3 = [](double v) { return std::round(v * 1000.0) / 1000.0; };
+        Json secs = Json::array();
+        for (const auto& t : r.sectionTimes) {
+            Json o = Json::object();
+            o["name"] = t.name;
+            o["start_seconds"] = r3(t.startSeconds);
+            o["end_seconds"] = r3(t.endSeconds);
+            secs.push(o);
+        }
+        root["sections"] = secs;
+        Json c = Json::object();
+        c["seconds"] = r3(r.cue->seconds);
+        c["end_seconds"] = r3(r.cue->endSeconds);
+        c["tempo_bpm"] = r3(r.cue->tempoBpm);
+        c["bar"] = r.cue->bar;
+        root["cue"] = c;
+    }
     root["diagnostics"] = diagnosticsJson(r.diagnostics);
     return root;
 }
@@ -806,6 +908,7 @@ int cmdPatch(const Args& a) {
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
     if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -859,6 +962,77 @@ int cmdEffects(const Args& a) {
     return 0;
 }
 
+// MG-1966: the phrase-end report (contract specs/1966-*/contracts/phrase-ends.md). Read-only; compiles with seed 1.
+int cmdPhraseEnds(const Args& a) {
+    if (a.positional.size() != 1) return usage("phrase-ends takes exactly one PLAN");
+    int ec = 0;
+    const auto doc = loadPlan(a.positional[0], ec);
+    if (!doc) return ec;
+    const auto r = mgl::compile(*doc, mgl::CompileOptions{});
+    if (!r.ok()) {
+        printDiagnostics(a.positional[0], r.diagnostics);
+        return code(mgl::cliExitCode(r.diagnostics));
+    }
+    const auto ends = mgl::phraseEnds(*doc, *r.composition);
+    if (a.has("json")) std::cout << mgl::phraseEndsJson(ends).dump(2) << "\n";
+    else std::cout << mgl::phraseEndsText(ends);
+    return 0;
+}
+
+// MG-1973: which section changes of a set of plans carry a transition (contract specs/1973-*/contracts/transitions-cli.md).
+// Information only: exit 0 whatever it finds; exit 2 for a usage error. Writes nothing except --out.
+int cmdTransitions(const Args& a) {
+    namespace fs = std::filesystem;
+    if (a.positional.empty()) return usage("transitions takes one or more PLAN files or folders");
+    std::vector<fs::path> files;
+    for (const auto& p : a.positional) {
+        const fs::path in = pathFromUtf8(p);
+        std::error_code ec;
+        if (fs::is_regular_file(in, ec)) {
+            files.push_back(in);
+        } else if (fs::is_directory(in, ec)) {
+            std::vector<fs::path> found;
+            for (fs::recursive_directory_iterator it(in, ec), end; !ec && it != end; it.increment(ec)) {
+                if (!it->is_regular_file(ec)) continue;
+                const auto ext = it->path().extension().generic_string();
+                if (ext == ".mgl" || ext == ".json") found.push_back(it->path());
+            }
+            if (ec) {
+                std::cerr << "error: cannot read folder '" << p << "': " << ec.message() << "\n";
+                return code(CliExit::Usage);
+            }
+            std::sort(found.begin(), found.end(), [](const fs::path& x, const fs::path& y) { return x.generic_string() < y.generic_string(); });
+            files.insert(files.end(), found.begin(), found.end());
+        } else {
+            std::cerr << "error: cannot read '" << p << "' (no such file or folder)\n";
+            return code(CliExit::Usage);
+        }
+    }
+    if (a.has("out")) {
+        const fs::path out = pathFromUtf8(a.get("out"));
+        for (const auto& f : files)
+            if (isSameFile(out, f)) {
+                std::cerr << "error: --out names the input file '" << pathToUtf8(f) << "'; transitions never writes over a plan it reads\n";
+                return code(CliExit::Usage);
+            }
+    }
+    std::vector<mgl::TransitionEntry> entries;
+    for (const auto& f : files) {
+        auto text = readText(pathToUtf8(f), kMaxInputBytes);
+        if (!text) {
+            std::cerr << "error: cannot read '" << pathToUtf8(f) << "': " << text.error().message << "\n";
+            return code(CliExit::Usage);
+        }
+        std::string name = pathToUtf8(f);
+        std::replace(name.begin(), name.end(), '\\', '/');  // the same names on every platform
+        entries.push_back(mgl::transitionEntry(name, text.value(), gen::GeneratorRegistry::builtin()));
+    }
+    const std::string report = a.has("json") ? mgl::transitionReportJson(entries).dump(2) + "\n" : mgl::transitionReportText(entries);
+    if (a.has("out")) return writeText(a.get("out"), report);
+    std::cout << report;
+    return 0;
+}
+
 // MG-3790: a song spec checked before the plan, the plan checked against it, and the two prompt texts. Nothing is sent.
 int cmdSpec(const Args& a) {
     const auto show = [&](const orch::PromptTexts& p) {
@@ -874,6 +1048,14 @@ int cmdSpec(const Args& a) {
     };
     const std::string prompt = a.get("prompt");
     if (a.has("prompt") && prompt != "spec" && prompt != "plan") return usage("--prompt must be one of spec|plan");
+    // MG-3950: the version of the prompt for the plan; with --plan also the rules that its answer is checked by.
+    int promptVersion = 1;
+    if (a.has("prompt-version")) {
+        if (prompt != "plan" && !a.has("plan")) return usage("--prompt-version goes with --prompt plan or --plan PLAN");
+        const auto v = parseSeed(a.get("prompt-version"));
+        if (!v || *v < 1 || *v > orch::kPlanFromSpecVersionLast) return usage("--prompt-version must be 1 or 2");
+        promptVersion = static_cast<int>(*v);
+    }
     if (prompt == "spec") {
         if (!a.positional.empty() || a.get("brief").empty()) return usage("spec --prompt spec needs --brief TEXT and no SPEC");
         return show(orch::songSpecPrompt(a.get("brief")));
@@ -884,12 +1066,12 @@ int cmdSpec(const Args& a) {
     if (!text) return ec;
     const orch::SongSpecReading read = orch::readSongSpec(*text);
     std::vector<orch::SpecFinding> findings = read.spec ? orch::checkSongSpec(*read.spec) : read.findings;
-    if (prompt == "plan" && findings.empty()) return show(orch::planFromSpecPrompt(*read.spec));
+    if (prompt == "plan" && findings.empty()) return show(orch::planFromSpecPrompt(*read.spec, promptVersion));
     if (a.has("plan") && read.spec) {
         const auto plan = readInput(a.get("plan"), ec);
         if (!plan) return ec;
         if (const int lexExit = refuseLexFailure(a.get("plan"), *plan)) return lexExit;
-        const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan);
+        const auto more = orch::checkPlanAgainstSpec(*read.spec, *plan, promptVersion);
         findings.insert(findings.end(), more.begin(), more.end());
     }
     const std::string limits = read.spec ? orch::specEngineLimits(*read.spec) : "";
@@ -991,6 +1173,14 @@ int cmdFill(const Args& a) {
     printDiagnostics(a.positional[0], r.diagnostics);
     if (!r.ok) return code(mgl::cliExitCode(r.diagnostics));
     if (int rc = refuseLocked(before, p->score); rc != 0) return rc;
+    const auto& leftOut = plan.value().paramsLeftOut;  // MG-4160: told, never silent
+    if (!leftOut.empty()) {
+        std::string names;
+        for (const auto& n : leftOut) names += (names.empty() ? "" : ", ") + n;
+        std::cerr << "note: [mgl.fill.params_left_out] the fill engine '" << req.strategy << "' does not take " << names
+                  << "; the fill bars were made without " << (leftOut.size() == 1 ? "it" : "them") << " and the part keeps "
+                  << (leftOut.size() == 1 ? "it" : "them") << "\n";
+    }
     if (!dry) {
         auto planOut = planText(p->plan, endsWith(a.get("out-plan"), ".json"), a.get("out-plan"), ec);
         if (!planOut) return ec;
@@ -1007,9 +1197,17 @@ int cmdFill(const Args& a) {
     receipt["afterRevision"] = r.afterRevision;
     receipt["fromBar"] = plan.value().fromBar;
     receipt["toBar"] = plan.value().toBar;
+    if (!leftOut.empty()) {
+        Json names = Json::array();
+        for (const auto& n : leftOut) names.push(Json(n));
+        receipt["paramsLeftOut"] = names;
+    }
     receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
     receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
     receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
+    if (!dry && r.diff.notesAdded.size() + r.diff.notesRemoved.size() + r.diff.notesModified.size() > 0)  // MG-4264
+        receipt["note"] = "the fill is only in the project file; the plan file is the plan without it, so compiling that plan gives the song without the fill";
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -1239,7 +1437,7 @@ int runMglCommand(int argc, char** argv) {
         return cmdContrast(k);
     }
     if (sub == "spec") {  // MG-3790
-        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief"}, {"json"});
+        Args s = parseArgs(argc, argv, 3, {"plan", "prompt", "brief", "prompt-version"}, {"json"});
         if (!s.error.empty()) return usage(s.error);
         return cmdSpec(s);
     }
@@ -1247,6 +1445,16 @@ int runMglCommand(int argc, char** argv) {
         Args e = parseArgs(argc, argv, 3, {"seed", "sound-rules"}, {"json"});
         if (!e.error.empty()) return usage(e.error);
         return cmdEffects(e);
+    }
+    if (sub == "transitions") {  // MG-1973
+        Args p = parseArgs(argc, argv, 3, {"out"}, {"json"});
+        if (!p.error.empty()) return usage(p.error);
+        return cmdTransitions(p);
+    }
+    if (sub == "phrase-ends") {  // MG-1966
+        Args p = parseArgs(argc, argv, 3, {}, {"json"});
+        if (!p.error.empty()) return usage(p.error);
+        return cmdPhraseEnds(p);
     }
     if (sub == "fill") {  // MG-3758
         Args f = parseArgs(argc, argv, 3, {"track", "before", "seed", "bars", "strategy", "out-plan", "out-project"}, {"dry-run"});
@@ -1268,7 +1476,7 @@ int runMglCommand(int argc, char** argv) {
         if (!t.error.empty()) return usage(t.error);
         return cmdScaffold(t);
     }
-    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules", "one-note-riff"};
+    const std::set<std::string> valued = {"out", "brief", "seed", "project", "base", "source-map", "out-plan", "out-project", "iterations", "seeds", "engine-mode", "drum-feel", "sound-rules", "one-note-riff", "seed-keys"};
     const std::set<std::string> boolean = {"json", "check", "dry-run", "lint", "value-ranges", "follow-chords", "song-theme", "guard-pad-bass", "no-guard-pad-bass"};
     Args a = parseArgs(argc, argv, 3, valued, boolean);
     if (!a.error.empty()) return usage(a.error);

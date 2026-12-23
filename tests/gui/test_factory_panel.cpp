@@ -22,6 +22,7 @@
 #include <filesystem>
 #include <ctime>
 #include <fstream>
+#include <iterator>
 #include <set>
 
 #include "factory_panel.h"
@@ -42,6 +43,9 @@ namespace fs = std::filesystem;
 namespace fac = mg::ai::factory;
 
 namespace {
+
+// MG-4369: a run and its consent name the same program sum; an empty or "unknown" sum never matches (consent.stale binary).
+const std::string kTestProgramSha256(64, 'e');
 
 const std::string kHash(64, 'a');
 const std::string kHash2(64, 'b');
@@ -173,6 +177,7 @@ private slots:
     void rebuildNamesFilledRows();
     void keyboardAndNames();
     void runPlanApproveStartRerun();
+    void approvalNamesRestartAndCoversReruns();
     void runRouteUnavailableAndFlags();
     void runPageTypedFiguresHonourTheStoredHold();
     void runPageUsesThePlannedDialect();
@@ -385,6 +390,27 @@ void TestFactoryPanel::songsNotesDecisionsPicks() {
                  panel.notesText().count(QStringLiteral("chart.count.bar_steps")) == 2,
              qPrintable(panel.notesText()));
 
+    // MG-4188 FR-009: marks of the chart that had no effect: counted in the song's row beside the filled drum rows and
+    // named in the notes field. Planted fault (T011, a patch removing factory_panel.cpp's two MG-4188 blocks): both rows
+    // read as without marks and the notes field lacks the line.
+    const std::string mark7 = "chart.mark.short_ignored: 4 notes on line(s) 7";
+    const std::string carried = "chart.velocity.not_carried: 7 notes on line(s) 3, 5";
+    song(run / "cells" / "008", "Eighth", 8, "delivered");
+    song(run / "cells" / "009", "Ninth", 9, "delivered");
+    scores("008", {Json(mark7)});
+    scores("009", {Json(mark7), Json(row9), Json(carried)});
+    panel.refreshSongs();
+    QCOMPARE(rows->rowCount(), 9);
+    QCOMPARE(rows->item(7, 4)->text(), QStringLiteral("clean; 1 kind of mark with no effect"));
+    QCOMPARE(rows->item(8, 4)->text(), QStringLiteral("clean; 1 drum row filled with rests; 2 kinds of marks with no effect"));
+    rows->selectRow(7);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(mark7)), qPrintable(panel.notesText()));
+    rows->selectRow(8);
+    QVERIFY2(panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(mark7)) &&
+                 panel.notesText().contains(QStringLiteral("Mark with no effect: ") + QString::fromStdString(carried)) &&
+                 panel.notesText().contains(QString::fromStdString(row9)),
+             qPrintable(panel.notesText()));
+
     // a record that does not check clean offers only Open record folder
     put(run / "cells" / "002" / "reply.txt", "changed\n");
     panel.refreshSongs();
@@ -462,6 +488,60 @@ void TestFactoryPanel::keyboardAndNames() {
     QCOMPARE(panel.tabs()->count(), 4);
 }
 
+// MG-4397: the plan on the Run page says what starting again, a rerun and a new plan send and cost, and the page does it: a second
+// start sends nothing that was tried, a rerun runs under the same approval, a new plan in another folder needs its own.
+void TestFactoryPanel::approvalNamesRestartAndCoversReruns() {
+    QTemporaryDir tmp;
+    const fs::path root(tmp.path().toStdString());
+    runFixtures(root);
+    FactoryPanel panel(nullptr, tmp.filePath(QStringLiteral("settings.ini")));
+    auto* page = new FactoryRunPage(&switchable, &panel);
+    page->setSynchronous(true);
+    panel.setRunPage(page);
+    panel.show();
+    const fs::path run = root / "run";
+    panel.setRunDir(QString::fromStdString(run.string()));
+    child<QLineEdit>(page, "factoryArmFile")->setText(QString::fromStdString((root / "arm.json").string()));
+    child<QLineEdit>(page, "factoryPoolFile")->setText(QString::fromStdString((root / "cells.json").string()));
+    const int width = page->minimumSizeHint().width();
+    QVERIFY2(page->plan(), qPrintable(page->runStateText()));
+    const QString again = QStringLiteral(
+        "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, "
+        "failed or uncertain song is not sent again by itself. If you rerun a song, or make the batch again as a "
+        "new plan, songs are sent again and cost again; an uncertain song may already have cost once. This "
+        "approval covers reruns as long as it holds; a new plan needs its own.");
+    const QString shown = child<QLabel>(page, "factoryPlanSha")->text();
+    QVERIFY2(shown.split(QLatin1Char('\n')).count(again) == 1, qPrintable(shown));
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    QVERIFY2(page->minimumSizeHint().width() <= width + 100, "the long text wraps and does not widen the window");
+    QVERIFY(!fs::exists(run / "consent.json"));
+
+    QVERIFY2(page->approve(), qPrintable(page->runStateText()));
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    const QByteArray approval = readAll(QString::fromStdString((run / "consent.json").string()));
+    QVERIFY(!approval.isEmpty());
+    QVERIFY2(page->start(), qPrintable(page->runStateText()));
+    for (int cell = 1; cell <= 3; ++cell) QVERIFY(!fs::exists(fac::attemptFolder(run, cell, 2)));
+
+    gGuarded = true;  // from here on the approval is checked, as for Claude Code
+    QVERIFY(fac::writeUsage(run, 10, 10, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    page->refresh();
+    page->cells()->selectRow(1);
+    const bool rerun = page->rerunSelected();
+    const QString said = page->runStateText();
+    panel.setRunDir(QString::fromStdString((root / "run-b").string()));
+    const bool planned = page->plan(), started = page->start();
+    const QString code = page->lastCode();
+    gGuarded = false;
+    QVERIFY2(rerun, qPrintable(said));
+    QVERIFY(fs::exists(fac::attemptFolder(run, 2, 2) / "record.json"));
+    QVERIFY(!fs::exists(fac::attemptFolder(run, 1, 2)) && !fs::exists(fac::attemptFolder(run, 3, 2)));
+    QCOMPARE(readAll(QString::fromStdString((run / "consent.json").string())), approval);
+    QVERIFY(planned && !started);
+    QCOMPARE(code, QStringLiteral("consent.required"));
+    QVERIFY(!fs::exists(fac::attemptFolder(root / "run-b", 1, 1)));
+}
+
 void TestFactoryPanel::runPlanApproveStartRerun() {
     QTemporaryDir tmp;
     const fs::path root(tmp.path().toStdString());
@@ -525,13 +605,14 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
     QVERIFY(cells.ok() && arm.ok());
     fac::RunOptions ro;
     ro.runDir = cliRun;
+    ro.programSha256 = kTestProgramSha256;  // MG-4369
     ro.poolSchema = schema;
     ro.dialect = dialect;
     ro.dryRun = true;
     auto planned = fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro);
     QVERIFY(planned.ok());
     QCOMPARE(QString::fromStdString(planned.value().planSha256), page->planSha());
-    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr))).ok());
+    QVERIFY(fac::writeConsent(cliRun, planned.value().planSha256, static_cast<std::int64_t>(std::time(nullptr)), kTestProgramSha256).ok());
     ro.dryRun = false;
     QVERIFY(fac::runFactory(arm.value(), cells.value(), sha, &mockOnly, ro).ok());
     QCOMPARE(filesUnder(cliRun), filesUnder(run));
@@ -602,6 +683,36 @@ void TestFactoryPanel::runPlanApproveStartRerun() {
         QVERIFY(box->text().contains(QStringLiteral("check the account before you rerun")));
         QVERIFY(box->defaultButton() == box->button(QMessageBox::No));
         QVERIFY(box->button(QMessageBox::Yes) && box->button(QMessageBox::No));
+    }
+
+    // MG-4369 T042: a cell whose record names Claude Code's own repeats says so in plain words in the Run page's table;
+    // a cell without them (an old record, or none measured) shows its next action as before.
+    {
+        const int held = fac::cellStates(run).value()[1].attempt;
+        const fs::path recPath = fac::attemptFolder(run, 2, held) / "record.json";
+        std::string text;
+        {
+            std::ifstream in(recPath, std::ios::binary);
+            text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+        }
+        auto rec = Json::parse(text);
+        QVERIFY(rec.ok());
+        Json changed = rec.value();
+        mg::ai::CliRepeatLine a1, a2;
+        a1.attempt = 1;
+        a1.error = "unknown";
+        a2.attempt = 2;
+        a2.error = "rate_limit";
+        a2.status = 429;
+        changed["repeats"] = mg::ai::cliRepeatsJson({a1, a2}, {});
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << changed.dump();
+        page->refresh();
+        QVERIFY2(page->cells()->item(1, 5)->text().contains(QStringLiteral("Claude Code repeated the request 2 times")),
+                 qPrintable(page->cells()->item(1, 5)->text()));
+        QVERIFY(!page->cells()->item(0, 5)->text().contains(QStringLiteral("repeated the request")));
+        std::ofstream(recPath, std::ios::binary | std::ios::trunc) << text;  // as it was
+        page->refresh();
+        QVERIFY(!page->cells()->item(1, 5)->text().contains(QStringLiteral("repeated the request")));
     }
 
     // MG-3914 FR-005: while a live runner holds the lock, a cell in mid-send reads sending (class live) with Rerun off;

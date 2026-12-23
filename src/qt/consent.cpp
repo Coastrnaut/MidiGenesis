@@ -7,8 +7,10 @@
 #include <QSettings>
 
 #include "midigenesis/ai/privacy_summary.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace/utc_time.h"
+#include "midigenesis/qt/usersettings.h"
 
 namespace mg::qt {
 
@@ -30,7 +32,12 @@ QStringList localServerDataCategories() {
 QString consentKey(const ConsentRequest& r) { return r.providerName + "|" + r.destination + "|" + r.model; }
 
 QString describeConsentRequest(const ConsentRequest& r) {
-    QString s = QStringLiteral("Destination: %1\nProvider: %2\nModel: %3\nData sent: %4\n").arg(r.destination, r.providerName, r.model, r.dataCategories.join("; "));
+    QString s = QStringLiteral("Destination: %1\n").arg(r.destination);
+    // MG-2334: a server on another computer says so, and whether the request travels unencrypted.
+    if (r.otherComputer) s += QStringLiteral("Where: another computer on your local network (%1)\n").arg(hostAndPort(r.destination));
+    if (r.unencrypted) s += QStringLiteral("Sent unencrypted over your local network: other devices on it could read it.\n");
+    s += QStringLiteral("Provider: %1\nModel: %2\nData sent: %3\n").arg(r.providerName, r.model, r.dataCategories.join("; "));
+    for (const QString& line : r.outboundFields) s += line + "\n";  // MG-2528
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
     s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");
     if (!r.costNote.isEmpty()) s += "\nCost: " + r.costNote;
@@ -43,7 +50,7 @@ QString settingsKeyFor(const QString& consent) {
     return "consent/" + QString::fromLatin1(QCryptographicHash::hash(consent.toUtf8(), QCryptographicHash::Sha256).toHex().left(32));
 }
 std::unique_ptr<QSettings> open(const QString& file) {
-    return std::unique_ptr<QSettings>(file.isEmpty() ? new QSettings() : new QSettings(file, QSettings::IniFormat));
+    return qt::openUserSettings(file);
 }
 }  // namespace
 
@@ -75,7 +82,7 @@ void ConsentStore::importLegacy() {
         if (settingsKeyFor(value) != "consent/" + hashKey) continue;                          // key does not match its value
         const std::string marker = "settings:consent/" + hashKey.toStdString();
         auto st = shared_->recordProvider(parts[0].toStdString(), parts[1].toStdString(), parts[2].toStdString(), "studio",
-                                          mg::ws::utcNow(), "imported", marker);
+                                          mg::ws::utcNow(), "imported", marker, mg::ws::kFirstConsentTextVersion);
         if (!st.ok()) lastError_ = QString::fromStdString(st.error().code);
     }
 }
@@ -149,13 +156,48 @@ void ConsentStore::revokeAll() {
     for (const auto& k : keys) notify(k);
 }
 
-bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope) {
-    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow());
+bool ConsentStore::songGrant(mg::ws::WorkspaceService& song, const QString& scope, const QString& songFolder) {
+    if (songFolder.isEmpty()) {  // MG-4218: the folder is required (an empty place would match a copy)
+        lastError_ = QStringLiteral("ws.consent.place_required");
+        return false;
+    }
+    auto place = mg::ws::songPlaceOf(songFolder.toUtf8().toStdString());  // MG-4218
+    if (!place.ok()) {
+        lastError_ = QString::fromStdString(place.error().code);
+        return false;
+    }
+    if (!place.value().known()) {  // a folder without the song's database file has no place
+        lastError_ = QStringLiteral("ws.consent.place_required");
+        return false;
+    }
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), place.value());
     if (!g.ok()) {
         lastError_ = QString::fromStdString(g.error().code);
         return false;
     }
     return g.value().has_value();
+}
+
+bool ConsentStore::songGrantInMemory(mg::ws::WorkspaceService& song, const QString& scope) {
+    auto g = mg::ws::findSongConsent(*shared_, song, scope.toStdString(), !song.readOnly(), mg::ws::utcNow(), {});
+    if (!g.ok()) {
+        lastError_ = QString::fromStdString(g.error().code);
+        return false;
+    }
+    return g.value().has_value();
+}
+
+mg::Status ConsentStore::recordRightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin, bool yes) {
+    auto st = mg::ws::recordRightsAnswer(*shared_, song, origin, yes, "studio", mg::ws::utcNow());
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    return st;
+}
+
+std::optional<bool> ConsentStore::rightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin) {
+    auto r = mg::ws::findRightsAnswer(*shared_, song, origin);
+    lastError_ = r.ok() ? QString() : QString::fromStdString(r.error().code);
+    if (!r.ok() || !r.value()) return std::nullopt;
+    return r.value()->yes;
 }
 
 int ConsentStore::addRevocationListener(std::function<void(const QString&)> fn) {
@@ -188,6 +230,11 @@ mg::ai::StructuredResponse ConsentGatedProvider::send(const mg::ai::StructuredRe
     using namespace mg::ai;
     if (alwaysRequire_ || inner_.capabilities().requiresConsent) {
         if (revoked_) return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.revoked", "consent was revoked; nothing was sent"));
+        // MG-4036: a network grant is never a rights confirmation; imported material needs its song's confirmation.
+        if (!sendrights::checkRequest(req.material).ok())
+            return failedResponse(inner_, makeFailure(FailureKind::ConsentRequired, "consent.rights_required",
+                                                      "you have not confirmed you may send this imported song to " +
+                                                          request_.destination.toStdString() + "; nothing was sent"));
         if (store_.grantFor(request_) == ConsentScope::None) {
             // MG-2530: a grant exists but does not record the person's rights confirmation for this imported material.
             ConsentRequest own = request_;

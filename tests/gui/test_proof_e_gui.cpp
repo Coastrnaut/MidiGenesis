@@ -5,12 +5,18 @@
 // Discard leaves main unchanged; a brief edited after the result makes Apply stale; with no AI connected, Write uses the
 // local engines, says so, sends nothing and labels the song offline.
 #include "mg_test_main.h"
+#include <utility>
 #include <QComboBox>
+#include <QDir>
+#include <QDockWidget>
+#include <QTabWidget>
 #include <QDoubleSpinBox>
+#include <QFile>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QPointer>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QtTest>
 
@@ -18,9 +24,16 @@
 #include <chrono>
 #include <fstream>
 #include <thread>
+#include <set>
 #include <sstream>
 
+#include "ai_answer_box.h"
+#include "ai_verb_panel.h"
 #include "brief_editor.h"
+#include "composer_tabs.h"
+#include "document.h"
+#include "mainwindow.h"
+#include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "midigenesis/workspace/service.h"
@@ -87,11 +100,130 @@ public:
     std::atomic<bool> started{false}, stop{false};
 };
 
+// MG-4046: answers from a list and saves each text to <folder>/replies/call-<n>.txt, as the routes do.
+class SavingTransport : public VerbTransport {
+public:
+    struct Answer {
+        std::string text;
+        bool ok = true, cancelled = false, save = true, complete = true;
+    };
+    SavingTransport(const QString& dir, std::vector<Answer> list) : folder_(dir + "/replies"), answers_(std::move(list)) {}
+    QString label() const override { return QStringLiteral("Saving mock"); }
+    bool isMock() const override { return true; }
+    VerbSendResult send(const ai::verbs::VerbRequest&) override {
+        const Answer a = answers_.at(static_cast<std::size_t>(calls++));
+        VerbSendResult r;
+        r.cancelled = a.cancelled;
+        r.ok = a.ok && !a.cancelled;
+        r.reply = a.text;
+        if (!r.ok) r.failureCode = "test.failed";
+        if (!a.text.empty() && a.save) {
+            QDir().mkpath(folder_);
+            QFile f(file(calls));
+            if (f.open(QIODevice::WriteOnly) && f.write(QByteArray::fromStdString(a.text)) > 0) r.replyFile = f.fileName().toStdString();
+            r.replyFileComplete = a.complete;
+        }
+        return r;
+    }
+    void cancel() override {}
+    QString folder() const { return folder_; }
+    QString file(int n) const { return folder_ + QStringLiteral("/call-%1.txt").arg(n); }
+    int calls = 0;
+
+private:
+    QString folder_;
+    std::vector<Answer> answers_;
+};
+using Answers = std::vector<SavingTransport::Answer>;
+
+// MG-4369: the scripted replies, with Claude Code's own repeats named on the calls in `on` (as CliRouteVerbTransport
+// names them from the call record).
+class RepeatingTransport : public VerbTransport {
+public:
+    RepeatingTransport(std::shared_ptr<VerbTransport> inner, std::set<int> on) : inner_(std::move(inner)), on_(std::move(on)) {}
+    QString label() const override { return inner_->label(); }
+    bool isMock() const override { return inner_->isMock(); }
+    VerbSendResult send(const ai::verbs::VerbRequest& req) override {
+        VerbSendResult r = inner_->send(req);
+        if (on_.count(++calls) != 0) r.repeatsNote = "Claude Code repeated the request 2 times by itself (call " + std::to_string(calls) + ")";
+        return r;
+    }
+    void cancel() override { inner_->cancel(); }
+    void setProject(const std::string& id, const QString& dir) override { inner_->setProject(id, dir); }
+    int calls = 0;
+
+private:
+    std::shared_ptr<VerbTransport> inner_;
+    std::set<int> on_;
+};
+QString savedIn(const QString& file) { return QStringLiteral("The reply is saved in %1.").arg(QDir::toNativeSeparators(file)); }
+// MG-4260: no file holds the reply, but its song is on the draft line.
+QString textUnsaved(const QString& draft) {
+    return QStringLiteral("The song of this answer is the draft line %1 of the open song. The full text of the answer is only in this window. If the window closes, the program stops or the power fails, the text is lost. Save it as a file to keep it.").arg(draft);
+}
+const QString kUnsaved = QStringLiteral("This answer is only in this window. If the window closes, the program stops or the power fails, it is lost. Save it as a file to keep it.");  // MG-4260: the text came, no file holds it
+
 struct Song {
     ws::MemoryWorkspaceStore store;
     std::optional<ws::WorkspaceService> svc;
     Song() { svc.emplace(ws::WorkspaceService::create(store, "Proof E window").take()); }
     std::string mainRevision() { return svc->snapshot("main").value().revision.id.str(); }
+};
+// MG-4132 FR-007: the studio window on a song workspace, edits stored after a 2-second pause, and its AI verbs tab.
+struct Studio {
+    QTemporaryDir d;
+    std::unique_ptr<MainWindow> w;
+    AiVerbPanel* verbs = nullptr;
+    bool open() {
+        MainWindow::Options o;
+        o.settingsFile = d.filePath("settings.ini");
+        o.journalPath = d.filePath("recovery.mgj");
+        o.libraryPath = d.filePath("library.sqlite");
+        o.extensionDir = d.filePath("extensions");
+        o.autosaveMs = 0;
+        o.autosaveDebounceMs = 2000;
+        o.audioDevice = false;
+        o.shell = QStringLiteral("studio2");
+        o.workspaceDir = d.filePath("song");
+        w = std::make_unique<MainWindow>(o);
+        Composition c;
+        c.title = "before";
+        Track t;
+        t.id = c.allocateId();
+        t.name = "Lead";
+        t.role = TrackRole::Lead;
+        for (int i = 0; i < 8; ++i) {
+            Note n;
+            n.id = c.allocateId();
+            n.start = i * 480;
+            n.duration = 400;
+            n.pitch = 60 + i;
+            n.velocity = 90;
+            t.notes.push_back(n);
+        }
+        c.tracks = {t};
+        w->document()->setComposition(c, QStringLiteral("song"));
+        QString why;
+        if (!w->document()->flushAutosave(&why)) return false;
+        auto* tabs = w->findChild<QDockWidget*>("dockComposer")->findChild<QTabWidget*>("composerTabs");
+        for (int i = 0; i < tabs->count() && !verbs; ++i)
+            if (tabs->widget(i)->property("mgTab").toString() == QLatin1String("ai_verbs")) {
+                QWidget* tab = tabs->widget(i);
+                auto* host = qobject_cast<WorkspacePanelHost*>(tab);
+                if (!host) host = tab->findChild<WorkspacePanelHost*>();
+                if (host) (void)host->ensurePanel();
+                verbs = tab->findChild<AiVerbPanel*>();
+            }
+        return verbs != nullptr;
+    }
+    ws::WorkspaceService& song() { return *w->document()->workspaceService(); }
+    int storedVelocity() { return song().snapshot("main").value().envelope.score.tracks[0].notes[0].velocity; }
+    bool softer() {  // the person's edit, not stored yet
+        return w->document()->apply(QStringLiteral("softer"), [](Composition& c) {
+            c.tracks[0].notes[0].velocity = 41;
+            return okStatus();
+        }) && w->document()->hasPendingEdits();
+    }
 };
 }  // namespace
 
@@ -208,6 +340,35 @@ private slots:
         QCOMPARE(s.mainRevision(), main0);
     }
 
+    // MG-4369 FR-007: on the person's way (Get AI brief, Write with its repair) a call that Claude Code repeated by itself
+    // is said in the panel's status; a send without repeats says nothing of them.
+    void repeatsAreSaidOnTheBriefPanel() {
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<RepeatingTransport>(
+            scripted({fixture("brief_industrial.json"), fixture("write_industrial_error.txt"), fixture("repair_industrial.txt")}), std::set<int>{1, 3});
+        panel.setTransport(t);
+        panel.setRepairConfirm([](const QString&) { return true; });
+        panel.setSentence(kMetal);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(panel.confirmSend());
+        QVERIFY2(panel.statusText().contains(QStringLiteral("Claude Code repeated the request 2 times by itself (call 1)")), qPrintable(panel.statusText()));
+        QVERIFY(panel.write());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(t->calls, 3);  // the Write and its one repair
+        QVERIFY2(panel.statusText().contains(QStringLiteral("(call 3)")), qPrintable(panel.statusText()));
+        QVERIFY(!panel.statusText().contains(QStringLiteral("(call 1)")));  // said for its own send only
+        QVERIFY(!panel.statusText().contains(QStringLiteral("(call 2)")));
+        // a send without repeats says nothing of them
+        Song s2;
+        ProofEPanel quiet(*s2.svc);
+        quiet.setTransport(scripted({fixture("brief_industrial.json")}));
+        quiet.setSentence(kMetal);
+        QVERIFY(quiet.prepareAiBrief());
+        QVERIFY(quiet.confirmSend());
+        QVERIFY(!quiet.statusText().contains(QStringLiteral("repeated the request")));
+    }
+
     void declinedRepairKeepsApplyOff() {
         Song s;
         ProofEPanel panel(*s.svc);
@@ -220,6 +381,75 @@ private slots:
         QVERIFY(!panel.confirmSend());
         QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("declined"));
         QVERIFY(!panel.applyButton()->isEnabled());
+    }
+
+    // MG-4132 FR-007 (the person's way): the brief editor in the AI verbs tab has a song ready (offline, then the AI's);
+    // the person changes a note and presses Apply at once. The edit is stored first and stays; Apply is refused because
+    // the song changed after the song was made.
+    void applyStoresPendingEditsFirst() {
+        // refused (reader round 2-d): another writer stored a newer version under the edit, so the save is refused.
+        for (const auto [ai, refused] : {std::pair{false, false}, std::pair{true, false}, std::pair{false, true}, std::pair{true, true}}) {
+            Studio st;
+            QVERIFY(st.open());
+            ProofEPanel* panel = st.verbs->proofE();
+            QVERIFY(panel);
+            if (ai) st.verbs->setTransport(scripted({fixture("write_funk_clean.txt")}));
+            panel->setSentence(kFunk);
+            QVERIFY(panel->localBrief());
+            QVERIFY2(panel->write(), qPrintable(panel->statusText()));
+            if (ai) {
+                QVERIFY(panel->confirmSend());
+                QCOMPARE(QString::fromStdString(panel->run()->outcome), QStringLiteral("kept"));
+            }
+            QVERIFY(panel->applyButton()->isEnabled());
+            QVERIFY(st.softer());
+            QCOMPARE(st.storedVelocity(), 90);  // not stored yet
+            if (refused) {
+                auto& svc = *st.w->document()->workspaceService();
+                auto other = ws::DocumentBridge::attach(svc);
+                QVERIFY(other.ok());
+                Composition c = other.value().score();
+                c.title += " (other writer)";
+                QVERIFY(other.value().edit(c, "other writer").ok());
+                const std::string theirs = svc.snapshot("main").value().revision.id.str();
+                QVERIFY(!panel->apply());
+                QVERIFY2(panel->statusText().contains("were not saved") && panel->statusText().contains("still in the window") &&
+                             panel->statusText().contains("stays for Apply"),
+                         qPrintable(panel->statusText()));
+                QCOMPARE(svc.snapshot("main").value().revision.id.str(), theirs);  // nothing applied
+                QCOMPARE(st.storedVelocity(), 90);
+                QVERIFY(st.w->document()->hasPendingEdits());
+                QCOMPARE(st.w->document()->comp().tracks[0].notes[0].velocity, 41);  // still in the window
+                QVERIFY(panel->applyButton()->isEnabled());
+                continue;
+            }
+            QVERIFY(!panel->apply());
+            QVERIFY2(panel->statusText().contains("candidate.stale"), qPrintable(panel->statusText()));
+            QCOMPARE(st.storedVelocity(), 41);  // stored before Apply was judged
+            QString why;
+            QVERIFY(st.w->document()->flushAutosave(&why));
+            QCOMPARE(st.storedVelocity(), 41);  // and never thrown away
+            QCOMPARE(st.w->document()->comp().tracks[0].notes[0].velocity, 41);
+        }
+    }
+
+    // When the pending edits cannot be stored, Apply does not run, says why and keeps the song made.
+    void applyNotRunWhenEditsCannotBeStored() {
+        Song s;
+        const std::string main0 = s.mainRevision();
+        ProofEPanel panel(*s.svc);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.localBrief());
+        QVERIFY(panel.write());  // offline: no backend
+        panel.setBeforeWrite([] { return QStringLiteral("Your latest edits could not be saved yet; save them first."); });
+        QVERIFY(!panel.apply());
+        QVERIFY2(panel.statusText().startsWith("Your latest edits could not be saved yet") && panel.statusText().contains("stays for Apply"),
+                 qPrintable(panel.statusText()));
+        QCOMPARE(s.mainRevision(), main0);
+        QVERIFY(panel.applyButton()->isEnabled());
+        panel.setBeforeWrite({});
+        QVERIFY(panel.apply());
+        QVERIFY(s.mainRevision() != main0);
     }
 
     void editAfterResultIsStale() {
@@ -279,6 +509,176 @@ private slots:
         QVERIFY(t->stop.load());  // the transport was cancelled
         auto open = orch::sentence::openSongSends(*s.svc);  // the cancelled send stays open for the person to close
         QVERIFY(open.ok() && open.value().size() == 1);
+    }
+
+    // MG-4046: a send with repairs brings several replies; the message names the last and the result text lists all.
+    void everyReplyOfASendIsListed() {
+        const std::string brief = fixture("brief_industrial.json"), bad = fixture("write_industrial_error.txt");
+        for (const bool declined : {true, false}) {
+            for (const bool firstSaved : {true, false}) {
+                QTemporaryDir tmp;
+                Song s;
+                const std::string main0 = s.mainRevision();
+                ProofEPanel panel(*s.svc);
+                auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{brief}, {bad, true, false, firstSaved}, {"no repair here"}});
+                panel.setTransport(t);
+                int asked = 0;
+                panel.setRepairConfirm([&](const QString&) { return !declined && asked++ == 0; });
+                panel.setSentence(kMetal);
+                QVERIFY(panel.prepareAiBrief());
+                QVERIFY(panel.confirmSend());
+                QVERIFY(panel.write());
+                QVERIFY(!panel.confirmSend());
+                QCOMPARE(t->calls, declined ? 2 : 3);
+                const QString draft = QString::fromStdString(panel.run()->branch);
+                const QString first = firstSaved ? savedIn(t->file(2)) : textUnsaved(draft), last = declined ? first : savedIn(t->file(3));
+                // MG-4260: the song is stored on the draft line, and both texts say so. Planted fault: "Nothing was kept".
+                QVERIFY2(panel.statusText().startsWith("The song cannot be applied (") && panel.statusText().endsWith(' ' + last), qPrintable(panel.statusText()));
+                for (const QString& said : {panel.statusText(), panel.resultText()}) {
+                    QVERIFY2(said.contains(QStringLiteral("The AI's song is stored on the draft line %1 of the open song. A portable archive of the song holds it too.").arg(draft)), qPrintable(said));
+                    QVERIFY(!said.contains("Nothing was kept"));
+                }
+                QVERIFY(s.svc->snapshot(draft.toStdString()).ok());
+                QCOMPARE(panel.resultText().contains("Reply 1: " + first), !declined);
+                QCOMPARE(panel.resultText().contains("Reply 2: " + last), !declined);
+                QVERIFY(!panel.resultText().contains("Reply 3"));
+                QVERIFY2(!panel.resultText().contains("call-1.txt"), "the brief was an earlier send, and it was used");
+                QCOMPARE(panel.replyFolderButton()->isHidden(), declined && !firstSaved);
+                QCOMPARE(s.mainRevision(), main0);
+            }
+        }
+    }
+
+    void failedOrStoppedSendWithText() {
+        for (const bool cancelled : {false, true})
+            for (const bool write : {false, true}) {
+                QTemporaryDir tmp;
+                Song s;
+                ProofEPanel panel(*s.svc);
+                auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{"half a reply", false, cancelled}});
+                panel.setTransport(t);
+                panel.setSentence(kFunk);
+                if (write) QVERIFY(panel.localBrief() && panel.write());
+                else QVERIFY(panel.prepareAiBrief());
+                QVERIFY(!panel.confirmSend());
+                QVERIFY2(panel.statusText().contains(cancelled ? "proof_e.send_cancelled" : "proof_e.send_failed"), qPrintable(panel.statusText()));
+                QVERIFY2(panel.statusText().endsWith(' ' + savedIn(t->file(1))), qPrintable(panel.statusText()));
+                QVERIFY(!panel.replyFolderButton()->isHidden());
+                QCOMPARE(t->calls, 1);
+            }
+    }
+
+    void usedReplyIsNotNamed() {
+        QTemporaryDir tmp;
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{"no brief"}, {fixture("brief_funk.json")}, {fixture("write_funk_clean.txt")}});
+        panel.setTransport(t);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(!panel.confirmSend());
+        QVERIFY(!panel.replyFolderButton()->isHidden());
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(!panel.replyFolderButton()->isHidden());  // it holds until the next send starts
+        QVERIFY(panel.confirmSend());
+        QVERIFY(panel.replyFolderButton()->isHidden());
+        QVERIFY2(!panel.statusText().contains("saved in"), qPrintable(panel.statusText()));
+        QVERIFY(panel.write());
+        QVERIFY(panel.confirmSend());
+        QCOMPARE(QString::fromStdString(panel.run()->outcome), QStringLiteral("kept"));
+        QVERIFY(panel.replyFolderButton()->isHidden());
+        QVERIFY(!panel.statusText().contains("saved in") && !panel.resultText().contains("saved in"));
+    }
+
+    void privatePartsRemoved() {
+        QTemporaryDir tmp;
+        Song s;
+        ProofEPanel panel(*s.svc);
+        auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{"no brief", true, false, true, false}});
+        panel.setTransport(t);
+        panel.setSentence(kFunk);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(!panel.confirmSend());
+        const QString words = QStringLiteral(" The reply is saved in %1, with file paths, addresses and keys removed.").arg(QDir::toNativeSeparators(t->file(1)));
+        QVERIFY2(panel.statusText().endsWith(words), qPrintable(panel.statusText()));
+    }
+
+    void savedReplyThatIsGone() {
+        QTemporaryDir tmp;
+        // The backend names a file, but it is gone when the message is made.
+        class Gone : public SavingTransport {
+        public:
+            using SavingTransport::SavingTransport;
+            VerbSendResult send(const ai::verbs::VerbRequest& request) override {
+                VerbSendResult r = SavingTransport::send(request);
+                QFile::remove(file(1));
+                return r;
+            }
+        };
+        {
+            Song s;
+            ProofEPanel panel(*s.svc);
+            auto t = std::make_shared<Gone>(tmp.path(), Answers{{"no brief"}});
+            panel.setTransport(t);
+            panel.setSentence(kFunk);
+            QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            QVERIFY2(panel.statusText().endsWith(' ' + kUnsaved) && !panel.statusText().contains("call-1"), qPrintable(panel.statusText()));
+            QVERIFY(panel.replyFolderButton()->isHidden());
+        }
+        // The folder is gone, or the system refuses, when the button is used.
+        for (const bool gone : {true, false}) {
+            Song s;
+            ProofEPanel panel(*s.svc);
+            auto t = std::make_shared<SavingTransport>(tmp.path(), Answers{{"no brief"}});
+            panel.setTransport(t);
+            int asked = 0;
+            panel.setFolderOpener([&](const QString&) {
+                ++asked;
+                return false;
+            });
+            panel.setSentence(kFunk);
+            QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            if (gone) QVERIFY(QDir(t->folder()).removeRecursively());
+            panel.replyFolderButton()->click();
+            QCOMPARE(asked, gone ? 0 : 1);
+            QCOMPARE(panel.statusText(), QStringLiteral("The folder %1 could not be opened.").arg(QDir::toNativeSeparators(t->folder())));
+        }
+    }
+
+    void longPathWraps() {
+        QTemporaryDir tmp;
+        QString deep = tmp.path();
+        for (int i = 0; i < 6; ++i) deep += QStringLiteral("/folder-number-%1").arg(i);
+        int width[2];
+        for (const bool saved : {false, true}) {
+            Song s;
+            ProofEPanel panel(*s.svc);
+            panel.setTransport(std::make_shared<SavingTransport>(deep, Answers{{"no brief", true, false, saved}}));
+            panel.setSentence(kFunk);
+            QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            QCOMPARE(panel.statusText().contains("folder-number-5"), saved);
+            panel.replyFolderButton()->hide();  // the text is what is measured
+            for (auto* box : panel.findChildren<AiAnswerBox*>()) box->hide();  // MG-4260: it is there only when no file is
+            width[saved] = panel.minimumSizeHint().width();
+        }
+        QVERIFY2(width[1] <= width[0], qPrintable(QStringLiteral("%1 > %2").arg(width[1]).arg(width[0])));
+    }
+
+    void sendWithoutText() {
+        for (const bool cancelled : {false, true}) {
+            QTemporaryDir tmp;
+            Song s;
+            ProofEPanel panel(*s.svc);
+            panel.setTransport(std::make_shared<SavingTransport>(tmp.path(), Answers{{"", false, cancelled}}));
+            panel.setSentence(kFunk);
+            QVERIFY(panel.prepareAiBrief());
+            QVERIFY(!panel.confirmSend());
+            QVERIFY2(panel.statusText().startsWith("The AI brief did not arrive (") && panel.statusText().endsWith("It is not resent."), qPrintable(panel.statusText()));
+            QVERIFY(panel.replyFolderButton()->isHidden());
+        }
     }
 
     void offlineWriteAnnounced() {

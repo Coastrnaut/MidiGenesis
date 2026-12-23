@@ -145,17 +145,51 @@ std::string recogniseMetric(const std::string& text, Found& where, std::vector<s
     return best;
 }
 
-const std::regex& barsRe() {
-    static const std::regex re(R"(\bbars?\s+(\d+)(?:\s*(?:-|to)\s*(\d+))?)", std::regex::icase);
-    return re;
+bool isDigitAt(const std::string& s, std::size_t i) { return i < s.size() && std::isdigit(static_cast<unsigned char>(s[i])) != 0; }
+
+// The dashes a range of bars is written with become "-". Each has three bytes in UTF-8 and leaves two spaces, so every position stays.
+std::string plainDashes(std::string s) {
+    for (std::size_t i = 0; i + 2 < s.size(); ++i) {
+        const std::string c = s.substr(i, 3);
+        const bool dash = c == "\xE2\x80\x90" || c == "\xE2\x80\x91" || c == "\xE2\x80\x92" || c == "\xE2\x80\x93" || c == "\xE2\x88\x92";
+        // The longest dash (U+2014) usually separates two parts of a sentence: a range only directly between two digits.
+        const bool longest = c == "\xE2\x80\x94" && i > 0 && isDigitAt(s, i - 1) && isDigitAt(s, i + 3);
+        if (dash || longest) s.replace(i, 3, "-  ");
+    }
+    return s;
+}
+
+struct BarRange {
+    Span at;  // where it stands in the text
+    int first;
+    int last;
+};
+
+// The bars a text names: "bar 5", "bars 5-8" with any dash, "5 to 8", "5 through 8", and "bars 5 and 6" when the second bar follows the
+// first (MG-4291). A number with decimals or a percent sign is a value, never the end of a range.
+std::vector<BarRange> barRanges(const std::string& text) {
+    static const std::regex re(R"(\b(bars?)\s+(\d+)(?:(\s+and\s+|\s*(?:-|to|through)\s*)(\d+)(?!\d|\.\d|\s*%))?)", std::regex::icase);
+    const std::string plain = plainDashes(text);
+    std::vector<BarRange> out;
+    for (std::sregex_iterator it(plain.begin(), plain.end(), re), end; it != end; ++it) {
+        const std::smatch& m = *it;
+        const auto begin = static_cast<std::size_t>(m.position());
+        BarRange r{{begin, begin + static_cast<std::size_t>(m.length())}, std::atoi(m[2].str().c_str()), 0};
+        r.last = m[4].matched ? std::atoi(m[4].str().c_str()) : r.first;
+        const bool joinedByAnd = m[4].matched && lower(m[3].str()).find("and") != std::string::npos;
+        if (joinedByAnd && (m[1].length() < 4 || r.last != r.first + 1)) {  // "bars 5 and 9" are two single bars
+            r.last = r.first;
+            r.at.end = static_cast<std::size_t>(m.position(2) + m.length(2));
+        }
+        out.push_back(r);
+    }
+    return out;
 }
 
 // Numbers (plan D2): decimals and percents that are not part of an id, a song name, a bar span or a section name.
 void parseNumber(const std::string& text, const Found& metric, CritiqueStatement& st) {
     std::vector<Span> excluded;
-    for (std::sregex_iterator it(text.begin(), text.end(), barsRe()), end; it != end; ++it)
-        excluded.push_back({static_cast<std::size_t>(it->position()),
-                            static_cast<std::size_t>(it->position() + it->length())});
+    for (const BarRange& r : barRanges(text)) excluded.push_back(r.at);
     if (metric.pos != std::string::npos) excluded.push_back({metric.pos, metric.pos + metric.len});
     static const std::regex num(R"((\d+(?:\.\d+)?)(%?))");
     for (std::sregex_iterator it(text.begin(), text.end(), num), end; it != end; ++it) {
@@ -212,11 +246,7 @@ int ordinalNumber(const std::string& w) {
 // Locators (plan D4).
 void parseLocator(const std::string& text, const CritiqueSplitOptions& options, CritiqueStatement& st) {
     std::smatch m;
-    if (std::regex_search(text, m, barsRe())) {
-        const int a = std::atoi(m[1].str().c_str());
-        const int b = m[2].matched ? std::atoi(m[2].str().c_str()) : a;
-        st.locator.bars = std::make_pair(a, b);
-    }
+    if (const auto ranges = barRanges(text); !ranges.empty()) st.locator.bars = std::make_pair(ranges.front().first, ranges.front().last);
     std::set<std::string> words(builtinSectionWords().begin(), builtinSectionWords().end());
     for (const auto& n : options.extraSectionNames) {
         std::string w = lower(n);
@@ -405,13 +435,18 @@ bool completeClaim(const std::string& part) {
 }
 
 // Clauses: split at "; ", ", and " or " and " only when every part carries its own claim, and at the first ", "
-// whose two sides are each a complete claim (plan D1, FR-002).
+// whose two sides are each a complete claim (plan D1, FR-002). The "and" of "bars 5 and 6" joins two bars, not two claims.
 std::vector<Span> clauses(const std::string& text, Span s) {
     static const char* kJoins[] = {"; ", ", and ", " and "};
     for (const char* j : kJoins) {
         const std::string join(j);
         const std::string sub = text.substr(s.begin, s.end - s.begin);
-        const auto p = sub.find(join);
+        const auto ranges = barRanges(sub);
+        const auto insideBars = [&ranges](std::size_t at) {
+            return std::any_of(ranges.begin(), ranges.end(), [at](const BarRange& r) { return r.at.begin < at && at < r.at.end; });
+        };
+        auto p = sub.find(join);
+        while (p != std::string::npos && insideBars(p)) p = sub.find(join, p + 1);
         if (p == std::string::npos) continue;
         const Span left{s.begin, s.begin + p};
         const Span right{s.begin + p + join.size(), s.end};

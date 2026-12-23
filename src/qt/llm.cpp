@@ -2,6 +2,7 @@
 #include "midigenesis/qt/llm.h"
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/grammar_decoding.h"
 #include "midigenesis/ai/live_call_guard.h"
 #include "midigenesis/core/jobs.h"
 #include "midigenesis/ai/resilience.h"
@@ -197,6 +198,39 @@ PlainHttpResponse parsePlainHttpResponse(const QByteArray& raw, bool atEof) {
 // connection ends the request at its first socket error: never retried, never resent, no proxy, no other address
 // than the one the policy admitted. HTTPS stays on QNetworkAccessManager (certificate checks, MG-170); the networking
 // policy, resolved-address checks, timeout, cancellation and size bound are the same as for every other request.
+// MG-4227: while a call runs, the person's current settings are read again about every 250 ms (not more often: each
+// read opens the settings afresh). A refusal ends the call that is already running, the local ones included.
+class LiveNetworkWatch {
+public:
+    explicit LiveNetworkWatch(const GuardedHttpRequest& r) : r_(r) { since_.start(); }
+    // True when the call must end now. cancelAsked: this program cancelled it. Offline chosen in this window does that too, so
+    // the current settings are read at once: when they refuse the call, the person reads that refusal and not only "cancelled".
+    // An answer that is complete by then is kept (FR-010): it is paid for.
+    bool ends(GuardedHttpResult& out, bool cancelAsked, bool complete) {
+        if (!cancelAsked) return !complete && since_.elapsed() >= 250 && refused(out);
+        GuardedHttpResult now;
+        if (!refused(now)) {
+            out.cancelled = true;
+            return true;
+        }
+        if (complete) return false;
+        out.liveRefusal = now.liveRefusal;
+        return true;
+    }
+
+private:
+    bool refused(GuardedHttpResult& out) {
+        if (!r_.liveNetwork) return false;
+        since_.restart();
+        const PolicyDecision d = evaluateAtSendTime(r_.url, r_.network, r_.liveNetwork);
+        if (d.allowed) return false;
+        out.liveRefusal = d;
+        return true;
+    }
+    const GuardedHttpRequest& r_;
+    QElapsedTimer since_;
+};
+
 void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, GuardedHttpResult& out) {
     const QUrl& url = out.decision.url;
     QByteArray target = url.path(QUrl::FullyEncoded).toUtf8();
@@ -224,10 +258,12 @@ void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, 
     idle.setSingleShot(true);
     QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; stop(); });
     QObject::connect(&idle, &QTimer::timeout, &loop, [&] { out.timedOut = out.idleTimedOut = true; stop(); });
+    LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
-        if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; stop(); }
+        const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
+        if (live.ends(out, cancelAsked, done)) stop();  // an answer that is complete is kept
     });
-    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { socket.write(request); });
+    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { out.getSent = socket.write(request) > 0; });
     QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
         if (done) return;
         raw += socket.readAll();
@@ -290,7 +326,7 @@ void judgeRedirect(const GuardedHttpRequest& r, GuardedHttpResult& out) {
     const QUrl target = QUrl(r.url).resolved(QUrl::fromEncoded(it->second.trimmed()));
     out.redirectTarget = target.host();  // lower case (QUrl); a trailing dot is dropped as the policy does
     while (out.redirectTarget.endsWith(QLatin1Char('.'))) out.redirectTarget.chop(1);
-    out.redirectDecision = evaluateEndpoint(target.toString(QUrl::FullyEncoded), r.network);
+    out.redirectDecision = evaluateAtSendTime(target.toString(QUrl::FullyEncoded), r.network, r.liveNetwork);  // MG-2335
 }
 
 // MG-3774: the live-call guard of the transport (Claude API, compatible HTTPS, LM Studio, local listing and detection).
@@ -319,8 +355,17 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         return out;
     }
     // MG-139: the networking policy is evaluated here as well, before any network object exists.
-    out.decision = evaluateEndpoint(r.url, r.network);
+    // MG-2335: and judged again against the person's current settings before every request (every tool round).
+    out.decision = evaluateAtSendTime(r.url, r.network, r.liveNetwork);
     if (!out.decision.allowed) return out;
+    // MG-2334: the request goes only to the address the consent was given for, before any lookup or network object.
+    if (!r.checkedOrigin.isEmpty() && !sameOrigin(r.checkedOrigin, out.decision.url.toString())) {
+        out.decision.allowed = false;
+        out.decision.code = QStringLiteral("net.unchecked_destination");
+        out.decision.reason = QStringLiteral("the request would go to %1, but consent was given for %2; nothing was sent")
+                                  .arg(hostAndPort(out.decision.url.toString()), hostAndPort(r.checkedOrigin));
+        return out;
+    }
     // MG-3774: with MG_NO_LIVE_CALLS=1 no live model is reached: refused before the system name lookup and before any
     // network object, unless the target is a planted loopback stand-in. A request with a planted resolver (tests) keeps
     // its resolved-address checks first, so their refusal codes are unchanged.
@@ -332,6 +377,12 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         const HostResolver resolve = r.resolver ? r.resolver : systemHostResolver();
         out.decision = checkResolvedAddresses(out.decision, resolve(out.decision.url.host()));
         if (!out.decision.allowed) return out;
+        // MG-4227: a name lookup can take seconds; Offline chosen meanwhile refuses the request before any connection.
+        if (r.liveNetwork)
+            if (const PolicyDecision now = evaluateAtSendTime(r.url, r.network, r.liveNetwork); !now.allowed) {
+                out.decision = now;
+                return out;
+            }
     }
     if (plantedResolver && refuseLiveCall(out)) return out;
     detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
@@ -376,10 +427,23 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     deadline.setSingleShot(true);
     QTimer poll;
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-    QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; reply->abort(); });
+    // MG-4260 (lead, 2026-12-23): without a reader, the bytes that came are taken before an abort drops them, up to the
+    // bound, so that a broken, timed-out, cancelled or too large answer can be shown as far as it came.
+    auto keepArrived = [&] {
+        if (r.onChunk) return;
+        const qint64 room = r.maxResponseBytes - out.body.size();
+        if (room > 0) out.body += reply->read(room);
+    };
+    QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; keepArrived(); reply->abort(); });
+    LiveNetworkWatch live(r);  // MG-4227
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
-        if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; reply->abort(); }
+        const bool cancelAsked = cancel.load() || (r.shouldCancel && r.shouldCancel());
+        if (live.ends(out, cancelAsked, reply->isFinished())) {  // MG-4227: an answer that is complete is kept
+            keepArrived();
+            reply->abort();
+        }
     });
+    if (r.method == "GET") QObject::connect(reply, &QNetworkReply::requestSent, &loop, [&] { out.getSent = true; });
     // MG-175: streaming reader with an idle bound; 2xx bytes go to onChunk, error bodies are collected (bounded).
     QTimer idle;
     idle.setSingleShot(true);
@@ -408,7 +472,7 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         if (total > 0 && sent >= total) out.uploadComplete = true;
     });
     QObject::connect(reply, &QNetworkReply::downloadProgress, &loop, [&](qint64 received, qint64) {
-        if (received > r.maxResponseBytes) { out.tooLarge = true; reply->abort(); }
+        if (received > r.maxResponseBytes) { out.tooLarge = true; keepArrived(); reply->abort(); }
     });
     deadline.start(r.timeoutMs);
     poll.start(25);
@@ -417,8 +481,11 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
     out.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
     for (const auto& [name, value] : reply->rawHeaderPairs()) out.headers[name.toLower()] = value;
     if (r.onChunk) pump();  // bytes that arrived together with the end of the reply
-    else if (!out.timedOut && !out.cancelled && !out.tooLarge) out.body = reply->readAll();
-    if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.clear(); }
+    // MG-4260 (lead, 2026-12-23): without a reader the bytes that came are kept also after a timeout, a cancel or a body
+    // that is too large, up to the bound, so that a caller can show them as far as they came; the failure is decided by
+    // the flags as before (transportFailure looks at them first).
+    else out.body += reply->readAll();
+    if (out.body.size() > r.maxResponseBytes) { out.tooLarge = true; out.body.truncate(static_cast<qsizetype>(r.maxResponseBytes)); }
     out.networkError = reply->error() != QNetworkReply::NoError && !out.stoppedByReader;
     // RP-179: Qt wanted to resend after the connection dropped and the one-shot body refused: bytes were already sent.
     out.resendRefused = reply->error() == QNetworkReply::ContentReSendError;
@@ -434,8 +501,21 @@ std::optional<mg::ai::ProviderFailure> transportFailure(const GuardedHttpResult&
     if (!r.decision.allowed)
         return makeFailure(r.decision.code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.decision.code.toStdString(),
                            r.decision.reason.toStdString());
+    if (r.liveRefusal) {  // MG-4227: stopped while running; never resent
+        // A request whose body had already left may have been processed and charged: the unknown-outcome path (as RP-179),
+        // recorded as sent with the worst-case cost, never resent, the live refusal named.
+        if (r.uploadComplete || r.uploadStarted || r.resendRefused || r.status != 0)
+            return makeFailure(FailureKind::Network, "net.uncertain_delivery",
+                               r.liveRefusal->reason.toStdString() + " (" + r.liveRefusal->code.toStdString() +
+                                   "); the request had already been sent and may be charged; the call was stopped and is not resent");
+        // A GET (a model list, the key check) costs nothing, but the person never reads that nothing was sent when it had left.
+        return makeFailure(r.liveRefusal->code == "net.offline" ? FailureKind::Offline : FailureKind::PolicyRefused, r.liveRefusal->code.toStdString(),
+                           r.liveRefusal->reason.toStdString() +
+                               (r.getSent ? "; the call that was running was stopped; its request may already have been sent"
+                                          : "; the call that was running was stopped before anything was sent"));
+    }
     if (r.cancelled) return makeFailure(FailureKind::Cancelled, "provider.cancelled", "cancelled");
-    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; partial output discarded");
+    if (r.idleTimedOut) return makeFailure(FailureKind::Timeout, "provider.stream_idle", "no data received from the stream in time; the answer is not complete");
     if (r.timedOut) return makeFailure(FailureKind::Timeout, "provider.timeout", "timeout after " + std::to_string(r.timeoutMs) + " ms");
     if (r.tooLarge) return makeFailure(FailureKind::MalformedResponse, "response.malformed", "response too large", r.status);
     if (r.status >= 300 && r.status < 400) {
@@ -549,6 +629,7 @@ QByteArray buildChatCompletionsBody(const mg::ai::StructuredRequest& req, const 
     if (req.outputSchema)
         body["response_format"] = QJsonObject{{"type", "json_schema"},
                                               {"json_schema", QJsonObject{{"name", "output"}, {"strict", true}, {"schema", toQJson(*req.outputSchema)}}}};
+    if (req.grammar) body["grammar"] = QString::fromStdString(req.grammar->text);  // MG-1254: only when the option attached one
     return QJsonDocument(body).toJson(QJsonDocument::Compact);
 }
 
@@ -558,6 +639,8 @@ mg::ai::ProviderCapabilities OpenAiCompatibleProvider::capabilities() const {
     c.maxOutputTokens = cfg_.maxTokens > 0 ? cfg_.maxTokens : 0;
     c.toolUse = cfg_.supportsTools;                    // MG-178
     c.structuredOutput = cfg_.supportsStructuredOutput;  // MG-178
+    c.grammarConstrained = cfg_.supportsGrammar;         // MG-1254
+    if (cfg_.supportsGrammar) c.grammarFormat = mg::ai::kGrammarFormatGbnf;
     return c;
 }
 
@@ -610,6 +693,8 @@ mg::ai::StructuredResponse OpenAiCompatibleProvider::sendOnce(const mg::ai::Stru
     GuardedHttpRequest hr;
     hr.url = url.toString();
     hr.network = cfg_.network;
+    hr.liveNetwork = cfg_.liveNetwork;  // MG-2335
+    hr.checkedOrigin = cfg_.checkedOrigin;  // MG-2334
     hr.timeoutMs = cfg_.timeoutMs;
     hr.headers = {{"content-type", "application/json"}};
     hr.resolver = cfg_.resolver;

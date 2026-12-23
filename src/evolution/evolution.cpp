@@ -1,6 +1,7 @@
 // MG-087..MG-091 batch candidates, selection, mutation, crossover and refinement.
 #include "midigenesis/evolution/evolution.h"
 #include "midigenesis/core/preview_sound.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/generators/pipeline.h"
 #include "midigenesis/theory/low_tuning.h"
 
@@ -33,7 +34,8 @@ BatchResult generateBatch(const gen::ComposeRequest& base, const BatchConfig& cf
         if (cfg.timeBudgetSeconds > 0 && seconds(t0) > cfg.timeBudgetSeconds) { r.budgetExhausted = true; r.log.push_back("time budget exhausted"); break; }
         gen::ComposeRequest req = base;
         req.seed = cfg.baseSeed + static_cast<std::uint64_t>(i) * 7919ull;
-        auto c = gen::composeSong(req);
+        gen::ComposeReport made;
+        auto c = gen::composeSong(req, &made);
         if (!c) { r.log.push_back("candidate " + std::to_string(i) + " failed: " + c.error().message); continue; }
         total += noteCount(c.value());
         if (total > cfg.maxTotalNotes) { r.budgetExhausted = true; r.log.push_back("note budget exhausted"); break; }
@@ -43,6 +45,7 @@ BatchResult generateBatch(const gen::ComposeRequest& base, const BatchConfig& cf
         cand.comp = std::move(c.value());
         cand.score = score ? score(cand.comp) : 0.0;
         cand.lineage = {"seed " + std::to_string(req.seed)};
+        cand.engineSwaps = gen::engineSwaps(made);
         r.candidates.push_back(std::move(cand));
     }
     return r;
@@ -159,7 +162,7 @@ MutationResult mutate(Composition& c, Mutation m, RandomStream& rng) {
             for (auto n : notes.value()) { n.id = c.allocateId(); kept.push_back(n); }
             t.notes = std::move(kept);
             t.sortEvents();
-            return {true, "regenerated " + t.name + " in section " + std::to_string(sec) + " with " + strat};
+            return {true, "regenerated " + t.name + " in section " + std::to_string(sec) + " with " + strat, t.name, in.startBar + 1, in.startBar + in.bars};
         }
         case Mutation::Rhythm: {
             Tick step = c.timeMap.ticksPerBeat(0) / 4;
@@ -216,7 +219,9 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
     out.child.chords.clear();
     for (std::size_t s = 0; s < a.sections.size(); ++s) {
         bool fromB = rng.chance(0.5);
+        out.fromB.push_back(fromB);
         const Composition& p = fromB ? b : a;
+        keepImportOrigin(out.child, p);  // MG-4036
         Tick s0 = a.timeMap.barToTick(a.sections[s].startBar), s1 = a.timeMap.barToTick(a.sections[s].startBar + a.sections[s].bars);
         out.log.push_back("section " + a.sections[s].label + " from parent " + (fromB ? "B" : "A"));
         for (std::size_t ti = 0; ti < p.tracks.size(); ++ti)
@@ -240,6 +245,15 @@ Result<CrossoverResult> crossover(const Composition& a, const Composition& b, Ra
     std::stable_sort(out.child.chords.begin(), out.child.chords.end(), [](const ChordEvent& x, const ChordEvent& y) { return x.start < y.start; });
     out.child.metadata["lineage"] = "crossover";
     return out;
+}
+
+std::vector<gen::EngineSwap> crossedEngineSwaps(const Candidate& a, const Candidate& b, const CrossoverResult& crossed) {
+    auto swaps = a.engineSwaps;
+    for (std::size_t s = 0; s < crossed.fromB.size() && s < a.comp.sections.size(); ++s) {
+        const auto& sec = a.comp.sections[s];  // the parents have the same sections
+        if (crossed.fromB[s]) gen::writeOverEngineSwaps(swaps, "", sec.startBar + 1, sec.startBar + sec.bars, b.engineSwaps);
+    }
+    return swaps;
 }
 
 // ---------------- MG-091 ----------------
@@ -347,15 +361,21 @@ EvolutionReport evolve(const gen::ComposeRequest& base, const EvolutionConfig& c
             c.id = "c" + std::to_string(g) + "-" + std::to_string(child++);
             c.seed = p1.seed;
             c.comp = p1.comp;
+            c.engineSwaps = p1.engineSwaps;
             c.lineage = {"parent " + p1.id};
             if (keep.size() > 1 && rng.chance(cfg.crossoverRate)) {
                 const Candidate& p2 = next[static_cast<std::size_t>(rng.below(keep.size()))];
                 auto x = crossover(p1.comp, p2.comp, rng);
-                if (x) { c.comp = std::move(x.value().child); c.lineage.push_back("crossover with " + p2.id); }
+                if (x) {
+                    c.engineSwaps = crossedEngineSwaps(p1, p2, x.value());
+                    c.comp = std::move(x.value().child);
+                    c.lineage.push_back("crossover with " + p2.id);
+                }
             }
             if (rng.chance(cfg.mutationRate)) {
                 Mutation m = ops[rng.below(6)];
                 auto r = mutate(c.comp, m, rng);
+                if (!r.rewrittenTrack.empty()) gen::writeOverEngineSwaps(c.engineSwaps, r.rewrittenTrack, r.fromBar, r.toBar, {});
                 c.lineage.push_back(r.applied ? "mutation " + mutationName(m) + ": " + r.description : "mutation " + mutationName(m) + " rejected");
             }
             std::string why;

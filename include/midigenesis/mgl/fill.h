@@ -5,6 +5,7 @@
 // exact old revision.
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include "midigenesis/core/result.h"
 #include "midigenesis/mgl/transaction.h"
@@ -22,6 +23,9 @@ struct FillRequest {
 struct FillPlan {
     Transaction transaction;
     int fromBar = 0, toBar = 0;  // MGL bars of the fill
+    // MG-4160: the part's PARAMs the fill engine does not take (name order); the fill bars are made without them and the
+    // restore op gives the part back its whole PARAM map. Empty: the ops are exactly the ones before MG-4160.
+    std::vector<std::string> paramsLeftOut;
 };
 
 // Refusals: mgl.fill.unknown_section (no such section), mgl.fill.no_bar_before (the first section), mgl.fill.bars (bars outside 1..4 or

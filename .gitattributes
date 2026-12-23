@@ -9,6 +9,7 @@ specs/*/evidence/**/*.json text=auto eol=lf
 tests/fixtures/musicxml/xsd-4.0/*.xsd -text
 # MG-102 MusicXML fixture project (research mismatch item 10): its header pins the SHA-256 of the exact LF body
 tests/fixtures/musicxml/*.mgproj -text
+tests/fixtures/midi_export/*.mgproj -text
 # MG-648 planted export fixture: its header pins the SHA-256 of the exact LF body; the golden report is compared exactly
 tests/fixtures/r6_export/* -text
 # MG-300 sample MGL plan: compiled as-is by the documented examples and the MGL tests
@@ -225,6 +226,10 @@ tests/fixtures/ai_verbs/** -text
 tests/fixtures/proof_e/* text eol=lf
 # MG-3620 reader-diagnostic fixtures and the MIDI golden of every chart fixture: exact LF bytes
 tests/fixtures/chart_diag/** -text
+# MG-4187, MG-4188, MG-4221 chart fixtures: core.chart_lossless reads them as LF bytes (and turns them to CRLF itself)
+tests/fixtures/chart_marks/** -text
+tests/fixtures/factory_marks/** -text
+tests/fixtures/chart_hits/** -text
 tests/daw/evidence/** -text
 # MG-3654 amendment 001 (owner decision 206): legacy factory format guides, fingerprinted over the exact LF bytes
 resources/factory/guides/*.md text eol=lf

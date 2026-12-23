@@ -135,4 +135,26 @@ Result<AuditionPair> makeAuditionPair(const Composition& base, const NoteFigure&
 // One line per pair: "<so> <sd> <sp> -> <ro> <rd> <rp> interval <i> offset <t> holds|fails[ chromatic_source]".
 std::string relationReportText(const RelationReport& r);
 
+// MG-4151: the answer of bars of one part placed at a later bar, as a scoped proposal with its relation report, shared by
+// `studio motif answer` and the Develop idea panel. Bars are 0-based, endBar not included; the answer bars are
+// [atBar, atBar + endBar - startBar). Refusals (nothing is made): motif.invalid (unknown part, bad bars, answer bars
+// overlapping the source bars), motif.empty (no note of the part starts in the source bars), motif.locked (a locked part,
+// or a locked note, a notes region lock covering the part or a locked section sounding in the answer bars), and those of
+// answer() (motif.range ...) and placeDevelopment(). Messages show bars 1-based.
+struct AnswerRequest {
+    StableId track = 0;
+    int startBar = 0, endBar = 1, atBar = 1;
+    AnswerMode mode = AnswerMode::Real;
+    int semitones = 0;                // real
+    int steps = 0;                    // diatonic
+    bool allowOctave = false;
+};
+struct AnswerProposal {
+    edit::ScopedProposal proposal;
+    RelationReport report;
+    std::string reportText;           // relationReportText(report)
+    int notes = 0;                    // answer notes placed
+};
+Result<AnswerProposal> answerProposal(const Composition& c, std::string baseToken, const AnswerRequest& r);
+
 }  // namespace mg::gen::motif

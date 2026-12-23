@@ -480,7 +480,15 @@ Result<Json> extractChart(const Json& input) {
     return extracted;
 }
 
-Result<Json> morphChart(const Json& request) {
+// The lane's complete wire order for one retry (MG-3620 / F13), and the 0-based section whose TAKE carries the lane's
+// order clause when it is another section's line (npos: this section's line).
+struct OrderRetry {
+    std::vector<int> order;
+    std::size_t section = std::string::npos;
+    bool keepParent = false;  // MG-4141: an edit that changes no note returns the parent's text (writeChartEdit)
+};
+static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry);
+static Result<Json> morphChartImpl(const Json& request, bool keepParent) {
     if (request.contains("catalog")) {
         if (!request["catalog"].asBool() || request.size() != 1)
             return R::fail("chart.morph.catalog", "Use catalog=true alone");
@@ -766,7 +774,7 @@ Result<Json> morphChart(const Json& request) {
     for (auto it=policy.removed.rbegin();it!=policy.removed.rend();++it)
         notes.erase(notes.begin()+(it->first-1));
     for (auto& added : strategyAdded) notes.push_back(std::move(added));
-    auto result=writeChart(proposal);
+    auto result=writeChartImpl(proposal, OrderRetry{{}, std::string::npos, keepParent});  // MG-4141: the edit path keeps the parent on a no-op
     if (!result) return result.error();
     if (!strategyRemoved.empty() || !strategyAdded.empty()) {
         result.value()["omissions"]=omissions;
@@ -919,13 +927,6 @@ std::string protectionHash(const Json& j) {
     body.mutObject().erase("sha256");
     return sha256Hex(body.dump());
 }
-
-// The lane's complete wire order for one retry (MG-3620 / F13), and the 0-based section whose TAKE carries the lane's
-// order clause when it is another section's line (npos: this section's line).
-struct OrderRetry {
-    std::vector<int> order;
-    std::size_t section = std::string::npos;
-};
 
 // Rewrite the order clause on one TAKE line (1-based line number) of a chart text; the rest of the line, its comment
 // and its line ending stay. std::nullopt when the line is not an ordered TAKE.
@@ -1116,58 +1117,67 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
     }
     if (preserve && Json(locked).dump() != request["locked_notes"].dump())
         return R::fail("chart.write.locked", "Locked events differ from the source");
-    std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
-    static const std::vector<int> noOrder;
-    const auto priorTake=sec.takes.find(lane);
-    // A retry's complete order goes on this line unless the lane's order clause sits on another section's TAKE.
-    const bool retryHere = !retryOrder.empty() && (retry.section == std::string::npos || retry.section == section);
-    const auto& order = retryHere ? retryOrder
-        : priorTake != sec.takes.end() && !priorTake->second.wireOrder.empty() ? priorTake->second.wireOrder : noOrder;
-    if (!order.empty()) {
-        if (!preserve) return R::fail("chart.write.order","Keep preserve mode on an ordered TAKE");
-        line+=" order "+std::to_string(order.size());
-        for (int key:order) line+=" "+std::to_string(key);
-    }
-    if (emptyTake) line += " empty";
-    std::array<int, 128> release{};
-    for (const auto& row : wanted) {
-        auto& previous = release.at(static_cast<std::size_t>(row[2]));
-        if (row[0] < previous)
-            return R::fail("chart.write.overlap", lane + " pitch " + std::to_string(row[2]) +
-                           " at absolute tick " + std::to_string(begin + row[0]) +
-                           " precedes its previous release at " + std::to_string(begin + previous) +
-                           " by " + std::to_string(previous - row[0]) + " ticks");
-        previous = row[0] + row[1];
-        for (int v : row) line += " " + std::to_string(v);
-    }
-
-    // Edit only one line, retaining the actual line endings and comments elsewhere.
+    // MG-4141: an edit whose final notes equal the parent's (empty added and removed) writes the parent's text, so the
+    // checks below, the receipt and the trace all see the bytes that are written; the TAKE line is not built.
+    const bool unchanged = retry.keepParent && revision && [&] {
+        auto parentRows = priorRows;
+        std::stable_sort(parentRows.begin(), parentRows.end());
+        return parentRows == wanted;
+    }();
     auto old = sec.takes.find(lane);
     const int anchor = old == sec.takes.end() ? sec.line : old->second.line;
-    std::size_t pos = 0;
-    for (int i = 1; i < anchor; ++i) {
-        const auto next = base.find('\n', pos);
-        if (next == std::string::npos) return R::fail("chart.write.lines", "Use LF or CRLF line endings");
-        pos = next + 1;
-    }
-    const auto next = base.find('\n', pos);
-    if (next == std::string::npos) return R::fail("chart.write.lines", "Cannot locate a complete section line");
-    const bool crlf = next > pos && base[next - 1] == '\r';
     std::string text = base;
-    if (old == sec.takes.end()) text.insert(next + 1, line + (crlf ? "\r\n" : "\n"));
-    else {
-        const auto raw = base.substr(pos, next - pos - (crlf ? 1u : 0u));
-        const auto indent = raw.find_first_not_of(" \t");
-        if (indent == std::string::npos || !raw.substr(indent).starts_with("TAKE "))
-            return R::fail("chart.write.lines", "Cannot identify the original TAKE");
-        text.replace(pos + indent, py::cutComment(raw).size() - indent, line);
-    }
-    if (!retryOrder.empty() && !retryHere) {  // complete the lane's order clause on its own section's TAKE line
-        int clauseLine = doc.sections.at(retry.section).takes.at(lane).line;
-        if (old == sec.takes.end() && clauseLine > anchor) ++clauseLine;  // a TAKE line was inserted above it
-        auto completed = withOrderClause(text, clauseLine, retryOrder);
-        if (!completed) return R::fail("chart.write.order", "Cannot locate the lane's TAKE order clause");
-        text = std::move(*completed);
+    if (!unchanged) {
+        std::string line = "TAKE " + lane + (preserve ? " preserve" : "");
+        static const std::vector<int> noOrder;
+        const auto priorTake=sec.takes.find(lane);
+        // A retry's complete order goes on this line unless the lane's order clause sits on another section's TAKE.
+        const bool retryHere = !retryOrder.empty() && (retry.section == std::string::npos || retry.section == section);
+        const auto& order = retryHere ? retryOrder
+            : priorTake != sec.takes.end() && !priorTake->second.wireOrder.empty() ? priorTake->second.wireOrder : noOrder;
+        if (!order.empty()) {
+            if (!preserve) return R::fail("chart.write.order","Keep preserve mode on an ordered TAKE");
+            line+=" order "+std::to_string(order.size());
+            for (int key:order) line+=" "+std::to_string(key);
+        }
+        if (emptyTake) line += " empty";
+        std::array<int, 128> release{};
+        for (const auto& row : wanted) {
+            auto& previous = release.at(static_cast<std::size_t>(row[2]));
+            if (row[0] < previous)
+                return R::fail("chart.write.overlap", lane + " pitch " + std::to_string(row[2]) +
+                               " at absolute tick " + std::to_string(begin + row[0]) +
+                               " precedes its previous release at " + std::to_string(begin + previous) +
+                               " by " + std::to_string(previous - row[0]) + " ticks");
+            previous = row[0] + row[1];
+            for (int v : row) line += " " + std::to_string(v);
+        }
+
+        // Edit only one line, retaining the actual line endings and comments elsewhere.
+        std::size_t pos = 0;
+        for (int i = 1; i < anchor; ++i) {
+            const auto next = base.find('\n', pos);
+            if (next == std::string::npos) return R::fail("chart.write.lines", "Use LF or CRLF line endings");
+            pos = next + 1;
+        }
+        const auto next = base.find('\n', pos);
+        if (next == std::string::npos) return R::fail("chart.write.lines", "Cannot locate a complete section line");
+        const bool crlf = next > pos && base[next - 1] == '\r';
+        if (old == sec.takes.end()) text.insert(next + 1, line + (crlf ? "\r\n" : "\n"));
+        else {
+            const auto raw = base.substr(pos, next - pos - (crlf ? 1u : 0u));
+            const auto indent = raw.find_first_not_of(" \t");
+            if (indent == std::string::npos || !raw.substr(indent).starts_with("TAKE "))
+                return R::fail("chart.write.lines", "Cannot identify the original TAKE");
+            text.replace(pos + indent, py::cutComment(raw).size() - indent, line);
+        }
+        if (!retryOrder.empty() && !retryHere) {  // complete the lane's order clause on its own section's TAKE line
+            int clauseLine = doc.sections.at(retry.section).takes.at(lane).line;
+            if (old == sec.takes.end() && clauseLine > anchor) ++clauseLine;  // a TAKE line was inserted above it
+            auto completed = withOrderClause(text, clauseLine, retryOrder);
+            if (!completed) return R::fail("chart.write.order", "Cannot locate the lane's TAKE order clause");
+            text = std::move(*completed);
+        }
     }
     if (text.size() > 262144) return R::fail("chart.write.size", "Candidate exceeds the chart reader limit");
     const auto built = compileChart(text, *dialect);
@@ -1260,7 +1270,7 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
         const auto priorOrder = wirePitchOrder(a.lanes[target]);
         if (priorOrder.empty() || priorOrder == had) return std::nullopt;
         if (had.empty()) {
-            auto checked = writeChartImpl(request, OrderRetry{priorOrder, std::string::npos});
+            auto checked = writeChartImpl(request, OrderRetry{priorOrder, std::string::npos, retry.keepParent});
             return checked ? std::optional<Result<Json>>(std::move(checked)) : std::nullopt;
         }
         std::size_t clause = std::string::npos;
@@ -1273,7 +1283,7 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
         if (!proof) return std::nullopt;
         const auto same = compileChart(*proof, *dialect);
         if (!same || same->smf != original->smf) return std::nullopt;   // completing must change no MIDI byte
-        auto checked = writeChartImpl(request, OrderRetry{priorOrder, clause});
+        auto checked = writeChartImpl(request, OrderRetry{priorOrder, clause, retry.keepParent});
         if (!checked) return std::nullopt;
         auto out = std::move(checked).take();
         JsonArray addedKeys;
@@ -1307,6 +1317,7 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
                            {"lane",lane},{"section",static_cast<int>(section + 1)},{"begin_tick",begin},{"end_tick",begin+length},
                            {"replaced",static_cast<int>(replaced)},{"note_count",static_cast<int>(wanted.size())},
                            {"line",anchor + (old == sec.takes.end() ? 1 : 0)}});
+    if (unchanged) out["unchanged"] = true;  // MG-4141
     if (legacy) out["reader"] = legacyRecord(checkerErrors(base, *dialect).size());
     nameFilledRows(out, built->doc);
     {  // MG-3649: the write's trace (one `write` directive; notes paired by the events pairing)
@@ -1357,6 +1368,88 @@ static Result<Json> writeChartImpl(const Json& request,const OrderRetry& retry) 
 }
 Result<Json> writeChart(const Json& request) {
     return writeChartImpl(request,OrderRetry{});
+}
+Result<Json> morphChart(const Json& request) {
+    return morphChartImpl(request, false);
+}
+
+// MG-3752: the bars (1-based, by note onset) where an edit makes LANE's pitch range share a pitch with another pitched
+// lane's range in the same bar, and the parent did not. One entry per other lane: {lane, with, bars}. MG-4141: moved here
+// from the command line so MCP chart.write and chart.morph return it too.
+Json registerOverlaps(const std::string& before, const std::string& after, const std::string& dialectName, const std::string& lane) {
+    JsonArray found;
+    const auto dialect = dialectFromName(dialectName);
+    if (!dialect) return Json(std::move(found));
+    using Ranges = std::map<std::string, std::map<int, std::pair<int, int>>>;  // lane -> bar -> [low, high]
+    const auto ranges = [&](const std::string& text) -> std::optional<Ranges> {
+        auto built = compileChart(text, *dialect);
+        if (!built) return std::nullopt;
+        const auto& song = built.value().song;
+        std::vector<std::pair<int, int>> metres{{0, song.ppq * 4}};  // (tick, bar length) from the metre events
+        for (const auto& m : song.meta)
+            if (m.kind == 0x58 && m.data.size() >= 2)
+                metres.emplace_back(m.tick, song.ppq * 4 * m.data[0] / (1 << m.data[1]));
+        std::stable_sort(metres.begin(), metres.end(), [](const auto& x, const auto& y) { return x.first < y.first; });
+        const auto barOf = [&](int tick) {
+            int bar = 1, at = 0;
+            for (std::size_t i = 0; i < metres.size(); ++i) {
+                const int length = std::max(1, metres[i].second);
+                const int end = i + 1 < metres.size() ? metres[i + 1].first : std::numeric_limits<int>::max();
+                if (tick < end) return bar + (tick - at) / length;
+                bar += (end - at + length - 1) / length;
+                at = end;
+            }
+            return bar;
+        };
+        Ranges out;
+        for (const auto& l : song.lanes) {
+            if (l.info.channel == 9) continue;  // drum lanes are never compared
+            auto& bars = out[l.info.code];
+            for (const auto& n : l.notes) {
+                auto [it, fresh] = bars.try_emplace(barOf(n.start), n.pitch, n.pitch);
+                if (!fresh) it->second = {std::min(it->second.first, n.pitch), std::max(it->second.second, n.pitch)};
+            }
+        }
+        return out;
+    };
+    const auto old = ranges(before);
+    const auto now = ranges(after);
+    if (!old || !now || !now->contains(lane)) return Json(std::move(found));
+    const auto shares = [](const Ranges& r, const std::string& x, const std::string& y, int bar) {
+        const auto a = r.find(x), b = r.find(y);
+        if (a == r.end() || b == r.end()) return false;
+        const auto p = a->second.find(bar), q = b->second.find(bar);
+        return p != a->second.end() && q != b->second.end() && p->second.first <= q->second.second && q->second.first <= p->second.second;
+    };
+    for (const auto& [other, bars] : *now) {
+        if (other == lane) continue;
+        JsonArray list;
+        for (const auto& [bar, range] : now->at(lane))
+            if (shares(*now, lane, other, bar) && !shares(*old, lane, other, bar)) list.push_back(bar);
+        if (!list.empty()) found.push_back(JsonObject{{"lane", lane}, {"with", other}, {"bars", std::move(list)}});
+    }
+    return Json(std::move(found));
+}
+
+// MG-4141: the edit entry points of chart-write, chart-morph and MCP chart.write and chart.morph. An edit that adds and
+// removes no note returns the parent's text with unchanged: true; any other edit of a parent gets register_overlaps
+// when it makes the lane share a register with another pitched lane where the parent did not (MG-3752).
+static Result<Json> withOverlaps(const Json& request, Result<Json> result) {
+    if (!result) return result;
+    const Json& seen = result.value();
+    if ((seen["unchanged"].isBool() && seen["unchanged"].asBool()) || !request.contains("source") || !request["source"].isString() ||
+        !seen["source"].isString() || request.contains("catalog"))
+        return result;
+    auto overlaps = registerOverlaps(request["source"].asString(), seen["source"].asString(), request["dialect"].asString(),
+                                     seen["lane"].asString());
+    if (!overlaps.asArray().empty()) result.value()["register_overlaps"] = std::move(overlaps);
+    return result;
+}
+Result<Json> writeChartEdit(const Json& request) {
+    return withOverlaps(request, writeChartImpl(request, OrderRetry{{}, std::string::npos, true}));
+}
+Result<Json> morphChartEdit(const Json& request) {
+    return withOverlaps(request, morphChartImpl(request, true));
 }
 
 // MG-3644 (owner decisions 171-175): replace the full notes of whole lanes, or of single sections, in one operation.
@@ -1465,14 +1558,40 @@ Result<Json> replaceChart(const Json& request) {
             }
         return okStatus();
     };
+    // MG-4142: the shape of one lanes or scopes entry, checked before its lane code is looked up, so a missing or extra
+    // field is named as such (exit 5) and only a well-formed entry with an unknown code is an unknown lane (exit 2).
+    // Order: not an object, a stray field, a missing field (lane, section, notes), a lane that is not a string.
+    auto entryShape = [](const Json& entry, const std::string& where, bool scope) -> Status {
+        const std::string kind = scope ? "scopes" : "lanes";
+        const std::string holds = scope ? "lane, section, notes and generated" : "lane, notes and generated";
+        if (!entry.isObject())
+            return Status::fail("chart.replace.field", where + ": each " + kind + " entry is an object {lane, " +
+                                                           (scope ? "section, " : "") + "notes[, generated]}");
+        for (const auto& [name, value] : entry.asObject()) {
+            (void)value;
+            if (name == "lane" || name == "notes" || name == "generated" || (scope && name == "section")) continue;
+            if (name == "section")
+                return Status::fail("chart.replace.field", where + ".section: a lanes entry replaces the whole lane and has no "
+                                                                   "section; put a section entry in scopes");
+            return Status::fail("chart.replace.field", where + "." + name + ": unexpected field (a " + kind + " entry holds " + holds + ")");
+        }
+        for (const std::string name : {"lane", "section", "notes"}) {
+            if (!scope && name == "section") continue;
+            if (!entry.contains(name))
+                return Status::fail("chart.replace.field", where + ": the field " + name + " is missing (a " + kind +
+                                                               " entry holds " + holds + ")");
+        }
+        if (!entry["lane"].isString()) return Status::fail("chart.replace.field", where + ".lane: a lane code string");
+        return okStatus();
+    };
     if (request.contains("lanes")) {
         for (std::size_t ei = 0; ei < lanesIn.size(); ++ei) {
             const auto& entry = lanesIn.asArray()[ei];
             const auto where = "lanes[" + std::to_string(ei) + "]";
+            if (auto st = entryShape(entry, where, false); !st) return st.error();
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
-            if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 3u : 2u) || li < 0)
-                return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
+            if (li < 0) return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
             if (!named.insert(code).second) return R::fail("chart.replace.request", where + ": Lane listed twice: " + code);
             Rows rows;
             if (auto st = readRows(entry["notes"], where + ".notes", code, 0, 0, songEnd, rows); !st) return st.error();
@@ -1513,10 +1632,10 @@ Result<Json> replaceChart(const Json& request) {
         for (std::size_t ei = 0; ei < scopesIn.size(); ++ei) {
             const auto& entry = scopesIn.asArray()[ei];
             const auto where = "scopes[" + std::to_string(ei) + "]";
+            if (auto st = entryShape(entry, where, true); !st) return st.error();
             const auto code = entry["lane"].asString();
             const int li = info.laneIndex(code);
-            if (!entry.isObject() || entry.size() != (entry.contains("generated") ? 4u : 3u) || li < 0)
-                return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
+            if (li < 0) return R::fail("chart.replace.lane", where + ": Unknown lane: " + code);
             if (named.count(code)) return R::fail("chart.replace.request", "Lane " + code + " is in both lanes and scopes");
             if (!bounded(entry["section"], 1, static_cast<int>(sectionCount)))
                 return R::fail("chart.replace.request", code + ": section out of range");

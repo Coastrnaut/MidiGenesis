@@ -1,10 +1,10 @@
 {
  "counts": {
   "findings": 0,
-  "registry_tools": 110,
+  "registry_tools": 111,
   "roles": 20,
   "song_tools": 11,
-  "tools": 121
+  "tools": 122
  },
  "findings": [],
  "format": "mg.toolsafety.census",
@@ -550,7 +550,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "fb294d92b5b12741948089704d1f8f99fe5493e6b8509e5fc98ed6c9fbef7c80",
+   "description_sha256": "0785aa1fe76e345154d27649231c2f02ba793d68df0974a6fd9c453b65b92bde",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -854,7 +854,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "17161b3c958f6eb137169d46f2d22ad5d28a2cfa24ad2bf1bc26fa1029218f07",
+   "description_sha256": "21069f5ba28e83a925e82c4ea6742570237abc0771d1abfcbc70d460d5b9a118",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1051,7 +1051,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "cb78a6024f6b92905fc3dcf4b20b8f72871f170f8df58de2e23b25aebe94e33b",
+   "description_sha256": "72656787574ba87c5847b4b25cfd925c79ef173e1dcfadb7b404373eb892a2f4",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -1183,7 +1183,7 @@
    "name": "evaluate.adherence",
    "required_ok": true,
    "roles": [],
-   "schema_sha256": "9d4a36c75ee7eb4fbf2408b1eaf2068ba101c44680090d11a787483097eff538",
+   "schema_sha256": "0ed38419445e36a189b62cfe8d74d5a69ce6f644e5393a84fdbd9d2b26f6f5e6",
    "source": "registry",
    "strict": false,
    "unbounded_numbers": 0,
@@ -1233,7 +1233,7 @@
    "roles": [
     "independent_critic"
    ],
-   "schema_sha256": "52f362aef326d56ac570f132b86867ec89e61345332eda79f6a463a38eaf0e2e",
+   "schema_sha256": "cbd282a032b00dbbd3a334b92d3f9a1baba9254625287623fc561adee9e2d901",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 4,
@@ -1564,7 +1564,7 @@
    ],
    "class": "export",
    "closed": true,
-   "description_sha256": "436cfd3882620f442d1c950802c5362c7fc2e0a0d1e5f2472e48e8389a32bbc2",
+   "description_sha256": "6d5d410c6971784bec12c43d8472b8c1417e19541d049e77f337c16ed0eca2d8",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2213,7 +2213,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "c644bfb4b5d450e7be54538eabdb35d4a3c4ab3730dfb6971ad561dd2bf4a24e",
+   "description_sha256": "e72b7741f80f6e33b8a475aabc28a5ee2c52b49dc34278c3942b2d8a1a0e2f36",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2725,6 +2725,31 @@
    ],
    "class": "read_only",
    "closed": true,
+   "description_sha256": "3d2d08648c7eb463b14e1f49e7e7417220e98a8630537b20d727a0da65d8f600",
+   "grant": "",
+   "hosts": [
+    "midigenesis_mcp",
+    "midigenesis_ws_mcp"
+   ],
+   "mutating": false,
+   "name": "score.form",
+   "required_ok": true,
+   "roles": [],
+   "schema_sha256": "a3231bffeb869695fe2b382a919a9a82c65ad69d81f6fbd820f4d6a8ac6967cf",
+   "source": "registry",
+   "strict": false,
+   "unbounded_numbers": 0,
+   "unbounded_strings": 0
+  },
+  {
+   "bounded": true,
+   "bounds": "schema",
+   "capabilities": [
+    "score.read",
+    "workspace.session"
+   ],
+   "class": "read_only",
+   "closed": true,
    "description_sha256": "f37a8c77d7d14ea1efa792b431184c4f34ec1e30b998a1cf0a24418b9b5fc9ee",
    "grant": "",
    "hosts": [
@@ -2850,7 +2875,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "6e9e872f0e06aecb6f01ef93ba3dd535523f2cacb599415903d4a4b3c4d8bcb2",
+   "description_sha256": "508c0d4e6475a908ac9a7bd3ec3612eaa68b80ec99ad1695e1b5d6d0ad763c55",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -2988,7 +3013,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "6c0ba859a2236dcc96bd4c3cb5b537c9078dcd17332622ccf40c90b8120361e1",
+   "description_sha256": "85700cb535678f75e73b818f33fdb14b2b954a7dd6630dc590dccbeb7df74b88",
    "grant": "",
    "hosts": [
     "midigenesis_ws_mcp"
@@ -3036,7 +3061,7 @@
    ],
    "class": "project_mutation",
    "closed": true,
-   "description_sha256": "9d5f136f8338150eff4e485ef55cf121750c28a3bd7d6cd6390504d24295aaed",
+   "description_sha256": "4d09de3f1528da377bde278519a8a98958aec220d86e8c8048faf79e598147bd",
    "grant": "merge",
    "hosts": [
     "midigenesis_ws_mcp"
@@ -3189,7 +3214,7 @@
    ],
    "class": "project_mutation",
    "closed": true,
-   "description_sha256": "16b28439d485f9d394cf5a09e5f00dac7fb0c872af061865b62d565d6b1c6629",
+   "description_sha256": "0dba8640e312913ad35bfe13710f653a4d8339dc113db3809d8ff717cdc4c56c",
    "grant": "merge",
    "hosts": [
     "midigenesis_ws_mcp"
@@ -3212,7 +3237,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "b04ee7505bed30d7dca8305378bcc1924bcdd3af7378f6de11c876f4caf46188",
+   "description_sha256": "4bdb80e112f08752a8f50c46c5b61637fa886158c86b91be167828be4861d15d",
    "grant": "",
    "hosts": [
     "midigenesis_ws_mcp"
@@ -3235,7 +3260,7 @@
     "rhythm_specialist",
     "transition_specialist"
    ],
-   "schema_sha256": "3721cb48a696fe137ac7e186544147bd5b6da3b6f02d41649b216fe38ffb4f1e",
+   "schema_sha256": "c145fbd73d4c36234a072b6c3f3a29ed81d4e0810e2c06ca1f6c699c7db815d9",
    "source": "registry",
    "strict": true,
    "unbounded_numbers": 0,
@@ -3391,7 +3416,7 @@
    ],
    "class": "candidate_write",
    "closed": true,
-   "description_sha256": "33bf475f49840229911e8c6417cbd0590dd05ea2fd61eaa342c20c87af6db2cf",
+   "description_sha256": "70863e29075c60909961a7d83a86a88d17b337dc54bf620f45e3d40595678a9d",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",
@@ -3465,7 +3490,7 @@
    ],
    "class": "read_only",
    "closed": true,
-   "description_sha256": "bd388c6f69e0c5819bb9e2d7f41b3a6420abb8cc851719d540584a0c035346c5",
+   "description_sha256": "40c30df609af5ef4cdee321aca187d11313c7705b940ed534cde839912040a90",
    "grant": "",
    "hosts": [
     "midigenesis_mcp",

@@ -1,4 +1,4 @@
-# MG-3751: chart-replace refusals name the field or note position and its line in the request file (FINDINGS F#8
+# MG-3751 and MG-4142: chart-replace refusals name the field or note position and its line in the request file (FINDINGS F#8
 # a-c on the planted funk chart), and the request example of `chart-replace --help` runs once filled from chart-extract.
 cmake_minimum_required(VERSION 3.25)
 file(REMOVE_RECURSE "${DIR}")
@@ -47,6 +47,67 @@ foreach(name a b b2 c d)
         message(FATAL_ERROR "a refused request wrote ${name}.mgchart")
     endif()
 endforeach()
+
+# MG-4142: a malformed entry names its field, the entry and the request line, exit 5 (not "Unknown lane", not 2).
+set(note "{\"start\": 0, \"duration\": 60, \"pitch\": 40, \"velocity\": 90}")
+set(top "${head}  \"source_sha256\": \"${sha}\",\n")
+# field(NAME LIST ENTRY-TEXT PATTERN): writes a request whose LIST (lanes or scopes) holds ENTRY-TEXT starting on line 6.
+function(field name list entry pattern)
+    file(WRITE "${DIR}/${name}.json" "${top}  \"${list}\": [\n${entry}\n  ]\n}\n")
+    run(5 chart-replace "${DIR}/${name}.json" --base "${FIXTURE}" --out "${DIR}/${name}.mgchart")
+    expect("MG-4142 (${name})" "${name}\\.json line [0-9]+: \\[chart\\.replace\\.field\\] ${pattern}")
+    if(err MATCHES "Unknown lane")  # planted: the message before MG-4142
+        message(FATAL_ERROR "MG-4142 (${name}): still the unknown-lane message: ${err}")
+    endif()
+    if(EXISTS "${DIR}/${name}.mgchart")
+        message(FATAL_ERROR "MG-4142 (${name}): a refused request wrote its --out")
+    endif()
+    set(err "${err}" PARENT_SCOPE)
+endfunction()
+field(e scopes "    {\"lane\": \"BASS\", \"notes\": [${note}]}" "scopes\\[0\\]: the field section is missing")
+expect("MG-4142 (e) line" "e\\.json line 6: ")
+field(f lanes "    {\"lane\": \"BASS\", \"section\": 3, \"notes\": [${note}]}"
+      "lanes\\[0\\]\\.section: a lanes entry replaces the whole lane and has no section")
+field(g lanes "    {\n      \"lane\": \"BASS\",\n      \"velocity\": 90,\n      \"notes\": [${note}]\n    }"
+      "lanes\\[0\\]\\.velocity: unexpected field")
+expect("MG-4142 (g) line" "g\\.json line 8: ")
+field(h lanes "    {\"lane\": \"BASS\"}" "lanes\\[0\\]: the field notes is missing")
+field(i lanes "    7" "lanes\\[0\\]: each lanes entry is an object")
+expect("MG-4142 (i) line" "i\\.json line 6: ")
+field(i2 lanes "    {\"lane\": 7, \"notes\": [${note}]}" "lanes\\[0\\]\\.lane: a lane code string")
+field(i3 scopes "    {\"section\": 3, \"notes\": [${note}]}" "scopes\\[0\\]: the field lane is missing")
+
+# MG-4142 AC-2: an unknown lane code in a well-formed entry is still a bad argument (exit 2) in both lists.
+file(WRITE "${DIR}/j.json" "${top}  \"lanes\": [{\"lane\": \"NOPE\", \"notes\": [${note}]}]\n}\n")
+run(2 chart-replace "${DIR}/j.json" --base "${FIXTURE}" --out "${DIR}/j.mgchart")
+expect("MG-4142 (j) lanes" "\\[chart\\.replace\\.lane\\] lanes\\[0\\]: Unknown lane: NOPE")
+file(WRITE "${DIR}/j2.json" "${top}  \"scopes\": [{\"lane\": \"NOPE\", \"section\": 3, \"notes\": [${note}]}]\n}\n")
+run(2 chart-replace "${DIR}/j2.json" --base "${FIXTURE}" --out "${DIR}/j2.mgchart")
+expect("MG-4142 (j) scopes" "\\[chart\\.replace\\.lane\\] scopes\\[0\\]: Unknown lane: NOPE")
+
+# MG-4142 AC-3: the other entry refusals keep their codes and exit 5.
+# refuse(NAME LIST-TEXT PATTERN): the request's lanes/scopes part, then the expected refusal.
+function(refuse name lists pattern)
+    file(WRITE "${DIR}/${name}.json" "${top}${lists}\n}\n")
+    run(5 chart-replace "${DIR}/${name}.json" --base "${FIXTURE}" --out "${DIR}/${name}.mgchart")
+    expect("MG-4142 (${name})" "${pattern}")
+    set(err "${err}" PARENT_SCOPE)
+endfunction()
+refuse(k1 "  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [{\"start\": 0, \"duration\": 60, \"pitch\": 40}]}]"
+       "\\[chart\\.replace\\.note\\] lanes\\[0\\]\\.notes\\[0\\]: BASS: each note is \\{start, duration, pitch, velocity\\}")
+refuse(k2 "  \"lanes\": [{\"lane\": \"BASS\", \"notes\": [{\"start\": 0, \"duration\": 60, \"pitch\": 200, \"velocity\": 90}]}]"
+       "\\[chart\\.replace\\.note\\] lanes\\[0\\]\\.notes\\[0\\]: BASS: each note is")
+refuse(l1 "  \"scopes\": [{\"lane\": \"BASS\", \"section\": 1, \"notes\": [{\"start\": 7680, \"duration\": 60, \"pitch\": 40, \"velocity\": 90}]}]"
+       "\\[chart\\.replace\\.note\\] scopes\\[0\\]\\.notes\\[0\\]: BASS pitch 40 at absolute ticks [^\n]* lies outside its range")
+refuse(m1 "  \"scopes\": [{\"lane\": \"BASS\", \"section\": 0, \"notes\": [${note}]}]" "\\[chart\\.replace\\.request\\] BASS: section out of range")
+refuse(m2 "  \"scopes\": [{\"lane\": \"BASS\", \"section\": 3, \"notes\": [${note}]}, {\"lane\": \"BASS\", \"section\": 3, \"notes\": [${note}]}]"
+       "\\[chart\\.replace\\.request\\] BASS: section listed twice")
+# (a lane without crossing notes, so the first entry passes and the second is the one refused)
+set(kick "{\"start\": 0, \"duration\": 30, \"pitch\": 36, \"velocity\": 90}")
+refuse(m3 "  \"lanes\": [{\"lane\": \"KICK\", \"notes\": [${kick}]}, {\"lane\": \"KICK\", \"notes\": [${kick}]}]"
+       "\\[chart\\.replace\\.request\\] lanes\\[1\\]: Lane listed twice: KICK")
+refuse(m4 "  \"lanes\": [{\"lane\": \"KICK\", \"notes\": [${kick}]}],\n  \"scopes\": [{\"lane\": \"KICK\", \"section\": 3, \"notes\": [${kick}]}]"
+       "\\[chart\\.replace\\.request\\] Lane KICK is in both lanes and scopes")
 
 # AC-2: the --help example, filled from chart-extract, runs.
 run(0 chart-replace --help)

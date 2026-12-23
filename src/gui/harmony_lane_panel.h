@@ -2,7 +2,7 @@
 // MG-439 harmony lane panel: the song's chords and key changes listed by bar and beat (screen-reader readable), with an
 // inspector that previews an edit and commits exactly that as one undo step (StudioDocument::apply, MG-327 seam).
 // Selecting a chord captures a ChordRef; any document change rebuilds the lane and drops the pending preview, so a
-// stale reference can never be committed. Not docked yet.
+// stale reference can never be committed. Shown on the Arrange page as the Harmony lane dock.
 #include <QWidget>
 
 #include <optional>

@@ -128,6 +128,21 @@ add_test(NAME cli.midi_export.exclude_muted_song_file COMMAND ${CMAKE_COMMAND} "
          -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/midi_export_exclude_muted.cmake")
 set_tests_properties(cli.midi_export.exclude_muted_song_file PROPERTIES TIMEOUT 120
     PASS_REGULAR_EXPRESSION "midi_export_exclude_muted: OK")
+# MG-4194: A minor_pentatonic and A blues are written with A minor's key signature and named; the file reads back.
+add_test(NAME cli.mg4194.key_signature COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4194_key_signature_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4194_key_signature_cli.cmake")
+set_tests_properties(cli.mg4194.key_signature PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "mg4194_key_signature_cli: OK")
+# MG-4195: export and midi-export name each muted part and whether it is in the MIDI files; the files do not change.
+add_test(NAME cli.mg4195.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4195_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4195_muted_part_cli.cmake")
+set_tests_properties(cli.mg4195.muted_part PROPERTIES TIMEOUT 180 PASS_REGULAR_EXPRESSION "mg4195_muted_part_cli: OK")
+# MG-4292: midigenesis_ws export, mgl compile --out and the commands of midigenesis that write an existing song as MIDI name
+# each muted part; the files do not change.
+if(TARGET midigenesis_ws)
+    add_test(NAME cli.mg4292.muted_part COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4292_muted_part_cli" -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mg4292_muted_part_cli.cmake")
+    set_tests_properties(cli.mg4292.muted_part PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "mg4292_muted_part_cli: OK")
+endif()
 # MG-1520: missing folders of --dir are made; a refused export leaves none behind.
 add_test(NAME cli.midi_export.creates_folders COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/midi_export_creates_folders"
@@ -460,7 +475,7 @@ set_tests_properties(mcp.recipe_tools PROPERTIES PASS_REGULAR_EXPRESSION "recipe
 mg_test_program(mg_core_tests drum_feel_check "${CMAKE_CURRENT_LIST_DIR}/drum_feel/drum_feel_check.cpp")
 target_link_libraries(drum_feel_check PRIVATE mg_core)
 mg_apply_flags(drum_feel_check)
-add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check)
+add_test(NAME engines.drum_feel COMMAND mg_core_tests drum_feel_check "${PROJECT_SOURCE_DIR}")
 set_tests_properties(engines.drum_feel PROPERTIES PASS_REGULAR_EXPRESSION "drum_feel_check: OK" TIMEOUT 300)
 # MG-1645: dotted beats in 6/8, 9/8 and 12/8. Written and compiled, not run.
 mg_test_program(mg_core_tests compound_metre_check core_standalone/compound_metre_check.cpp)
@@ -596,6 +611,32 @@ target_link_libraries(lyric_setting_check PRIVATE mg_core)
 mg_apply_flags(lyric_setting_check)
 add_test(NAME core.melody.lyrics_stress_alignment COMMAND mg_core_tests lyric_setting_check)
 set_tests_properties(core.melody.lyrics_stress_alignment PROPERTIES PASS_REGULAR_EXPRESSION "lyric_setting_check: OK" TIMEOUT 300)
+# MG-2288 (extends MG-037): each motif under the baseline and the project order-1 Markov model; planted songs, offline.
+mg_test_program(mg_core_tests mg2288_markov_compare_check core_standalone/mg2288_markov_compare_check.cpp)
+target_link_libraries(mg2288_markov_compare_check PRIVATE mg_core)
+mg_apply_flags(mg2288_markov_compare_check)
+add_test(NAME backlog.r8_015.ac01 COMMAND mg_core_tests mg2288_markov_compare_check)
+set_tests_properties(backlog.r8_015.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2288_markov_compare_check: OK" TIMEOUT 300)
+
+# MG-2304 AC-2: a motif that follows a progression moved up a fourth keeps melody.motif_recurrence; AC-3 (bundle call):
+# the screen's track restriction as the bundle calls it.
+mg_test_program(mg_core_tests mg2304_motif_transpose_check core_standalone/mg2304_motif_transpose_check.cpp)
+target_link_libraries(mg2304_motif_transpose_check PRIVATE mg_core)
+mg_apply_flags(mg2304_motif_transpose_check)
+add_test(NAME backlog.r8_031.ac02 COMMAND mg_core_tests mg2304_motif_transpose_check)
+set_tests_properties(backlog.r8_031.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2304_motif_transpose_check: OK" TIMEOUT 300)
+mg_test_program(mg_core_tests mg2304_screen_restrict_check core_standalone/mg2304_screen_restrict_check.cpp)
+target_link_libraries(mg2304_screen_restrict_check PRIVATE mg_core)
+mg_apply_flags(mg2304_screen_restrict_check)
+add_test(NAME backlog.r8_031.ac03_bundle COMMAND mg_core_tests mg2304_screen_restrict_check)
+set_tests_properties(backlog.r8_031.ac03_bundle PROPERTIES PASS_REGULAR_EXPRESSION "mg2304_screen_restrict_check: OK" TIMEOUT 300)
+
+# MG-2417 AC-2: the screen report records its reference set with an order-independent digest.
+mg_test_program(mg_core_tests mg2417_reference_set_check core_standalone/mg2417_reference_set_check.cpp)
+target_link_libraries(mg2417_reference_set_check PRIVATE mg_core)
+mg_apply_flags(mg2417_reference_set_check)
+add_test(NAME backlog.r8_144.ac02 COMMAND mg_core_tests mg2417_reference_set_check)
+set_tests_properties(backlog.r8_144.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2417_reference_set_check: OK" TIMEOUT 300)
 
 # MG-1480: theme search across transforms (inversion) and roles.
 mg_test_program(mg_core_tests theme_search_check core_standalone/theme_search_check.cpp)
@@ -610,6 +651,12 @@ target_link_libraries(theme_search_distractors_check PRIVATE mg_core)
 mg_apply_flags(theme_search_distractors_check)
 add_test(NAME core.theme_search.returns_and_distractors COMMAND mg_core_tests theme_search_distractors_check)
 set_tests_properties(core.theme_search.returns_and_distractors PROPERTIES PASS_REGULAR_EXPRESSION "theme_search_distractors_check: OK" TIMEOUT 300)
+# MG-3845: theme search report version 2 needs longer fragments; version 1 unchanged.
+mg_test_program(mg_core_tests theme_fragment_minimum_check core_standalone/theme_fragment_minimum_check.cpp)
+target_link_libraries(theme_fragment_minimum_check PRIVATE mg_core)
+mg_apply_flags(theme_fragment_minimum_check)
+add_test(NAME core.mg3845_theme_fragment_minimum COMMAND mg_core_tests theme_fragment_minimum_check)
+set_tests_properties(core.mg3845_theme_fragment_minimum PROPERTIES PASS_REGULAR_EXPRESSION "mg3845_theme_fragment_minimum_check: OK" TIMEOUT 300)
 # MG-1498: phase step length of the phasing process (step_bars): the upper voice moves one slot per step; the setting
 # survives save and reopen.
 mg_test_program(mg_core_tests phase_step_check core_standalone/phase_step_check.cpp)
@@ -643,6 +690,17 @@ add_test(NAME backlog.r8_441.ac02 COMMAND mg_core_tests position_response_check 
 set_tests_properties(backlog.r8_441.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check told: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_441.ac03 COMMAND mg_core_tests position_response_check response)
 set_tests_properties(backlog.r8_441.ac03 PROPERTIES PASS_REGULAR_EXPRESSION "position_response_check response: OK" TIMEOUT 300)
+# MG-4153: the phrase-end check reads the engine itself, on the input the compiler hands it (direct, planted: rule switched
+# off, ignoring: an engine that ignores the ends is reported while its compiled notes still close; half: G and D targets,
+# a planted tonic engine reported; lastbar: the lengthening is needed, its deletion caught).
+mg_test_program(mg_core_tests phrase_end_engine_check core_standalone/phrase_end_engine_check.cpp)
+target_link_libraries(phrase_end_engine_check PRIVATE mg_core)
+mg_apply_flags(phrase_end_engine_check)
+foreach(_mg4153_case IN ITEMS direct planted ignoring half lastbar)
+    add_test(NAME core.mg4153_phrase_end_engine.${_mg4153_case} COMMAND mg_core_tests phrase_end_engine_check ${_mg4153_case})
+    set_tests_properties(core.mg4153_phrase_end_engine.${_mg4153_case} PROPERTIES
+        PASS_REGULAR_EXPRESSION "phrase_end_engine_check ${_mg4153_case}: OK" TIMEOUT 600)
+endforeach()
 # MG-1546: brass, guitar and winds name strategies of their own (six new catalog strategies, family profiles).
 mg_test_program(mg_core_tests family_strategies_check core_standalone/family_strategies_check.cpp)
 target_link_libraries(family_strategies_check PRIVATE mg_core)
@@ -658,3 +716,9 @@ add_test(NAME backlog.r8_111.ac01 COMMAND mg_core_tests mg2384_motif_aliases ac0
 set_tests_properties(backlog.r8_111.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac01: OK" TIMEOUT 300)
 add_test(NAME backlog.r8_111.ac02 COMMAND mg_core_tests mg2384_motif_aliases ac02)
 set_tests_properties(backlog.r8_111.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "mg2384_motif_aliases ac02: OK" TIMEOUT 300)
+# MG-4140: key pressure follows the lane's note map.
+mg_test_program(mg_core_tests lane_pressure_check core_standalone/lane_pressure_check.cpp)
+target_link_libraries(lane_pressure_check PRIVATE mg_core)
+mg_apply_flags(lane_pressure_check)
+add_test(NAME core.lane_pressure_follows_map COMMAND mg_core_tests lane_pressure_check)
+set_tests_properties(core.lane_pressure_follows_map PROPERTIES PASS_REGULAR_EXPRESSION "lane_pressure_check: OK")

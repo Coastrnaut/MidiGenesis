@@ -3,7 +3,8 @@
 // column) it shows one row per symbolic metric with the measured raw value and units, normalized value and confidence
 // per column, "unknown (reason)" where the registry cannot measure, the advisory target range and fit, and the
 // difference from the reference column. Localized findings and the full provenance (inputs, metric registry, style,
-// fingerprint) are listed below. Measurements only: no score, no ranking, nothing written. Not docked yet.
+// fingerprint) are listed below. Measurements only: no score, no ranking, nothing written.
+// Shown in the Compare candidates dock (Metrics tab).
 // MG-1385: "By section" shows the metrics of the selected rows (before a selection, the ones that changed most) once
 // per section and version, "unmeasured (reason)" where there is no value, and draws the focused metric with a gap there.
 #include <QString>

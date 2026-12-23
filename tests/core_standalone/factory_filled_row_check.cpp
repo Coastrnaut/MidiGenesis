@@ -133,14 +133,14 @@ MG_TEST_MAIN(factory_filled_row_check) {
         }
         const Json& r = one.value().record;
         const Json m = r["remarks"].size() == 1 ? r["remarks"].asArray()[0] : Json();
-        check(!hasReason(r, "factory.check.error") && r["built"].asBool() && r["check"]["accepted"].asBool() && r["check"]["rules"].asString() == "mgchart-check/9",
+        check(!hasReason(r, "factory.check.error") && r["built"].asBool() && r["check"]["accepted"].asBool() && r["check"]["rules"].asString() == "mgchart-check/21",
               "a single reply is not held for the row: " + r["reasons"].dump());
         check(m["code"].asString() == "chart.count.bar_steps" && m["line"].asInt() == 10 && m["steps"].asInt() == 20 && m["bar"].asInt() == 16 &&
                   m["message"].asString() == "line 10: the drum row stops inside a bar: 20 steps, bars here have 16; filled with 12 rests to 2 bars",
               "the record names the row: " + r["remarks"].dump());
-        check(!plain.value().record.contains("remarks") && plain.value().record["check"]["rules"].asString() == "mgchart-check/6", "a song without such a row has no remark");
+        check(!plain.value().record.contains("remarks") && plain.value().record["check"]["rules"].asString() == "mgchart-check/18", "a song without such a row has no remark");
         const Json& s = several.value().record;
-        check(hasReason(s, "factory.check.error") && !s["built"].asBool() && !s.contains("remarks") && s["check"]["rules"].asString() == "mgchart-check/6" &&
+        check(hasReason(s, "factory.check.error") && !s["built"].asBool() && !s.contains("remarks") && s["check"]["rules"].asString() == "mgchart-check/18" &&
                   s["reasons"].dump().find("chart.count.bar_steps@10: " + old) != std::string::npos,
               "a song from several replies is held as before: " + s["reasons"].dump());
     }

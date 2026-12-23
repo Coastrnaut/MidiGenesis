@@ -16,11 +16,13 @@
 
 #include "midigenesis/analysis/brief_adherence.h"
 #include "midigenesis/analysis/calibration.h"
+#include "midigenesis/analysis/chord_fit_span.h"
 #include "midigenesis/analysis/evaluation_view.h"
 #include "midigenesis/analysis/localization.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/playing_report.h"
 #include "midigenesis/analysis/ranking.h"
+#include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/core/lanes.h"
 #include "midigenesis/core/text.h"
 #include "midigenesis/core/validate.h"
@@ -297,6 +299,7 @@ ToolOutcome gate(const Json& a, ToolContext& ctx) {
     Json r = Json::object();
     r["revision"] = Json(byBranch ? branchSnap->token.str() : t.value().revision);
     r["passed"] = Json(g.passed);
+    r["range_check_version"] = Json(static_cast<std::int64_t>(g.rangeCheckVersion));  // MG-4139
     r["errors"] = Json(errors);
     r["warnings"] = Json(warnings);
     r["truncated"] = Json(g.diagnostics.size() > kMaxDiagnostics);
@@ -336,6 +339,9 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
     const std::string style = a["style"].asString("");
     if (!style.empty() && !knownStyle(style))
         return fail("mcp.evaluate.unknown_style", "unknown style '" + style + "'; see metrics.styles for valid names", "/style");
+    const bool detail = a["calibration_detail"].asBool(false);  // MG-2417
+    if (detail && style.empty())
+        return fail("mcp.evaluate.calibration_needs_style", "calibration_detail needs a style: the distribution is the style's", "/calibration_detail");
     const Composition& c = t.value().shown();
     if (auto e = invalidScore(c)) return *e;
     Composition scoped;
@@ -399,6 +405,26 @@ ToolOutcome metrics(const Json& a, ToolContext& ctx) {
             } else {
                 e["fit"] = Json(analysis::targetFitName(analysis::interpretMetric(v, style)));
                 e["fit_source"] = Json("advisory");
+            }
+            if (detail) {  // MG-2417: the style's calibration distribution of this metric, copied from the profile
+                Json d = Json::object();
+                d["sufficient"] = Json(td && td->sufficient);
+                d["known"] = Json(static_cast<std::int64_t>(td ? td->known : 0));
+                d["total"] = Json(static_cast<std::int64_t>(td ? td->total : 0));
+                if (td && td->sufficient) {
+                    d["min"] = Json(td->min);
+                    d["q10"] = Json(td->q10);
+                    d["q25"] = Json(td->q25);
+                    d["q50"] = Json(td->q50);
+                    d["q75"] = Json(td->q75);
+                    d["q90"] = Json(td->q90);
+                    d["max"] = Json(td->max);
+                    d["band_low"] = Json(td->low);
+                    d["band_high"] = Json(td->high);
+                    d["band_degenerate"] = Json(degenerateBand(*td));
+                    d["held_out_coverage"] = td->heldOutCoverage ? Json(*td->heldOutCoverage) : Json();
+                }
+                e["calibration_distribution"] = std::move(d);
             }
         }
         items.push_back(std::move(e));
@@ -654,6 +680,8 @@ ToolOutcome compare(const Json& a, ToolContext& ctx) {
     r["relation"] = Json(relation);
     r["note"] = Json("a dominance relation holds only for the stated objectives; it is not an overall ranking of the music");
     r["assessment"] = assessment();
+    // MG-2630: one realisation per side; says so and names the seed-aware comparison.
+    r["sample"] = analysis::comparisonSampleToJson(analysis::singleSampleStatement(2));
     return ok(std::move(r));
 }
 
@@ -724,6 +752,10 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         return fail("mcp.evaluate.brief", "give at most one brief: `brief` (fields) or `mgl` (an MGL plan text)");
     if (!withPlan && !a.contains("brief") && !a.contains("mgl"))
         return fail("mcp.evaluate.brief", "give exactly one brief: `brief` (fields) or `mgl` (an MGL plan text), or a `plan`");
+    // MG-3375: the segments stand in `instrument`, which only a plan adds; leaving them out silently would mislead.
+    const bool withSegments = a["segments"].isBool() && a["segments"].asBool();
+    if (withSegments && !withPlan)
+        return fail("mcp.evaluate.brief", "`segments` lists the chord fit in `instrument`, which needs a `plan` (the song's MGL plan)");
     auto t = targetOf(a, ctx);
     if (!t.ok()) return fail(t.error());
     const Composition& c = t.value().shown();
@@ -747,6 +779,7 @@ ToolOutcome adherence(const Json& a, ToolContext& ctx) {
         r["instrument"] = std::move(inst).take();
         // MG-2632: baseline adds the omitted-target baseline to the instrument report; absent, nothing changes.
         if (a["baseline"].isBool() && a["baseline"].asBool()) r["instrument"]["baseline"] = analysis::adherenceBaselineJson(r["instrument"]);
+        if (withSegments) analysis::addChordFitSegments(r["instrument"], c);
     }
     r["assessment"] = assessment();
     return ok(std::move(r));
@@ -782,8 +815,8 @@ void registerEvaluationTools(ToolRegistry& r) {
             "material, and the answer says it was not promoted (only the person approves in the studio). Read only; never "
             "refuses an invalid score.",
             std::move(gin),
-            parse(R"({"type":"object","required":["revision","passed","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
-              "revision":{"type":"string"},"passed":{"type":"boolean"},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
+            parse(R"({"type":"object","required":["revision","passed","range_check_version","errors","warnings","truncated","diagnostics","lock_reference"],"properties":{
+              "revision":{"type":"string"},"passed":{"type":"boolean"},"range_check_version":{"type":"integer","minimum":1},"errors":{"type":"integer","minimum":0},"warnings":{"type":"integer","minimum":0},
               "truncated":{"type":"boolean"},"lock_reference":{"type":"string","enum":["project","none","main"]},
               "branch":{"type":"string"},"promoted":{"type":"boolean","enum":[false]},"promotion":{"type":"string"},
               "diagnostics":{"type":"array","items":{"type":"object","required":["severity","code","message","track_id","track","track_index","note_id","tick"],"properties":{
@@ -803,6 +836,7 @@ void registerEvaluationTools(ToolRegistry& r) {
     mschema["properties"]["from_bar"] = intSchema(1, 100000, "first bar of the measured region (1-based score bars as in score.notes)");
     mschema["properties"]["to_bar"] = intSchema(1, 100000, "last bar of the measured region (1-based, inclusive)");
     mschema["properties"]["compact"] = parse(R"J({"type":"boolean","description":"short items: id, value, confidence, unknown and the style fit only (default false)"})J");
+    mschema["properties"]["calibration_detail"] = parse(R"J({"type":"boolean","description":"MG-2417, with a style: each item's calibration distribution (synthetic set, see calibration_set)"})J");
     addTool(r, "evaluate.metrics", "Measure the metric vector",
             std::string("Returns the symbolic registered metrics of an opened project or candidate in registry order (paged; filter by "
                         "family or ids): value (omitted when unknown, never zero), raw value, units, confidence, explanation, what a higher "
@@ -811,14 +845,17 @@ void registerEvaluationTools(ToolRegistry& r) {
                         "calibration_set names the synthetic set the calibrated bands come from (never human-referenced). "
                         "Optional scope: track (name, or id:<n> for a repeated name) and section or from_bar/to_bar measure only those notes (scope in the result). "
                         "compact keeps id, value, confidence, unknown and the fit (descriptors, prose and, with a style, the advisory range "
-                        "are omitted).") + measuring,
+                        "are omitted). calibration_detail (with a style) adds each item's calibration_distribution: sufficient, known and "
+                        "total, and when sufficient min, q10..q90, max, the band, band_degenerate and held_out_coverage.") + measuring,
             std::move(mschema),
             pageOutputSchema(parse(R"({"type":"object","required":["id","confidence","unknown"],"properties":{
               "band_degenerate":{"type":"boolean"},
               "id":{"type":"string"},"family":{"type":"string"},"kind":{"type":"string"},"version":{"type":"integer"},"value":{"type":"number"},"raw":{"type":"number"},
               "units":{"type":"string"},"confidence":{"type":"number"},"unknown":{"type":"boolean"},"explanation":{"type":"string"},"direction":{"type":"string"},
               "advisory_low":{"type":"number"},"advisory_high":{"type":"number"},"fit":{"type":"string","enum":["unknown","below","within","above"]},
-              "fit_source":{"type":"string","enum":["calibrated","advisory"]},"band_low":{"type":"number"},"band_high":{"type":"number"}}})"),
+              "fit_source":{"type":"string","enum":["calibrated","advisory"]},"band_low":{"type":"number"},"band_high":{"type":"number"},
+              "calibration_distribution":{"type":"object","required":["sufficient","known","total"],"properties":{"sufficient":{"type":"boolean"},
+                "known":{"type":"integer","minimum":0},"total":{"type":"integer","minimum":0},"band_degenerate":{"type":"boolean"}}}}})"),
                              {{"revision", parse(R"({"type":"string"})")},
                               {"summary", parse(R"({"type":"object","required":["known","unknown","mean_confidence"],"properties":{"known":{"type":"integer"},"unknown":{"type":"integer"},"mean_confidence":{"type":"number"}}})")},
                               {"scope", parse(R"({"type":"object","required":["whole_song","track","track_index","section","from_bar","to_bar","notes"],"properties":{
@@ -908,7 +945,9 @@ void registerEvaluationTools(ToolRegistry& r) {
               "objectives":{"type":"array","items":{"type":"object","required":["metric","sense"],"properties":{"metric":{"type":"string"},"sense":{"type":"string"},"a":{"type":"number"},"b":{"type":"number"},
                 "a_score":{"type":"number"},"b_score":{"type":"number"},"a_value":{"type":"number"},"b_value":{"type":"number"}}}},
               "relation":{"type":"string","enum":["none","a_dominates","b_dominates","equal","incomparable"]},
-              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}}}})"),
+              "assessment":{"type":"object","required":["aesthetic_judgement","statement"],"properties":{"aesthetic_judgement":{"type":"boolean"},"statement":{"type":"string"}}},
+              "sample":{"type":"object","required":["per_side","seed_spread","interval","note"],"properties":{"per_side":{"type":"array","items":{"type":"integer"}},
+                "seed_spread":{"type":"boolean"},"interval":{"type":"boolean"},"note":{"type":"string"}}}}})"),
             {"score.read"}, SideEffect::ReadOnly, compare);
 
     Json uin = targetSchema();
@@ -963,7 +1002,9 @@ void registerEvaluationTools(ToolRegistry& r) {
                                {"required_roles", roleList},
                                {"excluded_roles", roleList},
                                {"excluded_pitch_classes", std::move(pcs)},
-                               {"energy_tolerance", numberSchema(0, 1, "allowed energy difference (default 0.25)")}},
+                               {"energy_tolerance", numberSchema(0, 1, "allowed energy difference (default 0.25)")},
+                               {"reading", intSchema(2, static_cast<int>(ai::kNewestRequestReading),
+                                                     "MG-4254: how the prompt is read: 3 the newest, as a new brief is planned; absent = 1, as a stored brief")}},
                               {});
     Json ain = targetSchema();
     ain["properties"]["brief"] = std::move(brief);
@@ -972,6 +1013,7 @@ void registerEvaluationTools(ToolRegistry& r) {
                                              "MG-668: the song's MGL plan; adds `instrument`, the per-field report (plan vs brief, score vs plan, "
                                              "notes-only realised key, shipped estimate, chord fit per track)");
     ain["properties"]["baseline"] = parse(R"js({"type":"boolean","description":"MG-2632: with plan, add instrument.baseline, the omitted-target baseline (defaults 120 BPM, 4/4, C major counted apart)"})js");
+    ain["properties"]["segments"] = parse(R"js({"type":"boolean","description":"MG-3375: with plan, list in instrument.chord_fit.segments each part of each note under its own chord, and per track the share of chord tones by count beside the one by time; MG-3380: a part that is no chord tone gets a class (suspension, passing, neighbour, appoggiatura, unexplained) with the reason, and only unexplained ones are flagged"})js");
     addTool(r, "evaluate.adherence", "Check adherence to a brief",
             std::string("Compares an opened project or candidate with a brief, item by item: the MG-084 prompt items (tempo, key against "
                         "the key estimated from the notes with the declared key shown and not used, meter, duration, genre, instruments) and the MG-271 "
@@ -986,7 +1028,7 @@ void registerEvaluationTools(ToolRegistry& r) {
               "instrument":{"type":"object","required":["schema","outcome","failed_fields","score_vs_plan","realised_key","shipped","chord_fit"],"properties":{
                 "schema":{"type":"string"},"outcome":{"type":"string","enum":["pass","fail"]},"failed_fields":{"type":"array","items":{"type":"string"}},
                 "plan_vs_brief":{"type":"object"},"score_vs_plan":{"type":"object"},"realised_key":{"type":"object"},"shipped":{"type":"object"},
-                "chord_fit":{"type":"object"},"baseline":{"type":"object"}}},
+                "chord_fit":{"type":"object","properties":{"groups":{"type":"object","description":"MG-2303: melody and voicing chord-tone shares {chord_tone_time, tracks, reason}"}}},"baseline":{"type":"object"}}},
               "adherence":{"type":"object","required":["schema","source","note"],"properties":{
                 "schema":{"type":"string"},"source":{"type":"string","enum":["json","mgl"]},"note":{"type":"string"},
                 "prompt":{"type":"object"},"structure":{"type":"object"}}},

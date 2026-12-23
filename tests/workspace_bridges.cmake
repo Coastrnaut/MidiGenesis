@@ -32,6 +32,12 @@ target_link_libraries(workspace_session_record_core_check PRIVATE mg_core)
 mg_apply_flags(workspace_session_record_core_check)
 add_test(NAME core.workspace_session_record_standalone COMMAND mg_core_tests workspace_session_record_core_check)
 set_tests_properties(core.workspace_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_session_record_check: OK")
+# MG-3013: the role completion rule and its words (Qt-free).
+mg_test_program(mg_core_tests role_completion_core_check core_standalone/role_completion_check.cpp)
+target_link_libraries(role_completion_core_check PRIVATE mg_core)
+mg_apply_flags(role_completion_core_check)
+add_test(NAME core.role_completion COMMAND mg_core_tests role_completion_core_check)
+set_tests_properties(core.role_completion PROPERTIES PASS_REGULAR_EXPRESSION "role_completion_check: OK")
 
 # MG-331: MCP song-workspace bridge - the real McpServer with song.* tools bound to an in-memory workspace: reads with
 # default grants, proposals only with candidate.write, identity/path/SQL arguments, stale, locked, invalid and
@@ -41,6 +47,15 @@ target_link_libraries(mcp_song_workspace_core_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_song_workspace_core_check)
 add_test(NAME core.mcp_song_workspace_standalone COMMAND mg_core_tests mcp_song_workspace_core_check)
 set_tests_properties(core.mcp_song_workspace_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_song_workspace_check: OK")
+
+# MG-3953: a song refined over MCP is proposed by its candidate id: list, open, refine and keep, propose, approve without any
+# score text, on the server as midigenesis_ws_mcp sets it up; stale, locked and ungranted proposals and each wrong id refused
+# with nothing stored; calls by text answered as before. Five planted servers fail at their named step.
+mg_test_program(mg_core_tests mcp_propose_candidate_check core_standalone/mcp_propose_candidate_check.cpp)
+target_link_libraries(mcp_propose_candidate_check PRIVATE mg_mcp)
+mg_apply_flags(mcp_propose_candidate_check)
+add_test(NAME mcp.propose_candidate COMMAND mg_core_tests mcp_propose_candidate_check)
+set_tests_properties(mcp.propose_candidate PROPERTIES PASS_REGULAR_EXPRESSION "mcp_propose_candidate_check: OK")
 
 # MG-2057: the MCP song reader reads draft branches through the shared snapshot.read handler of the command-line route:
 # a song.propose draft read on both routes (same branch, revision, token, plan state and score), main unchanged, one
@@ -62,6 +77,15 @@ mg_apply_flags(mcp_authoring_core_check)
 mg_test_stamp_command(core.mcp_authoring_standalone _mg_stamped_cmd mg_core_tests mcp_authoring_core_check)
 add_test(NAME core.mcp_authoring_standalone COMMAND ${_mg_stamped_cmd})
 set_tests_properties(core.mcp_authoring_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mcp_authoring_check: OK")
+
+# MG-2338 (threats T01, T20): every way a model's MGL reaches a song runs the MG-150 semantic validation first (MCP tools,
+# role changes, the autonomous loop with a mock model); refusals store nothing, valid changes stay proposals.
+mg_test_program(mg_core_tests model_mgl_validation_check core_standalone/model_mgl_validation_check.cpp)
+target_link_libraries(model_mgl_validation_check PRIVATE mg_mcp)
+mg_apply_flags(model_mgl_validation_check)
+mg_test_stamp_command(backlog.r8_065.ac01 _mg_stamped_cmd mg_core_tests model_mgl_validation_check)
+add_test(NAME backlog.r8_065.ac01 COMMAND ${_mg_stamped_cmd})
+set_tests_properties(backlog.r8_065.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "model_mgl_validation_check: OK")
 
 # MG-3791: every motif and phrase engine with chord_snap over the real McpServer: compiled into a candidate, gated, refusals store nothing.
 mg_test_program(mg_core_tests mcp_chord_snap_gate_check core_standalone/mcp_chord_snap_gate_check.cpp)
@@ -90,12 +114,40 @@ mg_apply_flags(mcp_sent_names_check)
 mg_test_stamp_command(backlog.mg_3551.ac03_mcp_names_are_plain _mg_stamped_cmd mg_core_tests mcp_sent_names_check)
 add_test(NAME backlog.mg_3551.ac03_mcp_names_are_plain COMMAND ${_mg_stamped_cmd})
 set_tests_properties(backlog.mg_3551.ac03_mcp_names_are_plain PROPERTIES PASS_REGULAR_EXPRESSION "mcp_sent_names_check: OK")
+# MG-4172: the MG-214 form review from `studio analyze form-review` and MCP `score.form`, equal to the library's (Qt-free).
+mg_test_program(mg_core_tests mg4172_form_review_check core_standalone/mg4172_form_review_check.cpp)
+target_link_libraries(mg4172_form_review_check PRIVATE mg_studio_cli mg_mcp mg_core)
+mg_apply_flags(mg4172_form_review_check)
+add_test(NAME core.mg4172_form_review COMMAND mg_core_tests mg4172_form_review_check)
+set_tests_properties(core.mg4172_form_review PROPERTIES PASS_REGULAR_EXPRESSION "mg4172_form_review_check: OK" TIMEOUT 300)
 # MG-3757: over MCP a song is created, revised and committed by id; no path; a role-restricted session only proposes (Qt-free).
 mg_test_program(mg_core_tests mcp_session_song_check core_standalone/mcp_session_song_check.cpp)
 target_link_libraries(mcp_session_song_check PRIVATE mg_mcp)
 mg_apply_flags(mcp_session_song_check)
 add_test(NAME core.mcp_session_song_mg3757 COMMAND mg_core_tests mcp_session_song_check)
 set_tests_properties(core.mcp_session_song_mg3757 PROPERTIES PASS_REGULAR_EXPRESSION "mcp_session_song_check: OK")
+# MG-4274: every answer names the engine that played (Qt-free).
+mg_test_program(mg_core_tests engine_that_played_check core_standalone/engine_that_played_check.cpp)
+target_link_libraries(engine_that_played_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(engine_that_played_check)
+foreach(_case IN ITEMS list song_report one_section locked_track tools_song tools_project tools_silent tools_plain compose_draft draft_review search_tool evolution benchmark)
+    add_test(NAME core.engine_that_played.${_case} COMMAND mg_core_tests engine_that_played_check ${_case})
+    set_tests_properties(core.engine_that_played.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "engine_that_played_check ${_case}: OK" TIMEOUT 600)
+endforeach()
+# MG-4262: the warnings that depend on the notes, from a song that was edited (Qt-free).
+mg_test_program(mg_core_tests note_warnings_check core_standalone/note_warnings_check.cpp)
+target_link_libraries(note_warnings_check PRIVATE mg_core)
+mg_apply_flags(note_warnings_check)
+add_test(NAME core.note_warnings COMMAND mg_core_tests note_warnings_check)
+set_tests_properties(core.note_warnings PROPERTIES PASS_REGULAR_EXPRESSION "note_warnings_check: OK" TIMEOUT 300)
+# MG-4278: the callers of the compiler that read only its errors name the engine that played (Qt-free).
+mg_test_program(mg_core_tests engine_callers_check core_standalone/engine_callers_check.cpp)
+target_link_libraries(engine_callers_check PRIVATE mg_mcp mg_core)
+mg_apply_flags(engine_callers_check)
+foreach(_case IN ITEMS texts song_again same_list register_fix staged_change draft draft_without_notes experiments)
+    add_test(NAME core.engine_callers.${_case} COMMAND mg_core_tests engine_callers_check ${_case})
+    set_tests_properties(core.engine_callers.${_case} PROPERTIES PASS_REGULAR_EXPRESSION "engine_callers_check ${_case}: OK" TIMEOUT 600)
+endforeach()
 # MG-2045: MCP score.motifs returns `shared` equal to the core shared-motif list of the same song (Qt-free).
 mg_test_program(mg_core_tests mcp_score_motifs_shared_check core_standalone/mcp_score_motifs_shared_check.cpp)
 target_link_libraries(mcp_score_motifs_shared_check PRIVATE mg_mcp)

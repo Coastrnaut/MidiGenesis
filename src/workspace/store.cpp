@@ -196,6 +196,7 @@ struct MemoryWorkspaceStore::State {
     std::map<std::pair<std::string, std::string>, std::string> viewPrefs;  // MG-404 (scope, key) -> value
     std::vector<PromptRecord> prompts;            // MG-450, seq order
     std::int64_t lastPromptSeq = 0;
+    bool subjectReadsFailForTest = false;  // MG-4169 test hook: eventsFor() refuses with ws.store.io
 };
 
 namespace {
@@ -354,6 +355,9 @@ bool budgetRowValid(const ProviderBudgetRecord& b) {
     if (b.id.isNull() || b.sessionLabel.empty() || b.sessionLabel.size() > 64) return false;
     if (l.maxRequests < 0 || l.maxInputTokens < 0 || l.maxOutputTokens < 0 || l.maxCostMicros < 0) return false;
     if (l.currency.empty() || l.currency.size() > 8) return false;
+    // MG-2529: guard bounds as in migration 0012.
+    if (b.maxCallCostMicros && (*b.maxCallCostMicros < 0 || *b.maxCallCostMicros > 1'000'000'000'000'000'000LL)) return false;
+    if (b.breakerThreshold && (*b.breakerThreshold < 0 || *b.breakerThreshold > 1000)) return false;
     if (b.kind == BudgetKind::Session) return !b.parent && b.role.empty();
     return b.parent && !b.role.empty() && b.role.size() <= 32;
 }
@@ -365,6 +369,7 @@ bool attemptRowValid(const ProviderAttemptRecord& a) {
     for (const auto* v : {&a.inputTokens, &a.outputTokens, &a.costMicros})
         if (*v && **v < 0) return false;
     if (a.state == AttemptState::Dispatched && !a.dispatched) return false;
+    if (a.retainedContextTokens < 0 || a.retainedContextTokens > 1'000'000'000'000LL) return false;  // MG-2529
     return true;
 }
 
@@ -469,7 +474,9 @@ std::vector<TaskDependencyRow> sessionDependencies(const State& s, const Session
     }
     return out;
 }
-std::vector<EventRecord> subjectEvents(const State& s, std::string_view subject) {
+Result<std::vector<EventRecord>> subjectEvents(const State& s, std::string_view subject) {
+    if (s.subjectReadsFailForTest)
+        return Result<std::vector<EventRecord>>::fail("ws.store.io", "simulated subject read failure (test hook)");
     std::vector<EventRecord> out;
     for (const auto& e : s.events)
         if (e.subject && *e.subject == subject) out.push_back(e);
@@ -537,6 +544,11 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        for (const auto& [aid, e] : st().journal)
+            if (e.providerAttempt && *e.providerAttempt == id) return std::optional<JournalEntry>(e);
+        return std::optional<JournalEntry>{};
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
@@ -597,6 +609,11 @@ public:
     }
     // MG-340
     Result<std::optional<JournalEntry>> journalEntry(const AttemptId& id) override { return findIn(st().journal, id); }
+    Result<std::optional<JournalEntry>> journalEntryForProviderAttempt(const ProviderAttemptId& id) override {  // MG-2529
+        for (const auto& [aid, e] : st().journal)
+            if (e.providerAttempt && *e.providerAttempt == id) return std::optional<JournalEntry>(e);
+        return std::optional<JournalEntry>{};
+    }
     Result<std::vector<AttemptRecord>> attemptsForSession(const SessionId& session) override {
         std::vector<AttemptRecord> out;
         for (const auto& id : st().attemptOrder) {
@@ -782,6 +799,17 @@ public:
         s_.budgets.push_back(b);
         return okStatus();
     }
+    Status updateProviderBudgetGuards(const ProviderBudgetRecord& b) override {  // MG-2529
+        if (done_) return closed();
+        if (!budgetRowValid(b)) return fail("ws.store.constraint", "provider budget out of bounds");
+        for (auto& x : s_.budgets)
+            if (x.id == b.id) {
+                x.maxCallCostMicros = b.maxCallCostMicros;
+                x.breakerThreshold = b.breakerThreshold;
+                return okStatus();
+            }
+        return fail("ws.store.constraint", "unknown provider budget " + b.id.str());
+    }
     Status insertProviderAttempt(const ProviderAttemptRecord& a) override {
         if (done_) return closed();
         if (!attemptRowValid(a)) return fail("ws.store.constraint", "provider attempt out of bounds");
@@ -843,6 +871,13 @@ public:
                 return okStatus();
             }
         return fail("ws.store.constraint", "unknown audit row");
+    }
+    Status eraseProviderAudit(UtcTime) override {  // MG-4207; lastAuditSeq stays, so no number is given twice
+        if (done_) return closed();
+        if (!s_.transcripts.empty()) return fail("ws.store.constraint", "a transcript refers to an audit row");
+        s_.audit.clear();
+        std::erase_if(s_.events, [](const EventRecord& e) { return e.kind == kAuditBuildEvent; });
+        return okStatus();
     }
     Status putTranscriptSettings(const TranscriptSettingsRecord& t) override {
         if (done_) return closed();
@@ -1037,8 +1072,8 @@ public:
         }
         auto next = std::make_shared<const State>(std::move(s_));
         {
-            std::lock_guard g(owner_.stateMutex_);
-            owner_.state_ = std::move(next);
+            std::lock_guard g(owner_.published_->mutex);
+            owner_.published_->state = std::move(next);
         }
         ++owner_.publishedCommits_;
         lock_.unlock();
@@ -1089,12 +1124,14 @@ private:
 };
 
 MemoryWorkspaceStore::MemoryWorkspaceStore(bool readOnly, std::chrono::milliseconds busyTimeout)
-    : state_(std::make_shared<const State>()), busyTimeout_(busyTimeout), readOnly_(readOnly) {}
+    : published_(std::make_shared<Published>()), busyTimeout_(busyTimeout), readOnly_(readOnly) {
+    published_->state = std::make_shared<const State>();
+}
 MemoryWorkspaceStore::~MemoryWorkspaceStore() = default;
 
 std::shared_ptr<const MemoryWorkspaceStore::State> MemoryWorkspaceStore::current() const {
-    std::lock_guard g(stateMutex_);
-    return state_;
+    std::lock_guard g(published_->mutex);
+    return published_->state;
 }
 
 Result<std::unique_ptr<StoreReader>> MemoryWorkspaceStore::read() {
@@ -1115,19 +1152,33 @@ Result<std::unique_ptr<StoreTransaction>> MemoryWorkspaceStore::write() {
 
 bool MemoryWorkspaceStore::readOnly() const { return readOnly_; }
 void MemoryWorkspaceStore::setReadOnly(bool readOnly) { readOnly_ = readOnly; }
+WorkspaceStore::ReadingOpener MemoryWorkspaceStore::readingOpener() const {
+    return [published = published_]() -> Result<std::unique_ptr<WorkspaceStore>> {
+        auto store = std::make_unique<MemoryWorkspaceStore>(true);
+        store->published_ = published;
+        return std::unique_ptr<WorkspaceStore>(std::move(store));
+    };
+}
 void MemoryWorkspaceStore::failNextCommitForTest() { failNextCommit_ = true; }
 void MemoryWorkspaceStore::failCommitAfterForTest(int letThrough) { failCommitAfter_ = letThrough; }
 std::size_t MemoryWorkspaceStore::publishedCommitsForTest() const { return publishedCommits_.load(); }
 void MemoryWorkspaceStore::reportNextCommitFailedForTest() { reportNextCommitFailed_ = true; }
+void MemoryWorkspaceStore::failSubjectReadsForTest() {
+    std::lock_guard w(writer_);
+    std::lock_guard g(published_->mutex);
+    auto next = std::make_shared<State>(*published_->state);
+    next->subjectReadsFailForTest = true;
+    published_->state = std::move(next);
+}
 
 bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string bytes) {
     std::lock_guard w(writer_);
-    std::lock_guard g(stateMutex_);
-    auto next = std::make_shared<State>(*state_);
+    std::lock_guard g(published_->mutex);
+    auto next = std::make_shared<State>(*published_->state);
     auto it = next->blobs.find(hash);
     if (it == next->blobs.end()) return false;
     it->second.bytes = std::make_shared<const std::string>(std::move(bytes));
-    state_ = std::move(next);
+    published_->state = std::move(next);
     return true;
 }
 

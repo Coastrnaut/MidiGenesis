@@ -13,6 +13,7 @@
 
 #include "midigenesis/core/score.h"
 #include "midigenesis/generators/engine_limits.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mgl/ast.h"
@@ -44,6 +45,9 @@ struct CompileOptions {
     // MG-636: when an engine fails in one section, write that section with the role's fallback engine (announced as the
     // warning mgl.compile.engine_fallback) instead of failing the compile; false restores mgl.compile.engine_failed.
     bool engineFallback = true;
+    // MG-1976: classify each refusing cell recorded in FamilyCounts::fallbacks (FamilyFallback::cause). Off by default:
+    // the default compile runs no extra engine runs and its output is unchanged either way (the runs only read copies).
+    bool classifyRefusals = false;
     // MG-760 (R6-200): BoundaryAware closes each pitched lead ENGINE cell on a closing tone held to the cell end;
     // Default (and no option) leaves every output byte-identical to the output before MG-760.
     gen::EngineMode engineMode = gen::EngineMode::Default;
@@ -98,9 +102,20 @@ struct FamilyFallback {
     std::string code;           // the refusing engine's diagnostic code
     bool familyPick = false;    // the refusing engine was the family's own engine (a substitute, or any Declared cell)
     std::string stage;          // MG-2605: "validation" or "engine" (gen::refusalStage of code); the announcement keeps its own code
+    // MG-4274: the text of the refusing engine's error, and the section's first and last bar in the plan (from 1).
+    std::string reason;
+    int fromBar = 0, toBar = 0;
+    // MG-1976 (only with CompileOptions::classifyRefusals; empty otherwise): why the engine refused, from two extra runs
+    // of the refusing engine on copies of the cell's input. "section_length": it plays the cell at
+    // gen::kLimitProbeMaxBars bars (a candidate; the lint keeps it only when the section is below the measured minimum);
+    // "chords": it plays the cell's bars over the song situation's I-V-vi-IV loop in the cell's key; "other": neither.
+    std::string cause;
+    int neededBars = 0;         // the bars of the passing longer run (0 = unknown)
+    bool chordsFit = false;     // the chords run played (kept so a rejected section_length candidate can be re-classified)
 };
 
-// MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden).
+// MG-897: how the engine family touched the plan's cells (unmuted cells; reported, never hidden). A cell of a locked base track is not in
+// `fallback` and `fallbacks`: its notes stay, whatever the engine could do (MG-4274).
 struct FamilyCounts {
     std::size_t engineCells = 0;     // ENGINE cells
     std::size_t substituted = 0;     // realised with the family's engine
@@ -165,6 +180,7 @@ struct CadenceEvidence {
     int bar = 1;     // score bar of the arrival chord, from 1
     Tick startTick = 0, endTick = 0;
     std::string key;  // "G major": the key in force at the bar
+    std::optional<KeySpec> planKey;  // MG-4137: the key in force as the plan names it; empty when the plan has no key
     std::optional<CadenceChordEvidence> approach;
     CadenceChordEvidence arrival;
     std::vector<int> targets;
@@ -189,6 +205,19 @@ struct CompileResult {
 };
 
 CompileResult compile(const Document& doc, const CompileOptions& options = {});
+// MG-4274: every part and section of the compiled song that another engine wrote, or that is silent, in compile order. Every caller that
+// answers with this song passes it on (gen::addEngineSwaps, gen::engineSwapText).
+std::vector<gen::EngineSwap> engineSwaps(const CompileResult& compiled);
+
+// MG-4262: the warnings of a compile that depend on the notes (a CADENCE that is not realised, a VOICING without effect, notes between the
+// degrees of a TUNING), worked out from the song alone. An edit that writes some bars again changes these and no other warning. The list has
+// one entry for each such statement of the plan, in the same order for every song of the plan; empty when the plan does not compile.
+struct NoteWarning {
+    std::string code;
+    std::string about;    // how each wording of this warning begins (empty: the code alone tells it apart)
+    std::string message;  // as compile words it; empty when there is nothing to warn of
+};
+std::vector<NoteWarning> noteWarnings(const Document& plan, const Composition& song);
 
 // MG-1960 (contract specs/1960-mg-1960-mgl-plan-and-diagnostics-system-create-part-1-of-part-3/contracts/chord-tone-fit.md):
 // the advisory note of a song whose harmony.chord_tone_ratio is strictly above the upper edge of its GENRE profile's

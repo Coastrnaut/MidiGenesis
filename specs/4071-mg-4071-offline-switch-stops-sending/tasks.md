@@ -10,7 +10,7 @@
 ## Phase 2: Foundational (tests first)
 
 - [X] T002 Write tests/gui/test_offline_switch_stops_sending.cpp with cases offlineFromModelsPanel, offlineWrittenElsewhere, runningRequestCancelled, hostAndLanServerRemoved and routeKeyHasNetwork (planted faults: settings left out of the key; only the mode in the key), planted loopback server only, in-memory key store with no key (678b131ad6)
-- [ ] T003 Build mg_studio_tests on the unfixed build() and run `test_offline_switch_stops_sending`; keep the failing log as specs/4071-mg-4071-offline-switch-stops-sending/evidence/before-fix.log (the four studio cases are expected to fail)
+- [x] T003 Build mg_studio_tests on the unfixed build() and run `test_offline_switch_stops_sending`; keep the failing log as C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4071/before-fix.txt (the four studio cases are expected to fail) (the same log, line ends aside, is C:/GIT/MidiGenesis-tmp/spec6-logs/mg4071/before-fix.log: the four cases fail; it does not name the commit it was built from)
 
 ## Phase 3: User Story 1 - Choosing Offline stops the next request (P1)
 
@@ -34,7 +34,7 @@
 ## Phase 6: Polish
 
 - [X] T008 Add the core-step row for `test_offline_switch_stops_sending` in tests/governance/gate_core_step/core-step-dropped-tests.tsv if the core filter drops it (no row needed: the test is a Qt test, not in the Qt-free core inventory; core.gate_core_step_dropped_list core and release modes OK in batch P)
-- [X] T009 Build mg_studio_tests, run `^test_offline_switch_stops_sending$` and the neighbouring GUI suites `^(test_ai_connection_e2e|test_declined_consent_offline|test_declined_offer_reopen|test_provider_panel|backlog\.r8_301\..*)$`; keep the passing log as evidence/after-fix.log (evidence/after-fix.log: 8 of 8)
+- [X] T009 Build mg_studio_tests, run `^test_offline_switch_stops_sending$` and the neighbouring GUI suites `^(test_ai_connection_e2e|test_declined_consent_offline|test_declined_offer_reopen|test_provider_panel|backlog\.r8_301\..*)$`; keep the passing log as C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log (C:/GIT/MidiGenesis-tmp/batch-p-logs/after-4071.log: 8 of 8)
 - [X] T010 Fill plan Results in specs/4071-mg-4071-offline-switch-stops-sending/plan.md (counts, both logs, named places for registration)
 
 ## Dependencies

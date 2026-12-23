@@ -8,6 +8,7 @@
 #include <set>
 #include <optional>
 
+#include "midigenesis/ai/model_support.h"
 #include "midigenesis/ai/record_text.h"
 #include "midigenesis/ai/redaction_surfaces.h"
 #include "midigenesis/core/project.h"
@@ -51,9 +52,16 @@ TokenUsage usageFrom(const Json& j) {
     return u;
 }
 std::string redactedRequestText(const StructuredRequest& r, const PrivacyPolicy& p) {
-    // MG-3474: the CLI transcript's free text is the one shared surface redaction.
+    // MG-3474: the CLI transcript's free text is the one shared surface redaction. MG-4171: a turn's tool calls and tool
+    // results follow its line; a tool call's input goes through the send path's own redactJson (privacy.h). Thinking blocks
+    // are never written (MG-1214).
     std::string s = "system: " + redactSurfaceText(r.system, p) + "\n";
-    for (const auto& t : r.turns) s += t.role + ": " + redactSurfaceText(t.text, p) + "\n";
+    for (const auto& t : r.turns) {
+        s += t.role + ": " + redactSurfaceText(t.text, p) + "\n";
+        for (const auto& c : t.toolCalls) s += "  tool_call " + c.name + " " + c.id + ": " + redactJson(c.input, p).dump() + "\n";
+        for (const auto& tr : t.toolResults)
+            s += "  tool_result " + tr.toolUseId + (tr.isError ? " (error)" : "") + ": " + redactSurfaceText(tr.content, p) + "\n";
+    }
     return s;
 }
 
@@ -71,7 +79,94 @@ void stampTelemetry(AuditRecord& rec, const LocalModelDeclaration& d) {
 std::string telemetryOr(const Json& v) {
     return v.isString() && !v.asString().empty() ? v.asString() : std::string(kTelemetryUnknown);
 }
+// ---------------- run setup (MG-2357) ----------------
+std::string toolSetHash(const std::vector<ToolDefinition>& tools) {
+    JsonArray arr;
+    for (const auto& t : tools)
+        arr.push_back(Json(JsonObject{{"name", Json(t.name)}, {"description", Json(t.description)}, {"input_schema", t.inputSchema}}));
+    return sha256Hex(Json(std::move(arr)).dump());
+}
+std::string outputSchemaHashOf(const StructuredRequest& r) { return r.outputSchema ? sha256Hex(r.outputSchema->dump()) : std::string(); }
+std::string briefTextOf(const StructuredRequest& r) {
+    for (const auto& t : r.turns)
+        if (t.role == "user") return t.text;
+    return {};
+}
+Json textOrNull(const std::string& s) { return s.empty() ? Json() : Json(s); }
+Json promptFormatJson(const PromptFormatDeclaration& f) {
+    return f.name.empty() ? Json() : Json(JsonObject{{"name", Json(f.name)}, {"version", Json(f.version)}});
+}
+Json budgetJson(const std::optional<BudgetLimits>& b) {
+    if (!b) return Json();
+    return Json(JsonObject{{"max_requests", Json(b->maxRequests)},
+                           {"max_input_tokens", Json(b->maxInputTokens)},
+                           {"max_output_tokens", Json(b->maxOutputTokens)},
+                           {"max_total_tokens", Json(b->maxTotalTokens)},
+                           {"max_cost", Json(b->maxCost)},
+                           {"max_duration_ms", Json(b->maxDurationMs)}});
+}
+// The task contract, one entry per field, in the order the reasons are listed.
+std::vector<std::pair<std::string, Json>> contractFields(const RunSetup& s) {
+    return {{"prompt_format", promptFormatJson(s.promptFormat)}, {"system_hash", Json(s.systemHash)},
+            {"brief_hash", Json(s.briefHash)},                   {"tool_schema_hash", Json(s.toolSchemaHash)},
+            {"output_schema_hash", textOrNull(s.outputSchemaHash)}, {"budget", budgetJson(s.budget)}};
+}
+Json runSetupJson(const RunSetup& s) {
+    JsonObject o;
+    for (const auto& [name, value] : contractFields(s)) o[name] = value;
+    JsonArray tools;
+    for (const auto& t : s.tools) tools.push_back(Json(t));
+    o["tools"] = Json(std::move(tools));
+    o["model_requested"] = Json(s.modelRequested);
+    o["effort"] = textOrNull(s.effort);
+    o["temperature"] = s.temperature ? Json(*s.temperature) : Json();
+    o["max_output_tokens"] = Json(s.maxOutputTokens);
+    o["provider_class"] = Json(s.providerClass);
+    o["mock"] = Json(s.mock);
+    o["contract_changed"] = Json(s.contractChanged);
+    o["contract_fingerprint"] = Json(contractFingerprint(s));
+    return Json(std::move(o));
+}
+Result<RunSetup> runSetupFrom(const Json& j) {
+    auto bad = [](const std::string& what) { return Result<RunSetup>::fail("audit.format", "the audit's run setup is not valid: " + what); };
+    if (!j.isObject()) return bad("not an object");
+    for (const char* f : kRunSetupFields)
+        if (!j.contains(f)) return bad(std::string(f) + " is missing");
+    RunSetup s;
+    if (const Json& f = j["prompt_format"]; f.isObject()) s.promptFormat = {f["name"].asString(), f["version"].asString()};
+    s.systemHash = j["system_hash"].asString();
+    s.briefHash = j["brief_hash"].asString();
+    if (!j["tools"].isArray()) return bad("tools is not a list");
+    for (const auto& t : j["tools"].asArray()) s.tools.push_back(t.asString());
+    s.toolSchemaHash = j["tool_schema_hash"].asString();
+    if (j["output_schema_hash"].isString()) s.outputSchemaHash = j["output_schema_hash"].asString();
+    if (const Json& b = j["budget"]; b.isObject()) {
+        BudgetLimits l;
+        l.maxRequests = static_cast<int>(b["max_requests"].asInt());
+        l.maxInputTokens = b["max_input_tokens"].asInt();
+        l.maxOutputTokens = b["max_output_tokens"].asInt();
+        l.maxTotalTokens = b["max_total_tokens"].asInt();
+        l.maxCost = b["max_cost"].asDouble();
+        l.maxDurationMs = b["max_duration_ms"].asInt();
+        s.budget = l;
+    }
+    s.modelRequested = j["model_requested"].asString();
+    if (j["effort"].isString()) s.effort = j["effort"].asString();
+    if (j["temperature"].isNumber()) s.temperature = j["temperature"].asDouble();
+    s.maxOutputTokens = static_cast<int>(j["max_output_tokens"].asInt());
+    s.providerClass = j["provider_class"].asString();
+    s.mock = j["mock"].asBool();
+    s.contractChanged = j["contract_changed"].asBool();
+    if (j["contract_fingerprint"].asString() != contractFingerprint(s)) return bad("contract_fingerprint does not match its fields");
+    return s;
+}
 }  // namespace
+
+std::string contractFingerprint(const RunSetup& s) {
+    JsonObject o;
+    for (const auto& [name, value] : contractFields(s)) o[name] = value;
+    return sha256Hex(Json(std::move(o)).dump());
+}
 
 std::string providerClassFor(const std::string& providerKind, bool remote, bool mock, const std::string& providerName) {
     if (mock) return providerName.rfind("replay:", 0) == 0 ? "replay" : "mock";
@@ -97,9 +192,23 @@ std::string requestSchemaHash(const StructuredRequest& r) {
     return sha256Hex(Json(JsonObject{{"output_schema", r.outputSchema ? *r.outputSchema : Json()}, {"tools", Json(tools)}}).dump());
 }
 
-std::string requestHash(const StructuredRequest& r) {
+std::string requestHash(const StructuredRequest& r) { return requestHash(r, 1); }
+
+std::string requestHash(const StructuredRequest& r, int version) {
     JsonArray turns;
-    for (const auto& t : r.turns) turns.push_back(Json(JsonObject{{"role", Json(t.role)}, {"text", Json(t.text)}}));
+    for (const auto& t : r.turns) {
+        JsonObject turn{{"role", Json(t.role)}, {"text", Json(t.text)}};
+        if (version >= 2) {  // MG-4170: tool calls and results, only for turns that have them (content blocks never)
+            if (!t.toolCalls.empty()) turn["tool_calls"] = toolCallsJson(t.toolCalls);
+            if (!t.toolResults.empty()) {
+                JsonArray results;
+                for (const auto& x : t.toolResults)
+                    results.push_back(Json(JsonObject{{"content", Json(x.content)}, {"error", Json(x.isError)}, {"for", Json(x.toolUseId)}}));
+                turn["tool_results"] = Json(std::move(results));
+            }
+        }
+        turns.push_back(Json(std::move(turn)));
+    }
     JsonObject o{{"max_tokens", Json(r.maxTokens)}, {"model", Json(r.model)}, {"schema_hash", Json(requestSchemaHash(r))},
                  {"system", Json(r.system)}, {"turns", Json(turns)}};
     if (!r.reasoning.empty()) o["reasoning"] = Json(r.reasoning);  // MG-625: only when set, so earlier hashes stay
@@ -127,6 +236,8 @@ Json auditToJson(const SessionAudit& a) {
                      {"model", Json(r.model)},
                      {"schema_hash", Json(r.schemaHash)},
                      {"request_hash", Json(r.requestHash)},
+                     {"request_hash_version", Json(r.requestHashVersion)},  // MG-4170
+                     {"request_hash_v1", Json(r.requestHashV1)},            // MG-4170 FR-008
                      {"response_hash", Json(r.responseHash)},
                      {"tools", Json(tools)},
                      {"stop_reason", Json(r.stopReason)},
@@ -162,8 +273,9 @@ Json auditToJson(const SessionAudit& a) {
         if (!r.previousCapabilityFingerprint.empty()) o["previous_capability_fingerprint"] = Json(r.previousCapabilityFingerprint);
         records.push_back(Json(o));
     }
-    return Json(JsonObject{{"version", Json(a.version)},
+    JsonObject out{{"version", Json(a.version)},
                            {"capability_fingerprints", capabilityFingerprintsJson({&a})},  // MG-1155 (FR-003)
+                           {"model_support", modelSupportJson(a)},                          // MG-2322
                            {"format", Json("midigenesis.session-audit")},
                            {"session", Json(a.sessionId)},
                            {"app_version", Json(a.appVersion)},
@@ -177,7 +289,34 @@ Json auditToJson(const SessionAudit& a) {
                            {"records", Json(records)},
                            {"overflow", Json(a.overflow)},
                            {"accepted_score_hash", Json(a.acceptedScoreHash)},
-                           {"model_selection", selectionRecordToJson(a.modelSelection)}});
+                           {"model_selection", selectionRecordToJson(a.modelSelection)}};
+    if (a.runSetup) out["run_setup"] = runSetupJson(*a.runSetup);  // MG-2357; an older audit is written back without it
+    return Json(std::move(out));
+}
+
+Json modelSupportJson(const SessionAudit& a) {
+    // One record per provider and model (std::map: sorted by provider, then model). The adapter values are the audit's
+    // declared capabilities with the record's provider kind; streaming is that kind's adapter default. The hints are the
+    // run's model metadata (not serialised, so an audit read back from JSON says "not recorded").
+    const CapabilityHints& h = a.capabilityHints;
+    const bool hintsRecorded = h.contextTokens || h.maxOutputTokens || h.toolUse || h.structuredOutput || h.reasoning || h.effortLevels;
+    std::map<std::pair<std::string, std::string>, std::vector<const AuditRecord*>> byModel;
+    for (const auto& r : a.records) byModel[{r.provider, r.requestedModel.empty() ? r.model : r.requestedModel}].push_back(&r);
+    Json out = Json::array();
+    for (const auto& [key, recs] : byModel) {
+        const ProviderKind kind = providerKindFromName(recs.front()->providerKind).value_or(ProviderKind::Offline);
+        ProviderCapabilities caps = adapterCapabilitiesFor(kind, false);
+        if (kind != ProviderKind::Offline) {
+            caps.toolUse = a.toolUse;
+            caps.structuredOutput = a.structuredOutput;
+            caps.systemPrompt = a.systemPrompt;
+            caps.maxOutputTokens = a.maxOutputTokens;
+        }
+        std::vector<SupportObservation> obs;
+        for (const AuditRecord* r : recs) obs.push_back(observationOf(*r));
+        out.push(modelSupportToJson(modelSupportRecord(key.first, kind, key.second, caps, h, hintsRecorded, obs)));
+    }
+    return out;
 }
 
 Json capabilityFingerprintsJson(const std::vector<const SessionAudit*>& audits) {
@@ -218,6 +357,11 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         if (!sel.ok()) return R::fail(sel.error().code, sel.error().message);
         a.modelSelection = sel.value();
     }
+    if (j.contains("run_setup")) {  // MG-2357; absent in audits written before it: setup unknown
+        auto setup = runSetupFrom(j["run_setup"]);
+        if (!setup.ok()) return R(setup.error());
+        a.runSetup = std::move(setup).take();
+    }
     for (const auto& v : j["records"].asArray()) {
         if (!v.isObject()) return R::fail("audit.format", "an audit record is not an object");
         AuditRecord r;
@@ -235,6 +379,14 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         }
         r.schemaHash = v["schema_hash"].asString();
         r.requestHash = v["request_hash"].asString();
+        r.requestHashVersion = 1;  // MG-4170: audits written before the field fingerprinted role and text only
+        if (v.contains("request_hash_version")) {
+            const Json& hv = v["request_hash_version"];
+            if (!hv.isInt() || (hv.asInt() != 1 && hv.asInt() != 2))
+                return R::fail("audit.format", "audit record " + std::to_string(r.seq) + " has an unknown request_hash_version");
+            r.requestHashVersion = static_cast<int>(hv.asInt());
+        }
+        r.requestHashV1 = v["request_hash_v1"].asString();  // empty when absent
         r.responseHash = v["response_hash"].asString();
         if (v["tools"].isArray())
             for (const auto& t : v["tools"].asArray()) r.tools.push_back(t.asString());
@@ -275,7 +427,23 @@ Result<SessionAudit> auditFromJson(const Json& j) {
     return a;
 }
 
+std::string_view pinStatus(const AuditRecord& r) {
+    if (r.pinnedModel.empty()) return {};
+    if (!r.modelReported) return r.pinHeld ? "not proven" : "not reported";
+    if (!r.pinHeld) return "not held";
+    return r.failureCode.empty() ? "held" : "not reported";
+}
+
 // ---------------- recording ----------------
+namespace {
+// MG-1329/MG-1331: not retryable, so nothing resends it and no other model or provider is tried.
+ProviderFailure pinFailure(PinStopReason why, std::string message) {
+    auto f = makeFailure(FailureKind::PolicyRefused, why == PinStopReason::Mismatch ? kPinMismatchCode : kPinNotReportedCode, std::move(message));
+    f.retryable = false;
+    return f;
+}
+}  // namespace
+
 RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy)
     : inner_(inner), audit_(audit), transcript_(recordTranscript), policy_(std::move(policy)) {
     const auto caps = inner_.capabilities();
@@ -286,6 +454,41 @@ RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, 
     if (transcript_) audit_.transcriptIncluded = true;
 }
 
+AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredResponse& r, const PrivacyPolicy& policy) {
+    AuditTranscript t;
+    t.request = redactedRequestText(req, policy);
+    t.responseText = redactSurfaceText(r.text, policy);
+    t.partText = redactSurfaceText(r.refusedText, policy);
+    // MG-4171: tool calls are redacted like the text, and the flag covers everything a replay serves back (the text and
+    // the tool calls). Request redaction shows by its markers in `request` and does not set it.
+    bool callsAltered = false;
+    for (const auto& c : r.toolCalls) {
+        ToolCall kept{c.id, c.name, redactJson(c.input, policy)};
+        callsAltered = callsAltered || kept.input.dump() != c.input.dump();
+        t.toolCalls.push_back(std::move(kept));
+    }
+    t.stopReason = stopReasonName(r.stopReason);
+    t.usage = r.usage;
+    t.redactionAltered = t.responseText != r.text || callsAltered;
+    return t;
+}
+
+std::string keptAnswerText(const AuditTranscript& t) {
+    std::string s = t.responseText.empty() ? t.partText : t.responseText;
+    for (const auto& c : t.toolCalls) {
+        if (!s.empty() && s.back() != '\n') s += "\n";
+        s += "tool_call " + c.name + " " + c.id + ": " + c.input.dump() + "\n";
+    }
+    return s;
+}
+
+bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp) {
+    if (!req.system.empty() || !resp.text.empty() || !resp.refusedText.empty() || !resp.toolCalls.empty()) return true;
+    for (const auto& t : req.turns)
+        if (!t.text.empty() || !t.toolCalls.empty() || !t.toolResults.empty()) return true;
+    return false;
+}
+
 StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto t0 = std::chrono::steady_clock::now();
     // MG-657: a pinned run never sends a request for another model; the refusal is recorded (pin_held false) and is
@@ -293,6 +496,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto& sel = audit_.modelSelection;
     const bool pinned = sel.selection == SelectionReason::Pinned && !sel.pinnedModel.empty();
     StructuredResponse r;
+    bool served = true;  // MG-1331: the answer named its model
     // MG-1155: the capability facts of this provider and model; an asked setting they mark unsupported or unknown is
     // refused here, before the provider sees the request (never dropped, never sent elsewhere). A run whose provider
     // and model facts change stops its sends with capability.changed; nothing is resent.
@@ -332,8 +536,31 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r.failure = makeFailure(FailureKind::PolicyRefused, "connect.pinned_unavailable",
                                 "this run is pinned to " + sel.pinnedModel + "; a request for another model was not sent");
         r.failure.retryable = false;
+    } else if (pinned && audit_.pinStop && audit_.pinStop->load() != PinStopReason::None) {
+        served = false;
+        r.model = req.model;
+        r.providerName = inner_.name();
+        r.isMock = inner_.isMock();
+        r.failure = pinFailure(audit_.pinStop->load(), "this run is pinned to " + sel.pinnedModel +
+                                                           " and an earlier answer did not name that model; nothing was sent. Connect "
+                                                           "again or change the pinned model to go on");
     } else {
         r = inner_.send(req);
+        noteRunSetup(req, r);
+        served = !(r.ok && r.model.empty());
+        // MG-1329: only an answer that names exactly the pinned model is kept. Its tokens stay counted (it was billed).
+        if (pinned && r.ok && r.model != sel.pinnedModel) {
+            const auto why = served ? PinStopReason::Mismatch : PinStopReason::NotReported;
+            if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
+            audit_.pinStop->store(why);
+            r.ok = false;
+            r.text.clear();
+            r.toolCalls.clear();
+            r.contentBlocks.clear();
+            r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +
+                                            (served ? "came from " + boundedRedacted(r.model, kRecordIdBytes) : std::string("did not name its model")) +
+                                            " and was not kept. Nothing was sent again");
+        }
     }
     // MG-1356: the provider's time only; the adapter's key lookup (secure storage) is not provider latency.
     const auto latency = std::max<std::int64_t>(
@@ -353,7 +580,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
     rec.model = r.model.empty() ? req.model : r.model;
-    rec.modelReported = !(r.ok && r.model.empty());  // MG-3798: the requested id above is not a served one
+    rec.modelReported = served;  // MG-3798: false when the requested id above is not a served one
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     if (rec.providerKind == providerKindName(ProviderKind::LocalCompatible) && !rec.mock)
@@ -364,11 +591,14 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.capabilityFingerprint = fingerprint;
     rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
-        rec.pinHeld = req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        // MG-1331: an answer that named no model proves nothing about the pin (`model` then holds the requested id).
+        rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);
-    rec.requestHash = requestHash(req);
+    rec.requestHashVersion = kRequestHashVersion;  // MG-4170: tool calls and results are part of the fingerprint
+    rec.requestHash = requestHash(req, rec.requestHashVersion);
+    rec.requestHashV1 = requestHash(req, 1);  // FR-008: lets a diverged replay name the cause
     for (const auto& t : req.tools) rec.tools.push_back(t.name);
     rec.stopReason = stopReasonName(r.stopReason);
     rec.stopReasonRaw = boundedRedacted(r.stopReasonRaw, kRecordIdBytes);  // MG-1080 T010: provider text, bounded
@@ -382,18 +612,121 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         rec.failureKind = failureKindName(r.failure.kind);
         rec.failureStatus = r.failure.httpStatus;
     }
-    if (transcript_) {
-        AuditTranscript t;
-        t.request = redactedRequestText(req, policy_);
-        t.responseText = redactSurfaceText(r.text, policy_);
-        t.toolCalls = r.toolCalls;
-        t.stopReason = rec.stopReason;
-        t.usage = r.usage;
-        t.redactionAltered = t.responseText != r.text;
-        rec.transcript = std::move(t);
-    }
+    if (transcript_) rec.transcript = keptTranscript(req, r, policy_);  // MG-4207: the shared builder
     audit_.records.push_back(std::move(rec));
     return r;
+}
+
+// MG-2357: the first request of the run sets the run setup; a later one with another contract marks it as changed. A
+// follow-up turn keeps the first user turn, so a conversation is one contract; another brief is not.
+void RecordingProvider::noteRunSetup(const StructuredRequest& req, const StructuredResponse& answer) {
+    const std::string systemHash = sha256Hex(redactText(req.system, policy_));
+    const std::string briefHash = sha256Hex(redactText(briefTextOf(req), policy_));
+    const std::string toolHash = toolSetHash(req.tools);
+    const std::string outputHash = outputSchemaHashOf(req);
+    if (audit_.runSetup) {
+        RunSetup& s = *audit_.runSetup;
+        if (s.systemHash != systemHash || s.briefHash != briefHash || s.toolSchemaHash != toolHash || s.outputSchemaHash != outputHash)
+            s.contractChanged = true;
+        if (s.effort.empty()) s.effort = boundedEffort(answer.sentEffort);
+        return;
+    }
+    const auto caps = inner_.capabilities();
+    RunSetup s;
+    s.promptFormat = {redactTelemetryValue(audit_.promptFormat.name), redactTelemetryValue(audit_.promptFormat.version)};
+    s.systemHash = systemHash;
+    s.briefHash = briefHash;
+    for (const auto& t : req.tools) s.tools.push_back(redactTelemetryValue(t.name));
+    s.toolSchemaHash = toolHash;
+    s.outputSchemaHash = outputHash;
+    s.budget = audit_.declaredBudget;
+    s.modelRequested = redactTelemetryValue(req.model);
+    s.effort = boundedEffort(answer.sentEffort);
+    s.temperature = audit_.declaredTemperature;
+    s.maxOutputTokens = req.maxTokens;
+    s.mock = inner_.isMock() || answer.isMock;
+    s.providerClass = providerClassFor(providerKindName(caps.kind), caps.remote, s.mock, inner_.name());
+    audit_.runSetup = std::move(s);
+}
+
+// ---------------- comparison (MG-2357) ----------------
+namespace {
+Json runFacts(const SessionAudit& a) {
+    const RunSetup& s = *a.runSetup;
+    TokenUsage sum;
+    std::int64_t latency = 0;
+    int failures = 0, unreported = 0;
+    bool latencyKnown = true;
+    std::set<std::string> served;
+    for (const auto& r : a.records) {
+        if (!r.failureCode.empty()) ++failures;
+        else if (r.modelReported) served.insert(redactTelemetryValue(r.model));
+        if (!r.usage.reported) ++unreported;
+        sum.inputTokens += r.usage.inputTokens;
+        sum.outputTokens += r.usage.outputTokens;
+        sum.cacheCreationInputTokens += r.usage.cacheCreationInputTokens;
+        sum.cacheReadInputTokens += r.usage.cacheReadInputTokens;
+        sum.reasoningTokens += r.usage.reasoningTokens;
+        if (r.latencyMs) latency += *r.latencyMs;
+        else latencyKnown = false;
+    }
+    std::string outcome = "answered";
+    if (a.records.empty()) outcome = "no_calls";
+    else if (!a.records.back().failureCode.empty()) outcome = redactTelemetryValue(a.records.back().failureCode);
+    else if (!a.acceptedScoreHash.empty()) outcome = "accepted";
+    JsonArray models;
+    for (const auto& m : served) models.push_back(Json(m));
+    return Json(JsonObject{{"provider", Json(a.records.empty() ? std::string() : redactTelemetryValue(a.records.back().provider))},
+                           {"provider_class", Json(redactTelemetryValue(s.providerClass))},
+                           {"mock", Json(s.mock)},
+                           {"model_requested", Json(redactTelemetryValue(s.modelRequested))},
+                           {"models_served", Json(std::move(models))},
+                           {"effort", textOrNull(boundedEffort(s.effort))},
+                           {"temperature", s.temperature ? Json(*s.temperature) : Json()},
+                           {"max_output_tokens", Json(s.maxOutputTokens)},
+                           {"calls", Json(static_cast<std::int64_t>(a.records.size()) + a.overflow)},
+                           {"failures", Json(failures)},
+                           {"usage", Json(JsonObject{{"input", Json(sum.inputTokens)},
+                                                     {"output", Json(sum.outputTokens)},
+                                                     {"cache_creation", Json(sum.cacheCreationInputTokens)},
+                                                     {"cache_read", Json(sum.cacheReadInputTokens)},
+                                                     {"reasoning", Json(sum.reasoningTokens)}})},
+                           {"usage_unreported_calls", Json(unreported + a.overflow)},
+                           {"latency_ms_total", latencyKnown && a.overflow == 0 ? Json(latency) : Json()},
+                           {"outcome", Json(outcome)},
+                           {"accepted_score_hash", textOrNull(redactTelemetryValue(a.acceptedScoreHash))}});
+}
+bool usesMock(const SessionAudit& a) {
+    return (a.runSetup && a.runSetup->mock) || std::any_of(a.records.begin(), a.records.end(), [](const AuditRecord& r) { return r.mock; });
+}
+}  // namespace
+
+AuditComparison compareAudits(const SessionAudit& a, const SessionAudit& b) {
+    AuditComparison c;
+    c.mock = usesMock(a) || usesMock(b);
+    if (!a.runSetup || !b.runSetup) {
+        c.reasons = {"setup_unknown"};
+        return c;
+    }
+    const auto left = contractFields(*a.runSetup), right = contractFields(*b.runSetup);
+    for (std::size_t i = 0; i < left.size(); ++i) {
+        // an undeclared prompt format or budget is unknown, and unknown equals nothing; no output schema is a known fact
+        const bool unknown = left[i].first != "output_schema_hash" && (left[i].second.isNull() || right[i].second.isNull());
+        if (unknown || left[i].second != right[i].second) c.reasons.push_back(left[i].first);
+    }
+    if (a.runSetup->contractChanged || b.runSetup->contractChanged) c.reasons.push_back("contract_changed");
+    c.comparable = c.reasons.empty();
+    if (c.comparable) {
+        c.runs.push(runFacts(a));
+        c.runs.push(runFacts(b));
+    }
+    return c;
+}
+
+Json auditComparisonJson(const AuditComparison& c) {
+    JsonArray reasons;
+    for (const auto& r : c.reasons) reasons.push_back(Json(r));
+    return Json(JsonObject{{"comparable", Json(c.comparable)}, {"reasons", Json(std::move(reasons))}, {"runs", c.runs}, {"mock", Json(c.mock)}});
 }
 
 // ---------------- replay ----------------
@@ -422,8 +755,23 @@ StructuredResponse ReplayProvider::send(const StructuredRequest& req) {
         return fail("replay.exhausted", "the session asked for more answers than were recorded (" + std::to_string(audit_.records.size()) + ")");
     const auto& rec = audit_.records[static_cast<std::size_t>(next_)];
     if (!rec.transcript) return fail("replay.no_transcript", "record " + std::to_string(rec.seq) + " has no transcript");
-    if (requestHash(req) != rec.requestHash)
-        return fail("replay.diverged", "the request differs from record " + std::to_string(rec.seq) + " (request hash mismatch); replay stopped");
+    if (requestHash(req, rec.requestHashVersion) != rec.requestHash) {  // MG-4170: compared in the record's own version
+        const std::string seq = std::to_string(rec.seq);
+        const std::string version = std::to_string(rec.requestHashVersion);
+        // FR-008: an answer this replay served was redacted when it was recorded, so the request built from it can differ
+        // although nothing else changed; that cause comes first.
+        const std::string redacted = altered_ ? "; an earlier answer was redacted when this session was recorded (private text such as a path or a "
+                                                "password was replaced), so the replay sends the replaced text back and the request can differ "
+                                                "even if the song is unchanged"
+                                              : "";
+        // With the version-1 values equal, only a tool call or tool result differs.
+        if (rec.requestHashVersion >= 2 && !rec.requestHashV1.empty() && requestHash(req, 1) == rec.requestHashV1)
+            return fail("replay.diverged", "the request differs from record " + seq + " only in a tool call or tool result (request hash mismatch, fingerprint version " +
+                                               version + "; prompt and text match)" +
+                                               (altered_ ? redacted : "; a tool that returns a new id or revision on each run causes this") + "; replay stopped");
+        return fail("replay.diverged", "the request differs from record " + seq + " in its prompt, text, model or offered tools (request hash mismatch, fingerprint version " +
+                                           version + ")" + redacted + "; replay stopped");
+    }
     ++next_;
     const auto& t = *rec.transcript;
     altered_ = altered_ || t.redactionAltered;
@@ -538,6 +886,7 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["app_version"] = Json(a.appVersion.empty() ? std::string(kTelemetryUnknown) : redactTelemetryValue(a.appVersion));
         c["selection"] = Json(redactTelemetryValue(r.selection));
         c["pin_held"] = Json(r.pinHeld);
+        if (const auto status = pinStatus(r); !status.empty()) c["pin_status"] = Json(std::string(status));  // MG-1331
         Json unavailable = Json::array();
         const auto unknown = [](const Json& v) { return v.isString() && v.asString() == kTelemetryUnknown; };
         if (!r.modelReported) unavailable.push(Json("model"));

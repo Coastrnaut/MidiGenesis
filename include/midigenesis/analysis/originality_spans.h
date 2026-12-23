@@ -7,6 +7,7 @@
 // Read-only, deterministic, offline, Qt-free. Contract:
 // specs/3806-mg-3806-originality-screen-all-voices-and-spans/contracts/combined-screen.md.
 #include <cstddef>
+#include <cstdint>
 #include <set>
 #include <string>
 #include <utility>
@@ -34,10 +35,19 @@ struct SpanReference {
     const Composition* song = nullptr;
 };
 
+// MG-3382: the passages shared with one reference. They are counted before the list of entries is cut at its cap.
+struct ReferenceSpans {
+    std::size_t places = 0;
+    std::int64_t equalNotes = 0;     // over all places
+    Json longest;                    // notes_equal, notes_changed, beats, song_bars, reference_bars; null without a passage
+    Json listed = Json::array();     // {song_bars, reference_bars, notes_equal} of the passages that stand in the entries
+};
+
 struct SpanReport {
     Json spans;  // version, lines, minimum, tolerance, entries, dropped, short_matches, longest_short
     Json reuse;  // note, entries, dropped
     std::set<std::pair<std::size_t, std::string>> hits;  // (reference index, song track name) of every span found
+    std::vector<ReferenceSpans> perReference;            // MG-3382: in the order of the references
     bool hit() const { return !hits.empty(); }
 };
 

@@ -68,8 +68,30 @@ struct CliOptionalSupport {
     // MG-3915: the effort levels the CLI's help lists after --effort, e.g. "(low, medium, high, xhigh, max)"; empty when
     // the help names none. Only the factory reads it (it refuses an arm level the CLI does not list).
     std::vector<std::string> effortLevels;
+    // MG-4116: whether a help text was read and checked (from this read or a stored help of the same program file), the
+    // required flags it does not list (table order), and why the help could not be read (empty when it was).
+    bool helpRead = false;
+    std::vector<std::string> missingRequired;
+    std::string helpProblem;
+    // MG-4116 (reader's fault 2): the SHA-256 of the program file the help came from. The report counts for that file only:
+    // qt::runClaudeCli refuses to start any other file with it.
+    std::string programSha256;
+    // The caller says openly that it asked for no help (mg_real_run without --cli-help, unit tests of the command line).
+    // Without this mark and without a help read, buildCliArgs refuses: a forgotten check is never taken for a passed one.
+    bool helpNotAsked = false;
 };
-CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);
+CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);  // helpRead true, missingRequired from the report
+// MG-4116: the required flags that only a call giving Claude Code tools passes.
+inline const std::vector<std::string>& cliToolOnlyFlags() {
+    static const std::vector<std::string> f = {"--mcp-config", "--allowedTools"};
+    return f;
+}
+// MG-4116 (lead ruling 2026-12-23): the cli.flags_missing refusal (kind PolicyRefused) of a call, or nothing when every
+// required flag it passes is confirmed. With a help read: the missing required flags, tool-only ones left out when the
+// call uses no tools. With no help read: every required flag the call passes, as not confirmed. Flags in table order.
+std::optional<ProviderFailure> cliFlagsRefusal(const CliOptionalSupport& support, bool usesTools);
+// MG-4116: the same refusal for a program file that is not the one the help came from (Claude Code updated itself).
+ProviderFailure cliProgramChangedRefusal(bool usesTools);
 // MG-3915: the levels listed for --effort: the first parenthesised, comma-separated list on the --effort line or the
 // line after it ("--effort <level>   Effort level for the current session" / "(low, medium, high, xhigh, max)").
 // Only the five known levels are kept, in help order. Starts nothing, contacts nothing.
@@ -78,14 +100,20 @@ std::vector<std::string> cliEffortLevels(std::string_view helpText);
 inline constexpr std::size_t kCliMaxSystemPromptBytes = 24000;  // Windows command line limit is 32,767 characters
 
 struct CliInvocation {
-    std::string model;                      // full id, starts with "claude-" (never an alias)
+    std::string model;                      // full id, starts with "claude-"; an alias only with allowModelAlias
     std::string systemPrompt;               // <= kCliMaxSystemPromptBytes; empty = not passed
     int maxTurns = 0;                       // 0 = none; passed only when support.maxTurns
     std::string effort;                     // "" or low | medium | high | xhigh | max; passed only when support.effort
     std::vector<std::string> allowedTools;  // mcp__<server>__<tool>
     std::string mcpConfigPath;              // empty = no --mcp-config
     CliOptionalSupport support;
+    // MG-3909: the factory CLI route may pass one of the aliases opus, sonnet, haiku (isCliModelAlias); every other caller
+    // keeps the full-id rule (cli.model_invalid for an alias).
+    bool allowModelAlias = false;
 };
+
+// MG-3909: true for exactly "opus", "sonnet" and "haiku", the Claude Code model aliases the factory may name.
+bool isCliModelAlias(std::string_view model);
 
 struct CliArgs {
     std::vector<std::string> args;  // the command line after the program name
@@ -95,7 +123,8 @@ struct CliArgs {
 
 // Builds the command line in the fixed order of specs/1206-mg-1206-cli-invoker/contracts/command-line.md. Refuses
 // (failure kind InvalidRequest or PolicyRefused, nothing started): cli.bare_refused, cli.model_invalid,
-// cli.effort_invalid, cli.prompt_too_long, cli.tool_name_invalid. Never emits --bare, --max-budget-usd,
+// cli.effort_invalid, cli.prompt_too_long, cli.tool_name_invalid, cli.flags_missing (MG-4116: a flag this line passes is not
+// confirmed by the program's help, or no help was read and support.helpNotAsked is not set). Never emits --bare, --max-budget-usd,
 // --fallback-model or the permission-bypass flags.
 struct CliArgsResult {
     std::optional<CliArgs> args;
@@ -131,12 +160,24 @@ const EnvMap& cliIsolationVariables();
 // variables, CLAUDE_CODE_MAX_OUTPUT_TOKENS when maxOutputTokens > 0, and `extra` entries that are neither credential
 // variables nor isolation names. Values of the parent are never logged by the callers (names only).
 EnvMap buildCliEnvironment(const EnvMap& parent, const EnvMap& extra, int maxOutputTokens);
+// MG-4369: Claude Code repeats a failed request by itself (up to 10 times by its default). Every child asks for no repeat:
+// CLAUDE_CODE_MAX_RETRIES=0. It is no isolation variable (research's ruling: the isolation list keeps its four names) but a
+// reserved name, set after `extra`, so no caller or parent value reaches Claude Code. Only 0 (owner's rule); what 0 does is
+// asked for, not confirmed (limit_confirmed false) until an approved real start has shown it.
+inline constexpr const char* kCliMaxRetriesVariable = "CLAUDE_CODE_MAX_RETRIES";
+const EnvMap& cliRepeatVariables();
+// The names (never values) of the reserved repeat variables that `parent` or `extra` held and that were not passed on,
+// whatever their value (0 included). Names compared without case.
+std::vector<std::string> cliRepeatVariablesNotPassed(const EnvMap& parent, const EnvMap& extra);
 
 // ---------------- MG-1207: stream-json parser ----------------
 
 // What the caller allowed for one cell (spec 1207 FR-003/FR-004). An empty model skips the model check (tests only).
 struct CliExpectations {
     std::string model;
+    // MG-3909: with model empty and this set (opus | sonnet | haiku), the init model must start with "claude-<alias>-" and
+    // every assistant message model must equal the init model (cli.model_swap otherwise).
+    std::string modelAlias;
     std::vector<std::string> allowedTools;       // exact names; init tools must be a subset
     std::vector<std::string> allowedMcpServers;  // init MCP server names must be a subset
 };
@@ -170,6 +211,19 @@ bool cliOverloaded(std::string_view errorText);
 std::string cliErrorKey(std::string_view errorText);
 Json cliLimitJson(const CliLimit& limit);  // {kind, source, words, model, reset_text, resets_at (null when unknown)}
 
+// MG-4369: one `system/api_retry` line of Claude Code (its own repeat of a failed request).
+struct CliRepeatLine {
+    std::int64_t attempt = 0;
+    std::string error;                 // Claude Code's error word, e.g. "unknown", "rate_limit"
+    std::optional<std::int64_t> status;  // the HTTP status, none when the line gave none
+};
+// MG-4369: a send ended by a break of the connection (spec FR-009: by structure only). shape "error_mark": Claude Code's own
+// error mark without an HTTP status; "no_result": the stream began, no result line, the program ended non-zero by itself.
+struct CliNetworkFault {
+    std::string cameBack;  // "nothing" | "text" (model text came) | "usage" (only usage figures of the model came)
+    std::string shape;     // "error_mark" | "no_result"
+};
+
 struct CliStreamRecord {
     StructuredResponse response;  // provider "claude-code-cli", kind Claude
     std::string sessionId, cliVersion, initModel, authSource;
@@ -191,6 +245,13 @@ struct CliStreamRecord {
     bool safetyStop = false;
     std::string safetyCategory, safetyStopReason, safetyTerminalReason;  // category: api_refusal_category, else "unknown"
     std::optional<std::int64_t> safetyStops;                               // the result's safety_stops, when given
+    // MG-4369: Claude Code's own repeats (`system/api_retry` lines; no longer unknown events) and a network fault.
+    std::vector<CliRepeatLine> repeatLines;
+    std::optional<CliNetworkFault> network;
+    bool modelTextSeen = false, modelUsageSeen = false;  // what had come back from the model (not Claude Code's own lines)
+    // MG-4369 (research ruling 262): an error class on Claude Code's own message that is not known here; such an ending is
+    // uncertain, never a network fault by a guess
+    std::string otherErrorClass;
 };
 
 // Parses one run's standard output (spec 1207). Never throws, reads nothing, prints nothing; malformed-line text,
@@ -211,6 +272,21 @@ inline constexpr const char* kCliSafetyStopWords =
 Json streamRecordJson(const CliStreamRecord& rec);
 // MG-4119: the safety_stop block (stopped, category, stop_reason, terminal_reason, safety_stops, retries).
 Json cliSafetyStopJson(const CliStreamRecord& rec);
+// MG-4369: the `repeats` block of a record: limit_requested 0, limit_confirmed false, count, lines (attempt, error, status)
+// and not_passed (names). Absent from a record = not measured. cliRepeatsPlanJson is the plan's part (the two limit fields).
+Json cliRepeatsJson(const std::vector<CliRepeatLine>& lines, const std::vector<std::string>& notPassed);
+Json cliRepeatsPlanJson();
+// The repeat lines of a `repeats` block written by cliRepeatsJson (an absent or malformed block gives none).
+std::vector<CliRepeatLine> cliRepeatLinesFromJson(const Json& repeats);
+// The plain words for the person when Claude Code repeated the request in spite of the 0 ("" when it did not).
+std::string cliRepeatsSentence(const std::vector<CliRepeatLine>& lines);
+// MG-4369 FR-009 (B): the stream began (init seen), has no result line, and the program ended by itself with a non-zero exit
+// (the caller knows: not its wall limit, not a cancellation, not Offline). Turns cli.uncertain into cli.network
+// (shape no_result); any other record is left as it is. Returns true when it changed the record.
+bool cliMarkNoResultBreak(CliStreamRecord& rec, int exitCode, bool endedByItself);
+// The plain words of a network fault (shared by the reader, the factory and the studio).
+std::string cliNetworkWords(const CliNetworkFault& n);
+Json cliNetworkJson(const CliNetworkFault& n);
 
 // ---------------- MG-1209: auth preflight ----------------
 

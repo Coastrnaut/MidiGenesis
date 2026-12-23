@@ -164,7 +164,10 @@ std::vector<double> logValues(const std::vector<std::int64_t>& v) {
     return out;
 }
 
-const std::vector<TrainingSequence>& markovCorpus() {
+}  // namespace
+
+// MG-2288: the baseline corpus of the markov_order1/2 strategies, now public; the data is unchanged.
+const std::vector<TrainingSequence>& markovBaselineCorpus() {
     // Original exercises written for this project (provenance: original).
     static const std::vector<TrainingSequence> c = {
         {{62, 64, 65, 67, 69, 67, 65, 64, 62}, "original"}, {{69, 67, 65, 64, 65, 67, 69, 70, 69}, "original"},
@@ -172,6 +175,8 @@ const std::vector<TrainingSequence>& markovCorpus() {
         {{62, 62, 64, 65, 64, 62, 69, 67, 65, 64, 62}, "original"}};
     return c;
 }
+
+namespace {
 
 StrategyInfo S(std::string id, std::string name, std::string category, Roles roles, std::string description, std::string provenance,
                std::vector<ParamSpec> params = {}) {
@@ -343,7 +348,7 @@ void registerBuiltinStrategies(GeneratorRegistry& r) {
                  "Samples interval transitions from an order-" + std::to_string(order) + " Markov table trained on the project's original exercises.",
                  "Markov chain composition (Hiller & Isaacson tradition); trained only on original project fixtures"),
             [order](const StrategyInput& in, RandomStream& rng) -> R {
-                auto m = trainMarkov(markovCorpus(), order);
+                auto m = trainMarkov(markovBaselineCorpus(), order);
                 if (!m) return m.error();
                 int n = static_cast<int>((t1(in) - t0(in)) / (beatOf(in) / 2));
                 auto pitches = sampleMarkov(m.value(), tonicIn(in), n, in.low, in.high, rng);

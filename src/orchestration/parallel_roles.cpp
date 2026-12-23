@@ -231,6 +231,7 @@ SharedBudgetProvider::SharedBudgetProvider(ai::ModelProvider& inner, SharedBudge
     : inner_(inner), budget_(budget), inputEstimate_(std::max<std::int64_t>(0, inputEstimate)) {}
 
 ai::StructuredResponse SharedBudgetProvider::send(const ai::StructuredRequest& req) {
+    if (auto refusal = inner_.refusalBeforeSend(req)) return ai::failedResponse(*this, std::move(*refusal));  // MG-4314: nothing reserved
     auto ticket = budget_.reserve(inputEstimate_ + std::max(0, req.maxTokens));
     if (!ticket.ok()) {
         const bool cancelled = ticket.error().code == "orch.parallel.cancelled";
@@ -319,7 +320,7 @@ struct WorkerResult {
 
 JobOutcome outcomeForError(const std::string& code) {
     if (code == kSharedBudgetExhausted || code == kRoleShareRefused || code.rfind("orch.parallel.budget_", 0) == 0) return JobOutcome::BudgetExhausted;
-    if (code == "orch.parallel.cancelled" || code == "budget.cancelled") return JobOutcome::Cancelled;
+    if (code == "orch.parallel.cancelled" || code == "budget.cancelled" || code == kSongStoppedCode) return JobOutcome::Cancelled;
     return JobOutcome::Failed;
 }
 

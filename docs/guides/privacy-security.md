@@ -30,8 +30,14 @@ The studio offers AI generation first and falls back to offline. The safeguards:
   a refused provider switch moves the studio to offline composing with a message naming the reason; it never goes
   offline silently.
 - **No automatic provider switch.** Only you switch provider, with the new provider's consent.
-- **No automatic resend of uncertain requests.** Only a rate limit (refused before processing) is retried
-  automatically. Server errors, timeouts and dropped connections may already have been processed and charged: such a
+- **Another AI is shown first.** When a request of the studio window would go to another provider, destination or model
+  than the last one, the window first shows the destination, the model, what the request is for, and what is known
+  about what the recipient keeps and how sure that is. This also happens when you allowed that recipient before. "Do not
+  allow" sends nothing and leaves the consent on record as it was.
+- **Claude is offered, never used by itself.** When the model on this computer could not be reached and you have set
+  up Claude, the next AI request asks whether that one request may go to Claude, with the model and the output limit. No
+  is the default and sends nothing there. Yes allows one request; your AI settings stay as they are.
+- **No automatic resend.** The studio repeats no request by itself, also not after a rate limit. Server errors, timeouts and dropped connections may already have been processed and charged: such a
   request is held as *outcome unknown* and sent again only when you retry and confirm the possible duplicate charge.
 
 Each request then passes these layers, outermost first:
@@ -39,14 +45,31 @@ Each request then passes these layers, outermost first:
 1. **Validation.** Malformed requests stop before anything is counted or sent.
 2. **Audit.** A hash-only record of the exchange.
 3. **Privacy.** Paths, e-mail addresses, keys and your Windows user and computer names become placeholders. Embedded
-   raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused.
+   raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused. A text that is too long is
+   refused too; it is never cut (see [Long texts](#long-texts)).
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
 5. **Consent.** Revoking cancels the request in flight and queued ones.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
 7. **Guarded transport.** Allowlist, TLS and no redirects, applied before any connection exists.
 
-With **Show the payload before sending** in the provider studio you see the exact bytes; if anything differs at the
-moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,
+**Settings that are lost or damaged.** What you once set to protect yourself is never treated as "not set". If the network
+mode cannot be read, the studio stays offline, Claude Code too; a song batch that was started from the command line goes on.
+If a request, token or cost limit cannot be read, no paid
+request is sent until you check the values in the provider studio and press **Use these limits**; a free model on this
+computer goes on. If the choice below cannot be read, the payload is shown. If the settings file itself is damaged, the
+studio first keeps a copy beside it (`.damaged-1`, `.damaged-2` and so on; an earlier copy is never replaced) and tells you.
+Then it writes the file anew, and you choose the mode, the limits, the payload choice and the transcript time again (type the
+number of days, also when it is the one shown). If the damage happens while the studio is open, the copy is made first and the
+window shows a warning; if it is met while the studio closes, you are told at the next start. If no copy can be made, the file
+is left as it is and your changes are not kept. The copy holds everything your settings held; it stays on this computer, and only
+you delete it. While the backup settings of your songs cannot be read, no song backup is deleted.
+A file that was cut off counts as damaged. So that a missing line is never taken for "never set", the studio also keeps a small
+record beside the settings (`.stored`, on Windows a value in the registry). It holds only the names of what you once set, no
+values. If you delete the settings but not this record, you choose the mode and confirm the limits again. A new installation, and
+settings of an earlier version, need nothing from you.
+
+**Show the payload before sending** in the provider studio covers only **Check status** and the test batch of the same window. There
+you see the exact bytes; if anything differs at the moment of sending, nothing is sent. Everything a model returns is untrusted: answers that call a tool not offered,
 contain instruction-override text, or are malformed or oversized are dropped. Locks and your approvals still apply.
 
 **Caching and batches (both off by default).** "Cache the repeated part of Claude requests" in the Models panel asks the
@@ -67,31 +90,252 @@ batch whose answer never came is shown as uncertain and is not sent again.
 
 ## What is sent and what is not
 
-**Sent:** the role's instructions, your brief or constraints (redacted), and a minimal musical context: tempo, meter
-and key, the notes of the selected tracks in the selected bars, the chords and sections there, and locks as
-constraints. With a role's tools, also the tool definitions and results.
+**You can mark parts of a song as private.** A song with any private mark is not used by any AI feature: see
+[Private parts](#private-parts) below. For a song without marks, what an AI gets depends on the action:
 
-**Not sent:** API keys (only in the request header), audio, project files, file paths, e-mail addresses, the song
-title, track names and project metadata (unless you share them), tracks and regions you mark private, and the rest of
-the song unless you turn on wider context, which adds summaries, never notes.
+| Action | What is sent | Do you see the text first? |
+|---|---|---|
+| Tab **AI verbs**: Ask, Section edit, Global change | The **whole song**: title, real track names, section names and all notes, also when you change only a few bars. Also the comments inside its chart text, and a critique that you loaded | With Claude Code: yes, exactly. With the Claude API: you see the text before replacements (see below) |
+| Tab **AI verbs**: Create, and **New song with AI** | Your sentence and the brief made from it. If the chart that comes back has errors: at most two repair requests, with the AI's own chart and the errors | As in the row above. You are asked before each repair request; **Show Details** holds its text |
+| **Compose with AI** and *Generate > Compose...* | Your brief or prompt with the settings you chose. After a refused answer, one more request with the reasons; for **Compose with AI** it also holds the refused plan | No |
+| **AI Regenerate**, **AI Vary**, **AI Revise** with the connected model | Your words, the chosen tracks with their **real names, also when Share track names is off**, their notes in the chosen bars and notes that sound into them, and the chords, tempo, meter and key there | No. You see only the bars, tracks, number of notes and size |
+| The AI roles of the Composer | A summary or a list of findings, with section names. Track names are replaced by the role and a number. With **Let the AI use musical tools** (on at the start) many roles can also read the notes of any track, and most can read the song's plan with its title. The lead composer can read the whole chart, without its comments. Choosing tracks or bars does not limit this | No |
+| Song batches | The brief, the instructions and an example chart; no song of yours | You can read each text, and you approve the whole plan once |
+| `midigenesis_ws studio critique run` and `studio critique s5a` with a local model | `run`: findings with real track names. `s5a`: the whole plan file. Both go only to a model on this computer | No. `s5a` keeps the text in `prompt.json` |
+
+If you do not want to share a song, mark it private.
+
+**Share the title** and **Share track names** in the provider studio act only on **Check status** and the test batch. Those hold
+no song. The two switches change nothing in the actions of the table.
+
+**What changes after you have seen the text.** With Claude Code nothing: the text in the last window before **Send** is exactly
+what goes out. With the Claude API, file paths, e-mail addresses, keys and your Windows names are replaced after the tab has
+shown the text.
+
+**Long texts are not cut.** A text goes out whole, or the request is refused before it is sent. The limits are in
+[Long texts](#long-texts) below.
+
+**Not sent by any of these actions:** API keys (only in the request header), audio, MIDI and project files, and the author and
+comment fields of the project. Comments inside a chart text are not such a field: the tab **AI verbs** sends them. File paths
+and e-mail addresses are replaced where the program recognises them.
+
+**An assistant that you connect over MCP** (for example Claude Desktop) can read titles, real track names, all notes and the
+whole score. MidiGenesis does not ask you first and does not show you the text. It replaces file paths and e-mail addresses only
+in names, and not in every tool. When the assistant asks `song.read` for the whole score, everything goes out unchanged, also
+the author and comment fields. A stored chart text goes out with its comments. The assistant can also list the names of all
+projects below the folders that you name. What it sends on is decided by its own program. The
+[MCP page](../mcp/README.md#grants-and-permissions) says which tools give what, and what an assistant may change.
 
 **What was sent so far:** the provider window has a part "Requests since the program started". For each route used
 (Claude API, local server, Claude Code) it shows three separate figures: how many texts were replaced before sending,
-whether the address used is on this computer only, and how many network requests this program started. It also says for
-how many of the requests to each model text was cut to fit. The Claude Code program makes its own connections, so its
-network requests are shown as "not counted". The report holds counts, route names and model names only, is kept in memory
+whether the address used is on this computer only, and how many network requests this program started. It also says
+how many requests to each model were not sent because a text was too long. The Claude Code program makes its own connections,
+so its network requests are shown as "not counted". The report holds counts, route names and model names only, is kept in memory
 and is empty after a restart. It covers requests of the studio, not of the command line tools.
+
+### Long texts
+
+A text goes to the AI whole, or the request is not sent. With the Claude API and a local server, each message, the
+instructions and each answer of a tool may have up to 400,000 bytes. A plain letter is one byte; a letter such as é takes two
+or more. The size counts after file paths, addresses and keys are replaced.
+
+If a text is longer, the request stops before anything is sent or booked, and you see how long the text is and what the limit
+is (`privacy.text_too_long`). Choose fewer tracks or bars, or a shorter text, and ask again. In a conversation of several
+requests, the earlier requests were sent and stay booked; only the request that is too long is not sent.
+
+These routes have their own limit and also refuse instead of cutting:
+
+- Claude Code: the prompt limit in its settings, at most 400,000 bytes.
+- Song batches: 1,048,576 bytes.
+- The first request of an AI role in the Composer: 8,192 bytes.
+- `studio critique run` with a local model: 51,698 bytes. `studio critique s5a`: 48,000 bytes for the plan
+  (`studio.critique.plan_too_long`).
+
+The AI roles of the Composer work with a summary, not with the whole song. When the summary of the song is made, a value of
+a constraint over 120 bytes is shortened; the summary says so beside it, with the full size (`shortened_from_bytes`). When a
+role reads the song with a tool, an answer over 16,000 bytes is shortened and ends with "...". The AI sees both marks. The
+studio shows neither; `midigenesis_ws studio role run --events` prints the full size of such an answer, also as
+`shortened_from_bytes`.
+
+A local server can have a smaller limit of its own. MidiGenesis does not know that limit; some servers then drop a part of
+the text without saying so.
+
+### Where copies are kept
 
 | Where | What is kept | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget and audit rows; transcript text only if switched on, encrypted | You |
-| Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
+| Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft for **Show refused plan**, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if switched on, encrypted | You |
+| The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
+| Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
+| Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
 | An approved server on another computer | Unknown to MidiGenesis | That server's operator |
 
 The in-app "What is sent and to whom" notice repeats the last column for the recipient you chose, in a line that starts
 "Who controls what it keeps" (MG-2355).
+
+### Private parts
+
+Mark tracks, a section, a range of bars or the whole song with *Edit > Private parts...* in the studio, or with
+`midigenesis_ws studio private add` ([commands](../cli/README.md#private-parts)).
+
+**What a mark does.** A song with any mark, however small, is not sent to an AI. MidiGenesis has no way to send only the rest of
+the song.
+
+- Every AI action of the table above that is asked for in this song is refused, with a message that says why. This includes
+  **Compose with AI**, **New song with AI** and **Create** when you start them from inside the marked song. It is refused before
+  the question for consent, before a cost is counted and before anything is sent.
+- Models on your own computer are treated the same way. So is Claude Code.
+- An assistant that is connected over MCP gets no tool answer about the song ([details](../mcp/README.md#songs-with-private-parts)).
+- The marks are read again directly before each request. A request that waits or is tried again is refused too, if you set a mark
+  in the meantime.
+- A mark that cannot be read, or that lost its place, makes the whole song private until you settle it.
+- A song batch still runs: it sends no part of the open song.
+- Composing offline, playing, analysing and exporting work as before.
+
+The panel or dialog where you start an AI says whether the song has private parts, above its button.
+
+**Removing a mark.** Only a person can do it, in the same dialog or with `studio private remove`. The studio asks first and names what
+AI features can see afterwards. Undo does not remove a mark. Older versions of the song are covered by today's marks. On
+the command line, MidiGenesis refuses the removal when it can tell that an assistant runs the command.
+
+**What a mark does not do.**
+
+- It does not encrypt the file. A person who gets the song's folder, an archive or an export can open everything.
+- It does not call back what was sent before you set it. The dialog names up to five earlier requests that the song has on record.
+- A request that already runs is not stopped. Claude Code can continue by itself inside a request that was started before the
+  mark was set.
+- An assistant that can read files on your computer, such as Claude Code in a terminal, can open the song's files without
+  MidiGenesis.
+- A MIDI, MusicXML or audio file has no place for a mark. If you import such a file as a new song, nothing in it is private.
+  Before a changed MIDI file goes back into a song with private parts, MidiGenesis asks whether to mark the whole song private.
+- A text plan (`.mgl`) that is written from such a song starts with a comment line that says so. MidiGenesis refuses to give such a file to
+  an AI. If you delete the line, the file is a plain text like any other.
+- Single notes cannot be marked. The smallest part is one bar of one track.
+
+### Text that is kept without transcripts
+
+Transcripts are off by default, but some text is kept all the same. It is plain text, not encrypted.
+
+- **Your briefs.** When you ask for a song plan from the brief, or use the quick start, the words of the brief are kept in
+  the song's prompt history. The **History** tab of the Composer lists them. **Delete words** erases the text of one
+  entry; the song does not change.
+- **Refused plans.** When an AI's song plan is refused, its text is kept in the song so that you can repair it with
+  **Show refused plan**.
+- **Your words for AI Regenerate, AI Vary and AI Revise** are kept in the song with the record of the action.
+- **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
+- **Claude Code.** Every answer is kept as a file in your application data folder. Parts of an answer, such as the chart, can also be
+  in the song; see the next section.
+
+
+### Claude Code (subscription)
+
+The studio can use the Claude Code program on this computer, with your own Claude subscription, instead of an API key. It
+is off by default. You turn it on in **AI settings** with **Use Claude Code (subscription) for the studio's AI actions**.
+**Find Claude Code** only asks the program for its version and its list of options. You enter the full model name yourself.
+
+**Which actions use it.** The tab **AI verbs**, creating a song with AI on the Create page, and song batches. **AI Regenerate**,
+**AI Vary**, **AI Revise**, **Compose with AI** and the Composer's roles never use it, also when the box is ticked. They use the
+Claude API or the local server that you set up.
+
+**What is sent.** The instructions and the song text of the action you chose. Before every send a window shows exactly this
+text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows the
+calls left and your five-hour and weekly usage. Nothing goes out until you press **Send**; **Cancel** is the default. The
+window asks Claude Code for your usage when it opens. This can take a few minutes, and **Send** waits for it. Before you have
+given your consent for a song, Claude Code is not started: press **Send**, answer the question, look at your usage and press
+**Send** again. If your usage can't be read, the window says why and nothing is sent. You can also type both figures in from
+Claude Code. Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude
+Code. Its own tools are switched off for these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
+
+**Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
+and that the song can contain parts of them (**What is kept** below). Your consent holds for this song, this version of Claude
+Code and this model, also after a restart. A song made in the window **New song with AI** gets a new id when you apply it, so you
+are asked once more at its first send. When an update of the studio changes the text of the question, you are asked
+again. **Withdraw consent** in AI settings withdraws it for all songs.
+
+**Limits.** You set them in AI settings.
+
+- Sending pauses at 95 % of your five-hour usage. You can set it lower, not higher.
+- Sending stops at 100 % of your weekly usage. This is fixed.
+- Sending stops when Claude Code reports that your account uses extra usage, which could cost money
+  (`cli.usage.extra_usage`). It stays stopped for 24 hours, also when you type in other figures.
+- **Your call cap** limits the number of calls (0 means no cap). It counts all calls since you first used Claude Code here and
+  never starts again at 0. When it is reached, raise the number to go on. **Largest request** limits the size of one request.
+- Sending needs a usage reading that is less than 10 minutes old and was taken after the last send. The studio reads it
+  from Claude Code's own report, or you type it in. If the one in the window is too old, **Send** shows you a new one first.
+- If an API key for Claude is set in the environment of the computer, nothing is sent (`cli.api_key_source`).
+
+**How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its
+place. To stop using Claude Code, clear the checkbox in AI settings. The network mode **Offline** also stops it
+(`net.offline`), and so does **Local only** (`net.local_only`), because Claude Code sends to Anthropic. Both also stop a send that
+is running; it may still be charged. Song batches that you start in the studio are stopped too. Choose **Approved remote** to use
+Claude Code. If you never chose a network mode, the list shows **Not chosen yet** and Claude Code is not stopped; a note below
+the list and the last window before **Send** say so.
+
+**Offline** and **Local only** in the studio do not stop a song batch that was started from the command line; it goes on
+sending to Anthropic. To stop it, run `factory stop` with its run folder.
+
+**What is kept.** The answers are kept as files in your Windows user account. SONG-ID is the internal id of the song. For a
+song made in the window **New song with AI** it is the id of that window's temporary song, not of the saved song:
+
+```text
+%APPDATA%\MidiGenesis\MidiGenesis Studio\claude-cli\projects\SONG-ID\provider\claude-cli
+```
+
+| File | Holds |
+|---|---|
+| `replies/call-N.txt` | The answer of call N, as plain text |
+| `replies/call-N.stream.jsonl` | The raw output of Claude Code, only after a failed or stopped call |
+| `calls.jsonl` | One line per call: time, model, version, options, usage and fingerprints; no text |
+| `refusals.jsonl` | One line per send that was refused before it started |
+| `outcomes.jsonl` | One line per result: used, refused or failed; no text |
+
+They stay when you delete the song, with **Delete** in the library or by deleting its folder. No setting turns them off, and
+they have no expiry date. Delete the files yourself when you do not need them; the song does not change. An archive
+(`.mgarchive`), a backup and a copy of the song folder do not hold these files.
+
+**What the song itself holds.** Parts of an answer are also stored in the song, some of them before you accept them:
+
+- When you apply a new song, the song keeps the chart of the answer word for word. When the answer is only a chart, without the
+  lines `BEGIN CHART` and `END CHART`, that is the whole answer.
+- When you let the AI write a song from a brief with **Write**, two things are stored at once in a draft of the song: its chart, and
+  the brief it was written from (also when the AI filled it in). Of a brief of 12,288 bytes or more only a fingerprint is stored.
+- A changed section is stored in the song before you apply it. Discarding it takes it off the list of candidates; the song's
+  history keeps it.
+
+These parts are in every archive, backup and copy of the song.
+
+**Imported songs.** When the song came from a MIDI file, a MusicXML file or a song text, MidiGenesis asks whether you have the
+right to send it. The AI actions in the editors and the composer session ask once per song until you close MidiGenesis; the tab
+**AI verbs** asks before each send. The answer is **No** unless you choose **Yes**. A yes is written to `send-rights.jsonl` with the time and
+fingerprints, without text. This also holds for the Claude API. It cannot ask for a song made from a plan or a chart that was
+itself made from an imported file (`mgl decompile`, `chart-import`): the plan or chart does not say that it was imported, and
+MidiGenesis takes the song as yours. Check the rights yourself before you send it.
+
+**Batches.** A song batch (**Make a batch of songs**, or the **Song factory** tab) with Claude Code asks once for the whole
+plan, not before every send. It keeps the text of each request and each answer in its run folder. When you start the batch
+again, only songs that were not tried yet are sent. A rerun of one song sends it again and costs again under the same approval.
+The same batch as a new plan sends every song again, costs again and needs its own approval. The plan says this before you
+approve.
+
+### The tab AI verbs with the Claude API
+
+This tab has its own consent and its own cost limit.
+
+- **Consent.** You are asked once for each song. The question names the model, the cost limit and the highest possible cost of
+  this request. It comes again when you change the model or the limit, and when an update of the studio changes the text
+  of the question. It does not come again when you change the account or the key: the question calls every key "studio".
+- **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
+  this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
+  with 0 it sends nothing. Raise the number to go on. It also sends nothing when the model has no price, and it stops after
+  Anthropic refused a request because of spending.
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and
+  booking, the outcome of each action and, for imported songs, your yes to sending them. It holds no text of requests or answers.
+- **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
+  it is lost. The studio asks before an answer is lost, except when the program crashes or the power fails.
 
 ## What providers say they keep
 
@@ -110,29 +354,37 @@ Sources, quotes and what you can do for each recipient: [provider privacy notice
 
 Both transcript mechanisms are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts):
+**Workspace transcripts**: Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. This is how they work:
 
 - Switched on, the project keeps the redacted request and answer text of each exchange for 1 to 365 days (30
   suggested). Each transcript's expiry is fixed when it is saved.
+- When an answer broke off, the part that came is kept, redacted and encrypted in the same way.
 - Text is encrypted with the Windows data protection API for your Windows account. If encryption is unavailable,
   nothing is saved; there is no plaintext path.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** ask
   first. Deleting overwrites the ciphertext and never touches the music, versions, candidates, history or audit.
+- **Delete all records...** removes the short record without text of
+  every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
 
-**Older per-session files** (provider studio): redacted or encrypted files in your application data folder, kept 1 to
-365 days when enabled; you can delete one session or all.
+**Older per-session files** (provider studio): redacted files in your application data folder, written only when you set
+**Keep transcripts** to 1 to 365 days there, and today only by **Check status**. The studio deletes entries that are older: when
+it starts, after each new entry and every hour. It asks first when a new setting would delete entries, and for entries from
+before the update. **Delete all transcripts** in the provider studio removes all of them.
 
 **What deletion cannot reach:** backups or archives you made with transcripts included, files you copied, database
 journal pages not yet checkpointed, and anything a provider or LM Studio keeps under its own rules.
 
 ## Archives, backups and exports
 
-- A **portable archive** (`.mgarchive`) carries no transcripts by default. A **protected** archive keeps transcripts
-  as ciphertext that opens only for the same Windows account.
-- **Backups** exclude transcripts unless you include them. **Project exports** never include them.
+- A **portable archive** (`.mgarchive`) carries no transcripts and no records of AI exchanges by default. A **protected**
+  archive keeps both; its transcripts are ciphertext that opens only for the same Windows account. Archives made before
+  this rule can hold the records (never their text) and still open.
+- **Backups** exclude transcripts unless you include them and keep the records without text. **Project exports** never include them.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths; the workspace stores only opaque
   provider profile ids.
-- An archive is written to a temporary name, verified, then renamed; an existing file is never replaced.
+- An archive is written to a temporary name, verified, then renamed. An existing file is refused; on the command line
+  `--overwrite` replaces it.
 
 ## Credentials
 
@@ -140,14 +392,21 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
   `MidiGenesis/claude-api-key`, for this Windows user on this computer. Invalid keys are refused and not echoed.
 - **Key file (opt-in).** A plain-text key file with one account per block. Keep it out of git; only its path and the
   chosen account's e-mail are saved in settings.
-- **Which key is used:** your explicit choice, then the first key-file account, then the Credential Manager key.
+- **Which key is used:** every page uses the account chosen in the Models panel: your explicit choice, then the first key-file
+  account, then the Credential Manager key. If that account cannot be used, nothing is sent and no other key is used.
+  One exception: when Anthropic rejects the key of a key-file account, the studio can move to the next account of the file. It
+  tells you so.
 - **Masked and redacted.** Keys show as `sk-ant-…` plus the last four characters and are replaced by a placeholder in
   diagnostics, audit records and transcripts.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings.
 
 ## Audit records
 
-Every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
+**Not switched on yet.** The project has a table for audit rows, but the studio and the command lines do not fill it. What
+is kept of a request today: its reservation and use in the budget rows, and for Claude Code one line in
+`calls.jsonl` in your application data folder (see [Claude Code](#claude-code-subscription)).
+
+When it is switched on, every exchange through a project adds one row: provider, model, profile id, mock flag, SHA-256 fingerprints of the
 request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool arguments,
 keys, e-mail addresses or paths. MidiGenesis never edits or deletes audit rows.
 
@@ -157,15 +416,17 @@ answer names no model, that is said too; the requested name is never shown as th
 
 ## Recorded fields
 
-The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
-and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
-fields written, checked against the code.
+The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. These
+records hold prompt and answer text only when you switch transcripts on, and then redacted. The lists below are the exact
+JSON fields written, checked against the code. Other files of the song do hold text; see
+[Text that is kept without transcripts](#text-that-is-kept-without-transcripts).
 
 | List | Fields | Stored |
 |---|---|---|
-| `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage`, `selection`, `pinned_model`, `pin_held`, `capability_probe`, `provider_class`, `runtime`, `weight_format`, `quantisation`, `capability_fingerprint`, `effort_sent` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. `selection` says why the run's model was chosen (`pinned`, `newest`, `best_available` or `none`), `pinned_model` is the pinned id, `pin_held` is false only when a pinned run requested or was served another model (such a request is refused before it is sent), and `capability_probe` is always `not_probed`: MidiGenesis sends no probe request. `provider_class` is `mock`, `replay`, `local`, `cloud` or `offline`; `runtime`, `weight_format` and `quantisation` are the local-model configuration the run declared (redacted, at most 64 characters) on `local` records, `unknown` when a local run declared none and `not_applicable` for every other class; they are never probed. `capability_fingerprint` is `mg.capfp/1:` and the SHA-256 of the provider's and model's capability facts the request was checked against (`none` for the offline provider, `unknown` in older audits); a request asking for a setting those facts mark unsupported or unknown is refused before it is sent (`capability.unsupported`, `capability.unknown`). `effort_sent` is the effort setting the call carried when it was handed to the network (Claude `low` to `max`; a local model `off`, `low`, `medium` or `high`), at most 16 characters, and `null` when none was sent; read it beside the served `model`. `studio audit export` writes a content-free JSON-lines copy (counts, codes and identities only; see [the studio command line](../cli/README.md)). |
+| `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `request_hash_version`, `request_hash_v1`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage`, `selection`, `pinned_model`, `pin_held`, `capability_probe`, `provider_class`, `runtime`, `weight_format`, `quantisation`, `capability_fingerprint`, `effort_sent` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `request_hash_version` says how `request_hash` was made: 2 (written now) also covers the tool calls and tool results of each turn, so a replay notices a different tool result, and 1 (audits written before it, which have no such field) covers each turn's role and text only; `request_hash_v1` keeps the version-1 value beside a version-2 one, so a stopped replay can say that only a tool call or tool result differs; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. `selection` says why the run's model was chosen (`pinned`, `newest`, `best_available` or `none`), `pinned_model` is the pinned id, `pin_held` is false only when a pinned run requested or was served another model (such a request is refused before it is sent), and `capability_probe` is always `not_probed`: MidiGenesis sends no probe request. `provider_class` is `mock`, `replay`, `local`, `cloud` or `offline`; `runtime`, `weight_format` and `quantisation` are the local-model configuration the run declared (redacted, at most 64 characters) on `local` records, `unknown` when a local run declared none and `not_applicable` for every other class; they are never probed. `capability_fingerprint` is `mg.capfp/1:` and the SHA-256 of the provider's and model's capability facts the request was checked against (`none` for the offline provider, `unknown` in older audits); a request asking for a setting those facts mark unsupported or unknown is refused before it is sent (`capability.unsupported`, `capability.unknown`). `effort_sent` is the effort setting the call carried when it was handed to the network (Claude `low` to `max`; a local model `off`, `low`, `medium` or `high`), at most 16 characters, and `null` when none was sent; read it beside the served `model`. `studio audit export` writes a content-free JSON-lines copy (counts, codes and identities only; see [the studio command line](../cli/README.md)). |
 | `kAuditRecordOptionalFields` | `requested_model`, `previous_capability_fingerprint`, `model_reported`, `effort_accepted` | Session audit record, only when they apply: `requested_model` when the provider served a different model id than the one requested or pinned (the requested id, kept beside the served `model`); `previous_capability_fingerprint` on a `capability.changed` refusal, the run's first provider-and-model fingerprint (then `capability_fingerprint` holds the changed one, also without the tool schemas); `model_reported` is written only as false, when an accepted answer named no model (then `model` is the model that was asked for).; `effort_accepted` only on a call to a local server that was handed a reasoning setting: `honoured`, `ignored` or `unknown`, read from the server's own reasoning report (no extra request; an effort level is never marked ignored). |
 | `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
+| `kRunSetupFields` | `prompt_format`, `system_hash`, `brief_hash`, `tools`, `tool_schema_hash`, `output_schema_hash`, `budget`, `model_requested`, `effort`, `temperature`, `max_output_tokens`, `provider_class`, `mock`, `contract_changed`, `contract_fingerprint` | Once per session audit, in a `run_setup` object, from the first request that was handed to the provider. No text: the system prompt, the brief, the tools and the output schema are SHA-256 fingerprints of the redacted texts, and `tools` holds tool names. `prompt_format` and `budget` are `null` when the app declared none, `effort` and `temperature` when none was sent. `contract_changed` is true when a later request of the same run used another system prompt, brief, tool set or output schema. `contract_fingerprint` is one fingerprint over the prompt format, prompt, brief, tools, output schema and budget caps. `studio audit compare` puts two runs side by side only when these agree, names every field that differs, and ranks nothing. Audits written before this object read as setup unknown. |
 | `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
 | `kWireDispatchOptionalFields` | `budget_profile_sha256`, `role`, `request_key`, `attempt` | Wire log dispatch line, only when they apply: with a budget profile (`--budget-profile`) the SHA-256 of the profile file, so a reader can tell which limits the request ran under (the owner quote of a share opening never appears); `role` is the role label of the request (`plan` for an AI song's plan calls), a local label that is never sent; with a checkpoint (`--checkpoint`), `request_key` (the request's checkpoint key, the same in every process of a resumed run) and `attempt` (the run's `--attempt`). |
 | `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `max_tokens`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call; `max_tokens` is the output limit granted to the call. |
@@ -196,10 +457,45 @@ one request in both files. It only adds lines, sends nothing, and is never run f
 
 Do not add, remove or change keys in the app or with `studio keys` while a paid run is going.
 
+## Check a run folder before you share it
+
+`mg_evidence record-scan` is a developer command that looks through one file or a whole folder before you give it to somebody
+else. It only reads, and it sends nothing.
+
+```text
+mg_evidence record-scan <file or folder> --personal <your own list>
+```
+
+It looks for four kinds of text: keys and passwords (`key`), request ids of a provider (`request_id`), paths of your computer
+(`absolute_path`), and your account name, your computer's name, e-mail addresses and the entries of your own list
+(`personal`). The list is a text file with one entry per line. The report names the file and the line, never the text itself.
+
+| Exit code | Meaning | What to do |
+|---|---|---|
+| 0 | Everything was read and nothing was found | You can share the folder |
+| 5 | Something was found | Open each named line and remove what should stay private |
+| 7 | A part could not be read, or the folder could not be checked | Unpack or convert that part, or leave it out, and run it again |
+
+**Paths that count:** `C:\...` and `C:/...` with any drive letter, `\\computer\share`, `/home/...`, `/Users/...`, `/root/...`,
+`/mnt/c/...`, `/c/...` and `file://` addresses. Other beginnings, such as `/tmp/...`, `/var/...` or `/Volumes/...`, are not
+reported. If they matter to you, put the beginning on your list without a slash at its end, for example `/Volumes`.
+
+**What it can miss:**
+
+- A name with accents is found only as you wrote it: `É` and `é` are different. Put every spelling on your list.
+- Some logs, often those copied from a web page, contain leftovers of colour codes such as `[36m`. A path directly behind one is
+  not found. Check the original log, or put a space behind each code.
+- A path at the very start of a comment on one file inside a zip can be missed. Unpack the zip and check the files.
+- What is said or played in a recording is not checked.
+
+**False hits:** some lines will be harmless. A WAV file with real sound is nearly always reported, because its data looks like a
+path by chance. You cannot mark a hit as harmless. Make a copy of the folder, change the text or leave the file out there, and
+check the copy again. For a WAV file, leave it out and read its title and comment yourself.
+
 ## Limitations
 
 - MidiGenesis cannot see what a local server forwards or what a provider keeps.
-- Redaction works by patterns and can miss unusual formats, so read the payload preview before you send.
+- Redaction works by patterns and can miss unusual formats, so read the text before you send, where the program shows it.
 - Audit rows protect against mistakes in the app, not against direct editing of the project file.
 - Secure delete covers the database file; copies made outside MidiGenesis, and the drive's own handling of
   overwritten blocks, are outside its control.
@@ -237,8 +533,7 @@ longer offline-only until you dig out a setting. The safeguards that stay:
 - **No automatic provider switch.** The studio never moves your work from one provider to another on its own (remote
   or local); only you switch, with the new provider's consent.
 - **No automatic resend of uncertain requests.** A request whose outcome is unknown is never sent again by itself.
-  Automatic resend happens only after a rate limit (HTTP 429 that is not a spend limit), which the provider refuses
-  before processing. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
+  After a rate limit (HTTP 429) the request fails with its reason, and you start it again. Server errors (500/502/503), timeouts (408, 504, client timeouts), connections dropped after
   sending and streams that ended early may already have been processed and charged: the request is held as *outcome
   unknown* and is sent again only when you choose retry and confirm the possible duplicate charge.
 
@@ -258,7 +553,7 @@ outermost first, built by one provider factory:
 2. **Audit.** A hash-only record of the exchange (see "Audit records").
 3. **Privacy.** Paths, e-mail addresses, keys and your Windows user and computer names are replaced by placeholders.
    Embedded raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused before sending
-   (`privacy.raw_media`).
+   (`privacy.raw_media`). A text that is too long is refused before sending and never cut (`privacy.text_too_long`).
 4. **Budget.** Limits are checked before sending; with a workspace project the worst case is reserved first.
 5. **Consent.** Claude and servers on other computers are contacted only with your consent for that destination and
    model; revoking cancels the request in flight and queued ones (`consent.revoked`).
@@ -266,8 +561,9 @@ outermost first, built by one provider factory:
 7. **Adapter and guarded transport.** The network policy (allowlist, TLS, no redirects) is applied before any
    connection exists.
 
-If you tick **Show the payload before sending** in the provider studio, you see the exact bytes; if anything differs
-at the moment of sending, nothing is sent (`payload.mismatch`).
+If you tick **Show the payload before sending** in the provider studio, you see the exact bytes of **Check status** and of the
+test batch in the same window; if anything differs at the moment of sending, nothing is sent (`payload.mismatch`). It does not cover other
+requests.
 
 Everything a model returns is untrusted. Before musical code sees it, an answer that calls a tool not offered
 (`response.unexpected_tool`), contains instruction-override text (`response.injection`), is malformed, oversized or
@@ -275,22 +571,23 @@ badly encoded is dropped. Locks, your approvals and the workspace service still 
 
 ### What is sent and what is not
 
-**Sent:** the role's instructions, your brief or constraints (redacted), and a minimal musical context. A scoped
-request carries the tempo, meter and key, the notes of the selected tracks in the selected bars, the chords and
-sections there, and locks as constraints. With a role's curated tools, also the tool definitions and the tools'
-results.
+It depends on the action: the tab **AI verbs** sends the whole song, **AI Regenerate**, **AI Vary** and **AI Revise** send the
+chosen tracks and bars with their real names, and the Composer's roles send summaries and what their tools read. An assistant
+over MCP can read the whole score. A text that is too long is refused, never cut. The table is in
+[What is sent and what is not](#what-is-sent-and-what-is-not) above. A song with a private mark is not sent at all: see
+[Private parts](#private-parts).
 
-**Not sent:** API keys (they go only in the request header, never in the body), audio, project files, file paths,
-e-mail addresses, the song title, track names and project metadata (unless you choose to share the title or track
-names), tracks and regions you mark private (only how many items were withheld is sent), and the rest of the song
-unless you turn on wider context, which adds summaries, never notes.
+API keys go only in the request header, never in the body. Audio, MIDI and project files are not sent.
 
 **Where it is kept:**
 
 | Where | What | Who controls it |
 |---|---|---|
-| Your workspace project | Musical work, candidates, decisions, budget rows, audit rows; transcript text only if you switched transcripts on, encrypted | You |
-| Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
+| Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and of **AI Regenerate**, **AI Vary** and **AI Revise**; refused plans, as a local draft, also with transcripts off and not in a portable archive; the record of each AI exchange, without its text; transcript text only if you switched transcripts on, encrypted | You |
+| The folder `kept-edits` of the song, or of your application data folder when the song's folder cannot be written | Only while edits could not be saved: the music with these edits, their names, the time and the reason | You |
+| The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. The folder is not in the song and stays when you delete the song; parts of an answer can also be in the song | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers; the answer itself is only in the AI panel's window until you save it as a file | You |
+| Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
 | An approved server on another computer | Unknown to MidiGenesis | That server's operator |
@@ -299,7 +596,7 @@ unless you turn on wider context, which adds summaries, never notes.
 
 There are two transcript mechanisms. Both are **off by default**.
 
-**Workspace transcripts** (Tools > Transcripts, for an open workspace project):
+**Workspace transcripts**: Encrypted transcripts (Tools > Transcripts) are off by default. When you switch them on for a song, one encrypted copy of each request and answer is kept in that song. This is how they work:
 
 - When you switch them on, the project keeps the redacted request and answer text of each exchange, for a retention
   you choose from 1 to 365 days (30 suggested). The expiry of each transcript is fixed when it is saved; changing the
@@ -310,13 +607,18 @@ There are two transcript mechanisms. Both are **off by default**.
 - The list shows metadata only and never decrypts. **Delete selected**, **Delete all** and **Delete expired** each ask
   first, with No as the default. Deleting overwrites the ciphertext with zeros and removes the row, and the database
   runs with secure delete on. It never touches the music, versions, candidates, history or the audit record.
+- The window says how many records without text the song holds. **Delete all records...** removes the short record without text of
+  every AI exchange and every transcript with it, also when transcripts are off. The music, its versions, candidates,
+  history and what was spent stay; the song then no longer tells which exchange an accepted score came from.
 - The ciphertext opens only for the same Windows account, normally on the same computer; with a roaming profile it
   may open on another computer of that account.
 - Every control in the dialog can be reached by keyboard and has an accessible name.
 
-**Older per-session files** (provider studio sessions): redacted JSON or encrypted audit files in your application data
-folder, with a retention of 1 to 365 days when enabled; expired entries are purged and you can delete one session or
-all of them.
+**Older per-session files** (provider studio sessions): redacted JSON files in your application data folder, written only
+when you set **Keep transcripts** to 1 to 365 days, and today only by **Check status**. The studio deletes entries that are
+older than that: when it starts, after each new entry and every hour. It asks first when a new setting would delete entries, and
+for entries from before the update. If you say no, those entries stay, and **Delete the kept transcripts** removes them later.
+**Delete all transcripts** removes all of them; to remove one, delete its file.
 
 **What deletion cannot reach.** Deleting in MidiGenesis does not reach copies that already exist elsewhere: earlier
 backups or archives you made with transcripts included, files you copied, journal pages of the database that have not
@@ -331,14 +633,16 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 ### Archives, backups and exports
 
 - A **portable archive** (`.mgarchive`) is one file with a verified snapshot of the project. By default it carries no
-  transcripts: the transcript tables and transcript settings are removed from the copy. A **protected** archive keeps
-  transcripts as ciphertext only; it opens only for the same Windows account.
-- **Backups** follow the same rule: transcripts are excluded unless you include them for that backup.
+  transcripts and no records of AI exchanges: the transcript tables, the transcript settings and the audit rows are
+  removed from the copy. A **protected** archive keeps the rows, and the transcripts as ciphertext only; it opens only
+  for the same Windows account. Archives made before this rule can hold the rows (never their text) and still open.
+- **Backups** follow the same rule: transcripts are excluded unless you include them for that backup. A backup stays with
+  you and keeps the audit rows, so that restoring it loses nothing.
 - **Project exports** never include transcripts or their settings.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths. The workspace itself stores only
   opaque provider profile ids, never credentials.
-- An archive is written to a temporary name, verified, and only then given its final name; an existing file is never
-  replaced.
+- An archive is written to a temporary name, verified, and only then given its final name. An existing file is refused; on
+  the command line `midigenesis_ws export --format archive --overwrite` replaces it.
 
 ### Credentials
 
@@ -347,7 +651,10 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
   20 to 512 characters, no spaces); a rejected value is not echoed. Deleting the key takes effect at once.
 - **Key file (opt-in).** You can choose a plain-text key file with one account per block. It is plaintext at rest:
   keep it out of git and on your own computer. Only its path and the chosen account's e-mail are saved in settings.
-- **Which key is used:** your explicit choice, then the first key-file account, then the Credential Manager key.
+- **Which key is used:** every page uses the account chosen in the Models panel: your explicit choice, then the first key-file
+  account, then the Credential Manager key. If that account cannot be used, nothing is sent and no other key is used.
+  One exception: when Anthropic rejects the key of a key-file account, the studio can move to the next account of the file. It
+  tells you so.
 - **Masked and redacted.** Keys are shown as `sk-ant-…` plus the last four characters. Every loaded key is registered
   for redaction, so diagnostics, audit records and transcripts show a placeholder instead.
 - **Never in projects.** Keys are never written to projects, exports, archives, logs or settings. A start-up migration
@@ -355,29 +662,22 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 
 ### Audit records
 
+- **Not switched on yet.** The studio and the command lines do not fill the project's audit table. A request leaves its
+  budget rows, and with Claude Code one line in `calls.jsonl` in your application data folder. The points below describe the table.
 - Every exchange through a project chain adds one row: provider, model, profile id, mock flag, fingerprints (SHA-256)
   of the request and response, tool names, usage, outcome and failure code. Rows never hold prompts, answers, tool
   arguments, keys, e-mail addresses or paths.
 - A row can be linked to the exact stored result, and the stored bytes re-hash to that fingerprint.
-- MidiGenesis never edits or deletes audit rows; deleting transcripts leaves them intact. This protects against
+- MidiGenesis never edits an audit row and deletes none by itself; deleting transcripts leaves them intact. You can
+  delete all of them at once (Tools > Transcripts, **Delete all records...**). This protects against
   mistakes in the app, not against someone editing the file directly.
 
 ### Recorded fields
 
-The session audit and the developer wire log store hashes, identities, counts, timings and outcomes by default. Prompt
-and answer text is stored only when you switch transcripts on, and then redacted. The lists below are the exact JSON
-fields written; `mg_repo_check audit-fields` (CTest `docs.audit_fields`) fails when they differ from
-the lists in `include/midigenesis/ai/audit.h` and `tests/tools/real_validation.h`, and `core.provider_ops` and
-`test_real_validation_connect` check the lists against the JSON actually written.
-
-| List | Fields | Stored |
-|---|---|---|
-| `kAuditRecordFields` | `seq`, `provider`, `provider_kind`, `mock`, `model`, `schema_hash`, `request_hash`, `response_hash`, `tools`, `stop_reason`, `stop_reason_raw`, `latency_ms`, `failure_code`, `failure_kind`, `failure_status`, `request_id`, `usage`, `selection`, `pinned_model`, `pin_held`, `capability_probe`, `provider_class`, `runtime`, `weight_format`, `quantisation` | Every session audit record, by default. Hashes are SHA-256 fingerprints; `tools` holds tool names only; `request_id` is secret-redacted; `latency_ms` is the measured time of the provider call and is left out for older (format 1) audits, where it is unknown. `selection` says why the run's model was chosen (`pinned`, `newest`, `best_available` or `none`), `pinned_model` is the pinned id, `pin_held` is false only when a pinned run requested or was served another model (such a request is refused before it is sent), and `capability_probe` is always `not_probed`: MidiGenesis sends no probe request. `provider_class` is `mock`, `replay`, `local`, `cloud` or `offline`; `runtime`, `weight_format` and `quantisation` are the local-model configuration the run declared (redacted, at most 64 characters) on `local` records, `unknown` when a local run declared none and `not_applicable` for every other class; they are never probed. `studio audit export` writes a content-free JSON-lines copy (counts, codes and identities only; see [the studio command line](../cli/README.md#reference-studio-command-line-studio-command-family-mgstudiocli1)). |
-| `kAuditRecordOptionalFields` | `requested_model` | Session audit record, only when the provider served a different model id than the one requested or pinned: the requested id, kept beside the served `model`. |
-| `kAuditTranscriptFields` | `request`, `response_text`, `tool_calls`, `stop_reason`, `usage`, `redaction_altered` | Only with transcripts switched on, inside a `transcript` object of the record: the redacted request and answer text, tool calls with their arguments, and whether redaction changed the answer. |
-| `kWireDispatchFields` | `event`, `id`, `target`, `provider`, `model`, `max_tokens`, `input_upper_estimate`, `tools_offered`, `turns`, `system_chars`, `worst_usd`, `utc` | Developer wire log of the real-provider validation tool, one line before each call. Counts only, no text. |
-| `kWireResultFields` | `event`, `id`, `target`, `ok`, `request_id`, `response_model`, `stop_reason`, `usage_reported`, `input_tokens`, `output_tokens`, `cache_creation_tokens`, `cache_read_tokens`, `reasoning_tokens`, `tool_calls`, `wall_ms`, `charged_usd`, `utc` | Wire log, one line after each call. `wall_ms` is the measured time of the call. |
-| `kWireResultOptionalFields` | `tool_names`, `window`, `failure_code`, `failure_kind`, `failure_message`, `http_status`, `failed_before_sending` | Wire log result line, only when they apply: tool names (no arguments), the window task label, and for a failure its code, kind, a secret-redacted message of at most 400 characters and the HTTP status. |
+The table under [Recorded fields](#recorded-fields) lists the exact JSON fields. `mg_repo_check audit-fields` (CTest
+`docs.audit_fields`) fails when it differs from the lists in `include/midigenesis/ai/audit.h` and
+`tests/tools/real_validation.h`, and `core.provider_ops` and `test_real_validation_connect` check the lists against the
+JSON actually written.
 
 ### Threat model alignment
 
@@ -387,9 +687,11 @@ the register and that the generated model is current.
 
 | Threat | What could go wrong | Tests |
 |---|---|---|
+| T01 | Text in a prompt makes a model change the plan outside what was asked | `test_ai::promptCompiler`, `test_security::requestAndPlanFuzz`, `backlog.r8_065.ac01` |
 | T09 | Silent network use or remote fallback | `test_consent::noRequestBeforeOptIn`, `test_consent::revokeCancelsInFlightAndQueuedWork`, `test_consent_dialog::showsEverythingAndDefaultsToDeny` |
 | T10 | The API key is stored in plain text, written to a project or printed in logs | `test_credentials::secretNeverPersistedInPlaintext`, `test_credentials::claudeFailureTextIsRedacted` |
 | T11 | Remote calls and their cost cannot be reviewed afterwards | `test_audit::recordsEveryExchange`, `test_audit::noTextWithoutTranscript` |
+| T20 | A hostile MGL plan or patch crashes the compiler or is applied halfway | `test_mgl_transaction::atomicityAtEveryPosition`, `test_mgl_transaction::randomTransactionsProperty`, `test_mgl_patch::randomPatchProperty`, `test_mgl_robustness::adversarialCasesFailBounded`, `test_mgl_robustness::textAndJsonFuzzCampaign`, `cli.r6_mgl_fuzz_modes` |
 | T25 | A plain-text key file is committed or its keys leak | `policy.repo_hygiene`, `test_key_file::settingsPersistPathAndEmailOnly` |
 | T26 | Workspace transcripts in plaintext, readable by another account, or deleted with the music | `test_transcript_dpapi::failingCipherStoresNothing`, `test_transcript_dpapi::dpapiRoundTripAndForeignContexts`, `test_transcript_controls::deletionKeepsSongCandidateHistoryAndAudit` |
 | T27 | Archives, backups or exports leak transcripts or credentials | `test_workspace_portable_transcripts::defaultArchiveCarriesNoTranscript`, `test_workspace_portable_transcripts::protectedArchiveKeepsCiphertextOnly`, `test_transcript_controls::exportExclusionRule`, `test_workspace_archive::noSecretsOrPaths` |
@@ -397,10 +699,12 @@ the register and that the generated model is current.
 | T29 | Duplicate charges after a crash, or overspending through concurrent chains | `test_provider_budget_sqlite::twoHandlesCannotOverspend`, `test_provider_budget_sqlite::interruptedAttemptsRecoverAsUncertain`, `test_resume_routing_sqlite::linkedChargeSurvivesReopen` |
 | T30 | A model with tools changes the song, writes main or calls tools not offered | `test_mcp_role_tools::toolLoopStagesProposalOnly`, `test_mcp_role_tools::notOfferedToolNeverRuns`, `core.workspace_service_standalone` |
 | T31 | Project audit missing, untraceable or holding text | `test_provider_audit_sqlite::auditSurvivesRestartAndLinksExactResult`, `core.provider_audit_standalone` |
-| T32 | A request carries private tracks, metadata or raw media | `test_context_minimization::privateRegionsNeverShared`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter` |
+| T32 | A request carries a song with private parts, metadata or raw media | `test_private_gate::unknown`, `test_private_gate::saved`, `test_private_routes::r1_ask`, `test_context_minimization::privacyLayerRefusesRawMedia`, `test_context_chain::rawMediaRefusedBeforeTheAdapter` |
 
-Open threats: T01 (prompt text widening a plan) and T20 (hostile MGL input) each still have a planned mitigation
-owned by MG-150 in the register, so the generated model lists them as open. This guide does not call them mitigated.
+T01 and T20 were open until MG-2338. Every way a model's MGL plan or patch can reach a song checks it first and refuses
+an invalid one with its reason (`backlog.r8_065.ac01`). That check does not judge whether a valid change is what you asked
+for: a model's change waits as a proposal, and you decide. Notes that a model proposes without a plan are not MGL; the
+score and lock checks of T30 cover them.
 
 ### Limitations
 
@@ -427,19 +731,26 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | The factory builds one chain in a fixed layer order | `include/midigenesis/qt/provider_factory.h` | `validation -> audit` | `tests/qt/test_provider_factory.cpp::layerOrderClaudeFullChain` | - |
 | Offline mode refuses before any connection | `src/qt/llm.cpp` | `net.offline` | `tests/qt/test_netpolicy.cpp::offlineDefaultMakesZeroConnections` | `net.offline` |
 | Nothing is contacted before the AI offer is accepted (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.not_accepted` | `tests/core_standalone/online_offer_check.cpp::defaults` | `offer.not_accepted` |
+| The whole offline journey works by keyboard, with spoken names and announcements in words (MG-2422) | `include/midigenesis/shell/offline_journey.h` | `checkJourney` | `backlog.r8_149.ac01` | `journey.no_keyboard_path`, `journey.unnamed`, `journey.silent`, `journey.key_clash`, `journey.too_long`, `journey.unknown_path` |
 | No automatic switch to another provider (MG-585) | `src/ai/provider/online_offer.cpp` | `offer.switch_refused` | `tests/core_standalone/online_offer_check.cpp::switches` | `offer.switch_refused` |
 | Hosts must be on the allowlist | `src/qt/netpolicy.cpp` | `net.not_allowlisted` | `tests/qt/test_netpolicy.cpp::endpointTable` | `net.not_allowlisted` |
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
 | Paths, e-mail addresses and personal terms are redacted | `src/ai/consent/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
 | Raw media is refused before sending | `src/ai/consent/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
-| Scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
-| Private tracks and regions are never shared | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::privateRegionsNeverShared` | - |
-| Title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
+| A text that is too long is refused before sending, never cut (MG-4314) | `src/ai/consent/privacy.cpp` | `textTooLongFailure` | `tests/ai/privacy/never_cut_check.cpp::refused` | `privacy.text_too_long` |
+| Library only, not used by the product: scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
+| A request about a song with a private mark is refused before it is sent | `src/ai/consent/private_gate.cpp` | `private.part` | `tests/qt/test_private_gate.cpp::saved` | `private.part` |
+| A request that does not say whether it holds a part of a song is refused | `src/ai/consent/private_gate.cpp` | `private.no_statement` | `tests/qt/test_private_gate.cpp::unknown` | `private.no_statement` |
+| Library only, not used by the product: title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
 | Consent revocation cancels in-flight and queued requests | `src/qt/consent.cpp` | `consent.revoked` | `tests/qt/test_consent.cpp::revokeCancelsInFlightAndQueuedWork` | `consent.revoked` |
 | The payload sent equals the approved preview | `src/qt/payload.cpp` | `payload.mismatch` | `tests/qt/test_payload_inspector.cpp::approvedPayloadIsSentByteForByte` | `payload.mismatch` |
 | Answers calling tools not offered are dropped | `src/ai/provider/response_isolation.cpp` | `response.unexpected_tool` | `tests/unit/test_response_isolation.cpp::unexpectedToolDenied` | `response.unexpected_tool` |
 | Instruction-override text is dropped | `src/ai/provider/response_isolation.cpp` | `response.injection` | `tests/unit/test_response_isolation.cpp::injectionDenied` | `response.injection` |
 | Response limits can be tightened but never disabled | `include/midigenesis/ai/response_isolation.h` | `struct IsolationLimits` | `tests/unit/test_response_isolation.cpp::limitsAreBoundedNeverDisabled` | - |
+| A refused answer leaves the song, its note identities and its locks unchanged (MG-2534) | `include/midigenesis/workspace/song_fingerprint.h` | `songFingerprint` | `backlog.r8_261.ac02` | - |
+| A role that only critiques cannot edit, whatever tools it was offered (MG-2534) | `src/orchestration/result_ingestion.cpp` | `ingest.role_action` | `backlog.r8_261.ac03` | `ingest.role_action`, `orch.songtool.not_permitted` |
+| Every provider route has two refusals of a tool that was not offered (MG-2534) | `include/midigenesis/ai/provider_routes.h` | `providerRouteTable` | `backlog.r8_261.ac01` | `response.unexpected_tool`, `tool.unknown`, `ingest.tool_call` |
+| After a refusal, only the person may ask again, and only on an unchanged song (MG-2534) | `include/midigenesis/orchestration/correction_offer.h` | `askAgainRequest` | `backlog.r8_261.ac05` | `orch.correction.not_permitted`, `orch.correction.decided`, `orch.correction.accepted`, `ws.service.stale` |
 | Workspace transcripts: retention 1 to 365 days | `include/midigenesis/workspace/transcripts.h` | `Status configure(bool enabled, int retentionDays);` | `core.transcript_vault_standalone` | `ws.transcript.retention` |
 | No cipher, nothing stored | `include/midigenesis/workspace/transcripts.h` | `class TranscriptVault` | `tests/qt/test_transcript_dpapi.cpp::failingCipherStoresNothing` | - |
 | The cipher is the Windows data protection API | `include/midigenesis/qt/transcript_cipher.h` | `class DpapiTranscriptCipher` | `tests/qt/test_transcript_dpapi.cpp::dpapiRoundTripAndForeignContexts` | - |
@@ -473,7 +784,12 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 ### Before you enable a provider
 
 - MidiGenesis makes no outbound connection before you accept. No provider is contacted until you configure one, assign it to a role and
-  approve the request (consent gate and payload preview, see [provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit)).
+  give your consent for that provider and model (see [provider operations](ai-composer.md#reference-provider-operations-budgets-resilience-local-servers-privacy-and-audit)).
+- That consent covers later requests to the same provider and model, for this session or until you withdraw it (as you
+  chose); there is no question before each request. No setting lets you see and approve every request. The tab **AI verbs**
+  and **New song with AI** are different: they show the text and send only when you press **Send**. With the Claude API, the
+  text can still change after that. A batch with Claude Code asks once.
+- If the question itself changes with a new version, you are asked once more, also after "Always allow".
 - Each provider is a separate recipient with its own terms. MidiGenesis makes no privacy promise on behalf of any
   provider and does not know how long a provider keeps a given request.
 - Your song, history and decisions are saved by MidiGenesis on your computer; deleting provider data does not
@@ -485,15 +801,15 @@ information, not legal advice. Research and audit trail: [provider privacy revie
 agreement with Anthropic. MidiGenesis is not a party to that agreement. As with any internet service, Anthropic
 also sees connection metadata such as your IP address.
 
-**What is sent:** for each approved request: the role instructions, the brief or region instructions you typed,
-a minimal musical summary (tempo, meter, key, sections, chords, track roles, note counts and ranges; the song title
-and track names only if you opt in), the structured-output schema and tool definitions, the model name and limits.
+**What is sent:** with each request, once you have given consent: the instructions, your own words, the model name and
+limits, and music from your song. How much music depends on the action; the tab **AI verbs** sends the whole song with its title,
+track names, all notes and the comments in its chart text. A text over 400,000 bytes is refused, never cut.
+See the table in [What is sent and what is not](#what-is-sent-and-what-is-not).
 Text passes the redaction filter first: recognised file paths, e-mail addresses, key-like secrets and your Windows
-user and computer names are replaced. The filter is pattern-based and can miss unusual formats, so read the payload
-preview. Your API key travels to `api.anthropic.com` in a request header (not in the body) and to no other host.
+user and computer names are replaced. The filter is pattern-based and can miss unusual formats. Your API key travels to `api.anthropic.com` in a request header (not in the body) and to no other host.
 
 **What is never sent:** audio, MIDI or project files, your raw transcripts, the API key inside the request body, and
-requests you did not approve.
+anything to a provider or model you did not give consent for.
 
 **What the provider says:**
 - Anthropic states that conversation content is not retained by default, except for the models it designates as Covered Models, which require 30-day retention (S414, checked 2026-11-30).
@@ -508,8 +824,8 @@ is a Covered Model at the time of the request, whether a request was flagged, an
 a given request: retention is unknown to MidiGenesis. The two Anthropic pages above word the default differently
 (S414 versus S415); both are shown so you can judge.
 
-**What you can do:** keep the provider off (the default); assign it only to the roles you want; read the payload
-preview before approving; leave song title and track names unshared; check your organization's data retention
+**What you can do:** keep the provider off (the default); assign it only to the roles you want; do not use the tab **AI verbs**
+for a song you do not want to share; clear **Let the AI use musical tools** so that roles cannot read your notes; check your organization's data retention
 settings and contract with Anthropic; choose models with their retention requirements in mind; remove the key from
 Windows Credential Manager when you stop using Claude.
 
@@ -517,14 +833,17 @@ Windows Credential Manager when you stop using Claude.
 
 **Recipient:** whatever program listens at the endpoint you configured, by default `http://127.0.0.1:1234/v1`
 (the port used in LM Studio's examples), for example LM Studio serving `qwen/qwen3.8-27b`. In "local only" mode
-MidiGenesis refuses every endpoint except loopback addresses and approved local-network profiles, but it cannot
-verify which program answers on that address.
+MidiGenesis itself refuses every endpoint except loopback addresses and approved local-network profiles, but it cannot
+verify which program answers on that address. "Local only" and "Offline" also stop Claude Code in the studio, because it sends
+to Anthropic. Song batches that you start from the command line are stopped by neither "Local only"
+nor "Offline".
 
 **What is sent:** the same request content as for Claude (instructions, brief, redacted musical summary, schema),
 over plain HTTP on the loopback interface; a server token only if you configured one.
 
-**What is never sent:** audio, MIDI or project files, raw transcripts, your Anthropic key, and requests you did not
-approve.
+**What is never sent:** audio, MIDI or project files, raw transcripts and your Anthropic key. A server on this computer
+needs no consent: by default you are not asked before a request goes to it. Tick **Ask before contacting model servers
+on this computer** in the Models panel to be asked.
 
 **What the provider says:**
 - LM Studio states that with downloaded models what you type in chats stays on the device, and that its local server works without internet (S417, checked 2026-11-30).
@@ -551,7 +870,8 @@ another file to probe that one instead, or to an empty value to probe nothing.
 **What you can do:** keep Serve on Local Network off unless you need it; enable the server's authentication when it
 is reachable from other devices; leave MCP options off for the server MidiGenesis uses; review the server's own
 logging settings, turn `logSensitiveData` off there if you do not want prompt text in LM Studio's log, and clear that log
-in LM Studio when you delete work in MidiGenesis; use MidiGenesis "local only" mode to refuse remote endpoints.
+in LM Studio when you delete work in MidiGenesis; use MidiGenesis "local only" mode to refuse remote endpoints, and turn
+Claude Code off in AI settings as well if you use it.
 
 ### Approved server on another computer
 
@@ -560,8 +880,8 @@ compatible HTTPS endpoint) and whoever operates it. Requests leave this computer
 
 **What is sent:** the same request content as above; any token you configured for that server.
 
-**What is never sent:** audio, MIDI or project files, raw transcripts, your Anthropic key, and requests you did not
-approve.
+**What is never sent:** audio, MIDI or project files, raw transcripts, your Anthropic key, and anything before you gave
+consent for that server and model.
 
 **What the provider says:** for LM Studio on another machine, LM Studio states that a server served on the network is reachable by other devices and recommends authentication (S418). For any other server MidiGenesis has no provider statement; read its operator's terms.
 

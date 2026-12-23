@@ -32,8 +32,22 @@
 ## Phase 6: Polish
 
 - [X] T012 Register: backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider, backlog.mg_4128.ac02_import_names_provider;importNamesProvider, backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens in tests/qt/CMakeLists.txt; backlog.mg_4128.ac02_command_line_names_provider in tests/cli/CMakeLists.txt; backlog.mg_4128.ac05_no_key_like_text (core.song_provider_notice) in tests/privacy_provider.cmake. AC-3 is asserted inside ac01 and ac02.
-- [ ] T013 After the gate: build `--target mg_core_tests mg_studio_tests mg_qt_tests midigenesis_ws`, run `^backlog\.mg_4128\.` and the quickstart regex; plant (a) skip the read in announceSongProvider, (b) the raw kind text, and record the failing tests.
+- [X] T014 [US1] Recheck q-read-privacy 2026-12-22, FR-009 in one window: tests/gui/test_song_provider_notice.cpp slot `oneSongPerWindow`, registered as backlog.mg_4128.fr009_one_song_per_window. Finding on 9eae5685af: a window's document attaches one song folder at most (StudioDocument::attachImpl refuses `doc.ws.attached`, src/gui/document.cpp:1030, and nothing detaches), so projectOpened never follows an open song and the FR-009 case cannot be reached; the test asserts the refusal and that the shown song's notice stays. The resolve in announceSongProvider is defensive and the planted MG_PLANT_4128_KEEP is not caught on the person's way. FR-009 needs a reader's or the lead's decision (keep as defensive, or drop).
+- [X] T013 After the gate: build `--target mg_core_tests mg_studio_tests mg_qt_tests midigenesis_ws`, run `^backlog\.mg_4128\.` and the quickstart regex; plant (a) skip the read in announceSongProvider, (b) the raw kind text, and record the failing tests. (done 2026-12-23 on 64b271354a: clean C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-clean.log 18/18 and the quickstart regex C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-quick.log 17/17; planted (a) planted-4128-no-read fails ac01_studio_open_names_provider, ac04_damaged_choice_opens, fr009_one_song_per_window (C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant1.log), (b) planted-4128-raw-kind fails ac05_no_key_like_text at song_provider_notice_check.cpp:117 (C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant2.log))
 
 ## Dependencies
 
 T002-T003 before everything; T005/T007 (mainwindow.cpp) in order; T008 independent [P]; tests after their code.
+
+## Phase 7: Convergence
+
+- [X] T015 Assert 0 outbound connections while the studio opens and imports the song with a recorded provider (a connection counter or refusing network seam in tests/gui/test_song_provider_notice.cpp opensAndNamesProvider and importNamesProvider) per SC-002 (partial: unchanged provider settings and no question are asserted, connections are not) (done 2026-12-23: opensAndNamesProvider and importNamesProvider assert recorded.connections == 0 with mgtest::MockHttpServer, pass in C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-verbose.log; planted-4128-contact gives connections 1, test_song_provider_notice.cpp:122 (C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-plant2.log))
+
+## Phase 8: Convergence
+
+- [X] T016 tests/gui/test_song_provider_notice.cpp: a slot that exports a song whose recorded choice is damaged (`{"schema":` cut) as an archive and imports it in the studio: the import message names it as unreadable with its code (composer.provider.json) and the action, never the stored text, and the song is imported; register it as backlog.mg_4128.ac04_damaged_choice_imported in tests/qt/CMakeLists.txt, per SC-003 and US3/AC1 (partial) (done: passes, C:/GIT/MidiGenesis-tmp/spec6-logs/studio-faults-2/sf2-t016.log, 6 of 6; planted-4128-no-notice fails it, sf2-plant4.log)
+
+## Phase 8: Reader W (2026-12-23, rechecks/read-w-studio.md)
+
+- [ ] T018 A song shown on a draft without a choice of its own names main's: src/composer/quickstart.cpp, tests/gui/test_song_provider_notice.cpp slot `namesProviderOnADraft` (backlog.mg_4128.fr001_draft_names_provider); the studio's notice in docs/guides/ai-composer.md; spec corrections of reader OO. Planted: C:/GIT/MidiGenesis-tmp/spec-handover/planted-4128-draft-not-named.patch
+- [ ] T017 docs/cli/README.md: both `info` rows and both `restore` rows name the `provider` line and the JSON field `recorded_provider`; spec without internal names (the safety line named in converge.md); MG-4385 in Assumptions; CHK005 text; requirements counts FR-001..009; CHK018 public page (open), per FR-006 and FR-009

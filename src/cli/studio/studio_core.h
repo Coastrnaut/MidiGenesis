@@ -228,9 +228,13 @@ private:
 void addBuiltinCommands(Registry& r);
 // MG-667 (R6-005): analyze seeds (src/cli/studio/studio_analyze_seeds.cpp).
 void addAnalyzeSeedsCommand(Registry& r);
+// MG-2630: analyze seeds-compare (studio_analyze_seeds.cpp) and analyze leaps (studio_analyze_leaps.cpp).
+void addAnalyzeSeedsCompareCommand(Registry& r);
+void addAnalyzeLeapsCommand(Registry& r);
 void addAuditCommands(Registry& r);  // MG-677 (R6-043): audit export (src/cli/studio/studio_audit.cpp)
 void addProviderCommands(Registry& r);  // MG-685 (R6-063): provider, consent, budget (src/cli/studio/studio_provider.cpp)
 void addAdherenceCommand(Registry& r);  // MG-668 (R6-007): adherence (src/cli/studio/studio_adherence.cpp)
+void addHarmonyCommand(Registry& r);  // MG-2303: harmony (src/cli/studio/studio_harmony.cpp)
 void addToolSafetyCommands(Registry& r);  // MG-692 (R6-113): toolsafety group (src/mcp/studio/studio_toolsafety*.cpp)
 void addToolSafetyLimitsCommand(Registry& r);  // MG-704 (R6-117): toolsafety limits (src/mcp/studio/studio_toolsafety_limits.cpp)
 void addToolSafetyProposeOnlyCommand(Registry& r);  // MG-699 (R6-115): toolsafety propose-only (src/mcp/studio/studio_toolsafety_propose.cpp)
@@ -250,10 +254,14 @@ Result<std::vector<analysis::ScreenSource>> loadScreenReferences(const std::stri
 // MG-690 (R6-068): branch list|create|switch|promote|merge|diff, revision restore|show, history list|search
 // (src/cli/studio/studio_branch.cpp).
 void addBranchCommands(Registry& r);
+void addStorageCommands(Registry& r);  // MG-4263: storage cleanup (src/cli/studio/studio_storage.cpp)
 // MG-686 (R6-066): plan show|lint|diff|apply (src/cli/studio/studio_plan.cpp).
 void addPlanCommands(Registry& r);
 void addPartCommands(Registry& r);  // MG-3521, MG-1663: part add, part alternatives (studio_part.cpp)
+void addPrivateCommands(Registry& r);  // MG-4341: private list/add/remove/settle (studio_private.cpp)
+void addMotifCommands(Registry& r);  // MG-4151: motif answer (studio_motif.cpp)
 void addEditCommands(Registry& r);  // MG-689: edit apply, lock add/remove/list (studio_edit.cpp)
+void addLyricCommands(Registry& r);  // MG-4123: lyric fit (studio_lyric.cpp)
 void addReproduceCommand(Registry& r);  // MG-670: reproduce (studio_reproduce.cpp)
 // MG-720 (R6-011): lab arm|plant|detect|rank|critic-ablation|critique-loop|qd|retry (src/cli/studio/studio_lab.cpp).
 void addLabCommand(Registry& r);
@@ -293,6 +301,7 @@ void addCritiqueS5aCommands(Registry& r);  // MG-1196: critique facts, critique 
 void addMglCommands(Registry& r);       // MG-751: mgl grammar|diagnostics|fuzz|roundtrip|validate|repair (studio_mgl.cpp)
 void addAutoCommands(Registry& r);      // MG-767: auto run|status|log|curve|faults|stop (studio_auto.cpp)
 void addAnalyzeFormScoreCommand(Registry& r);  // MG-920: analyze form-score (studio_analyze_form_score.cpp)
+void addAnalyzeFormReviewCommand(Registry& r);  // MG-4172: analyze form-review (studio_analyze_form_review.cpp)
 void addLabAttributesCommand(Registry& r);  // MG-923: lab attributes (studio_lab_attributes.cpp)
 void addLabSeamTableCommand(Registry& r);  // MG-921: lab seam-table (studio_lab_seam_table.cpp)
 void addLabLockCasesCommand(Registry& r);  // MG-922: lab lock-cases (studio_lab_lock_cases.cpp)
@@ -314,6 +323,42 @@ void addSoundCommands(Registry& r);          // MG-3678: sound check (studio_sou
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
 
+// MG-4363: the provider replies a command received, held by run() and executeRequest() outside their try, so that no way
+// the command ends loses one. The text lives only here, in memory: shown, never stored (MG-4131 FR-014).
+struct ArrivedReply {
+    std::string text;
+    std::string sha256;
+    std::string stopReason;  // the named stop reason
+    int turn = 0;            // 0 the first reply, 1 the repair reply (song create)
+    std::string kind;        // "cut", "prose" (not a JSON object), "refused" (a plan the planner refused) or "whole"
+    bool inResult = false;   // the command's own result holds it (provider send's reply, song create's received)
+    int line = 0;            // studio run and studio replay: the script line whose command received it (0: not a script)
+    bool usable() const { return kind == "whole"; }
+    // MG-4205's received object plus `usable`: {text, bytes, sha256, stop_reason, turn, usable}, and `line` in a script.
+    Json toJson() const;
+};
+struct ArrivedReplies {
+    bool on = false;  // switched on by song create and provider send; other commands are not changed
+    std::vector<ArrivedReply> replies;
+    std::string keptDraft;  // song create: the flow reached the plan step with a model plan made from these replies
+    void add(const std::string& text, const std::string& stopReason, const std::string& kind);
+    void refuseLast();    // song create: the planner refused the plan of the last reply, so it is not usable
+    void markInResult();  // every reply so far
+    void resultLost();    // the result that held them is gone (an exception): none counts as in the result any more
+    void keep(const std::string& draft) { keptDraft = draft; }
+    // The replies the person has not seen and the song does not keep, in turn order.
+    std::vector<const ArrivedReply*> unaccounted() const;
+    // Sets result.received (the last unaccounted reply) and result.received_earlier (the ones before it, only when there
+    // are several), and result.draft when kept. A result that is not an object is left as it is.
+    void fill(Json& result) const;
+    // The marker lines of every unaccounted reply, in turn order (contracts/studio-output.md of MG-4363).
+    std::string blocks() const;
+    // What a message says about the replies ("" when none arrived): for the catch blocks.
+    std::string arrivedNote() const;
+    // The part of the failed-output sentence about replies that are neither kept nor seen ("" when none).
+    std::string lostNote() const;
+};
+
 // What a handler sees: the opened song, its params and the run options.
 class Invocation {
 public:
@@ -331,6 +376,9 @@ public:
     std::optional<std::string> baseRevision;
     // MG-690: a result object printed beside the error when the handler fails (the merge conflict report).
     std::optional<Json> errorResult;
+    // MG-4363 (replaces MG-4205's cutReply): the replies received so far, owned by run() or executeRequest(); null when
+    // a handler is called by anything else. dispatchProvider records into it when `on`.
+    ArrivedReplies* arrived = nullptr;
     // MG-686: the --seed that run() parsed (null when not given); plan commands compile with it (default 1).
     std::optional<std::uint64_t> seed;
     // MG-697: what the script commands record and need: the command table run() used, the --clock text as given, and
@@ -349,6 +397,7 @@ public:
     std::istream* in = nullptr;
     // MG-688: the diagnostics stream (role run --events writes one JSON line per tool-loop event here).
     std::ostream* err = nullptr;
+    bool privateStateSaid = false;  // MG-4303: sayPrivateState (studio_provider.h) prints its line once for each command
     // MG-897: the --engine-family the --input MGL plan was realised with (unset without the option) and its cell counts.
     std::optional<std::string> inputEngineFamily;
     mgl::FamilyCounts inputFamilyCounts;
@@ -361,6 +410,10 @@ public:
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     // When the file is in place but its folder was not flushed (Linux and macOS): success with a warning (MG-1282).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format, OutputSave* save = nullptr);
+    // MG-4363: writeOutput's checks before anything is sent (inside the project, existing file, missing folder), plus,
+    // with `probe`, that a file can be made there: a probe file next to the target, removed at once (save->failAt ==
+    // Create makes it fail, for tests). The same codes as writeOutput.
+    Status checkOutputPlace(const std::string& path, bool probe = false, const OutputSave* save = nullptr) const;
     // MG-1282: one warning per run that files are in place but their folder was not flushed.
     void warnFolderNotFlushed(const std::string& reason);
 };
@@ -408,6 +461,9 @@ struct RequestOptions {
 struct Executed {
     Json envelope;
     int exit = 0;
+    // MG-4363: the replies the line received and neither showed nor kept (also in envelope.result.received), so that
+    // studio run and studio replay hand them on in their own result.
+    std::vector<ArrivedReply> received;
 };
 Executed executeRequest(const Registry& registry, ws::WorkspaceService& service, const Json& request, const RequestOptions& options);
 

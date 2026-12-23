@@ -23,6 +23,7 @@
 #include "midigenesis/export/production_midi.h"
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_open.h"
+#include "midigenesis/mgl/input_kind.h"
 #include "option_table.h"
 
 using namespace mg;
@@ -288,13 +289,15 @@ int cmdRemove(const cli::ParsedOptions& p) {
 
 // ---------------- export (MG-3540) ----------------
 Result<Composition> loadSong(const std::string& path) {
+    // MG-2238: a plan given as the song is refused by its content; every other input keeps its branch.
+    if (const auto kind = mgl::classifyFile(path); kind == mgl::InputKind::MglText || kind == mgl::InputKind::MglJson)
+        return Result<Composition>::fail(mgl::kInputMglPlanCode, mgl::kInputMglPlanMessage);
     if (path.size() > 7 && path.substr(path.size() - 7) == ".mgproj") return loadProject(path);
     if (songtext::isSongTextPath(path)) return songtext::loadScore(path, std::cerr);  // MG-3545
     if (exporter::isScorePath(path)) return exporter::loadScoreFile(path, std::cerr);     // MG-1603
     auto opened = midi::openSongFile(path);  // MG-2234: roles and title as everywhere a person opens a MIDI file
     if (!opened.ok()) return opened.error();
-    for (const auto& w : opened->report.warnings)
-        if (midi::isOpenNote(w.code)) std::cerr << "note: " << w.message << "\n";
+    midi::writeImportLines(opened->report, std::cerr);  // MG-4163: losses as "lost:", tempo notes grouped, as analyze
     return std::move(opened).take().song;
 }
 

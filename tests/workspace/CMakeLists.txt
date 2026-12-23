@@ -37,6 +37,27 @@ mg_apply_flags(workspace_envelope_core_check)
 add_test(NAME core.workspace_envelope_standalone COMMAND mg_core_tests workspace_envelope_core_check)
 set_tests_properties(core.workspace_envelope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_check: OK")
 
+# MG-4053: every way of applying music follows the studio edit's plan rule (Qt-free, every preset).
+mg_test_program(mg_core_tests mg4053_apply_rule_check core_standalone/mg4053_apply_rule_check.cpp)
+target_link_libraries(mg4053_apply_rule_check PRIVATE mg_core)
+mg_apply_flags(mg4053_apply_rule_check)
+add_test(NAME backlog.mg4053.ac03_apply_rule_core COMMAND mg_core_tests mg4053_apply_rule_check)
+set_tests_properties(backlog.mg4053.ac03_apply_rule_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4053_apply_rule ac03: OK" TIMEOUT 300)
+
+# MG-4112: a merge compares each side's plan by the plan itself (attached or detached does not count); real plan changes
+# stay one plan question with keep_current only (Qt-free, every preset).
+mg_test_program(mg_core_tests mg4112_plan_conflict_check core_standalone/mg4112_plan_conflict_check.cpp)
+target_link_libraries(mg4112_plan_conflict_check PRIVATE mg_core)
+mg_apply_flags(mg4112_plan_conflict_check)
+add_test(NAME backlog.mg4112.ac02_plan_conflict_core COMMAND mg_core_tests mg4112_plan_conflict_check)
+set_tests_properties(backlog.mg4112.ac02_plan_conflict_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_plan_conflict ac02: OK" TIMEOUT 300)
+# MG-4112: merges on a song with a plan and locked bars, for a compiled plan and for one a project file brought along.
+mg_test_program(mg_core_tests mg4112_locked_bars_merge_check core_standalone/mg4112_locked_bars_merge_check.cpp)
+target_link_libraries(mg4112_locked_bars_merge_check PRIVATE mg_core)
+mg_apply_flags(mg4112_locked_bars_merge_check)
+add_test(NAME backlog.mg4112.locked_bars_merge_core COMMAND mg_core_tests mg4112_locked_bars_merge_check)
+set_tests_properties(backlog.mg4112.locked_bars_merge_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4112_locked_bars_merge: OK" TIMEOUT 300)
+
 # MG-321: Qt-free content-addressed blob layer check (dedupe, verified reads, corruption, no hash authorization), every preset.
 mg_test_program(mg_core_tests workspace_blob_core_check core_standalone/workspace_blob_check.cpp)
 target_link_libraries(workspace_blob_core_check PRIVATE mg_core)
@@ -93,7 +114,8 @@ add_test(NAME core.section_lock_notes COMMAND mg_core_tests section_lock_notes_c
 set_tests_properties(core.section_lock_notes PROPERTIES PASS_REGULAR_EXPRESSION "section_lock_notes_check: OK")
 # MG-3561: locked bars are heard as before in the song workspace; the place of a section; songs without locks keep their
 # versions and fingerprints (lockfree_versions, T020: its --list output is compared between builds before and after).
-foreach(_check locked_bars_workspace section_place lockfree_versions)
+# MG-3931: lock_rule, the rule that classic songs share with song folders.
+foreach(_check locked_bars_workspace section_place lockfree_versions lock_rule)
     mg_test_program(mg_core_tests ${_check}_check core_standalone/${_check}_check.cpp)
     target_link_libraries(${_check}_check PRIVATE mg_core)
     mg_apply_flags(${_check}_check)
@@ -173,6 +195,14 @@ mg_apply_flags(transcript_vault_core_check)
 add_test(NAME core.transcript_vault_standalone COMMAND mg_core_tests transcript_vault_core_check)
 set_tests_properties(core.transcript_vault_standalone PROPERTIES PASS_REGULAR_EXPRESSION "transcript_vault_check: OK")
 
+# MG-4207: Qt-free session record check (shared redaction builder, recorded hook, transcript keeping, accepted-score
+# link, open-on-use ports; test-only cipher).
+mg_test_program(mg_core_tests mg4207_session_record_check core_standalone/mg4207_session_record_check.cpp)
+target_link_libraries(mg4207_session_record_check PRIVATE mg_core)
+mg_apply_flags(mg4207_session_record_check)
+add_test(NAME core.mg4207_session_record_standalone COMMAND mg_core_tests mg4207_session_record_check)
+set_tests_properties(core.mg4207_session_record_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mg4207_session_record_check: OK")
+
 # MG-493: Qt-free provider failover policy check (decision table, pause log, authorization, accounting).
 mg_test_program(mg_core_tests failover_policy_core_check core_standalone/failover_policy_check.cpp)
 target_link_libraries(failover_policy_core_check PRIVATE mg_core)
@@ -243,6 +273,14 @@ target_link_libraries(retry_policy_core_check PRIVATE mg_core)
 mg_apply_flags(retry_policy_core_check)
 add_test(NAME core.retry_policy_standalone COMMAND mg_core_tests retry_policy_core_check)
 set_tests_properties(core.retry_policy_standalone PROPERTIES PASS_REGULAR_EXPRESSION "retry_policy_check: OK")
+# MG-2470: the take history of a retried request (every take, one candidate, nothing applied before acceptance).
+mg_test_program(mg_core_tests take_history_check core_standalone/take_history_check.cpp)
+target_link_libraries(take_history_check PRIVATE mg_core)
+mg_apply_flags(take_history_check)
+add_test(NAME backlog.r8_197.ac01 COMMAND mg_core_tests take_history_check ac01)
+set_tests_properties(backlog.r8_197.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "take_history_check ac01: OK" TIMEOUT 300)
+add_test(NAME core.take_history_standalone COMMAND mg_core_tests take_history_check details)
+set_tests_properties(core.take_history_standalone PROPERTIES PASS_REGULAR_EXPRESSION "take_history_check details: OK" TIMEOUT 300)
 # MG-373: Qt-free parallel role execution check (plan-order single writer, conflicts, shared call/token/time budget over
 # workers, durable ledger under concurrency, tool-loop turns charged; mock providers only), every preset.
 mg_test_program(mg_core_tests parallel_roles_core_check core_standalone/parallel_roles_check.cpp)
@@ -257,6 +295,12 @@ target_link_libraries(durable_critique_core_check PRIVATE mg_core)
 mg_apply_flags(durable_critique_core_check)
 add_test(NAME core.durable_critique_standalone COMMAND mg_core_tests durable_critique_core_check)
 set_tests_properties(core.durable_critique_standalone PROPERTIES PASS_REGULAR_EXPRESSION "durable_critique_check: OK")
+# MG-2672: a critique round whose target finding is not in the measured critique carries no bar (record, check, view).
+mg_test_program(mg_core_tests mg2672_unlocated_critique_check core_standalone/mg2672_unlocated_critique_check.cpp)
+target_link_libraries(mg2672_unlocated_critique_check PRIVATE mg_core)
+mg_apply_flags(mg2672_unlocated_critique_check)
+add_test(NAME backlog.r8_399.ac01 COMMAND mg_core_tests mg2672_unlocated_critique_check)
+set_tests_properties(backlog.r8_399.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2672_unlocated_critique_check: OK" TIMEOUT 300)
 
 # MG-2301: intentional exception bars kept by the critique loop (specs/2301-mg-2301-extends-mg-067-ai-critic).
 mg_test_program(mg_core_tests critique_exception_check core_standalone/critique_exception_check.cpp)
@@ -278,6 +322,10 @@ target_link_libraries(full_song_core_check PRIVATE mg_core)
 mg_apply_flags(full_song_core_check)
 add_test(NAME core.full_song_standalone COMMAND mg_core_tests full_song_core_check)
 set_tests_properties(core.full_song_standalone PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK")
+# MG-1342 (specs/1342-mg-1342-privacy-provider-provider-keys-and-connection-researcher-cre): the draft a check accepted is the answer.
+add_test(NAME backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch COMMAND mg_core_tests full_song_core_check accept-on-check
+    "${CMAKE_CURRENT_BINARY_DIR}/cap_0056_ac02")
+set_tests_properties(backlog.cap_0056.ac02_accept_on_check_harness_takes_the_ch PROPERTIES PASS_REGULAR_EXPRESSION "full_song_check: OK accept-on-check")
 # MG-1134: the record builders of a fullsong run (tool-result log, lineage, records folder, usage row, summary), every preset.
 mg_test_program(mg_core_tests fullsong_records_check core_standalone/fullsong_records_check.cpp)
 target_link_libraries(fullsong_records_check PRIVATE mg_core)
@@ -318,6 +366,12 @@ target_link_libraries(provider_ops_check PRIVATE mg_core)
 mg_apply_flags(provider_ops_check)
 add_test(NAME core.provider_ops COMMAND mg_core_tests provider_ops_check)
 set_tests_properties(core.provider_ops PROPERTIES PASS_REGULAR_EXPRESSION "provider_ops_check: OK")
+# MG-2357: the run setup of an audit, and two runs compared only under one task contract (scripted providers).
+mg_test_program(mg_core_tests run_setup_compare_check core_standalone/run_setup_compare_check.cpp)
+target_link_libraries(run_setup_compare_check PRIVATE mg_core)
+mg_apply_flags(run_setup_compare_check)
+add_test(NAME backlog.r8_084.ac01 COMMAND mg_core_tests run_setup_compare_check core)
+set_tests_properties(backlog.r8_084.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "run_setup_compare_check core: OK" TIMEOUT 300)
 
 # MG-298: Qt-free cloud integration regression check (smoke evidence classifier over the committed manifest and the
 # real MG-128/MG-181 evidence, MCP refusals, scripted decorator chain), every preset incl. core-only. Reads files only.

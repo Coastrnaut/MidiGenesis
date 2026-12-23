@@ -40,7 +40,11 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
     s.leavesComputer = in.provider == ProviderKind::Claude || (in.provider == ProviderKind::LocalCompatible && in.remote);
     const auto& p = in.policy;
     auto add = [&s](std::string id, std::string text, bool sent) { s.statements.push_back({std::move(id), std::move(text), sent}); };
-    if (!sends) {
+    if (in.provider == ProviderKind::Offline) {  // MG-4438: true for the provider, not for everything on this computer
+        add("recipient", "Nothing is sent to an AI provider: none is chosen.", false);
+        add("not_covered", "This page does not cover Claude Code or a song batch that was started from the command line; both send to Anthropic.",
+            false);
+    } else if (!sends) {
         add("recipient", "Nothing is sent: AI requests are off, all composing runs offline on this computer.", false);
     } else {
         add("recipient", "AI requests go to " + s.recipient + (in.model.empty() ? std::string() : ", model " + in.model) + ", only when you ask for AI work.",
@@ -66,9 +70,12 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
                 (p.personalTerms.empty() ? "" : ", " + std::to_string(p.personalTerms.size()) + " listed personal term(s)") + ".",
             false);
         add("caps", "Limits: the song summary is cut at " + std::to_string(std::clamp<std::size_t>(p.maxContextChars, 500, 100000)) +
-                        " characters and each message at " + std::to_string(p.maxTurnChars) + " characters" +
-                        (localServer ? " (the studio critique s5a message at " + std::to_string(kLocalCriticMessageChars) + " characters)." : "."),
+                        " characters. A message, the instructions or a tool answer over " + std::to_string(p.maxTurnChars) +
+                        " bytes is never cut: the request is refused and nothing is sent" +
+                        (localServer ? " (over " + std::to_string(kLocalCriticMessageChars) + " bytes for studio critique s5a)." : "."),
             false);
+        add("private_parts", "Not sent: a song in which a part is marked private. AI work on such a song is refused as a whole, also with a model on this computer.",
+            false);  // MG-4342
         add("raw_media", p.allowRawMedia ? "Allowed by your setting: raw audio or file content in requests."
                                          : "Refused: raw audio, MIDI or file content is never sent.",
             p.allowRawMedia);

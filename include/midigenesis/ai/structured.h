@@ -55,6 +55,7 @@ struct StructuredOptions {
     int maxDepth = 32;
     std::size_t maxNodes = 100000;
     std::size_t repairExcerptChars = 2000;
+    SongContent content;  // MG-4338: what a plan prompt holds of a song (requestPlanStructured); not said: refused by the shared chain
 };
 // constrained: the whole reply must be exactly one JSON value; otherwise the first JSON object in the text is used.
 // Codes: structured.too_large, structured.no_json, structured.parse.
@@ -80,6 +81,9 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
 // tracks[].engine is an enum of planEngineCatalog(prompt).allIds() (all registry members, bounded per role); the
 // semantic check (planFromJson) still rejects any id outside the registry.
 Json planOutputSchema(const std::string& prompt = "");
+// MG-2528: the first request of requestPlanStructured, exactly as it is handed to a provider with this output limit and
+// schema support, so a person can be told its parts before anything is sent.
+StructuredRequest structuredPlanRequest(const std::string& prompt, int providerMaxOutputTokens, bool constrained);
 Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts = {},
                                        StructuredResult* report = nullptr);
 // On any failure the offline planner is used (never another remote provider); the report note names the failure.

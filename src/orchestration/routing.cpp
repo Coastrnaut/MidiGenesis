@@ -1,9 +1,13 @@
 // Role routing (MG-484): see include/midigenesis/orchestration/routing.h. No Qt, no network.
 #include "midigenesis/orchestration/routing.h"
 
+#include <algorithm>
 #include <cctype>
 #include <optional>
 
+#include "midigenesis/ai/audit.h"
+#include "midigenesis/ai/live_call_guard.h"
+#include "midigenesis/ai/privacy.h"
 #include "midigenesis/orchestration/role.h"
 
 namespace mg::orch {
@@ -164,7 +168,54 @@ Json dispatchRecordToJson(const DispatchRecord& r) {
     j["ok"] = r.ok;
     j["failureCode"] = r.failureCode;
     j["message"] = r.message;
+    if (r.outbound) j["outbound"] = ai::outboundSummaryToJson(*r.outbound);  // MG-2528: optional keys
+    if (r.nextStep) j["nextStep"] = Json(JsonObject{{"reason", Json(r.nextStep->reasonClass)}, {"text", Json(r.nextStep->text)}});
+    if (!r.suggestedProfile.empty()) j["suggestedProfile"] = r.suggestedProfile;
     return j;
+}
+
+NextStep nextStepFor(std::string_view reason) {
+    std::string low(reason);
+    std::transform(low.begin(), low.end(), low.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    auto has = [&](const char* s) { return low.find(s) != std::string::npos; };
+    if (has("consent declined")) return {"consent_declined", "Allow network use for this provider, or choose another route for this role."};
+    if (has("not running")) return {"not_running", "Start the local model server, then send again."};
+    if (has("not configured")) return {"not_configured", "Set this provider up in the Provider studio, then send again."};
+    return {"other", "Choose another route for this role."};
+}
+
+namespace {
+// A model server on this computer; an approved compatible server elsewhere is remote, whatever its kind says.
+bool onThisComputer(const ai::ProviderProfile& p) {
+    if (p.kind != ai::ProviderKind::LocalCompatible) return false;
+    const std::size_t start = p.origin.find("://");
+    if (start == std::string::npos) return false;
+    std::string host = p.origin.substr(start + 3);
+    if (!host.empty() && host.front() == '[') host.resize(std::min(host.size(), host.find(']') == std::string::npos ? host.size() : host.find(']') + 1));
+    else host = host.substr(0, host.find(':'));
+    return ai::isLoopbackHost(host);
+}
+}  // namespace
+
+void RoutedDispatcher::suggestRemote(const DispatchRecord& failed) {
+    if (suggestedRoles_.count(failed.role)) return;
+    for (const ai::ProviderProfile& p : registry_.all()) {
+        if (p.kind == ai::ProviderKind::Offline || onThisComputer(p)) continue;
+        DispatchRecord line;
+        line.role = failed.role;
+        line.task = failed.task;
+        line.source = failed.source;
+        line.offline = false;
+        line.profileId = failed.profileId;
+        line.origin = failed.origin;
+        line.kind = failed.kind;
+        line.suggestedProfile = p.id;
+        line.message = "The model on this computer did not answer. A remote profile is available for this role: " + p.model + " at " + p.origin +
+                       ". Choosing it would send this role's requests there. Nothing was switched or sent.";
+        records_.push_back(std::move(line));
+        suggestedRoles_.insert(failed.role);
+        return;
+    }
 }
 
 RoutedDispatcher::RoutedDispatcher(const RoutingTable& table, const ai::ProviderProfileRegistry& registry, AvailabilityCheck availability,
@@ -203,28 +254,43 @@ DispatchResult RoutedDispatcher::dispatch(std::string_view roleId, std::string_v
     rec.origin = profile->origin;  // MG-2579: which server receives the brief
     rec.kind = profile->kind;
     rec.requestedModel = profile->model;
+    const bool local = onThisComputer(*profile);
+    if (!local) rec.outbound = ai::outboundSummary(req);  // MG-2528: what this job would send, recorded for every remote job
     const ProfileAvailability avail = availability_ ? availability_(*profile) : ProfileAvailability{false, "no availability check was supplied"};
-    if (!avail.available)
-        return finish(ai::FailureKind::Unsupported, "routing.profile_unavailable",
-                      "the chosen provider profile " + profile->id + " (" + ai::providerKindName(profile->kind) + ", model " + profile->model +
-                          ") is unavailable: " + (avail.reason.empty() ? std::string("not available") : avail.reason) +
-                          "; nothing was sent and no other provider was used");
+    if (!avail.available) {
+        rec.nextStep = nextStepFor(avail.reason);
+        out.keptDigest = ai::requestHash(req);
+        finish(ai::FailureKind::Unsupported, "routing.profile_unavailable",
+               "the chosen provider profile " + profile->id + " (" + ai::providerKindName(profile->kind) + ", model " + profile->model +
+                   ") is unavailable: " + (avail.reason.empty() ? std::string("not available") : avail.reason) +
+                   "; nothing was sent and no other provider was used. " + rec.nextStep->text);
+        out.keptRequest = std::move(req);
+        if (local && rec.nextStep->reasonClass != "consent_declined") suggestRemote(rec);
+        return out;
+    }
     ai::ModelProvider* provider = lookup_ ? lookup_(*profile) : nullptr;
-    if (!provider)
-        return finish(ai::FailureKind::Unsupported, "routing.provider_missing",
-                      "no provider is available for profile " + profile->id + "; nothing was sent and no other provider was used");
+    if (!provider) {
+        finish(ai::FailureKind::Unsupported, "routing.provider_missing",
+               "no provider is available for profile " + profile->id + "; nothing was sent and no other provider was used");
+        if (local) suggestRemote(rec);
+        return out;
+    }
     rec.providerName = provider->name();
     rec.mock = provider->isMock();
     req.model = profile->model;  // the profile's model is the user's choice
     rec.sent = true;
     out.response = provider->send(req);
     rec.ok = out.response.ok;
+    if (!rec.ok && out.response.failure.code == ai::kPrivacyTextTooLong) rec.sent = false;  // MG-4314: refused before the send
     rec.responseModel = out.response.model;
     if (!out.response.ok) {
         rec.failureCode = out.response.failure.code;
         rec.message = out.response.failure.message;
     }
     records_.push_back(rec);
+    if (local && !rec.ok && out.response.failure.kind != ai::FailureKind::Cancelled &&
+        out.response.failure.kind != ai::FailureKind::ConsentRequired)
+        suggestRemote(rec);
     return out;
 }
 

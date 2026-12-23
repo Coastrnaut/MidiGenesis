@@ -30,6 +30,14 @@ add_test(NAME backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout COMMAND
 set_tests_properties(backlog.cap_0044.ac01_cache_prompt_prefix_offer_batch_rout PROPERTIES
                      PASS_REGULAR_EXPRESSION "batch_route_check: OK" TIMEOUT 300)
 
+# MG-1329 (CAP-0043, FR-012/013): a paid batch answer of another model is kept, named and booked at the higher price.
+mg_test_program(mg_core_tests batch_other_model_check core_standalone/batch_other_model_check.cpp)
+target_link_libraries(batch_other_model_check PRIVATE mg_core)
+mg_apply_flags(batch_other_model_check)
+add_test(NAME backlog.cap_0043.us4_batch_answer_other_model COMMAND mg_core_tests batch_other_model_check)
+set_tests_properties(backlog.cap_0043.us4_batch_answer_other_model PROPERTIES
+                     PASS_REGULAR_EXPRESSION "batch_other_model_check: OK" TIMEOUT 300)
+
 # MG-3801 (CAP-0044, AC-4): a batch offer states how long the provider keeps the data, with source and date, or is refused.
 mg_test_program(mg_core_tests batch_retention_check core_standalone/batch_retention_check.cpp)
 target_link_libraries(batch_retention_check PRIVATE mg_core)
@@ -132,6 +140,59 @@ mg_apply_flags(mg2530_consent_rights_check)
 add_test(NAME backlog.r8_257.ac01 COMMAND mg_core_tests mg2530_consent_rights_check "${CMAKE_CURRENT_BINARY_DIR}/mg2530_consent_rights_work")
 set_tests_properties(backlog.r8_257.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "mg2530_consent_rights_check: OK" TIMEOUT 300)
 
+# MG-4201: a consent read survives the moment another program's write replaces the store (Windows); a store that stays
+# unopenable is still refused and never counts as consent; writes at once lose nothing. Planted fault: one attempt.
+mg_test_program(mg_core_tests mg4201_consent_read_check core_standalone/mg4201_consent_read_check.cpp)
+target_link_libraries(mg4201_consent_read_check PRIVATE mg_core)
+mg_apply_flags(mg4201_consent_read_check)
+add_test(NAME backlog.mg4201.ac02_held_open_read COMMAND mg_core_tests mg4201_consent_read_check held "${CMAKE_CURRENT_BINARY_DIR}/mg4201_consent_read_work")
+add_test(NAME backlog.mg4201.ac03_unreadable_refused COMMAND mg_core_tests mg4201_consent_read_check unreadable "${CMAKE_CURRENT_BINARY_DIR}/mg4201_consent_read_work")
+add_test(NAME backlog.mg4201.ac04_no_consent_lost COMMAND mg_core_tests mg4201_consent_read_check no_loss "${CMAKE_CURRENT_BINARY_DIR}/mg4201_consent_read_work")
+set_tests_properties(backlog.mg4201.ac02_held_open_read PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK held" TIMEOUT 300)
+set_tests_properties(backlog.mg4201.ac03_unreadable_refused PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK unreadable" TIMEOUT 300)
+set_tests_properties(backlog.mg4201.ac04_no_consent_lost PROPERTIES PASS_REGULAR_EXPRESSION "mg4201_consent_read_check: OK no_loss" TIMEOUT 300)
+
+# MG-2529 (R8-256, extends MG-485): retained context, the per-call cost policy and the call breaker inside the one
+# reservation transaction (ac01), read-only plan eligibility and liveness (ac02), the uncertainty view (ac03).
+mg_test_program(mg_core_tests budget_guards_check core_standalone/budget_guards_check.cpp)
+target_link_libraries(budget_guards_check PRIVATE mg_core)
+mg_apply_flags(budget_guards_check)
+foreach(_part ac01 ac02 ac03)
+    add_test(NAME backlog.r8_256.${_part} COMMAND mg_core_tests budget_guards_check ${_part})
+    set_tests_properties(backlog.r8_256.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "budget_guards_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2354 (R8-081, extends MG-177): every planned musical unit counted once (ac01) and a sent, possibly processed request
+# held for the person, never repeated (ac02). Scripted and fault-injection mocks with a fake clock.
+mg_test_program(mg_core_tests outcome_denominator_check core_standalone/outcome_denominator_check.cpp)
+target_link_libraries(outcome_denominator_check PRIVATE mg_core)
+mg_apply_flags(outcome_denominator_check)
+add_test(NAME backlog.r8_081.ac01 COMMAND mg_core_tests outcome_denominator_check tally)
+add_test(NAME backlog.r8_081.ac02 COMMAND mg_core_tests outcome_denominator_check resend)
+set_tests_properties(backlog.r8_081.ac01 backlog.r8_081.ac02 PROPERTIES PASS_REGULAR_EXPRESSION "outcome_denominator_check: OK" TIMEOUT 300)
+
+# MG-2518 (R8-245, extends MG-461): handed-off work launches on its approved route (ac01) and its first result names the
+# approval (ac02). Memory store and scripted Mock providers only.
+mg_test_program(mg_core_tests handoff_launch_check core_standalone/handoff_launch_check.cpp)
+target_link_libraries(handoff_launch_check PRIVATE mg_core)
+mg_apply_flags(handoff_launch_check)
+foreach(_part ac01 ac02)
+    add_test(NAME backlog.r8_245.${_part} COMMAND mg_core_tests handoff_launch_check ${_part})
+    set_tests_properties(backlog.r8_245.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "handoff_launch_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2725 (R8-452, extends MG-832): critique rounds show what they changed (ac01), uncertain calls are checked against
+# stored proof (ac02), a mute during a blocked provider send commits at once (ac03).
+mg_test_program(mg_core_tests cancel_aftermath_check core_standalone/cancel_aftermath_check.cpp)
+target_link_libraries(cancel_aftermath_check PRIVATE mg_core)
+mg_apply_flags(cancel_aftermath_check)
+foreach(_part ac01 ac02 ac03)
+    add_test(NAME backlog.r8_452.${_part} COMMAND mg_core_tests cancel_aftermath_check ${_part})
+    set_tests_properties(backlog.r8_452.${_part} PROPERTIES PASS_REGULAR_EXPRESSION "cancel_aftermath_check: OK" TIMEOUT 300)
+endforeach()
+# ac03 measures commit times: no parallel load on the same run.
+set_tests_properties(backlog.r8_452.ac03 PROPERTIES RUN_SERIAL TRUE)
+
 # MG-2570 (R8-297, extends MG-559): the plan request never resends a failed provider call (6 failure kinds, 1 call
 # each); the bounded repair of an invalid reply stays (planted pre-change loop refused).
 mg_test_program(mg_core_tests mg2570_no_resend_check core_standalone/mg2570_no_resend_check.cpp)
@@ -189,6 +250,53 @@ add_test(NAME core.provider_reference_import_matrix COMMAND mg_core_tests provid
 set_tests_properties(core.provider_reference_import_matrix PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK matrix" TIMEOUT 300)
 add_test(NAME core.provider_reference_import_resolve COMMAND mg_core_tests provider_reference_import_check resolve)
 set_tests_properties(core.provider_reference_import_resolve PROPERTIES PASS_REGULAR_EXPRESSION "provider_reference_import_check: OK resolve" TIMEOUT 300)
+
+# MG-2322 (extends MG-106) backlog.r8_049.ac01: the model support record (declared, assumed, observed, conflict,
+# unknown) in the session audit and the reproducibility manifest; mock calls observe nothing; capability fingerprints
+# and manifests without a recorded call unchanged; a planted manifest without the record is rejected.
+mg_test_program(mg_core_tests model_support_check core_standalone/model_support_check.cpp)
+target_link_libraries(model_support_check PRIVATE mg_core)
+mg_apply_flags(model_support_check)
+add_test(NAME backlog.r8_049.ac01 COMMAND mg_core_tests model_support_check "${PROJECT_SOURCE_DIR}/src/ai/provider/model_support.cpp")
+set_tests_properties(backlog.r8_049.ac01 PROPERTIES PASS_REGULAR_EXPRESSION "model_support_check: OK" TIMEOUT 300)
+
+# MG-2534 (extends MG-489) backlog.r8_261.ac01..ac06: a rejected model answer leaves the song untouched (route table and
+# two unoffered-tool layers, fingerprint after refusals, critique-only role policy, no partial apply, correction offer,
+# bounded repair with isolation). Scripted mocks and an in-memory workspace only.
+mg_test_program(mg_core_tests response_containment_check core_standalone/response_containment_check.cpp)
+target_link_libraries(response_containment_check PRIVATE mg_core)
+mg_apply_flags(response_containment_check)
+add_test(NAME backlog.r8_261.ac01 COMMAND mg_core_tests response_containment_check ac01 "${PROJECT_SOURCE_DIR}")
+# One line per test, with its name written out: the privacy guide names these tests, and docs.guide_privacy_security looks
+# for the written name.
+add_test(NAME backlog.r8_261.ac02 COMMAND mg_core_tests response_containment_check ac02)
+add_test(NAME backlog.r8_261.ac03 COMMAND mg_core_tests response_containment_check ac03)
+add_test(NAME backlog.r8_261.ac04 COMMAND mg_core_tests response_containment_check ac04)
+add_test(NAME backlog.r8_261.ac05 COMMAND mg_core_tests response_containment_check ac05)
+add_test(NAME backlog.r8_261.ac06 COMMAND mg_core_tests response_containment_check ac06)
+foreach(_mg2534_case ac01 ac02 ac03 ac04 ac05 ac06)
+    set_tests_properties(backlog.r8_261.${_mg2534_case} PROPERTIES PASS_REGULAR_EXPRESSION "response_containment_check: OK" TIMEOUT 300)
+endforeach()
+
+# MG-2422 (extends MG-292) backlog.r8_149.ac01 and ac01_planted: the offline journey by keyboard and screen reader (table
+# and check over the IA catalogue); the planted MG-292-era catalogue entry and broken journeys fail with their codes.
+mg_test_program(mg_core_tests offline_journey_check core_standalone/offline_journey_check.cpp)
+target_link_libraries(offline_journey_check PRIVATE mg_core)
+mg_apply_flags(offline_journey_check)
+add_test(NAME backlog.r8_149.ac01 COMMAND mg_core_tests offline_journey_check journey)
+add_test(NAME backlog.r8_149.ac01_planted COMMAND mg_core_tests offline_journey_check planted
+         "${PROJECT_SOURCE_DIR}/tests/resources/offline_journey/mg292-catalogue-entry.json")
+set_tests_properties(backlog.r8_149.ac01 backlog.r8_149.ac01_planted PROPERTIES PASS_REGULAR_EXPRESSION "offline_journey_check: OK" TIMEOUT 300)
+
+# MG-2648 (extends MG-678) backlog.r8_375.ac01..ac04: step allowance and wait bound in the plan precheck, late cancels,
+# the section-order finding, the scope statements and stop counts per call class. Mock provider, fake clock, 0 USD.
+mg_test_program(mg_core_tests budget_form_ext_check ai/budget/budget_form_ext_check.cpp)
+target_link_libraries(budget_form_ext_check PRIVATE mg_core)
+mg_apply_flags(budget_form_ext_check)
+foreach(_mg2648_case ac01 ac02 ac03 ac04)
+    add_test(NAME backlog.r8_375.${_mg2648_case} COMMAND mg_core_tests budget_form_ext_check ${_mg2648_case})
+    set_tests_properties(backlog.r8_375.${_mg2648_case} PROPERTIES PASS_REGULAR_EXPRESSION "budget_form_ext_check: OK" TIMEOUT 300)
+endforeach()
 # MG-4128: the song's recorded provider notice (none, set_up, missing, recorded, unreadable) and AC-5, no key-like text
 # from a stored kind, id or origin in any refusal or notice (specs/4128-mg-4128-song-names-missing-provider).
 mg_test_program(mg_core_tests song_provider_notice_check core_standalone/song_provider_notice_check.cpp)

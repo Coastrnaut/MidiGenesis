@@ -20,6 +20,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/ai/claude_cli.h"
 #include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/core/json.h"
@@ -45,6 +46,11 @@ inline constexpr const char* kRecoverySchema = "mg.factory.recovery/1";  // MG-3
 inline constexpr std::int64_t kConsentMaxAgeSeconds = 86400;            // MG-3675 FR-003 default
 inline constexpr const char* kAttemptSchema = "mg.factory.attempt/1";  // eng-r8-assessment §3 (was mg.factory.cell/1)
 inline constexpr const char* kSheetCreateV1 = "create-v1";  // MG-3589's built-in Create request (MG-3654 adds others)
+// MG-3909: the run folder's resolved model of an alias arm, its boundaries, and the no-send model catalogue.
+inline constexpr const char* kModelResolvedSchema = "mg.factory.model_resolved/1";
+inline constexpr const char* kModelResolvedFile = "model-resolved.json";
+inline constexpr const char* kModelsSchema = "mg.factory.models/1";
+inline constexpr const char* kModelChangedCode = "factory.model.resolved_changed";
 inline constexpr int kMaxJobs = 16;      // owner decision 200 parity (MG-3668): funk ran 12, industrial peaked at 25
 inline constexpr int kDefaultJobs = 8;
 
@@ -55,7 +61,8 @@ struct Arm {
     // sheet ("id@version") or a sheet file (relative to the arm file), and sheet_sha256 pins its sheetHash. The host
     // resolves, checks and assembles it (ai never reads orchestration); "" with create-v1.
     std::string sheetSha256;
-    std::string model;            // pinned model id (mock: a label)
+    std::string model;            // pinned model id (mock: a label); MG-3909: a cli arm may name opus, sonnet or haiku
+    std::string modelAlias;       // MG-3909: the alias when `model` is one (cli arms only; pinned as model_alias), else ""
     std::string effort;           // "" or low | medium | high | xhigh | max
     int maxTokens = 8192;         // 1..128000
     double pauseLimit = 95.0;     // five-hour pause limit, 1..95 (cli)
@@ -98,6 +105,13 @@ Result<Arm> parseArm(const Json& j, const std::filesystem::path& baseDir);
 // MG-3912 FR-027: what a person should know before a cli arm with effort max and without allow_continuation is approved; ""
 // for every other arm. Only shown: it changes no request, no plan and no default.
 std::string continuationWarning(const Arm& arm);
+// MG-4397: what starting again, a rerun and a new plan send and cost. Shown wherever a person reads a plan before the approval; it
+// is no part of the plan, the requests or the approval.
+inline constexpr const char* kRestartCostText =
+    "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, failed or uncertain "
+    "song is not sent again by itself. If you rerun a song, or make the batch again as a new plan, songs are sent again and cost "
+    "again; an uncertain song may already have cost once. This approval covers reruns as long as it holds; a new plan needs its "
+    "own.";
 // Errors: factory.pool (a bad cell list), factory.pool_schema (any schema other than mg.factory.cells/1; an MG-3653
 // brief pool is converted by the factory commands before this, never guessed here).
 Result<std::vector<Cell>> parsePool(const Json& j);
@@ -224,6 +238,7 @@ struct StreamFacts {
     bool otherModel = false;  // an assistant message of a model other than the first one (not <synthetic>)
     bool refusalEvent = false;  // the system event model_refusal_no_fallback
     bool textBeforeRetry = false;  // model text (not thinking) came before Claude Code's first retry line
+    std::vector<CliRepeatLine> repeatLines;  // MG-4369: Claude Code's own repeats (`system/api_retry` lines)
 };
 // MG-4119: the safety_stop block of an attempt record (stopped, category, stop_reason, terminal_reason, safety_stops,
 // retries); null when the stream shows no stop and no retry line.
@@ -276,6 +291,9 @@ public:
     virtual bool isMock() const = 0;
     virtual bool usesSubscriptionGuard() const = 0;  // cli: the usage reading and consent apply
     virtual Json identity() const = 0;            // recorded in the pin and every record
+    // MG-4227: why this route may send nothing now (the studio's stored network mode), asked before every send and before
+    // the usage reading of that send: the batch then pauses with this error and touches no further song. Default: never.
+    virtual std::optional<Error> sendHold() const { return std::nullopt; }
     // One sender per worker thread (providers are not shared between threads).
     virtual std::unique_ptr<RouteSender> makeSender() = 0;
 };
@@ -439,13 +457,17 @@ Status setFlag(const std::filesystem::path& runDir, const std::string& name, boo
 
 // MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
 struct Outcome {
-    std::string cls;         // ok | refused_by_model | truncated | continued | limit_reached (MG-3912) | spend | rate_limit | malformed | timeout | other
+    std::string cls;         // ok | refused_by_model | truncated | continued | limit_reached (MG-3912) | spend | rate_limit | malformed | timeout |
+                             // offline | offline_stopped (MG-4227) | other
     std::string state;       // replied | held | refused | failed | uncertain
     std::string runEffect;   // "" | stop | pause
     std::string nextAction;  // one line for the person
 };
-// heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912).
-Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false);
+// MG-4227, MG-4279: true for the refusals of the stored network mode, net.offline and net.local_only. They pause a batch.
+bool networkHolds(const std::string& code);
+// heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912). reachedModel: the request had
+// been given to the model's program, so a call that the network mode ended may be charged (MG-4227).
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false);
 // MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
 // Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
 // An attempt on another login than this process's (MG-3911) does not count.
@@ -463,6 +485,8 @@ struct CellState {
     std::string nextAction;
     bool safetyStop = false;  // MG-4119: the last attempt's record holds a safety_stop block
     bool insideLine = false;  // MG-4182: the last attempt's join holds a seam decided inside a line
+    Json repeats;             // MG-4369: the last attempt's repeats block; null when not measured (older records)
+    std::string repeatsNote;  // MG-4369: the plain words when Claude Code repeated the request in spite of the 0, else ""
     std::int64_t barRuleVersion = 0;  // MG-4250 FR-016: the version of the BAR rule that judged the last attempt; 0: the record names none
     bool joinNotAccepted = false;  // MG-4250 FR-014: the program joined it from several replies and no person has accepted that
 };
@@ -489,12 +513,22 @@ std::string benchState(const std::string& recordState, const std::string& cls);
 Json benchPart(const Arm& arm, const std::string& routeName, const std::string& cliVersion, const std::string& binarySha256,
                const std::string& recordState, const std::string& cls, const Json& sendIdentity, bool reachedModel);
 // Every planned cell of a run in cell order: {cell, title, attempt, old, bench}. A cell with no attempt is not_run; a
-// record without a bench part is old (bench = {state} mapped from the record). Errors factory.run, factory.cell_unreadable.
+// record without a bench part is old (bench = {state} mapped from the record). MG-4164: the line of an answer after a
+// safety stop adds group (see safetyGroupOf); other lines are unchanged. Errors factory.run, factory.cell_unreadable.
 Result<std::vector<Json>> readRunCells(const std::filesystem::path& runDir);
+// MG-4164: the comparison group of a cell's last attempt: "answered_after_safety_stop", "safety_stop_unknown" or "" (no
+// group). Only answers have a group: a done attempt, or a safety_retried one that a person accepted. The record's
+// safety_stop block or the bench mark decide first; else, for the Claude Code route ("cli"), stream.jsonl decides as in
+// safetyStopOf, and a stream that is missing, empty, unreadable or over 64 MiB gives "safety_stop_unknown". Reads only.
+inline constexpr const char* kGroupAnsweredAfterSafetyStop = "answered_after_safety_stop";
+inline constexpr const char* kGroupSafetyStopUnknown = "safety_stop_unknown";
+std::string safetyGroupOf(const std::filesystem::path& runDir, int cell, const std::string& route);
 // Checks lines in that form. Errors: factory.cell_cut_line (empty text, a last line without its final newline, or a line
-// that does not parse), factory.cell_incomplete (a bench line missing a field or with a wrong type). Returns
-// {lines, old, states:{done, stopped, refused, not_run}}.
-Result<Json> checkBenchCellsJsonl(std::string_view text);
+// that does not parse), factory.cell_incomplete (a bench line missing a field or with a wrong type, or a group of another
+// value). Returns {lines, old, states:{done, stopped, refused, not_run}}; MG-4164: when a line has a group, also groups
+// {answered_after_safety_stop, safety_stop_unknown} (with withCells: their cell numbers in file order, *_cells) and
+// without_groups {lines, old, states} over the lines in neither group.
+Result<Json> checkBenchCellsJsonl(std::string_view text, bool withCells = false);
 // MG-3772: liveness by runnerAlive at `now` (0: the current time); adds runner_live.
 Result<Json> runStatus(const std::filesystem::path& runDir, std::int64_t now = 0, const Liveness& live = {});
 
@@ -552,6 +586,37 @@ Result<WatchResult> watchOnce(const std::filesystem::path& runDir, std::int64_t 
 // FR-007: the needs-a-person list: [{kind, cell, what, next}]. Decides nothing.
 Result<Json> attention(const std::filesystem::path& runDir, std::int64_t now, std::int64_t stallSeconds = kDefaultStallSeconds,
                        const Liveness& live = {});
+
+// ---- MG-3909: model aliases ------------------------------------------------------------------------------------------
+// The pending boundaries of a run folder's model-resolved.json (empty when none or no file).
+Json pendingModelBoundaries(const std::filesystem::path& runDir);
+// Marks every pending boundary accepted at `now` and sets the current model to the newest `to`; returns the accepted
+// boundaries (an empty array when none was pending, and then nothing is written).
+Result<Json> acceptModelBoundaries(const std::filesystem::path& runDir, std::int64_t now);
+
+// The no-send model catalogue (contracts/factory-models.md of spec 3909). Reads only the package file (and, for its
+// version, the names and sizes in its versions folder or the package.json beside a cli.js); starts nothing.
+inline constexpr std::uintmax_t kModelsScanCap = std::uintmax_t{512} << 20;
+struct ModelCatalog {
+    std::filesystem::path package;          // the file scanned ("" when none was found)
+    bool readable = false;
+    std::string version = "unknown";
+    std::string versionSource = "unknown";  // versions_folder | versions_same_size | package_json | unknown
+    std::vector<std::string> ids;           // sorted, unique
+    std::string likelyOpus, likelySonnet, likelyHaiku;
+    std::uintmax_t bytesRead = 0;
+    std::vector<std::filesystem::path> filesRead;
+    Json json() const;                      // mg.factory.models/1
+    std::string text() const;               // the contract's lines
+};
+// The ids in `bytes` matching claude-(opus|sonnet|haiku)-[0-9-]+ (trailing hyphens trimmed), added to `out`.
+void collectModelIds(std::string_view bytes, std::vector<std::string>& out);
+// The highest version id of `family` (opus | sonnet | haiku) among ids without an 8-digit date part; "" when none.
+std::string likelyModel(const std::vector<std::string>& ids, const std::string& family);
+ModelCatalog scanCliPackage(const std::filesystem::path& package, std::uintmax_t cap = kModelsScanCap);
+// PATH lookup by file existence only: the first claude.exe, claude or claude.cmd; an npm shim maps to its cli.js.
+// `pathVar` is the PATH value (test seam); "" when nothing is found.
+std::filesystem::path findCliPackage(const std::string& pathVar);
 
 // ---- MG-3690: interleaved, order-seeded runs (specs/3690-mg-3690-factory-interleaved-order) ----------------------------
 inline constexpr const char* kInterleaveSchema = "mg.factory.interleave/1";

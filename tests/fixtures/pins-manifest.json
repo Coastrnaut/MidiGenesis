@@ -4334,10 +4334,10 @@
       "count": 4,
       "values": [
         "1443b1e2508d105c807f8adbab2db6fda637a9e657719e68cdb2a2f9120f2e41",
-        "fa0fce46ebf1bfb3f6c773acf9aabb9ac2aff020ff0c6bb716d2812d4838ebac",
+        "6334836003dd359ea6feb50da04a2557983777c794f30ed9e186944595a54e50",
         "86990b6f1db283cc83e87d32d89cdeea00f6e1056addd85995ea492f940cbfc8"
       ],
-      "why": "MG-1127 FR-008 defaults identity: request digests and final song hashes of the default fullsong mock runs (plan_only and tool_use), captured on the build before MG-1127 (fixture README); fullsong.fsa_resume_identity must reproduce them byte for byte. Final song hash re-pinned in proto/1220 (was 436ce789...): MG-2166 refuses a patch that writes two notes on one start and pitch, so the offline study window merges such reference notes into the longer one; request digests unchanged"
+      "why": "MG-1127 FR-008 defaults identity: request digests and final song hashes of the default fullsong mock runs (plan_only and tool_use), captured on the build before MG-1127 (fixture README); fullsong.fsa_resume_identity must reproduce them byte for byte. Final song hash re-pinned in proto/1220 (was 436ce789...): MG-2166 refuses a patch that writes two notes on one start and pitch, so the offline study window merges such reference notes into the longer one; request digests unchanged. Re-pinned again by MG-3844 (was fa0fce46...): the theme track leaves out its notes in theme sections below its entry energy; request digests unchanged"
     },
     {
       "path": "tests/fixtures/mg1133/README.md",

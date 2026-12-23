@@ -30,7 +30,8 @@ struct ScoreImport {
     Composition song;
     // What the reader did not take over: grace_note, microtone, repeat, unpitched, rounded, meter, key, chord_symbol, tempo,
     // pitch, length, and not_read for markings that a song does not hold (cue notes, lyrics, slurs, hairpins, ...), one entry
-    // per part and marking.
+    // per part and marking. MG-4264: part_missing for a part that the part list names and the file has no music for (part 0, its
+    // name or else its identifier in partName).
     std::vector<ScoreFinding> notRead;
     // Mistakes in the notation: spelling (a note of the key written on another note's line, such as F for E# in F# major),
     // overfull_bar (a voice holds more than the bar) and broken_tie (a tie that does not reach a note of the same pitch).

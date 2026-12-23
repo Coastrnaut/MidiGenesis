@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <cctype>
+#include <cmath>
 #include <map>
 #include <set>
 
@@ -427,6 +428,8 @@ std::vector<std::string> rangeProblems(const FactoryBrief& b) {
     if (!metreOk) out.push_back("metre: '" + b.metre + "' is not one of 4/4 3/4 5/4 6/8 7/8 12/8");
     if (!(b.swing == 50 || (b.swing >= 54 && b.swing <= 62))) out.push_back("swing: " + std::to_string(b.swing) + " is not 50 or 54-62");
     else if (compound(b.metre) && b.swing != 50) out.push_back("swing: " + b.metre + " keeps swing 50");
+    if (b.tempoText != 1 && b.tempoText != 2) out.push_back("tempo_text: " + std::to_string(b.tempoText) + " is not a known tempo text");
+    else if (b.tempoText == 2 && !isCompoundMetre(b.metre)) out.push_back("tempo_text: 2 is for a compound metre, not for " + b.metre);
     const auto tpc = tonicPc(b.tonic);
     if (!tpc) out.push_back("scale: tonic '" + b.tonic + "' is not a note name");
     if (!has(p.modes, b.mode)) out.push_back("scale: mode '" + b.mode + "' is not one the profile accepts");
@@ -525,6 +528,7 @@ Result<FactoryBrief> buildBrief(const BriefRequest& q) {
     // metre, swing, tempo
     if (q.metre) b.metre = *q.metre;
     else b.metre = r.pick(t.metres), derived("metre");
+    if (isCompoundMetre(b.metre)) b.tempoText = 2;  // MG-4204: a new brief names the TEMPO number to write
     if (q.swing) b.swing = *q.swing;
     else {
         static const std::vector<int> sw = {54, 55, 56, 56, 57, 57, 58, 60};
@@ -626,6 +630,7 @@ Json briefToJson(const FactoryBrief& b, bool withHash) {
     j["seed"] = std::to_string(b.seed);
     j["title"] = b.title;
     j["tempo"] = b.tempo;
+    if (b.tempoText != 1) j["tempo_text"] = b.tempoText;  // MG-4204: absent in every brief from before it
     j["metre"] = b.metre;
     j["swing"] = b.swing;
     Json sc = Json::object();
@@ -710,6 +715,11 @@ Result<FactoryBrief> briefFromJson(const Json& j) {
     b.title = j["title"].asString();
     b.tempo = static_cast<int>(j["tempo"].asInt());
     b.metre = j["metre"].asString();
+    if (j.contains("tempo_text")) {
+        if (!j["tempo_text"].isInt() || j["tempo_text"].asInt() != 2)
+            return R::fail("factory.pool_range", "tempo_text: only 2 is accepted; leave it out for the felt tempo alone");
+        b.tempoText = 2;
+    }
     b.swing = static_cast<int>(j["swing"].asInt());
     b.tonic = j["scale"]["tonic"].asString();
     b.mode = j["scale"]["mode"].asString();
@@ -907,6 +917,7 @@ Result<Pool> importPool(std::string_view tsv, std::string_view profile) {
             return bad(i + 1, "tempo '" + c[2] + "' is not a whole number");
         }
         b.metre = trim(c[3]);
+        if (isCompoundMetre(b.metre)) b.tempoText = 2;
         b.swing = 50;
         if (const auto k = c[4].find("SWING "); k != std::string::npos) {
             const std::string digits = c[4].substr(k + 6, 2);
@@ -1016,5 +1027,25 @@ std::vector<std::string> spelledScaleOf(const std::string& tonic, const std::str
 }
 std::optional<int> notePitchOf(std::string_view note) { return notePitch(note); }
 int stepsPerBar(std::string_view metre) { return stepsOf(metre); }
+
+bool isCompoundMetre(std::string_view metre) {
+    const auto slash = metre.find('/');
+    if (slash == std::string_view::npos || metre.substr(slash + 1) != "8") return false;
+    const std::string_view beats = metre.substr(0, slash);
+    if (beats.empty() || beats.size() > 3 || beats.find_first_not_of("0123456789") != std::string_view::npos) return false;
+    int n = 0;
+    for (const char c : beats) n = n * 10 + (c - '0');
+    return n >= 6 && n % 3 == 0;
+}
+
+int writtenTempo(int feltTempo) { return static_cast<int>(std::lround(feltTempo * 1.5)); }
+
+int oldTempoTexts(const Json& pool) {
+    int n = 0;
+    if (!pool.isObject() || !pool["briefs"].isArray()) return n;
+    for (const auto& b : pool["briefs"].asArray())
+        if (b.isObject() && !b.contains("tempo_text") && isCompoundMetre(b["metre"].asString())) ++n;
+    return n;
+}
 
 }  // namespace mg::factory

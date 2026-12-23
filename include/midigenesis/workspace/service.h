@@ -18,10 +18,12 @@
 #include <vector>
 
 #include "midigenesis/core/build_provenance.h"
+#include "midigenesis/core/private_marks.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/workspace/compile_recall.h"
 #include "midigenesis/workspace/envelope.h"
 #include "midigenesis/workspace/ids.h"
+#include "midigenesis/workspace/lock_rule.h"
 #include "midigenesis/workspace/revision_graph.h"
 #include "midigenesis/workspace/scope_check.h"
 #include "midigenesis/workspace/store.h"
@@ -139,6 +141,10 @@ struct ChangeRequest {
     // MG-2887: kind approval only: the draft version the approved content came from (ws.service.draft_source
     // otherwise, or when that version does not exist). Recorded with its content hash; absent: unchanged behaviour.
     std::optional<RevisionId> draftSource;
+    // MG-3938: Allowed says that this is the person's own step in the studio, which may mute, solo or group a locked track.
+    // It counts only for the person in an interactive program and for the kinds manual_edit, lock_change, undo, redo and
+    // restore; everywhere else the lock check stays strict. Never stored.
+    ListeningAids listeningAids = ListeningAids::Strict;
     // MG-3053: kind mgl_compile only: the exact compiled input and its source identity, recorded with the event digest
     // of the proposed score (ws.service.recall otherwise or when invalid). Absent: unchanged behaviour.
     std::optional<CompileRecall> recall;
@@ -229,6 +235,9 @@ struct NamedVersion {
 };
 // Trims ASCII spaces; 1..128 bytes of valid UTF-8 without control characters. Errors: ws.version.name.
 Result<std::string> normalizeVersionName(std::string_view name);
+// MG-4114: the active version names of one reader snapshot, in naming order (the fold namedVersions() uses), for readers
+// that cannot open a service on a damaged song.
+Result<std::vector<NamedVersion>> versionNamesOf(StoreReader& rd, const WorkspaceId& workspace);
 
 // MG-388 candidate promotion to a named alternative: the person keeps an assistant's saved candidate version (author
 // agent:<role>) as a new alternative branch whose head and fork point are that very version, optionally naming it, with
@@ -255,6 +264,21 @@ struct PromotionResult {
 };
 
 struct CleanupPlan;  // MG-389, storage_budget.h
+
+// MG-4303: one step of a person on the private marks of the song: set one mark, remove marks, or settle marks that can't be
+// read or lost their place (they become one mark on the whole song). Exactly one of the three.
+struct PrivateMarksChange {
+    std::string branch;               // `add`: the branch whose newest version the mark's place belongs to
+    std::optional<PrivateMark> add;   // number, author and time are set by the service
+    std::vector<std::string> remove;  // numbers
+    bool settle = false;
+};
+struct PrivateMarksChanged {
+    std::string mark;                     // the number of the new mark (add, settle)
+    std::optional<CommitResult> version;  // the new version of `branch`, when it got one
+    PrivateMarks present;                 // the marks that hold now
+};
+struct PresentPrivateMarks;  // private_present.h
 
 struct CheckpointInfo {
     CheckpointRecord record;
@@ -298,9 +322,9 @@ public:
     // Errors: those of commit(); ws.service.sequence (no request, or requests naming different branches);
     // ws.service.noop when no request changes anything.
     Result<std::vector<CommitResult>> commitSequence(std::vector<ChangeRequest> requests, const Actor& caller);
-    // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo).
+    // Appends the content of `target` as a new version of `branch` (kind Restore, Undo or Redo). `aids`: ChangeRequest.
     Result<CommitResult> restore(std::string_view branch, std::string_view baseToken, std::string_view target, ChangeKind kind,
-                                 std::string reason, const Actor& caller);
+                                 std::string reason, const Actor& caller, ListeningAids aids = ListeningAids::Strict);
 
     // New branch whose head is `from` (revision id or branch name/id). Kind Draft or Alternative.
     // Errors: ws.service.name (empty, too long, control characters, duplicate), ws.service.revision, ws.service.branch.
@@ -361,13 +385,25 @@ public:
     // MG-389 explicit cleanup: removes exactly the plan previewCleanup (storage_budget.h) computes for `revisions` - their
     // draft branches, versions and the content only they use - when its code equals `code`, and appends one
     // history.cleanup record, all in one transaction. Returns the removed plan. Errors: ws.service.read_only,
-    // ws.service.not_permitted, ws.cleanup.empty, ws.cleanup.ineligible, ws.cleanup.changed, ws.store.*.
-    Result<CleanupPlan> cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller);
+    // ws.service.not_permitted, ws.cleanup.empty, ws.cleanup.ineligible, ws.cleanup.left_over, ws.cleanup.changed, ws.store.*.
+    // MG-4263: `loseLeftOver` is the person's separate yes to losing changes that only these drafts hold; without it such a
+    // draft is refused (ws.cleanup.left_over) and nothing is removed.
+    Result<CleanupPlan> cleanupCandidates(const std::vector<RevisionId>& revisions, std::string_view code, const Actor& caller,
+                                          bool loseLeftOver = false);
     // MG-404 view preferences: a person's view of a song (scope e.g. "branch:<id>", key e.g. "shell.view"). Never a
     // revision, event or decision; reading works read-only. Errors: ws.service.view_scope (1..64 bytes),
     // ws.service.view_key (1..128), ws.service.view_value (<= 4096 bytes), ws.service.read_only, ws.store.*.
     Result<std::optional<std::string>> viewPreference(std::string_view scope, std::string_view key);
     Status setViewPreference(std::string_view scope, std::string_view key, std::string_view value);
+
+    // MG-4303: the marks that hold now, over all branches (private_present.h). Never fails: what can't be read is private.
+    PresentPrivateMarks presentPrivateMarks();
+    // MG-4338: the same answer at the time of each call, on any thread and also after this service is gone. For ai::SongContent.
+    std::function<PrivateMarks()> privateMarksSource() const;
+    // Sets, removes or settles marks on every branch whose newest version isn't a draft of a role or assistant, in one
+    // transaction. Person only; a session of an assistant can add but not remove or settle. Errors: private.not_a_person,
+    // private.bad_mark, private.no_mark, private.unreadable, private.unsettled, private.draft and those of commit.
+    Result<PrivateMarksChanged> changePrivateMarks(const PrivateMarksChange& change, const Actor& caller);
 
     WorkspaceStore& store() { return *store_; }
 
@@ -375,9 +411,11 @@ private:
     WorkspaceService(WorkspaceStore& store, IdGenerator& ids, Clock clock, WorkspaceRecord info)
         : store_(&store), ids_(&ids), clock_(std::move(clock)), info_(std::move(info)) {}
     struct Prepared;
-    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller);
+    // `privateStep`: the person's own step on the private marks (changePrivateMarks), the only one that may drop a mark.
+    Result<Prepared> prepare(StoreReader& reader, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
+    static Result<RevisionEnvelope> envelopeAt(StoreReader& reader, const RevisionRecord& revision);
     // The writes of one commit inside an open write transaction (no store commit). ws.service.noop before any write.
-    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller);
+    Result<CommitResult> writeCommit(StoreTransaction& w, const ChangeRequest& request, const Actor& caller, bool privateStep = false);
     Result<BranchRecord> branchAt(std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version,
                                   const Actor& caller);
     // MG-4109: the checks and writes of one new branch inside an open write transaction (no store commit).

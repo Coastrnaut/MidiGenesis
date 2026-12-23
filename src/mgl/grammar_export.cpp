@@ -35,10 +35,10 @@ std::vector<GrammarProduction> buildProductions() {
          {"MGL 1\nTEMPO 90; KEY C_MAJOR\nSECTION A 4 BARS", "MGL 1;"},
          "A plan: the header MGL 1 first, then statements separated by line breaks or ';'."});
     add({"statement", "statement",
-         "composition | genre | style | channels | arrange | ppq | pickup | tempo | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch", "",
+         "composition | genre | style | channels | arrange | ppq | pickup | tempo | cue | key | scale | tuning | meter | section | harmony | theme | phrase | track | patch", "",
          {"mgl.parse.unexpected_token", "mgl.parse.duplicate_statement"}, {}, {}, kStmt,
          {"PPQ 480", "TEMPO 120"},
-         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
+         "Canonical order written by `mgl format`: COMPOSITION, GENRE, STYLE, CHANNELS, ARRANGE, PPQ, PICKUP, KEY, SCALE, TUNING, TEMPO, CUE, METER, SECTION, HARMONY, THEME, PHRASE, TRACK, PATCH."});
     add({"composition", "statement", R"("COMPOSITION" , String)", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
          {"mgl.schema.string_length"}, {{"COMPOSITION", kOncePerDocument}}, kStmt, {"COMPOSITION \"Night Bus\""},
          "The title (1..256 bytes)."});
@@ -64,6 +64,11 @@ std::vector<GrammarProduction> buildProductions() {
     add({"tempo", "statement", R"("TEMPO" , number , [ "BPM" ] , [ "AT" , position ])", "TempoStmt", {"mgl.parse.expected"},
          {"mgl.time.tempo_range"}, {{"TEMPO", kRepeatable}}, kStmt, {"TEMPO 96 BPM", "TEMPO 104 AT BAR 3 BEAT 3"},
          "Without AT the starting tempo; BPM is an optional unit word."});
+    add({"cue", "statement", R"('CUE' , number , 'SECONDS')", "Document", {"mgl.parse.duplicate_statement", "mgl.parse.expected"},
+         {"mgl.sem.range", "mgl.cue.unreachable"}, {{"CUE", kOncePerDocument}}, kStmt, {"CUE 42.5 SECONDS"},
+         "MG-2339: the cue length in seconds (0 < n <= 3600, at most 3 decimals), before the first SECTION; at most once. One tempo "
+         "change at the first bar of the last section makes the song end on the cue (within 1 ms); it must stay within 15% of the "
+         "tempo there (mgl.cue.unreachable names the tempo and a bar count that fits). Bar counts and earlier tempos stay."});
     add({"key", "statement", R"("KEY" , tonic_mode)", "KeySpec", {"mgl.parse.duplicate_statement", "mgl.parse.bad_key"},
          {"mgl.sem.unknown_scale", "mgl.sem.unknown_pitch_class"}, {{"KEY", kOncePerDocument}}, kStmt, {"KEY F#_DORIAN"},
          "Tonic and mode joined by '_'."});
@@ -222,18 +227,18 @@ std::vector<GrammarProduction> buildProductions() {
          {"mgl.sem.unknown_reference", "mgl.compile.no_effect"}, {}, "MGL 1\nTRACK T { FOLLOW %s }\n",
          {"HARMONY", "HARMONY main SNAP", "TRACK BASS"},
          "FOLLOW TRACK, and FOLLOW HARMONY on an engine track that names another harmony or a mode, change no note and warn (MG-1401)."});
-    add({"follow_mode", "value", R"('SNAP' | 'TRANSPOSE')", "", {"mgl.parse.expected"}, {}, {}, "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
-         {"SNAP", "transpose"}, "Only after an explicit harmony name."});
+    add({"follow_mode", "value", R"('SNAP' | 'TRANSPOSE' | 'RELATIVE')", "", {"mgl.parse.expected"}, {}, {}, "MGL 1\nTRACK T { FOLLOW HARMONY main %s }\n",
+         {"SNAP", "transpose", "RELATIVE"}, "Only after an explicit harmony name. RELATIVE (MG-2592) keeps each theme note's role in the chord."});
     add({"param", "operand", R"(Identifier , "=" , number)", "", {"mgl.parse.expected"},
          {"mgl.sem.unknown_param", "mgl.sem.param_range", "mgl.sem.param_integer", "mgl.sem.param_truncated", "mgl.sem.params_without_engine"},
          {}, "MGL 1\nTRACK T { ENGINE bass_octave; PARAM %s }\n", {"octave_jump = 0.5", "length = 4"}, "An engine parameter."});
     add({"override_item", "item",
-         R"("ENGINE" , Identifier | "THEME" , name | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE" | override_controller | override_anchor)",
+         R"("ENGINE" , Identifier | "THEME" , name , { transform } | "DENSITY" , number | "VARIATION" , number | "PARAM" , param | "MUTE" | override_controller | override_anchor)",
          "SectionOverride", {"mgl.parse.duplicate_item", "mgl.parse.expected"}, {"mgl.sem.unknown_engine", "mgl.sem.unknown_reference"},
          {{"ENGINE", kOnce}, {"THEME", kOnce}, {"DENSITY", kOnce}, {"VARIATION", kOnce}, {"PARAM", kRepeatable}, {"MUTE", kOnce}},
          "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
          {"ENGINE arp_up", "THEME HOOK", "DENSITY 0.4", "VARIATION 0.2", "PARAM rate = 2", "CC 74 = 20 TO 110", "ANCHOR G4 AT BAR 1 LENGTH 1/4", "MUTE"},
-         "MUTE silences the track in that section."});
+         "MUTE silences the track in that section. Transform words may follow the THEME name, as in a phrase item (MG-2370)."});
     add({"override_controller", "item", R"("CC" , Integer , "=" , Integer , [ "TO" , Integer ])", "ControllerCurve", {"mgl.parse.expected"},
          {"mgl.sem.range", "mgl.arr.duplicate_override"}, {{"CC", kRepeatable}}, "MGL 1\nSECTION A 4 BARS\nTRACK T { IN A { %s } }\n",
          {"CC 74 = 20 TO 110", "CC 1 = 64"}, "Moves a controller (0..119) from a value to another over the section; each controller once."});

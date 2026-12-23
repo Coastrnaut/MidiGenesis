@@ -66,7 +66,9 @@ int attemptCount(const QString& run) {
 
 // The fake Claude Code route; `weekly` is the planted weekly usage percent of every reading.
 // `stream`: a file with the fake program's answer in several replies, for an arm that allows them (MG-3912).
-FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true, const std::string& stream = {}) {
+// `offline`: the studio's Offline check (MG-4227); empty: no check.
+FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool fiveHourReported = true, const std::string& stream = {},
+                            std::function<bool()> offline = {}) {
     FactoryAskView::Env env;
     env.runsFolder = runs;
     env.arm = [several = !stream.empty()]() -> Result<fac::Arm> {
@@ -75,8 +77,10 @@ FactoryAskView::Env fakeEnv(const QString& runs, double weekly = 10.0, bool five
         if (several) j["allow_continuation"] = Json(true);
         return fac::parseArm(j, std::filesystem::path());
     };
-    env.resolve = [stream](const fac::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<fac::Route>> {
+    env.resolve = [stream, offline](const fac::Arm& arm, const std::filesystem::path&) -> Result<std::unique_ptr<fac::Route>> {
+        if (auto off = qt::offlineRefusal(offline)) return Result<std::unique_ptr<fac::Route>>::fail(off->code, off->message);  // as the studio's
         qt::FactoryCliRouteFacts f;
+        f.offline = offline;
         f.program.program = QStringLiteral(MG_FAKE_CLAUDE);
         f.program.prefixArgs = {QStringLiteral(MG_FAKE_CLAUDE_PROGRAM)};
         f.program.fake = true;
@@ -167,6 +171,9 @@ private slots:
     void shellRoutesBatchAndOpensSong();
     void liveCellReadsSending();
     void acceptedJoinOpens();
+    void offlinePausesResumeGoesOn();
+    void approvalNamesThisProgram();
+    void anotherOrEmptyProgramSumIsStale();
 };
 
 // "make 12 funk songs ..." -> plan 12 / pilot 4 with 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more;
@@ -178,6 +185,14 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY(v.planText().contains("Songs: 12 (funk)"));
     QVERIFY(v.planText().contains("Pilot: 4 songs first; the other 8 wait for Release"));
     QVERIFY(v.planText().contains("Guard: pauses at"));
+    // MG-4397: before the approval the person reads what starting again, a rerun and a new plan send and cost.
+    const QString again = QStringLiteral(
+        "If you start this batch again, only songs that were not tried yet are sent; a finished, held, refused, "
+        "failed or uncertain song is not sent again by itself. If you rerun a song, or make the batch again as a "
+        "new plan, songs are sent again and cost again; an uncertain song may already have cost once. This "
+        "approval covers reruns as long as it holds; a new plan needs its own.");
+    QCOMPARE(v.planText().split(QLatin1Char('\n')).count(again), 1);
+    QVERIFY2(!v.planText().contains("nothing is resent"), qPrintable(v.planText()));
     QVERIFY(!v.approveButton()->isDefault() && !v.approveButton()->autoDefault());
     QVERIFY(!v.approveButton()->accessibleName().isEmpty() && !v.releaseButton()->accessibleName().isEmpty());
     QCOMPARE(attemptCount(v.runDir()), 0);
@@ -205,6 +220,80 @@ void TestFactoryAsk::planPilotRelease() {
     QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
     QCOMPARE(v.sendsTotal(), 12);
     QCOMPARE(attemptCount(v.runDir()), 12);
+}
+
+// MG-4369 FR-013: the Ask view's approval names this program's sum (it named none, so a run approved here and resumed by another
+// program was not caught). Plant: the old call without the sum.
+void TestFactoryAsk::approvalNamesThisProgram() {
+    QTemporaryDir d;
+    FactoryAskView v(fakeEnv(d.filePath("runs")));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    const Json c = Json::parse(readAll(v.runDir() + "/consent.json")).value();
+    const std::string sum = c["binary_sha256"].asString();
+    QVERIFY2(sum.size() == 64 && sum.find_first_not_of("0123456789abcdef") == std::string::npos, sum.c_str());
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+}
+
+// MG-4369 FR-013: a consent that names another program, or no sum at all, no longer covers the rest of the batch: Release
+// stops with consent.stale "binary" and sends nothing more; an empty sum is never a match.
+void TestFactoryAsk::anotherOrEmptyProgramSumIsStale() {
+    for (const char* planted : {"0000000000000000000000000000000000000000000000000000000000000000", ""}) {
+        QTemporaryDir d;
+        FactoryAskView v(fakeEnv(d.filePath("runs")));
+        QVERIFY(v.plan(ask("make 12 funk songs")));
+        QVERIFY(v.approve());
+        QVERIFY(v.waitIdle(120000));
+        QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+        const int sent = v.sendsTotal();
+        Json c = Json::parse(readAll(v.runDir() + "/consent.json")).value();
+        c["binary_sha256"] = Json(std::string(planted));  // as if another program, or one whose sum could not be read, approved it
+        QFile f(v.runDir() + "/consent.json");
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(QByteArray::fromStdString(c.dump()));
+        f.close();
+        QVERIFY(v.release());
+        QVERIFY(v.waitIdle(120000));
+        QCOMPARE(v.runCode(), QStringLiteral("consent.stale"));
+        QVERIFY2(v.statusText().contains("binary"), qPrintable(v.statusText()));
+        QCOMPARE(v.sendsTotal(), sent);
+    }
+}
+
+// MG-4227: Offline chosen after the plan was approved, or while the batch runs, pauses the batch: no song is marked
+// failed, Resume stays pressable, and only the person's Resume goes on once networking is on again.
+void TestFactoryAsk::offlinePausesResumeGoesOn() {
+    QTemporaryDir d;
+    auto off = std::make_shared<std::atomic<bool>>(false);
+    FactoryAskView::Env env = fakeEnv(d.filePath("runs"), 10.0, true, {}, [off] { return off->load(); });
+    // Offline is chosen between the route's making and the first send (the usage reading is what comes between them).
+    auto first = std::make_shared<std::atomic<bool>>(true);
+    env.usage = [read = env.usage, off, first]() -> std::optional<mg::ai::UsageReading> {
+        if (first->exchange(false)) *off = true;
+        if (*off) return std::nullopt;  // as the studio's reader: refused while Offline
+        return read();
+    };
+    FactoryAskView v(env);
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "paused", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("net.offline"));
+    QCOMPARE(attemptCount(v.runDir()), 0);  // no song was touched
+    // Resume while still Offline: refused by name, and still paused.
+    QVERIFY(v.resume());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "paused", qPrintable(v.statusText()));
+    QCOMPARE(v.runCode(), QStringLiteral("net.offline"));
+    QCOMPARE(attemptCount(v.runDir()), 0);
+    *off = false;
+    QTest::qWait(1000);
+    QCOMPARE(attemptCount(v.runDir()), 0);  // nothing goes on by itself
+    QVERIFY(v.resume());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+    QCOMPARE(v.sendsTotal(), 3);
 }
 
 void TestFactoryAsk::threeSongsNoRelease() {
@@ -258,13 +347,18 @@ void TestFactoryAsk::weeklyStopSendsNothing() {
 // on, and the batch went on sending.)
 void TestFactoryAsk::extraUsageInReplyStopsTheBatch_data() {
     QTest::addColumn<int>("startDelayMs");
-    QTest::newRow("quick starts: the pilot goes, Release starts nothing") << 0;
+    QTest::addColumn<int>("replyHoldMs");
+    // The stand-in holds every song reply (FAKE_CLAUDE_MODE slow:3000, 3 s before each of its 5 lines, about 15 s a song)
+    // so all 4 pilot songs have started before the first reply is in, also on a slow machine: exactly 4, then
+    // waiting_for_release, and Release starts nothing. (FAKE_CLAUDE_HOLD_MS holds only the --hold-file seam, not replies.)
+    QTest::newRow("quick starts: the pilot goes, Release starts nothing") << 0 << 3000;
     // Usage is looked at before every song, one song at a time: slow starts let the first reply in before the pilot is out.
-    QTest::newRow("slow starts: the batch stops within the pilot") << 1500;
+    QTest::newRow("slow starts: the batch stops within the pilot") << 1500 << 0;
 }
 
 void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     QFETCH(int, startDelayMs);
+    QFETCH(int, replyHoldMs);
     QTemporaryDir d;
     QVERIFY(QDir().mkpath(d.filePath("share")));
     const QString stream = d.filePath("overage.jsonl");
@@ -298,7 +392,7 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
                 env[k.toStdString()] = sys.value(k).toStdString();
         return env;
     };
-    p.extraEnv = {{"FAKE_CLAUDE_MODE", "replay"},
+    p.extraEnv = {{"FAKE_CLAUDE_MODE", replyHoldMs > 0 ? "slow:" + std::to_string(replyHoldMs) : std::string("replay")},
                   {"FAKE_CLAUDE_FIXTURE", stream.toStdString()},
                   {"FAKE_CLAUDE_USAGE_FIXTURE", MG_CLAUDE_CLI_FIXTURES "/usage_ok.txt"}};
     route->setProgram(p);
@@ -322,6 +416,10 @@ void TestFactoryAsk::extraUsageInReplyStopsTheBatch() {
     QVERIFY(v.waitIdle(120000));
     const int pilotSends = v.sendsTotal();
     if (startDelayMs > 0) QVERIFY2(pilotSends < 4, qPrintable(v.statusText()));  // this row must show the early stop
+    if (replyHoldMs > 0) {  // this row must show the whole pilot and the hold for Release
+        QCOMPARE(pilotSends, 4);
+        QVERIFY2(v.runState() == "waiting_for_release", qPrintable(v.statusText()));
+    }
     QVERIFY2(pilotSends >= 1 && pilotSends <= 4, qPrintable(QString::number(pilotSends) + "\n" + v.statusText()));
     qInfo("pilot songs sent: %d, then %s", pilotSends, qPrintable(v.runState()));  // the log names which order ran
     if (v.runState() == "waiting_for_release") {
@@ -443,7 +541,7 @@ void TestFactoryAsk::acceptedJoinOpens() {
 
     auto env = fakeEnv(d.filePath("runs"), 10.0, true, file.toStdString());
     std::vector<std::string> opened;
-    env.openSong = [&](const QString&, const std::string& chart, chart::Dialect) {
+    env.openSong = [&](const QString&, const std::string& chart, chart::Dialect, const mg::ai::factory::Arm&) {
         opened.push_back(chart);
         return QString();
     };

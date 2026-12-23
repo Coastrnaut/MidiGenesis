@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/analysis/similarity_representations.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -62,6 +63,7 @@ struct ScreenSource {
 // Contract: specs/1241-mg-1241-all-voice-rhythm-invariant-screen-mode/contracts/screen-all-voice.md.
 // MG-3806: combined = all tracks read together, a hit only when a passage reaches the stated minimum span
 // (originality_spans.h). Contract: specs/3806-mg-3806-originality-screen-all-voices-and-spans/contracts/combined-screen.md.
+// MG-3382: its report also says per reference whether a passage was found under the global threshold (local_summary).
 enum class ScreenMode { Top, AllVoice, Combined };
 const char* screenModeName(ScreenMode m);  // top | all_voice | combined
 std::optional<ScreenMode> screenModeFromName(std::string_view name);
@@ -72,11 +74,24 @@ struct ScreenOptions {
     // every match also carries weighted_overlap, n-gram weight 1 + ln((N + 1) / (df + 1)); without it the report's
     // weighting block says status absent. Contract:
     // specs/1242-mg-1242-commonness-weighted-overlap-in-the-screen-report/contracts/screen-weighting.md.
+    // MG-3383: every match then also carries classification, which says whether its shared material is a common pattern of
+    // the background or a near copy. Contract: specs/3383-mg-3383-full-review-group-draft-07d/contracts/classification.md.
     std::vector<ScreenSource> background;
     // MG-3806: add the piano-roll similarity `baseline` to the report (the bundle's originality_screen.json sets it; the
     // combined mode always has it).
     bool baseline = false;
+    // MG-2304: screen only these candidate tracks (exact, case-sensitive, unique, 1..32 names of 1..128 bytes; the
+    // references stay whole) and, in all_voice only, only these representations (unique). Either one adds
+    // `restricted_to` {tracks, features} to the report; with both empty the report is unchanged. Errors: screen.tracks,
+    // screen.unknown_track, screen.no_pitched_track, screen.features (duplicate), screen.features_mode.
+    std::vector<std::string> tracks;
+    std::vector<SimRepr> features;
+    // MG-2417: add `reference_set` {count, sources [{label, provenance, version}] sorted by label, digest
+    // "sha256:<hex>" over the lines "label TAB provenance TAB version LF" in that order, threshold, threshold_status};
+    // the version is the stated one, else the sha256 of the screened notes. Off: the report is unchanged.
+    bool recordReferenceSet = false;
 };
+inline constexpr std::size_t kMaxScreenTracks = 32;  // MG-2304
 
 // The lines the screen compares: the top line of every pitched track, in track order (tracks without notes skipped).
 std::vector<ScreenLine> screenLinesOf(const Composition& c);

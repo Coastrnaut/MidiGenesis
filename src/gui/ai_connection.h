@@ -70,7 +70,10 @@ public:
         QString profileId;  // MG-4048: the provider profile id ("pp_" + 16 hex) a contextual AI action records
         mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
         bool mock = false;
+        bool oneRequest = false;  // MG-1291: an accepted cloud offer: the provider lets one request through
     };
+    // MG-1291: shows the cloud offer after the model on this computer could not be reached; true = accepted.
+    using CloudOfferAsk = std::function<bool(const mg::ai::CloudOffer&)>;
 
     // settingsFile empty: the per-user settings; store null: Windows Credential Manager; ask empty: the MG-171 dialog.
     StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, QString settingsFile, std::shared_ptr<qt::CredentialStore> store,
@@ -87,13 +90,24 @@ public:
     const QString& settingsFile() const { return settingsFile_; }
     mg::ai::OnlineOfferPolicy* policy() const { return policy_; }
     MainWindow* window() const;
+    void setCloudOfferAsk(CloudOfferAsk a) { cloudOfferAsk_ = std::move(a); }  // test seam: empty = the question box
 
     qt::ProviderSettings providerSettings() const;
     // Detection options for this window (loopback only; the trigger decides whether probing is allowed at all).
     qt::LocalDetectOptions detectOptions(qt::ProbeTrigger trigger) const;
-    // The person chose "Use local model": provider settings (applyLocalOffer), the MG-588 parameters from the model's
-    // loaded context, and at least local-only networking (loopback). Nothing is sent. Returns the stored settings.
-    Result<qt::ProviderSettings> useLocalOffer(const qt::LocalModelOffer& offer);
+    // MG-4279: what using a model on this computer would do to the stored network mode; the question must say it first.
+    enum class LocalOfferMode {
+        Unchanged,      // "Local only" or Approved remote is stored: the model can be used as it is
+        SetsLocalOnly,  // Offline is stored, or no mode: the model needs "Local only"
+        AskWhich,       // the same, but the person has turned on Claude Code, which "Local only" refuses: they decide
+        EndsClaudeCode, // as SetsLocalOnly; Claude Code was turned off, but a song or request of it still runs and would end
+    };
+    LocalOfferMode localOfferMode() const;
+    // The person chose "Use local model": provider settings (applyLocalOffer) and the MG-588 parameters from the model's
+    // loaded context. `agreed` is the network mode the question named; it is stored while the mode is Offline or none is
+    // stored. Without it such a mode refuses (connect.network_mode) and nothing is stored: the mode never changes unsaid.
+    // Nothing is sent. Returns the stored settings.
+    Result<qt::ProviderSettings> useLocalOffer(const qt::LocalModelOffer& offer, std::optional<qt::NetworkMode> agreed = std::nullopt);
     // The MG-587 dialog bound to this window (settings file, credential store, consent store, MG-588 parameters). The
     // models port only answers while `contactAllowed()` (the person accepted Claude in this session).
     ConnectClaudeDialog* createConnectDialog(QWidget* parent);
@@ -106,7 +120,10 @@ public:
     // ---- the provider route (GUI thread) ----
     // The configured provider as a factory chain, after the online-offer and consent checks: the person asked for AI
     // work, which accepts the configured provider for this session; missing consent is asked; nothing is sent here.
-    Route route(qt::ProviderEntryPoint entry);
+    // MG-1291: `feature` says what the request is for. A recipient other than the one used last in this session is shown
+    // first, also when consent for it exists. After the model on this computer could not be reached, a Claude connection
+    // the person has set up is offered for one request; without a Yes nothing goes to it.
+    Route route(qt::ProviderEntryPoint entry, const QString& feature);
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
     AiSongFlow::Connection songConnection();
@@ -144,20 +161,26 @@ public slots:
     // panel and re-bind the consumers.
     void configurationChanged();
     // MG-4071: the stored network settings may have changed (the Models panel's providerChanged). A kept provider built with
-    // other network settings has its running request cancelled (what arrived is kept; nothing is resent) and is dropped through
-    // configurationChanged(); when every kept provider matches the stored settings nothing happens.
+    // other network settings is dropped through configurationChanged(); when every kept provider matches the stored settings
+    // nothing happens. A running request of the compose chain is cancelled (what arrived is kept; nothing is resent), one of
+    // the AI panel only when the new settings don't allow it (MG-4260 FR-032).
     void networkSettingsChanged();
     // MG-4106: the Provider Studio saved its prefs (cap, prices, currency). A kept API route session built with other limits
-    // is retired at once, so a preview prepared before the change can never send with the old cap or prices.
+    // sends nothing more from now on, so a preview prepared before the change can never send with the old cap or prices.
     void verbApiLimitsChanged();
 
 signals:
     void connectionChanged();
 
 private:
+    // MG-1291: the cloud offer, when one is due: a route for one request after a Yes, otherwise nullopt.
+    std::optional<Route> offeredCloudRoute(const qt::ProviderSettings& local, qt::ProviderEntryPoint entry, const QString& feature);
+    CloudOfferAsk cloudOfferAsk_;
+    std::uint64_t offeredFailure_ = 0;  // the status change of the local failure the offer was already made for
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);
+    QString accountProblem() const;  // MG-4281: why the Claude account chosen in the Models panel cannot be used ("" = it can)
     QPointer<MainWindow> window_;
     mg::ai::OnlineOfferPolicy* policy_;
     QString settingsFile_;
@@ -180,21 +203,38 @@ private:
     QString verbApiNetKey_;     // MG-4071: the network settings the API route session was built with
     QString verbApiLimitsKey_;  // MG-4106: the cap, prices, output limit and model it was built with
     QString storedVerbApiLimitsKey() const;
-    bool retireStaleVerbApiRoute();  // MG-4106: retires and drops a kept session built with other settings; true if it did
+    QString openSongKey() const;
+    QString verbApiSongKey_;  // MG-4260: the song that was open when the session was built; its calls are kept in that record
+    bool verbApiSettingsCurrent() const;  // built with the network settings and limits stored now
+    bool retireStaleVerbApiRoute();  // MG-4106: drops a kept session built with other settings; true if it did
+    // MG-4260 FR-032: a dropped session sends nothing new, but its running request goes on under the settings it was sent with.
+    // It is stopped only when the stored settings don't allow it any more (Offline, Local only, its host no longer approved).
+    void leaveVerbApiRoute();
+    void stopForbiddenVerbApiSends();
+    void tellSendsAboutNewSettings() const;  // the panels say that a running request keeps its old settings
+    struct LeftSession {
+        std::weak_ptr<mg::ai::apiroute::ApiVerbRoute> route;
+        QString endpoint;
+    };
+    std::vector<LeftSession> leftVerbApiRoutes_;
+    QString verbApiEndpoint_;  // the address that the kept session sends to
     QString verbApiProblem_;
     std::function<bool(const mg::ai::apiroute::Preview&, const QString&)> verbApiConsent_;
     int built_ = 0;
     QPointer<ContextAiActions> actions_;
 };
 
-// "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected.
+// "Use local model <name>" / "Connect Claude instead" / Cancel, shown when a loopback model was detected. MG-4279: it says
+// when the model sets the network mode to "Local only"; a person who has turned on Claude Code gets two answers instead, the
+// model only ("Local only") or the model and Claude Code (Approved remote), and Enter chooses neither.
 class LocalModelOfferDialog : public QDialog {
     Q_OBJECT
 public:
-    enum class Choice { None, UseLocal, Claude };
-    LocalModelOfferDialog(const qt::LocalModelOffer& offer, QWidget* parent = nullptr);
+    enum class Choice { None, UseLocal, UseLocalAndClaudeCode, Claude };
+    LocalModelOfferDialog(const qt::LocalModelOffer& offer, StudioAiConnection::LocalOfferMode mode, QWidget* parent = nullptr);
     Choice choice() const { return choice_; }
     QPushButton* useButton() const { return use_; }
+    QPushButton* bothButton() const { return both_; }  // null unless the person is asked which one they want
     QPushButton* claudeButton() const { return claude_; }
     QPushButton* cancelButton() const { return cancel_; }
 
@@ -202,6 +242,7 @@ private:
     Choice choice_ = Choice::None;
     QLabel* text_ = nullptr;
     QPushButton* use_ = nullptr;
+    QPushButton* both_ = nullptr;
     QPushButton* claude_ = nullptr;
     QPushButton* cancel_ = nullptr;
 };

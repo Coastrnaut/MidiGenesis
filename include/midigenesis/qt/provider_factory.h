@@ -17,6 +17,7 @@
 #include <QtGlobal>
 #include <atomic>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -85,6 +86,9 @@ struct ProviderChainOptions {
     RetryOwner retryOwner = RetryOwner::Pipeline;  // MG-494
     std::optional<ClaudeConfig> claude;      // exactly one of claude / local / claudeCli
     std::optional<LlmEndpointConfig> local;
+    // MG-2335: the person's current network settings, judged before every request; copied into the chosen claude/local
+    // config when that config has none (empty = only the settings the work started with).
+    NetworkSettingsSource liveNetwork;
     // MG-1208: the Claude Code CLI backend: allowed only for the experiment_cli, studio_claude_cli (MG-3588) and test
     // entry points (factory.cli_entry), never with keyRing, accounts or payloadApproval (factory.cli_options); provider
     // kind Claude; not billable per token (owner Q3). Consent comes from its embedded check or the consent gate.
@@ -96,6 +100,9 @@ struct ProviderChainOptions {
     std::optional<mg::ai::PrivacyPolicy> privacy;
     // MG-176: nullopt -> unlimited, ledger only, no automatic rate-limit retry.
     std::optional<mg::ai::BudgetLimits> budget;
+    // MG-4280: when set, the budget layer starts from the session's `used` ledger. The caller holds the session's `turn`
+    // while it builds and uses the chain, and stores budgetLedger() back afterwards.
+    std::shared_ptr<mg::ai::BudgetSession> budgetSession;
     mg::ai::PriceTable prices;
     mg::ai::OverCapApprover approver;
     // RP-179 C12-R1: the person's recorded approval (Provider studio, "Send to a billable model without a price") to
@@ -139,6 +146,11 @@ struct ProviderChainOptions {
         std::string sessionLabel;
         std::string role;
         std::string providerProfile;
+        // MG-4207: called after each recorded row with its seq, the exchange as the audit layer saw it (above the
+        // privacy layer: not yet redacted) and the chain's privacy policy, so the caller can keep a redacted transcript.
+        std::function<void(std::int64_t seq, const mg::ai::StructuredRequest&, const mg::ai::StructuredResponse&,
+                            const mg::ai::PrivacyPolicy&)>
+            onRecorded;
     };
     std::optional<PersistentAudit> persistentAudit;
     // MG-493: provider failover policy. When set, layer "failover_policy" sits between "budget" and "persistent_budget":
@@ -190,12 +202,17 @@ public:
     bool isMock() const override;
     mg::ai::ProviderCapabilities capabilities() const override;
     mg::ai::StructuredResponse send(const mg::ai::StructuredRequest& req) override;  // never throws
+    // MG-4314: what this chain's privacy step would refuse; asks no other layer and sends nothing.
+    std::optional<mg::ai::ProviderFailure> refusalBeforeSend(const mg::ai::StructuredRequest& req) const override;
     void cancel() override;
     // MG-832: a cancel stops one request; the send it stopped resets every layer (resetCancel) when it ends.
     void resetCancel() override;
     // Same semantics as OpenAiCompatibleProvider::complete: the configured model and output limit; on failure the
     // configured model is reported.
     mg::ai::ProviderResponse complete(const std::string& system, const std::string& user) override;
+    // MG-4338: what a request holds of a song when it doesn't say so itself, as a plan asked for with complete(). Said by the one who
+    // builds the chain. Neither said: refused.
+    void stateContent(mg::ai::SongContent content) { statedContent_ = std::move(content); }
 
     const std::vector<std::string>& layers() const { return layers_; }
     ProviderEntryPoint entry() const { return entry_; }
@@ -227,7 +244,9 @@ private:
     ProviderChain() = default;
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
     std::string planModel_;
+    mg::ai::SongContent statedContent_;
     int planMaxTokens_ = 1;
+    std::string planReasoning_;  // MG-2528: "low" for the studio's song plan on a model server on this computer; else ""
     std::vector<std::string> layers_;
     std::unique_ptr<mg::ai::SessionAudit> ownAudit_;
     std::shared_ptr<mg::ws::ProviderBudgetPort> persistentPort_;  // MG-485; declared before owned_ so it outlives the layers
@@ -274,6 +293,9 @@ public:
     // and a request refused by an outer layer is not. A record that cannot be written stops the send
     // (identity.write_failed). Empty (the default): no layer.
     void setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log);
+    // MG-1329: an answer that does not name the pinned model stops every chain of this factory with that pin. The window
+    // calls this after a successful Connect; changing or clearing the pin ends the stop by itself.
+    void clearPinStops();
     // MG-3799: what every chain of this factory did, per route. Filled after each send.
     const mg::ai::SendReport& sendReport() const { return *sendReport_; }
     // Codes: factory.adapter_config, factory.cli_entry, factory.cli_options (MG-1208), factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
@@ -288,6 +310,7 @@ private:
     ChainOutcomeObserver outcomeObserver_;
     std::shared_ptr<mg::ai::SendReport> sendReport_ = std::make_shared<mg::ai::SendReport>();  // MG-3799
     std::shared_ptr<mg::ai::CallIdentityLog> identityLog_;  // MG-1228
+    mutable std::map<std::string, std::shared_ptr<mg::ai::PinStop>> pinStops_;  // MG-1329: per pinned model id
 };
 
 }  // namespace mg::qt

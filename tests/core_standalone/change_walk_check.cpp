@@ -5,6 +5,8 @@
 // independent oracle builds it from the chosen operations), labelled with the accepted steps; the candidate is
 // unchanged. Refusals (agent, undecided, nothing accepted, a part that fails the checks, a moved branch) write nothing.
 // Accepting every step equals the MG-329 approval of the candidate. A planted walk that applies a rejected step is caught.
+// MG-4203 (specs/4203-mg-4203-refusals-and-tables-without-a-test/contracts/refusals.md): a locked part and a song open for
+// reading only refuse the walk and stay as they are.
 #include "mg_test_main.h"
 #include <exception>
 #include <algorithm>
@@ -73,6 +75,112 @@ Composition oracle(const Composition& base, const NotePatch& whole, std::vector<
     for (int i : remIdx) p.remove.push_back(whole.remove[i]);
     for (int i : modIdx) p.modify.push_back(whole.modify[i]);
     return *checkNotePatch(base, IngestScope::song("bass_specialist"), p).candidate;
+}
+
+// MG-4203: a walk with every step accepted, or with 1, 3 and 5 accepted and the others rejected.
+ChangeWalk choose(ChangeWalk w, bool all) {
+    for (std::size_t i = 0; i < w.steps.size(); ++i)
+        w.steps[i].decision = all || i % 2 == 0 ? WalkDecision::Accepted : WalkDecision::Rejected;
+    return w;
+}
+
+// MG-4203: the walk is refused with `code`, its message has `text`, and the song and what is stored are as before.
+int refused(ws::WorkspaceStore& store, ws::WorkspaceService& song, ws::DocumentBridge& person, const ChangeWalk& w, const char* code,
+            const char* text) {
+    const std::size_t before = events(store);
+    const std::string head = song.snapshot("main").take().token.str();
+    auto r = applyChangeWalk(person, w, TaskActor::user());
+    CHECK(!r.ok());
+    if (r.error().code != code || r.error().message.find(text) == std::string::npos)
+        std::fprintf(stderr, "expected %s (%s), got %s: %s\n", code, text, r.error().code.c_str(), r.error().message.c_str());
+    CHECK(r.error().code == code);
+    CHECK(r.error().message.find(text) != std::string::npos);
+    CHECK(events(store) == before && song.snapshot("main").take().token.str() == head);
+    return 0;
+}
+#define REFUSED(...) do { if (refused(__VA_ARGS__)) { std::fprintf(stderr, "in the case at line %d\n", __LINE__); return 1; } } while (0)
+
+// MG-4203, scenarios 1 to 3: the track that the proposal changes is locked.
+int lockedPart() {
+    ws::MemoryWorkspaceStore store4;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store4, "locked", ids).take();
+    auto person = ws::DocumentBridge::attach(song).take();
+    CHECK(person.edit(mgtest::modeSong(), "seed").ok());
+    SessionService sessions(store4, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+    const Composition base = song.snapshot("main").take().envelope.score;
+    const auto cand = store(song, sessions, sid, fivePatch(base)).take();
+    ChangeWalk w = startChangeWalk(song, cand.recordHash).take();
+    CHECK(w.steps.size() == 5);
+
+    // A stored version with the same changes that also has the lock: a person's draft that changes the notes, then locks.
+    CHECK(song.createBranch("own", ws::BranchKind::Draft, "main", ws::Actor::user()).ok());
+    auto draft = ws::DocumentBridge::attach(song, "own").take();
+    Composition changed = loadCandidate(song, cand.recordHash).take().envelope.score;
+    CHECK(draft.edit(changed, "the changes").ok());
+    changed.tracks[0].locked = true;
+    CHECK(draft.edit(changed, "lock the bass").ok());
+    const auto knowsTheLock = song.snapshot("own").take();
+
+    Composition locked = base;
+    locked.tracks[0].locked = true;
+    CHECK(person.edit(locked, "lock the bass").ok());
+    const auto lockedHead = song.snapshot("main").take();
+
+    // Scenario 3: the walk is older than the lock.
+    REFUSED(store4, song, person, choose(w, true), "ws.service.stale", "prepare it again");
+    REFUSED(store4, song, person, choose(w, false), "ws.service.stale", "prepare it again");
+
+    // From here on the walk is up to date with the locked song, so only the locks are in its way.
+    w.record.baseToken = lockedHead.token.str();
+    w.record.baseRevision = lockedHead.revision.id;
+    // Scenario 1: the proposal was made without the lock and would take it away.
+    REFUSED(store4, song, person, choose(w, true), "ws.service.locked", "lock_change");
+    // Scenario 2: the accepted part is checked on the locked song.
+    REFUSED(store4, song, person, choose(w, false), "review.walk.revalidate", "ingest.lock");
+    // Scenario 1: the proposal has the lock and changes the locked notes.
+    w.record.candidateRevision = knowsTheLock.revision.id;
+    w.record.candidateHash = knowsTheLock.token.contentHash;
+    REFUSED(store4, song, person, choose(w, true), "ws.service.locked", "alters locked material");
+    return 0;
+}
+
+// MG-4203, scenarios 4 and 5, and a lock that is not in the way (the track Arp is locked, the proposal changes Bass).
+int readOnlySong(bool all) {
+    ws::MemoryWorkspaceStore store5;
+    ws::IdGenerator ids;
+    auto song = ws::WorkspaceService::create(store5, "read-only", ids).take();
+    auto person = ws::DocumentBridge::attach(song).take();
+    Composition seed = mgtest::modeSong();
+    Track arp;
+    arp.id = seed.allocateId();
+    arp.name = "Arp";
+    arp.role = TrackRole::Lead;
+    arp.locked = true;
+    Note n;
+    n.id = seed.allocateId();
+    n.start = mgtest::kModeBar;
+    n.duration = mgtest::kModeBar / 2;
+    n.pitch = 72;
+    arp.notes.push_back(n);
+    seed.tracks.push_back(arp);
+    CHECK(person.edit(seed, "seed").ok());
+    SessionService sessions(store5, ids, mgtest::StepClock{});
+    const auto sid = mgtest::createModeSession(sessions, ws::SessionMode::Guided, "main").take();
+    const Composition base = song.snapshot("main").take().envelope.score;
+    CHECK(base.tracks[1].locked);
+    const auto cand = store(song, sessions, sid, fivePatch(base)).take();
+
+    store5.setReadOnly(true);
+    const ChangeWalk w = choose(startChangeWalk(song, cand.recordHash).take(), all);
+    REFUSED(store5, song, person, w, "ws.service.read_only", "read-only");
+    CHECK(notes(song.snapshot("main").take().envelope.score) == notes(base));
+    store5.setReadOnly(false);
+    CHECK(applyChangeWalk(person, w, TaskActor::user()).ok());
+    const Composition after = song.snapshot("main").take().envelope.score;
+    CHECK(notes(after) != notes(base) && after.tracks[1].locked);
+    return 0;
 }
 }  // namespace
 
@@ -256,6 +364,10 @@ static int run() {
         for (std::size_t i = 0; i < 4; ++i)
             CHECK(tw.steps[i].bar == 2 && tw.steps[i].beat == 1 && tw.steps[i].cue == tieCues[i] && tw.steps[i].track == tieTracks[i]);
     }
+
+    if (lockedPart()) return 1;
+    if (readOnlySong(true) || readOnlySong(false)) return 1;
+    std::printf("change walk: a locked part and a read-only song refused every walk and stayed as they were\n");
 
     std::printf("change walk: 5 steps in order, 3 accepted applied as one version, 5 refusals wrote nothing, full walk = approval\n");
     std::printf("change_walk_check: OK\n");

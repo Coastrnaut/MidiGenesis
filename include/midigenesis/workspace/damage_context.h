@@ -1,0 +1,62 @@
+// MG-4114: a damage message names the version and its date. Turns a damaged stored object's hash into fixed words: the
+// newest version that uses it (commit sequence number, id, commit date in UTC, its names), the damaged part, and how many
+// versions use it. Read only: one reader snapshot, nothing is written. Qt-free (mg_core).
+// See specs/4114-mg-4114-damage-names-version-and-date/data-model.md for the exact words.
+#pragma once
+
+#include "midigenesis/workspace/store.h"
+
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+namespace mg::ws {
+
+struct DamageContext {
+    std::string hash;
+    std::string part;           // "whole version record", "music", "plan", "intent constraints", "locks"; empty if unused
+    std::size_t versions = 0;   // versions using the object
+    std::optional<RevisionRecord> newest;
+    std::vector<std::string> names;  // the newest version's names, in the order given
+    bool listed = true;         // false when the versions could not be listed
+};
+
+// Codes of stored-object damage: starting "ws.blob." or "ws.envelope.".
+bool isDamageCode(std::string_view code);
+// The first 64-hex-digit word of the text, if any.
+std::optional<std::string> firstContentHash(std::string_view text);
+
+// Every version of the song (each branch head through all parents, once) and its names, read in one snapshot.
+class DamageIndex {
+public:
+    static DamageIndex build(WorkspaceStore& store);
+    DamageContext context(std::string_view hash) const;
+
+private:
+    struct Entry {
+        RevisionRecord record;
+        std::vector<std::string> names;
+    };
+    std::vector<Entry> entries_;
+    bool listed_ = false;
+};
+
+DamageContext damageContext(WorkspaceStore& store, std::string_view hash);
+// The words appended after "; " (data-model.md).
+std::string damageWords(const DamageContext& c);
+// message + "; " + words when the code is a damage code and the message names a hash; otherwise the message unchanged.
+std::string withDamageContext(const DamageIndex& index, std::string_view code, std::string message);
+std::string withDamageContext(WorkspaceStore& store, std::string_view code, std::string message);
+// The same words on report lines ("ws.blob.corrupt <hash>", "version R: ws.blob.corrupt: blob <hash> ..."); one index per
+// report, built only when a line names damage.
+void nameDamageLines(WorkspaceStore& store, std::vector<std::string>& lines);
+
+class WorkspaceService;
+// MG-4050: findings of the full history check (the version graph, each version's content and commit record) as problem
+// lines "history: CODE SUBJECT: DETAIL". Codes the survey found on songs that open and save today are remarks, not
+// damage, and are left out (specs/4050-mg-4050-validate-checks-history-graph/research.md R1; none so far). Shared by
+// `midigenesis_ws validate`, `health`, the write guard of every writing command and `midigenesis_ws studio`.
+std::vector<std::string> historyProblems(WorkspaceService& svc);
+
+}  // namespace mg::ws

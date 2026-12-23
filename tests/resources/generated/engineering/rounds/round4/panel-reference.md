@@ -215,6 +215,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** File > Restore Backup
 - **Moved by:** MG-586
 
+<a id="ref-dialog-qmessagebox-settings-file-damaged"></a>
+### Settings file damaged
+
+- **Id:** `dialog:QMessageBox:Settings file damaged` (window or dialog)
+- **What it does:** Tell at start that the settings file could not be read.
+- **When you need it:** Rarely; task: song; for new user, composer
+- **On the Studio tab:** The start screen; region: recovery
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Shown at start
+- **Help line:** The settings file could not be read. The message says what became of it.
+- **Today:** At start when the settings file is damaged
+- **Moved by:** MG-586
+
 <a id="ref-dialog-quickstartwizard"></a>
 ### New song wizard
 
@@ -490,6 +503,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Compose page > Create sentence such as make 12 funk songs, with Claude Code chosen
 - **Moved by:** MG-596
 
+<a id="ref-dialog-qfiledialog-save-the-ai-s-answer"></a>
+### Save the AI's answer
+
+- **Id:** `dialog:QFileDialog:Save the AI's answer` (window or dialog)
+- **What it does:** Save a paid AI answer that is only in the window as a text file.
+- **When you need it:** Rarely; task: create; for new user, composer
+- **On the Studio tab:** The Create page (Ctrl+1); region: ai verbs
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Tab to Save as a file... in the answer box, then Enter
+- **Help line:** Choose where to save the full text of the answer. The song does not change.
+- **Today:** AI composer > the answer box > Save as a file
+- **Moved by:** MG-596
+
 <a id="ref-dialog-qfiledialog-run-folder"></a>
 ### Run folder
 
@@ -580,6 +606,19 @@ Every panel has one anchor group in the Panels tab.
 - **Help line:** Confirms starting a new session; staged changes you did not approve are dropped.
 - **Today:** Composer session > New
 - **Moved by:** MG-592
+
+<a id="ref-dialog-resumechoicedialog"></a>
+### Resume this run?
+
+- **Id:** `dialog:ResumeChoiceDialog` (window or dialog)
+- **What it does:** Show what continues before a stopped AI run is resumed.
+- **When you need it:** Sometimes; task: create; for new user, composer
+- **On the Studio tab:** The Create page (Ctrl+1); region: progress
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Ctrl+1, then Resume
+- **Help line:** Shows which parts are finished and which continue from the saved records. Not now changes nothing.
+- **Today:** Run controls > Resume
+- **Moved by:** MG-595
 
 <a id="ref-dialog-providerhandoffdialog"></a>
 ### Provider hand-off
@@ -1629,6 +1668,19 @@ Every panel has one anchor group in the Panels tab.
 - **Today:** Help > Guided tour...; offered once on the first start screen
 - **Moved by:** MG-603
 
+<a id="ref-dialog-lyricfitdialog"></a>
+### Fit words to melody
+
+- **Id:** `dialog:LyricFitDialog` (window or dialog)
+- **What it does:** Fit marked words to a part's notes and keep them with the song.
+- **When you need it:** Rarely; task: song; for composer, producer
+- **On the Studio tab:** The studio header, on every page; region: song menu
+- **In the Panels tab:** Not anchored in the Panels tab
+- **Keys:** Alt+E, W
+- **Help line:** Part, words, Fit (the report, nothing changes), Save (one undo step), Close. A part without notes has no melody to fit.
+- **Today:** Edit > Fit words to melody
+- **Moved by:** MG-596
+
 <a id="ref-dialog-qfiledialog-export-into"></a>
 ### Export into
 
@@ -1979,7 +2031,7 @@ Every panel has one anchor group in the Panels tab.
 - **When you need it:** Rarely; task: ai_setup; for composer, reviewer, developer
 - **On the Studio tab:** Not on a Studio page: the Settings window, section AI
 - **In the Panels tab:** Group AI setup and cost
-- **Keys:** Header connection status, then Provider studio
+- **Keys:** Ctrl+K, Provider studio, Enter
 - **Help line:** Review consent, budgets and what is sent before a request. Checking here never sends music by itself.
 - **Today:** AI providers > Provider studio (classic: dock)
 - **Moved by:** MG-601

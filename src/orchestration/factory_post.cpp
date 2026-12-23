@@ -54,6 +54,54 @@ Result<std::string> readFile(const std::string& path, std::size_t limit = 64u * 
     return r.value();
 }
 
+// MG-4204: the tempo and metre the reply's request asked for. No request, or one that gives no single pair, is no error.
+std::optional<frec::AskedTempo> askedTempo(const PostOptions& o) {
+    if (o.asked) return o.asked->felt > 0 ? o.asked : std::nullopt;
+    std::string request;
+    for (const auto& [n, p] : o.pins)
+        if (n == "prompt") request = p;
+    if (request.empty() && !o.reply.empty()) {
+        std::error_code ec;
+        const fs::path dir = fs::absolute(pathFromUtf8(o.reply), ec).parent_path();
+        if (ec) return std::nullopt;
+        std::vector<fs::path> places{dir / "request.txt"};
+        if (pathToUtf8(dir.filename()).rfind("attempt-", 0) == 0) places.push_back(dir.parent_path() / "request.txt");
+        for (const auto& p : places)
+            if (request.empty() && fs::is_regular_file(p, ec)) request = pathToUtf8(p);
+    }
+    if (request.empty() || !guardPath(request).ok()) return std::nullopt;
+    const auto text = readFile(request, std::size_t{1} << 20);
+    return text.ok() ? frec::askedTempoOf(text.value()) : std::nullopt;
+}
+
+// MG-4204: the remark on a compound song that starts at the felt number (it plays at two thirds of the asked speed), or
+// null. The speed and metre are the ones the MIDI starts with, whichever chart line set them.
+Json feltTempoRemark(const frec::AskedTempo& asked, const chart::BuiltSong& song) {
+    double tempo = 0;
+    std::string metre;
+    for (const auto& m : song.meta) {
+        if (m.tick != 0) continue;
+        if (m.kind == 0x51 && m.data.size() == 3) {
+            const int usPerQuarter = (m.data[0] << 16) | (m.data[1] << 8) | m.data[2];
+            if (usPerQuarter > 0) tempo = std::round(60e6 / usPerQuarter * 100.0) / 100.0;
+        } else if (m.kind == 0x58 && m.data.size() >= 2 && m.data[1] < 8) {
+            metre = std::to_string(m.data[0]) + "/" + std::to_string(1 << m.data[1]);
+        }
+    }
+    if (!frec::isCompoundMetre(asked.metre) || !frec::isCompoundMetre(metre) || tempo != static_cast<double>(asked.felt)) return Json();
+    const int expected = frec::writtenTempo(asked.felt);
+    const std::string felt = std::to_string(asked.felt);
+    Json r = Json::object();
+    r["code"] = "factory.tempo.felt";
+    r["message"] = "the song starts at TEMPO " + felt + ", the felt tempo asked for; in " + asked.metre + " the felt " + felt +
+                   " is written as TEMPO " + std::to_string(expected);
+    r["felt"] = asked.felt;
+    r["expected"] = expected;
+    r["metre"] = asked.metre;
+    r["request_sha256"] = asked.requestSha256;
+    return r;
+}
+
 // Writes a new file and never replaces one (placeNewFile: the name is taken only if nothing has it).
 Status writeNew(const fs::path& target, const std::string& bytes) {
     static std::atomic<unsigned> counter{0};
@@ -375,6 +423,35 @@ Json filledRowRemarks(const chart::ChartCheck& check) {
     return remarks;
 }
 
+// MG-4188: one remark for each unplayed-control code of the chart check (marks and options with no effect), with its
+// lines, count and unit; never a reason, so it never holds a song. Empty when there is none.
+Json unplayedRemarks(const chart::ChartCheck& check) {
+    Json remarks = Json::array();
+    for (const auto& u : check.unplayed) {
+        Json r = Json::object();
+        r["code"] = u.code;
+        Json lines = Json::array();
+        for (const int l : u.lines) lines.push(Json(l));
+        r["lines"] = lines;
+        r["count"] = u.count;
+        r["unit"] = u.unit;
+        r["message"] = u.message();
+        remarks.push(r);
+    }
+    return remarks;
+}
+
+// MG-4188: the index note of a delivered song with such remarks, "" without any.
+std::string unplayedNote(const Json& record) {
+    std::string parts;
+    if (record["remarks"].isArray())
+        for (const auto& m : record["remarks"].asArray()) {
+            if (!chart::isUnplayedControlCode(m["code"].asString())) continue;
+            parts += (parts.empty() ? "" : ", ") + m["code"].asString() + " " + std::to_string(m["count"].asInt()) + " " + m["unit"].asString();
+        }
+    return parts.empty() ? std::string() : "; marks with no effect: " + parts;
+}
+
 // MG-4253: the index note of a delivered song with filled drum rows, "" without any.
 std::string filledRowNote(const Json& record) {
     int rows = 0;
@@ -508,6 +585,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
 
     std::string midiSha;
     Json filledRows = Json::array();  // MG-4253: remarks
+    Json unplayed = Json::array();    // MG-4188: remarks after those
     Json soundAbs;  // MG-3678: the absolute sound check of the built MIDI (null when not built or no key map)
     if (!hasChartStatement(chartText)) {
         reasons.push(reason("factory.reply.no_chart", "the reply holds no chart (no SONG or PAT line)"));
@@ -516,8 +594,13 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         const bool wholeDrumRows = o.wholeDrumRows || joinedReply;
         chart::CheckOptions checkOptions;
         checkOptions.wholeDrumRows = wholeDrumRows;
+        checkOptions.marks = o.checkMarks;  // MG-4187
+        checkOptions.hits = o.checkHits;    // MG-4221
         const auto check = chart::checkChart(chartText, o.dialect, checkOptions);
         filledRows = filledRowRemarks(check);
+        // a refused chart gets no entries (reader V 4188-7), nor a check that reads no marks: a song filed under /3 to /9 is
+        // re-proved by its own rules as it was filed (reader V 4188-3)
+        if (o.checkMarks && check.accepted) unplayed = unplayedRemarks(check);
         Json c = Json::object();
         c["accepted"] = check.accepted;
         c["errors"] = check.errors;
@@ -544,6 +627,7 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
             chart::ExpandOptions eo;
             eo.credit = o.credit.empty() ? "MG Chart" : o.credit;
             eo.wholeDrumRows = wholeDrumRows;
+            eo.hitsLine = check.hits;
             auto built = chart::compileChart(chartText, o.dialect, eo);
             if (!built.ok()) {
                 reasons.push(reason("factory.build.failed", built.error().code + ": " + built.error().message));
@@ -559,6 +643,12 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
                 record["title"] = out.doc.title;
                 record["tempo"] = out.doc.tempo;
                 record["timing_rules"] = out.song.timingRules;
+                if (const auto asked = askedTempo(o))  // MG-4204: a remark, never a reason
+                    if (const Json remark = feltTempoRemark(*asked, out.song); remark.isObject()) {
+                        Json remarks = Json::array();
+                        remarks.push(remark);
+                        record["remarks"] = remarks;
+                    }
                 if (tolerated) record["built_with_errors"] = static_cast<std::int64_t>(findings.errors.size());
                 const auto view = judge::songViewFromChart(out.song, out.doc);
                 const auto jd = judge::judgeSong(view, profile, *ruleSet, findings);
@@ -702,6 +792,11 @@ Result<ComputedAttempt> computeAttempt(const PostOptions& o, const std::string& 
         for (const auto& m : filledRows.asArray()) remarks.push(m);
         record["remarks"] = remarks;
     }
+    if (unplayed.size() > 0) {  // MG-4188: after MG-4253's; adds no reason
+        Json remarks = record.contains("remarks") ? record["remarks"] : Json::array();
+        for (const auto& m : unplayed.asArray()) remarks.push(m);
+        record["remarks"] = remarks;
+    }
     record["inputs"] = inputs;
     record["outputs"] = outputs;
     record["files"] = files;
@@ -833,6 +928,8 @@ Result<PostResult> postReply(const PostOptions& o) {
             Json texts = Json::array();
             for (const auto& m : record["remarks"].asArray())
                 if (m["code"].asString() == kFilledRowCode) texts.push(m["code"].asString() + ": " + m["message"].asString());
+                else if (chart::isUnplayedControlCode(m["code"].asString()))  // MG-4188
+                    texts.push(m["code"].asString() + ": " + m["message"].asString());
             if (texts.size() > 0) d["remarks"] = texts;
         }
         if (!step.empty()) {
@@ -1173,6 +1270,7 @@ Result<DeliverResult> deliverSong(const DeliverOptions& o) {
                     note += "; likeness exemption: " + e["reason"].asString();
             if (rec["joined_reply"].asBool(false)) note += "; from several replies";  // MG-3912
             note += filledRowNote(rec);  // MG-4253
+            note += unplayedNote(rec);   // MG-4188
             const Json& facts = rec["judge"]["facts"];
             std::map<std::string, std::string> cells = {
                 {"path", indexPath}, {"idea_in_words", (o.idea.empty() ? rec["dialect"].asString() : o.idea) + " - " + rec["title"].asString()},
