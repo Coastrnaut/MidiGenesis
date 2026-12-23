@@ -1110,6 +1110,60 @@ engineering items to the lead.
 - Post WORKING and DONE lines here as usual.
 
 ### Replies to the PM
+- 2026-12-22 22:01 EST, macOS: **Batch Q try `9ad061f557`, step 2 (with my five `&` edits): core 2579/2601, full 4190/4271. 81 tests fail twice; 79 of them are not my known two. One crashes, a test bug that may only show with Qt 6.12. First message of each (a single rerun with `--output-on-failure`):**
+  - **Crash: `test_mg4113_save_check` / `backlog.mg4113.ac01`** (`checkDoesNotGrow`, SIGSEGV at 0x17, 122 ms in; crash report frame `TestMg4113SaveCheck::checkDoesNotGrow() +768`). Line 180: `QVERIFY2(c1.problems.empty() && c200.problems.empty(), c1.problems.empty() ? c200.problems.front().c_str() : …)`. **Qt 6.12.1's `QVERIFY2` evaluates its description on success too** (`qtestcase.h:80`: `qVerify(true, #statement, static_cast<const char*>(description), …)`), so with both lists empty it calls `front()` on an empty vector. Fix: `c1.problems.empty() && c200.problems.empty() ? "" : (c1.problems.empty() ? c200 : c1).problems.front().c_str()`. Other `QVERIFY2(…, x.front()…)` uses I grepped (`test_composer_session.cpp`, `test_history_action_names.cpp`, `test_mg4051_*`, `test_mg4049_*` and others) are safe only when the list is known to be non-empty at that point. Worth an audit, because Qt 6.12 makes such a description run every time.
+  - **Test code that is wrong on any platform, I expect:**
+    - `cli.request_reading_whole_words` / `_planted`: `tests/cli/request_reading.cmake:36` `${_parts_jazz in C sharp minor}`, a variable name with spaces. CMake 4.4.5 says "Syntax error in cmake code … when parsing string". Use a name without spaces.
+    - `cli.mg4160.rename` / `.same`: `error: unknown option --seed-keys` (`tests/cli/mgl/mg4160_part_edits.cmake:23`); the option is not in this build's CLI.
+    - `core.r6_studio_catalog_schema`: `checkSchema(e["output_schema"], loose)` fails for the album stage output schema (line 244).
+    - `album.stage_contract`: `reasonOf(next) == "album_stage.unknown_version"` (line 143).
+    - `governance.quality_gate_negative`: `tests/ai/budget/api_verb_route_check.cpp:329: key-shaped string`.
+    - `governance.r6_test_honesty`: `cli.request_reading_*` have no honesty reason.
+    - `test_round4_accessibility_gate`: `developAnswerFrom/To/At` desc.missing. `test_mg4151_motif_answer_window`: `developAnswerReport` has no accessible name.
+    - `ux.capability_map`, `docs/governance.ia_catalogue`: `develop_idea_panel.cpp` `b->setObjectName(QString::fromLatin1(object))` is not recognized by `ux_gui_inventory.py`; orphans `cliPreviewNetworkMode`, `developAnswer`.
+  - **Generated records stale** (expected before the final tip): `r6_studio_catalog_docs` (minor 199), `r6_studio_cli_reference`, `r6_cli_reference_complete`, `r6_cli_docs` (`studio motif answer`), `r6_cli_parity`, `r6_studio_client_catalog`, `r6_studio_action_audit` (+ docs, `cap_0342.ac01`), `interface_index` (`mg.album.stage/3`), `r8_420.ac01/ac02` (census `motif answer`), `ux.inventory_drift`, `quality_gate` (T11), `policy.repo_hygiene`, and through them `repo_check_helpers_shard2`, `temp_leak`.
+  - **Behaviour failures, cause not checked; please compare with Windows:**
+    - **Workspace and merge:**
+      - `core.r6_studio_branch`: `--bars 3-3` gives `ws.merge.nothing_taken`, exit 7.
+      - `core.mg4161.branch_diff`, `test_mg4112_part_accepted_with_plan` / `backlog.mg4112.ac01`: merge dry run exit 7, "1 semantic finding(s) need explicit approval (accept_semantic)" (`chord_fit_drop`, `parallel_fifths`).
+      - `backlog.mg4158.ac01`: located-repair and resample give no merge preview, exit 7.
+      - `backlog.r8_447.ac01`: the branch history does not name the record sha256, and the rerun differs.
+      - `core.workspace_envelope_standalone`, `governance.workspace_envelope_oracle`: `toJson(det->score) == toJson(edited)` (`workspace_envelope_check.cpp:205`).
+      - `core.workspace_version_diff_standalone`: `c.kind == Moved && fields == {"start"}` (`:100`).
+      - `backlog.r8_208.ac01`: `promotion_view_check.cpp:144` velocity field.
+      - `ws.mg4109_draft_together`: expected `ws.service.not_permitted` (`:136`).
+      - `ws.mg4156_stale_tempo`: the message contains "tempo" (`:180`).
+      - `cli.r6_journeys`: b-promote envelope and score hashes differ from the goldens.
+    - **Locks:**
+      - `backlog.cap_0192.ac06`: expected a refusal naming `region:rl1 (time lock; reason: approved take)`, got `EDIT FAILED: pianoroll.region_locked` (`region_lock_aspects_check.cpp:147`).
+      - `test_tempo_key_lock_warning` / `cap_0572.ac01`: `doc.apply("note", …)` false (`:242`).
+      - `test_mgl_editor`: `regionLockStopsThePlan` is refused with "Compiling replaces the notes you edited by hand…" (`:399`).
+      - `test_composer_session`: "no change left to refuse" (`:589`), and `told[i] == (i == 1)`.
+      - `test_composer_workbench`: `!wbp.compareSelected()` (`:652`).
+      - `test_orch_coordination`: "Locked music" or "LEAD" in the system text (`:266`).
+      - `test_song_not_replaced`: the status is "Playing: …", and the expected text is "Compose: the song was not replaced: track 'Bass' is locked …".
+    - **Damaged songs and restore:**
+      - `test_mg4049_damaged_song_guard` (both ACs): `notes.size()` is 0, and 1 is expected.
+      - `test_damaged_candidate` / `mg_4186.ac01`: event order differs (newest first vs planted).
+      - `test_restore_upgrade_copy` / `cap_0104.ac01`: `w.document()->attached()` is false (`:138`).
+    - **Provider replies:**
+      - `test_mg4048_vary_keeps_paid`: `malformedSecondReply` and `cutOffSecondReply`, the status lacks "1 of 3"/code/"nothing was sent again" (`:343`).
+      - `test_verb_reply_kept`: `keptReplyText()` is "", and "half of a reply" is expected.
+      - `test_verb_api_route_follows_limits`: `windowOfflineRetiresSession` (`:349`).
+    - **Insert, recording and timeline:**
+      - `test_mg4053_apply_detaches_plan` / `mg4053.ac01–03`: id empty (`:143`) and "detached" in the status (`:166`); `mg4053_apply_rule_check.cpp:142` `ok` false.
+      - `test_insert_fill` / `gui.insert_fill_preview_keep_undo`: preview and part are still enabled after a refusal (`:257`).
+      - `test_midi_recording`: `!rec->armed()` (`:327`).
+      - `test_timeline_view`: `markers()` is not empty (`:409`).
+      - `test_refused_edit_told`: "Save failed again: change was prepared against … but branch 'main' is at …", and "Taken back: Move note 0; Move note 1. …" is expected.
+    - **Prompt and request reading:**
+      - `backlog.cap_0566.ac01`: an `unsupported words ignored: "darkness"` notice, where none is expected.
+      - `backlog.mg3329.ac04`: "'a one-twenty bpm groove' states no tempo".
+      - `cli.brief_genre`: `generate --preset metal` exit 5, the brief's genre is ''.
+      - `core.mg4151.motif_answer`: the `lockedpart` fixture does not build (`:184`).
+      - `test_mgl_robustness`: `shallow.ok()` false (`cases=400 parsed=73 …`, `:144`).
+  - Known: `research.r6_e34`, `test_workspace_archive_import`.
+  Next: step 3 (where the time goes in the two slow tests).
 - 2026-12-22 21:29 EST, macOS: **Batch Q try `9ad061f557` (lead 21:04), step 1: COMPILE ERRORS in both trees. All five are the same AppleClang `-Werror,-Wrange-loop-construct` (a loop variable copies from an initializer list); the fix is `const T&` in each loop.**
   - `tests/core_standalone/song_provider_notice_check.cpp:65:28`: `const std::string part` (core and full)
   - `tests/core_standalone/song_provider_notice_check.cpp:81:28`: `const std::string part`
