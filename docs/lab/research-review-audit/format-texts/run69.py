@@ -42,8 +42,8 @@ class Midi:
 
 class R:
     """one export: rc, msg (stdout + stderr) and the lanes by their track number"""
-    def __init__(s, rc, msg, midi): s.rc, s.msg, s.m = rc, msg, midi
-    def lane(s, no): return s.m.tr["%02d" % no]
+    def __init__(s, rc, msg, midi, funk=False): s.rc, s.msg, s.m, s.funk = rc, msg, midi, funk
+    def lane(s, no): return s.m.tr["%02d" % (FUNK_TRACK[no] if s.funk else no)]
     def n(s, no): return s.lane(no)["notes"]
     def at(s, no): return [round(x[0] / 120 + 1) for x in s.n(no)]        # step from 1, counted through the song
     def len(s, no): return [round(x[1] / 120, 2) for x in s.n(no)]        # sounding length in sixteenths
@@ -171,6 +171,26 @@ item("E10", "S line: every fourth sixteenth is louder, whatever unit= is", {
      "two": chart("PAT a SEQ unit=2\nS " + "C2 " * 8 + "\n" + sec(1, "1 a\n")), "half": chart("PAT a SEQ unit=0.5\nS " + "C2 " * 32 + "\n" + sec(1, "1 a\n")), "ctl": chart("PAT a SEQ\nS " + "C2 " * 16 + "\n" + sec(1, "1 a\n"))},
      lambda r: loud(r["two"]) == [1, 3, 5, 7] and loud(r["half"]) == [1, 9, 17, 25], lambda r: loud(r["two"]) == [1, 5], lambda r: loud(r["ctl"]) == [1, 5, 9, 13])
 
+# second set, written after the first results and before its own first run
+item("D5b", "CLEAR leaves DIP and CC too", {
+     "a": chart("PAT a SEQ\nM C2 16\nBAR 2\nDIP 1 -1 4\nCC 1 1 20 > 100 8\nM D2 16\nPAT b = a\nCLEAR 2\nBAR 2\nM G2 16\n" + sec(2, "1-2 b\n")), "ctl": chart("PAT b SEQ\nM C2 16\nM G2 16\n" + sec(2, "1-2 b\n"))},
+     lambda r: r["a"].p(SEQ) == [36, 43] and any(x >= 17 and y == -1 for x, y in r["a"].b(SEQ)) and len(r["a"].c(SEQ, 1)) > 5, lambda r: not r["a"].b(SEQ) and not r["a"].c(SEQ, 1),
+     lambda r: r["ctl"].p(SEQ) == [36, 43] and not r["ctl"].b(SEQ))
+item("D18b", "a use whose steps lie outside the bar plays nothing; the only remark is the empty bar, and only when no lane plays there", {
+     "past": chart(E + sec(2, "1 q\n2:17-20 q\n1-2 f\n").replace("1-2 f", "1 f")), "back": chart(E + sec(2, "1,f\n").replace("1,f", "1 q\n2:9-5 q\n1 f")),
+     "other": chart(E + K + sec(2, "1 q\n2:17-20 q\n1 f\n1-2 k\n")), "zero": chart(E + sec(2, "1 q\n2:0-4 q\n1 f\n")), "ctl": chart(E + sec(2, "1 q\n2:1-4 q\n1 f\n"))},
+     lambda r: not [x for k in ("past", "back", "other") for x in r[k].at(SEQ) if x > 16] and all(r[k].says("no notes start in bar 2") for k in ("past", "back")) and not r["other"].says("no notes start") and r["zero"].m.sha == r["ctl"].m.sha,
+     lambda r: r["past"].rc != 0 or r["other"].says("warning"), lambda r: [x for x in r["ctl"].at(SEQ) if x > 16] == [17, 18, 19, 20])
+G9 = "PAT a SEQ\nG X--- ---- ---- ---- : C2\n"
+item("E9b", "the warning's own advice works: BAR 1 before the control, or the control above the notes", {
+     "a": chart(G9 + "BAR 1\nSWELL 1 20 > 100 8\n" + sec(1, "1 a\n")), "ctl": chart("PAT a SEQ\nSWELL 1 20 > 100 8\nG X--- ---- ---- ---- : C2\n" + sec(1, "1 a\n"))},
+     lambda r: r["a"].m.sha == r["ctl"].m.sha and not r["a"].says("chart.control.outside"), lambda r: r["a"].m.sha == r["ctl"].m.sha and not r["a"].says("chart.control.outside"), lambda r: len(r["ctl"].c(SEQ)) > 5)
+# the same charts as funk, without a CHART line, as the funk sheet sends them: SEQ -> SYNB, ARP -> FX, LEAD stays, BASS stays
+FUNK_TRACK = {SEQ: 9, ARP: 27, LEAD: 22, BASS: 8, KICK: 1, SNARE: 2}
+for no, what, ch, *tests in list(ITEMS):
+    if no in ("D5", "D5b", "D8", "D9", "D13", "D14", "D18", "D18b", "D19", "E7", "E9b", "E10"):
+        ITEMS.append((no + "-funk", what, {k: b.replace("CHART 3\n", "").replace("SEQ", "SYNB").replace("ARP", "FX") for k, b in ch.items()}, *tests))
+
 def text_of(no, key, body):
     if no != "E8": return body
     s = open(EXAMPLE, encoding="utf-8").read()
@@ -181,10 +201,10 @@ def run(job):
     name, *flags = key.split("+"); folder = f"{OUT}{tag}-{again}/"; f = folder + f"{no}-{key.replace('+--', '-')}"
     open(f + ".mgchart", "w", newline="\n", encoding="utf-8").write(text_of(no, key, body))
     if os.path.exists(f + ".mid"): os.remove(f + ".mid")  # my own output of an earlier start
-    r = subprocess.run([BINS[tag], "midi-export", f + ".mgchart", "--dialect", "industrial", "--out", f + ".mid", *flags], capture_output=True, text=True, timeout=60,
+    r = subprocess.run([BINS[tag], "midi-export", f + ".mgchart", "--dialect", "funk" if no.endswith("-funk") else "industrial", "--out", f + ".mid", *flags], capture_output=True, text=True, timeout=60,
                        cwd=folder, env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     msg = (r.stdout + r.stderr).replace(folder, "")
-    return tag, no, key, again, R(r.returncode, msg, Midi(f + ".mid") if os.path.exists(f + ".mid") else None)
+    return tag, no, key, again, R(r.returncode, msg, Midi(f + ".mid") if os.path.exists(f + ".mid") else None, no.endswith("-funk"))
 def judge(fn, r):
     try: return bool(fn(r))
     except Exception as e: return "%s: %s" % (type(e).__name__, e)
