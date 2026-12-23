@@ -24,19 +24,23 @@
 - **Decision**: they are sent as they are.
 - **Rationale**: a refusal after a partial save says what was kept. `melody.harmonize` already checks the clock before it stores and says so.
 
-## R5: not repaired here
+## R5: the public page
 
-- `docs/mcp/README.md:956` says "10 s per tool call, then `mcp.tool.timeout`". After this feature it needs "a tool that stores sends its own
-  answer". Another branch changes the documents, so the lead gets the sentence.
+- `docs/mcp/README.md` describes the old behaviour in four places (Calls, `evolve.search`, order of checks, the table of bounds); they change
+  with this feature.
 
 ## R6: the wider request (2026-12-23): how does the server learn what was stored?
 
-- **Decision**: compare. Before a storing tool runs, the server notes the ids in the session and the head of each branch of the song. When the
+- **Decision**: compare. Before a storing tool runs, the server notes the ids in the session, the head of each branch of the song and the ids of the song's kept
+  candidates. When the
   answer is lost, it looks again and names the difference.
 - **Rationale**: one place for all 23 tools; it also covers an unexpected error in the middle of a tool, and a draft of a whole song that fails
   after its first stage. A tool that stores and removes again leaves no difference, so nothing wrong is claimed.
 - **Alternatives considered**: (a) each tool reports what it stored: about 20 places, and a new tool can forget it. (b) take the ids from the
   lost answer: there is none after an unexpected error. (c) undo everything: see R2.
+
+- `chart.patch` keeps its patch as an entry in the song's list of candidates, without a branch (reader OO, 2026-12-23). Only the entries' ids are
+  read before each call, not the candidates themselves.
 
 ## R7: whose change is it?
 

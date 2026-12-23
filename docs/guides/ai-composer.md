@@ -658,6 +658,10 @@ contains a key, token, e-mail address or file path. The same provider and model 
 If a song refers to a profile that is not configured on this computer, MidiGenesis names the provider, server and
 model and tells you to configure it or choose another provider. That work stays offline until you do.
 
+When you open or import a song that was made with a provider that is not set up on this computer, the studio names it
+(kind, address, model) and says what to do. The song opens as usual, nothing is contacted and your settings stay as they
+are. A recorded choice that cannot be read is named by its code.
+
 Each of the 20 composer roles can be routed to offline (native algorithms) or to a profile, with a default for the
 other roles and per-task overrides. Roles that never consult a model (revision, reviewer, coordinator) always run
 offline. If the chosen profile is missing or unavailable, the task fails with the reason. MidiGenesis never switches
@@ -1490,7 +1494,8 @@ A **section** row remembers which section of the AI's plan it came from, also af
 You can keep a private list of artist, band and song names that no AI plan may hold. Write one name per line into a plain
 UTF-8 text file `name-list.txt` and put it into `%APPDATA%\MidiGenesis` (Linux and macOS: `~/MidiGenesis`; or beside the settings file, if you started the
 studio with one of your own). The studio reads it each time it asks for a plan or checks a repaired one, and says how many
-names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). If the
+names are checked. A plan with a listed name is refused like an invalid plan (`plan.artist_reference`, with the line). Capitals,
+an underline or a no-break space in place of a blank, and a curly apostrophe make no difference; a hyphen does. If the
 file cannot be read, the studio names it and asks nothing until you repair it or take it away. The names stay on this
 computer: they are not sent, and they are not written to a song or an export. A refusal quotes only the plan's own words.
 Songs that an AI writes as a whole (the Create sentence in the AI panel, the song factory) are not plans and are not checked for these names.

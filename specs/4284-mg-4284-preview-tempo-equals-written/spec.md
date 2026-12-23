@@ -97,6 +97,9 @@ The words after the tempo name its source. "low end of preset progressive_trance
 - **SC-001**: For the five briefs of the table, the preview's tempo and the tempo in the written file are equal, 5 of 5 (before: 1 of 5).
 - **SC-002**: No tempo line of a slow, fast or "upbeat" word contains "low end", "high end" or "default of".
 - **SC-003**: With the fault put back, the check of SC-001 fails.
+- **SC-004**: The checks of new and of repeated songs from before this feature pass with their expected values unchanged (FR-005).
+- **SC-005**: Every call that reads tempo words in the source is a row of research.md with a verdict (FR-006), and `docs/guides/engines.md` says
+  that the preview shows the same tempo as the song (FR-007).
 
 ## Assumptions
 
@@ -104,4 +107,4 @@ The words after the tempo name its source. "low end of preset progressive_trance
 - The wording of the older contract, `specs/3329-mg-3329-full-review-group-draft-02a/contracts/read-back-cli.md`, stays as its record; the new
   wording is in [contracts/tempo-line.md](contracts/tempo-line.md).
 - Known limit, not repaired here: the preview ignores a length given in words ("two minutes long"), which the song obeys, so its number of bars
-  can be wrong. MG-4299 is the feature for it.
+  can be wrong. In the same way its list of instruments can lack a part that the song gets. MG-4299 is the feature for both.

@@ -9,6 +9,8 @@
 | `src/cli/main.cpp:860`, the notice about an unused tempo word | ranges | right: the same reading as the request |
 | `src/evolution/lab_commands.cpp:138`, repeating a song | given by the caller | right: ranges for a request marked with it, otherwise the older route, so that stored songs keep their bytes |
 | `src/ai/brief_readback.cpp:60`, the preview | none, so the older one | **wrong**: repaired here |
+| `src/cli/main.cpp:845`, the notice about unsupported words | none needed: it reads only which words are tempo words | right: they are taken off the list of ignored words |
+| `src/ai/brief_readback.cpp:125`, the preview's list of unresolved words | none needed: the same | right |
 | `tests/core_standalone/brief_tempo_words_mg1405_check.cpp` | both, named | right: it checks both routes |
 
 ## R2: where is it repaired?
@@ -28,6 +30,8 @@
 
 `generate` reads a brief as a new brief before the tempo words, so that a length in words counts. The preview leaves this step out. Tried with
 "slow waltz, two minutes long": the preview says 72 bars by default, the song has 53 bars. It is a known limit of this feature and has its own id, MG-4299.
+The same missing step leaves out the part of a catalogued instrument that the brief names: the preview's "read-back instruments" can lack a part that
+the song gets (read by reader OO, 2026-12-23, not reproduced). It belongs to MG-4299 too.
 
 ## R5: the public pages
 
