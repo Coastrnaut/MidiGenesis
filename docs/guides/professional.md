@@ -615,8 +615,11 @@ Windows error dialogs are suppressed during loading.
 
 ##### Limitations
 
-- Paths with non-ASCII characters may not be accepted by FluidSynth's SoundFont loader on Windows.
-- The CLI (`midigenesis`) is core-only and always uses the oscillator.
+- On Windows the studio tries several spellings of a SoundFont path with non-ASCII characters. If FluidSynth opens
+  none of them, the studio names the character that caused it (`soundfont.path_encoding`); move the file to a folder
+  whose path uses plain letters.
+- The CLI (`midigenesis`) is core-only and always uses the oscillator. `midigenesis_ws studio listen packet` can use
+  FluidSynth.
 - Audibility, sound quality and a check on your own speakers are for you to judge; MidiGenesis records only
   measured render facts.
 

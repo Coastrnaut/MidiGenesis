@@ -1029,6 +1029,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::run(ai::ModelProvider& provider, cons
 Result<LlmPlanCheck> builtInPlan(const PlanDraft& base) {
     CompositionBrief full;
     full.text = base.brief.prompt;
+    full.reading = base.defaults.reading;  // MG-3948: the brief's own reading
     full.tempo = static_cast<double>(base.brief.tempoBpm);
     full.meter = std::make_pair(base.brief.meterNumerator, base.brief.meterDenominator);
     if (base.brief.targetSeconds > 0) {

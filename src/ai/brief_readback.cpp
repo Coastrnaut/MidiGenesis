@@ -56,13 +56,15 @@ int totalBars(const std::vector<PlanSection>& ss) {
 }  // namespace
 
 Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdits& edits, std::uint64_t seed) {
-    auto c = compilePrompt(prompt);
+    auto c = compileNewPrompt(prompt);  // MG-3948: a typed request, the newest reading (as `generate --prompt`)
+    std::vector<std::string> notes = requestNoteLines(c);  // MG-4134: the refusals and corrections are said plainly
     applyTempoWords(c, prompt, TempoWordRoute::Ranges);  // MG-4284: the route of `generate --prompt` for a new song
     auto planR = planFromConstraints(c, seed);
     if (!planR) return planR.error();
     const SongPlan& plan = planR.value();
     BriefReadBack r;
     r.prompt = prompt;
+    r.notes = std::move(notes);
     r.preset = plan.genre;
     const std::string& preset = plan.genre;
 
@@ -113,10 +115,8 @@ Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdi
     std::string parts;
     for (const auto& t : plan.tracks) parts += (parts.empty() ? "" : ", ") + roleName(t.role);
     if (!c.instruments.empty()) {
-        const std::string s = lowerText(prompt);
-        std::string words;
-        for (const auto& [kw, role] : instrumentWords())
-            if (s.find(kw) != std::string::npos) words += (words.empty() ? "" : ", ") + kw;
+        std::string words;  // MG-3948 FR-003: the planner's own matcher
+        for (const auto& kw : statedInstrumentWords(prompt, kNewestRequestReading)) words += (words.empty() ? "" : ", ") + kw;
         r.fields.push_back(field("instruments", parts, "stated", words, ""));
     } else r.fields.push_back(field("instruments", parts, "default", "", preset));
 
@@ -129,7 +129,7 @@ Result<BriefReadBack> briefReadBack(const std::string& prompt, const ReadBackEdi
             else part += ch;
         }
     }
-    for (const auto& w : unsupportedPromptWords(prompt))
+    for (const auto& w : unsupportedPromptWords(prompt, kNewestRequestReading))
         if (std::find(used.begin(), used.end(), lowerText(w)) == used.end()) r.unresolved.push_back(w);
     return r;
 }
@@ -153,6 +153,11 @@ Json readBackJson(const BriefReadBack& r) {
     Json un = Json::array();
     for (const auto& w : r.unresolved) un.push(Json(w));
     j["unresolved"] = un;
+    if (!r.notes.empty()) {
+        Json notes = Json::array();
+        for (const auto& n : r.notes) notes.push(Json(n));
+        j["notes"] = notes;
+    }
     return j;
 }
 
@@ -172,6 +177,7 @@ std::string readBackText(const BriefReadBack& r) {
     std::string un;
     for (const auto& w : r.unresolved) un += (un.empty() ? "" : ", ") + std::string("\"") + w + "\"";
     out += "read-back unresolved: " + (un.empty() ? std::string("none") : un) + "\n";
+    for (const auto& n : r.notes) out += "read-back note: " + n + "\n";
     return out;
 }
 

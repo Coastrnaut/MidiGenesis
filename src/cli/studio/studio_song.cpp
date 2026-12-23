@@ -174,6 +174,7 @@ orch::PlanDraft baseDraft(const BriefInput& in) {
     if (in.sections) {
         base.sections = *in.sections;
         base.defaults.sections = false;
+        base.defaults.statedBars = 0;  // MG-4136: the given sections win over a length in bars in the text
     }
     if (!in.planGenre.empty()) base.brief.genre = in.planGenre;
     return base;
@@ -236,7 +237,7 @@ Json genreBlock(const BriefInput& in, const std::string& used) {
     g["default"] = std::string(kDefaultGenre);
     g["fallback_announced"] = !requested.empty() && used != requested;
     Json avail = Json::array();
-    for (const auto& p : gen::genreProfiles()) avail.push(p.preset.id);
+    for (const auto& id : gen::genreProfileIds()) avail.push(id);  // MG-4135: the one style list
     g["available"] = avail;
     return g;
 }
@@ -688,6 +689,10 @@ R cmdSongCreate(Invocation& inv) {
     out["genre"] = genreBlock(in, genreUsed);
     if (out["genre"]["fallback_announced"].asBool() && (in.brief.genre || !in.planGenre.empty()))
         inv.warnings.push_back("genre '" + out["genre"]["requested"].asString() + "' was not honoured by the offline planner; it used '" + genreUsed + "'");
+    // MG-4136: a length the plan does not follow is announced: the stored brief's note, or bar counts not read as a length.
+    for (std::string note : {composer::readingNote(in.brief), composer::lengthNote(in.brief)})
+        if (!note.empty()) inv.warnings.push_back(note.rfind("note: ", 0) == 0 ? note.substr(6) : note);
+    for (const std::string& note : composer::requestNotes(in.brief)) inv.warnings.push_back(note);  // MG-4134: refusals, corrections
     // MG-886: a tempo phrase of the prose that could not be used is announced, never defaulted silently.
     if (!in.brief.tempo)
         for (const composer::TempoPhrase& p : composer::tempoPhrasesNotUsed(in.brief.prompt))

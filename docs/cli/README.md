@@ -3173,6 +3173,16 @@ as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instrumen
 as `"warm low strings"`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
 
+The prompt is read as a song brief's prompt is (MG-4254). `--prompt TEXT` and the studio's adherence card take a text
+typed now and read it with the newest reading, as a new brief is planned: whole words only, so "jazz in C sharp minor"
+asks for no arpeggio part. A brief file or MCP brief object is read with its `reading` field, a whole number from 2 to 3
+(other values are refused with `adherence.brief.value` on the command line, and by the listed schema with
+`mcp.tool.invalid_arguments` over MCP; neither gives a reading); without it the brief is read with reading 1, as when it was
+stored, so its recorded result stays. The `prompt` member names the reading (`"reading": 1`, `2` or `3`), and an
+unmarked brief that the newest reading reads differently gets a `reading_note` naming each difference (for example
+`"arp" counts inside "sharp"`) and saying to add `"reading": 3`. `studio adherence` names the reading of a prompt brief
+as `brief_reading`.
+
 The `asks` member (MG-1445) lists every ask of the brief once, with the status `met`, `not_met` or `unmeasured` and
 the totals of each. An ask that nothing measures is listed as `unmeasured` with the reason, and never counted as met:
 a mood word of the prompt (such as "dreamy"), a plan's mood and themes, each free-text ask, `role_ranges` and
@@ -4641,6 +4651,13 @@ describes one in words (or names an `mg.composer.brief/1` file): genre, tempo, k
 the options above win over it. What to expect:
 
 - A brief without a metre takes the metre of its genre, so a jig runs in 6/8.
+- The `genre` field of a brief file takes any style that `midigenesis presets` lists (letter case does not matter), and so
+  do `generate --preset` with a brief option and the studio's brief. Any other style is refused with the list of styles
+  ("'polka-trance' is not a known genre profile; known: ...").
+- The offline plan of a new brief takes the length from its text when the brief has no length field: "90 seconds" and
+  "3 minutes" become the plan's target, "32 bars" scales the sections to 32 bars, and the plan's translation names it in a
+  `length` row. "8 bars of intro" or "a 4 bar fill" is the length of a part, not of the song. A stored brief without a
+  `reading` field keeps its plan, and its note says `its plan keeps the default length, not "..."`.
 - With `--preset` the preset replaces the genre only: tempo, key, metre, length and the instruments named in the text still
   count. What the text does not say is left to the preset, its form included.
 - `--tempo` together with a stated length changes the number of bars, so that the song keeps the length.
@@ -4648,6 +4665,32 @@ the options above win over it. What to expect:
   so ("the brief asks for 220 BPM, the composer's limit is 200; ..."); `--tempo` outside these limits is refused.
 - Words of the brief that had no effect are named in a note ("note: no effect on this song: bagpipes, dark"; `unused_words`
   with `--json`). Mood words are among them: the offline composer writes no other notes for them.
+- Instrument, mood, creativity and complexity words count as whole words: "C sharp minor" no longer asks for an arpeggio
+  ("arp"). A plural counts ("guitars"), and so do bassline, subbass, synthbass, basses, arpeggiated, arpeggiator, drumbeat,
+  drumkit, drummer, drumming and guitarist.
+- A note value is no metre: "techno with 1/16 hats" stays in 4/4. A fraction counts as a note value when a note word
+  follows it, directly, after a hyphen or after one describing word, and its upper number is 1 or the word is "note(s)"
+  ("3/16 notes"); "a 6/8 arp" is a metre. Note words: note, hat, hihat, hi-hat, bass line, bassline, arp, arpeggio, roll,
+  triplet, each also with "s". Describing words: straight, swung, dotted, closed, open, steady, running, fast, soft,
+  synth, bass. The metre is the first other fraction of 1 to 32 beats over 2, 4, 8 or 16; "waltz" gives 3/4 when none is
+  stated. A fraction outside 1 to 32 beats gives no metre: `generate` prints "metre 0/4 in the text is not used: a metre
+  has 1 to 32 beats" and `compose` lists it among the words with no effect. The studio's brief reads the metre by the
+  same rule.
+- Tempo words, refusals and corrections (MG-4134): "one forty BPM" is 140, "one seventy-four beats per minute" 174
+  (a ones word, then a number from ten to ninety-nine, before a tempo unit); "forty BPM" stays 40. A correction after a
+  tempo wins: "120 bpm, no, 126" is 126 (correction words: no, sorry, actually, I mean, make that, or rather, rather),
+  with the line "tempo 120 corrected to 126". "without", "no", "minus" or "except" before an instrument word ("without
+  drums", "no bass", "minus the strings") does not ask for that part; the text cannot leave a part out, so a line says
+  so (`"without drums" is not understood: the text cannot leave a part out, so drums may still play`). `generate`
+  prints these lines with its conflicts, and `generate --read-back` lists them as "read-back note:" lines (`notes`
+  with `--json`, absent when there is none). The studio's brief reads the tempo by the same rule.
+- A typed `--brief TEXT` is always read this way. A brief file is read the way it was stored: without the field
+  `"reading"` words inside other words still count, every fraction is a metre and the tempo words, refusals and
+  corrections are read the earlier way, and when that changes the song a note
+  says so ("note: this brief file has no "reading" field, so it is read as when it was stored: "arp" counts inside
+  "sharp"; add "reading": 3 to read it as a new request"; `reading_note` with `--json`). `"reading": 2` reads whole words
+  with the earlier metre and tempo rules, `"reading": 3` all of them. The studio writes the field only when it reads a new or changed
+  text differently. Any other value of `reading` is refused (`composer.brief.reading`).
 
 Without `--title` the song is named after the brief, else after its preset. `compose`
 needs an existing workspace: create it first. On a missing folder (`ws.cli.not_found`) or a folder without a workspace

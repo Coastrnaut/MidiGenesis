@@ -125,8 +125,9 @@ Tested by `cli.r6_studio_script_kill_census`.
 
 ## Build and test problems
 
-- Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
-  CMake did not find Python 3.10 or newer when it configured, so those optional developer checks were not registered.
+- Fewer `governance.*` tests than expected, only when you build MidiGenesis from source: CMake did not find Python 3.10
+  or newer when it configured, so the developer checks that need Python were not registered. The other checks run
+  without it, but `oracle.theory_parity` is always registered and fails without Python.
   The studio itself needs no Python. If you want these checks, install Python and configure again.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.
@@ -263,8 +264,9 @@ Tested by `cli.r6_studio_script_kill_census`.
 
 ### Build and test problems
 
-- Fewer tests than expected (no `governance.*` or `oracle.*` tests), only when you build MidiGenesis from source:
-  CMake did not find Python 3.10 or newer when it configured, so those optional developer checks were not registered.
+- Fewer `governance.*` tests than expected, only when you build MidiGenesis from source: CMake did not find Python 3.10
+  or newer when it configured, so the developer checks that need Python were not registered. The other checks run
+  without it, but `oracle.theory_parity` is always registered and fails without Python.
   The studio itself needs no Python. If you want these checks, install Python and configure again.
 - A generator mismatch error (`Visual Studio 18 2026` not found): use the `windows-msvc-vs2022` preset on
   Visual Studio 2022.

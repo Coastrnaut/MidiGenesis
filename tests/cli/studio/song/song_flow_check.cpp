@@ -37,6 +37,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/genre_profiles.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/orchestration/session_service.h"
@@ -354,6 +355,11 @@ void flowMode() {
         EXPECT(r.code == 0, std::string("sidecar ") + nn + ": " + describe(r));
         const Json& g = r.result()["genre"];
         EXPECT(g["used"].isString() && g["default"].asString() == "synthwave" && g["available"].size() > 1, std::string("genre block ") + nn);
+        // MG-4135 US3: "available" is the program's one style list, item for item.
+        const auto& ids = mg::gen::genreProfileIds();
+        bool same = g["available"].size() == ids.size();
+        for (std::size_t i = 0; same && i < ids.size(); ++i) same = g["available"].asArray()[i].asString() == ids[i];
+        EXPECT(same, std::string("available is the style list ") + nn);
         EXPECT(g["fallback_announced"].asBool() == (g["requested"].asString() != g["used"].asString()), "announced exactly when the preset differs");
         EXPECT(fs::exists(mg::pathFromUtf8(mid)) && fs::exists(mg::pathFromUtf8(mgl)), "outputs written");
         auto adh = run({"adherence", "--plan", mgl, "--brief", sidecar(nn), "--score", mid});

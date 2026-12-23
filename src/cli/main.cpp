@@ -454,7 +454,7 @@ Result<gen::ComposeRequest> requestFrom(const Args& a, const cli::BriefOptions& 
     if (a.has("prompt")) {
         // CLI never contacts a model: the algorithmic planner of planWithFallback(nullptr, ...), plus the MG-2603 tempo
         // words, read before the plan so a stated length is counted in bars at that tempo.
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3321/MG-3385: a new brief (nothing stored is replayed here)
         ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405: a new brief
         auto plan = ai::planFromConstraints(pc, seed);
@@ -801,7 +801,7 @@ int cmdGenerate(const Args& a) {
     std::string keyLine, tempoLine;
     std::vector<std::string> conflictLines;  // MG-2969: the prompt's conflicts, one printed line each (never resolved silently)
     if (a.has("prompt")) {
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: as requestFrom read it
         for (const auto& conflict : pc.conflicts) conflictLines.push_back("conflict: " + conflict);
         ai::applyTempoWords(pc, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-2603/MG-1405: as requestFrom read it
@@ -855,7 +855,7 @@ int cmdGenerate(const Args& a) {
         }
     }
     if (a.has("prompt")) {  // MG-2603: every field is honoured or announced: the metre and the length too
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);  // MG-3385: a length in words counts, as requestFrom read it
         auto tw = pc;
         ai::applyTempoWords(tw, a.get("prompt"), ai::TempoWordRoute::Ranges);  // MG-1405
@@ -894,7 +894,7 @@ int cmdGenerate(const Args& a) {
             std::cout << "prompt preset: " << res.announcement << "\n";
         for (const auto& line : conflictLines) std::cout << line << "\n";  // MG-2969
         // MG-3321: each instrument name of the prompt, realised or its fallback named (printed only, not saved).
-        for (const auto& entry : ai::instrumentReport(ai::compilePrompt(a.get("prompt")).instrumentRequests, c.value()))
+        for (const auto& entry : ai::instrumentReport(ai::compileNewPrompt(a.get("prompt")).instrumentRequests, c.value()))
             std::cout << ai::instrumentEntryLine(entry) << "\n";
     }
     if (!brief.parts.empty()) std::cout << partsLine(req.value(), brief.parts) << "\n";  // MG-1645
@@ -919,7 +919,7 @@ int cmdGenerate(const Args& a) {
         if (int rc = writeFitReport(a, f, c.value().chords, c.value().timeMap, fitTracks, fitMoves)) return rc;
     }
     if (a.has("prompt")) {  // MG-3385: the take comparison columns, after every other line
-        auto pc = ai::compilePrompt(a.get("prompt"));
+        auto pc = ai::compileNewPrompt(a.get("prompt"));
         ai::readAsNewBrief(pc);
         const auto meter = c.value().timeMap.meterAtBar(0);
         ai::SourceItem m{"meter", std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator), "default", ""};

@@ -507,7 +507,7 @@ Mock providers in tests are labelled "protocol test, not a real model" and are n
 
 ### Limitations
 
-- The guide describes main as of 2026-12-01. Per-edit undo changes (MG-342 amendment) are not covered here.
+- Every edit you make in the studio is its own undo step, even when several edits are saved together.
 - Cost figures are local estimates from your prices; MidiGenesis cannot see your provider's bill.
 - What a provider or a local server keeps is outside MidiGenesis's control; the privacy notice quotes the providers'
   own statements and says what is unknown.

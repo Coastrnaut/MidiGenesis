@@ -166,7 +166,7 @@ QStringList CompositionWizard::validate() const {
 }
 
 void CompositionWizard::applyPrompt() {
-    auto c = ai::compilePrompt(prompt_->toPlainText().toStdString());
+    auto c = ai::compileNewPrompt(prompt_->toPlainText().toStdString());  // MG-3948: the wizard reads a new request
     conflicts_.clear();
     for (auto& s : c.conflicts) conflicts_ << QString::fromStdString(s);
     if (c.genre) { int i = genre_->findData(QString::fromStdString(*c.genre)); if (i >= 0) genre_->setCurrentIndex(i); }

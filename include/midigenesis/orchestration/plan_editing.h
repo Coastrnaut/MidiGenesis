@@ -68,6 +68,11 @@ struct PlanDefaults {
     // MG-1280 amendment 001: such a tempo or metre takes the plan's value. false = the rule before (the program's value stays and
     // the difference is shown); only the client of the registered runs uses it.
     bool planDecides = true;
+    // MG-3948: the ai::RequestReading of the brief's text while a draft is made from it (planDraftFromBrief); the offline
+    // plan reads the text with it. Not stored and not compared, as the marks above.
+    int reading = 1;
+    // MG-4136: the bars of a song length the brief's text states (planDraftFromBrief), 0 when none; the plan report names it.
+    int statedBars = 0;
     bool operator==(const PlanDefaults&) const { return true; }
 };
 

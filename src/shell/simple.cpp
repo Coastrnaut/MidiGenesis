@@ -21,7 +21,7 @@ Result<gen::ComposeRequest> simpleRequest(std::string_view prompt, const SimpleS
         return Result<gen::ComposeRequest>::fail("shell.simple.empty_brief", "describe the song or choose at least one musical setting");
     if (prompt.size() > kMaxPromptChars)
         return Result<gen::ComposeRequest>::fail("shell.simple.prompt_too_long", "the description is longer than 4000 characters");
-    ai::ConstraintSet c = ai::compilePrompt(std::string(prompt));
+    ai::ConstraintSet c = ai::compileNewPrompt(std::string(prompt));  // MG-3948: a new request
     if (s.genre) {
         if (!gen::findPreset(*s.genre)) return Result<gen::ComposeRequest>::fail("shell.simple.genre", "unknown style " + *s.genre);
         c.genre = *s.genre;

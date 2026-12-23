@@ -204,10 +204,19 @@ int equivalentMode() {
         const auto* t = get(r, "tempo");
         check(t && t->value == "90 BPM" && t->source == "stated", std::string("'") + f + "' tempo 90 stated");
     }
-    for (const char* f : {"ninety people dancing", "a one-twenty bpm groove", "tempo of one song"}) {
+    for (const char* f : {"ninety people dancing", "tempo of one song"}) {
         const auto none = readBack(f);
         const auto* t = get(none, "tempo");
         check(t && t->source == "default", std::string("'") + f + "' states no tempo");
+    }
+    // MG-4134 FR-001 changes one form on purpose: a new request reads the spoken "one-twenty bpm" as 120; the readings
+    // before it keep "no tempo" for stored requests.
+    {
+        const auto spoken = readBack("a one-twenty bpm groove");
+        const auto* t = get(spoken, "tempo");
+        check(t && t->value == "120 BPM" && t->source == "stated", "'a one-twenty bpm groove' reads 120 in a new request (MG-4134)");
+        check(mg::ai::statedTemposInPrompt("a one-twenty bpm groove", mg::ai::PromptTempoGrammar::Current, mg::ai::RequestReading::WholeWords).empty(),
+              "'a one-twenty bpm groove' states no tempo in reading 2");
     }
     check(mg::ai::compilePrompt("one hundred twenty bpm techno").tempo.value_or(0) == 120, "one hundred twenty bpm reads 120");
     check(mg::ai::compilePrompt("two hundred and ten bpm").tempo.value_or(0) == 210, "two hundred and ten bpm reads 210");

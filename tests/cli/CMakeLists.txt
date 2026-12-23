@@ -971,6 +971,58 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_compose_empty_folder cli.r6_migration_note PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-3948: request words on the person's way (generate --read-back, compose --brief with a stored and a marked brief); the
+# planted runs must fail.
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    foreach(_case whole_words brief_mark spoken_tempo)  # MG-4134: spoken_tempo
+        foreach(_plant OFF ON)
+            set(_name "cli.request_reading_${_case}")
+            set(_pass "request_reading: OK")
+            if(_plant)
+                set(_name "${_name}_planted")
+                set(_pass "request_reading: [0-9]+ failure")
+            endif()
+            add_test(NAME ${_name}
+                COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                        "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/request_reading_${_plant}" -DCASE=${_case} -DPLANT=${_plant}
+                        -P "${PROJECT_SOURCE_DIR}/tests/cli/request_reading.cmake")
+            set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+                ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        endforeach()
+    endforeach()
+    # MG-4135: the genre field of a brief on the person's way (a brief file through compose, an unknown style, generate
+    # --preset with a brief option); the planted run (today's list of ten) must fail.
+    foreach(_plant OFF ON)
+        set(_name "cli.brief_genre")
+        set(_pass "brief_genre: OK")
+        if(_plant)
+            set(_name "cli.brief_genre_planted")
+            set(_pass "brief_genre: [0-9]+ failure")
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DMG=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/brief_genre_${_plant}" -DPLANT=${_plant}
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/brief_genre.cmake")
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+    # MG-4136: the offline plan follows a length given in the text (studio song create --until plan); the planted run (today's
+    # fixed 20 bars) must fail.
+    foreach(_plant OFF ON)
+        set(_name "cli.plan_length")
+        set(_pass "plan_length: OK")
+        if(_plant)
+            set(_name "cli.plan_length_planted")
+            set(_pass "plan_length: [0-9]+ failure")
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/plan_length_${_plant}" -DPLANT=${_plant}
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/plan_length.cmake")
+        set_tests_properties(${_name} PROPERTIES TIMEOUT 900 PASS_REGULAR_EXPRESSION "${_pass}"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
 # MG-2974 (additions to MG-332): the offline chain create..command with --json on the real midigenesis_ws, main
 # unchanged until the explicit merge apply, two planted misuses (exit 2, exit 7); judged by exit code.
 if(TARGET midigenesis_ws)
@@ -1684,6 +1736,18 @@ add_test(NAME cli.control_change_same_seed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TAR
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/control_change" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/control_change/control_change.cmake")
 set_tests_properties(cli.control_change_same_seed PROPERTIES TIMEOUT 120)
 
+# MG-4254: typed texts are read with the newest reading, stored briefs by their mark; the report names the reading.
+foreach(_mg4254 0 1)
+    set(_mg4254_name cli.adherence_reading)
+    set(_mg4254_pass "adherence_reading: .*OK")
+    if(_mg4254)
+        set(_mg4254_name cli.adherence_reading_planted)
+        set(_mg4254_pass "adherence_reading planted: .*OK")
+    endif()
+    add_test(NAME ${_mg4254_name} COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DPLANT=${_mg4254}"
+             "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg4254_name}" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_reading.cmake")
+    set_tests_properties(${_mg4254_name} PROPERTIES PASS_REGULAR_EXPRESSION "${_mg4254_pass}" TIMEOUT 300)
+endforeach()
 # MG-1445: the adherence report lists every brief ask as met, not_met or unmeasured; unmeasured asks are never met.
 add_test(NAME cli.adherence.unmeasured_listed COMMAND ${CMAKE_COMMAND} "-DCLI=$<TARGET_FILE:midigenesis>"
          "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adherence_unmeasured" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/adherence_unmeasured.cmake")
