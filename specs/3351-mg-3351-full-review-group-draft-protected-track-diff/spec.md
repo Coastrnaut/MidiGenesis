@@ -52,28 +52,28 @@ program or volume is refused and the song stays as it was.
 
 **Why this priority**: the lock is the person's protection; a mix change slipping through a lock is silent damage.
 
-**Independent Test**: a song with two tracks, track A locked, track B not; for each of the four changes a proposal
+**Independent Test**: a song with two tracks, Lead locked and Bass not; for each of the four changes a proposal
 through the workspace service.
 
 **Acceptance Scenarios**:
 
-1. **Given** locked track A, **When** a proposal sets A muted, **Then** it is refused with `ws.service.locked` naming
-   track A, and the head revision and the stored song bytes are unchanged.
+1. **Given** locked track Lead, **When** a proposal sets Lead muted, **Then** it is refused with `ws.service.locked` naming
+   track Lead, and the head revision and the stored song bytes are unchanged.
 2. The same for solo on, program 0 → 33, and a volume change (a controller 7 event added at tick 0 with value 64, and,
    in a second case, an existing controller 7 event's value changed from 100 to 64).
-3. **Given** unlocked track B, **When** the same four proposals are made, **Then** each is accepted (control case, so
+3. **Given** unlocked track Bass, **When** the same four proposals are made, **Then** each is accepted (control case, so
    the refusals are due to the lock and not to the proposal).
 
 ### User Story 2 - The plan tool keeps a locked part's sound (Priority: P1)
 
-**Independent Test**: the same song opened as a plan project through the MCP tools; `arrangement.apply` with
-`mute: true` and, separately, `program: 33` on locked part A.
+**Independent Test**: a two-track plan (parts LEAD and BASS) opened through the MCP tools, LEAD locked;
+`arrangement.apply` with `mute: true` and, separately, `program: 33` on LEAD.
 
 **Acceptance Scenarios**:
 
-1. **Given** locked part A, **When** `arrangement.apply` changes its mute or program, **Then** the tool fails with the
+1. **Given** locked part LEAD, **When** `arrangement.apply` changes its mute or program, **Then** the tool fails with the
    locked-track refusal, no candidate is left, and the project head is unchanged.
-2. **Given** unlocked part B, **When** the same calls are made, **Then** each succeeds.
+2. **Given** unlocked part BASS, **When** the same calls are made, **Then** each succeeds.
 
 ### Edge Cases
 

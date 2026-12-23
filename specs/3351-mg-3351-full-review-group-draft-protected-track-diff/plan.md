@@ -48,7 +48,7 @@ Post-design re-check: unchanged.
 1. `tests/core_standalone/protected_track_mix_check.cpp` (mg_core), registered in tests/workspace/CMakeLists.txt as
    `core.protected_track_mix` (PASS_REGULAR_EXPRESSION "protected_track_mix_check: OK"). A song with tracks Lead
    (locked, program 0, one controller 7 event at tick 0 value 100) and Bass (unlocked, the same). Cases, each through
-   the service as the person (interactive):
+   the service as the person (actor User, interactive, kind manual_edit unless named):
    - `mute`, `solo`, `program` (0 → 33), `volume_added` (controller 7 value 64 at tick 960), `volume_changed` (the tick-0
      event 100 → 64) on Lead: refused with `ws.service.locked`, message names "Lead"; head revision id, version count and
      the head version's serialized song bytes (SHA-256) unchanged.
