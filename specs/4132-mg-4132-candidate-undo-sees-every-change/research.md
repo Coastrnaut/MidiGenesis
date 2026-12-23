@@ -74,6 +74,8 @@ Switches in the code (`#define` placed by the planting script, reverted with `gi
 | P9: the plan text stays in the song check | MG_PLANT_4132_PLAN_TEXT | core.candidate_flow planText, "(other)" for Undo at once (slot6-plantC.log) |
 | P6 again, after the step moved into StudioDocument::storePendingEdits (2026-12-23) | MG_PLANT_4132_NO_STORE in document.cpp | editJustBeforeTheClickIsKept; test_proof_e_gui applyStoresPendingEditsFirst; test_ai_verbs_gui applyStoresPendingEditsFirst; test_journey_followups approvalStoresPendingEditFirst, promoteStoresPendingEditFirst, acceptPartStoresPendingEditFirst (slot6-plantP6.log) |
 | P10: the Approvals line in studio_shell.cpp removed | the setBeforeWrite line deleted | test_journey_followups approvalStoresPendingEditFirst (slot6-plantP10.log) |
+| P11: the shared step ignores the save's result (reader round 2-d; C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-P11.patch) | `flushPending` result dropped | all six refused-save tests: test_candidate_every_change_gui refusedSaveStopsApply, test_proof_e_gui applyStoresPendingEditsFirst, test_ai_verbs_gui applyStoresPendingEditsFirst(refused), test_journey_followups approval/promote/acceptPart (refused) (slot6-plantP11.log, on trial b12137716c) |
+| P12: keep mode off, a refused save throws the edit away (planted-4132-P12.patch) | `setKeepOnRefusal(true)` removed | the same six tests (the edit is no longer pending) (slot6-plantP12.log) |
 
 Without P6 the edit is still not lost (the step refuses because the edit is not stored), but the click is refused for
 the wrong reason; storing first lets the song be judged with the edit.
