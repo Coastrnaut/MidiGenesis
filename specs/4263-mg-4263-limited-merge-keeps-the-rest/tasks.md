@@ -243,5 +243,35 @@ the item is not met yet. "ran" means the test was green at f7bb5c324d; the code 
 | Public pages | docs/cli/README.md, docs/guides/professional.md | written | generated references wait for the build (T027) |
 
 - [ ] T047 Run the planted faults of the new tests in one build (older draft removable, reason never clears, unreadable ignored, no second yes, main into draft, undo still counts, left again returns, older record forgets, export keeps answers, no summary), each red in its test, per SC-007 (partial)
-- [ ] T049 Decide and build what a later merge does after an older program's limited merge was undone (src/workspace/selective_merge.cpp olderPartial): the parts it took look like the person's own edits on main and stay silently at main's value. The older merge's version stays in the history, so the notes exist. The version record does not say that a version is an undo (only the event does), and the same rule would change undone complete merges; lead decision, per FR-015 (partial)
 - [ ] T048 Time the cleanup list on a song with many drafts taken in part (src/workspace/storage_budget.cpp leftOverOf stages each one), per plan: D15 (partial)
+
+T049 (what a later merge does after an older program's limited merge was undone) is MG-4371 and no task here (FR-015).
+
+## Phase 12: One record per limited merge (second independent reader, 2026-12-23; plan D22 to D25)
+
+These replace the storage described in T014, T015, T030, T034, T035, T036 and T046; their tests stay.
+
+- [ ] T050 The record and the common version of an item: include/midigenesis/workspace/merge_record.h and
+  src/workspace/merge_record.cpp (D22); used by stageMerge in src/workspace/selective_merge.cpp in both directions
+- [ ] T051 [US3] Every answer is settled (keep current, take incoming, take base, a typed value), except a question with
+  "keep current" as its only answer: src/workspace/merge_conflicts.cpp; test checkEveryAnswerStays in
+  tests/core_standalone/merge_rest_check.cpp, per FR-006
+- [ ] T052 [US1] Two limited merges of one draft version, the second undone: its track comes again, the first one's does not;
+  the cleanup keeps the draft: checkSecondMergeUndone (merge_rest_check.cpp), checkUndoneMergeKeepsDraft
+  (tests/core_standalone/workspace_storage_budget_check.cpp), backlog.mg4263.ac07 and backlog.mg4263.ac07_window, per FR-015
+- [ ] T053 [US1] A later change on main stands after main, draft, whole merge: checkSetBackThroughTheDraft, per FR-002
+- [ ] T054 [US1] Tracks and notes are recorded by the draft's numbers: checkTrackWithTwoNumbers, per FR-002
+- [ ] T055 [US1] A finished merge is not offered again, for each answer and with a changed lock: checkFinishedIsFinished and
+  backlog.mg4263.ac07, per FR-003
+- [ ] T056 [US4] A limited merge without a record is worked out again, an unreadable one is named (D23):
+  checkMergeWithoutRecord, per FR-016
+- [ ] T057 [US2] The window names tracks and bars instead of note numbers (D24): src/gui/merge_dialog.cpp, case
+  limitedThenWhole in tests/gui/test_studio_merge.cpp, per FR-004
+- [ ] T058 Made-up songs with fixed seeds (D25): tests/core_standalone/merge_rest_property_check.cpp, registered
+  core.mg4263.merge_property, per SC-009; its time goes to quickstart.md
+- [ ] T059 Public pages: docs/cli/README.md and docs/guides/professional.md say what a later merge brings after a limited one, what an
+  undo does, and what is left to MG-4371
+- [ ] T060 Planted faults: C:/GIT/MidiGenesis-tmp/spec-handover/mg4263-plants.patch (25 faults, one build), each red in its test; which old
+  fault a new one replaces is in the head of its run script, per SC-007
+- [ ] T061 Merge with integ/round3-small: merge memory, fitted words and locked bars all leave the plan attached
+  (src/workspace/plan_bridge.cpp, tests/core_standalone/workspace_plan_bridge_check.cpp)
