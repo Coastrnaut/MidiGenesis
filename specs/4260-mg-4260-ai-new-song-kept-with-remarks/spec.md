@@ -1,0 +1,198 @@
+# Feature Specification: An AI's new song with only remarks is kept, and a paid answer is never lost (MG-4260)
+
+**Feature Branch**: `feat/mg-4260-ai-new-song-with-warnings`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: found while building MG-4253: the AI panel refuses an AI's new song for every remark on a line, although `midi-export` accepts the
+same text. The panel then shows only the remarks. On the Claude API route the paid answer is stored nowhere, so it is gone when the person
+closes the window. The lead ruled on the storage of answers on 2026-12-22.
+
+**Id**: MG-4260 is reserved. It enters the ledger after the running gate; `mg_ledger bind` for this folder comes then.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - A new song with only remarks can be used (Priority: P1)
+
+A person asks the AI for a new song. In the answer one drum row stops in the middle of a bar. The song has no error, so the person can use
+it. Before Apply the panel names the row and says how many steps were taken as rests, so that nobody applies a cut song without knowing.
+
+**Why this priority**: today a whole paid song is refused for a few missing dots.
+
+**Independent Test**: give the AI panel a stand-in answer with a 20-step drum row in 4/4, read the preview, press Apply, and compare the
+notes of the song with those of `midi-export` for the same text.
+
+**Acceptance Scenarios**:
+
+1. **Given** a new song whose only remark is a 20-step drum row in 4/4, **When** the answer arrives, **Then** Apply is on, and the preview
+   names the line, the 20 steps, the 16 steps of a bar and the 12 rests that were added.
+2. **Given** that preview, **When** the person presses Apply, **Then** the song has the same notes as the file that `midi-export` writes for
+   the same text.
+3. **Given** a new song without any remark, **When** the answer arrives, **Then** the preview has the same text as before this feature.
+4. **Given** a new song that stops before its end line, **When** the answer arrives, **Then** it is refused, Apply is off, and the reason
+   says that the song is cut off. It is not called a "decline".
+
+---
+
+### User Story 2 - A refused answer can be read and saved (Priority: P1)
+
+The AI's song has an error, or its edit breaks a rule. It stays refused. The person paid for it, so the panel shows the whole answer beside
+the reasons and can save it as a file.
+
+**Why this priority**: today the person sees the reasons only and can't get at the text.
+
+**Independent Test**: give the panel a stand-in song with an error, compare the shown answer with the text that came in, save it, and
+compare the file.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song with an error, **When** the answer arrives, **Then** Apply is off, the reasons are listed, and the whole answer is shown
+   as it came.
+2. **Given** that answer, **When** the person presses "Save the answer as a file" and chooses a place, **Then** the file holds the answer
+   byte for byte, and the panel names the file.
+3. **Given** an edit that is refused because it changes notes outside the selection, **When** the answer arrives, **Then** the reason and
+   the whole answer are shown in the same way.
+4. **Given** a valid answer whose Apply is refused, for example because the song changed in the meantime, **When** the panel says so,
+   **Then** the whole answer is still shown and can be saved.
+5. **Given** any of these cases, **When** time passes or the person saves the answer, **Then** no further request is sent.
+6. **Given** a file that can't be written, **When** the person saves, **Then** the panel says why, the answer is still shown, and it still
+   counts as unsaved.
+
+---
+
+### User Story 3 - A paid answer isn't thrown away by accident (Priority: P1)
+
+An answer of the Claude API isn't stored by itself. The panel says so. If the person cancels, closes the window or prepares another request
+while a paid answer is neither applied nor saved, the panel asks first. An answer of Claude Code is stored on this computer, as before, and
+the panel names the file.
+
+**Why this priority**: closing the window is the usual way to lose the answer.
+
+**Independent Test**: with a stand-in for the API route, receive a refused song and close the window: a question comes. With a stand-in for
+the Claude Code route, receive the same song: the panel names the file.
+
+**Acceptance Scenarios**:
+
+1. **Given** an unsaved paid answer that wasn't applied, **When** the person presses Cancel, closes the new-song window, prepares another
+   request, closes the studio or leaves the song, **Then** the program asks: save the answer, discard it, or go back. "Go back" is the
+   default.
+2. **Given** that question, **When** the person goes back, **Then** nothing is closed and the answer is still shown.
+3. **Given** that question, **When** the person chooses to save and the file is written, **Then** the action goes on; **When** the person
+   doesn't choose a file or it can't be written, **Then** nothing is closed.
+4. **Given** an answer that was applied or saved, **When** the person closes the window, **Then** there is no question.
+5. **Given** an answer over the Claude API with transcripts off, **When** it arrives, **Then** nothing of its text is stored, and the panel
+   says that it is only in this window.
+6. **Given** an answer over the Claude API in a song with transcripts on, **When** it arrives, **Then** the request and the answer are kept
+   in the song's encrypted store, and the panel says so. The question of scenario 1 still comes, because the studio can't show the text of
+   an encrypted transcript.
+7. **Given** an answer over Claude Code, **When** it arrives, **Then** the panel names the file that holds it, and closing needs no question.
+
+---
+
+### User Story 4 - An edit with only remarks can be used (Priority: P2)
+
+A person asks for a change of some bars or of the whole song. The answer brings a new remark, such as a short drum row, and no error. The
+change can be applied, and the remark is shown first.
+
+**Why this priority**: the same loss, but the song itself isn't touched.
+
+**Independent Test**: give the panel a stand-in edit with a short drum row in the selected bars, and one that also touches a locked track.
+
+**Acceptance Scenarios**:
+
+1. **Given** an edit of the selected bars whose only new remark is a short drum row, **When** the answer arrives, **Then** Apply is on and
+   the preview names the row and the rests.
+2. **Given** a change of the whole song whose only new remarks aren't errors, **When** the answer arrives, **Then** the same holds.
+3. **Given** a song that already has such a remark, **When** an edit doesn't add another, **Then** the preview doesn't name the old one as
+   new.
+4. **Given** an edit with a new error, a change outside the selection or a change of a locked note, **When** the answer arrives, **Then** it
+   is refused with the same reason as before.
+
+### Edge Cases
+
+- The answer holds an error and a short row: it is refused; both the error and the row are listed, so the person sees all that was found.
+- A question about the song ("Ask") and a plain refusal by the AI ("The AI declined") are shown in full as before. They can be saved, but
+  closing doesn't ask, because they hold no music.
+- An answer from a practice stand-in ("mock") costs nothing, so closing doesn't ask.
+- The request was cancelled or failed: there is no answer, so nothing is shown, saved or asked.
+- The person changes the kind of request or the selection while an answer is shown: the answer stays readable until the next Prepare, which
+  asks first.
+- Transcripts are on, but the encryption fails or this computer has none: nothing is stored, and the panel says that the answer is only in
+  this window, with the reason.
+- The answer file of Claude Code couldn't be written: the panel treats the answer like one of the API: only in this window, with a question.
+- The new-song window works before a song exists, so there is no transcript setting: its answers over the API are never stored.
+- The answer is very long (up to the largest answer the request allows): it is shown and saved whole.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: A new song from the AI MUST be refused only for an error, for a missing end of the song, or because it can't be built. Other
+  remarks MUST NOT refuse it.
+- **FR-002**: The preview MUST list every remark of the answer that isn't an error before the person can apply it, one line each, with the
+  chart line and the same text that `midi-export` prints. For a filled drum row this text MUST give the steps found, the steps of a bar and
+  the rests added.
+- **FR-003**: An applied new song MUST have the same notes as the file of `midi-export` for the same text.
+- **FR-004**: An answer that has a song's first line but no end line MUST be refused as cut off, with that reason, and MUST NOT be reported
+  as a decline.
+- **FR-005**: An edit of selected bars or of the whole song MUST be refused for new errors, not for new remarks. New remarks MUST be shown
+  as in FR-002. A remark that the song had before MUST NOT be shown as new.
+- **FR-006**: The checks of locks, selection, permitted fields and echoed bars MUST give the same refusals as before.
+- **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, the panel MUST show the whole answer exactly as
+  it came, beside the reasons.
+- **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
+  failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
+- **FR-009**: Before a paid answer with a song or an edit is dropped, the program MUST ask, unless the answer was applied, was saved, or is
+  stored in a readable file. This covers Cancel, the next Prepare, closing the new-song window by any means, closing the studio, and leaving
+  the song. The choices MUST be save, discard and go back; "go back" MUST be the default and the meaning of Escape.
+- **FR-010**: The text of an answer over the Claude API MUST NOT be stored by itself. The panel MUST say that the answer is only in this
+  window.
+- **FR-011**: If transcripts are on for the song, the request and the answer over the Claude API MUST be kept in the song's encrypted store,
+  under its present rules: known secrets removed first, encrypted before writing, with an expiry date, deleted with the present controls,
+  and left out of the portable archive. The panel MUST say whether this copy was kept, and if not, why.
+- **FR-012**: The Claude Code route MUST store its answers as before, and the panel MUST name the file.
+- **FR-013**: None of this may send a request. Each call MUST still have exactly one recorded outcome, with the codes used before.
+- **FR-014**: The request text, the consent, the cost limits and the preview of an answer without remarks MUST stay as they are.
+- **FR-015**: Every new control and text MUST be reachable by keyboard and have a name for screen readers. The guide for people MUST describe
+  what happens to an answer on each route.
+
+### Key Entities
+
+- **Answer**: the text of one reply, exactly as it came, with the place where it is stored (none, a file of the route, a file the person
+  saved) and whether it was applied.
+- **Remark**: a finding of the chart reader that isn't an error, with its line and text.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Of made-up new songs with a 20-step and with a 36-step row in 4/4 and no error, all can be applied (before: none), each with
+  the row named before Apply and with the notes of `midi-export`.
+- **SC-002**: For each kind of refusal (error, cut-off song, broken rule, refused Apply) the shown and the saved answer equal the received
+  text byte for byte, and the number of requests sent stays 1.
+- **SC-003**: In every way of leaving listed in FR-009 an unsaved paid answer is dropped only after the person chose "discard".
+- **SC-004**: With transcripts off, no file and no record of the API route holds any line of the answer.
+- **SC-005**: Answers without remarks give the same preview, the same song and the same recorded outcome as before.
+
+### Coverage of the ledger's acceptance
+
+| Acceptance | Scenarios | Planted fault that a test has to notice |
+|---|---|---|
+| AC-1 new song with a short row | US1 1 to 4 | every remark refuses the song |
+| AC-2 refused answer shown and saved | US2 1 to 6 | only the reasons are shown |
+| AC-3 nothing lost on closing | US3 1 to 7 | the window closes without asking; the file isn't named |
+| AC-4 edits with only remarks | US4 1 to 4 | the number of remarks is compared |
+
+## Assumptions
+
+- MG-4253 gives the filling rule and the warning's text. This feature changes neither.
+- MG-3939 (backlog) asks for a part of this: keeping a paid reply that can't be used. This feature covers its AC-1 to AC-3 for the AI panel.
+  Its demand to store the text before any check is replaced by the lead's ruling of 2026-12-22: nothing is stored by itself on the API
+  route. The lead decides what is left of MG-3939.
+- Whether answers of the API should be stored by default is a question for the owner. Until then they aren't.
+- "Paid" means every answer of a real AI, also one that a subscription covers.
+- The song from one sentence keeps its answers in the run's own record and has its own window; it isn't changed here. The song factory
+  isn't changed either.
+- Tests use stand-in answers and made-up songs. No test contacts an AI.
