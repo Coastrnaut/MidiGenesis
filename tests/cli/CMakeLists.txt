@@ -1019,6 +1019,8 @@ if(TARGET midigenesis)
     set_tests_properties(cli.midi_value_limits PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-4193: every place that writes MIDI is listed with what it tells the person; a new one without the report is red (source text only).
+add_test(NAME cli.midi_writers_report COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/cli/midi_writers_report.cmake")
 # MG-4125: `midigenesis analyze` on the guide's MPE example lists the pressure and MPE counts; a plain song has none.
 if(TARGET midigenesis)
     add_test(NAME cli.analyze_expression

@@ -107,6 +107,39 @@ expect("preview.mid" "${verr}" "export_report: preview.mid items=" 1)
 expect("preview.mid" "${verr}" "midi_key_approximated: " 1)
 expect("preview.mid" "${verr}" "export_drop: key_change=1" 1)
 
+# FR-007: `recipes compose --out` and `seam-preview --out` print it too. Their songs hold no value out of range, so the key a
+# MIDI file cannot name shows the report again. (`additive-compare --out` writes one drum pattern in C major and has nothing
+# to report; cli.midi_writers_report checks that it prints the report.) Planted: planted-4193-more-writers-silent.patch.
+file(READ "${SRC}/tests/fixtures/recipes/custom_valid.json" recipe)
+string(JSON recipe SET "${recipe}" key scale "\"dorian\"")
+file(WRITE "${WORK}/recipe.json" "${recipe}")
+execute_process(COMMAND "${MG}" recipes compose --file recipe.json --seed 3 --out recipe.mid WORKING_DIRECTORY "${WORK}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE rout ERROR_VARIABLE rerr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "recipes compose in A dorian ended with ${rc}\n${rout}${rerr}")
+endif()
+expect("recipe.mid" "${rout}" "wrote recipe.mid" 1)
+expect("recipe.mid" "${rerr}" "export_report: recipe.mid items=" 1)
+expect("recipe.mid" "${rerr}" "midi_key_approximated: " 1)
+
+file(WRITE "${WORK}/two.mgl" "MGL 1\nTEMPO 120\nMETER 4/4\nKEY D_DORIAN\nSECTION A 4 BARS\nSECTION B 4 BARS\nHARMONY { Dm }\nTRACK Hook { ENGINE contour_arch; ROLE lead }\nTRACK Low { ENGINE bass_root_fifth; ROLE bass }\n")
+execute_process(COMMAND "${MG}" mgl compile two.mgl --seed 5 --out two.mid --project two.mgproj WORKING_DIRECTORY "${WORK}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE sout ERROR_VARIABLE serr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "mgl compile two.mgl ended with ${rc}\n${sout}${serr}")
+endif()
+execute_process(COMMAND "${MG}" seam-preview --seam 1 --out takes two.mgproj WORKING_DIRECTORY "${WORK}"
+    RESULT_VARIABLE rc OUTPUT_VARIABLE sout ERROR_VARIABLE serr TIMEOUT 300)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "seam-preview in D dorian ended with ${rc}\n${sout}${serr}")
+endif()
+foreach(take untouched tension texture combined)
+    expect("${take}.mid" "${serr}" "export_report: ${take}.mid items=" 1)
+    expect("audition-${take}.mid" "${serr}" "export_report: audition-${take}.mid items=" 1)
+endforeach()
+expect("takes" "${serr}" "midi_key_approximated: " 8)
+expect("takes" "${sout}" "export_report" 0)
+
 # US3: the valid twin keeps the bytes of the base build and gives no such line.
 export(good)
 expect("good.mid" "${good_out}" "wrote good.mid sha256=3500eff0a32be7d75180a66b724029e8bb81a60cee1aa3dbfcdf1267abe468c4" 1)
