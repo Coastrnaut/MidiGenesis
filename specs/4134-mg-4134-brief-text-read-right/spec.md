@@ -94,7 +94,7 @@ A musician types "120 bpm, no, 126". The song is at 126 BPM.
 **Acceptance Scenarios**:
 
 1. **Given** a stored brief without the mark, **When** composed again, **Then** its request equals the earlier one and one note names each
-   difference (for example "\"one forty BPM\" is 40 BPM"). (Planted: the new reading used for it.)
+   difference (for example "\"forty BPM\" is 40 BPM", the words the earlier reading took). (Planted: the new reading used for it.)
 2. **Given** a brief marked 2 (MG-3948), **When** composed, **Then** it keeps the tempo and refusal rules it was stored with.
 
 ### User Story 6 - The adherence contract describes the key rule in use (Priority: P3)

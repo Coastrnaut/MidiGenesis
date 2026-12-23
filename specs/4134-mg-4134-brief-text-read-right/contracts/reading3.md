@@ -11,5 +11,5 @@
    `"without drums" is not understood: the text cannot leave a part out, so drums may still play` (the refusal word and the instrument word
    as written, lower-cased).
 4. The read-back's `notes` holds the lines of 2 and 3 in text order.
-5. A stored brief without the mark, or marked 2, reads none of 1-3; its note names each difference: `"one forty bpm" is 40 BPM`,
+5. A stored brief without the mark, or marked 2, reads none of 1-3; its note names each difference: `"forty bpm" is 40 BPM` (the words the earlier reading took),
    `"without drums" asks for drums`.
