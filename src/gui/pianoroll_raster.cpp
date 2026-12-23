@@ -937,7 +937,9 @@ void LayeredRollWidget::stepListening(int direction) {
 }
 
 void LayeredRollWidget::moveNoteCursor(CursorStep step, bool extend) {
+    const bool leftStop = !lockedStopText().isEmpty();
     handle(gesture_.stepCursor(*scene_, step, extend));
+    if (leftStop) statusText_ = selectionText();  // MG-1564: also when the selection stays, as in extending back over it
     const NoteItem* n = song_ && gesture_.cursor() ? scene_->findNote(gesture_.cursor()) : nullptr;
     if (n && n->trackId == gesture_.activeTrack()) {
         reachPlace(n->start);
