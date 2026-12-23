@@ -752,7 +752,11 @@ std::vector<LengthMention> lengthMentions(std::string_view text) {
         std::size_t c = 0;
         while (c + 1 < parts.size() && !(f.at >= parts[c].first && f.at < parts[c].second)) ++c;
         const auto clause = parts.empty() ? std::vector<Token>{} : tokens(s, parts[c].first, parts[c].second, found);
-        const auto previous = c == 0 || parts.empty() ? std::vector<Token>{} : tokens(s, parts[c - 1].first, parts[c - 1].second, found);
+        // the clause before counts as a label ("the bridge, 8 bars") only when it holds no length of its own
+        const bool labelBefore = c > 0 && !parts.empty() && std::none_of(found.begin(), found.end(), [&](const Found& g) {
+            return g.at >= parts[c - 1].first && g.at < parts[c - 1].second;
+        });
+        const auto previous = labelBefore ? tokens(s, parts[c - 1].first, parts[c - 1].second, found) : std::vector<Token>{};
         f.m.owner = ownerOf(f, clause, previous);
         out.push_back(f.m);
     }
