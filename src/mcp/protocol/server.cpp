@@ -342,7 +342,8 @@ Json McpServer::toolsCall(const Json& params, std::optional<ProtocolError>& erro
     audit.capabilities = spec->capabilities;
     // MG-4339: first of all checks, so that no other answer names anything of a song with private marks.
     const Json& named = args;
-    const bool holdsNoSong = toolHoldsNoSong(spec->name);
+    // MG-3953: beside a song the list of projects names that song, so there it holds song content too.
+    const bool holdsNoSong = toolHoldsNoSong(spec->name) && !(options_.songWorkspace && spec->name == "workspace.list_projects");
     if (!holdsNoSong)
         if (const auto why = refusedAsPrivate(named["session_id"])) {
             audit.decision = "private";

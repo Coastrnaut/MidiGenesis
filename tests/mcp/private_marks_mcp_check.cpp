@@ -121,11 +121,22 @@ private slots:
         QVERIFY2(!open["result"]["isError"].asBool() && open["result"]["structuredContent"]["summary"]["notes"].asInt() > 0, open.dump().substr(0, 400).c_str());
         const Json history = s.tool("song.history");
         QVERIFY2(!refused(history), history.dump().substr(0, 400).c_str());
+        // MG-3953: the song is also listed as a project of a session, with its title, and can be opened there.
+        Json inSession = Json::object();
+        inSession["session_id"] = s.tool("workspace.open_session")["result"]["structuredContent"]["session_id"];
+        const Json listed = s.tool("workspace.list_projects", inSession);
+        QVERIFY2(listed.dump().find("\"root_id\":\"song\"") != std::string::npos, listed.dump().substr(0, 400).c_str());
+        Json project = inSession;
+        project["project_id"] = listed["result"]["structuredContent"]["projects"].asArray().at(0)["project_id"];
+        QVERIFY(!s.tool("workspace.open_project", project)["result"]["isError"].asBool());
         // The mark is set while the assistant is connected: it counts from the next call on.
         QVERIFY(change(dir, true));
+        QVERIFY(refused(s.tool("workspace.list_projects", inSession)));
+        QVERIFY(refused(s.tool("workspace.open_project", project)));
+        QVERIFY(refused(s.tool("score.summary", project)));
         for (const auto& t : tools) {
             const Json r = s.tool(t);
-            if (kNoSong.count(t)) QVERIFY2(!refused(r), t.c_str());
+            if (kNoSong.count(t) && t != "workspace.list_projects") QVERIFY2(!refused(r), t.c_str());
             else QVERIFY2(refused(r), (t + ": " + r.dump().substr(0, 300)).c_str());
         }
         for (const char* hidden : {"song.propose", "song.merge", "song.promote"})  // known but not granted or not listed: the same answer or "unknown"
