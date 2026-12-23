@@ -49,4 +49,11 @@ std::string damageWords(const DamageContext& c);
 std::string withDamageContext(const DamageIndex& index, std::string_view code, std::string message);
 std::string withDamageContext(WorkspaceStore& store, std::string_view code, std::string message);
 
+class WorkspaceService;
+// MG-4050: findings of the full history check (the version graph, each version's content and commit record) as problem
+// lines "history: CODE SUBJECT: DETAIL". Codes the survey found on songs that open and save today are remarks, not
+// damage, and are left out (specs/4050-mg-4050-validate-checks-history-graph/research.md R1; none so far). Shared by
+// `midigenesis_ws validate`, `health`, the write guard of every writing command and `midigenesis_ws studio`.
+std::vector<std::string> historyProblems(WorkspaceService& svc);
+
 }  // namespace mg::ws

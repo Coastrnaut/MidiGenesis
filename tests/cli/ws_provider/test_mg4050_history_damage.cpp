@@ -164,6 +164,26 @@ private slots:
         const Out ok = runWs({"command", clean, "--request", "-"}, kWrite);
         QVERIFY2(ok.code == 0, (ok.out + ok.err).c_str());
     }
+
+    // FR-003: the `studio` command family has its own opening for writes; it runs the same history check once there and
+    // refuses with the same words, the database byte-identical; a clean song is written as before.
+    void studioWriteRefused() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        QVERIFY(makeSong(dir));
+        QVERIFY(damageCommitRecord(dir));
+        const QByteArray before = dbHash(dir);
+        const Out w = runWs({"studio", "branch", "create", "--name", "idea", "--project", dir, "--json"});
+        QVERIFY2(w.code != 0, w.out.c_str());
+        const std::string all = w.out + w.err;
+        QVERIFY2(all.find("ws.health.corrupt") != std::string::npos && mentionsHistory(all), all.c_str());
+        QVERIFY2(all.find("restore a backup into a new folder") != std::string::npos, all.c_str());
+        QCOMPARE(dbHash(dir), before);  // nothing written
+        const std::string clean = d.filePath("clean").toStdString();
+        QVERIFY(makeSong(clean));
+        const Out ok = runWs({"studio", "branch", "create", "--name", "idea", "--project", clean, "--json"});
+        QVERIFY2(ok.code == 0, (ok.out + ok.err).c_str());
+    }
 };
 
 MG_QTEST_GUILESS_MAIN(mg4050_history_damage, TestMg4050HistoryDamage)

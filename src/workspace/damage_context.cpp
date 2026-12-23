@@ -121,4 +121,23 @@ std::string withDamageContext(WorkspaceStore& store, std::string_view code, std:
     return withDamageContext(DamageIndex::build(store), code, std::move(message));
 }
 
+static const std::set<std::string>& historyRemarkCodes() {
+    static const std::set<std::string> remarks = {};
+    return remarks;
+}
+
+std::vector<std::string> historyProblems(WorkspaceService& svc) {
+    std::vector<std::string> out;
+    auto rep = svc.verifyGraph(true);
+    if (!rep.ok()) {
+        out.push_back("history: " + rep.error().code + ": " + rep.error().message);
+        return out;
+    }
+    for (const auto& f : rep.value().findings) {
+        if (historyRemarkCodes().count(f.code)) continue;
+        out.push_back("history: " + f.code + (f.subject.empty() ? std::string() : " " + f.subject) + (f.detail.empty() ? std::string() : ": " + f.detail));
+    }
+    return out;
+}
+
 }  // namespace mg::ws

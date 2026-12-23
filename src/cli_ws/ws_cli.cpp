@@ -432,28 +432,7 @@ int cmdHistory(Ctx& c, const Args& a) {
     return kExitOk;
 }
 
-// ---------------- history check (MG-4050) ----------------
-// Findings of the full history check (the version graph, each version's content and commit record) as problem lines.
-// Codes the survey found on songs that open and save today are remarks, not damage, and are left out
-// (specs/4050-mg-4050-validate-checks-history-graph/research.md R1).
-const std::set<std::string>& historyRemarkCodes() {
-    static const std::set<std::string> remarks = {};
-    return remarks;
-}
-
-std::vector<std::string> historyProblems(WorkspaceService& svc) {
-    std::vector<std::string> out;
-    auto rep = svc.verifyGraph(true);
-    if (!rep.ok()) {
-        out.push_back("history: " + rep.error().code + ": " + rep.error().message);
-        return out;
-    }
-    for (const auto& f : rep.value().findings) {
-        if (historyRemarkCodes().count(f.code)) continue;
-        out.push_back("history: " + f.code + (f.subject.empty() ? std::string() : " " + f.subject) + (f.detail.empty() ? std::string() : ": " + f.detail));
-    }
-    return out;
-}
+// The history check (MG-4050) is ws::historyProblems (damage_context.h), shared with the studio host.
 
 // ---------------- candidates (MG-4186) ----------------
 // The branch's kept candidates (number, id, state, source, tool), then each damaged kept record (number, id, code, words).
@@ -2521,6 +2500,8 @@ int cmdCommand(Ctx& c, const Args& a, std::istream& in) {
 }
 
 }  // namespace
+
+Status recheckForWrite(HealthGuardedStore& guard, SqliteWorkspaceStore& store) { return guardRecheck(guard, store); }
 
 // MG-662: one exit-code table for midigenesis_ws and the studio family; the mapping lives in mg_studio_cli (the
 // workspace codes keep the numbers they always had).

@@ -14,6 +14,7 @@
 // resolved address checked before any connection, redirects refused, one request, no retry, no other provider. Nothing
 // else in this host uses the network. No GUI.
 #include "studio_host.h"
+#include "ws_cli.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -169,10 +170,8 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
     auto hold = std::make_shared<WriteHold>();
     hold->opened = std::move(opened).take();
     hold->guard = std::make_unique<HealthGuardedStore>(*hold->opened.store, [dir] { return freeBytesAt(dir); }, kDefaultMinFreeBytes);
-    auto problems = hold->opened.store->integrityProblems();
-    const IntegrityState integrity =
-        !problems.ok() ? IntegrityState::Unknown : problems->empty() ? IntegrityState::Ok : IntegrityState::Problems;
-    if (auto refusal = hold->guard->recheck(integrity); !refusal.ok()) return refusal.error();
+    // MG-4050: the same check as every other writing command (integrity plus the history), once at this opening.
+    if (auto refusal = recheckForWrite(*hold->guard, *hold->opened.store); !refusal.ok()) return refusal.error();
     // Non-owning store pointer: the hold owns guard, store and lock.
     access.store = std::shared_ptr<WorkspaceStore>(hold, hold->guard.get());
     access.hold = hold;
