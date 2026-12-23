@@ -160,6 +160,7 @@ struct TrackReadings {
     int tempo = 120;
     std::string key;
     std::string form;                       // section types joined by '-'
+    bool keyPlanned = false;                // MG-4154: a measured track whose key is only the planned one (JSON key_source)
     double seconds = 0.0;
     std::size_t notes = 0;
 };
@@ -167,7 +168,8 @@ std::optional<double> planEnergyOf(const mgl::Document& plan);
 // Mean of the available components among planEnergy, min(notesPerSecond / 32, 1) and meanVelocity / 127.
 double combinedEnergy(const TrackReadings& r);
 // Measured readings of a produced track: score notes/time; plan (attached or detached reference) for plan ENERGY,
-// tempo, key and form, falling back to the score and then to the track's planned values.
+// tempo, key and form, falling back to the score and then to the track's planned values. MG-4154: without a plan the
+// key is the score's declared key, then the stored song key, then the planned key, which is then marked keyPlanned.
 TrackReadings measuredReadings(const Track& t, const Composition& score, const mgl::Document* plan);
 TrackReadings plannedReadings(const Track& t);  // energy = planned energy
 

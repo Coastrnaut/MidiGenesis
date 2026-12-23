@@ -659,7 +659,15 @@ TrackReadings measuredReadings(const Track& t, const Composition& score, const m
     if (plan && !plan->tempos.empty()) r.tempo = static_cast<int>(std::lround(plan->tempos.front().bpm));
     else if (!score.timeMap.tempos().empty()) r.tempo = static_cast<int>(std::lround(score.timeMap.bpmAt(0)));
     else r.tempo = t.tempo;
-    r.key = plan && plan->key ? albumKeyName(*plan->key) : t.key;
+    // MG-4154 (research reading 2): without a plan, the score's key, then the stored song key, then the planned key;
+    // the planned key alone is not called measured (t.key holds the plan since add-track stores the song's values beside it).
+    if (plan && plan->key) r.key = albumKeyName(*plan->key);
+    else if (auto k = declaredKeyName(score)) r.key = *k;
+    else if (t.song) r.key = t.song->key;
+    else {
+        r.key = t.key;
+        r.keyPlanned = true;
+    }
     std::string form;
     if (plan) {
         for (const auto& s : plan->sections) {
@@ -811,6 +819,7 @@ Json readingsToJson(const TrackReadings& r) {
     j["energy"] = r.energy;
     j["tempo"] = r.tempo;
     j["key"] = r.key;
+    if (r.keyPlanned) j["key_source"] = "planned";  // MG-4154: only then, so other readings keep their bytes
     j["form"] = r.form;
     j["seconds"] = r.seconds;
     j["notes"] = static_cast<std::uint64_t>(r.notes);
