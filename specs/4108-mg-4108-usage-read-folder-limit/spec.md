@@ -223,6 +223,10 @@ without an end, older than the read limit: the count goes up by one and the next
 - **SC-008**: With a state file that cannot be written at the end of a suspected read, a second lane an hour later starts 0
   reads; after the clearing command the stop file is gone. With the stop file blocked too, the same run starts 0 further
   reads.
+- **SC-009**: After successful, failed and suspected reads, the start record and every line of the start log hold 0 report texts, keys,
+  tokens and account names (FR-014).
+- **SC-010**: With a /2 file in the share folder, that file is byte for byte the same after reads and after the clearing command, and its
+  figures are used 0 times (FR-016).
 - **SC-006**: Every pause line names its code, the failures in a row, the due time or the clearing step, and an action.
 
 ## Assumptions

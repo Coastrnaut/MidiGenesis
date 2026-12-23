@@ -31,7 +31,7 @@ These answers follow an independent reader's findings. Nobody was asked; the rec
 - Q: What happens to a factory run when Claude Code changes in the middle? → A: The check is made again before every song. When it refuses, that song is not sent, the run stops with `factory.claude_check` and the songs left stay open.
 - Q: What does a tool loop of mg_real_run do when nothing confirms `--max-turns` or `--resume`? → A: Neither is passed. The runner ends the program itself after the last turn of the budget and records `enforced_by_parent`. The final turn without tools needs `--resume`; when that is not confirmed it is refused with `cli.flags_missing`.
 - Q: Does that final turn work with the real Claude Code? → A: No. Its help says that a session started with `--no-session-persistence` cannot be resumed, and every tool loop is started with that flag. The final turn works only with the stand-in.
-- Q: May the studio's window stand still while Claude Code is searched for? → A: No. "Find Claude Code" waits beside the window. Asking an updated or unreadable program again when a send is prepared may still hold the window, for at most 60 s (the version and two reads of the help, 20 s each).
+- Q: May the studio's window stand still while Claude Code is searched for? → A: No. "Find Claude Code" waits beside the window. Asking an updated or unreadable program again when a send is prepared, or when the Ask view makes a plan, may still hold the window, for at most 60 s (the version and two reads of the help, 20 s each).
 
 ## User Scenarios & Testing *(mandatory)*
 
