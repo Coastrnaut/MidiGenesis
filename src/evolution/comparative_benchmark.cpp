@@ -866,7 +866,7 @@ Json reportToJson(const BenchReport& r) {
         x["fitness_start"] = num(c.fitnessStart);
         x["fitness_end"] = num(c.fitnessEnd);
         if (!c.note.empty()) x["note"] = c.note;
-        gen::addEngineSwaps(x, c.engineSwaps);
+        gen::addEngineSwapList(x, c.engineSwaps);
         if (c.real) {
             x["real"] = true;
             x["mock"] = c.mock;

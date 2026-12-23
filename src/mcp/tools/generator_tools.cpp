@@ -421,6 +421,7 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         r["notes_removed"] = Json(static_cast<std::int64_t>(cand.diff.notesRemoved.size()));
         r["notes_modified"] = Json(static_cast<std::int64_t>(cand.diff.notesModified.size()));
         addHeard(r, cand.notes);
+        noteEngineSwaps(r, {});  // MG-4274: here the asked engine writes the region itself, or the call has failed above
         if (gen::padBassGuardOf(cand.project.score).on) r["pad_bass_repairs"] = gen::padBassRepairsJson(rep.value().padBassRepairs);
         Json prov = Json::object();
         prov["tool"] = Json("generator.apply");

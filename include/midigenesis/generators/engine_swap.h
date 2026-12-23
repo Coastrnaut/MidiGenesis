@@ -24,9 +24,11 @@ struct EngineSwap {
 
 // "BASS in section A (bars 1-4): bass_walking could not write it ([code] reason), so tresillo_bass played" or "..., so it is silent".
 std::string engineSwapText(const EngineSwap& s);
-// Puts "engine_swaps" into `answer`; without a swap the answer is not changed. With `most` > 0 and more swaps than that, only the
-// first `most` are given and "engine_swaps_total" says how many there are.
+// Says in `answer` how many swaps there are ("engine_swap_count", also 0) and lists them ("engine_swaps", absent when there is none; with
+// `most` > 0 only the first `most`). 0 is a statement: call it only where the swaps were looked for.
 void addEngineSwaps(Json& answer, const std::vector<EngineSwap>& swaps, std::size_t most = 0);
+// For results whose bytes are pinned, frozen or read by a registered experiment: the list alone, and nothing without a swap.
+void addEngineSwapList(Json& record, const std::vector<EngineSwap>& swaps, std::size_t most = 0);
 std::vector<EngineSwap> engineSwapsFromJson(const Json& list);  // reads an "engine_swaps" value again
 std::vector<EngineSwap> engineSwaps(const ComposeReport& report);
 // The bars from..to of `track` (empty = every track) were written again: what `list` said about them goes, and what `fresh` says about
