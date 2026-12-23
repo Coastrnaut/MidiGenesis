@@ -11,31 +11,31 @@ record more (core) or that the second reader sees the draft without a version be
 
 ## Phase 1: Setup
 
-- [ ] T001 Register `ws.mg4109_draft_together` (mg_core_tests, mg_core), `ws.mg4109_draft_together_mcp` (inside `if(TARGET mg_mcp)`) and `ws.mg4109_draft_second_reader` (mg_qt_tests, mg_core mg_workspace_qt Qt6::Core Qt6::Sql, inside `if(MIDIGENESIS_BUILD_QT)`, Qt PATH environment) in tests/merge_faults_r7.cmake
+- [X] T001 Register `ws.mg4109_draft_together` (mg_core_tests, mg_core), `ws.mg4109_draft_together_mcp` (inside `if(TARGET mg_mcp)`) and `ws.mg4109_draft_second_reader` (mg_qt_tests, mg_core mg_workspace_qt Qt6::Core Qt6::Sql, inside `if(MIDIGENESIS_BUILD_QT)`, Qt PATH environment) in tests/merge_faults_r7.cmake
 
 ## Phase 2: Foundational
 
-- [ ] T002 src/workspace/service.cpp: move the body of `branchAt` into `writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version, const Actor& caller)` (checks, ids, branch record, `branch.created` event, no store commit); `branchAt` opens the transaction, calls it and commits (unchanged behaviour)
-- [ ] T003 src/workspace/service.cpp: add `commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request, const Actor& caller)`: read-only check, one write transaction, `writeBranch`, `request.branch = rec.name`, `writeCommit`, store commit; any error returns before the store commit
-- [ ] T004 include/midigenesis/workspace/service.h: declare `commitOnNewBranch` (public, with its contract comment) and `writeBranch` (private)
-- [ ] T005 src/workspace/workbench_bridge.cpp: in `saveCandidate`, the new-draft path calls `commitOnNewBranch(name, BranchKind::Draft, head.revision.id.str(), req, agent)`; the leftover path (MG-560) keeps `commit`; comment names MG-4109
+- [X] T002 src/workspace/service.cpp: move the body of `branchAt` into `writeBranch(StoreTransaction& w, std::string name, BranchKind kind, std::string_view from, const std::optional<NamedVersion>& version, const Actor& caller)` (checks, ids, branch record, `branch.created` event, no store commit); `branchAt` opens the transaction, calls it and commits (unchanged behaviour)
+- [X] T003 src/workspace/service.cpp: add `commitOnNewBranch(std::string name, BranchKind kind, std::string_view from, ChangeRequest request, const Actor& caller)`: read-only check, one write transaction, `writeBranch`, `request.branch = rec.name`, `writeCommit`, store commit; any error returns before the store commit
+- [X] T004 include/midigenesis/workspace/service.h: declare `commitOnNewBranch` (public, with its contract comment) and `writeBranch` (private)
+- [X] T005 src/workspace/workbench_bridge.cpp: in `saveCandidate`, the new-draft path calls `commitOnNewBranch(name, BranchKind::Draft, head.revision.id.str(), req, agent)`; the leftover path (MG-560) keeps `commit`; comment names MG-4109
 
 ## Phase 3: User Story 1 - a refused suggestion leaves nothing (P1)
 
-- [ ] T006 [P] [US1] tests/core_standalone/mg4109_draft_together_check.cpp: two tracks named "Guitar" (the first locked), a candidate that also marks the second locked while its envelope keeps the head's lock list (the early check passes, the version check refuses) -> `saveCandidate` refused `ws.service.not_permitted`, branch and event counts unchanged; the same for two sections named "verse"; PF-1 with the old two steps: +1 branch, +1 event
-- [ ] T007 [P] [US2] tests/core_standalone/mg4109_draft_together_mcp_check.cpp: MCP `song.propose` (permission `candidate.write`) with a valid score JSON and `failNextCommitForTest()` planted -> an error naming `ws.store`, counts unchanged; the same score again -> stored, one branch and two records more
+- [X] T006 [P] [US1] tests/core_standalone/mg4109_draft_together_check.cpp: two tracks named "Guitar" (the first locked), a candidate that also marks the second locked while its envelope keeps the head's lock list (the early check passes, the version check refuses) -> `saveCandidate` refused `ws.service.not_permitted`, branch and event counts unchanged; the same for two sections named "verse"; PF-1 with the old two steps: +1 branch, +1 event
+- [X] T007 [P] [US2] tests/core_standalone/mg4109_draft_together_mcp_check.cpp: MCP `song.propose` (permission `candidate.write`) with a valid score JSON and `failNextCommitForTest()` planted -> an error naming `ws.store`, counts unchanged; the same score again -> stored, one branch and two records more
 
 ## Phase 4: User Story 2 - a storage failure leaves nothing (P1)
 
-- [ ] T008 [US2] mg4109_draft_together_check.cpp: `MemoryWorkspaceStore::failNextCommitForTest()`, a valid candidate -> `saveCandidate` returns a `ws.store.*` error, counts unchanged; PF-1 (old steps, failure planted at the second): +1 branch, +1 event
+- [X] T008 [US2] mg4109_draft_together_check.cpp: `MemoryWorkspaceStore::failNextCommitForTest()`, a valid candidate -> `saveCandidate` returns a `ws.store.*` error, counts unchanged; PF-1 (old steps, failure planted at the second): +1 branch, +1 event
 
 ## Phase 5: User Story 3 - the second reader (P2)
 
-- [ ] T009 [US3] tests/qt/mg4109_draft_second_reader_check.cpp: a song file opened twice (`SqliteWorkspaceStore::open` two times); save through the first: the second sees the draft with the candidate as head; a refused candidate: the second sees no new branch; PF-1: between the old two steps the second sees a draft whose head is its start (empty)
+- [X] T009 [US3] tests/qt/mg4109_draft_second_reader_check.cpp: a song file opened twice (`SqliteWorkspaceStore::open` two times); save through the first: the second sees the draft with the candidate as head; a refused candidate: the second sees no new branch; PF-1: between the old two steps the second sees a draft whose head is its start (empty)
 
 ## Phase 6: User Story 4 - older leftovers (P3)
 
-- [ ] T010 [US4] mg4109_draft_together_check.cpp: plant an empty draft as the old order left it (name `<stem>-<sequence>` at `head`); it is listed and its snapshot readable; a refused candidate leaves it (counts unchanged); a valid one is stored on it (same branch name, no new branch); planted removal of the draft fails the listing (caught)
+- [X] T010 [US4] mg4109_draft_together_check.cpp: plant an empty draft as the old order left it (name `<stem>-<sequence>` at `head`); it is listed and its snapshot readable; a refused candidate leaves it (counts unchanged); a valid one is stored on it (same branch name, no new branch); planted removal of the draft fails the listing (caught)
 
 ## Phase 7: Polish
 
