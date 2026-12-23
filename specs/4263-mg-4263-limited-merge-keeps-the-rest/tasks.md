@@ -65,9 +65,10 @@ storage budget and selective acceptance checks named in T021 and T016.
   with kMaxRememberedNumbers; written by commitMerge for each conflict kept in a partial merge
 - [ ] T015 [US3] stageMerge reads merge.decided of versions that are ancestors of the incoming one (equal hash: keep the
   target's value, list decided_earlier)
-- [ ] T016 [US3] Partial acceptance (src/orchestration/selective_acceptance.cpp) and limited promotion
-  (src/workspace/candidate_promotion.cpp, through rememberDecided in src/workspace/selective_merge.cpp) write merge.decided
-  for kept conflicts; their existing tests still pass
+- [ ] T016 [US3] Limited promotion (src/workspace/candidate_promotion.cpp, through rememberDecided in
+  src/workspace/selective_merge.cpp) writes merge.decided for kept conflicts. Partial acceptance
+  (src/orchestration/selective_acceptance.cpp) refuses every conflict, so it has no answer to write (D20): the test
+  checkPromotionRemembers (tests/core_standalone/merge_rest_check.cpp) proves the refusal and that earlier answers stay
 
 ## Phase 6: User Story 4 - Workspaces with an earlier limited merge get their rest back (P2)
 
@@ -93,8 +94,10 @@ storage budget and selective acceptance checks named in T021 and T016.
   offers it
 - [ ] T022 [US5] D8 in src/workspace/storage_budget.cpp evaluate (:122-163): reason `rest_not_merged`; a removal on purpose
   names the left-over changes and needs its own confirmation (src/workspace/service.cpp:1602)
-- [ ] T023 [US5] ac06: the cleanup preview through the CLI shows `rest_not_merged`; the history shows the partial merge's
-  scope `partial-merge ...`
+- [ ] T023 [US5] ac06 (tests/cli/studio/branch/merge_rest.cmake): the history shows the partial merge's scope
+  `partial-merge ...` and one parent, and the cleanup never lists a person's draft; the cleanup preview with
+  `rest_not_merged` runs in storageCleanup (tests/cli/studio/branch/studio_branch_core_check.cpp, core.r6_studio_branch),
+  because only an assistant's draft is a cleanup candidate
 
 ## Phase 8: Polish & Cross-Cutting
 
@@ -103,7 +106,7 @@ storage budget and selective acceptance checks named in T021 and T016.
   kept in the comparison -> detached]
 - [ ] T025 D6: merge.decided left out of exported project files; test an exported .mgproj; add merge.decided to MG-4159's
   non-settings list (src/workspace/selective_merge.cpp:860)
-- [ ] T029 FR-011: a case in tests/workspace/merge_rest_check.cpp that a new-style partial merge needs no new table or
+- [ ] T029 FR-011: a case in tests/core_standalone/merge_rest_check.cpp (checkPlainRecord) that a new-style partial merge needs no new table or
   schema version (one parent, plain metadata) and opens and merges with the store code of 2545c2dbc6 unchanged
 - [ ] T026 Locks: a rest item in a locked part is refused as in any merge (case in merge_rest_check.cpp)
 - [ ] T027 Regenerate command-catalog.md, cli-reference.md (tests/resources/generated/reference/cli/) and interface-index.json
@@ -200,3 +203,45 @@ the named code and a test that ran green; nothing here ticks a box.
 - [ ] T042 A chain with old and new records mixed (old track merge, new bars merge, newer draft) in tests/core_standalone/merge_rest_check.cpp, per SC-002 (partial)
 - [ ] T043 Tests for branch list ahead/behind and delete/archive after a partial merge (tests/cli/studio/branch/merge_rest.cmake), per FR-009 and US5/AC1-AC2 (partial)
 - [ ] T044 Run the f3 (numbers) and f6 (promotion forgets) plants from patches, per SC-007 (partial)
+- [ ] T045 A merge of the song back into its draft after an older program's limited merge keeps the draft's left-over changes (D18, src/workspace/selective_merge.cpp); tests checkMainIntoDraftKeepsRest and checkLaterBranchNotAsked in tests/core_standalone/merge_rest_check.cpp, per FR-015 (missing)
+- [ ] T046 An undone limited merge counts nothing as taken (D19, src/workspace/selective_merge.cpp); test checkUndoneMergeBringsAll in tests/core_standalone/merge_rest_check.cpp, per FR-015 (missing)
+
+## Phase 11: Convergence
+
+Assessed by reading at f71afb1db9 (2026-12-23). Phase 10's table is the state before T016 to T046; this one replaces it.
+"written" means: the code and its test exist and were read against the item, but they have never been compiled or run, so
+the item is not met yet. "ran" means the test was green at f7bb5c324d; the code changed since, so it has to run again.
+
+| Item | Met by (file or test) | State | Gap |
+|---|---|---|---|
+| FR-001 | stageMerge whole-song comparison, partialMerge; backlog.mg4263.ac01, ac02 | ran | none |
+| FR-002 | taken-parts base (D9), olderPartial (D10, D11); checkTakenStaysTaken, checkRestBack, checkOldChain, checkOldNewNotes, checkMixedChain | ran; checkMixedChain written | none |
+| FR-003 | rest filtered by decisions (D13); checkDecidedOnlyLeft | ran | none |
+| FR-004 | left_out, reply `rest`, window status; ac01, ac02 (`rest` read), backlog.mg4263.ac01_window | ran; `rest` check written | none |
+| FR-005 | ws.merge.scope before staging; ac04 | ran | none |
+| FR-006 | merge.decided; checkDecidedStays, checkRemovedKept, checkPromotionRemembers; ac06 (answered note) | ran; ac06 written | none (partial acceptance has no answer, D20) |
+| FR-007 | olderPartial; checkRestBack, checkChangedSinceIsAsked, checkUnclearIsAsked; ac05 through the program | ran; ac05 written | none |
+| FR-008 | askLeftBehind, afterOlderMerge, leaveDecided (D17); checkLeftAgainIsDecided, backlog.mg4263.ac05_window | written | none |
+| FR-009 | one parent; ac06 (history, branch list, preview); storageCleanup | written | none: the product has no ahead/behind figure and no archive or delete command besides the cleanup |
+| FR-010 | mergeEnvelopes locks; checkLockedRest | written | none |
+| FR-011 | plain metadata, one parent; checkPlainRecord; store files unchanged since 2545c2dbc6 | written | none |
+| FR-012 | sameMusic (checkMergeMemoryKeepsAttached), projectTextWith and composition.json (D21); checkDecidedStays, ac06 | ran; export written | none |
+| FR-013 | leftOverOf, ws.cleanup.left_over (D15, D16); checkPartialMergeKeepsDraft, checkOlderDraftKept, checkRestCleared, checkUnreadableKept, checkRemovalNeedsItsOwnYes, storageCleanup, backlog.mg4263.ac06_window | written | time of the cleanup list not measured (T048) |
+| FR-014 | nothing_taken names the rest; ac04 | ran | none |
+| FR-015 | D18, D19; checkMainIntoDraftKeepsRest, checkLaterBranchNotAsked, checkUndoneMergeBringsAll | written; partial | an undone limited merge of an OLDER program: the parts it took are not brought back and not named (T049) |
+| SC-001, SC-003, SC-004, SC-005 | ac01, ac02, checkDecidedStays, checkRestBack, checkOldChain | ran | none |
+| SC-002 | checkOldChain, checkMixedChain | written | none |
+| SC-006, SC-008 | as FR-009 and FR-013 | written | none |
+| SC-007 | 10 faults caught before; f3 and f6 not run | partial | the new tests' faults are not run (T044, T047) |
+| US1/AC1-AC6, US2/AC1-AC3, US3/AC1-AC2 | the tests of Phase 10's table | ran | none |
+| US4/AC1 | checkRestBack, ac05 | ac05 written | none |
+| US4/AC2, US4/AC3 | checkChangedSinceIsAsked, checkUnclearIsAsked | ran | none |
+| US4/AC4 | backlog.mg4263.ac05_window | written | none |
+| US5/AC1 | ac06 (history, branch list) | written | none |
+| US5/AC2 | cleanup only (no other delete or archive exists); storageCleanup, backlog.mg4263.ac06_window | written | none |
+| US5/AC3 | checkPartialMergeKeepsDraft, checkOlderDraftKept, storageCleanup | written | none |
+| Public pages | docs/cli/README.md, docs/guides/professional.md | written | generated references wait for the build (T027) |
+
+- [ ] T047 Run the planted faults of the new tests in one build (older draft removable, reason never clears, unreadable ignored, no second yes, main into draft, undo still counts, left again returns, older record forgets, export keeps answers, no summary), each red in its test, per SC-007 (partial)
+- [ ] T049 Decide and build what a later merge does after an older program's limited merge was undone (src/workspace/selective_merge.cpp olderPartial): the parts it took look like the person's own edits on main and stay silently at main's value. The older merge's version stays in the history, so the notes exist. The version record does not say that a version is an undo (only the event does), and the same rule would change undone complete merges; lead decision, per FR-015 (partial)
+- [ ] T048 Time the cleanup list on a song with many drafts taken in part (src/workspace/storage_budget.cpp leftOverOf stages each one), per plan: D15 (partial)

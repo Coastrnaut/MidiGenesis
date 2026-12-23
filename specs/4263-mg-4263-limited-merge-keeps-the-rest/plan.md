@@ -155,7 +155,7 @@ tests/workspace/storage_budget_check (existing file) # cleanup keeps a draft wit
   is not asked again.
 - **D19 Undone limited merge (T046)**: a `partial-merge` record counts only while the target's current song still
   remembers that draft version in merge.numbers; after an undo or a restore to before it the song does not, the parts it
-  took count as not taken, and a later merge brings all.
+  took count as not taken, and a later merge brings all. An older program's record has no such mark: open, T049.
 - **D20 Partial acceptance (T016)**: `acceptSelection` refuses every preview with a conflict, so no answer exists that it
   could store. No code; the tests prove the refusal and that earlier answers survive an acceptance.
 - **D21 Export (T025, completes D6)**: every project-file writer goes through `projectTextWith` (src/core/project.cpp),

@@ -1,54 +1,49 @@
-# MG-4263 resume note (2026-12-23, builds held by the lead until about 09:30)
+# MG-4263 resume note (2026-12-23, 07:35 EST; builds held by the lead)
 
-State at f14ace4e39 (+ includes 9c2e77b685, not rebuilt): reader C's faults 1-6 and smaller points written with red tests
-first, then fixed. Build green; 155/155 targeted tests green at f7bb5c324d (regex
-`^core\.(workspace|selective|mg4263|r6_studio)|merge|promot|backlog\.mg4263|backlog\.mg4159|plan_bridge|storage_budget|candidate`).
-Two existing selective-merge cases changed by the new rule (research.md table). Converge table: tasks.md Phase 10, gaps
-T038-T044 plus open T016, T018, T020, T023, T025-T027, T029. No task box ticked yet.
+State: branch fix/mg-4263-limited-merge, nothing pushed. Everything after ab2722c788 is written but has NEVER been
+compiled or run. Last green run: 155/155 at f7bb5c324d, before these commits. Every task and checklist box is open.
+Converge table: tasks.md Phase 11. Decisions: plan.md D15 to D21.
 
-Plants: 10 run one by one (all red as expected except f3/f6 not run). For one build: the scratch patch
-mg4263_plants.patch (11 switches, MG4263_PLANT=<name>) and plants_once.sh in the agent's scratch folder slot1-g147;
-run plants_once.sh when the lead allows builds, then tick boxes from its logs.
+## Commits since ab2722c788 (oldest first)
 
+- a124b49ac5 T038: the cleanup protects the rest of older limited merges and partial acceptances; `rest_unknown`
+- be9c4f97aa T045, T046: main merged back into its draft keeps the rest; an undone limited merge counts nothing as taken
+- db32b17996 T039: the reason ends when nothing is left over
+- b0e8ebc5cc T040: removal needs a second yes (`ws.cleanup.left_over`), storage window
+- c5b2030ea4 T040: `studio storage cleanup` on the command line
+- e67932ca65 T020, T016, T026, T029, T042: leaving out again is remembered; tests
+- 5e295ca5fe T025, T018, T023, T041, T043: merge.decided out of project files and export folders; CLI cases ac05, ac06
+- 0e81c3f280 T025: missing includes, README, guide
+- bcf1e359f9 spec, plan, data model, contract
+- f71afb1db9 the answered-question case of ac06 made robust
 
-Branch fix/mg-4263-limited-merge from 2545c2dbc6 (not merged with main yet). Spec Kit through analyze done; implement
-started. Nothing is built or run yet (batch Q's gate). Every task box is still open.
+## Next, when the lead allows one build
 
-Written, not compiled:
-- T024 (2c89f3d6a5): sameMusic leaves merge.numbers and merge.decided out; checkMergeMemoryKeepsAttached
-  (tests/core_standalone/workspace_plan_bridge_check.cpp). Merging fix/lyric-fit will conflict in plan_bridge.h's
-  sameMusic comment (one line); the .cpp helper sits apart from MG-4123's lines.
-- T002/T004/T009/T010 (db18bf9c1f): tests/cli/studio/branch/merge_rest.cmake, backlog.mg4263.ac01/ac02/ac04 registered
-  in tests/cli/CMakeLists.txt (parse-checked with cmake -P only).
-- T006/T007/T022 in one commit (58568685c4): StagedMerge::rest and partial(), the whole-song comparison in stageMerge,
-  commitMerge -> DocumentBridge::partialMerge (one parent, kind approval, decision merge, scope "partial-merge <version>
-  ..."), merge.numbers entry for the draft, reply field `partial`, cleanup reason rest_not_merged.
-- T021 core part (112f5a8c8b): checkPartialMergeKeepsDraft in tests/core_standalone/workspace_storage_budget_check.cpp.
-- T011 (158f75f112): ws.merge.scope for a missing track or bars (exit 2, existing usage mapping), names it.
-- T008 (f193b47c16): a limited promotion with a rest uses partialMerge too (candidate_promotion.cpp).
-- Surveys (5d757bebc0, research.md): every place that states an exit code for a missing merge scope (now exit 2
-  ws.merge.scope, before exit 7 nothing_taken; README sentence added), and every test that reads merge parents (none
-  expects two parents after a limited merge; none changed).
-- T003/T017 (8ea111770f): tests/core_standalone/merge_rest_check.cpp, core.mg4263.merge_rest (registered in
-  tests/workspace_alternatives.cmake): an older program's record; StagedMerge::earlierPartial and unclear.
-- T019 (9a20f7ea09): olderPartial() and its use in stageMerge (base0, rest, decided, unclear; ws.merge.nothing lifted only
-  when a rest or an unclear item exists). Cost: one pass over the versions per stage (noted in the code).
-- Reply fields earlier_partial and unclear (5625c9a6c8).
-- T005/T012 (92964fb5ba): the window names the rest, the earlier-partial and unclear items before Merge; window test
-  limitedThenWhole registered as backlog.mg4263.ac01_window (tests/qt/CMakeLists.txt).
-- T013-T015 (114af68d30): mergeValueFingerprint, StagedMerge::keptHashes and decidedEarlier, merge.decided written by a
-  partial merge and read by stageMerge, reply field decided_earlier, merge.decided excluded from settings;
-  checkDecidedStays in merge_rest_check.cpp.
+1. Configure (CMake files changed), then build `midigenesis_ws mg_core_tests mg_studio_tests mg_qt_tests` through the
+   build token (-j 5).
+2. Test regex:
+   `^core\.(workspace|selective|mg4263|r6_studio|r6_parity)|merge|promot|backlog\.mg4263|backlog\.mg4159|plan_bridge|storage|candidate|note_origin|propose_selection|test_studio_storage|test_storage_use|parity|audit|catalog|package|project`
+3. T027: regenerate the command catalog, CLI reference, interface index and parity report (new command
+   `studio storage cleanup`). Until then the catalog and reference checks are expected to fail.
+4. Planted faults (T044, T047): the old patch in slot1-g147 no longer applies. Use slot1-t2/plants_once.sh with
+   slot1-t2/mg4263_plants2.patch in the session's scratch folder (22 runs, one build; the patch applies at f71afb1db9).
+5. T048 timing, then tick tasks from named logs, plan.md Results, delete this file (T028). T001 bind: the lead.
 
-Next, in order:
-1. After batch Q's gate: `git merge main` (one go), configure (CMake files changed), build
-   `midigenesis_ws mg_core_tests mg_studio_tests` and the core_standalone targets of the two checks through the token
-   (SLOTS=5, -j 5); fix compile errors.
-2. Run: backlog.mg4263.*, the plan bridge and storage budget core checks, backlog.mg4159.*, core.r6_studio_branch,
-   gui.merge.*, the selective acceptance and candidate promotion checks. Watch for: tests that expect two parents after a
-   --track/--bars merge (now one parent when a rest stays), and MG-4159 reports that now also name notes outside_scope.
-3. Remaining code: T016 (partial acceptance writes merge.decided for kept conflicts, selective_acceptance.cpp), T018
-   (ac05 CLI on an old-style workspace), T020 (window: leaving an earlier_partial item out again = decided), T023, T025
-   (merge.decided out of exported .mgproj), T026, T027, T029. Known limit of T019 to check in the run: an old whole-song
-   merge answered take_base would show as unclear (asked).
-4. Bind MG-4263 (T001) when the lead says; tick a task only after a build has shown it.
+Watch in the run: ac02's exact `rest` groups; ac05's exact count of 4 `earlier_partial` items; in main-01 the draft's
+"note1" and "note5" are the same note (the drums start in bar 5), so the draft has five changes, not six.
+
+## Merge with integ/round3-small (acc3e44409, and its later tip 04e0c32c4d): three conflicts, keep both sides in each
+
+1. include/midigenesis/workspace/plan_bridge.h, comment of sameMusic. Keep one comment that names both:
+   "True when two scores differ only in lock flags (notes, tracks, chords, sections), the plan mirror metadata, the fitted
+   words of parts (metadata lyric.track.*, MG-4123; they change no note) and what the song remembers about earlier merges
+   (merge.numbers, merge.decided; MG-4263)."
+   src/workspace/plan_bridge.cpp merges by itself. Check there that the lyric erase in withoutLocks and the call of
+   withoutMergeMemory in sameMusic are both present.
+2. src/workspace/document_bridge.cpp, includes. Keep both lines:
+   `#include "midigenesis/workspace/lock_rule.h"` and `#include "midigenesis/workspace/merge_numbers.h"`
+3. tests/core_standalone/workspace_plan_bridge_check.cpp. Keep both functions, checkMergeMemoryKeepsAttached (ours) and
+   checkFittedWordsKeepAttached (theirs), and both `fails += ...` lines in the main. The two functions share their last
+   lines, so git shows those once: each function needs its own copy of
+   `CHECK(!sameMusic(other, b.score()));`, `CHECK(b.edit(handEdit(b.score()), "nudge").ok());`,
+   `CHECK(b.head().envelope.planState == PlanState::Detached);`, `return 0;` and `}`.
