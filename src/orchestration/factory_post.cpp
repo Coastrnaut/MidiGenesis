@@ -869,7 +869,8 @@ Result<PostResult> postReply(const PostOptions& o) {
             Json texts = Json::array();
             for (const auto& m : record["remarks"].asArray())
                 if (m["code"].asString() == kFilledRowCode) texts.push(m["code"].asString() + ": " + m["message"].asString());
-                else if (chart::isUnplayedControlCode(m["code"].asString())) texts.push(m["message"]);  // MG-4188
+                else if (chart::isUnplayedControlCode(m["code"].asString()))  // MG-4188
+                    texts.push(m["code"].asString() + ": " + m["message"].asString());
             if (texts.size() > 0) d["remarks"] = texts;
         }
         if (!step.empty()) {

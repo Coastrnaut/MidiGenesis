@@ -78,7 +78,7 @@ struct UnplayedCount {
     std::vector<int> lines;  // sorted, unique
     int count = 0;
     std::string unit;        // "notes" (written notes the remark concerns) | "controls" (control codes, an @ on rests)
-    std::string message() const;  // "<code>: <count> <unit> on line(s) <l1>, <l2>"; no chart text
+    std::string message() const;  // "<count> <unit> on line(s) <l1>, <l2>"; no chart text (texts elsewhere: "<code>: " + message)
 };
 
 struct ChartCheck {

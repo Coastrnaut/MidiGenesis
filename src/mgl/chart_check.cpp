@@ -307,7 +307,7 @@ std::vector<UnplayedCount> unplayedCounts(const ChartDocument& doc, const std::v
 std::string UnplayedCount::message() const {
     std::string where;
     for (std::size_t i = 0; i < lines.size(); ++i) where += (i ? ", " : "") + std::to_string(lines[i]);
-    return code + ": " + std::to_string(count) + " " + unit + " on line(s) " + where;
+    return std::to_string(count) + " " + unit + " on line(s) " + where;
 }
 
 ChartCheck checkChart(std::string_view text, Dialect dialect, const CheckOptions& options) {

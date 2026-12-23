@@ -151,7 +151,7 @@ Result<RebuildResult> rebuildMidi(const std::string& dir, const RebuildInput& in
     {  // MG-4188: the marks and options of the rebuilt chart that have no effect (information only)
         chart::CheckOptions co;
         co.wholeDrumRows = opt.wholeDrumRows;
-        for (const auto& u : chart::checkChart(chartText, *dialect, co).unplayed) out.unplayed.push_back(u.message());
+        for (const auto& u : chart::checkChart(chartText, *dialect, co).unplayed) out.unplayed.push_back(u.code + ": " + u.message());
     }
     out.changed = !had || old != bytes;
     if (out.changed) {
