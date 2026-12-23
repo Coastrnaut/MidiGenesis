@@ -168,13 +168,19 @@ SYNPADSWELL: unknown lane), 2002 line 249 (no pattern brRim), 2094 line 127 (a l
 - RP-403 stays open: labelled passages with an independent key check are still missing. E52 stays not_run.
 - rp501 found 22 of 26 on plans built by our engines. These are other songs (one style, written note by note by models), so the two rates do not contradict each other.
 
-## Papers: sentences to extend (not edited)
+## Papers: sentences to extend (added 2026-12-22 by the research lead, partly reworded)
 
 - `manuscript.md:1653-1654`. Old: "... it named another key than the plan in 4 (0.154, 95% interval 0.044 to 0.349), each time the relative key or a fifth away".
   Add: "On 419 later funk songs written by models it named another key than the asked one in 204 (0.487, 95% interval 0.438 to 0.536): in 64 of 200 major
   and minor songs and in 140 of 219 modal ones (`research-review-audit/rp452-key-accuracy.md`)."
 - `technical-report.md:669` and `:1835`. Old: "22 read as stated" and "22 of 26 of our own plans". Add to each: "and in 215 of 419 later funk songs (0.513, 0.464 to 0.562)".
 - `manuscript.md:1281-1282` ("can be an error of the key estimate or of the plan") is supported: the relative major is the commonest error for minor songs here too.
+
+## Repeated by the research lead
+
+At 22:08 EST, with an own MIDI reader and an own calculation of the same method: the same key as the program in 419 of 419 songs, and the
+same table (64 of 96, 72 of 104, 21 of 108, 58 of 111; together 215). The KEY line of all 419 charts has the asked tonic and notes. The wrong
+note of `adherence` came out again on the made-up dorian vamp.
 
 ## Not checked
 

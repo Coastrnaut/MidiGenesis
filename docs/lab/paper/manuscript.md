@@ -1649,6 +1649,9 @@ item 10); the LLM step is recorded, not shown to be repeatable.
 - *Metrics.* Adherence uses the product's own key estimate from the notes, so an error there enters every arm.
   In an exploratory check of 26 other songs of ours, on a later build that is not gated, it named another key than the plan in 4 (0.154, 95% interval 0.044 to
   0.349), each time the relative key or a fifth away (`research-review-audit/rp501-reader-errors.md`).
+  In a second exploratory check, of 419 later funk songs written by models, it named another key than the asked one in 204 (0.487, 95% interval 0.438 to 0.536):
+  in 64 of 200 major and minor songs and in 140 of 219 dorian and mixolydian ones, where the nearest of major and minor counted as right
+  (`research-review-audit/rp452-key-accuracy.md`). Whether the estimate or the song is at fault was not decided.
   The offline engine with no model (arm R, context only) also had a median of 1.000, so a median of 1.000 on this score says little.
 - *Re-execution.* Planned reproduction steps completed and reviewed: one of three, the Linux step (2026-12-15). E26 was not run (Slot H), and nothing is concluded from it.
 
