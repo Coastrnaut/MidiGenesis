@@ -734,9 +734,12 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         std::vector<bool> coming;
         connect(&doc, &StudioDocument::changed, this, [&] { coming.push_back(doc.otherSongComing()); });
         QVERIFY(lockFirstTrack(doc, false));
-        // Not the song of the session again: with the same music its changes would fit, and could be approved (FR-006).
-        Composition third = other;
+        // Not the session's own song loaded again. MG-4044 FR-006: "An approval MUST be refused as out of date only when the open
+        // song differs from the version the session was prepared on in more than its locks." With the same music it would not.
+        // The third song has no lock, so that nothing but its other music can refuse the change.
+        Composition third = planSong();
         third.title = "A third song";
+        third.tracks[1].notes[0].velocity = 63;
         QVERIFY(doc.loadSong(third, "load").ok());
         disconnect(&doc, nullptr, this, nullptr);
         QCOMPARE(coming, (std::vector<bool>{false, true}));
@@ -746,8 +749,10 @@ void TestComposerSession::anotherSongIsNotFollowed() {
         QVERIFY(!mgl::compositionHasLocks(s.panel.state()->current()->project.score));
         const auto rows = waitingRows(s.panel);
         QVERIFY(!rows.empty());
+        const std::string shown = toJson(doc.comp()).dump();
         QVERIFY(!s.panel.approveRow(static_cast<int>(rows.front())));
         QVERIFY2(s.panel.statusText().contains("ws.service.stale"), qPrintable(s.panel.statusText()));
+        QCOMPARE(toJson(doc.comp()).dump(), shown);
     }
 }
 
