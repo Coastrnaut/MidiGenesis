@@ -92,9 +92,7 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     } else {
         auto name = freeBranchName(service, stem, head.revision.sequence);
         if (!name.ok()) return name.error();
-        auto branch = service.createBranch(name.value(), BranchKind::Draft, head.revision.id.str(), agent);
-        if (!branch.ok()) return branch.error();
-        branchName = branch->name;
+        branchName = name.value();
     }
     ChangeRequest req;
     req.branch = branchName;
@@ -104,7 +102,9 @@ Result<SavedCandidate> saveCandidate(WorkspaceService& service, const Snapshot& 
     req.reason = clip(reason, kMaxReasonBytes);
     req.scope = clip(scope, kMaxScopeBytes);
     req.provider = provider;  // MG-378: the software agent the role acted through (labels only)
-    auto c = service.commit(req, agent);
+    // MG-4109: a new draft and its first version in one transaction; a refused or failed version leaves no branch behind.
+    auto c = leftover ? service.commit(req, agent)
+                      : service.commitOnNewBranch(branchName, BranchKind::Draft, head.revision.id.str(), req, agent);
     if (!c.ok()) return c.error();
     return SavedCandidate{branchName, c->revision, c->token.contentHash, head.branch.id};
 }

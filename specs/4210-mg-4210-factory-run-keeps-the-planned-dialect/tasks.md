@@ -65,3 +65,16 @@
 
 Story 1 alone already ends the lost dialect. Stories 2 and 3 are small and come in the same delivery, because a planned dialect that can be
 swapped silently would weaken the approval.
+
+## Where this stands (2026-12-23, 01:40 EST)
+
+The joint tip 45f754ec7a (MG-4210, 4200, 4250, 4208, 4253, 4228) was built and tested: 7 of 128 tests failed. round2/factory-2 holds it with
+the five test fixes and the fix for empty keys in attempt records; that state is not compiled yet.
+
+Next, once the lead allows builds again:
+
+1. Merge the last commit of batch Q. One conflict is known, in tests/r6/end_user_paths/honesty-reasons.json: keep the entries of both sides.
+2. Configure, build, and run the same tests. The tip stays out until they are green.
+3. The planted fault that puts the one changing read of the plan's dialect back. Until it has run, the old `factory.mixed` failures are only known
+   to pass now, not to have come from that line.
+4. The other planted faults, the list of changing reads, the ticks and the converge tables.

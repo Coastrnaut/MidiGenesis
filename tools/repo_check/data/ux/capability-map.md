@@ -889,6 +889,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `mixerExclusiveSoloAction` | control | Track mixer dock, row context menu | Arrange | Both | Arrange workspace > Mixer > row context menu (Menu key, Shift+F10) | 2 | MG-1659 Solo only this track |
 | `modelManager` | control | Models dock content | Global | Both | Header provider status > Providers and models; View menu > Providers | 2 |  |
 | `networkMode` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 |  |
+| `networkModeUnchosen` | control | Models dock | Global | Both | Header provider status > Providers and models; View menu > Providers | 3 | MG-4110: shown while no network mode was chosen; Claude Code still goes online until one is |
 | `payloadCancel` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | Default button; nothing is sent |
 | `payloadInspector` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 | MG-487: exact minimized payload, digest-bound approval |
 | `payloadInspectorSummary` | control | Payload inspector dialog (modal, before a request when enabled) | Global | Both | Appears before a provider request when 'Show the payload before sending' is on; Provider studio > Transcripts and sharing | 0 |  |
@@ -1568,6 +1569,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `cliRouteAnnouncement` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: announces the route, CLI version and model |
 | `cliRouteStatus` | control | AI settings window, Claude Code (subscription) section | Global | Both | Status bar > AI settings | 1 | MG-3588: result of the last settings action |
 | `cliSendPreview` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the send preview; nothing starts until Send |
+| `cliPreviewNetworkMode` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-4110: shown when no network mode was chosen, so this send goes online |
 | `cliPreviewRoute` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: route, CLI version and model of this send |
 | `cliPreviewTextHeader` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: byte count and SHA-256 of the outbound text |
 | `cliPreviewText` | control | Send preview window, opened by each Claude Code send | Global | Both | AI menu verb > Send | 2 | MG-3588: the exact outbound text, read-only |
