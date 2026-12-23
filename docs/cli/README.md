@@ -801,8 +801,8 @@ safety refusal (`invalid_request`). Any other shape keeps the outcome it had bef
 `factory.overload`).
 
 A factory approval names the program that made it; this applies to the command line, the Run page and the Ask view. A newer
-program, or one whose file cannot be read, asks you to approve again (`consent.stale`, binary). The studio's consent text is
-unchanged; it does not mention Claude Code's own repeats.
+program, or one whose file cannot be read, asks you to approve again (`consent.stale`, binary). The studio's consent text does
+not mention Claude Code's own repeats.
 
 Whether a refusal stops the run is decided by its kind and code, never by words in the program's own messages: a rate limit
 or an overload pauses (`factory.rate_limited`, exit 4) whatever its message says. Only another provider's invalid request or
