@@ -456,7 +456,7 @@ Export and metrics act on committed revisions and are not part of the acceptance
 | Budget reservation and caps | implemented, tested-repo, observed |
 | 110 metrics and validity tooling | implemented, tested-repo, tested-X6 (39 reachable by CLI) |
 | Pareto ranking | implemented, tested-repo, tested-X7 |
-| Reference-overlap screening | implemented, tested-repo; no CLI entry point |
+| Reference-overlap screening | implemented, tested-repo; no CLI entry point at the pin (later builds have `studio screen`) |
 | Album layer | not in the pinned build (technical report Section 4) |
 
 ---
