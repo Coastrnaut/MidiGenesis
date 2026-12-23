@@ -1420,7 +1420,7 @@ None is confirmatory. Their data are never a test set for the 400 USD study, whi
 cites them as design input only (Section 10.3). Paired intervals printed by the RC1 code are Newcombe's method 8
 (plain phi), whatever label the output carries, and are reported as method 8. Where a method-10 interval (corrected
 phi numerator; Newcombe 1998) is given, it is recomputed from the same counts outside the RC1 code, labelled as that
-recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. Cost is billed USD from the wire logs, with booked but not
+recomputation and placed beside the method-8 row; it does not replace it. Bootstrap intervals of shifts, medians, AUC and ICC use the same code as those of means, but their coverage was not checked. With few briefs, percentile intervals can cover less often than they state; this was seen in simulations of regression with as few as ten groups (Sherman and le Cessie 1997, as reported by Cameron et al. 2008). Cost is billed USD from the wire logs, with booked but not
 billed USD beside it.
 
 The list below gives each study's plan. Slot K gives the estimates: T1 and T2 (rulings §205), and since 2026-12-13 also
@@ -2352,6 +2352,7 @@ identified and read are in technical report Section 12.2. The list also serves t
 - Keshav Bhandari, Sungkyun Chang, Abhinaba Roy, Francesca Ronchini, Emmanouil Benetos, Dorien Herremans and Simon Colton (2026). Text2Score: Generating Sheet Music From Textual Prompts. arXiv preprint. arXiv:2605.13431v2. **Preprint.**
 - Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Leo Gao, Jonathan Tow, Baber Abbasi, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint (v3, 31 May 2026, read). arXiv:2405.14782. **Preprint.**
 - Andrew D. Birrell and Bruce Jay Nelson (1984). Implementing remote procedure calls. ACM Transactions on Computer Systems 2(1):39-59. doi:10.1145/2080.357392.
+- A. Colin Cameron, Jonah B. Gelbach and Douglas L. Miller (2008). Bootstrap-Based Improvements for Inference with Clustered Errors. Review of Economics and Statistics 90(3):414-427. doi:10.1162/rest.90.3.414. Read as UC Davis working paper 06-21 (2006), p. 16; the journal text was not read.
 - Carlos E. Cancino-Chacón, Maarten Grachten, Werner Goebl and Gerhard Widmer (2018). Computational Models of Expressive Music Performance: A Comprehensive and Critical Review. Frontiers in Digital Humanities 5:25. doi:10.3389/fdigh.2018.00025.
 - Mert Cemri, Melissa Z. Pan, Shuyi Yang, Lakshya A. Agrawal, Bhavya Chopra, Rishabh Tiwari, et al. (2025). Why Do Multi-Agent LLM Systems Fail? NeurIPS 2025 Datasets and Benchmarks Track. arXiv:2503.13657.
 - Jinkun Chen, Xuemin Yu, Sijia Han and Vlado Keselj (2026). RevGuard: Transactional, Version-Bound Contracts for LLM Document Editing. arXiv preprint. arXiv:2611.40161. **Preprint.**
@@ -2370,6 +2371,7 @@ identified and read are in technical report Section 12.2. The list also serves t
 - André Ricardo Ducca Fernandes, Jean-Pierre Briot, Simone Diniz Junqueira Barbosa and Hélio Côrtes Vieira Lopes (2026). From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing. arXiv preprint. doi:10.48550/arxiv.2609.34994; arXiv:2609.34994. **Preprint.**
 - Jose David Fernández and Francisco Vico (2013). AI Methods in Algorithmic Composition: A Comprehensive Survey. Journal of Artificial Intelligence Research 48:513-582. doi:10.1613/jair.3908; arXiv:1402.0585.
 - Thomas Palmeira Ferraz, Kartik Mehta, Yu-Hsiang Lin, Haw-Shiuan Chang, Shereen Oraby, Sijia Liu, et al. (2024). LLM Self-Correction with DeCRIM: Decompose, Critique, and Refine for Enhanced Following of Instructions with Multiple Constraints. Findings of EMNLP 2024. doi:10.18653/v1/2024.findings-emnlp.458; arXiv:2410.06458.
+- Fernanda Fiel Peres (2026). Effect sizes for nonparametric tests. Biochemia Medica 36(1):010101. doi:10.11613/BM.2026.010101.
 - Francesco Foscarin, Florent Jacquemard and Raphael Fournier-S'niehotta (2019). A diff procedure for music score files. 6th International Conference on Digital Libraries for Musicology (DLfM 2019), pp. 58-64. doi:10.1145/3358664.3358671.
 - A. R. R. Freitas and F. G. Guimarães (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.
 - Leo Gao, John Schulman and Jacob Hilton (2023a). Scaling Laws for Reward Model Overoptimization. ICML 2023. arXiv:2210.10760.

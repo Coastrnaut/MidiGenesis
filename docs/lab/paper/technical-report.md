@@ -699,7 +699,7 @@ The independent unit is the brief. Seeds 1, 2 and 3 are nested within the brief 
 paired tests. X3 uses the strategy as its unit, a deviation from the brief unit declared in the preregistration.
 - **Paired tests:** Wilcoxon signed-rank, exact (by enumeration, for every n). Zero differences are dropped and their
   count is
-  reported. Effect size is the median difference and the matched-pairs rank-biserial r, (W+ - W-)/(W+ + W-).
+  reported. Effect size is the median difference and the matched-pairs rank-biserial r, (W+ - W-)/(W+ + W-), over the pairs that differ (Fiel Peres 2026, p. 7).
 - **Single constraints on seed 1:** exact McNemar test.
 - **Proportions:** Wilson 95% intervals where the units are sampled (briefs, seeds, strategies). Outcomes of
   deterministic checks over enumerated cases (X1 repetition, X4 fault classes) are reported as counts with the cases

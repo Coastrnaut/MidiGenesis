@@ -709,6 +709,12 @@ CITED_OUTSIDE_REGISTER = {
 
 # Works that a paper cites but no claim counts: bibliography key, id, sha256 of the archived copy, and where it is cited.
 CITED_ONLY = [
+    {"key": "Cameron2008bootstrap", "id": "doi:10.1162/rest.90.3.414", "file": "ucdavis-wp-06-21-cameron-gelbach-miller.pdf",
+     "sha256": "4e9a4ec517b2b12bd7dc28450f1451aa6ecb85e18115a814e898090921caa77f",
+     "paper": "manuscript.md", "cited_as": "Cameron et al. 2008"},
+    {"key": "FielPeres2026effect", "id": "doi:10.11613/bm.2026.010101", "file": "doi-10.11613_bm.2026.010101-fiel-peres.pdf",
+     "sha256": "91b78b40ace5ae1f63a8016bb2eaa78c3bdd51d091eab7bb2e44e2e32465c255",
+     "paper": "manuscript.md", "cited_as": "Fiel Peres (2026)"},
     {"key": "Li2024music", "id": "arxiv:2406.15885", "file": "arxiv-2406.15885.pdf",
      "sha256": "1c19b064cb5c9ad31a4c1410b0442c23e6f3f5ff1b2fe035ad1f7abdb6ad49c7",
      "paper": "mgchart-manuscript.md", "cited_as": "Li et al. 2024"},
