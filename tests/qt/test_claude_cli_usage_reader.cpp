@@ -548,6 +548,11 @@ private slots:
         QVERIFY2(s2.ok() && s2.value().usingOverage, s2.ok() ? "no extra usage" : s2.error().message.c_str());
         QCOMPARE(QString::fromStdString(second.route->check(second.prepare(), s2.value()).code), QString("cli.usage.extra_usage"));
         QCOMPARE(second.starts().size(), 0);
+        // Figures typed in do not end the hold (MG-3929 amendment 001), also when the state file itself is gone.
+        const UsageReading typed{10, 20, second.t, "entered"};
+        QCOMPARE(QString::fromStdString(second.route->check(second.prepare(), typed).code), QString("cli.usage.extra_usage"));
+        QVERIFY(QFile::remove(path));
+        QCOMPARE(QString::fromStdString(second.route->check(second.prepare(), typed).code), QString("cli.usage.extra_usage"));
 #endif
     }
 
@@ -640,6 +645,10 @@ private slots:
             QCOMPARE(QString::fromStdString(d.code), QString("cli.usage.extra_usage"));
             const QString m = QString::fromStdString(d.message);
             QVERIFY2(m.contains(kOwnState + ".extra-usage") && m.contains("cannot be read") && m.contains("remove"), qPrintable(m));
+            // Figures typed in do not get past the note either (MG-3929 amendment 001), and the refusal names the file too.
+            const auto typed = r.route->check(r.prepare(), UsageReading{10, 20, r.t, "entered"});
+            QCOMPARE(QString::fromStdString(typed.code), QString("cli.usage.extra_usage"));
+            QVERIFY2(QString::fromStdString(typed.message).contains(kOwnState + ".extra-usage"), typed.message.c_str());
             const auto s = sharedNow(r.tmp, r.t);
             QVERIFY(s && s->extraUsageAt == 0);
             // A person removes the file: the next run of the login is not held.
