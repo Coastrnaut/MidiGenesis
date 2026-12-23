@@ -165,6 +165,7 @@ midigenesis mgl spec --prompt spec --brief TEXT [--json]
     checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing
 midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]
     (--dry-run | --out-plan FILE --out-project FILE.mgproj)
+    the fill goes into the project only; the plan file stays the plan without it
 midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]
     shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;
     N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not

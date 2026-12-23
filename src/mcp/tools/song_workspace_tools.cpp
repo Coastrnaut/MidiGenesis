@@ -273,6 +273,7 @@ ToolOutcome composeDraft(const Json& a, ToolContext& ctx) {
     out["bars"] = Json(rep.bars);
     out["notes"] = Json(static_cast<std::int64_t>(rep.notes));
     out["provider_calls"] = Json(rep.calls);
+    noteEngineSwaps(out, rep.engineSwaps);  // MG-4274: of the proposal
     std::string note = "composed offline by the built-in engines and revised by the critique rounds; stored as draft candidates only. "
                        "The person approves the proposal in the studio; main was not changed";
     if (req.drumsFollowParts) note += ". The drums follow the other parts (drums_follow_parts).";
@@ -401,10 +402,10 @@ void registerSongWorkspaceTools(ToolRegistry& r) {
                            parse(R"J({"type":"boolean","description":"true: kicks land with the bass and each closing fill fits the other parts, as generate --drums-follow-parts (default false)"})J")},
                           {"critique_rounds", intSchema(0, 3, "critique/revision rounds (default 1)")}},
                          {}),
-            parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
+            withEngineSwaps(parse(R"J({"type":"object","required":["title","proposal_branch","proposal_hash","composed_branch","critique_stop","stages","tracks","bars","notes","provider_calls","note"],"properties":{
               "title":{"type":"string"},"proposal_branch":{"type":"string"},"proposal_hash":{"type":"string"},"composed_branch":{"type":"string"},
               "critique_stop":{"type":"string"},"stages":{"type":"integer"},"tracks":{"type":"integer"},"bars":{"type":"integer"},"notes":{"type":"integer"},
-              "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"}}})J"),
+              "provider_calls":{"type":"integer","enum":[0]},"note":{"type":"string"}}})J")),
             {"candidate.write"}, SideEffect::CandidateWrite, composeDraft);
 }
 

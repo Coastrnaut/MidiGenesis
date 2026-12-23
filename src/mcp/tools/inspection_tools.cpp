@@ -526,9 +526,10 @@ void registerInspectionTools(ToolRegistry& r) {
     const Json offset = offsetSchema();
     addTool(r, "score.summary", "Summarize a score",
             "Summarizes an opened project (or one of its candidates): revision, title, key, tempo, meter, PPQ, bars, counts and "
-            "per track name, role, channel, program, engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
-            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), engines with "
-            "their bars when more than one engine wrote the track or when its engine was changed but its notes were not written again; flags when "
+            "per track name, role, channel, program, asked engine, note count, pitch range, lock/mute flags, 0-based index (as gate "
+            "track_index), stable id (as gate track_id) and active_sections (sections in which the track has a note onset), the asked "
+            "engines with their bars when there was more than one or when the engine was changed but the notes were not written again (when another "
+            "engine played, engine_swaps in the answer that made the notes says so); flags when "
             "the song or a section has no notes or every pitched track repeats one pitch class. Read only.",
             targetSchema({}),
             summarySchema(R"({"type":"object","required":["revision","candidate","title","key","bpm","meter","ppq","bars","end_tick","seed","counts","tracks"],

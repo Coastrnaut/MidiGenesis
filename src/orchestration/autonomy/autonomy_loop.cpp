@@ -39,10 +39,36 @@ constexpr const char* kRepairSystem =
     "You revise the MidiGenesis song plan so that the located failed check is satisfied and every satisfied check stays "
     "satisfied. Reply with the complete revised MGL 1 text only.";
 
-std::string firstErrorCode(const std::vector<mgl::Diagnostic>& ds) {
+constexpr const char* kEngineFallbackCode = "mgl.compile.engine_fallback";  // the warning behind every engine swap
+
+PlanTextError firstError(const std::vector<mgl::Diagnostic>& ds) {
     for (const auto& d : ds)
-        if (d.severity == mgl::Severity::Error) return d.code;
-    return "refused";
+        if (d.severity == mgl::Severity::Error) return {d.location.line, d.code, d.message};
+    return {0, "refused", "the text gives no song"};
+}
+
+std::string firstErrorCode(const std::vector<mgl::Diagnostic>& ds) { return firstError(ds).code; }
+
+// MG-4262: the warnings of a compile without the ones about engines, which engineSwaps holds.
+std::vector<std::string> otherWarnings(const mgl::CompileResult& compiled) {
+    std::vector<std::string> out;
+    for (const auto& d : compiled.diagnostics)
+        if (d.severity == mgl::Severity::Warning && d.code != kEngineFallbackCode) out.push_back(d.code + ": " + d.message);
+    return out;
+}
+
+// MG-4262: a repair wrote some bars of `before` again and gave `after`, a song of the same plan. The warnings that depend on the notes are
+// said anew where the repair changed them; every other warning stays as it was.
+void renewNoteWarnings(std::vector<std::string>& warnings, const mgl::Document& plan, const Composition& before, const Composition& after) {
+    const auto was = mgl::noteWarnings(plan, before), now = mgl::noteWarnings(plan, after);
+    for (std::size_t i = 0; i < std::min(was.size(), now.size()); ++i) {
+        if (was[i].message == now[i].message) continue;
+        const std::string start = now[i].code + ": " + now[i].about;
+        const auto same = [&](const std::string& w) { return w.rfind(start, 0) == 0; };
+        const auto place = std::find_if(warnings.begin(), warnings.end(), same) - warnings.begin();
+        std::erase_if(warnings, same);
+        if (!now[i].message.empty()) warnings.insert(warnings.begin() + place, now[i].code + ": " + now[i].message);
+    }
 }
 
 std::string twoDigits(std::size_t i) {
@@ -66,14 +92,16 @@ std::string briefSummary(const analysis::AdherenceTargets& b) {
 
 struct Realised {
     std::optional<mgl::Project> project;
-    std::string code;  // first error diagnostic when not realised
+    PlanTextError error;  // the first error when not realised
+    std::vector<std::string> warnings;
+    std::vector<gen::EngineSwap> engineSwaps;
 };
 
 Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGuard& guard) {
     Realised r;
     auto parsed = mgl::parseText(text);
     if (!parsed.ok()) {
-        r.code = firstErrorCode(parsed.diagnostics);
+        r.error = firstError(parsed.diagnostics);
         return r;
     }
     // MG-763: an error-severity lint finding refuses the reply as a lint failure (plan_malformed:lint.*).
@@ -81,7 +109,7 @@ Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGu
         const mgl::LintReport lint = mgl::lintPlan(*parsed.document);
         for (const auto& f : lint.findings)
             if (f.severity == mgl::Severity::Error) {
-                r.code = f.rule;
+                r.error = {f.location.line, f.rule, f.message};
                 return r;
             }
     }
@@ -91,10 +119,12 @@ Realised realise(std::string_view text, std::uint64_t seed, const gen::PadBassGu
     co.oneNoteRiff = guard.oneNoteRiff;
     auto compiled = mgl::compile(*parsed.document, co);
     if (!compiled.ok()) {
-        r.code = firstErrorCode(compiled.diagnostics);
+        r.error = firstError(compiled.diagnostics);
         return r;
     }
     r.project = mgl::Project{*parsed.document, *compiled.composition};
+    r.warnings = otherWarnings(compiled);
+    r.engineSwaps = mgl::engineSwaps(compiled);
     return r;
 }
 
@@ -130,6 +160,12 @@ Json seamValues(const Composition& c) {
 }
 
 }  // namespace
+
+std::optional<PlanTextError> checkPlanText(const std::string& text, std::uint64_t seed, bool guardPadBass) {
+    Realised r = realise(text, seed, {guardPadBass, {}});
+    if (r.project) return std::nullopt;
+    return r.error;
+}
 
 bool isHeldOutGuardMetric(std::string_view id) {
     for (const auto& m : analysis::seamMetricIds()) {
@@ -413,6 +449,12 @@ Json StateCheck::toJson() const {
     return Json(std::move(o));
 }
 
+std::vector<std::string> LoopRun::songWarnings() const {
+    std::vector<std::string> out = warnings;
+    for (const gen::EngineSwap& s : engineSwaps) out.push_back(std::string(kEngineFallbackCode) + ": " + gen::engineSwapText(s));
+    return out;
+}
+
 std::vector<std::string> LoopRun::sequence() const {
     std::vector<std::string> s;
     for (const auto& st : steps) s.push_back(st.kind);
@@ -621,6 +663,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             run.final = best->evaluation;
             run.finalRevision = best->evaluation.revision;
             selector.finished(*best);  // MG-4124
+            run.warnings = best->warnings;
+            run.engineSwaps = best->engineSwaps;
         }
         if (auto st = record(iteration); !st.ok()) return st.error();
         auto sc = checkLoopState(*song_, branch, run);
@@ -717,7 +761,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         LoopStep& s = addStep(0, "realise");
         s.seed = o.seed;
         if (!first.project) {
-            s.code = "plan_malformed:" + first.code;
+            s.code = "plan_malformed:" + first.error.code;
             return finish(0, "plan_malformed", s.code);
         }
         s.revisionOut = mgl::revisionOf(*first.project);
@@ -733,7 +777,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
     auto e0 = evaluateLoopSong(*first.project, brief, o.located, o.recurrenceCeiling);
     if (!e0.ok()) return e0.error();
     ++run.evaluations;
-    LoopCandidate current{*first.project, e0.value(), source, o.seed};
+    LoopCandidate current{*first.project, e0.value(), source, o.seed, first.warnings, first.engineSwaps};
     {
         LoopStep& s = addStep(0, "check");
         s.revisionIn = current.evaluation.revision;
@@ -792,6 +836,9 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         repairStep.revisionIn = current.evaluation.revision;
         repairStep.seed = seed;
         std::optional<mgl::Project> cand;
+        std::vector<std::string> candWarnings;  // MG-4262: what the compiler says about the candidate
+        std::vector<gen::EngineSwap> candSwaps;
+        bool someBars = false;  // the candidate is the current song with some bars written again
         if (o.providerRepairs) {
             repairStep.action = "mock_repair";
             std::string text, code;
@@ -808,7 +855,9 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             }
             Realised rr = realise(text, seed, gen::padBassGuardOf(current.project.score));
             if (rr.project) cand = std::move(rr.project);
-            else repairStep.code = "plan_malformed:" + rr.code;
+            else repairStep.code = "plan_malformed:" + rr.error.code;
+            candWarnings = std::move(rr.warnings);
+            candSwaps = std::move(rr.engineSwaps);
         } else {
             // locks and exclusions of the draft head as it is now (a person's later lock change counts)
             auto h = song_->snapshot(branch);
@@ -826,6 +875,8 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                 auto res = mgl::compile(current.project.plan, co);
                 if (res.ok()) cand = mgl::Project{current.project.plan, *res.composition};
                 else repairStep.code = "repair_refused:" + firstErrorCode(res.diagnostics);
+                candWarnings = otherWarnings(res);
+                candSwaps = mgl::engineSwaps(res);
             } else {
                 repairStep.action = "located_repair";
                 mgl::Project pr = current.project;
@@ -846,10 +897,15 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
                     auto ha = spanHash(window, pr.plan, pr.score);
                     if (!hb.ok() || !ha.ok() || hb.value() != ha.value()) repairStep.code = "span_leak";
                     else cand = std::move(pr);
+                    someBars = true;
+                    candWarnings = current.warnings;
+                    candSwaps = current.engineSwaps;
+                    gen::writeOverEngineSwaps(candSwaps, fault->track, fault->fromBar, fault->toBar, r.engineSwaps);
                 }
             }
         }
         if (cand && o.candidateHook) o.candidateHook(*cand, i);
+        if (cand && someBars) renewNoteWarnings(candWarnings, current.project.plan, current.project.score, cand->score);
         {
             LoopStep& s = addStep(i, "repair");
             s.action = repairStep.action;
@@ -862,7 +918,7 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
         auto ec = evaluateLoopSong(*cand, brief, o.located, o.recurrenceCeiling);
         if (!ec.ok()) return ec.error();
         ++run.evaluations;
-        LoopCandidate candidate{std::move(*cand), ec.value(), source, seed};
+        LoopCandidate candidate{std::move(*cand), ec.value(), source, seed, std::move(candWarnings), std::move(candSwaps)};
         {
             LoopStep& s = addStep(i, "check");
             s.revisionIn = candidate.evaluation.revision;

@@ -242,6 +242,7 @@ LoadResult loadPlan(std::string_view text, std::uint64_t seed, const Composition
     o.oneNoteRiff = guard.oneNoteRiff;
     auto c = mgl::compile(*pl.document, o);
     r.padBassRepairs = c.padBassRepairs;
+    r.engineSwaps = mgl::engineSwaps(c);
     r.diagnostics.insert(r.diagnostics.end(), c.diagnostics.begin(), c.diagnostics.end());
     if (!c.ok()) return r;
     auto f = mgl::formatText(*pl.document);
@@ -451,6 +452,7 @@ Preview preview(const Composition& current, const Proposal& p, bool withCritic) 
     }
     pv.diff = rec.diff;
     pv.diagnostics = rec.diagnostics;  // notes only, such as mgl.tx.voicing_region
+    pv.engineSwaps = rec.engineSwaps;
     pv.afterRevision = fingerprint(cand);
     if (withCritic) {
         pv.currentCritic = criticSummary(current);

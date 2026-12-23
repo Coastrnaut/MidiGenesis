@@ -24,6 +24,7 @@
 #include "midigenesis/ai/toolloop.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/result_ingestion.h"
@@ -237,6 +238,9 @@ struct FullSongReport {
     std::vector<FsdWindowCounts> fsdWindows;  // MG-1144: window order; not in toJson
     // MG-1631: set when the time limit stopped the stages (JSON time_stop only then); the review stage did not run.
     std::optional<TimeStop> timeStop;
+    // MG-4274: parts of the proposed draft (the newest version the review kept, else the final draft) that another engine wrote
+    // or that are silent; only bars an engine was asked for, never those of a provider or of a part not written. Not in toJson.
+    std::vector<gen::EngineSwap> engineSwaps;
     Json toJson() const;
 };
 

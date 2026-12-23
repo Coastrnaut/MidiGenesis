@@ -107,6 +107,7 @@ int usage(const std::string& why = {}) {
                  "      checks a song spec (form, harmony, parts, engine limits) and a plan against it, or prints the prompt texts; sends nothing\n"
                  "  midigenesis mgl fill PLAN PROJECT.mgproj --track T --before SECTION --seed N [--bars 1..4] [--strategy S]\n"
                  "      (--dry-run | --out-plan FILE --out-project FILE.mgproj)\n"
+                 "      the fill goes into the project only; the plan file stays the plan without it\n"
                  "  midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj] [--seed N] [--json]\n"
                  "      shows what an offered fix would change (lines, metre, locked music, notes) and writes nothing;\n"
                  "      N counts the problems as validate lists them (default: the first with a fix); 0 = safe to apply, 5 = not\n"
@@ -809,6 +810,7 @@ int cmdPatch(const Args& a) {
     for (const auto& s : r.diff.planPaths) paths.push(Json(s));
     receipt["planPaths"] = paths;
     if (gen::padBassGuardOf(p->score).on) receipt["padBassRepairs"] = gen::padBassRepairsJson(r.padBassRepairs);  // MG-1544
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }
@@ -1013,6 +1015,9 @@ int cmdFill(const Args& a) {
     receipt["notesAdded"] = static_cast<std::int64_t>(r.diff.notesAdded.size());
     receipt["notesRemoved"] = static_cast<std::int64_t>(r.diff.notesRemoved.size());
     receipt["notesModified"] = static_cast<std::int64_t>(r.diff.notesModified.size());
+    if (!dry && r.diff.notesAdded.size() + r.diff.notesRemoved.size() + r.diff.notesModified.size() > 0)  // MG-4264
+        receipt["note"] = "the fill is only in the project file; the plan file is the plan without it, so compiling that plan gives the song without the fill";
+    gen::addEngineSwaps(receipt, r.engineSwaps);  // MG-4278
     std::cout << receipt.dump(2) << "\n";
     return 0;
 }

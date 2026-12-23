@@ -1105,6 +1105,14 @@ std::vector<BriefWord> wordsOf(const std::string& t) {
 }
 }  // namespace
 
+std::string unusedWordsText(const std::vector<std::string>& words) {
+    constexpr std::size_t kShown = 12;
+    std::string text = "no effect on this song: ";
+    for (std::size_t i = 0; i < words.size() && i < kShown; ++i) text += (i ? ", " : "") + words[i];
+    if (words.size() > kShown) text += " and " + std::to_string(words.size() - kShown) + " more";
+    return text;
+}
+
 std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string& preset) {
     const std::string& text = b.prompt;
     const std::vector<BriefWord> words = wordsOf(text);

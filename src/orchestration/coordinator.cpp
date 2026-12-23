@@ -832,6 +832,7 @@ void Coordinator::stageKept(SessionProposal& p) {
         return;
     }
     p.pendingId = res.pending->id;
+    p.engineSwaps = res.pending->preview.engineSwaps;
     p.status = ProposalStatus::Staged;
     log_.add(p.role, st, "staged", p.id + " staged as " + p.pendingId + " (awaiting user approval): " + joinLimited(p.footprint.describe(), 8));
 }
@@ -1102,6 +1103,7 @@ std::size_t Coordinator::refresh() {
         }
         p.request = std::move(req);
         p.pendingId = res.pending->id;
+        p.engineSwaps = res.pending->preview.engineSwaps;
         p.status = ProposalStatus::Restaged;
         ++restaged;
         log_.add(p.role, st, "restaged", p.id + " superseded " + old + "; re-staged as " + p.pendingId + " on sequence " + std::to_string(cur->sequence) +
@@ -1263,6 +1265,7 @@ Json Coordinator::toJson() const {
         Json fp = Json::array();
         for (const auto& c : p.footprint.describe()) fp.push(c);
         x["footprint"] = fp;
+        gen::addEngineSwapList(x, p.engineSwaps);  // MG-4278: only with a swap, so other session records keep their bytes
         ps.push(x);
     }
     j["proposals"] = ps;

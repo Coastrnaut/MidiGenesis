@@ -36,6 +36,7 @@ Json attemptsJson(const std::vector<Attempt>& attempts, int kept, const std::str
         } else {
             e["score"] = a.score;
             e["coverage"] = a.coverage;
+            gen::addEngineSwaps(e, a.engineSwaps);
         }
         list.push(e);
     }

@@ -307,7 +307,7 @@ MergeSide sideOfSound(const Track& track, const Composition& base, const Composi
     return soundUnchanged && !ours->locked ? MergeSide::Incoming : MergeSide::Current;
 }
 
-// MG-2232: the engine that wrote each bar of the merged track, from the version whose notes are in the bar. Empty optional: the
+// MG-2232: the engine that was asked for each bar of the merged track, from the version whose notes are in the bar. Empty optional: the
 // record of the current version stays as it is.
 std::optional<std::vector<EngineBars>> mergedEngineBars(const Track& track, const Composition& merged, const StagedMerge& staged,
                                                        const CurrentLocks& locks) {
@@ -900,7 +900,7 @@ Result<StagedMerge> mergeEnvelopes(const RevisionEnvelope* common, const Revisio
         }
         if (!asked.incomingFits) asked.reason = "locked";
     }
-    // MG-3552, MG-2232: whether a sound is only for listening, and which engine wrote which bars. A track with an open conflict has the
+    // MG-3552, MG-2232: whether a sound is only for listening, and which engine was asked for which bars. A track with an open conflict has the
     // value of the current version so far, so its facts come from there too.
     std::map<StableId, MergeSide> openTracks;
     for (const MergeConflict& c : out.conflicts)

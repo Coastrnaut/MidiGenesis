@@ -566,6 +566,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
 
     mgl::Project next = cur->project;
     std::vector<std::string> exempt, locksChanged;
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278
     switch (request.kind) {
         case ChangeKind::Transaction: {
             if (request.transaction.ops.empty()) return refuse(fail("orch.state.invalid_request", "transaction has no operations"));
@@ -574,6 +575,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
             if (tx.baseRevision != request.baseRevision) return refuse(fail("orch.state.stale", "transaction base revision differs from the request base"));
             auto rec = mgl::applyTransaction(next, tx);
             if (!rec.ok) return refuse(fail("orch.state.mgl", "the MGL transaction was refused", rec.diagnostics));
+            engineSwaps = std::move(rec.engineSwaps);
             break;
         }
         case ChangeKind::PlanRevision: {
@@ -597,6 +599,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
                 c = mgl::compile(*request.plan, o);
             }
             if (!c.ok()) return refuse(fail("orch.state.mgl", "the revised plan does not compile over the current score", c.diagnostics));
+            engineSwaps = mgl::engineSwaps(c);
             next.plan = *request.plan;
             next.score = std::move(*c.composition);
             break;
@@ -639,6 +642,7 @@ StageResult CompositionState::stage(const ChangeRequest& request) {
     preview.resultRevision = mgl::revisionOf(next);
     if (preview.diff.empty() && preview.resultRevision == cur->contentRevision && constraintsChanged.empty() && locksChanged.empty())
         return refuse(fail("orch.state.empty_change", "the change produces no difference"));
+    preview.engineSwaps = std::move(engineSwaps);
     preview.summary = summarize(request.kind, preview.diff, constraintsChanged, locksChanged);
     auto result = std::make_shared<const Snapshot>(buildSnapshot(std::move(next), std::move(constraints), 0, 0));
 

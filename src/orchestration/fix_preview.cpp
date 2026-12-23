@@ -189,6 +189,7 @@ Result<FixPreview> previewFixOf(std::string_view plan, const mgl::Diagnostic& pr
         compile.seed = options.seed;
         compile.base = options.base;
         mgl::CompileResult made = mgl::compile(*after.document, compile);
+        if (made.ok()) p.engineSwaps = mgl::engineSwaps(made);
         songAfter = std::move(made.composition);
         // The check compiles with its own seed, so an error of this seed is still to be told.
         for (mgl::Diagnostic& d : made.diagnostics)
@@ -309,6 +310,7 @@ std::string fixPreviewText(const FixPreview& p) {
             out += "; outside the passage " + std::to_string(p.addedOutside) + " added, " + std::to_string(p.removedOutside) + " removed";
         out += "\n";
     }
+    if (p.engineSwaps) out += gen::engineSwapLines(*p.engineSwaps);
     out += "problems left: " + std::to_string(p.left.size()) + "\n";
     for (const mgl::Diagnostic& d : p.left) out += "  " + mgl::formatDiagnostic(d) + "\n";
     for (const PreviewReason& r : p.reasons) out += r.code + ": " + r.text + "\n";
@@ -356,6 +358,7 @@ Json fixPreviewJson(const FixPreview& p) {
     };
     Json j = Json::object();
     j["schema"] = kFixPreviewSchema;
+    if (p.engineSwaps) gen::addEngineSwaps(j, *p.engineSwaps);
     j["safe"] = Json(p.safe());
     Json problem = problemJson(p.problem);
     if (p.number > 0) problem["number"] = count(p.number);

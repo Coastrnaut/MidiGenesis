@@ -119,6 +119,8 @@ Result<gen::ComposeRequest> requestFromBrief(const SongBrief& b, std::uint64_t s
 // not known by itself or as part of the matched genre phrase; common words ("the", "song", "key") are never listed. A
 // structured field, or a non-empty `preset`, replaces what the text says, so the words for it are unused.
 std::vector<std::string> unusedBriefWords(const SongBrief& b, const std::string& preset = {});
+// The sentence for a person: "no effect on this song: bagpipes, dark"; at most 12 words, then the number of the others.
+std::string unusedWordsText(const std::vector<std::string>& words);
 // EP-25 (2026-12-03): a tempo or metre written only in the prose. tempoFromText finds the first "<n> BPM", "<n>bpm" or
 // "BPM: <n>" (case-insensitive, whole word, 20..300); MG-886 adds "<n> beats per minute", "<n> beats a minute" and
 // "tempo <n>" ("tempo: <n>", "tempo of <n>"); MG-1408 adds a note value ("dotted quarter = 60" is 90; the forms are in

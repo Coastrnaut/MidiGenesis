@@ -668,6 +668,9 @@ foreach(_mg3756_case IN ITEMS energy:energy_rest_thin_double energy_off:energy_o
     add_test(NAME mgl.arrange.${_mg3756_name} COMMAND mg_core_tests mgl_arrange_group_check ${_mg3756_arg})
     set_tests_properties(mgl.arrange.${_mg3756_name} PROPERTIES PASS_REGULAR_EXPRESSION "mgl_arrange_group_check ${_mg3756_arg}: OK")
 endforeach()
+# MG-4278: every caller of the compiler is listed with the way it names another engine that played.
+add_test(NAME mgl.engine_callers COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/engine_callers.cmake")
+set_tests_properties(mgl.engine_callers PROPERTIES PASS_REGULAR_EXPRESSION "engine_callers: OK" TIMEOUT 300)
 add_test(NAME mgl.arrange.contrast_guard COMMAND ${CMAKE_COMMAND} "-DSRC=${PROJECT_SOURCE_DIR}" "-DWORK=${MG_MGL_OUT}/contrast_guard"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/mgl/contrast_guard.cmake")
 set_tests_properties(mgl.arrange.contrast_guard PROPERTIES PASS_REGULAR_EXPRESSION "contrast_guard: OK")

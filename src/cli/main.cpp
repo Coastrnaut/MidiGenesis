@@ -912,7 +912,10 @@ int cmdGenerate(const Args& a) {
     std::cout << "wrote " << a.get("out") << " bars=" << c.value().totalBars() << " tracks=" << c.value().tracks.size() << " notes=" << notes
               << " seconds=" << c.value().timeMap.tickToSeconds(c.value().endTick()) << " engine=algorithmic\n";
     if (a.has("strategy"))
-        for (const auto& t : c.value().tracks) std::cout << "track " << roleName(t.role) << " strategy=" << t.engine << " notes=" << t.notes.size() << "\n";
+        for (const auto& t : c.value().tracks) {
+            const std::string played = gen::enginesPlayed(report, t.name);  // MG-4278: empty when the asked engine wrote all of it
+            std::cout << "track " << roleName(t.role) << " strategy=" << t.engine << (played.empty() ? "" : " played=" + played) << " notes=" << t.notes.size() << "\n";
+        }
     if (fit.value().on) {  // MG-3646: one line per track, after every existing line
         const auto& f = fit.value();
         for (const auto& t : fitTracks) printFit(t, f, f.barPlan);
@@ -1469,7 +1472,8 @@ int cmdBatch(const Args& a) {
         r.form = it["form"].asString();
         r.title = it["name"].asString("untitled");
         r.guardPadBass = it["guardPadBass"].asBool(true);  // MG-1544: on for a new song; false in the item turns it off
-        auto c = gen::composeSong(r);
+        gen::ComposeReport report;
+        auto c = gen::composeSong(r, &report);
         if (!c) { ++failures; std::cerr << "item '" << r.title << "' failed: " << c.error().message << "\n"; continue; }
         if (exportOne(c.value(), &r, a.get("dir"), exporter::safeFileName(r.title), withoutAudio) != 0) { ++failures; continue; }
         // MG-2973: `"av": true` (only the JSON value true) also writes the MG-131 audiovisual package next to the bundle.
@@ -1482,6 +1486,7 @@ int cmdBatch(const Args& a) {
             }
         }
         ++done;
+        std::cout << gen::engineSwapLines(gen::engineSwaps(report), "item '" + r.title + "': ");  // MG-4278
     }
     std::cout << "batch done=" << done << " failed=" << failures << "\n";
     return failures ? 6 : 0;
@@ -1549,7 +1554,7 @@ int cmdReproduce(const Args& a) {
     if (auto s = exporter::checkBundleFiles(pathToUtf8(pathFromUtf8(a.positional[0]).parent_path())); !s.ok())  // MG-2609
         return fail(4, "[" + s.error().code + "] " + s.error().message);
     auto r = exporter::reproduce(m.value(), m.value()["midiSha256"].asString());
-    std::cout << (r.identical ? "identical" : "not reproduced") << ": " << r.reason << "\n";
+    std::cout << (r.identical ? "identical" : "not reproduced") << ": " << r.reason << "\n" << gen::engineSwapLines(r.engineSwaps);
     return r.identical ? 0 : 5;
 }
 
@@ -2761,6 +2766,7 @@ int cmdChartImport(const Args& a) {
         if (d["code"].asString() == "chart.import.lane_by_order")
             std::cerr << "warning: chart.import.lane_by_order: " << d["count"].asInt()
                       << " part(s) took a lane by order (no lane name, no fitting program)\n";
+    if (!result.leftOutTracks.empty()) std::cerr << "warning: chart.import.tracks_left_out: " << result.leftOutTracks << "\n";  // MG-4264
     if (auto st = writeTextAtomic(a.get("out"), result.chart, false); !st) return fail(6, st.error().message);
     if (a.has("report"))
         if (auto st = writeTextAtomic(a.get("report"), report, false); !st) return fail(6, st.error().message);

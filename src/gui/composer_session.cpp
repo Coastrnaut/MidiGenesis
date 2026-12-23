@@ -29,6 +29,7 @@
 
 #include "consentdialog.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/mcp/role_tools.h"
 #include "midigenesis/orchestration/session_locks.h"
@@ -69,6 +70,7 @@ bool sameDraft(const Composition& draft, const Composition& shown) {
 // The plan and the score that a session starts with, or why it cannot start.
 struct StartingScore {
     std::optional<mgl::Project> project;
+    std::vector<gen::EngineSwap> swaps;  // MG-4278: the parts of `project` that another engine wrote, or that are silent
     QString why;
     bool lockInTheWay = false;
 
@@ -103,6 +105,7 @@ StartingScore compilePlan(const QString& text, const gen::PadBassGuard& guard, c
     out.project.emplace();
     out.project->plan = *parsed.document;
     out.project->score = std::move(*c.made.composition);
+    out.swaps = mgl::engineSwaps(c.made);
     return out;
 }
 
@@ -371,7 +374,7 @@ bool ComposerSessionService::startFromPlanText(const QString& text, const StartP
     planText_ = text;  // MG-611 follow-up: kept with a durable run so the person can resume it
     planGuard_ = gen::padBassGuardOf(project->score).on;
     overrideProvider_ = p.useProvider ? std::move(provider) : nullptr;
-    const bool started = start(std::move(*project), p.leadBrief);  // MG-1589: a brief only when lead_composer is listed
+    const bool started = start(std::move(*project), p.leadBrief, compiled.swaps);  // MG-1589: a brief only when lead_composer is listed
     overrideProvider_.reset();
     return started;
 }
@@ -506,7 +509,7 @@ bool ComposerSessionService::mayReplaceRestored() {
     return false;
 }
 
-bool ComposerSessionService::start(mgl::Project project, std::optional<orch::CompositionBrief> brief) {
+bool ComposerSessionService::start(mgl::Project project, std::optional<orch::CompositionBrief> brief, const std::vector<gen::EngineSwap>& swaps) {
     auto created = orch::CompositionState::create(std::move(project));
     if (!created.ok()) {
         setStatus(tr("Cannot start: %1").arg(q(created.error.message)));
@@ -557,6 +560,7 @@ bool ComposerSessionService::start(mgl::Project project, std::optional<orch::Com
     }
     coordinator_.reset();
     state_ = std::move(created.state);
+    engineNotice_ = q(gen::engineSwapNotice(swaps));  // MG-4278: from here the panel shows this session's song
     docBase_ = doc_->revisionToken();  // MG-327: approvals are prepared against this version of the song
     docBaseScore_ = doc_->comp();
     docBranch_ = doc_->activeBranchId();  // MG-382: and only on this branch
@@ -893,7 +897,9 @@ std::vector<ComposerSessionService::ProposalRow> ComposerSessionService::proposa
             for (const auto& x : p.footprint.describe()) fp << q(x);
             ProposalRow r{q(p.id), q(p.role), q(orch::sessionStageName(p.stage)), q(orch::mergeDecisionName(p.decision)),
                           q(orch::proposalStatusName(p.status)), q(p.pendingId), fp.join(QStringLiteral(", ")),
-                          q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)), awaiting(p.status)};
+                          q(p.summary) + (p.reason.empty() ? QString() : QStringLiteral(" | ") + q(p.reason)) +
+                              (p.engineSwaps.empty() ? QString() : QStringLiteral(" | ") + q(gen::engineSwapNotice(p.engineSwaps))),  // MG-4278
+                          awaiting(p.status)};
             rows.push_back(std::move(r));
         }
         for (std::size_t i : keptOnly()) {  // MG-4103: stored during a run that ended without listing them
@@ -1390,7 +1396,7 @@ bool ComposerSessionService::resumeRun(std::shared_ptr<ai::ModelProvider> provid
     runId_ = rec.run;
     overrideProvider_ = params_.useProvider ? std::move(provider) : nullptr;
     resuming_ = true;
-    const bool started = start(std::move(*project), std::nullopt);
+    const bool started = start(std::move(*project), std::nullopt, compiled.swaps);
     resuming_ = false;
     overrideProvider_.reset();
     if (started) {
@@ -1608,7 +1614,8 @@ void ComposerSessionPanel::refreshViews() {
     approve_->setEnabled(!running && any);
     reject_->setEnabled(!running && any);
     resume_->setEnabled(!running && svc_->resumeInfo().available);  // MG-611 follow-up
-    statusLabel_->setText(svc_->statusText());
+    const QString engines = svc_->engineNotice();  // MG-4278: the status changes with every step, this stays
+    statusLabel_->setText(engines.isEmpty() ? svc_->statusText() : svc_->statusText() + QLatin1Char(' ') + engines);
     const QString offered = svc_->offeredPlan();
     if (!offered.isEmpty()) {
         const QString text = tr("Start from the plan \"%1\"").arg(offered);

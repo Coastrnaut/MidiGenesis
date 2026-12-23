@@ -10,6 +10,7 @@
 
 #include "midigenesis/ai/instrument_requests.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/preset_alias.h"
 #include "midigenesis/generators/song.h"
 
@@ -377,7 +378,8 @@ public:
 };
 Result<std::vector<RouteDecision>> routeEngines(const std::vector<EngineChoice>& choices, const EngineAvailability& avail);
 // Composes with routed engines (neural/LLM engines are honoured only when available, else deterministic fallback).
+// `engineSwaps` (MG-4278) receives the parts that another engine than the routed one played.
 Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::vector<EngineChoice>& choices, const EngineAvailability& avail,
-                                  std::vector<RouteDecision>* decisions = nullptr);
+                                  std::vector<RouteDecision>* decisions = nullptr, std::vector<gen::EngineSwap>* engineSwaps = nullptr);
 
 }  // namespace mg::ai
