@@ -79,12 +79,12 @@ The disk is full. The reply arrives but cannot be saved. The message says that, 
 
 ### Functional Requirements
 
-- **FR-001**: After a send whose replies were not used, the message MUST name the full path of the last saved reply after the reason.
+- **FR-001**: After a send whose replies were not used, the message MUST name the full path of the last reply after the reason.
 - **FR-002**: When one press brought more than one reply, the result text MUST list for each one its path, or that it could not be saved.
 - **FR-003**: A button MUST open the folder of the named file. It MUST NOT open the file, send anything, or change the song. The path MUST NOT be
   written into the song or the record of the run.
-- **FR-004**: A path MUST be shown only when the file is there at that moment. Otherwise the message MUST say that the reply could not be saved, and
-  there MUST be no button.
+- **FR-004**: A path MUST be shown only when the file is there at that moment. Otherwise the message MUST say that the reply could not be saved. There
+  MUST be no button when no reply of the send has a file.
 - **FR-005**: When the saved text differs from the reply because private parts were removed, the message MUST say so.
 - **FR-006**: When no text arrived, or the reply was used, neither path nor button MUST be shown.
 - **FR-007**: A reply of Claude Code that was complete when the person stopped the send, and that was saved, MUST be named as well.

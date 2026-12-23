@@ -12,24 +12,24 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 The list of saved replies in `ProofEPanel` (`src/gui/brief_editor.h`, `src/gui/brief_editor.cpp`): file "empty when it could not be saved", complete; filled by the dispatcher, emptied when a send starts
-- [ ] T003 The path also for a stopped send in `src/gui/cli_verb_transport.cpp` (FR-007)
+- [X] T002 The list of saved replies in `ProofEPanel` (`src/gui/brief_editor.h`, `src/gui/brief_editor.cpp`): file "empty when it could not be saved", complete; filled by the dispatcher, emptied when a send starts
+- [X] T003 The path also for a stopped send in `src/gui/cli_verb_transport.cpp` (FR-007)
 
 ## Phase 3: User Story 1 - The message shows where the reply is (Priority: P1)
 
 **Goal**: path and button. **Independent test**: a reply that is no brief, over both routes.
 
-- [ ] T004 [US1] Test `briefReplyIsNamed` in `tests/gui/test_verb_reply_kept.cpp` for the Claude API and Claude Code: reason and path, the file holds the reply, one request, song unchanged, no path in the record of the run; the button by keyboard opens the folder once
-- [ ] T005 [US1] Tests `everyReplyOfASendIsListed` (repair declined, repair refused), `failedOrStoppedSendWithText`, `usedReplyIsNotNamed` and `privatePartsRemoved` in `tests/gui/test_proof_e_gui.cpp`
-- [ ] T006 [US1] Message, result lines and button in `src/gui/brief_editor.cpp` (FR-001, FR-002, FR-003, FR-005, FR-006)
+- [X] T004 [US1] Test `briefReplyIsNamed` in `tests/gui/test_verb_reply_kept.cpp` for the Claude API, for Claude Code and in the window for a new song: reason and path, the file holds the reply, one request, song unchanged, no path in the record of the run; the button by keyboard opens the folder once
+- [X] T005 [US1] Tests `everyReplyOfASendIsListed` (repair declined, repair refused), `failedOrStoppedSendWithText`, `usedReplyIsNotNamed` and `privatePartsRemoved` in `tests/gui/test_proof_e_gui.cpp`; `stoppedCodeSendKeepsThePlace` in `tests/gui/test_verb_reply_kept.cpp` (FR-007)
+- [X] T006 [US1] Message, result lines and button in `src/gui/brief_editor.cpp` (FR-001, FR-002, FR-003, FR-005, FR-006)
 
 ## Phase 4: User Story 2 - No path to a file that is not there (Priority: P1)
 
 **Goal**: the truth when there is no file. **Independent test**: a folder that cannot be written.
 
-- [ ] T007 [US2] Test `unsavedBriefReply` in `tests/gui/test_verb_reply_kept.cpp`: the folder of the replies cannot be written (FR-004)
-- [ ] T008 [US2] Tests `savedReplyThatIsGone` (file gone before the message; folder gone before the button; the system refuses) and `sendWithoutText` in `tests/gui/test_proof_e_gui.cpp` (FR-004, FR-006, FR-008)
-- [ ] T009 [US2] The look at the file and the message of the button in `src/gui/brief_editor.cpp`
+- [X] T007 [US2] Test `unsavedBriefReply` in `tests/gui/test_verb_reply_kept.cpp`: the folder of the replies cannot be written (FR-004)
+- [X] T008 [US2] Tests `savedReplyThatIsGone` (file gone before the message; folder gone before the button; the system refuses) and `sendWithoutText` in `tests/gui/test_proof_e_gui.cpp` (FR-004, FR-006, FR-008)
+- [X] T009 [US2] The look at the file and the message of the button in `src/gui/brief_editor.cpp`
 
 ## Phase 5: Polish
 

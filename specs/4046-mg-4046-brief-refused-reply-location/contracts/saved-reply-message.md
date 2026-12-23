@@ -16,7 +16,7 @@ When one press brought more than one reply, one line for each: `Reply <n>: ` and
 
 ## Button
 
-- Object name `proofEReplyFolder`, text `Open the folder of the saved reply`, spoken name the same; hidden without a file.
+- Object name `proofEReplyFolder`, text `Open the folder of the saved reply`, spoken name the same; hidden when no reply of the send has a file.
 - Reached with Tab after the result buttons; Space presses it.
 - Shown until the next send starts.
-- Effect: the folder opens. When it is gone or the system refuses: `The folder <path> could not be opened.`
+- Effect: the folder of the last reply that has a file opens. When it is gone or the system refuses: `The folder <path> could not be opened.`

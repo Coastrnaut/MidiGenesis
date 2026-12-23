@@ -27,6 +27,7 @@
 #include "ai_verb_panel.h"
 #include "ai_verb_preview.h"
 #include "api_verb_transport.h"
+#include "brief_editor.h"
 #include "claude_cli_test_util.h"
 #include "cli_send_preview.h"
 #include "cli_verb_transport.h"
@@ -275,6 +276,10 @@ private slots:
     void mainWindowAsksBeforeClosing();
     void deleteTheReply();
     void archiveHoldsNoReply();
+    void briefReplyIsNamed_data();
+    void briefReplyIsNamed();
+    void unsavedBriefReply();
+    void stoppedCodeSendKeepsThePlace();
 };
 
 void TestVerbReplyKept::refusedReply_data() {
@@ -592,6 +597,129 @@ void TestVerbReplyKept::archiveHoldsNoReply() {
     while (it.hasNext()) {
         const QString f = it.next();
         QVERIFY2(!cli::readAll(f).contains(marker.c_str()), qPrintable(f));
+    }
+}
+
+// ---- MG-4046: the brief part names the saved reply ----
+
+namespace {
+const QString kBand = QStringLiteral("a funk song at 104 BPM with a slap bass and a long horn break");
+const std::string kProse = "Sure! Here is a brief for your song: a tight groove at 104 BPM.\n";
+QString lastWords(const QString& file) { return QStringLiteral(" The reply is saved in %1.").arg(shown(file)); }
+}  // namespace
+
+void TestVerbReplyKept::briefReplyIsNamed_data() {
+    QTest::addColumn<bool>("claudeCode");
+    QTest::addColumn<bool>("newSong");
+    QTest::newRow("Claude API") << false << false;
+    QTest::newRow("Claude Code") << true << false;
+    QTest::newRow("Claude API, window for a new song") << false << true;
+}
+
+void TestVerbReplyKept::briefReplyIsNamed() {
+    QFETCH(bool, claudeCode);
+    QFETCH(bool, newSong);
+    QTemporaryDir tmp;
+    Song s;
+    QVERIFY(s.ok);
+    std::optional<Api> api;
+    std::optional<Cli> code;
+    if (claudeCode) {
+        code.emplace(tmp, *s.svc, kProse);
+        QVERIFY(code->ok);
+    } else {
+        api.emplace(tmp.filePath("api"), std::vector<ai::StructuredResponse>{answer(kProse)});
+    }
+    StudioDocument doc;
+    std::optional<AiNewSongWindow> window;
+    std::optional<ProofEPanel> own;
+    if (newSong) window.emplace(&doc, tmp.filePath("songs"));
+    else own.emplace(*s.svc);
+    ProofEPanel* panel = newSong ? window->findChild<ProofEPanel*>("proofEPanel") : &*own;
+    QVERIFY(panel);
+    panel->setTransport(claudeCode ? code->transport : api->transport);
+    QStringList opened;
+    panel->setFolderOpener([&](const QString& folder) {
+        opened << folder;
+        return true;
+    });
+    QPushButton* button = panel->replyFolderButton();
+    const std::string before = dumpOf(*s.svc);
+    panel->setSentence(kBand);
+    QVERIFY(panel->prepareAiBrief());
+    QVERIFY(button->isHidden());
+    QVERIFY(!panel->confirmSend());
+
+    QStringList files;
+    for (QDirIterator it(tmp.path(), {"*.txt"}, QDir::Files, QDirIterator::Subdirectories); it.hasNext();) {
+        const QString f = it.next();
+        if (f.contains("/replies/")) files << f;
+    }
+    QCOMPARE(files.size(), 1);
+    QCOMPARE(cli::readAll(files[0]).toStdString(), kProse);
+    const QString text = panel->statusText();
+    QVERIFY2(text.startsWith("The AI brief was not used (brief.") && text.endsWith(lastWords(files[0])), qPrintable(text));
+    QVERIFY(!button->isHidden() && button->isEnabled() && (button->focusPolicy() & Qt::TabFocus));
+    QCOMPARE(button->accessibleName(), QStringLiteral("Open the folder of the saved reply"));
+    QVERIFY(opened.isEmpty());  // only the person opens it
+    QTest::keyClick(button, Qt::Key_Space);
+    QCOMPARE(opened, QStringList{QFileInfo(files[0]).absolutePath()});
+
+    // One request, the song as it was, and no path in the record of the run.
+    QCOMPARE(panel->run()->sends, 1);
+    if (api) QCOMPARE(api->provider->calls(), 1);
+    QCOMPARE(dumpOf(*s.svc), before);
+    const std::string record = orch::sentence::runRecord(*panel->run()).dump();
+    QVERIFY2(record.find("replies") == std::string::npos, record.c_str());
+}
+
+void TestVerbReplyKept::unsavedBriefReply() {
+    QTemporaryDir tmp;
+    Song s;
+    Api api(tmp.path(), {answer(kProse)});
+    QVERIFY(api.blockReplies(*s.svc));
+    ProofEPanel panel(*s.svc);
+    panel.setTransport(api.transport);
+    panel.setSentence(kBand);
+    QVERIFY(panel.prepareAiBrief());
+    QVERIFY(!panel.confirmSend());
+    const QString text = panel.statusText();
+    QVERIFY2(text.startsWith("The AI brief was not used (") && text.endsWith(" The reply could not be saved."), qPrintable(text));
+    QVERIFY2(!text.contains("replies") && !text.contains(shown(tmp.path())), qPrintable(text));
+    QVERIFY(panel.replyFolderButton()->isHidden());
+}
+
+// A reply of Claude Code that was complete when the person stopped the send (MG-4067 saved it).
+void TestVerbReplyKept::stoppedCodeSendKeepsThePlace() {
+    QTemporaryDir tmp;
+    Song s;
+    Cli code(tmp, *s.svc, kProse);
+    QVERIFY(code.ok);
+    const QString file = tmp.filePath("call-1.txt");
+    for (const bool saved : {true, false}) {
+        if (saved) {
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("text") == 4);
+        }
+        auto stopped = std::make_shared<CliRouteVerbTransport>(code.route, tmp.filePath("data"), [&](CliSendPreviewDialog&) -> std::optional<qt::CliSendOutcome> {
+            qt::CliSendOutcome o;
+            o.started = true;
+            o.callNumber = 1;
+            o.response.failure.kind = ai::FailureKind::Cancelled;
+            if (saved) o.replyPath = file;
+            return o;
+        });
+        Song other;
+        ProofEPanel panel(*other.svc);
+        QVERIFY(code.route->recordConsent(other.svc->info().id.str()).ok());
+        panel.setTransport(stopped);
+        panel.setSentence(kBand);
+        QVERIFY(panel.prepareAiBrief());
+        QVERIFY(!panel.confirmSend());
+        const QString text = panel.statusText();
+        QVERIFY2(text.contains("proof_e.send_cancelled"), qPrintable(text));
+        QVERIFY2(text.endsWith(saved ? lastWords(file) : QStringLiteral("It is not resent.")), qPrintable(text));
+        QCOMPARE(panel.replyFolderButton()->isHidden(), !saved);
     }
 }
 
