@@ -1,0 +1,73 @@
+# Tasks: Taught chart marks have an effect or a remark (MG-4187)
+
+**Input**: Design documents from `specs/4187-mg-4187-taught-marks-have-an-effect/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/check-findings.md, quickstart.md
+
+**Tests**: requested (each AC has a test on the user's way with its planted fault). Order: tests first (red), KIT over first,
+and no build until every test and every fix is written; then one build for everything.
+
+**Organization**: by user story (US1 KIT over, US2 no-effect marks, US3 LAYER, US4 taught-mark comparison).
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Record the base MIDI SHA-256 of every test chart with the read-only drop build-proto-1996e5c352 (`midigenesis midi-export FILE --dialect funk --out X.mid`, scratch folder MidiGenesis-tmp/agent-alias-scratch/marks/), to be pasted into the byte guard of T004
+
+## Phase 2: Foundational
+
+- [ ] T002 Create the test program skeleton tests/mgl/chart_marks_check.cpp (modes `remarks`, `bytes`, `taught`, `planted`; helpers: compile a chart text, export MIDI bytes with `writeSmf`, check with `checkChart`, `hasCode`, count findings per code), linked to mg_core only
+- [ ] T003 Register the tests in tests/mgl/CMakeLists.txt: core.chart_marks_remarks, core.chart_marks_bytes, core.chart_marks_taught, core.chart_marks_planted (PASS_REGULAR_EXPRESSION "chart_marks_check <mode>: OK", TIMEOUT 120)
+- [ ] T004 Byte guard (mode `bytes`) in tests/mgl/chart_marks_check.cpp: export every chart of the file and compare with the SHA-256 values of T001; the test states that the MIDI bytes stay (FR-008, SC-002)
+
+## Phase 3: User Story 1 - KIT over names the hand drums it removes (P1) MVP
+
+**Goal**: one note per KIT use with `over` that removes notes of own-lane drum patterns placed above it.
+**Independent Test**: CONGA then KIT over gives `chart.note.over_kit` with the count; KIT first gives none; KIT over KIT gives none.
+
+- [ ] T005 [US1] Red rows in tests/mgl/chart_marks_check.cpp (mode `remarks`): CONGA+PERC then KIT over (note names both patterns, lanes CONGA and PERC, exact counts); KIT first then CONGA (none); KIT over another KIT pattern (none); step-limited `4:13-16 kit over` (count of the notes in those steps only, none when no notes fall there); accepted stays true
+- [ ] T006 [US1] Planted fault in mode `planted`: a count that also counts KIT-pattern notes must fail the exact-count row
+- [ ] T007 [US1] CLI red case in tests/cli/chart_marks.cmake (first line `cmake_minimum_required(VERSION 3.25)`): `midigenesis_ws studio chart check FILE --dialect funk --json` on the CONGA-then-KIT chart lists `chart.note.over_kit` with `"accepted":true`; the swapped chart lists none; register cli.chart_marks_over_kit in tests/cli/CMakeLists.txt
+- [ ] T008 [US1] Fix: in src/mgl/chart_expand.cpp `Builder::doSection`, before the `u.over` erase, count the notes to be removed whose source pattern's part is not KIT, grouped by pattern and lane, and `say(u.line, "note: KIT over removes ...")` when above 0 (contract message shape); the erase itself is unchanged
+- [ ] T009 [US1] Fix: kExpand row `{Prefix, "note: KIT over removes ", "chart.note.over_kit", N}` before the generic `"note: "` row in src/mgl/chart_codes.cpp
+
+## Phase 4: User Story 2 - A mark or option that does nothing is named (P2)
+
+**Goal**: the five warnings of contracts/check-findings.md.
+**Independent Test**: each case's chart with the mark warns, without it does not, and both export the same MIDI bytes.
+
+- [ ] T010 [P] [US2] Red rows (mode `remarks`) in tests/mgl/chart_marks_check.cpp for `chart.mark.exact_ignored`: `N 1:2:C4!:80` and `N 1:2:C4':80` warn in version 1 and CHART 3; the line without the mark does not; with and without export the same bytes
+- [ ] T011 [P] [US2] Red rows for `chart.option.len_unused`: `PAT m SYNB len=0.5` with only M lines, `PAT d KIT len=0.5` with only drum rows warn; a pattern with M and G lines does not; a pattern with no note line does not
+- [ ] T012 [P] [US2] Red rows for `chart.option.copy_unused`: `PAT b = a vel=-8` and `PAT b = a len=0.5` with no lines warn; a copy with its own M line does not; a copy with only a CLEAR line still warns
+- [ ] T013 [P] [US2] Red rows for `chart.swing.compound_metre`: header SWING with METRE 6/8, a section SWING in a 12/8 section, `swing=60` on a PAT in 9/8 warn; 3/4, 5/4, 7/8 do not; `swing=50` does not
+- [ ] T014 [P] [US2] Red rows for the late `@`: `M @60 C4 1 D4 1` then `M C4 1 @60 D4 1` lists the second line in `chart.velocity.not_carried`; `M r 1 @60 C4 1` (rest before `@`) does not; CHART 3 gives no such warning
+- [ ] T015 [US2] Planted faults (mode `planted`): each warning made also without its mark fails its "without" row; the late `@` line not listed fails its row
+- [ ] T016 [US2] CLI red cases in tests/cli/chart_marks.cmake: `studio chart check --json` lists each code on its chart with `"accepted":true`; `midigenesis chart lint` counts the four new warnings as unplayed controls; `midigenesis midi-export` of with and without writes the same bytes; register cli.chart_marks_warnings and cli.chart_marks_lint
+- [ ] T017 [US2] Fix: the four warnings in src/mgl/chart_diagnose.cpp `readerDiagnostics`, placed before the CHART 3 `continue` (per-line N marks, SWING lines; per-pattern `len=` and copy checks after the walk), with messages as in the contract
+- [ ] T018 [US2] Fix: in the M-line scan of src/mgl/chart_diagnose.cpp, take a line's own `@` only when it stands before the line's first note; else list the line in `chart.velocity.not_carried` (versions 1 and 2)
+- [ ] T019 [US2] Fix: add the four warning codes to `unplayedControlCodes()` in src/mgl/chart_diagnose.cpp (FR-012)
+
+## Phase 5: User Story 3 - A LAYER left out of a section is named (P2)
+
+**Goal**: one note per (LAYER, section) where the LAYER is left out.
+**Independent Test**: LAYER into SAX with a SAX pattern in the section gives `chart.note.layer_skipped`; without it, none, and the LAYER plays.
+
+- [ ] T020 [US3] Red rows (mode `remarks`): LAYER into a lane with a section using a pattern on that lane (note names the LAYER line, section and pattern); the same chart without that pattern (no note; the LAYER's notes are in the MIDI)
+- [ ] T021 [US3] Planted fault: a LAYER note also for a played LAYER fails the "without" row
+- [ ] T022 [US3] Fix: in src/mgl/chart_expand.cpp, where a layer job gets `go == false`, `say(l.line, "note: LAYER into <lane> is left out of section <s>: pattern <p> already plays on <lane> there.")`
+- [ ] T023 [US3] Fix: kExpand row `{Prefix, "note: LAYER ", "chart.note.layer_skipped", N}` before the generic `"note: "` row in src/mgl/chart_codes.cpp
+
+## Phase 6: User Story 4 - Each taught mark is compared with and without it (P3)
+
+**Goal**: ledger AC-1.
+**Independent Test**: every row of the taught-mark table changes the MIDI or has its remark; the planted check without `chart.mark.short_ignored` fails the G-line `'` row.
+
+- [ ] T024 [US4] Taught-mark table (mode `taught`) in tests/mgl/chart_marks_check.cpp: one row per mark and option of R30's format table (marks `!` `'` `\` on M, G, S, N lines and drum rows, `@`, `len=`, `vel=`, `unit=`, `swing=`, `late=`, copies, KIT `over`, LAYER, SWING), funk, no version line; pass rule of data-model.md
+- [ ] T025 [US4] Planted fault (mode `planted`): drop `chart.mark.short_ignored` findings before the comparison; the G-line `'` row must fail
+
+## Phase 7: Polish and cross-cutting
+
+- [ ] T026 Rules versions in include/midigenesis/mgl/chart_check.h: kCheckRules "mgchart-check/7", kCheckRulesV2 "/8", kCheckRulesV3 "/9", with a comment naming MG-4187; move the expectations in tests/mgl/chart_format3_check.cpp and any other test that names the old strings
+- [ ] T027 Add rows for the new cli.chart_marks_* tests to tests/governance/gate_core_step/core-step-dropped-tests.tsv (sorted) if the core filter drops them, and honesty entries in tests/r6/end_user_paths/honesty-reasons.json for the new driver program
+- [ ] T028 One build for everything (shared builder or slot as the lead decides), then the targeted tests: `^(core\.chart_|cli\.chart_|mcp\.chart_|core\.r6_mgl_diag_|cli\.midi_export|governance\.(interface_index|r6_test_honesty|cmake_script_policy)$|core\.gate_core_step_dropped_list)`
+- [ ] T029 Converge table: each FR, SC and AC with file:line or test name, in specs/4187-mg-4187-taught-marks-have-an-effect/converge.md
