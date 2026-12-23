@@ -72,11 +72,11 @@ counts as consent.
 A consent that was recorded stays recorded, however many programs write at the same time (limits: the two older cases in
 the AC-4 section).
 
-**Independent Test**: after the many-writers run, every song that passed has its consent in the store.
+**Independent Test**: after the shared-store run (T009), every song that passed has its consent in the store.
 
 **Acceptance Scenarios**:
 
-1. **Given** the many-writers run, **When** it ends, **Then** every consent each program recorded is in the store.
+1. **Given** the shared-store run (T009), **When** it ends, **Then** every consent each program recorded is in the store.
 
 ### Edge Cases
 
@@ -134,7 +134,7 @@ that failed wrote nothing, so the refused song had no consent recorded. A consen
   a single attempt, fails this check.
 - **SC-003**: A store unopenable for longer than the wait ends with `ws.consent.store_io` after the wait. A damaged store
   ends with `ws.consent.store_damaged` without waiting. Neither gives consent.
-- **SC-004**: After the many-writers run, the store holds every consent the programs recorded.
+- **SC-004**: After the shared-store run (T009), the store holds every consent the programs recorded.
 
 ## Assumptions
 
