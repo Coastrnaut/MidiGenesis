@@ -28,7 +28,7 @@ Boxes stay open for an independent reader (lead rule for new batch Q specs); the
 
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 US1-AC2, FR-002 and 003 US2, FR-004 US3, FR-005 and 006 carry their own check)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: recording at once, and refusing)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): the 96 runs used a store of their own per program, not one shared store as spec.md:20 and :43 say; open until the lead picks the repair (words, or one run of 8 processes on one path))
+- [ ] Feature meets measurable outcomes defined in Success Criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): the 96 runs used a store of their own per program, not one shared store as spec.md:20 and :43 say; lead 2026-12-23: the promise stays; open until T009 (8 programs on one shared store) has run)
 - [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
 
 ## Notes

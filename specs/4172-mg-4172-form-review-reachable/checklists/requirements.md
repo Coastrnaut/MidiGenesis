@@ -26,7 +26,7 @@
 
 - [x] All functional requirements have clear acceptance criteria (right, rechecks/round3-boxes-l.md: FR-001 to 004 US1 and US2, FR-005 and 006 SC-003, FR-007 US1-AC3 and US2-AC3, FR-008 to 010 their own check)
 - [x] User scenarios cover primary flows (right, rechecks/round3-boxes-l.md: command line, MCP)
-- [ ] Feature meets measurable outcomes defined in Success Criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): SC-003's "changes 0 bytes of the song folder" has no check; open until the lead picks the repair (reword SC-003, or a test on a song folder))
+- [ ] Feature meets measurable outcomes defined in Success Criteria (wrong, C:/GIT/MidiGenesis-tmp/rechecks/read-ee-gate1.md (reader EE at bba6e5b68f): SC-003's "changes 0 bytes of the song folder" has no check; lead 2026-12-23: SC-003 stays; open until T022 (the whole song folder hashed with --project) has run)
 - [x] No implementation details leak into specification (right, rechecks/round3-boxes-l.md: as the first box)
 
 ## Notes
