@@ -573,7 +573,9 @@ hybrid-run tools use it too. Each request passes these layers, in this order:
    answer are reported as a malformed response.
 2. **Audit (MG-180).** A hash-only record of every exchange (provider, model, request/response hashes, usage,
    failure code). The redacted text is kept only when you enable transcripts.
-3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted, and each turn is capped.
+3. **Privacy (MG-179).** Paths, e-mail addresses, keys and personal terms are redacted. A text that is too long is
+   refused before anything is booked or sent (`privacy.text_too_long`); it is never cut. The limits are in
+   [the privacy guide](privacy-security.md#long-texts).
    This now also applies to Compose and to the composer session.
 4. **Budget (MG-176).** Session limits where you set them. Where none are set, the layer only keeps the ledger:
    it never retries a rate-limited request automatically, so no feature sends more requests than before.

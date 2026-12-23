@@ -39,7 +39,8 @@ Each request then passes these layers, outermost first:
 1. **Validation.** Malformed requests stop before anything is counted or sent.
 2. **Audit.** A hash-only record of the exchange.
 3. **Privacy.** Paths, e-mail addresses, keys and your Windows user and computer names become placeholders. Embedded
-   raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused.
+   raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused. A text that is too long is
+   refused too; it is never cut (see [Long texts](#long-texts)).
 4. **Budget.** Limits are checked, and the worst case reserved, before sending.
 5. **Consent.** Revoking cancels the request in flight and queued ones.
 6. **Account failover.** Only for Claude key-file accounts, and only when a key is rejected.
@@ -78,9 +79,36 @@ the song unless you turn on wider context, which adds summaries, never notes.
 **What was sent so far:** the provider window has a part "Requests since the program started". For each route used
 (Claude API, local server, Claude Code) it shows three separate figures: how many texts were replaced before sending,
 whether the address used is on this computer only, and how many network requests this program started. It also says for
-how many of the requests to each model text was cut to fit. The Claude Code program makes its own connections, so its
+how many requests to each model were not sent because a text was too long. The Claude Code program makes its own connections, so its
 network requests are shown as "not counted". The report holds counts, route names and model names only, is kept in memory
 and is empty after a restart. It covers requests of the studio, not of the command line tools.
+
+### Long texts
+
+A text goes to the AI whole, or the request is not sent. With the Claude API and a local server, each message, the
+instructions and each answer of a tool may have up to 400,000 bytes. A plain letter is one byte; a letter such as é takes two
+or more. The size counts after private parts are replaced.
+
+If a text is longer, the request stops before anything is sent or booked, and you see how long the text is and what the limit
+is (`privacy.text_too_long`). Choose fewer tracks or bars, or a shorter text, and ask again. In a conversation of several
+requests, the earlier requests were sent and stay booked; only the request that is too long is not sent.
+
+These routes have their own limit and also refuse instead of cutting:
+
+- Claude Code: the prompt limit in its settings, at most 400,000 bytes.
+- Song batches: 1,048,576 bytes.
+- The first request of an AI role in the Composer: 8,192 bytes.
+- `studio critique run` with a local model: 51,698 bytes. `studio critique s5a`: 48,000 bytes for the plan
+  (`studio.critique.plan_too_long`).
+
+One text is shortened on purpose: when an AI role reads the song with a tool, a tool answer over 16,000 bytes is shortened
+and ends with "...". The AI sees this mark. The studio does not show it; `midigenesis_ws studio role run --events` prints the
+full size as `shortened_from_bytes`.
+
+A local server can have a smaller limit of its own. MidiGenesis does not know that limit; some servers then drop a part of
+the text without saying so.
+
+### Where copies are kept
 
 | Where | What is kept | Who controls it |
 |---|---|---|
@@ -258,7 +286,7 @@ outermost first, built by one provider factory:
 2. **Audit.** A hash-only record of the exchange (see "Audit records").
 3. **Privacy.** Paths, e-mail addresses, keys and your Windows user and computer names are replaced by placeholders.
    Embedded raw media (audio or MIDI bytes, `data:` and `file:` URIs, long base64 runs) is refused before sending
-   (`privacy.raw_media`).
+   (`privacy.raw_media`). A text that is too long is refused before sending and never cut (`privacy.text_too_long`).
 4. **Budget.** Limits are checked before sending; with a workspace project the worst case is reserved first.
 5. **Consent.** Claude and servers on other computers are contacted only with your consent for that destination and
    model; revoking cancels the request in flight and queued ones (`consent.revoked`).
@@ -432,6 +460,7 @@ Checked by `mg_repo_check guide-facts --guide privacy-security` (CTest `docs.gui
 | Redaction wrapper before any adapter | `include/midigenesis/ai/privacy.h` | `class PrivacyFilteredProvider` | `tests/unit/test_privacy.cpp::filteredProviderSendsOnlyRedactedText` | - |
 | Paths, e-mail addresses and personal terms are redacted | `src/ai/consent/privacy.cpp` | `[personal]` | `tests/unit/test_privacy.cpp::redactsEmailsSecretsAndPersonalTerms` | - |
 | Raw media is refused before sending | `src/ai/consent/privacy.cpp` | `privacy.raw_media` | `tests/unit/test_context_minimization.cpp::privacyLayerRefusesRawMedia` | `privacy.raw_media` |
+| A text that is too long is refused before sending, never cut (MG-4314) | `src/ai/consent/privacy.cpp` | `textTooLongFailure` | `tests/ai/privacy/never_cut_check.cpp::refused` | `privacy.text_too_long` |
 | Scoped context carries only the selection | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::onlySelectionShared` | - |
 | Private tracks and regions are never shared | `include/midigenesis/ai/context_scope.h` | `buildScopedContext` | `tests/unit/test_context_minimization.cpp::privateRegionsNeverShared` | - |
 | Title, track names and metadata are withheld by default | `include/midigenesis/ai/context_scope.h` | `ScopedContext` | `tests/unit/test_context_minimization.cpp::metadataTitleAndNamesNeverByDefault` | - |
