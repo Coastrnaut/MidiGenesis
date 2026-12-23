@@ -1015,13 +1015,25 @@ std::optional<Error> CliStudioRoute::storedUsageHold() const {
     if (!usageSharing()) return std::nullopt;
     const QString own = usageStatePath();
     const std::string key = usageLoginKeyNow();
-    std::string why;
     std::optional<ai::SharedUsage> s;
-    switch (classifyState(own, key, &why)) {
-        case StateKind::Missing: break;
-        case StateKind::Own: s = readShared(own, key, now(), holdSeconds_); break;
-        default: return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, why)};
+    // MG-4198 FR-003, FR-004: without a state file of its own the login goes by what the previous program noted for it. Only
+    // looked at here; the next usage read takes the file over.
+    if (!QFileInfo::exists(own)) {
+        const QString old = QDir(usageShareFolder()).filePath(QString::fromLatin1(ai::kUsageSharedFileNameV3));
+        std::string why;
+        StateKind kind = classifyState(old, key, &why);
+        if (kind == StateKind::Own && !(s = readShared(old, key, now(), holdSeconds_))) {
+            kind = StateKind::Unreadable;
+            why = "it changed while it was being read";
+        }
+        if (kind == StateKind::Unreadable)
+            return Error{ai::kUsageStateUnreadableCode,
+                         unreadableStateText(old, why + "; it is the previous program's usage state, and this login has no state file of its own yet")};
     }
+    // Read after the previous file, so a takeover by another lane meanwhile is seen. Unknown is never "no hold" (FR-005).
+    SharedRead known = readSharedKnown(own, key, now(), holdSeconds_);
+    if (known.unknown) return Error{ai::kUsageStateUnreadableCode, unreadableStateText(own, known.why)};
+    if (known.state) s = std::move(known.state);
     applyMarks(s, own, now());  // MG-4198 FR-010: a note beside the state file holds these sends too
     if (!s || s->extraUsageAt <= 0) return std::nullopt;
     if (!s->extraUsageNote.empty())
