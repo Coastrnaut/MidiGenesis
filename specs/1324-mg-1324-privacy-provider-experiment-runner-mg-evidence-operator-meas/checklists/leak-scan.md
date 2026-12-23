@@ -13,13 +13,13 @@ behaviour and the operator boundary
 
 - [x] CHK001 Are all four leak kinds named in AC-1 (keys, request ids, absolute paths, personal strings) each given a requirement of its own? [Completeness, Spec §FR-002..FR-005]
 - [x] CHK002 Is the source of the account and computer names specified, including what happens when the system cannot report them? [Completeness, Spec §FR-005, Assumptions]
-- [x] CHK003 Are the requirements for archives (stored zip entries, compressed files) specified rather than left to the implementer? [Completeness, Spec §FR-010]
+- [ ] CHK003 Are the requirements for archives (stored zip entries, compressed files) specified rather than left to the implementer? [Completeness, Spec §FR-010]
 - [x] CHK004 Is the planted fault of AC-1 ("scanning only for API key patterns") tied to a measurable outcome? [Completeness, Spec §SC-002]
 
 ## Requirement Clarity
 
 - [x] CHK005 Is "request id" defined by concrete forms (prefixes, minimum length, field and header names)? [Clarity, Spec §FR-003]
-- [x] CHK006 Is "absolute path" defined so URLs and relative paths are clearly excluded? [Clarity, Spec §FR-004, Edge Cases]
+- [ ] CHK006 Is "absolute path" defined so URLs and relative paths are clearly excluded? [Clarity, Spec §FR-004, Edge Cases]
 - [x] CHK007 Is the option-name form of the key rule (a field named like a key with a value) bounded so that hex digests, booleans, numbers, null and empty values are not flagged? [Clarity, Gap]
 - [x] CHK008 Is the whole-word, case-insensitive, minimum-length rule for personal names stated? [Clarity, Spec §FR-005, Edge Cases]
 

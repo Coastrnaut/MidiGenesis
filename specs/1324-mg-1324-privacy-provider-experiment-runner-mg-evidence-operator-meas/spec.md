@@ -31,6 +31,27 @@ approvals.
 - Q: Does the scan read the git user name or e-mail of the machine? → A: No; that would need another program or a
   credential-adjacent file. Any e-mail is already a hit; the operator adds other names to the personal list.
 
+### Session 2026-12-23
+
+After an independent reading found cases in which the scan said "0 hits" about something it had not read. Autonomous run:
+documented reversible defaults, not owner approvals. One rule stands over all five: **what the scan could not read
+completely is never reported as clean.**
+
+- Q: What happens when one folder, file or part of a record cannot be read? → A: The scan goes on with the rest, names
+  that part in the report as "not checked" with a reason, and ends with exit 7, whatever it found elsewhere. The words
+  "0 hits" appear only when everything was read.
+- Q: Which files count as read completely? → A: Only a closed list: UTF-8 text (with or without a byte order mark),
+  UTF-16 text, standard MIDI files, WAV files and stored zips whose entries are themselves on this list. Everything else
+  is "not checked": compressed or archive files (`compressed`), text in another or damaged encoding (`encoding`), any
+  other format (`format`), links (`link`), and what the system refuses to open or gives only in part (`unreadable`).
+- Q: Are the names of files and folders part of the record? → A: Yes, they leave with it. A name that holds a leak is a
+  hit on line 0, and the report replaces the name with `[hidden name <n>]`, so the report stays safe to share.
+- Q: Which written forms of a leak count? → A: The text as it stands and the text after undoing backslash escapes, `%XX`
+  escapes and the basic HTML entities, repeated until nothing changes; a leak in either is a hit.
+- Q: Is a path inside a URL a leak? → A: In a web URL (`http`, `https`, `ws`, `wss`) the path belongs to the web site and
+  is no hit, unless it holds a drive letter or follows `=` or `:`. Every other URL that names a file (`file:`, editor
+  and remote-shell URLs) follows the normal path rules, and `file://` with anything after it is always a hit.
+
 ## Operator boundary
 
 Moving a record out of the private results repository (MidiGenesis-out) into the public repository is an **operator
@@ -75,37 +96,51 @@ makes the test fail because three of the four leaks are missed.
 
 ### User Story 2 - The scan cannot pass by seeing less (Priority: P1)
 
-A scan that silently skips files would pass a leaking record. Every regular file under the scanned folder is read
-(including JSON, JSONL, Markdown, logs and text inside other formats as raw bytes); a file that cannot be read stops the
-scan as an error, never counts as clean.
+A scan that silently skips files would pass a leaking record. Everything under the scanned folder is either read completely
+or named in the report as not checked, and a record with a part that was not checked never passes.
 
 **Why this priority**: an unreadable or skipped file is the same as an unscanned leak.
 
-**Independent Test**: a planted folder with an unreadable entry and a nested subfolder holding a leak; the scan reports
-the nested leak and refuses on the unreadable entry.
+**Independent Test**: a planted folder with an unreadable subfolder and, after it in name order, a nested subfolder
+holding a leak; the scan reports the nested leak, names the unreadable subfolder and does not pass.
 
 **Acceptance Scenarios**:
 
 1. **Given** a leak in a nested subfolder, **When** the parent folder is scanned, **Then** the leak is reported.
-2. **Given** an entry that cannot be read, **When** the folder is scanned, **Then** the scan stops with an input error
-   naming the entry, and it is not reported as passing.
+2. **Given** a file or subfolder that cannot be read, **When** the folder is scanned, **Then** the rest is still scanned,
+   the entry is named as not checked with the reason `unreadable`, and the exit code is 7.
 3. **Given** an empty folder, **When** it is scanned, **Then** the scan refuses (nothing to check is not a pass).
+4. **Given** a compressed file, a file in an unknown format, a text in an unknown encoding or a link, **When** the folder
+   is scanned, **Then** it is named as not checked with its reason, and the exit code is 7.
+5. **Given** a UTF-16 file or a personal list that starts with a byte order mark or is written in UTF-16, **When** the
+   record is scanned, **Then** the leaks are found as in plain UTF-8.
+6. **Given** a file or folder whose name holds the account name, **When** the record is scanned, **Then** it is a hit on
+   line 0 and the name does not appear in the report.
 
 ### Edge Cases
 
 - A 40- or 64-character lower-case hex digest (a SHA-1 or SHA-256 hash) is not a key; records are full of hashes.
 - Relative paths (`out/experiments/E-12/run-3/song.mid`) are allowed; only absolute paths are hits.
-- A URL (`https://api.anthropic.com/v1/messages`) is not an absolute path; only file-system paths are.
+- A web URL (`https://api.anthropic.com/v1/messages`) is not an absolute path; `file:///C:/Users/...` is one.
+- An absolute path after a colon (`PATH=/usr/bin:/home/<name>`) or directly after a command option (`-I/home/<name>`) is
+  a hit; `docs/home/x` and `../home/x` are relative and are not.
+- A named secret inside escaped JSON (`{\"password\": \"...\"}`) or in single quotes is a hit.
 - The account name is matched as a whole word, case-insensitive, and only when it is at least 3 characters long, so a
   short account name does not flag ordinary words; a shorter name is not checked and the summary says `account name:
   short` (the same for the computer name).
 - The personal list file holds one string per line; blank lines and lines starting with `#` are ignored; it is never
   written into the report or the record.
-- A personal-list file that is missing when named is an input error, not an empty list.
-- Binary files (MIDI, audio) are scanned as bytes for the same patterns; no hit in a binary is ignored.
+- A personal-list file that is missing when named is an input error, not an empty list; so is a list that is not UTF-8 or
+  UTF-16 text. A byte order mark at its start is not part of the first entry.
+- MIDI and WAV files are scanned as bytes for the same patterns; no hit in a binary is ignored. The sound itself is not
+  checked: what somebody says or plays in a recording is outside this scan.
 - Several hits on one line are each reported (one line per kind).
-- A stored zip is scanned entry by entry (`<zip>!<entry>:<line>: <kind>`); a compressed entry or archive is an input
-  error.
+- A stored zip is scanned entry by entry (`<zip>!<entry>:<line>: <kind>`), its entry names and comments included; an
+  archive inside it is treated like one outside. A compressed entry, a damaged zip and any other archive are not checked.
+- A linked file or folder is not followed; it is named as not checked, because the link's own target is an absolute path
+  and what it points to is not part of the folder.
+- A legacy 8-bit text file is still searched, and named as not checked (`encoding`), because a name with an accent could
+  be missed in it.
 - A `.git` folder under the scanned path is an input error.
 - There is no allow-list: a pass always means 0 hits.
 
@@ -114,36 +149,44 @@ the nested leak and refuses on the unreadable entry.
 ### Functional Requirements
 
 - **FR-001**: The experiment runner MUST offer one read-only scan command that takes a record file or a run folder and
-  checks every regular file under it for the four leak kinds: `key`, `request_id`, `absolute_path`, `personal`.
+  checks the content of every file and the name of every file and folder under it for the four leak kinds: `key`,
+  `request_id`, `absolute_path`, `personal`, in the text as written and in the text with its escapes undone.
 - **FR-002**: The `key` kind MUST use the existing secret-like rule of the runner's command-line guard (same patterns,
   same hex-digest exception), applied to file text. Its option-name form becomes: a field or `name=`/`name:` whose name ends in key, token,
-  password or secret, followed by a string value of at least 8 characters that is not a 40- or 64-character lower-case
+  password or secret, in single, double or no quotes, followed by a string value of at least 8 characters that is not a 40- or 64-character lower-case
   hex digest; booleans, numbers, null, empty strings and digests are not hits.
 - **FR-003**: The `request_id` kind MUST match provider request ids: `req_` followed by at least 16 letters or digits,
   `msg_` followed by at least 16 letters or digits, and the value of a `request-id`, `x-request-id` or `request_id`
   field or header.
 - **FR-004**: The `absolute_path` kind MUST match Windows drive paths (a letter, a colon and `\` or `/`), UNC paths
   (`\\host\share`), and POSIX home or root paths beginning `/home/`, `/Users/`, `/root/`, `/mnt/<letter>/` or
-  `/c/`..`/z/` followed by a further path part; URLs and relative paths MUST NOT match.
+  `/c/`..`/z/` followed by a further path part, also after a colon or directly after a command option, and every
+  `file://` URL that names something; web URLs (as clarified on 23 December) and relative paths MUST NOT match.
 - **FR-005**: The `personal` kind MUST match the operator's account name and the computer name (both from the operating
   system, whole word, case-insensitive, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
   on the command line.
-- **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>`; the matched text, the account
-  and computer names and the personal list entries MUST NOT appear in any output.
-- **FR-007**: The command MUST exit 0 with a summary line (`files` checked, `0 hits`) only when every file was read and
-  no hit was found; it MUST exit 5 when any hit is found, 2 on a usage error, and 7 when an input (the record, an entry
-  under it, or the personal list file) is missing or unreadable, or when the folder holds no regular file.
+- **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>` (line 0 for the name of the file or
+  folder itself); the matched text, the account and computer names and the personal list entries MUST NOT appear in any
+  output, error messages included, and a file or folder name that holds a leak MUST be replaced by `[hidden name <n>]`.
+- **FR-007**: The command MUST exit 0 with a summary line (`files` checked, `0 hits`) only when everything under the record
+  was read completely and no hit was found. It MUST exit 7 when any part was not checked, also when hits were found, and
+  the report MUST then name every such part as `<relative file>: not checked (<reason>)` beside all hits found, and MUST
+  NOT say "0 hits". It MUST exit 5 when everything was read and a hit was found, 2 on a usage error, and 7 when the record
+  or the personal list file is missing or unreadable or the folder holds nothing to check.
 - **FR-008**: The command MUST NOT write, move, copy or change any file, MUST NOT run any other program, and MUST NOT open
   any network connection.
 - **FR-009**: A `--json` option MUST print the same result as one JSON object (schema `mg.evidence.record_scan/1`:
-  files, hits by kind, and a list of {file, line, kind}) with no matched text.
-- **FR-010**: The command MUST scan every entry of a stored zip under the record and MUST refuse (exit 7) a compressed
-  archive or entry and a `.git` folder; it MUST NOT offer any way to suppress a hit.
+  a verdict `clean`, `hits` or `not_complete`, files, hits by kind, a list of {file, line, kind} and a list of the parts
+  not checked as {file, reason}) with no matched text.
+- **FR-010**: The command MUST scan every entry of a stored zip under the record. It MUST name as not checked (exit 7)
+  every compressed file or archive and every file whose format is not on the closed list of the clarification of 23
+  December, and MUST refuse (exit 7) a `.git` folder; it MUST NOT offer any way to suppress a hit or a part not checked.
 
 ### Key Entities
 
 - **Record**: a file or a run folder of the private results repository that the operator wants to copy out.
 - **Hit**: one leak found: relative file, line number, kind. Never the matched text.
+- **Part not checked**: a file, folder, link or zip entry the scan could not read completely: its name and the reason.
 - **Personal list**: a local file of the operator's own strings (names, hostnames) to treat as personal; never copied.
 - **Scan report**: the text or JSON result; safe to share because it holds no matched text.
 
@@ -158,6 +201,9 @@ the nested leak and refuses on the unreadable entry.
 - **SC-003**: 0 matched strings appear in the text or JSON report of any test case.
 - **SC-004**: 0 files are written or changed by a scan (the planted folder's file hashes are identical before and after).
 - **SC-005**: A run folder of 1,000 small files is scanned in under 10 seconds on the development machine.
+- **SC-006**: Of the planted parts that cannot be read completely (unreadable folder and file, link, each compressed
+  form, unknown format, unknown encoding), 100% are named as not checked and 0 of these records get exit 0 or the words
+  "0 hits".
 
 ## Assumptions
 
