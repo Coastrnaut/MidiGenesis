@@ -271,16 +271,26 @@ private slots:
     void questionComesAgain_data() {
         QTest::addColumn<int>("way");
         QTest::addColumn<bool>("save");
-        QTest::newRow("closing, Save") << int(Close) << true;
-        QTest::newRow("closing, Discard") << int(Close) << false;
-        QTest::newRow("File > New, Save") << int(New) << true;
-        QTest::newRow("File > New, Discard") << int(New) << false;
+        QTest::addColumn<bool>("ownFile");
+        for (const bool ownFile : {false, true})
+            for (const int way : {int(Close), int(New)})
+                for (const bool save : {true, false})
+                    QTest::addRow("%s, %s%s", way == Close ? "closing" : "File > New", save ? "Save" : "Discard", ownFile ? ", a song with a file" : "")
+                        << way << save << ownFile;
     }
     void questionComesAgain() {
         QFETCH(int, way);
         QFETCH(bool, save);
+        QFETCH(bool, ownFile);
         Stage s;
         QVERIFY(s.ready);
+        if (ownFile) {  // the file holds the song before the last edit
+            s.doc()->undo();
+            QVERIFY(s.w->saveProjectAs(s.file).ok());
+            QVERIFY(s.edit());
+            QCOMPARE(s.shown(), s.mine);
+        }
+        const QByteArray inFile = bytes(s.file);
         s.startCompose("Composed first");
         Person person(save ? QMessageBox::Save : QMessageBox::Discard, s.file);
         person.whileAsked = [&](int n) {
@@ -294,7 +304,8 @@ private slots:
         QVERIFY(!s.go(way));
         QCOMPARE(person.asked, 3);
         QCOMPARE(person.fileWindows, 0);
-        QVERIFY(!QFileInfo::exists(s.file));
+        QCOMPARE(QFileInfo::exists(s.file), ownFile);
+        QCOMPARE(bytes(s.file), inFile);  // the composed song is not written over the song's own file
         QVERIFY(s.w->isVisible() && s.unsaved());
         QCOMPARE(s.doc()->comp().title, std::string("Composed second"));
         s.doc()->undo();

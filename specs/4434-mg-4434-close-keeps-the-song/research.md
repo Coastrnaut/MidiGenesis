@@ -10,6 +10,9 @@ Read at 689a04e588 (the base of the branch), without a build.
 - `newSongCommand` (:3225): `saveCommand()` has the same order. Undo still has the first song, two steps back, but the star is gone: the empty song of
   File > New after a saved song is not asked about (MG-4349 FR-007), so the next open or close ends Undo without a question.
 - `saveCommand` (:2230) on its own: the other song gets the file, the star goes, and closing no longer asks.
+- With a file of its own the song needs no file window, but the question is open for as long as the person thinks. A job that ends then has its song written
+  over the file of the first one, so the version saved earlier is lost too.
+- The journal is no help: `save` and a normal close both delete it, so the next start offers nothing.
 - `askBeforeOtherSong` (:2407): repaired by MG-4349, with code of its own.
 - The questions of closing and File > New are open event loops too: an answer Discard for the first song would drop the one that came meanwhile.
 

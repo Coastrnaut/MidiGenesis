@@ -23,7 +23,7 @@
 **Goal**: a changed song is never saved or dropped by an answer about the first one. **Independent test**: slots closingKeepsTheSong, questionComesAgain.
 
 - [ ] T004 [US1] Tests in tests/gui/test_save_keeps_the_song.cpp: closingKeepsTheSong, closingWithoutAChangeSaves, closingWithoutAFileSaysWhy,
-  questionComesAgain (closing), chosenFileIsNotTouched
+  questionComesAgain (closing; a song without and with a file), chosenFileIsNotTouched
 - [ ] T005 [US1] `closeEvent` with the shared way in src/gui/mainwindow.cpp (FR-003 to FR-007)
 
 ## Phase 4: User Story 2 - File > New saves the song it asked about (P1)
@@ -37,8 +37,8 @@
 
 **Goal**: the star stays when the song changed. **Independent test**: slot firstSaveKeepsTheSong.
 
-- [ ] T008 [US3] Tests in tests/gui/test_save_keeps_the_song.cpp: firstSaveKeepsTheSong (menu, button of the Compose page), saveWithoutAChange,
-  songWithAFileIsWrittenThere
+- [ ] T008 [US3] Tests in tests/gui/test_save_keeps_the_song.cpp: firstSaveKeepsTheSong (menu, button of the Compose page; its second save is
+  the one without a change), songWithAFileIsWrittenThere
 - [ ] T009 [US3] `saveCommand` with the shared way in src/gui/mainwindow.cpp (FR-001, FR-008)
 
 ## Phase 6: The other places, guide, proof

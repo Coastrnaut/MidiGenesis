@@ -15,8 +15,9 @@ also at the other places that ask for a file and then store what is shown; list 
 
 - **Unsaved song**: as in MG-4349: the title shows a star and the song is in no song folder.
 - **First Save**: the song has no file yet, so Save asks where to put it. While the file window is open, the program goes on.
-- **The song changes meanwhile**: while a question or the file window is open, a Compose job ends and its song takes the place of the one
-  shown, or any other step changes the song shown. The first song is then only in Undo. A step back to the same music counts as a change too.
+- **The song changes meanwhile**: while a question or the file window is open, a Compose job (offline, planned with Claude or with the local
+  model) ends and its song takes the place of the one shown, or any other step changes the song shown. The first song is then only in Undo.
+  A step back to the same music counts as a change too.
 
 ## Clarifications
 
@@ -60,6 +61,8 @@ file, and look at the file, the window, its words and Undo.
    studio stays open, says why the song is not saved, and the song is as it was.
 5. **Given** an unsaved song, **When** the song changes while the question about closing is open and the person answers Save or Discard, **Then**
    nothing is saved or discarded and the question comes again for the song shown now.
+6. **Given** a song that has a file and unsaved changes, **When** the song changes while the question about closing is open and the person answers
+   Save, **Then** the song's file is not overwritten with the other song, and the question comes again.
 
 ---
 
@@ -103,6 +106,8 @@ name meant for the first one.
 ### Edge Cases
 
 - The chosen file exists already: it is not touched when the song changed meanwhile.
+- The song has a file: no file window comes, so only the time of the question matters. Without this feature the other song would be written over the file
+  that holds the last saved version.
 - The song changes again and again while the question is open: the question comes again each time, never an answer for a song that was not asked about.
 - The song in the window is in a song folder: closing, File > New and Save work as today; every finished change is a version already.
 - Another song comes in by MG-4349's ways (File > Open..., library, recent songs, New song..., AI song): the same way of saving, with the words
