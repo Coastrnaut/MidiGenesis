@@ -51,3 +51,8 @@ T007 (doc) can be written beside T003/T004 (different files).
 
 MVP is User Story 1 (T002-T004, T006); User Story 2 adds two refusal cases to the same script; one build and one test run
 at the end (T008).
+
+## Phase 5: Convergence
+
+- [ ] T009 Refuse a tune that ends before any music with the line of the empty line after `K:` (today "the tune has no notes" is given at the place where reading stops, src/mgl/abc_reader.cpp:760, the last line of the file), and check the line in checkTextAfterTune() case (e) per FR-001 (partial)
+- [ ] T010 Add the remaining edge cases to checkTextAfterTune(): a line of only spaces and tabs after the tune ends it; a tune followed only by empty lines gives no text note; a `%` comment line after the end is not counted as text per spec Edge Cases and FR-002 (partial)
