@@ -128,7 +128,7 @@ and the result is deterministic for a given document and seed. A pitch outside 0
 silently. Run one with `midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid]
 [--json]`; with `--project` the outputs go to that project's tracks (the project file is not modified), and a
 change of locked material is refused: a locked track, section or region lock. Locked notes are kept. In a new song a pad or
-bass line that stays on one pitch is repaired; `--no-guard-pad-bass` keeps it. More detail: [generator pipelines](#generator-pipelines-mg-254).
+bass line that stays on one pitch for more than four bars is repaired; `--no-guard-pad-bass` keeps it. More detail: [generator pipelines](#generator-pipelines-mg-254).
 
 ## Metrics
 
@@ -753,8 +753,8 @@ track) and works on a copy that is committed only when every output succeeded. L
 notes outside the region are dropped and durations clipped at the region end; chords, sections, tempo and other
 tracks are never touched. Two outputs may not target the same track.
 
-**The pad and bass guard.** In a new song (no `--project`) a pad or bass output that stays on one pitch or one held note is
-repaired, and one line is printed for each repair. The notes in the file then differ from the layer whose fingerprint is
+**The pad and bass guard.** In a new song (no `--project`) a pad or bass output that stays on one pitch for more than four bars is
+repaired, and one line is printed for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone. The notes in the file then differ from the layer whose fingerprint is
 printed. `--no-guard-pad-bass` or `"guardPadBass": false` in the document switches the guard off. With `--project` the setting of
 that project counts; `--guard-pad-bass` switches it on. `--one-note-riff ROLE,ROLE` leaves the named parts alone; in the
 document this is `"oneNoteRiff"`, a list of roles, together with `"guardPadBass": true`.

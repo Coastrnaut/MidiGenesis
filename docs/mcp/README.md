@@ -652,8 +652,9 @@ own `main` branch is never changed; every commit is an `agent_patch` version on 
   and commits it as the first revision → `song_id` (`g_` + 32 hex), `revision`, `summary` (title, tracks with note
   counts, total notes). Capabilities `workspace.session`, `candidate.write`. All arguments of one call together may hold
   524288 bytes, so a plan can hold a little less than that (`mcp.quota.arguments_too_large`).
-  **The pad and bass guard is on.** A pad or bass line that an engine wrote and that stays on one pitch is changed. The
-  answer does not say so. Send `guard_pad_bass: false` to keep the notes as the plan gives them.
+  **The pad and bass guard is on.** A pad or bass line that an engine wrote and that stays on one pitch for more than four
+  bars is changed. Engines made for long held notes, such as `bass_pedal`, are left alone. The answer does not say so. Send
+  `guard_pad_bass: false` to keep the notes as the engine wrote them.
 - `workspace.open_song` {`session_id`, `song_id`} → `revision`, the plan text `mgl` and the summary (`score.read`).
 - `workspace.revise_song` {`session_id`, `song_id`, `base_revision`, `transaction`} applies an MGL patch (locks enforced)
   to the current revision and keeps the result as a proposal (`q_` + 32 hex) with its diff; nothing changes yet. The
@@ -1024,7 +1025,7 @@ approves it, leave the session. Contract: `specs/626-mg-626-mcp-authoring-and-ke
   `base_revision` (song-workspace server `midigenesis_ws_mcp --grant-propose`) the result is the assistant's candidate on a new
   draft branch, prepared against the token (stale tokens, locked material and lock changes refused). Exactly one target
   (`mcp.compile.target`); refusals store nothing. The text may hold 262144 characters. A new song gets the pad and bass guard,
-  which changes a pad or bass line that stays on one pitch; `guard_pad_bass: false` switches it off. An existing song keeps its own setting.
+  which changes a pad or bass line that stays on one pitch for more than four bars; `guard_pad_bass: false` switches it off. An existing song keeps its own setting.
 - `evolve.refine_keep` (candidate.write) runs exactly the refinement of `evolve.refine` (same input, same deterministic report)
   and keeps the best state as a session candidate; `evolve.refine` stays a read-only preview.
   The request also gives `operators_version`, the set of mutation operators it is for (`evolve.operators` reports it as

@@ -168,13 +168,15 @@ midigenesis mgl fix-preview PLAN [--problem N] [--bars A..B] [--base FILE.mgproj
 midigenesis mgl scaffold --template ID [--key KEY] [--out FILE]
 ```
 
-**The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch or one
-held note, and prints one line for each repair. `THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
+**The pad and bass guard.** `mgl compile` of a new song repairs a pad or bass line of an engine that stays on one pitch for more
+than four bars, and prints one line for each repair. Engines made for long held notes, such as `bass_pedal`, are left alone.
+`THEME`, `PATCH` and locked notes are not changed. So a plan that was compiled
 before 21 December 2026 can give other notes now, with the same seed. These options are not in the list above:
 
 - `--no-guard-pad-bass` keeps the notes as the engine wrote them.
 - `--guard-pad-bass` switches the guard on together with `--base`; without it the setting stored in the base song counts.
-- `--one-note-riff ROLE,...` leaves the named parts alone, for a riff that is meant to stay on one note.
+- `--one-note-riff ROLE,...` leaves the named parts alone, for a riff that is meant to stay on one note. Write the roles in
+  small letters: `--one-note-riff bass`.
 
 `mgl diff A B` (MG-2341) compares the canonical forms of two plans: it prints `same: A B` (exit 0) when only layout, spacing,
 comments or line endings differ, and otherwise the changed lines (`- ` only in A, `+ ` only in B) and `differ: N removed, M added` (exit 5).
