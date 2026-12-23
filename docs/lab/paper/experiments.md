@@ -127,20 +127,20 @@ disk, because `out/` was not opened.
 
 | Field | Value | Class |
 |---|---|---|
-| Source pin | f30c9b8df05c47f5569f60d12fd0d29c05294b0a; source diff against the pin empty (deviation item 4) | G |
+| Source pin | f30c9b8df05c47f5569f60d12fd0d29c05294b0a; the source code did not differ from the pin (deviation item 4) | G |
 | Binaries | `midigenesis.exe` d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7; `midigenesis_ws.exe` 69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371; Release, MSVC (version not recorded, item 18; recovered post hoc as 19.51.36260.0), Qt 6.11.1, Windows 11 x64 | H (manifest) |
-| Network, provider, spend | None in any X experiment | G (scripts have no provider path) |
+| Network, provider, spend | None in any X experiment | G (the scripts contain no call to a provider) |
 | Briefs | 24, `exp/briefs.json`, generator `exp/briefs.py`, seed 20261203, frozen before the first run | H |
 | Fixtures | 20 MGL fixtures (4 EP pilot, 16 song trials), each hashed in the manifest | H |
 | Logged commands | 1,096 (336 for X1/X2, 144 for X3, 616 for X5-X7), all exit 0, 26.8 s logged wall time | H |
-| Unlogged commands | 360 second `analyze` runs in X5-X7, return code unchecked; all X6/X7 values come from them (item 9) | T |
+| Unlogged commands | 360 repeat runs of `analyze` in X5-X7 (each call was made a second time, outside the log), return code unchecked; all X6/X7 values come from them (item 9) | T |
 | X4 requests | 2,387 logged workspace requests, 132 s | H |
 
 Note on line endings (checked 2026-12-09, see [../research-review-audit/experiments-discrepancies.md](../research-review-audit/experiments-discrepancies.md) item 3): the
-committed blob of `exp/briefs.json` hashes to the manifest value 3b1a61af... (`git show HEAD:docs/lab/paper/exp/briefs.json
+hash of the committed copy (the blob) of `exp/briefs.json` is the manifest value 3b1a61af... (`git show HEAD:docs/lab/paper/exp/briefs.json
 | sha256sum`). `.gitattributes` line "docs/lab/paper/exp/briefs.json text eol=lf" (commit f6e5d9cb1, 2026-12-05) makes
-every fresh checkout LF. Only a working copy written before that rule and never re-checked-out is CRLF; it hashes to
-6e44663c.... `exp/x12_analyze.py` is in the same state (blob 909c6c01..., the manifest value). A re-check hashes the
+every fresh checkout LF. Only a working copy that was written before that rule and never checked out again is CRLF; its hash is
+6e44663c.... `exp/x12_analyze.py` is in the same state (blob 909c6c01..., the manifest value). A new check must use the
 committed blob or a fresh checkout.
 
 ### 4.2 Registration chronology
@@ -172,10 +172,10 @@ committed blob or a fresh checkout.
 
 **X2 Prose vs structured**
 - Tempo, key, metre at seed 1: 24 of 24 per arm. Duration (prose, all seeds): 72 of 72. H.
-- Paired difference 0 for every brief (ceiling, item 6). H.
+- Paired difference 0 for every brief (a ceiling: both arms met every scored constraint, item 6). H.
 - Post hoc: requested genre preset in 6 of 24 (prose) vs 24 of 24 (structured); McNemar b = 18, c = 0, p = 7.6e-6;
   Newcombe paired 95% 0.51-0.88 (item 12). S.
-- Post hoc: 5 of the 23 non-default genre names recognised. One of the 6 hits is B12, which asked for the default
+- Post hoc: 5 of the 23 non-default genre names were recognised. One of the 6 hits is B12, which asked for the default
   `progressive_trance` (`exp/briefs.json` line 118, the only brief with that preset), so 6 - 1 = 5 of 24 - 1 = 23. S
   (arithmetic on item 12 and the committed briefs).
 - Post hoc Newcombe intervals for tempo, key, metre: difference 0, 95% -0.138 to 0.138 (item 11). S.
@@ -190,11 +190,11 @@ committed blob or a fresh checkout.
 - Stale 80 of 80, locked 80 of 80, invalid 80 of 80 refused with state unchanged; control 80 of 80 accepted. H.
 - Invalid refusals: 56 exit 4 (range checks), 24 exit 5 (id checks). H.
 - Workspace level: 8 of 8 with every case refused (Wilson 0.68-1.00, item 15). H.
-- Edit operation: control, stale and locked cases change one note's velocity by a delta drawn per case from the
+- Edit operation: control, stale and locked cases change one note's velocity. The amount is drawn for each case from the
   non-zero integers in -20..+20 that keep the velocity in 1-127 (`exp/x4_run.py` lines 123-129, `velocity_edit`;
-  called at lines 204, 218, 256). Invalid cases make no velocity change; each injects one of the 10 field or id faults
-  (lines 132-165, `apply_invalid`, called at line 233). The harness docstring (lines 10-11) says "the same operation"
-  for all classes; the code shows that holds for three classes only. G.
+  called at lines 204, 218, 256). Invalid cases do not change the velocity. Each puts in one of the 10 field or id faults
+  (lines 132-165, `apply_invalid`, called at line 233). The comment at the top of the script (lines 10-11) says "the same operation"
+  for all classes. The code shows that this holds for three classes only. G.
 - `x4_results.json` 30bc39ee...1a27cb; `attempts_x4.jsonl` f92e4a08...aa91d; `x4_cases.jsonl` 3e2406e5...7fdc (manifest).
 
 **X5 Roundtrip**
@@ -208,14 +208,14 @@ committed blob or a fresh checkout.
   lost minus 16 in the fixture `02_long_watch` (section 4.7, X5) = 2,505. H.
 
 **X6 Metric behaviour**
-- 5 of 5 testable pitch metrics passed known groups; 2 misassigned (interval entropy, accent alignment); 1 missing. H.
+- 5 of 5 testable pitch metrics passed the known-groups test (they fall in most pieces when the pitches are shuffled, as they should); 2 misassigned (interval entropy, accent alignment); 1 missing. H.
 - Accent alignment under velocity scaling: 11 of 24 within 0.05 (13 of 24 moved more). H.
 
 **X7 Pareto vs composite**
-- Non-dominated per brief: median 8 of 10 (range 5-10). H.
-- ND fraction outside the composite top 3: mean 0.68 (cluster bootstrap 0.64-0.71). H.
+- Non-dominated (ND) candidates per brief: median 8 of 10 (range 5-10). H.
+- Share of the ND candidates outside the composite top 3: mean 0.68 (cluster bootstrap 0.64-0.71). H.
 - Median Kendall tau 0.42 against 200 random weightings. H.
-- Post hoc null: 0.70 expected; permutation 95% 0.663-0.737; P = 0.15; floor 0.59 (item 16). S.
+- Post hoc null (a random ranking): 0.70 expected; permutation 95% 0.663-0.737; P = 0.15; floor 0.59 (item 16). S.
 
 **X8 Recorded LLM plans on the pinned build** (row numbers from REV-04 section 2)
 
@@ -265,8 +265,8 @@ From REV-04 section 3. The Claude part of the repair-turn split was re-checked f
 | Scored in measure 5 (seeds 2026 and 7) | 176 | 54 / 55 / 42 / 25 | C |
 | Seed 99, measures 1-4 and 6 only | 7 | 0 / 0 / 4 / 3 | C |
 
-Checks: 56 + 55 + 59 + 59 = 229; 229 - 183 = 46; 37 + 9 = 46; 176 + 7 = 183. The 48 + 77 + 58 = 183 check only shows
-the lost figures are consistent with each other.
+Checks: 56 + 55 + 59 + 59 = 229; 229 - 183 = 46; 37 + 9 = 46; 176 + 7 = 183. The check 48 + 77 + 58 = 183 shows only that
+the lost figures agree with each other.
 
 ### 4.6 Methods audit, X1-X8 (from the deviations file; nothing new)
 
@@ -274,14 +274,14 @@ the lost figures are consistent with each other.
 |---|---|---|
 | All | Internal registration, same team, no registry; compiler version not recorded | 8, 18 |
 | X1 | One machine, one build, no perturbation | design (manuscript 5.9) |
-| X2 | Ceiling by design; genre unscored and fell back to the default for 18 briefs | 6, 12 |
-| X2 | Newcombe intervals promised, computed only post hoc | 11 |
-| X3 | Levels truncated to integers; level 4 not sampled; rho ignores magnitude | 13 |
-| X4 | Harness committed after the run; fixed class order (no false refusals under locks measured); interval unit | 7, 8, 15 |
-| X5 | Export roundtrip not run; run log cut the warnings; first explanation of losses wrong | 14 |
+| X2 | A ceiling by design; genre was not scored and fell back to the default for 18 briefs | 6, 12 |
+| X2 | Newcombe intervals were promised in the plan but computed only post hoc | 11 |
+| X3 | Levels were cut to whole numbers; level 4 was not sampled; rho does not show the size of a change | 13 |
+| X4 | The harness was committed after the run; the class order was fixed, so false refusals under locks were not measured; interval unit | 7, 8, 15 |
+| X5 | Export roundtrip not run; the run log cut the warnings short; the first explanation of the losses was wrong | 14 |
 | X6 | Gap fill not measurable; two metrics misassigned; values from unlogged runs; no identity re-serialisation control | 5, 9, 10 |
-| X7 | Endpoint indistinguishable from a random ranking; composite weights never varied; values from unlogged runs | 9, 16 |
-| X8 | Pre-plan look; analysis script after the run; post hoc measures; raw record lost | 22, 23 |
+| X7 | The main measure cannot be told apart from a random ranking; the composite weights were never varied; values from unlogged runs | 9, 16 |
+| X8 | A look at the data before the plan; the analysis script was written after the run; post hoc measures; the raw record is lost | 22, 23 |
 
 ### 4.7 Results in full, X1-X7
 
@@ -294,12 +294,12 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
 - `mgl compile` of 20 lab MGL fixtures at seeds 1-3 was identical in **60 of 60** pairs (0.94-1.00).
 - The canonical note events were identical in all of these pairs.
 - Seed sensitivity: all 24 briefs gave 3 distinct outputs for seeds 1-3.
-- **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about cross-machine,
-  cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
+- **Scope:** this is determinism for a fixed build, input and seed on one machine. It says nothing about outputs from other machines,
+  from other compilers or from an LLM. No change of the environment was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 - **Planned RC1 reproduction:** the order is Linux (Track A), then Windows (step W), then macOS (A-ind), as changed by the owner on
   2026-12-12 (deviation item 70); see section 5.4. Only the macOS step uses an independent host. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started. The macOS step reruns RC1 offline entries, not X1
-  or X8, on another build and CPU architecture, under tolerances, not byte identity, so it would not test this
+  or X8, on another build and CPU architecture. It uses tolerances, not byte identity. So it would not test this
   single-machine scope.
 
 #### X2 Brief-constraint adherence, prose vs structured (RQ01 and RQ17, offline path)
@@ -307,7 +307,7 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   - Tempo, key and metre: 24 of 24 per arm at seed 1 (Wilson 0.86-1.00).
   - Prose arm across all seeds: metre and duration within ±10% in 72 of 72.
 - Paired difference: 0 for every brief (Wilcoxon: no non-zero differences, p = 1).
-- **Interpretation:** a ceiling effect (deviations.md item 6), partly by design: the brief metre is the preset metre,
+- **Interpretation:** a ceiling effect: both arms met every scored constraint, so no difference could show (deviations.md item 6). This is partly by design: the brief metre is the preset metre,
   and tempo and key reach the structured arm as flags. The arms are tied on the scored attributes.
 - **Post hoc (exploratory; `posthoc_genre.py`, deviations.md item 12):** genre was not scored. The prose arm produced
   the requested preset in 6 of 24 briefs at seed 1 (Wilson 0.12-0.45; 18 of 72 over seeds 1-3); the other 18 fell back
@@ -328,27 +328,27 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   - `density` is an integer parameter (min 1, max 4). The mapped levels 1.6, 2.2, 2.8 and 3.4 were truncated to 1, 2,
     2 and 3, so levels 0.4 and 0.6 produce identical output, and level 4 was never sampled (deviations.md item 13).
     Means over strategies: about 3.3, 6.3 and 9.35 notes per bar.
-  - The earlier "step function" reading was an artefact of this truncation. The test does not establish whether
+  - The earlier "step function" reading came only from this truncation. The test does not establish whether
     `density` is a fine-grained control.
   - **Post hoc (`posthoc_x3_levels.py`, pinned binary, offline):** integer levels 1-4 give 4 distinct outputs per
     strategy (about 3.2-3.5, 6.1-6.6, 9.2-9.5 and 12.0-13.0 notes per bar; ρ 0.97-0.98). The change over the sampled
-    levels is 12-51 times the pooled between-seed SD.
+    levels is 12-51 times the pooled standard deviation (SD) between seeds.
 - **`energy` (6 drum strategies; exploratory, deviations.md item 2):**
   - Notes per bar: ρ ≥ 0.8 in only 1 of 6 (ρ 0.26-0.89). The changes are small (1-19% of the starting density), for
-    example `drums_rock` goes from 13.6 to 14.6 notes per bar. The ρ endpoint ignores magnitude: the one "passing"
+    example `drums_rock` goes from 13.6 to 14.6 notes per bar. The ρ endpoint does not show how large a change is: the one "passing"
     strategy, `drums_ambient_pulse`, changes by 0.125 notes per bar (2%), while `drums_four_on_floor` changes by 2.2
     (19%) and "fails".
   - Mean velocity: ρ ≥ 0.8 in 0 of 6.
   - **Post hoc:** every energy value from 0 to 0.5 gives identical output in all six strategies; 11 values from 0 to
     1 give 2-4 distinct outputs per strategy.
-  - Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density and does not control
+  - Measured in isolated 8-bar previews, `energy` is a weak control of density that works only above a threshold. It does not control
     velocity.
 
 #### X4 Transactional edit safety (RQ07)
-Scripted through the shipped `midigenesis_ws command` (`exp/x4_run.py`) on 8 workspaces (B01-B08 prose, seed 1),
+A script (`exp/x4_run.py`) sent the edits through the shipped `midigenesis_ws command` on 8 workspaces (B01-B08 prose, seed 1),
 10 cases per class per workspace. Control, stale and locked edits each change one note's velocity by a random non-zero
-amount from -20 to +20, drawn per case and kept within 1-127 (`exp/x4_run.py` lines 123-129). Invalid edits make no
-velocity change; each injects one of 10 field or id faults instead (lines 132-165). So the stale and locked classes
+amount from -20 to +20, drawn per case and kept within 1-127 (`exp/x4_run.py` lines 123-129). Invalid edits do not change
+the velocity. Each puts in one of 10 field or id faults instead (lines 132-165). So the stale and locked classes
 differ from the controls only in the fault.
 
 | Class | n | Refused, state unchanged | Wilson 95% | Refusal |
@@ -359,17 +359,17 @@ differ from the controls only in the fault.
 | Control (valid edit) | 80 | 80 accepted, state changed | 0.95-1.00 | - |
 
 - All 41 lock-setup steps succeeded, and `validate` returned 0 for every workspace at the end.
-- No AI actor or actor distinction; one command-line principal. Fixed class order (control, stale, invalid, locked), so
-  all controls ran before any lock existed and false refusals under locks are untested. `x4_run.py` was committed
+- There was no AI actor, and actors were not told apart: all edits came from one command-line user. The order of the classes was fixed (control, stale, invalid, locked). So
+  all controls ran before any lock existed, and false refusals under locks are untested. `x4_run.py` was committed
   after the run (deviations.md item 8).
-- Stale edits are whole older scores plus one change, so any check refuses them; locks are a flag inside the
+- A stale edit is a whole older score plus one change, so any check refuses it. A lock is a flag inside the
   submitted score.
 - Cluster-level result: 8 of 8 workspaces with every case refused, Wilson 0.68-1.00 (the Wilson 0.95-1.00 above
   treats 80 sequential cases as independent; deviations.md item 15).
-- Deviation 7: dangling track or note references cannot be written, because an edit replaces the whole score. The
-  invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids (10 types, fixed from
-  the validator code before the run, by the agent that ran it; the harness itself was committed only after the run,
-  deviation 8, so this is not externally verifiable). If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
+- Deviation 7: references to a track or note that does not exist cannot be written, because an edit replaces the whole score. The
+  invalid class therefore uses unallocated note ids, duplicate note ids and duplicate track ids. (These are 10 types, fixed from
+  the validator code before the run, by the agent that ran it. The harness itself was committed only after the run,
+  deviation 8, so an outside reader cannot verify this.) If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of
   80. The 56 exit-4 cases are out-of-range field values (schema or range checks, not semantic faults); they return
   `ok: false` with an explicit code, which meets the preregistered rule.
 - **Scope:** single-process, sequential commands on one machine. Concurrent writers, crash recovery and the GUI and
@@ -378,21 +378,21 @@ differ from the controls only in the fault.
 
 #### X5 Roundtrip compile → decompile → compile (RQ08)
 - **MGL-authored fixtures:** identical canonical note events in 19 of 20 (median preserved fraction 1.0, minimum
-  0.993). The decompiler writes recorded engine output back as explicit notes, so this mostly tests explicit-note
-  serialisation.
+  0.993). The decompiler writes recorded engine output back as explicit notes, so this mostly tests how explicit notes
+  are written and read back.
 - **Projects made by `generate` (not MGL-authored):** identical in only 2 of 24 (median preserved 0.954, minimum
   0.938).
 - **Overall:** 21 of 44 identical (Wilson 0.34-0.62).
 - **Post hoc (`posthoc_x5_losses.py`, deviations.md item 14):** across the 23 non-identical roundtrips, 2,521 note
   events were lost and none added. All 2,521 overlap another note of the same pitch on the same track (16 in
   `02_long_watch`; 302 in B01). The decompiler drops them with a warning `mgl.decompile.overlap` whose counts sum to
-  exactly 2,521. The run log kept only 300-character tails, which cut that warning off; the earlier explanation
+  exactly 2,521. The run log kept only 300-character tails (the ends of the messages), which cut that warning off. The earlier explanation
   (recorded engine tracks, metadata, chord splits) was wrong. Full messages were re-captured with the pinned binary
   (decompiled files byte-identical to the run's in 44 of 44).
   - In the generated projects, 22 of 24 have such overlaps: 2,505 of the 57,529 canonical note events of all 24
     projects (4.4%), 24 to 302 per affected piece.
 - **Not run:** the preregistered MIDI export and re-import roundtrip and the tempo and metre map comparisons.
-- **Scope:** differences are enumerable for this decompiler and metric; a deterministic or lossless roundtrip is not
+- **Scope:** the differences can be listed one by one for this decompiler and metric. A deterministic or lossless roundtrip is not
   claimed. <!-- node: C08 -->
 
 #### X6 Metric behaviour under predeclared perturbations (RQ13; replication of MG-287 tests on new material)
@@ -437,11 +437,11 @@ Readings:
   ratio and groove consistency (median ρ -0.22; post hoc bootstrap 95% of the median -0.29 to -0.13).
 - The composite is the `analyze` composite with a fixed genre weight profile; 190 of 240 used `progressive_trance`.
 - **Post hoc references (`posthoc_x7_null.py`, deviations.md item 16):**
-  - Random-ranking expectation for the ND fraction outside a top 3 of 10: 0.70. Permutation null (20,000 draws, seed
+  - Expected with a random ranking, for the share of ND candidates outside a top 3 of 10: 0.70. Permutation null (20,000 draws, seed
     1): mean 0.700, 95% 0.663-0.737, P(null ≤ 0.680) = 0.15. Floor (top 3 all ND): 0.59.
   - τ of two random weightings of the five objectives: median 0.56. Composite vs equal weights: median 0.47.
 - **Interpretation:** nearly every candidate is non-dominated. The composite's top 3 keeps ND candidates at the rate
-  of a random ranking, so the 0.68 endpoint does not show that the scalar discards trade-offs. The τ endpoint compares
+  of a random ranking. So the 0.68 endpoint does not show that the single score discards trade-offs. The τ endpoint compares
   a fixed composite with weighted sums of five other objectives (moderate agreement), not the composite's dependence on
   its own weights, which were never varied.
   - It does **not** show that Pareto search finds better music. <!-- node: C14 -->
@@ -451,19 +451,19 @@ Readings:
 
 ## 5. RC1: the 42 registered entries
 
-All 42 are offline (cost class `offline`). Every entry depends on MG-666, MG-662, MG-721 and MG-769. Build: the
-evidence build at freeze commit 3190b5597e03c27e7654af6060f7b9c455e4675c, release-folder manifest cddd8b152 (46 files),
-as pinned in `rp031-report-v2.md` section 2. Seeds: the 20261203 family in the manifest (E56-E58 also the recorded seeds
-of `cells.jsonl`). Raw output path pattern: `out/experiments/E-NN/<run-id>/` with `MANIFEST.sha256`, `attempts.jsonl`,
-journals and an `index.csv` per song set (MAT; names only, not opened).
+All 42 are offline (cost class `offline`): none of them sends a request to a provider. Every entry depends on MG-666, MG-662, MG-721 and MG-769. The build is the
+evidence build at the freeze commit 3190b5597e03c27e7654af6060f7b9c455e4675c, with the release-folder manifest cddd8b152 (46 files),
+as pinned in `rp031-report-v2.md` section 2. The seeds are the 20261203 family in the manifest (E56-E58 also use the recorded seeds
+of `cells.jsonl`). The raw outputs are in folders named `out/experiments/E-NN/<run-id>/`, with `MANIFEST.sha256`, `attempts.jsonl`,
+journals and one `index.csv` for each song set (from MAT; only the names are known here, the files were not opened).
 
-Weights: 17 contrast, 13 check, 5 census, 4 by_construction, 3 reanalysis. Only the 17 contrasts have a Holm family.
-Family C13-R1 has two members (E43, E59). Round-level m = 17.
+The weight of an entry says what kind of evidence it gives: 17 contrast, 13 check, 5 census, 4 by_construction, 3 reanalysis (explained in the list at the end). Only the 17 contrasts have a Holm family.
+Family C13-R1 has two members (E43, E59). Round-level m = 17: this many primary tests are corrected together over all entries.
 
 ### 5.1 Registered identity and disclosures
 
-Deviation items: DEV n = `paper/deviations.md` item n; V2:n = `v2/deviation-log.md` row at line n (as cited in
-REV-11). "Pre-run declaration" is a fact fixed before the run, not an outcome.
+How deviation items are cited: DEV n is item n of `paper/deviations.md`; V2:n is the row at line n of `v2/deviation-log.md` (as cited in
+REV-11). FZ and a number is a condition from MAT. A "Pre-run declaration" is a fact fixed before the run, not an outcome.
 
 | Entry | Run id | Weight | Family | Entry sha256 (REG index) | Deviation items | Pre-run declaration or run condition (MAT) |
 |---|---|---|---|---|---|---|
@@ -518,11 +518,11 @@ pooled with this record.
 
 ### 5.2 Registered denominators
 
-Exclusion codes: **T** = only pre-declared technical failures (crash with exit code, timeout), each listed in
-`attempts.jsonl`; **H** = plan files whose sha256 differs from their cell are excluded and listed, failed cells are
-never excluded (ITT scores them as failures); **H2** = as H, but failed cells are outside the entry (E57 scores them);
-**S** = a source entry with missing or mismatched raw data is `not_run` in E39 and listed; **K** = as T, and a sealed
-file with a differing hash makes that source not estimable. Configuration is `release` for every arm unless stated.
+The codes in the last column say what may be excluded. **T**: only technical failures declared before the run (crash with exit code, timeout), each listed in
+`attempts.jsonl`. **H**: plan files whose sha256 differs from the one recorded for their cell are excluded and listed; failed cells are
+never excluded (ITT scores them as failures). **H2**: as H, but failed cells are outside the entry (E57 scores them).
+**S**: a source entry with missing or mismatched raw data is `not_run` in E39 and listed. **K**: as T, and a sealed
+file with a differing hash makes that source not estimable. The configuration is `release` for every arm unless stated.
 
 | Entry | Registered units and n (REG) | Unit of analysis | Primary (short) | Stop rule | Excl. |
 |---|---|---|---|---|---|
@@ -575,10 +575,10 @@ rulings §184).
 
 ### 5.3 Outcome fields (filled 2026-12-12 from the run folders; XC-09)
 
-Fill only after the three checks of REV-11 section 1.3 pass (hash index, custody, provenance). Status is one of:
+The fields may be filled only after the three checks of REV-11 section 1.3 pass (hash index, custody, provenance). Status is one of:
 ran, not run (reason code), not estimable (reason), excluded by timeout guard. E43 and E63 are registered not_run
-(section 5.5). Their status cell carries that registration now; it is confirmed from the run list when the inventory
-is closed, and nothing else in their rows is filled. The column "Active agents" also takes the concurrent paid line
+(section 5.5). Their status cell says so now. It is confirmed from the run list when the inventory
+is closed, and nothing else in their rows is filled. The column "Active agents" is also the place for the paid line that ran at the same time,
 for the 35 non-quiet entries (section 5.4).
 
 | Entry | Status | Attempts | Completed units | Valid | Failed | Technical excl. | Not run / not estimable parts | Effective n of registered n | Outcome category | Raw p (contrasts) | Holm-adj. p | Run path | MANIFEST sha256 | result.json sha256 | Run date (EST) | Active agents |
@@ -626,39 +626,39 @@ for the 35 non-quiet entries (section 5.4).
 | E64 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 24 songs | contrary | - | - | rc1/offline/E64-r2 | 0d7e0efeccd1b04d4d704bb2d9370ea6617bed41b0257df605cb4faacf651da4 | 3d1f30a512d063523a2f5c6fdc6e9beab4a9306647d6e65ec4c2175473686fd9 | 2026-12-10 13:27:03 EST | 6 |
 | E65 | ran | 1 | XC-14 | XC-14 | XC-14 | 0 | - | 1344 cells | support | - | - | rc1/offline/E65-r2 | b1ed01061651ab210d0708437ec5b2837d3ea7d4eca56ca6ef6d395ae0f2651d | f189a448b9bf3513f503f8d47b8b8da0c57352f0be47fd75a372201d7f868714 | 2026-12-10 13:36:09 EST | 6 |
 
-A dash means the field does not apply (no inferential p by registration). It is not a result.
+A dash means that the field does not apply (for p: by registration the entry has no test). It is not a result.
 
-Totals row (XC-09, 2026-12-12): entries planned 42; attempted 39 (E26, E43, E63 never invoked); ran 25; not run 7 (of
-which pre-declared 2: E43, E63; the other 5: E15, E26, E32, E44, E52); not estimable 10 (E13, E14, E29, E31, E35, E46,
-E51, E56, E57, E58); excluded by timeout guard 0; parts not run: E32 whole entry (includes the pre-declared part 2),
-E31 primary not estimable. 25 + 7 + 10 = 42. Run lines in the operator log: 50 (equal to the 50 non-dry binary lines
-of `operator-binary.log`; its 51st line is the 21:08:37 `--dry-run` into the temp folder). "Attempts" counts every
-run line, including the 2026-12-09 21:09 first pass that refused itself as wrong_build with nothing executed (op.log:10).
+Totals (XC-09, 2026-12-12): entries planned 42; attempted 39 (E26, E43 and E63 were never started); ran 25; not run 7 (of
+which 2 were declared before the runs: E43, E63; the other 5: E15, E26, E32, E44, E52); not estimable 10 (E13, E14, E29, E31, E35, E46,
+E51, E56, E57, E58); excluded by the timeout guard 0. Parts not run: the whole of E32 (this includes part 2, declared before the runs).
+For E31 the primary is not estimable. 25 + 7 + 10 = 42. The operator log has 50 run lines (equal to the 50 lines of real runs
+in `operator-binary.log`; its 51st line is the 21:08:37 `--dry-run` into the temp folder). "Attempts" counts every
+run line. This includes the first pass of 2026-12-09 21:09, which refused itself as wrong_build and executed nothing (op.log:10).
 "XC-14" means that the three counts (completed, valid, failed) were not put into this table, so here they are unknown. What
 each result file gives on its units is in [../research-review-audit/rev11-fill-sheets.md](../research-review-audit/rev11-fill-sheets.md), one section per entry. The Holm-adjusted p column gives
-two values, within the entry's family and across all 17, from the frozen tool's unedited `family-table.json` (sha256
+two values: first within the entry's family, then across all 17. They come from the frozen tool's unedited `family-table.json` (sha256
 7b0847ad...; stored under `rc1/round-level/xc12/run-20261212T143352`). "n/r" means that the primary block of the result file gives no unit count. (Corrected
 2026-12-12: 15 entries had "n/r" although their primary block gives a count. It now stands in the column.) Checks:
 [../research-review-audit/xc08-10-checks.md](../research-review-audit/xc08-10-checks.md).
 
 #### 5.3.1 Why these entries have no result
 
-One sentence of fact per entry. E43 and E63 are in section 5.5.
+The facts for each entry, in short. E43 and E63 are in section 5.5.
 
-- **E15: not run.** The full run was made twice (E15-r3 and E15-r4) and each time all steps completed, but the run could
-  not write its bundle at the end ("would need zip64"), so there is no result.json and no result is reported (deviation
+- **E15: not run.** The full run was made twice (E15-r3 and E15-r4). Each time all steps completed, but the run could
+  not write its bundle at the end ("would need zip64", a larger archive format). So there is no result.json, and no result is reported (deviation
   items 65 and 69; rulings §172).
-- **E26: not run.** It was never started, because its frozen steps re-run every registered entry live and that set
-  includes sealed entries (deviation item 54; rulings §98); no reproducibility claim is made from it.
+- **E26: not run.** It was never started, for a reason with two parts: its frozen steps re-run every registered entry live, and that set
+  includes sealed entries (deviation item 54; rulings §98). No reproducibility claim is made from it.
 - **E32: not run.** The frozen build's analysis step stopped with an error, because it tried to write a fitted threshold
-  that was infinite; the same step on a corrected build is reported separately, beside this status and never in its place
+  that was infinite. The same step on a corrected build is reported separately, beside this status and never in its place
   (deviation item 46).
 - **E44: not run.** Its recorded calls all finished, but the analysis step reached its 900 s limit twice, the second time
-  with no build load; the cause is not established (deviation item 49; rulings §79 and §180).
+  with no build load. The cause is not established (deviation item 49; rulings §79 and §180).
 - **E52: not run.** The registered method refused the data, because they hold 10 clusters and the method was validated for
-  at least 12; no estimate is reported (deviation item 67; rulings §38).
-- **E46: not estimable.** It ran, but its result is void: in both censuses all 35 stage timings at 16 tracks failed with
-  `mgl.arr.too_many_tracks` (7 lengths, 5 stages each), and its rule does not accept a census with failed stages (E46-r2
+  at least 12. No estimate is reported (deviation item 67; rulings §38).
+- **E46: not estimable.** It ran, but its result is void. In both censuses all 35 stage timings at 16 tracks failed with
+  `mgl.arr.too_many_tracks` (7 lengths, 5 stages each). Its rule does not accept a census with failed stages (E46-r2
   result.json and bench-census-1 and -2; rulings §172).
 
 #### 5.3.2 What each entry can and cannot show
@@ -711,24 +711,24 @@ says that something is listed or reported beside the result, it states what was 
 
 ### 5.4 Offline execution order and start condition
 
-From [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md), last
+This section comes from [../research-review-audit/rc1-disclosure-register.md](../research-review-audit/rc1-disclosure-register.md), last
 sections (research rulings of 2026-12-09 evening), and the hand-over record in
-[v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md). These are run conditions, not outcomes.
+[v2/rp031-stage1-commands.md](v2/rp031-stage1-commands.md). It gives run conditions, not outcomes.
 
-- **Entries to run: 40.** The 42 entries less E43 and E63, which are registered not_run (section 5.5).
-- **Checks first.** The bin-root re-hash against manifest cddd8b152 and the X38 `MANIFEST.sha256` check run before
-  any entry. A mismatch stops the run.
+- **Entries to run: 40.** These are the 42 entries without E43 and E63, which are registered not_run (section 5.5).
+- **Checks first.** Two checks run before any entry. The files of the bin-root (the frozen program folder) are hashed again and compared with manifest cddd8b152, and the X38 `MANIFEST.sha256` is checked.
+  A mismatch stops the run.
 - **Start condition in force.** The owner first said "have the offline runs wait until after the paid runs". Later
   the same evening the owner replaced it: "do all the offline runs except the 2 wuiet ones, in tandem with the midi
   runs". The PM and research read "the 2 quiet ones" as the five quiet-window entries. So the 35 non-quiet entries run
-  beside the paid MIDI lane (and the supplement blocks), whichever paid line is in flight.
-- **Order of the 35 non-quiet entries.** frozen.json matrix order. E26 runs last among them. Each operator line
-  records the concurrent paid line by name and the active agent count (rule B, for E13 and E26).
+  beside the paid MIDI lane (and the supplement blocks), whichever paid line is running at that time.
+- **Order of the 35 non-quiet entries.** They run in the order of the matrix in frozen.json. E26 runs last among them. Each operator line
+  names the paid line that runs at the same time and gives the number of active agents (rule B, for E13 and E26).
 - **Quiet window (rule D).** E06, E29, E41, E46 and E49 run after the other 35, in matrix order, in one quiet window:
   no paid line in flight, no gate, no build and no agents. Each runs in its own fresh process and output folder. The
   lead first confirms that no input list names an rc1/offline path. The window opens in a hand-over gap after
   research reports "research quiet". A broken window is disclosed, never rerun.
-- **Binary.** Every RC1 operator line records the binary sha256 it ran. It must match the frozen bin-root manifest
+- **Binary.** Every RC1 operator line records the sha256 of the program file (the binary) that it ran. It must match the frozen bin-root manifest
   cddd8b152. No offline entry uses the unfrozen MIDI-lane build (deviation item 37).
 - **QW1, disclosure line** (operator record and the K-QW sheets): "The five quiet-window entries (E06, E29, E41, E46, E49)
   ran consecutively in one quiet window after the other 35 entries, not in frozen.json matrix order. Order changed
@@ -756,13 +756,13 @@ sections (research rulings of 2026-12-09 evening), and the hand-over record in
   (Windows, same frozen binaries)", recomputes every reported RC1 number from the stored outputs with the frozen
   bin-root binaries (manifest `cddd8b152`). It makes no paid calls and requires exact equality (deviation item 40,
   `eaaf3d76d`). It is a repeatability check, not an independent reproduction. Linux Track A is "same host, same
-  commit, alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its legs are A-L1 (dev
+  commit, alternate OS and toolchain (Linux under WSL2)" (deviation item 38, `8d24fd057`). Its parts are A-L1 (dev
   fixtures), A-L2 (recompute from stored outputs) and A-L3 (offline re-execution of the RC1 offline entries), under
   the REV-13 section 4 tolerances. It is not independent. The macOS step is "A-ind (macOS arm64): independent host,
-  cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first independent-host leg, not an
-  independent group. It uses an unpatched `macos-appleclang-release` build and cross-architecture tolerances. If a
-  platform patch is needed, its legs are reported as "not reproduced (platform patch needed)". Track B is retired, and
-  the earlier Windows A2 and A3 legs are dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
+  cross-platform, same project team" (deviation item 39, `cb74b0013`). It is the first part on an independent host, but not the work of an
+  independent group. It uses an unpatched `macos-appleclang-release` build and tolerances for a different CPU architecture. If a
+  platform patch is needed, its parts are reported as "not reproduced (platform patch needed)". Track B is retired, and
+  the earlier Windows parts A2 and A3 are dropped. The Linux step was reviewed on 2026-12-15 (rulings §257); its outcome is in the manuscript's reproducibility statement. The Windows and macOS steps have not started.
   Plan: `docs/lab/research-review-audit/rev13-reproduction-plan.md` (REV-13). Commands:
   `docs/lab/research-review-audit/trackA-commands.md` (in preparation).
 
@@ -919,11 +919,11 @@ use. It does not show that there was none.
 
 ### 5.7 Paid lanes that were sending while an offline entry ran
 
-Derived 2026-12-12, after the runs, because the operator log names a paid line only at an entry's start (and repeats
-one stale value from 2026-12-09 21:37). Run windows: the start and end of the 50 run lines in
-`rc1/offline/operator.log`. Paid lanes: every Claude request or answer time (`utc`) in the `wire*.jsonl` files of
+This list was made on 2026-12-12, after the runs, because the operator log names a paid line only at an entry's start (and repeats
+one old value from 2026-12-09 21:37). The run windows are the start and end times of the 50 run lines in
+`rc1/offline/operator.log`. The times of the paid lanes are those of every Claude request or answer (`utc`) in the `wire*.jsonl` files of
 the private results repository (commit 2dcf0545b), moved to EST. A lane is listed when at least one of its requests
-or answers falls inside the window. Mock wire logs of the reserve build sent nothing and are left out. Times are
+or answers falls inside the window. The reserve build also has wire logs (records of requests) made with a mock provider. They sent nothing and are left out. Times are
 EST, December 2026; run-line names are those of the log.
 
 The list shows overlap in time only. It does not show that a lane slowed an entry. "None" means that no request or
@@ -988,11 +988,11 @@ Builds and agents on the machine are not covered. 38 of the 50 windows overlap a
 
 ## 6. RC1 paid work (not registered Round 6 entries)
 
-Sections 6.1-6.3 cover the two registered paid lines (RP-031 stage 1 and paid supplement stage 2). Neither is one of
-the 42 entries. Both are exploratory by the owner's ruling of 2026-12-09. Neither moves a claim or joins the
-17-primary family. Pins from `rp031-report-v2.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
-Section 6.6 records the MIDI-lane reallocation, which is not evidence (item 37). Paid lines and offline entries share
-the machine: the offline order is in section 5.4.
+Sections 6.1-6.3 cover the two registered paid lines, RP-031 stage 1 and paid supplement stage 2. (A paid line is a planned series of runs that send paid requests.) Neither is one of
+the 42 entries. Both are exploratory by the owner's ruling of 2026-12-09. Neither changes a claim, and neither joins the
+17-primary family (the main tests that are corrected together). The pinned versions and hashes come from `rp031-report-v2.md` section 2. Section 6.5 adds the RC1 exploratory supplement (item 36).
+Section 6.6 records the research money that was meant to go to the MIDI lane, which is not evidence (item 37). Paid lines and offline entries share
+the machine. The order of the offline entries is in section 5.4.
 
 ### 6.1 Registered fields
 
@@ -1020,7 +1020,7 @@ the machine: the offline order is in section 5.4.
 | D | 6 briefs x 10 plans | 30 briefs x 10 plans | brief (one selected plan) |
 | C2 | - | 30 | brief, descriptive |
 | var-A | - | 90 (30 briefs x 3) | brief, descriptive |
-| R | 6 | 30 | brief, context, 0 USD |
+| R | 6 | 30 | brief, for context only, 0 USD |
 
 ### 6.3 Outcome fields (filled 2026-12-12 from the run folders; XC-09)
 
@@ -1030,26 +1030,26 @@ the machine: the offline order is in section 5.4.
 | Supplement stage 2 | ended clean ("VAR DONE" 22:18:02 EST 12-09, stage2/room.log:256) | 30 of 30 | 170 (A 13 of 30, B 0 of 30, C 28 of 30 incl. stage 1 P001-P006, D 59 of 300 plans, C2 26 of 30, var-A 44 of 90) | 340 (A 17, B 30 tool.loop_limit, C 2: c-P011 mgl.parse.unexpected_token, c-P025 lint.range.role_gate; D 241; C2 4: c2-P001 and c2-P025 mgl.parse.unexpected_token, c2-P009 and c2-P021 mgl.arr.unknown_instrument; var-A 46) | 0 | 0 | 0 (replay_refused 0, refused_by_cap 0 in every result.json) | 1650 | 61.840040 | pass (XC-07) | 30 | stage2/b2..b5-ab, b2..b5-d, c-P007..P030, c2-P001..P030, var-a (63 folders) | b5-ab f922fb7711312e36194e7b9fd7b9b03f52e997e9395783a7b4853a828135582e; b5-d cf453870438360a616be3e34198dd79f833b77ad4040a8c865f8e31822639b41; var-a 1b70545c4df36fc30313c7ba3f21bf60e437c4d8434d9b653c67a014995eb18b | c0042ecd2317a10cda2645e351ff0c8f881aa3b1a81a665d2ccbe6ba7f660399 |
 
 Totals: 30 of 30 briefs and 510 cells (170 ok, 340 failed). Stage 2's `b5-ab` and `b5-d` tables already hold the stage 1
-briefs P001-P006, so stage 1's 28 ok and 50 failed cells are part of these numbers and are not added. Requests and cost
-do add up: requests 1878 (228 + 1650); charged 71.075888 (9.235848 + 61.840040), all billed, 0 booked;
-no uncertain request and no resend. (Corrected 2026-12-12; rulings §183.) Arm R (offline A0, 0 USD) has no folder under `rp031/` in the results repository;
-it is context only, was produced offline in XC-13 and is counted nowhere (rulings §177). Failures are ITT; a "C" failure is a refused plan with no song and no
-fallback. Stage 2 bench folders are cumulative (b5 holds all 30 briefs, with earlier answers replayed, not resent).
+briefs P001-P006, so stage 1's 28 ok and 50 failed cells are already part of these numbers and are not added again. Requests and cost
+are added: requests 1878 (228 + 1650); charged 71.075888 (9.235848 + 61.840040), all billed, 0 booked.
+There was no uncertain request, and nothing was sent again. (Corrected 2026-12-12; rulings §183.) Arm R (offline A0, 0 USD) has no folder under `rp031/` in the results repository.
+It is for context only, was produced offline in XC-13 and is counted nowhere (rulings §177). Failed cells are counted by intention to treat (ITT): they stay in the total as failures. A "C" failure is a refused plan, with no song and no
+fallback. The stage 2 bench folders are cumulative: each one also holds the earlier briefs (b5 holds all 30 briefs, with earlier answers replayed, not resent).
 
-Per-arm cells, costs, validity and adherence go in `rp031-report-v2.md` tables T1-T7. Qwen stratum: not part of this
-release (ruling 50ee0f937); not a failure and not an exclusion.
+The cells, costs, validity and adherence of each arm go in `rp031-report-v2.md` tables T1-T7. The Qwen part of the study is not part of this
+release (ruling 50ee0f937). That is not a failure and not an exclusion.
 
 ### 6.4 Related run outside RC1
 
 The X38 regeneration (deviation items 23-25) reran the 30 tuning prompts before the freeze, on builds 6d4cc7969 and
-17c4a82bd. It is not an RC1 entry. By registration it is the input of E13, E56, E57, E58 and the recorded-plan strata
-of E02, E04, E07, E29, E44 and E59. In RC1 those entries ran without it (deviation item 42, section 5.1). It is a new sample, not the record (REV-04 section 5). Its counts are not given here.
+17c4a82bd. It is not an RC1 entry. By registration it is the input of E13, E56, E57, E58 and of the parts with recorded plans
+in E02, E04, E07, E29, E44 and E59. In RC1 those entries ran without it (deviation item 42, section 5.1). It is a new sample, not the original record (REV-04 section 5). Its counts are not given here.
 
 ### 6.5 RC1 exploratory supplement (research share; deviation item 36)
 
-Not one of the 42 entries and not part of the registered RP-031 or paid-supplement plans. Exploratory. No p values
-and no tests. Nothing joins the registered Holm family (C vs A, C vs B, C vs D; m = 3) or the 17-primary family.
-Nothing moves a claim grade. Results are reported apart from the registered cells and never pooled into a registered
+The supplement is not one of the 42 entries and not part of the registered RP-031 or paid-supplement plans. It is exploratory. It has no p values
+and no tests. Nothing in it joins the registered Holm family (C vs A, C vs B, C vs D; m = 3) or the 17-primary family.
+Nothing in it changes the grade of a claim. Its results are reported apart from the registered cells and are never pooled into a registered
 estimate.
 
 | Field | Value |
@@ -1057,16 +1057,16 @@ estimate.
 | Protocol | [../research-review-audit/rc1-supplement-spend-plan.md](../research-review-audit/rc1-supplement-spend-plan.md) at 943095e2f, blob sha256 0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205 (re-checked for this merge with `git show 943095e2f:<path> \| sha256sum`) |
 | Recorded | In `v2/rp031-stage1-commands.md` at fe52db931, before any supplement call; deviation item 36 |
 | Owner decision | "Full ranked package (Recommended)" (PM session, 2026-12-09 evening); deviation entry approved about 20:10 EST ("Approve the entry (Recommended)") |
-| Build, route, model | Frozen route as section 6.1 (3190b5597; `real_validation` 379ee276...); `claude-opus-5-5` pinned; `--share research`; `--timeout 600`; fresh checkpoint per block; `--keep-copy`; nothing resent |
+| Build, route, model | The frozen route of section 6.1 (3190b5597; `real_validation` 379ee276...); `claude-opus-5-5` pinned; `--share research`; `--timeout 600`; a fresh checkpoint for each block; `--keep-copy`; nothing resent |
 | Briefs | P001-P030 of `tuning.json` only. Never the holdout and never a brief of the 400 USD study |
-| Cap | `--cap S0+R0`, never above 499.00. S0 = research spent plus reserved from `spend-total` after stage 2 closes; R0 = min(370.00, 499.00 - S0). The 100 USD reserve is not used by the supplement |
-| Cut rule | Blocks run in rank order. The longest prefix whose planned cost plus a 50.00 reserve fits R0 is logged before R-1; a partly fitting block is cut to the largest n in brief order (P001 up). Effort blocks are metered after their first 6 briefs or cells |
-| Order | One paid stream per machine. R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5 (R = research rank, M = engineering MIDI batch), with a "lock free" line at each hand-over |
+| Cap | `--cap S0+R0`, never above 499.00. S0 = the research money spent plus the money reserved, read from `spend-total` after stage 2 closes; R0 = min(370.00, 499.00 - S0). The 100 USD reserve is not used by the supplement |
+| Cut rule | Blocks run in rank order. Before R-1 the list of included blocks is logged. It starts at the first rank and goes on for as long as the planned cost plus a 50.00 reserve fits R0. A block that fits only in part is cut to the largest n that fits, in brief order (P001 up). The effort blocks are metered: after their first 6 briefs or cells, the measured cost decides how many more may run |
+| Order | One paid stream per machine. R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5 (R = research rank, M = engineering MIDI batch). A "lock free" line is logged at each hand-over |
 | Time stops | No new bench line after Sat 2026-12-12 22:00 EST; no new aisong brief after 22:30 EST; route hard stop 23:59 EST |
 | Quiet windows | No supplement line runs in a quiet window |
 | Custody | Outputs under `rc1-supp/<block>` in the private results repository; this repository keeps paths and sha256 only |
 
-Planned blocks (protocol section 3; planning at 2x the stage 1 measured maxima):
+Planned blocks (protocol section 3). The costs are planned at 2x the highest costs measured in stage 1:
 
 | Rank | Block | Arm | Planned units | Unit | Planned USD |
 |---|---|---|---|---|---|
@@ -1074,20 +1074,20 @@ Planned blocks (protocol section 3; planning at 2x the stage 1 measured maxima):
 | R-2 | Effort low and high on arm A | A | 60 cells | brief x effort | 29.66 |
 | R-3 | C3, third arm C sample | C | 30 briefs | brief | 46.17 |
 | R-4 | Effort low and high on arm C, order alternating by brief | C | 60 briefs | brief x effort | 138.51 |
-| R-5 | D2, second k = 10 draw (seeds 11-20), offline rank | D | 30 briefs x 10 plans | brief (one selected plan) | 49.23 |
+| R-5 | D2, a second draw of plans with k = 10 (seeds 11-20), ranked offline | D | 30 briefs x 10 plans | brief (one selected plan) | 49.23 |
 | R-6 | C4 tail, fourth arm C sample on P001-P015 | C | 15 briefs | brief | 23.09 |
-| - | Reserve (overrun on started cells only) | - | - | - | 50.00 |
+| - | Reserve (only for cost overrun on cells already started) | - | - | - | 50.00 |
 | | Total | | | | 358.20 |
 
-Effort medium is not re-run; its cells come from stage 1 and stage 2. Low and high run later in time than medium, so
-drift is confounded with effort (protocol disclosure). Engine seeds 6-10 offline (0 USD) are a "maybe" row, never
-replacing seeds 1-5.
+Effort medium is not repeated. Its cells come from stage 1 and stage 2. Low and high run later in time than medium. So
+a change at the provider over time (drift) cannot be told apart from an effect of effort (protocol disclosure). Engine seeds 6-10 offline (0 USD) are a "maybe" row. They never
+replace seeds 1-5.
 
 Outcome fields (filled 2026-12-12 from the run folders; XC-09):
 
 | Block | Status | Units complete of planned | Cells ok | Failed (ITT) | Not started (room, cap or time) | Requests sent | Charged USD | Run ids | result.json sha256 | index.csv sha256 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| R-1 | ended clean ("R-1 END CHECK CLEAN", room.log:10) | 90 of 90 | 0 | 89 (all tool.loop_limit). One more unit is excluded, not failed: P022 seed 2 met the key-1 usage limit (claude.invalid_request_error, HTTP 400), was not resent and is operational missingness (rulings §182 item 5; room.log:3, :5) | 0 | 179 | 8.584376 (8.395776 billed + 0.188600 booked) | R1-B2B4 (seg1 also in R1-B2B4-seg1-copy) | 5871a5e8966b552d322496de5bda8b62f8839a19013fd979bccad378c9238636 | 036a04d6ed01e7aa181cee0a7e1ba059b091636c8e5b9f6a7df87f95cfaf0c5e (shared) |
+| R-1 | ended clean ("R-1 END CHECK CLEAN", room.log:10) | 90 of 90 | 0 | 89 (all tool.loop_limit). One more unit is excluded, not failed: P022 seed 2 met the key-1 usage limit (claude.invalid_request_error, HTTP 400). It was not resent and counts as missing for an operational reason (rulings §182 item 5; room.log:3, :5) | 0 | 179 | 8.584376 (8.395776 billed + 0.188600 booked) | R1-B2B4 (seg1 also in R1-B2B4-seg1-copy) | 5871a5e8966b552d322496de5bda8b62f8839a19013fd979bccad378c9238636 | 036a04d6ed01e7aa181cee0a7e1ba059b091636c8e5b9f6a7df87f95cfaf0c5e (shared) |
 | R-2 | ended clean (room.log:32) | 60 of 60 (A-low 30, A-high 30; the 6 metering cells of A-high-n6 replayed into A-high, 9 answers, none resent) | 23 (low 6, high 17) | 37 (low 24, high 13; mgl codes) | 0 | 112 | 6.619792 | R2-A-low, R2-A-high-n6, R2-A-high | low c827de40c7b27766f60f3528e5f8f002321967a34792d5b93f049462388610fa; high a3abe27f22484fa0c6f1d428f118f2d9f9cc9704da85c94155d4e172826bd196; n6 355a047034a07a62a99ac017570b0d42c921f600a0b26bcf4460e62f7c44f7c8 | shared |
 | R-3 | ended clean (room.log:137) | 30 of 30 | 29 (P010 counted ok: one role request got HTTP 503, not resent, 0.021040 booked; room.log:63, :66) | 1 (P017 mgl.arr.unknown_instrument) | 0 | 676 | 16.867320 (16.846280 billed + 0.021040 booked) | R3-C3-P001..P030 | per folder (xc08-10-checks.md) | shared |
 | R-4 | ended clean (room.log:341) | 60 of 60 | 49 (C-low 19, C-high 30) | 11 (C-low P002, P004, P007, P013 mgl.parse.unexpected_token; P011, P012, P015, P019, P022, P023, P024 mgl.arr.unknown_instrument) | 0 | 1124 | 28.353344 | R4-Clow-P001..P030, R4-Chigh-P001..P030 | per folder | shared |
@@ -1095,8 +1095,8 @@ Outcome fields (filled 2026-12-12 from the run folders; XC-09):
 | R-6 | ended clean (room.log:398) | 15 of 15 | 14 | 1 (P001 mgl.parse.unexpected_token) | 0 | 331 | 8.354504 | R6-C4-P001..P015 | per folder | shared |
 | Total | all six ended clean | 285 of 285 | 135 units (0 + 23 + 29 + 49 + 20 + 14; R-5 as briefs with a valid plan) | 149 units (89 + 37 + 1 + 11 + 10 + 1), and 1 excluded (R-1) | 0 | 2722 | 88.974656 | | | |
 
-S0, R0 and the included ranks: S0 130.396822; R0 = min(370.00, 499.00 - S0) = 368.603178; CAPS 499.00; ranks R-1 to
-R-6 all included (308.20 + 50.00 = 358.20 <= R0), logged 22:21 EST 2026-12-09 before R-1 (rc1-supp/room.log:1;
+The values of S0 and R0 and the included ranks: S0 130.396822; R0 = min(370.00, 499.00 - S0) = 368.603178; CAPS 499.00. Ranks R-1 to
+R-6 were all included (308.20 + 50.00 = 358.20 <= R0). This was logged at 22:21 EST 2026-12-09, before R-1 (rc1-supp/room.log:1;
 [../research-review-audit/rc1-supplement-block-checks.md](../research-review-audit/rc1-supplement-block-checks.md)).
 
 Adherence of the blocks (descriptive, no test): [../research-review-audit/rp-paid-items.md](../research-review-audit/rp-paid-items.md) section 2.2.
@@ -1138,23 +1138,23 @@ The 105 checks and the spend per block: [../research-review-audit/agents-1210b/r
 
 ### 6.6 MIDI lane: owner reallocation, not evidence (deviation item 37)
 
-The MIDI lane is engineering's paid batch line (M0-M5). It is not an RC1 entry and not evidence. Two owner directions
+The MIDI lane is engineering's series of paid batches of songs (M0-M5). It is not an RC1 entry and not evidence. Two owner directions
 of 2026-12-09 add spending to it ("yes, increase the midi batches to use the leftover, its fine, spend the extra 100
 on an unfrozen build if required"):
-1. Research-share room left after the RC1 exploratory supplement goes to MIDI-lane batches under `--share research`,
+1. The part of the research share left after the RC1 exploratory supplement goes to MIDI-lane batches under `--share research`,
    labelled "MIDI lane, owner reallocation of research share 2026-12-09, not evidence". They run only after research
-   releases the room, and never above the 499.00 USD research line.
+   releases the money, and never above the 499.00 USD research limit.
 2. The 100 USD reserve, which the frozen build cannot select, is spent on MIDI-lane batches only, through a separate
    unfrozen build (branch chore/reserve-share-midi from 3190b5597, one change: `--share reserve` selectable and capped
-   at 100 USD). It is built outside the frozen bin-root with its own sha256 manifest. Its outputs are labelled
+   at 100 USD). It is built outside the frozen program folder (the bin-root) and has its own sha256 manifest. Its outputs are labelled
    "unfrozen build <sha>, MIDI lane".
 
 Rules for this file:
 - No RC1 entry, stage, supplement block or offline entry uses the unfrozen build.
-- MIDI-lane batches are not pooled into any RC1 estimate. RC1 spend is reported per evidence line, apart from them.
-- The unfrozen build's spend runs only after research's last evidence line has ended, unless a mock or dry run first
-  shows that its spend records leave the frozen guard's totals and replay checks unchanged. The one-stream process lock
-  applies to it.
+- MIDI-lane batches are not pooled into any RC1 estimate. RC1 spend is reported for each evidence line, apart from these batches.
+- Paid work on the unfrozen build runs only after research's last evidence line has ended, unless a mock or dry run first
+  shows that its spend records leave the frozen guard's totals and replay checks unchanged. The lock that allows only one paid stream at a time
+  applies to it as well.
 - No MIDI-lane count or cost is used in any estimate. The table below is an inventory only.
 
 **What the production batches did** (build 3190b5597, key 2, claude-opus-5-5, effort high, output limit 8,192 tokens).
@@ -1171,7 +1171,7 @@ Counted again on 2026-12-12 from the result files and the song lists of each bat
 | Total | | | 136 | 99 | 32 | 5 |
 | M5a (key 3) | not run: the dry run was refused because the cost could pass the cap; nothing was sent | unknown | 0 | 0 | 0 | 0 |
 
-M0 to M4 cost 76.22 USD together. M5a's settings went on as M6a and M6b, the row "plan16k" of Slot K.
+M0 to M4 cost 76.22 USD together. M5a's settings were used later for M6a and M6b, the row "plan16k" of Slot K in the manuscript.
 
 #### Committed disclosure lines for the MIDI lane (XC-23)
 
@@ -1424,7 +1424,7 @@ Result: **pass**. Item 26 describes what the log and the report show.
 
 ## Short forms and terms
 
-This list was added on 2026-12-22. It explains words only. Sections 4 to 9 and the merged parts keep their wording.
+This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. Sections 7 to 9, section 5.3.2, the quoted disclosure lines with their dated notes and the merged parts keep their wording.
 
 | Term | Meaning |
 |---|---|
@@ -1451,3 +1451,31 @@ This list was added on 2026-12-22. It explains words only. Sections 4 to 9 and t
 | MDE | minimum detectable effect: the smallest difference the design could find with good chance |
 | byte-identical | two files are equal in every byte |
 | CRLF, LF | the two ways to end a line in a text file, on Windows and on Linux |
+| contrast (a weight) | a planned comparison with one test for its main measure |
+| check (a weight) | pass or fail against a limit fixed before the run |
+| census (a weight) | counts over a fixed set, with no interval and no p |
+| by_construction (a weight) | the result follows from how the program or the input is built |
+| reanalysis (a weight) | a new look at units that had been analysed before |
+| primary, secondary | the one main measure of an entry, fixed before the run; its further measures |
+| support, null, contrary | the result agrees with the claim or the check; no difference was shown; the result points against it |
+| stratum, strata | a part of the data that is reported on its own |
+| dv and a number | an item of `deviations.md`, like DEV |
+| "rulings" and a § number | a decision of the research lead in `../research-review-audit/rulings-2026-12-10.md` |
+| Slot and a letter | a block of results in the manuscript |
+| one-shot, plan-first | the model writes the whole song plan in one request; the program's own route, in which a plan is made and approved before the song |
+| k | the number of plans made for one brief, from which one is chosen |
+| effort | the setting that tells the model how much work to put into an answer |
+| billed, booked | billed: the cost shown in the request logs; booked: also held against the spending limit, without such a bill |
+| wire log, op.log, room.log | the log of the requests sent; the log of the offline runs; the log of a paid line |
+| MIDI lane | engineering's paid runs that make songs; not evidence |
+| X38 corpus | the recorded plans that were made again after the first ones were lost |
+| bin-root | the folder with the frozen program files |
+| mock | a stand-in for a provider or a model; it sends nothing |
+| known-groups test | change the input so that the measure should fall, then see whether it falls |
+| ceiling | both arms reach the highest possible score, so no difference can show |
+| non-dominated (ND) | no other candidate is at least as good on every objective and better on one |
+| composite | one score made from several metrics with weights |
+| Kendall tau | agreement of two rankings: 1 is the same order, 0 is no common order, -1 is the opposite order |
+| bootstrap, permutation | two ways to see how much a number can vary: draw the data again many times; shuffle the labels or the order many times |
+| SMF | standard MIDI file |
+| ICC; AUC | the share of the variation that lies between briefs; the area under a curve |

@@ -168,7 +168,7 @@ places read they only cite it, except the check for deleted script names, which 
 | Document | What is open |
 |---|---|
 | docs/lab/paper/argument-map.md | the claim table is not reworded; 8 long sentences |
-| docs/lab/paper/experiments.md | sections 4 to 9 (lines 169 to 1423); 51 long sentences |
+| docs/lab/paper/experiments.md | sections 7 to 9 and the merged parts (lines 1199 to 1423); sections 4 to 6 were done on 2026-12-23 (last section of this page), second reader owed |
 | candidate-studies.md, findings-backlog.md, reviews.md (in docs/lab/paper) | not started |
 | docs/lab/paper/protocol.md, docs/lab/research-review.md, docs/lab/agents/README.md | left; the leads decide whether they are records or living text |
 | manuscript.md, technical-report.md, SOURCES.md, macos.md, x06-research-closeout-checklist.md | outside this pass, reasons above |
@@ -176,3 +176,60 @@ places read they only cite it, except the check for deleted script names, which 
 The other eight documents are done for wording. The corrected sentences of this section have had one reader only. Not checked: the papers
 behind the literature note (only old against new wording), the documents and governance tests, and whether a person new to the project
 can follow the text.
+
+## Run inventory, sections 4 to 6 (group R54, 2026-12-23, 00:55 to 01:10 EST)
+
+Document: [docs/lab/paper/experiments.md](../paper/experiments.md), lines 124 to 1198. Old text: commit 8ef1506256. Sections 6, 5 and 4 were done
+in that order, one commit each. The writer read all three sections in full. No program was run and no result file was opened.
+
+| Section | Lines | Lines changed |
+|---|---|---:|
+| 4 | 124 to 451 | 49 |
+| 5 | 452 to 988 | 53 |
+| 6 | 989 to 1198 | 40 |
+
+The list of terms at the end of the document has 28 new rows, and its first line now says which parts keep their wording. The work stopped at
+line 1198, the end of section 6. Sections 7 to 9 and the merged parts (lines 1199 to 1423) were not in this task.
+Long sentences, counted by a script that also splits at a semicolon or colon: 35 before and 31 after. 20 of the 31 are committed disclosure lines or their
+dated notes, and 4 are in section 5.3.2; both keep their wording.
+
+**Check.** `multi.py` (sha256 ae9f1be8dc6cad73d289e7fa59a4dc3d31c79e5a5217d7d70b7ead09fbce373d) compares old and new text line by line, and then
+the whole range. It covers everything in backticks, every token with a digit, every link target, the content of each table cell by its column, the headings, the verdict words
+(support, null, contrary, not run, not estimable) and every quotation. It was proved first with planted changes: one digit of a cost,
+one digit of a commit, one verdict, one moved table bar and one word in a quotation. The first version did not report the moved bar.
+The comparison by table cell was then added, and all five planted changes were reported. Result on the final text:
+0 differences in 7,714 tokens (lines 1 to 1424). The planted digit was tried again on the final text and was caught. `compare.py` of the first group
+also ran: its only report is line 1427, the first line of the term list, where "Sections 4 to 9" was changed on purpose. All 44 links and
+their anchors exist. No line was added or removed above the term list. Scripts and edit lists: `C:/GIT/MidiGenesis-tmp/research-r/runs-54/`.
+
+**The ten riskiest rewrites, for the second reader**
+
+| Line | Old text | New text | Question |
+|---:|---|---|---|
+| 1063 | The longest prefix whose planned cost plus a 50.00 reserve fits R0 is logged before R-1; Effort blocks are metered after their first 6 briefs or cells | the list of included blocks starts at the first rank and goes on for as long as the planned cost plus a 50.00 reserve fits R0; metered: the measured cost decides how many more may run | same rule as the spend plan, section 4, points 2 and 4? |
+| 1083 | drift is confounded with effort | a change at the provider over time (drift) cannot be told apart from an effect of effort | is "at the provider" the drift that was meant? |
+| 1174 | M5a's settings went on as M6a and M6b | M5a's settings were used later for M6a and M6b | same settings? |
+| 1034-1036 | Requests and cost do add up; Failures are ITT | Requests and cost are added; failed cells stay in the total as failures | ITT as in rule 6 of section 2? |
+| 631-634 | parts not run: E32 whole entry, E31 primary not estimable | Parts not run: the whole of E32. For E31 the primary is not estimable. | E31 is no longer in the list of parts not run |
+| 581 | "Active agents" also takes the concurrent paid line | is also the place for the paid line that ran at the same time | the cells of most entries hold only a number |
+| 521-525 | Exclusion codes with an equals sign | The codes say what may be excluded | H: "the one recorded for their cell" is added |
+| 344 | a weak, thresholded control of density | a weak control of density that works only above a threshold | not stronger than the data? |
+| 211 | passed known groups | passed the known-groups test (they fall in most pieces when the pitches are shuffled, as they should) | the explanation is new; it follows section 4.7 and the plan |
+| 136 | 360 second `analyze` runs | 360 repeat runs of `analyze` (each call was made a second time, outside the log) | rests on deviation item 9 |
+
+**Left alone, and why**
+
+| Place | Reason |
+|---|---|
+| sections 5.4.1, 6.5 and 6.6: committed disclosure lines and their notes of 2026-12-12; line 733 to 753 | quotations and dated records |
+| section 5.3.2 (lines 666 to 710) | written before the runs; its terms are now partly in the list at the end |
+| section 5.5 and the rows of E43 and E63 | fixed wording |
+| tables 4.3, 4.4 (X8), 5.1, 5.2, 5.3, 5.6, 5.7, 6.1 and 6.3 | data and registered text; only single cells of 4.1, 4.6, 6.2 and 6.5 were reworded |
+| line 376, "Refusal holds only at the granularity checked" | not sure which unit is meant |
+| lines 727 to 730: "input list names an rc1/offline path", "hand-over gap" | not sure what the lead's check looked at |
+| line 726, "(rule B, for E13 and E26)" | the rule itself was not read; only the words around it changed |
+| line 1039, "go in tables T1-T7" | not checked whether the tables are filled |
+| line 280, "interval unit" | short for deviation item 15; not reworded |
+
+One thing seen and not changed: line 458 says that the output files were not opened, while section 5.3 was filled from them later. Line 32 explains this.
+Not checked: whether another document quotes one of the reworded sentences word for word, and the documents and governance tests.
