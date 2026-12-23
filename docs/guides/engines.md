@@ -1,8 +1,9 @@
 # Engines guide
 
 MidiGenesis composes with deterministic algorithmic engines that are always available offline. Optional language
-models (Claude over the official API, or a local OpenAI-compatible server) can plan a piece, but the notes are always
-written by these engines. Nothing on this page needs a network connection.
+models (Claude over the official API, or a local OpenAI-compatible server) can plan a piece. The engines then write most of
+its notes; a plan can bring its own melody (`THEME`) and exact notes (`PATCH`). In the song factory the model writes the
+notes itself. Nothing on this page needs a network connection.
 
 ## Algorithmic strategies
 
@@ -441,8 +442,9 @@ MG-129 campaign (`campaign.h`) and its checkpoint format are unchanged; staged c
 ## Reference: Engines guide
 
 MidiGenesis composes with deterministic algorithmic engines that are always available offline. Optional language
-models (Claude over the official API, or a local OpenAI-compatible server) can plan a piece, but the notes are always
-written by these engines. Nothing on this page needs a network connection.
+models (Claude over the official API, or a local OpenAI-compatible server) can plan a piece. The engines then write most of
+its notes; a plan can bring its own melody (`THEME`) and exact notes (`PATCH`). In the song factory the model writes the
+notes itself. Nothing on this page needs a network connection.
 
 ### Algorithmic strategies
 

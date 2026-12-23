@@ -119,6 +119,11 @@ Consent and a budget are needed as for `studio provider send`. No real model can
 
 ## Write or revise MG Chart source
 
+The chart commands replace an existing `--out` file without asking: `chart-extract`, `chart-replace`, `chart-write`,
+`chart-import` (also `--report`), `midi-export` with a chart (also `--occurrences`) and `occurrences join --trace`. They
+refuse only their own input file. `occurrences lock`, `occurrences lock-check`, `occurrences join --by-position` and an
+approved `chart-morph` refuse a file that exists.
+
 To review an existing performance, extract the complete section first.
 Use a 1-based section ordinal. Select by lane code or by the exact track
 name or the stable `id:<n>` from that chart. The example assumes a funk chart with a self-contained electric piano part in
@@ -1127,7 +1132,8 @@ eligible or proposed, with the cause `experiment.audibility: N velocity cell(s) 
 for a credited title is refused (`experiment.credit_held`).
 
 The revision store behind private selections (journal, generation-checked atomic pointer, recovery and a rebuildable
-SQLite index) is a library for now (MG-3632); its commands come with the CLI and MCP parity work.
+SQLite index, MG-3632) is used through `midigenesis revisions`. Run `midigenesis revisions` without more words to see its
+commands.
 
 #### Title memory and rotation
 
@@ -2562,7 +2568,7 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 | `render FILE.mid\|FILE.mgproj --out FILE.wav` | Renders a WAV file |
 | `render A --ab B --out A.wav --out-b B.wav [--match-loudness]` | Renders two versions to compare. `--match-loudness` turns the louder one down until both measure within 0.5 LU (integrated loudness, ITU-R BS.1770-5) and shows each side's loudness and gain; without it both files equal a plain render. An output that is a folder or a link, or that names an input or the other output, is refused before rendering |
 | `render FILE --out FILE.wav --loop-bars A-B [--lead-in N] [--lead-out N] [--passes N] [--transpose N]` | Renders bars A to B as a loop (2 passes by default). The bars before them (1 by default) play on the first pass only. `--transpose` shifts the loop's notes by -24 to 24 semitones for listening; drums and the file itself stay as they are |
-| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]` | Writes an export bundle; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score; `--exclude-muted` leaves muted tracks out of the MIDI files, the score and the audio; `--song-marks` writes the chords and the role of each part into the song file, so that a later import has them again; `--text-notation` also writes `score.abc` and `score.ly` (pitches and rhythm on a sixteenth grid, drums left out; a `text_notation:` line gives the counts). Mistakes in the notation are printed as `score_notation:` lines. More: [what survives an export](../guides/professional.md#what-survives-an-export-and-an-import) |
+| `export FILE.mgproj --dir DIR [--name NAME] [--no-audio] [--replace] [--format-0] [--chord-symbols] [--exclude-muted] [--song-marks] [--text-notation]` | Writes an export bundle; an existing bundle is refused unless you add `--replace`; `--format-0` adds `full_composition_format0.mid`, the song in one track for players that read nothing else; `--chord-symbols` writes the chords above the score; `--exclude-muted` leaves muted tracks out of the MIDI files, the score and the audio; `--song-marks` writes the chords and the role of each part into the song file, so that a later import has them again; `--text-notation` also writes `score.abc` and `score.ly` (pitches and rhythm on a sixteenth grid, drums left out; a `text_notation:` line gives the counts). Mistakes in the notation are printed as `score_notation:` lines. More: [what survives an export](../guides/professional.md#what-survives-an-export-and-an-import) |
 | `score-check FILE [--json]` | Lists what the score (MusicXML) of a song does not say, and mistakes in its notation. For a `.musicxml` file: the mistakes and what is not read |
 | `av FILE.mid\|FILE.mgproj --dir DIR [--name NAME] [--fps N]` | Audiovisual package and visual feed |
 | `export FILE --out OUT.mid [--ports N] [--no-source-routes]` | Writes the song as MIDI with every lane on a port and channel that keeps its sound: lanes share a channel only when that changes nothing, and a song that needs more than 16 channels is refused unless `--ports` allows more files (`OUT-port1.mid`, `OUT-port2.mid`, ...). An imported MIDI file goes back to the ports and channels it came from unless `--no-source-routes` is given. Prints the port and channel of every lane. |
@@ -2587,6 +2593,11 @@ song text (`.txt`, the line format of `build_song.py`); lines that cannot be rea
 Every command accepts only the options in its usage line. An unknown or misspelled option, or an option that needs a
 value but has none, stops with exit 2 before anything is opened or written; the message names the option and, for a
 near match, the one you probably meant. Every failure prints `error: <message>` on stderr.
+
+**Existing files.** The file options of `midigenesis` replace an existing file without asking: `--out` and `--project` of
+`generate`, `--out` of `render`, and most others. A replaced MIDI or audio file is gone. Only a replaced project file
+leaves a backup copy (`FILE.mgproj.bak`). `export --dir`, `midi-export` for a project and `midigenesis_ws export` are
+different: they refuse an existing target.
 
 A song can also be a MusicXML score (`.musicxml` or `.xml`): `validate`, `analyze`, `render`, `export`, `midi-export`,
 `lanes export`, `lanes album`, `adherence` and the other `midigenesis` commands that take a MIDI file read it. What a song cannot hold is printed as `score_not_read:` lines on stderr.
@@ -2720,7 +2731,8 @@ envelope names the sheet in `label.format_version` as `NAME sha256:HASH` (`creat
 decision 200). For each row of a harness status table (columns found by name: `number`, `state`, `reasons`, and
 `folder` when present) it re-reads the song's newest chart source (`source.txt`, `source-vN.txt`) and re-judges it
 with the post-step (`factory post`, rule set `judge-400` by default) in a scratch song folder beside the report, with
-no model call. Each scratch song's record is a version 2 record with route `none` and purpose `conformance` (a
+no model call. That folder, `REPORT.songs`, stays after the run; the next run with the same `--out` replaces the folder and
+the report. Each scratch song's record is a version 2 record with route `none` and purpose `conformance` (a
 version 1 record when the program's sha256 cannot be read). Each row is `agree` (delivered and ready, or held and held), `differ` (with both sides' rules),
 `override` (listed in `--overrides`: number, rule, author, reason, tab separated), `import` (override rule `import`, not
 judged) or `missing` (no folder or no chart). The rebuilt MIDI is compared with the folder's newest `.mid`; files
@@ -2801,7 +2813,7 @@ folders written before this change: run id from the run label, version and commi
 the bench settings, the gate from `--gate-ref` (else `gated` false) and times from the epoch fields. The output is one
 line, `from-cell: cell N attempt K header SHA fallbacks n`, then one `fallback FIELD: SOURCE` line per fallback.
 
-Every refusal exits 5 and writes nothing:
+Every refusal writes nothing. It exits 5, or 3 when a file cannot be read and 4 when a file is not valid JSON:
 - `factory.from_cell_refused`: not replied, ok, done or model-reached; a mock, void or plugin-loaded attempt; no
   attempt; or a text whose bytes do not match its recorded sha256.
 - `factory.from_cell_route`: a non-cli arm.
@@ -2839,6 +2851,8 @@ midigenesis factory notes show DIR
 step (guards, not quality), places to listen, the twist, check remarks, likeness remarks, the read-back of the brief and
 any overrides. A held song's notes start with `HELD BACK:` and its reasons. `check` regenerates the notes and reports
 `factory.notes_stale` when the file was edited by hand or the record moved on, and `show` prints them without writing.
+`write` replaces `notes.txt` without asking: text you added by hand is lost. Keep a remark with `factory record event`
+instead (below).
 Tool-written text with a quality phrase such as "sounds good" is refused (`factory.notes_quality`). A person records
 listening with `factory record event DIR --kind listen --author-kind person --author NAME --data LISTEN.json`, where
 the data is `{"text": "...", "where": "bar 33"}`.
@@ -2930,7 +2944,8 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
 ```
 
 - **write** completes a draft (the writer fills `schema`, `state`, `study_eligible`, `written_at`, `envelope_sha256`
-  and the control reasons) and refuses a draft that sets any of them (`envelope.override`).
+  and the control reasons) and refuses a draft that sets any of them (`envelope.override`). It replaces an
+  `envelope.json` that is already in the folder, also one that a factory run wrote: use a new folder for each arm.
 - **check** exits 0 when valid, 3 when the controls are flagged (`controls.disagreement`: repeats of one kind, fixture
   and build differ; `controls.incomplete`: a morph or conformance arm has fewer than 3 `unchanged` and 3 `same_seed`
   controls per fixture and build), 2 when refused: `envelope.schema`, `envelope.override` (an unknown field, or an
@@ -2938,7 +2953,8 @@ midigenesis envelope pool A.json B.json ... [--out POOL.json]
   `envelope.reconcile` (an outcome for an unknown cell, two outcomes for one cell, a cell without one, an alias of a
   cell that was not delivered). `--study` also refuses `study.purpose`, `study.unpinned`, `study.label` (dialect
   unknown) and `study.controls`.
-- **pool** joins envelopes of one treatment and one label only (`envelope.treatment_mixed`, `envelope.label_mixed`).
+- **pool** joins envelopes of one treatment and one label only (`envelope.treatment_mixed`, `envelope.label_mixed`). Its
+  `--out` file is replaced when it exists.
 - `factory plan|run --purpose study` needs `--protocol-sha256` and `--pin-lock-sha256` (pinned in `run.json`);
   without them nothing is planned or sent (`study.unpinned`). The hashes on another purpose are refused
   (`study.purpose`). The dialect comes from an MG-3653 pool's profiles or from `--dialect` for a cell list.
@@ -3134,6 +3150,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `validate DIR` | Integrity, stored-object hashes, every version decodes | no |
 | `export DIR --out FILE [--branch B \| --revision R] [--format mid\|mgproj\|json] [--overwrite]` | Writes a copy of one version | no |
 | `export DIR --out FILE.mgarchive [--format archive] [--overwrite]` | Writes the whole song, every version, into one checked archive file and prints what it leaves out (stored AI transcripts; AI drafts that were refused or not accepted) | no |
+| `check-archive FILE.mgarchive` | Says whether an archive is the whole song: it checks every file and restores a temporary copy | no |
 | `backup DIR [--label TEXT] [--into FOLDER]` | Makes a checked copy of the whole song in `DIR/backups` (or in FOLDER) and prints its name and what it leaves out (stored AI transcripts) | no |
 | `restore BACKUP_FOLDER\|FILE.mgarchive --into NEWDIR` | Makes a new song folder from a backup or an archive after checking it completely; a NEWDIR that exists or lies inside the folder of a song is refused (exit 7), a damaged source too (exit 5) | creates a new one |
 | `command DIR --request FILE\|-` | Runs one `mg.workspace.command/1` request as you | only for write commands |
@@ -3142,6 +3159,7 @@ no or more than 32 candidates), 3 unreadable file, 4 invalid file.
 | `promote DIR --candidate REV --hash HASH --into BRANCH [--base TOKEN --apply]` | Promotes an assistant's candidate into the branch you name | only with `--apply` |
 | `import [SOURCE] --into DIR ...` | Imports a `.mgproj`, MIDI file or MGL plan into a new workspace. A plan is a new song: it has the pad and bass guard unless `--no-guard-pad-bass` is given | creates it |
 | `reimport DIR FILE.mid [--branch B]` | Brings a MIDI file you changed in a DAW back as a new version of this song | yes, one new version |
+| `reference DIR [--add ...]` | Lists the song's reference licence declarations, or records one ([all options](#reference-song-workspace-command-line)) | one version with `--add` |
 | `library rebuild\|list\|resolve\|opened\|forget ...` | Maintains the song library index. `rebuild` first keeps a damaged library file as `FILE.damaged-DATE-TIME` (UTC) and prints that name | no (index only) |
 | `health DIR [--min-free-mb N]` | Whether the data is intact and new changes can be saved | no |
 | `album show\|set\|add-track\|sequence\|check\|metrics\|history\|export ...` | One album per workspace | some subcommands |
@@ -3449,8 +3467,8 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio provider show` | one provider class with its labels, consent scope and rules (studio provider show <class>) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-provider-show) |
 | `studio provider select` | check and describe a --provider selection (offline, mock:<script>, replay:<audit>); never stored | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-provider-select) |
 | `studio provider send` | send one request through the consent gate and a budget reservation to the selected provider (at most one call; --out FILE writes the run manifest) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-provider-send) |
-| `studio consent show` | the consent records of the song for the provider scopes mock and replay | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-show) |
-| `studio consent record` | record consent for one provider scope; only with --i-agree (non-interactive, stored in the song) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-record) |
+| `studio consent show` | the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-show) |
+| `studio consent record` | record consent for one provider scope; only with --i-agree (non-interactive, stored in the per-user consent store for this song) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-consent-record) |
 | `studio budget show` | budget sessions of the song with limits, usage and attempts by state | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-show) |
 | `studio budget check` | would a request be admitted by a budget session? (verdict in result.outcome; reserves nothing) | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-check) |
 | `studio budget set` | open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits | [catalog](../../tests/resources/generated/reference/cli/command-catalog.md#studio-budget-set) |
@@ -3905,7 +3923,8 @@ still lists what would have been flagged.
 
 ## Exit codes
 
-One table documents all three command lines. A number has the same meaning (key) wherever it is used.
+One table documents all three command lines. A number usually has the meaning (key) below; the exceptions stand under
+the table.
 
 | Code | Key | midigenesis | midigenesis_ws | studio | Meaning |
 |---|---|---|---|---|---|
@@ -3920,6 +3939,14 @@ One table documents all three command lines. A number has the same meaning (key)
 | 8 | consent_required | no | no | yes | consent required before a provider may be contacted |
 | 9 | budget | no | no | yes | budget limit reached; nothing further was sent |
 | 10 | provider_failure | no | no | yes | provider failure without fallback (no silent switch, no automatic resend) |
+
+Exceptions, where a command uses a number in its own way:
+
+- `midigenesis export-guided` exits 1 when you cancel it.
+- `midigenesis` exits 7 when it refuses to start something, for example a `factory` run with a route it does not have.
+- `midigenesis factory run` and `rerun` use 3 for an uncertain or failed song, 4 for a paused run and 5 for a stopped run.
+- `midigenesis_ws compose --time-limit` exits 9 when the time is up.
+- Some `midigenesis` commands, `render` and `export --dir` among them, exit 4 also when the input file is missing.
 
 For `midigenesis`, exit 5 also covers an unknown preset (run `midigenesis presets`) and a `reproduce` that printed
 `not reproduced`; exit 6 covers a failed `batch` item. More examples: [troubleshooting](../guides/troubleshooting.md).
@@ -4238,7 +4265,7 @@ exit 0; a script tests the JSON field, not the exit code.
 | `audit export <audit file> --out FILE [--overwrite] [--params '{"prices":[...]}']` | needs no song (`--project`/`--input` optional; `revision` and `content_hash` are null without one). Writes the session audit (raw JSON or an `MGAUDIT1 plain` file; an encrypted audit exits 3 with `studio.io.audit_encrypted`) as content-free JSON lines: one line per call (`line: call`, provider, class, model, runtime, weight format, quantisation, stop reason, failure code, tokens, `usd`, `millis`) sorted by sequence, then one `line: summary` per configuration sorted by configuration. Counts, codes and identities only: no prompt or answer text, tool names or arguments, transcript, request id or hash. `usd` is 0 for mock and replay calls and null when no price is given (`params.prices`: `[{model, input_per_mtok, output_per_mtok, cache_write_per_mtok, cache_read_per_mtok}]`). Result: `{outcome: "exported", records, overflow, calls, summary, cost, output}`; the same audit gives byte-identical output. `cost` (MG-3080) gives the known total, each call's basis (`known`, `upper_bound`, `unbounded`), the session upper bound (null when any unknown call has no ceiling), approvals (1 when the audit records an accepted score) and the cost per approval (null with `no approvals` or `cost unknown`); the only ceiling an unknown cost may have is the person's budget reservation for that call (`params.reservations`: `[{seq, usd_ceiling}]`), never the preflight estimate; it reports no saving and sends nothing. Errors: `studio.usage.audit`, `studio.usage.params` (no `--out`, invalid prices), `studio.usage.prices`, `studio.usage.reservations` (unknown or repeated seq, bad ceiling) (2), `studio.io.audit`, `studio.io.audit_encrypted`, `studio.io.output` (3), `studio.parse.audit` (4), `studio.output.exists` (7) |
 | `provider list`, `provider show <class>`, `provider select --provider SPEC` | MG-685: provider classes (offline default; mock and replay in process; local and cloud refused with `studio.provider.unavailable_in_cli`, 7); `select` checks and describes a selection without storing it |
 | `provider send [--provider SPEC] --prompt TEXT [--session L] [--model M] [--max-tokens N] [--out FILE]` | MG-685: one request through the consent gate (8) and a budget reservation (9); at most one provider call, a failure exits 10 (`studio.provider.<failure>`) and is never retried, resent or sent elsewhere; results and the `--out` manifest carry `provider_class`, `is_mock`, `live` false and `cost_usd` 0. Persistent project only. See [provider state](#reference-provider-state-from-the-command-line) |
-| `consent show`, `consent record --scope S --i-agree` | MG-685: consent rows stored in the song; nothing is recorded without `--i-agree` (exit 2) |
+| `consent show`, `consent record --scope S --i-agree` | MG-685: consent for this song, stored in a file of your user account, not in the song; nothing is recorded without `--i-agree` (exit 2) |
 | `budget show [--session L]`, `budget check --prompt TEXT`, `budget set --session L [--max-requests N] [--max-input-tokens N] [--max-output-tokens N] [--max-cost-usd X]` | MG-685: budget sessions of the MG-485 ledger; `check` reports `admitted`, `refused` or `no_session` with exit 0 and reserves nothing; `set` on an existing label exits 7 |
 | `toolsafety audit` | MG-692: census `mg.toolsafety.census` of every tool an agent can reach (midigenesis_mcp, midigenesis_ws_mcp with the merge-grant tools, song tools) and of the 20 role subsets; exits 5 (`studio.toolsafety.audit_failed`) on an open or unbounded schema or a mutating, unknown or oversized role entry; golden census in tests/cli/studio/toolsafety/census.golden.json |
 | `toolsafety limits` | MG-704: report `mg.toolsafety.limits` of 15 scripted mock runs (9 adversarial: never_ends, repeat_call, final_turn_tool_call, fan_out, invalid_alternating, quota_bucket, quota_total, role_share, run_reservation; 6 benign; MG-1101: the loop scripts send one tools-withheld final turn at the limit) through the tool loop, the MG-199 quota host and the MG-373 shared budget; each row gives provider calls, tool calls requested and run, the terminal code and reserved, counted and peak tokens; exits 5 (`studio.toolsafety.limits_failed`) when a script passes its limit, ends with the wrong code or overspends, or a benign script trips a limit; `is_mock` true, 0 USD |
@@ -4263,7 +4290,8 @@ fail while any of them is stale. The class is part of the default run of the fro
 
 ### Exit codes
 
-One table documents all three command lines. A number has the same meaning (key) wherever it is used.
+One table documents all three command lines. A number usually has the meaning (key) below; the exceptions stand under
+the table.
 
 | Code | Key | midigenesis | midigenesis_ws | studio | Meaning |
 |---|---|---|---|---|---|
@@ -4278,6 +4306,8 @@ One table documents all three command lines. A number has the same meaning (key)
 | 8 | consent_required | no | no | yes | consent required before a provider may be contacted |
 | 9 | budget | no | no | yes | budget limit reached; nothing further was sent |
 | 10 | provider_failure | no | no | yes | provider failure without fallback (no silent switch, no automatic resend) |
+
+The exceptions are listed under the first copy of this table, in [exit codes](#exit-codes).
 
 A new number (11 or above) needs an amendment of this table; a registered command that declares a code outside it
 fails the registration check.

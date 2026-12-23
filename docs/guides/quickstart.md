@@ -583,7 +583,7 @@ $ midigenesis reproduce Composition_cli/generation_settings.json
 identical: identical canonical MIDI
 ```
 
-Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (SMF export
+Add `--no-audio` to skip `preview.wav`. When notes of the same key overlap on a track, the MIDI writer (since SMF export
 version 2) ends the earlier note one tick before the restart in the written file; `export` prints every such rewrite in
 `full_composition.mid` as a `midi_rewritten:` line (track, key, note ids and the old and new ticks) before the
 `bundle` line (about 280 lines for this song, shown as `...` above), so the difference from the stored score is never silent. Every export also writes `export_report.json`, which lists each

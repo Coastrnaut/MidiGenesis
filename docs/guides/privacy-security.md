@@ -191,7 +191,8 @@ journal pages not yet checkpointed, and anything a provider or LM Studio keeps u
 - **Backups** exclude transcripts unless you include them. **Project exports** never include them.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths; the workspace stores only opaque
   provider profile ids.
-- An archive is written to a temporary name, verified, then renamed; an existing file is never replaced.
+- An archive is written to a temporary name, verified, then renamed. An existing file is refused; on the command line
+  `--overwrite` replaces it.
 
 ## Credentials
 
@@ -405,8 +406,8 @@ see the [provider privacy notice](#local-server-on-this-computer-lm-studio-and-q
 - **Project exports** never include transcripts or their settings.
 - Archives and backups hold no API keys, account e-mail addresses or personal paths. The workspace itself stores only
   opaque provider profile ids, never credentials.
-- An archive is written to a temporary name, verified, and only then given its final name; an existing file is never
-  replaced.
+- An archive is written to a temporary name, verified, and only then given its final name. An existing file is refused; on
+  the command line `midigenesis_ws export --format archive --overwrite` replaces it.
 
 ### Credentials
 

@@ -13,13 +13,14 @@ musical tools; MidiGenesis itself contacts no model through them.
 | `midigenesis_ws_mcp` | Read one song workspace and, with `--grant-propose`, propose changes to it |
 
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
-socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root`.
+socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
+`memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
 
 ```console mg-verify
 $ midigenesis_mcp --version
 midigenesis_mcp ...
 $ midigenesis_mcp --help
-usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]
 ...
 ```
 
@@ -186,7 +187,7 @@ calls in the server's audit, which records tool, decision and outcome but never 
 ## Running and limits
 
 ```text
-midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]
 ```
 
 The transport is stdio only: stdout carries only JSON-RPC responses, stderr carries log lines (`--verbose` adds one
@@ -393,13 +394,14 @@ The command-line tool never contacts a model: `generate --prompt` uses the offli
 #### MCP server
 
 `midigenesis_mcp` is a local stdio server (newline-delimited JSON-RPC on stdin and stdout, logs on stderr). It opens no
-socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root`.
+socket, has no shell, file-system or network tools, and reads only the workspace roots named with `--root` and, for
+`memory.check`, the memory folder named with `--memory-root` (else the folder in `MG_ROOT`).
 
 ```console mg-verify
 $ midigenesis_mcp --version
 midigenesis_mcp ...
 $ midigenesis_mcp --help
-usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]
+usage: midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]
 ...
 ```
 
@@ -580,7 +582,7 @@ captured separately (`tests/cmake/mcp_stdio_test.cmake`, fixtures `tests/fixture
 
 ### Running the server (MG-184)
 
-`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--grant candidate.write] [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
+`midigenesis_mcp [--verbose|--quiet] [--root DIR]... [--memory-root DIR] [--grant candidate.write] [--grant export.render]` — stdio only. stdout carries only JSON-RPC responses (one per line,
 flushed); stderr carries `midigenesis_mcp <level>: <text>` log lines (`--verbose` adds one debug line per message). The server
 exits 0 when stdin reaches end of file (or stdout is closed by the client — not covered by an automated test) and 2 on an
 unknown argument (usage on stderr, nothing on stdout). `--version` and `--help` print and exit without serving. Tool calls have

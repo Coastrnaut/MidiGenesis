@@ -47,7 +47,7 @@ Forbidden: `core → Qt/AI/audio`, `cli → Qt`, `core → gui`.
 | service | `mg_qtsupport`: provider transport, credentials, network policy, workers, playback, library, extensions | core |
 | tool service | `mg_mcp`, `midigenesis_mcp`: MCP stdio server, no listening socket by default | core only; never the service, the studio or Qt |
 | storage | `mg_workspace_qt`: Qt Sql workspace store and project lock | core, Qt Core and Qt Sql |
-| workspace command line | `mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp` | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets, Gui or Network |
+| workspace command line | `mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp` | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets or Gui. `midigenesis_ws` also links the service (and with it Qt Network) for its calls to a model; `midigenesis_ws_mcp` does not |
 | studio | `mg_gui`, `midigenesis_studio` | core, service, `mg_mcp`, storage |
 | command line | `midigenesis` | core only |
 | studio command family | `mg_studio_cli`, `midigenesis_studio_core`: Qt-free studio commands | core and `mg_mcp`; no Qt, service, studio, storage or workspace command line |
@@ -182,7 +182,7 @@ enforced by `mg_repo_check architecture` (CTest `governance.architecture`, every
 | service (`mg_qtsupport`) | provider transport, credentials, network policy (MG-139), workers, playback, library, extensions | core |
 | tool service (`mg_mcp`, `midigenesis_mcp`) | MCP stdio server, no listening socket by default | core only (configure fails if `mg_mcp` links more than `mg_core`); never the service, the studio or Qt |
 | storage (`mg_workspace_qt`) | Qt Sql workspace store and project lock (ADR 0008) | core, Qt Core and Qt Sql |
-| workspace CLI (`mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp`) | workspace command line and workspace MCP server (ADR 0008) | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets, Gui or Network |
+| workspace CLI (`mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp`) | workspace command line and workspace MCP server (ADR 0008) | core, storage, `mg_mcp`, `mg_studio_cli`; no Qt Widgets or Gui. `midigenesis_ws` also links the service (and with it Qt Network) for its calls to a model; `midigenesis_ws_mcp` does not |
 | studio (`mg_gui`, `midigenesis_studio`) | Qt Widgets application | core, service, `mg_mcp`, storage |
 | CLI (`midigenesis`) | headless command line | core only |
 | studio command family (`mg_studio_cli`, `midigenesis_studio_core`, MG-662) | Qt-free studio commands (src/cli/studio_*.cpp) | core and `mg_mcp`; no Qt, service, studio, storage or workspace CLI |
@@ -519,7 +519,7 @@ machine-readable rule file `docs/architecture/dependency-rules.json`, which `mg_
 | storage | `mg_workspace_qt` (`src/workspace_qt`) | core, Qt Core and Qt Sql only |
 | service | `mg_qtsupport` (`src/qt`): provider transport, credentials, network policy, workers, playback | core |
 | tool service | `midigenesis_mcp` and the MCP library (`src/mcp`) | core, service; never the studio |
-| workspace command line | `mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp` (`src/cli_ws`) | core, storage, tool-service library; no Widgets, Gui or Network |
+| workspace command line | `mg_ws_cli`, `midigenesis_ws`, `midigenesis_ws_mcp` (`src/cli_ws`) | core, storage, tool-service library; no Widgets or Gui. `midigenesis_ws` also links the service (and with it Qt Network) for its calls to a model; `midigenesis_ws_mcp` does not |
 | studio | `mg_gui`, `midigenesis_studio` (`src/gui`) | everything above |
 | command line | `midigenesis` (`src/cli`) | core only |
 
