@@ -1,7 +1,8 @@
 # Branch fix/cli-chart-faults (MG-4141, MG-4142, MG-4143, MG-4144, MG-4115): every chart export and every written chart
-# of a fixed corpus keeps its bytes. The expected file was recorded once with -DRECORD=ON by the midigenesis executable
-# of the batch-P gate on fb5dd0b012 (the base of the branch), copied out of the gate worktree; it is never re-recorded
-# to make this test pass (on a mismatch, stop and report).
+
+# of a fixed corpus keeps its bytes. The expected file was recorded once with -DRECORD=ON, on 2026-12-22, by the gated
+# midigenesis executable of fb5dd0b012 (the base of the branch, read from MidiGenesis-tmp/studio-fb5dd0b012/bin); it is
+# never re-recorded to make this test pass (on a mismatch, stop and report).
 # One line per step: name, exit status, and the SHA-256 of the file the step writes ("-" when it writes none).
 # Inputs: -DEXE= (midigenesis) -DSRC= (repo root) -DEXPECTED= (the .tsv) -DWORK= ; -DRECORD=ON writes EXPECTED.
 cmake_minimum_required(VERSION 3.25)
@@ -56,6 +57,32 @@ string(REPLACE "NOTES" "${notes}" example "${example}")
 file(WRITE "${WORK}/replace.json" "${example}")
 step("replace.example" "${WORK}/replaced.mgchart" chart-replace "${WORK}/replace.json" --base "${funk}" --out "${WORK}/replaced.mgchart")
 step("replace.example.mid" "${WORK}/replaced.mid" midi-export "${WORK}/replaced.mgchart" --dialect funk --out "${WORK}/replaced.mid")
+
+# 4. chart-morph (MG-4141): a transpose by 0 (no note changes) and by 12, each previewed, approved and written, then
+#    exported.
+foreach(n 0 12)
+    step("morph.transpose${n}.preview" "-" chart-morph "${funk}" --dialect funk --lane BASS --section 3
+         --policy "{\"transpose\":${n}}")
+    string(JSON approved ERROR_VARIABLE bad GET "${reply}" source_sha256)
+    step("morph.transpose${n}" "${WORK}/m${n}.mgchart" chart-morph "${funk}" --dialect funk --lane BASS --section 3
+         --policy "{\"transpose\":${n}}" --approve-sha256 "${approved}" --out "${WORK}/m${n}.mgchart")
+    step("morph.transpose${n}.mid" "${WORK}/m${n}.mid" midi-export "${WORK}/m${n}.mgchart" --dialect funk --out "${WORK}/m${n}.mid")
+endforeach()
+
+# 5. Occurrence sidecars and a join by position written with --out (MG-4143, MG-4144).
+step("occ.before" "${WORK}/occ-a.json" midi-export "${funk}" --dialect funk --out "${WORK}/occ-a.mid" --occurrences "${WORK}/occ-a.json")
+step("occ.after" "${WORK}/occ-b.json" midi-export "${WORK}/t2.mgchart" --dialect funk --out "${WORK}/occ-b.mid"
+     --occurrences "${WORK}/occ-b.json")
+step("occ.join" "${WORK}/join.json" occurrences join --by-position --before "${WORK}/occ-a.json" --after "${WORK}/occ-b.json"
+     --before-midi "${WORK}/occ-a.mid" --after-midi "${WORK}/occ-b.mid" --out "${WORK}/join.json")
+
+# 6. target score and target check written with --out (own parser, MG-4144).
+set(T "${SRC}/tests/fixtures/target")
+set(rules "${SRC}/resources/target/chart-synthetic-rnb.json")
+step("target.score" "${WORK}/score.txt" target score "${T}/v1.mgchart" --dialect funk --genre rnb --rules "${rules}"
+     --out "${WORK}/score.txt")
+step("target.check" "${WORK}/check.txt" target check "${T}/v1.mgchart" "${T}/v1.mgchart" --dialect funk --genre rnb
+     --rules "${rules}" --out "${WORK}/check.txt")
 
 if(RECORD)
     file(WRITE "${EXPECTED}" "${rows}")

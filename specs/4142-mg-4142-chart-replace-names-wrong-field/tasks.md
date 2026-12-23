@@ -9,7 +9,7 @@
 
 - [X] T001 Create tests/cli/cli_faults_bytes.cmake (inputs -DEXE -DSRC -DEXPECTED -DWORK, -DRECORD=ON writes): for each chart under ${SRC}/tests/fixtures/chart (funk-002 funk, industrial-035 industrial, identity/parent funk) run `midi-export --dialect D --out` with and without `--sound-programs`; run the `chart-replace --help` example filled from chart-extract (as in tests/cli/replace_errors.cmake AC-2); run chart-write and chart-morph on funk-002 section 2 lane BASS with `--transpose 0` and `--transpose 2`; write one line `name<TAB>exit<TAB>sha256` per written file into ${WORK}/actual.tsv and compare with ${EXPECTED} byte for byte; print `cli_faults_bytes: OK`
 - [X] T002 Register `cli.cli_faults_bytes` in tests/cli/CMakeLists.txt beside cli.chart_bytes_mg3527 (line 2405) with -DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/cli/expected/cli_faults_bytes.tsv, PASS_REGULAR_EXPRESSION "cli_faults_bytes: OK", TIMEOUT 600
-- [ ] T003 After the batch-P gate ends: copy the gate's `midigenesis` executable and its runtime folder (fb5dd0b012) to the scratchpad, record tests/cli/expected/cli_faults_bytes.tsv with `-DRECORD=ON -DEXE=<copy>`, and commit the expected file before any build of this branch; never re-record it to pass
+- [X] T003 After the batch-P gate ends: copy the gate's `midigenesis` executable and its runtime folder (fb5dd0b012) to the scratchpad, record tests/cli/expected/cli_faults_bytes.tsv with `-DRECORD=ON -DEXE=<copy>`, and commit the expected file before any build of this branch; never re-record it to pass
 
 ## Phase 2: User Story 1 - a malformed entry names its field (P1)
 
