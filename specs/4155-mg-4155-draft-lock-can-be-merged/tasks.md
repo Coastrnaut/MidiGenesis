@@ -78,3 +78,17 @@ T001 → T002 → T004..T008 → T009 → T010. T003 runs with T002.
 ## Strategy
 
 One feature, about 2 h, no split.
+
+## Phase 7: Convergence
+
+- [ ] T011 In `keepLocksOfCommon` (`src/workspace/selective_merge.cpp:539-595`), give every incoming track, note, chord and
+  section that also exists in the current version the current version's lock flag (the common flag only for an item the
+  current version does not have, `false` for a new one), and keep the naming rule as it is. Today the common flag is put
+  back, so when the song unlocked an item that the draft also unlocked and changed, the both_changed answer "take the
+  draft's" brings the common lock back and the apply is refused. Add the case to `checkNamed` in
+  `tests/core_standalone/mg4155_draft_lock_merge_check.cpp` (resolve the conflict with the incoming answer, commit,
+  stored and unlocked), with a planted fault that restores the common flag and must give the refusal, per FR-002 (the
+  answer clause) and Clarification Q2 (partial)
+- [ ] T012 In `checkDoors` of `tests/core_standalone/mg4155_draft_lock_merge_check.cpp`, check the promotion door's score
+  against the other doors: promote a candidate equal to the draft's head, or compare the promoted score with the
+  action's score plus the candidate's one velocity change, per SC-003 (partial)
