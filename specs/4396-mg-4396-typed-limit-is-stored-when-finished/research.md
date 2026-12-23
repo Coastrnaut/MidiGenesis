@@ -19,11 +19,14 @@ Read in the code on 2026-12-23 (branch of this feature, before the repair).
 |---|---|---|---|
 | Max requests, Max tokens, Max cost | src/gui/provider_studio.cpp | stored at every key press | repaired |
 | Transcript time | src/gui/provider_studio.cpp | when finished (MG-4173) | helper instead of the bare switch |
+| Transcript time of a song | src/gui/transcript_controls.cpp:52 | its button | none |
 | Max tokens, Timeout, Requests/session | src/gui/panels.cpp (Models page) | stored at every key press | repaired |
 | Prices for a model (text fields) | src/gui/provider_studio.cpp | with their button; a key press only changes the note beside them | none |
 | Output tokens, timeout, requests, token budget, context | src/gui/provider_parameters_panel.cpp | Apply | none |
 | Cap for each key | src/gui/keys_panel.cpp | its button | none |
 | Pause at usage percent, own call cap, size limit | src/gui/cli_route_settings_panel.cpp | its button | none |
+| Five-hour and weekly usage percent before a send | src/gui/cli_send_preview.cpp:77, :83 | "Use these readings" | none |
+| Context length of the local model | src/gui/ai_settings_page.cpp:110 | its button | none |
 | Requests, minutes, cost of an automatic run | src/gui/run_policy_panel.cpp | its button; a key press only changes the preview text | none |
 | Requests, tokens of a role | src/gui/role_config_panel.cpp | its button; a key press only changes the preview | none |
 | Steps, calls, tool turns of a session | src/gui/composer_session.cpp | start of the session | none |
