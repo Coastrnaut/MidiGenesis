@@ -12,7 +12,7 @@ Route = src/qt/cli_studio_route.cpp; window test = tests/gui/test_cli_send_previ
 | FR-005 | Route:427 recordConsent | same: after the yes and a reload no question; theSameTextDoesNotAskAgain |
 | FR-006 | Route:515 facts | route test sendRefusesAConsentToAnotherText |
 | FR-007 | Route:423-424 (version, model and withdrawn as before) | route test, the consent test before it (unchanged) |
-| FR-008 | src/qt/cli_studio_route.cpp:398, the text is unchanged | route test consentWordingIsTheApprovedText |
+| FR-008 | the text changes only with MG-4398 | route test consentWordingIsTheApprovedText |
 | FR-009 | docs/guides/privacy-security.md, "Your consent" | read |
 | FR-010 | research.md, section 3 | read |
 | FR-011 | the stand-in fake_claude_cli | all of the above |
