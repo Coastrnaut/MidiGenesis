@@ -38,4 +38,5 @@
   - Completeness: there are no markers. Every FR has a test mode (FR-001/002/005/009/012/013 throw and sweep; FR-006/007
     out; FR-003/008 prose; FR-011 stdout; FR-004 every mode; FR-010 sweep).
   - Scope: song create and provider send only, in all three runners. Other commands' replies are excluded (Clarifications).
-  - Open for the reader: whether FR-011 (every studio command, not only these two) is too wide for one MG id.
+  - The width of FR-011 (every studio command) is settled in Clarifications; the reader may still judge it too wide for
+    one MG id.

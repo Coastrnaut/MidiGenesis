@@ -47,6 +47,19 @@ under the lead's standing rule and are recorded here.
 - Q: When does an answer count as seen or kept? → A: Seen: the command's own result holds it (provider send: `reply`;
   an error: `received`) and that result reached standard output. Kept: song create stored the plan made from it and the
   draft's flow record has reached the plan step (`studio song status` shows it, source model). Every other ending shows it.
+- Q: Does the check of standard output (FR-011) cover every studio command or only song create and provider send? → A:
+  Every studio command: the result of every command goes through the one shared output step, and a silent exit 0 on a
+  failed output is wrong for all of them. Only the second half of the sentence (the reply) is specific to the two
+  commands.
+- Q: Which reruns of song create are refused (FR-010)? → A: Only those whose plan request has an arrived reply that the
+  flow did not take up: the request has no stored result, or a stored result that the flow record does not name. A reply
+  that was shown (cut, prose, provider failure closed as failed) leaves a closed attempt; a rerun asks again as today,
+  because the person chose to send again after seeing the reply.
+- Q: What does `usable` mean in `received`? → A: Whether the reply could have served as the command's answer: true for a
+  whole JSON object reply (shown only because the command failed after it), false for a cut reply and for one that is not
+  a JSON object.
+- Q: Is `received_earlier` present when there was only one reply? → A: No: it appears only when two or more replies were
+  neither seen nor kept, so a single reply's result is MG-4205's shape plus `usable`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -153,7 +166,8 @@ SHA-256.
   it goes in the error result's one field `received` {`text`, `bytes`, `sha256`, `stop_reason`, `turn`, `usable`}, plus
   `received_earlier` (a list of such objects) when there were several, and never as loose text beside the envelope.
   Without `--json` it goes on standard output between two marker lines. MG-4205's object and lines for a cut reply stay
-  as they are, with `usable: false` added.
+  as they are, with `usable: false` added. `usable` is true only for a whole JSON object reply; `received_earlier` is
+  absent when only one reply is shown.
 - **FR-003**: The marker lines of a whole reply that was not used are "----- start of the provider's reply: received, not
   used (stop reason S, N bytes, SHA-256 H) -----" and "----- end of the provider's reply: it is not stored in the song
   -----". For a reply that is not a JSON object they are "----- start of the provider's reply: not a JSON object, not
@@ -178,7 +192,9 @@ SHA-256.
   shown (FR-002) unless the flow has reached the plan step with it. The message says that it is not stored.
 - **FR-010**: A rerun of song create MUST send nothing when the draft's plan request has an arrived reply that the flow
   did not take up (the request has no stored result, or a stored result the flow record does not name). It is refused as
-  uncertain (exit 7, `studio.song.uncertain`), says why, and names `--abandon-uncertain` as the way on.
+  uncertain (exit 7, `studio.song.uncertain`), says why, and names `--abandon-uncertain` as the way on. A request whose
+  reply was shown and whose attempt was closed (cut, not a JSON object, provider failure) is asked again on a rerun, as
+  today.
 - **FR-011**: Every studio command MUST check its standard output after writing its result. When the write failed, the
   command ends with exit 3 and writes one sentence on standard error: `error: studio.io.stdout: standard output could not
   be written`. When a provider reply was neither seen nor kept, the sentence goes on: "; the provider's reply (N bytes,
