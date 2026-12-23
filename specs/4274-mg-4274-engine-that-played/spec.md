@@ -142,6 +142,7 @@ A program that makes a song from a request reads the generator's report to see w
 - **FR-015**: These results MUST NOT get the number, because they are pinned, frozen or read by a registered experiment: the cells of the offline
   benchmark, the record of a campaign, the record of a staged campaign, and the result of the lab arm. There an absent list means "none".
 - **FR-016**: The same song MUST have the same swaps and the same number on every route. An answer about several songs gives them for each song.
+- **FR-017**: The public page about engine limits (docs/guides/engines.md) MUST say where the list and the number are and what 0 means.
 
 ### Key Entities
 
