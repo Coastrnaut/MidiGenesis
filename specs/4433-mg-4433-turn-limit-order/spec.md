@@ -46,10 +46,11 @@ Autonomous run (lead's standing rule): each answer is the recommended default, r
 - Q: Should the loop record say that a call waited for its stream line? → A: Yes: the loop record gets `calls_held`, the
   number of tool calls that arrived before the stream had shown them (0 in the usual order). The forced-order test checks
   that it is above 0, so the test proves the bad order really happened and did not pass by luck.
-- Q: How long does the stand-in wait before it writes the held-back lines? → A: It sends the call, waits up to 1 second for
-  the answer, and then writes the stream lines before that call; then it waits for the answer as usual. A runner that
-  serves the call without its line answers within that second (the fault is seen every time); a runner that holds the call
-  answers only after the lines.
+- Q: How long does the stand-in wait before it writes the held-back lines? → A: The setting's value, in milliseconds (the
+  test uses 3000): it sends the call, waits that long for the answer, and then writes the stream lines before that call;
+  then it waits for the answer as usual. A runner that holds the call never answers before the lines, so the passing side
+  does not depend on timing. A runner without the hold answers within the wait (serving a call takes milliseconds, far
+  under 3 seconds), so the planted fault is seen.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -103,6 +104,8 @@ before: the same tool calls, the same records.
   but its place in the count must not let a later call through early.
 - Several tool uses in one turn: each is shown before its call; calls are served one by one in the stream's order.
 - The tool list the bridge asks for at its start is not a tool call and is answered at once.
+- The final turn without tools (`--resume`, MG-4116) is a second program run that offers no tools, so nothing is held there;
+  `calls_held` counts the tool loop's run only.
 - The program ends while a call is held: the held call is dropped unanswered; nothing is run after the end.
 
 ## Requirements *(mandatory)*
@@ -119,17 +122,19 @@ before: the same tool calls, the same records.
   limit is never run and the loop record says `stop` `timeout` (`cli.timeout`).
 - **FR-005**: When Claude Code keeps the limit itself (`--max-turns` confirmed), the bridge MUST be served as before.
 - **FR-006**: The stand-in for Claude Code MUST offer a setting that sends each tool call on the bridge before it writes the
-  stream lines before that call, so the bad order happens every time: it sends the call, waits up to 1 second for the
-  answer, then writes the lines, then waits for the answer as usual. The setting is off by default.
+  stream lines before that call, so the bad order happens every time: it sends the call, waits for the answer for the
+  setting's value in milliseconds, then writes the lines, then waits for the answer as usual. The setting is off by default.
 - **FR-007**: A test MUST run the loop with that setting for a budget of 1 and of 3 and for a session within its budget, and
   compare with the API loop, and check that the record's `calls_held` is above 0; it MUST fail when the hold of FR-001 is
   taken out (one planted fault).
-- **FR-008**: The loop record MUST hold `calls_held`: how many tool calls arrived on the bridge before the stream had shown
-  them (0 when none did, and 0 when Claude Code keeps the limit itself).
+- **FR-008**: The loop record MUST hold `calls_held`: how many tool calls (or refused tools) were held at least once because
+  they arrived on the bridge before the stream had shown them (0 when none did, and 0 when Claude Code keeps the limit
+  itself).
 
 ### Key Entities
 
-- **Shown tool use**: a tool use in Claude Code's stream, counted in stream order, within the budget.
+- **Shown tool use**: a tool use in Claude Code's stream, counted once per distinct tool use id, in stream order, within the
+  budget; the count belongs to one program run.
 - **Held tool call**: a call on the bridge whose shown tool use has not been read yet.
 
 ## Success Criteria *(mandatory)*

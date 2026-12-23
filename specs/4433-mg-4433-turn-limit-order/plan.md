@@ -31,7 +31,7 @@ the reference
 **Project Type**: test tooling of the experiment lanes (tests/tools/cli_bridge, linked into mg_real_run and mg_qt_tests)
 
 **Performance Goals**: no measurable change in the usual order; in the forced order each call waits for its line (the
-stand-in's 1 second per call in the test)
+stand-in's 3 seconds per call in the test, about 30 seconds for the new row)
 
 **Constraints**: no new limit and no new failure code; a held call is never answered after the program ends; with
 `--max-turns` confirmed nothing changes; no build in this step (lead, 2026-12-23)
@@ -80,7 +80,7 @@ tests/tools/cli_bridge/
 ├── bridge_host.h        # BridgeHostServer::setHold (the question asked before a line is answered)
 ├── bridge_host.cpp      # poll(): a held line stays in the buffer, unanswered
 ├── cli_tool_loop.cpp    # TurnLimit counts the tool uses shown; the hold; calls_held in the loop record
-└── bridge_fake_cli.cpp  # MG_FAKE_CLAUDE_CALL_FIRST=1: the call before its lines
+└── bridge_fake_cli.cpp  # MG_FAKE_CLAUDE_CALL_FIRST=<ms>: the call before its lines
 tests/qt/test_cli_tool_loop.cpp   # turnLimitHoldsWhenTheCallComesFirst
 tests/fixtures/mg1212/README.md    # the new setting
 ```

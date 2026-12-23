@@ -33,10 +33,10 @@
 
 ## R4. How the test forces the order
 
-- Decision: the stand-in, with MG_FAKE_CLAUDE_CALL_FIRST=1, keeps its stream lines back during the turns; for each tool
-  call it sends the call, waits up to 1 second for the answer, writes the held-back lines, then waits for the answer as
-  usual. The end of the session (the final lines) is written as before.
-- Rationale: the call reaches the runner before the lines every time. A runner without the hold answers within the second
+- Decision: the stand-in, with MG_FAKE_CLAUDE_CALL_FIRST=<ms> (the test uses 3000), keeps its stream lines back during the
+  turns; for each tool call it sends the call, waits that long for the answer, writes the held-back lines, then waits for the
+  answer as usual. The end of the session (the final lines) is written as before.
+- Rationale: the call reaches the runner before the lines every time. A runner without the hold answers within the wait
   (the call runs before its line; with a budget of 1 the second call runs, the fault); a runner with the hold answers
   after the lines, or never when the lines end the budget. `calls_held` above 0 proves that the order was forced.
 - Alternatives considered: slow the runner (load, luck); a new fixture script (the setting works with every existing

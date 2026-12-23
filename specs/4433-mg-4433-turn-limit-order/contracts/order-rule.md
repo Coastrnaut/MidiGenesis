@@ -14,7 +14,7 @@ When Claude Code keeps the limit itself (`max_turns_control` `passed`), rules 1 
 
 ## The stand-in's setting (tests only)
 
-`MG_FAKE_CLAUDE_CALL_FIRST=1` in the environment of `cli_bridge_fake_claude`: during the scripted turns it keeps its
-stream lines back; for each tool call it sends the call on the bridge, waits up to 1 second for the answer, writes the
-held-back lines, then waits for the answer as usual. The lines after the last turn are written as before. Unset: the
-stand-in behaves as before.
+`MG_FAKE_CLAUDE_CALL_FIRST=<ms>` (a positive whole number; the test uses 3000) in the environment of
+`cli_bridge_fake_claude`: during the scripted turns it keeps its stream lines back; for each tool call it sends the call on
+the bridge, waits up to <ms> milliseconds for the answer, writes the held-back lines, then waits for the answer as usual. The lines after the last turn are written as before. Unset, empty or not a
+positive number: the stand-in behaves as before.
