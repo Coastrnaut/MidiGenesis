@@ -1,345 +1,440 @@
-work_key	licence	record	reason
-aaai:aaai88-009	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-acl:2026.nlp4musa-1.5	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:1306.1461	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:1403.5607	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status green but no licence
-arxiv:1504.04909	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status green but no licence
-arxiv:1511.01844	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:1611.02796	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:1612.01010	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:1612.04742	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:1707.05589	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:1809.04281	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status green but no licence
-arxiv:1810.02904	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:1811.02549	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:1904.09751	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:1905.06118	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2002.06305	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status green but no licence
-arxiv:2008.01046	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2008.01951	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2010.05388	CC BY 4.0	docs/lab/paper/evidence/literature/C04.json	venue field of the claim record
-arxiv:2010.06230	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2011.06801	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2105.05241	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2107.09889	CC BY 4.0	docs/lab/paper/evidence/literature/review-round6-C19.json	DataCite rights, arXiv copy
-arxiv:2108.13264	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2201.03544	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2201.10936	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2201.11227	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2207.06983	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2208.14345	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2210.03629	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2210.10349	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2210.10760	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2302.00093	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2302.04761	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2303.11366	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2303.17651	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2304.05128	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2305.11738	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2305.14325	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2305.15771	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2305.19234	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2306.00110	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2306.09896	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2306.10548	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2308.00352	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2309.10691	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2310.01798	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2310.06770	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2310.07298	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2310.08118	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2310.11324	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2310.11954	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status green but no licence
-arxiv:2310.13032	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2311.17371	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2312.06646	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2312.13463	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2401.00588	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2401.01879	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2402.04229	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2402.07530	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2402.08115	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2404.12590	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2404.13076	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2404.14618	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2404.16969	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2405.09901	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2405.15793	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2406.03460	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2406.10429	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2406.12045	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2407.00215	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2408.03314	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2410.06084	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2410.08105	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2410.20247	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-arxiv:2411.00081	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2411.17501	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2412.21187	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2502.05227	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2502.07776	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2503.06346	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2503.16669	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2503.18813	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2503.21878	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2504.04715	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2504.08865	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2504.11703	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2504.16839	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2505.00212	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2505.08203	CC BY-SA 4.0	docs/lab/paper/evidence/literature/C05.json	DataCite rights, arXiv copy
-arxiv:2505.20979	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2506.14723	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2507.01022	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2507.02076	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2508.17536	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2509.03312	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2509.05666	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2509.13658	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2510.05881	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2510.11977	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2510.20270	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2510.25506	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2510.27275	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2511.07585	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2511.08755	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2511.17006	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2512.00651	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2512.11348	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2512.14629	CC BY 4.0	docs/lab/paper/evidence/literature/C13.json	DataCite rights, arXiv copy
-arxiv:2512.16959	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-arxiv:2601.06118	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2601.12307	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2601.21260	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2603.01101	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status diamond but no licence
-arxiv:2603.04474	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2603.26983	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2604.05343	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2604.07931	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2604.15597	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2604.19532	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-arxiv:2604.24890	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2604.25737	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2605.29931	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2606.15376	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2606.17182	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2607.05316	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2607.13903	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2608.25920	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.04217	CC BY 4.0	docs/lab/paper/evidence/literature/C04.json	DataCite rights, arXiv copy
-arxiv:2609.08589	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.20812	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.23665	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.23742	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2609.28585	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.29095	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.32788	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2609.34313	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2609.40126	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2610.02837	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2610.03589	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2610.09075	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2610.29060	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2610.33434	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2610.36715	arXiv non-exclusive distribution 1.0	docs/lab/paper/evidence/literature/C13.json	DataCite rights; OpenAlex reports another licence for a different copy
-arxiv:2610.41045	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2611.01047	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2611.14634	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2611.21809	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2611.23307	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex data in the register gives access status green but no licence
-arxiv:2611.23353	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2611.29225	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-arxiv:2611.29283	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2611.33398	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-arxiv:2611.40161	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-arxiv:2612.00553	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1002/cpe.3035	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1002/poi3.70041	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1007/978-3-030-58595-2_41	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1007/978-3-031-34732-0_24	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1007/s00146-025-02601-6	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1007/s00521-018-3708-6	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1007/s00521-018-3849-7	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1007/s10664-021-09961-9	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1007/s11023-007-9066-2	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1007/s11081-023-09839-3	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1016/j.eswa.2013.05.071	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1017/s0890060414000687	Cambridge Core terms, no open licence	docs/lab/paper/evidence/literature/C17.json	free-to-read publisher copy
-doi:10.1023/a:1009897225381	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.1038/s41597-022-01710-x	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1038/s42256-024-00857-z	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1080/09298215.2021.1873392	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1109/access.2026.3751322	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1109/ase63991.2025.00137	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1109/esem.2019.8870173	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1109/icassp43922.2022.9747802	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1109/icassp48485.2024.10446663	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1109/icse.2013.6606619	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1109/icst.2019.00020	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1109/ijcnn.2019.8851988	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1109/mmrp.2019.00022	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1109/ms.2021.3073045	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1109/msr66628.2025.00115	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1109/proc.1975.9939	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1109/taffc.2017.2737984	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1109/taslp.2022.3178203	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1109/tse.2008.88	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1109/tse.2013.28	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1109/waspaa.2019.8937261	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1145/1084805.1084812	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1145/1353445.1353446	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/1411204.1411257	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/192844.193011	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/2080.357392	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/223784.223785	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/2429069.2429100	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1145/2517349.2522726	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.1145/2815400.2815402	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-04)
-doi:10.1145/289.291	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/3035918.3064037	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.1145/3108242	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1145/319566.319567	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/32204.32220	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/3273024.3273027	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.1145/3276535	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/3298689.3347058	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1145/3321707.3321796	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1145/3359591.3359737	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1145/3394171.3413671	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1145/3394171.3413721	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1145/3450338	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.1145/3458723	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1145/3546944	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1145/3605764.3623985	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1145/3672456	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1145/3689728	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/3715275.3732195	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-04)
-doi:10.1145/3729274	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/3830418.3843901	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/3839592.3839710	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1145/568513.568515	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1145/568522.568525	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.1145/67544.66963	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1162/comj_a_00147	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1162/comj_a_00359	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1177/17456916211072525	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1177/1948550612455931	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.1177/1948550617697177	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.14722/ndss.2025.241131	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-04)
-doi:10.14778/2735508.2735509	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.14778/3115404.3115417	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1525/mp.2014.31.5.397	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.1525/mp.2021.38.5.473	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-doi:10.1609/aaai.v32i1.11312	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.1609/aaai.v32i1.11503	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.1609/aaai.v32i1.11694	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.1609/aaai.v39i2.32138	arXiv non-exclusive distribution (arXiv v2, the copy read)	docs/lab/research-review-audit/r08-full-reads.md	licence of the AAAI version not recorded
-doi:10.1609/aaaiss.v7i1.36899	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.1609/aies.v8i3.36735	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-03)
-doi:10.1609/aies.v9i3.43269	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.1609/aimag.v17i3.1232	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-doi:10.17613/qs67n-sf047	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.21203/rs.3.rs-9096283/v1	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.2197/ipsjjip.34.998	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.23919/eusipco63237.2025.11226365	arXiv non-exclusive distribution (arXiv v1, the copy read)	docs/lab/paper/evidence/literature/C14.json	licence of the published version not recorded
-doi:10.24963/ijcai.2023/640	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.24963/ijcai.2025/1116	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-04)
-doi:10.24963/ijcai.2025/1134	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-04)
-doi:10.30535/mto.11.4.2	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.30535/mto.17.1.8	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.30535/mto.22.1.3	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.30535/mto.23.3.4	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.30535/mto.27.2.7	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.30535/mto.28.2.6	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.30535/mto.28.3.6	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.30535/mto.28.3.8	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.31234/osf.io/wtd8n	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-doi:10.31234/osf.io/xck3w	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.3389/fninf.2015.00012	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.3389/fninf.2017.00076	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.3758/s13423-016-1093-7	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status bronze, looked up 2026-12-04)
-doi:10.48550/arxiv.1606.05572	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.1810.01520	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.48550/arxiv.2005.12729	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.2006.14651	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.48550/arxiv.2107.07002	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.2211.10435	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.48550/arxiv.2305.12295	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.48550/arxiv.2305.13971	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.48550/arxiv.2402.01817	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.48550/arxiv.2402.14285	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.48550/arxiv.2407.04331	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.2409.12917	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.48550/arxiv.2603.03305	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.48550/arxiv.2606.22528	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.2608.03999	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.48550/arxiv.2609.18526	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.2610.38545	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.48550/arxiv.2611.00685	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-doi:10.52202/068431-0687	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.52202/068431-0884	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/068431-0988	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/075280-0740	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/075280-0943	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/075280-1608	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.52202/075280-2106	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/075280-3187	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/075280-3275	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/075280-3459	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/079017-0774	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/079017-1053	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/079017-2636	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/085713-0793	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.52202/085713-3757	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/085713-4082	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.52202/085713-5547	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-doi:10.52202/085713-5653	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-03)
-doi:10.5281/zenodo.1417105	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.5281/zenodo.14877367	CC BY 4.0	docs/lab/paper/evidence/literature/C01.json	DataCite rights of the Zenodo record
-doi:10.5281/zenodo.14877451	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.5281/zenodo.23117392	MIT	docs/lab/paper/evidence/literature/C07.json	DataCite rights of the deposit (code and R1 manuscript)
-doi:10.5281/zenodo.23377447	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.5281/zenodo.3527852	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.5281/zenodo.849479	CC BY 4.0	docs/lab/paper/evidence/literature/C03.json	licence field of the claim record
-doi:10.5281/zenodo.849964	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-doi:10.5281/zenodo.851176	CC BY 4.0	docs/lab/paper/evidence/literature/C03.json	licence field of the claim record
-doi:10.5334/tismir.100	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.5334/tismir.104	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.5334/tismir.13	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.5334/tismir.256	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.5429/2079-3871(2016)v6i2.6en	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-doi:10.7916/cm.v0i96.5312	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-gere2025-notationerrors	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-04)
-isbn:0-201-10715-5	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-ismir:2005-mandel	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status green, looked up 2026-12-03)
-ismir:2007-341	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-ismir:2013-161	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-ismir:2015-janssen	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex lookup found no record (None)
-openalex:w2111087562	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-openalex:w7202357543	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7223158108	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7225258514	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7233915691	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7241633487	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7242029918	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7242542668	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-openalex:w7242542998	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-paper x7 (repository experiment, not literature)	not applicable	docs/lab/paper/sources.json	own experiment, not literature
-thesis:anders2007-strasheela	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:colinraffel.com/publications/ismir2014mir_eval.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:colinraffel.com/publications/ismir2016extracting.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:hal.science/hal-01161037	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:proceedings.mlr.press/v119/zhang20i.html	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status diamond, looked up 2026-12-04)
-url:usenix.org/conference/fast13/technical-sessions/presentation/zheng	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-04)
-url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai	unknown (2026-12-12)	docs/lab/paper/sources.json	OpenAlex record gives no licence (access status closed, looked up 2026-12-03)
-url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-url:zenodo.org/records/924191	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
-zenodo:1415721	unknown (2026-12-12)	docs/lab/paper/sources.json	no OpenAlex lookup for this key on disk, and no licence in the claim records
+work_key	copy	licence	license_from	address	read_on	note
+aaai:aaai88-009	copy we hold	all rights reserved, AAAI	copy we hold	docs/lab/pdf/deanboddy1988.pdf	2026-12-23	
+acl:2026.nlp4musa-1.5	published copy	CC BY 4.0	page	https://aclanthology.org/2026.nlp4musa-1.5/	2026-12-23	general statement for ACL material since 2016
+arxiv:1306.1461	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1306.1461	2026-12-23	
+arxiv:1403.5607	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1403.5607	2026-12-23	
+arxiv:1504.04909	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1504.04909	2026-12-23	
+arxiv:1511.01844	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1511.01844	2026-12-23	
+arxiv:1611.02796	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1611.02796	2026-12-23	
+arxiv:1612.01010	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1612.01010	2026-12-23	
+arxiv:1612.04742	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1612.04742	2026-12-23	
+arxiv:1612.04742	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.5920/jcms.2018.01	2026-12-23	
+arxiv:1707.05589	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1707.05589	2026-12-23	
+arxiv:1809.04281	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1809.04281	2026-12-23	
+arxiv:1810.02904	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1810.02904	2026-12-23	
+arxiv:1811.02549	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1811.02549	2026-12-23	
+arxiv:1904.09751	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1904.09751	2026-12-23	
+arxiv:1905.06118	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1905.06118	2026-12-23	
+arxiv:1909.06674	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1909.06674	2026-12-23	the OpenAlex label is too vague
+arxiv:2002.06305	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2002.06305	2026-12-23	
+arxiv:2008.01046	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2008.01046	2026-12-23	
+arxiv:2008.01046	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/s10664-021-09973-5	2026-12-23	
+arxiv:2008.01951	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2008.01951	2026-12-23	
+arxiv:2010.05388	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2010.05388	2026-12-23	the older label in the claim record differs
+arxiv:2010.05388	copy not named	CC BY 4.0	claim record	docs/lab/paper/evidence/literature/C04.json	2026-12-12	venue field; day of the lookup not recorded, this is the day the record was read
+arxiv:2010.06230	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2010.06230	2026-12-23	
+arxiv:2011.06801	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2011.06801	2026-12-23	
+arxiv:2105.05241	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2105.05241	2026-12-23	
+arxiv:2107.09889	arXiv copy	CC BY 4.0	DataCite	docs/lab/paper/evidence/literature/review-round6-C19.json	2026-12-04	as noted in the claim record
+arxiv:2108.13264	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2108.13264	2026-12-23	
+arxiv:2201.03544	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2201.03544	2026-12-23	
+arxiv:2201.10936	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2201.10936	2026-12-23	
+arxiv:2201.11227	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2201.11227	2026-12-23	
+arxiv:2207.06983	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2207.06983	2026-12-23	
+arxiv:2207.06983	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/icassp49357.2023.10094628	2026-12-23	
+arxiv:2208.14345	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2208.14345	2026-12-23	
+arxiv:2209.00182	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2209.00182	2026-12-23	the OpenAlex label differs
+arxiv:2209.00291	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2209.00291	2026-12-23	the OpenAlex label differs
+arxiv:2210.03629	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2210.03629	2026-12-23	
+arxiv:2210.10349	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2210.10349	2026-12-23	
+arxiv:2210.10760	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2210.10760	2026-12-23	
+arxiv:2302.00093	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2302.00093	2026-12-23	
+arxiv:2302.04761	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2302.04761	2026-12-23	
+arxiv:2303.11366	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2303.11366	2026-12-23	
+arxiv:2303.17651	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2303.17651	2026-12-23	
+arxiv:2304.05128	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2304.05128	2026-12-23	
+arxiv:2305.05176	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2305.05176	2026-12-23	the OpenAlex label differs
+arxiv:2305.11738	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2305.11738	2026-12-23	
+arxiv:2305.14325	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2305.14325	2026-12-23	
+arxiv:2305.15771	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2305.15771	2026-12-23	
+arxiv:2305.19234	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2305.19234	2026-12-23	
+arxiv:2306.00110	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2306.00110	2026-12-23	
+arxiv:2306.09896	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2306.09896	2026-12-23	
+arxiv:2306.10548	arXiv copy	CC BY-SA 4.0	arXiv	https://arxiv.org/abs/2306.10548	2026-12-23	
+arxiv:2308.00352	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2308.00352	2026-12-23	
+arxiv:2308.03688	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2308.03688	2026-12-23	the OpenAlex label is too vague
+arxiv:2309.10691	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2309.10691	2026-12-23	
+arxiv:2310.01798	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.01798	2026-12-23	
+arxiv:2310.06770	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.06770	2026-12-23	
+arxiv:2310.07298	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.07298	2026-12-23	
+arxiv:2310.08118	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2310.08118	2026-12-23	
+arxiv:2310.11324	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.11324	2026-12-23	
+arxiv:2310.11954	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2310.11954	2026-12-23	
+arxiv:2310.13032	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.13032	2026-12-23	
+arxiv:2311.17371	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2311.17371	2026-12-23	
+arxiv:2312.06646	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2312.06646	2026-12-23	
+arxiv:2312.13463	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2312.13463	2026-12-23	
+arxiv:2401.00588	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2401.00588	2026-12-23	
+arxiv:2401.01879	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2401.01879	2026-12-23	
+arxiv:2402.04229	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2402.04229	2026-12-23	
+arxiv:2402.07530	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2402.07530	2026-12-23	
+arxiv:2402.08115	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2402.08115	2026-12-23	
+arxiv:2402.18158	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2402.18158	2026-12-23	the OpenAlex label is too vague
+arxiv:2404.06393	arXiv copy	CC BY-SA 4.0	arXiv	https://arxiv.org/abs/2404.06393	2026-12-23	the OpenAlex label is too vague
+arxiv:2404.12590	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2404.12590	2026-12-23	
+arxiv:2404.13076	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2404.13076	2026-12-23	
+arxiv:2404.14618	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2404.14618	2026-12-23	
+arxiv:2404.16969	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2404.16969	2026-12-23	
+arxiv:2404.16969	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/ICASSP49660.2025.10888146	2026-12-23	
+arxiv:2405.09901	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2405.09901	2026-12-23	
+arxiv:2405.15793	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2405.15793	2026-12-23	
+arxiv:2406.03460	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2406.03460	2026-12-23	
+arxiv:2406.10429	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2406.10429	2026-12-23	
+arxiv:2406.12045	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2406.12045	2026-12-23	
+arxiv:2407.00215	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2407.00215	2026-12-23	
+arxiv:2407.01502	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2407.01502	2026-12-23	the OpenAlex label differs
+arxiv:2408.03314	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2408.03314	2026-12-23	
+arxiv:2410.06084	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2410.06084	2026-12-23	
+arxiv:2410.08105	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2410.08105	2026-12-23	
+arxiv:2410.20247	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2410.20247	2026-12-23	
+arxiv:2411.00081	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2411.00081	2026-12-23	
+arxiv:2411.17501	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2411.17501	2026-12-23	
+arxiv:2412.21187	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2412.21187	2026-12-23	
+arxiv:2502.05227	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2502.05227	2026-12-23	
+arxiv:2502.07776	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2502.07776	2026-12-23	
+arxiv:2502.11028	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2502.11028	2026-12-23	the OpenAlex label differs
+arxiv:2503.06346	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2503.06346	2026-12-23	
+arxiv:2503.16669	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2503.16669	2026-12-23	
+arxiv:2503.18813	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2503.18813	2026-12-23	
+arxiv:2503.21878	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2503.21878	2026-12-23	
+arxiv:2504.04715	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2504.04715	2026-12-23	
+arxiv:2504.08865	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2504.08865	2026-12-23	
+arxiv:2504.11703	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2504.11703	2026-12-23	
+arxiv:2504.16839	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2504.16839	2026-12-23	
+arxiv:2505.00212	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2505.00212	2026-12-23	
+arxiv:2505.08203	arXiv copy	CC BY-SA 4.0	DataCite	docs/lab/paper/evidence/literature/C05.json	2026-12-09	as noted in the claim record
+arxiv:2505.20979	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2505.20979	2026-12-23	
+arxiv:2506.14723	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2506.14723	2026-12-23	
+arxiv:2506.19085	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2506.19085	2026-12-23	the OpenAlex label is too vague
+arxiv:2507.01022	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2507.01022	2026-12-23	
+arxiv:2507.02076	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2507.02076	2026-12-23	
+arxiv:2508.17536	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2508.17536	2026-12-23	
+arxiv:2509.03312	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2509.03312	2026-12-23	
+arxiv:2509.05666	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2509.05666	2026-12-23	
+arxiv:2509.05666	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1145/3860891	2026-12-23	
+arxiv:2509.13658	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2509.13658	2026-12-23	
+arxiv:2510.05881	arXiv copy	CC BY-SA 4.0	arXiv	https://arxiv.org/abs/2510.05881	2026-12-23	
+arxiv:2510.11977	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2510.11977	2026-12-23	
+arxiv:2510.20270	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2510.20270	2026-12-23	
+arxiv:2510.25506	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2510.25506	2026-12-23	
+arxiv:2510.25506	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1145/3744916.3773207	2026-12-23	
+arxiv:2510.27275	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2510.27275	2026-12-23	
+arxiv:2511.07585	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2511.07585	2026-12-23	
+arxiv:2511.08755	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2511.08755	2026-12-23	
+arxiv:2511.17006	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2511.17006	2026-12-23	
+arxiv:2511.17879	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2511.17879	2026-12-23	the OpenAlex label differs
+arxiv:2512.00651	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2512.00651	2026-12-23	
+arxiv:2512.08296	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2512.08296	2026-12-23	the OpenAlex label differs
+arxiv:2512.11348	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2512.11348	2026-12-23	
+arxiv:2512.14629	arXiv copy	CC BY 4.0	DataCite	docs/lab/paper/evidence/literature/C13.json	2026-12-09	as noted in the claim record
+arxiv:2512.16959	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2512.16959	2026-12-23	
+arxiv:2601.06118	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2601.06118	2026-12-23	
+arxiv:2601.06118	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/tc.2026.3732142	2026-12-23	
+arxiv:2601.12307	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2601.12307	2026-12-23	
+arxiv:2601.21260	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2601.21260	2026-12-23	
+arxiv:2603.01101	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2603.01101	2026-12-23	
+arxiv:2603.04474	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2603.04474	2026-12-23	
+arxiv:2603.26983	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2603.26983	2026-12-23	
+arxiv:2604.05343	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2604.05343	2026-12-23	
+arxiv:2604.07931	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2604.07931	2026-12-23	
+arxiv:2604.15597	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2604.15597	2026-12-23	
+arxiv:2604.19532	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2604.19532	2026-12-23	
+arxiv:2604.24890	arXiv copy	CC0 1.0	arXiv	https://arxiv.org/abs/2604.24890	2026-12-23	
+arxiv:2604.25737	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2604.25737	2026-12-23	
+arxiv:2605.29931	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2605.29931	2026-12-23	
+arxiv:2606.15376	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2606.15376	2026-12-23	
+arxiv:2606.17182	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2606.17182	2026-12-23	
+arxiv:2607.05316	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2607.05316	2026-12-23	
+arxiv:2607.13903	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2607.13903	2026-12-23	
+arxiv:2608.25920	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2608.25920	2026-12-23	
+arxiv:2609.04217	arXiv copy	CC BY 4.0	DataCite	docs/lab/paper/evidence/literature/C04.json	2026-12-09	as noted in the claim record
+arxiv:2609.08589	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.08589	2026-12-23	
+arxiv:2609.20812	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.20812	2026-12-23	
+arxiv:2609.23665	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.23665	2026-12-23	
+arxiv:2609.23742	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2609.23742	2026-12-23	
+arxiv:2609.28585	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.28585	2026-12-23	
+arxiv:2609.29095	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.29095	2026-12-23	
+arxiv:2609.32788	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.32788	2026-12-23	
+arxiv:2609.34313	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.34313	2026-12-23	
+arxiv:2609.40126	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2609.40126	2026-12-23	
+arxiv:2610.02837	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2610.02837	2026-12-23	
+arxiv:2610.03589	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2610.03589	2026-12-23	
+arxiv:2610.09075	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2610.09075	2026-12-23	
+arxiv:2610.19999	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2610.19999	2026-12-23	
+arxiv:2610.29060	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2610.29060	2026-12-23	
+arxiv:2610.33434	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2610.33434	2026-12-23	
+arxiv:2610.33949	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2610.33949	2026-12-23	the OpenAlex label differs
+arxiv:2610.36715	arXiv copy	arXiv non-exclusive distribution 1.0	DataCite	docs/lab/paper/evidence/literature/C13.json	2026-12-09	as noted in the claim record; it adds that OpenAlex gives cc-by-nc-sa for another copy
+arxiv:2610.41045	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2610.41045	2026-12-23	
+arxiv:2611.01047	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.01047	2026-12-23	
+arxiv:2611.14634	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.14634	2026-12-23	
+arxiv:2611.21809	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2611.21809	2026-12-23	
+arxiv:2611.23307	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.23307	2026-12-23	
+arxiv:2611.23353	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.23353	2026-12-23	
+arxiv:2611.29225	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.29225	2026-12-23	
+arxiv:2611.29283	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2611.29283	2026-12-23	
+arxiv:2611.33398	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.33398	2026-12-23	
+arxiv:2611.40161	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2611.40161	2026-12-23	
+arxiv:2612.00553	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2612.00553	2026-12-23	
+doi:10.1002/cpe.3035	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1406.0905	2026-12-23	
+doi:10.1002/cpe.3035	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1002/cpe.3035	2026-12-23	
+doi:10.1002/poi3.70041	arXiv copy	arXiv non-exclusive distribution 1.0	DataCite	https://arxiv.org/abs/2503.18156	2026-12-23	DataCite record of the arXiv copy
+doi:10.1002/poi3.70041	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1002/poi3.70041	2026-12-23	
+doi:10.1007/978-3-030-58595-2_41	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2003.08505	2026-12-23	
+doi:10.1007/978-3-030-58595-2_41	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/978-3-030-58595-2_41	2026-12-23	
+doi:10.1007/978-3-031-34732-0_24	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2201.11085	2026-12-23	
+doi:10.1007/978-3-031-34732-0_24	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/978-3-031-34732-0_24	2026-12-23	
+doi:10.1007/978-3-031-37703-7_18	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2303.04864	2026-12-23	the OpenAlex label differs
+doi:10.1007/978-3-642-55415-5_38	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1210.6621	2026-12-23	the OpenAlex label differs
+doi:10.1007/s00146-025-02601-6	published copy	CC BY-NC-ND 4.0	Crossref	https://api.crossref.org/works/10.1007/s00146-025-02601-6	2026-12-23	
+doi:10.1007/s00521-018-3708-6	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/s00521-018-3708-6	2026-12-23	
+doi:10.1007/s00521-018-3849-7	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/s00521-018-3849-7	2026-12-23	
+doi:10.1007/s00521-018-3868-4	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1709.06404	2026-12-23	the OpenAlex label differs
+doi:10.1007/s10664-021-09961-9	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/s10664-021-09961-9	2026-12-23	
+doi:10.1007/s11023-007-9066-2	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/s11023-007-9066-2	2026-12-23	
+doi:10.1007/s11081-023-09839-3	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1505.07881	2026-12-23	
+doi:10.1007/s11081-023-09839-3	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1007/s11081-023-09839-3	2026-12-23	
+doi:10.1016/j.eswa.2013.05.071	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1016/j.eswa.2013.05.071	2026-12-23	
+doi:10.1016/j.patter.2023.100804	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2207.07048	2026-12-23	the OpenAlex label differs
+doi:10.1017/s0890060414000687	published copy	Cambridge Core terms, no open licence	page	docs/lab/paper/evidence/literature/C17.json	2026-12-03	as noted in the claim record
+doi:10.1023/a:1009897225381	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1023/A:1009897225381	2026-12-23	
+doi:10.1038/s41597-022-01710-x	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1038/s41597-022-01710-x	2026-12-23	
+doi:10.1038/s42256-024-00857-z	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2402.05160	2026-12-23	
+doi:10.1038/s42256-024-00857-z	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1038/s42256-024-00857-z	2026-12-23	
+doi:10.1038/s42256-024-00878-8	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2310.16787	2026-12-23	the OpenAlex label differs
+doi:10.1080/09298215.2021.1873392	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2001.02360	2026-12-23	
+doi:10.1109/access.2026.3751322	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1109/access.2026.3751322	2026-12-23	
+doi:10.1109/ase63991.2025.00137	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2506.04418	2026-12-23	
+doi:10.1109/ase63991.2025.00137	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/ase63991.2025.00137	2026-12-23	
+doi:10.1109/eit68936.2026.11670372	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2602.22450	2026-12-23	the OpenAlex label differs
+doi:10.1109/esem.2019.8870173	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1907.06274	2026-12-23	
+doi:10.1109/esem.2019.8870173	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/ESEM.2019.8870173	2026-12-23	
+doi:10.1109/icassp43922.2022.9747802	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2110.05020	2026-12-23	
+doi:10.1109/icassp43922.2022.9747802	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/ICASSP43922.2022.9747802	2026-12-23	
+doi:10.1109/icassp48485.2024.10446663	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2311.01616	2026-12-23	
+doi:10.1109/icassp48485.2024.10446663	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/ICASSP48485.2024.10446663	2026-12-23	
+doi:10.1109/icse.2013.6606619		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+doi:10.1109/icst.2019.00020	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1812.07283	2026-12-23	
+doi:10.1109/icst.2019.00020	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/icst.2019.00020	2026-12-23	
+doi:10.1109/ijcnn.2019.8851988	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1901.04555	2026-12-23	
+doi:10.1109/ijcnn.2019.8851988	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/ijcnn.2019.8851988	2026-12-23	
+doi:10.1109/mmrp.2019.00022	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1811.08380	2026-12-23	
+doi:10.1109/mmrp.2019.00022	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/mmrp.2019.00022	2026-12-23	
+doi:10.1109/ms.2021.3073045	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2104.06020	2026-12-23	
+doi:10.1109/ms.2021.3073045	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/MS.2021.3073045	2026-12-23	
+doi:10.1109/msr66628.2025.00115	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2501.15919	2026-12-23	
+doi:10.1109/msr66628.2025.00115	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/MSR66628.2025.00115	2026-12-23	
+doi:10.1109/proc.1975.9939	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/PROC.1975.9939	2026-12-23	
+doi:10.1109/taffc.2017.2737984	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1812.04832	2026-12-23	
+doi:10.1109/taffc.2017.2737984	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/TAFFC.2017.2737984	2026-12-23	
+doi:10.1109/taslp.2022.3178203	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/taslp.2022.3178203	2026-12-23	
+doi:10.1109/tse.2008.88	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/TSE.2008.88	2026-12-23	
+doi:10.1109/tse.2013.28	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/tse.2013.28	2026-12-23	
+doi:10.1109/waspaa.2019.8937261	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1908.00948	2026-12-23	
+doi:10.1109/waspaa.2019.8937261	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1109/waspaa.2019.8937261	2026-12-23	
+doi:10.1145/1084805.1084812	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/1084805.1084812	2026-12-23	
+doi:10.1145/1353445.1353446	arXiv copy	arXiv licence assumed for works of 1991-2003	DataCite	https://arxiv.org/abs/cs/0701192	2026-12-23	DataCite record of the arXiv copy
+doi:10.1145/1353445.1353446	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/1353445.1353446	2026-12-23	
+doi:10.1145/1411204.1411257	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/1411204.1411257	2026-12-23	
+doi:10.1145/192844.193011	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/192844.193011	2026-12-23	
+doi:10.1145/2080.357392	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/2080.357392	2026-12-23	
+doi:10.1145/223784.223785	arXiv copy	arXiv licence assumed for works of 1991-2003	DataCite	https://arxiv.org/abs/cs/0701157	2026-12-23	DataCite record of the arXiv copy; arXiv itself states nothing
+doi:10.1145/223784.223785	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/223784.223785	2026-12-23	
+doi:10.1145/2429069.2429100	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/2429069.2429100	2026-12-23	
+doi:10.1145/2517349.2522726	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/2517349.2522726	2026-12-23	
+doi:10.1145/2815400.2815402	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/2815400.2815402	2026-12-23	
+doi:10.1145/289.291	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/289.291	2026-12-23	
+doi:10.1145/3035918.3064037	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3035918.3064037	2026-12-23	
+doi:10.1145/3108242	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1812.04186	2026-12-23	
+doi:10.1145/3108242	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3108242	2026-12-23	
+doi:10.1145/319566.319567	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/319566.319567	2026-12-23	
+doi:10.1145/32204.32220	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/32204.32220	2026-12-23	
+doi:10.1145/3273024.3273027	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3273024.3273027	2026-12-23	
+doi:10.1145/3276535	arXiv copy	arXiv non-exclusive distribution 1.0	DataCite	https://arxiv.org/abs/1802.06551	2026-12-23	DataCite record of the arXiv copy
+doi:10.1145/3276535	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1145/3276535	2026-12-23	
+doi:10.1145/3298689.3347058	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1907.06902	2026-12-23	
+doi:10.1145/3298689.3347058	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3298689.3347058	2026-12-23	
+doi:10.1145/3321707.3321796	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1811.06804	2026-12-23	
+doi:10.1145/3321707.3321796	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3321707.3321796	2026-12-23	
+doi:10.1145/3351095.3372873	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2001.00973	2026-12-23	the OpenAlex label differs
+doi:10.1145/3359591.3359737	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3359591.3359737	2026-12-23	
+doi:10.1145/3394171.3413671	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2002.00212	2026-12-23	
+doi:10.1145/3394171.3413671	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3394171.3413671	2026-12-23	
+doi:10.1145/3394171.3413721	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2008.07703	2026-12-23	
+doi:10.1145/3394171.3413721	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3394171.3413721	2026-12-23	
+doi:10.1145/3450338	conference copy (ATC 2020)	free to read, no licence named	page	https://www.usenix.org/conference/atc20/presentation/rebello	2026-12-23	the copy that was read
+doi:10.1145/3458723	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1803.09010	2026-12-23	
+doi:10.1145/3458723	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3458723	2026-12-23	
+doi:10.1145/3514233	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2202.03728	2026-12-23	the OpenAlex label is too vague
+doi:10.1145/3531146.3533116	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2204.03556	2026-12-23	the OpenAlex label is too vague
+doi:10.1145/3546944	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3546944	2026-12-23	
+doi:10.1145/3605764.3623985	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2302.12173	2026-12-23	
+doi:10.1145/3605764.3623985	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3605764.3623985	2026-12-23	
+doi:10.1145/3613904.3642385	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2309.11653	2026-12-23	the OpenAlex label differs
+doi:10.1145/3643757	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2309.12499	2026-12-23	the OpenAlex label differs
+doi:10.1145/3672456	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2303.06689	2026-12-23	
+doi:10.1145/3672456	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/3672456	2026-12-23	
+doi:10.1145/3672459	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2304.07590	2026-12-23	the OpenAlex label is too vague
+doi:10.1145/3672554	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2301.06890	2026-12-23	the OpenAlex label differs
+doi:10.1145/3676151.3719372	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2501.12469	2026-12-23	the OpenAlex label differs
+doi:10.1145/3689728	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2409.00921	2026-12-23	
+doi:10.1145/3689728	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1145/3689728	2026-12-23	
+doi:10.1145/3697010	arXiv copy	CC0 1.0	arXiv	https://arxiv.org/abs/2308.02828	2026-12-23	the OpenAlex label differs
+doi:10.1145/3715275.3732195	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2405.19471	2026-12-23	
+doi:10.1145/3729274	arXiv copy	CC BY 4.0	DataCite	https://arxiv.org/abs/2504.09246	2026-12-23	DataCite record of the arXiv copy
+doi:10.1145/3767308.3835589	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2607.11124	2026-12-23	the OpenAlex label differs
+doi:10.1145/3769106	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2506.05104	2026-12-23	the OpenAlex label differs
+doi:10.1145/3772318.3791054	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2602.10684	2026-12-23	the OpenAlex label differs
+doi:10.1145/3788097	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2505.02502	2026-12-23	the OpenAlex label differs
+doi:10.1145/3830418.3843901	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2601.17768	2026-12-23	
+doi:10.1145/3830418.3843901	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1145/3830418.3843901	2026-12-23	
+doi:10.1145/3839592.3839710	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.1145/3839592.3839710	2026-12-23	
+doi:10.1145/568513.568515	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/568513.568515	2026-12-23	
+doi:10.1145/568522.568525	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/568522.568525	2026-12-23	
+doi:10.1145/67544.66963	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1145/67544.66963	2026-12-23	
+doi:10.1162/99608f92.5317da47	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2307.09009	2026-12-23	the OpenAlex label differs
+doi:10.1162/comj_a_00147		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+doi:10.1162/comj_a_00359		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+doi:10.1177/17456916211072525	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1177/17456916211072525	2026-12-23	
+doi:10.1177/1948550612455931	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1177/1948550612455931	2026-12-23	
+doi:10.1177/1948550617697177	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.1177/1948550617697177	2026-12-23	
+doi:10.14722/ndss.2025.241131	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2403.04960	2026-12-23	
+doi:10.14778/2735508.2735509	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1402.2237	2026-12-23	
+doi:10.14778/3115404.3115417	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1703.02475	2026-12-23	
+doi:10.1525/mp.2014.31.5.397	copy we hold	all rights reserved, University of California	copy we hold	docs/lab/pdf/sears2014-perceiving-cadence-mcgill.pdf	2026-12-23	
+doi:10.1525/mp.2021.38.5.473		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+doi:10.1609/aaai.v32i1.11312	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1709.06298	2026-12-23	
+doi:10.1609/aaai.v32i1.11503	copy we hold	all rights reserved, AAAI	copy we hold	docs/lab/pdf/gundersen2018.pdf	2026-12-23	
+doi:10.1609/aaai.v32i1.11694	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1709.06560	2026-12-23	
+doi:10.1609/aaai.v39i2.32138	arXiv copy	arXiv non-exclusive distribution (v2, the copy read)	arXiv	docs/lab/research-review-audit/r08-full-reads.md	2026-12-09	licence of the AAAI version not recorded
+doi:10.1609/aaai.v39i22.34516	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2412.16526	2026-12-23	the OpenAlex label differs
+doi:10.1609/aaai.v40i45.41225	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2511.08637	2026-12-23	the OpenAlex label differs
+doi:10.1609/aaaiss.v7i1.36899	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2509.10540	2026-12-23	
+doi:10.1609/aies.v8i1.36528	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2410.13114	2026-12-23	the OpenAlex label differs
+doi:10.1609/aies.v8i3.36735	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2508.06760	2026-12-23	
+doi:10.1609/aies.v9i3.43269	arXiv copy	CC BY 4.0	DataCite	https://arxiv.org/abs/2412.04100	2026-12-23	DataCite record of the arXiv copy
+doi:10.1609/aimag.v17i3.1232	published copy	CC BY (version not named)	page	https://ojs.aaai.org/aimagazine/index.php/aimagazine/article/view/1232	2026-12-23	
+doi:10.1613/jair.3908	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1402.0585	2026-12-23	the OpenAlex label differs
+doi:10.17613/qs67n-sf047	repository copy	CC BY-NC-ND 4.0	page	https://works.hcommons.org/records/r54jj-5vs15	2026-12-23	
+doi:10.18653/v1/2021.emnlp-main.779	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2109.05093	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2023.acl-long.910	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2210.08726	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2023.emnlp-main.985	arXiv copy	CC0 1.0	arXiv	https://arxiv.org/abs/2305.07766	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2024.acl-long.810	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2307.07924	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2024.emnlp-industry.91	arXiv copy	CC BY-SA 4.0	arXiv	https://arxiv.org/abs/2408.02442	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2024.findings-acl.373	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2402.16153	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2024.naacl-long.15	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2307.05300	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2024.naacl-long.459	arXiv copy	CC BY-SA 4.0	arXiv	https://arxiv.org/abs/2311.08355	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2024.trustnlp-1.13	arXiv copy	CC0 1.0	arXiv	https://arxiv.org/abs/2405.02917	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2025.acl-long.1227	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2502.13172	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2025.findings-acl.1274	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2412.18547	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2025.findings-acl.1343	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2502.18509	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2025.findings-emnlp.775	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2409.19998	2026-12-23	the OpenAlex label differs
+doi:10.18653/v1/2025.naacl-long.173	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2410.17127	2026-12-23	the OpenAlex label differs
+doi:10.21203/rs.3.rs-9096283/v1	preprint copy	CC BY 4.0	page	https://www.researchsquare.com/article/rs-9096283/v1	2026-12-23	
+doi:10.2197/ipsjjip.34.998	published copy	no licence named, copyright IPSJ	page	https://www.jstage.jst.go.jp/article/ipsjjip/34/0/34_998/_article	2026-12-23	
+doi:10.23919/eusipco63237.2025.11226365	arXiv copy	arXiv non-exclusive distribution (v1, the copy read)	arXiv	docs/lab/paper/evidence/literature/C14.json	2026-12-03	licence of the published version not recorded
+doi:10.2478/popets-2022-0033	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2109.13722	2026-12-23	the OpenAlex label differs
+doi:10.24963/ijcai.2023/640		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+doi:10.24963/ijcai.2025/1116	published copy	no licence named, copyright IJCAI	page	https://www.ijcai.org/proceedings/2025/1116	2026-12-23	
+doi:10.24963/ijcai.2025/1134	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2502.18008	2026-12-23	
+doi:10.30535/mto.11.4.2	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.17.1.8	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.22.1.3	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.23.3.4	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.27.2.7	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.28.2.6	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.28.3.6	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.30535/mto.28.3.8	published copy	no open licence: copyright with the author, copies for research only	page	https://mtosmt.org/copyright.html	2026-12-23	
+doi:10.31234/osf.io/wtd8n	preprint copy	no licence (marked so by the authors)	page	https://osf.io/wtd8n	2026-12-23	
+doi:10.31234/osf.io/xck3w	preprint copy	CC BY 4.0	page	https://osf.io/xck3w	2026-12-23	
+doi:10.3233/ds-210053	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2108.06503	2026-12-23	the OpenAlex label differs
+doi:10.3389/fninf.2015.00012	published copy	CC BY (version not named)	page	https://www.frontiersin.org/articles/10.3389/fninf.2015.00012/full	2026-12-23	
+doi:10.3389/fninf.2017.00076	published copy	CC BY (version not named)	page	https://www.frontiersin.org/articles/10.3389/fninf.2017.00076/full	2026-12-23	
+doi:10.3389/frobt.2021.639173	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2012.04375	2026-12-23	the OpenAlex label differs
+doi:10.3758/s13423-016-1093-7	published copy	publisher's own terms, no open licence recorded	Crossref	https://api.crossref.org/works/10.3758/s13423-016-1093-7	2026-12-23	
+doi:10.48550/arxiv.1606.05572	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1606.05572	2026-12-23	
+doi:10.48550/arxiv.1810.01520	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/1810.01520	2026-12-23	
+doi:10.48550/arxiv.2005.12729	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2005.12729	2026-12-23	
+doi:10.48550/arxiv.2006.14651	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2006.14651	2026-12-23	
+doi:10.48550/arxiv.2107.07002	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2107.07002	2026-12-23	
+doi:10.48550/arxiv.2211.10435	arXiv copy	CC0 1.0	DataCite	https://arxiv.org/abs/2211.10435	2026-12-23	DataCite record of the arXiv copy
+doi:10.48550/arxiv.2305.12295	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2305.12295	2026-12-23	
+doi:10.48550/arxiv.2305.13971	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2305.13971	2026-12-23	
+doi:10.48550/arxiv.2402.01817	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2402.01817	2026-12-23	
+doi:10.48550/arxiv.2402.14285	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2402.14285	2026-12-23	
+doi:10.48550/arxiv.2407.04331	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2407.04331	2026-12-23	
+doi:10.48550/arxiv.2409.12917	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2409.12917	2026-12-23	
+doi:10.48550/arxiv.2505.12546	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2505.12546	2026-12-23	the OpenAlex label differs
+doi:10.48550/arxiv.2603.03305	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2603.03305	2026-12-23	
+doi:10.48550/arxiv.2606.22528	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2606.22528	2026-12-23	
+doi:10.48550/arxiv.2608.03999	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2608.03999	2026-12-23	
+doi:10.48550/arxiv.2609.18526	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2609.18526	2026-12-23	
+doi:10.48550/arxiv.2610.38545	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2610.38545	2026-12-23	
+doi:10.48550/arxiv.2611.00685	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.00685	2026-12-23	
+doi:10.52202/068431-0687	arXiv copy	arXiv non-exclusive distribution 1.0	DataCite	https://arxiv.org/abs/2209.13085	2026-12-23	DataCite record of the arXiv copy
+doi:10.52202/068431-0884	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2201.04122	2026-12-23	
+doi:10.52202/068431-0988	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2209.11379	2026-12-23	
+doi:10.52202/075280-0740	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.08910	2026-12-23	
+doi:10.52202/075280-0943	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2305.01210	2026-12-23	
+doi:10.52202/075280-1608	arXiv copy	CC BY-NC-SA 4.0	DataCite	https://arxiv.org/abs/2305.15425	2026-12-23	DataCite record of the arXiv copy
+doi:10.52202/075280-2106	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2308.13985	2026-12-23	
+doi:10.52202/075280-3187	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2310.10226	2026-12-23	
+doi:10.52202/075280-3275	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2305.04388	2026-12-23	
+doi:10.52202/075280-3459	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2305.14909	2026-12-23	
+doi:10.52202/079017-0774	arXiv copy	CC BY-NC-SA 4.0	arXiv	https://arxiv.org/abs/2405.21047	2026-12-23	
+doi:10.52202/079017-1053	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2404.10198	2026-12-23	
+doi:10.52202/079017-2636	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2406.13352	2026-12-23	
+doi:10.52202/085713-0793	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2505.13438	2026-12-23	
+doi:10.52202/085713-3757	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2502.06876	2026-12-23	
+doi:10.52202/085713-4082	arXiv copy	CC BY-NC-ND 4.0	arXiv	https://arxiv.org/abs/2503.13657	2026-12-23	
+doi:10.52202/085713-5547	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2507.02825	2026-12-23	
+doi:10.52202/085713-5653	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2506.09501	2026-12-23	
+doi:10.5281/zenodo.1417105	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/1417105	2026-12-23	
+doi:10.5281/zenodo.14877367	Zenodo copy	CC BY 4.0	DataCite	docs/lab/paper/evidence/literature/C01.json	2026-12-09	as noted in the claim record
+doi:10.5281/zenodo.14877451	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/14877451	2026-12-23	
+doi:10.5281/zenodo.23117392	Zenodo copy	MIT	DataCite	docs/lab/paper/evidence/literature/C07.json	2026-12-12	label of the deposit; the claim record gives MIT for the code and CC BY 4.0 for the article; day of the lookup not recorded, this is the day the record was read
+doi:10.5281/zenodo.23377447	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/23377447	2026-12-23	
+doi:10.5281/zenodo.3527852	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/3527852	2026-12-23	
+doi:10.5281/zenodo.4245389	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2008.01307	2026-12-23	the OpenAlex label is too vague
+doi:10.5281/zenodo.849479	Zenodo copy	CC BY 4.0	DataCite	docs/lab/paper/evidence/literature/C03.json	2026-12-03	as noted in the claim record
+doi:10.5281/zenodo.849964	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/849964	2026-12-23	
+doi:10.5281/zenodo.851176	Zenodo copy	CC BY 4.0	claim record	docs/lab/paper/evidence/literature/C03.json	2026-12-12	day of the lookup not recorded, this is the day the record was read
+doi:10.5334/tismir.100	copy we hold	CC BY 4.0	copy we hold	docs/lab/pdf/deruty2022.pdf	2026-12-23	
+doi:10.5334/tismir.104	copy we hold	CC BY 4.0	copy we hold	docs/lab/pdf/rohrmeier2022.pdf	2026-12-23	
+doi:10.5334/tismir.13	published copy	CC BY 4.0	Crossref	https://api.crossref.org/works/10.5334/tismir.13	2026-12-23	
+doi:10.5334/tismir.256	copy we hold	CC BY 4.0	copy we hold	docs/lab/pdf/morreale2025.pdf	2026-12-23	
+doi:10.5429/2079-3871(2016)v6i2.6en	published copy	CC BY-NC-SA 4.0	page	https://doi.org/10.5429/2079-3871(2016)v6i2.6en	2026-12-23	
+doi:10.7916/cm.v0i96.5312	published copy	no licence named; CC licence only from 2018 on	page	https://journals.library.columbia.edu/index.php/currentmusicology/article/view/5312	2026-12-23	
+gere2025-notationerrors	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2510.02746	2026-12-23	
+isbn:0-201-10715-5		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+ismir:2005-mandel	Zenodo copy	other, non-commercial (Zenodo label)	page	https://zenodo.org/records/1415024	2026-12-23	
+ismir:2007-341	Zenodo copy	other, non-commercial (Zenodo label)	page	https://zenodo.org/records/1415668	2026-12-23	
+ismir:2013-161	Zenodo copy	other, non-commercial (Zenodo label)	page	https://zenodo.org/records/1416622	2026-12-23	
+ismir:2015-janssen	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/1418357	2026-12-23	
+openalex:w2111087562		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+openalex:w7202357543	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2608.11803	2026-12-23	
+openalex:w7223158108	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2610.28294	2026-12-23	
+openalex:w7225258514	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2611.03931	2026-12-23	
+openalex:w7233915691	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2611.17610	2026-12-23	
+openalex:w7241633487	arXiv copy	arXiv non-exclusive distribution 1.0	DataCite	https://arxiv.org/abs/2611.35912	2026-12-23	DataCite record of the arXiv copy
+openalex:w7242029918	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2612.00693	2026-12-23	
+openalex:w7242542668	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2612.05155	2026-12-23	
+openalex:w7242542998	arXiv copy	CC BY 4.0	arXiv	https://arxiv.org/abs/2612.04570	2026-12-23	
+thesis:anders2007-strasheela		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+url:colinraffel.com/publications/ismir2014mir_eval.pdf	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/1416528	2026-12-23	Zenodo copy, not the author-page file we hold
+url:colinraffel.com/publications/ismir2016extracting.pdf	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/1418233	2026-12-23	Zenodo copy, not the author-page file we hold
+url:cs.purdue.edu/homes/bb/cs542-20spr/readings/cc/granularity-locks.pdf		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+url:hal.science/hal-01161037	HAL copy	HAL authorisation, no open licence	page	https://hal.science/hal-01161037	2026-12-23	
+url:https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	published copy	free to read, no licence named	page	https://www.usenix.org/conference/osdi22/presentation/huang-lexiang	2026-12-23	USENIX page: committed to Open Access
+url:ismir2010.ismir.net/proceedings/ismir2010-108.pdf	Zenodo copy	other, non-commercial (Zenodo label)	page	https://zenodo.org/records/1416114	2026-12-23	
+url:ismir2018.ismir.net/doc/pdfs/148_paper.pdf	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/1492339	2026-12-23	
+url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+url:jmlr.org/papers/v22/20-303.html	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2003.12206	2026-12-23	the OpenAlex label is too vague
+url:music-encoding.org/conference/abstracts/abstracts_mec2019/the%20effects%20of%20translation%20between%20the%20humdrum%20%20lilypond%20%20mei%20%20and%20musicxml.pdf		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+url:proceedings.mlr.press/v119/zhang20i.html	arXiv copy	arXiv non-exclusive distribution 1.0	arXiv	https://arxiv.org/abs/2006.04655	2026-12-23	
+url:usenix.org/conference/fast13/technical-sessions/presentation/zheng	published copy	free to read, no licence named	page	https://www.usenix.org/conference/fast13/technical-sessions/presentation/zheng	2026-12-23	USENIX page: committed to Open Access
+url:usenix.org/conference/osdi14/technical-sessions/presentation/pillai	published copy	free to read, no licence named	page	https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai	2026-12-23	USENIX page: committed to Open Access
+url:usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai	published copy	free to read, no licence named	page	https://www.usenix.org/conference/osdi14/technical-sessions/presentation/zheng_mai	2026-12-23	USENIX page: committed to Open Access
+url:usenix.org/legacy/event/atc11/tech/final_files/guoengler.pdf		none found			2026-12-23	no statement in the indexes, on the page or in the copy we hold
+url:zenodo.org/records/924191	Zenodo copy	CC BY 4.0	page	https://zenodo.org/records/924191	2026-12-23	
+zenodo:1415721	Zenodo copy	other, non-commercial (Zenodo label)	page	https://zenodo.org/records/1415721	2026-12-23	

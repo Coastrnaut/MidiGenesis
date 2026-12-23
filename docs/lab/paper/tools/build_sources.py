@@ -3,6 +3,8 @@ merged with the independent review verdicts (same counting rule as tools/integra
 novelty-matrix.md and bibliography.bib.
 
 Writes (under docs/lab/paper/): sources.json, sources.csv, SOURCES.md.
+Licences: one statement for each copy, never merged. OpenAlex labels come from the resolution cache, all others from
+docs/lab/research-review-audit/doc3-licences.tsv; each keeps its origin and the day it was read, and none is checked by us.
 
 PDF URL resolution, in order of preference (pdf_url_method):
   cache-match  round-2 source_url recorded with a cache_path, and the cached file's sha256 equals the recorded hash;
@@ -834,6 +836,8 @@ def check_release(pdf_dir):
             if one[1] not in CITED_OUTSIDE_REGISTER:
                 problems.append(f"{name}: {one[0]} {one[1]} is not in sources.json")
 
+    problems += licence_problems(works, load_licence_table())
+
     for problem in problems:
         print(problem)
     print(f"release check: {len(problems)} problems; {len(works)} works, {links} links, {count['contrary']} contrary entries, "
@@ -872,8 +876,57 @@ def venue_type(r):
     return "other"
 
 
-# one row per work whose licence OpenAlex does not give: work_key, licence, record, reason
+# One row per licence statement that is not from OpenAlex: work_key, copy, licence, license_from, address, read_on, note.
+# A work has one row for each copy with a statement, so the licence of the arXiv copy and that of the published copy stay apart.
 LICENCE_TABLE = os.path.join(REPO, "docs", "lab", "research-review-audit", "doc3-licences.tsv")
+NO_LICENCE = "none found"
+
+
+def load_licence_table():
+    """The rows of the licence table, as {work_key: [row, ...]} in the order of the file."""
+    rows = defaultdict(list)
+    with open(LICENCE_TABLE, encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            rows[row.pop("work_key")].append(row)
+    return rows
+
+
+def openalex_statement(oa):
+    """The licence label of an OpenAlex record as a statement: a list with one entry, or an empty list without a label."""
+    if not oa.get("best_oa_license"):
+        return []
+    address = oa.get("best_oa_landing_url") or oa.get("best_oa_pdf_url") or ""
+    host = urllib.parse.urlparse(address).hostname
+    return [{"copy": f"copy at {host}" if host else "copy not named", "licence": oa["best_oa_license"],
+             "license_from": "OpenAlex", "address": address, "read_on": oa.get("checked") or "", "note": ""}]
+
+
+def licence_text(statements, with_origin=False):
+    """All statements of one work in one line, each with the name of its copy; with_origin adds the origin and the day."""
+    parts = []
+    for s in statements:
+        if s["licence"] == NO_LICENCE:
+            text, origin = NO_LICENCE, f"looked up {s['read_on']}"
+        elif s["license_from"] == "OpenAlex":
+            text, origin = f"OpenAlex: {s['licence']}, {s['copy']}", s["read_on"]
+        else:
+            text, origin = f"{s['copy']}: {s['licence']}", f"{s['license_from']}, {s['read_on']}"
+        parts.append(f"{text} ({origin})" if with_origin else text)
+    return "; ".join(parts)
+
+
+def licence_problems(works, table):
+    """Works of the register without any licence row or label, and rows of the table for a work that is not in the register."""
+    keys = {w["work_key"] for w in works}
+    problems = [f"{w['work_key']}: no licence statement and no \"{NO_LICENCE}\" row" for w in works if not w.get("license")]
+    return problems + [f"doc3-licences.tsv: {k} is not in the register" for k in sorted(set(table) - keys)]
+
+
+def folder_label(path):
+    """The folder as the register names it. The PDF folder of another worktree is the same shared folder, so it keeps the
+    name docs/lab/pdf and a build gives the same bytes in every worktree."""
+    label = os.path.relpath(path, REPO).replace(os.sep, "/")
+    return "docs/lab/pdf" if label.endswith("/docs/lab/pdf") else label
 
 
 def main():
@@ -905,7 +958,7 @@ def main():
     net = Net(a.offline, a.openalex_key_file)
     cache_dir = os.path.abspath(a.cache_dir)
     roots = [os.path.abspath(a.pdf_dir), cache_dir]
-    labels = [os.path.relpath(r, REPO).replace(os.sep, "/") for r in roots]
+    labels = [folder_label(r) for r in roots]
 
     prev = {}
     if os.path.exists("sources.json"):
@@ -935,6 +988,7 @@ def main():
     print(f"  {len(by_sha)} distinct cached files")
 
     # --- works from links
+    licence_table = load_licence_table()
     uses = load_links()
     works = {}
     for u in uses:
@@ -1147,7 +1201,8 @@ def main():
             "venue_type": None, "version": m.get("version") or "", "doi": m.get("doi") or "",
             "arxiv": m.get("arxiv") or "", "openalex": m.get("openalex") or oa.get("id") or "",
             "landing_url": landing, "pdf_url": pdf_url, "pdf_url_method": method, "pdf_url_none_reason": reason,
-            "license": oa.get("best_oa_license"), "oa_status": oa.get("oa_status"),
+            "license": "", "license_from": "", "license_read_on": "",
+            "license_statements": licence_table.get(k, []) + openalex_statement(oa), "oa_status": oa.get("oa_status"),
             "access": "full_text" if "full_text" in acc_vals else "abstract_only",
             "cache_file": cache_file, "cache_root": labels[croot] if croot is not None else "",
             "cache_sha256": cache_sha, "cache_sha256_all": w["hashes"],
@@ -1164,12 +1219,12 @@ def main():
         rec["venue_type"] = venue_type(rec)
         records.append(rec)
 
-    # works without an OpenAlex licence take the value or the dated reason recorded by hand
-    with open(LICENCE_TABLE, encoding="utf-8", newline="") as f:
-        by_hand = {row["work_key"]: row["licence"] for row in csv.DictReader(f, delimiter="\t")}
     for r in records:
-        r["license"] = r["license"] or by_hand.get(r["work_key"])
-    no_licence = ("unknown", "not applicable")
+        r["license"] = licence_text(r["license_statements"])
+        for column, field in (("license_from", "license_from"), ("license_read_on", "read_on")):
+            r[column] = "; ".join(s[field] for s in r["license_statements"])
+    for problem in licence_problems(records, licence_table):
+        print(problem)
 
     # --- summary
     counted_links = [u for u in uses if u["verdict"] == "counted"]
@@ -1195,7 +1250,9 @@ def main():
         "venue_type": dict(Counter(r["venue_type"] for r in records)),
         "preprint_share": round(sum(1 for r in records if r["venue_type"] == "preprint") / max(1, len(records)), 3),
         "round": dict(Counter(str(r["round"]) for r in records)),
-        "with_license": sum(1 for r in records if r["license"] and not r["license"].startswith(no_licence)),
+        "with_license": sum(1 for r in records if r["license"] and r["license"] != NO_LICENCE),
+        "license_statements_from": dict(Counter(s["license_from"] for r in records for s in r["license_statements"]
+                                                if s["licence"] != NO_LICENCE)),
     }
     out = {"schema": "midigenesis.paper.sources.v1", "generated": time.strftime("%Y-%m-%d"),
            "cache_roots": labels,
@@ -1205,7 +1262,7 @@ def main():
     json.dump(out, open("sources.json", "w", encoding="utf-8"), indent=1, ensure_ascii=False)
 
     cols = ["work_key", "bibkey", "authors", "title", "year", "venue", "venue_type", "doi", "arxiv", "openalex",
-            "landing_url", "pdf_url", "pdf_url_method", "license", "access", "cache_root", "cache_file", "cache_sha256",
+            "landing_url", "pdf_url", "pdf_url_method", "license", "license_from", "license_read_on", "access", "cache_root", "cache_file", "cache_sha256",
             "sha_match", "cache_status", "round", "compared_system", "used_in"]
     with open("sources.csv", "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
@@ -1247,7 +1304,9 @@ def write_md(records, s, uses):
          f"{s['counted_links_hash_verified']})",
          "- Link verdicts: " + ", ".join(f"{k} {v}" for k, v in sorted(s["verdicts"].items())),
          f"- Full text read: {s['full_text']}; with an OA PDF URL: {s['with_pdf_url']}; cached copy hash-verified: "
-         f"{s['hash_verified']}; licence known: {s['with_license']}",
+         f"{s['hash_verified']}",
+         f"- Licence statements: {s['with_license']} works have at least one, {s['works'] - s['with_license']} have none; statements by origin: "
+         + ", ".join(f"{k} {v}" for k, v in sorted(s["license_statements_from"].items())),
          "- PDF URL method: " + ", ".join(f"{k} {v}" for k, v in sorted(s["pdf_url_method"].items())),
          "- Cache status: " + ", ".join(f"{k} {v}" for k, v in sorted(s["cache_status"].items()))
          + "; found in: " + ", ".join(f"{k} {v}" for k, v in sorted(s["cache_root"].items())),
@@ -1259,6 +1318,12 @@ def write_md(records, s, uses):
          "*openalex-oa* = OpenAlex best open-access PDF; *none* = no lawful direct PDF found. Cache status: "
          "*hash-verified* = a cached file has the recorded sha256; *name-only* = cached under the expected name, no "
          "recorded hash; *hash-not-found* = recorded hash, no cached file has it; *not-cached*.", "",
+         "Licences: each entry is what an index or a page says about one copy; nobody has checked it, and it is not legal advice. The name "
+         "of the copy stands before the licence, for OpenAlex after it; origin and day of reading are in brackets. An arXiv "
+         "licence is for the newest arXiv version and says nothing about the published text. Where one copy is named, a statement for "
+         "the other was not found or not looked for. \"none found\" means looked for without success. Addresses and notes: "
+         "`license_statements` in `sources.json`; entries that are not from OpenAlex are kept in "
+         "`docs/lab/research-review-audit/doc3-licences.tsv`.", "",
          "Verdicts per use: counted (independent review verified, counts toward the reason), not_counted (review said "
          "supports but a check failed), partial (review verdict partial or weak), rejected, unreviewed, contrary "
          "(listed as contrary evidence by the worker).", "",
@@ -1273,7 +1338,7 @@ def write_md(records, s, uses):
     for c in CLAIMS:
         if not by_claim.get(c):
             continue
-        L += [f"### {c}", "", "| Work | Identifiers | OA PDF | Licence | Cache | Reasons |", "|---|---|---|---|---|---|"]
+        L += [f"### {c}", "", "| Work | Identifiers | OA PDF | Licence (as stated by the index or page, not checked by us) | Cache | Reasons |", "|---|---|---|---|---|---|"]
         for r in sorted(by_claim[c], key=lambda r: (r["bibkey"] or r["work_key"]).lower()):
             ids = []
             if r["doi"]:
@@ -1287,7 +1352,7 @@ def write_md(records, s, uses):
             rs = ", ".join(f"{u['reason']} {u['verdict']}" + (f" ({u['directness']})" if u["directness"] else "")
                            for u in r["used_in"] if u["claim"] == c)
             name = f"{cite(r)} *{md_escape(r['title'])}*" + (f" [{r['bibkey']}]" if r["bibkey"] else "")
-            L.append(f"| {name} | {md_escape(', '.join(ids))} | {pdf} | {md_escape(r['license'] or '')} | "
+            L.append(f"| {name} | {md_escape(', '.join(ids))} | {pdf} | {md_escape(licence_text(r['license_statements'], with_origin=True))} | "
                      f"{md_escape(cache)} | {md_escape(rs)} |")
         L.append("")
     comp = [r for r in records if r["compared_system"]]
