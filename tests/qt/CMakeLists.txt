@@ -612,6 +612,10 @@ if(MIDIGENESIS_BUILD_QT)
             target_link_libraries(${n} PRIVATE mg_mcp mg_studio_cli)
             set_tests_properties(${n} PROPERTIES TIMEOUT 300)
         endif()
+        if(n STREQUAL "test_mg4428_edited_candidate_marks")  # MG-4428: the window, midigenesis_ws and the studio CLI in process
+            target_link_libraries(${n} PRIVATE mg_ws_cli mg_studio_cli mg_workspace_qt)
+            set_tests_properties(${n} PROPERTIES TIMEOUT 300)
+        endif()
         # MG-3588/MG-3592 (MG-4104, MG-4110): the Claude Code route's GUI tests start the fake claude only (never the real program).
         if(n MATCHES "^test_(cli_send_preview|proof_d_cases|factory_ask|offline_stops_claude_code|unchosen_network_mode|verb_reply_kept|factory_claude_check|local_only_stops_claude_code)$")
             target_compile_definitions(${n} PRIVATE MG_FAKE_CLAUDE="$<TARGET_FILE:mg_core_tests>" MG_FAKE_CLAUDE_PROGRAM="fake_claude_cli"
@@ -1578,6 +1582,15 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _ec 1 _ec_slot)
         add_test(NAME ${_ec_name} COMMAND mg_studio_tests test_candidate_edit_child ${_ec_slot})
         set_tests_properties(${_ec_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+    # MG-4428: an edited candidate of a model shows the person's and the model's notes apart (offscreen, stand-in model).
+    foreach(_em "ac01_window_two_authors;windowEditHasTwoAuthors" "ac02_file_two_authors;fileEditHasTwoAuthors"
+            "ac03_export_and_history_name_model;exportAndHistoryNameModel" "ac04_offline_variant_persons;offlineVariantStaysPersons")
+        list(GET _em 0 _em_name)
+        list(GET _em 1 _em_slot)
+        add_test(NAME backlog.mg_4428.${_em_name} COMMAND mg_studio_tests test_mg4428_edited_candidate_marks ${_em_slot})
+        set_tests_properties(backlog.mg_4428.${_em_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-4114: the studio window's song open names the damaged version, its date, name and part.
