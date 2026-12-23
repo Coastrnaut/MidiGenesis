@@ -126,10 +126,11 @@ The contract page of the adherence check names the present key rule.
   directly before a tempo unit, MUST give the hundreds-and-rest tempo ("one forty BPM" = 140). Every earlier number-word form keeps its value.
 - **FR-002**: In a new request, an instrument word directly after "without", "no", "minus" or "except" (an article between allowed) MUST NOT
   be a stated part, and the reading MUST add one line per refused instrument: "\"without drums\" is not understood: the text cannot leave a
-  part out, so drums may still play".
+  part out, so drums may still play". The line appears among `generate`'s conflict lines and in the read-back's `notes`.
 - **FR-003**: In a new request, a tempo followed by a correction word ("no", "sorry", "actually", "I mean", "make that", "or rather",
   "rather"), commas and spaces allowed around it, and then a number from 10 to 999 with or without a tempo unit, MUST take the corrected
-  value; the reading MUST add the line "tempo 120 corrected to 126". The corrected value is not "several tempi".
+  value; the reading MUST add the line "tempo 120 corrected to 126", shown like the refusal line. Only tempi are corrected. The
+  corrected value is not "several tempi".
 - **FR-004**: The studio's brief reader MUST use the command line's tempo rule for new requests, so both give the same tempo.
 - **FR-005**: These rules belong to the newest reading of MG-3948 and MG-3952 (the mark value 3); a stored brief without the mark, or with
   the mark 2, keeps the rules it was stored with. A new or changed text whose readings differ is marked; the note of an unmarked stored
