@@ -1,0 +1,83 @@
+# Implementation Plan: Every planned musical unit counted once, and possibly processed requests held (MG-2354)
+
+**Branch**: `feat/spec-ahead-1` (spec ahead; a build agent implements later) | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+
+## Summary
+
+AC-1: a new Qt-free module `mg::ai` outcome tally (include/midigenesis/ai/outcome_tally.h,
+src/ai/provider/outcome_tally.cpp, globbed by src/CMakeLists.txt:19) with `classifyUnitOutcome` (six groups) and
+`tallyOutcomes(plannedNames, outcomes)` (denominator = planned names, missing → not attempted, unknown or duplicate →
+`outcome.tally_invalid`). One caller is wired now: `tallyBatch` over `BatchCollected` (include/midigenesis/ai/batch_send.h:129),
+where a caller-supplied check says whether each item's music was validated and stored.
+
+AC-2: the resend rule already holds in code (`isAutoResendable` and `validateRetryPolicy` in
+src/ai/provider/resilience.cpp:30/45, `decideRetry` line 66). This feature pins it with a table test and records the
+corrected wording (FR-005) that supersedes MG-177 FR-006. It adds the held mark: `ProviderFailure.held` (bool, default
+false) in include/midigenesis/ai/provider.h:146 and `bool possiblyProcessed(const ProviderFailure&)` in resilience.h/.cpp;
+`BudgetedProvider::send` (src/ai/keys/budget.cpp:549-552), on the not-retried path, sets `held` and appends the hold
+text when the attempt was sent (`ledger_.attempts().back().sent`) and `possiblyProcessed` holds. The durable MG-372
+policy (`mg::ws::classifyFailure`, src/workspace/retry_policy.cpp:40-80) is unchanged; a test asserts the containment
+rule between the two.
+
+## Technical Context
+
+**Language/Version**: C++20 (MSVC primary; GCC/Clang dev builds)
+**Primary Dependencies**: mg_core only (`include/midigenesis/ai/provider.h`, `resilience.h`, `budget.h`,
+`batch_send.h`, new `outcome_tally.h`; `src/ai/provider/resilience.cpp`, `src/ai/keys/budget.cpp`,
+`src/ai/provider/batch_send.cpp`, new `src/ai/provider/outcome_tally.cpp`); no Qt, no network
+**Storage**: none (the tally is computed; the held mark lives on the in-memory result)
+**Testing**: new program `outcome_denominator_check` (tests/core_standalone/outcome_denominator_check.cpp) registered in
+tests/privacy_provider.cmake as `backlog.r8_081.ac01` (tally) and `backlog.r8_081.ac02` (resend table, held mark,
+containment); uses `ScriptedModelProvider` and `FaultInjectionProvider` (include/midigenesis/ai/fault_injection_provider.h)
+with a fake clock; regression `core.provider_ops`, `core.retry_policy_standalone`, `test_resilience`,
+`test_qnam_no_resend` unchanged
+**Target Platform**: Windows x64 of record; Linux/macOS dev builds; also runs in the Qt-free core build
+**Project Type**: Qt-free core library
+**Performance Goals**: tally of 10,000 units in well under a second (linear)
+**Constraints**: mg_core stays Qt-free and network-free; no prompt, answer or path stored in a tally or a held mark
+**Scale/Scope**: about 150 lines of product code, one test program of about 300 lines
+
+## Constitution Check
+
+- I/II Qt-free, offline core: all in mg_core; no network. PASS
+- III Safe optional integrations: nothing new is sent; the held mark only explains; no resend, no switch. PASS
+- V Proportionate verification: one focused program; existing resilience, budget and retry tests as regression;
+  planted revert. PASS
+- VI Honest results: the tally never drops a planned unit; mock units are labelled mock. PASS
+- VII Privacy: names, groups, kinds and codes only. PASS
+
+Post-design re-check: PASS.
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/2354-mg-2354-extends-mg-177-provider-resilience-privacy-provider-consent/
+├── spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
+├── contracts/outcome-tally.md
+└── checklists/requirements.md, checklists/resilience-outcomes.md
+```
+
+### Source Code (repository root)
+
+```text
+include/midigenesis/ai/outcome_tally.h, src/ai/provider/outcome_tally.cpp   # UnitOutcome, OutcomeGroup, tallyOutcomes
+include/midigenesis/ai/provider.h        # ProviderFailure.held
+include/midigenesis/ai/resilience.h, src/ai/provider/resilience.cpp         # possiblyProcessed(); comment of the rule
+src/ai/keys/budget.cpp                   # BudgetedProvider marks held on the not-retried path
+include/midigenesis/ai/batch_send.h, src/ai/provider/batch_send.cpp         # tallyBatch()
+tests/core_standalone/outcome_denominator_check.cpp, tests/privacy_provider.cmake   # backlog.r8_081.ac01/ac02
+```
+
+**Structure Decision**: one small new core module plus additive fields; no new library.
+
+## Splits
+
+- GUI split (studio window slot, new id): show the outcome tally and held units in the studio window and the factory
+  view.
+- Follow-up callers (new ids when wanted): the full-song runner and factory runs build a tally from their own units.
+
+## Complexity Tracking
+
+None.
