@@ -175,6 +175,29 @@ changed directly and read again. A file that was only rewritten gave all 153 val
 `rhythm.groove_consistency` in three. The four E49 seeds gave the same four rejections. Song numbers of lanes f200 and f300 were
 one too low in the first version and are corrected (200 or 300 + cell).
 
+### Text for the deviation entry (for the engineering lead, when MG-4232 is built)
+
+The lead fills in the number, the date, the commit and the two hashes. `[...]` marks these places.
+
+> [NN]. **[date], E41 (R6-138): a corrected table of metric promises beside the frozen one (MG-4232).** Found after the run of
+> record, on the exploratory build 1996e5c352. No recorded result, outcome or claim changes.
+>    - *What was wrong.* The frozen table (`src/analysis/metric_relations_data.cpp`, sha256 [old]) states what each metric does
+>      when a song is changed. Four of its statements have a counterexample:
+>      `audio.transient_density` should rise at 1.3 times the tempo, but falls from 1.502 to 1.395 (house, seed 13);
+>      it should fall when the song starts one bar later, but rises from 1.502 to 1.525 (the same song);
+>      `groove.accent_agreement` should stay within 0.02 when all velocities are multiplied by 0.82, but moves from -0.192 to -0.148
+>      (folk_waltz, seed 14);
+>      `expressive.velocity_contour_correlation` should do the same, but moves from 0.434 to 0.596 (funk song 213).
+>    - *How often.* In 24 pieces (20 funk songs, 4 engine songs) the four statements fail in 13, 8, 1 and 4 pieces.
+>    - *What changes.* A new version of the table (sha256 [new], commit [sha]) marks these four statements as "undeclared" and gives
+>      the counterexample as the reason. All other statements, and all metrics, stay as they are.
+>    - *What stays.* The frozen table keeps its text and its hash. E41 is not run or judged again: its recorded result still reads
+>      the frozen table. E41 had already reported the two velocity cases among its eight violating pairs; the two cases of
+>      `audio.transient_density` are not among them.
+>    - *Limit.* The counterexamples are exploratory. They show that the four statements are not always true, not how often they
+>      fail in other music. The cause was not proven.
+>    - *Source.* `docs/lab/research-review-audit/rp315-metric-invariance.md` on research/paper; lead record, append-only.
+
 ### Not checked
 
 - 21 metrics have no value on a MIDI file without a chord map, so silence was not tested for them. 15 metrics never moved in any
