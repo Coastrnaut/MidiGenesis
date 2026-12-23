@@ -16,7 +16,7 @@ Boxes stay open for an independent reader (lead rule for new batch Q specs); the
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain (right, rechecks/round3-boxes-l.md: none left)
-- [ ] Requirements are testable and unambiguous (right, rechecks/round3-boxes-l.md: FR-001 to FR-006 each name code, limit or order; for FR-004 see CHK003 of consent.md) -> second look, reader GG A10 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: "the many-writers run" named two runs; US1 Independent Test, FR-006 and SC-001 corrected as GG wrote; open for a further look
+- [x] Requirements are testable and unambiguous (right, rechecks/round3-boxes-l.md: FR-001 to FR-006 each name code, limit or order; for FR-004 see CHK003 of consent.md) -> second look, reader GG A10 at 63b4f22ff5, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs.md: "the many-writers run" named two runs; US1 Independent Test, FR-006 and SC-001 corrected as GG wrote; open for a further look -> right on reader GG round 2 at 96d06b42c9, C:/GIT/MidiGenesis-tmp/rechecks/read-gg-repairs-2.md; I read spec US1 and FR-006 against tasks T009 myself
 - [x] Success criteria are measurable (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
 - [x] Success criteria are technology-agnostic (no implementation details) (right, rechecks/round3-boxes-l.md: SC-001 to SC-004)
 - [x] All acceptance scenarios are defined (right, rechecks/round3-boxes-l.md: US1 2, US2 3, US3 1 scenarios)

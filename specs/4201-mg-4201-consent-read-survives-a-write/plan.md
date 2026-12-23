@@ -16,8 +16,8 @@ keep today's behaviour and do not wait. Writes are unchanged.
 **Primary Dependencies**: none new. The change is in mg_core only, which stays Qt-free and network-free.
 **Storage**: the one consent store file (JSON) and its `.lock` file.
 **Testing**: a new Qt-free standalone check under the mg_core_tests launcher, with the CTest names `backlog.mg4201.*`,
-next to backlog.r8_257 in tests/privacy_provider.cmake. The many-writers run of r6_consent_single_store's concurrent mode
-is the AC-1 check.
+next to backlog.r8_257 in tests/privacy_provider.cmake. The AC-1 check is the shared-store run (T009: r6_consent_single_store's concurrent mode
+on ONE consent store path); the many-writers run with a store each is the earlier proof.
 **Target Platform**: Windows x64 (of record), plus Linux and macOS (no behaviour change there).
 **Performance Goals**: a read that opens at once costs the same as today. A read that cannot open waits at most lockWait
 (5 s by default).
