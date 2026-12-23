@@ -27,7 +27,7 @@ lead's ledger amendment (church modes keep their parent signature), see spec.md.
 | SC-005 no recorded-run golden changes | research.md R3 | T009 (open) |
 | SC-006 the score for 276 keys; one bundle names one key | as FR-009 | score(); cli bundle check |
 | AC-1 rule for each scale, remark names it [planted: the present choice] | as FR-001..004, FR-009 | rule() PF-1, score() PF-4, remark(), cli PF-1 and PF-4 |
-| AC-2 no note changes | as FR-005 | rule() PF-2 |
+| AC-2 no note changes | as FR-005 | rule() PF-2; cli.mg4194.key_signature: song.mid's part track equals the one of the A minor song (PF-2, planted-4194-notes-moved) |
 | AC-3 changed files listed; recorded-run goldens untouched | research.md R3 | T009 (open) |
 | Edge: key changes, MG Chart declared key | appendKeySignature (shared) | changesAndChart(): E hirajoshi at bar 2 is 1 sharp, minor; appendKeySignature bytes 00 01 |
 

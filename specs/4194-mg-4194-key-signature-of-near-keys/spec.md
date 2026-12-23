@@ -29,7 +29,7 @@ gave them before (the root's major key); aligning them is a separate change, lis
 
 **What changes for a person**: songs exported in one of five scales (minor_pentatonic, blues, hungarian_minor, hirajoshi,
 octatonic_wh), as the song's key, a key change or an MG Chart's declared key, get a different key signature in the MIDI
-file; their notes do not change. Every other song exports the same bytes as before.
+file and in the score; their notes do not change. Every other song exports the same bytes as before.
 
 ## Clarifications
 
