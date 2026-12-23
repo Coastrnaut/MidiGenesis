@@ -47,7 +47,8 @@ MIDI files with its notes, so it plays there, and that `--exclude-muted` leaves 
 1. **Given** a song whose part 2 "Pad" is muted and has 1 note, **When** it is exported with `export` or `midi-export`,
    **Then** the output has the line `muted_part: track 2 'Pad' is muted in the song but is in the MIDI files with its 1
    note, so it plays there (--exclude-muted leaves it out)`.
-2. **Given** a muted part with no notes, **When** it is exported, **Then** the line says "with no notes" instead.
+2. **Given** a muted part with no notes, **When** it is exported, **Then** the line says "with no notes" and leaves out
+   ", so it plays there".
 3. **Given** a song without muted parts, **When** it is exported, **Then** there is no `muted_part:` line.
 4. **Given** a copy of the command that prints nothing for muted parts, **When** the same check runs, **Then** it fails
    (planted fault "silent").
@@ -94,7 +95,7 @@ The written files are the same as before; only the printed output gains lines.
   with its 1-based track number and its name (the role name when it has none).
 - **FR-002**: The line MUST say whether the part is in the MIDI files: "is in the MIDI files with its N notes, so it
   plays there (--exclude-muted leaves it out)" without the option, "is left out of the MIDI files (N notes)" with it.
-  N is the part's note count ("1 note", "N notes", "no notes").
+  N is the part's note count ("1 note", "N notes", "no notes"); a part with no notes leaves out ", so it plays there".
 - **FR-003**: The written files MUST stay byte for byte as today, with and without `--exclude-muted`.
 - **FR-004**: A song without muted parts MUST print no `muted_part:` line; every other output line stays as it is.
 

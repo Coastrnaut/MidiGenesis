@@ -6,7 +6,7 @@ Printed on standard output, one per muted part in the song's track order; none w
 Without `--exclude-muted`:
 
     muted_part: track 2 'Pad' is muted in the song but is in the MIDI files with its 1 note, so it plays there (--exclude-muted leaves it out)
-    muted_part: track 4 'Sketch' is muted in the song but is in the MIDI files with no notes, so it plays there (--exclude-muted leaves it out)
+    muted_part: track 4 'Sketch' is muted in the song but is in the MIDI files with no notes (--exclude-muted leaves it out)
 
 With `--exclude-muted`:
 

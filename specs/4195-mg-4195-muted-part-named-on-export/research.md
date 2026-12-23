@@ -20,6 +20,6 @@
 
 - Decision: "track <n> '<name>' is muted in the song but is in the MIDI files with its <count>, so it plays there
   (--exclude-muted leaves it out)" and "track <n> '<name>' is muted in the song and is left out of the MIDI files
-  (<count>)", where <count> is "1 note", "N notes" or "no notes"; <n> is the 1-based place in the song; <name> is the
+  (<count>)", where <count> is "1 note", "N notes" or "no notes" (a part with no notes has no ", so it plays there"); <n> is the 1-based place in the song; <name> is the
   part's name or its role name.
 - Rationale: plain words, the same quoting as the other export lines (`track 2 'GTR'`).
