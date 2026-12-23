@@ -59,7 +59,7 @@ shared second round.
 - [X] T013 Comments in smf.h and song_open.h name MG-4177 and the readers rule (contracts/role-reading.md)
 - [ ] T014 [round 2] Build mg_core_tests and the studio test runner (new GUI test file: configure), `ctest -N`, then
   `^(core\.mg4177_import_roles|test_mg4177_import_roles|core\.release_velocity_round_trip|core\.lanes.*|test_import_preview|test_import_damaged|test_import_estimate)$`
-- [ ] T015 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
+- [X] T015 Write the converge table (FR, SC, AC to code line and assertion) in the converge commit
 
 ## Dependencies
 
