@@ -78,6 +78,6 @@ One commit per phase; no build now.
 
 ## Phase 8: Convergence
 
-- [ ] T027 In MW `pa.onRecorded`, keep no transcript for an exchange with neither request nor answer text (no turn text, no tool call or result, empty answer), and add a CS case for it per Edge Cases (a failed or refused exchange) (partial)
-- [ ] T028 In ST, add `transcriptSaveFailureIsNamed`: a planted vault refusal (a second keep for the same row, or a failing cipher seam) leaves the recorded row, keeps no text and puts "Not kept with the song: the transcript (ws.transcript.<code>)" on the status line per Edge Cases (saving the transcript fails) and FR-011 (partial)
-- [ ] T029 In ST, add `failedExchangeIsRecorded`: a MOCK answer that fails (overloaded) gives 1 row with outcome failed and, with transcripts on and Windows, 1 kept transcript holding the redacted request only per Edge Cases (a failed exchange) and FR-001 (partial)
+- [X] T027 In MW `pa.onRecorded`, keep no transcript for an exchange with neither request nor answer text (no turn text, no tool call or result, empty answer), and add a CS case for it per Edge Cases (a failed or refused exchange) (partial)
+- [X] T028 In ST, add `transcriptSaveFailureIsNamed`: a planted vault refusal (a second keep for the same row, or a failing cipher seam) leaves the recorded row, keeps no text and puts "Not kept with the song: the transcript (ws.transcript.<code>)" on the status line per Edge Cases (saving the transcript fails) and FR-011 (partial)
+- [X] T029 In ST, add `failedExchangeIsRecorded`: a MOCK answer that fails (overloaded) gives 1 row with outcome failed and, with transcripts on and Windows, 1 kept transcript holding the redacted request only per Edge Cases (a failed exchange) and FR-001 (partial)

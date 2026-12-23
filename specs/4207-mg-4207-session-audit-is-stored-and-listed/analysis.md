@@ -90,4 +90,6 @@ src/gui/document.cpp; CS tests/core_standalone/mg4207_session_record_check.cpp, 
 
 Observation for the reader (not a gap by the spec's words): FR-010 links on any approved composer-session AI change,
 also one made by the offline engines while an earlier exchange of the same window is unlinked.
-Outcome: tasks_appended (T027-T029, Phase 8); T024 (the owed run) stays open.
+Outcome: tasks_appended (T027-T029, Phase 8), then done in the next commit: T027 `exchangeHasText` (A, MW onRecorded) with a
+CS case in keptTextIsRedactedAndAnswerHasToolLines; T028 ST transcriptSaveFailureIsNamed; T029 ST failedExchangeIsRecorded.
+No gap is left in the table above except the owed run T024 (nothing compiled).

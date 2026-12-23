@@ -332,6 +332,7 @@ void MainWindow::applySessionRecord(qt::ProviderChainOptions& o, const std::stri
     pa.providerProfile = mg::ai::providerKindName(o.claude ? mg::ai::ProviderKind::Claude : mg::ai::ProviderKind::LocalCompatible);
     pa.onRecorded = [inner, tell](std::int64_t seq, const mg::ai::StructuredRequest& req, const mg::ai::StructuredResponse& resp,
                                   const mg::ai::PrivacyPolicy& policy) {
+        if (!mg::ai::exchangeHasText(req, resp)) return;  // nothing to keep (Edge Cases)
         auto cipher = qt::makePlatformTranscriptCipher();
         if (!cipher || cipher->scheme() == "unavailable") return;  // nothing is kept; the list says why (US2 AS4)
         auto store = inner->open();

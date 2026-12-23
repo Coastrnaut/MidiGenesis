@@ -119,6 +119,13 @@ int keptTextIsRedactedAndAnswerHasToolLines() {
     CHECK(answer.find("Placed the notes for") == 0);
     CHECK(answer.find("tool_call place_notes call_1: ") != std::string::npos);
     CHECK(answer.find("C4") != std::string::npos);  // the music stays
+    // Fault: an exchange with no text at all still gets an (empty) transcript.
+    CHECK(ai::exchangeHasText(req, resp));
+    ai::StructuredRequest bare;
+    bare.turns.push_back(ai::ChatTurn{"user", "", {}, {}});
+    ai::StructuredResponse refused;  // refused before anything was answered
+    CHECK(!ai::exchangeHasText(bare, refused));
+    CHECK(ai::exchangeHasText(bare, resp));
     return 0;
 }
 

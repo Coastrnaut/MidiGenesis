@@ -219,6 +219,9 @@ AuditTranscript keptTranscript(const StructuredRequest& req, const StructuredRes
 // MG-4207: the answer as the song keeps it: the redacted answer text, then one line per tool call,
 // "tool_call <name> <id>: <redacted input>".
 std::string keptAnswerText(const AuditTranscript& t);
+// MG-4207: false when the exchange has neither request nor answer text (no system text, no turn text, tool call or tool
+// result, no answer text or tool call); such an exchange keeps no transcript.
+bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp);
 
 class RecordingProvider : public ModelProvider {
 public:

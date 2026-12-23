@@ -335,6 +335,13 @@ std::string keptAnswerText(const AuditTranscript& t) {
     return s;
 }
 
+bool exchangeHasText(const StructuredRequest& req, const StructuredResponse& resp) {
+    if (!req.system.empty() || !resp.text.empty() || !resp.toolCalls.empty()) return true;
+    for (const auto& t : req.turns)
+        if (!t.text.empty() || !t.toolCalls.empty() || !t.toolResults.empty()) return true;
+    return false;
+}
+
 StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto t0 = std::chrono::steady_clock::now();
     // MG-657: a pinned run never sends a request for another model; the refusal is recorded (pin_held false) and is

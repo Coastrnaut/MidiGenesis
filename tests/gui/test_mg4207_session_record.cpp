@@ -108,6 +108,7 @@ public:
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         const int n = ++calls;
+        if (fail) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Overloaded, "mock.overloaded", "overloaded", 529));
         ai::StructuredResponse out;
         out.providerName = name();
         out.providerKind = ai::ProviderKind::Claude;
@@ -125,6 +126,7 @@ public:
     }
     void cancel() override {}
     std::atomic<int> calls{0};
+    std::atomic<bool> fail{false};
 };
 class Forwarder : public ai::ModelProvider {
 public:
@@ -185,16 +187,16 @@ ws::ProviderAuditRecord plantedRow(const std::string& label) {
     return e;
 }
 
-// The song folder's database refuses new audit rows while this lives (a planted SQLite trigger), nothing else.
-class RefuseAuditRows {
+// The song folder's database refuses new rows of `table` while this lives (a planted SQLite trigger), nothing else.
+class RefuseRows {
 public:
-    explicit RefuseAuditRows(const QString& db) {
+    RefuseRows(const QString& db, const QString& table) {
         auto c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name_);
         c.setDatabaseName(db);
         ok_ = c.open() && QSqlQuery(c).exec(QStringLiteral(
-                              "CREATE TRIGGER mg4207_planted_refusal BEFORE INSERT ON provider_audit BEGIN SELECT RAISE(ABORT, 'planted'); END"));
+                              "CREATE TRIGGER mg4207_planted_refusal BEFORE INSERT ON %1 BEGIN SELECT RAISE(ABORT, 'planted'); END").arg(table));
     }
-    ~RefuseAuditRows() {
+    ~RefuseRows() {
         {
             auto c = QSqlDatabase::database(name_, false);
             if (c.isOpen()) QSqlQuery(c).exec(QStringLiteral("DROP TRIGGER IF EXISTS mg4207_planted_refusal"));
@@ -341,6 +343,8 @@ private slots:
     void deletingAKeptTranscriptChangesNoMusic();
     void approvalLinksTheAcceptedScore();
     void storeUnavailableIsNamedNotRetried();
+    void transcriptSaveFailureIsNamed();
+    void failedExchangeIsRecorded();
 };
 
 // Planted fault: the factory never adds `persistent_audit` for the studio's chains, so 0 rows; or Tools > Transcripts
@@ -582,7 +586,7 @@ void TestMg4207SessionRecord::storeUnavailableIsNamedNotRetried() {
     Studio s;
     QVERIFY(s.open());
     QVERIFY(s.connect());
-    RefuseAuditRows refuse(s.database());
+    RefuseRows refuse(s.database(), QStringLiteral("provider_audit"));
     QVERIFY(refuse.ok());
     const QString why = s.sendOne(QStringLiteral("a busier bass"));
     QVERIFY2(why.isEmpty(), qPrintable(why));  // the answer is used unchanged
@@ -591,6 +595,46 @@ void TestMg4207SessionRecord::storeUnavailableIsNamedNotRetried() {
     QCOMPARE(s.adapter->calls.load(), 1);  // never sent again
     QCOMPARE(int(s.rows().size()), 0);
     qInfo("mg4207 refused append named: %s", qPrintable(s.w->sessionRecordNote()));
+}
+
+// Planted fault: a refused transcript save is silent (or takes the exchange's record with it).
+void TestMg4207SessionRecord::transcriptSaveFailureIsNamed() {
+    if (!platformCanEncrypt()) QSKIP("no transcript is kept on this computer (it cannot encrypt), so none can fail to save");
+    Studio s;
+    QVERIFY(s.open());
+    QVERIFY(s.connect());
+    QVERIFY(inTranscripts(*s.w, [](TranscriptControlsDialog& d) { switchTranscripts(d, true, 30); }));
+    RefuseRows refuse(s.database(), QStringLiteral("provider_transcripts"));
+    QVERIFY(refuse.ok());
+    const QString why = s.sendOne(QStringLiteral("a busier bass"));
+    QVERIFY2(why.isEmpty(), qPrintable(why));
+    QTRY_VERIFY_WITH_TIMEOUT(s.w->sessionRecordNote().startsWith(QStringLiteral("Not kept with the song: the transcript (")), 5000);
+    QCOMPARE(int(s.rows().size()), 1);  // the record of the exchange stays
+    QCOMPARE(int(s.kept().size()), 0);
+    QCOMPARE(s.adapter->calls.load(), 1);
+}
+
+// Planted fault: only answered exchanges are recorded (a failed one leaves no row).
+void TestMg4207SessionRecord::failedExchangeIsRecorded() {
+    Studio s;
+    QVERIFY(s.open());
+    QVERIFY(s.connect());
+    QVERIFY(inTranscripts(*s.w, [](TranscriptControlsDialog& d) { switchTranscripts(d, true, 30); }));
+    s.adapter->fail = true;
+    (void)s.sendOne(QStringLiteral("a busier bass"));  // the action reports the failure; nothing is resent
+    QCOMPARE(s.adapter->calls.load(), 1);
+    const auto rows = s.rows();
+    QCOMPARE(int(rows.size()), 1);
+    QVERIFY(rows.front().outcome == ws::AuditOutcome::Failed);
+    QTRY_COMPARE_WITH_TIMEOUT(int(s.kept().size()), platformCanEncrypt() ? 1 : 0, 5000);
+#ifdef _WIN32
+    if (!platformCanEncrypt()) return;
+    qt::DpapiTranscriptCipher cipher;
+    auto text = ws::TranscriptVault(s.store()).open(s.kept().front().seq, cipher);
+    QVERIFY(text.ok());
+    QVERIFY(QString::fromStdString(text->request).contains(QStringLiteral("busier bass")));
+    QVERIFY(text->response.empty());  // no answer
+#endif
 }
 
 MG_QTEST_MAIN(test_mg4207_session_record, TestMg4207SessionRecord)
