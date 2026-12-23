@@ -283,6 +283,9 @@ public:
     QString exportArchive(const QString& target);
     // MG-354: checks the archive completely and imports it into the new folder `target`; one plain sentence (no paths).
     QString importArchive(const QString& archive, const QString& target);
+    // MG-4128: when the open song's recorded provider is not set up here (or its record cannot be read), says so in a
+    // notice and the status line; otherwise clears that notice. Contacts nothing and changes no setting.
+    void announceSongProvider();
     bool checkRecovery();
     Status openProject(const QString& path);
     QString statusText() const;
