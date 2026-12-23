@@ -416,7 +416,7 @@ std::optional<orch::ContextProviderFailure> contextReplyFailure(const mg::ai::St
                                             resp.failure.message.empty() ? std::string("the AI request failed") : resp.failure.message};
     }
     if (resp.stopReason == mg::ai::StopReason::MaxTokens)
-        return orch::ContextProviderFailure{"ctx.reply_cut_off", "the AI answer was cut off at the output limit"};
+        return orch::ContextProviderFailure{orch::kContextReplyCutOff, "the AI answer was cut off at the output limit"};
     return std::nullopt;
 }
 // MG-4048: hands one good answer to the service (stored before the next request), or keeps it for the service when the
@@ -466,7 +466,7 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         }
         auto j = Json::parse(resp.text);
         if (!j.ok() || !j.value().isObject()) {
-            reply.failure = orch::ContextProviderFailure{"ctx.reply_malformed", "the AI answer was not one role result object"};
+            reply.failure = orch::ContextProviderFailure{orch::kContextReplyMalformed, "the AI answer was not one role result object"};
             break;
         }
         if (!handOverContextAnswer(call, reply, j.value(), resp.model)) break;  // the song could not be written: send nothing more
