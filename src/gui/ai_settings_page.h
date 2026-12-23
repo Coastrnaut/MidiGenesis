@@ -75,7 +75,7 @@ protected:
 
 private:
     void loadSettings();
-    void saveSettings();
+    void saveSettings(bool useStoredKey = false);  // MG-4286: keeps the stored choice of an account, or makes the stored key the choice
     void post(const QString& text, bool assertive);
     void refreshKeyState();
     void onDetected(const qt::LocalDetectResult& r);

@@ -526,17 +526,30 @@ AiConnectionWiring::Checker StudioAiConnection::claudeChecker() const {
     auto file = settingsFile_;
     auto factory = modelsFactory_;
     auto accepted = claudeAccepted_;
-    return [store, file, factory, accepted]() -> AiConnectionWiring::CheckResult {
+    // MG-4286: the chosen account, asked for on the window's thread; the check runs on a worker.
+    const ModelManager* accounts = window_ ? window_->models() : nullptr;
+    const bool storedKey = !accounts || accounts->credentialManagerChosen();
+    std::string problem = accountProblem().toStdString();
+    if (problem.empty()) problem = "the chosen Claude account changed during the check; nothing was sent and no other key was used";
+    const qt::CredentialSource fileKey = accounts ? accounts->chosenAccountKey({}) : qt::CredentialSource{};
+    return [store, file, factory, accepted, storedKey, problem, fileKey]() -> AiConnectionWiring::CheckResult {
         AiConnectionWiring::CheckResult r;
         if (!accepted->load()) {
             r.failure = mg::ai::makeFailure(mg::ai::FailureKind::PolicyRefused, "offer.not_accepted", "Claude was not chosen in this session; nothing was sent");
             return r;
         }
-        const auto key = qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
+        const std::optional<QString> account = storedKey ? std::nullopt : fileKey();
+        if (!storedKey && !account) {
+            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, mg::ai::kAccountUnusableCode, problem);
+            return r;
+        }
+        const Result<QString> key =
+            account ? Result<QString>(*account) : qt::readClaudeKey(*store, QString::fromLatin1(qt::kClaudeCredentialTarget));
         if (!key.ok()) {
             const bool none = key.error().code == "cred.none";
-            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, none ? "status.no_key" : "status.key_not_usable",
-                                            none ? "no Claude key is stored" : "the stored value is not a usable Claude key: " + key.error().message);
+            r.failure = mg::ai::makeFailure(mg::ai::FailureKind::CredentialMissing, mg::ai::kAccountUnusableCode,
+                                            (none ? "no Claude key is stored" : "the stored value is not a usable Claude key: " + key.error().message) +
+                                                "; nothing was sent and no other key was used");
             return r;
         }
         auto s = openSettings(file);
@@ -969,7 +982,9 @@ StudioAiConnection* installStudioAiConnection(MainWindow* window, mg::ai::Online
     c->installVerbApiRoute();  // MG-3655: the "api" verb route while the Claude API is the chosen AI
     // MG-590 Retry for Claude and MG-591 Test key / Detect run the MG-587 key check and the MG-589 detection.
     if (AiConnectionWiring* wiring = installAiConnectionStatus(window, settingsFile)) {
-        wiring->setClaudeChecker(c->claudeChecker());
+        wiring->setClaudeCheckerSource([self = QPointer<StudioAiConnection>(c)] {
+            return self ? self->claudeChecker() : AiConnectionWiring::Checker();
+        });
         wiring->setKeyTester(c->keyTester());
         wiring->setCredentialStore(c->credentialStore());
         // MG-4104, MG-4227, MG-4279: Offline or "Local only" chosen in the Models panel ends a Claude Code program that is running, at once. An answer

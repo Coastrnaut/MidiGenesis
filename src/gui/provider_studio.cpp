@@ -384,6 +384,8 @@ QString ProviderStudio::credentialText() const {
         s += tr(" Active account: %1 (%2).").arg(QString::fromStdString(pool->activeEmail()), mask);
     } else if (models_->hasUsableKey()) {
         s += tr(" Active key: Windows Credential Manager (stored there; never shown).");
+    } else if (const QString why = models_->chosenAccountProblem(); !why.isEmpty() && !pool->exhausted()) {
+        s += tr(" Not usable: %1.").arg(why);  // MG-4286
     } else {
         s += tr(" No usable API key: load a key file or save a key in the Models panel.");
     }
@@ -481,6 +483,11 @@ std::optional<qt::ClaudeConfig> ProviderStudio::batchConfig() const {
     auto c = models_->claudeConfig(qt::consentCheckFor(*consent_, *currentConsentRequest()));
     if (c) c->liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: the batch leaves this computer
     return c;
+}
+
+// MG-4286: why there is no configuration for an open batch.
+QString ProviderStudio::noBatchReason() const {
+    return mode() == Mode::Claude ? models_->providerGateReason() : tr("choose Claude again first");
 }
 
 QString ProviderStudio::batchStateText() const {
@@ -628,7 +635,7 @@ QString ProviderStudio::collectBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     const auto cfg = batchConfig();
-    if (!cfg) return tr("The results were not read: choose Claude again first. The batch stays open.");
+    if (!cfg) return tr("The results were not read: %1. The batch stays open.").arg(noBatchReason());
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
@@ -663,7 +670,7 @@ QString ProviderStudio::stopBatches() {
     if (!batch_ || batch_->busy || batch_->open.empty()) return tr("There is no open batch.");
     Batch& b = batch();
     const auto cfg = batchConfig();
-    if (!cfg) return tr("The batch was not stopped: choose Claude again first. The batch stays open.");
+    if (!cfg) return tr("The batch was not stopped: %1. The batch stays open.").arg(noBatchReason());
     b.route.setConfig(*cfg);
     QStringList said;
     const auto open = b.open;
@@ -1018,6 +1025,7 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
         approval = std::make_shared<qt::PayloadApproval>();
         o.payloadApproval = approval;
     }
+    if (songRecord_) songRecord_(o, "status_check");  // MG-4287: entered before it is sent
     auto built = factory_->build(std::move(o));
     if (!built) {
         setLastCheck(tr("Not sent: %1.").arg(QString::fromStdString(built.error().message)));
@@ -1055,7 +1063,9 @@ ProviderStudio::Outcome ProviderStudio::runProvider(Mode m) {
     if (!r.ok) {
         const bool budget = r.failure.kind == mg::ai::FailureKind::LimitExceeded;
         const QString msg = QString::fromStdString(r.failure.message);
-        setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
+        if (r.failure.code.rfind("budget.persistent", 0) == 0)  // MG-4287
+            setLastCheck(tr("Not sent: the request could not be entered in the song's cost record; nothing was sent."));
+        else setLastCheck(budget ? tr("Not sent (budget): %1").arg(msg) : tr("Failed: %1 (%2).").arg(msg, name));
         return Outcome::Failed;
     }
     const QString reply = QString::fromStdString(r.text).left(40);
