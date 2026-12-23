@@ -405,12 +405,41 @@ run(0 factory record init "${DIR}/songs/cell" --header "${DIR}/header.json")
 run("0|5" factory post "${DIR}/cell/attempt-1/reply.txt" --dialect funk --song "${DIR}/songs/cell")
 expect("run folder: ${out}" out MATCHES "remark factory.tempo.felt")
 
-# Proved again: an archive with the remark and one from before it (its pinned request asks for 12/8, its record says nothing).
-file(READ "${DIR}/songs/pinned/attempt-1/post.json" archived)
+# Proved again: "with" has the remark; "before" is an archive from before the change: its pinned request asks for 12/8 and
+# its record says nothing. A re-proof that reads the request again would add the remark and hold the old song (the planted
+# fault: `o.asked` left unset in reproveSong). "changed" has a remark that its MIDI does not bear out and must be held,
+# which shows that the comparison sees remarks at all.
+function(edit_archive name from to)  # change post.json and log the change, so that the song's record checks clean
+    set(dir "${DIR}/songs/${name}")
+    file(READ "${dir}/attempt-1/post.json" text)
+    string(REGEX REPLACE "${from}" "${to}" edited "${text}")
+    expect("${name}: nothing to edit in ${text}" NOT edited STREQUAL text)
+    write_unix("${dir}/attempt-1/post.json" "${edited}")
+    run(0 factory record event "${dir}" --kind hand_edit --author-kind person --author test --reason "an older record" --file attempt-1/post.json)
+    run(0 factory record check "${dir}")
+    set(edited "${edited}" PARENT_SCOPE)
+endfunction()
+foreach(name before changed)
+    post(${name} "${felt128}" "${DIR}/r44.txt" --pin "prompt=${old128}")
+    expect("${name}: no remark to edit: ${record}" record MATCHES "factory.tempo.felt")
+endforeach()
+edit_archive(changed "\"felt\": ?88" "\"felt\": 90")
+edit_archive(before "\"remarks\": ?\\[[^]]*\\],[ \r\n]*" "")
+string(JSON pin GET "${edited}" inputs "pin:prompt")
+file(SHA256 "${old128}" pin_sha)
+expect("the older record: ${edited}" NOT edited MATCHES "remarks" AND pin STREQUAL pin_sha)
+set(pins "\"pins\":{\"prompt\":\"old-create/cells/003/request.txt\"}")
 file(WRITE "${DIR}/plan.json" "{\"schema\":\"mg.factory.reprove.plan/1\",\"items\":[
- {\"id\":\"with\",\"kind\":\"song\",\"dir\":\"songs/pinned\",\"pins\":{\"prompt\":\"old-create/cells/003/request.txt\"}},
- {\"id\":\"without\",\"kind\":\"song\",\"dir\":\"songs/plain\"}]}")
-run(0 factory reprove --plan "${DIR}/plan.json" --out "${DIR}/reproved" --json)
-string(JSON n GET "${out}" totals reproved)
-expect("re-proof: ${out}" n EQUAL 2)
+ {\"id\":\"with\",\"kind\":\"song\",\"dir\":\"songs/pinned\",${pins}},
+ {\"id\":\"before\",\"kind\":\"song\",\"dir\":\"songs/before\",${pins}},
+ {\"id\":\"changed\",\"kind\":\"song\",\"dir\":\"songs/changed\",${pins}}]}")
+run(5 factory reprove --plan "${DIR}/plan.json" --out "${DIR}/reproved" --json)
+foreach(i 0 1)
+    string(JSON id GET "${out}" results ${i} item)
+    string(JSON state GET "${out}" results ${i} state)
+    expect("re-proof of '${id}': ${out}" state STREQUAL "reproved")
+endforeach()
+string(JSON state GET "${out}" results 2 state)
+string(JSON code GET "${out}" results 2 codes 0 code)
+expect("re-proof of 'changed': ${out}" state STREQUAL "quarantined" AND code STREQUAL "reprove.decision_differs")
 message(STATUS "cli.factory_compound_tempo: OK")

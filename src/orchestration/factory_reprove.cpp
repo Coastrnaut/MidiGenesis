@@ -1052,7 +1052,6 @@ void reproveHarness(const Plan& plan, const Json& it, const Json& reprovedBy, Js
         o.credit = it["credit"].asString("MG Chart");
         o.number = it["number"].asString(id);
         o.joinedReply = false;
-        o.asked = mg::factory::AskedTempo{};  // MG-4204: the harness recorded no remark
         auto c = computeAttempt(o, bytes["source"], 1, std::nullopt, o.number);
         if (!c.ok()) return c.error();
         return judgeOf(c.value(), rules);

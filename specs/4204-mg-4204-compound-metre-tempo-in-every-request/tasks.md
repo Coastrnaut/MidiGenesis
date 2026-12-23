@@ -52,6 +52,8 @@
 - [X] T018 Check that no sheet or guide file changed: `git diff --stat main -- resources/factory` is empty (FR-014)
 - [ ] T019 In the shared build: configure (new test entry), build, bless the test audit rows, add the core-step row if the test runs there, regenerate the interface index if it changed, and run `^core\.factory_|^cli\.factory_|factory_panel|^governance\.(interface_index|r6_test_honesty)$`
 
+- [X] T020 [US3] A reader's gap: `tests/cli/factory_compound_tempo.cmake` proves an archive from before the change again (request pinned, no remark in its record) and holds one whose remark was changed; the harness re-proof in `src/orchestration/factory_reprove.cpp` names no request and compares no remark, so its line without effect is removed (FR-012)
+
 ## Dependencies & Execution Order
 
 - T001 first: it needs a build from before the change. T002 and T003 block all stories.
