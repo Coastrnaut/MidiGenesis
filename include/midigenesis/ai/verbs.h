@@ -147,7 +147,7 @@ struct VerbCheck {
     ReplyKind kind = ReplyKind::Text;
     std::string rawSha256;
     std::vector<std::string> diagnostics;  // what refuses the reply: the chart reader's errors with line numbers
-    // MG-4260: the reader's other findings (a drum row filled with rests, for example), in chart order. They never refuse;
+    // MG-4260: the reader's other findings (a drum row filled with rests, for example), warnings before notes. They never refuse;
     // for an edit only the ones that the song did not have before.
     std::vector<std::string> warnings;
     std::string text;                      // answer or decline text

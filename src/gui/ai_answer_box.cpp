@@ -40,7 +40,7 @@ AiAnswerBox::AiAnswerBox(QWidget* parent) : QWidget(parent) {
     text_->setReadOnly(true);
     text_->setTabChangesFocus(true);
     root->addWidget(text_);
-    save_ = new QPushButton(tr("Save the answer as a &file..."), this);
+    save_ = new QPushButton(tr("Save the ans&wer as a file..."), this);
     save_->setObjectName("aiAnswerSave");
     save_->setAccessibleName(tr("Save the AI's answer as a file"));
     root->addWidget(save_);

@@ -85,6 +85,8 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 | Where | What is kept | Who controls it |
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget and audit rows; transcript text only if switched on, encrypted | You |
+| A file that the AI panel names | The answer of Claude Code to a request of the AI panel | You |
+| Only the AI panel's window | The answer of the Claude API to a request of the AI panel, until you save it as a file | You |
 | Your application data folder | Older per-session audit and transcript files (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
