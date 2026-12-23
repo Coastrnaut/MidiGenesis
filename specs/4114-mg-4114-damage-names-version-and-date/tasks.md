@@ -31,7 +31,7 @@
 ## Phase 5: Polish
 
 - [X] T012 docs/cli/README.md: validate/health and refusals name the version beside the hash
-- [ ] T013 Build the targets, run `^(backlog\.mg_4114\..*|core\.damage_context)$`, then plant "hash only" (withDamageContext returns the message) and see every test fail
+- [ ] T013 Build the targets, run `^(backlog\.mg_4114\..*|core\.damage_context)$`, then plant "hash only" (withDamageContext returns the message) and see every test fail Planted faults as patches (no switch in product code, lead 2026-12-23): C:/GIT/MidiGenesis-tmp/spec-handover/planted-4114-hash-only.patch.
 
 ## Dependencies
 
