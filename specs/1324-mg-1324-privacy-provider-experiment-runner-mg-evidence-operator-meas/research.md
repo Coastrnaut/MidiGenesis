@@ -79,3 +79,15 @@
   is compared with the file size; `symlink_status` decides link or not.
 - Rationale: `recursive_directory_iterator::increment(ec)` turns into the end iterator on an error, so a check inside the
   loop never runs and everything after the unreadable folder is lost. A read error at the stream buffer sets no `badbit`.
+
+## R11 Letters that belong to the format, not to the text (second reading, 23 December 2026)
+- Finding: the path, request-id and name rules want no letter or digit in front. Three formats put one there: a colour code
+  ends in `m`, a MIDI event's length byte is a letter or digit for texts of 48-57, 65-90 and 97-122 bytes, and so is the
+  first length byte of a zip comment once the zero bytes are left out. The time byte of the next MIDI event can stand
+  directly behind a name in the same way.
+- Decision: search the text without what the format adds. Loosening the rules themselves would turn relative paths
+  (`docs/home/x`) into hits.
+- MIDI: every `FF <type> <length>` and `F0`/`F7 <length>` in the file is taken as an event, without following the tracks. That
+  finds every real event, also in a damaged file; a false start only searches some bytes twice.
+- WAV: each field of the file (and of a LIST in it) is searched by itself too, since the four letters of the next field's name
+  can stand directly behind a text.

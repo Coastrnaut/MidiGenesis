@@ -52,6 +52,17 @@ completely is never reported as clean.**
   is no hit, unless it holds a drive letter or follows `=` or `:`. Every other URL that names a file (`file:`, editor
   and remote-shell URLs) follows the normal path rules, and `file://` with anything after it is always a hit.
 
+After a second independent reading, which found two ordinary files that still gave "0 hits" (same standing: reversible
+defaults, not owner approvals):
+
+- Q: Does a terminal colour code beside or inside a leak hide it? → A: No. A line with such codes is checked as it stands,
+  with each code replaced by a space and with each code left out. Codes written as escapes count too, and text struck
+  over with backspaces is checked as a terminal shows it.
+- Q: Does the length byte in front of a MIDI text hide a leak at its start? → A: No. The text of every MIDI event and the
+  comment of a stored zip are also checked by themselves, without the bytes before and after them.
+- Q: Does `_` separate words in file contents, as it does in file names? → A: Yes, the same rule in both places:
+  `notes_<account>` is a hit in a log as it is as a file name. The cost is a few more false hits, never a missed one.
+
 ## Operator boundary
 
 Moving a record out of the private results repository (MidiGenesis-out) into the public repository is an **operator
@@ -124,8 +135,10 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
 - A web URL (`https://api.anthropic.com/v1/messages`) is not an absolute path; `file:///C:/Users/...` is one.
 - An absolute path after a colon (`PATH=/usr/bin:/home/<name>`) or directly after a command option (`-I/home/<name>`) is
   a hit; `docs/home/x` and `../home/x` are relative and are not.
+- A leak directly behind a terminal colour code (`<ESC>[36m/home/<name>`), or with such a code inside it, is a hit.
+- A leak at the start of a MIDI text is a hit for every length of the text, also where its length byte is a letter or digit.
 - A named secret inside escaped JSON (`{\"password\": \"...\"}`) or in single quotes is a hit.
-- The account name is matched as a whole word, case-insensitive, and only when it is at least 3 characters long, so a
+- The account name is matched as a whole word (no letter or digit next to it; `_` separates words), case-insensitive, and only when it is at least 3 characters long, so a
   short account name does not flag ordinary words; a shorter name is not checked and the summary says `account name:
   short` (the same for the computer name).
 - The personal list file holds one string per line; blank lines and lines starting with `#` are ignored; it is never
@@ -150,7 +163,9 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
 
 - **FR-001**: The experiment runner MUST offer one read-only scan command that takes a record file or a run folder and
   checks the content of every file and the name of every file and folder under it for the four leak kinds: `key`,
-  `request_id`, `absolute_path`, `personal`, in the text as written and in the text with its escapes undone.
+  `request_id`, `absolute_path`, `personal`, in the text as written, in the text with its escapes undone, and in
+  both without their terminal colour codes; the text of every MIDI event and the comment of a stored zip are also checked
+  by themselves.
 - **FR-002**: The `key` kind MUST use the existing secret-like rule of the runner's command-line guard (same patterns,
   same hex-digest exception), applied to file text. Its option-name form becomes: a field or `name=`/`name:` whose name ends in key, token,
   password or secret, in single, double or no quotes, followed by a string value of at least 8 characters that is not a 40- or 64-character lower-case
@@ -163,7 +178,7 @@ holding a leak; the scan reports the nested leak, names the unreadable subfolder
   `/c/`..`/z/` followed by a further path part, also after a colon or directly after a command option, and every
   `file://` URL that names something; web URLs (as clarified on 23 December) and relative paths MUST NOT match.
 - **FR-005**: The `personal` kind MUST match the operator's account name and the computer name (both from the operating
-  system, whole word, case-insensitive, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
+  system, whole word with `_` as a separator in contents and names alike, case-insensitive, at least 3 characters), any e-mail address, and every entry of an optional personal list file named
   on the command line.
 - **FR-006**: Each hit MUST be reported as one line `<relative file>:<line>: <kind>` (line 0 for the name of the file or
   folder itself); the matched text, the account and computer names and the personal list entries MUST NOT appear in any

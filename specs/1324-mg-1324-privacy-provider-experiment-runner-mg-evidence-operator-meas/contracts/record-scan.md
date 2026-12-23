@@ -26,8 +26,8 @@ The error message names the entry (relative path, hidden names replaced) only, n
 |---------|--------|
 | valid UTF-8 text, with or without byte order mark, no control characters but tab, line ends, form feed, bell, backspace, escape | read |
 | UTF-16 text with byte order mark, or without one when its zero bytes show the byte order | read |
-| standard MIDI file (`MThd`), WAV (`RIFF`...`WAVE`) | read as bytes, also with the zero bytes left out |
-| stored zip | every entry by this same table (at most 8 levels), every entry name, and the bytes between the entries |
+| standard MIDI file (`MThd`), WAV (`RIFF`...`WAVE`) | read as bytes, also with the zero bytes left out; and each MIDI text and system-exclusive event and each WAV field by itself |
+| stored zip | every entry by this same table (at most 8 levels), every entry name, the bytes between the entries, and the zip's comment by itself |
 | zip whose structure is damaged, that holds data its own list does not name, or that has a compressed, encrypted or zip64 entry; gzip, compress, zstd, xz, bzip2, lz4, lzip, lzop, 7z, rar, cab, tar; any file with the name ending of a compressed format | `compressed` |
 | 8-bit text that is not UTF-8 | searched, and `encoding` |
 | anything else | searched as bytes, and `format` |
@@ -75,8 +75,13 @@ with a code (exit 7) are the usual error envelope.
 | key | secret-like rule (secret.h) on text; `...key/token/password/secret` field or `name=`/`name:`, name and value in double, single or no quotes, with a string value of 8+ characters | 40/64 lower-case hex digests; booleans, numbers, null, empty or short values |
 | request_id | `req_`/`msg_` + 16 or more letters/digits; value of `request-id`, `x-request-id`, `request_id` | cell ids, run ids |
 | absolute_path | `X:\`, `X:/`, `\\host\`, `/home/`, `/Users/`, `/root/`, `/mnt/x/`, `/x/` + path part, also after `:` or directly after an option (`-I/home/...`); `file://` + anything; the path of an editor or remote-shell URL | the path of a web URL (http, https, ws, wss) unless it holds a drive or follows `=` or `:`; relative paths |
-| personal | account name, computer name (whole word, case-insensitive, >= 3 chars), e-mail, personal-list entries | substrings inside longer words |
+| personal | account name, computer name (whole word, `_` separates words, case-insensitive, >= 3 chars), e-mail, personal-list entries | substrings inside longer words |
 
 Every line is tested as it stands and again with backslash escapes (`\"`, `\\`, `\/`, `\n`, `\uXXXX`, `\xXX`), `%XX` and
 the HTML entities for quotes, `&`, `<`, `>` and character numbers undone, until nothing changes. A line that still
-changes after 32 rounds makes its file `encoding`. In file and folder names `_` also separates words for `personal`.
+changes after 32 rounds makes its file `encoding`.
+
+At every one of these steps a line with terminal codes is tested two more times: with each code replaced by a space and with
+each code left out. Codes are `ESC [` with its parameters and letter (also as the single character U+009B, as `^[[`, and as
+the escapes `\u001b[`, `\x1b[`, `\033[`, `\e[`) and the shorter `ESC` sequences. A backspace takes back the character before it.
+The text of a window title or terminal link stays and is searched.
