@@ -12,6 +12,16 @@ modulating key lookup); targeted with `^core\.r6_theory_cadence`, `^core\.r6_the
 - PF-5: chord-map key read from the song's first key -> ac03 modulating case gives none, not PAC.
 - PF-6: MG-753 behaviour (no options, no audition) -> all three fail.
 
+## Implementation notes (lead decisions, reversible, slot-4 2026-12-23; written, not yet built)
+
+- T007 says case (b) has "coverage present", but US2 scenario 3 says coverage is null when the realised mode has no
+  finding there, and an unlabelled realised span gives no realised finding (MG-753 records `unlabelled_span`). The spec
+  wins: ac02 asserts null coverage in (b) and the copied reason `unlabelled_span`.
+- T005 `checker_version` (studio_theory.cpp) belongs to `theory export-notes`, which takes no cadence option, so it is
+  unchanged; version 2 is named by the cadence family's `definitions_version` and `definitions_sha256` (FR-002).
+- An unknown option value (`--cadence-definitions 3`) is refused by the parameter schema with `studio.usage.params`
+  (as an unknown `--style` is); `studio.usage.cadence_options` covers the combinations of the edge cases.
+
 ## Phase 1: Setup
 
 - [ ] T001 Register tests/r6/theory/cadence/mg2710_audition_check.cpp in tests/core/CMakeLists.txt after the MG-753 loop (~line 358): `mg_test_program(mg_core_tests mg2710_audition_check ...)`, link mg_core, `mg_apply_flags`, `add_test(NAME backlog.r8_437.ac02 ... ac02)` and `backlog.r8_437.ac03 ... ac03`, PASS_REGULAR_EXPRESSION "mg2710_audition_check: OK", TIMEOUT 300.
