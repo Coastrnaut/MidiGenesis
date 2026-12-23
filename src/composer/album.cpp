@@ -659,14 +659,15 @@ TrackReadings measuredReadings(const Track& t, const Composition& score, const m
     if (plan && !plan->tempos.empty()) r.tempo = static_cast<int>(std::lround(plan->tempos.front().bpm));
     else if (!score.timeMap.tempos().empty()) r.tempo = static_cast<int>(std::lround(score.timeMap.bpmAt(0)));
     else r.tempo = t.tempo;
-    // MG-4154 (research reading 2): without a plan, the score's key, then the stored song key, then the planned key;
-    // the planned key alone is not called measured (t.key holds the plan since add-track stores the song's values beside it).
+    // MG-4154 (research reading 2): without a plan's KEY, the score's declared key, then the stored song key, then the
+    // track's key. That last one is the song's own key on a track stored before MG-4154 from a song file (add-track wrote
+    // the song's key there); with a plan (auto album, add-track --mgl) it is the plan's, so it is marked keyPlanned.
     if (plan && plan->key) r.key = albumKeyName(*plan->key);
     else if (auto k = declaredKeyName(score)) r.key = *k;
     else if (t.song) r.key = t.song->key;
     else {
         r.key = t.key;
-        r.keyPlanned = true;
+        r.keyPlanned = plan != nullptr;
     }
     std::string form;
     if (plan) {

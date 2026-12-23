@@ -169,7 +169,8 @@ std::optional<double> planEnergyOf(const mgl::Document& plan);
 double combinedEnergy(const TrackReadings& r);
 // Measured readings of a produced track: score notes/time; plan (attached or detached reference) for plan ENERGY,
 // tempo, key and form, falling back to the score and then to the track's planned values. MG-4154: without a plan the
-// key is the score's declared key, then the stored song key, then the planned key, which is then marked keyPlanned.
+// key is the score's declared key, then the stored song key, then the track's key, marked keyPlanned when a plan is there
+// (then the track's key is the plan's; on an older track from a song file it is the song's own).
 TrackReadings measuredReadings(const Track& t, const Composition& score, const mgl::Document* plan);
 TrackReadings plannedReadings(const Track& t);  // energy = planned energy
 
