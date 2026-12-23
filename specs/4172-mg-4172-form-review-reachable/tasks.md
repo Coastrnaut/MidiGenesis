@@ -76,3 +76,4 @@ MVP is US1 (the command); US2 follows in the same branch. Both are small; one sh
 ## Phase 6: Convergence
 
 - [X] T021 Add CK case `commandReviewsLockedSong`: the A, B, A song with section B and track LD locked (committed by the person) reviews with exit 0 and the same review as the unlocked song; planted fault: a handler that refuses locked songs per spec Edge Cases "a song locked by another writer can still be reviewed" (missing)
+- [ ] T022 Test (small-tests list, group A, lead 2026-12-23): make a song folder with the ws program, run the form review with `--project` on it, and compare the SHA-256 of every file of the whole folder before and after: equal (SC-003, "changes 0 bytes of the song folder"). Today only one `--input` .mgl file is hashed (reader EE, rechecks/read-ee-gate1.md item 3). If it is red, that is a product fault: the lead decides anew

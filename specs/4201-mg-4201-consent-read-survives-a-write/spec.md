@@ -17,8 +17,9 @@ run with that code (C:/GIT/MidiGenesis-tmp/mg4201-proof/).
 
 ## Background: what was found
 
-- **The run**: 12 rounds of 8 programs at once, each recording consent for two songs in one shared store (96 runs, from the
-  shared build q-try-8aff65a9b8). 93 passed and 3 failed. Every failure was "song 2 call 1: ws.consent.store_io the consent
+- **The run**: 12 rounds of 8 programs at once, each recording consent for two songs (96 runs, from the shared build
+  q-try-8aff65a9b8). Each run used a consent store of its own, with two writers (two threads of the one program) inside it;
+  the 8 programs did not share a store (reader EE, 2026-12-23: mg4201-proof/run.sh gives each program its own folder). 93 passed and 3 failed. Every failure was "song 2 call 1: ws.consent.store_io the consent
   store cannot be opened".
 - **Why**: before taking the store's lock, a song's consent check reads the store once, to refuse a damaged store
   before the song is touched. On Windows another program's write briefly makes the file unopenable while its new copy

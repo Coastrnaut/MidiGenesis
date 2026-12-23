@@ -34,13 +34,14 @@
 - [X] T006 If governance.r6_test_honesty asks for them, add test-honesty entries for the new tests, each with a true reason, in the reasons file it reads under tests/ (done: governance.r6_test_honesty passed in the combined build of 04e0c32c4d, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log)
 - [ ] T007 Planted fault: build load() with a single attempt. `backlog.mg4201.ac02_held_open_read` must fail; record its failure line in plan.md. Then restore the retry
 - [X] T008 Run `^backlog\.mg4201\.|^backlog\.r8_257\.|consent` through the test token. Then rerun the many-writers proof (C:/GIT/MidiGenesis-tmp/mg4201-proof/run.sh) against the new build. Record both results under "## Results" in plan.md, with the counts before and after (AC-1, SC-001) (done: plan.md "## Results": the regex at 04e0c32c4d, 14 of 14 passed, C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log; the proof at fd41692173, 96 of 96 rc=0 against 93 and 3 before, batch-p-logs/mg4201-proof-A/result-fd41692173.txt)
+- [ ] T009 [US1] [US3] Test (small-tests list, group A, lead 2026-12-23): 8 programs at once, 12 rounds, all on ONE shared consent store path (a mode of `r6_consent_single_store concurrent` that does not empty the folder): no program is refused with `ws.consent.store_io`, and every consent each program recorded is in the store at the end (SC-001, SC-004). T008's 96 runs used a store of their own each (reader EE, rechecks/read-ee-gate1.md item 6)
 
 ## Dependencies
 
 - T001 comes first.
 - T002, T004 and T005 are independent cases, but they share one file, so write them in turn.
 - T003 comes after T002, so the test is seen to fail first.
-- T007 and T008 come last.
+- T007 and T008 come last; T009 after T008.
 
 ## Implementation strategy
 
