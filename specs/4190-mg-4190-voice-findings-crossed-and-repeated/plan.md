@@ -46,7 +46,7 @@ Post-design re-check: unchanged, PASS.
 | src/cli/studio/studio_theory.cpp:286 (theory check, `metric.voice.*` rules) | fewer findings on songs with crossings or repeated leading tones; rule outcome follows the findings; JSON gains `counted` when non-empty; text gains the counted line (FR-010) |
 | src/workspace/merge_conflicts.cpp:304 (`voiceFindings`, merge's parallel_fifths/parallel_octaves) | no longer lists crossed parts as parallel; no code change |
 | src/analysis/voice_details.cpp:119 (`leadingToneUse`) | counts only reported unresolved leading tones; a repeated leading tone no longer counts in `applies`; no code change |
-| tests/r6/theory/voice/voice_consistency_check.cpp | invariant becomes (findings + counted) / observations == raw; baseline values unchanged |
+| tests/r6/theory/voice/voice_consistency_check.cpp | invariant becomes (findings + counted) / observations == raw; the values in tests/r6/theory/voice/voice_metrics_baseline.json stay unchanged (SC-003 is measured against it) |
 | tests/r6/theory/cli/theory_cli_oracle.cpp:63 | calls the reading itself; unchanged |
 | tests/r6/theory/cli/goldens/main-01, main-03, main-06 `.check.json` | regenerated only if their songs have crossings or repeated leading tones; any changed golden is listed in the commit with the finding that moved (research R4) |
 | tests/r6/theory/voice/voice_details_check.cpp, tests/workspace/semantic_merge/semantic_merge_check.cpp | run unchanged; a changed expectation is a listed consequence, not a silent edit |
