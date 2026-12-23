@@ -12,6 +12,7 @@
 // The program sees argv[0] = runner path and its own arguments after it, as a standalone executable would.
 #pragma once
 
+#include <string>
 #include <vector>
 
 namespace mg::test {
@@ -24,6 +25,9 @@ struct Program {
 
 // Registered programs of this runner (filled during static initialization, read by the runner's main()).
 std::vector<Program>& programs();
+
+// MG-4426: the unique names (mg-qtest-<random>) of killed runs of this program whose temporary folder this run removed.
+std::vector<std::string>& sweptQtNames();
 
 struct Registration {
     Registration(const char* name, int (*fn)());
@@ -80,7 +84,8 @@ namespace mg::test {
 //     example the Windows accessibility settings), are not affected;
 //   - its own data folders: the organisation name is set to that folder's unique name (mg-qtest-<random>), so the
 //     QStandardPaths locations that include it (AppDataLocation, AppLocalDataLocation, AppConfigLocation and
-//     CacheLocation) become <user data>/qttest/mg-qtest-<random>/<runner name>. Those folders are removed at the end.
+//     CacheLocation) become <user data>/qttest/mg-qtest-<random>/<runner name>. Those folders are removed at the end,
+//     and those of a killed run by the next run of the same program (MG-4426, tests/support/mg_temp_root.h).
 // The application name is left alone (it stays the runner's name), and no test or product code reads the
 // organisation name of a test process. Locations without the organisation name (DocumentsLocation,
 // GenericDataLocation, TempLocation) are unchanged and still shared, as before.
@@ -88,6 +93,7 @@ class QtTestIsolation {
 public:
     QtTestIsolation() : settingsDir_(QDir::tempPath() + QStringLiteral("/mg-qtest-XXXXXX")) {
         QStandardPaths::setTestModeEnabled(true);
+        for (const std::string& name : sweptQtNames()) removeUserData(QString::fromStdString(name));
         if (!settingsDir_.isValid()) return;  // cannot make the folder: keep the shared store rather than fail
         org_ = QDir(settingsDir_.path()).dirName();
         QCoreApplication::setOrganizationName(org_);
@@ -97,9 +103,17 @@ public:
         QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, dir.filePath(QStringLiteral("system")));
     }
     ~QtTestIsolation() {
-        if (org_.isEmpty()) return;
+        if (!org_.isEmpty()) removeUserData(org_);
+    }
+    QtTestIsolation(const QtTestIsolation&) = delete;
+    QtTestIsolation& operator=(const QtTestIsolation&) = delete;
+
+private:
+    static void removeUserData(const QString& org) {
+        const QString before = QCoreApplication::organizationName();
+        QCoreApplication::setOrganizationName(org);  // the locations are made from it
         // Remove <...>/qttest/<org> for each location that holds the organisation name. Only folders inside a Qt test
-        // folder ("qttest" on Windows, ".qttest" elsewhere) and named exactly after this process's unique name are
+        // folder ("qttest" on Windows, ".qttest" elsewhere) and named exactly after a test process's unique name are
         // removed. A folder still in use (a child process that is ending) is left behind; nothing fails.
         const QStandardPaths::StandardLocation locations[] = {QStandardPaths::AppDataLocation,
                                                               QStandardPaths::AppLocalDataLocation,
@@ -107,17 +121,15 @@ public:
                                                               QStandardPaths::CacheLocation};
         for (const auto location : locations) {
             const QString path = QDir::fromNativeSeparators(QStandardPaths::writableLocation(location));
-            const QString marker = QLatin1Char('/') + org_;
+            const QString marker = QLatin1Char('/') + org;
             qsizetype at = path.indexOf(marker + QLatin1Char('/'));
             if (at < 0 && path.endsWith(marker)) at = path.size() - marker.size();
             if (at < 0 || !path.left(at).contains(QStringLiteral("qttest"))) continue;
             QDir(path.left(at + marker.size())).removeRecursively();
         }
+        QCoreApplication::setOrganizationName(before);
     }
-    QtTestIsolation(const QtTestIsolation&) = delete;
-    QtTestIsolation& operator=(const QtTestIsolation&) = delete;
 
-private:
     QTemporaryDir settingsDir_;
     QString org_;
 };

@@ -5,11 +5,16 @@
 //   <runner> --planted-marker      print the planted stand-in marker this runner carries (MG-3774)
 // MG-3774: every runner carries the planted stand-in marker, so with MG_NO_LIVE_CALLS=1 the live-call guard lets a
 // runner (e.g. the fake Claude Code program `mg_core_tests fake_claude_cli`) start: it is never a live model.
+// MG-4426: each run of a program gets a temporary folder of its own, removed at its end or by its next run (mg_temp_root.h).
 // A direct run from a shell is headless: offscreen Qt platform, configured plugin folder, no dialogs (mg_headless.h).
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#include <string>
+#include <vector>
 
 #include "mg_headless.h"
+#include "mg_temp_root.h"
 #include "mg_test_main.h"
 
 namespace mg::test {
@@ -17,6 +22,11 @@ namespace mg::test {
 std::vector<Program>& programs() {
     static std::vector<Program> all;
     return all;
+}
+
+std::vector<std::string>& sweptQtNames() {
+    static std::vector<std::string> names;
+    return names;
 }
 
 Registration::Registration(const char* name, int (*fn)()) { programs().push_back({name, fn, nullptr}); }
@@ -43,6 +53,9 @@ int main(int argc, char** argv) {
     if (argc >= 2) {
         for (const auto& p : all) {
             if (std::strcmp(p.name, argv[1]) != 0) continue;
+            // Static: it also goes when the program ends with std::exit.
+            static const mgtest::RunTemp temp(std::filesystem::path(argv[0]).stem().string(), p.name);
+            mg::test::sweptQtNames() = temp.sweptQtNames();
             argv[1] = argv[0];  // the program sees the runner path as argv[0] and its own arguments after it
             return p.main0 ? p.main0() : p.main2(argc - 1, argv + 1);
         }
