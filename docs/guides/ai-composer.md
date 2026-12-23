@@ -1617,12 +1617,14 @@ Register `midigenesis_mcp` as shown in [registering the server](../mcp/README.md
 
 **What Claude Code gets.** Over MCP it can read titles, track names, all notes and the whole score, and it sends to Anthropic
 what it reads. MidiGenesis does not ask you first and does not show the text. With `song.read` and `include_score` the whole
-score goes out unchanged, also the author and comment fields. The network mode of the studio does not stop this.
+score goes out unchanged, also the author and comment fields. A stored chart text goes out with its comments. It can also list
+the names of all projects below the folders that you name. The network mode of the studio does not stop this.
 
 Without `--grant-propose` the workspace server is read-only. Compiling a candidate on the session server needs
 `midigenesis_mcp --grant candidate.write`. No tool approves proposals or changes locks. No tool merges or writes the main
 branch either, unless you start the workspace server with `--grant-merge BRANCH`: then `song.merge` and `song.promote` can
-change the branch that you name, which can be `main`.
+change the branch that you name, which can be `main`. MidiGenesis does not ask you again before each merge, and the history names
+you as the author. See [what the flag allows](../mcp/README.md#workspace-server).
 
 ### Budget
 

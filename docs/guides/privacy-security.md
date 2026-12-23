@@ -104,9 +104,11 @@ comment fields of the project. Comments inside a chart text are not such a field
 and e-mail addresses are replaced where the program recognises them.
 
 **An assistant that you connect over MCP** (for example Claude Desktop) can read titles, real track names, all notes and the
-whole score. MidiGenesis does not ask you first and does not show you the text. It replaces file paths and e-mail addresses
-only in names. When the assistant asks `song.read` for the whole score, everything goes out unchanged, also the author and
-comment fields. What the assistant sends on is decided by its own program.
+whole score. MidiGenesis does not ask you first and does not show you the text. It replaces file paths and e-mail addresses only
+in names, and not in every tool. When the assistant asks `song.read` for the whole score, everything goes out unchanged, also
+the author and comment fields. A stored chart text goes out with its comments. The assistant can also list the names of all
+projects below the folders that you name. What it sends on is decided by its own program. The
+[MCP page](../mcp/README.md#grants-and-permissions) says which tools give what, and what an assistant may change.
 
 **What was sent so far:** the provider window has a part "Requests since the program started". For each route used
 (Claude API, local server, Claude Code) it shows three separate figures: how many texts were replaced before sending,

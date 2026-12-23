@@ -722,7 +722,8 @@ labels are not experiment arms: songs of two labels become two experiment arms (
 
 `plan` writes `run.json`, each cell's exact outbound bytes (`cells/NNN/request.txt`, frozen: every send checks their
 hash), prints cell 1's bytes and the plan sha256, and sends nothing. `consent` approves that exact plan once (owner
-decision 201); any change to the plan needs a new approval. `run` sends each cell that has no attempt yet, at most `--jobs`
+decision 201); any change to the plan needs a new approval. `run` sends each song once. A song that you rerun is sent again with the
+same text and costs again; the approval covers it as long as it holds. `--cap-cells N` counts the sends of this start only. `run` sends each cell that has no attempt yet, at most `--jobs`
 (default 8) at a time. Before each send it checks, in order, the `STOP` file (stop), the `PAUSE` file (pause), the cap,
 and for the CLI route consent and a fresh usage reading: a reading is typed in with `factory usage` and is valid for 10
 minutes and only until the next send starts, so each CLI send needs a new reading (`factory.usage_unknown`,
@@ -4638,7 +4639,9 @@ other parts, as `generate --drums-follow-parts` does. Without the grant it opens
 (exit 7 when held). There is no tool that approves or changes locks: you approve proposals in the studio. Only when
 you start the host with `--grant-merge BRANCH` does it also open as the writer and offer `song.merge` and
 `song.promote`, the MCP form of `merge` and `promote` (preview by default, `apply` with `base_revision`), which merge
-only into the branch you named (`mcp.song.merge_target` otherwise) and store the version as yours. The legacy `midigenesis_mcp` server is unchanged.
+only into the branch you named (`mcp.song.merge_target` otherwise). You are not asked again before each merge. The version is
+stored with you as the author; only its label says "(MCP, launch grant)". With `--grant-propose` as well, the assistant can merge
+its own proposals, also ones that you have not seen. The legacy `midigenesis_mcp` server is unchanged.
 
 ## Reference: Provider state from the command line
 
