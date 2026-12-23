@@ -1253,6 +1253,10 @@ Output schema (`result`):
     "cost_usd": {
       "type": "number"
     },
+    "cut": {
+      "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)",
+      "type": "boolean"
+    },
     "delivery": {
       "enum": [
         "delivered",
@@ -1269,6 +1273,10 @@ Output schema (`result`):
       "enum": [
         false
       ],
+      "type": "boolean"
+    },
+    "fence_removed": {
+      "description": "MG-4205: one code fence around the JSON object was taken off",
       "type": "boolean"
     },
     "format": {
@@ -1307,6 +1315,15 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "received_bytes": {
+      "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "received_sha256": {
+      "description": "MG-4205: SHA-256 of a refused reply's text",
+      "type": "string"
+    },
     "redaction_altered": {
       "type": "boolean"
     },
@@ -1324,6 +1341,14 @@ Output schema (`result`):
     },
     "sent": {
       "type": "boolean"
+    },
+    "stop_reason": {
+      "description": "MG-4205: the stop reason of the delivered reply (end_turn, max_tokens, none, unknown, ...)",
+      "type": "string"
+    },
+    "stop_reason_raw": {
+      "description": "the provider's own stop reason value",
+      "type": "string"
     },
     "switched": {
       "enum": [
@@ -17008,9 +17033,20 @@ Output schema (`result`):
       "description": "class, name, is_mock (absent offline)",
       "type": "object"
     },
+    "received": {
+      "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song",
+      "type": "object"
+    },
     "refused_plan": {
       "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
+    },
+    "replies": {
+      "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "resumed": {
       "type": "boolean"
@@ -17120,6 +17156,10 @@ Output schema (`result`):
     },
     "brief_saved": {
       "type": "boolean"
+    },
+    "cut_reply": {
+      "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)",
+      "type": "object"
     },
     "draft": {
       "description": "empty when the song has no flow",
