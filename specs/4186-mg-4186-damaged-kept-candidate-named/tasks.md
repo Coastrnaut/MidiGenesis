@@ -41,5 +41,5 @@ MVP: T001-T006.
 
 ## Phase 7: Reader W (2026-12-23, rechecks/read-w-studio.md)
 
-- [ ] T016 planted-4186-old-stop.patch also stops at a record that is valid JSON but no candidate (flowCandidateFromJson fails), so ac01_tab_names_damaged can fail; run it once and name the log, per US1/AC1 and SC-005
-- [ ] T017 contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
+- [ ] T014 planted-4186-old-stop.patch also stops at a record that is valid JSON but no candidate (flowCandidateFromJson fails), so ac01_tab_names_damaged can fail; run it once and name the log, per US1/AC1 and SC-005
+- [ ] T015 contract sample: the summary line says "(they stay stored and cannot be applied)" as the code does; Assumptions without internal names and with the wording note on "listened to, compared"; two requirements boxes reopened for the reader; CHK018 public page (open)
