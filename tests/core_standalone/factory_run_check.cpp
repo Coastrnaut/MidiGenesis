@@ -1660,6 +1660,41 @@ END OF SONG
         run.planted.sends = 0;
         (void)run.go(carm, pool(1), o);
         check(run.planted.sends == 0, "and it is not sent again");
+
+        // MG-3912 FR-023: a person accepts what the runner joined, also when it added a line break or took a repeat out
+        std::vector<StreamReply> twice = pieces(base, "C2 4 E2 8", 1, false);
+        twice[1].text = base.substr(base.rfind('\n', twice[0].text.size()) + 1);  // the cut line comes again, whole
+        const std::string part = twice[0].text.substr(twice[0].text.rfind('\n') + 1);
+        for (const auto& [name, texts] : std::map<std::string, std::vector<StreamReply>>{{"break", pieces(base, "BAR 1\nM @90", 5, true)}, {"repeat", twice}}) {
+            Runner made;
+            made.run = root / ("accept-" + name);
+            made.planted.answer = [&, texts = texts](int) {
+                SendOutcome out = ok(texts[1].text);
+                out.response.stopReason = StopReason::EndTurn;
+                out.rawStream = line("a", texts[0].text) + R"({"type":"user","isSynthetic":true,"message":{"role":"user","content":[]}})" "\n" +
+                                line("b", texts[1].text) + R"({"type":"result","num_turns":2,"usage":{"output_tokens":9}})" "\n";
+                return out;
+            };
+            (void)made.go(carm, pool(1), o);
+            const fs::path at = made.run / "cells" / "001" / "attempt-1";
+            const std::string record = readFile(at / "record.json"), sha = sha256Hex(base);
+            check(readJson(at / "record.json")["joined"]["sha256"].asString() == sha, name + ": the runner joined the whole song: " + readJson(at / "record.json")["joined"].dump());
+            const auto offer = offerJoin(made.run, 1);
+            check(offer.ok() && offer.value().text == base && offer.value().sha256 == sha && offer.value().seams.size() == 1 &&
+                      offer.value().seams[0].note.find("<<SEAM>>") != std::string::npos &&
+                      (name == "break" || offer.value().seams[0].note.find("taken out: " + part) != std::string::npos),
+                  name + ": the person sees the seam: " + (offer.ok() ? offer.value().seams[0].note : offer.error().message));
+            check(!acceptJoin(made.run, 1, std::string(64, 'a'), "Person", 1).ok() && !fs::exists(at / "acceptance.json"), name + ": another sha256 accepts nothing");
+            check(acceptJoin(made.run, 1, sha, "Person", 1).ok() && readFile(at / "joined.txt") == base && readFile(at / "record.json") == record,
+                  name + ": accepted; the text and the record stay");
+            const auto song = songText(at, readJson(at / "record.json"));
+            check(song.ok() && song.value().warnings.size() == 1 && song.value().warnings[0].find("accepted by Person") != std::string::npos &&
+                      (name == "break" || song.value().warnings[0].find(part) != std::string::npos),
+                  name + ": every later step names the person, and the lines that were taken out: " +
+                      (song.ok() && !song.value().warnings.empty() ? song.value().warnings[0] : std::string("no warning")));
+        }
+        fs::resize_file(root / "accept-repeat" / "cells" / "001" / "attempt-1" / "joined.txt", 10);
+        check(!offerJoin(root / "accept-repeat", 1).ok(), "a changed joined.txt is not offered");
     }
 
     // --- join_turns
