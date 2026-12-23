@@ -127,5 +127,7 @@ value, and the existing provider replay checks pass unchanged.
 - Replays run only from recorded audits; nothing is sent to a provider and nothing costs money.
 - The role run builds the same first request on replay as when recorded (same role, task, model label and tools).
 - The audit file format number does not change; the new field is additive.
+- Out of scope: writing, keeping and deleting session audits from the product (MG-4171) and redacting tool calls in a
+  transcript (MG-4171 AC-3). This feature only changes how a request is fingerprinted, recorded and compared.
 - Tool results that hold fresh identifiers (for example a staged proposal's revision id) differ between a recording and
   a later run; such replays now stop with `replay.diverged`, which is the intended reading of AC-1.
