@@ -27,6 +27,10 @@ inline constexpr const char* kReleaseVelocity = "import.release_velocity";
 // MG-2742 (R-IDEA-23002): which of tempo, time signature and key signature the file does not set at tick 0, so the import
 // assumed 120 qpm, 4/4 and no key (only with OpenOptions::noteDefaults).
 inline constexpr const char* kDefaultsAssumed = "import.defaults_assumed";
+// MG-4163: a file track of a format 1 or 2 file whose events became more than one part (one per channel; track = the file
+// track), and a tempo change that is not on a bar line (kept at its tick; track -1). Notes: nothing was lost.
+inline constexpr const char* kTrackSplitByChannel = "import.track_split_by_channel";
+inline constexpr const char* kTempoInsideBar = "import.tempo_inside_bar";
 // Whether a report line comes from opening the file (the codes above), in contrast to a warning about its events.
 bool isOpenNote(const std::string& code);
 inline constexpr int kBassBelowPitch = 48;  // the middle pitch of the line is below C3

@@ -68,7 +68,7 @@ std::string titleText(const std::string& raw) {
 
 bool isOpenNote(const std::string& code) {
     for (const char* note : {kBassFromRegister, kSectionsEstimated, kChordsEstimated, kNotEstimated, kTracksLeftOut, kBytesLeftOut, kReleaseVelocity,
-                             kDefaultsAssumed})
+                             kDefaultsAssumed, kTrackSplitByChannel, kTempoInsideBar})
         if (code == note) return true;
     return false;
 }
