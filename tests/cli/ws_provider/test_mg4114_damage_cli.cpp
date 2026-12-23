@@ -12,6 +12,7 @@
 #include <QtTest>
 
 #include <atomic>
+#include <optional>
 #include <sstream>
 #include <string>
 #include <vector>
