@@ -2,7 +2,7 @@
 // parts that cross (C4 to A4 against G4 to D4) and no unresolved leading tone for B4 B4 C5; both are listed as counted
 // places; true parallel fifths are still reported (specs/4190-mg-4190-voice-findings-crossed-and-repeated). Synthetic
 // songs saved as .mgproj in a temporary folder; the command line's own entry in process; offline. Planted
-// (MG_PLANT_4190_CROSS or MG_PLANT_4190_REPEAT in src/analysis/metric_voice_findings.cpp): the matching slot fails.
+// (spec-handover planted-4190-cross.patch or planted-4190-repeat.patch, metric_voice_findings.cpp): the matching slot fails.
 #include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>

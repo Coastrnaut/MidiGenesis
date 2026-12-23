@@ -9,8 +9,8 @@
 //   ac03  G7 to Am7, G7 to Cmaj7 and Fmaj7 to C at a phrase end in C major, both readings: not applicable,
 //         unknown_chord, with the name as detail (the penultimate first), never a cad.type finding; G7 to C stays PAC.
 // Argument: ac01 | ac02 | ac03 (each prints "mg4191_seventh_names_check: OK <part>").
-// Planted (a #define at the top of src/theory/checkers_harmony.cpp): MG_PLANT_4191_TABLE fails ac01, MG_PLANT_4191_TIE
-// fails ac02, MG_PLANT_4191_VOCAB fails ac03.
+// Planted (spec-handover patches on src/theory/checkers_harmony.cpp): planted-4191-table.patch fails ac01,
+// planted-4191-tie.patch fails ac02, planted-4191-vocab.patch fails ac03.
 #include "mg_test_main.h"
 
 #include <algorithm>

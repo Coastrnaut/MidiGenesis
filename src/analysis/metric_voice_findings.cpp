@@ -83,14 +83,8 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
     };
     // MG-4190: counted by the version-1 formula, but not reported as a finding.
     auto addCounted = [&](MetricFinding f, const char* mark) {
-#ifdef MG_PLANT_4190_DROP  // planted fault for the tests only (never defined in a build of record): counted places lost
-        (void)f;
-        (void)mark;
-        return;
-#else
         locate(c, f);
         r.counted.push_back(CountedPlace{std::move(f), mark});
-#endif
     };
 
     // voice.parallel_perfect_rate: transitions between differing consecutive sonorities of equal size n >= 2.
@@ -120,7 +114,6 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                     w["from"] = Json(JsonObject{{"pitches", intArray(x)}, {"tick", Json(son[s - 1].tick)}});
                     w["to"] = Json(JsonObject{{"pitches", intArray(y)}, {"tick", Json(son[s].tick)}});
                     w["ranks"] = intArray({static_cast<int>(j), static_cast<int>(i)});
-#ifndef MG_PLANT_4190_CROSS  // planted fault for the tests only (never defined in a build of record): no part check
                     // MG-4190: the ranks swapped parts when one part goes from the lower pitch to the upper one and
                     // another from the upper to the lower; such a pair is judged by part (the rule of
                     // voice.parallel_perfect_rate_v2) and, when not parallel by part, counted but not reported.
@@ -130,7 +123,6 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                         addCounted(std::move(f), "crossed_parts");
                         continue;
                     }
-#endif
                     f.witness = Json(std::move(w));
                     add(std::move(f));
                 }
@@ -230,14 +222,12 @@ MetricReport checkVoiceLeadingMetric(const Composition& c) {
                 if (p == lt) {
                     ++tend;
                     if (step != 1) rule = "metric.voice.unresolved_leading_tone";
-#ifndef MG_PLANT_4190_REPEAT  // planted fault for the tests only (never defined in a build of record): next note only
                     // MG-4190: a leading tone followed by the same pitch is judged where the line leaves the pitch.
                     if (step == 0) {
                         std::size_t k = i + 1;
                         while (k < line.size() && line[k].pitch == line[i].pitch) ++k;
                         mark = k < line.size() && line[k].pitch - line[i].pitch == 1 ? "repeated_then_resolved" : "repeated";
                     }
-#endif
                 } else {
                     const ChordEvent* ch = chordSoundingAt(c, line[i].start);
                     if (!ch) continue;

@@ -7,8 +7,8 @@
 //   values       on every song (findings + counted places) / observations equals each version-1 raw value, and a
 //                reading without counted places has no "counted" key (AC-4).
 // Argument: ac01 | ac02 | ac03 | ac04 (each prints "mg4190_findings_check: OK <part>").
-// Planted (a #define at the top of src/analysis/metric_voice_findings.cpp): MG_PLANT_4190_CROSS fails ac01,
-// MG_PLANT_4190_REPEAT fails ac02, MG_PLANT_4190_DROP fails ac04.
+// Planted (spec-handover patches on src/analysis/metric_voice_findings.cpp): planted-4190-cross.patch fails ac01,
+// planted-4190-repeat.patch fails ac02, planted-4190-drop.patch fails ac04.
 #include "mg_test_main.h"
 
 #include <cstdio>

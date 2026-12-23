@@ -69,9 +69,6 @@ std::string romanFor(const ModeKey& k, int root, const std::string& quality) {
 // the labeller's output and chord-symbol chord-map spans; the tie-break and the cadence vocabulary keep the table above,
 // so no cadence outcome, label root or quality changes.
 std::string romanForWide(const ModeKey& k, int root, const std::string& quality) {
-#ifdef MG_PLANT_4191_TABLE  // planted fault for the tests only (never defined in a build of record): the present table
-    return romanFor(k, root, quality);
-#else
     std::string r = romanFor(k, root, quality);
     if (!r.empty()) return r;
     static const std::map<std::pair<int, std::string>, std::string> major = {
@@ -80,15 +77,11 @@ std::string romanForWide(const ModeKey& k, int root, const std::string& quality)
     const auto& t = k.minor ? minor : major;
     const auto it = t.find({pc(root - k.tonic), quality});
     return it == t.end() ? std::string() : it->second;
-#endif
 }
 
 bool inVocabulary(const ModeKey& k, const std::string& roman) {
     static const std::set<std::string> major = {"I", "ii", "iii", "IV", "V", "vi", "viio", "V7", "ii7", "viio7", "viih7"};
     static const std::set<std::string> minor = {"i", "iio", "III", "iv", "V", "VI", "viio", "V7", "iih7", "viio7"};
-#ifdef MG_PLANT_4191_VOCAB  // planted fault for the tests only (never defined in a build of record): the four judged
-    if ((k.minor && roman == "i7") || (!k.minor && (roman == "vi7" || roman == "I7" || roman == "IV7"))) return true;
-#endif
     return (k.minor ? minor : major).count(roman) > 0;
 }
 
@@ -734,11 +727,7 @@ SpanLabel labelSpan(const Composition& c, Tick start, Tick end, const KeySignatu
         std::vector<const Cand*> pool;
         if (mk)
             for (const auto* cd : tied)
-#ifdef MG_PLANT_4191_TIE  // planted fault for the tests only (never defined in a build of record): ties by the new names
-                if (!romanForWide(*mk, cd->root, cd->quality).empty()) pool.push_back(cd);
-#else
                 if (!romanFor(*mk, cd->root, cd->quality).empty()) pool.push_back(cd);  // MG-4191: the present table
-#endif
         if (pool.size() == 1) {
             win = pool.front();
         } else {

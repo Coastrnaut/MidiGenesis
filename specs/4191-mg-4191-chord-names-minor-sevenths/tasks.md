@@ -1,6 +1,10 @@
 # Tasks: The chord checker names the sevenths it leaves out (MG-4191)
 
 **Input**: spec.md, plan.md, research.md, data-model.md, contracts/cadence-not-applicable.md, quickstart.md
+**Planted faults (lead 2026-12-23)**: no plant switch stays in product code on a branch that is merged. The faults named
+below as `MG_PLANT_*` switches live as patches in C:/GIT/MidiGenesis-tmp/spec-handover/planted-<id>-<name>.patch, applied to a clean
+checkout for the planted run and reverted afterwards.
+
 **Tests**: required (each acceptance criterion on the person's way, each with a planted fault behind a switch). Switches
 are `#ifdef` lines in src/theory/checkers_harmony.cpp, never defined in a build of record: `MG_PLANT_4191_TABLE` (the
 present table names the label and chord-map spans; fails AC-1), `MG_PLANT_4191_TIE` (the tie-break uses the wide

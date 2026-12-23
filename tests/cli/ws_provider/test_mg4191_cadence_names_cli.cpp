@@ -2,7 +2,7 @@
 // G7 to Am7 (Am7 written as a chord symbol only) reports the phrase end as not applicable, unknown_chord, with the
 // detail "vi7"; the same song ending on C has no detail (specs/4191-mg-4191-chord-names-minor-sevenths). Synthetic songs
 // saved as .mgproj in a temporary folder; the command line's own entry in process; offline. Planted
-// (MG_PLANT_4191_TABLE in src/theory/checkers_harmony.cpp): the detail is missing.
+// (spec-handover planted-4191-table.patch, checkers_harmony.cpp): the detail is missing.
 #include "mg_test_main.h"
 #include <QTemporaryDir>
 #include <QtTest>

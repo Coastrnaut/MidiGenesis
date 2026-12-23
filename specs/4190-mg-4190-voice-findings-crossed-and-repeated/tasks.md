@@ -1,6 +1,10 @@
 # Tasks: Parallel fifths and unresolved leading tones are reported only where they are (MG-4190)
 
 **Input**: specs/4190-mg-4190-voice-findings-crossed-and-repeated/ (spec, plan, research, data-model, contracts, quickstart)
+**Planted faults (lead 2026-12-23)**: no plant switch stays in product code on a branch that is merged. The faults named
+below as `MG_PLANT_*` switches live as patches in C:/GIT/MidiGenesis-tmp/spec-handover/planted-<id>-<name>.patch, applied to a clean
+checkout for the planted run and reverted afterwards.
+
 **Tests**: required (each AC on the person's way, each with a planted fault behind a switch: `#ifdef MG_PLANT_4190_*`
 in the source, never defined in a build of record; a plant run adds the `#define` at the top of the file and rebuilds).
 
