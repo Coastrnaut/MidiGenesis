@@ -65,6 +65,19 @@ Enter the new date: (mm-dd-yy) EST, before any result was read
 - **Songs that do not export even when whole** cannot be cut. They are skipped and the next in the order is taken until 64 are done. The first is g2001-002: it uses a part it never wrote, and it came in one piece.
 - Repairs: a path in `run.py`; made-up tests are now 68, 0 wrong. New hashes: checks.py 1a774f869b06d008; lines.py f83000ff14bb32ca; run.py 23bbf36ef4b16ad2; analyse.py 73c18083f43a6654; toytest.py 73544800e98f7bcf
 
+### Amendment 2, 21:05 EST, after the first run of whole lines and bars was read
+
+- **A fault of mine in the first count:** the check "the program warns" (W) had no price. About half of the undamaged songs have warnings. The set picked then (R8, W, X) is void. W2 counts only warnings other than
+  \`chart.mark.short_ignored\` and \`chart.velocity.not_carried\`, and both W and W2 now have their price from the whole songs.
+- **The second run tests the final join code** (source 8d64fa1dc1, program sha256 f0e8f64ac7bd71d8...), at the coordinator's wish. It has more rules than the four lines above: repeated lines are taken out or held, digits on both
+  sides hold, bar numbers are read. \`join3.py\` is my copy of it in Python. On the 151 real songs in two pieces that the coordinator sent through the real program (\`u4182/jx0\`, \`jx1\`; 8 more ended there with another error of the
+  stand-in) the copy decided the same every time, with the same joined text in all 148 joins. The same places are cut as in the first run; the old rule is counted beside it, so both runs can be compared.
+- **Break lost or kept:** the new rule is asked twice for whole lines: the line break at the cut is lost, or it arrived.
+- **New checks:** B3 is B2 for the part at the cut only. B5 is B3, and an empty BAR line written twice is no objection. They answer two finds of the coordinator: the program holds two good songs because bars written as M lines do not
+  count, and one song for a doubled empty BAR line.
+- **Choice of the set:** as planned, but also priced on the real joins: the share of real songs in two pieces to which the set objects.
+- Made-up tests: 81, 0 wrong. checks.py ed8df822f6f4146e; join3.py cc7a9bbb191dc70e; second.py 4fc6bed206b3f532; redo.py e93e19ea66e3aa41; realport.py 2c0d47d0a8e14260; toytest.py a84e929246e4aacb
+
 ## Interim results, 20:25 EST (run once; the repeat is not finished, so nothing here is confirmed)
 
 - **Whole lines and bars, 64 songs, 3,124 cuts:** held 48% [46, 50], right 7% [6, 8], **accepted with another MIDI 45% [43, 47]**. One line lost: 67% [65, 69]; two lines lost 58% [53, 62]; five lines lost 27% [23, 30];
