@@ -35,11 +35,11 @@ fields added to song grants)
 | Piece | File | Change |
 |-------|------|--------|
 | File identity | include/midigenesis/core/file_identity.h, src/platform/file_identity_windows.cpp, src/platform/file_identity_posix.cpp (kept out of platform.h so only its users recompile) | `fileIdentity(path)` -> optional text (volume and file number); `comparablePath(path)` (absolute, normalised; lower-case on Windows) |
-| Song place | include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp | `SongPlace{pathKey, fileKey}`, `songPlaceOf(folder)`; `ConsentGrant.place/file`; `recordSongConsent(..., place)`; `findSongConsent(..., place, note)`; replacement only at the same place; legacy grants bound on first writing use |
-| Command line | src/cli/studio/studio_provider.cpp | pass `songPlaceOf(inv.projectDir)`; `consent show` adds `note`; the provider refusal names the reason |
-| Window facade | include/midigenesis/qt/consent.h, src/qt/consent.cpp | `songGrant(song, scope, place = {})` |
+| Song place | include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp | `SongPlace{pathKey, fileKey}`, `songPlaceOf(folder)` (no place only for an empty folder text or a missing file; every other file system error is `ws.consent.place`); `ConsentGrant.place/file`; `recordSongConsent(..., place)`; `findSongConsent(..., place, note)`; replacement only at the same place; legacy grants bound on first writing use |
+| Command line | src/cli/studio/studio_provider.cpp | pass `songPlaceOf(inv.projectDir)`; `consent show` adds `note` and `note_text`, `place_file` and `place_file_text`; the provider refusal names the reason |
+| Window facade | include/midigenesis/qt/consent.h, src/qt/consent.cpp | `songGrant(song, scope, songFolder)`: the folder is required (`ws.consent.place_required` without it); `songGrantInMemory(song, scope)` for a song without a folder |
 | Page | docs/cli/README.md | the consent paragraph describes the place rule and the limitation |
-| Test | tests/cli/studio/consent/consent_place_check.cpp, tests/cli/studio/consent/consent.cmake | `cli.consent_place` |
+| Test | tests/cli/studio/consent/consent_place_check.cpp, tests/cli/studio/consent/consent.cmake; tests/cli/studio/consent/consent_single_store.cpp | `cli.consent_place`; `cli.r6_consent_single_store` modes `cross` (the required folder) and `place` (errors, through the two test hooks for the file's status and identity) |
 
 ## Project Structure
 

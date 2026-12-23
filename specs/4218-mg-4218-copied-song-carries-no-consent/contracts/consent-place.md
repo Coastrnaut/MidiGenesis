@@ -6,6 +6,14 @@
 |-------|-------|
 | recorded | true only for a consent recorded for this song at this place |
 | note | absent, `moved` or `copy` (only when a consent for this song exists at another place) |
+| note_text | the note sentence below; absent without a `note` |
+
+Beside `consents[]`, only when the file system gives no creation time for the song's database file:
+
+| Field | Value |
+|-------|-------|
+| place_file | `unknown` |
+| place_file_text | "file unknown: this file system gives no creation time, so the song is recognised by its folder and file number only" |
 
 ## Provider calls
 
@@ -19,8 +27,14 @@ No consent at this place: `studio.consent.required` (exit 8), message `no consen
 
 ## Place cannot be read
 
-A `--project` folder whose database identity cannot be read: `studio.consent.place` (exit 8), no consent; nothing is
-sent, reserved or written.
+A `--project` folder whose database file cannot be looked up (any file system error other than "not there") or identified:
+`studio.consent.place` (exit 8), no consent; nothing is sent, reserved or written. In the store and the studio window the
+same error is `ws.consent.place`.
+
+## No folder given
+
+The studio window's check of a song in a folder, called without the folder or with a folder that holds no song database:
+`ws.consent.place_required`, no consent. A song held in memory has its own check.
 
 ## Store
 

@@ -20,7 +20,7 @@ need the owner's decision).
 | C4 | `midigenesis_ws export --format archive` then `import --format archive --into`, and the studio's archive import | copy shows consent | no consent (another file) |
 | C5 | A backup or archive unpacked into the original's own folder after the original was removed | shows consent | no consent (same path, another file) |
 | C6 | The song folder moved or renamed | shows consent | no consent, and the note says the song was moved |
-| C7 | `mgproj` export and import (the old single-file format) | to be checked: the export may not carry the anchor | no consent either way |
+| C7 | `mgproj` export and import (the old single-file format) | no consent: this format does not carry the anchor (research R2) | no consent; nothing changes |
 | C8 | A new branch or a merge inside the same song | same song | consent kept (it is the same song) |
 
 The studio window never uses song grants: its provider grants belong to the person, not to a song, so a copied song
@@ -91,7 +91,9 @@ the original was removed, shows no consent (AC-2).
   consent never carries between runs; it records and matches as before.
 - A dry run or a read-only open: it checks the place but writes nothing; an old consent without a place still covers
   and is tied to the place at the next run that may write.
-- The database file's identity cannot be read (a damaged or vanished file): the song shows no consent (fail closed).
+- The database file cannot be looked up or identified (the file system gives an error, or tells no type or identity): the
+  song shows no consent (fail closed, FR-013). Only a file that is not there at all means "a song without a folder"; a
+  command refuses such a folder before it asks for a consent, because it opens the song first.
 - A song whose consent has no place yet (recorded before this change), copied at any time before that consent is tied:
   until it is tied, every copy carries it too, and whichever song uses it first (`consent show`, `provider show` or a
   mock or replay send, without `--dry-run`, on a song opened for writing) keeps it; the other asks again (limitation,
@@ -124,8 +126,10 @@ the original was removed, shows no consent (AC-2).
   carries it too. A dry run or a read-only open writes nothing. The program does not ask again for these old consents
   (lead ruling 2026-12-22: asking would stop resumed mock or replay song runs, and these scopes send nothing).
 - **FR-007**: Saving, autosave, crash recovery, reopening and new branches of the same song MUST keep its consent.
-- **FR-008**: A song held only in memory (no folder) MUST record and match as before; a check that is given no place
-  matches as before the change.
+- **FR-008**: A song held only in memory (no folder) MUST record and match as before the change. A check of a song that lives
+  in a folder MUST be given that folder: with no folder, or with a folder that holds no song database, the check of the
+  studio window is refused with `ws.consent.place_required` and gives no consent. The check for a song held in memory is a
+  separate one.
 - **FR-009**: When the song's place cannot be read for a folder song, the check MUST count as no consent.
 - **FR-010**: The command line page MUST describe the rule: the consent is tied to the song's folder and file; a copy,
   restore, unpacked archive or moved song asks again; exactly which commands tie an old consent and that until then a
@@ -134,10 +138,11 @@ the original was removed, shows no consent (AC-2).
   replay). If a scope that reaches a real provider is ever added to song consents, a consent without a place MUST NOT
   cover it; the person is asked again.
 - **FR-012**: The file fingerprint MUST include the file's creation time where the file system gives one (Windows: the
-  volume serial and the file id; Linux: statx's creation time; macOS: the birth time). Where none is given, the place
+  volume serial and the file id; Linux: the creation time Linux gives; macOS: the birth time). Where none is given, the place
   is matched on the path and the device and inode number, `consent show` MUST report `place_file` `unknown`, and
   nothing is refused for it.
-- **FR-013**: A song folder whose database file cannot be identified MUST refuse `consent show`, provider sends and
+- **FR-013**: A song folder whose database file cannot be looked up (any file system error other than "not there") or cannot
+  be identified MUST refuse `consent show`, provider sends and
   `consent record` with `studio.consent.place`, sending and recording nothing.
 
 ### Key Entities
@@ -151,7 +156,8 @@ the original was removed, shows no consent (AC-2).
 ### Measurable Outcomes
 
 - **SC-001**: For each of the ways C1, C2, C4, C5 and C6, a song made that way from a song with consent shows no
-  consent, 5 of 5, and the original still shows its consent, 5 of 5.
+  consent, 5 of 5, and where the original is still there (C1, C2 and C4) it keeps its consent, 3 of 3. C5 and C6 leave no
+  original.
 - **SC-002**: A provider call from each copy is refused with zero requests sent.
 - **SC-003**: Save, reopen and a crash-recovered reopen of the original keep its consent, 3 of 3. Tested: a write
   through the store and a reopen; and the song's writer (`midigenesis_ws_mcp --grant-propose`, started by the test
@@ -160,7 +166,8 @@ the original was removed, shows no consent (AC-2).
   on any write, so the result does not depend on that timing.
 - **SC-006**: Consenting again in a copy of a song with an old consent leaves that consent (planted: the first build's
   erase); the documented limit holds (a copy used first keeps it, the original asks again).
-- **SC-007**: An unidentifiable database file refuses show, send and record with `studio.consent.place`; a file system
+- **SC-007**: A database file that cannot be looked up (2 of 2 kinds of error) or identified refuses show, send and record
+  with `studio.consent.place`, and a missing one does not; a file system
   with no creation time is flagged and not refused; the rule of FR-011 rejects every scope but mock and replay. The
   Linux and macOS creation-time code is compiled and run only by the Linux and macOS CI; on Windows the flag is reached
   through the test hook.

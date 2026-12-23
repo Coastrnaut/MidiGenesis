@@ -18,5 +18,7 @@ Existing fields: kind `song`, project, anchor, scope, actor, recorded_at, source
 
 Rules: one grant per (project, anchor, scope, place); a grant with a place covers only that place; a grant without a
 place (older build, or a song held in memory) covers any place of its song and gets the place at its first writing use.
-A check that gives no place (a song held in memory, or a caller that does not know the folder) matches as before
-the change: any grant of the same project, anchor and scope. The command line always gives the place of `--project`.
+A check without a place is for a song held in memory only and matches as before the change: any grant of the same project,
+anchor and scope. A check of a song in a folder needs the folder: without it, or with a folder that holds no database, it is
+refused (`ws.consent.place_required`). The command line always gives the place of `--project`. A place that cannot be read
+(any file system error other than "not there") is never "no place": it is refused (`ws.consent.place`).

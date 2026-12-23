@@ -50,6 +50,12 @@ store, fail closed, tests per way)
 - [ ] CHK021 Is the assumption that the database file is written in place backed by a named check of its writers? [Assumption, Plan §Research R1]
 - [ ] CHK022 Is the assumption that the window's restore and import use the same functions as the command line stated with its consequence for the tests? [Assumption, Spec §Assumptions]
 
+## Reader round 3 (2026-12-23)
+
+- [ ] CHK023 Is a place that cannot be read told apart from a song that has no place, with the outcome of each? [Clarity, Spec §FR-008, FR-013, Edge Cases]
+- [ ] CHK024 Does the contract list every field and code the spec and the page name (`note_text`, `place_file`, `place_file_text`, `ws.consent.place_required`)? [Consistency, Contract, Spec §FR-008, FR-012]
+- [ ] CHK025 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §FR-010]
+
 ## Notes
 
 - `/speckit-implement` reads checklist state but never changes the markers; an independent reader ticks them.
