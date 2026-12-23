@@ -58,6 +58,28 @@
         }
       ]
     },
+    "analyze seeds-compare": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_seeds.cpp",
+          "calls": [
+            "analysis::seedComparison("
+          ]
+        }
+      ]
+    },
+    "analyze leaps": {
+      "kind": "cli_only",
+      "cli": [
+        {
+          "file": "src/cli/studio/studio_analyze_leaps.cpp",
+          "calls": [
+            "analysis::leapResponses("
+          ]
+        }
+      ]
+    },
     "analyze form-score": {
       "kind": "cli_only",
       "cli": [
