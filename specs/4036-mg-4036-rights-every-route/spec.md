@@ -19,8 +19,9 @@ notes, its chart or plan text kept with the song, a region payload, or findings 
 | W3 | Composer session on an open song (plan text kept with the song, role requests) | yes, when the open song is imported | none | asks once per song, then the common check |
 | W4 | `studio critique --critic role --provider local:qwen` (the local model on this computer) | yes: findings of the song's notes | none | refused unless `--send-rights-confirmed` is given for an imported song |
 | W5 | `studio critique s5a` with `--song` | no: it sends an MGL plan file, and the MGL compiler never marks a plan with an import source, so its material is always the person's own | none | none needed (own material) |
-| W6 | The song-workspace MCP host (`midigenesis_ws mcp`), whose client is an AI that reads the song's notes | yes | none | refuses to start for an imported song unless `--send-rights-confirmed` is given |
-| W7 | Compose with Claude or a local model, the AI song flow, the brief editor's Create | no: the brief and the model's own plan only | n/a | declared "no opened song"; the common check passes |
+| W6 | The song-workspace MCP host (`midigenesis_ws_mcp --workspace DIR`), whose client is an AI that reads the song's notes | yes | none | refuses to start for an imported song unless `--send-rights-confirmed` is given, and refuses each request while a head imported after its start is not covered |
+| W7 | Compose with Claude or a local model, the brief editor's Create | no: the brief and the model's own plan only | n/a | declared "no opened song"; the common check passes |
+| W7a | The AI song flow's generation (reader finding 2026-12-22) | possibly: it runs through the composer session, whose plan compile reads a guard from the open song (`padBassGuardFor(&doc_->comp())`), so nothing proves that no part of the open song reaches a request | none | asks as W3 does when the open song is imported (kept on purpose: no test can show the request free of the open song) |
 | W8 | The song factory: Run page, Factory Ask, factory command line (Claude Code CLI) | no: pool briefs and prompt sheets only | n/a | declared "no opened song" |
 | W9 | Connection checks (Provider Studio check, Models "Test", batch status check) | no: fixed check text | n/a | declared "no opened song" |
 | W10 | Studio command-line provider commands (role tasks, album bible, mgl, auto, provider send), the workbench, the full-song workflow, the older `midigenesis` command line | no real provider: mock, replay or offline only, or no provider at all | n/a | unchanged; nothing leaves the machine |
@@ -94,6 +95,9 @@ question is answered No the stand-in records zero calls for B.
 1. **Given** song A confirmed, **When** song B is sent, **Then** the rights question is asked for B.
 2. **Given** a request that carries song B's material, **When** it reaches the provider chain with only A confirmed,
    **Then** it is refused with `send.rights_unconfirmed` and the stand-in is not called.
+3. **Given** song A imported and confirmed in a workspace in the studio window, **When** song B is imported (File >
+   Import MIDI, Open project, a song text or the library) into the same workspace, **Then** B is asked about, and No
+   sends nothing; an edit of A is not asked about again, and Undo back to A uses A's Yes (reader finding 2026-12-22).
 
 ---
 
@@ -196,7 +200,10 @@ nothing is sent later by itself.
   command line's consent family) before any connection unless the person gives `--send-rights-confirmed`; with it they write one confirmation line on standard error before the first send, name it in
   the result, and send.
 - **FR-008**: W6 MUST check the head of every branch of the bound song (archived ones included) when it starts; if any is imported or cannot be read, it
-  starts only with `--send-rights-confirmed`, and it then writes one confirmation line to its log.
+  starts only with `--send-rights-confirmed`, and it then writes one confirmation line per imported head to its log. It
+  MUST check the heads again before every request: a head imported after the start that the start's confirmation does
+  not cover (another import mark, or an unmarked import whose score changed) refuses that request with a JSON-RPC error
+  naming `send.rights_unconfirmed`, and nothing of the song is served (reader finding 2026-12-22).
 - **FR-009**: If a confirmation line cannot be written, the way MUST refuse with `send.rights_record_failed` and send
   nothing.
 - **FR-010**: No way MAY resend a refused request by itself, or switch to another route or provider in its place. The
@@ -209,6 +216,12 @@ nothing is sent later by itself.
   first, and no more than that.
 - **FR-013**: For the person's own songs, request text, call records and consent records MUST stay byte-identical, and
   stored projects MUST replay unchanged.
+- **FR-014**: A confirmation MUST cover one import only. Every import in the studio window (File > Import MIDI, Open
+  project, a song text, the library, a recovered journal) gives imported material a fresh import mark (the song's
+  `import_mark`, 32 random hex characters; the person's own songs get none and stay byte-identical). A confirmation
+  covers the same song key, origin and import mark; edits keep the mark. Material with no mark cannot be told apart and
+  is covered only at the exact score it was confirmed for. Every non-empty `source` counts as imported, including
+  `musicxml-import` (musicxml_import.cpp) (reader finding 2026-12-22).
 
 ### Key Entities
 

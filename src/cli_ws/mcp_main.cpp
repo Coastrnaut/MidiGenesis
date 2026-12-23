@@ -200,31 +200,39 @@ int main(int argc, char** cargv) {
             return 2;
         }
     }
-    // MG-4036: the song's notes go to the connected client. The head of every branch (archived ones included)
-    // is checked at start: one imported (or unreadable) head means the host serves only with --send-rights-confirmed, and
-    // the confirmation line goes to the log (the song may be open read-only).
-    {
+    // MG-4036: the song's notes go to the connected client. The head of every branch (archived ones included) is checked
+    // at start: one imported (or unreadable) head means the host serves only with --send-rights-confirmed, and a
+    // confirmation line per imported head goes to the log (the song may be open read-only). The heads are checked again
+    // before every request, since the studio may commit to the song while the host runs: a head imported after the start
+    // (another import mark, or an unmarked import whose score changed) is not covered by the confirmation given at start,
+    // and that request is answered with an error instead of being served.
+    struct HeadCheck {
+        std::vector<mg::ai::sendrights::Material> imported;
+        bool unreadable = false;
+    };
+    auto checkHeads = [&]() {
+        HeadCheck h;
         auto branches = service.value().branches();
-        std::optional<mg::ai::sendrights::Material> imported;
         if (!branches.ok()) {
-            imported = mg::ai::sendrights::Material{"unreadable", {}, {}};
-        } else {
-            for (const auto& br : branches.value()) {
-                if (!br.head) continue;
-                auto snap = service.value().snapshot(br.id.str());
-                if (!snap.ok()) {
-                    imported = mg::ai::sendrights::Material{"unreadable", {}, "song:" + service.value().info().id.str()};
-                    break;
-                }
-                const auto& score = snap.value().envelope.score;
-                auto m = mg::ai::sendrights::materialOf(&score, mg::edit::canonicalEventHash(score), service.value().info().id.str());
-                if (m.imported()) {
-                    imported = std::move(m);
-                    break;
-                }
-            }
+            h.unreadable = true;
+            return h;
         }
-        if (imported) {
+        for (const auto& br : branches.value()) {
+            if (!br.head) continue;
+            auto snap = service.value().snapshot(br.id.str());
+            if (!snap.ok()) {
+                h.unreadable = true;
+                continue;
+            }
+            const auto& score = snap.value().envelope.score;
+            auto m = mg::ai::sendrights::materialOf(&score, mg::edit::canonicalEventHash(score), service.value().info().id.str());
+            if (m.imported()) h.imported.push_back(std::move(m));
+        }
+        return h;
+    };
+    {
+        const HeadCheck h = checkHeads();
+        if (!h.imported.empty() || h.unreadable) {
             if (!rightsConfirmed) {
                 std::fprintf(stderr,
                              "midigenesis_ws_mcp: %s: this song was imported from a file (or a branch cannot be read); start with "
@@ -232,13 +240,29 @@ int main(int argc, char** cargv) {
                              mg::ai::sendrights::kUnconfirmedCode);
                 return 2;
             }
-            const auto line = mg::ai::sendrights::songRecordLine(*imported, "mcp", static_cast<std::int64_t>(std::time(nullptr)));
-            if (std::fprintf(stderr, "midigenesis_ws_mcp send-rights: %s\n", line.dump().c_str()) < 0 || std::fflush(stderr) != 0) {
-                std::fprintf(stderr, "midigenesis_ws_mcp: %s\n", mg::ai::sendrights::kRecordFailedCode);
-                return 2;
+            std::vector<mg::ai::sendrights::Material> lines = h.imported;
+            if (h.unreadable) lines.push_back(mg::ai::sendrights::Material{"unreadable", {}, "song:" + service.value().info().id.str()});
+            const auto at = static_cast<std::int64_t>(std::time(nullptr));
+            for (const auto& m : lines) {
+                const auto line = mg::ai::sendrights::songRecordLine(m, "mcp", at);
+                if (std::fprintf(stderr, "midigenesis_ws_mcp send-rights: %s\n", line.dump().c_str()) < 0 || std::fflush(stderr) != 0) {
+                    std::fprintf(stderr, "midigenesis_ws_mcp: %s\n", mg::ai::sendrights::kRecordFailedCode);
+                    return 2;
+                }
             }
+            for (const auto& m : h.imported) mg::ai::sendrights::rightsBook().grant(m, "mcp", at);
         }
     }
+    // Before each request: an imported head that the start's confirmation does not cover, or a head that cannot be read
+    // when nothing unreadable was confirmed at start, refuses the request (nothing of the song is served).
+    auto refusalNow = [&]() -> std::optional<std::string> {
+        const HeadCheck h = checkHeads();
+        if (h.unreadable && !rightsConfirmed) return std::string("a branch of the song cannot be read");
+        for (const auto& m : h.imported)
+            if (!mg::ai::sendrights::rightsBook().covers(m))
+                return std::string("a song imported from a file after this host started (") + m.origin + ") is not covered by --send-rights-confirmed";
+        return std::nullopt;
+    };
     if (propose && !options.permissions.grantFromLaunch("candidate.write").ok()) return 2;
     if (mergeTarget) {
         if (!options.permissions.grant("project.mutate").ok()) return 2;  // embedding-host grant (MG-196) from the person's flag
@@ -262,6 +286,20 @@ int main(int argc, char** cargv) {
     say(mcp::LogLevel::Info, std::string("ready (stdio; song workspace ") + (writer ? (propose ? "writer, proposals granted" : "writer") : "read-only") +
                                        (mergeTarget ? ", merges into " + *mergeTarget + " granted" : std::string()) + ")");
 
+    // MG-4036: a request is served only while every imported head is covered (see refusalNow).
+    auto handle = [&](const std::string& text) -> std::optional<std::string> {
+        const auto why = refusalNow();
+        if (!why) return server.handleLine(text);
+        std::fprintf(stderr, "midigenesis_ws_mcp: %s: %s; nothing was served\n", mg::ai::sendrights::kUnconfirmedCode, why->c_str());
+        const auto msg = mg::Json::parse(text);
+        if (!msg.ok() || !msg.value().isObject() || !msg.value().contains("id") || msg.value()["id"].isNull()) return std::nullopt;
+        return mcp::errorResponse(msg.value()["id"],
+                                  mcp::ProtocolError{mcp::code::InvalidRequest,
+                                                     std::string(mg::ai::sendrights::kUnconfirmedCode) + ": " + *why +
+                                                         "; restart the host with --send-rights-confirmed to confirm you may send it",
+                                                     mg::Json()})
+            .dump();
+    };
     std::string line;
     bool overflow = false;
     char buf[65536];
@@ -290,7 +328,7 @@ int main(int argc, char** cargv) {
             if (overflow) {
                 reply = mcp::errorResponse(mg::Json(), mcp::ProtocolError{mcp::code::ParseError, "Parse error: message exceeds 1 MiB", mg::Json()}).dump();
             } else if (!(line.empty() || line == "\r")) {
-                reply = server.handleLine(line);
+                reply = handle(line);
             }
             overflow = false;
             line.clear();
@@ -298,7 +336,7 @@ int main(int argc, char** cargv) {
         }
     }
     if (!line.empty() && line != "\r") {
-        auto reply = server.handleLine(line);
+        auto reply = handle(line);
         if (reply) (void)writeMessage(*reply);
     }
     say(mcp::LogLevel::Info, "end of input after " + std::to_string(server.requestsHandled()) + " requests; exiting");

@@ -187,6 +187,33 @@ void bookCase(const fs::path& work) {
     EXPECT(caught);
     std::printf("planted fault (a grant for song A covers song B): %s\n", caught ? "caught" : "MISSED");
 
+    // Reader gap (AC-2): two imports into one workspace share the song key; the import mark keeps them apart, an edit of
+    // an import keeps its mark, and an import that cannot be told apart (no mark) is covered only at the same score.
+    {
+        const Composition marked1 = sr::withNewImportMark(smf), marked2 = sr::withNewImportMark(smf);
+        const sr::Material i1 = sr::materialOf(&marked1, "h1", "W"), i2 = sr::materialOf(&marked2, "h2", "W");
+        EXPECT(i1.importMark.size() == 32 && i2.importMark.size() == 32 && i1.importMark != i2.importMark && i1.songKey == i2.songKey);
+        EXPECT(sr::withNewImportMark(mine).metadata.count(sr::kImportMarkKey) == 0);
+        sr::RightsBook marks;
+        marks.grant(i1, "r", 1);
+        sr::Material edited1 = i1;
+        edited1.scoreHash = "h1-edited";
+        EXPECT(marks.covers(i1) && marks.covers(edited1) && !marks.covers(i2));
+        const sr::Material plain{"smf-import", "hp", "song:W"};
+        sr::Material plainEdited = plain;
+        plainEdited.scoreHash = "hp-edited";
+        EXPECT(!marks.covers(plain));
+        marks.grant(plain, "r", 1);
+        EXPECT(marks.covers(plain) && !marks.covers(plainEdited) && !marks.covers(i2));
+        // Planted fault: the rule before the reader's finding (song key and origin only) lets the first import's Yes cover the second.
+        const auto keyOnly = [&](const sr::Material& m) { return m.songKey == i1.songKey && m.origin == i1.origin; };
+        const bool caughtMark = keyOnly(i2) && !marks.covers(i2);
+        EXPECT(caughtMark);
+        std::printf("planted fault (a grant ignores the import mark): %s\n", caughtMark ? "caught" : "MISSED");
+        const std::string markLine = sr::songRecordLine(i1, "r", 1).dump();
+        EXPECT(markLine.find("\"import_mark\":\"" + i1.importMark + "\"") != std::string::npos);
+    }
+
     EXPECT(sr::checkRequest(std::nullopt, book).ok());
     EXPECT(sr::checkRequest(own, book).ok());
     EXPECT(sr::checkRequest(a, book).ok());

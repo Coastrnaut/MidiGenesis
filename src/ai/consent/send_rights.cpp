@@ -1,6 +1,8 @@
 // MG-3449 send rights confirmation (see include/midigenesis/ai/send_rights.h).
 #include "midigenesis/ai/send_rights.h"
 
+#include <cstdio>
+#include <random>
 #include <system_error>
 
 #include "midigenesis/core/platform.h"
@@ -16,8 +18,27 @@ Material materialOf(const Composition* song, const std::string& scoreHash, const
     if (source == song->metadata.end() || source->second.empty()) return m;
     m.origin = source->second;
     m.scoreHash = scoreHash;
+    if (const auto mark = song->metadata.find(kImportMarkKey); mark != song->metadata.end()) m.importMark = mark->second;
     m.songKey = !songId.empty() ? "song:" + songId : scoreHash.empty() ? std::string() : "score:" + scoreHash;
     return m;
+}
+
+std::string newImportMark() {
+    std::random_device rd;
+    std::string out;
+    for (int i = 0; i < 4; ++i) {
+        char b[9];
+        std::snprintf(b, sizeof b, "%08x", static_cast<unsigned>(rd()));
+        out += b;
+    }
+    return out;
+}
+
+Composition withNewImportMark(Composition song) {
+    const auto source = song.metadata.find(kSourceKey);
+    if (source == song.metadata.end() || source->second.empty()) return song;
+    song.metadata[kImportMarkKey] = newImportMark();
+    return song;
 }
 
 Status checkSend(const Material& material, const std::optional<Confirmation>& confirmation, std::string_view requestTextSha256) {
@@ -54,7 +75,7 @@ Status appendRecord(const std::filesystem::path& dir, const Material& material, 
 void RightsBook::grant(const Material& material, const std::string& route, std::int64_t at) {
     if (!material.imported() || material.songKey.empty()) return;  // nothing to confirm, or no identity to tie it to
     std::lock_guard lock(m_);
-    grants_.push_back(SongGrant{material.songKey, material.origin, kStatementVersion, route, at});
+    grants_.push_back(SongGrant{material.songKey, material.origin, kStatementVersion, route, at, material.importMark, material.scoreHash});
 }
 
 bool RightsBook::covers(const Material& material) const {
@@ -62,7 +83,10 @@ bool RightsBook::covers(const Material& material) const {
     if (material.songKey.empty()) return false;  // an unknown song is never confirmed
     std::lock_guard lock(m_);
     for (const auto& g : grants_)
-        if (g.songKey == material.songKey && g.origin == material.origin && g.statementVersion == kStatementVersion) return true;
+        if (g.songKey == material.songKey && g.origin == material.origin && g.statementVersion == kStatementVersion &&
+            (material.importMark.empty() ? g.importMark.empty() && !g.scoreHash.empty() && g.scoreHash == material.scoreHash
+                                         : g.importMark == material.importMark))
+            return true;
     return false;
 }
 
@@ -96,6 +120,7 @@ Json songRecordLine(const Material& material, const std::string& routeLabel, std
                  {"statement", Json(std::string(kStatementVersion))},
                  {"route", Json(routeLabel)},
                  {"at", Json(at)}};
+    if (!material.importMark.empty()) o["import_mark"] = Json(material.importMark);
     return Json(std::move(o));
 }
 

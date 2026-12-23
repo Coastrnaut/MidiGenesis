@@ -7,8 +7,12 @@
 //   - W2, the contextual AI actions: No sends nothing (send.rights_declined); Yes records one line and the seam gets
 //     the song's material; a confirmation line that cannot be written refuses (send.rights_record_failed), 0 calls;
 //   - W3, the composer session: No runs offline with the notice and 0 provider calls; Yes tags every request.
+//   - reader gap (AC-2), through the window: song A imported and confirmed; an edit of A does not ask again; importing B
+//     (the same notes) into the same workspace asks, and No sends nothing; Undo back to A uses A's Yes; Open project of
+//     an imported project asks again.
 // Planted faults: a way that skips the chain check sends (the check is what stops it); the W2 material not copied
-// (the seam would get no material); the W3 tag removed (the provider would get no material).
+// (the seam would get no material); the W3 tag removed (the provider would get no material); a confirmation that
+// ignores the import mark (song key and origin only) would let A's Yes cover B.
 #include "mg_test_main.h"
 #include <QComboBox>
 #include <QFile>
@@ -25,6 +29,7 @@
 #include "document.h"
 #include "midigenesis/ai/provider.h"
 #include "midigenesis/ai/send_rights.h"
+#include "midigenesis/core/project.h"
 #include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/orchestration/contextual_actions.h"
 #include "midigenesis/qt/consent.h"
@@ -244,6 +249,80 @@ private slots:
             QCOMPARE(asked, 2);
         }
         std::printf("W2: No sends nothing, a failed record sends nothing, Yes tags the song and asks once\n");
+    }
+
+    void windowImportsAskAnew() {
+        QTemporaryDir dir, rec;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.path()).ok());
+        doc.loadSong(importedSong(), QStringLiteral("Import MIDI"));
+        QVERIFY(doc.flushAutosave(nullptr));
+        ws::WorkspaceService& svc = *doc.workspaceService();
+        const Composition a = svc.snapshot("main").value().envelope.score;
+        QVERIFY(a.metadata.count(sr::kImportMarkKey) == 1);
+        EditorContext all;
+        all.fromBar = 1;
+        all.toBar = 4;
+        all.tracks = {a.tracks[0].id};
+        std::uint64_t seed = 10;
+        int seamCalls = 0, asked = 0;
+        bool answer = true;
+        ContextProviderInfo info;
+        info.seam = [&](const ContextProviderCall&) -> Result<ContextProviderReply> {
+            ++seamCalls;
+            return Error{"test.stand_in", "stand-in answers nothing (mock)"};
+        };
+        info.profile = QStringLiteral("pp_0011223344556677");
+        info.model = QStringLiteral("mock-model");
+        info.mock = true;
+        const auto run = [&] {
+            ContextActionRequest req = contextActionRequest(all, ContextActionKind::Regenerate, ContextTargetKind::Section, ++seed);
+            req.route = ContextRoute::Provider;
+            req.providerProfile = "pp_0011223344556677";
+            ContextActionDialog dlg(svc, "main", req, info);
+            dlg.wordsBox()->setPlainText(QStringLiteral("a pickup into the chorus"));
+            dlg.setRightsRecordDir(rec.path());
+            dlg.setRightsRunner([&](const QString&) {
+                ++asked;
+                return answer;
+            });
+            (void)dlg.createCandidates();
+        };
+        run();  // A: asked, Yes, sent
+        QCOMPARE(asked, 1);
+        QCOMPARE(seamCalls, 1);
+        QVERIFY(doc.apply(QStringLiteral("louder"), [](Composition& c) {
+            c.tracks[0].notes[0].velocity = c.tracks[0].notes[0].velocity == 101 ? 100 : 101;
+            return okStatus();
+        }));
+        QVERIFY(doc.flushAutosave(nullptr));
+        run();  // an edit of A: not asked again
+        QCOMPARE(asked, 1);
+        QCOMPARE(seamCalls, 2);
+        doc.loadSong(importedSong(), QStringLiteral("Import MIDI"));  // B: the same notes, another import
+        QVERIFY(doc.flushAutosave(nullptr));
+        const Composition b = svc.snapshot("main").value().envelope.score;
+        answer = false;
+        run();  // B: asked, No, nothing sent
+        QCOMPARE(asked, 2);
+        QCOMPARE(seamCalls, 2);
+        // Planted: a confirmation keyed by song and origin only (the rule before the reader's finding) covers B.
+        const auto ma = sr::materialOf(&a, "x", svc.info().id.str()), mb = sr::materialOf(&b, "y", svc.info().id.str());
+        const bool caught = ma.songKey == mb.songKey && ma.origin == mb.origin && ma.importMark != mb.importMark;
+        QVERIFY(caught);
+        std::printf("planted fault (a confirmation that ignores the import mark): %s\n", caught ? "caught" : "MISSED");
+        doc.undo();  // back to the edited A
+        QVERIFY(doc.flushAutosave(nullptr));
+        run();  // A's Yes covers it
+        QCOMPARE(asked, 2);
+        QCOMPARE(seamCalls, 3);
+        const QString project = rec.filePath(QStringLiteral("imported.mgproj"));
+        QVERIFY(saveProject(project.toStdString(), importedSong()).ok());
+        QVERIFY(doc.load(project).ok());  // Open project: a new import
+        run();
+        QCOMPARE(asked, 3);
+        QCOMPARE(seamCalls, 3);
+        std::printf("window: an edit keeps the Yes, a second import and Open project ask again, Undo to A keeps A's Yes\n");
     }
 
     void composerSessionAsksBeforeTheFirstSend() {

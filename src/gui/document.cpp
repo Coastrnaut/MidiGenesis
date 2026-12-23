@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <map>
 
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/orchestration/lock_check.h"
 #include "midigenesis/orchestration/recovery_take.h"
@@ -403,7 +404,9 @@ void StudioDocument::setComposition(const Composition& c, const QString& label) 
     emit changed();
 }
 
-void StudioDocument::loadSong(const Composition& c, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+void StudioDocument::loadSong(const Composition& loaded, const QString& label, std::shared_ptr<const midi::ImportReport> report) {
+    // MG-4036 send-rights: every import gets its own mark, so a Yes given for an earlier import never covers this one.
+    const Composition c = ai::sendrights::withNewImportMark(loaded);
     const std::uint64_t before = versionKey(comp());
     setComposition(c, label);
     if (versionKey(comp()) == before && versionKey(c) != before) return;  // refused: the song shown is still the same one
@@ -550,6 +553,7 @@ Status StudioDocument::save(const QString& path) {
 Status StudioDocument::load(const QString& path) {
     auto c = loadProject(path.toStdString());
     if (!c) return c.error();  // invalid/corrupt project: document untouched
+    c = ai::sendrights::withNewImportMark(std::move(c).take());  // MG-4036 send-rights: a project opened is a new import
     if (ws_) {  // import as one new version by the person; history is never replaced
         QString why;
         if (!commitEdit(c.value(), tr("Open project %1").arg(QFileInfo(path).fileName()), &why) || !flushPending(&why))

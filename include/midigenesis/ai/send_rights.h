@@ -42,6 +42,10 @@ struct Confirmation {
 // null song: own material (Create sends no notes). MG-4036: any non-empty `source` is imported material (an unknown
 // origin never counts as the person's own); songId "" names the song by its score hash.
 Material materialOf(const Composition* song, const std::string& scoreHash = {}, const std::string& songId = {});
+// MG-4036: a fresh import mark (32 hex characters, random) and the song with it set when the song is imported material
+// (a song of the person's own is returned unchanged). Every import in the studio window goes through it.
+std::string newImportMark();
+Composition withNewImportMark(Composition song);
 
 // ok for own material; for imported material ok only when the confirmation names this request's text sha256 and the
 // current statement version; else send.rights_unconfirmed.
@@ -66,6 +70,8 @@ struct SongGrant {
     std::string statementVersion = kStatementVersion;
     std::string route;
     std::int64_t at = 0;  // Unix seconds
+    std::string importMark;  // the import confirmed; empty = an import that cannot be told apart
+    std::string scoreHash;   // with no import mark, the only score confirmed
 };
 
 // The confirmations of this run, shared by every way (thread-safe). Never saved: after a restart the person is asked
