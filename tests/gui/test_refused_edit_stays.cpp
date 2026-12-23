@@ -125,6 +125,17 @@ struct Studio {
         theirs = stored();
         return true;
     }
+    // One more edit on top; true when the timer's save of it has started and its answer has come.
+    bool renameAndWaitForTheTimer() {
+        bool started = false;
+        QObject here;
+        QObject::connect(&doc(), &StudioDocument::saveStateChanged, &here, [&] { started = started || doc().storeInFlight(); });
+        const bool edited = doc().apply(QStringLiteral("title"), [](Composition& c) {
+            c.title = "New title";
+            return okStatus();
+        });
+        return edited && QTest::qWaitFor([&] { return started && !doc().storeInFlight(); }, 15000);
+    }
     QString whyNotKept() {
         if (!doc().hasPendingEdits()) return QStringLiteral("no edit is waiting in the window any more");
         if (lastVelocity(doc().comp()) != 41) return QStringLiteral("the window doesn't show the edit any more");
@@ -432,11 +443,8 @@ private slots:
         QVERIFY2(missingWords(browser.statusText()).isEmpty(), qPrintable(missingWords(browser.statusText())));
 
         QVERIFY(s.doc().setAutosaveOptions({100, 2000}).ok() == false);  // needs the edits stored first
-        QVERIFY(s.doc().apply(QStringLiteral("title"), [](Composition& c) {
-            c.title = "New title";
-            return okStatus();
-        }));
-        QTRY_VERIFY_WITH_TIMEOUT(!s.doc().storeInFlight() && s.doc().saveBadge().state == ws::BadgeState::Failed, 15000);
+        QVERIFY(s.renameAndWaitForTheTimer());
+        QCOMPARE(s.doc().saveBadge().state, ws::BadgeState::Failed);
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
         QCOMPARE(QString::fromStdString(s.doc().comp().title), QStringLiteral("New title"));
         const QString said = s.doc().storePendingEdits();
@@ -502,14 +510,7 @@ private slots:
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
 
         QVERIFY(s.anotherWriter());
-        bool started = false;
-        connect(&s.doc(), &StudioDocument::saveStateChanged, this, [&] { started = started || s.doc().storeInFlight(); });
-        QVERIFY(s.doc().apply(QStringLiteral("title"), [](Composition& c) {
-            c.title = "New title";
-            return okStatus();
-        }));
-        QTRY_VERIFY_WITH_TIMEOUT(started && !s.doc().storeInFlight(), 15000);
-        disconnect(&s.doc(), &StudioDocument::saveStateChanged, this, nullptr);
+        QVERIFY(s.renameAndWaitForTheTimer());
         QVERIFY2(s.whyNotKept().isEmpty(), qPrintable(s.whyNotKept()));
         QCOMPARE(QString::fromStdString(s.doc().comp().title), QStringLiteral("New title"));
         const QString said = s.doc().storePendingEdits();
