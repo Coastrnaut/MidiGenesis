@@ -36,6 +36,9 @@ No person was asked. Each answer is the careful and reversible default.
 - Q: Can a person bring about a missing song with `studio auto album`? → A: No. Every first run of a track uses a text that was compiled before with
   the same number for chance and the same settings, and a later repair that fails leaves the earlier song. The rule guards against a fault that is not
   known today, so it is tested on the run itself, on its stored record and on the places that show it (FR-006).
+- Q: A repair writes some bars again; which warnings change? → A: Those that depend on the notes: a cadence that is not realised, a voicing without
+  effect, notes between two degrees of a tuning. They are those of the repaired song. The others are about the text, which a repair leaves as it
+  was (FR-008).
 - Q: Do the panel and `studio auto album-status` give the number of swaps? → A: No, for the reason of the run itself: experiments record that answer
   (FR-009).
 
@@ -110,6 +113,7 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
   missing track is named.
 - The brief named an existing song for a track that then produced nothing: the album does not point to that old song.
 - A repair during the run removed the part that gave the warning: the warning is not given, because the final song does not have it.
+- A repair of some bars brings a new warning, for example a section that no longer ends on its goal: the new warning is given.
 - A dry run with a text that has a mistake: refused in the same way.
 
 ## Requirements *(mandatory)*
@@ -127,13 +131,15 @@ can write it, so it is silent; or another engine wrote it. They want to read tha
   `tracks_missing`, and any other outcome stays. The command still succeeds. The reply names the track and the reason, as data and as a warning.
 - **FR-007**: The songs of the other tracks MUST stay in the album.
 - **FR-008**: The two commands that add a song to an album, the automatic song run and the automatic album run MUST pass on the compiler's
-  warnings about the final song. The album loop panel of the app MUST show the same warnings and name each missing track after its run, in a list
-  that a screen reader reads under a name of its own, and in words instead of `tracks_missing`; `studio auto album-status` MUST give both as data
-  for a stored run. When the panel cannot read the record of its run, it MUST say that something may be missing from the list.
+  warnings about the final song: after a repair of some bars, the warnings that depend on the notes are those of the repaired song. The album loop
+  panel of the app MUST show the same warnings and name each missing track after its run, in a list that a screen reader reads under a name of its
+  own, and in words instead of `tracks_missing`; `studio auto album-status` MUST give both as data for a stored run. When the panel cannot read the
+  record of its run, it MUST say that something may be missing from the list.
 - **FR-009**: When an engine was replaced, these four replies MUST also carry the shared list of swaps of MG-4274. This feature MUST NOT make a
   second list. A reply that looked for swaps MUST also give their number, `engine_swap_count`, also when it is 0, because without it "no swap" and
   "nobody looked" look the same. Left out are the replies that a registered experiment records: `studio album add-track` (E31, E32),
-  `studio auto album` (E31, E32) and `studio auto run` with every arm except best of n (E29).
+  `studio auto album` (E31, E32) and `studio auto run` with every arm except best of n (E29). `studio auto album-status` and the album loop panel
+  show a run of `studio auto album`, so they give no number either.
 - **FR-010**: Without a mistake, a missing song and a warning, every reply, song and file MUST be byte for byte the one of before, apart from the
   number of FR-009: the other new fields are absent.
 - **FR-011**: The command page (`docs/cli/README.md`) MUST name the refusal, the new outcome and the new fields, and the generated command

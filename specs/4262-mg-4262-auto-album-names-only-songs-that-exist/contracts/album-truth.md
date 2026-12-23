@@ -32,7 +32,10 @@ Exit code 0.
 | `studio auto album` | the `warnings` of the reply, each with `track t2: ` in front | `result.track_warnings` |
 
 A warning is `<code>: <sentence>`. All these fields are absent, and the `warnings` of the reply are as before, when there is nothing to say.
-For a run they are about the final song.
+For a run they are about the final song. After a repair of some bars three warnings are worked out again from the notes, because the repair can take
+them away or bring them: a CADENCE that is not realised, a VOICING without effect (both `mgl.compile.no_effect`) and notes between two degrees of a
+TUNING (`mgl.compile.tuning_between`). The warnings about engines follow the list of swaps, bar by bar. Every other warning is about the text,
+which such a repair does not change.
 
 The number `engine_swap_count` of MG-4274 is there also when it is 0, so that "no swap" and "nobody looked" differ:
 
@@ -43,6 +46,7 @@ The number `engine_swap_count` of MG-4274 is there also when it is 0, so that "n
 | `studio auto run`, the other arms | no | the registered experiment E29 records it |
 | `studio auto album` | no | the registered experiments E31 and E32 record it |
 | `studio album add-track` | no | the registered experiments E31 and E32 record it |
+| `studio auto album-status`, the album loop panel | no | they show a run of `studio auto album` |
 
 Where the number is not given, an absent list means that every asked engine played.
 
