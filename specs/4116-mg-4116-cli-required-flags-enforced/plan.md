@@ -16,7 +16,7 @@ of another program file. mg_real_run passes no optional flag that its recorded h
 
 **Language/Version**: C++20 (MSVC, CMake presets), Qt 6 only outside mg_core
 **Primary Dependencies**: none new
-**Storage**: the last help read in full, one file per program SHA-256 and version, in the studio's data folder; the report itself is kept in memory with the program
+**Storage**: the last help read in full, one file per program SHA-256 and version, in the folder `midigenesis-claude-help` of the system's temporary folder; the report itself is kept in memory with the program
 **Testing**: CTest; the planted stand-in `fake_claude_cli` (`FAKE_CLAUDE_HELP` modes `no_flag:<name>`, `fail_once:<file>` and `hang`); `claude` is never run
 **Target Platform**: Windows x64 (runs of record), Linux and macOS dev
 **Project Type**: desktop app plus command lines

@@ -53,6 +53,8 @@ Wording after the reader's check of round 2 (lead decision).
   login reads both with the state.
 - Q: What if the extra-usage file itself cannot be read? → A: It counts for as long as it is there. The pause names the file
   and says that a person can look at it and remove it.
+- Q: Do the previous program's file and an unreadable state file also count when the person types the usage figures, so that no usage
+  read takes place? → A: Yes. A studio send and every song of the Run page look at the stored state first (FR-011).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -181,6 +183,11 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
   be read counts for as long as the file is there: the pause MUST name the file and say that a person can look at it and
   remove it, and no time made up for it is written into the state file. If the note cannot be written, the lane that saw
   the extra usage MUST still stop, and the usage log gets one line that names the file.
+- **FR-011** (reader's check of the joint branch): Before a studio send and before every song of the Run page that goes by figures
+  typed in, the stored state MUST be looked at by the rules of FR-003 to FR-005: without an own state file, extra usage that the
+  previous program's file notes for this login within the last 24 hours refuses the send (`cli.usage.extra_usage`); a state file that
+  cannot be read, the previous one or the own one, refuses it (`cli.usage.state_unreadable`), also when it is locked between two
+  looks. This look starts nothing and writes nothing; the takeover stays with the next usage read.
 
 ### Key Entities
 
@@ -202,6 +209,8 @@ folder: the 60 lanes make exactly 1 read between them, the second login 1 read.
 - **SC-004**: 60 lanes of one login start exactly 1 usage read while another login reads in the same share folder.
 - **SC-006**: With an extra-usage note that cannot be read, 0 usage reads start and every pause names the file; after the file
   is removed the login's next run is not held.
+- **SC-007**: With typed figures and extra usage noted an hour ago in the previous program's file, or with that file or the own one
+  damaged or locked, 0 programs start and the refusal has its code; a note older than 24 hours, or for another login, holds nothing.
 - **SC-005**: No state file name contains the settings folder's path or any part of it.
 
 ## Assumptions

@@ -18,7 +18,7 @@
 
 ## Requirement Consistency
 
-- [ ] CHK005 - Is the builder's last check (FR-008) consistent with the path checks, so that a call without a help report is not refused by the builder alone? [Consistency, Spec §FR-008, plan §Design 2]
+- [ ] CHK005 - Is the builder's last check (FR-008) consistent with the path checks: does the builder refuse a call without a help report too, except when the caller says openly that no help was asked for? [Consistency, Spec §FR-008, plan §Design 2]
 - [ ] CHK006 - Is mg_real_run's behaviour without `--cli-help` (no optional flag, source "no help read", the parent keeps the turn cap) stated and consistent with the optional-flag rule elsewhere? [Consistency, Spec §FR-005, §Clarifications]
 
 ## Acceptance Criteria Quality
