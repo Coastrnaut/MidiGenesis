@@ -738,6 +738,10 @@ foreach(_case text json nofile needs_prompt edit)
         -DCASE=${_case} -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
     set_tests_properties(${_name} PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
 endforeach()
+# MG-4284: the preview shows the tempo that the written file has, for a slow, a fast, an "upbeat" and a moderate word.
+add_test(NAME cli.mg4284.preview_tempo_equals_file COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis>
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/brief_read_back" -DCASE=tempo -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/brief_read_back.cmake")
+set_tests_properties(cli.mg4284.preview_tempo_equals_file PROPERTIES TIMEOUT 300 PASS_REGULAR_EXPRESSION "brief_read_back: OK")
 # MG-2603: every prompt field is honoured or announced: tempo words read the chosen preset's band (MG-1405: new briefs clamp it
 # into a fixed range per word: slow 60-80, fast 130-160, upbeat 110-130 BPM), the metre and the length
 # get a line (stated or default), lowercase keys with a joined accidental are read, and an unknown genre is named.
