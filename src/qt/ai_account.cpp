@@ -84,7 +84,8 @@ Result<ProviderSettings> AiAccountService::updateLocalConnection(ProviderSetting
     if (!id.ok()) return Result<ProviderSettings>::fail(id.error().code, id.error().message);
     LocalModelSettings local = s.local;
     local.contextTokens = contextTokens;
-    auto lv = validateLocalModelSettings(local, s.limits.maxOutputTokens);
+    // MG-4430: a stored context length that a later output limit does not fit does not stop the save of another field.
+    auto lv = contextTokens == s.local.contextTokens ? Result<LocalModelSettings>(local) : validateLocalModelSettings(local, s.limits.maxOutputTokens);
     if (!lv.ok()) return Result<ProviderSettings>::fail(lv.error().code, lv.error().message);
     s.localEndpoint = url;
     s.localModel = id.value();

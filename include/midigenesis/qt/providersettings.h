@@ -42,7 +42,8 @@ struct LocalModelSettings {
     bool supportsTools = true;           // false: requests with tools are refused before sending
     bool supportsStructuredOutput = true;// false: requests with an output schema are refused before sending
 };
-// Codes: local.context, local.timeout (context must exceed the output limit when set).
+// Codes: local.context, local.timeout (context must exceed the output limit when set). For a context length that a person or a
+// detected model sets now. Stored values are kept also when an output limit that does not fit is stored later (MG-4430).
 Result<LocalModelSettings> validateLocalModelSettings(const LocalModelSettings& l, int maxOutputTokens);
 
 struct ProviderSettings {
@@ -105,6 +106,8 @@ ProviderMigrationReport migrateProviderSettings(QSettings& s, CredentialStore* s
 
 mg::ai::ProviderCapabilities capabilitiesFor(const ProviderSettings& p);
 QString describeCapabilities(const mg::ai::ProviderCapabilities& c);  // human-readable summary
+// MG-4430: for the person, when the output limit does not fit the context length of the chosen local model; else empty.
+QString localLimitProblem(const ProviderSettings& p);
 
 ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& net, CredentialSource credential, ConsentCheck consent);
 // MG-178: context length, timeout (local override up to 15 min) and capability flags from `p.local`; the optional

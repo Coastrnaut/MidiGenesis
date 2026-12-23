@@ -133,6 +133,22 @@ Result<LocalModelSettings> validateLocalModelSettings(const LocalModelSettings& 
     return l;
 }
 
+// MG-4430: each value on its own; an output limit that does not fit the context length changes none of them.
+static LocalModelSettings withinRanges(LocalModelSettings l) {
+    if (!inRange(l.contextTokens, 0, kMaxLocalContextTokens)) l.contextTokens = 0;
+    if (!inRange(l.timeoutSeconds, 0, kMaxLocalTimeoutSeconds)) l.timeoutSeconds = 0;
+    return l;
+}
+
+QString localLimitProblem(const ProviderSettings& p) {
+    const int context = p.local.contextTokens, limit = p.limits.maxOutputTokens;
+    if (p.provider != ProviderChoice::LocalCompatible || context == 0 || limit < context) return QString();
+    return QStringLiteral("The output limit (%1 tokens) does not fit the local model's context length (%2). A request that needs more than the context "
+                          "length is not sent. Set a lower limit here, or a larger context length in AI settings.")
+        .arg(limit)
+        .arg(context);
+}
+
 ProviderSettings loadProviderSettings(QSettings& s) {
     ProviderSettings p;
     bool ok = false;
@@ -159,7 +175,7 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
     local.supportsTools = s.value(kLocalTools).toString() != "false";
     local.supportsStructuredOutput = s.value(kLocalStructured).toString() != "false";
-    if (validateLocalModelSettings(local, p.limits.maxOutputTokens)) p.local = local;  // inconsistent -> defaults
+    p.local = local;
     p.keyFilePath = sanitizeKeyFilePath(s.value(kClaudeKeyFile).toString());
     p.selectedAccount = sanitizeAccountSelection(s.value(kClaudeAccount).toString());
     if (s.contains(kLoopbackConsent)) p.loopbackConsent = mg::ai::parseLoopbackConsent(s.value(kLoopbackConsent).toString().toStdString());
@@ -187,8 +203,7 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     else s.remove(kClaudeEffort);
     if (const QString pin = modelOrEmpty(p.claudePinnedModel); !pin.isEmpty()) s.setValue(kClaudePinned, pin);
     else s.remove(kClaudePinned);
-    const auto loc = validateLocalModelSettings(p.local, v.maxOutputTokens);
-    const LocalModelSettings lv = loc ? loc.value() : LocalModelSettings{};
+    const LocalModelSettings lv = withinRanges(p.local);
     s.setValue(kLocalContext, lv.contextTokens);
     s.setValue(kLocalTimeout, lv.timeoutSeconds);
     s.setValue(kLocalTools, lv.supportsTools ? "true" : "false");
@@ -302,9 +317,8 @@ LlmEndpointConfig localConfigFrom(const ProviderSettings& p, const NetworkSettin
     c.timeoutMs = p.limits.timeoutSeconds * 1000;
     c.network = net;
     c.consent = std::move(consent);
-    // MG-178: large local models; invalid local settings fall back to the defaults (no context check, tools on).
-    const auto loc = validateLocalModelSettings(p.local, p.limits.maxOutputTokens);
-    const LocalModelSettings l = loc ? loc.value() : LocalModelSettings{};
+    // MG-178, MG-4430: with an output limit that does not fit, the context length refuses each request that is too long.
+    const LocalModelSettings l = withinRanges(p.local);
     if (l.timeoutSeconds > 0) c.timeoutMs = l.timeoutSeconds * 1000;
     c.contextTokens = l.contextTokens;
     c.supportsTools = l.supportsTools;

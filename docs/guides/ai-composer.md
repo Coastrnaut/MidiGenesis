@@ -1010,7 +1010,9 @@ under its own license; MidiGenesis neither ships nor downloads models.
 4. Set **context length** to the value LM Studio shows for the loaded model and an **output limit**
    below it. A request whose estimated input plus output limit cannot fit is refused before sending
    (`context_exhausted`); the estimate is deliberately pessimistic (about one token per two
-   characters), so raise the context length if you know the model has more.
+   characters), so raise the context length if you know the model has more. The output limit is shared by all providers. When it
+   is stored as large as the context length or larger, also from another window or program, the values of the local model stay as
+   you set them, and the status line of the Models panel names both numbers and what to change.
 5. Structured output is requested with `response_format` `json_schema`; tools are sent as `tools`.
    LM Studio notes that small models may not support structured output and that models without
    native tool support may return tool calls as plain text. If your model cannot use tools or
