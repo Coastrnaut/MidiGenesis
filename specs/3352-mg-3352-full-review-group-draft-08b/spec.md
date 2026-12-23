@@ -90,6 +90,8 @@ planted write error (the target is a folder that cannot be written). After reope
 ### Edge Cases
 
 - No `--out` or `--out-dir`: export is `not_requested`; the run's exit code is as today.
+- Render failed: export covers only the plan file. It is `done` when `--plan-out` was asked and written, `failed` when
+  that write failed, and `not_reached` when no plan file was asked; the MIDI file is listed as not written.
 - A run that stopped before generate (`--until plan` or `review`): render and export are `not_reached`.
 - The plan was refused after its repair turn (MG-2870): plan is `failed` with the refusal code; render and export
   `not_reached`; nothing is offered.
@@ -119,6 +121,7 @@ planted write error (the target is a folder that cannot be written). After reope
 - **FR-005**: `studio song status` and `studio song create` MUST show `stages` and, when plan is `done` and render
   `failed`, a `recover` block {`plan_sha256`, `commands`} with the two offline command lines of Clarifications Q2; no
   provider is contacted by either: the resume starts at generate from the stored reviewed plan, which sends nothing.
+  The text output adds one line per stage as in contracts/stage-status.md.
 - **FR-006**: The JSON output of `studio song create` MUST include `stages`; its output schema in the command catalog
   changes, and that golden (tests/resources/generated/reference/cli/command-catalog.md) is regenerated in the same
   change.

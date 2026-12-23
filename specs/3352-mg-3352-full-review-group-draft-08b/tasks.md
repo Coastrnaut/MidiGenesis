@@ -22,7 +22,7 @@ Golden that changes: tests/resources/generated/reference/cli/command-catalog.md 
 **Independent test**: SC-001.
 
 - [ ] T003 [US1] Plan stage: `done` when the reviewed plan is accepted, `failed` with the refusal code when refused after the repair turn (MG-2870), in src/cli/studio/studio_song.cpp.
-- [ ] T004 [US1] Render stage after `compilePlan` and `svc.snapshot(draft)`: zero notes in `head->envelope.score` sets render `failed` (`studio.validation.no_notes`, "the song has no notes") with the revision still shown; else `done` with `revision` and `content_hash`; `saveRec` before any output; with render failed skip the MIDI write and return the error after export (exit 5 through exitCodeFor).
+- [ ] T004 [US1] Render stage (after a failed render, export follows data-model.md: plan file only) after `compilePlan` and `svc.snapshot(draft)`: zero notes in `head->envelope.score` sets render `failed` (`studio.validation.no_notes`, "the song has no notes") with the revision still shown; else `done` with `revision` and `content_hash`; `saveRec` before any output; with render failed skip the MIDI write and return the error after export (exit 5 through exitCodeFor).
 - [ ] T005 [US1] Create tests/cli/studio/song/stage_status_check.cpp (Qt-free, in-memory stores as in offline_lane_check, local-model mock through `Host::localModel` answering the T001 plan): case `no_notes` asserts render failed, exit 5, no song.mid, export `not_reached` when only `--out` was asked; planted fault "status success". Register `cli.studio_song.stage_status` in tests/core/CMakeLists.txt beside `studio_song_offline_lane_check` (PASS_REGULAR_EXPRESSION "studio_song_stage_status_check: OK", TIMEOUT 600).
 
 ## Phase 4: User Story 2 - recover offer (P1)
@@ -37,11 +37,11 @@ Golden that changes: tests/resources/generated/reference/cli/command-catalog.md 
 **Independent test**: SC-003.
 
 - [ ] T008 [US3] Export stage in src/cli/studio/studio_song.cpp: `not_requested` with no output option; writes in the order out, plan-out, each passing `OutputSave{inv.host.exportFaults.outputSave}`; `files` [{format, written}]; on a write error set `failed` (code, message), save the record, then return the error as today; `done` only when every requested file was written.
-- [ ] T009 [US3] Case `export_fail` in stage_status_check.cpp: `exportFaults.outputSave` set to the write step; exit 3 (`studio.io.output`); a new service on the same store; `studio song status` shows render done with hash H, export failed, draft head H; planted faults "song marked failed with the draft hidden" and "export marked done".
+- [ ] T009 [US3] Case `export_fail` in stage_status_check.cpp: `exportFaults.outputSave` set to `platform::SaveStep::Write`; exit 3 (`studio.io.output`); a new service on the same store; `studio song status` shows render done with hash H, export failed, draft head H; planted faults "song marked failed with the draft hidden" and "export marked done".
 
 ## Phase 6: Polish
 
-- [ ] T010 Status for records without `stages`: `stages_note` "recorded before stage statuses"; case `unchanged`: a normal offline run exports the same song.mid bytes as before the change (sha256 of the offline-lane fixture) and only the `stages` key is new in the output.
+- [ ] T010 Status for records without `stages`: `stages_note` "recorded before stage statuses"; case `unchanged`: a normal offline run exports the same song.mid bytes as before the change (sha256 of the offline-lane fixture) and only the `stages` key is new in the output; case `record_save_fails`: a store wrapper whose next checkpoint-draft save fails makes the run return that workspace error and write no export file (FR-004).
 - [ ] T011 Add `stages` and `recover` to kCreateOutput and the status output schema; regenerate tests/resources/generated/reference/cli/command-catalog.md with `mg_core_tests r6_studio_catalog_check docs <path> --write` and name it in the commit.
 - [ ] T012 `ctest -N -R` with the regex (not empty), then the regex through the test token; record the four planted-fault lines.
 
