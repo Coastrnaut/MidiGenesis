@@ -157,6 +157,10 @@ change can be applied, and the remark is shown first.
 - An answer from a practice stand-in ("mock") costs nothing, so closing doesn't ask.
 - The request was cancelled or failed and no text came back: nothing is shown, saved or asked. If a part of the text came back, it is
   treated as a refused answer. If the Claude Code route kept a file, the panel names it.
+- Streaming is off (the default) and the answer breaks off, stalls, is cancelled, is too large or can't be read: the body as far as it
+  came is shown as it came (the raw reply of the service), with the reason, marked as not complete, never applied, and asked about like a
+  refused answer. A body over the size limit is shown as far as it was read; the message says that the rest wasn't read. Nothing of it
+  is written to disk unless transcripts are on (then only in the encrypted copy).
 - A paid request is still running when the window closes: the program asks (US3 8). It ends while the question is open: its answer is asked
   about like any other. A stand-in's request is cancelled without a question.
 - The request was stopped for closing, and the answer arrives whole all the same: it isn't applied or repaired by itself; it is asked about.
@@ -212,6 +216,10 @@ change can be applied, and the remark is shown first.
 - **FR-006**: The checks of locks, selection, permitted fields and echoed bars MUST give the same refusals as before.
 - **FR-007**: Whenever an answer with a song or an edit isn't applied, for whatever reason, and also when only a part of it came back, the
   panel MUST show the whole answer as it came, beside the reasons. The one gap is named in the edge cases: the AI's service refuses.
+  Over the Claude API with streaming off (the default) the same holds for an answer that breaks off, stalls, is cancelled, is larger
+  than the size limit or can't be read: it is handed over as far as it came and shown, marked as not complete (lead, 2026-12-23). Shown
+  isn't stored: nothing goes to disk unless transcripts are on. The size limit on what is read stays, and the message says that the rest
+  wasn't read.
 - **FR-008**: The panel MUST offer "Save the answer as a file" for every received answer. The file MUST hold the answer byte for byte. A
   failed save MUST be named and MUST leave the answer shown and unsaved. An existing file MUST NOT be replaced without the person's consent.
   Before a file is written the panel MUST say whether e-mail addresses, file paths or keys were found in the answer, and that the file will
@@ -302,7 +310,8 @@ Decided by the lead on 2026-12-23, after the second independent reading.
   was sent with, and its connection sends nothing after it. While it runs, the window MUST say that the new settings count from the next
   request. Offline, Local only, a host that is no longer approved and a withdrawn consent MUST stop it at once, also when another change came
   first. Nothing is sent again.
-- **FR-033**: The part of an answer that came before its stream broke, ended early or was stopped MUST be shown and kept like an answer that
+- **FR-033**: The part of an answer that came before its stream broke, ended early or was stopped, and without streaming the body as far as
+  it came (FR-007), MUST be shown and kept like an answer that
   was cut (FR-023 to FR-025): with the reason, never applied, saved on request, asked about; its call's record gets no word of it. With
   transcripts on, the encrypted copy holds the part too.
 
@@ -410,6 +419,8 @@ Unchanged: `mainWindowAsksBeforeClosing`, `stoppedCodeSendKeepsThePlace`, and ev
 - **SC-011**: For each of the changes cap, price, model and connection during a running request: 1 request was sent, its answer is in the
   window. For Offline, Local only, a removed host and a withdrawn consent: 1 request was sent, and it was stopped.
 - **SC-012**: Of an answer whose stream broke, every character that came is in the window, and no file holds one while transcripts are off.
+  Without streaming, the body as far as it came (broken, stalled, too large up to the size limit, not readable) is handed over in full
+  (test_streaming_claude, the four `unstreamed…` cases).
 
 ### Coverage of the ledger's acceptance
 

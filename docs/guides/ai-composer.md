@@ -183,7 +183,10 @@ Deleting transcripts never deletes musical work, versions, candidates or the aud
 - **While a request runs** the list of kinds is off, and **Create** on the first page waits: the AI works on one request at
   a time. If you change the cost cap, a price, the model or the connection, the running request finishes under the old
   settings; the new ones count from the next request. Offline, Local only and a withdrawn consent stop it at once.
-- **An answer that breaks off** on the way: the part that came is shown with the reason. You can save it, but not apply it.
+- **An answer that breaks off** on the way: the part that came is shown with the reason, marked as not complete. With streaming on
+  it is the text that came; with streaming off (the default) it is the service's reply as far as it came, also when it stalls, is
+  cancelled or can't be read. An answer over the size limit is shown as far as it was read, and the message says that the rest
+  wasn't read. You can save it, but not apply it. It is written nowhere unless transcripts are on.
 - **A song from a brief** (sentence, brief, **Write**): the studio puts the AI's song on a draft line of the open song
   before it checks it. The panel names that line. The line stays when you press **Discard** and when the song can't be
   applied, and a portable archive of the song holds it too. The main line changes only when you press **Apply**. If you
