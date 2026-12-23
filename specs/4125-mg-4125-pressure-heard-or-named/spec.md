@@ -120,8 +120,9 @@ voices, bends, timbre and pressure.
 ### Measurable Outcomes
 
 - **SC-001**: With the stand-in library (Clarifications), the RMS of bar 2 of the scenario-1 song (after its first 10 ms)
-  is at least 6 dB below that of bar 1 and below bar 2 of the same song without pressure; the planted player gives the
-  same level (within 0.1 dB) as without pressure.
+  is at least 6 dB below that of bar 1 and below bar 2 of the same song without pressure; the planted player (today's skip, which
+  plays the song as if it had no pressure events) gives the same level (within 0.1 dB) as without pressure and makes no
+  pressure call.
 - **SC-002**: `midigenesis analyze` on the guide's example gives exactly the counts of US2 scenario 1; the plain song gives
   no `expression` key; the planted output fails the test.
 - **SC-003**: All existing tests of the FluidSynth player, the loader and the stand-in library pass unchanged.
