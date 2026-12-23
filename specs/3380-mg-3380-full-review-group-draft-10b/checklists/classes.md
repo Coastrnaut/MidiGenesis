@@ -35,3 +35,13 @@
 ## Notes
 
 - Boxes stay open for an independent reader; the author's review notes follow the review commit.
+
+## Author review (2026-12-22, boxes left open for the reader)
+
+- CHK001: FR-002, Q1, Q3. CHK002: FR-002 order, R2. CHK003: fixed: the resolution is judged against the chord at the
+  next note's onset (FR-002 item 1). CHK004: Q2.
+- CHK005: plan Design reasons, data-model. CHK006: FR-003, FR-004. CHK007: FR-002 items 2-3. CHK008: Assumptions, R1.
+- CHK009: fixed: an uncovered segment had `class` null in data-model and plan but "only non-chord segments carry
+  class" in FR-001; now the key is absent on uncovered segments and chord tones everywhere.
+- CHK010: FR-005, FR-006. CHK011: US1, US2 (fixture B corrected earlier). CHK012: plan Tests. CHK013: plan Tests.
+  CHK014: Assumptions, FR-007, plan Complexity.

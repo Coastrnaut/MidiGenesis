@@ -85,7 +85,7 @@ quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, 
   ruled out; with none left it is `unexplained`.
 - A note whose next note starts before it ends (overlap in one track): the next note is the next by start after this
   note's start; ties broken by lower pitch.
-- An uncovered segment (no chord): not classified (`class` null), as it is not judged.
+- An uncovered segment (no chord): not classified (no `class` key), as it is not judged.
 - A chord tone: no `class` key at all.
 - A suspension whose next note is not a step down or up to a chord tone: `unexplained` (an unresolved suspension is a
   wrong-sounding hold), flagged.
@@ -101,8 +101,8 @@ quarter notes (C D E G | F G A C | G A B D | C D E C), whose beat-2 notes D, G, 
   "step" meaning 1 or 2 semitones and "strong" meaning the onset reading's strong-beat rule (bar start, or beat 3 in a
   bar of 4):
   1. `suspension`: the segment starts at a chord change inside the note, the note was a chord tone of the chord before
-     (prepared), and the next note is a step down or up to a tone of the chord then sounding (`resolves_to`; the
-     reason says "down" or "up").
+     (prepared), and the next note is a step down or up to a tone of the chord sounding at that next note's onset
+     (`resolves_to`; the reason says "down" or "up").
   2. `passing`: the segment starts at the note's start; the previous and next notes are chord tones of their own
      chords and both a step away, on opposite sides (the line keeps its direction); the reason adds "accented" when
      strong.

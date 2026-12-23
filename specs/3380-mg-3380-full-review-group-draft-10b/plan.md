@@ -45,8 +45,8 @@ passing, neighbour, suspended or leaning note".
 `evaluation.non_chord_class` (tests/core_standalone/non_chord_class_check.cpp): cases `suspension` (fixture A),
 `unexplained` (fixture B), `walking` and `root_fifth` (US2), `accented` (a passing tone on beat 3), `neighbour`
 (E F E over C), `appoggiatura` (C major: G, leap up to D on beat 3, step down to C), `unresolved` (fixture A with the B
-replaced by a leap to G: unexplained), `edges` (no next note; uncovered segment has `class` null; chord tones have no
-class key). The `cli.r6_studio_adherence` goldens keep the default output.
+replaced by a leap to G: unexplained), `edges` (no next note; uncovered segments and chord tones have no `class`
+key). The `cli.r6_studio_adherence` goldens keep the default output.
 
 CTest regex: `^(evaluation\.non_chord_class|evaluation\.chord_fit_span|cli\.r6_studio_adherence|mcp\.r6_evaluate_adherence|core\.r6_adherence_planted|governance\.r6_studio_catalog_docs|governance\.r6_cli_parity)$`
 

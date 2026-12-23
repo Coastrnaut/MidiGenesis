@@ -4,7 +4,7 @@
 
 | Field | Rule |
 |------|------|
-| `class` | `suspension` \| `passing` \| `neighbour` \| `appoggiatura` \| `unexplained`; null on an uncovered segment |
+| `class` | `suspension` \| `passing` \| `neighbour` \| `appoggiatura` \| `unexplained`; the key is absent on chord tones and on uncovered segments |
 | `reason` | fixed text per class (plan Design) |
 | `resolves_to` | {pitch, start} for suspension and appoggiatura; absent otherwise |
 | `flag` | `advisory` for the four named classes, `flagged` for `unexplained` |
