@@ -497,6 +497,14 @@ Join joinContinued(const std::vector<StreamReply>& replies, std::string_view dia
     return j;
 }
 
+namespace {
+
+// MG-4253: at a join a drum row that stops inside a bar may be lost text. Both readers below therefore refuse such a row,
+// as every reader did before that feature; a single reply's row is filled with rests.
+constexpr chart::ReadOptions kJoinReading{.wholeDrumRows = true};
+
+}  // namespace
+
 std::optional<std::string> chartMidi(std::string_view text, std::string_view dialect) {
     std::vector<chart::Dialect> tries;
     if (dialect == "funk" || dialect == "mixed") tries.push_back(chart::Dialect::Funk);
@@ -522,6 +530,7 @@ std::optional<std::string> chartMidi(std::string_view text, std::string_view dia
     chart::ExpandOptions options;
     options.credit = "MG Chart";  // as midi-export of a standalone chart
     options.soundPrograms = false;
+    options.wholeDrumRows = kJoinReading.wholeDrumRows;
     for (const auto d : tries) {
         auto result = chart::compileChart(part, d, options);
         if (!result) continue;
@@ -539,7 +548,7 @@ std::string joinedChartProblem(const Join& j, std::string_view dialect) {
         std::string reason;
     };
     const auto firstError = [&](chart::Dialect d) -> std::optional<Found> {
-        const chart::ChartDocument doc = chart::readChart(j.text, d);
+        const chart::ChartDocument doc = chart::readChart(j.text, d, kJoinReading);
         for (const auto& p : doc.problems)
             if (p.severity == chart::Severity::Error && p.phase == chart::Phase::Read && !p.songLevel && p.span.line > 0)
                 return Found{p.span.line, p.message};
