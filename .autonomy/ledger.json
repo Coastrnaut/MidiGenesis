@@ -226110,9 +226110,260 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4244",
+      "name": "A second key estimate finds the tonic first and then the mode",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4236"
+      ],
+      "slug": "mg-4244-key-estimate-finds-the-tonic-first",
+      "spec_path": "specs/4244-mg-4244-key-estimate-finds-the-tonic-first",
+      "scope": "For dorian the estimate mostly finds the scale but misses the tonic: of 108 songs asked in dorian it names the key on the fifth with the same notes 36 times, the major key on the fourth 29 times, the asked tonic in minor 21 times (counted as right) and the relative major 19 times. In half of them the asked tonic isn't among the first three keys, so a better margin rule won't help. Research, rp452-key-accuracy.md, section 'Which key it names instead'. Idea, not tested: find the tonic from something other than note totals, such as the bass note on the first beat, then choose the mode",
+      "acceptance": "AC-1: a new estimate beside the old one, off by default and named with its version; the old one gives the same values and recorded results stay | AC-2: on planted pieces with a known key in major, minor, dorian and mixolydian, moved to all 12 tonics, the tonic and the mode are reported separately with a count of right answers [planted: tonic from note totals] | AC-3: when tonic or mode is unclear the estimate says so instead of naming one | AC-4: it replaces the old one in no verdict before research has compared both on songs it wasn't tuned on",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4245",
+      "name": "A refused plan's announced fix is offered to the person as a proposal",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1961"
+      ],
+      "slug": "mg-4245-refused-plan-fixes-reach-the-person",
+      "spec_path": "specs/4245-mg-4245-refused-plan-fixes-reach-the-person",
+      "scope": "The function that stages an announced fix is built and tested, but no part of the product calls it, so a person never sees the proposal",
+      "acceptance": "AC-1: when a plan is refused with an announced fix, the window and the command line offer it as a proposal, and nothing changes before the person accepts [planted: no caller] | AC-2: a refusal without a fix shows only the reason, and the paid answer is kept | AC-3: accepting is one step that Undo takes back; locks are respected",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader of batch P, 2026-12-22 (q-read-rest.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4246",
+      "name": "Three reports that only their tests use can be opened by a person",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-1878",
+        "MG-2382",
+        "MG-2984"
+      ],
+      "slug": "mg-4246-three-tested-reports-get-a-way-in",
+      "spec_path": "specs/4246-mg-4246-three-tested-reports-get-a-way-in",
+      "scope": "Built and tested, but called by nothing in the product: adherence per number of constraints (1878), the comparison of two ways of using tools (2382) and the class of a failed AI attempt (2984). Their specs say so",
+      "acceptance": "AC-1: each of the three has a command that prints it as text and JSON, and is listed in the interface index | AC-2: the failure class is stored with every new failed attempt; the spec and the data model of MG-2984 agree on when it is refusal or context_exhausted, with a case for each | AC-3: where a report has nothing to show, it says so [planted: empty output with exit 0] | AC-4: no request is sent by any of them",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader of batch P, 2026-12-22 (q-read-rest.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4247",
+      "name": "The contrast and page checks notice a real fault",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-2557",
+        "MG-2558"
+      ],
+      "slug": "mg-4247-contrast-and-page-checks-can-fail",
+      "spec_path": "specs/4247-mg-4247-contrast-and-page-checks-can-fail",
+      "scope": "One pixel with high contrast is enough to pass the contrast check, buttons are measured over the whole widget, and a page that doesn't open still counts as checked",
+      "acceptance": "AC-1: text and its background are measured where the text is, and a text with too little contrast fails [planted: one bright pixel] | AC-2: a page that doesn't open fails the check by name [planted: page missing] | AC-3: faults found by the stricter checks are listed and fixed or get their own entry; none is hidden",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "reader of batch P, 2026-12-22 (q-read-rest.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4248",
+      "name": "The small real test of a provider can be started again, with its price shown",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-181"
+      ],
+      "slug": "mg-4248-real-provider-smoke-chain-can-run-again",
+      "spec_path": "specs/4248-mg-4248-real-provider-smoke-chain-can-run-again",
+      "scope": "Read by an agent on 2026-12-22, nothing run: the smoke chain has no prices and no approval for an unpriced model, so a real run is refused with budget.price_missing before anything is sent; the request of its first story can't be made today. A model id that differs from the listed one but matches the approved pattern isn't flagged, and --revision may be left out, so the evidence can have an empty revision",
+      "acceptance": "AC-1: a dry run with a listed model shows price, limits and the outbound text, and passes the same checks as a real run [planted: price missing] | AC-2: a served model that differs from the listed one is named in the evidence and marks the run | AC-3: a run without a revision is refused | AC-4: tests use a stand-in only; a real run needs the owner's consent",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "re-check of MG-181, 2026-12-22 (rechecks/MG-181.md)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4249",
+      "name": "A test's failure text can't crash the test when it passes",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4249-test-messages-are-safe-when-the-test-passes",
+      "spec_path": "specs/4249-mg-4249-test-messages-are-safe-when-the-test-passes",
+      "scope": "Qt 6.12 builds the failure text of QVERIFY2 even when the check passes; test_mg4113_save_check crashed on the Mac because its text used the first entry of an empty list",
+      "acceptance": "AC-1: every QVERIFY2 text in the tests that reads the first or last entry of a list, or follows a pointer, is safe on an empty one; the list of places checked is kept | AC-2: a check in the product guards names a new unsafe use [planted: one front() on a list that may be empty]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "Mac session, 2026-12-22 (macos.md 22:01)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4250",
+      "name": "Three complete joined songs are no longer held by the bar-number rule",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4199"
+      ],
+      "slug": "mg-4250-complete-joined-songs-are-not-held",
+      "spec_path": "specs/4250-mg-4250-complete-joined-songs-are-not-held",
+      "scope": "The bar-number rule at a join holds w391:001, w740:001 and w2063:001, which are all complete",
+      "acceptance": "AC-1: the rule looks only at the BAR lines at the cut, counts bars written as M, G, S, N or drum lines too (M and G lines by their length divided by the program's own bar length for the METRE, never by the number of lines), and lets the same empty BAR line stand twice | AC-2: made-up cases of the same three shapes join, one of them in 7/8 with an M line of 28 steps (two bars), and every damaged case held by today's tests stays held [planted: the rule switched off] | AC-3: research repeats it on the three real songs with the shared build; they are not copied into the repository | AC-4: the verdict names the version of the rule; songs filed before keep theirs",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (docs/lab/research-review-audit/seam-damage-test.md on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4251",
+      "name": "A line lost where two answers were joined is noticed more often",
+      "phase": "Backlog",
+      "predecessors": [
+        "MG-4199"
+      ],
+      "slug": "mg-4251-lost-lines-at-a-join-are-noticed",
+      "spec_path": "specs/4251-mg-4251-lost-lines-at-a-join-are-noticed",
+      "scope": "Research cut songs that had joined correctly: with one line lost, 25 of 40 were accepted with a wrong MIDI file; with one repeated, none. No real case was found in 158 joined songs. Five checks written as a script (MidiGenesis-tmp/research-r/runs-29/checks.py) caught 56% of the wrong ones, 55% on songs not used to choose them, for one needless hold in 158; they were adjusted after the first results",
+      "acceptance": "AC-1: a joined song is held when the part at the cut has an unusual length and fits none of its places, another part is never placed, the drum rows of the part differ in length, a BAR line at the cut has nothing under it, or a line stands twice at the cut; a made-up case for each, and each can be switched off alone [planted: each check off] | AC-2: a held song keeps both answers, names the check and the place, and can be accepted by the person | AC-3: only joined songs are checked | AC-4: the text says that some losses can't be seen from the text alone; nothing claims that a passed join is complete | AC-5: research repeats its test with the finished build before the checks hold songs by default",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (docs/lab/research-review-audit/seam-damage-test.md on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-4252",
+      "name": "Every warning of midi-export has a code",
+      "phase": "Backlog",
+      "predecessors": [],
+      "slug": "mg-4252-export-warnings-have-a-code",
+      "spec_path": "specs/4252-mg-4252-export-warnings-have-a-code",
+      "scope": "midi-export prints 'pattern chop is never used' without a warning code",
+      "acceptance": "AC-1: that line has a code, in text and JSON, and is in the list of diagnostics | AC-2: a test names every message of midi-export without a code [planted: one without]",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": "2026-12-23T04:01:56+00:00",
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [
+        "research, 2026-12-22 (docs/lab/research-review-audit/seam-damage-test.md on research/paper)"
+      ],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-23T03:19:30+00:00",
+  "updated_utc": "2026-12-23T04:02:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -226388,7 +226639,7 @@
   },
   "backlog": {
     "first_id": "MG-1287",
-    "count": 2957,
+    "count": 2966,
     "plan": "docs/lab/engineering/backlog/plan.md",
     "note": "MG-3434, owner decision 2026-12-12 via the PM ('Commit now, retire after'): one consolidated backlog. Records from first_id on are backlog records allocated by `mg_ledger allocate`; no append manifest lists them."
   }
