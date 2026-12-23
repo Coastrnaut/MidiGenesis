@@ -41,6 +41,26 @@ const std::vector<CliFlag>& cliBackendFlags() {
     return flags;
 }
 
+std::optional<ProviderFailure> cliFlagsRefusal(const CliOptionalSupport& support, bool usesTools) {
+    const auto& toolOnly = cliToolOnlyFlags();
+    std::string names;
+    for (const auto& f : cliBackendFlags()) {
+        if (f.cls != CliFlagClass::Required) continue;
+        if (!usesTools && std::find(toolOnly.begin(), toolOnly.end(), f.name) != toolOnly.end()) continue;
+        const auto& m = support.missingRequired;
+        if (support.helpRead && std::find(m.begin(), m.end(), f.name) == m.end()) continue;
+        names += (names.empty() ? "" : ", ") + f.name;
+    }
+    if (names.empty()) return std::nullopt;
+    const std::string text =
+        support.helpRead
+            ? "Claude Code's --help does not list " + names + ", which this call needs; nothing was sent"
+            : "Claude Code's --help could not be read twice (" + (support.helpProblem.empty() ? std::string("no help read") : support.helpProblem) +
+                  ") and no earlier help of this program is stored, so " + names +
+                  ", which this call needs, could not be confirmed; nothing was sent";
+    return makeFailure(FailureKind::PolicyRefused, "cli.flags_missing", text);
+}
+
 bool CliFlagReport::mayPass(std::string_view flag) const {
     for (const auto& r : rows)
         if (r.flag == flag) return r.present && r.cls != CliFlagClass::Forbidden;

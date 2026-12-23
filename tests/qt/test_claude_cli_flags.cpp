@@ -3,6 +3,7 @@
 #include "mg_test_main.h"
 #include <QElapsedTimer>
 #include <algorithm>
+#include <set>
 #include <QProcess>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -38,6 +39,29 @@ int requiredCount() {
     int n = 0;
     for (const auto& f : cliBackendFlags()) n += f.cls == CliFlagClass::Required ? 1 : 0;
     return n;
+}
+
+// MG-4116 FR-006: the flags of a built command line ("-p" read as --print) against a flag table, both ways: every flag on
+// the line is a required or optional row, and every required and optional row is on the line.
+bool tableMatchesLine(const std::vector<CliFlag>& table, const std::vector<std::string>& args) {
+    std::set<std::string> onLine, inTable;
+    for (const auto& a : args)
+        if (a.size() > 1 && a[0] == '-') onLine.insert(a == "-p" ? std::string("--print") : a);
+    for (const auto& f : table)
+        if (f.cls != CliFlagClass::Forbidden) inTable.insert(f.name);
+    return onLine == inTable;
+}
+
+CliInvocation fullestInvocation() {
+    CliInvocation inv;
+    inv.model = "claude-opus-5-5";
+    inv.systemPrompt = "system";
+    inv.maxTurns = 3;
+    inv.effort = "high";
+    inv.allowedTools = {"mcp__midigenesis__score_summary"};
+    inv.mcpConfigPath = "mcp.json";
+    inv.support.maxTurns = inv.support.effort = true;
+    return inv;
 }
 
 }  // namespace
@@ -218,6 +242,74 @@ private slots:
         QCOMPARE(QString::fromStdString(passable[0]), QString("--effort"));
         QVERIFY(!rep.mayPass("--bare"));
         QVERIFY(!rep.mayPass("--not-in-table"));
+    }
+
+    // ---- MG-4116 ----
+    // FR-001/FR-003/FR-004: the refusal of a call from the help report.
+    void flagsRefusalFollowsTheReport() {
+        CliOptionalSupport full = cliOptionalSupport(checkCliHelp(fakeHelp().toStdString(), true));
+        QVERIFY(full.helpRead && full.missingRequired.empty());
+        QVERIFY(!cliFlagsRefusal(full, true));
+        QVERIFY(!cliFlagsRefusal(full, false));
+        // one every-call flag missing: named
+        CliOptionalSupport one = cliOptionalSupport(checkCliHelp(withoutFlag(fakeHelp().toStdString(), "--no-session-persistence"), true));
+        auto r1 = cliFlagsRefusal(one, false);
+        QVERIFY(r1);
+        QCOMPARE(QString::fromStdString(r1->code), QString("cli.flags_missing"));
+        QVERIFY2(QString::fromStdString(r1->message).contains("does not list --no-session-persistence, which this call needs"),
+                 r1->message.c_str());
+        // two missing: in table order
+        std::string two = withoutFlag(withoutFlag(fakeHelp().toStdString(), "--setting-sources"), "--verbose");
+        auto r2 = cliFlagsRefusal(cliOptionalSupport(checkCliHelp(two, true)), false);
+        QVERIFY(r2 && QString::fromStdString(r2->message).contains("--verbose, --setting-sources"));
+        // US2: a tool-only flag counts only for a call with tools
+        CliOptionalSupport tools = cliOptionalSupport(checkCliHelp(withoutFlag(fakeHelp().toStdString(), "--allowedTools"), true));
+        QVERIFY(cliFlagsRefusal(tools, true));
+        QVERIFY(!cliFlagsRefusal(tools, false));
+        // no help read (lead ruling 2026-12-23): every needed flag is named as not confirmed, tool flags only with tools
+        CliOptionalSupport none;
+        none.helpProblem = "ended with code 3";
+        auto r3 = cliFlagsRefusal(none, false);
+        QVERIFY(r3);
+        const QString m3 = QString::fromStdString(r3->message);
+        QVERIFY2(m3.contains("could not be read twice (ended with code 3)") && m3.contains("--no-session-persistence") &&
+                     m3.contains("could not be confirmed") && !m3.contains("--allowedTools"),
+                 qPrintable(m3));
+        QVERIFY(QString::fromStdString(cliFlagsRefusal(none, true)->message).contains("--allowedTools"));
+    }
+    // FR-008: the builder's last check, only with a help report.
+    void builderRefusesAMissingFlag() {
+        CliInvocation inv;
+        inv.model = "claude-opus-5-5";
+        inv.support = cliOptionalSupport(checkCliHelp(withoutFlag(fakeHelp().toStdString(), "--no-session-persistence"), true));
+        const CliArgsResult r = buildCliArgs(inv);
+        QVERIFY(!r.args);
+        QCOMPARE(QString::fromStdString(r.failure.code), QString("cli.flags_missing"));
+        inv.support = CliOptionalSupport{};  // no report: built as before (mg_real_run without --cli-help)
+        QVERIFY(buildCliArgs(inv).args);
+        // US2: a help without --allowedTools builds a call without tools and refuses one with tools
+        inv.support = cliOptionalSupport(checkCliHelp(withoutFlag(fakeHelp().toStdString(), "--allowedTools"), true));
+        QVERIFY(buildCliArgs(inv).args);
+        inv.allowedTools = {"mcp__midigenesis__score_summary"};
+        QVERIFY(!buildCliArgs(inv).args);
+        // a help without --system-prompt: refused only when there is a system prompt
+        inv.allowedTools.clear();
+        inv.support = cliOptionalSupport(checkCliHelp(withoutFlag(fakeHelp().toStdString(), "--system-prompt"), true));
+        QVERIFY(buildCliArgs(inv).args);
+        inv.systemPrompt = "system";
+        QVERIFY(!buildCliArgs(inv).args);
+    }
+    // FR-006 / SC-003: the fullest line and the table agree both ways; a table with one row removed does not.
+    void fullestLineMatchesTheTable() {
+        const CliArgsResult r = buildCliArgs(fullestInvocation());
+        QVERIFY(r.args);
+        QVERIFY(tableMatchesLine(cliBackendFlags(), r.args->args));
+        std::vector<CliFlag> planted = cliBackendFlags();
+        planted.erase(std::find_if(planted.begin(), planted.end(), [](const CliFlag& f) { return f.name == "--strict-mcp-config"; }));
+        QVERIFY(!tableMatchesLine(planted, r.args->args));
+        std::vector<std::string> shortLine = r.args->args;  // and a line without a table flag fails the other way
+        shortLine.erase(std::find(shortLine.begin(), shortLine.end(), "--verbose"));
+        QVERIFY(!tableMatchesLine(cliBackendFlags(), shortLine));
     }
 };
 

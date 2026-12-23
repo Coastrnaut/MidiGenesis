@@ -68,8 +68,22 @@ struct CliOptionalSupport {
     // MG-3915: the effort levels the CLI's help lists after --effort, e.g. "(low, medium, high, xhigh, max)"; empty when
     // the help names none. Only the factory reads it (it refuses an arm level the CLI does not list).
     std::vector<std::string> effortLevels;
+    // MG-4116: whether a help text was read and checked (from this read or a stored help of the same program file), the
+    // required flags it does not list (table order), and why the help could not be read (empty when it was).
+    bool helpRead = false;
+    std::vector<std::string> missingRequired;
+    std::string helpProblem;
 };
-CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);
+CliOptionalSupport cliOptionalSupport(const CliFlagReport& report);  // helpRead true, missingRequired from the report
+// MG-4116: the required flags that only a call giving Claude Code tools passes.
+inline const std::vector<std::string>& cliToolOnlyFlags() {
+    static const std::vector<std::string> f = {"--mcp-config", "--allowedTools"};
+    return f;
+}
+// MG-4116 (lead ruling 2026-12-23): the cli.flags_missing refusal (kind PolicyRefused) of a call, or nothing when every
+// required flag it passes is confirmed. With a help read: the missing required flags, tool-only ones left out when the
+// call uses no tools. With no help read: every required flag the call passes, as not confirmed. Flags in table order.
+std::optional<ProviderFailure> cliFlagsRefusal(const CliOptionalSupport& support, bool usesTools);
 // MG-3915: the levels listed for --effort: the first parenthesised, comma-separated list on the --effort line or the
 // line after it ("--effort <level>   Effort level for the current session" / "(low, medium, high, xhigh, max)").
 // Only the five known levels are kept, in help order. Starts nothing, contacts nothing.
