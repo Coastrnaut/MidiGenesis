@@ -75,7 +75,7 @@ MidiGenesis-tmp/slot-4/mg4147/planted/ (summary.txt, one log per switch; "none" 
 | FR-002 / AC-1 / SC-002 | src/pianoroll/authorship.cpp:197 (a version with a provider is the model's) | ac01 (roll marks Model) | 4146A (as above) |
 | FR-003 / AC-2 / SC-001 | src/gui/ai_verb_panel.cpp:602 (Create names ai_verb.create and the model); src/workspace/chart_project.cpp:146 | ac02 createNamesModel | 4146B: createNamesModel |
 | FR-004 / AC-2 / SC-001 | candidate_flow.cpp:98 (ai_verb candidates without a model read unknown-model) | ac02 chartRepairAndMcpPatchNameUnknownModel | 4146A |
-| FR-005 / AC-3 / SC-003 | src/workspace/ai_provenance.cpp:24, :35 (the mark names the model; unknown-model shown as "unknown model") | ac03 exportCarriesMark | 4146E (T016): exportCarriesMark, newSongWindowNamesModel |
+| FR-005 / AC-3 / SC-003 | src/workspace/ai_provenance.cpp:24, :38 (the mark names the model; unknown-model shown as "unknown model") | ac03 exportCarriesMark | 4146E (T016): exportCarriesMark, newSongWindowNamesModel |
 | FR-006 / AC-4 / SC-002 | candidate_flow.cpp:98 (a candidate that is not AI work names none) | ac04 variantStaysUnmarked | 4146B: variantStaysUnmarked |
 | FR-007 / AC-5 / SC-004 | candidate_flow.cpp:102 (approvalAuthorLookup), :124; ai_provenance.cpp:40; src/gui/pianoroll_edit.cpp:369; src/cli/studio/studio_album_export.cpp:281 | ac05 oldApprovalsRead | 4146B: oldApprovalsRead |
 | FR-008 / SC-005 | every AC has its planted fault; mock backends only | all slots | 5 switches (4146A..E), each noticed |
