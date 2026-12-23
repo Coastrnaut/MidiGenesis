@@ -555,4 +555,5 @@ def main():
     for k in sorted(set().union(*no.values())): print(k, "|", " | ".join(str(no[st][k]) for st in "FDC"))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+1 tune returns | F 01_ignition: LEAD_V plays VERSE_LINE again | unchanged copy keeps all 54: True | idea removed, still found: False | other results that changed: []
+2 tune returns changed | F main-22: ANSWER from MOTIF_A TRANSPOSE -7 | unchanged copy keeps all 18: True | idea removed, still found: False | other results that changed: [1]
+3 energy moves inside a section | F main-01: INTRO energy 0.3 to 0.5 | unchanged copy keeps all 22: True | idea removed, still found: False | other results that changed: [10]
+4 energy step to next section | F 01_ignition: INTRO to VERSE1 | unchanged copy keeps all 54: True | idea removed, still found: False | other results that changed: [1]
+5 high point | F 01_ignition: high point in CHORUS3 | unchanged copy keeps all 54: True | idea removed, still found: False | other results that changed: []
+6 silent part | F 01_ignition: DRUMS silent in INTRO | unchanged copy keeps all 54: True | idea removed, still found: False | other results that changed: []
+7 register | F 01_ignition: BASS register | unchanged copy keeps all 54: True | idea removed, still found: False | other results that changed: []
+8 part busier or thinner | F main-21: DRUMS busier in VERSE_2 | unchanged copy keeps all 21: True | idea removed, still found: False | other results that changed: []
+9 cadence | D P001: PLAGAL at the end of FADE | unchanged copy keeps all 37: True | idea removed, still found: False | other results that changed: []
+10 chords | F 01_ignition: chords of INTRO | unchanged copy keeps all 54: True | idea removed, still found: False | other results that changed: []
+11 word in a section's name | F 03_squall_line: BUILD1 | unchanged copy keeps all 60: True | idea removed, still found: False | other results that changed: [1, 10]
+songs whose unchanged copy gives another result: 0 of 85
