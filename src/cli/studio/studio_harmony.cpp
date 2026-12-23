@@ -29,14 +29,12 @@ CatalogInfo harmonyCatalog() {
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "branch whose head is read (--project)"}}})js");
     c.output = schemaOf(R"js({"type": "object", "required": ["schema", "bars", "declared_changes", "played_changes", "transitions",
-        "agreement", "note"], "properties": {
+        "note"], "description": "also agreement ({comparable, agreeing, share (4 decimals or null), disagreements [{bar, declared, played}]}, or null without a chord track) and agreement_reason (text, or null)", "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.harmony_report/1"]},
-        "bars": {"type": "array", "description": "per bar {bar (1-based), declared, played (root + triad quality or null), state (analysed | no_chord_data | unanalysed), declared_change, played_change}"},
+        "bars": {"type": "array", "items": {"type": "object"}, "description": "per bar {bar (1-based), declared, played (root + triad quality or null), state (analysed | no_chord_data | unanalysed), declared_change, played_change}"},
         "declared_changes": {"type": "array", "items": {"type": "integer"}},
         "played_changes": {"type": "array", "items": {"type": "integer"}},
-        "transitions": {"type": "array", "description": "played transitions in first-appearance order {from, to, count, first_bar}; no self-transitions"},
-        "agreement": {"type": ["object", "null"], "description": "{comparable, agreeing, share (4 decimals or null), disagreements [{bar, declared, played}]}; null without a chord track"},
-        "agreement_reason": {"type": ["string", "null"]},
+        "transitions": {"type": "array", "items": {"type": "object"}, "description": "played transitions in first-appearance order {from, to, count, first_bar}; no self-transitions"},
         "note": {"type": "string"}}})js");
     c.sideEffect = "read";  // reads the song; writes nothing
     c.examples = {{{"studio", "harmony", "--score", "{song}", "--json"}, 0,

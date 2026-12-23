@@ -1254,8 +1254,8 @@ void addProviderCommands(Registry& r) {
     r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, the provider grants of the per-user consent store and, apart from them, the rights answer about imported material", false, false, readCodes, cmdConsentShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
                    R"({"type": "object", "required": ["consents", "provider_grants", "rights"], "properties": {"rights": {"type": "object",
-                       "required": ["imported", "origin", "answer", "note"], "properties": {"imported": {"type": "boolean"}, "origin": {"type": ["string", "null"]},
-                       "answer": {"type": ["string", "null"]}, "note": {"type": "string"}}}, "place_file": {"type": "string", "enum": ["unknown"]},
+                       "required": ["imported", "note"], "description": "also origin and answer, each a text or null", "properties": {"imported": {"type": "boolean"},
+                       "note": {"type": "string"}}}, "place_file": {"type": "string", "enum": ["unknown"]},
                        "place_file_text": {"type": "string"}, "consents": {"type": "array", "items": {"type": "object",
                        "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"},
                        "note": {"type": "string", "enum": ["moved", "copy"]}, "note_text": {"type": "string"}}}},
@@ -1282,10 +1282,9 @@ void addProviderCommands(Registry& r) {
               info(R"({"type": "object", "additionalProperties": false, "properties": {
                        "answer": {"type": "string", "enum": ["yes", "no"], "description": "your answer"},
                        "clear": {"type": "boolean", "description": "remove the recorded answer"}}})",
-                   R"({"type": "object", "required": ["outcome", "origin", "answer", "statement", "actor", "recorded_at"], "properties": {
+                   R"({"type": "object", "required": ["outcome", "origin", "actor"], "description": "also answer, statement and recorded_at, each a text or null", "properties": {
                        "outcome": {"type": "string", "enum": ["recorded", "cleared", "would_record", "would_clear"]}, "origin": {"type": "string"},
-                       "answer": {"type": ["string", "null"]}, "statement": {"type": ["string", "null"]}, "actor": {"type": "string"},
-                       "recorded_at": {"type": ["string", "null"]}}})",
+                       "actor": {"type": "string"}}})",
                    "write",
                    {{{"studio", "consent", "rights", "--project", "{project}", "--answer", "no", "--json"}, 7,
                      "a song of your own has no rights question (studio.rights.not_imported)"},
@@ -1321,9 +1320,8 @@ void addProviderCommands(Registry& r) {
                    R"({"type": "object", "required": ["outcome", "session", "reservation"], "properties": {
                        "outcome": {"type": "string", "enum": ["admitted", "refused", "no_session"]}, "session": {"type": "string"},
                        "reservation": {"type": "object"},
-                       "eligibility": {"type": "object", "required": ["eligible", "calls", "calls_that_fit", "binding_limit"], "properties": {
-                         "eligible": {"type": "boolean"}, "calls": {"type": "integer"}, "calls_that_fit": {"type": "integer"},
-                         "binding_limit": {"type": ["string", "null"]}}}}})",
+                       "eligibility": {"type": "object", "required": ["eligible", "calls", "calls_that_fit"], "description": "also binding_limit, a text, or null when nothing binds", "properties": {
+                         "eligible": {"type": "boolean"}, "calls": {"type": "integer"}, "calls_that_fit": {"type": "integer"}}}}})",
                    "read",
                    {{{"studio", "budget", "check", "--input", "{song}", "--prompt", "hello", "--json"}, 0,
                      "a song without a budget session reports no_session"}},
@@ -1351,13 +1349,7 @@ void addProviderCommands(Registry& r) {
               info(R"({"type": "object", "additionalProperties": false, "properties": {
                        "session": {"type": "string", "minLength": 1, "maxLength": 64, "description": "budget session label, default studio"}}})",
                    R"({"type": "object", "required": ["session", "groups"], "properties": {"session": {"type": "string"},
-                       "groups": {"type": "object", "additionalProperties": {"type": "object", "required": ["count", "attempts", "charge"], "properties": {
-                         "count": {"type": "integer", "minimum": 0}, "attempts": {"type": "array", "items": {"type": "object",
-                           "required": ["id", "role", "model", "is_mock"], "properties": {"id": {"type": "string"}, "role": {"type": "string"},
-                           "model": {"type": "string"}, "is_mock": {"type": "boolean"}}}},
-                         "charge": {"type": "object", "required": ["requests", "input_tokens", "output_tokens", "cost_usd"], "properties": {
-                           "requests": {"type": "integer"}, "input_tokens": {"type": "integer"}, "output_tokens": {"type": "integer"},
-                           "cost_usd": {"type": ["number", "null"]}}}}}}}})",
+                       "groups": {"type": "object", "description": "one object per group name: count, attempts [{id, role, model, is_mock}] and charge {requests, input_tokens, output_tokens, cost_usd (number, or null)}"}}})",
                    "read",
                    {{{"studio", "budget", "uncertainty", "--input", "{song}", "--json"}, 9,
                      "a song without a budget session is refused with studio.budget.no_session"}})));

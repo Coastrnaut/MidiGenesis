@@ -1002,11 +1002,9 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
     "arm": {"type": "string", "enum": ["loop", "shared-bible", "independent"], "description": "MG-1235 experiment arm: loop (default) runs the album loop; shared-bible and independent realise each song of the brief alone, with or without the album bible, write nothing and take no loop option"},
     "key_recheck": {"type": "string", "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck"}}})js";
 
-const char* kAlbumOutput = R"js({"type": "object", "required": ["schema"], "anyOf": [{"required": ["arm", "bible_id", "songs"]}, {"required": ["outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
-    "held", "repairs", "branch", "final_revision", "run", "log_run", "evaluations", "provider_requests", "cost_micros"]}], "properties": {
+const char* kAlbumOutput = R"js({"type": "object", "required": ["schema"], "description": "the album loop returns outcome, passes, track_runs, track_branches, budget_split, checks, held, repairs, branch, final_revision, run, log_run, evaluations, provider_requests and cost_micros; --arm shared-bible or independent returns arm, bible_id (text, or null) and songs", "properties": {
     "schema": {"type": "string", "enum": ["mg.auto.album_run/1", "mg.album_bible_arm/1"]},
     "arm": {"type": "string", "enum": ["shared_bible", "no_bible"], "description": "MG-1235: only with --arm shared-bible or independent, with bible_id and songs instead of the loop's fields"},
-    "bible_id": {"type": ["string", "null"]},
     "songs": {"type": "array", "items": {"type": "object"}, "description": "per song: track, bible_id, request_hash, song_sha256, applied (key, tempo), key, tempos"},
     "outcome": {"type": "string"}, "passes": {"type": "integer", "minimum": 0},
     "track_runs": {"type": "array", "items": {"type": "integer"}}, "track_branches": {"type": "array", "items": {"type": "string"}},

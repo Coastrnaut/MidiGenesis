@@ -540,7 +540,7 @@ void addPlanCommands(Registry& r) {
         "from_hash": {"type": "string"}, "to_hash": {"type": "string"}, "music_hash": {"type": "string"}, "change": )js") +
                                    changeSchema() + kSwapProps + R"js(, "warnings": {"type": "array", "items": {"type": "string"}},
         "melody_metrics": {"type": "object", "required": ["seed", "rows"], "description": "MG-2304, only with --melody-metrics: the melody-category registry metrics before and after (normalized, registry order)",
-            "properties": {"seed": {"type": "integer"}, "rows": {"type": "array", "items": {"type": "object", "required": ["metric", "before", "after", "delta", "unknown_before", "unknown_after"],
+            "properties": {"seed": {"type": "integer"}, "rows": {"type": "array", "items": {"type": "object", "required": ["metric", "unknown_before", "unknown_after"], "description": "also before, after and delta (number, or null when unknown)",
                 "properties": {"metric": {"type": "string"}, "unknown_before": {"type": "boolean"}, "unknown_after": {"type": "boolean"}}}}}}}})js";
     add(r, "plan diff", "how the song would change if --mgl FILE were applied with --seed (by track and by section); writes nothing", false,
         cmdPlanDiff,
