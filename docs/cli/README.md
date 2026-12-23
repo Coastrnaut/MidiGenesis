@@ -263,7 +263,9 @@ earlier section (`notes_cross_section`), and markers on one bar line merge into 
 
 `midi-export FILE.mgchart --dialect ...` prints `midi-export: warnings=W unplayed_controls=U programs=N` on standard
 output (MG-3742): U counts the authored controls the export cannot play (`chart.control.outside`,
-`chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`).
+`chart.control.ramp_past_end`, `chart.velocity.not_carried`, `chart.velocity.rest_only`, `chart.mark.short_ignored`,
+and since MG-4187 `chart.mark.exact_ignored`, `chart.option.len_unused`, `chart.option.copy_unused` and
+`chart.swing.compound_metre`; a late `@` in an `M` line is listed by `chart.velocity.not_carried` too).
 `--strict-warnings` makes any warning exit 5 before a file is written. `midigenesis chart lint FILE --dialect
 funk|industrial [--json]` lists the same unplayed-control findings (`mg.chart.lint/1` with `--json`; exit 0 clean,
 5 findings, 4 a broken chart). `--sound-programs` (MG-3747) writes each lane's `SOUND` program as one program change at
