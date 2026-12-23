@@ -681,6 +681,25 @@ TrackRole inferRole(int channel, int program) {
 }
 }  // namespace
 
+std::string roleReadingName(RoleReading r) { return r == RoleReading::NamesV2 ? "names_v2" : "program_v1"; }
+
+std::optional<TrackRole> roleNamedByTrackName(const std::string& name) {
+    std::size_t b = 0, e = name.size();
+    while (b < e && (name[b] == ' ' || name[b] == '\t')) ++b;
+    while (e > b && (name[e - 1] == ' ' || name[e - 1] == '\t')) --e;
+    std::string s = name.substr(b, e - b);
+    for (char& ch : s)
+        if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+    if (auto r = roleFromName(s); r.ok()) return r.value();
+    std::size_t digits = 0;  // a role name, one separator, 1 to 3 digits
+    while (digits < s.size() && digits < 4 && s[s.size() - 1 - digits] >= '0' && s[s.size() - 1 - digits] <= '9') ++digits;
+    if (digits == 0 || digits > 3 || s.size() < digits + 2) return std::nullopt;
+    const char sep = s[s.size() - 1 - digits];
+    if (sep != ' ' && sep != '_' && sep != '-') return std::nullopt;
+    if (auto r = roleFromName(s.substr(0, s.size() - 1 - digits)); r.ok()) return r.value();
+    return std::nullopt;
+}
+
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep) { return smfToComposition(smf, rep, ImportOptions{}); }
 
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, const ImportOptions& options) {
@@ -966,7 +985,22 @@ Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& rep, cons
             for (auto& n : tr.notes) n.id = c.allocateId();
             const bool changesProgram = std::any_of(tr.controls.begin(), tr.controls.end(), [](const ControlEvent& ce) { return ce.type == ControlType::ProgramChange; });
             if (!changesProgram && hasProgram.count(ch) == 0) rep.tracksWithoutProgram.push_back(tr.id);
-            tr.role = markedRole(smf.tracks[ti], ch).value_or(inferRole(ch, tr.program));
+            if (const auto marked = markedRole(smf.tracks[ti], ch)) {
+                tr.role = *marked;  // MG-4177: a mark wins over the name, without a remark
+            } else {
+                // MG-4177: the role the file track name says. Drums and percussion belong to channel 10 and only to it: on
+                // another channel the song would not validate and no workspace would store it, so the part keeps today's
+                // role and is reported.
+                const auto named = options.roleReading == RoleReading::NamesV2 ? roleNamedByTrackName(name) : std::nullopt;
+                const bool saysDrums = named == TrackRole::Drums || named == TrackRole::Percussion;
+                if (named && saysDrums == (ch == kPercussionChannel)) {
+                    tr.role = *named;
+                    rep.namedRoles.push_back(tr.id);
+                } else {
+                    tr.role = inferRole(ch, tr.program);
+                    if (saysDrums) rep.drumNamesOffChannel10.push_back(tr.id);
+                }
+            }
             tr.name = name.empty() ? roleName(tr.role) : (byChannel.size() > 1 ? name + " ch" + std::to_string(ch + 1) : name);
             tr.engine = "import";
             tr.sourcePort = std::max(port, 0);  // MG-3591: the route the track came from, replayed at export (MG-3582)
