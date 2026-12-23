@@ -9,7 +9,7 @@ Everything not named in a row stays as it is stored at the press.
 | AI settings, Remove local connection | address, model and values of the local model, its token; the provider becomes Offline only if it was the local server |
 | AI settings, Use detected model | provider, address, model and values of the local model; the output limit unless it was changed elsewhere since the page opened and fits the context |
 | AI settings, Replace key | the stored key and the choice of it (MG-4286) |
-| Models panel, a limit | this limit; an output limit that doesn't fit the local model's context also resets that connection's other settings (MG-4430) |
+| Models panel, a limit | this limit |
 | Models panel, model or address | that of the provider the panel showed |
 | Models panel, any other provider control | its own setting; Stop using key file also drops an account chosen from the file |
 | Models panel, network mode | the mode; with no mode chosen yet the lists are stored without one (MG-4110) |
@@ -21,6 +21,8 @@ Everything not named in a row stays as it is stored at the press.
 | Provider studio, Apply prices | the price row: model, the 4 prices, currency; one refused price stores nothing |
 | Provider studio, provider list | demo mode, and the provider in the Models panel |
 
+Any save that stores an output limit that doesn't fit the local model's context also resets that connection's context, timeout
+and switches (MG-4430): a limit in the Models panel, and Apply or Reset of the provider parameters while Claude is chosen.
 Two presses on the same setting: the later one is stored.
 A value the page shows already is stored as well when the person chooses it again in a list, or types it again in a field (FR-014). Leaving a field without typing stores nothing.
 
