@@ -11,6 +11,8 @@
 #include <QtTest>
 
 #include <atomic>
+#include <ctime>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <sstream>
@@ -19,6 +21,7 @@
 #include "ai_verb_transport.h"
 #include "factory_ask_view.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/factory.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/qt/factory_cli_route.h"
 #include "simple_compose_page.h"
@@ -27,6 +30,7 @@
 using namespace mg;
 using namespace mg::gui;
 namespace fac = mg::ai::factory;
+namespace fs = std::filesystem;
 
 namespace {
 constexpr const char* kFakeVersion = "0.0.0-fake (Claude Code)";
@@ -153,6 +157,7 @@ private slots:
     void weeklyOnlyReadingNotReported();
     void closeBeforeApproveSendsNothing();
     void shellRoutesBatchAndOpensSong();
+    void liveCellReadsSending();
 };
 
 // "make 12 funk songs ..." -> plan 12 / pilot 4 with 0 sends; Approve -> 4 sends, waiting; nothing -> 0 more;
@@ -318,4 +323,33 @@ void TestFactoryAsk::shellRoutesBatchAndOpensSong() {
 }
 
 MG_QTEST_MAIN(test_factory_ask, TestFactoryAsk)
+// MG-3914 US2 scenario 3: while a live runner holds the run's lock, a song whose last attempt is still sending reads
+// "sending" in the song list, not "uncertain"; once the lock is released it reads "uncertain". Nothing is sent here.
+void TestFactoryAsk::liveCellReadsSending() {
+    QTemporaryDir d;
+    FactoryAskView v(fakeEnv(d.filePath("runs")));
+    QVERIFY(v.plan(ask("make 3 funk songs")));
+    QVERIFY(v.approve());
+    QVERIFY(v.waitIdle(120000));
+    QVERIFY2(v.runState() == "done", qPrintable(v.statusText() + "\n" + firstRecord(v.runDir())));
+    const int sends = v.sendsTotal();
+    const fs::path run = pathFromUtf8(v.runDir().toStdString());
+    const fs::path next = fac::attemptFolder(run, 1, 2);
+    fs::create_directories(next);
+    std::ofstream(next / "record.json") << R"({"state":"sending"})";
+    auto line = [&] {
+        for (int i = 0; i < v.songList()->count(); ++i)
+            if (v.songList()->item(i)->data(Qt::UserRole).toInt() == 1) return v.songList()->item(i)->text();
+        return QString();
+    };
+    std::string owner;
+    QVERIFY(fac::takeRunnerLock(run, static_cast<std::int64_t>(std::time(nullptr)), {}, &owner).ok());
+    v.refreshSongList();
+    QVERIFY2(line().contains("sending") && !line().contains("uncertain"), qPrintable(line()));
+    fac::releaseRunnerLock(run, owner);
+    v.refreshSongList();
+    QVERIFY2(line().contains("uncertain"), qPrintable(line()));
+    QCOMPARE(v.sendsTotal(), sends);  // nothing sent
+}
+
 #include "test_factory_ask.moc"

@@ -52,6 +52,7 @@ Result<Scan> scan(ws::StoreReader& rd, const ws::TaskId& task) {
         r.second = p.value()["second"].asString();
         r.choice = c.value();
         r.reason = p.value()["reason"].asString();
+        r.section = p.value()["section"].asString();  // MG-2546: absent = whole take
         r.at = it->createdAt;
         s.active.push_back(std::move(r));
     }
@@ -92,6 +93,17 @@ Result<PreferenceRecord> recordPreference(ws::WorkspaceService& song, ws::IdGene
     if (a.value().record.task != b.value().record.task)
         return fail("orch.preference.task", "both candidates must belong to the same task to be compared");
     const ws::TaskId task = a.value().record.task;
+    if (!input.section.empty()) {  // MG-2546
+        if (input.section.size() > kMaxPreferenceSectionBytes || input.section.find_first_of("\r\n") != std::string::npos)
+            return fail("orch.preference.section", "a section label is 1 to 64 characters on one line");
+        auto has = [&](const LoadedCandidate& c) {
+            for (const auto& sec : c.envelope.score.sections)
+                if (sec.label == input.section) return true;
+            return false;
+        };
+        if (!has(a.value()) || !has(b.value()))
+            return fail("orch.preference.section", "both takes must have the section '" + input.section + "' to compare it");
+    }
     auto eid = ids.next<ws::IdKind::Event>();
     if (!eid.ok()) return eid.error();
     Json p = Json::object();
@@ -101,6 +113,7 @@ Result<PreferenceRecord> recordPreference(ws::WorkspaceService& song, ws::IdGene
     p["choice"] = Json(std::string(preferenceChoiceName(input.choice)));
     p["reason"] = Json(input.reason);
     p["actor"] = Json("user");
+    if (!input.section.empty()) p["section"] = Json(input.section);  // MG-2546: whole-take payloads unchanged
     auto tx = song.store().write();
     if (!tx.ok()) return tx.error();
     if (auto s = tx.value()->appendEvent(ws::EventRecord{eid.value(), kPreferenceEvent, task.str(), p.dump(), at}); !s.ok()) return s.error();
@@ -113,6 +126,7 @@ Result<PreferenceRecord> recordPreference(ws::WorkspaceService& song, ws::IdGene
     r.choice = input.choice;
     r.reason = input.reason;
     r.at = at;
+    r.section = input.section;
     return r;
 }
 
@@ -136,10 +150,17 @@ Result<PreferenceReset> resetPreferences(ws::WorkspaceService& song, ws::IdGener
     return PreferenceReset{eid.value().str(), task, s.value().active.size(), at};
 }
 
-Result<std::vector<PreferenceRecord>> activePreferences(ws::WorkspaceService& song, const ws::TaskId& task) {
+Result<std::vector<PreferenceRecord>> activeSectionPreferences(ws::WorkspaceService& song, const ws::TaskId& task, std::string_view section) {
     auto s = scanTask(song, task);
     if (!s.ok()) return s.error();
-    return std::move(s).take().active;
+    std::vector<PreferenceRecord> out;
+    for (auto& r : s.value().active)
+        if (r.section == section) out.push_back(std::move(r));
+    return out;
+}
+
+Result<std::vector<PreferenceRecord>> activePreferences(ws::WorkspaceService& song, const ws::TaskId& task) {
+    return activeSectionPreferences(song, task, {});  // MG-2546: whole-take choices only
 }
 
 Result<std::vector<PreferenceReset>> preferenceResets(ws::WorkspaceService& song, const ws::TaskId& task) {
@@ -148,10 +169,11 @@ Result<std::vector<PreferenceReset>> preferenceResets(ws::WorkspaceService& song
     return std::move(s).take().resets;
 }
 
-Result<PreferenceSummary> preferenceSummary(ws::WorkspaceService& song, const ws::TaskId& task, const pref::FitOptions& options) {
+Result<PreferenceSummary> preferenceSummary(ws::WorkspaceService& song, const ws::TaskId& task, const pref::FitOptions& options,
+                                            std::string_view section) {
     auto cands = listCandidates(song, task);
     if (!cands.ok()) return cands.error();
-    auto active = activePreferences(song, task);
+    auto active = activeSectionPreferences(song, task, section);
     if (!active.ok()) return active.error();
     PreferenceSummary out;
     out.task = task;
@@ -182,7 +204,8 @@ Result<PreferenceSummary> preferenceSummary(ws::WorkspaceService& song, const ws
     auto fit = pref::fitBradleyTerry(comps, options);
     if (!fit.ok()) return fit.error();
     out.fit = std::move(fit).take();
-    out.text = std::to_string(out.choices) + " choice(s) recorded by you for this task (" + out.fit.dataLabel + "); estimate " +
+    out.text = std::to_string(out.choices) + " choice(s) recorded by you for this task" +
+               (section.empty() ? std::string() : " for section " + std::string(section)) + " (" + out.fit.dataLabel + "); estimate " +
                out.fit.sufficiency + (out.fit.sufficiency == "sufficient" ? "" : " - treat any order as provisional") +
                ". These are your stated preferences among these candidates, not a measure of quality.";
     return out;

@@ -8,6 +8,9 @@
 //       music; a read-only open of a write-ahead song whose helper-file failure is simulated falls back to an
 //       unchangeable read-only open (plain notice, same head and music, writes refused, file bytes unchanged); a
 //       writable open never falls back.
+// ac03: ws.store.permission (Apple's SQLite) falls back too; an unreadable file keeps its permission fault; a writer
+//       holding the song, or opening it between the failed open and the retry, keeps the first error (no retry); a
+//       song file whose size or last write time changed during the unchangeable read keeps the first error too.
 // Contract: specs/2784-mg-2784-extends-mg-344-checkpoint-compaction/contracts/close-compaction.md. Offline; test-time only.
 #include "mg_test_main.h"
 #include <QCoreApplication>
@@ -15,11 +18,18 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QDateTime>
+#include <QProcess>
+#include <QTimeZone>
 #include <QTemporaryDir>
 
 #include <cstdio>
 #include <memory>
 #include <string>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 #include "midigenesis/workspace/disk_fault.h"
 #include "midigenesis/workspace/envelope.h"
@@ -304,12 +314,150 @@ int caseAc02(const QString& root) {
     return 0;
 }
 
+// ac03 (the macOS report of 2026-12-22): Apple's SQLite reports a write-ahead song without helper files as
+// ws.store.permission. The fallback takes that code too, and stays away from every case where a writer may be active.
+// (1) simulated ws.store.permission without helper files: falls back, the retry runs once, same counts;
+// (2) a file that cannot be read at all: the permission fault is returned and the retry never runs;
+// (3) another process holds the song for writing (its helper files exist): the first error is returned, no retry;
+// (4) that process opens the song between the failed open and the retry: the helper files are seen again, the first
+//     error is returned, no retry.
+struct Holder {
+    QProcess p;
+    bool start(const std::string& db) {
+        p.setProcessChannelMode(QProcess::SeparateChannels);
+        p.start(QStringLiteral(MG_LOCK_HOLDER), {QStringLiteral(MG_LOCK_HOLDER_PROGRAM), QString::fromStdString(db)});
+        if (!p.waitForStarted(10000)) return false;
+        QByteArray out;
+        for (int i = 0; i < 100 && !out.contains("locked"); ++i) {
+            p.waitForReadyRead(200);
+            out += p.readAllStandardOutput();
+        }
+        return out.contains("locked");
+    }
+    bool stop() {
+        p.write("\n");
+        return p.waitForFinished(10000) && p.exitCode() == 0;
+    }
+};
+
+int caseAc03(const QString& root) {
+    const std::string wal = (root + "/perm.sqlite").toStdString();
+    const QString q = QString::fromStdString(wal);
+    Counts walBefore;
+    {
+        auto s = seed(wal);
+        CHECK_OK(s);
+        walBefore = counts(*s.value());
+    }
+    QFile::remove(q + "-wal");
+    QFile::remove(q + "-shm");
+    CHECK(headerMode(wal) == 2);
+    CHECK(!sidecar(wal, "-wal") && !sidecar(wal, "-shm"));
+    auto readOnly = [](int& checks, int& retries) {
+        SqliteOptions ro;
+        ro.readOnly = true;
+        ro.simulatedReadOnlyOpenFailureForTest = "ws.store.permission";
+        ro.beforeReadOnlyFallbackCheckForTest = [&checks] { ++checks; };
+        ro.readOnlyFallbackStartsForTest = [&retries] { ++retries; };
+        return ro;
+    };
+    {  // (1)
+        int checks = 0, retries = 0;
+        auto r = SqliteWorkspaceStore::open(wal, readOnly(checks, retries));
+        CHECK_OK(r);
+        auto d = r.value()->diagnostics();
+        CHECK_OK(d);
+        CHECK(d.value().readOnlyFallback && checks == 1 && retries == 1);
+        CHECK(counts(*r.value()) == walBefore);
+    }
+    {  // (2) the real open, on a file nobody may read
+        SqliteOptions ro;
+        ro.readOnly = true;
+        int retries = 0;
+        ro.readOnlyFallbackStartsForTest = [&retries] { ++retries; };
+#ifdef _WIN32
+        HANDLE h = CreateFileW(reinterpret_cast<const wchar_t*>(q.utf16()), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+        CHECK(h != INVALID_HANDLE_VALUE);  // no sharing: every other open of the file is refused
+        const bool unreadable = true;
+#else
+        const QFileDevice::Permissions was = QFile::permissions(q);
+        CHECK(QFile::setPermissions(q, QFileDevice::Permissions{}));
+        QFile probe(q);
+        const bool unreadable = !probe.open(QIODevice::ReadOnly);  // false when the tests run with root rights
+#endif
+        auto r = SqliteWorkspaceStore::open(wal, ro);
+#ifdef _WIN32
+        CloseHandle(h);
+#else
+        QFile::setPermissions(q, was);
+#endif
+        if (unreadable) {
+            CHECK(!r.ok());
+            std::printf("unreadable file: %s\n", r.error().code.c_str());
+            CHECK(r.error().code == "ws.store.permission");
+            CHECK(retries == 0);
+        } else {
+            std::printf("unreadable file: skipped (this account reads every file)\n");
+        }
+    }
+    {  // (3)
+        Holder writer;
+        CHECK(writer.start(wal));
+        const bool helpers = sidecar(wal, "-wal") || sidecar(wal, "-shm");
+        int checks = 0, retries = 0;
+        auto r = SqliteWorkspaceStore::open(wal, readOnly(checks, retries));
+        CHECK(writer.stop());
+        CHECK(helpers);
+        CHECK(!r.ok() && r.error().code == "ws.store.permission");
+        CHECK(checks == 0 && retries == 0);  // the helper files were there: no retry was considered
+    }
+    QFile::remove(q + "-wal");
+    QFile::remove(q + "-shm");
+    CHECK(!sidecar(wal, "-wal") && !sidecar(wal, "-shm"));
+    {  // (4)
+        Holder writer;
+        bool started = false;
+        int retries = 0;
+        SqliteOptions ro;
+        ro.readOnly = true;
+        ro.simulatedReadOnlyOpenFailureForTest = "ws.store.permission";
+        ro.beforeReadOnlyFallbackCheckForTest = [&] { started = writer.start(wal); };
+        ro.readOnlyFallbackStartsForTest = [&retries] { ++retries; };
+        auto r = SqliteWorkspaceStore::open(wal, ro);
+        CHECK(started);
+        CHECK(writer.stop());
+        CHECK(!r.ok() && r.error().code == "ws.store.permission");
+        CHECK(retries == 0);
+    }
+    QFile::remove(q + "-wal");
+    QFile::remove(q + "-shm");
+    {  // (5) the song file changes during the unchangeable read (a writer that opened, wrote and closed meanwhile)
+        int checks = 0, retries = 0, touched = 0;
+        SqliteOptions ro = readOnly(checks, retries);
+        ro.readOnlyFallbackReadDoneForTest = [&] {
+            QFile f(q);
+            if (!f.open(QIODevice::ReadWrite)) return;
+            const QDateTime was = QFileInfo(q).lastModified(QTimeZone::UTC);
+            if (f.setFileTime(was.addSecs(5), QFileDevice::FileModificationTime)) ++touched;
+        };
+        auto r = SqliteWorkspaceStore::open(wal, ro);
+        CHECK(touched == 1);
+        CHECK(checks == 1 && retries == 1);  // the retry ran, then the changed last write time was seen
+        CHECK(!r.ok() && r.error().code == "ws.store.permission");
+    }
+    CHECK(countsAt(wal) == walBefore);
+    std::printf("mg2784_close_compaction ac03: OK ws.store.permission without helper files fell back; an unreadable file "
+                "kept its permission fault; a writer holding the song, one that opened it before the retry, and a file "
+                "changed during the unchangeable read all kept the first error\n");
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(mg2784_close_compaction, int argc, char** argv) {
     QCoreApplication app(argc, argv);
     if (argc < 2) {
-        std::fprintf(stderr, "usage: mg2784_close_compaction ac01|ac02\n");
+        std::fprintf(stderr, "usage: mg2784_close_compaction ac01|ac02|ac03\n");
         return 2;
     }
     QTemporaryDir dir;
@@ -317,6 +465,7 @@ MG_TEST_MAIN_ARGS(mg2784_close_compaction, int argc, char** argv) {
     const std::string c = argv[1];
     if (c == "ac01") return caseAc01(dir.path());
     if (c == "ac02") return caseAc02(dir.path());
+    if (c == "ac03") return caseAc03(dir.path());
     std::fprintf(stderr, "unknown case %s\n", c.c_str());
     return 2;
 }

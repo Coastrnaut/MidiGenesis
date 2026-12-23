@@ -15,12 +15,9 @@ mg::Status CredentialKeyVault::put(const std::string& label, const std::string& 
     if (auto s = mg::ai::validateKeyLabel(label); !s.ok()) return s;
     if (!store_) return mg::Status::fail("cred.unsupported", "no secure credential store is available");
     QString key = QString::fromStdString(secret);
-    auto v = validateApiKey(key);
-    if (!v) return mg::Status::fail(v.error().code, v.error().message);
-    mg::ai::registerSessionSecret(v.value().toStdString());
-    auto w = store_->write(targetFor(label), v.value());
+    auto w = writeClaudeKey(*store_, targetFor(label), key);
     key.fill(QChar(u'x'));
-    if (!w) return mg::Status::fail(w.error().code, redactSecrets(QString::fromStdString(w.error().message)).toStdString());
+    if (!w) return mg::Status::fail(w.error().code, w.error().message);
     return mg::okStatus();
 }
 
@@ -49,11 +46,8 @@ bool CredentialKeyVault::holdsSecret(const std::string& label, const std::string
 
 std::optional<QString> CredentialKeyVault::read(const std::string& label) const {
     if (!store_ || !mg::ai::validateKeyLabel(label).ok()) return std::nullopt;
-    auto k = store_->read(targetFor(label));
-    if (!k) return std::nullopt;
-    auto v = validateApiKey(*k);
+    auto v = readClaudeKey(*store_, targetFor(label));
     if (!v) return std::nullopt;
-    mg::ai::registerSessionSecret(v.value().toStdString());
     return v.value();
 }
 

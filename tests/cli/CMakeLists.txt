@@ -983,6 +983,18 @@ if(TARGET midigenesis_ws AND TARGET midigenesis)
     set_tests_properties(cli.r6_smf_plausibility_warnings PROPERTIES TIMEOUT 900
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-2742 (extends MG-879): import warnings on render/analyze, a track without End Of Track and assumed defaults on
+# midigenesis_ws import (planted files written by mg2742_import_warnings_check).
+if(TARGET midigenesis_ws AND TARGET midigenesis)
+    foreach(_mg_case ac01 ac02 ac03)
+        add_test(NAME backlog.r8_469.${_mg_case}
+            COMMAND ${CMAKE_COMMAND} -DCASE=${_mg_case} "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DMG=$<TARGET_FILE:midigenesis>"
+                    "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg2742_${_mg_case}"
+                    -P "${PROJECT_SOURCE_DIR}/tests/cli/mg2742/import_warnings.cmake")
+        set_tests_properties(backlog.r8_469.${_mg_case} PROPERTIES TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+    endforeach()
+endif()
 # MG-729: the operator wrapper end to end (runner self-test E93 on the planted root through op plan and op run,
 # `studio info` through midigenesis_ws, the session verbs and tampered copies); cmake -P, offline.
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND Python3_EXECUTABLE)
@@ -2099,7 +2111,7 @@ endif()
 # value exit 2) and `studio auto curve` points with regressions_refused, on the MG-758 mock scripts.
 if(TARGET midigenesis_ws)
     set(_mg_auto_scripts "${MG_AUTONOMY_TEST_DIR}/scripts")  # defined in tests/core/CMakeLists.txt
-    foreach(_mg_auto_check auto_novelty_guard auto_regressions_refused)
+    foreach(_mg_auto_check auto_novelty_guard auto_regressions_refused auto_loop_counts)  # MG-1958: auto_loop_counts
         add_test(NAME cli.${_mg_auto_check}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DSCRIPTS=${_mg_auto_scripts}"
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/${_mg_auto_check}" -P "${PROJECT_SOURCE_DIR}/tests/cli/${_mg_auto_check}.cmake")
@@ -2426,3 +2438,20 @@ if(TARGET midigenesis_studio_core)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/part/context_section_cli.cmake")
     set_tests_properties(cli.studio_part_context_section PROPERTIES TIMEOUT 600)  # judged by its exit code (FATAL_ERROR on any failure)
 endif()
+# MG-2373 (extends MG-209, AC-1) backlog.r8_100.ac01_cli: analyze --drums adds drumReview; the plain output is unchanged.
+add_test(NAME backlog.r8_100.ac01_cli
+    COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DWORK=${CMAKE_CURRENT_BINARY_DIR}/analyze_drums
+            -P "${PROJECT_SOURCE_DIR}/tests/cli/analyze_drums.cmake")
+set_tests_properties(backlog.r8_100.ac01_cli PROPERTIES PASS_REGULAR_EXPRESSION "analyze_drums: OK" TIMEOUT 300)
+# MG-4037 (specs/4037-mg-4037-chart-early-note-section-start): a note pushed ahead of its section's first beat by its own
+# late belongs to the section's first bar; other notes outside their bars are refused; every fixture exports as before.
+mg_test_program(mg_core_tests chart_early_note_check "${PROJECT_SOURCE_DIR}/tests/core_standalone/chart_early_note_check.cpp")
+target_link_libraries(chart_early_note_check PRIVATE mg_core)
+mg_apply_flags(chart_early_note_check)
+add_test(NAME chart.early_note COMMAND mg_core_tests chart_early_note_check all)
+set_tests_properties(chart.early_note PROPERTIES PASS_REGULAR_EXPRESSION "chart_early_note_check: OK" TIMEOUT 300)
+add_test(NAME chart.early_note_fixtures_identical
+    COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis>" "-DROOT=${PROJECT_SOURCE_DIR}"
+            "-DTABLE=${MG_FIXTURE_DIR}/chart/mg4037/before.tsv" "-DDIR=${CMAKE_CURRENT_BINARY_DIR}/chart_early_note_bytes"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/chart_early_note_bytes.cmake")
+set_tests_properties(chart.early_note_fixtures_identical PROPERTIES PASS_REGULAR_EXPRESSION "chart_early_note_bytes: OK" TIMEOUT 1200)

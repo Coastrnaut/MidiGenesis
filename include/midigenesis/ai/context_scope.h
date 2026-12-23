@@ -13,6 +13,7 @@
 // privacy.raw_media before anything is sent unless PrivacyPolicy::allowRawMedia is set.
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <string_view>
 #include <optional>
 #include <string>
@@ -61,6 +62,11 @@ struct ScopedContext {
     bool wider = false;
     RedactionReport report;
 };
+
+// MG-2531: the song's bar count and the per-track references ("<role> <n>", or the redacted name when track names are
+// shared) exactly as buildScopedContext uses them.
+int contextSongBars(const Composition& c);
+std::map<StableId, std::string> contextTrackRefs(const Composition& c, const PrivacyPolicy& policy);
 
 // Codes: context.empty_selection, context.unknown_track, context.bad_range, context.bad_limits.
 Result<ScopedContext> buildScopedContext(const Composition& c, const ContextScope& scope, const PrivacyPolicy& policy);

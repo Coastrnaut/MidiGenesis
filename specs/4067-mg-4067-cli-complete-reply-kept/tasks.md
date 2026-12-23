@@ -30,8 +30,8 @@
 
 ## Phase 6: Polish
 
-- [ ] T011 Planted fault (the empty failure as before T003): ac01 fails; restore
-- [ ] T012 Build mg_qt_tests and mg_core_tests (-DSLOTS=6) and run `^backlog\.mg4067\.` plus `^test_claude_cli` (the existing CLI tests)
+- [X] T011 Planted fault (the empty failure as before T003): ac01 fails; restore (done: batch P's targeted run on d6683734a2 catches the 4067 plant)
+- [X] T012 Build mg_qt_tests and mg_core_tests (-DSLOTS=6) and run `^backlog\.mg4067\.` plus `^test_claude_cli` (the existing CLI tests) (done: batch P's targeted run and plants on d6683734a2, the lead's report: the tests pass and the planted fault is caught)
 
 ## Dependencies
 
