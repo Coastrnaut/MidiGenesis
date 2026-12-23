@@ -968,8 +968,10 @@ line. A person can accept such a join. `factory accept-join --run DIR --cell N` 
 whole text. With `--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json` beside the attempt. The
 attempt's own record never changes, and the run's counts keep the cell as held; import, post and the studio then use
 `joined.txt`. The texts are put together exactly as they came: a line or bar that both replies hold stands there twice, and when the
-earlier reply ended without a line break, the two texts meet on one line. A song that was joined with repeated lines taken out
-cannot be accepted this way yet; it stays joined, with its warning.
+earlier reply ended without a line break, the two texts meet on one line.
+A song that the runner joined itself can be accepted the same way, to take the words "not by a person" out of its warnings. When the
+runner took repeated lines out or added a line break, the text that is shown and accepted is the runner's `joined.txt`; the lines that
+were taken out are shown and stay in every later warning. A record of an earlier version that does not hold those lines is refused.
 
 At effort `max` a first reply often reaches the output limit before any chart text comes. `factory plan`, `factory ask` and a dry
 run therefore print a warning when an arm has effort `max` and not this setting. The plan itself does not change.

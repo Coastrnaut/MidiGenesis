@@ -724,16 +724,16 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             check(delivered.code == 0 && row.contains("not listened to") && row.contains("from several replies") == (c.cut > 0),
                   name + ": the index note says it: " + (row + delivered.err).toStdString());
 
-            if (std::string(c.name) != "line_end") continue;  // MG-3912 T029: a person accepts a join that the BAR rule made at a line end
+            if (c.cut == 0) continue;  // MG-3912 FR-023: a person accepts a join that the runner made, at a line end or inside a line
             const QByteArray untouched = read(folder + "/cells/001/attempt-1/record.json");
             const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
             const Out seen = run(cli, accept);
             const QString joinedSha = joined.value("sha256").toString();
             check(seen.code == 0 && seen.out.contains("<<SEAM>>") && seen.out.contains(joinedSha) && !QFile::exists(folder + "/cells/001/attempt-1/acceptance.json"),
-                  "a join at a line end is shown with its seam: " + (seen.out + seen.err).toStdString());
+                  name + ": the join is shown with its seam: " + (seen.out + seen.err).toStdString());
             check(run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", QString(64, 'a')}).code != 0 &&
                       !QFile::exists(folder + "/cells/001/attempt-1/acceptance.json"),
-                  "another sha256 accepts nothing");
+                  name + ": another sha256 accepts nothing");
             const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", joinedSha});
             const QString second = folder + "/songs/002";
             const Out accepted = run(cli, {"factory", "record", "from-cell", "--run", folder, "--cell", "1", "--song", second});
@@ -741,8 +741,8 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
             const QString want = QStringLiteral("joined at line %1 of joined.txt, accepted by Person").arg(chart.left(c.cut).count('\n') + 1);
             check(yes.code == 0 && accepted.code == 0 && text.value("accepted_by").toString() == "Person" && text.value("sha256").toString() == joinedSha &&
                       text.value("warnings").toArray().at(0).toString() == want && accepted.err.contains(want) && !accepted.err.contains("not by a person"),
-                  "an accepted join at a line end names the person at the import: " + (yes.err + accepted.err).toStdString());
-            check(read(folder + "/cells/001/attempt-1/record.json") == untouched, "the acceptance leaves the attempt's record as it was");
+                  name + ": an accepted join names the person at the import: " + (yes.err + accepted.err).toStdString());
+            check(read(folder + "/cells/001/attempt-1/record.json") == untouched, name + ": the acceptance leaves the attempt's record as it was");
         }
 
         // MG-4210: a cell list, the dialect given once at factory plan, and a song that is cut inside a line
