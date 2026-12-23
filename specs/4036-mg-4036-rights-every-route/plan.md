@@ -17,7 +17,8 @@ provider chain either attaches material or declares that it sends no opened song
 library (provider chain, consent gate); Qt Widgets (two questions); midigenesis_ws (studio critique, MCP host);
 mg_repo_check (source check).
 **Storage**: append-only `send-rights.jsonl` in the studio's per-user data folder (GUI); standard error lines (command
-line, MCP). Nothing is added to song projects (stored projects replay unchanged).
+line, MCP). Nothing is added to own songs and stored projects replay unchanged; a song built from an imported one holds the
+same `source` as the song it was built from (FR-015), in the field every import already writes.
 **Testing**: CTest; stand-in providers and stand-in loopback servers only (MG_NO_LIVE_CALLS=1 holds for every test).
 **Target Platform**: Windows x64 of record; Linux/macOS development builds.
 **Constraints**: no network, no provider call, no spend in tests; own-song request bytes unchanged; no metric or
@@ -28,9 +29,10 @@ registry change (decision 325); no silent fallback.
 - I Native toolchains: C++/CMake only. Pass.
 - II Local-first: the rule is Qt-free in mg_core; nothing new is sent; refusals happen before any connection. Pass.
 - III Safe integrations: the change narrows what the provider integrations may send. Pass.
-- IV MIDI correctness: no note, MIDI or export bytes change. Pass.
+- IV MIDI correctness: no note changes; the kept origin is a text field of the song beside its notes (FR-015). Pass.
 - V Proportionate verification: one planted fault per way plus the source check. Pass.
-- VI Honest claims: the privacy line says only what every way now does (FR-012). Pass.
+- VI Honest claims: the privacy line says only what every way now does and names the gap (FR-012); the question says what
+  its Yes covers (FR-006). Pass.
 - VII Provenance and privacy: confirmation lines hold hashes, ids and labels only; no notes, text or keys. Pass.
 
 ## Design
@@ -47,7 +49,13 @@ registry change (decision 325); no silent fallback.
 | W6 MCP host | src/cli_ws/mcp_main.cpp | branch heads checked at start; `--send-rights-confirmed` |
 | W1, W7..W9 declarations | cli_studio_route.cpp, factory_cli_route.cpp, panels.cpp, provider_studio.cpp, mainwindow.cpp | one `MG-4036 send-rights:` marker line each |
 | Source check | tools/repo_check/checks/send_rights_routes.cpp, tests/repo_check/batches/send-rights-routes.cmake | markers and planted self-test |
-| Privacy line | include/midigenesis/ai/privacy_summary.h | widened text (FR-012) |
+| Privacy line | include/midigenesis/ai/privacy_summary.h | widened text with the gap of decompiled plans and imported charts (FR-012); no window shows it (MG-4336) |
+| Public pages | docs/cli/README.md (local critic), docs/mcp/README.md | the same gap in plain words (FR-012) |
+| Question endings | send_rights.h/.cpp `YesCovers`; context_action_dialog.cpp, composer_session.cpp | W2 and W3 use `ThisRun`, W1 keeps `ThisSend` (FR-006) |
+| Origin | include/midigenesis/core/provenance_rights.h, src/core/provenance_rights.cpp | `importOrigin` (unset only for a song without `source`; empty or not readable gives `unknown`); `keepImportOrigin(to, from)` copies `source` and its rights note when `to` has none (FR-002, FR-015) |
+| Origin kept: plans | src/mgl/compiler.cpp, src/orchestration/state.cpp, src/orchestration/specialists/specialist_util.cpp | a plan compiled over a base; a plan revision; a specialist's dry run |
+| Origin kept: versions | src/workspace/selective_merge.cpp, merge_conflicts.cpp, take_comp.cpp, commands.cpp; src/mcp/tools/song_workspace_tools.cpp | a merge that takes something, a conflict answered with the other side, a picked take, a sent score without its origin (`change.stage`, `change.commit`, `song.propose`) |
+| Origin kept: new songs | src/arrange/song_from_source.cpp, clip_form.cpp; src/generators/harmonize.cpp; src/evolution/evolution.cpp, crossover_catalog.cpp; src/pianoroll/edit.cpp | skeleton, clips, accompaniment, crossover, pasted notes (the clipboard carries the origin) |
 
 ## Overlap with other branches
 

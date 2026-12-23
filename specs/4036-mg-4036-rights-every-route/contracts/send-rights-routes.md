@@ -13,14 +13,22 @@
 ## Flags
 
 - `midigenesis_ws studio critique run ... --send-rights-confirmed`.
-- `midigenesis_ws mcp --project DIR --send-rights-confirmed`; without it an imported song gives exit 2 and the line
+- `midigenesis_ws_mcp --workspace DIR --send-rights-confirmed`; without it an imported song gives exit 2 and the line
   `midigenesis_ws_mcp: send.rights_unconfirmed: ...` on standard error.
 
 ## Record line (song form)
 
 `{"schema":"mg.send_rights/1","origin":...,"score_hash":...,"song_key":...,"statement":"send-rights-v1","route":...,"at":...}`
-GUI: appended to `<studio data folder>/send-rights.jsonl`. Command line and MCP host: one line on standard error,
-prefixed `send-rights: `.
+GUI: appended to `<studio data folder>/send-rights.jsonl`, with `"import_mark":...` when the song has an import mark. Command
+line and MCP host: one line on standard error, prefixed `send-rights: `; these have no import mark. `origin` is the song's
+`source`, or `unknown` when that is empty or cannot be read.
+
+## Last sentences of the question
+
+| Way | Sentences |
+|---|---|
+| W1 (the AI verbs tab) | "Nothing is sent unless you choose Yes. You are asked again for each send." |
+| W2, W3 (AI actions in the editors, composer session) | "Nothing is sent unless you choose Yes. Your Yes covers this song for the AI actions in the editors and for composer sessions, with any AI you connect, until you close MidiGenesis. The AI verbs tab still asks for each send. You are asked again after another import, and in a version that MidiGenesis cannot match to this import." |
 
 ## Source marker
 
@@ -34,4 +42,5 @@ and src/mcp/main.cpp).
 
 ## Unchanged
 
-Own-song request text, call records, consent records, the MG-3449 verb question and its record form, stored projects.
+Own-song request text, call records, consent records and stored bytes, the MG-3449 verb question and its record form, stored
+projects.

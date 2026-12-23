@@ -3,7 +3,7 @@
 **Input**: spec.md, plan.md, data-model.md, contracts/send-rights-routes.md
 **Tests**: requested (AC-1..AC-5; one planted fault per way). This agent writes code and tests but builds and runs
 nothing; the lead's combined build runs them.
-**Regex**: `^(core\.send_rights|test_send_rights_routes|cli\.studio_critique\.local_qwen|cli\.ws_mcp_send_rights|governance\.send_rights_routes|governance\.send_rights_routes_selftest|backlog\.mg2356\.ac0[12]|test_send_rights)$`
+**Regex**: `^(core\.send_rights|test_send_rights_routes|cli\.studio_critique\.local_qwen|cli\.ws_mcp_send_rights|cli\.ws_mcp_send_rights_live|core\.mcp_song_workspace_standalone|governance\.send_rights_routes|governance\.send_rights_routes_selftest|backlog\.mg2356\.ac0[12]|test_send_rights)$`
 
 ## Phase 1: Foundational
 
@@ -19,7 +19,7 @@ nothing; the lead's combined build runs them.
 - [ ] T007 [US1] W2 `StudioAiConnection::contextReply` (src/gui/ai_connection.cpp) copies material onto each request; marker.
 - [ ] T008 [US1] W3 `ComposerSessionService::chooseProvider` (src/gui/composer_session.cpp, .h `setRightsPrompter`): ask, record, wrap in `MaterialTaggingProvider`.
 - [ ] T009 [US1] W4 `studio critique run --provider local:qwen --send-rights-confirmed` (src/cli/studio/studio_critique.cpp); `studio.consent.send_rights_unconfirmed` exit 8 otherwise.
-- [ ] T010 [US1] W5 `studio critique s5a --song`: confirm that its MGL plan never carries an import source (the compiler writes no `source`), so W5 sends own material and needs no question; note it in the file header (src/cli/studio/studio_critique_s5a.cpp).
+- [ ] T010 [US1] W5 `studio critique s5a --song`: confirm that its MGL plan never carries an import source (the compiler writes no `source`), so W5 cannot ask; note it in the file header (src/cli/studio/studio_critique_s5a.cpp) and declare it `unmarked-plan` (MG-4320).
 - [ ] T011 [US1] Host check in src/cli_ws/studio_host.cpp before its chain; marker.
 - [ ] T012 [US1] W6 src/cli_ws/mcp_main.cpp: every branch head at start; `--send-rights-confirmed`; exit 2 otherwise.
 - [ ] T013 [US1] Markers in src/qt/cli_studio_route.cpp, src/qt/factory_cli_route.cpp, src/gui/panels.cpp, src/gui/provider_studio.cpp, src/gui/mainwindow.cpp.
@@ -40,10 +40,20 @@ nothing; the lead's combined build runs them.
 - [ ] T024 [US2] FR-014 after a restart: `StudioDocument::editing_` (an EditScope around apply, setComposition, beginPreview, accepted previews, stored candidates and plans; cleared for the refresh after a stale refusal); `followImportMark` gives every other unseen version a fresh mark (src/gui/document.h/.cpp). Test: `test_send_rights_routes` `windowMarksAcrossARestart` (restart between runs: import B, Yes, Undo to A asks; restore asks; a branch switch to another import asks; a reopened import, one Yes, an edit and an applied AI result do not ask). Planted: "every unseen version is an edit"; "every edit asks". Host: `cli.ws_mcp_send_rights_live` D (the host's own promotion stays covered; planted: only proposals covered) and E (a branch that can no longer be read after the start is refused with the flag; planted: the earlier rule).
 - [ ] T023 W7a: the AI song flow keeps asking as W3 (no proof that nothing of the open song is sent); spec rows W6, W7, W7a.
 
+## Phase 3c: Reader round 3 (2026-12-23)
+
+The planted faults are patches in MidiGenesis-tmp/spec-handover; every log goes to MidiGenesis-tmp/spec6-logs.
+
+- [ ] T025 [US1] Red tests first: the song built from an import, every way of FR-015 (tests/ai/send_rights_check.cpp `planWays`, `mergeWays`, `buildWays`, `workspaceWays`: each prints `origin kept, <way>: yes; own song stays own: yes`), a proposal without its origin (tests/core_standalone/mcp_song_workspace_check.cpp `checkProposalKeepsTheOrigin`), and import, lock, apply a plan in the MGL tab, W2 and W3 ask (tests/gui/test_send_rights_routes.cpp `lockedImportStillAsksAfterAPlan`).
+- [ ] T026 [US1] FR-015: `keepImportOrigin` (include/midigenesis/core/provenance_rights.h, src/core/provenance_rights.cpp), called at the places plan.md lists under "Origin kept". Planted: planted-4036-lock-loses-source.patch (T025's plan cases and the window test fail), planted-4036-merge-loses-source.patch (T025's merge case fails).
+- [ ] T027 [US1] FR-002: `importOrigin` gives `unknown` for an empty or unreadable `source` (src/core/provenance_rights.cpp), used by src/ai/consent/send_rights.cpp and src/gui/document.cpp. Test: tests/ai/send_rights_check.cpp `unreadableOriginCase`. Planted: planted-4036-unreadable-origin.patch.
+- [ ] T028 [US1] FR-006: the two endings (`YesCovers` in include/midigenesis/ai/send_rights.h, src/ai/consent/send_rights.cpp; src/gui/context_action_dialog.cpp and src/gui/composer_session.cpp use `ThisRun`). Tests, one per way: W1 tests/gui/test_send_rights.cpp; W2 and W3 tests/gui/test_send_rights_routes.cpp; both texts tests/ai/send_rights_check.cpp. Planted: planted-4036-question-ending.patch.
+- [ ] T029 [US1] FR-012: the notice line names the songs made from decompiled plans and imported charts (include/midigenesis/ai/privacy_summary.h; tests/ai/privacy/mg2356_notice_check.cpp plants the narrower line); docs/cli/README.md (local critic) and docs/mcp/README.md name the same gap. The line in a window is MG-4336.
+
 ## Phase 4: Polish
 
 - [ ] T020 Overlap note and code sha to the lead.
 
 ## Dependencies
 
-T001-T004 first; T005-T014 after T001-T002; tests after their code.
+T001-T004 first; T005-T014 after T001-T002; tests after their code. T025 before T026-T028; T029 on its own.
