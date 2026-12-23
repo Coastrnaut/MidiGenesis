@@ -136,6 +136,7 @@
 #include "simple_compose_page.h"
 #include "ai_new_song_window.h"
 #include "factory_ask_view.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "develop_idea_panel.h"
 #include "timeline_view.h"
 
@@ -1919,8 +1920,12 @@ QString StudioShell::openFactoryAsk(const mg::ai::BatchRequest& request) {
         return tr("A batch is already being made; wait for it, or pause or stop it, before asking for another.");
     auto env = FactoryAskView::envFor(w_);
     if (!env) return tr("No AI is set up for a batch of songs; nothing was planned or sent.");
-    env->openSong = [this](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
-        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude");
+    // MG-4146: a delivered song is opened as the factory arm's work (its route and model), never as the person's import.
+    env->openSong = [this, arm = env->arm](const QString& title, const std::string& chartText, chart::Dialect dialect) -> QString {
+        auto a = arm ? arm() : Result<mg::ai::factory::Arm>::fail("factory.arm", "no arm");
+        const ws::ProviderRef model{a.ok() && !a->route.empty() ? "factory." + a->route : std::string("factory"),
+                                    ws::modelLabel(a.ok() ? a->model : std::string())};
+        auto stored = AiNewSongWindow::storeChartSong(w_->document(), newSongFolder(), title, chartText, dialect, "claude", model);
         if (!stored.ok()) return QString::fromStdString(stored.error().message);
         followStoredSong();
         return QString();

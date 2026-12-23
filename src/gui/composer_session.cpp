@@ -1,6 +1,7 @@
 // Composer session service and panel (MG-221, MG-330). See composer_session.h.
 #include "composer_session.h"
 
+#include <algorithm>
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCheckBox>
@@ -45,6 +46,12 @@ QString q(const std::string& s) { return QString::fromStdString(s); }
 
 const char* kSessionSeedPlan = "MGL 1\nCOMPOSITION \"Composer session\"\nTEMPO 120\nSECTION A 4 BARS\nTRACK P { ENGINE pad_voice_led; ROLE pad }\n";
 constexpr const char* kSessionAgentRole = "composer";
+// MG-4147: a draft is stored with the role that wrote it (an agent role is 1..24 of [a-z0-9_-]), else "composer".
+std::string draftRole(const std::string& role) {
+    const bool ok = !role.empty() && role.size() <= 24 &&
+                    std::all_of(role.begin(), role.end(), [](char ch) { return (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-'; });
+    return ok ? role : std::string(kSessionAgentRole);
+}
 
 std::optional<mgl::Project> compilePlan(const QString& text, QString* why, const gen::PadBassGuard& guard) {
     auto parsed = mgl::parseText(text.toStdString());
@@ -536,8 +543,13 @@ bool ComposerSessionService::approveRow(int row) {
     // came from the provider's answer; "offline" for the offline engines; none for the person), not the session's provider.
     const auto author = orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString());
     QString why;
-    if (!doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
-                       author ? q(author->model) : QString())) {  // one version / undo step, same checks as edits
+    // MG-4147: the approval names the stored draft; a draft made on this very version is committed exactly.
+    const auto draft = saved_.find(p.id);
+    const bool named = draft != saved_.end() && draft->second.candidateRevision;
+    if (named && draft->second.baseToken == docBase_.toStdString()
+            ? !doc_->acceptStoredCandidate(q(draft->second.candidateRevision->str()), q(draft->second.candidateHash), docBase_, label, &why, docBranch_)
+            : !doc_->approve(res.snapshot->project.score, docBase_, label, &why, docBranch_, author ? q(author->profile) : QString(),
+                             author ? q(author->model) : QString(), named ? q(draft->second.candidateRevision->str()) : QString())) {
         note_ = tr("Not applied: %1 %2").arg(doc_->lastErrorCode(), why);
         refusedAi(doc_->lastErrorCode(), why);
         afterDecision();
@@ -783,7 +795,7 @@ Status ComposerSessionService::persist() {
             const std::string reason = "composer session candidate " + p.id + " (" + p.role + ")";
             auto env = ws::envelopeWithScore(bridge->head().envelope, result->project.score, reason);
             if (!env.ok()) continue;
-            auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), kSessionAgentRole, reason,
+            auto saved = ws::saveCandidate(*svc, bridge->head(), "session/" + p.id, env.value(), draftRole(p.role), reason,  // MG-4147
                                            "composer session proposal " + p.id,
                                            orch::approvalProviderRef(p.author, providerProfile_.toStdString(), providerModel_.toStdString()));  // MG-834
             if (!saved.ok()) {

@@ -12,6 +12,7 @@
 #include "document.h"
 #include "midigenesis/composer/quickstart.h"
 #include "midigenesis/mgl/chart.h"
+#include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 
 namespace mg::gui {
@@ -84,7 +85,11 @@ void AiNewSongWindow::store() {
         return;
     }
     const std::string writer = score.metadata.count(cp::kWriterKey) ? score.metadata.at(cp::kWriterKey) : std::string("claude");
-    auto stored = storeChartSong(doc_, songsFolder_, firstWords(property("mgSentence").toString(), 6), source.value(), *dialect, writer);
+    // MG-4146: the AI's song keeps the model its Create named (the staging approval's provider), else unknown-model.
+    std::optional<ws::ProviderRef> model;
+    if (auto meta = svc_->revisionMetadata(head.value().revision.id.str()); meta.ok()) model = meta->provider;
+    if (!model) model = ws::ProviderRef{"ai_verb.create", ws::modelLabel({})};
+    auto stored = storeChartSong(doc_, songsFolder_, firstWords(property("mgSentence").toString(), 6), source.value(), *dialect, writer, model);
     if (!stored.ok()) {
         status_->setText(QString::fromStdString(stored.error().message));
         return;
@@ -96,7 +101,8 @@ void AiNewSongWindow::store() {
 }
 
 Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                                const std::string& chartText, chart::Dialect dialect, const std::string& writer) {
+                                                const std::string& chartText, chart::Dialect dialect, const std::string& writer,
+                                                const std::optional<ws::ProviderRef>& model) {
     using R = Result<QString>;
     if (!doc || doc->workspaceService())
         return R::fail("ai.new_song.open", tr("A song is already open in this window; the new song was not saved. Your reply is kept here.").toStdString());
@@ -115,8 +121,8 @@ Result<QString> AiNewSongWindow::storeChartSong(StudioDocument* doc, const QStri
     if (auto st = doc->attachWorkspace(dir, title.isEmpty() ? QString::fromLatin1(composer::kUntitledFolder) : title); !st.ok())
         return R::fail("ai.new_song.workspace", tr("The song workspace could not be created (%1). Your reply is kept here.").arg(QString::fromStdString(st.error().message)).toStdString());
     ws::Actor person = ws::Actor::user();
-    person.fileImport = true;
-    auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person);
+    person.fileImport = !model;  // MG-4146: an AI's chart is the person's approval naming the model, not a file import
+    auto imported = cp::importChart(*doc->workspaceService(), "main", chartText, dialect, writer, person, {}, model);
     if (!imported.ok())
         return R::fail("ai.new_song.import", tr("The chart could not be stored in the new song (%1).").arg(QString::fromStdString(imported.error().message)).toStdString());
     return R(dir);

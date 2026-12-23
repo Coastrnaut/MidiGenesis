@@ -35,8 +35,11 @@ public:
     // MG-3665: the one new-song path (also Open in the "ask for N" view): a new folder in songsFolder named from title
     // with the quick start's rule (" 2", " 3", ... until free), the document attached there and the chart stored as its
     // first version. Returns the folder, or the reason (nothing attached when the folder cannot be made).
+    // MG-4146: `model` names the AI that wrote the chart: the first version is then the person's approval naming that
+    // model (shown and exported as AI work); without it the chart is stored as the person's file import.
     static Result<QString> storeChartSong(StudioDocument* doc, const QString& songsFolder, const QString& title,
-                                          const std::string& chartText, chart::Dialect dialect, const std::string& writer);
+                                          const std::string& chartText, chart::Dialect dialect, const std::string& writer,
+                                          const std::optional<ws::ProviderRef>& model = std::nullopt);
 
 signals:
     void songStored(const QString& folder);  // the new song is attached and holds the chart
