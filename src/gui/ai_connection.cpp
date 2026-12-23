@@ -23,6 +23,7 @@
 #include "consentdialog.h"
 #include "context_ai_actions.h"
 #include "mainwindow.h"
+#include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/consent_policy.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/orchestration/result_ingestion.h"
@@ -461,7 +462,9 @@ Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::
         req.outputSchema = orch::roleResultSchema();
         req.maxTokens = std::max(1, ps.limits.maxOutputTokens);
         const mg::ai::StructuredResponse resp = r.provider->send(req);
-        ++reply.requests;
+        // Only a request that left this computer counts: one the budget, consent or policy layer refused before sending
+        // was never sent (the same rule as the plan notice of MG-4051).
+        if (resp.ok || !mg::ai::failedBeforeSending(resp.failure)) ++reply.requests;
         if (resp.usage.reported) tokens += resp.usage.inputTokens + resp.usage.outputTokens;
         else tokensKnown = false;
         // MG-4048: a failed, cut-off or malformed reply ends the action; the answers handed over before it stay stored,

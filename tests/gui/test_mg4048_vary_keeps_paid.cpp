@@ -168,11 +168,13 @@ private:
     ai::ProviderKind kind_;
 };
 
-// MOCK: a good first answer, then a second reply that ends the action (not one result object, or cut off at the output
-// limit); any later request is answered well, so a third send would store a second candidate.
+// MOCK: a good first answer, then a second reply that ends the action (not one result object, cut off at the output
+// limit, or refused on this computer before it was sent, as the budget layer refuses it: LimitExceeded with no HTTP
+// status); any later request is answered well, so a third send would store a second candidate.
+enum class SecondReply { Malformed, CutOff, RefusedLocally };
 class SecondReplyMock : public ai::ModelProvider {
 public:
-    explicit SecondReplyMock(bool cutOff) : cutOff_(cutOff) {}
+    explicit SecondReplyMock(SecondReply kind) : kind_(kind) {}
     std::string name() const override { return "scripted-second-reply-mock"; }
     bool isMock() const override { return true; }
     ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
@@ -191,7 +193,12 @@ public:
         NotePatch p;
         p.add = {NoteAdd{"Bass", 40 + n, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
         const std::string good = roleResultDocument("scripted mock answer", {}, p).dump();
-        if (n == 2 && !cutOff_) {
+        if (n == 2 && kind_ == SecondReply::RefusedLocally) {
+            out.ok = false;
+            out.usage = {};
+            out.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.requests",
+                                          "the session's request limit is reached; nothing was sent", 0);
+        } else if (n == 2 && kind_ == SecondReply::Malformed) {
             out.text = "Here are some ideas for the bass (mock, not one result object)";
         } else if (n == 2) {
             out.text = good.substr(0, good.size() / 2);  // the reply stopped at the output limit
@@ -205,7 +212,7 @@ public:
     std::atomic<int> calls{0};
 
 private:
-    bool cutOff_;
+    SecondReply kind_;
 };
 
 // MOCK loopback LM Studio listing one loaded model (the local connection's offer).
@@ -273,16 +280,23 @@ private slots:
     // MG-4048 T014 (FR-002, US1 AC2): a second reply that is not one result object, or one cut off at the output limit,
     // ends the action: the first answer stays stored, no third request is sent, and the record says requests 2 and names
     // the reason. Planted fault (scratch slot7-plant-4048-second.patch): the seam reads on past such a reply.
-    void malformedSecondReply() { secondReplyEnds(false); }
-    void cutOffSecondReply() { secondReplyEnds(true); }
+    void malformedSecondReply() { secondReplyEnds(SecondReply::Malformed); }
+    void cutOffSecondReply() { secondReplyEnds(SecondReply::CutOff); }
+    // Reader recheck (q-read of b0badd016d): a second request refused on this computer before it was sent ends the action
+    // too, and is not counted: the record says 1 request (one really sent), not 2. Planted fault (scratch
+    // slot7-plant-4048-count.patch): every attempt counted as a request.
+    void refusedLocallySecondNotCounted() { secondReplyEnds(SecondReply::RefusedLocally); }
 
 private:
     void everyAction(bool local);
-    void secondReplyEnds(bool cutOff);
+    void secondReplyEnds(SecondReply kind);
 };
 
-void TestMg4048VaryKeepsPaid::secondReplyEnds(bool cutOff) {
-    const QString code = cutOff ? QStringLiteral("ctx.reply_cut_off") : QStringLiteral("ctx.reply_malformed");
+void TestMg4048VaryKeepsPaid::secondReplyEnds(SecondReply kind) {
+    const bool cutOff = kind == SecondReply::CutOff;
+    const bool refused = kind == SecondReply::RefusedLocally;
+    const QString code = cutOff ? QStringLiteral("ctx.reply_cut_off") : refused ? QStringLiteral("budget.requests") : QStringLiteral("ctx.reply_malformed");
+    const std::int64_t sent = refused ? 1 : 2;  // the refused attempt never left the computer
     QTemporaryDir d;
     auto store = std::make_shared<MemoryStore>();
     MockHttpServer noLocal;  // MOCK loopback port without a model server (the local probe finds nothing)
@@ -290,7 +304,7 @@ void TestMg4048VaryKeepsPaid::secondReplyEnds(bool cutOff) {
     noLocal.reason = "Not Found";
     noLocal.body = "{}";
     auto models = std::make_shared<MockModels>();
-    auto adapter = std::make_shared<SecondReplyMock>(cutOff);
+    auto adapter = std::make_shared<SecondReplyMock>(kind);
     auto w = std::make_unique<MainWindow>(opts(d, store));
     StudioAiConnection* conn = findStudioAiConnection(w.get());
     QVERIFY(conn);
@@ -341,6 +355,7 @@ void TestMg4048VaryKeepsPaid::secondReplyEnds(bool cutOff) {
     const QString status = dlg->statusText();
     QVERIFY2(status.contains(QStringLiteral("1 of 3")) && status.contains(code) && status.contains(QStringLiteral("nothing was sent again")),
              qPrintable(status));
+    QVERIFY2(status.contains(QStringLiteral("after %1 request(s)").arg(sent)), qPrintable(status));
     SessionService sessions(svc->store());
     ContextActionService actions(*svc, sessions);
     auto listed = actions.list();
@@ -348,11 +363,12 @@ void TestMg4048VaryKeepsPaid::secondReplyEnds(bool cutOff) {
     const ContextActionView& v = listed.value().back();
     QVERIFY(v.state == ContextActionState::Stored);
     QCOMPARE(v.candidates.size(), std::size_t(1));
-    QCOMPARE(v.requests, std::int64_t(2));
+    QCOMPARE(v.requests, sent);
     QCOMPARE(QString::fromStdString(v.failure), code);
     dlg->close();
-    qInfo("mg4048 T014 %s: 2 MOCK requests (good, %s), 1 candidate stored, record requests 2 failure %s", cutOff ? "cut-off" : "malformed",
-          cutOff ? "cut off" : "not one object", qPrintable(code));
+    qInfo("mg4048 T014 %s: 2 MOCK calls (good, %s), 1 candidate stored, record requests %lld failure %s",
+          cutOff ? "cut-off" : refused ? "refused-locally" : "malformed", cutOff ? "cut off" : refused ? "refused before sending" : "not one object",
+          static_cast<long long>(sent), qPrintable(code));
 }
 
 void TestMg4048VaryKeepsPaid::everyAction(bool local) {
