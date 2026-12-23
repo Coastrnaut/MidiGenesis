@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "midigenesis/core/result.h"
@@ -27,7 +28,7 @@ struct NoteChange {
     StableId note = 0;
     DiffKind kind = DiffKind::Modified;   // Moved: start or track changed (other fields may also change)
     StableId fromTrack = 0, toTrack = 0;  // 0 when absent on that side
-    std::vector<std::string> fields;      // changed fields, sorted: articulation, duration, motif, pitch, start, track, velocity
+    std::vector<std::string> fields;      // changed fields, sorted: articulation, duration, motif, pitch, release_velocity, start, track, velocity
     std::optional<Note> before, after;
     bool operator==(const NoteChange&) const = default;
 };
@@ -89,7 +90,9 @@ struct VersionDiff {
     std::vector<ConstraintChange> constraints;  // by id
     std::vector<LockChange> locks;          // by subject, then identity
     std::optional<PlanChange> plan;
-    std::vector<std::string> song;          // changed song settings: key, key_changes, meters, ppq, tempos, title
+    std::vector<std::string> song;          // changed song settings: key, key_changes, meters, ppq, setting:<name>, tempos, title
+    // MG-4161: notes of equal content that have a new number (old number -> new number, by old number); not in `notes`.
+    std::vector<std::pair<StableId, StableId>> renumbered;
     bool empty() const;
     std::size_t count(DiffKind k) const;  // notes of that kind
     std::string summary() const;          // plain text with counts per category (screen-reader friendly)

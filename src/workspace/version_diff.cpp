@@ -46,6 +46,17 @@ std::map<StableId, NoteAt> notesOf(const Composition& c) {
     return out;
 }
 
+int releaseOf(const Note& n) { return n.releaseVelocity == 0 ? 64 : n.releaseVelocity; }
+
+// MG-4161: the same note in every way but its number.
+bool sameContent(const NoteChange& removed, const NoteChange& added) {
+    const Note& x = *removed.before;
+    const Note& y = *added.after;
+    return removed.fromTrack == added.toTrack && x.start == y.start && x.duration == y.duration && x.pitch == y.pitch &&
+           x.velocity == y.velocity && releaseOf(x) == releaseOf(y) && x.articulation == y.articulation && x.motifId == y.motifId &&
+           x.locked == y.locked;
+}
+
 std::vector<std::string> noteFields(const NoteAt& a, const NoteAt& b) {
     std::vector<std::string> f;
     const Note& x = *a.note;
@@ -54,6 +65,7 @@ std::vector<std::string> noteFields(const NoteAt& a, const NoteAt& b) {
     if (x.duration != y.duration) f.push_back("duration");
     if (x.motifId != y.motifId) f.push_back("motif");
     if (x.pitch != y.pitch) f.push_back("pitch");
+    if (releaseOf(x) != releaseOf(y)) f.push_back("release_velocity");  // MG-4161 (MG-3955: 0 is written as 64)
     if (x.start != y.start) f.push_back("start");
     if (a.track != b.track) f.push_back("track");
     if (x.velocity != y.velocity) f.push_back("velocity");
@@ -137,7 +149,7 @@ std::string planHash(const RevisionEnvelope& e) {
 
 bool VersionDiff::empty() const {
     return notes.empty() && tracks.empty() && chords.empty() && sections.empty() && constraints.empty() && locks.empty() && !plan &&
-           song.empty();
+           song.empty() && renumbered.empty();
 }
 
 std::size_t VersionDiff::count(DiffKind k) const {
@@ -153,6 +165,7 @@ std::string VersionDiff::summary() const {
       << " changed. Locks: " << locks.size() << " changed.";
     if (plan) s << " Plan changed.";
     if (!song.empty()) s << " Song settings changed: " << song.size() << ".";
+    if (!renumbered.empty()) s << " Renumbered: " << renumbered.size() << ".";  // MG-4161
     return s.str();
 }
 
@@ -195,6 +208,24 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
             c.after = *ib->second.note;
         }
         d.notes.push_back(std::move(c));
+    }
+    // MG-4161: a removed note and an added note of equal content are one note with a new number, not a removal and an
+    // addition. Removed notes in number order, each with the first unpaired added note.
+    {
+        std::vector<bool> paired(d.notes.size(), false);
+        for (std::size_t r = 0; r < d.notes.size(); ++r) {
+            if (d.notes[r].kind != DiffKind::Removed) continue;
+            for (std::size_t a2 = 0; a2 < d.notes.size(); ++a2) {
+                if (paired[a2] || d.notes[a2].kind != DiffKind::Added || !sameContent(d.notes[r], d.notes[a2])) continue;
+                paired[r] = paired[a2] = true;
+                d.renumbered.emplace_back(d.notes[r].note, d.notes[a2].note);
+                break;
+            }
+        }
+        std::size_t keep = 0;
+        for (std::size_t i = 0; i < d.notes.size(); ++i)
+            if (!paired[i]) d.notes[keep++] = std::move(d.notes[i]);
+        d.notes.resize(keep);
     }
 
     // Tracks by stable id.
@@ -272,6 +303,12 @@ VersionDiff diffEnvelopes(const RevisionEnvelope& from, const RevisionEnvelope& 
         if (!same) d.song.push_back("meters");
     }
     if (a.timeMap.ppq() != b.timeMap.ppq()) d.song.push_back("ppq");
+    // MG-4161: the song settings stored with the song that later steps read (MG-1544); bookkeeping entries are not settings.
+    for (const char* key : {"pad_bass_guard", "pad_bass_one_note_riff"}) {
+        const auto x = a.metadata.find(key), y = b.metadata.find(key);
+        const bool inA = x != a.metadata.end(), inB = y != b.metadata.end();
+        if (inA != inB || (inA && x->second != y->second)) d.song.push_back(std::string("setting:") + key);
+    }
     {
         const auto& ta2 = a.timeMap.tempos();
         const auto& tb2 = b.timeMap.tempos();
