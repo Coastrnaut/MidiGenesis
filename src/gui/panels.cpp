@@ -552,6 +552,9 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setObjectName("networkMode");
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
+    // MG-4227: what Offline means, also for work that is already running.
+    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
+                             "computer can still be found when you look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
     mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
