@@ -1,9 +1,9 @@
 # Converge: MG-4279 (23 December 2026, branch fix/mg-4279-local-only-claude-code)
 
 The code was read against the spec. Update, 23 December 2026 (joint branch trial/offline-cost): built and run. The 183 joint tests,
-which hold every test named below, passed on cef5a4eaf1 (evidence/joint-23dec-green.txt); the planted switches MG_PLANT_4279_OFFLINE_ONLY,
+which hold every test named below, passed on cef5a4eaf1 (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4279/joint-23dec-green.txt); the planted switches MG_PLANT_4279_OFFLINE_ONLY,
 _BATCH_GOES_ON, _MODE_NOT_ASKED and _NO_BUTTON, each set alone, and planted-4279-turned-off-song-not-named.patch turned their tests red
-(evidence/joint-23dec-planted-switched.txt, joint-23dec-planted-rounds.txt). Rows below say "proven" where those logs show it; FR-006
+(C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4279/joint-23dec-planted-switched.txt, C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4279/joint-23dec-planted-rounds.txt). Rows below say "proven" where those logs show it; FR-006
 (text only) stays "written". T010 and T017 (the guide and tooltip words) have no log and stay open.
 
 Test names are cases of tests/gui/test_local_only_stops_claude_code.cpp unless another file is named.

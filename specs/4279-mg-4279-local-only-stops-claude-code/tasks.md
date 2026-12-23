@@ -54,15 +54,15 @@ it is written and not built.
   tools/repo_check/data/ux/capability-map.md per FR-009
 - [ ] T017 [US4] The question and the button in docs/guides/ai-composer.md per FR-006, FR-008, FR-009
 - [X] T018 [US4] Red run of T013 and T015 with MG_PLANT_4279_MODE_NOT_ASKED and MG_PLANT_4279_NO_BUTTON
-  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4227-and-4279.patch); log into evidence/ per SC-006, SC-007
+  (C:/GIT/MidiGenesis-tmp/spec-handover/planted-4227-and-4279.patch); log into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4279/ per SC-006, SC-007
 
 ## Phase 7: Polish
 
 - [ ] T010 [P] The sentence on "Local only" in docs/guides/ai-composer.md and the tooltip in src/gui/panels.cpp per FR-006
 - [X] T011 Build, run the tests of quickstart.md green, with the command line's own cli.factory_cli_route and cli.factory_auto_usage (FR-005);
-  logs into evidence/ per SC-001 to SC-004
+  logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4279/ per SC-001 to SC-004
 - [X] T012 Red run with C:/GIT/MidiGenesis-tmp/spec-handover/planted-4279.patch (MG_PLANT_4279_OFFLINE_ONLY: the check looks at Offline
-  only); log into evidence/ per SC-005
+  only); log into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4279/ per SC-005
 
 ## Dependencies
 
