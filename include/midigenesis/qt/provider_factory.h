@@ -17,6 +17,7 @@
 #include <QtGlobal>
 #include <atomic>
 #include <functional>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -234,6 +235,7 @@ private:
     ProviderEntryPoint entry_ = ProviderEntryPoint::Test;
     std::string planModel_;
     int planMaxTokens_ = 1;
+    std::string planReasoning_;  // MG-2528: "low" for the studio's song plan on a model server on this computer; else ""
     std::vector<std::string> layers_;
     std::unique_ptr<mg::ai::SessionAudit> ownAudit_;
     std::shared_ptr<mg::ws::ProviderBudgetPort> persistentPort_;  // MG-485; declared before owned_ so it outlives the layers
@@ -280,6 +282,9 @@ public:
     // and a request refused by an outer layer is not. A record that cannot be written stops the send
     // (identity.write_failed). Empty (the default): no layer.
     void setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log);
+    // MG-1329: an answer that does not name the pinned model stops every chain of this factory with that pin. The window
+    // calls this after a successful Connect; changing or clearing the pin ends the stop by itself.
+    void clearPinStops();
     // MG-3799: what every chain of this factory did, per route. Filled after each send.
     const mg::ai::SendReport& sendReport() const { return *sendReport_; }
     // Codes: factory.adapter_config, factory.cli_entry, factory.cli_options (MG-1208), factory.consent_incomplete, factory.consent_missing, factory.accounts_local,
@@ -294,6 +299,7 @@ private:
     ChainOutcomeObserver outcomeObserver_;
     std::shared_ptr<mg::ai::SendReport> sendReport_ = std::make_shared<mg::ai::SendReport>();  // MG-3799
     std::shared_ptr<mg::ai::CallIdentityLog> identityLog_;  // MG-1228
+    mutable std::map<std::string, std::shared_ptr<mg::ai::PinStop>> pinStops_;  // MG-1329: per pinned model id
 };
 
 }  // namespace mg::qt

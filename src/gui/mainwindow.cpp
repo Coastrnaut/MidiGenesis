@@ -86,6 +86,7 @@
 #include "candidate_decisions_panel.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/outbound_summary.h"
 #include "midigenesis/ai/structured.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/export/package.h"
@@ -1971,7 +1972,12 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
         return -1;
     }
     // MG-171: affirmative consent for this destination and model before anything is constructed or sent.
-    const qt::ConsentRequest request = qt::consentRequestFor(ps);
+    qt::ConsentRequest request = qt::consentRequestFor(ps);
+    // MG-2528: this job's own parts first, from the request the job will send.
+    auto planned = ai::structuredPlanRequest(prompt.toStdString(), ps.limits.maxOutputTokens, true);
+    if (!ps.claudeEffort.isEmpty() && qt::validateEffort(ps.claudeEffort).ok()) planned.reasoning = ps.claudeEffort.toStdString();
+    request.outboundFields.prepend(tr("This job sends: %1. If the answer cannot be used, one more request sends it back with the reason.")
+                                       .arg(QString::fromStdString(ai::outboundSummaryText(ai::outboundSummary(planned)))));
     if (!ensureConsent(request)) {
         statusBar()->showMessage(tr("Not sent: network use was not allowed."));
         return -1;
@@ -2049,16 +2055,8 @@ int MainWindow::composeWithProvider(const QString& prompt, std::uint64_t seed, c
     }, lines, repairs);
 }
 
-bool MainWindow::ensureConsent(const qt::ConsentRequest& request) {
-    if (consent_->grantFor(request) != qt::ConsentScope::None) return true;
-    const qt::ConsentScope scope = consentPrompter_ ? consentPrompter_(request) : [&] {
-        ConsentDialog dlg(request, this);
-        dlg.exec();
-        return dlg.chosenScope();
-    }();
-    if (scope == qt::ConsentScope::None) return false;
-    consent_->grant(request, scope);
-    return true;
+bool MainWindow::ensureConsent(const qt::ConsentRequest& request, bool needed) {
+    return confirmRecipient(*consent_, request, needed, tr("planning a song"), consentPrompter_, this) != qt::ConsentScope::None;
 }
 
 qt::ConsentRequest MainWindow::localConsentRequest(const qt::LlmEndpointConfig& cfg) const {
@@ -2077,11 +2075,13 @@ int MainWindow::composeWithLocalLlm(const QString& prompt, std::uint64_t seed, c
     }
     // MG-486: under the explicit "require" loopback policy the local server is treated like a remote one: ask first,
     // then the job's embedded check fails after any revocation (epoch). The default policy keeps MG-171's exemption.
-    if (ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy)) {
-        if (!ensureConsent(localConsentRequest(*cfg))) {
-            statusBar()->showMessage(tr("Not sent: use of the model server was not allowed."));
-            return -1;
-        }
+    // MG-1291: without required consent it is still shown when the last request of this window went to another recipient.
+    const bool consentNeeded = ai::consentRequired(ai::ProviderKind::LocalCompatible, !qt::endpointIsLoopback(cfg->baseUrl), cfg->consentPolicy);
+    if (!ensureConsent(localConsentRequest(*cfg), consentNeeded)) {
+        statusBar()->showMessage(tr("Not sent: use of the model server was not allowed."));
+        return -1;
+    }
+    if (consentNeeded) {
         cfg->consent = [e = consentEpoch_, epoch = consentEpoch_->load()] { return e->load() == epoch; };
     }
     const std::string p = prompt.toStdString(), t = title.toStdString();

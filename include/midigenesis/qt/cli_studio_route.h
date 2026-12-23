@@ -95,6 +95,9 @@ struct CliSendOutcome {
     std::int64_t callNumber = 0;       // 0 when nothing started
     mg::ai::StructuredResponse response;
     Json callRecord;                   // mg.studio_cli_call/1, null when nothing started
+    // MG-1329 FR-012: set for an ok answer of another model than the one asked for; "" = the run named no model. The answer
+    // is kept and used; the call record holds model_served and model_pinned.
+    std::optional<std::string> servedModel;
     QString replyPath;                 // the raw reply file in the project's provider folder (empty when none)
     bool stoppedWithReply = false;     // MG-4046: the reply was complete when the person stopped the send; it is not used
     QString streamPath;                // MG-4067: the raw stream of a send without a usable reply (empty when none)

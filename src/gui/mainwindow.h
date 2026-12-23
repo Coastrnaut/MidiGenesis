@@ -422,7 +422,7 @@ private:
     std::size_t renderRefused_ = 0;
     // MG-171/MG-486: the user's affirmative answer for this exact destination and model (existing grant, or the consent
     // prompt). The only place this window writes consent grants; never called on reopen or resume.
-    bool ensureConsent(const qt::ConsentRequest& request);
+    bool ensureConsent(const qt::ConsentRequest& request, bool needed = true);  // MG-1291: also asks on another recipient
     // MG-486: the consent request for the Models panel's local endpoint and model (destination and model as sent).
     qt::ConsentRequest localConsentRequest(const qt::LlmEndpointConfig& cfg) const;
     Options opt_;

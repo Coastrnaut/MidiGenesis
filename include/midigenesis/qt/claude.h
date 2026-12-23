@@ -26,6 +26,8 @@ using CredentialSource = std::function<std::optional<QString>()>;
 struct ClaudeConfig {
     QString baseUrl = kAnthropicApiBase;
     QString model;                      // user-selected model id; no built-in default
+    // MG-1329: the pinned model id of the settings (empty: none). When it is `model`, the chain keeps only answers that name it.
+    QString pinnedModel;
     QString apiVersion = kAnthropicApiVersion;
     int timeoutMs = 120000;
     int maxTokens = 4096;

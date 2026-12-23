@@ -239,7 +239,7 @@ private:
     void setLastCheck(const QString& text);
     QString currentModel() const;
     std::optional<qt::ConsentRequest> currentConsentRequest() const;
-    bool ensureConsent(const qt::ConsentRequest& request);
+    bool ensureConsent(const qt::ConsentRequest& request, const QString& feature);
     Outcome runMock();
     Outcome runProvider(Mode m);
     InspectorDecision inspectPayload(const PayloadRenderer& render);

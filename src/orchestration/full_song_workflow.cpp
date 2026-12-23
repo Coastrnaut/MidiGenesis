@@ -501,6 +501,8 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
         options.critiqueRounds < 0 || options.critiqueRounds > kMaxWorkflowCritiqueRounds || options.maxOutputTokens < 1 ||
         options.inputTokenEstimate < 0)
         return R::fail("orch.fullsong.options", "workers 1..16, repairs 0..4, critique rounds 0..3, positive token limits");
+    if (options.acceptedDraftOf && options.variant != WorkflowVariant::ToolUse)
+        return R::fail("orch.fullsong.options", "accept on check needs the tool-use variant");
     if (options.variant != WorkflowVariant::Offline && !options.providers)
         return R::fail("orch.fullsong.provider", "the provider variants need a provider factory (scripted mocks unless an approved budget exists)");
     SharedBudget budget(options.budget, options.clock);  // MG-1631: the time limit counts from the start of the compose
@@ -668,8 +670,26 @@ Result<FullSongReport> runFullSongWorkflow(ws::WorkspaceService& service, const 
                                             toolNotes.call(name, input, result);
                                             return result;
                                         };
-                                    auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, options.toolLoop)
-                                                                      : ai::runToolLoop(guarded, req, tools, options.toolLoop);
+                                    ai::ToolLoopOptions loop = options.toolLoop;
+                                    std::optional<std::string> checkedDraft;  // MG-1342: the first draft a check accepted
+                                    if (options.acceptedDraftOf)
+                                        loop.stopAfterTool = [&options, &att, &checkedDraft, ran = 0](const ai::ToolCall& call, const ai::ToolOutcome& result) mutable {
+                                            ++ran;
+                                            const bool stop = options.toolLoop.stopAfterTool && options.toolLoop.stopAfterTool(call, result);
+                                            if (!checkedDraft) {
+                                                checkedDraft = options.acceptedDraftOf(call, result);
+                                                if (checkedDraft) att.fromCheck = ran;
+                                            }
+                                            return stop || checkedDraft.has_value();
+                                        };
+                                    auto lr = options.toolLoopRunner ? options.toolLoopRunner(guarded, req, tools, loop) : ai::runToolLoop(guarded, req, tools, loop);
+                                    if (checkedDraft && lr.ok && lr.stoppedByTool) {
+                                        lr.text = std::move(*checkedDraft);
+                                        for (const auto& turn : lr.transcript)
+                                            if (turn.role == "assistant") att.checkedReply = turn.text;
+                                    } else {
+                                        att.fromCheck = -1;
+                                    }
                                     toolCalls += lr.toolCallsExecuted;
                                     att.toolCalls = lr.toolCallsExecuted;
                                     toolCallsMade += lr.toolCallsExecuted + lr.replayedToolResults;

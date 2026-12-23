@@ -32,6 +32,7 @@ QString consentKey(const ConsentRequest& r) { return r.providerName + "|" + r.de
 
 QString describeConsentRequest(const ConsentRequest& r) {
     QString s = QStringLiteral("Destination: %1\nProvider: %2\nModel: %3\nData sent: %4\n").arg(r.destination, r.providerName, r.model, r.dataCategories.join("; "));
+    for (const QString& line : r.outboundFields) s += line + "\n";  // MG-2528
     s += QStringLiteral("Limits: up to %1 output tokens per request").arg(r.maxOutputTokensPerRequest);
     s += r.maxRequestsPerSession > 0 ? QStringLiteral(", %1 requests per session").arg(r.maxRequestsPerSession) : QStringLiteral(", no per-session request limit");
     if (!r.costNote.isEmpty()) s += "\nCost: " + r.costNote;
@@ -179,6 +180,19 @@ bool ConsentStore::songGrantInMemory(mg::ws::WorkspaceService& song, const QStri
         return false;
     }
     return g.value().has_value();
+}
+
+mg::Status ConsentStore::recordRightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin, bool yes) {
+    auto st = mg::ws::recordRightsAnswer(*shared_, song, origin, yes, "studio", mg::ws::utcNow());
+    lastError_ = st.ok() ? QString() : QString::fromStdString(st.error().code);
+    return st;
+}
+
+std::optional<bool> ConsentStore::rightsAnswer(mg::ws::WorkspaceService& song, const std::string& origin) {
+    auto r = mg::ws::findRightsAnswer(*shared_, song, origin);
+    lastError_ = r.ok() ? QString() : QString::fromStdString(r.error().code);
+    if (!r.ok() || !r.value()) return std::nullopt;
+    return r.value()->yes;
 }
 
 int ConsentStore::addRevocationListener(std::function<void(const QString&)> fn) {

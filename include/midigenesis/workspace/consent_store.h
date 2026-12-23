@@ -72,9 +72,23 @@ struct ConsentImportMarker {
     std::string importedAt;
 };
 
+// MG-1290: what the person answered when asked whether they may use and send a song's imported material. A record of its
+// own: it is never permission to send, and permission to send is never this answer. One per song (project id and consent
+// anchor) and import source; kept when consent is revoked, removed only by clearRightsAnswer.
+struct RightsAnswer {
+    std::string project;
+    std::string anchor;
+    std::string origin;      // the song's import source: smf-import | song-text-import
+    bool yes = false;
+    std::string statement;   // the statement that was asked (kConsentRightsStatement)
+    std::string actor;       // cli | studio
+    std::string recordedAt;  // UTC text
+};
+
 struct ConsentSnapshot {
     std::vector<ConsentGrant> grants;
     std::vector<ConsentImportMarker> imports;
+    std::vector<RightsAnswer> rightsAnswers;  // MG-1290: written to the file only when there is one
     bool hasImport(std::string_view item) const;
 };
 
@@ -172,6 +186,13 @@ bool oldSongConsentMayCover(std::string_view scope);
 Result<std::optional<ConsentGrant>> findSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::string_view scope,
                                                     bool allowImport, UtcTime importAt, const SongPlace& place = {},
                                                     std::string* note = nullptr);
+
+// MG-1290: record (replacing an earlier answer), read and clear the rights answer. `origin` is the import source read from
+// the song itself (ai::sendrights::materialOf). None of them reads or changes a grant. Errors: ws.consent.not_imported
+// (empty origin), ws.consent.actor, ws.consent.store_*, ws.store.* (anchor write).
+Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin, bool yes, std::string_view actor, UtcTime at);
+Result<std::optional<RightsAnswer>> findRightsAnswer(const ConsentStoreFile& store, WorkspaceService& song, std::string_view origin);
+Status clearRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin);
 
 // The import marker of a version 1 row (exposed for tests).
 std::string legacySongMarker(std::string_view project, std::string_view scope, std::string_view rowText);

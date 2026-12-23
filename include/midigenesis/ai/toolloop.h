@@ -139,6 +139,9 @@ struct ToolLoopResult {
 ProviderFailure toolArgumentsFailure(StopReason stop, const std::string& stopRaw, const std::string& malformedCode, const std::string& malformedMessage,
                                      const std::string& tool = "", int httpStatus = 0);
 
+// MG-1319: the request a tool loop sends first: `req` with the definitions of `tools` offered, in order. runToolLoop builds
+// its request with it, so a price computed from it is the price of what is sent.
+StructuredRequest toolLoopRequest(StructuredRequest req, const std::vector<ClientTool>& tools);
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts = {});
 
 }  // namespace mg::ai

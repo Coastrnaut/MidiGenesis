@@ -16,6 +16,7 @@
 //   fullsong.repair_turn_location     repairTurnLocation    MG-3817 the repair turn names every issue's place when switched on
 //   fullsong.repair_preserves_notes   repairPreservesNotes  MG-3818 the record lists what a repair did to the correct notes
 //   fullsong.record_tool_selections   recordToolSelections  MG-3819 generator notes, tool selections and own notes told apart
+//   backlog.cap_0056.ac02_accept_on_check_cli  acceptOnCheck  MG-1342 the draft the check accepted is the answer
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
@@ -225,6 +226,7 @@ private slots:
     void repairTurnLocation();
     void repairPreservesNotes();
     void recordToolSelections();
+    void acceptOnCheck();
 };
 
 // US1 (FR-001, FR-002, FR-010; SC-001, SC-002): every draft gets exactly one validation call, in every arm.
@@ -921,6 +923,60 @@ void TestFsdSameCall::planFeedback() {
         QVERIFY(r.requests[0].find(kFeedbackHead) == std::string::npos);
         QCOMPARE(QString::fromStdString(r.result["variant"].asString()), QString("plan_feedback"));
     }
+}
+
+// MG-1342: with --accept-on-check yes the draft window_check_draft accepted is the answer byte for byte and nothing more is
+// asked; the records say so. Without the option nothing changes. Refused where the run cannot stop between tool turns.
+void TestFsdSameCall::acceptOnCheck() {
+    const QString key = QString::fromStdString("keys:" + w_.withNotes.key);
+    const QStringList tools{"--rich-tools", "yes", "--check-draft-metric", "no"};
+    const auto answers = [](const QString& out) {
+        std::vector<Json> rows;
+        for (const auto& line : readBytes(out + "/records/answers.jsonl").split('\n'))
+            if (auto j = Json::parse(line.toStdString()); j.ok() && j.value().isObject()) rows.push_back(j.value());
+        return rows;
+    };
+    const QString outOn = fresh("accept-on");
+    const Run on = recorded(mock(outOn, "tool_use", "accept_on_check", key) + tools + QStringList{"--accept-on-check", "yes"}, outOn);
+    QCOMPARE(on.rc, 0);
+    QCOMPARE(on.requests.size(), std::size_t(2));  // the rejected draft, the accepted draft, no answer turn
+    QVERIFY(on.result["accept_on_check"].asBool());
+    const auto rowsOn = answers(outOn);
+    QVERIFY2(rowsOn.size() == 1, readBytes(outOn + "/records/answers.jsonl").constData());
+    QCOMPARE(QString::fromStdString(rowsOn[0]["answer_source"].asString()), QString("check"));
+    QCOMPARE(rowsOn[0]["from_check"].asInt(), std::int64_t(2));
+    QVERIFY(rowsOn[0]["accepted"].asBool());
+    QVERIFY(!rowsOn[0]["request_id"].asString().empty());
+    const QByteArray kept = readBytes(outOn + "/records/" + QString::fromStdString(rowsOn[0]["bytes_file"].asString()));
+    QVERIFY2(kept.startsWith("  {") && kept.endsWith("} \n") && kept.contains("scripted mock window"), kept.constData());
+    QCOMPARE(windowRecord(on.result, w_.withNotes.key)["validation_calls"].asInt(), std::int64_t(1));
+
+    const QString outOff = fresh("accept-off");
+    const Run off = recorded(mock(outOff, "tool_use", "accept_on_check", key) + tools, outOff);
+    QCOMPARE(off.rc, 0);
+    QCOMPARE(off.requests.size(), std::size_t(3));
+    QVERIFY(!off.result.contains("accept_on_check"));
+    const auto rowsOff = answers(outOff);
+    QCOMPARE(rowsOff.size(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(rowsOff[0]["answer_source"].asString()), QString("provider"));
+    QVERIFY(!rowsOff[0].contains("from_check"));
+    QVERIFY(readBytes(outOff + "/records/" + QString::fromStdString(rowsOff[0]["bytes_file"].asString())).contains("a later answer"));
+
+    // Refused before anything is written or sent.
+    const QStringList yes{"--accept-on-check", "yes"};
+    const QStringList cli{"--provider", "claude", "--mock", "yes", "--backend", "cli", "--cli-program", QStringLiteral(MG_FAKE_CLAUDE),
+                          "--cli-program-args", QStringLiteral(MG_FAKE_CLAUDE_PROGRAM), "--cli-version", "0.0.0-fake (test)", "--windows", key,
+                          "--variant", "tool_use", "--dry-run", "yes"};
+    const QString outBad = fresh("accept-bad"), outCli = fresh("accept-cli");
+    for (const QStringList& args : {mock(outBad, "plan_only", "window_ok", key) + yes, mock(outBad, "tool_use", "window_ok", key) + yes,
+                                    mock(outBad, "tool_use", "window_ok", key) + tools + QStringList{"--accept-on-check", "maybe"},
+                                    mock(outBad, "tool_use", "window_ok", key) + tools + yes + QStringList{"--comparison", "yes"},
+                                    cli + tools + yes + QStringList{"--out", outBad}}) {
+        QCOMPARE(run(args), 2);
+        QVERIFY(spyZero());
+        QVERIFY(!QFileInfo::exists(outBad));
+    }
+    QCOMPARE(run(cli + tools + QStringList{"--out", outCli}), 0);  // the option alone is what the CLI backend refuses
 }
 
 // US2-US4 (FR-004, FR-007, FR-008; SC-005): refusals before anything is written or sent; the pinned hash.

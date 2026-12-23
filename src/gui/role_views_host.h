@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QWidget>
 
+#include <functional>
 #include <memory>
 
 #include "midigenesis/ai/provider_profile.h"
@@ -29,6 +30,9 @@ public:
     RoleViewsHost(StudioDocument* doc, ai::ProviderProfileRegistry registry, QWidget* parent = nullptr);
     ~RoleViewsHost() override;
 
+    // MG-2523: a live source of the configured provider profiles for the task cards; without one they use the registry
+    // given above, which is read once.
+    void setProfileSource(std::function<ai::ProviderProfileRegistry()> source);
     // Re-reads the document's workspace and sessions and rebuilds every view.
     void rebuild();
     // Brings the view with this tab id to the front ("catalog", "cards", "progress", "filters", "queue", "settings",
@@ -46,6 +50,7 @@ private:
 
     StudioDocument* doc_;
     ai::ProviderProfileRegistry registry_;
+    std::function<ai::ProviderProfileRegistry()> profileSource_;
     std::unique_ptr<orch::SessionService> sessions_;
     QComboBox* session_ = nullptr;
     QTabWidget* tabs_ = nullptr;

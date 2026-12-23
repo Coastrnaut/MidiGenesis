@@ -17,6 +17,7 @@
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/fault_injection_provider.h"
+#include "midigenesis/ai/send_rights.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/orchestration/song_layers.h"
@@ -661,6 +662,59 @@ R cmdProviderSend(Invocation& inv) {
     return j;
 }
 
+// MG-1290: the import source of the song's head ("" = the person's own material), read from the song, never from a flag.
+Result<std::string> importOriginOf(Invocation& inv) {
+    auto snap = inv.service.snapshot(inv.branch());
+    if (!snap.ok()) return Result<std::string>(snap.error());
+    return ai::sendrights::materialOf(&snap->envelope.score).origin;
+}
+
+// MG-1290: the rights answer apart from the send consent. It is read from its own record only.
+Result<Json> rightsJson(Invocation& inv, const ws::ConsentStoreFile& store) {
+    auto origin = importOriginOf(inv);
+    if (!origin.ok()) return R(origin.error());
+    std::optional<ws::RightsAnswer> a;
+    if (!origin->empty()) {
+        auto found = ws::findRightsAnswer(store, inv.service, origin.value());
+        if (!found.ok()) return R(consentStoreError(found.error()));
+        a = found.value();
+    }
+    Json j = Json::object();
+    j["imported"] = !origin->empty();
+    j["origin"] = origin->empty() ? Json() : Json(origin.value());
+    j["answer"] = origin->empty() ? Json() : Json(!a ? "not_answered" : a->yes ? "yes" : "no");
+    j["statement"] = a ? Json(a->statement) : Json();
+    j["actor"] = a ? Json(a->actor) : Json();
+    j["recorded_at"] = a ? Json(a->recordedAt) : Json();
+    j["note"] = "A rights answer is not permission to send; send consent is listed under consents and provider_grants.";
+    return j;
+}
+
+R cmdConsentRights(Invocation& inv) {
+    const bool clear = inv.params["clear"].isBool() && inv.params["clear"].asBool();
+    const std::string answer = inv.params["answer"].asString();
+    if (clear == !answer.empty()) return failJ("studio.usage.params", "give either --answer yes|no or --clear; nothing was recorded");
+    auto origin = importOriginOf(inv);
+    if (!origin.ok()) return R(origin.error());
+    if (origin->empty())
+        return failJ("studio.rights.not_imported", "this song was not read from a MIDI file or a song text: there is no rights question; nothing was recorded");
+    const ws::UtcTime at = inv.now ? inv.now() : ws::utcNow();
+    if (!inv.dryRun) {
+        ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+        auto s = clear ? ws::clearRightsAnswer(store, inv.service, origin.value())
+                       : ws::recordRightsAnswer(store, inv.service, origin.value(), answer == "yes", "cli", at);
+        if (!s.ok()) return R(consentStoreError(s.error()));
+    }
+    Json j = Json::object();
+    j["outcome"] = std::string(inv.dryRun ? "would_" : "") + (inv.dryRun ? (clear ? "clear" : "record") : (clear ? "cleared" : "recorded"));
+    j["origin"] = origin.value();
+    j["answer"] = clear ? Json() : Json(answer);
+    j["statement"] = clear ? Json() : Json(ws::kConsentRightsStatement);
+    j["actor"] = "cli";
+    j["recorded_at"] = clear ? Json() : Json(ws::formatUtc(at));
+    return j;
+}
+
 R cmdConsentShow(Invocation& inv) {
     Json arr = Json::array();
     for (const char* scope : {"mock", "replay"}) {
@@ -692,9 +746,12 @@ R cmdConsentShow(Invocation& inv) {
         e["recorded_at"] = g.recordedAt;
         grants.push(e);
     }
+    auto rights = rightsJson(inv, store);
+    if (!rights.ok()) return rights;
     Json j = Json::object();
     j["consents"] = arr;
     j["provider_grants"] = grants;
+    j["rights"] = rights.value();  // MG-1290
     // MG-4218: the file system gives no creation time for the song's database file (some Linux file systems), so its
     // consents are matched on the folder and the device and inode number only.
     if (auto place = ws::songPlaceOf(inv.projectDir); place.ok() && place.value().known() && !place.value().fileKnown) {
@@ -1003,9 +1060,11 @@ void addProviderCommands(Registry& r) {
         send.writes = [](const Json& p) { return p["provider"].isString() && p["provider"].asString() != "offline"; };
         r.add(std::move(send));
     }
-    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, and the provider grants of the per-user consent store", false, false, readCodes, cmdConsentShow,
+    r.add(row("consent show", "the consent records of the song for the provider scopes mock and replay, the provider grants of the per-user consent store and, apart from them, the rights answer about imported material", false, false, readCodes, cmdConsentShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {}})",
-                   R"({"type": "object", "required": ["consents", "provider_grants"], "properties": {"place_file": {"type": "string", "enum": ["unknown"]},
+                   R"({"type": "object", "required": ["consents", "provider_grants", "rights"], "properties": {"rights": {"type": "object",
+                       "required": ["imported", "origin", "answer", "note"], "properties": {"imported": {"type": "boolean"}, "origin": {"type": ["string", "null"]},
+                       "answer": {"type": ["string", "null"]}, "note": {"type": "string"}}}, "place_file": {"type": "string", "enum": ["unknown"]},
                        "place_file_text": {"type": "string"}, "consents": {"type": "array", "items": {"type": "object",
                        "required": ["scope", "recorded"], "properties": {"scope": {"type": "string"}, "recorded": {"type": "boolean"},
                        "note": {"type": "string", "enum": ["moved", "copy"]}, "note_text": {"type": "string"}}}},
@@ -1027,6 +1086,20 @@ void addProviderCommands(Registry& r) {
                     {{"studio", "consent", "record", "--project", "{project}", "--scope", "mock", "--json"}, 2,
                      "without --i-agree nothing is recorded (studio.usage.params)"}},
                    {"recorded"})));
+    r.add(row("consent rights", "record (--answer yes|no) or remove (--clear) your answer to whether you may use and send this song's imported material; it never allows a send", true, true,
+              readCodes, cmdConsentRights,
+              info(R"({"type": "object", "additionalProperties": false, "properties": {
+                       "answer": {"type": "string", "enum": ["yes", "no"], "description": "your answer"},
+                       "clear": {"type": "boolean", "description": "remove the recorded answer"}}})",
+                   R"({"type": "object", "required": ["outcome", "origin", "answer", "statement", "actor", "recorded_at"], "properties": {
+                       "outcome": {"type": "string", "enum": ["recorded", "cleared", "would_record", "would_clear"]}, "origin": {"type": "string"},
+                       "answer": {"type": ["string", "null"]}, "statement": {"type": ["string", "null"]}, "actor": {"type": "string"},
+                       "recorded_at": {"type": ["string", "null"]}}})",
+                   "write",
+                   {{{"studio", "consent", "rights", "--project", "{project}", "--answer", "no", "--json"}, 7,
+                     "a song of your own has no rights question (studio.rights.not_imported)"},
+                    {{"studio", "consent", "rights", "--project", "{project}", "--json"}, 2, "without --answer or --clear nothing is recorded"}},
+                   {"recorded", "cleared"})));
     r.add(row("budget show", "budget sessions of the song with limits, usage and attempts by state", false, false, {0, 1, 2, 3, 4, 5, 7, 9},
               cmdBudgetShow,
               info(R"({"type": "object", "additionalProperties": false, "properties": {

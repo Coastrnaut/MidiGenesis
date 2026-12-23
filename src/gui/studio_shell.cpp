@@ -1054,6 +1054,7 @@ void StudioShell::buildShellDocks() {
     if (auto* jobs = w_->findChild<QDockWidget*>(QStringLiteral("dockJobs"))) w_->tabifyDockWidget(jobs, d);
     // MG-481: the Roles dock (role views of the open song workspace), opened from View > Roles.
     roleViews_ = new RoleViewsHost(w_->document(), w_->providerProfiles(), w_);
+    roleViews_->setProfileSource([w = w_] { return w->providerProfiles(); });  // MG-2523
     d = shellDock(w_, roleViews_, tr("Roles"), "dockRoles", Qt::RightDockWidgetArea);
     if (chords) w_->tabifyDockWidget(chords, d);
     // MG-596: the four built panels that no menu reached are hosted on their catalogue pages (Edit: region locks;
@@ -1284,6 +1285,9 @@ void StudioShell::consolidateDocks() {
                         scroll->setFrameShape(QFrame::NoFrame);
                         auto* verbs = new AiVerbPanel(s.song, "main", scroll);
                         verbs->setBeforeWrite([this] { return storePendingEdits(); });  // MG-4132 FR-007
+                        verbs->setRightsRecorder([w = w_](ws::WorkspaceService& song, const std::string& origin, bool yes) {
+                            return w->consentStore().recordRightsAnswer(song, origin, yes);  // MG-1290
+                        });
                         connect(verbs, &AiVerbPanel::songChanged, this, [this] { followStoredSong(); });
                         connect(verbs, &AiVerbPanel::createApplied, this, [this] { followStoredSong(); });
                         connect(w_->presentation(), &ShellPresentation::songPublished, verbs, [verbs] { verbs->refreshSong(); });  // MG-3781

@@ -79,7 +79,94 @@ void stampTelemetry(AuditRecord& rec, const LocalModelDeclaration& d) {
 std::string telemetryOr(const Json& v) {
     return v.isString() && !v.asString().empty() ? v.asString() : std::string(kTelemetryUnknown);
 }
+// ---------------- run setup (MG-2357) ----------------
+std::string toolSetHash(const std::vector<ToolDefinition>& tools) {
+    JsonArray arr;
+    for (const auto& t : tools)
+        arr.push_back(Json(JsonObject{{"name", Json(t.name)}, {"description", Json(t.description)}, {"input_schema", t.inputSchema}}));
+    return sha256Hex(Json(std::move(arr)).dump());
+}
+std::string outputSchemaHashOf(const StructuredRequest& r) { return r.outputSchema ? sha256Hex(r.outputSchema->dump()) : std::string(); }
+std::string briefTextOf(const StructuredRequest& r) {
+    for (const auto& t : r.turns)
+        if (t.role == "user") return t.text;
+    return {};
+}
+Json textOrNull(const std::string& s) { return s.empty() ? Json() : Json(s); }
+Json promptFormatJson(const PromptFormatDeclaration& f) {
+    return f.name.empty() ? Json() : Json(JsonObject{{"name", Json(f.name)}, {"version", Json(f.version)}});
+}
+Json budgetJson(const std::optional<BudgetLimits>& b) {
+    if (!b) return Json();
+    return Json(JsonObject{{"max_requests", Json(b->maxRequests)},
+                           {"max_input_tokens", Json(b->maxInputTokens)},
+                           {"max_output_tokens", Json(b->maxOutputTokens)},
+                           {"max_total_tokens", Json(b->maxTotalTokens)},
+                           {"max_cost", Json(b->maxCost)},
+                           {"max_duration_ms", Json(b->maxDurationMs)}});
+}
+// The task contract, one entry per field, in the order the reasons are listed.
+std::vector<std::pair<std::string, Json>> contractFields(const RunSetup& s) {
+    return {{"prompt_format", promptFormatJson(s.promptFormat)}, {"system_hash", Json(s.systemHash)},
+            {"brief_hash", Json(s.briefHash)},                   {"tool_schema_hash", Json(s.toolSchemaHash)},
+            {"output_schema_hash", textOrNull(s.outputSchemaHash)}, {"budget", budgetJson(s.budget)}};
+}
+Json runSetupJson(const RunSetup& s) {
+    JsonObject o;
+    for (const auto& [name, value] : contractFields(s)) o[name] = value;
+    JsonArray tools;
+    for (const auto& t : s.tools) tools.push_back(Json(t));
+    o["tools"] = Json(std::move(tools));
+    o["model_requested"] = Json(s.modelRequested);
+    o["effort"] = textOrNull(s.effort);
+    o["temperature"] = s.temperature ? Json(*s.temperature) : Json();
+    o["max_output_tokens"] = Json(s.maxOutputTokens);
+    o["provider_class"] = Json(s.providerClass);
+    o["mock"] = Json(s.mock);
+    o["contract_changed"] = Json(s.contractChanged);
+    o["contract_fingerprint"] = Json(contractFingerprint(s));
+    return Json(std::move(o));
+}
+Result<RunSetup> runSetupFrom(const Json& j) {
+    auto bad = [](const std::string& what) { return Result<RunSetup>::fail("audit.format", "the audit's run setup is not valid: " + what); };
+    if (!j.isObject()) return bad("not an object");
+    for (const char* f : kRunSetupFields)
+        if (!j.contains(f)) return bad(std::string(f) + " is missing");
+    RunSetup s;
+    if (const Json& f = j["prompt_format"]; f.isObject()) s.promptFormat = {f["name"].asString(), f["version"].asString()};
+    s.systemHash = j["system_hash"].asString();
+    s.briefHash = j["brief_hash"].asString();
+    if (!j["tools"].isArray()) return bad("tools is not a list");
+    for (const auto& t : j["tools"].asArray()) s.tools.push_back(t.asString());
+    s.toolSchemaHash = j["tool_schema_hash"].asString();
+    if (j["output_schema_hash"].isString()) s.outputSchemaHash = j["output_schema_hash"].asString();
+    if (const Json& b = j["budget"]; b.isObject()) {
+        BudgetLimits l;
+        l.maxRequests = static_cast<int>(b["max_requests"].asInt());
+        l.maxInputTokens = b["max_input_tokens"].asInt();
+        l.maxOutputTokens = b["max_output_tokens"].asInt();
+        l.maxTotalTokens = b["max_total_tokens"].asInt();
+        l.maxCost = b["max_cost"].asDouble();
+        l.maxDurationMs = b["max_duration_ms"].asInt();
+        s.budget = l;
+    }
+    s.modelRequested = j["model_requested"].asString();
+    if (j["effort"].isString()) s.effort = j["effort"].asString();
+    if (j["temperature"].isNumber()) s.temperature = j["temperature"].asDouble();
+    s.maxOutputTokens = static_cast<int>(j["max_output_tokens"].asInt());
+    s.providerClass = j["provider_class"].asString();
+    s.mock = j["mock"].asBool();
+    s.contractChanged = j["contract_changed"].asBool();
+    if (j["contract_fingerprint"].asString() != contractFingerprint(s)) return bad("contract_fingerprint does not match its fields");
+    return s;
+}
 }  // namespace
+
+std::string contractFingerprint(const RunSetup& s) {
+    JsonObject o;
+    for (const auto& [name, value] : contractFields(s)) o[name] = value;
+    return sha256Hex(Json(std::move(o)).dump());
+}
 
 std::string providerClassFor(const std::string& providerKind, bool remote, bool mock, const std::string& providerName) {
     if (mock) return providerName.rfind("replay:", 0) == 0 ? "replay" : "mock";
@@ -186,7 +273,7 @@ Json auditToJson(const SessionAudit& a) {
         if (!r.previousCapabilityFingerprint.empty()) o["previous_capability_fingerprint"] = Json(r.previousCapabilityFingerprint);
         records.push_back(Json(o));
     }
-    return Json(JsonObject{{"version", Json(a.version)},
+    JsonObject out{{"version", Json(a.version)},
                            {"capability_fingerprints", capabilityFingerprintsJson({&a})},  // MG-1155 (FR-003)
                            {"model_support", modelSupportJson(a)},                          // MG-2322
                            {"format", Json("midigenesis.session-audit")},
@@ -202,7 +289,9 @@ Json auditToJson(const SessionAudit& a) {
                            {"records", Json(records)},
                            {"overflow", Json(a.overflow)},
                            {"accepted_score_hash", Json(a.acceptedScoreHash)},
-                           {"model_selection", selectionRecordToJson(a.modelSelection)}});
+                           {"model_selection", selectionRecordToJson(a.modelSelection)}};
+    if (a.runSetup) out["run_setup"] = runSetupJson(*a.runSetup);  // MG-2357; an older audit is written back without it
+    return Json(std::move(out));
 }
 
 Json modelSupportJson(const SessionAudit& a) {
@@ -267,6 +356,11 @@ Result<SessionAudit> auditFromJson(const Json& j) {
         auto sel = selectionRecordFromJson(j["model_selection"]);
         if (!sel.ok()) return R::fail(sel.error().code, sel.error().message);
         a.modelSelection = sel.value();
+    }
+    if (j.contains("run_setup")) {  // MG-2357; absent in audits written before it: setup unknown
+        auto setup = runSetupFrom(j["run_setup"]);
+        if (!setup.ok()) return R(setup.error());
+        a.runSetup = std::move(setup).take();
     }
     for (const auto& v : j["records"].asArray()) {
         if (!v.isObject()) return R::fail("audit.format", "an audit record is not an object");
@@ -333,7 +427,23 @@ Result<SessionAudit> auditFromJson(const Json& j) {
     return a;
 }
 
+std::string_view pinStatus(const AuditRecord& r) {
+    if (r.pinnedModel.empty()) return {};
+    if (!r.modelReported) return r.pinHeld ? "not proven" : "not reported";
+    if (!r.pinHeld) return "not held";
+    return r.failureCode.empty() ? "held" : "not reported";
+}
+
 // ---------------- recording ----------------
+namespace {
+// MG-1329/MG-1331: not retryable, so nothing resends it and no other model or provider is tried.
+ProviderFailure pinFailure(PinStopReason why, std::string message) {
+    auto f = makeFailure(FailureKind::PolicyRefused, why == PinStopReason::Mismatch ? kPinMismatchCode : kPinNotReportedCode, std::move(message));
+    f.retryable = false;
+    return f;
+}
+}  // namespace
+
 RecordingProvider::RecordingProvider(ModelProvider& inner, SessionAudit& audit, bool recordTranscript, PrivacyPolicy policy)
     : inner_(inner), audit_(audit), transcript_(recordTranscript), policy_(std::move(policy)) {
     const auto caps = inner_.capabilities();
@@ -351,6 +461,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     const auto& sel = audit_.modelSelection;
     const bool pinned = sel.selection == SelectionReason::Pinned && !sel.pinnedModel.empty();
     StructuredResponse r;
+    bool served = true;  // MG-1331: the answer named its model
     // MG-1155: the capability facts of this provider and model; an asked setting they mark unsupported or unknown is
     // refused here, before the provider sees the request (never dropped, never sent elsewhere). A run whose provider
     // and model facts change stops its sends with capability.changed; nothing is resent.
@@ -390,8 +501,31 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
         r.failure = makeFailure(FailureKind::PolicyRefused, "connect.pinned_unavailable",
                                 "this run is pinned to " + sel.pinnedModel + "; a request for another model was not sent");
         r.failure.retryable = false;
+    } else if (pinned && audit_.pinStop && audit_.pinStop->load() != PinStopReason::None) {
+        served = false;
+        r.model = req.model;
+        r.providerName = inner_.name();
+        r.isMock = inner_.isMock();
+        r.failure = pinFailure(audit_.pinStop->load(), "this run is pinned to " + sel.pinnedModel +
+                                                           " and an earlier answer did not name that model; nothing was sent. Connect "
+                                                           "again or change the pinned model to go on");
     } else {
         r = inner_.send(req);
+        noteRunSetup(req, r);
+        served = !(r.ok && r.model.empty());
+        // MG-1329: only an answer that names exactly the pinned model is kept. Its tokens stay counted (it was billed).
+        if (pinned && r.ok && r.model != sel.pinnedModel) {
+            const auto why = served ? PinStopReason::Mismatch : PinStopReason::NotReported;
+            if (!audit_.pinStop) audit_.pinStop = std::make_shared<PinStop>(PinStopReason::None);
+            audit_.pinStop->store(why);
+            r.ok = false;
+            r.text.clear();
+            r.toolCalls.clear();
+            r.contentBlocks.clear();
+            r.failure = pinFailure(why, "this run is pinned to " + sel.pinnedModel + "; the answer " +
+                                            (served ? "came from " + boundedRedacted(r.model, kRecordIdBytes) : std::string("did not name its model")) +
+                                            " and was not kept. Nothing was sent again");
+        }
     }
     // MG-1356: the provider's time only; the adapter's key lookup (secure storage) is not provider latency.
     const auto latency = std::max<std::int64_t>(
@@ -411,7 +545,7 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.providerClass = providerClassFor(rec.providerKind, innerCaps.remote, rec.mock, rec.provider);
     stampTelemetry(rec, audit_.localModel);
     rec.model = r.model.empty() ? req.model : r.model;
-    rec.modelReported = !(r.ok && r.model.empty());  // MG-3798: the requested id above is not a served one
+    rec.modelReported = served;  // MG-3798: false when the requested id above is not a served one
     if (!r.model.empty() && !req.model.empty() && r.model != req.model) rec.requestedModel = req.model;  // served != requested
     rec.effortSent = boundedEffort(r.sentEffort);  // MG-2620: the effort this call carried, beside the served model
     if (rec.providerKind == providerKindName(ProviderKind::LocalCompatible) && !rec.mock)
@@ -422,7 +556,8 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     rec.capabilityFingerprint = fingerprint;
     rec.previousCapabilityFingerprint = previousFingerprint;
     if (pinned) {
-        rec.pinHeld = req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
+        // MG-1331: an answer that named no model proves nothing about the pin (`model` then holds the requested id).
+        rec.pinHeld = rec.modelReported && req.model == sel.pinnedModel && rec.model == sel.pinnedModel;
         if (!rec.pinHeld && rec.requestedModel.empty()) rec.requestedModel = sel.pinnedModel;
     }
     rec.schemaHash = requestSchemaHash(req);
@@ -461,6 +596,118 @@ StructuredResponse RecordingProvider::send(const StructuredRequest& req) {
     }
     audit_.records.push_back(std::move(rec));
     return r;
+}
+
+// MG-2357: the first request of the run sets the run setup; a later one with another contract marks it as changed. A
+// follow-up turn keeps the first user turn, so a conversation is one contract; another brief is not.
+void RecordingProvider::noteRunSetup(const StructuredRequest& req, const StructuredResponse& answer) {
+    const std::string systemHash = sha256Hex(redactText(req.system, policy_));
+    const std::string briefHash = sha256Hex(redactText(briefTextOf(req), policy_));
+    const std::string toolHash = toolSetHash(req.tools);
+    const std::string outputHash = outputSchemaHashOf(req);
+    if (audit_.runSetup) {
+        RunSetup& s = *audit_.runSetup;
+        if (s.systemHash != systemHash || s.briefHash != briefHash || s.toolSchemaHash != toolHash || s.outputSchemaHash != outputHash)
+            s.contractChanged = true;
+        if (s.effort.empty()) s.effort = boundedEffort(answer.sentEffort);
+        return;
+    }
+    const auto caps = inner_.capabilities();
+    RunSetup s;
+    s.promptFormat = {redactTelemetryValue(audit_.promptFormat.name), redactTelemetryValue(audit_.promptFormat.version)};
+    s.systemHash = systemHash;
+    s.briefHash = briefHash;
+    for (const auto& t : req.tools) s.tools.push_back(redactTelemetryValue(t.name));
+    s.toolSchemaHash = toolHash;
+    s.outputSchemaHash = outputHash;
+    s.budget = audit_.declaredBudget;
+    s.modelRequested = redactTelemetryValue(req.model);
+    s.effort = boundedEffort(answer.sentEffort);
+    s.temperature = audit_.declaredTemperature;
+    s.maxOutputTokens = req.maxTokens;
+    s.mock = inner_.isMock() || answer.isMock;
+    s.providerClass = providerClassFor(providerKindName(caps.kind), caps.remote, s.mock, inner_.name());
+    audit_.runSetup = std::move(s);
+}
+
+// ---------------- comparison (MG-2357) ----------------
+namespace {
+Json runFacts(const SessionAudit& a) {
+    const RunSetup& s = *a.runSetup;
+    TokenUsage sum;
+    std::int64_t latency = 0;
+    int failures = 0, unreported = 0;
+    bool latencyKnown = true;
+    std::set<std::string> served;
+    for (const auto& r : a.records) {
+        if (!r.failureCode.empty()) ++failures;
+        else if (r.modelReported) served.insert(redactTelemetryValue(r.model));
+        if (!r.usage.reported) ++unreported;
+        sum.inputTokens += r.usage.inputTokens;
+        sum.outputTokens += r.usage.outputTokens;
+        sum.cacheCreationInputTokens += r.usage.cacheCreationInputTokens;
+        sum.cacheReadInputTokens += r.usage.cacheReadInputTokens;
+        sum.reasoningTokens += r.usage.reasoningTokens;
+        if (r.latencyMs) latency += *r.latencyMs;
+        else latencyKnown = false;
+    }
+    std::string outcome = "answered";
+    if (a.records.empty()) outcome = "no_calls";
+    else if (!a.records.back().failureCode.empty()) outcome = redactTelemetryValue(a.records.back().failureCode);
+    else if (!a.acceptedScoreHash.empty()) outcome = "accepted";
+    JsonArray models;
+    for (const auto& m : served) models.push_back(Json(m));
+    return Json(JsonObject{{"provider", Json(a.records.empty() ? std::string() : redactTelemetryValue(a.records.back().provider))},
+                           {"provider_class", Json(redactTelemetryValue(s.providerClass))},
+                           {"mock", Json(s.mock)},
+                           {"model_requested", Json(redactTelemetryValue(s.modelRequested))},
+                           {"models_served", Json(std::move(models))},
+                           {"effort", textOrNull(boundedEffort(s.effort))},
+                           {"temperature", s.temperature ? Json(*s.temperature) : Json()},
+                           {"max_output_tokens", Json(s.maxOutputTokens)},
+                           {"calls", Json(static_cast<std::int64_t>(a.records.size()) + a.overflow)},
+                           {"failures", Json(failures)},
+                           {"usage", Json(JsonObject{{"input", Json(sum.inputTokens)},
+                                                     {"output", Json(sum.outputTokens)},
+                                                     {"cache_creation", Json(sum.cacheCreationInputTokens)},
+                                                     {"cache_read", Json(sum.cacheReadInputTokens)},
+                                                     {"reasoning", Json(sum.reasoningTokens)}})},
+                           {"usage_unreported_calls", Json(unreported + a.overflow)},
+                           {"latency_ms_total", latencyKnown && a.overflow == 0 ? Json(latency) : Json()},
+                           {"outcome", Json(outcome)},
+                           {"accepted_score_hash", textOrNull(redactTelemetryValue(a.acceptedScoreHash))}});
+}
+bool usesMock(const SessionAudit& a) {
+    return (a.runSetup && a.runSetup->mock) || std::any_of(a.records.begin(), a.records.end(), [](const AuditRecord& r) { return r.mock; });
+}
+}  // namespace
+
+AuditComparison compareAudits(const SessionAudit& a, const SessionAudit& b) {
+    AuditComparison c;
+    c.mock = usesMock(a) || usesMock(b);
+    if (!a.runSetup || !b.runSetup) {
+        c.reasons = {"setup_unknown"};
+        return c;
+    }
+    const auto left = contractFields(*a.runSetup), right = contractFields(*b.runSetup);
+    for (std::size_t i = 0; i < left.size(); ++i) {
+        // an undeclared prompt format or budget is unknown, and unknown equals nothing; no output schema is a known fact
+        const bool unknown = left[i].first != "output_schema_hash" && (left[i].second.isNull() || right[i].second.isNull());
+        if (unknown || left[i].second != right[i].second) c.reasons.push_back(left[i].first);
+    }
+    if (a.runSetup->contractChanged || b.runSetup->contractChanged) c.reasons.push_back("contract_changed");
+    c.comparable = c.reasons.empty();
+    if (c.comparable) {
+        c.runs.push(runFacts(a));
+        c.runs.push(runFacts(b));
+    }
+    return c;
+}
+
+Json auditComparisonJson(const AuditComparison& c) {
+    JsonArray reasons;
+    for (const auto& r : c.reasons) reasons.push_back(Json(r));
+    return Json(JsonObject{{"comparable", Json(c.comparable)}, {"reasons", Json(std::move(reasons))}, {"runs", c.runs}, {"mock", Json(c.mock)}});
 }
 
 // ---------------- replay ----------------
@@ -620,6 +867,7 @@ AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices) {
         c["app_version"] = Json(a.appVersion.empty() ? std::string(kTelemetryUnknown) : redactTelemetryValue(a.appVersion));
         c["selection"] = Json(redactTelemetryValue(r.selection));
         c["pin_held"] = Json(r.pinHeld);
+        if (const auto status = pinStatus(r); !status.empty()) c["pin_status"] = Json(std::string(status));  // MG-1331
         Json unavailable = Json::array();
         const auto unknown = [](const Json& v) { return v.isString() && v.asString() == kTelemetryUnknown; };
         if (!r.modelReported) unavailable.push(Json("model"));

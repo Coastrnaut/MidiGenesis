@@ -52,24 +52,28 @@ std::string dimensionMessage(const char* dimension, const ProviderBudgetRecord& 
 }
 
 // Admission of one reservation against one budget. used = charges + open reservations of its attempts.
-Status admit(const ProviderBudgetRecord& b, const BudgetUsage& used, const ReservationRequest& r) {
+AdmissionCheck admit(const ProviderBudgetRecord& b, const BudgetUsage& used, const ReservationRequest& r) {
     const auto& l = b.limits;
+    auto refuse = [&](const char* code, const char* dimension, std::string message) {
+        return AdmissionCheck{false, code, dimension, std::string(budgetKindName(b.kind)), std::move(message)};
+    };
     if (l.maxRequests > 0 && used.requests + 1 > l.maxRequests)
-        return Status::fail("ws.budget.exceeded", dimensionMessage("requests", b, used.requests, 1, l.maxRequests));
+        return refuse("ws.budget.exceeded", "requests", dimensionMessage("requests", b, used.requests, 1, l.maxRequests));
     if (l.maxInputTokens > 0 && used.inputTokens + r.inputTokens > l.maxInputTokens)
-        return Status::fail("ws.budget.exceeded", dimensionMessage("input_tokens", b, used.inputTokens, r.inputTokens, l.maxInputTokens));
+        return refuse("ws.budget.exceeded", "input_tokens", dimensionMessage("input_tokens", b, used.inputTokens, r.inputTokens, l.maxInputTokens));
     if (l.maxOutputTokens > 0 && used.outputTokens + r.outputTokens > l.maxOutputTokens)
-        return Status::fail("ws.budget.exceeded", dimensionMessage("output_tokens", b, used.outputTokens, r.outputTokens, l.maxOutputTokens));
+        return refuse("ws.budget.exceeded", "output_tokens",
+                      dimensionMessage("output_tokens", b, used.outputTokens, r.outputTokens, l.maxOutputTokens));
     if (l.maxCostMicros > 0) {
         if (!r.costMicros)
-            return Status::fail("ws.budget.cost_unknown", std::string(budgetKindName(b.kind)) +
-                                                              " budget has a cost limit but this request's cost is unknown (no user price); nothing was sent");
+            return refuse("ws.budget.cost_unknown", "cost", std::string(budgetKindName(b.kind)) +
+                                                                " budget has a cost limit but this request's cost is unknown (no user price); nothing was sent");
         if (used.unknownCostAttempts > 0)
-            return Status::fail("ws.budget.cost_unknown", "earlier attempts have an unknown cost, so the cost limit cannot be enforced");
+            return refuse("ws.budget.cost_unknown", "cost", "earlier attempts have an unknown cost, so the cost limit cannot be enforced");
         if (used.knownCostMicros + *r.costMicros > l.maxCostMicros)
-            return Status::fail("ws.budget.exceeded", dimensionMessage("cost", b, used.knownCostMicros, *r.costMicros, l.maxCostMicros));
+            return refuse("ws.budget.exceeded", "cost", dimensionMessage("cost", b, used.knownCostMicros, *r.costMicros, l.maxCostMicros));
     }
-    return okStatus();
+    return {};
 }
 
 std::vector<ProviderAttemptRecord> ofRoleBudget(const std::vector<ProviderAttemptRecord>& all, const BudgetId& role) {
@@ -77,6 +81,35 @@ std::vector<ProviderAttemptRecord> ofRoleBudget(const std::vector<ProviderAttemp
     for (const auto& a : all)
         if (a.roleBudget == role) out.push_back(a);
     return out;
+}
+
+// MG-1319: the read-only part of `reserve`, shared with `check`: the budgets a reservation counts against and the verdict.
+struct Judged {
+    ProviderBudgetRecord session;
+    std::optional<ProviderBudgetRecord> roleBudget;
+    AdmissionCheck verdict;
+};
+Result<Judged> judge(StoreReader& t, const ReservationRequest& r) {
+    if (!cleanLabel(r.sessionLabel, 64) || !cleanLabel(r.role, 32) || !cleanLabel(r.providerProfile, 64) ||
+        !(r.model.empty() || cleanLabel(r.model, 128, true)))
+        return fail<Judged>("ws.budget.text", "session label, role, profile id and model must be bounded printable labels (no '@' or '\\')");
+    if (r.inputTokens < 0 || r.outputTokens < 0 || r.inputTokens > kMaxReservedTokens || r.outputTokens > kMaxReservedTokens ||
+        (r.costMicros && (*r.costMicros < 0 || *r.costMicros > kMaxCostMicros)))
+        return fail<Judged>("ws.budget.reservation", "reservation values are out of range");
+    auto session = t.sessionBudget(r.sessionLabel);
+    if (!session.ok()) return session.error();
+    if (!session.value()) return fail<Judged>("ws.budget.no_session", "no session budget '" + r.sessionLabel + "'; nothing was sent");
+    Judged j;
+    j.session = *session.value();
+    auto roles = t.roleBudgets(j.session.id);
+    if (!roles.ok()) return roles.error();
+    for (const auto& b : roles.value())
+        if (b.role == r.role) j.roleBudget = b;
+    auto existing = t.providerAttempts(j.session.id);
+    if (!existing.ok()) return existing.error();
+    if (j.roleBudget) j.verdict = admit(*j.roleBudget, sumUsage(ofRoleBudget(existing.value(), j.roleBudget->id)), r);
+    if (j.verdict.admitted) j.verdict = admit(j.session, sumUsage(existing.value()), r);
+    return j;
 }
 
 }  // namespace
@@ -194,34 +227,19 @@ Result<ProviderBudgetRecord> ProviderBudgetLedger::setRoleBudget(std::string_vie
 
 Result<ProviderAttemptRecord> ProviderBudgetLedger::reserve(const ReservationRequest& r) {
     using T = ProviderAttemptRecord;
-    if (!cleanLabel(r.sessionLabel, 64) || !cleanLabel(r.role, 32) || !cleanLabel(r.providerProfile, 64) ||
-        !(r.model.empty() || cleanLabel(r.model, 128, true)))
-        return fail<T>("ws.budget.text", "session label, role, profile id and model must be bounded printable labels (no '@' or '\\')");
-    if (r.inputTokens < 0 || r.outputTokens < 0 || r.inputTokens > kMaxReservedTokens || r.outputTokens > kMaxReservedTokens ||
-        (r.costMicros && (*r.costMicros < 0 || *r.costMicros > kMaxCostMicros)))
-        return fail<T>("ws.budget.reservation", "reservation values are out of range");
     // One write transaction: everything below sees the latest committed state and no other writer can interleave.
     auto tx = store_->write();
     if (!tx.ok()) return tx.error();
     StoreTransaction& t = *tx.value();
-    auto session = t.sessionBudget(r.sessionLabel);
-    if (!session.ok()) return session.error();
-    if (!session.value()) return fail<T>("ws.budget.no_session", "no session budget '" + r.sessionLabel + "'; nothing was sent");
-    auto roles = t.roleBudgets(session.value()->id);
-    if (!roles.ok()) return roles.error();
-    std::optional<ProviderBudgetRecord> roleBudget;
-    for (const auto& b : roles.value())
-        if (b.role == r.role) roleBudget = b;
-    auto existing = t.providerAttempts(session.value()->id);
-    if (!existing.ok()) return existing.error();
-    if (roleBudget)
-        if (auto s = admit(*roleBudget, sumUsage(ofRoleBudget(existing.value(), roleBudget->id)), r); !s.ok()) return s.error();
-    if (auto s = admit(*session.value(), sumUsage(existing.value()), r); !s.ok()) return s.error();
+    auto judged = judge(t, r);
+    if (!judged.ok()) return judged.error();
+    if (!judged->verdict.admitted) return Error{judged->verdict.code, judged->verdict.message};
+    const std::optional<ProviderBudgetRecord>& roleBudget = judged->roleBudget;
     auto id = ids_->next<IdKind::ProviderAttempt>();
     if (!id.ok()) return id.error();
     T a;
     a.id = id.value();
-    a.sessionBudget = session.value()->id;
+    a.sessionBudget = judged->session.id;
     if (roleBudget) a.roleBudget = roleBudget->id;
     a.role = r.role;
     a.providerProfile = r.providerProfile;
@@ -234,6 +252,14 @@ Result<ProviderAttemptRecord> ProviderBudgetLedger::reserve(const ReservationReq
     if (auto s = t.insertProviderAttempt(a); !s.ok()) return s.error();
     if (auto s = t.commit(); !s.ok()) return s.error();
     return a;
+}
+
+Result<AdmissionCheck> ProviderBudgetLedger::check(const ReservationRequest& r) {
+    auto rd = store_->read();
+    if (!rd.ok()) return rd.error();
+    auto judged = judge(*rd.value(), r);
+    if (!judged.ok()) return judged.error();
+    return judged->verdict;
 }
 
 Result<ProviderAttemptRecord> ProviderBudgetLedger::markDispatched(const ProviderAttemptId& id) {

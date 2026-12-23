@@ -403,18 +403,9 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
             g.notice = tr("Offline: provider use needs consent and no consent store is available.");
             return g;
         }
-        auto scope = consentStore_->grantFor(access.request);
-        if (scope == qt::ConsentScope::None) {
-            scope = consentPrompter_ ? consentPrompter_(access.request) : [&] {
-                ConsentDialog dlg(access.request, nullptr);
-                dlg.exec();
-                return dlg.chosenScope();
-            }();
-            if (scope == qt::ConsentScope::None) {
-                g.notice = tr("Offline: network use was not allowed; nothing is sent.");
-                return g;
-            }
-            consentStore_->grant(access.request, scope);
+        if (confirmRecipient(*consentStore_, access.request, true, tr("a composer session"), consentPrompter_, nullptr) == qt::ConsentScope::None) {
+            g.notice = tr("Offline: network use was not allowed; nothing is sent.");
+            return g;
         }
         // The gate refers to the inner provider: one holder keeps both alive as long as the returned pointer.
         struct Holder {
@@ -426,6 +417,11 @@ ComposerSessionService::ProviderGrant ComposerSessionService::grantProvider() {
         h->gate = std::make_shared<qt::ConsentGatedProvider>(*h->inner, *consentStore_, access.request);
         g.provider = std::shared_ptr<ai::ModelProvider>(h, h->gate.get());
     } else {
+        if (consentStore_ && !access.request.destination.isEmpty() &&  // MG-1291: another recipient is shown first
+            confirmRecipient(*consentStore_, access.request, false, tr("a composer session"), consentPrompter_, nullptr) == qt::ConsentScope::None) {
+            g.notice = tr("Offline: the new AI was not confirmed; nothing is sent.");
+            return g;
+        }
         g.provider = inner;
     }
     return g;

@@ -75,8 +75,8 @@ void wipeString(std::string& s);
 
 // ---------------- key source precedence ----------------
 inline constexpr const char* kCredentialManagerAccount = "credential-manager";  // persisted selection token
-enum class KeySource { None, ExplicitSelection, KeyFileFirst, CredentialManager };
-std::string keySourceName(KeySource s);  // none | explicit-selection | key-file-first | credential-manager
+enum class KeySource { None, ExplicitSelection, KeyFileFirst, CredentialManager, KeyRing };
+std::string keySourceName(KeySource s);  // none | explicit-selection | key-file-first | credential-manager | key-ring
 
 struct KeySelection {
     KeySource source = KeySource::None;
@@ -87,6 +87,16 @@ struct KeySelection {
 // Precedence: explicit selection (a key-file e-mail or kCredentialManagerAccount) > the first key-file account > the
 // Credential Manager key. A selection that no longer matches falls through with a note.
 KeySelection resolveKeySelection(const std::vector<KeyAccount>& accounts, std::string_view explicitSelection, bool credentialManagerHasKey);
+
+// MG-1329: where the key of a connect comes from when a key-ring label is chosen. An empty label: the precedence above
+// (oldRoute). A label: only the key ring under that label, never the key file, the Credential Manager key or another
+// label; refusal then holds connect.ring_label_invalid (its length is named, never its text) or connect.ring_key_missing.
+struct ConnectKeyPlan {
+    bool oldRoute = true;
+    KeySource source = KeySource::None;  // KeyRing, or None: the old precedence decides, or refused
+    Status refusal = okStatus();
+};
+ConnectKeyPlan connectKeyPlan(std::string_view ringLabel, bool ringHasKey);
 
 // ---------------- account pool ----------------
 // Thread-safe (the provider job runs on a worker thread while the GUI reads it). Holds the key-file accounts for the

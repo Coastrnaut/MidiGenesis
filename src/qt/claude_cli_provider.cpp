@@ -5,6 +5,7 @@
 #include <QFileInfo>
 #include <algorithm>
 
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/qt/claude_cli.h"
 
 namespace mg::qt {
@@ -42,6 +43,17 @@ std::string keptReplyKind(const CliRunResult& run, const CliStreamRecord& stream
     return {};
 }
 
+}  // namespace
+
+namespace {
+// The first model of the stream that is not `pinned`. A name in angle brackets ("<synthetic>") marks Claude Code's own
+// message to the person, not a model.
+std::string otherStreamModel(const CliStreamRecord& rec, const std::string& pinned) {
+    if (!rec.initModel.empty() && rec.initModel != pinned) return clipModelName(rec.initModel);
+    for (const auto& m : rec.servedModels)
+        if (!m.empty() && m != pinned && m.front() != '<') return clipModelName(m);
+    return {};
+}
 }  // namespace
 
 ClaudeCodeCliProvider::ClaudeCodeCliProvider(ClaudeCodeCliConfig cfg) : cfg_(std::move(cfg)) {}
@@ -92,6 +104,13 @@ StructuredResponse ClaudeCodeCliProvider::send(const StructuredRequest& req) {
     CliExpectations expect;
     expect.model = pinned;
     CliStreamRecord stream = parseCliStream(r.out, expect, cfg_.fake);
+    std::string otherModel;
+    if (cfg_.keepOtherModel && stream.response.failure.code == "cli.model_swap") {  // MG-1329 FR-012: a paid answer is kept
+        expect.model.clear();  // every other rule of the stream still holds
+        otherModel = otherStreamModel(stream, pinned);
+        stream = parseCliStream(r.out, expect, cfg_.fake);
+        if (!otherModel.empty()) stream.response.model = otherModel;
+    }
     // MG-4369 FR-009 (B): the stream began, no result line, the program ended by itself with a non-zero exit: a break
     if (r.started) (void)cliMarkNoResultBreak(stream, r.exitCode, r.end == CliRunEnd::Exited && r.failure.kind == FailureKind::None);
     StructuredResponse resp;

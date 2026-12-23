@@ -6,6 +6,7 @@
 // change and Refresh; never writes, starts or sends anything. Not docked yet (shell integration seam, as MG-444/467).
 #include <QString>
 #include <QWidget>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -25,6 +26,9 @@ class RoleTaskCardsPanel : public QWidget {
 public:
     explicit RoleTaskCardsPanel(StudioDocument* doc, QWidget* parent = nullptr);
     void refresh();
+    // MG-2523: where the configured provider profiles are read from (at every refresh, so a new setting shows); the
+    // cards then name each task's provider. Without it they show the stored profile id only.
+    void setProfileSource(std::function<ai::ProviderProfileRegistry()> source);
     int sessionCount() const;
     bool selectSession(int i);
     void setRoleFilter(const QString& role);  // "" = all roles
@@ -44,6 +48,7 @@ private:
     void rebuild();
 
     StudioDocument* doc_;
+    std::function<ai::ProviderProfileRegistry()> profiles_;
     std::vector<ws::SessionId> sessions_;
     orch::TaskCardSet set_;
     QString listing_;

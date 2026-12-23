@@ -118,6 +118,7 @@ public:
     QString outboundText() const;
     QString resultText() const;
     QString statusText() const;
+    QString modelNote() const;
     QString routeText() const;
     QPushButton* applyButton() const { return apply_; }
     QPushButton* sendButton() const { return send_; }
@@ -205,6 +206,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QPushButton* openReplyFolder_ = nullptr;
     QLabel* status_ = nullptr;
+    QLabel* modelNote_ = nullptr;  // MG-1329 FR-012: which model wrote a kept answer of another model; until the next send
 };
 
 }  // namespace mg::gui

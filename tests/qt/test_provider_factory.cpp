@@ -110,6 +110,41 @@ private slots:
         QVERIFY(!chain.value()->audit().transcriptIncluded);
     }
 
+    // MG-2357: the run setup of a chain holds the caps the chain enforces and the temperature its local route sends; the
+    // Claude route sends no temperature, so none is recorded.
+    void runSetupRecordsTheEnforcedCaps() {
+        ProviderFactory f;
+        MockSeam seam{localCaps()};
+        seam.install(f);
+        ProviderChainOptions o;
+        o.entry = ProviderEntryPoint::Test;
+        o.local = loopbackConfig();
+        o.local->temperature = 0.3;
+        o.budget = BudgetLimits{};
+        o.budget->maxRequests = 7;
+        o.budget->maxCost = 0.25;
+        QVERIFY(o.prices.set(ModelPrice{"mock-model", 1.0, 1.0, 1.0, 1.0, "USD"}).ok());  // a cost cap needs a price
+        auto chain = f.build(std::move(o));
+        QVERIFY2(chain.ok(), chain.ok() ? "" : chain.error().message.c_str());
+        QVERIFY(!chain.value()->audit().runSetup);
+        QVERIFY(chain.value()->send(simpleRequest()).ok);
+        const auto& setup = chain.value()->audit().runSetup;
+        QVERIFY(setup && setup->budget);
+        QCOMPARE(setup->budget->maxRequests, 7);
+        QCOMPARE(setup->budget->maxCost, 0.25);
+        QVERIFY(setup->temperature && *setup->temperature == 0.3);
+
+        ProviderChainOptions c;
+        c.entry = ProviderEntryPoint::Test;
+        c.claude = ClaudeConfig{};
+        c.claude->baseUrl = QStringLiteral("http://127.0.0.1:9");
+        c.claude->consent = [] { return true; };
+        auto claude = f.build(std::move(c));
+        QVERIFY2(claude.ok(), claude.ok() ? "" : claude.error().message.c_str());
+        QVERIFY(claude.value()->send(simpleRequest()).ok);
+        QVERIFY(claude.value()->audit().runSetup && !claude.value()->audit().runSetup->temperature);
+    }
+
     void layerOrderClaudeFullChain() {
         QTemporaryDir dir;
         ConsentStore store(dir.filePath("consent.ini"));

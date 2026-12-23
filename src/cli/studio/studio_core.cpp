@@ -118,6 +118,7 @@ const std::vector<ErrorCodeRow>& studioErrorCodes() {
         {"studio.provider.not_loopback", kExitRefused},       // MG-1196: exact code ahead of studio.provider.*
         {"studio.provider.offline", kExitRefused},          // MG-4227: Offline is stored in the studio; nothing was sent
         {"studio.provider.unavailable_in_cli", kExitRefused},  // MG-685: exact code ahead of studio.provider.*
+        {"studio.rights.not_imported", kExitRefused},   // MG-1290: a song of the person's own has no rights question
         {"studio.provider.unavailable", kExitRefused},  // MG-1459: the local model is not reachable; nothing was sent
         {"studio.song.plan", kExitValidation},     // MG-696: the reviewed or refused plan does not validate
         {"studio.song.uncertain", kExitRefused},   // MG-696: an uncertain plan request on resume
@@ -170,6 +171,7 @@ int exitCodeFor(std::string_view codeView) {
             code == "studio.critique.provider_required" || code == "studio.critique.no_facts" ||  // MG-1196
             code == "studio.host.no_local_model" || code == "studio.provider.not_loopback" ||
             code == "studio.provider.offline" ||  // MG-4227
+            code == "studio.rights.not_imported" ||  // MG-1290
             code == "studio.provider.unavailable")  // MG-1459
             return kExitRefused;
         if (code == "studio.song.plan" || code == "studio.report.false") return kExitValidation;  // MG-696; MG-3039
@@ -894,6 +896,11 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
             if ((row->name == "auto run" || row->name == "auto album" || row->name == "auto revise") && p.has("key-recheck"))
                 params["key_recheck"] = p.get("key-recheck");  // MG-4237
             if (row->name == "role run" && p.has("content-scope")) params["content_scope"] = p.get("content-scope");  // MG-1227
+            if (row->name == "role run" && p.has("prices")) {  // MG-1319: one JSON array; anything else is refused by the schema
+                if (p.repeated.count("prices")) return fail("studio.usage.repeated_option", cli::repeatedOptionMessage("prices", "studio role run"));
+                auto j = Json::parse(p.get("prices"));
+                params["prices"] = j.ok() ? j.value() : Json(p.get("prices"));
+            }
             if (row->name.rfind("auto ", 0) == 0)
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"n", "n"}, {"run", "run"}, {"continue-run", "continue_run"}, {"passes", "passes"},
                                                                                          {"album-patience", "album_patience"},

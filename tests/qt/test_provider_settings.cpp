@@ -98,6 +98,7 @@ void TestProviderSettings::roundTripAndInvalidValues() {
     p.localEndpoint = "http://127.0.0.1:1234/v1";
     p.limits = {2048, 90, 25};
     p.claudePinnedModel = "pinned-model_7";  // fix 2026-12-03: pin beside the newest-Opus default
+    p.keyRingLabel = "ring-a";  // MG-1329
     {
         QSettings s(path, QSettings::IniFormat);
         saveProviderSettings(s, p);
@@ -115,6 +116,14 @@ void TestProviderSettings::roundTripAndInvalidValues() {
         QCOMPARE(q.limits.timeoutSeconds, 90);
         QCOMPARE(q.limits.maxRequestsPerSession, 25);
         QCOMPARE(q.claudePinnedModel, QString("pinned-model_7"));
+        QCOMPARE(q.keyRingLabel, QString("ring-a"));
+        // MG-1329: a text that is no label is not written, and a stored one is not turned into "no label".
+        s.setValue("providers/claude/keyRingLabel", "not a label");
+        auto bad = loadProviderSettings(s);
+        QCOMPARE(bad.keyRingLabel, QString("not a label"));
+        saveProviderSettings(s, bad);
+        QCOMPARE(s.value("providers/claude/keyRingLabel").toString(), QString("not a label"));
+        saveProviderSettings(s, p);
         QCOMPARE(s.value("providers/claude/pinnedModel").toString(), QString("pinned-model_7"));
         QCOMPARE(s.value("providers/version").toInt(), kProviderSettingsVersion);
     }
@@ -138,6 +147,8 @@ void TestProviderSettings::roundTripAndInvalidValues() {
     {  // settings written before the pin existed load with no pin
         QSettings s(path, QSettings::IniFormat);
         s.remove("providers/claude/pinnedModel");
+        s.remove("providers/claude/keyRingLabel");
+        QVERIFY(loadProviderSettings(s).keyRingLabel.isEmpty());  // MG-1329: the old key route
         QVERIFY(loadProviderSettings(s).claudePinnedModel.isEmpty());
     }
 }

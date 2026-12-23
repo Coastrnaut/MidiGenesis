@@ -144,6 +144,10 @@ struct FullSongOptions {
     // ToolUse only (MG-1145): the options of each window's tool loop. Default-constructed = the loop's defaults
     // (unchanged behaviour); the GEN route of real_validation sets the turn bound and the result-byte bound.
     ai::ToolLoopOptions toolLoop;
+    // ToolUse only (MG-1342, accept on check): asked after every tool call that ran; a returned text ends the attempt after
+    // that turn (no further request) and is the window's answer byte for byte. The first text of the attempt is taken; the
+    // workflow's own check then runs on it once, as on any answer. Empty = the model's final text (unchanged behaviour).
+    std::function<std::optional<std::string>(const ai::ToolCall& call, const ai::ToolOutcome& outcome)> acceptedDraftOf;
     // ToolUse only (MG-1146): when set, the whole tool set of one window job (it replaces the MG-374 evaluation tools and
     // extraWindowTools). Empty = unchanged behaviour. The GEN route of real_validation sets it to its guarded read-only set.
     std::function<std::vector<ai::ClientTool>(const ws::Snapshot& base, const StudyWindow& w, const IngestScope& scope)> windowToolSet;
@@ -181,6 +185,10 @@ struct WindowAttempt {
     int toolCalls = 0;
     // MG-3518: its tool loop ended at the provider-call limit (the loop's limit flag, or the CLI backend's cli.max_turns)
     bool stoppedAtToolLimit = false;
+    // MG-1342: the answer is the draft of the attempt's n-th tool call that ran (n >= 1); -1 = the model's final text.
+    // checkedReply is the text the model sent beside that call, by which its request is found.
+    int fromCheck = -1;
+    std::string checkedReply;
 };
 struct WindowReport {
     StudyWindow window;

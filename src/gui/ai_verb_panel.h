@@ -61,6 +61,10 @@ public:
     QString keptReplyText() const;
     QString keptReplyFile() const;
     QString keptReplyPlace() const;  // the sentence that names the file, or says that the text is only in this window
+    // MG-1290: keeps the person's answer, Yes or No, to that question (the import source and the answer). When it can not
+    // be kept, nothing is sent. Without a recorder the answer covers the one request only.
+    using RightsRecorder = std::function<Status(ws::WorkspaceService& song, const std::string& origin, bool yes)>;
+    void setRightsRecorder(RightsRecorder recorder) { rightsRecorder_ = std::move(recorder); }
     void setVerb(ai::verbs::Verb verb);
     ai::verbs::Verb verb() const;
     void setSentence(const QString& sentence);
@@ -82,6 +86,7 @@ public:
 
     QString statusText() const;
     QString answerText() const;       // Ask answer or decline text, bar links marked
+    QString modelNote() const;        // MG-1329: which model wrote a kept answer of another model ("" otherwise)
     QStringList barLinks() const;     // "bar:<n>" of bars that exist
     void openBarLink(const QString& link);  // as a click on a bar link
     AiVerbPreview* preview() const { return preview_; }
@@ -138,6 +143,9 @@ private:
     std::optional<orch::CandidateFlow> flow_;
     std::string callRecordId_, cliVersion_;
     QString repeatsNote_;  // MG-4369: Claude Code repeated the request in spite of the 0 (plain words), else empty
+    std::optional<std::string> modelServed_;  // MG-1329: as VerbSendResult, of the answer now shown
+    std::string modelAsked_;
+    QLabel* modelNote_ = nullptr;
     std::string preparedToken_;  // MG-3592 FR-011: the song version the preview was made on ("" = no song yet)
     std::string headToken() const;
     std::vector<ai::verbs::VerbOutcome> outcomes_;
@@ -164,6 +172,7 @@ private:
     QPushButton* replyCopy_ = nullptr;
     QPushButton* replyDelete_ = nullptr;
     QPlainTextEdit* replyText_ = nullptr;
+    RightsRecorder rightsRecorder_;
     QPlainTextEdit* sentence_ = nullptr;
     QLineEdit* fields_ = nullptr;
     QPushButton* prepare_ = nullptr;

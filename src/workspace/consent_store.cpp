@@ -88,6 +88,29 @@ std::optional<ConsentGrant> grantFromJson(const Json& j) {
     return std::nullopt;
 }
 
+Json rightsToJson(const RightsAnswer& r) {
+    return Json(JsonObject{{"project", Json(r.project)}, {"anchor", Json(r.anchor)}, {"origin", Json(r.origin)}, {"answer", Json(r.yes ? "yes" : "no")},
+                           {"statement", Json(r.statement)}, {"actor", Json(r.actor)}, {"recorded_at", Json(r.recordedAt)}});
+}
+
+// An answer with a missing or invalid field is ignored: the question then reads as not answered.
+std::optional<RightsAnswer> rightsFromJson(const Json& j) {
+    if (!j.isObject()) return std::nullopt;
+    RightsAnswer r;
+    r.project = j["project"].asString();
+    r.anchor = j["anchor"].asString();
+    r.origin = j["origin"].asString();
+    const std::string answer = j["answer"].asString();
+    r.yes = answer == "yes";
+    r.statement = j["statement"].asString();
+    r.actor = j["actor"].asString();
+    r.recordedAt = j["recorded_at"].asString();
+    if (r.project.empty() || r.anchor.size() != 32 || r.origin.empty() || (answer != "yes" && answer != "no") || r.statement.empty() ||
+        !validActor(r.actor) || !parseUtc(r.recordedAt).ok())
+        return std::nullopt;
+    return r;
+}
+
 auto grantKey(const ConsentGrant& g) {
     return std::tie(g.kind, g.provider, g.destination, g.model, g.project, g.anchor, g.scope, g.place);
 }
@@ -108,6 +131,14 @@ std::string serialize(ConsentSnapshot s) {
         imports.push(e);
     }
     j["imports"] = imports;
+    if (!s.rightsAnswers.empty()) {  // MG-1290: a store without an answer keeps its bytes
+        std::sort(s.rightsAnswers.begin(), s.rightsAnswers.end(), [](const RightsAnswer& a, const RightsAnswer& b) {
+            return std::tie(a.project, a.anchor, a.origin) < std::tie(b.project, b.anchor, b.origin);
+        });
+        Json answers = Json::array();
+        for (const auto& r : s.rightsAnswers) answers.push(rightsToJson(r));
+        j["rights_answers"] = answers;
+    }
     return j.dump(2) + "\n";
 }
 
@@ -250,6 +281,9 @@ Result<ConsentSnapshot> ConsentStoreFile::load() const {
     for (const auto& m : j.value()["imports"].asArray())
         if (m.isObject() && m["item"].isString() && !m["item"].asString().empty())
             s.imports.push_back({m["item"].asString(), m["imported_at"].asString()});
+    if (j.value()["rights_answers"].isArray())
+        for (const auto& r : j.value()["rights_answers"].asArray())
+            if (auto answer = rightsFromJson(r)) s.rightsAnswers.push_back(*answer);
     return s;
 }
 
@@ -468,6 +502,50 @@ Status recordSongConsent(ConsentStoreFile& store, WorkspaceService& song, std::s
                                       }),
                        s.grants.end());
         s.grants.push_back(g);
+        return okStatus();
+    });
+}
+
+namespace {
+auto isAnswerOf(std::string project, std::string anchor, std::string origin) {
+    return [project = std::move(project), anchor = std::move(anchor), origin = std::move(origin)](const RightsAnswer& r) {
+        return r.project == project && r.anchor == anchor && r.origin == origin;
+    };
+}
+}  // namespace
+
+Status recordRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin, bool yes, std::string_view actor, UtcTime at) {
+    if (origin.empty()) return err("ws.consent.not_imported", "this song is the person's own material: there is no rights question");
+    if (!validActor(actor)) return err("ws.consent.actor", "unknown actor");
+    if (auto s = store.load(); !s.ok()) return s.error();  // a damaged store is refused before the song is touched
+    auto anchor = ensureAnchor(song);
+    if (!anchor.ok()) return anchor.error();
+    const RightsAnswer r{song.info().id.str(), anchor.value(), std::string(origin), yes, kConsentRightsStatement, std::string(actor), formatUtc(at)};
+    return store.update([&](ConsentSnapshot& s) -> Status {
+        std::erase_if(s.rightsAnswers, isAnswerOf(r.project, r.anchor, r.origin));
+        s.rightsAnswers.push_back(r);
+        return okStatus();
+    });
+}
+
+Result<std::optional<RightsAnswer>> findRightsAnswer(const ConsentStoreFile& store, WorkspaceService& song, std::string_view origin) {
+    using R = Result<std::optional<RightsAnswer>>;
+    auto snap = store.load();
+    if (!snap.ok()) return R(snap.error());
+    auto anchor = songConsentAnchor(song);
+    if (!anchor.ok()) return R(anchor.error());
+    if (!anchor.value()) return std::optional<RightsAnswer>{};
+    const auto& all = snap.value().rightsAnswers;
+    const auto it = std::find_if(all.begin(), all.end(), isAnswerOf(song.info().id.str(), *anchor.value(), std::string(origin)));
+    return it == all.end() ? std::optional<RightsAnswer>{} : std::optional<RightsAnswer>(*it);
+}
+
+Status clearRightsAnswer(ConsentStoreFile& store, WorkspaceService& song, std::string_view origin) {
+    auto anchor = songConsentAnchor(song);
+    if (!anchor.ok()) return anchor.error();
+    if (!anchor.value()) return okStatus();  // never answered
+    return store.update([&](ConsentSnapshot& s) -> Status {
+        std::erase_if(s.rightsAnswers, isAnswerOf(song.info().id.str(), *anchor.value(), std::string(origin)));
         return okStatus();
     });
 }

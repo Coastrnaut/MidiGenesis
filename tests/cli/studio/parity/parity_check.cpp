@@ -28,6 +28,7 @@
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/core/provenance_rights.h"
 #include "midigenesis/core/score.h"
 #include "midigenesis/arrange/region_locks.h"
 #include "midigenesis/export/package.h"
@@ -792,6 +793,29 @@ int modeGolden(const fs::path& root, const fs::path& scratch, const fs::path& tr
                          ws::ConsentStoreFile store(ws::resolveConsentStorePath());
                          EXPECT(ws::recordSongConsent(store, sb, "mock", "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the direct song grant");
                          return std::make_pair(grantText(sa, "mock"), grantText(sb, "mock"));
+                     }});
+    // MG-1290: the answer about imported material, written by the CLI and by the window's facade call.
+    cases.push_back({"consent rights", [] {
+                         Fixture a, b;
+                         for (Fixture* f : {&a, &b}) {
+                             mg::Composition c = song(0, 0);
+                             c.metadata[mg::kSourceKey] = "smf-import";
+                             EXPECT(f->commit("main", c), "the imported fixture song");
+                         }
+                         RunOut r = studio({"studio", "consent", "rights", "--answer", "no"}, a.store);
+                         EXPECT(r.code == 0, "consent rights through the CLI " + describe(r));
+                         auto sa = a.service();
+                         auto sb = b.service();
+                         ws::ConsentStoreFile store(ws::resolveConsentStorePath());
+                         EXPECT(ws::recordRightsAnswer(store, sb, "smf-import", false, "cli", ws::parseUtc("2026-01-01T00:00:00.000Z").value()).ok(), "the direct answer");
+                         auto read = [&store](ws::WorkspaceService& svc) {
+                             auto found = ws::findRightsAnswer(store, svc, "smf-import");
+                             if (!found.ok() || !found.value()) return std::string("none");
+                             return std::string(found.value()->yes ? "yes " : "no ") + found.value()->statement + " " + found.value()->actor + " " + found.value()->recordedAt;
+                         };
+                         const std::string cli = read(sa);
+                         EXPECT(cli != "none", "the answer is in the store");
+                         return std::make_pair(cli, read(sb));
                      }});
     cases.push_back({"consent show", [grantText] {
                          Fixture a;

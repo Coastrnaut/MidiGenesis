@@ -9,13 +9,19 @@
 #include <cmath>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
+#include <string_view>
 
 #include "full_song_mocks.h"
+#include "midigenesis/core/hash.h"
 #include "midigenesis/orchestration/full_song_workflow.h"
+#include "midigenesis/orchestration/fullsong_records.h"
 #include "midigenesis/workspace/document_bridge.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
@@ -320,9 +326,185 @@ int checkBudgetAndGate(const Composition& reference, const std::vector<StudyWind
     return 0;
 }
 
+// MG-1342: a scripted model of one window. It checks a draft that is rejected, then one that is accepted, then answers
+// with other text. When the first draft is empty, the first turn checks the second draft and the later text together.
+class CheckingMock final : public ai::ModelProvider {
+public:
+    CheckingMock(std::string rejected, std::string accepted, std::string later, std::shared_ptr<int> sends)
+        : drafts_{std::move(rejected), std::move(accepted)}, later_(std::move(later)), sends_(std::move(sends)) {}
+    std::string name() const override { return "mock-checking"; }
+    bool isMock() const override { return true; }
+    ai::ProviderCapabilities capabilities() const override {
+        auto c = ai::claudeCapabilities();
+        c.kind = ai::ProviderKind::Mock;
+        c.remote = c.requiresConsent = c.requiresCredential = false;
+        return c;
+    }
+    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+        const std::size_t turn = (req.turns.size() - 1) / 2;  // tool turns already in this attempt
+        ++*sends_;
+        ai::StructuredResponse r;
+        r.ok = r.isMock = true;
+        r.providerName = name();
+        r.usage.reported = true;
+        if (turn < 2) {
+            const auto check = [&](const std::string& id, const std::string& draft) {
+                Json input = Json::object();
+                input["draft"] = draft;
+                r.toolCalls.push_back({id, "check_draft", input});
+            };
+            if (!drafts_[0].empty()) check("check-" + std::to_string(turn), drafts_[turn]);
+            else {
+                check("check-a", drafts_[1]);
+                check("check-b", later_);
+            }
+            r.text = "checking draft " + std::to_string(turn + 1);
+            r.stopReason = ai::StopReason::ToolUse;
+        } else {
+            r.text = later_;
+            r.stopReason = ai::StopReason::EndTurn;
+        }
+        return r;
+    }
+
+private:
+    std::string drafts_[2], later_;
+    std::shared_ptr<int> sends_;
+};
+
+struct CheckedRun {
+    int sends = 0;
+    WindowReport window;
+};
+// One window through the workflow; `accept` = the accept-on-check rule of the run (empty = off). `validator` replaces the
+// workflow's own check of an answer when set.
+std::optional<CheckedRun> checkedRun(const StudyWindow& target, const std::string& rejected, const std::string& accepted, const std::string& later,
+                                     decltype(FullSongOptions::acceptedDraftOf) accept, decltype(FullSongOptions::draftValidator) validator = {}) {
+    World w;
+    w.svc.emplace(ws::WorkspaceService::create(w.store, "study").take());
+    FullSongOptions o;
+    o.variant = WorkflowVariant::ToolUse;
+    o.critiqueRounds = 0;
+    o.maxRepairs = 0;
+    o.workers = 1;
+    o.providerWindows = [&target](const StudyWindow& x) { return x.key == target.key; };
+    o.extraWindowTools = [](const ws::Snapshot& base, const StudyWindow&, const IngestScope& scope) {
+        ai::ClientTool t;
+        t.definition.name = "check_draft";
+        t.definition.description = "checks a draft (read only)";
+        t.definition.inputSchema = Json::parse(R"({"type":"object","properties":{"draft":{"type":"string"}},"required":["draft"],"additionalProperties":false})").value();
+        t.handler = [score = base.envelope.score, scope](const Json& in) {
+            return ai::ToolOutcome{true, checkWindowDraft(score, scope, in["draft"].asString()).accepted ? "accepted" : "rejected"};
+        };
+        return std::vector<ai::ClientTool>{t};
+    };
+    o.acceptedDraftOf = std::move(accept);
+    o.draftValidator = std::move(validator);
+    auto sends = std::make_shared<int>(0);
+    o.providers = [=]() -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<CheckingMock>(rejected, accepted, later, sends); };
+    auto r = runFullSongWorkflow(*w.svc, o);
+    if (!r.ok()) {
+        std::fprintf(stderr, "checked run: %s\n", r.error().message.c_str());
+        return std::nullopt;
+    }
+    CheckedRun out;
+    out.sends = *sends;
+    for (const auto& x : r.value().windows)
+        if (x.window.key == target.key) out.window = x;
+    return out;
+}
+
+int checkAcceptOnCheck(const std::filesystem::path& work) {
+    std::error_code ec;
+    std::filesystem::remove_all(work, ec);  // the test's own scratch folder
+    const Composition reference = offlineReference().take();
+    const auto windows = studyWindows(reference);
+    const StudyWindow* target = nullptr;
+    for (const auto& x : windows)
+        if (!target && windowPatch(reference, x).add.size() >= 2) target = &x;
+    CHECK(target != nullptr);
+    NotePatch good = windowPatch(reference, *target), bad = good, other = good;
+    bad.add.push_back(NoteAdd{"no_such_track", 60, bad.add.front().start, 120, 90});
+    other.add.pop_back();
+    const std::string rejected = roleResultDocument("first", {}, bad).dump();
+    const std::string accepted = "  " + roleResultDocument("second", {}, good).dump() + " \n";  // spacing no writer would give
+    const std::string later = roleResultDocument("third", {}, other).dump();
+    const auto rule = [](const ai::ToolCall& call, const ai::ToolOutcome& result) -> std::optional<std::string> {
+        if (call.name != "check_draft" || result.content != "accepted") return std::nullopt;
+        return call.input["draft"].asString();
+    };
+
+    // On: the accepted draft is the answer, byte for byte, checked once, and nothing more is asked.
+    const auto on = checkedRun(*target, rejected, accepted, later, rule);
+    CHECK(on && on->sends == 2 && on->window.attempts.size() == 1);
+    CHECK(on->window.attempts[0].text == accepted && on->window.attempts[0].passed && on->window.attempts[0].fromCheck == 2);
+    CHECK(on->window.attempts[0].checkedReply == "checking draft 2");
+    CHECK(on->window.validationCalls == 1 && on->window.drafts == 1 && on->window.patch.add.size() == good.add.size());
+    // Off: the model's final text, as before.
+    const auto off = checkedRun(*target, rejected, accepted, later, {});
+    CHECK(off && off->sends == 3 && off->window.attempts[0].text == later && off->window.attempts[0].fromCheck == -1);
+    CHECK(off->window.validationCalls == 1 && off->window.patch.add.size() == other.add.size());
+    // No check accepts: the final text, never a rejected draft.
+    const auto never = checkedRun(*target, rejected, rejected, later, rule);
+    CHECK(never && never->sends == 3 && never->window.attempts[0].text == later && never->window.attempts[0].fromCheck == -1);
+    // Two accepted checks in one turn: the first one is the answer.
+    const auto both = checkedRun(*target, "", accepted, later, rule);
+    CHECK(both && both->sends == 1 && both->window.attempts[0].text == accepted && both->window.attempts[0].fromCheck == 1);
+    CHECK(both->window.attempts[0].toolCalls == 2);
+    // The workflow's own check disagrees with the tool: the window is not merged.
+    const auto disagree = checkedRun(*target, rejected, accepted, later, rule, [](const Composition&, const IngestScope&, const std::string&) {
+        DraftCheck c;
+        c.codes = {"planted.disagreement"};
+        return c;
+    });
+    CHECK(disagree && disagree->sends == 2 && !disagree->window.attempts[0].passed && disagree->window.validationCalls == 1);
+    CHECK(disagree->window.outcome != JobOutcome::Merged && disagree->window.patch.add.empty());
+
+    // The records say where the answer came from; a run without the setting has no such field.
+    const auto answerRow = [&](const CheckedRun& run) {
+        RecordsInput in;
+        in.windows = {run.window};
+        for (const std::string& text : {std::string("checking draft 1"), std::string("checking draft 2"), later}) {
+            RequestRecord q;
+            q.window = target->key;
+            q.requestId = "request-" + std::to_string(in.requests.size() + 1);
+            q.textSha256 = sha256Hex(text);
+            q.success = true;
+            in.requests.push_back(q);
+        }
+        in.cellId = "x/y/s1/tool_use";
+        in.song = reference;
+        const auto folder = work / (run.window.attempts[0].fromCheck > 0 ? "on" : "off");
+        if (!writeFullsongRecords(folder, in, "", "").ok()) return Json();
+        std::ifstream file(folder / "answers.jsonl", std::ios::binary);
+        std::string line;
+        std::getline(file, line);
+        const auto row = Json::parse(line);
+        return row.ok() ? row.value() : Json();
+    };
+    const Json fromCheck = answerRow(*on), fromModel = answerRow(*off);
+    CHECK(fromCheck["answer_source"].asString() == "check" && fromCheck["from_check"].asInt() == 2 && fromCheck["request_id"].asString() == "request-2");
+    CHECK(fromCheck["response_sha256"].asString() == sha256Hex(accepted));
+    CHECK(fromModel["answer_source"].asString() == "provider" && !fromModel.contains("from_check") && fromModel["request_id"].asString() == "request-3");
+
+    // The rule needs the tool-use variant.
+    World w;
+    w.svc.emplace(ws::WorkspaceService::create(w.store, "study").take());
+    FullSongOptions o;
+    o.variant = WorkflowVariant::Offline;
+    o.acceptedDraftOf = rule;
+    CHECK(runFullSongWorkflow(*w.svc, o).error().code == "orch.fullsong.options");
+    return 0;
+}
+
 }  // namespace
 
-MG_TEST_MAIN(full_song_core_check) {
+MG_TEST_MAIN_ARGS(full_song_core_check, int argc, char** argv) {
+    if (argc > 2 && std::string_view(argv[1]) == "accept-on-check") {
+        if (checkAcceptOnCheck(argv[2])) return 1;
+        std::printf("full_song_check: OK accept-on-check\n");
+        return 0;
+    }
     try {
         auto ref = offlineReference();
         if (!ref.ok()) {

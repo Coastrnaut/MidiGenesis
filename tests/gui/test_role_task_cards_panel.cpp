@@ -44,6 +44,40 @@ private slots:
         QVERIFY(namingDefects(&panel).isEmpty());
     }
 
+    // MG-2523 AC-1: the screen names the provider; a profile set up later shows at the next refresh.
+    void cardsNameTheConfiguredProvider() {
+        QTemporaryDir dir;
+        StudioDocument doc;
+        QVERIFY(doc.attachWorkspace(dir.filePath("ws")).ok());
+        auto* svc = doc.workspaceService();
+        orch::SessionService sessions(svc->store());
+        orch::DurableSessionConfig cfg;
+        cfg.branch = "main";
+        auto made = sessions.create(cfg, orch::planSongDag({{"verse", 1, 8}}).value(), orch::TaskActor::user());
+        QVERIFY(made.ok());
+        const auto profile = ai::makeProviderProfile(ai::ProviderKind::LocalCompatible, "http://127.0.0.1:1234/v1", "test-model", {}, "My bass writer").value();
+        orch::AssignmentService assign(svc->store());
+        const auto task = made.value().task("harmony@song")->record.id;
+        auto next = assign.current(task).value().assignment;
+        next.providerProfile = profile.id;
+        QVERIFY(assign.reassign(task, 1, next, orch::TaskActor::user(), "provider").ok());
+
+        RoleTaskCardsPanel panel(&doc);
+        auto harmony = [&] {
+            for (int i = 0; i < panel.cardCount(); ++i)
+                if (panel.cardText(i).contains("harmony@song")) return panel.cardText(i);
+            return QString();
+        };
+        const QString before = harmony();  // the MG-468 card, without a source
+        QVERIFY(before.contains("provider profile " + QString::fromStdString(profile.id)) && !before.contains("My bass writer"));
+        ai::ProviderProfileRegistry configured;
+        panel.setProfileSource([&configured] { return configured; });
+        QVERIFY(harmony().contains("is not configured on this computer"));
+        QVERIFY(configured.add(profile).ok());
+        panel.refresh();
+        QVERIFY(harmony().contains("My bass writer") && harmony().contains("test-model") && harmony().contains(QString::fromStdString(profile.id)));
+    }
+
     void cardsFromStoredRecords() {
         QTemporaryDir dir;
         StudioDocument doc;

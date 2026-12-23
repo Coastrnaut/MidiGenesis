@@ -39,6 +39,7 @@
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
+#include "midigenesis/ai/model_names.h"
 #include "reasoning_verdict_text.h"
 #include "typed_again.h"
 #include "midigenesis/ai/privacy.h"
@@ -670,6 +671,9 @@ QString ProviderStudio::sendBatch() {
     auto cfg = batchConfig();
     if (!cfg || qt::addressOrigin(cfg->baseUrl).toStdString() != b.destination)
         return say(tr("Nothing was sent: the provider settings changed. Show a new offer."));
+    // MG-1291: after a switch the recorded grant is not enough; the new recipient is shown before the batch leaves.
+    if (const auto request = currentConsentRequest(); request && consent_->isSwitch(*request) && !ensureConsent(*request, tr("a batch of requests")))
+        return say(tr("Nothing was sent: the new recipient %1 (model '%2') was not allowed.").arg(request->destination, request->model));
     if (prefs_.inspectPayload) {  // MG-487: only the approved bytes leave
         const PayloadRenderer render = [&](bool, bool) { return qt::previewClaudeBatchPayload(*cfg, b.items, qt::defaultPrivacyPolicy()); };
         const InspectorDecision d = inspectPayload(render);
@@ -716,6 +720,7 @@ QString ProviderStudio::collectBatches() {
             if (i.missing) said << tr("Batch %1 is finished, without a result.").arg(name);
             else if (!i.response.ok) said << tr("Batch %1 is finished. The request failed: %2.").arg(name, QString::fromStdString(i.response.failure.message));
             else said << tr("Batch %1 is finished. Claude answered \"%2\".").arg(name, QString::fromStdString(i.response.text).left(40));
+            if (i.servedModel) said << QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
         }
     }
     b.busy = false;
@@ -752,6 +757,8 @@ QString ProviderStudio::stopBatches() {
         const QString none = tr("none");
         said << tr("Batch %1 was stopped. Answered: %2. Cancelled: %3. Nothing was sent again.")
                     .arg(name, answered.isEmpty() ? none : answered.join(QStringLiteral(", ")), cancelled.isEmpty() ? none : cancelled.join(QStringLiteral(", ")));
+        for (const auto& i : c.items)
+            if (i.servedModel) said << QString::fromStdString(i.name) + QStringLiteral(": ") + QString::fromStdString(mg::ai::otherModelText(*i.servedModel, c.model));  // MG-1329
     }
     b.busy = false;
     bookBatches();
@@ -1118,17 +1125,15 @@ bool ProviderStudio::switchAccount(const QString& selection) {
     return ok;
 }
 
-bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request) {
-    if (consent_->grantFor(request) != qt::ConsentScope::None) return true;
-    ++prompts_;
-    const qt::ConsentScope scope = prompter_ ? prompter_(request) : [&] {
-        ConsentDialog dlg(request, this);
+bool ProviderStudio::ensureConsent(const qt::ConsentRequest& request, const QString& feature) {
+    const auto ask = [this](const qt::ConsentRequest& r) {
+        ++prompts_;
+        if (prompter_) return prompter_(r);
+        ConsentDialog dlg(r, this);
         dlg.exec();
         return dlg.chosenScope();
-    }();
-    if (scope == qt::ConsentScope::None) return false;
-    consent_->grant(request, scope);
-    return true;
+    };
+    return confirmRecipient(*consent_, request, true, feature, ask, this) != qt::ConsentScope::None;  // MG-1291
 }
 
 // ---------------- the one provider action ----------------
@@ -1145,7 +1150,7 @@ ProviderStudio::Outcome ProviderStudio::checkStatus() {
         return Outcome::Gated;
     }
     const qt::ConsentRequest request = qt::consentRequestFor(models_->providerSettings());
-    if (!ensureConsent(request)) {
+    if (!ensureConsent(request, tr("checking the connection"))) {
         setLastCheck(tr("Not sent: consent was declined for %1 (model '%2').").arg(request.destination, request.model));
         return Outcome::ConsentDeclined;
     }

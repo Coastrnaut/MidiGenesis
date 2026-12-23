@@ -250,6 +250,8 @@ private slots:
     void claudeJourney();
     void claudeFailureFallsBackOffline();
     void localJourney();
+    void anotherRecipientIsShownFirst();
+    void localFailureOffersClaudeOnce();
 };
 
 void TestAiConnectionE2e::installedInStudioShell() {
@@ -584,6 +586,165 @@ void TestAiConnectionE2e::localJourney() {
         QVERIFY(!records.back().mockAdapter);  // the real OpenAI-compatible adapter, talking to the MOCK server
     }
     qInfo("local journey (MOCK loopback LM Studio on port %d): offered, used, context 66048 -> output 16512, plan request to 127.0.0.1 only", port(lm));
+}
+
+// ---- MG-1291 ----
+namespace {
+// A studio window with a model on this computer in use, a Claude connection set up with recorded consent, and scripted
+// MOCK adapters that count what each of them gets.
+struct TwoRecipients {
+    QTemporaryDir d;
+    std::shared_ptr<MemoryStore> store = std::make_shared<MemoryStore>();
+    std::shared_ptr<RecordingMock> claude = std::make_shared<RecordingMock>("ok");
+    std::shared_ptr<RecordingMock> local = std::make_shared<RecordingMock>("ok");
+    std::atomic<bool> localDown{false};
+    std::vector<QString> prompts;
+    qt::ConsentScope answer = qt::ConsentScope::Session;
+    std::unique_ptr<MainWindow> w;
+    StudioAiConnection* conn = nullptr;
+
+    struct Local : Forwarder {
+        TwoRecipients* t;
+        explicit Local(TwoRecipients* owner) : Forwarder(owner->local), t(owner) {}
+        ai::ProviderCapabilities capabilities() const override { return ai::localCompatibleCapabilities(false); }
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            if (t->localDown) return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::Network, "mock.down", "not reachable (mock)"));
+            return Forwarder::send(r);
+        }
+    };
+
+    qt::ProviderSettings settings(qt::ProviderChoice choice, const QString& claudeModel = "claude-opus-mock-8") {
+        qt::ProviderSettings ps;
+        ps.provider = choice;
+        ps.claudeModel = claudeModel;
+        ps.localEndpoint = "http://127.0.0.1:1/v1";
+        ps.localModel = "test/mock-local-27b";
+        return ps;
+    }
+    void use(const qt::ProviderSettings& ps) {
+        {
+            QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+            qt::saveProviderSettings(s, ps);
+            qt::NetworkSettings net;
+            net.mode = qt::NetworkMode::ApprovedRemote;
+            qt::saveNetworkSettings(s, net);
+        }
+        if (conn) conn->configurationChanged();
+    }
+    void open(qt::ProviderChoice first) {
+        use(settings(first));
+        store->items[QString::fromLatin1(qt::kClaudeCredentialTarget)] = kFakeKey;
+        w = std::make_unique<MainWindow>(opts(d, "two.mgworkspace", store));
+        conn = findStudioAiConnection(w.get());
+        w->setConsentPrompter([this](const qt::ConsentRequest& r) {
+            prompts.push_back(qt::describeConsentRequest(r));
+            return answer;
+        });
+        w->providerFactory().setAdapterBuilder([this](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
+            if (s.kind == ai::ProviderKind::LocalCompatible) return std::make_unique<Local>(this);
+            return std::make_unique<Forwarder>(claude);
+        });
+    }
+    // One request the way the studio's AI actions make it.
+    ai::StructuredResponse ask(QString* why = nullptr) {
+        auto r = conn->route(qt::ProviderEntryPoint::StudioComposeClaude, "planning a song");
+        if (why) *why = r.unavailable;
+        if (!r.provider) return {};
+        ai::StructuredRequest req;
+        req.model = r.model.toStdString();
+        req.maxTokens = 100;
+        req.turns.push_back(ai::ChatTurn{"user", "a plan please", {}, {}});
+        const auto resp = r.provider->send(req);
+        last = r.provider;
+        settle();
+        return resp;
+    }
+    std::shared_ptr<ai::ModelProvider> last;
+};
+}  // namespace
+
+void TestAiConnectionE2e::anotherRecipientIsShownFirst() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::Claude);
+    QVERIFY(t.conn);
+    // Consent for both models is on record from before: a persistent grant alone must not hide the new recipient.
+    for (const char* m : {"claude-opus-mock-8", "claude-opus-mock-7"})
+        t.w->consentStore().grant(qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude, m)), qt::ConsentScope::Persistent);
+    QString why;
+    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    QCOMPARE(t.claude->calls(), 1);
+    QCOMPARE(t.prompts.size(), std::size_t{0});
+    // Another model: shown first; not confirmed, nothing is sent and the consent on record stays.
+    const auto other = t.settings(qt::ProviderChoice::Claude, "claude-opus-mock-7");
+    t.use(other);
+    t.answer = qt::ConsentScope::None;
+    QVERIFY(!t.ask(&why).ok);
+    QCOMPARE(t.claude->calls(), 1);
+    QCOMPARE(t.prompts.size(), std::size_t{1});
+    QVERIFY(why.contains("nothing was sent"));
+    const QString shown = t.prompts.back();
+    QVERIFY2(shown.contains("another AI, destination or model") && shown.contains("claude-opus-mock-7") && !shown.contains("claude-opus-mock-8") &&
+                 shown.contains("https://api.anthropic.com") && shown.contains("Used for: planning a song") &&
+                 shown.contains("not confirmed for claude-opus-mock-7"),
+             qPrintable(shown));
+    QCOMPARE(int(t.w->consentStore().grantFor(qt::consentRequestFor(other))), int(qt::ConsentScope::Persistent));
+    // Confirmed: the request goes there; the same recipient is not asked about again.
+    t.answer = qt::ConsentScope::Session;
+    (void)t.ask(&why);
+    QCOMPARE(t.claude->calls(), 2);
+    QCOMPARE(QString::fromStdString(t.claude->requests().back().model), QString("claude-opus-mock-7"));
+    (void)t.ask(&why);
+    QCOMPARE(t.claude->calls(), 3);
+    QCOMPARE(t.prompts.size(), std::size_t{2});
+    // Back to the first model: shown again.
+    t.use(t.settings(qt::ProviderChoice::Claude));
+    t.answer = qt::ConsentScope::None;
+    QVERIFY(!t.ask(&why).ok);
+    QCOMPARE(t.prompts.size(), std::size_t{3});
+    QCOMPARE(t.claude->calls(), 3);
+}
+
+void TestAiConnectionE2e::localFailureOffersClaudeOnce() {
+    TwoRecipients t;
+    t.open(qt::ProviderChoice::LocalCompatible);
+    QVERIFY(t.conn);
+    t.w->consentStore().grant(qt::consentRequestFor(t.settings(qt::ProviderChoice::Claude)), qt::ConsentScope::Persistent);
+    std::vector<ai::CloudOffer> offers;
+    bool yes = false;
+    t.conn->setCloudOfferAsk([&](const ai::CloudOffer& o) {
+        offers.push_back(o);
+        return yes;
+    });
+    QString why;
+    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    QCOMPARE(t.local->calls(), 1);
+    // The server goes away: the request fails, and nothing goes anywhere else.
+    t.localDown = true;
+    QVERIFY(!t.ask(&why).ok);
+    QCOMPARE(t.claude->calls(), 0);
+    QCOMPARE(offers.size(), std::size_t{0});
+    // The next request offers Claude. No: nothing goes there, the person's own AI is tried again.
+    QVERIFY(!t.ask(&why).ok);
+    QCOMPARE(offers.size(), std::size_t{1});
+    QCOMPARE(QString::fromStdString(offers.back().disclosure.model), QString("claude-opus-mock-8"));
+    QCOMPARE(QString::fromStdString(offers.back().disclosure.feature), QString("planning a song"));
+    QVERIFY(!offers.back().disclosure.uncertainty.empty() && offers.back().maxOutputTokens > 0);
+    QCOMPARE(t.claude->calls(), 0);
+    // Yes: exactly one request, to the shown model; a second one through the same provider is refused.
+    yes = true;
+    QVERIFY2(t.ask(&why).ok, qPrintable(why));
+    QCOMPARE(offers.size(), std::size_t{2});
+    QCOMPARE(t.claude->calls(), 1);
+    QCOMPARE(QString::fromStdString(t.claude->requests().back().model), QString("claude-opus-mock-8"));
+    ai::StructuredRequest again = t.claude->requests().back();
+    QCOMPARE(QString::fromStdString(t.last->send(again).failure.code), QString("offer.decision_needed"));
+    QCOMPARE(t.claude->calls(), 1);
+    // The AI settings still name the model on this computer, and the next request goes there.
+    QCOMPARE(int(storedSettings(t.d).provider), int(qt::ProviderChoice::LocalCompatible));
+    t.localDown = false;
+    (void)t.ask(&why);
+    QCOMPARE(t.claude->calls(), 1);
+    QCOMPARE(t.local->calls(), 2);
 }
 
 MG_QTEST_MAIN(test_ai_connection_e2e, TestAiConnectionE2e)

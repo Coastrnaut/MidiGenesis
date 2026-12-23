@@ -7,6 +7,7 @@
 #include <cstring>
 
 #include "midigenesis/ai/claude_connect.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/privacy.h"
 
 namespace mg::ai {
@@ -219,9 +220,25 @@ std::string keySourceName(KeySource s) {
         case KeySource::ExplicitSelection: return "explicit-selection";
         case KeySource::KeyFileFirst: return "key-file-first";
         case KeySource::CredentialManager: return "credential-manager";
+        case KeySource::KeyRing: return "key-ring";
         case KeySource::None: break;
     }
     return "none";
+}
+
+ConnectKeyPlan connectKeyPlan(std::string_view ringLabel, bool ringHasKey) {
+    if (ringLabel.empty()) return {};
+    ConnectKeyPlan plan;
+    plan.oldRoute = false;
+    if (!validateKeyLabel(ringLabel).ok())
+        plan.refusal = Status::fail("connect.ring_label_invalid", "the stored key-ring label (" + std::to_string(ringLabel.size()) +
+                                                                      " characters) is not a valid label; choose the key again");
+    else if (!ringHasKey)
+        plan.refusal = Status::fail("connect.ring_key_missing", "the key ring holds no key under the label " + std::string(ringLabel) +
+                                                                    "; nothing was sent and no other key is used");
+    else
+        plan.source = KeySource::KeyRing;
+    return plan;
 }
 
 KeySelection resolveKeySelection(const std::vector<KeyAccount>& accounts, std::string_view explicitSelection, bool credentialManagerHasKey) {

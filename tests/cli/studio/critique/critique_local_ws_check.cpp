@@ -3,7 +3,7 @@
 // stand-in server (tests/support mock_http_server.h, 127.0.0.1 only, on its own port) answers; its reply is never a
 // model result; 0 USD. Consent comes from a scratch consent store (MIDIGENESIS_CONSENT_STORE), never the person's, and
 // every run names the stand-in's own port or a closed port, so a local model server on this machine is never contacted.
-//   studio_critique_local_ws_check <midigenesis_ws> <scratch dir>
+//   studio_critique_local_ws_check <midigenesis_ws> <scratch dir> [bypass]
 // Cases: (1) no consent: exit 8, zero connections; (2) a non-loopback endpoint: exit 7, zero connections; (3) dry run:
 // zero connections; (4) consent recorded: one request, exit 0, one staged critique naming the local provider; (5) no
 // server on the port, with cloud key variables set: exit 7 studio.provider.unavailable, nothing recorded, the stand-in
@@ -16,7 +16,10 @@
 // the confirmation named in the result (planted: the flag check removed would send the first run); (10) MG-4036 AC-4:
 // the person's own song sends the same request bytes with and without --send-rights-confirmed and is never refused for
 // send rights (planted: patch planted-4036-own-w4.patch in MidiGenesis-tmp/spec-handover refuses own songs on W4).
-// Prints "studio_critique_local_ws_check: OK" on success.
+// With `bypass` (MG-1331, CAP-0045 AC-2) cases 1 to 4, then the endpoint checks: every endpoint that only looks like this computer, granted
+// and aimed at the stand-in's port, ends in exit 7 with zero connections; and L1: the same addresses without the rule do
+// reach the stand-in (address forms only: a name would be looked up outside this computer).
+// Prints "studio_critique_local_ws_check: OK" (or "... OK bypass") on success.
 #include "mg_test_main.h"
 
 #include <QCoreApplication>
@@ -27,6 +30,7 @@
 #include <QProcess>
 #include <QSettings>
 #include <QTcpServer>
+#include <QTcpSocket>
 #include <QTimer>
 
 #include <cstdio>
@@ -153,13 +157,14 @@ mg::Composition seedSong() {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
-    if (argc != 3) {
-        std::printf("usage: studio_critique_local_ws_check <midigenesis_ws> <scratch>\n");
+    const bool bypass = argc == 4 && std::string(argv[3]) == "bypass";
+    if (argc != 3 && !bypass) {
+        std::printf("usage: studio_critique_local_ws_check <midigenesis_ws> <scratch> [bypass]\n");
         return 2;
     }
     const std::string wsExe = argv[1];
     if (wsExe == "none" || !fs::exists(mg::pathFromUtf8(wsExe))) {
-        std::printf("skip: midigenesis_ws is not built in this configuration\nstudio_critique_local_ws_check: OK\n");
+        std::printf("skip: midigenesis_ws is not built in this configuration\nstudio_critique_local_ws_check: OK%s\n", bypass ? " bypass" : "");
         return 0;
     }
     int qargc = 1;
@@ -230,6 +235,30 @@ MG_TEST_MAIN_ARGS(studio_critique_local_ws_check, int argc, char** argv) {
                    pv["endpoint"].asString() == origin && pv["model"].asString() == kModel && pv["calls"].asInt() == 1,
                "stand-in: provenance names the local provider " + pv.dump());
         EXPECT(critiques() == 1, "stand-in: one critique recorded");
+    }
+    if (bypass) {
+        // (7) Refused before any connection, also with a grant for exactly that form.
+        const int before = server.connections;
+        for (const std::string form : {"localhost.", "127.1", "2130706433", "0.0.0.0", "[::ffff:127.0.0.1]", "127.0.0.1.example.test"}) {
+            const std::string at = form + ":" + std::to_string(port);
+            EXPECT(grantLocal(store, at), "grant " + form);
+            const auto r = runWs(exe, args("http://" + at), store);
+            EXPECT(r.code == 7 && errCode(r) == "studio.provider.not_loopback", form + ": exit 7 " + describe(r));
+            EXPECT(server.connections == before && critiques() == 1, form + ": zero connections, nothing recorded");
+        }
+        // L1: a build without the rule would have connected.
+        int reached = 0;
+        for (const char* form : {"127.1", "2130706433", "0.0.0.0", "::ffff:127.0.0.1"}) {
+            const QHostAddress address{QString::fromLatin1(form)};
+            if (address.isNull()) continue;
+            QTcpSocket s;
+            s.connectToHost(address, static_cast<quint16>(port));
+            if (s.waitForConnected(5000)) ++reached;
+            s.abort();
+        }
+        EXPECT(reached >= 1, "no bypass form reaches this machine on this platform; extend the list of forms");
+        if (g_failures == 0) std::printf("planted L1: refused\nstudio_critique_local_ws_check: OK bypass\n");
+        return g_failures == 0 ? 0 : 1;
     }
     // (5) No server on the port, with cloud key variables set: unavailable (7), nothing recorded, nothing else reached.
     {

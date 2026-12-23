@@ -724,6 +724,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     const std::string pid = p.projectId;
     cfg.consent = [this, pid] { return hasConsent(pid); };
     cfg.fake = prog.fake;
+    cfg.keepOtherModel = true;  // MG-1329 FR-012
     cfg.cliVersion = prog.cliVersion;
 
     // MG-4036 send-rights: checked-by src/gui/cli_verb_transport.cpp: the verb transport asks per send (MG-3449) before this route.
@@ -777,6 +778,7 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     if (auto* cli = dynamic_cast<ClaudeCodeCliProvider*>(&live->adapter())) {
         cell = cli->lastCellRecord();
         out.stoppedWithReply = !cli->lastKeptReply().empty();
+        if (out.response.ok && cli->lastStreamModel() != p.model) out.servedModel = cli->lastStreamModel();
     }
     const std::string replySha = out.response.text.empty() ? std::string{} : sha256(out.response.text);
     const QString folder = providerFolder(p.projectDir);
@@ -789,6 +791,10 @@ CliSendOutcome CliStudioRoute::send(const CliSendPreview& p, const std::optional
     JsonObject rec = out.callRecord.asObject();
     rec["flags"] = Json(recordFlags(sentArgs));
     rec["auth_mode"] = authMode;
+    if (out.servedModel) {  // MG-1329: only when another model, or none, was reported
+        rec["model_served"] = *out.servedModel;
+        rec["model_pinned"] = p.model;
+    }
     // The bytes the invoker actually wrote (system prompt argument + blank line + standard input), hashed where they are
     // written, so a record shows when they ever differ from the preview (MG-3592 SC-003; a mismatch is refused).
     rec["sent_sha256"] = transmittedSha;  // the bytes the invoker wrote (stdin plus the --system-prompt value)

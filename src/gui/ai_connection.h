@@ -70,7 +70,10 @@ public:
         QString profileId;  // MG-4048: the provider profile id ("pp_" + 16 hex) a contextual AI action records
         mg::ai::ProviderKind kind = mg::ai::ProviderKind::Offline;
         bool mock = false;
+        bool oneRequest = false;  // MG-1291: an accepted cloud offer: the provider lets one request through
     };
+    // MG-1291: shows the cloud offer after the model on this computer could not be reached; true = accepted.
+    using CloudOfferAsk = std::function<bool(const mg::ai::CloudOffer&)>;
 
     // settingsFile empty: the per-user settings; store null: Windows Credential Manager; ask empty: the MG-171 dialog.
     StudioAiConnection(MainWindow* window, mg::ai::OnlineOfferPolicy* policy, QString settingsFile, std::shared_ptr<qt::CredentialStore> store,
@@ -87,6 +90,7 @@ public:
     const QString& settingsFile() const { return settingsFile_; }
     mg::ai::OnlineOfferPolicy* policy() const { return policy_; }
     MainWindow* window() const;
+    void setCloudOfferAsk(CloudOfferAsk a) { cloudOfferAsk_ = std::move(a); }  // test seam: empty = the question box
 
     qt::ProviderSettings providerSettings() const;
     // Detection options for this window (loopback only; the trigger decides whether probing is allowed at all).
@@ -116,7 +120,10 @@ public:
     // ---- the provider route (GUI thread) ----
     // The configured provider as a factory chain, after the online-offer and consent checks: the person asked for AI
     // work, which accepts the configured provider for this session; missing consent is asked; nothing is sent here.
-    Route route(qt::ProviderEntryPoint entry);
+    // MG-1291: `feature` says what the request is for. A recipient other than the one used last in this session is shown
+    // first, also when consent for it exists. After the model on this computer could not be reached, a Claude connection
+    // the person has set up is offered for one request; without a Yes nothing goes to it.
+    Route route(qt::ProviderEntryPoint entry, const QString& feature);
     // The same chain without touching the policy or asking anything (for labels); null provider when not configured.
     Route peek(qt::ProviderEntryPoint entry);
     AiSongFlow::Connection songConnection();
@@ -165,6 +172,10 @@ signals:
     void connectionChanged();
 
 private:
+    // MG-1291: the cloud offer, when one is due: a route for one request after a Yes, otherwise nullopt.
+    std::optional<Route> offeredCloudRoute(const qt::ProviderSettings& local, qt::ProviderEntryPoint entry, const QString& feature);
+    CloudOfferAsk cloudOfferAsk_;
+    std::uint64_t offeredFailure_ = 0;  // the status change of the local failure the offer was already made for
     std::shared_ptr<mg::ai::ClaudeModelsPort> modelsPort() const;
     QString storedNetworkKey() const;  // MG-4071: networkSettingsKey() of the settings file
     Route build(const qt::ProviderSettings& ps, qt::ProviderEntryPoint entry);

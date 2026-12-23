@@ -94,6 +94,7 @@ ai::SessionAudit auditOf(const std::vector<std::string>& pins, const std::string
     ai::RecordingProvider rec(inner, audit, false, ai::PrivacyPolicy{});
     for (const auto& pin : pins) {
         audit.modelSelection.model = audit.modelSelection.pinnedModel = pin;
+        audit.pinStop.reset();  // MG-1329: another pin is another run; an answer from another model stops only its own
         ai::StructuredRequest q;
         q.model = pin;
         q.system = std::string(kPrompt) + " " + kKey;

@@ -161,6 +161,18 @@ if(GIT_EXECUTABLE)
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_sha256_lane_files" -P "${CMAKE_CURRENT_LIST_DIR}/hash/hash.cmake")
     set_tests_properties(evidence.r7_sha256_lane_files PROPERTIES LABELS evidence TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "r7_sha256_lane_files: OK")
+    # MG-1329 (CAP-0043 AC-3, AC-4): `mg_evidence secret-sweep` on planted repositories: its count against git's own list
+    # of names, a key in a binary-named file, skips that make the result incomplete, and no path that names a holdout.
+    foreach(_mg1329_case count one_command)
+        set(_mg1329_name backlog.cap_0043.ac03_run_final_secret_sweep_file_count)
+        if(_mg1329_case STREQUAL one_command)
+            set(_mg1329_name backlog.cap_0043.ac04_run_final_secret_sweep_one_command)
+        endif()
+        add_test(NAME ${_mg1329_name}
+                 COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DGIT=${GIT_EXECUTABLE}" "-DCASE=${_mg1329_case}"
+                         "-DWORK=${CMAKE_BINARY_DIR}/evidence/secret_sweep_${_mg1329_case}" -P "${CMAKE_CURRENT_LIST_DIR}/secret_sweep/secret_sweep.cmake")
+        set_tests_properties(${_mg1329_name} PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "secret_sweep: OK ${_mg1329_case}")
+    endforeach()
 endif()
 # MG-1198 (FR-009): RUN_SERIAL kept. The self-test shares no file, port or key (its children listen on ephemeral
 # loopback ports and it reads the connection tables only for its own child process ids), but it samples those tables

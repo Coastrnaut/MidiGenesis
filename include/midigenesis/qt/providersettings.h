@@ -73,6 +73,10 @@ struct ProviderSettings {
     // key; otherwise connect selects exactly this listed model or fails without falling back. Persisted as
     // providers/claude/pinnedModel; an invalid stored id loads as empty.
     QString claudePinnedModel;
+    // MG-1329: the key-ring label the connect takes its key from. Empty (the default, and older settings) = the key file
+    // and Credential Manager precedence. Persisted as providers/claude/keyRingLabel. A stored text that is no label is
+    // loaded as it is, so that the connect refuses it (connect.ring_label_invalid) instead of using another key.
+    QString keyRingLabel;
 };
 inline constexpr int kMaxKeyFilePathLength = 1024;
 // Trimmed path, at most 1024 characters and free of key-like text; otherwise empty.

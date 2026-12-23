@@ -110,6 +110,9 @@ struct ClaudeCodeCliConfig {
     mg::ai::CliOptionalSupport support;   // from the MG-1205 flag report
     ConsentCheck consent;                 // empty or false -> consent.required, nothing started
     bool fake = false;                    // the fake claude: every response and record is a mock
+    // MG-1329 FR-012: an answer from another model than `model` is kept as an ok answer (lastStreamModel() names the model
+    // that wrote it) instead of failing with cli.model_swap. The studio sets it; experiments and the factory do not.
+    bool keepOtherModel = false;
     std::string authMode;                 // MG-1209 preflight label, e.g. "subscription (no API-key variables set)"
     std::string cliVersion;               // `claude --version` text, recorded per cell (owner Q5)
     std::string binarySha256;             // SHA-256 of the claude executable (MG-1209)
@@ -133,7 +136,8 @@ public:
     // Schema mg.claude_cli.cell_record/1 of the last started run; null Json before any run.
     const Json& lastCellRecord() const { return lastRecord_; }
     // MG-3719: whether the last send started the program (CliRunResult::started), and the model its stream reported
-    // ("" when it did not start or reported none; never the pinned model). Reset at the start of every send.
+    // ("" when it did not start or reported none; never filled in with the pinned model). With keepOtherModel it is the first
+    // model of the stream that is not the pinned one, when there is one. Reset at the start of every send.
     bool lastStarted() const { return lastStarted_; }
     const std::string& lastStreamModel() const { return lastStreamModel_; }
     // MG-4067: the raw standard output of the last started run, and the text of a complete reply that a Cancel after its

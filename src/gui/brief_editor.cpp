@@ -26,6 +26,7 @@
 #include <cmath>
 #include <set>
 
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/shell/fallback_notice.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/envelope.h"
@@ -408,6 +409,11 @@ ProofEPanel::ProofEPanel(ws::WorkspaceService& song, QWidget* parent) : QWidget(
     connect(openReplyFolder_, &QPushButton::clicked, this, [this] { openReplyFolder(); });
     status_ = markLabel(this);
     root->addWidget(status_);
+    modelNote_ = markLabel(this);
+    modelNote_->setObjectName("proofEModelNote");
+    modelNote_->setTextFormat(Qt::PlainText);
+    modelNote_->hide();
+    root->addWidget(modelNote_);
 
     connect(brief_, &QPushButton::clicked, this, [this] { (void)localBrief(); });
     connect(aiBrief_, &QPushButton::clicked, this, [this] { (void)prepareAiBrief(); });
@@ -440,6 +446,7 @@ namespace {
 const QChar kMayWrapHere(0x200B);  // no width; a label breaks a line only at a blank or here
 }
 QString ProofEPanel::statusText() const { return status_->text().remove(kMayWrapHere); }
+QString ProofEPanel::modelNote() const { return modelNote_->text(); }
 QString ProofEPanel::routeText() const { return route_->text(); }
 void ProofEPanel::setStatus(const QString& s) {
     QString shown = s;  // MG-4046: a path without a blank would make the panel as wide as the path
@@ -683,6 +690,10 @@ se::Transport ProofEPanel::dispatcher(const std::string& sentence) {
         if (self && arrived) self->replies_.push_back({q(r.replyFile), r.replyFileComplete, q(r.reply), r.onlyHere});  // MG-4046, MG-3939
         if (r.cancelled || cancelled) return {cp::DispatchStatus::Cancelled, {}};
         if (!r.ok) return {cp::DispatchStatus::Failed, r.failureText};
+        if (r.modelServed && self) {  // MG-1329 FR-012: the paid answer is used; the person sees who wrote it
+            self->modelNote_->setText(q(ai::otherModelText(*r.modelServed, r.modelAsked)));
+            self->modelNote_->show();
+        }
         return {cp::DispatchStatus::Ok, r.reply};
     };
 }
@@ -703,6 +714,8 @@ bool ProofEPanel::confirmSend() {
     replyFolder_.clear();
     openReplyFolder_->hide();
     sending_ = true;
+    modelNote_->clear();
+    modelNote_->hide();
     updateButtons();
     setStatus(tr("Sending once to %1...").arg(q(run->backend)));
     bool ok = false;

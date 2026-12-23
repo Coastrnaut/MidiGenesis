@@ -6,9 +6,11 @@
 // transcripts enabled it also keeps the MG-179-redacted request and response so a replay provider can feed the
 // recorded answers back, offline and in order, to the deterministic pipeline: the accepted score is reproduced
 // byte-for-byte. Network model output itself is nondeterministic; re-sending a request is not a replay.
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -51,6 +53,12 @@ inline constexpr const char* kAuditRecordFields[] = {"seq",          "provider",
 inline constexpr const char* kAuditRecordOptionalFields[] = {"requested_model", "previous_capability_fingerprint", "model_reported",
                                                              "effort_accepted"};
 inline constexpr const char* kAuditTranscriptFields[] = {"request", "response_text", "tool_calls", "stop_reason", "usage", "redaction_altered"};
+
+// MG-2357: the fields of the audit-level "run_setup" object (hashes, identities and numbers only, never text). Written
+// when the run sent at least one request; absent in audits written before it, which read as "setup unknown".
+inline constexpr const char* kRunSetupFields[] = {"prompt_format", "system_hash", "brief_hash", "tools", "tool_schema_hash", "output_schema_hash",
+                                                  "budget", "model_requested", "effort", "temperature", "max_output_tokens", "provider_class",
+                                                  "mock", "contract_changed", "contract_fingerprint"};
 
 // MG-677 (R6-043): local-model telemetry. Every record carries provider_class (mock | replay | local | cloud | offline)
 // and runtime, weight_format and quantisation. The three telemetry values are the run's declared local-model
@@ -141,7 +149,8 @@ struct AuditRecord {
     TokenUsage usage;
     // MG-657 (R6-044): the run's model selection on every record. selection: none | pinned | newest | best_available
     // (older audits read as none); pinnedModel: the pin, empty unless pinned; pinHeld: false only when a pin exists and
-    // the requested or served id differs from it; capabilityProbe: always not_probed (no probe request is ever sent).
+    // the requested or served id differs from it or the answer named no model (MG-1331: read it through pinStatus);
+    // capabilityProbe: always not_probed (no probe request is ever sent).
     std::string selection = "none";
     std::string pinnedModel;
     bool pinHeld = true;
@@ -158,6 +167,45 @@ struct AuditRecord {
     std::string previousCapabilityFingerprint;
     std::optional<AuditTranscript> transcript;
 };
+
+// MG-2357: which prompt template the host used; an empty name is undeclared (JSON prompt_format null, "unknown").
+struct PromptFormatDeclaration {
+    std::string name;     // e.g. song.plan
+    std::string version;  // e.g. 2
+};
+
+// MG-2357: what one run was asked to do and with which settings. Taken from the first request handed to the provider,
+// the host's declarations and the first answer (effort). The task contract is prompt format, system prompt, brief, tool
+// set, output schema and budget caps; the rest are the provider's own settings. The hashes are over the redacted texts.
+struct RunSetup {
+    PromptFormatDeclaration promptFormat;
+    std::string systemHash, briefHash;     // SHA-256 of the system prompt and of the first user turn
+    std::vector<std::string> tools;        // tool names in the order offered
+    std::string toolSchemaHash;            // SHA-256 over every tool's name, description and input schema
+    std::string outputSchemaHash;          // empty: the request asked for no output schema
+    std::optional<BudgetLimits> budget;    // the caps the run was held to; nullopt: not declared
+    std::string modelRequested;
+    std::string effort;                    // as sent; empty: none sent
+    std::optional<double> temperature;     // as declared by the route that sends it; nullopt: none sent or not declared
+    int maxOutputTokens = 0;
+    std::string providerClass;
+    bool mock = false;
+    bool contractChanged = false;          // a later request of the run used another system prompt, tool set or output schema
+};
+// SHA-256 over the canonical JSON of the six task-contract fields.
+std::string contractFingerprint(const RunSetup& s);
+
+// MG-1331: what one call shows about its pinned model, in plain words: "held" (the answer named exactly the pin), "not
+// held" (another model was asked for or answered), "not reported" (the answer named no model, or there was no answer) and
+// "not proven" (a record of an older build that says the pin was held although its answer named no model). "" without a pin.
+// A record from before MG-3798 can not say that the answer named no model; it reads as the older build wrote it.
+std::string_view pinStatus(const AuditRecord& r);
+
+// MG-1329/MG-1331: why a pinned run stopped. The value lasts until the person connects again or changes the pin.
+enum class PinStopReason { None, Mismatch, NotReported };
+using PinStop = std::atomic<PinStopReason>;
+inline constexpr const char* kPinMismatchCode = "connect.served_model_mismatch";        // the answer named another model
+inline constexpr const char* kPinNotReportedCode = "connect.served_model_not_reported";  // the answer named no model
 
 struct SessionAudit {
     int version = kAuditFormatVersion;
@@ -180,12 +228,21 @@ struct SessionAudit {
     // MG-677 (R6-043): the run's local-model declaration; RecordingProvider stamps it on `local` records. Not serialised
     // at audit level (each record carries the values it was recorded with).
     LocalModelDeclaration localModel;
+    // MG-2357: the host's declarations for the run setup; not serialised here, RecordingProvider copies them into runSetup
+    // on the first request. The provider factory declares the caps it enforces and the temperature its local route sends.
+    PromptFormatDeclaration promptFormat;
+    std::optional<BudgetLimits> declaredBudget;
+    std::optional<double> declaredTemperature;
+    std::optional<RunSetup> runSetup;  // JSON "run_setup"; nullopt: setup unknown (nothing sent, or an older audit)
     // MG-1155: the model facts the host learned from metadata (MG-588) for the capability check; empty = only the
     // adapter's declaration is known. Not serialised. capabilityBase: the run's first provider-and-model fingerprint
     // per provider and model (a later different one stops the run's sends with capability.changed).
     CapabilityHints capabilityHints;
     std::map<std::string, std::string> capabilityBase;
     bool capabilityStopped = false;  // set by the first capability.changed refusal: every later send is refused too
+    // MG-1329: set by the first answer that did not name the pinned model; every later send with the same value is refused
+    // before the provider. Shared by the chains of one window (ProviderFactory::clearPinStops); empty: this audit's own.
+    std::shared_ptr<PinStop> pinStop;
 };
 
 Json auditToJson(const SessionAudit& a);
@@ -217,12 +274,29 @@ void markAccepted(SessionAudit& a, const std::string& scoreHash);
 // unknown), app_version (the audit's build, or unknown), selection, pin_held and unavailable: the names of its exported
 // fields whose value is unknown, in the order model, millis, usd, tokens, stop_reason_raw, effort_sent, runtime,
 // weight_format, quantisation, capability_fingerprint, app_version.
+// MG-1331: a pinned call also has pin_status, the words of pinStatus.
 struct AuditExport {
     Json calls = Json::array();
     Json summary = Json::array();
     std::string jsonl;
 };
 AuditExport exportAudit(const SessionAudit& a, const PriceTable& prices);
+
+// MG-2357: two runs side by side, only when both ran under one task contract. `reasons` names every contract field that
+// differs or is unknown on either side (prompt_format, system_hash, brief_hash, tool_schema_hash, output_schema_hash,
+// budget), or setup_unknown or contract_changed; when it is not empty the runs are not comparable and `runs` stays empty.
+// `runs` holds recorded facts per run in the order given: provider, provider_class, mock, model_requested, models_served,
+// effort, temperature, max_output_tokens, calls, failures, usage, usage_unreported_calls, latency_ms_total (null when any
+// call's is unknown), outcome (accepted | answered | no_calls | the last failure code) and accepted_score_hash. It ranks
+// nothing and reads no transcript.
+struct AuditComparison {
+    bool comparable = false;
+    std::vector<std::string> reasons;
+    Json runs = Json::array();
+    bool mock = false;  // a run used a mock or replay provider: not evidence about a real model
+};
+AuditComparison compareAudits(const SessionAudit& a, const SessionAudit& b);
+Json auditComparisonJson(const AuditComparison& c);
 
 // Outermost decorator: forwards every request and records it in `audit` (which must outlive the provider).
 // MG-2596: the verdict for a reasoning setting handed to a local server, from the reply's own report only (no request,
@@ -241,6 +315,7 @@ public:
     void resetCancel() override { inner_.resetCancel(); }  // MG-832
 
 private:
+    void noteRunSetup(const StructuredRequest& req, const StructuredResponse& answer);  // MG-2357
     ModelProvider& inner_;
     SessionAudit& audit_;
     bool transcript_;

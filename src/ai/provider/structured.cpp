@@ -330,6 +330,17 @@ Result<Json> parseStructuredReply(const std::string& text, bool constrained, con
     return j.value();
 }
 
+namespace {
+void applySchema(StructuredRequest& req, const Json& schema, bool constrained) {
+    if (constrained) {
+        req.outputSchema = schema;
+        return;
+    }
+    req.outputSchema.reset();
+    req.system += std::string(req.system.empty() ? "" : "\n\n") + "Reply with ONE JSON value only, no prose, that matches this JSON Schema: " + schema.dump();
+}
+}  // namespace
+
 StructuredResult requestStructured(ModelProvider& provider, StructuredRequest req, const Json& schema, const SemanticValidator& semantic,
                                    const StructuredOptions& opts, const RepairHint& repairHint) {
     StructuredResult out;
@@ -344,11 +355,8 @@ StructuredResult requestStructured(ModelProvider& provider, StructuredRequest re
             out.failures.push_back("structured.schema_unsupported: " + clipUtf8(all, 400));
             return out;
         }
-        req.outputSchema = schema;
-    } else {
-        req.outputSchema.reset();
-        req.system += std::string(req.system.empty() ? "" : "\n\n") + "Reply with ONE JSON value only, no prose, that matches this JSON Schema: " + schema.dump();
     }
+    applySchema(req, schema, out.constrained);
     SchemaLimits lim;
     lim.maxDepth = opts.maxDepth;
     lim.maxNodes = opts.maxNodes;
@@ -453,13 +461,25 @@ Json planOutputSchema(const std::string& prompt) {
                {"title", "genre", "tempo", "key", "sections", "tracks"});
 }
 
-Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts, StructuredResult* report) {
+namespace {
+StructuredRequest basePlanRequest(const std::string& prompt, int cap) {
     StructuredRequest req;
-    const EngineCatalog catalog = planEngineCatalog(prompt);
     req.system = planSystemPrompt(prompt);
     req.turns = {{"user", prompt}};
-    const int cap = provider.capabilities().maxOutputTokens;
     req.maxTokens = cap > 0 ? std::min(cap, 4096) : 4096;
+    return req;
+}
+}  // namespace
+
+StructuredRequest structuredPlanRequest(const std::string& prompt, int providerMaxOutputTokens, bool constrained) {
+    StructuredRequest req = basePlanRequest(prompt, providerMaxOutputTokens);
+    applySchema(req, planOutputSchema(prompt), constrained);
+    return req;
+}
+
+Result<SongPlan> requestPlanStructured(ModelProvider& provider, const std::string& prompt, const StructuredOptions& opts, StructuredResult* report) {
+    const EngineCatalog catalog = planEngineCatalog(prompt);
+    StructuredRequest req = basePlanRequest(prompt, provider.capabilities().maxOutputTokens);
     SemanticValidator semantic = [](const Json& j) -> std::optional<std::string> {
         auto p = planFromJson(j);  // ranges, presets, engines, instruments, bar and track limits
         if (!p) return p.error().code + ": " + p.error().message;

@@ -11,6 +11,7 @@
 
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSettings>
 #include <QVBoxLayout>
@@ -137,7 +138,10 @@ mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p) {
         t.kind = mg::ai::ProviderKind::Offline;
         return t;
     }
-    t.name = qt::consentRequestFor(p).providerName.toStdString();
+    const qt::ConsentRequest req = qt::consentRequestFor(p);
+    t.name = req.providerName.toStdString();
+    t.model = req.model.toStdString();  // MG-1291
+    t.destination = req.destination.toStdString();
     if (p.provider == qt::ProviderChoice::Claude) {
         t.kind = mg::ai::ProviderKind::Claude;
         t.remote = true;
@@ -148,7 +152,7 @@ mg::ai::ProviderTarget targetForSettings(const qt::ProviderSettings& p) {
     return t;
 }
 
-mg::ai::ProviderTarget localSearchTarget() { return {"local model on this computer (127.0.0.1)", mg::ai::ProviderKind::LocalCompatible, false}; }
+mg::ai::ProviderTarget localSearchTarget() { return {"local model on this computer (127.0.0.1)", mg::ai::ProviderKind::LocalCompatible, false, {}, {}}; }
 
 StudioAiConnection*& verbApiOwner() {
     static StudioAiConnection* owner = nullptr;  // the window whose connection installed the "api" verb route
@@ -260,7 +264,10 @@ ConnectClaudeDialog* StudioAiConnection::createConnectDialog(QWidget* parent) {
     auto* d = new ConnectClaudeDialog(models, commit, parent);
     d->setAttribute(Qt::WA_DeleteOnClose);
     d->setParameterStore(std::make_shared<qt::ProviderParameterStore>(settingsFile_));
-    connect(d, &ConnectClaudeDialog::connected, this, [this] { configurationChanged(); });
+    connect(d, &ConnectClaudeDialog::connected, this, [this] {
+        if (window_) window_->providerFactory().clearPinStops();  // MG-1329: the person connected again
+        configurationChanged();
+    });
     if (ModelManager* m = w ? w->models() : nullptr)  // MG-4318: the Models panel shows and uses the new limits at once
         connect(d->parametersPanel(), &ProviderParametersPanel::applied, m, &ModelManager::reloadProviderSettings);
     return d;
@@ -369,7 +376,69 @@ StudioAiConnection::Route StudioAiConnection::peek(qt::ProviderEntryPoint entry)
     return build(ps, entryFor(ps.provider));
 }
 
-StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry) {
+std::optional<StudioAiConnection::Route> StudioAiConnection::offeredCloudRoute(const qt::ProviderSettings& local, qt::ProviderEntryPoint entry,
+                                                                               const QString& feature) {
+    MainWindow* w = window_.data();
+    auto* wiring = w ? w->findChild<AiConnectionWiring*>(QStringLiteral("aiConnectionWiring"), Qt::FindDirectChildrenOnly) : nullptr;
+    if (!policy_ || !wiring || !wiring->indicator()) return std::nullopt;
+    // The last request or Retry check of the model on this computer did not reach it (MG-590 status).
+    const mg::ai::ConnectionStatus& st = wiring->indicator()->status();
+    const mg::ai::ProviderTarget from = targetForSettings(local);
+    if (from.kind != mg::ai::ProviderKind::LocalCompatible || from.remote || st.provider != from.kind ||
+        (st.cause != mg::ai::ConnectionCause::LocalUnavailable && st.cause != mg::ai::ConnectionCause::LocalSlow) || st.sequence == offeredFailure_)
+        return std::nullopt;
+    qt::ProviderSettings cloud = local;
+    cloud.provider = qt::ProviderChoice::Claude;
+    if (qt::loadNetworkSettings(*openSettings(settingsFile_)).mode != qt::NetworkMode::ApprovedRemote || !qt::validateModelId(cloud.claudeModel).ok() ||
+        !qt::readClaudeKey(*store_, QString::fromLatin1(qt::kClaudeCredentialTarget)).ok())
+        return std::nullopt;  // Claude is not set up, or the person keeps the studio on this computer
+    if (policy_->mode() == mg::ai::OfferMode::Offline || policy_->mode() == mg::ai::OfferMode::Offered) return std::nullopt;
+    (void)policy_->fallback(mg::ai::FallbackReason::ConnectionFailed);  // the status announced it when it happened
+    const auto offer = policy_->offerCloud(targetForSettings(cloud), feature.toStdString(), std::max(1, cloud.limits.maxOutputTokens));
+    if (!offer) return std::nullopt;
+    offeredFailure_ = st.sequence;
+    const auto askBox = [w](const mg::ai::CloudOffer& o) {
+        QString text = tr("The model on this computer could not be reached.\n\nSend this one request to %1 instead?\n\nDestination: %2\nModel: %3\n")
+                           .arg(QString::fromStdString(o.disclosure.provider), QString::fromStdString(o.disclosure.destination),
+                                QString::fromStdString(o.disclosure.model));
+        for (const std::string& line : mg::ai::sendDisclosureLines(o.disclosure)) text += QString::fromStdString(line) + QLatin1Char('\n');
+        text += tr("Limit: one request, up to %1 output tokens\n\nNothing goes there unless you choose Yes. Your AI settings stay as they are.")
+                    .arg(o.maxOutputTokens);
+        QMessageBox box(QMessageBox::Question, tr("Use Claude for this request?"), text, QMessageBox::Yes | QMessageBox::No, w);
+        box.setAccessibleName(tr("Offer to send one request to another AI"));
+        box.setDefaultButton(QMessageBox::No);
+        box.setEscapeButton(QMessageBox::No);
+        return box.exec() == QMessageBox::Yes;
+    };
+    if (!(cloudOfferAsk_ ? cloudOfferAsk_(*offer) : askBox(*offer))) {
+        (void)policy_->answerCloudOffer(false, false);
+        return std::nullopt;  // the person's own AI is tried again; nothing goes to the cloud
+    }
+    Route r;
+    const qt::ConsentRequest req = qt::consentRequestFor(cloud);
+    w->consentStore().noteRecipient(req);  // the offer showed this recipient
+    // The offer is not the consent: without a recorded one it is asked for as always (MG-486).
+    const bool consent = confirmRecipient(w->consentStore(), req, true, feature, ask_, w) != qt::ConsentScope::None;
+    if (!consent) {
+        (void)policy_->answerCloudOffer(false, false);
+        w->consentStore().noteRecipient(qt::consentRequestFor(local));
+        r.unavailable = tr("network use was not allowed, so nothing was sent");
+        return r;
+    }
+    Status started = policy_->answerCloudOffer(true, consent);
+    if (started.ok()) started = policy_->sendStarted(offer->cloud, feature.toStdString(), offer->maxOutputTokens);
+    if (!started.ok()) {
+        r.unavailable = QString::fromStdString(started.error().message);
+        return r;
+    }
+    noteClaudeAccepted();
+    r = build(cloud, entry == qt::ProviderEntryPoint::StudioVerbApi ? entry : entryFor(cloud.provider));
+    if (r.provider) r.provider = std::make_shared<mg::ai::OneRequestProvider>(r.provider, offer->maxOutputTokens);
+    r.oneRequest = true;
+    return r;
+}
+
+StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry, const QString& feature) {
     Route r;
     const qt::ProviderSettings ps = providerSettings();
     if (ps.provider == qt::ProviderChoice::Offline) {
@@ -381,35 +450,43 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
         r.unavailable = tr("the studio window is closing");
         return r;
     }
+    if (auto offered = offeredCloudRoute(ps, entry, feature)) return *offered;  // MG-1291
     const mg::ai::ProviderTarget t = targetForSettings(ps);
     const qt::ConsentRequest req = qt::consentRequestFor(ps);
+    const mg::ai::SendDisclosure shown = mg::ai::sendDisclosureFor(t, feature.toStdString());
     const bool need = mg::ai::consentRequired(t.kind, t.remote, consentPolicyOf(ps));
-    bool consent = !need || w->consentStore().grantFor(req) != qt::ConsentScope::None;
+    const bool consent = !need || w->consentStore().grantFor(req) != qt::ConsentScope::None;
     if (policy_) {
         auto d = policy_->mayContact(t, consent);
-        if (!d.allowed && d.code != "offer.consent_missing") {
+        if (d.code == "offer.not_accepted" || d.code == "offer.offline" || d.code == "offer.provider_mismatch" || !policy_->target() ||
+            !mg::ai::sameRecipient(*policy_->target(), t)) {
             // The person asked for AI work now: that accepts the configured provider for this session (MG-585). Only the
             // provider the person configured is used; nothing switches by itself.
             (void)policy_->accept(t);
             d = policy_->mayContact(t, consent);
         }
-        if (!d.allowed && d.code == "offer.consent_missing") {
-            const qt::ConsentScope scope = ask_ ? ask_(req) : [&] {
-                ConsentDialog dlg(req, w);
-                dlg.exec();
-                return dlg.chosenScope();
-            }();
-            if (scope == qt::ConsentScope::None) {
-                // MG-2574: the decline is an announced fallback of the session's offer policy (never stored as consent or
-                // as a permanent refusal: the next AI request asks again), and the person is pointed to offline composing.
-                (void)policy_->fallback(mg::ai::FallbackReason::ConsentDeclined);
-                r.unavailable = tr("network use was not allowed, so nothing was sent; choose Continue offline to compose with the "
-                                   "built-in planner now");
+        const bool ask = d.code == "offer.consent_missing" || d.code == "offer.disclosure_pending" || w->consentStore().isSwitch(req);
+        if (ask) {
+            // MG-1291: another recipient than the last one is shown again even when consent for it exists.
+            if (confirmRecipient(w->consentStore(), req, need, feature, ask_, w) == qt::ConsentScope::None) {
+                if (d.code == "offer.consent_missing") {
+                    // MG-2574: the decline is an announced fallback of the session's offer policy (never stored as consent
+                    // or as a permanent refusal: the next AI request asks again), and the person is pointed to offline
+                    // composing.
+                    (void)policy_->fallback(mg::ai::FallbackReason::ConsentDeclined);
+                    r.unavailable = tr("network use was not allowed, so nothing was sent; choose Continue offline to compose with the "
+                                       "built-in planner now");
+                } else {
+                    r.unavailable = tr("you did not confirm the new AI, so nothing was sent");
+                }
                 return r;
             }
-            w->consentStore().grant(req, scope);
+            (void)policy_->acknowledgeDisclosure(shown);  // the question showed this recipient; nothing to do for the first
             d = policy_->mayContact(t, true);
         }
+        w->consentStore().noteRecipient(req);
+        if (d.allowed)
+            if (auto s = policy_->sendStarted(t, shown.feature, std::max(1, ps.limits.maxOutputTokens)); !s.ok()) d = {false, s.error().code};
         if (!d.allowed) {
             r.unavailable = tr("AI use is not allowed right now (%1)").arg(QString::fromStdString(d.code));
             return r;
@@ -420,7 +497,7 @@ StudioAiConnection::Route StudioAiConnection::route(qt::ProviderEntryPoint entry
 }
 
 AiSongFlow::Connection StudioAiConnection::songConnection() {
-    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
+    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("planning a song"));
     AiSongFlow::Connection c{r.provider, r.unavailable, r.model};
     // The plan request uses the derived output limit (MG-588; also the consented per-request limit), not the planner's
     // fixed 4096, so a local reasoning model is not cut off by its reasoning.
@@ -480,14 +557,14 @@ bool handOverContextAnswer(const orch::ContextProviderCall& call, orch::ContextP
 }  // namespace
 
 Result<orch::ContextProviderReply> StudioAiConnection::contextReply(const orch::ContextProviderCall& call) {
-    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude);
+    const Route r = route(qt::ProviderEntryPoint::StudioComposeClaude, tr("changing a marked part of the song"));
     if (!r.provider) return Error{"ctx.provider_unavailable", r.unavailable.toStdString()};
     const qt::ProviderSettings ps = providerSettings();
     orch::ContextProviderReply reply;
     reply.requests = 0;
     std::int64_t tokens = 0;
     bool tokensKnown = true;
-    const int n = std::clamp(call.count, 1, 8);
+    const int n = r.oneRequest ? 1 : std::clamp(call.count, 1, 8);  // MG-1291: an accepted offer is one request
     for (int i = 0; i < n; ++i) {
         mg::ai::StructuredRequest req;
         req.model = r.model.toStdString();
@@ -1060,7 +1137,7 @@ QString StudioAiConnection::buildVerbApiRoute() {
     }
     MainWindow* w = window_.data();
     if (!w) return verbApiProblem_ = tr("the studio window is closing");
-    Route r = route(qt::ProviderEntryPoint::StudioVerbApi);
+    Route r = route(qt::ProviderEntryPoint::StudioVerbApi, tr("an AI verb on the song"));
     if (!r.provider) return verbApiProblem_ = r.unavailable;
     const qt::ProviderSettings ps = providerSettings();
     auto s = openSettings(settingsFile_);

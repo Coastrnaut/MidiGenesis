@@ -6,7 +6,10 @@
 #include <QRegularExpression>
 #include <QUrl>
 
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/ai/keyfile.h"
+#include "midigenesis/ai/outbound_summary.h"
+#include "midigenesis/orchestration/role_tools.h"
 #include "midigenesis/qt/lmstudio_log.h"
 
 namespace mg::qt {
@@ -27,6 +30,7 @@ constexpr const char* kClaudeCache = "providers/claude/cachePrompts";  // MG-133
 constexpr const char* kClaudeBatch = "providers/claude/batchOptIn";    // MG-1330
 constexpr const char* kClaudeEffort = "providers/claude/effort";  // MG-588
 constexpr const char* kClaudePinned = "providers/claude/pinnedModel";  // fix 2026-12-03: empty = newest Opus
+constexpr const char* kClaudeRingLabel = "providers/claude/keyRingLabel";  // MG-1329: a label, never a key
 // MG-178 local model settings
 constexpr const char* kLocalContext = "providers/local/contextTokens";
 constexpr const char* kLocalTimeout = "providers/local/timeoutSeconds";
@@ -78,7 +82,7 @@ bool secretKeyName(const QString& key) {
     // Known schema keys are never secrets by name (e.g. maxOutputTokens); their values are still checked.
     for (const char* known : {kVersionKey, kKindKey, kClaudeModel, kClaudeEndpoint, kClaudeWorkspace, kLocalModel, kLocalEndpoint,
                               kLimitTokens, kLimitTimeout, kLimitRequests, kClaudeStream, kClaudeCache, kClaudeBatch, kLocalContext, kLocalTimeout, kLocalTools,
-                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned})
+                              kLocalStructured, kClaudeKeyFile, kClaudeAccount, kLoopbackConsent, kClaudePinned, kClaudeRingLabel})
         if (key == QLatin1String(known)) return false;
     const QString leaf = key.section('/', -1).toLower();
     return leaf.contains("key") || leaf.contains("token") || leaf.contains("secret") || leaf.contains("password");
@@ -154,6 +158,7 @@ ProviderSettings loadProviderSettings(QSettings& s) {
     p.batchOptIn = s.value(kClaudeBatch).toString() == "true";
     if (auto e = validateEffort(s.value(kClaudeEffort).toString()); e.ok()) p.claudeEffort = e.value();  // MG-588: invalid -> empty
     p.claudePinnedModel = modelOrEmpty(s.value(kClaudePinned));  // invalid -> no pin
+    p.keyRingLabel = s.value(kClaudeRingLabel).toString();  // MG-1329
     LocalModelSettings local;
     local.contextTokens = intOr(s, kLocalContext, 0, 0, kMaxLocalContextTokens);
     local.timeoutSeconds = intOr(s, kLocalTimeout, 0, 0, kMaxLocalTimeoutSeconds);
@@ -187,6 +192,8 @@ void saveProviderSettings(QSettings& s, const ProviderSettings& p) {
     else s.remove(kClaudeEffort);
     if (const QString pin = modelOrEmpty(p.claudePinnedModel); !pin.isEmpty()) s.setValue(kClaudePinned, pin);
     else s.remove(kClaudePinned);
+    if (mg::ai::validateKeyLabel(p.keyRingLabel.toStdString()).ok()) s.setValue(kClaudeRingLabel, p.keyRingLabel);  // MG-1329
+    else if (p.keyRingLabel.isEmpty()) s.remove(kClaudeRingLabel);  // any other text is never written; a stored one stays
     const auto loc = validateLocalModelSettings(p.local, v.maxOutputTokens);
     const LocalModelSettings lv = loc ? loc.value() : LocalModelSettings{};
     s.setValue(kLocalContext, lv.contextTokens);
@@ -282,6 +289,7 @@ ClaudeConfig claudeConfigFrom(const ProviderSettings& p, const NetworkSettings& 
     ClaudeConfig c;
     c.baseUrl = claudeBase(p);
     c.model = modelOrEmpty(p.claudeModel);
+    c.pinnedModel = modelOrEmpty(p.claudePinnedModel);  // MG-1329
     c.maxTokens = p.limits.maxOutputTokens;
     c.timeoutMs = p.limits.timeoutSeconds * 1000;
     c.network = net;
@@ -325,6 +333,11 @@ ConsentRequest consentRequestFor(const ProviderSettings& p) {
     const bool onThisComputer = !claude && hostIsLoopback(base);
     r.dataCategories = onThisComputer ? localServerDataCategories() : defaultDataCategories();
     if (onThisComputer) r.textVersion = mg::ws::kLocalConsentTextVersion;
+    // MG-2528: a grant covers every later job for this destination and model, so the dialog names every part and tool.
+    QStringList tools;
+    for (const auto& t : mg::orch::everyRoleToolName()) tools << QString::fromStdString(t);
+    r.outboundFields = {QStringLiteral("Parts a request can have: ") + QString::fromStdString(mg::ai::outboundEveryPartText()),
+                        QStringLiteral("Tools the model can be offered (many jobs offer none): ") + tools.join(QStringLiteral(", "))};
     r.model = claude ? modelOrEmpty(p.claudeModel) : modelOrEmpty(p.localModel);
     r.maxOutputTokensPerRequest = p.limits.maxOutputTokens;
     r.maxRequestsPerSession = p.limits.maxRequestsPerSession;

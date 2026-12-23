@@ -8,6 +8,7 @@
 
 #include "midigenesis/ai/budget.h"  // MG-4051: failedBeforeSending
 #include "midigenesis/ai/send_rights.h"
+#include "midigenesis/orchestration/llm_song_plan.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/transport_counters.h"
 
@@ -186,6 +187,7 @@ mg::ai::ProviderResponse ProviderChain::complete(const std::string& system, cons
     req.system = system;
     req.turns = {{"user", user, {}, {}}};
     req.maxTokens = planMaxTokens_ > 0 ? planMaxTokens_ : 1;
+    req.reasoning = planReasoning_;
     const auto r = send(req);
     mg::ai::ProviderResponse out;
     out.ok = r.ok;
@@ -232,6 +234,11 @@ void ProviderFactory::setOutcomeObserver(ChainOutcomeObserver o) {
     std::lock_guard lock(m_);
     outcomeObserver_ = std::move(o);
 }
+void ProviderFactory::clearPinStops() {
+    std::lock_guard<std::mutex> lock(m_);
+    for (auto& [pin, stop] : pinStops_) stop->store(mg::ai::PinStopReason::None);
+}
+
 void ProviderFactory::setCallIdentityLog(std::shared_ptr<mg::ai::CallIdentityLog> log) {
     std::lock_guard lock(m_);
     identityLog_ = std::move(log);
@@ -349,6 +356,7 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
     } else if (o.local) {
         chain->planModel_ = o.local->model.toStdString();
         chain->planMaxTokens_ = o.local->maxTokens;
+        if (o.entry == ProviderEntryPoint::StudioComposeLocal && !remote) chain->planReasoning_ = mg::orch::kDefaultPlanReasoning;
     } else {
         chain->planModel_ = o.claudeCli->model.toStdString();
         chain->planMaxTokens_ = o.claudeCli->maxTokens;
@@ -451,6 +459,19 @@ Result<std::unique_ptr<ProviderChain>> ProviderFactory::build(ProviderChainOptio
         chain->audit_ = chain->ownAudit_.get();
     }
     chain->audit_->transcriptIncluded = chain->audit_->transcriptIncluded || o.auditTranscript;
+    // MG-2357: the run setup records what this chain enforces and sends, not what a caller says about it.
+    chain->audit_->declaredBudget = limits;
+    // MG-1329: a chain for the pinned model is a pinned run: the audit layer keeps only answers that name that model.
+    if (o.claude && !o.claude->pinnedModel.isEmpty() && o.claude->pinnedModel == o.claude->model) {
+        auto& sel = chain->audit_->modelSelection;
+        sel.selection = mg::ai::SelectionReason::Pinned;
+        sel.model = sel.pinnedModel = o.claude->pinnedModel.toStdString();
+        std::lock_guard<std::mutex> lock(m_);
+        auto& stop = pinStops_[sel.pinnedModel];
+        if (!stop) stop = std::make_shared<mg::ai::PinStop>(mg::ai::PinStopReason::None);
+        chain->audit_->pinStop = stop;
+    }
+    chain->audit_->declaredTemperature = o.local ? std::optional<double>(o.local->temperature) : std::nullopt;
     push(std::make_unique<RecordingProvider>(*cur, *chain->audit_, o.auditTranscript, policy), "audit");
     push(std::make_unique<ValidatingProvider>(*cur, isolation), "validation");
     chain->top_ = cur;

@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <set>
 #include <sstream>
 #include <string>
@@ -73,6 +74,7 @@ struct MemoryCommit : ClaudeConnectCommitPort {
 struct CountingProvider : ModelProvider {
     std::vector<std::string> models;
     std::string served;
+    bool silent = false;  // MG-1331: the answer names no model
     std::string name() const override { return "mock:pin-check"; }
     bool isMock() const override { return true; }
     ProviderCapabilities capabilities() const override {
@@ -88,7 +90,7 @@ struct CountingProvider : ModelProvider {
         r.ok = true;
         r.text = "{}";
         r.stopReason = StopReason::EndTurn;
-        r.model = served.empty() ? req.model : served;
+        r.model = silent ? std::string() : served.empty() ? req.model : served;
         r.providerName = name();
         r.isMock = true;
         return r;
@@ -128,9 +130,82 @@ bool mentions(const ConnectResult& r, const std::string& id) {
         if (n.find(id) != std::string::npos) return true;
     return false;
 }
+
+// ---- MG-1331: only an answer that names the pin says "held" ----
+struct Told {  // what the record of one pinned call says
+    std::size_t recordsBefore = 0;
+    std::string status;
+    bool pinHeld = false, modelReported = true;
+};
+using Rule = std::function<void(AuditRecord&)>;  // a planted build changes the record afterwards; {} = the product
+
+// One call under a pin: the answer names `served` ("" = the pin), or no model when `silent`.
+Told toldBy(const ModelSelectionRecord& pin, const std::string& served, bool silent, const Rule& planted = {}) {
+    CountingProvider inner;
+    inner.served = served;
+    inner.silent = silent;
+    SessionAudit audit;
+    audit.modelSelection = pin;
+    RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
+    Told t;
+    t.recordsBefore = audit.records.size();
+    (void)rec.send(request(kOld));
+    if (planted) planted(audit.records.at(0));
+    const auto& r = audit.records.at(0);
+    t.status = std::string(pinStatus(r));
+    t.pinHeld = r.pinHeld;
+    t.modelReported = r.modelReported;
+    return t;
+}
+
+int pinCertifiedOnlyByMatchingReply(const std::string& models) {
+    const auto pinned = connectWith(models, kOld);
+    check(pinned.connected && pinned.model.id == kOld, "cap0045 the connect finds the pin in a list of several models");
+
+    const Told right = toldBy(pinned.selection, "", false);
+    check(right.recordsBefore == 0, "cap0045 the connect alone certifies nothing: no record before the first answer");
+    check(right.pinHeld && right.modelReported && right.status == "held", "cap0045 an answer naming the pin: held");
+    const Told other = toldBy(pinned.selection, kNew, false);
+    check(!other.pinHeld && other.modelReported && other.status == "not held", "cap0045 an answer naming the other listed model: not held");
+    const Told silent = toldBy(pinned.selection, "", true);
+    check(!silent.pinHeld && !silent.modelReported && silent.status == "not reported", "cap0045 an answer without a model name: not reported");
+
+    // Planted builds: any listed model counts as the pin; a missing name counts as the pin (what the product did before).
+    check(toldBy(pinned.selection, kNew, false, [](AuditRecord& r) { r.pinHeld = true; }).pinHeld != other.pinHeld, "planted P2: refused");
+    check(toldBy(pinned.selection, "", true, [](AuditRecord& r) { r.pinHeld = true; }).status != silent.status, "planted P3: refused");
+
+    // No answer at all, a refused request for another model, and a run without a pin.
+    AuditRecord failed;
+    failed.pinnedModel = failed.model = kOld;
+    failed.failureCode = "net.timeout";
+    check(pinStatus(failed) == "not reported", "cap0045 a failed call never reads as held");
+    AuditRecord refused = failed;
+    refused.pinHeld = false;
+    refused.model = kNew;
+    check(pinStatus(refused) == "not held", "cap0045 a request for another model: not held");
+    check(pinStatus(AuditRecord{}).empty(), "cap0045 no pin, no word");
+
+    // A record already written keeps its bytes and is not turned into proof.
+    SessionAudit old;
+    AuditRecord written;
+    written.selection = "pinned";
+    written.pinnedModel = written.model = kOld;
+    written.modelReported = false;
+    old.records.push_back(written);
+    const Json before = auditToJson(old);
+    auto back = auditFromJson(before);
+    check(back.ok() && back.value().records.at(0).pinHeld && pinStatus(back.value().records.at(0)) == "not proven", "cap0045 an old false certificate reads as not proven");
+    check(back.ok() && auditToJson(back.value()) == before, "cap0045 an old record is stored back unchanged");
+    const auto exported = exportAudit(old, PriceTable{}).calls.asArray();
+    check(exported.at(0)["pin_held"].asBool(false) && exported.at(0)["pin_status"].asString() == "not proven", "cap0045 the export shows the word beside the stored value");
+
+    if (failures == 0) std::printf("r6_pin_model_check: OK cap0045_ac01\n");
+    return failures == 0 ? 0 : 1;
+}
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
+    if (argc == 3 && std::string(argv[2]) == "cap0045_ac01") return pinCertifiedOnlyByMatchingReply(readText(fs::path(argv[1]) / "models.json"));
     if (argc < 2) {
         std::fprintf(stderr, "usage: r6_pin_model_check <tests/r6/pin_model>\n");
         return 2;
@@ -206,6 +281,41 @@ MG_TEST_MAIN_ARGS(r6_pin_model_check, int argc, char** argv) {
         check(audit.records.size() == 1 && !audit.records[0].pinHeld && audit.records[0].model == kNewer && audit.records[0].requestedModel == kOld,
               "US1.4 served id differs: pin_held false, model = served, requested_model = pin");
         check(auditToJson(audit)["records"].asArray()[0]["pin_held"].asBool(true) == false, "US1.4 pin_held false in JSON");
+    }
+
+    // ---- MG-1329: only an answer that names the pin is kept, and a refusal stops the run ----
+    for (const bool silent : {false, true}) {
+        const std::string code = silent ? kPinNotReportedCode : kPinMismatchCode;
+        CountingProvider inner;
+        SessionAudit audit;
+        audit.modelSelection = pinned.selection;
+        RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
+        const auto kept = rec.send(request(kOld));
+        check(kept.ok && kept.text == "{}", "MG-1329 an answer naming the pin is kept: " + code);
+        inner.silent = silent;
+        inner.served = kNewer;
+        const auto refused = rec.send(request(kOld));
+        check(!refused.ok && refused.failure.code == code && !refused.failure.retryable && refused.failure.kind == FailureKind::PolicyRefused, "MG-1329 refused with " + code);
+        check(refused.text.empty() && refused.toolCalls.empty() && refused.contentBlocks.empty(), "MG-1329 nothing of the answer is kept: " + code);
+        check(refused.failure.message.find(kOld) != std::string::npos && (silent || refused.failure.message.find(kNewer) != std::string::npos), "MG-1329 the refusal names the models: " + code);
+        inner.silent = false;
+        inner.served.clear();
+        const auto stopped = rec.send(request(kOld));
+        check(!stopped.ok && stopped.failure.code == code && !stopped.failure.retryable && inner.models.size() == 2, "MG-1329 a later send is refused before the provider: " + code);
+        check(audit.records.size() == 3 && pinStatus(audit.records[0]) == "held" && pinStatus(audit.records[1]) == (silent ? "not reported" : "not held") &&
+                  pinStatus(audit.records[2]) == "not reported" && !audit.records[2].pinHeld,
+              "MG-1329 the three records: " + code);
+        audit.pinStop->store(PinStopReason::None);  // the person connected again
+        check(rec.send(request(kOld)).ok && inner.models.size() == 3, "MG-1329 after a new connect the run goes on: " + code);
+    }
+    {  // without a pin an answer from another model or without a name is kept as before
+        CountingProvider inner;
+        inner.served = kNewer;
+        SessionAudit audit;
+        RecordingProvider rec(inner, audit, false, PrivacyPolicy{});
+        check(rec.send(request(kOld)).ok, "MG-1329 unpinned: another served model is kept");
+        inner.silent = true;
+        check(rec.send(request(kOld)).ok && !audit.pinStop, "MG-1329 unpinned: a missing model name is kept");
     }
 
     // ---- US1.5 unavailable or retired pin: no other model is chosen ----

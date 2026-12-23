@@ -1200,6 +1200,13 @@
       "reason": "MG-2969 prompt key, tempo and conflict lines and their project metadata (both modes of one script). Every missing, extra or different line, metadata field or MIDI hash is counted and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
     },
     {
+      "id": "secret-sweep-mg1329",
+      "programs": [
+        "secret_sweep.cmake"
+      ],
+      "reason": "MG-1329 `mg_evidence secret-sweep` on planted repositories (cases count and one_command). Every wrong exit code, count, finding, printed key value or listed holdout name is collected and ends the run with message(FATAL_ERROR) (non-zero exit, no OK line), as does a failed git step; the OK line is printed only when none failed, so the pattern adds nothing to the exit code."
+    },
+    {
       "id": "decompile-pickup-mg2628",
       "programs": [
         "mgl_decompile_pickup_mg2628.cmake"

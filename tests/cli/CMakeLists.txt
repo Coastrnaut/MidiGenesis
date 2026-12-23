@@ -1712,6 +1712,10 @@ if(TARGET midigenesis_studio_core)
     add_test(NAME backlog.rr19_0014.ac01_host COMMAND mg_core_tests mg3080_audit_cost_check host $<TARGET_FILE:midigenesis_studio_core>
              "${CMAKE_CURRENT_BINARY_DIR}/rr19_0014_host")
     set_tests_properties(backlog.rr19_0014.ac01_host PROPERTIES PASS_REGULAR_EXPRESSION "mg3080_audit_cost_check host: OK" TIMEOUT 300)
+    # MG-2357: `studio audit compare` through the shipped host.
+    add_test(NAME backlog.r8_084.ac01_host COMMAND mg_core_tests run_setup_compare_check host $<TARGET_FILE:midigenesis_studio_core>
+             "${CMAKE_CURRENT_BINARY_DIR}/r8_084_host")
+    set_tests_properties(backlog.r8_084.ac01_host PROPERTIES PASS_REGULAR_EXPRESSION "run_setup_compare_check host: OK" TIMEOUT 300)
 endif()
 
 # MG-834 (R6-258, RP-178 F5-09): `midigenesis_ws compose --rounds N` runs its rounds on the default song and reports
@@ -1940,6 +1944,12 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_song_cli)
     add_test(NAME cli.r6_studio_song COMMAND mg_qt_tests r6_studio_song_cli "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
     set_tests_properties(cli.r6_studio_song PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_cli: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-2470 cli.ws_take_history: `midigenesis_ws take-history` on a real song folder with a request of three takes.
+    mg_test_program(mg_qt_tests ws_take_history_check cli/ws_take_history_check.cpp)
+    target_link_libraries(ws_take_history_check PRIVATE mg_core mg_ws_cli Qt6::Core)
+    mg_apply_flags(ws_take_history_check)
+    add_test(NAME cli.ws_take_history COMMAND mg_qt_tests ws_take_history_check "${CMAKE_CURRENT_BINARY_DIR}/ws_take_history")
+    set_tests_properties(cli.ws_take_history PROPERTIES PASS_REGULAR_EXPRESSION "ws_take_history_check: OK" TIMEOUT 300 ENVIRONMENT "${_mg_script_env}")
     # MG-2870 cli.studio_song_launch: dry-run launch prerequisites, a refused plan re-opened at its located error, retained work.
     mg_test_program(mg_qt_tests studio_song_launch cli/studio/song/song_launch_check.cpp)
     target_link_libraries(studio_song_launch PRIVATE mg_core mg_ws_cli Qt6::Core)

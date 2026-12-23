@@ -22,6 +22,7 @@
 #include "ai_verb_preview.h"
 #include "midigenesis/generators/candidate_record.h"
 #include "brief_editor.h"
+#include "midigenesis/ai/model_names.h"
 #include "midigenesis/workspace/approval_author.h"
 #include "midigenesis/workspace/chart_project.h"
 #include "network_mode_link.h"
@@ -163,6 +164,13 @@ AiVerbPanel::AiVerbPanel(ws::WorkspaceService& song, std::string branch, QWidget
     answerLabel_->setTextInteractionFlags(Qt::TextBrowserInteraction);
     answerLabel_->setOpenExternalLinks(false);
     root->addWidget(answerLabel_);
+    modelNote_ = new QLabel(this);  // MG-1329 FR-012: only for an answer of another model; stays until the next request
+    modelNote_->setObjectName("aiVerbModelNote");
+    modelNote_->setAccessibleDescription(tr("Which model wrote the answer"));
+    modelNote_->setTextFormat(Qt::PlainText);
+    modelNote_->setWordWrap(true);
+    modelNote_->hide();
+    root->addWidget(modelNote_);
     preview_ = new AiVerbPreview(this);
     root->addWidget(preview_);
     status_ = new QLabel(this);
@@ -380,6 +388,12 @@ void AiVerbPanel::resetRun() {
     links_.clear();
     if (outbound_) outbound_->clear();
     if (answerLabel_) answerLabel_->clear();
+    modelServed_.reset();
+    modelAsked_.clear();
+    if (modelNote_) {
+        modelNote_->clear();
+        modelNote_->hide();
+    }
     if (preview_) preview_->clear();
 }
 
@@ -471,6 +485,7 @@ void AiVerbPanel::setStatus(const QString& s) {
 }
 QString AiVerbPanel::statusText() const { return status_->text(); }
 QString AiVerbPanel::answerText() const { return answerLabel_->text(); }
+QString AiVerbPanel::modelNote() const { return modelNote_->text(); }
 QStringList AiVerbPanel::barLinks() const { return links_; }
 QString AiVerbPanel::outboundText() const { return outbound_->toPlainText(); }
 // Busy until the result is handled, not only until the call ends: between the two the request is still set, and a Send
@@ -576,7 +591,9 @@ bool AiVerbPanel::confirmSend() {
         // MG-3449: imported or third-party material: the person confirms they may send it, for this request only, apart
         // from the route's cloud consent. No is the default; nothing is sent on No and nothing is resent later.
         const std::string song = song_ ? (song_->info().title.empty() ? song_->info().id.str() : song_->info().title) : std::string("song");
-        const QString question = q(ai::sendrights::questionText(req.material, transport_->label().toStdString(), song));
+        QString question = q(ai::sendrights::questionText(req.material, transport_->label().toStdString(), song));
+        if (rightsRecorder_)  // MG-1290
+            question += tr("\n\nYour answer, Yes or No, is kept on this computer beside your send permissions. A kept Yes never sends anything.");
         bool yes = false;
         if (rightsRunner_) {
             yes = rightsRunner_(question);
@@ -586,6 +603,15 @@ bool AiVerbPanel::confirmSend() {
             box.setDefaultButton(QMessageBox::No);
             box.setEscapeButton(QMessageBox::No);
             yes = box.exec() == QMessageBox::Yes;
+        }
+        if (rightsRecorder_ && song_) {
+            if (auto kept = rightsRecorder_(*song_, req.material.origin, yes); !kept.ok()) {
+                record("refused", kept.error().code);
+                request_.reset();
+                setStatus(tr("Nothing was sent: your answer about this imported song could not be stored (%1).").arg(q(kept.error().code)));
+                updateHeader();
+                return false;
+            }
         }
         if (!yes) {
             record("refused", ai::sendrights::kDeclinedCode);
@@ -630,6 +656,12 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         updateReply();
     } else {
         last_ = {};
+    }
+    modelServed_ = r.modelServed;
+    modelAsked_ = r.modelAsked;
+    if (modelServed_) {
+        modelNote_->setText(q(ai::otherModelText(*modelServed_, modelAsked_)));
+        modelNote_->show();
     }
     if (r.cancelled) {
         record("cancelled", {});
@@ -709,6 +741,10 @@ void AiVerbPanel::reply(const VerbSendResult& r) {
         d.tool = std::string("ai.verb.") + v::verbName(req.verb);
         d.parameters["provider"] = transport_ ? transport_->label().toStdString() : std::string();
         if (!cliVersion_.empty()) d.parameters["cli_version"] = cliVersion_;
+        if (modelServed_) {  // MG-1329
+            d.parameters["model_served"] = modelServed_->empty() ? std::string("not reported") : *modelServed_;
+            d.parameters["model_pinned"] = modelAsked_;
+        }
         d.parameters["call_record"] = callRecordId_;
         d.parameters["request_sha256"] = req.textSha256;
         d.parameters["base_revision"] = req.baseRevision;

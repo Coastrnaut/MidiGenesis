@@ -382,6 +382,14 @@ target_link_libraries(provider_routing_check PRIVATE mg_core)
 mg_apply_flags(provider_routing_check)
 add_test(NAME core.provider_routing COMMAND mg_core_tests provider_routing_check)
 set_tests_properties(core.provider_routing PROPERTIES PASS_REGULAR_EXPRESSION "provider_routing_check: OK")
+# MG-2528 (R8-255): what a routed remote job sends, the remote suggestion, low local reasoning and the kept request.
+mg_test_program(mg_core_tests routing_privacy_check core_standalone/routing_privacy_check.cpp)
+target_link_libraries(routing_privacy_check PRIVATE mg_core)
+mg_apply_flags(routing_privacy_check)
+foreach(_mg_ac ac01 ac02 ac03 ac04)
+  add_test(NAME backlog.r8_255.${_mg_ac} COMMAND mg_core_tests routing_privacy_check ${_mg_ac})
+  set_tests_properties(backlog.r8_255.${_mg_ac} PROPERTIES PASS_REGULAR_EXPRESSION "routing_privacy_check: OK")
+endforeach()
 # MG-587: Qt-free one-step Claude connect decisions (scripted mock models port; every preset incl. core-only).
 mg_test_program(mg_core_tests claude_connect_check core_standalone/claude_connect_check.cpp)
 target_link_libraries(claude_connect_check PRIVATE mg_core)
@@ -395,6 +403,10 @@ target_link_libraries(r6_pin_model_check PRIVATE mg_core)
 mg_apply_flags(r6_pin_model_check)
 add_test(NAME core.r6_pin_model COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model")
 set_tests_properties(core.r6_pin_model PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK")
+# MG-1331 (CAP-0045 AC-1): a call record says "held" only when the answer named exactly the pinned model.
+add_test(NAME backlog.cap_0045.ac01_pin_certified_only_by_matching_reply
+         COMMAND mg_core_tests r6_pin_model_check "${CMAKE_CURRENT_SOURCE_DIR}/r6/pin_model" cap0045_ac01)
+set_tests_properties(backlog.cap_0045.ac01_pin_certified_only_by_matching_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_pin_model_check: OK cap0045_ac01")
 # MG-677 (R6-043): Qt-free check core.r6_audit_fields: local-model telemetry fields on every audit record written from
 # mock calls (provider_class, runtime, weight_format, quantisation beside the format 2 fields), redaction, older audits,
 # and the content-free, deterministic exportAudit (every preset incl. core-only; mock only, 0 USD).

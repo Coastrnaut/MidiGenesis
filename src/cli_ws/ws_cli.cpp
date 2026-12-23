@@ -62,6 +62,7 @@
 #include "midigenesis/workspace/schema.h"
 #include "midigenesis/workspace/selective_merge.h"
 #include "midigenesis/workspace/service.h"
+#include "midigenesis/workspace/take_history.h"
 #include "midigenesis/workspace/session_record.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
@@ -105,6 +106,7 @@ const OptionTable* optionTableFor(const std::string& sub, const std::string& ver
         {"history", {{"branch", "limit"}, {"json"}}},
         {"candidates", {{"branch"}, {"json"}}},  // MG-4186
         {"candidate", {{"id", "from", "branch", "note", "out"}, {"overwrite", "json"}}},  // MG-4145
+        {"take-history", {{"task"}, {"json"}}},  // MG-2470
         {"validate", {{}, {"json"}}},
         {"export", {{"out", "branch", "revision", "format"}, {"overwrite", "json", "compact"}}},
         {"create", {{"title"}, {"json"}}},
@@ -222,6 +224,7 @@ int usage(std::ostream& o) {
          "      kept candidate's notes as a score file, to edit and keep as its child)\n"
          "  midigenesis_ws candidate edit DIR --id ID --from SCORE.json [--branch NAME|ID] [--note TEXT] [--json]   (keeps the\n"
          "      score as a child of a kept candidate; scope and locks are checked against it; the song is not changed)\n"
+         "  midigenesis_ws take-history DIR [--task ID] [--json]   (every request of one AI task and its retries; without --task: the tasks)\n"
          "  midigenesis_ws validate DIR [--json]\n"
          "  midigenesis_ws export DIR --out FILE [--branch NAME|ID | --revision ID] [--format mid|mgproj|json] [--overwrite] [--json]\n"
          "                 (with --format the file name must end with that format's extension: .mid or .midi, .mgproj, .json)\n"
@@ -496,6 +499,55 @@ int cmdCandidates(Ctx& c, const Args& a) {
     c.out << kept.size() << " kept candidate(s)";
     if (!damaged.empty()) c.out << ", " << damaged.size() << " cannot be read (they stay stored and cannot be applied)";
     c.out << "; nothing was changed\n";
+    return kExitOk;
+}
+
+// MG-2470: every request of one AI task, its retries and the one candidate they led to; without --task the tasks that
+// made requests. Read-only: nothing is sent, written or decided here.
+int cmdTakeHistory(Ctx& c, const Args& a) {
+    if (a.positional.size() != 1) return usage(c.err);
+    auto store = openReadOnly(a.positional[0]);
+    if (!store.ok()) return refuse(c, store.error());
+    if (!a.has("task")) {
+        auto tasks = tasksWithTakes(*store.value());
+        if (!tasks.ok()) return refuse(c, tasks.error());
+        if (c.json) {
+            Json list = Json::array();
+            for (const auto& t : tasks.value())
+                list.push(Json(JsonObject{{"task", Json(t.task.str())}, {"role", Json(t.role)}, {"takes", Json(static_cast<std::uint64_t>(t.takes))}}));
+            c.out << Json(JsonObject{{"schema", Json(kTakeHistorySchema)}, {"ok", Json(true)}, {"tasks", list}}).dump(1) << "\n";
+            return kExitOk;
+        }
+        if (tasks->empty()) c.out << "no AI task of this song has made a request\n";
+        for (const auto& t : tasks.value()) c.out << t.task.str() << " " << t.role << " takes=" << t.takes << "\n";
+        return kExitOk;
+    }
+    auto id = TaskId::parse(a.get("task"));
+    if (!id.ok()) return refuse(c, id.error());
+    auto h = readTakeHistory(*store.value(), id.value());
+    if (!h.ok()) return refuse(c, h.error());
+    if (c.json) {
+        Json j = takeHistoryToJson(h.value());
+        j["ok"] = true;
+        c.out << j.dump(1) << "\n";
+        return kExitOk;
+    }
+    if (h->chains.empty()) c.out << "this task has made no request\n";
+    auto orDash = [](const std::string& s) { return s.empty() ? std::string("-") : s; };
+    int n = 0;
+    for (const auto& chain : h->chains) {
+        ++n;
+        for (const auto& t : chain.takes)
+            c.out << "chain " << n << " take " << t.take << " " << t.attempt.str() << " " << outcomeName(t.outcome) << " class=" << orDash(t.failureClass)
+                  << " decision=" << orDash(t.decision) << " counted=" << (t.countedMicros ? std::to_string(*t.countedMicros) : "unknown")
+                  << " retry_of=" << (t.retryOf ? t.retryOf->str() : "-") << " by=" << orDash(t.retriedBy) << "\n";
+        if (!chain.problem.empty()) c.out << "chain " << n << " " << chain.problem << ": no candidate is named; its records do not agree\n";
+        else if (chain.candidate)
+            c.out << "chain " << n << " candidate " << chain.candidate->str() << " proposal "
+                  << (chain.proposal ? proposalStatusName(*chain.proposal) : std::string_view(kTakeNotRecorded)) << "\n";
+        else c.out << "chain " << n << " no candidate\n";
+    }
+    if (h->truncated > 0) c.out << h->truncated << " later chains are not shown\n";
     return kExitOk;
 }
 
@@ -2742,6 +2794,7 @@ int run(const std::vector<std::string>& args, std::ostream& out, std::ostream& e
         if (sub == "history") return cmdHistory(c, a);
         if (sub == "candidates") return cmdCandidates(c, a);
         if (sub == "candidate") return cmdCandidate(c, a);  // MG-4145
+        if (sub == "take-history") return cmdTakeHistory(c, a);
         if (sub == "validate") return cmdValidate(c, a);
         if (sub == "export") return cmdExport(c, a);
         if (sub == "create") return cmdCreate(c, a);

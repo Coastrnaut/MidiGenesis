@@ -8,6 +8,13 @@ mg_apply_flags(online_offer_check)
 add_test(NAME core.online_offer COMMAND mg_core_tests online_offer_check)
 set_tests_properties(core.online_offer PROPERTIES PASS_REGULAR_EXPRESSION "online_offer_check: OK" TIMEOUT 300)
 
+# MG-1291: another recipient or model is shown before its first request; the cloud is offered, never used by itself.
+mg_test_program(mg_core_tests mg1291_disclosure_offer_check core_standalone/mg1291_disclosure_offer_check.cpp)
+target_link_libraries(mg1291_disclosure_offer_check PRIVATE mg_core)
+mg_apply_flags(mg1291_disclosure_offer_check)
+add_test(NAME backlog.mg_1291.ac01_switch_disclosure_cloud_offer COMMAND mg_core_tests mg1291_disclosure_offer_check)
+set_tests_properties(backlog.mg_1291.ac01_switch_disclosure_cloud_offer PROPERTIES PASS_REGULAR_EXPRESSION "mg1291_disclosure_offer_check: OK" TIMEOUT 300)
+
 # MG-585: docs.online_offer_policy moved to tests/repo_check/batches/r6-277.cmake (mg_repo_check online-offer-docs,
 # MG-853).
 
