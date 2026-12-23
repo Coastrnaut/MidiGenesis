@@ -225,6 +225,11 @@ std::string usageLoginKey(const std::string& configDir) {
     return sha256Hex("claude-config:" + (configDir.empty() ? std::string("default") : configDir));
 }
 
+// MG-4198
+std::string usageStateFileName(const std::string& loginKey) {
+    return "midigenesis-claude-usage-state-v4-" + loginKey.substr(0, 16) + ".json";
+}
+
 namespace {
 bool percentOk(double v) { return v >= 0 && v <= 100; }
 // "YYYY-MM-DDTHH:MM:SS[.fff]Z" -> seconds since 1970 (UTC); nullopt otherwise.
