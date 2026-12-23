@@ -10,6 +10,8 @@
 //                        hang_tree (MG-3668: the one mode that starts a program: one silent_hang copy of this fake,
 //                        its pid written to FAKE_CLAUDE_CHILD_PID, then hangs; tests see the whole tree ended)
 //   FAKE_CLAUDE_COUNT    MG-3908: file that gets one appended line per start (its arguments)
+//   FAKE_CLAUDE_REPLAYED file created once every fixture line has been written and flushed (before a hang or the exit), so
+//                        a test can act on that moment instead of a fixed wait (amendment 001 of specs/1205)
 //   FAKE_CLAUDE_MODE=usage  MG-3662: prints FAKE_CLAUDE_FIXTURE as the usage report, exit FAKE_CLAUDE_USAGE_EXIT.
 //                        MG-3773: FAKE_CLAUDE_USAGE_ONCE (first call only), FAKE_CLAUDE_USAGE_BUSY (a clash marker).
 //   MG_FAKE_CLAUDE_CASE  MG-3592 case mode: a captured-case folder (case.json, reply.txt, expected_request.txt). The
@@ -330,6 +332,7 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
             std::cout << line << "\n" << std::flush;
         }
     }
+    if (const std::string mark = envOr("FAKE_CLAUDE_REPLAYED"); !mark.empty()) std::ofstream(mark, std::ios::binary) << "replayed\n";
     if (mode == "hang") sleepForever();
     return exitCode;
 }
