@@ -180,6 +180,8 @@ Repeat findRepeat(const std::vector<std::string>& a, const std::vector<std::stri
         if (!whole && (endsLine || b[tail - 1].rfind(cut, 0) != 0)) continue;  // the last line was cut off and goes on
         for (std::size_t k = i; k < a.size(); ++k) {
             if (barNumber(a[k]) > 0) return {{}, a[k] + " and the lines around it come again"};
+            if (firstWord(a[k]) == "SECTION")  // MG-4199: Verse, Chorus, Verse, Chorus with the same lines is a form, no repeat
+                return {{}, "\"" + a[k].substr(0, 60) + "\" comes again; it can be the same section played a second time"};
             if (whole && isBarOfNotes(a[k])) return {{}, "the whole line \"" + a[k].substr(0, 60) + "\" comes again; it can be a second bar"};
         }
         return {i, {}};
@@ -241,10 +243,10 @@ Join joinTurns(const std::vector<std::string>& all) {
 }
 
 namespace {
-// Does the text begin with the song header? Blank lines and "#" lines may stand before it.
+// Does the text begin with the song header? Blank lines, "#" lines and a CHART line may stand before SONG.
 bool startsSong(const std::string& text) {
     for (const auto& line : splitLines(text))
-        if (!blank(line) && line[0] != '#') return line.rfind("SONG ", 0) == 0;
+        if (!blank(line) && line[0] != '#' && line.rfind("CHART ", 0) != 0) return line.rfind("SONG ", 0) == 0;
     return false;
 }
 // Does the line begin like a line of a chart?

@@ -1085,6 +1085,9 @@ MG_TEST_MAIN(factory_run_check) {
         check(joined("SONG \"a\"\nTEMPO 100\n", "SECTION A\nEND OF SONG").resolved, "a split at a line end is joined");
         check(joined("SONG \"a\"\nTEMPO 100\nG A1 B1 C", "TEMPO 100\nG A1 B1 C2 D2\nEND OF SONG").text == "SONG \"a\"\nTEMPO 100\nG A1 B1 C2 D2\nEND OF SONG",
               "a repeated end is joined once");
+        const std::string sheet = "CHART 3\nSONG \"a\"\n";  // a song sheet may ask for the CHART line first
+        const Join restart = joined(sheet + "TEMPO 10", sheet + "TEMPO 100\nEND OF SONG\n");
+        check(restart.resolved && restart.rule == "last_alone" && restart.text == sheet + "TEMPO 100\nEND OF SONG\n", "a song that starts again with its CHART line is used alone");
         check(!joined("SONG \"a\"\nG A1 B1 C", "#4 D2\nEND OF SONG").resolved, "a split inside a line is a guess");
         check(!joined("SONG \"a\"\nTEMPO 100\n", "Here is the rest of it.\nSECTION A").resolved, "words outside the chart are not joined");
         // The BAR lines of a joined song (synthetic charts).
@@ -1116,6 +1119,13 @@ MG_TEST_MAIN(factory_run_check) {
         }
         const Join brief = joined(lead + "G C4\nM D4\n", "G C4\nM D4\n" + end);
         check(!brief.resolved && brief.unresolvedNote.find("it can be a second bar") != std::string::npos, "two short whole lines that come again are held too");
+        // MG-4199: Verse, Chorus, Verse, Chorus, cut between the pairs: nothing is written twice, no section may go
+        const std::string pair = "SECTION \"Verse\" bars=4\n1-4 p\nSECTION \"Chorus\" bars=4\n1-4 p\n", song = "SONG \"a\"\nPAT p KIT\nkick X...\n" + pair;
+        for (const std::string& before : {song, song.substr(0, song.size() - 1)}) {
+            const Join form = joined(before, pair + "END OF SONG\n"), old = joinTurns({before, pair + "END OF SONG\n"});
+            check(!form.resolved && form.unresolvedNote.find("the same section played a second time") != std::string::npos, "sections that come again are held");
+            check(!old.resolved && old.text.empty(), "sections that come again: held also without the setting");
+        }
         const Join inside = joined(lead + "M [E4 G4 C5]", chord + "\n" + chord + "\n" + end);
         check(inside.resolved && inside.text == lead + chord + "\n" + chord + "\n" + end && inside.seams[0].removed == "M [E4 G4 C5]", "an M line cut in the middle and written again is there once");
         const Join drum = joined(head + "snare ....X...\n", "snare ....X...\nBAR 3\nBAR 4\n" + end);
