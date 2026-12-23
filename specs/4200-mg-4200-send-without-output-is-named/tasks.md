@@ -6,7 +6,7 @@
 
 **Tests**: the ledger row asks for a planted fault, so tests are part of the work.
 
-**No code exists yet. A box is ticked only when a test result shows the task.**
+**The code is written; a box is ticked only when a test result shows the task.**
 
 ## Phase 1: Setup
 

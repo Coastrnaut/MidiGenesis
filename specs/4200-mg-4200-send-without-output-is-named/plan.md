@@ -1,6 +1,6 @@
 # Implementation Plan: A send without any output is named (MG-4200)
 
-**Branch**: to be cut from `feat/mg-4182-one-reading` after its publication | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-4200-no-output` | **Date**: 2026-12-22 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `specs/4200-mg-4200-send-without-output-is-named/spec.md`
 
@@ -8,7 +8,7 @@
 
 The part that reads the program's output already looks every 50 ms. It gets a second duty: 5 minutes after the start without a byte in the
 answer stream it tells the runner once, and once more when the first byte comes. The runner prints a line and writes an entry to
-`events.log`. `factory status` reads these entries and shows the message while the last one says "no output". Nothing is written yet.
+`events.log`. `factory status` reads these entries and shows the message while the last one says "no output".
 
 ## Technical Context
 

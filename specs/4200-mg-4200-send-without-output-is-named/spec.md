@@ -1,6 +1,6 @@
 # Feature Specification: A send without any output is named (MG-4200)
 
-**Feature Branch**: not set; the code comes after the publication of `feat/mg-4182-one-reading`
+**Feature Branch**: `feat/mg-4200-no-output`
 
 **Created**: 2026-12-22
 
