@@ -22,6 +22,18 @@ same cause."
 - Q: Does a dry run of the acceptance follow the same rule? → A: Yes: a dry run reports the same clean result (or the same
   plan conflict) and writes nothing.
 
+### Session 2026-12-23
+
+- Q: Which plan and which locks does the merged version carry when bars, tracks, chords or sections are locked? → A: Always
+  those of the target (the current side). The plan question compares plans by their content only; whether a plan is attached
+  or detached, and which locks a side has, does not count. A lock that only the incoming side has is not taken over; the
+  merge report names it (`region_lock:<id>`, `lock_not_merged`).
+- Q: What is the plan of a song opened from a project file, where the plan is only text inside the song? → A: That text. It
+  counts as the same plan as the stored one it becomes with the first change of the music, so such a song is asked a plan
+  question only when the plans really differ. Text that cannot be read as a plan is compared as text.
+- Q: Does locking bars take a song off its plan? → A: No (MG-3933). A changed plan can be applied afterwards without
+  `--replace` when it leaves the locked bars as they are; a plan that would change them is refused with the lock named.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A new part is accepted on a song that still has its plan (Priority: P1)
@@ -80,8 +92,46 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
 1. **Given** the proposal accepted in User Story 1, **When** the person lists the proposals, **Then** it is listed as
    accepted and no longer as staged.
 
+---
+
+### User Story 4 - Drafts and plans still arrive after bars were locked (Priority: P1)
+
+A person has a song with a plan, locks some bars, and has two drafts that change different places outside these bars. Both
+drafts merge, one after the other, without a plan question. Both changes are in the song, the plan is still there, and the
+locked bars are still locked. The same holds for a song opened from a project file, and with no lock at all. A changed plan
+that leaves the locked bars alone can be applied.
+
+**Why this priority**: otherwise a person who protects a few bars, or opens a project file, can no longer bring a draft or a
+new plan into the song.
+
+**Independent Test**: on the command line, once for a song imported from a plan and once for a song opened from a project
+file: lock bars, make two edits in two drafts from the same version, merge both; then apply a changed plan.
+
+**Acceptance Scenarios**:
+
+1. **Given** a song with a plan and locked bars, **When** two drafts made from the same version, each with a note outside
+   the locked bars, are merged one after the other, **Then** both merges are written without a plan question, and both notes,
+   the lock and the plan are in the song.
+2. **Given** the drafts were made before the bars were locked, or no bars are locked at all, **When** both are merged,
+   **Then** the result is the same.
+3. **Given** a song opened from a project file that carries its plan as text, **When** scenarios 1 and 2 are done with it,
+   **Then** the result is the same.
+4. **Given** main with locked bars and a draft that compiled another plan, **When** it is merged, **Then** the plan question
+   is asked, and after the answer the song has its own plan and its lock.
+5. **Given** a draft that changes a locked bar, **When** it is merged, **Then** it is refused because of the lock.
+6. **Given** a song with a plan and locked bars, no note edited by hand, **When** the person applies a plan that changes only
+   other bars, **Then** it is applied without `--replace`, and the notes in the locked bars (with their numbers) and the lock
+   are as before.
+7. **Given** the same song, **When** the person applies a plan that changes the locked bars, **Then** it is refused, the
+   refusal names the lock and nothing is written.
+
 ### Edge Cases
 
+- One side has its plan only as text (opened from a project file) and the other side has the same plan stored, because its
+  music changed: no plan conflict. When the texts are different plans: a plan conflict.
+- The plan text inside a song cannot be read as a plan: two sides with the same text have the same plan.
+- A draft locks bars that main does not have locked: the lock is not taken over; the merge report names it.
+- A note was edited by hand after bars were locked: applying a plan asks for `--replace` as before.
 - The current side detached its plan (edited by hand) and the incoming side kept it attached: no plan conflict (as today).
 - Both sides detached the same plan: no plan conflict (as today).
 - The incoming side has no plan and the base had one (the plan was removed): this is a plan change and stays a conflict.
@@ -115,9 +165,17 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
   offscreen, with no provider and no network; a planted fault (today's comparison, which counts the attached or detached
   state) MUST make it fail.
 
+- **FR-008**: Which locks a side has MUST NOT count for the plan question. The merged version MUST carry the target's plan and
+  the target's locks; a lock that only the incoming side has MUST be named in the merge report. Changes to locked material
+  MUST be refused as today.
+- **FR-009**: For a song that has its plan only as text (opened from a project file), that text MUST count as its plan in the
+  plan question.
+- **FR-010**: Locking bars MUST leave the plan attached. Applying a changed plan that leaves the locked bars as they are MUST
+  succeed without `--replace`; one that would change them MUST be refused with the lock named and nothing written.
+
 ### Key Entities
 
-- **Plan of a side**: the plan a version holds (or none), independent of whether it is attached to the music or kept as a
+- **Plan of a side**: the plan a version holds, stored or as text inside the song (or none), independent of whether it is attached to the music or kept as a
   detached reference.
 - **Plan conflict**: the merge item "plan" with the reason plan_not_merged and its question (keep the current plan).
 - **Proposal**: a staged part alternative with its state (staged, accepted, rejected).
@@ -132,6 +190,10 @@ After the acceptance of User Story 1, the list of proposals shows that proposal 
   1 of 1 lists.
 - **SC-003**: 2 of 2 real plan changes (incoming only, both sides) still give a plan conflict with its question.
 - **SC-004**: The planted fault makes at least one acceptance test fail.
+- **SC-005**: Two drafts merge with 0 plan questions in 6 of 6 cases: a song from a plan and one from a project file, each with
+  bars locked never, before and after the drafts were made.
+- **SC-006**: With locked bars, a plan that changes other bars is applied in 1 of 1 tries with 0 changed notes in the locked
+  bars; one that changes them is refused in 1 of 1 tries.
 
 ## Assumptions
 

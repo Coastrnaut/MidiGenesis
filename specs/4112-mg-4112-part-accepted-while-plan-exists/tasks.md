@@ -86,3 +86,27 @@ MVP is US1. US2 guards the rule that plans are never merged. US3 needs no code.
 - [X] T014 When the window promotes a candidate and its accepted proposal record cannot be written, tell the person: the document keeps a note (StudioDocument::acceptPromotion) and the window's status after the promotion says the music was accepted but the proposal is still listed as staged and why (src/gui/document.cpp, src/gui/mainwindow.cpp) per FR-005 (partial)
 - [X] T015 A studio test on the person's way: a test seam makes the record write fail; the promotion stores the version and the status names the unwritten record (tests/gui/test_mg4112_part_accepted_with_plan.cpp), with a planted fault that drops the note and turns it red per FR-005, FR-007 (missing)
 - [X] T016 Build, run `^backlog\.mg4112\.` and core.mg4112_* with full logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/; plant, run, revert per SC-004 (partial)
+
+## Phase 8: User Story 4 - Drafts and plans still arrive after bars were locked (P1, 2026-12-23)
+
+**Goal**: two drafts merge with no plan question whether bars are locked or not, for a song from a plan and one from a
+project file; a changed plan is applied beside locked bars.
+**Independent test**: `backlog.mg4112.locked_bars_merge_*`, `backlog.mg4112.plan_apply_locked_bars`.
+
+- [ ] T017 [P] [US4] Write tests/core_standalone/mg4112_locked_bars_merge_check.cpp (Qt-free): two drafts with the lock made
+  never, before and after them, a promotion, two different plans (incoming only, both sides), a draft that changes a locked
+  bar; each with a stored plan and with the plan as text; register `backlog.mg4112.locked_bars_merge_core` in
+  tests/workspace/CMakeLists.txt with its row in tests/governance/gate_core_step/core-step-dropped-tests.tsv per FR-008, FR-009
+- [ ] T018 [P] [US4] Write tests/cli/studio/branch/merge_locked_bars.cmake (the real midigenesis_ws) and register six cases
+  `backlog.mg4112.locked_bars_merge_<mgl|mgproj>_<never|before|after>` in tests/cli/CMakeLists.txt per SC-005
+- [ ] T019 [P] [US4] Write tests/cli/studio/plan/plan_apply_locked_bars.cmake and register
+  `backlog.mg4112.plan_apply_locked_bars`: applied without `--replace` outside the locked bars, refused inside them with the
+  lock named, a hand edit still asks per FR-010, SC-006
+- [ ] T020 [US4] src/workspace/selective_merge.cpp, step 4: without a stored plan the key is the content hash of the plan read
+  from the song's text, or "unread-" and the text's SHA-256 when it cannot be read as a plan per FR-009
+- [ ] T021 [US4] Planted faults `mg4112-locked-bars-plants.patch` in C:/GIT/MidiGenesis-tmp/spec-handover (`state_counts`,
+  `carried_plan_ignored`, `lock_takes_plan_off`, `bars_no_lock`), each red in its tests; sources restored per FR-007
+- [ ] T022 [US4] Run `^backlog\.mg4112\.`, `research.r6_e06_dry_run` (7 of 7) and the neighbours of quickstart.md with current
+  programs; logs in C:/GIT/MidiGenesis-tmp/slot1-lockplan/
+- [ ] T023 [US4] Say in docs/cli/README.md that a merge keeps the target's plan and locks, and that locked bars do not stand in
+  the way of `plan apply`
