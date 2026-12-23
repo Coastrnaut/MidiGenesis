@@ -68,4 +68,14 @@ Known before the run from reading the code: starts and lengths are rounded to 1/
 written, and the key signature uses the plain major key for church modes.
 
 ## Results
-Not run yet.
+**Interim, 2026-12-22, 20:24 EST: first run only. The second run is made but not compared yet. RP-490 has not run.**
+
+- 82 songs gave a score. In the 50 songs of E07 (68,580 notes) no note is missing or added and no start moved. 25,357 lengths went to the nearest
+  1/32 (no report item names them; the report's own count and `score-check` do) and 556 were cut at the next start (all named).
+- **The 905 items:** my recount from the old rules equals the recorded number in 50 of 50 songs. The MIDI file has the old hash in 46 of 50; the
+  other 4 (cinematic_northern_gate, folk_hill_country, lofi_rain_study, pop_bright_window) are not explained yet.
+  Kinds: 259 cut at the next start, 234 same-key overlap in MIDI, 208 chord length, 153 velocities, 33 drum part, 15 key, 3 fine timing.
+- Church modes get the plain major key signature in the score: 5 of 50 songs, silent.
+- Made-up songs with notes after the last section: 16 notes in 3 songs are not in the score. No report item says so; `score-check` does.
+- Planted failures: the first damage script missed some changed key signatures and one octave change. It compared counts only, and several of these
+  songs already had a wrong signature. A sharper script (not planned) compares every value; its full table is still to be read.
