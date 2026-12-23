@@ -41,7 +41,7 @@ A task is ticked only when a test result or a named record shows it.
 - [ ] T010 [US2] Offer exactly that text to `factory accept-join` in src/ai/factory/factory_cells.cpp and keep the signs after the acceptance (FR-011)
 - [ ] T011 [US2] Show the setting in plan, ask and consent in src/cli/factory_batch_cli.cpp (FR-009)
 - [ ] T012 [US2] Test the refused settings, each check held and left out, the note, the kept files, the acceptance and the unchanged label of an arm without the
-  setting in tests/core_standalone/factory_run_check.cpp (SC-003, SC-004, SC-005)
+  setting in tests/core_standalone/factory_run_check.cpp (SC-003, SC-004, SC-005); the joined text and the choice of the reading are the same with and without the setting (FR-014)
 - [ ] T013 [US2] Test plan, consent and one held song through the real command with the stand-in in tests/cli/factory/test_factory_cli_route.cpp
 
 ## Phase 5: User Story 3 - No sign isn't "complete" (P2)
