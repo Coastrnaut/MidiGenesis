@@ -34,7 +34,7 @@ A session that is opened again from the song folder shows the stored summaries w
 | `midigenesis mgl patch --dry-run` | none: a dry run makes no notes | - |
 | `mgl fix-preview --json` | top, for the corrected plan when it can be played | yes |
 | `mgl contrast --json`, `mgl effects --json` | top, for the measured plan | yes |
-| `song.check_draft`, `song.propose` (tools of a role) | top of the answer when the draft is accepted | yes |
+| `song.check_draft`, `song.propose_change` (tools of a role) | top of the answer when the draft is accepted | yes |
 | the same under the statistics-only scope | the same, each entry only with track, section, from_bar, to_bar, asked, played, silent | yes |
 | record of a session | in an entry of `proposals` | no: absent = none |
 | `studio lab critique-loop` | top for the song before the loop; each entry of `iteration.rounds` | no: absent = none |
@@ -52,6 +52,7 @@ An answer that refuses or that made no notes has neither field.
 - text of a staged register fix: the notice, behind the text of before.
 - `midigenesis generate --strategy`: `track bass strategy=bass_walking played=tresillo_bass,silent notes=48`. `played=` is there only when another engine
   played in at least one section. It names each engine once, in the order of the sections, and the asked engine too when it played in some of them.
+  `silent` stands last, when nobody could write one of the sections.
 
 ## The stored engine
 

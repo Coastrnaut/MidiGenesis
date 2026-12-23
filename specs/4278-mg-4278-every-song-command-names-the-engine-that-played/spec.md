@@ -25,7 +25,7 @@ No person was asked; each answer is the careful choice that can be taken back la
 - Q: A song is created in steps with several calls. Does a later call tell the swaps of the step that made the notes? → A: Yes. The record of the running flow keeps the list and the number when the notes are made, and later calls give them again. Records made before this feature have neither, and then nothing is said.
 - Q: May the swap text go into the stored summary of a staged change? → A: No. The summary is part of the song's history. The swaps stand beside it and are shown with it.
 - Q: How does the window show a plan with many swaps? → A: The first three, then the number of the others.
-- Q: What does the line of a track in `generate` look like when several engines played? → A: The asked engine stays where it is, and the engines that played follow in the order of the sections; a silent section is called silent.
+- Q: What does the line of a track in `generate` look like when several engines played? → A: The asked engine stays where it is, and the engines that played follow, each once, in the order of the sections; when nobody could write one of the sections, "silent" stands last.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -160,7 +160,7 @@ Somebody looks up later which engine is behind a part of a saved song. The song 
 - **FR-007**: Commands that answer in lines of text MUST print one line for each swap: batch (for each song) and the check that makes a package's
   song again. The set of songs made in one go from the window MUST give the same text beside each song.
 - **FR-008**: `generate` MUST name both engines in the line of a track when another engine than the asked one played in at least one section: the
-  asked engine first, then the engines that played in the order of the sections, with "silent" for a section that nobody could write.
+  asked engine first, then each engine that played, once, in the order of the sections, and "silent" last when nobody could write one of them.
 - **FR-009**: The check of a model's draft and the answer to its proposal MUST give the list and the number. Under the statistics-only scope they MUST be
   worked out without the song's notes and MUST leave out the reason and every pitch.
 - **FR-010**: One test MUST hold a list of every caller of the compiler and of the song generator, each with the way it tells a swap or the
