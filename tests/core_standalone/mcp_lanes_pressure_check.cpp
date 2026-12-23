@@ -2,7 +2,7 @@
 // MCP tool export.lanes with a layout whose kick lane maps 36 to 24 and whose guitar lane has a range and a key switch. Both
 // files are equal; read back, the kick track presses key 24 and never 36. Without a map, and for the song without pressure,
 // the file has the bytes of the base build fb5dd0b012 (FR-003).
-//   mg_core_tests mcp_lanes_pressure_check <midigenesis> <scratch folder> <tests/fixtures/lanes/pressure-kick.mgl>
+//   mg_core_tests mcp_lanes_pressure_check <midigenesis> <scratch folder> <tests/fixtures/lanes>
 #include "mcp_workspace_fixture.h"
 #include "mg_test_main.h"
 
@@ -25,11 +25,13 @@ namespace {
 using namespace mg;
 using mgtest::args;
 
-// SHA-256 of `lanes export` by the base build fb5dd0b012 (the batch P gate binary, copied out of the gate folder), on the
-// projects this test writes: the fixture to industrial-26 without a map, and the fixture without its pressure with the map
-// layout. Recorded by tasks.md T010; empty until then, and the test says so.
-const char* kBaseNoMap = "";
-const char* kBaseNoPressureMapped = "";
+// SHA-256 of `lanes export` by the base build fb5dd0b012 (the batch P gate programs in MidiGenesis-tmp/studio-fb5dd0b012/bin,
+// run once on 2026-12-22 with the same commands as below): pressure-kick.mgl to industrial-26 without a map, and
+// pressure-kick-quiet.mgl (the same song without pressure) to the layout with the map, the range and the key switch. The
+// base build's export of pressure-kick.mgl to that layout (pressure left on key 36) had kBaseMappedWrong.
+const char* kBaseNoMap = "e9a42fe61a02dde46aec707d5f7ef07d32619077569878f6b9aeb08873ff3b0c";
+const char* kBaseNoPressureMapped = "ad2e5a799f2427ff3a3d645b820eb7640050b8b83d23f78f1b365ffb9068d0d8";
+const char* kBaseMappedWrong = "45e000e358f381c95a820b3740d0bf662a79ddca2659d0aded83fa314f10b836";
 
 std::vector<std::uint8_t> fromBase64(const std::string& s) {
     std::vector<std::uint8_t> out;
@@ -96,71 +98,61 @@ MG_TEST_MAIN_ARGS(mcp_lanes_pressure_check, int argc, char** argv) {
     CHECK(argc == 4);
     const std::string exe = argv[1];
     const std::filesystem::path work = argv[2];
+    const std::filesystem::path fixtures = argv[3];
     std::filesystem::remove_all(work);
     std::filesystem::create_directories(work);
-    const std::string text = readText(argv[3]);
-    CHECK(!text.empty());
-
-    mgtest::McpWorkspaceFixture f({{"song.mgl", text}});
-    f.setExportAllowed(true);
-    const auto o = f.open("song.mgl");
-    mcp::Session* s = f.ws()->session(o.session);
-    CHECK(s);
-    const Composition song = s->open.at(o.project).project.score;
-    const std::string in = (work / "song.mgproj").string();
-    CHECK(saveProject(in, song).ok());
-
-    // The kick lane (the one that plays KIT's key 36) and the guitar lane, found from the plain export.
-    const auto plain = exporter::shippedLayout("industrial-26").value();
-    const auto before = exporter::buildLaneSong(song, plain);
-    CHECK(before.ok());
-    int kickLane = 0, guitarLane = 0;
-    for (const auto& l : before.value().lanes) {
-        if (l.track < 0) continue;
-        const Track& t = before.value().song.tracks[static_cast<std::size_t>(l.track)];
-        for (const auto& n : t.notes)
-            if (n.pitch == 36) kickLane = l.number;
-        for (const auto& n : t.notes)
-            if (n.pitch == 52) guitarLane = l.number;
-    }
-    CHECK(kickLane > 0 && guitarLane > 0 && kickLane != guitarLane);
-
-    auto layout = plain;
-    layout.lanes[static_cast<std::size_t>(kickLane) - 1].noteMap = {{36, 24}};
-    layout.lanes[static_cast<std::size_t>(guitarLane) - 1].range = std::pair{28, 76};
-    layout.lanes[static_cast<std::size_t>(guitarLane) - 1].keySwitches = {{14, "Open", Articulation::Normal, ""}};
-    const std::string layoutPath = (work / "my.json").string();
-    { std::ofstream(layoutPath, std::ios::binary) << exporter::layoutText(layout); }
-
-    const auto exportByCommand = [&](const std::string& songPath, const std::string& layoutArg, const std::string& name) {
-        const std::string out = (work / name).string();
-        auto run = platform::runCommand(exe, {"lanes", "export", songPath, "--layout", layoutArg, "--out", out});
-        if (run.exitCode != 0) std::fprintf(stderr, "lanes export: %s%s\n", run.out.c_str(), run.err.c_str());
-        const auto bytes = midi::readFileBytes(out);
-        return run.exitCode == 0 && bytes.ok() ? bytes.value() : std::vector<std::uint8_t>{};
+    const auto cli = [&](const std::vector<std::string>& a) {
+        auto run = platform::runCommand(exe, a);
+        if (run.exitCode != 0) std::fprintf(stderr, "midigenesis %s: %s%s\n", a[0].c_str(), run.out.c_str(), run.err.c_str());
+        return run.exitCode == 0;
+    };
+    const auto path = [&](const char* name) { return (work / name).string(); };
+    const auto bytesOf = [&](const char* name) {
+        const auto b = midi::readFileBytes(path(name));
+        return b.ok() ? b.value() : std::vector<std::uint8_t>{};
     };
 
+    // The person's way: compile the two songs, copy the shipped layout and set the kick's map, the guitar's range and a key switch.
+    const std::string song = (fixtures / "pressure-kick.mgl").string(), quiet = (fixtures / "pressure-kick-quiet.mgl").string();
+    CHECK(cli({"mgl", "compile", song, "--out", path("k.mid"), "--project", path("k.mgproj")}));
+    CHECK(cli({"mgl", "compile", quiet, "--out", path("q.mid"), "--project", path("q.mgproj")}));
+    CHECK(cli({"lanes", "copy", "industrial-26", "--out", path("my.json"), "--name", "pressure-test"}));
+    CHECK(cli({"lanes", "set", path("my.json"), "--lane", "1", "--map", "36=24"}));
+    CHECK(cli({"lanes", "set", path("my.json"), "--lane", "12", "--range", "E1-E5", "--switches", "14:normal:Open:"}));
+
+    // Lane 1 (Kick) takes KIT and lane 12 (Guitar left chug) takes GTR in this layout.
+    const auto project = loadProject(path("k.mgproj"));
+    CHECK(project.ok());
+    const auto plain = exporter::buildLaneSong(project.value(), exporter::shippedLayout("industrial-26").value());
+    CHECK(plain.ok());
+    const auto& lanes = plain.value().lanes;
+    CHECK(lanes[0].track >= 0 && lanes[0].parts == std::vector<std::size_t>{1} && lanes[11].track >= 0 && lanes[11].parts == std::vector<std::size_t>{2});
+
     // AC-2: the command and the tool write the same file.
-    const auto cli = exportByCommand(in, layoutPath, "cli.mid");
-    CHECK(!cli.empty());
-    const auto tool = f.call("export.lanes", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"layout", Json(exporter::layoutText(layout))}}));
+    CHECK(cli({"lanes", "export", path("k.mgproj"), "--layout", path("my.json"), "--out", path("cli.mid")}));
+    const auto written = bytesOf("cli.mid");
+    CHECK(!written.empty());
+    mgtest::McpWorkspaceFixture f({{"song.mgl", readText(song)}});
+    f.setExportAllowed(true);
+    const auto o = f.open("song.mgl");
+    const auto tool = f.call("export.lanes", args({{"session_id", Json(o.session)}, {"project_id", Json(o.project)}, {"layout", Json(readText(work / "my.json"))}}));
     CHECK(!tool.isError);
-    const auto mcpBytes = fromBase64(tool.structured["base64"].asString());
-    CHECK(mcpBytes == cli);
+    CHECK(fromBase64(tool.structured["base64"].asString()) == written);
 
     // AC-1 read back: pressure on the moved key; the key switch is written; the low D is counted out of range.
-    const auto tracks = readTracks(cli);
+    const auto tracks = readTracks(written);
     CHECK(kickPressureFollows(tracks));
     int switches = 0;
     for (const auto& t : tracks) switches += t.notes.count(14) ? t.notes.at(14) : 0;
-    CHECK(switches >= 1);
+    CHECK(switches == 1);
     int outOfRange = -1;
     for (const auto& l : tool.structured["lane_report"]["lanes"].asArray())
-        if (l["lane"].asInt() == guitarLane) outOfRange = static_cast<int>(l["out_of_range"].asInt(-1));
+        if (l["lane"].asInt() == 12) outOfRange = static_cast<int>(l["out_of_range"].asInt(-1));
     CHECK(outOfRange == 1);
+    CHECK(sha256Hex(written) != kBaseMappedWrong);  // the base build left the pressure on key 36
 
     // PF-2: the same file with the kick's pressure put back on key 36 (today's order) is rejected.
-    auto planted = cli;
+    auto planted = written;
     {
         const auto smf = midi::readSmf(planted);
         CHECK(smf.ok());
@@ -176,21 +168,12 @@ MG_TEST_MAIN_ARGS(mcp_lanes_pressure_check, int argc, char** argv) {
     }
     CHECK(!kickPressureFollows(readTracks(planted)));
 
-    // AC-3 / FR-003: without a map, and for the song without pressure, the bytes are those of the base build.
-    const auto noMap = exportByCommand(in, "industrial-26", "plain.mid");
-    CHECK(!noMap.empty());
-    Composition quiet = song;
-    for (auto& t : quiet.tracks)
-        std::erase_if(t.controls, [](const ControlEvent& e) { return e.type == ControlType::PolyPressure || e.type == ControlType::ChannelPressure; });
-    const std::string quietPath = (work / "quiet.mgproj").string();
-    CHECK(saveProject(quietPath, quiet).ok());
-    const auto quietMapped = exportByCommand(quietPath, layoutPath, "quiet.mid");
-    CHECK(!quietMapped.empty());
+    // AC-3 / FR-003: without a map, and for the song without pressure with the map, the bytes are those of the base build.
+    CHECK(cli({"lanes", "export", path("k.mgproj"), "--layout", "industrial-26", "--out", path("plain.mid")}));
+    CHECK(cli({"lanes", "export", path("q.mgproj"), "--layout", path("my.json"), "--out", path("quiet.mid")}));
+    const auto noMap = bytesOf("plain.mid"), quietMapped = bytesOf("quiet.mid");
+    CHECK(!noMap.empty() && !quietMapped.empty());
     std::printf("no map: %s\nno pressure, mapped: %s\n", sha256Hex(noMap).c_str(), sha256Hex(quietMapped).c_str());
-    if (std::string(kBaseNoMap).empty() || std::string(kBaseNoPressureMapped).empty()) {
-        std::fprintf(stderr, "the base SHA-256 values are not recorded yet (tasks.md T010)\n");
-        return 1;
-    }
     CHECK(sha256Hex(noMap) == kBaseNoMap);
     CHECK(sha256Hex(quietMapped) == kBaseNoPressureMapped);
     // PF-3: one changed byte is caught by the same comparison.

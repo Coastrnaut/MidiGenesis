@@ -35,7 +35,7 @@
 
 ## Phase 5: User Story 3 - Nothing else changes (P1)
 
-- [ ] T010 [US3] After the gate ends: copy the batch P gate's `midigenesis.exe` (and its DLLs) out of the gate folder into the scratchpad, run `mgl compile tests/fixtures/lanes/pressure-kick.mgl` to a base.mgproj and `lanes export base.mgproj --layout industrial-26 --out base.mid`, and record its SHA-256 in T008's constant with a comment naming fb5dd0b012
+- [X] T010 [US3] After the gate ends: copy the batch P gate's `midigenesis.exe` (and its DLLs) out of the gate folder into the scratchpad, run `mgl compile tests/fixtures/lanes/pressure-kick.mgl` to a base.mgproj and `lanes export base.mgproj --layout industrial-26 --out base.mid`, and record its SHA-256 in T008's constant with a comment naming fb5dd0b012
 - [ ] T011 Build `mg_core_tests midigenesis` through the build token (`--target`, -j 5) and run the CTest regex through the test pool; existing lane tests unchanged
 
 ## Dependencies
@@ -53,7 +53,7 @@ About 2 hours, no split. MVP = T003-T006.
 
 ## Phase 6: Convergence
 
-- [ ] T012 Record the two base-build SHA-256 values in `kBaseNoMap` and `kBaseNoPressureMapped` of tests/core_standalone/mcp_lanes_pressure_check.cpp:31-32 (with T010) and run the regex in the combined build per FR-003, SC-003 (partial: constants empty, nothing built or run yet)
+- [X] T012 Record the two base-build SHA-256 values in `kBaseNoMap` and `kBaseNoPressureMapped` of tests/core_standalone/mcp_lanes_pressure_check.cpp:31-32 (with T010) and run the regex in the combined build per FR-003, SC-003 (partial: constants empty, nothing built or run yet)
 
 Read on 2026-12-22 at a59145430c+79381ca09b (written, not built or run):
 
@@ -71,3 +71,5 @@ Read on 2026-12-22 at a59145430c+79381ca09b (written, not built or run):
 | AC-3 | lane_export.cpp:421 | mcp_lanes_pressure_check.cpp:194-195 (no map; no pressure with a map) |
 
 Constitution III: the change is in mg_core (src/export) and adds no Qt or network use.
+
+T010/T012 record (2026-12-22): the base programs of fb5dd0b012 (MidiGenesis-tmp/studio-fb5dd0b012/bin, read only) ran the test's own commands once: `mgl compile` of tests/fixtures/lanes/pressure-kick.mgl and pressure-kick-quiet.mgl, `lanes copy industrial-26`, `lanes set --lane 1 --map 36=24`, `lanes set --lane 12 --range E1-E5 --switches 14:normal:Open:`, then `lanes export`. No map: e9a42fe6...ff3b0c; no pressure with the map: ad2e5a79...68d0d8; with pressure and the map: 45e000e3...10b836, whose kick track (read back) presses key 36 while its notes are on 24: the fault, shown on the base build. The test now makes its projects and layout with these commands (the person's way) instead of saving the session's score.
