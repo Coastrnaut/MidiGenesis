@@ -2136,6 +2136,7 @@ Status MainWindow::exportBundleTo(const QString& parentDir, const QString& name,
 
 Status MainWindow::importMidiFileCommand(midi::OpenOptions options) {
     options.keepReleaseVelocity = true;  // MG-3556: the person's import keeps release velocity
+    options.roleReading = midi::RoleReading::NamesV2;  // MG-4177: and reads the roles its track names say
     QString path;
     if (importPathProvider_) {
         path = importPathProvider_();
@@ -2338,6 +2339,20 @@ Status MainWindow::importMidiFile(const QString& path, midi::OpenOptions options
         else if (midi::isOpenNote(w.code)) message += QStringLiteral(" ") + tr("Note: %1.").arg(QString::fromStdString(w.message));
     }
     if (!remarks.isEmpty()) message += tr(" Remark: %1.").arg(remarks.join(QStringLiteral("; ")));
+    if (!report.namedRoles.empty()) {  // MG-4177: only then, so every other import message reads as before
+        QStringList named;
+        for (const Track& t : song.tracks)
+            if (std::find(report.namedRoles.begin(), report.namedRoles.end(), t.id) != report.namedRoles.end())
+                named << tr("%1 (%2)").arg(QString::fromStdString(t.name), QString::fromStdString(roleName(t.role)));
+        message += tr(" Roles from track names: %1.").arg(named.join(QStringLiteral(", ")));
+    }
+    if (!report.drumNamesOffChannel10.empty()) {  // MG-4177 FR-014: a drum role is valid on channel 10 only
+        QStringList kept;
+        for (const Track& t : song.tracks)
+            if (std::find(report.drumNamesOffChannel10.begin(), report.drumNamesOffChannel10.end(), t.id) != report.drumNamesOffChannel10.end())
+                kept << tr("%1 (%2, channel %3)").arg(QString::fromStdString(t.name), QString::fromStdString(roleName(t.role))).arg(t.channel + 1);
+        message += tr(" Named for drums but not on channel 10, so kept as melodic parts: %1. Notes and channels are unchanged.").arg(kept.join(QStringLiteral(", ")));
+    }
     statusBar()->showMessage(message);
     statusBar()->setToolTip(remarks.join(QLatin1Char('\n')));
     return okStatus();

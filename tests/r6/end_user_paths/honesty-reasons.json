@@ -17,6 +17,13 @@
       "reason": "MG-4064 octave clefs, header places and the size check through midigenesis mgl import. A wrong exit code, a refusal without its line or place, a plan written by a refusal, a plain clef that changes the plan, a 1 MiB file refused by its size, or a planted fault the verdict accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end when every case passed."
     },
     {
+      "id": "analyze-expression-mg4125",
+      "programs": [
+        "analyze_expression.cmake"
+      ],
+      "reason": "MG-4125 the pressure and MPE counts of the guide's example through midigenesis mgl compile and analyze, and a plain song without the expression key. A wrong exit code, a missing or wrong count, an expression key for the plain song, or a planted fault the check accepts ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
+    },
+    {
       "id": "analyze-drums-mg2373",
       "programs": [
         "analyze_drums.cmake"
@@ -667,6 +674,13 @@
         "equiv_m4.py"
       ],
       "reason": "The MG-940/941 Track C harness counts every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the bounded real-binary runs through `mg_evidence equiv compare`) and prints `r7_equiv_<entry>: OK` only as its last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
+    },
+    {
+      "id": "key-flip-auto-run-mg4237",
+      "programs": [
+        "key_flip_auto_run.cmake"
+      ],
+      "reason": "MG-4237 the key re-check rule through studio auto run, revise, album and log. Every wrong exit code, missing warning, changed answer, missing hint or planted log or answer the checks accept is counted, and any count above 0 ends the script with message(FATAL_ERROR) (non-zero exit, no OK line); the OK line is printed only at the end."
     },
     {
       "id": "evidence-r7-equiv-wave8",

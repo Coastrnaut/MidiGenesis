@@ -1022,6 +1022,8 @@ if(TARGET midigenesis)
     set_tests_properties(cli.midi_value_limits PROPERTIES TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
+# MG-4193: every place that writes MIDI is listed with what it tells the person; a new one without the report is red (source text only).
+add_test(NAME cli.midi_writers_report COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" -P "${PROJECT_SOURCE_DIR}/tests/cli/midi_writers_report.cmake")
 # MG-4125: `midigenesis analyze` on the guide's MPE example lists the pressure and MPE counts; a plain song has none.
 if(TARGET midigenesis)
     add_test(NAME cli.analyze_expression
@@ -1756,6 +1758,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(studio_song_launch)
     add_test(NAME cli.studio_song_launch COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/studio_song_launch")
     set_tests_properties(cli.studio_song_launch PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
+    # MG-4205 cli.mg4205.cut_privacy: after a cut plan reply, no file in the song folder holds a byte of the reply's text.
+    add_test(NAME cli.mg4205.cut_privacy COMMAND mg_qt_tests studio_song_launch "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/mg4205_cut_privacy" cut)
+    set_tests_properties(cli.mg4205.cut_privacy PROPERTIES PASS_REGULAR_EXPRESSION "studio_song_launch: OK" TIMEOUT 600 ENVIRONMENT "${_mg_script_env}")
     mg_test_program(mg_qt_tests r6_studio_script_kill_census cli/studio/script/kill_census.cpp)
     target_link_libraries(r6_studio_script_kill_census PRIVATE mg_core mg_ws_cli Qt6::Core)
     mg_apply_flags(r6_studio_script_kill_census)

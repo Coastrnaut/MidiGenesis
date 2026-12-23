@@ -1,6 +1,7 @@
 #pragma once
 // Standard MIDI File reader/writer (MG-014, MG-015, MG-016) and score conversion (MG-017).
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -224,9 +225,26 @@ struct ImportReport {
     int releaseVelocities = 0;  // MG-1604: notes whose release velocity (neither 0 nor 64) a song cannot keep; openSong says it
     std::vector<StableId> tracksWithoutProgram;  // MG-3552: tracks for which the file names no program anywhere
     std::vector<ImportSourceTrack> sourceTracks;  // MG-2177: every created part and its SMF track, in creation order
+    // MG-4177: the parts whose role came from their file track name (RoleReading::NamesV2), in creation order; empty under
+    // ProgramV1. A part with a role mark is never here. MG-3974 reports the parts that are neither marked nor here as guessed.
+    std::vector<StableId> namedRoles;
+    // MG-4177 (FR-014): the parts whose name says drums or percussion but which play on another channel than 10 (NamesV2
+    // only; same order). A drum role is valid on channel 10 only (validateComposition), so such a part keeps the role of
+    // ProgramV1 and is told to the person; its notes and its channel stay.
+    std::vector<StableId> drumNamesOffChannel10;
     bool hasWarning(const std::string& code) const;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report);
+// MG-4177 (specs/4177-mg-4177-import-role-from-own-names/contracts/role-reading.md): how a part with notes and no role mark
+// gets its role. ProgramV1 ("program_v1", today's reading and every reader's default): channel and program. NamesV2
+// ("names_v2", only the person's own import in the studio window): the role its file track name says, else as ProgramV1;
+// on channel 10 only a name that says drums or percussion counts, and such a name counts only there. The contract lists
+// every reader and its reading.
+enum class RoleReading { ProgramV1, NamesV2 };
+std::string roleReadingName(RoleReading r);
+// MG-4177: the role a file track name says: after trimming spaces and tabs at both ends and lower-casing the letters A to Z,
+// a role name (roleName), alone or followed by exactly one ' ', '_' or '-' and 1 to 3 digits. Anything else says nothing.
+std::optional<TrackRole> roleNamedByTrackName(const std::string& name);
 // MG-3581: import choices. keepEmptyLanes: a named track after the first (the conductor) of a format 1 file that gives no
 // score track becomes an empty lane at its place (instrument and channel of its program change, else of its role mark, else
 // channel 1 instrument 1; role from the role mark, else its name when that is a role name, else drums on channel 10, else
@@ -236,6 +254,8 @@ struct ImportOptions {
     // MG-3556: keep a note-off's release velocity (neither 0 nor 64) on its note. Off for every reader but the person's own
     // imports (the studio's MIDI import, midigenesis_ws import), so charts, analysis and checks read as before.
     bool keepReleaseVelocity = false;
+    // MG-4177: the role reading; ProgramV1 for every reader but the studio window's own import.
+    RoleReading roleReading = RoleReading::ProgramV1;
 };
 Result<Composition> smfToComposition(const SmfFile& smf, ImportReport& report, const ImportOptions& options);
 

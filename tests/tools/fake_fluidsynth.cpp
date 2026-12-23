@@ -30,11 +30,13 @@ struct Synth {
     int channelPressure[16] = {127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127, 127};
     std::map<std::pair<int, int>, int> keyPressure;  // (channel, key) -> value; absent = 127
 };
+#ifndef MG_FAKE_INCOMPLETE  // only fluid_synth_write_float uses it
 double pressureFactor(const Synth& s, int ch, int key) {
     const auto it = s.keyPressure.find({ch, key});
     const int k = it == s.keyPressure.end() ? 127 : it->second;
     return (1.0 + s.channelPressure[ch]) / 128.0 * (1.0 + k) / 128.0;
 }
+#endif
 }  // namespace
 
 MGFAKE_API void* new_fluid_settings(void) { return new Settings(); }

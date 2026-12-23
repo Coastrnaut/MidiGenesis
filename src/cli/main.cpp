@@ -3342,6 +3342,7 @@ int cmdAdditiveCompare(const Args& a) {
             auto st = midi::writeFileAtomic(pathToUtf8(file), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
             if (!st) return fail(3, st.error().message);
             std::cout << "wrote " << pathToUtf8(file) << "\n";
+            exporter::printMidiExportReport(std::cerr, pathToUtf8(file.filename()), midiReport);  // MG-4193
         }
     }
     for (const auto* roles : {&cmp.value().a, &cmp.value().b})
@@ -3484,9 +3485,11 @@ int cmdPreview(const Args& a) {
         if (!st) return fail(3, st.error().message);
     }
     if (a.has("out")) {
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base))));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(gen::previewComposition(p.value(), base), midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     // One line per given value, after the existing preview/wrote lines that scripts parse.
     for (const auto& e : record.entries)
@@ -3543,9 +3546,11 @@ int cmdPipeline(const Args& a) {
     for (const auto& r : rep.value().padBassRepairs) std::cout << gen::padBassRepairText(r) << "\n";
     if (a.has("out")) {
         if (int rc = refuseLocked(before, c); rc != 0) return rc;  // MG-3558
-        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c)));
+        midi::SmfExportReport midiReport;
+        auto st = midi::writeFileAtomic(a.get("out"), midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport)));
         if (!st) return fail(3, st.error().message);
         std::cout << "wrote " << a.get("out") << " tracks=" << c.tracks.size() << "\n";
+        exporter::printMidiExportReport(std::cerr, pathToUtf8(pathFromUtf8(a.get("out")).filename()), midiReport);  // MG-4193
     }
     return 0;
 }

@@ -1253,6 +1253,10 @@ Output schema (`result`):
     "cost_usd": {
       "type": "number"
     },
+    "cut": {
+      "description": "MG-4205: the reply stopped at the output limit; a cut reply is refused (studio.provider.reply_cut)",
+      "type": "boolean"
+    },
     "delivery": {
       "enum": [
         "delivered",
@@ -1269,6 +1273,10 @@ Output schema (`result`):
       "enum": [
         false
       ],
+      "type": "boolean"
+    },
+    "fence_removed": {
+      "description": "MG-4205: one code fence around the JSON object was taken off",
       "type": "boolean"
     },
     "format": {
@@ -1307,6 +1315,15 @@ Output schema (`result`):
       ],
       "type": "string"
     },
+    "received_bytes": {
+      "description": "MG-4205: size of a refused reply's text (the text itself is never in the run file)",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "received_sha256": {
+      "description": "MG-4205: SHA-256 of a refused reply's text",
+      "type": "string"
+    },
     "redaction_altered": {
       "type": "boolean"
     },
@@ -1324,6 +1341,14 @@ Output schema (`result`):
     },
     "sent": {
       "type": "boolean"
+    },
+    "stop_reason": {
+      "description": "MG-4205: the stop reason of the delivered reply (end_turn, max_tokens, none, unknown, ...)",
+      "type": "string"
+    },
+    "stop_reason_raw": {
+      "description": "the provider's own stop reason value",
+      "type": "string"
     },
     "switched": {
       "enum": [
@@ -17033,9 +17058,20 @@ Output schema (`result`):
       "description": "class, name, is_mock (absent offline)",
       "type": "object"
     },
+    "received": {
+      "description": "MG-4205: after a plan reply cut at the output limit (error result; also with --fallback offline): text, bytes, sha256, stop_reason, turn; the text is returned here once and is not kept in the song",
+      "type": "object"
+    },
     "refused_plan": {
       "description": "after a plan refused after its one repair turn (error result; also with --fallback offline): attempt, text_sha256, lines, located (code, where, message), reasons, repair_turns_used, repair_limit",
       "type": "object"
+    },
+    "replies": {
+      "description": "MG-4205, error result of a failed plan request: turn, stop_reason, fence_removed of each delivered reply (also plan.replies)",
+      "items": {
+        "type": "object"
+      },
+      "type": "array"
     },
     "resumed": {
       "type": "boolean"
@@ -17145,6 +17181,10 @@ Output schema (`result`):
     },
     "brief_saved": {
       "type": "boolean"
+    },
+    "cut_reply": {
+      "description": "MG-4205: when the flow's plan reply was cut at the output limit: cut, stop_reason, bytes, sha256, turn (never the text)",
+      "type": "object"
     },
     "draft": {
       "description": "empty when the song has no flow",
@@ -20724,6 +20764,10 @@ Parameter schema:
       "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)",
       "type": "boolean"
     },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)",
+      "type": "string"
+    },
     "mock_script": {
       "description": "mg.auto.mock_script/1 file (provider mock)",
       "maxLength": 4096,
@@ -20907,6 +20951,10 @@ Parameter schema:
     "guard_pad_bass": {
       "description": "MG-1544: repair a stuck pad or bass line of each track; stored with it (default true, --guard-pad-bass false turns it off)",
       "type": "boolean"
+    },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of every track loop re-check, as studio auto run --key-recheck",
+      "type": "string"
     },
     "passes": {
       "description": "album repair passes 1..10 (default 3)",
@@ -21527,6 +21575,10 @@ Parameter schema:
     },
     "constraint": {
       "description": "located constraint JSON file: track, from_bar, to_bar, kind (max_pitch, min_pitch, note_count), bound or lo and hi",
+      "type": "string"
+    },
+    "key_recheck": {
+      "description": "MG-4237: scale-share-v2 or estimate-v1 (the default when absent; any other value is exit 2 studio.usage.key_recheck): the key rule of the brief re-check of each round; scale-share-v2 adds key_check and warnings to a round whose estimate left the asked key",
       "type": "string"
     },
     "plan": {

@@ -475,11 +475,11 @@
     {
       "kind": "cli",
       "name": "lanes export",
-      "owner": "MG-1603",
+      "owner": "MG-4140",
       "owner_source": "spec",
       "program": "midigenesis",
       "registry": "audit",
-      "spec_path": "specs/1603-mg-1603-song-import-musician-create-cap-0220-part-4",
+      "spec_path": "specs/4140-mg-4140-lane-export-pressure-follows-map",
       "support": "supported"
     },
     {

@@ -1527,6 +1527,11 @@ set_tests_properties(core.r6_studio_song_flow PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME core.r6_studio_song_fallback_announced COMMAND mg_core_tests r6_studio_song_flow_check fallback "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
 set_tests_properties(core.r6_studio_song_fallback_announced PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
+# MG-4205: core.mg4205.cut_reply. A reply cut at the output limit is refused as studio.provider.reply_cut and kept, in song
+# create and provider send; every reply's stop reason is named; one code fence around a plan is taken off.
+add_test(NAME core.mg4205.cut_reply COMMAND mg_core_tests r6_studio_song_flow_check cut "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_song")
+set_tests_properties(core.mg4205.cut_reply PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_song_flow_check: OK" TIMEOUT 600)
 # MG-1279: core.studio_song_accept_plan_value. `studio song create --accept-plan-value FIELD` takes the plan value for the
 # named conflict field only, records the decisions (adoption record, flow record, song status) and refuses an unknown
 # field (exit 2) before anything is saved or sent. Scripted mock provider; Qt-free, every preset.
@@ -2618,6 +2623,14 @@ target_link_libraries(release_velocity_check PRIVATE mg_core)
 mg_apply_flags(release_velocity_check)
 add_test(NAME core.release_velocity_round_trip COMMAND mg_core_tests release_velocity_check)
 set_tests_properties(core.release_velocity_round_trip PROPERTIES PASS_REGULAR_EXPRESSION "release_velocity_check: OK" TIMEOUT 300)
+
+# MG-4177: a song exported by MidiGenesis is read back with its own track roles under names_v2 (the studio window's import);
+# every other reader keeps program_v1. Planted: the program-only reading and a names_v2 default.
+mg_test_program(mg_core_tests mg4177_import_roles_check core_standalone/mg4177_import_roles_check.cpp)
+target_link_libraries(mg4177_import_roles_check PRIVATE mg_core)
+mg_apply_flags(mg4177_import_roles_check)
+add_test(NAME core.mg4177_import_roles COMMAND mg_core_tests mg4177_import_roles_check)
+set_tests_properties(core.mg4177_import_roles PROPERTIES PASS_REGULAR_EXPRESSION "mg4177_import_roles_check: OK" TIMEOUT 300)
 
 # MG-1591 (CAP-0215 AC-2): optional task fallback and blocked-move reasons in the song task graph.
 mg_test_program(mg_core_tests optional_task_fallback_check core_standalone/optional_task_fallback_check.cpp)

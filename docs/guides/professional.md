@@ -285,6 +285,8 @@ raw reports stay local. The 2026-12-01 REAPER run (SMF export version 2) is reco
     the written file, so REAPER and the file agree. The rewrite is reported, not silent: `SmfExportReport` lists each
     one and `midigenesis export` prints a `midi_rewritten:` line per rewrite (research mismatch item 10). Since MG-830
     every MIDI export path reports it the same way: `midigenesis generate --out`, `midi-export`, `mgl compile --out`,
+    `pipeline --out`, `preview --out`, `additive-compare --out`, `recipes compose --out` and `seam-preview --out` (these five
+    since MG-4193, as the message of the studio's generator browser),
     `midigenesis_ws export` and `album export` print an `export_report: <file> items=N` block on standard error
     (`midi_rewritten:`, `midi_key_approximated:`, `midi_value_limited:` (MG-4193, a value outside its MIDI range written
     as the nearest one), `midi_lyric_left_out:` (MG-4123, fitted syllables whose note has moved) and `export_drop:` lines; nothing when the file changed nothing), and
