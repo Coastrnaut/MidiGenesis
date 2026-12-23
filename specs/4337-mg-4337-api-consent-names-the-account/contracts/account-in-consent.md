@@ -21,6 +21,28 @@ Each request is shown before it is sent. Nothing is sent again by itself.
 | the stored key | Windows Credential Manager key (the entry in the Provider studio's list) |
 | a stand-in without a key | studio |
 
+## The general question for the Claude API (default until the owner answers; the lead, 2026-12-23)
+
+One line is added after "Provider:". Every other word stays, those of the two choices too:
+
+```text
+Destination: https://api.anthropic.com
+Provider: <provider>
+Account: ana@example.com
+Model: <model>
+```
+
+| Case | Rule |
+|---|---|
+| value | as in the table above; a stand-in without a key and every other provider: no line |
+| "Always allow", "Allow for this session only" | count for this account and key |
+| given before this version, no account in it | does not count for a real key; asked once more |
+| **Revoke consent** | takes back all accounts for this provider, address and model |
+| the program would change to another account by itself after a rejected key | only to one with a consent; else `consent.account_required` |
+
+`consent.account_required`: "The key was rejected. Nothing was sent with another account, because you gave no consent for it. Choose the account and
+send again." No name and no key is in it.
+
 ## Answers of the route
 
 | Code | When | Text |

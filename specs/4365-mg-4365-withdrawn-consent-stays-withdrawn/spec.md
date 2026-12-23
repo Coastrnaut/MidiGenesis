@@ -42,6 +42,8 @@ No person was asked by this session. Each answer is the careful and reversible d
 - Q: Entries are gone, and consents show it. How does the person get out of the doubt? → A: By the next yes. The program closes the gap with an entry
   of its own that covers everything before, and the new consent comes after it (FR-005).
 - Q: What does a consent imported from very old settings count as? → A: As given before every withdrawal (FR-007).
+- Q: Does the command line get a command to withdraw? → A: Yes (the lead, 2026-12-23). It only makes things stricter, so it asks no question. It names
+  what it withdrew and what it could not store (FR-015, FR-016).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -100,6 +102,26 @@ import.
    leaves the other's lock alone.
 2. **Given** a writer that ends in the usual way, **Then** its own lock is gone and the next one gets in at once.
 
+---
+
+### User Story 4 - Withdraw on the command line (Priority: P2)
+
+A person works on the command line, or on a computer without a window. They take back every consent with one command and read what was withdrawn.
+
+**Why this priority**: today a consent can only be taken back in the window. The withdrawal itself is story 1.
+
+**Independent Test**: give each kind of consent, run the command as a person does, read its answer, try to send on each way.
+
+**Acceptance Scenarios**:
+
+1. **Given** consents of each kind, **When** the person runs `studio consent withdraw`, **Then** no question comes, the answer names each kind that
+   was withdrawn, and no way sends without a new yes, in an open window neither.
+2. **Given** a place where the withdrawal can't be stored, **When** they run it, **Then** the answer says that nothing was withdrawn and why, and the
+   command ends with an error.
+3. **Given** a withdrawal that is stored and an old entry that can't be removed from its file, **Then** the answer names that entry and says that an
+   older version of the program could still use it.
+4. **Given** no consent at all, **Then** the command says so and ends without an error.
+
 ### Edge Cases
 
 - Two withdrawals at the same moment: both are kept.
@@ -141,9 +163,14 @@ import.
 - **FR-010**: The person's answers about rights to imported material and the marks of old imports MUST stay as they are; a withdrawal does not cover
   them.
 - **FR-011**: An entry MUST NOT hold a key, an account, a song's name or a folder path.
-- **FR-012**: The command `studio consent show` MUST show a withdrawn consent as not recorded. No new command and no new option is added.
+- **FR-012**: The command `studio consent show` MUST show a withdrawn consent as not recorded. The only new command is that of FR-015.
 - **FR-013**: The documents that describe the consent place MUST name the record of withdrawals and what is done in doubt.
 - **FR-014**: The tests MUST use a place of their own, contact no provider and start no real Claude Code.
+- **FR-015**: The command `studio consent withdraw` MUST take back every consent of its consent place, the same as **Revoke all**. It MUST ask no
+  question, need no song, contact nobody and never give a consent.
+- **FR-016**: Its answer MUST name each kind that was withdrawn, with the number where it is known, and everything that could not be stored or
+  removed, with the reason. When the withdrawal could not be stored, it MUST say that nothing was withdrawn and end with an error. It MUST NOT show a
+  key, an account, a song's name or a full folder path.
 
 ### Key Entities
 
@@ -162,6 +189,8 @@ import.
 - **SC-004**: 100 withdrawals by two programs at the same time leave 100 entries with 100 different numbers.
 - **SC-005**: A writer that lost its lock changes 0 bytes and removes 0 locks of others.
 - **SC-006**: Without a withdrawal 0 changed bytes in every stored file, compared with the version before.
+- **SC-007**: After `studio consent withdraw` 0 of the 5 ways of SC-001 send without a new yes; the command asks 0 questions; in 2 of 2 cases of a
+  failed write its answer names what was not stored.
 
 ## Assumptions
 
@@ -175,7 +204,10 @@ import.
 - A window that was started with a settings file of its own has a consent place of its own, as today. A withdrawal counts for its place. A song batch
   approved in one place and run in another asks again when the two places know different numbers of withdrawals.
 - Limits that stay, named in the guide: deleting or restoring files by hand; older versions of the program.
-- The command line has no command to withdraw. Whether it should get one is a question for the lead, not part of this.
+- The command line gets the command `studio consent withdraw` (the lead, 2026-12-23). It has no choice of a single provider: everything is the
+  stricter and simpler way. A single one can be taken back in the window.
+- The command doesn't stop a request that is on its way in another program, and says so.
+- Approvals of song batches lie in the folders of the batches. The command covers them all, but can't count them.
 - MG-4321 stays open for the other things that two windows overwrite in the Claude Code settings: limits, cap and the count of calls. The texts of the
   consent questions are not touched. MG-4440 (a new song and its consent) reads the same consents and must use the same rule.
 - Which public page names this behaviour: `docs/cli/README.md`, section Consent, and `docs/guides/privacy-security.md`. Both change (FR-013).

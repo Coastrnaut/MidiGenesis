@@ -1,6 +1,6 @@
 # Contract: what the window says after a withdrawal
 
-The words are the program's, not a consent question. The lead may change them; the facts in them are fixed.
+The words are the program's, not a consent question. The lead approved them on 2026-12-23 as they stand here, also where they replace words of today.
 
 | Case | Text |
 |---|---|

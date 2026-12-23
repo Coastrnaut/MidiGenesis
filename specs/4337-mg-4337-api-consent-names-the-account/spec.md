@@ -32,8 +32,9 @@ No person was asked by this session. Each answer is the careful and reversible d
   name (FR-007).
 - Q: The person goes to a second account and back, without saying yes for the second. Is the old yes valid? → A: Yes. It was given for this account
   and key (FR-004).
-- Q: Which consents does this cover? → A: Those of the AI verbs with the Claude API, one per song. The general consent for a provider ("Always allow")
-  names provider, address and model, and is a question for the owner (Assumptions).
+- Q: Which consents does this cover? → A: Those of the AI verbs with the Claude API, one per song. And, as the default until the owner answers (the
+  lead, 2026-12-23), the general consent for the Claude API: "Always allow" and "Allow for this session only" name the account and end with it (FR-012
+  to FR-015, Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -87,6 +88,26 @@ A person who changes nothing is asked once per song, as today.
 1. **Given** a yes, **When** the person sends again, also after a restart, **Then** no question comes.
 2. **Given** a yes for the first account, a switch to the second and back, **When** the person sends, **Then** no question comes.
 
+---
+
+### User Story 4 - "Always allow" is for one account (Priority: P1, default until the owner answers)
+
+A person once said "Always allow" for the Claude API. Later they switch to the account of their employer. The next request asks first and names that
+account.
+
+**Why this priority**: this consent covers every way with the Claude API, so it lets the most content out and the most money be spent.
+
+**Independent Test**: "Always allow" with the first account; change it on each of the five ways; compose with AI.
+
+**Acceptance Scenarios**:
+
+1. **Given** "Always allow" or "Allow for this session only" with the first account, **When** the account changes and the person sends, **Then** the
+   question comes, names the account that would be used now, and nothing was sent before the answer.
+2. **Given** "Always allow" for the first account, a switch to the second and back, **Then** no question comes.
+3. **Given** the first key is rejected and the program would go on with another account by itself, **When** there is no consent for that account,
+   **Then** nothing is sent to it, and the person is told why.
+4. **Given** a server on this computer or another server that isn't the Claude API, **Then** question and consent are as today.
+
 ### Edge Cases
 
 - The account changes while the question is open: the yes counts for the account that was named. The request is not sent, and the message says that
@@ -94,8 +115,9 @@ A person who changes nothing is asked once per song, as today.
 - The account changes between the preview and **Send**: the question comes at **Send** and names the account that would be used now.
 - The key can't be read, or the chosen account is gone: refused with the reasons of today; no question.
 - A yes from before this version names no account: the question comes once more for each song.
-- The provider rejects a key: on this way the studio changes to no other account by itself, as today. If it ever does, the rule of this feature
-  applies first (FR-005).
+- The provider rejects a key: with the AI verbs the studio changes to no other account by itself, as today. Where it does today (connection check,
+  composing), it goes only to an account with a consent (FR-014).
+- "Always allow" from before this version names no account: the question comes once more.
 - A provider that is only a stand-in, without a key: the name "studio" stays, as today.
 
 ## Requirements *(mandatory)*
@@ -117,6 +139,16 @@ A person who changes nothing is asked once per song, as today.
 - **FR-010**: The guide MUST say that the question names the account and comes again after a change.
 - **FR-011**: The tests MUST contact no provider and use only made-up keys.
 
+**Default until the owner answers (the lead, 2026-12-23)**
+
+- **FR-012**: The question for the general consent MUST name the account for the Claude API, in one added line, with the name of FR-001. Its other
+  words, those of the two choices included, MUST stay as they are.
+- **FR-013**: "Always allow" and "Allow for this session only" for the Claude API MUST count only for the account and key they were given for. FR-003,
+  FR-004, FR-006 and FR-008 hold for them too. A part of the program that doesn't know the account MUST treat such a consent as none.
+- **FR-014**: The program MUST NOT go on with another account by itself after a rejected key, unless a consent counts for that account. Otherwise it
+  MUST send nothing and say which consent is missing.
+- **FR-015**: For every other provider question, stored consent and check MUST stay as they are.
+
 ### Key Entities
 
 - **Account**: the name the window shows, and the key behind it.
@@ -132,16 +164,25 @@ A person who changes nothing is asked once per song, as today.
 - **SC-003**: With an unchanged account 0 further questions come in 3 sends and one restart.
 - **SC-004**: 0 parts of a key are in any file, message or log of the tests, and of all that this feature writes only the question holds the name.
 - **SC-005**: 0 other words of the question changed.
+- **SC-006**: With "Always allow" and with "this session", after each of the 5 ways of SC-001 the question comes, names the account in use, and 0
+  requests went out before it; back on the first account 0 questions come.
+- **SC-007**: After a rejected key 0 requests go to an account without a consent.
+- **SC-008**: For providers other than the Claude API 0 changed bytes in question and stored consent.
 
 ## Assumptions
 
 - The rule is condition 3 of [consent-rule.md](../4365-mg-4365-withdrawn-consent-stays-withdrawn/contracts/consent-rule.md). Built after MG-4365 and
   MG-4353.
-- **For the owner**: should "Always allow" for a provider also name the account and end with it? Today it names provider, address and model, and every
-  way with the Claude API uses it. Its text is the owner's. Nothing is changed there; the guide keeps saying what it covers.
+- **For the owner, open**: should "Always allow" for the Claude API also name the account and end with it? Today it names provider, address and model,
+  and every way with the Claude API uses it. **Default until the owner answers (the lead, 2026-12-23): yes, the stricter way** (story 4, FR-012 to
+  FR-015). The added line stands in a question whose text is the owner's; the answer covers this line too. When the owner says no, story 4 and tasks
+  T016 to T021 fall away and the rest stays.
+- Accounts exist only for the Claude API. Another server has none to name, so nothing changes there.
+- "Connect to Claude" stores "Always allow" for the account that was just connected.
 - MG-4286 made every page use the chosen account. This feature relies on it and changes no choice of account.
 - Found on the way, not part of this: the question shows the song's internal number instead of its title (`src/gui/api_verb_transport.cpp:49`). It
   belongs to a new id or to MG-4324.
 - Same text, other ids: MG-4437 (a yes counts only for the text shown; done), MG-4324 (words of the page). A changed value behind "Key:" is no changed
   text for MG-4437.
-- Which public page names this behaviour: `docs/guides/privacy-security.md`, section "The tab AI verbs with the Claude API". It changes (FR-010).
+- Which public page names this behaviour: `docs/guides/privacy-security.md`, section "The tab AI verbs with the Claude API". It changes (FR-010), and
+  so does the part there on what a consent for a provider covers.

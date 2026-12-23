@@ -26,7 +26,7 @@ tests `backlog.mg_4365.*`
 
 **Performance Goals**: one listing of a small folder per send
 
-**Constraints**: no changed bytes without a withdrawal; no changed consent words; no new command
+**Constraints**: no changed bytes without a withdrawal; no changed consent words; one new command (the lead, 2026-12-23)
 
 **Scale/Scope**: one new core file, five readers, one lock, two documents
 
@@ -47,7 +47,7 @@ tests `backlog.mg_4365.*`
 ```text
 specs/4365-mg-4365-withdrawn-consent-stays-withdrawn/
 ├── plan.md  research.md  data-model.md  quickstart.md
-├── contracts/consent-rule.md  contracts/withdrawal-record.md
+├── contracts/consent-rule.md  contracts/withdrawal-record.md  contracts/withdraw-command.md
 ├── checklists/
 └── tasks.md
 ```
@@ -61,6 +61,7 @@ include/midigenesis/qt/consent.h, src/qt/consent.cpp                            
 src/qt/claude_connect_service.cpp                                                             undo without a withdrawal
 src/qt/cli_studio_route.cpp                                                                   `after`; asks the record; Withdraw writes an entry
 src/ai/api_verb_route.cpp, src/ai/factory/factory_run.cpp                                     `after`; ask the record
+src/cli/studio/studio_provider.cpp                                                            the code for doubt; `studio consent withdraw`
 docs/cli/README.md, docs/guides/privacy-security.md
 tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_consent.cpp, tests/qt/test_consent_gate.cpp, tests/qt/test_claude_cli_studio_route.cpp
 ```

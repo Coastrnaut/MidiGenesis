@@ -15,7 +15,7 @@ No stored format changes.
 | Field | Rule |
 |---|---|
 | comments | number of comments in the chart text of the request; 0 for songs without chart text and for Create |
-| refused order | whether a comment holds one of the orders for which an answer is refused |
+| refused order | part 1: whether a comment holds one of the orders for which an answer is refused; ends with part 2 |
 | chart text for the check | always the stored one; in part 2 it differs from the sent one |
 
 ## Checked answer (in memory)

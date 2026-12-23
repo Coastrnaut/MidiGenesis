@@ -21,7 +21,7 @@ specification judges them.
 
 ## Requirement Consistency
 
-- [ ] CHK007 Is the difference to MG-4315, AC-6, named with a recommendation? [Conflict, Spec §Assumptions]
+- [ ] CHK007 Is the lead's answer on MG-4315, AC-6, and AC-3 entered in every document, with no place left where Global change sends comments in part 2? [Consistency, Spec §FR-008]
 - [ ] CHK008 Does part 1 leave every sent byte as it is? [Consistency, Spec §FR-003]
 - [ ] CHK009 Does the warning of FR-002 fit the decision of MG-1154 that no warning depends on wording? [Conflict, Spec §Clarifications]
 
@@ -36,5 +36,5 @@ specification judges them.
 
 ## Dependencies & Assumptions
 
-- [ ] CHK013 Is the question to the owner put with the exact sentence? [Assumption, Spec §Assumptions]
+- [ ] CHK013 Is the question to the owner put with the exact sentence and with the rule for all three actions? [Assumption, Spec §Assumptions]
 - [ ] CHK014 Is it said that no sentence makes an AI safe? [Assumption, Spec §Assumptions]

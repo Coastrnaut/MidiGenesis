@@ -47,15 +47,31 @@
 
 - [ ] T012 [US3] Test `same_account_not_asked`: three sends, one restart, a switch to the second account and back: no question; cost limit and counts go on (FR-004, FR-009, SC-003), tests/gui/test_mg4337_account_consent.cpp
 
+## Phase 5b: User Story 4 - "Always allow" is for one account (P1, default until the owner answers)
+
+**Goal**: the general consent for the Claude API names the account and ends with it.
+
+**Independent Test**: "Always allow", five ways to change the account, compose.
+
+**Default until the owner answers (the lead, 2026-12-23). When the owner says no, T016 to T021 fall away.**
+
+- [ ] T016 [US4] Test `always_allow_ends_with_the_account`: "Always allow" and "this session", each of the five ways of SC-001, then composing and the connection check: the question comes and names the account in use, no call before it; a no leaves the first yes; back on the first account, also after a restart, no question; a grant of an older version asks once more (FR-012, FR-013, SC-006), tests/gui/test_mg4337_account_consent.cpp
+- [ ] T017 [US4] Test `no_change_to_an_account_without_consent`: the first key is rejected: with a consent for the second account it goes on as today, without one no call with the second key and `consent.account_required` (FR-014, SC-007), tests/gui/test_mg4337_account_consent.cpp
+- [ ] T018 [US4] Test `other_providers_as_before`: question and stored grant of a server on this computer and of another server are the same bytes; the Claude question differs only by its one line; no key and no name in `consent-store.json`; a reader without an account gets no Claude consent (FR-006, FR-012, FR-013, FR-015, SC-008), tests/qt/test_consent.cpp
+- [ ] T019 [US4] The two fields in the grant, one grant for each account, include/midigenesis/workspace/consent_store.h, src/workspace/consent_store.cpp
+- [ ] T020 [US4] The line in the question, the check for both choices, the connected account, include/midigenesis/qt/consent.h, src/qt/consent.cpp, src/qt/claude_connect_service.cpp, src/gui/panels.cpp
+- [ ] T021 [US4] The next account after a rejected key only with a consent, src/ai/keys/keyfile.cpp, src/gui/provider_studio.cpp, src/gui/mainwindow.cpp
+
 ## Phase 6: Polish
 
-- [ ] T013 [P] The guide: the question names the account and comes again after a change; the sentence about "studio" goes (FR-010), docs/guides/privacy-security.md
-- [ ] T014 The five planted faults of quickstart.md: each turns exactly its test red, quickstart.md
+- [ ] T013 [P] The guide: the question names the account and comes again after a change; the sentence about "studio" goes; what "Always allow" covers (FR-010, FR-012), docs/guides/privacy-security.md
+- [ ] T014 The eight planted faults of quickstart.md: each turns exactly its test red, quickstart.md
 - [ ] T015 The tests of the changed areas pass with current programs; made-up keys only, no provider contacted (FR-011), tests/gui/test_mg4337_account_consent.cpp
 
 ## Dependencies & Execution Order
 
-T001 to T004; T005 and T006 before T007 and T008; T009 and T010 before T011; T012 after T008; then T013 to T015.
+T001 to T004; T005 and T006 before T007 and T008; T009 and T010 before T011; T012 after T008; T016 to T018 before T019 to T021, after T004 and T007;
+then T013 to T015.
 
 ## Parallel Example
 
