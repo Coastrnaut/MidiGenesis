@@ -1084,6 +1084,20 @@ private slots:
         auto f = r.route->shareReplyReading(five);
         QVERIFY(f && f->fiveHourRejected && !f->weeklyRejected);
         QCOMPARE(QString::fromStdString(r.route->check(r.prepare(), *f).code), QString("cli.usage.five_hour_pause"));
+        // MG-3910 FR-015: with no earlier reading the weekly figure is unknown, here and for the next lane of the login; nothing is sent.
+        Rig bare, next;
+        bare.open("usage_ok.txt");
+        bare.route->setUsageShareFolder(bare.tmp.path());
+        bare.t = r.t;
+        auto alone = bare.route->shareReplyReading(five);
+        QVERIFY(alone && alone->fiveHourRejected && !alone->weeklyReported && !alone->fiveHourReported);
+        next.open("usage_ok.txt");
+        next.route->setUsageShareFolder(bare.tmp.path());
+        next.t = r.t;
+        auto held = next.route->readUsage();
+        QVERIFY(held.ok() && held.value().fiveHourRejected && !held.value().weeklyReported);
+        QCOMPARE(QString::fromStdString(next.route->check(next.prepare(), held.value()).code), QString("cli.usage.five_hour_pause"));
+        QCOMPARE(next.starts().size(), 0);
         // Extra usage in one event of the reply stops this lane.
         auto x = r.route->shareReplyReading(event("0.30", "2026-12-22T16:51:09Z", "allowed", ",\"isUsingOverage\":true"));
         QVERIFY(x && x->usingOverage);

@@ -109,18 +109,20 @@ std::optional<UsageReading> typedInReading(const fs::path& run) {
         r.fiveHourReported = false;
         r.fiveHourPercent = 0;
     }
-    r.weeklyPercent = (*j)["weekly_percent"].asDouble(-1);
+    r.weeklyReported = (*j)["weekly_reported"].asBool(true);  // MG-3910
+    r.weeklyPercent = r.weeklyReported ? (*j)["weekly_percent"].asDouble(-1) : 0;
     r.readAt = (*j)["read_at"].asInt(0);
     r.source = (*j)["source"].asString();
     r.sendsSeen = (*j)["sends_seen"].asInt(-1);
     return r;
 }
 
-// The before/after part of a budget receipt. MG-3769: a reading without a five-hour figure records it as not reported.
+// The before/after part of a budget receipt. MG-3769, MG-3910: a figure that the reading does not have is recorded as not reported.
 Json readingJson(const UsageReading& r) {
     Json j(JsonObject{{"five_hour_percent", r.fiveHourReported ? Json(r.fiveHourPercent) : Json()},
-                      {"weekly_percent", Json(r.weeklyPercent)}, {"read_at", Json(r.readAt)}});
+                      {"weekly_percent", r.weeklyReported ? Json(r.weeklyPercent) : Json()}, {"read_at", Json(r.readAt)}});
     if (!r.fiveHourReported) j["five_hour_reported"] = Json(false);
+    if (!r.weeklyReported) j["weekly_reported"] = Json(false);
     return j;
 }
 
@@ -169,7 +171,7 @@ std::string reachedLimit(const UsageReading& r, const Arm& arm) {
 }
 std::string figures(const UsageReading& r) {
     return "five_hour=" + (r.fiveHourReported ? Json(r.fiveHourPercent).dump() : std::string("not_reported")) +
-           " weekly=" + Json(r.weeklyPercent).dump();
+           " weekly=" + (r.weeklyReported ? Json(r.weeklyPercent).dump() : std::string("unknown"));
 }
 
 // "YYYY-MM-DD HH:MM EST" (US Eastern standard time, UTC-5) for the quiet-window lines (MG-3675 FR-007).
@@ -429,14 +431,15 @@ Spend spendSoFar(const fs::path& runDir, double cellWorstUsdEq) {
     return sp;
 }
 
-Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported) {
-    UsageReading r{fiveHourReported ? fiveHour : 0.0, weekly, now, "entered"};
+Status writeUsage(const fs::path& runDir, double fiveHour, double weekly, std::int64_t now, bool fiveHourReported, bool weeklyReported) {
+    UsageReading r{fiveHourReported ? fiveHour : 0.0, weeklyReported ? weekly : 0.0, now, "entered"};
     if (auto v = validateUsageReading(r); !v.ok()) return v;
     if (!fs::exists(runDir / "run.json")) return Status::fail("factory.run", "not a factory run folder");
-    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", Json(weekly)},
+    Json j(JsonObject{{"five_hour_percent", fiveHourReported ? Json(fiveHour) : Json()}, {"weekly_percent", weeklyReported ? Json(weekly) : Json()},
                       {"read_at", Json(now)}, {"read_at_utc", Json(iso(now))}, {"source", Json("entered")},
                       {"sends_seen", Json(startedSends(runDir))}});
     if (!fiveHourReported) j["five_hour_reported"] = Json(false);  // MG-3770: a weekly-only reading, never 0%
+    if (!weeklyReported) j["weekly_reported"] = Json(false);  // MG-3910: never sent on
     return saveJson(runDir / "usage.json", j);
 }
 
@@ -1311,7 +1314,7 @@ Result<RunResult> runFactory(const Arm& arm, const std::vector<Cell>& cells, con
                                                                        {"until", Json(until)}, {"until_utc", Json(iso(until))},
                                                                        {"polls", Json(polls)}, {"figures_missing", Json(missing)},
                                                                        {"five_hour_percent", last && last->fiveHourReported ? Json(last->fiveHourPercent) : Json()},
-                                                                       {"weekly_percent", last ? Json(last->weeklyPercent) : Json()}})}}));
+                                                                       {"weekly_percent", last && last->weeklyReported ? Json(last->weeklyPercent) : Json()}})}}));
         };
         auto end = [&](const char* state, const std::string& code, const std::string& why) {
             halt = state; haltCode = code; haltMessage = why;
