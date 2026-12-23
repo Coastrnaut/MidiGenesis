@@ -1861,6 +1861,16 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_tests_properties(backlog.mg_4128.ac02_command_line_names_provider PROPERTIES TIMEOUT 300
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
+# MG-4186: `midigenesis_ws candidates` names a damaged kept candidate and lists the others (in process through mg_ws_cli).
+if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
+    mg_test_program(mg_qt_tests mg4186_candidates_cli cli/ws_provider/test_mg4186_candidates_cli.cpp)
+    target_link_libraries(mg4186_candidates_cli PRIVATE mg_core mg_ws_cli Qt6::Test Qt6::Core)
+    set_target_properties(mg4186_candidates_cli PROPERTIES AUTOMOC ON)
+    mg_apply_flags(mg4186_candidates_cli)
+    add_test(NAME backlog.mg_4186.ac04_command_line_names_damaged COMMAND mg_qt_tests mg4186_candidates_cli)
+    set_tests_properties(backlog.mg_4186.ac04_command_line_names_damaged PROPERTIES TIMEOUT 300
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
 # MG-3832 (extends MG-670) backlog.r8_362.ac02 to ac08: the separate answers, the trace, the labels, the seed scope, the
 # lineage, the seed distribution and a planted other build. ac06 needs real archives, the others run the command core.
 mg_test_program(mg_core_tests reproduce_identities_check core_standalone/reproduce_identities_check.cpp)

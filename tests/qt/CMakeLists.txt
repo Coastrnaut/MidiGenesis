@@ -1481,6 +1481,14 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(${_fa_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
             "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4186: the Kept candidates tab names a damaged kept candidate; the others stay usable.
+    foreach(_dc "backlog.mg_4186.ac01_tab_names_damaged;tabNamesDamaged" "backlog.mg_4186.ac02_damaged_not_applied;damagedNotApplied")
+        list(GET _dc 0 _dc_name)
+        list(GET _dc 1 _dc_slot)
+        add_test(NAME ${_dc_name} COMMAND mg_studio_tests test_damaged_candidate ${_dc_slot})
+        set_tests_properties(${_dc_name} PROPERTIES RESOURCE_LOCK qt-offscreen TIMEOUT 300 ENVIRONMENT
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-4128: opening or importing a song names its recorded provider when it is not set up here.
     foreach(_sp "backlog.mg_4128.ac01_studio_open_names_provider;opensAndNamesProvider" "backlog.mg_4128.ac02_import_names_provider;importNamesProvider"
             "backlog.mg_4128.ac04_damaged_choice_opens;damagedChoiceOpens")
