@@ -102,8 +102,8 @@ Someone who edits a song with a file, or works in a song folder, sees no differe
 - **FR-001**: When a composed song has taken the place of a song with a file, the studio MUST treat it as a song without a file: Save, and Save in the
   question at close, File > New and MG-4349, MUST ask for a place.
 - **FR-002**: The file of the song before it MUST NOT be written, renamed or deleted unless the person chooses that very file.
-- **FR-003**: When Undo or Redo brings another song into the window than the one shown, that song MUST count as a song without a file, whichever way
-  either song came in.
+- **FR-003**: When Undo or Redo brings another song into the window than the one shown, that song MUST count as a song without a file. This holds for
+  Compose, an import, a song text, a library entry of an exported bundle and File > New.
 - **FR-004**: When Save asks for a place, it MUST NOT suggest the name of the other song's file.
 - **FR-005**: An edit of the song shown MUST keep its file, also across Undo and Redo. A song folder MUST behave as before.
 - **FR-006**: Compose MUST NOT ask a new question, and MUST stay one step of Undo.
@@ -127,5 +127,8 @@ Someone who edits a song with a file, or works in a song folder, sees no differe
 
 - MG-4349 (question before another song) and MG-4434 (the song is compared after the file was chosen) are in place and are not changed.
 - Loading a plan in the MGL plan panel, and a composer session started from a plan, stay edits of the song shown.
+- The song of a composer session stays, for Undo and for private marks, the same song as the one before it, because a running session reads the
+  private marks of that song. So its first approval drops the file (FR-001), but FR-003 doesn't cover it: once it is saved to its own file, Undo to
+  the old song and Save writes that file. This is reported to the lead for an id of its own.
 - Nothing is sent to an AI by this feature: no request, no resend, no switch of provider. No message holds song text or a file path that was not
   shown before.
