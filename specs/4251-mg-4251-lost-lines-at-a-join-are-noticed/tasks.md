@@ -96,6 +96,7 @@ By reading the code, not by running real songs. Research counted 11 lost lines o
 | Lost at the cut | Seen? |
 |---|---|
 | an `M` or `G` line | only when the part then has a length that isn't usual (not 1, 2, 4, 8, 12, 16, 24 or 32 bars) and fits none of its places; 4 bars that become 3 are seen, 5 that become 4 are not; never with `BARS`, a metre or unit of its own, or a copy |
+| the last bars of a part without a `BARS` line, with their `BAR` lines | only by `part_length`, as in the row above: 3 bars left of 4 are seen, 2 left of 4 are not |
 | all lines under a `BAR` line that still stands | yes, `empty_bar` |
 | one of several lines under a `BAR` line | no |
 | a `BAR` line with its notes | by the bar rule (MG-4250), as before |

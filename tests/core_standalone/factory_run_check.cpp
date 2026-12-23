@@ -1973,6 +1973,8 @@ END OF SONG
                                        {"BAR 2 with nothing under it", emptyBar, "BAR 4", 0, "empty_bar"},
                                        {"the same N line twice", noteTwice, "BAR 2", 0, "line_twice"}};
         const std::vector<Signs> others{
+            {"the last of 4 bars is lost at the end of its part", threeBars, "SECTION", 0, "part_length"},
+            {"the last 2 of 4 bars are lost: 2 is a usual length", sheet(bass + b1 + b2, "1-4 bassA"), "SECTION", 0, ""},
             {"3 bars on 3 bars", sheet(bass + b1 + b2 + b3, "1-3 bassA", 3), "BAR 2", 0, ""},
             {"3 bars on 4 and on 6 bars", sheet(bass + b1 + b2 + b3, "1-4 bassA\n5-10 bassA", 10), "BAR 2", 0, ""},
             {"3 bars with BARS", sheet(bass + "BARS 3\n" + b1 + b2 + b3, "1-4 bassA"), "BAR 2", 0, ""},

@@ -1026,7 +1026,8 @@ inside a line or at a line end gives a warning that names the line: nobody has a
 a line end shows in no count. `factory post` on the imported text repeats the warning. The words tell who accepted the join:
 `not yet accepted by a person`, `accepted by the BAR rule, version 3, not by a person` (the version in the record; none in older records), or
 `accepted by NAME` after `factory accept-join`. The `BAR` rule sees a lost bar only when its `BAR` line is lost too. When the `BAR` line still stands and
-only the notes under it were lost, it notices nothing. In a part without a `BARS` line it doesn't notice that the last bars are missing. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
+only the notes under it were lost, it notices nothing. In a part without a `BARS` line it doesn't notice that the last bars are missing; the check
+`part_length` above names this only when the length that is left is unusual, for example 3 bars on 4. It sees no other lost line either, and it doesn't notice a bar written as an `M` or `G` line that
 comes twice before the `BAR` line.
 
 An answer that ends with Claude Code's output limit error is `failed`, class `limit_reached`, code
