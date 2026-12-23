@@ -402,6 +402,7 @@ R cmdAutoRun(Invocation& inv) {
     o.selector = &archive;
     std::vector<Json> candidates;  // best-of-n records
     std::vector<gen::EngineSwap> bestSwaps;  // MG-4274: of the best one, whose song the run then keeps
+    std::optional<std::uint64_t> bestSeed;   // best-of-n only: a version was made
     if (arm == "greedy") o.selector = &greedy;
     else if (arm == "resample") o.arm = orch::LoopArm::Resample;
     else if (arm == "single") o.stop = &single;
@@ -410,7 +411,6 @@ R cmdAutoRun(Invocation& inv) {
         // through a single-arm run at its seed.
         const std::string text = script ? planTextOfScript(*script) : planText;
         auto parsed = mgl::parseText(text);
-        std::optional<std::uint64_t> bestSeed;
         std::optional<orch::LoopEvaluation> bestEval;
         if (parsed.ok()) {
             analysis::AdherenceTargets targets;
@@ -482,7 +482,7 @@ R cmdAutoRun(Invocation& inv) {
         Json summary = runResult(n, arm, lr, outcome, branch);
         summary["faults"] = orch::faultCountsJson(counts);
         summary["curve"] = curveJson(lr);
-        gen::addEngineSwaps(summary, bestSwaps);
+        if (bestSeed) gen::addEngineSwaps(summary, bestSwaps);  // the other arms do not look for swaps here
         end.evaluation = summary;
         if (auto a = S.log->append(session, lr.logRun, end, lr.providerLabel,
                                    Json(JsonObject{{"evaluations", Json(lr.evaluations)}, {"provider_requests", Json(lr.providerRequests)}, {"cost_micros", Json(0)}}));
@@ -514,7 +514,7 @@ R cmdAutoRun(Invocation& inv) {
         Json cj = Json::array();
         for (auto& c : candidates) cj.push(c);
         out["candidates"] = cj;
-        gen::addEngineSwaps(out, bestSwaps);
+        if (bestSeed) gen::addEngineSwaps(out, bestSwaps);
     }
     return out;
 }

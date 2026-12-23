@@ -9,7 +9,7 @@
 The compiler and the song generator already keep a row for each part that another engine wrote. The callers do not read it. This feature
 turns these rows into one small list, `EngineSwap`, and one function writes it into an answer. The edit code keeps only the swaps of the bars it
 wrote, the evolution takes them along through crossing and change, and every place of the spec calls the one writer. Without a swap the
-writer adds nothing.
+writer adds only the number 0. A second writer, for the four pinned results of FR-015, gives the list alone and adds nothing without a swap.
 
 ## Technical Context
 
@@ -28,7 +28,8 @@ optional field; nothing stored is read differently or rewritten
 
 **Performance Goals**: no extra compile or engine run
 
-**Constraints**: notes, scores and order unchanged; answers without a swap byte for byte the same; saved songs unchanged; Qt-free core
+**Constraints**: notes, scores and order unchanged; answers without a swap byte for byte the same apart from the number 0; saved songs and
+pinned results unchanged; Qt-free core
 
 **Scale/Scope**: about 20 source files with a few lines each, 2 new source files, 2 new tests
 

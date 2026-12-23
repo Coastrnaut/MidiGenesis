@@ -17,6 +17,11 @@ std::string engineSwapText(const EngineSwap& s) {
 }
 
 void addEngineSwaps(Json& answer, const std::vector<EngineSwap>& swaps, std::size_t most) {
+    answer["engine_swap_count"] = static_cast<std::int64_t>(swaps.size());
+    addEngineSwapList(answer, swaps, most);
+}
+
+void addEngineSwapList(Json& record, const std::vector<EngineSwap>& swaps, std::size_t most) {
     if (swaps.empty()) return;
     const std::size_t given = most > 0 ? std::min(most, swaps.size()) : swaps.size();
     Json list = Json::array();
@@ -37,8 +42,7 @@ void addEngineSwaps(Json& answer, const std::vector<EngineSwap>& swaps, std::siz
         e["message"] = engineSwapText(s);
         list.push(e);
     }
-    answer["engine_swaps"] = list;
-    if (given < swaps.size()) answer["engine_swaps_total"] = static_cast<std::int64_t>(swaps.size());
+    record["engine_swaps"] = list;
 }
 
 std::vector<EngineSwap> engineSwapsFromJson(const Json& list) {

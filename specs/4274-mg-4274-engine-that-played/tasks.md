@@ -21,7 +21,7 @@
 - [ ] T005 [US1] Tests over the tool server: open_project, create_song, revise_song, commit_song, candidate.create, edit.preview, edit.apply, generator.apply, rhythm.apply, mgl.compile_candidate for both targets, a silent part, and the same calls without a swap, in tests/core_standalone/engine_that_played_check.cpp
 - [ ] T006 [US1] Swaps of the written bars in the edit receipt, empty when refused, in include/midigenesis/mgl/transaction.h and src/mgl/transaction.cpp
 - [ ] T007 [US1] Swaps kept with project, candidate, proposal and song in include/midigenesis/mcp/workspace.h and src/mcp/workspace.cpp, and with a loaded plan in include/midigenesis/orchestration/workbench.h and src/orchestration/workbench.cpp
-- [ ] T008 [US1] The field and its description, "at most 200 entries", `engine_swaps_total` beyond that, in src/mcp/tools/tool_support.h, workspace_tools.cpp, edit_tools.cpp, generator_tools.cpp, rhythm_tools.cpp and authoring_tools.cpp
+- [ ] T008 [US1] The field and its description, "at most 200 entries", the full number beside it (T025), in src/mcp/tools/tool_support.h, workspace_tools.cpp, edit_tools.cpp, generator_tools.cpp, rhythm_tools.cpp and authoring_tools.cpp
 
 ## Phase 4: User Story 2 - The best of several versions wins under its true name (P1)
 
@@ -62,3 +62,20 @@ First the list and story 1; it already ends the false success in the tools. Then
 
 - [ ] T022 After a build, make the same tool calls, best of n, lab arm and benchmark cell without a swap with the program from before and with the new one, and compare the whole answers (without random ids and times); today the tests only show that the field is absent, per SC-002, FR-010, US1/AC4, US2/AC4, US3/AC3 (partial)
 - [ ] T023 Show in a whole evolution that a phrase written again by its named engine loses the old entry (src/evolution/evolution.cpp, after `mutate`), or record why this cannot come up; today only the function and the named bars are tested, per FR-007, US2/AC3 (partial)
+
+## Phase 8: The number of swaps (ruling of 2026-12-23, FR-014 to FR-017)
+
+**Goal**: "no swap" and "nobody looked" can be told apart. **Independent test**: the cases `list`, `one_section`, `tools_plain`, `search_tool`, `evolution`, `benchmark` and the script of best of n. T024 before T025 to T029.
+
+- [ ] T024 [US1] Tests first in tests/core_standalone/engine_that_played_check.cpp: the number in both writers' cases (`list`), 0 in every plain tool answer and in none of the pinned results, and the new case `one_section` (one song with a swap in section B only, one without; both revisions as made by the program before), registered in tests/workspace_bridges.cmake
+- [ ] T025 [US1] `engine_swap_count` in `addEngineSwaps`, the list alone in `addEngineSwapList`, no `engine_swaps_total`, in include/midigenesis/generators/engine_swap.h and src/generators/engine_swap.cpp; the description of the number in src/mcp/tools/tool_support.h
+- [ ] T026 [US1] The number also when generator.apply reads the music around the region, where the named engine plays or the call fails, in src/mcp/tools/generator_tools.cpp
+- [ ] T027 [US2] The full number for each gene of a version whose edit was carried out, none for one that was refused, in src/mcp/tools/evolution_tools.cpp
+- [ ] T028 [US2] Number for each version made by best of n and for the winner, none for other kinds of runs, in src/cli/studio/studio_auto.cpp; the four pinned results keep the list alone in src/evolution/comparative_benchmark.cpp, campaign.cpp, staged_campaign.cpp and lab_commands.cpp
+- [ ] T029 [P] [US2] Best of n over the two songs of `one_section`: number for each version, and the hashes of the kept songs as before, in tests/cli/auto_engine_swaps.cmake
+- [ ] T030 The number and the meaning of 0 in docs/guides/engines.md
+- [ ] T031 Planted faults outside the repository: a 0 without a look (other kinds of runs), a number in a pinned result, no number without a swap. Each must make a named case fail
+
+## Phase 9: Convergence
+
+- [ ] T032 Show in the search that a version whose edit was refused gives no number (src/mcp/tools/evolution_tools.cpp, `carriedOut`), or record that no gene can lead to a refused edit, per SC-005 (partial)
