@@ -167,7 +167,7 @@ id under "were not observed" and says that automated tests are not passes. The t
 
 Among the open human checks in the release documents that item 24 lacks are MG-521 (MIDI input), MG-541 and MG-608 (more
 accessibility walks), MG-294 and MG-526 (loudspeakers), MG-609 (looking at screenshots), MG-123 and MG-299 (clean Windows).
-So RP-690 is **not met** for the release documents. Nothing was edited in engineering's documents; point 4 (technical report) was corrected by the research lead at 23:14 EST, who also opened six of the listed readers and the release table: all as described.
+So RP-690 is **not met** for the release documents. Nothing was edited in engineering's documents; point 4 (technical report) was corrected by the research lead at 23:12 EST, who also opened six of the listed readers and the release table: all as described.
 
 ## Not checked
 
