@@ -526,28 +526,28 @@ Result<AnswerProposal> answerProposal(const Composition& c, std::string baseToke
     const int length = r.endBar - r.startBar;
     if (r.startBar < 0 || length <= 0 || length > 100000 || r.atBar < 0 || r.atBar > 100000)
         return R::fail("motif.invalid", "the source bars must satisfy 0 <= start bar < end bar and the answer bar must be 0 or more");
-    const std::string sourceBars = "bars " + std::to_string(r.startBar + 1) + "-" + std::to_string(r.endBar);
-    const std::string answerBars = "bars " + std::to_string(r.atBar + 1) + "-" + std::to_string(r.atBar + length);
+    auto bars = [&](int first) { return length == 1 ? "bar " + std::to_string(first + 1) : "bars " + std::to_string(first + 1) + "-" + std::to_string(first + length); };
+    const std::string sourceBars = bars(r.startBar), answerBars = bars(r.atBar);
     if (r.atBar < r.endBar && r.startBar < r.atBar + length)
-        return R::fail("motif.invalid", "the answer " + answerBars + " overlap the source " + sourceBars + " of part '" + t.name + "'");
+        return R::fail("motif.invalid", "the answer (" + answerBars + ") would overlap the source (" + sourceBars + ") of part '" + t.name + "'");
     const Tick begin = c.timeMap.barToTick(r.startBar), end = c.timeMap.barToTick(r.endBar);
     const Tick at = c.timeMap.barToTick(r.atBar), atEnd = c.timeMap.barToTick(r.atBar + length);
     if (std::none_of(t.notes.begin(), t.notes.end(), [&](const Note& n) { return n.start >= begin && n.start < end; }))
-        return R::fail("motif.empty", sourceBars + " of part '" + t.name + "' have no notes to answer");
+        return R::fail("motif.empty", "no note of part '" + t.name + "' starts in " + sourceBars + ", so there is nothing to answer");
     if (t.locked) return R::fail("motif.locked", "part '" + t.name + "' is locked");
     auto locks = regionLocksOf(c);
     if (!locks) return R::fail("motif.locked", "the song's region locks cannot be read (" + locks.error().message + ")");
     const RegionLock span{"answer", at, atEnd, {}, kRegionNotes, "answer", "range", "all"};
     for (const auto& n : t.notes)
         if (n.locked && noteSoundsIn(n, span))
-            return R::fail("motif.locked", answerBars + " of part '" + t.name + "' hold a locked note (pitch " + std::to_string(n.pitch) +
+            return R::fail("motif.locked", "part '" + t.name + "' has a locked note in " + answerBars + " (pitch " + std::to_string(n.pitch) +
                                                " at tick " + std::to_string(n.start) + ")");
     for (const auto& l : locks.value())
         if ((l.kinds & kRegionNotes) && regionLockCovers(l, r.track) && l.start < atEnd && at < l.end)
-            return R::fail("motif.locked", answerBars + " of part '" + t.name + "' are under region lock " + l.id + " (reason: " + l.reason + ")");
+            return R::fail("motif.locked", "region lock " + l.id + " covers part '" + t.name + "' in " + answerBars + " (reason: " + l.reason + ")");
     for (const auto& l : lockedSectionRegions(c))
         if (l.start < atEnd && at < l.end)
-            return R::fail("motif.locked", answerBars + " of part '" + t.name + "' are in the locked section " + l.reason);
+            return R::fail("motif.locked", "the locked section " + l.reason + " covers " + answerBars);
     SourceSelection sel;
     sel.track = r.track;
     sel.begin = begin;
