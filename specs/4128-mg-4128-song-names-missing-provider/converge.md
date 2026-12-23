@@ -12,7 +12,7 @@ sf2-plant1.log, sf2-plant2.log, sf2-plant3.log (planted faults, each reverted af
 | FR-004 no contact, no setting changed | the reader reads the song's drafts only | ac01 and ac02_import: MockHttpServer connections 0 (test_song_provider_notice.cpp:122, :158), provider settings unchanged | none |
 | FR-005 import message | mainwindow.cpp:2496-2506 importArchive | ac02_import_names_provider | none |
 | FR-006 info and restore, text and JSON | src/cli_ws/ws_cli.cpp:306, :338 (info), :844, :854 (restore) | ac02_command_line_names_provider (infoAndRestoreNameProvider) | none |
-| FR-007 damaged choice named by code, never its text | quickstart.cpp (unreadable state) | ac04_damaged_choice_opens (studio open), damagedAndAbsent (info); core check | partial: the studio import of a damaged choice has no test (T016) |
+| FR-007 damaged choice named by code, never its text | quickstart.cpp (unreadable state) | ac04_damaged_choice_opens (studio open), damagedAndAbsent (info); core check | none: ac04_damaged_choice_imported (T016, sf2-t016.log) |
 | FR-008 no recorded text in refusals | src/ai/provider/provider_profile.cpp:221 (no kind text) | ac05_no_key_like_text (song_provider_notice_check.cpp:117) | none |
 | FR-009 one song folder per window; the notice stays | document.cpp attach refuses doc.ws.attached | fr009_one_song_per_window (oneSongPerWindow) | none; see the note below |
 | US1/AC1 notice and music | as FR-001, FR-002 | ac01 | none |
@@ -21,11 +21,11 @@ sf2-plant1.log, sf2-plant2.log, sf2-plant3.log (planted faults, each reverted af
 | US1/AC4 a build that does not read the choice fails | | planted-4128-no-read: ac01, ac04, fr009 fail (sf2-plant1.log) | none |
 | US2/AC1 import names the provider | as FR-005 | ac02_import | none |
 | US2/AC2 info and restore name it | as FR-006 | ac02_command_line | none |
-| US3/AC1 damaged: told, song opens (opened, imported, command line) | as FR-007 | ac04, damagedAndAbsent | partial: imported (T016) |
+| US3/AC1 damaged: told, song opens (opened, imported, command line) | as FR-007 | ac04, damagedAndAbsent | none (imported: ac04_damaged_choice_imported) |
 | US3/AC2 key-like kind text never repeated | as FR-008 | ac05 | none |
 | SC-001 3 of 3 places name the provider | | ac01, ac02_import, ac02_command_line | none |
 | SC-002 0 connections, 0 setting changes | | ac01 and ac02_import (connections 0); planted-4128-contact gives 1 (sf2-plant2.log) | none |
-| SC-003 damaged choice named in 3 of 3 places | | studio open and command line | partial: 2 of 3, the import has no test (T016) |
+| SC-003 damaged choice named in 3 of 3 places | | studio open and command line | none: 3 of 3 with ac04_damaged_choice_imported (T016) |
 | SC-004 0 refusals with planted key-like text | | ac05; planted-4128-raw-kind fails it (sf2-plant2.log) | none |
 | SC-005 both planted builds caught | | planted-4128-no-read (sf2-plant1.log), planted-4128-raw-kind (sf2-plant2.log) | none |
 
