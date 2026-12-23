@@ -21997,7 +21997,7 @@ the MG-214 form review of a branch head: sections with first bar and bars, roles
 
 Examples:
 
-- `studio analyze form-review --project {project} --json` -> exit 0: the form review of the head of main: sections with first bar and bars, roles, scheme, climax and findings
+- `studio analyze form-review --input {song} --json` -> exit 0: the form review of the head of main: sections with first bar and bars, roles, scheme, climax and findings
 
 Parameter schema:
 

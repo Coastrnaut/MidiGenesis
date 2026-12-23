@@ -10,7 +10,7 @@ Coverage: `studio` (a studio command does it headless), `planned` (the feature t
 |---|---|---|
 | ia | 157 | none 107, studio 50 |
 | legacy | 129 | legacy 103, planned 5, studio 21 |
-| mcp | 102 | mcp 79, planned 3, studio 20 |
+| mcp | 103 | mcp 80, planned 3, studio 20 |
 | experiments | 18 | planned 1, studio 17 |
 
 Violations: 0. Unmapped: 0.
@@ -406,6 +406,7 @@ None.
 | rhythm.fill | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.groove | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | rhythm.polyrhythm | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
+| score.form | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.harmony | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.motifs | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |
 | score.notes | mcp | musical tool for agents over a session (read, analyze or propose); the person reaches it through the studio panels |

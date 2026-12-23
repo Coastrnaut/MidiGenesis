@@ -4,7 +4,7 @@
     "cli": 129,
     "ia": 157,
     "matcher": 3,
-    "mcp": 108,
+    "mcp": 109,
     "mcp-route": 3,
     "schema": 423,
     "sidecar": 1,
@@ -3620,6 +3620,16 @@
       "program": "main",
       "registry": "audit",
       "spec_path": "specs/190-mg-190-rhythm-tools",
+      "support": "supported"
+    },
+    {
+      "kind": "mcp",
+      "name": "score.form",
+      "owner": "MG-4172",
+      "owner_source": "spec",
+      "program": "main",
+      "registry": "audit",
+      "spec_path": "specs/4172-mg-4172-form-review-reachable",
       "support": "supported"
     },
     {
