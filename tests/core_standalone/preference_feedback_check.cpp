@@ -148,9 +148,9 @@ MG_TEST_MAIN(preference_feedback_check) {
         CHECK(act.ok() && act.value().size() == before);
         auto dmg = damagedPreferences(song, task);
         CHECK(dmg.ok() && dmg.value().size() == 1 && dmg.value()[0].id == damagedId.str() && dmg.value()[0].reason == "unknown choice value 'maybe'");
-        auto sum = preferenceSummary(song, task);
-        CHECK(sum.ok() && sum.value().choices == before && sum.value().damaged.size() == 1);
-        CHECK(sum.ok() && sum.value().text.find("1 stored choice(s) could not be read and are left out: " + damagedId.str() + ".") != std::string::npos);
+        auto damagedSum = preferenceSummary(song, task);
+        CHECK(damagedSum.ok() && damagedSum.value().choices == before && damagedSum.value().damaged.size() == 1);
+        CHECK(damagedSum.ok() && damagedSum.value().text.find("1 stored choice(s) could not be read and are left out: " + damagedId.str() + ".") != std::string::npos);
         auto r = resetPreferences(song, ids, task, TaskActor::user(), ws::UtcTime{12});
         CHECK(r.ok() && r.value().retired == before && r.value().retiredDamaged == 1);
         CHECK(damagedPreferences(song, task).take().empty() && activePreferences(song, task).take().empty());
