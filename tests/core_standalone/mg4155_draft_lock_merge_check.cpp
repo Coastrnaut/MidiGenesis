@@ -16,6 +16,7 @@
 #include "midigenesis/workspace/merge_action.h"
 #include "midigenesis/workspace/merge_conflicts.h"
 #include "midigenesis/workspace/selective_merge.h"
+#include "midigenesis/core/json.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -23,6 +24,8 @@
 namespace {
 using namespace mg::ws;
 using mg::Composition;
+using mg::Json;
+using mg::Status;
 using mg::StableId;
 
 Composition song() {

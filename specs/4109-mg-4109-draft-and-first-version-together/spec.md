@@ -16,7 +16,7 @@ nothing behind), MG-560 (a draft left by a stopped process is reused).
 ### Session 2026-12-22
 
 - Q: What counts as "a second program" reading the song for AC-3? → A: A second, independent opening of the same project folder's song file (its own connection, as another program has), made before the save and read after it; the program's own open copy is not used for the check.
-- Q: Should a lock move between same-named tracks or sections be caught by the early check, before anything is written? → A: No new early check is needed: the version check refuses it with the same error as any other lock change by someone other than the person (`ws.service.not_permitted`), and the one-step write leaves nothing. The early checks stay as they are.
+- Q: Should a lock move between same-named tracks or sections be caught by the early check, before anything is written? → A: No new early check is needed, and the early checks stay as they are. Correction found on the q-try build (2026-12-22): such a suggestion never reaches the version check. Its lock list no longer matches the music, so the first early check (`encodeEnvelope` in `saveCandidate`) refuses it with `ws.envelope.locks` before any branch is made, as it did before this feature. AC-1 is therefore not a fault of today's code, and its test stays only as a guard.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -39,8 +39,8 @@ more (caught). The assistant's way (MCP `song.propose`) is tested with the stora
 **Acceptance Scenarios**:
 
 1. **Given** a song with two same-named tracks, one locked, **When** a suggestion marks the other one locked as well while its
-   lock list still names one, **Then** it is refused as a lock change by someone other than the person
-   (`ws.service.not_permitted`), and the number of branches and of history records is unchanged.
+   lock list still names one, **Then** it is refused (`ws.envelope.locks`, the lock list does not match the music; see the
+   Clarifications correction), and the number of branches and of history records is unchanged.
 2. **Given** a song with two same-named sections, one locked, **When** a suggestion marks the other one locked the same way,
    **Then** the same holds.
 

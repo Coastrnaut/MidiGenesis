@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 
+#include "midigenesis/core/json.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
@@ -18,6 +19,9 @@
 namespace {
 using namespace mg::ws;
 using mg::Composition;
+using mg::Json;
+using mg::Status;
+using mg::okStatus;
 
 Composition song() {
     Composition c;
@@ -129,7 +133,9 @@ int checkRefused() {
         auto saved = saveCandidate(*f.svc, head, "assistant/c", lockMarked(head, section), "assistant", "lock mark");
         CHECK(!saved.ok());
         std::printf("AC-1 %s lock mark: refused %s\n", what, saved.error().code.c_str());
-        CHECK(saved.error().code == "ws.service.not_permitted");
+        // The lock list as the caller handed it no longer matches the score: saveCandidate's first check (encodeEnvelope,
+        // workbench_bridge.cpp) refuses it before any branch is made, as it did before MG-4109 (found on the q-try drop).
+        CHECK(saved.error().code == "ws.envelope.locks");
         CHECK(counts(*f.svc, f.store) == before);
         // PF-1: the old order leaves the branch and its event.
         const auto old = oldOrder(*f.svc, head, lockMarked(head, section), "assistant/c-old");

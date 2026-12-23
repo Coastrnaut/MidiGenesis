@@ -44,3 +44,7 @@ record more (core) or that the second reader sees the draft without a version be
 ## Dependencies
 
 T002-T005 before T006-T010. T006, T008, T010 share one file; T007 and T009 are separate files.
+
+## Phase 8: Test-run corrections
+
+- [X] T012 tests/core_standalone/mg4109_draft_together_check.cpp: AC-1 expects `ws.envelope.locks` (the early check in saveCandidate, before any branch), not `ws.service.not_permitted`, as the q-try build showed; spec Clarifications and AC 1.1 corrected

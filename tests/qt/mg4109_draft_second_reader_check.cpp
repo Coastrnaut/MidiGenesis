@@ -125,7 +125,7 @@ int run(const std::filesystem::path& dir) {
 MG_TEST_MAIN_ARGS(mg4109_draft_second_reader_check, int argc, char** argv) {
     if (argc < 2) { std::fprintf(stderr, "usage: mg4109_draft_second_reader_check <scratch dir>\n"); return 2; }
     QCoreApplication app(argc, argv);
-    if (run(std::filesystem::u8path(argv[1]))) return 1;
+    if (run(std::filesystem::path(reinterpret_cast<const char8_t*>(argv[1])))) return 1;
     std::printf("mg4109_draft_second_reader_check: OK\n");
     return 0;
 }
