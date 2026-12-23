@@ -42,6 +42,8 @@ back as a note. joinContinued adds the note to the reason of the seam it belongs
    - `PAT`, `SECTION` and `END` clear it (FR-001: same pattern only).
    - On a judged `BAR n`: when `emptyBar` is set and `n == last`, set `last = before`, record `emptyBar`, then run the
      existing checks (so `BAR 1`, empty `BAR 3`, `BAR 3` is still "a bar may be missing").
+   - When the counted-once line is itself empty, it becomes the new `emptyBar` and keeps the same `before`, so three
+     `BAR 3` lines with the first two empty count as one bar (spec Edge Cases).
 2. joinContinued, final bar check: for each counted line, the seam with the largest `line` not above it gets
    "; an empty BAR line (line N) was written twice at the cut and counted once" added to `note`, and to `reason` when the
    seam is `inside_line`. The reading decision's own call of barProblem passes no list (only the final call marks).
