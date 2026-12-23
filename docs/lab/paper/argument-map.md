@@ -163,7 +163,7 @@ Check line.
 | C08 | RP-125 | MIDI and MusicXML outputs are readable by named tools. After normalisation, the differences of a roundtrip can be listed one by one; the roundtrip is not lossless | see node |
 | C09 | RP-126 | Versioned persistence (saving the work in versions) is designed (not measured) to recover and restore stored states. The history records changes, not causes | round-5 re-review applied; checked: review-round5-C09 (revise, applied; adversarial-review.md Round 2) |
 | C10 | RP-127 | Design rationale: explicit boundaries between offline and remote work can reduce unnecessary disclosure. There is no privacy guarantee | checked: review-round5-C10 (revise, applied; adversarial-review.md Round 2) |
-| C11 | RP-128 | Design rationale: stated configurations are made comparable by a common contract, capability checks, per-call cost records (latency is not recorded) and failure categories | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
+| C11 | RP-128 | Design rationale: a common contract, capability checks, per-call cost records (latency is not recorded) and failure categories can make comparisons of stated configurations more interpretable. This is untested | checked: review-round7-C11 (revise, applied; adversarial-review.md Round 2) |
 | C12 | RP-129 | The caller reserves budget before a call, and the calls are bounded. By construction this limits the requests and, with max_tokens set, the output tokens (money is only estimated). It also exposes incompleteness. No net gain in predictability is claimed | round-6 re-review applied |
 | C13 | RP-130 | Symbolic metrics are diagnostics, not universal quality measures | review-round5 fixes applied; checked: review-round5-C13 (revise); RP-130 open until the RP-150 OpenAlex rerun |
 | C14 | RP-131 | Nondominated selection with diversity can retain trade-offs that a fixed weighted sum discards, under conditions that X7 did not meet | see node |
@@ -188,7 +188,7 @@ Check line.
 
 ## Short forms and terms
 
-This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. The thesis is unchanged. The claim table was put into shorter sentences on 2026-12-23; no claim changed, and the final wording stays in each claim's node.
+This list was added on 2026-12-22 and extended on 2026-12-23. It explains words only. The thesis is unchanged. The claim table was put into shorter sentences on 2026-12-23. The final wording stays in each claim's node. One cell was brought in line with its node: C11 said that configurations are made comparable; the node says only that comparisons can become more interpretable, and that this is untested.
 
 | Term | Meaning |
 |---|---|

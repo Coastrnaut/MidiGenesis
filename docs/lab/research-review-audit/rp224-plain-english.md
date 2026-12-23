@@ -167,8 +167,8 @@ places read they only cite it, except the check for deleted script names, which 
 
 | Document | What is open |
 |---|---|
-| docs/lab/paper/argument-map.md | the claim table was reworded on 2026-12-23 (last section of this page), second reader owed; 8 long sentences, in the thesis text and the change notes |
-| docs/lab/paper/experiments.md | the merged parts (lines 1242 to 1423) stay as they are; sections 4 to 9 were done on 2026-12-23 (last two sections of this page); sections 4 to 6 were read by a second reader, sections 8 and 9 still owe one |
+| docs/lab/paper/argument-map.md | the claim table was reworded on 2026-12-23 and read by a second reader (last section of this page); 8 long sentences, in the thesis text and the change notes |
+| docs/lab/paper/experiments.md | the merged parts (lines 1242 to 1423) stay as they are; sections 4 to 9 were done on 2026-12-23 (last two sections of this page); all were read by a second reader |
 | candidate-studies.md, findings-backlog.md, reviews.md (in docs/lab/paper) | not started |
 | docs/lab/paper/protocol.md, docs/lab/research-review.md, docs/lab/agents/README.md | left; the leads decide whether they are records or living text |
 | manuscript.md, technical-report.md, SOURCES.md, macos.md, x06-research-closeout-checklist.md | outside this pass, reasons above |
@@ -271,3 +271,7 @@ Two planted changes in the claim table, a wrong claim id and a wrong count, were
 | Known weak points, "intrinsic self-critique" | not explained in the file or found in the node of C06 |
 | thesis text, edge tables, change notes of phase 11 and earlier | fixed text, data and dated records |
 | run inventory, section 7 and the merged parts | pointers; copied text |
+
+**Second reading (research lead, 2026-12-23, 01:25 EST).** All changed lines were read, old text beside new text. The cells of C01, C06, C07, C11, C12, C16
+and C19 were compared with the final wording of their nodes. Six agree. C11 did not, before this pass either: the cell said more than the node. It now
+follows the node ("can make comparisons more interpretable", untested), as does the technical report (section 3.3). The papers needed no change.
