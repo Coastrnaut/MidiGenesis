@@ -153,6 +153,7 @@ private slots:
     void noUnderOffKeepsEveryEntry();                               // MG-4173 a44: a No under "off"
     void budgetFailsClosedWithoutApproval();
     void mockModeIsLabelledAndOffline();
+    void noSentenceDeniesOtherSenders();  // MG-4342
     void controlsHaveAccessibleNames();
 };
 
@@ -172,6 +173,21 @@ void TestProviderStudio::offlineIsTheDefaultAndStartupIsSilent() {
     const auto after = qt::transportCounters();
     QVERIFY2(sameCounters(before, after), qPrintable(describe(before) + " -> " + describe(after)));
     QVERIFY(w.findChildren<QNetworkAccessManager*>().isEmpty());
+}
+
+// Offline and Mock are choices of this page. Claude Code and a batch from the command line can send all the same, so no sentence of
+// the page says that nothing leaves the computer.
+void TestProviderStudio::noSentenceDeniesOtherSenders() {
+    QTemporaryDir d;
+    MainWindow w(opts(d, std::make_shared<MemoryStore>()));
+    auto* ps = w.providerStudio();
+    for (Mode m : {Mode::Offline, Mode::Mock}) {
+        ps->setMode(m);
+        const QString said = ps->consentStateText();
+        QVERIFY2(said.contains("does not cover Claude Code") && said.contains("both send to Anthropic"), qPrintable(said));
+        for (auto* label : ps->findChildren<QLabel*>())
+            QVERIFY2(!label->text().contains("leaves this computer"), qPrintable(label->text()));
+    }
 }
 
 void TestProviderStudio::noNetworkInAnyModeIdleOrWhileEditing() {

@@ -130,7 +130,7 @@ private slots:
         AiSettingsPage page(deps());
         QCOMPARE(int(page.settings().provider), int(ProviderChoice::Offline));
         const QString text = page.privacyText();
-        QVERIFY2(text.contains("Nothing is sent: AI requests are off"), qPrintable(text));
+        QVERIFY2(text.contains("Nothing is sent to an AI provider: none is chosen."), qPrintable(text));
         const auto shown = ai::describeWhatIsSent(privacyInputFor(page.settings(), policy_));
         // How many of the three changed choices are marked; the notice text and the alerts are checked beside it.
         const auto base = policy_;
@@ -165,7 +165,7 @@ private slots:
 
         // Planted: this case run with a server instead of offline (as init leaves it) is caught, every change is marked.
         AiSettingsPage withServer(deps());
-        QVERIFY(!withServer.privacyText().contains("Nothing is sent: AI requests are off"));
+        QVERIFY(!withServer.privacyText().contains("Nothing is sent to an AI provider: none is chosen."));
         QCOMPARE(marked(withServer), 3);
         QCOMPARE(detects_.load(), 0);
         QCOMPARE(keyTests_.load(), 0);

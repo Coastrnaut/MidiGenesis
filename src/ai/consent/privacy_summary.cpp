@@ -40,12 +40,11 @@ PrivacySummary describeWhatIsSent(const PrivacySummaryInput& in) {
     s.leavesComputer = in.provider == ProviderKind::Claude || (in.provider == ProviderKind::LocalCompatible && in.remote);
     const auto& p = in.policy;
     auto add = [&s](std::string id, std::string text, bool sent) { s.statements.push_back({std::move(id), std::move(text), sent}); };
-    if (in.provider == ProviderKind::Offline) {  // MG-4438: true for the provider, not for everything on this computer
-        add("recipient", "Nothing is sent to an AI provider: none is chosen.", false);
+    if (!sends) {  // MG-4438: true for the provider, not for everything on this computer
+        add("recipient", std::string("Nothing is sent to an AI provider: ") + (in.provider == ProviderKind::Offline ? "none" : "a test provider") + " is chosen.",
+            false);
         add("not_covered", "This page does not cover Claude Code or a song batch that was started from the command line; both send to Anthropic.",
             false);
-    } else if (!sends) {
-        add("recipient", "Nothing is sent: AI requests are off, all composing runs offline on this computer.", false);
     } else {
         add("recipient", "AI requests go to " + s.recipient + (in.model.empty() ? std::string() : ", model " + in.model) + ", only when you ask for AI work.",
             true);

@@ -38,6 +38,14 @@ Composition song() {
 }  // namespace
 
 MG_TEST_MAIN(privacy_summary_check) {
+    // MG-4342: nothing goes to this provider, which is no promise about Claude Code and the command line.
+    for (const auto kind : {ProviderKind::Offline, ProviderKind::Mock}) {
+        PrivacySummaryInput in;
+        in.provider = kind;
+        const std::string text = privacySummaryText(describeWhatIsSent(in));
+        CHECK(has(text, "Nothing is sent to an AI provider: ") && has(text, "does not cover Claude Code"));
+        CHECK(kind == ProviderKind::Mock || !has(text, "nothing leaves this computer"));  // the settings never show the test provider
+    }
     // Offline: nothing is sent, nobody receives anything.
     {
         PrivacySummaryInput in;

@@ -452,7 +452,8 @@ QString ProviderStudio::statusText() const {
 
 QString ProviderStudio::consentStateText() const {
     const auto req = currentConsentRequest();
-    if (!req) return tr("Consent: not needed - nothing leaves this computer in this mode.");
+    if (!req) return tr("Consent: not needed for the choice on this page; it contacts nobody. This page does not cover Claude Code or a song batch that "
+                         "was started from the command line; both send to Anthropic.");
     return tr("Consent: %1 for %2 (%3, model '%4').")
         .arg(scopeName(consent_->grantFor(*req)), req->providerName, req->destination, req->model);
 }
