@@ -38,7 +38,7 @@
 
 **Independent test**: a chain built online, Offline written to the settings file with no signal, the next send refused, 0 calls.
 
-- [ ] T009 [US2] Cut `fix/mg-4227-layer2` from batch Q (2545c2dbc6) with layer 1 and the three MG-2335 commits, this spec folder included
+- [X] T009 [US2] Cut `fix/mg-4227-layer2` from batch Q (2545c2dbc6) with layer 1 and the three MG-2335 commits, this spec folder included (done: fix/mg-4227-layer2 was cut and contains batch Q 2545c2dbc6 (git merge-base --is-ancestor 2545c2dbc6 e12cc49690); its content is in this branch and its logs in C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/)
 - [X] T010 [US2] Red test `heldChainRefusedAfterOffline` (and `heldChainSendsWhenUnchanged`) in the new file
   tests/gui/test_studio_chain_live_network.cpp (that branch has no test_verb_api_route_follows_limits.cpp)
 - [X] T011 [US2] Set `ProviderChainOptions::liveNetwork` from the stored settings at every studio chain build: src/gui/ai_connection.cpp
@@ -55,7 +55,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T017 Converge table (each FR and SC with the file and line or the test, or the gap) in the converge step
+- [X] T017 Converge table (each FR and SC with the file and line or the test, or the gap) in the converge step (done: the table is converge.md of this folder)
 
 ## Dependencies
 
@@ -106,26 +106,26 @@ with -x); not the whole branch. From fix/mg-4227-live-network: eb160a33f6 (the s
   watches off); applied only in the slot for the planted run, never committed (SC-008)
 - [X] T026 Build mg_studio_tests and mg_qt_tests (targets only) after the gate on Q is through; green run, red run with the
   planted patch, logs into C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/ (also closes T016 and T018)
-- [ ] T027 Open: the AI settings page's loopback detection (src/qt/local_detect.cpp) and the Models panel's local check
+- [X] T027 Open: the AI settings page's loopback detection (src/qt/local_detect.cpp) and the Models panel's local check (done: decided: the Claude batch route and the key check get a live source (T028, lead decision 1); the loopback detection when the AI settings are opened while Offline was chosen stays as MG-589 requires and goes to a new id (C:/GIT/MidiGenesis-tmp/alloc-after-q.md (i), T034))
   (src/gui/ai_connection_wiring.cpp localCheck) set LocalOnly on purpose and get no live source; the Claude batch route and the
   key check (claude_connect_service.cpp) get one only when their config carries it. Decide whether Offline must stop these too
-- [ ] T028 Lead decision 1: the Claude batch route (src/gui/provider_studio.cpp batchConfig) and the key check
+- [X] T028 Lead decision 1: the Claude batch route (src/gui/provider_studio.cpp batchConfig) and the key check (done: governance.connection_sites passed in the combined build of 04e0c32c4d (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log) and failed with planted-4227-sites.patch (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/joint-23dec-planted-rounds.txt:23))
   (src/qt/claude_connect_service.cpp, src/gui/ai_connection.cpp keyCheckPort, `offlineStopsSource` in src/qt/netpolicy.cpp)
   carry a live source; governance.connection_sites (tests/governance/connection_sites.cmake, connection-sites.txt) per FR-009
   (written; run by hand 01:27 EST: 6 sites OK; planted copy with the batch source removed and a new unlisted site: both named, FAILED as wanted)
 - [X] T029 Unreadable settings stop a running call: runningListingStoppedWhenSettingsUnreadable; a stopped sent request is
   net.uncertain_delivery (runningCallStoppedByOffline) (written, not built)
 - [ ] T030 Offline wording: src/gui/panels.cpp tooltip and docs/guides/ai-composer.md (written)
-- [ ] T031 Open, not mine to change: the studio's Offline check for Claude Code (src/gui/ai_connection_wiring.cpp, MG-4104)
+- [X] T031 Open, not mine to change: the studio's Offline check for Claude Code (src/gui/ai_connection_wiring.cpp, MG-4104) (done: both points are answered: the first by T032 (lead decision of 23-12, MG-4104), the redirect test by T033 (redirectIsNeverFollowed))
   reads unreadable settings as "not Offline", so the factory watch goes on when the file cannot be read; a test that the
   loopback detection refuses a redirect off this computer is not written yet
-- [ ] T032 Lead decision 23-12 (MG-4104): the studio's Offline check for Claude Code counts unreadable settings as Offline
+- [X] T032 Lead decision 23-12 (MG-4104): the studio's Offline check for Claude Code counts unreadable settings as Offline (done: test_offline_stops_claude_code, which holds factoryUnreadableSettingsRefused, passed in the combined build of 04e0c32c4d (C:/GIT/MidiGenesis-tmp/batch-p-logs/r3-tests-final.log); with planted-4227-unreadable.patch it failed on build/q-4227, not on the joint build (C:/GIT/MidiGenesis-tmp/spec-evidence-1223/MG-4227/layer2-planted-20261223.txt))
   (src/gui/ai_connection_wiring.cpp); test factoryUnreadableSettingsRefused in tests/gui/test_offline_stops_claude_code.cpp;
   planted MidiGenesis-tmp/spec-handover/planted-4227-unreadable.patch (`MG_PLANT_4227_UNREADABLE_OPEN`) (written, not built;
   replaces the first point of T031)
 - [X] T033 Test redirectIsNeverFollowed in tests/qt/test_local_detect.cpp: a redirect off this computer and one to another
   loopback server are both refused and not followed (written, not built; replaces the second point of T031)
-- [ ] T034 Not changed: searching when the AI settings are opened while Offline was chosen explicitly. MG-589's accepted text
+- [X] T034 Not changed: searching when the AI settings are opened while Offline was chosen explicitly. MG-589's accepted text (done: recorded for a new id, not changed here: C:/GIT/MidiGenesis-tmp/alloc-after-q.md (i) (MG-589 spec.md:24 and :71 require the search on an explicit settings visit))
   requires it: specs/589-mg-589-local-model-auto-detect/spec.md:24 ("an explicit settings visit is itself the person's
   request") and :71 (acceptance scenario 2: the AI settings page opened, detection probes the loopback ports, with no
   condition on the network mode). Left for the lead (a new MG id would change it)
