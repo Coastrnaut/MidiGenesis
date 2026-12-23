@@ -7,6 +7,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
@@ -124,6 +125,17 @@ ProviderParametersPanel::ProviderParametersPanel(std::shared_ptr<qt::ProviderPar
         setTabOrder(reset_, apply_);
     }
     connect(apply_, &QPushButton::clicked, this, [this] { apply(); });
+    // MG-4318: a number that is typed again, or an effort that is chosen again, counts as changed although it looks the same.
+    const auto typedAgain = [this](QSpinBox* box, auto member) {
+        connect(box->findChild<QLineEdit*>(), &QLineEdit::textEdited, this, [this, member] { (shown_.*member).reset(); });
+    };
+    using O = mg::ai::ParameterOverrides;
+    typedAgain(context_, &O::contextTokens);
+    typedAgain(output_, &O::requestOutputTokens);
+    typedAgain(timeout_, &O::timeoutSeconds);
+    typedAgain(requests_, &O::maxRequestsPerSession);
+    typedAgain(budget_, &O::sessionTokenBudget);
+    connect(effort_, &QComboBox::activated, this, [this] { shown_.effort.reset(); });
     connect(reset_, &QPushButton::clicked, this, &ProviderParametersPanel::resetToAutomatic);
     refresh();
 }

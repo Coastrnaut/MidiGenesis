@@ -10,6 +10,7 @@
 #include "accessible_naming.h"
 #include "focus_traversal.h"
 #include "off_ui_thread.h"
+#include "typed_again.h"
 #include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
@@ -637,14 +638,18 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     providerKind_->addItem(tr("Claude (official Anthropic API)"), int(qt::ProviderChoice::Claude));
     connect(providerKind_, &QComboBox::currentIndexChanged, this,
             [this](int i) { setProvider(qt::ProviderChoice(providerKind_->itemData(i).toInt())); });
+    // MG-4318: choosing the entry that is already shown stores it too; another program may have chosen a different provider.
+    connect(providerKind_, &QComboBox::activated, this,
+            [this](int i) { setProvider(qt::ProviderChoice(providerKind_->itemData(i).toInt())); });
     providerModel_ = new QLineEdit(this);
     providerModel_->setObjectName("providerModel");
     providerModel_->setAccessibleName(tr("Provider model id"));
     providerModel_->setPlaceholderText(tr("model id exactly as the provider names it (no default)"));
-    // MG-4318: leaving a field that still holds the text shown stores nothing.
+    // MG-4318: leaving a field that still holds the text shown stores nothing, unless the person typed it again (isModified).
     connect(providerModel_, &QLineEdit::editingFinished, this, [this] {
         const bool claude = prov_.provider == qt::ProviderChoice::Claude;
-        if (providerModel_->text().trimmed() != (claude ? prov_.claudeModel : prov_.localModel)) setProviderModel(providerModel_->text());
+        if (providerModel_->isModified() || providerModel_->text().trimmed() != (claude ? prov_.claudeModel : prov_.localModel))
+            setProviderModel(providerModel_->text());
         else {
             if (prov_.provider == qt::ProviderChoice::LocalCompatible) model_->setText(prov_.localModel);
             refreshProvider();
@@ -655,7 +660,8 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     providerEndpoint_->setAccessibleName(tr("Provider endpoint"));
     connect(providerEndpoint_, &QLineEdit::editingFinished, this, [this] {
         const bool claude = prov_.provider == qt::ProviderChoice::Claude;
-        if (providerEndpoint_->text().trimmed() != (claude ? prov_.claudeEndpoint : prov_.localEndpoint)) setProviderEndpoint(providerEndpoint_->text());
+        if (providerEndpoint_->isModified() || providerEndpoint_->text().trimmed() != (claude ? prov_.claudeEndpoint : prov_.localEndpoint))
+            setProviderEndpoint(providerEndpoint_->text());
         else {
             if (prov_.provider == qt::ProviderChoice::LocalCompatible) setEndpoint(prov_.localEndpoint);
             refreshProvider();
@@ -674,6 +680,12 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
     maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
+    const auto storeAgain = [this](QSpinBox* box, int qt::ProviderLimits::*limit) {  // MG-4318: the limit shown, typed once more
+        onTypedAgain(box, [this, limit](int typed) { editProvider([limit, typed](qt::ProviderSettings& p) { p.limits.*limit = typed; }); });
+    };
+    storeAgain(maxTokens_, &qt::ProviderLimits::maxOutputTokens);
+    storeAgain(timeout_, &qt::ProviderLimits::timeoutSeconds);
+    storeAgain(maxRequests_, &qt::ProviderLimits::maxRequestsPerSession);
     for (auto* sb : {maxTokens_, timeout_, maxRequests_})
         connect(sb, &QSpinBox::valueChanged, this, [this] { setLimits({maxTokens_->value(), timeout_->value(), maxRequests_->value()}); });
     capabilities_ = new QLabel(this);
@@ -689,7 +701,7 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     workspace_->setAccessibleName(tr("Claude workspace id (optional)"));
     workspace_->setPlaceholderText(tr("optional: wrkspc_... (only for API keys not scoped to a workspace)"));
     connect(workspace_, &QLineEdit::editingFinished, this, [this] {
-        if (workspace_->text().trimmed() != prov_.workspaceId) setWorkspaceId(workspace_->text());
+        if (workspace_->isModified() || workspace_->text().trimmed() != prov_.workspaceId) setWorkspaceId(workspace_->text());
         else refreshProvider();
     });
     streaming_ = new QCheckBox(tr("Stream Claude answers (cancellable; partial answers are never applied)"), this);

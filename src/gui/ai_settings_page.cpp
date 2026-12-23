@@ -84,7 +84,7 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     pin_->setAccessibleName(tr("Pinned Claude model id (empty: the newest Opus available to the key)"));
     pin_->setPlaceholderText(tr("Pin a model id, or leave empty for the newest Opus"));
     connect(pin_, &QLineEdit::editingFinished, this, [this] {
-        if (pin_->text().trimmed() != settings_.claudePinnedModel) setPinnedModel(pin_->text());
+        if (pin_->isModified() || pin_->text().trimmed() != settings_.claudePinnedModel) setPinnedModel(pin_->text());
     });
     cform->addWidget(keyState_);
     cform->addWidget(key_);
@@ -111,6 +111,7 @@ AiSettingsPage::AiSettingsPage(AiSettingsDeps deps, QWidget* parent) : QWidget(p
     context_->setRange(0, qt::kMaxLocalContextTokens);
     context_->setSpecialValueText(tr("unknown"));
     context_->setAccessibleName(tr("Context length in tokens"));
+    connect(context_->findChild<QLineEdit*>(), &QLineEdit::textEdited, this, [this] { contextTyped_ = true; });
     lform->addRow(tr("&Address:"), endpoint_);
     lform->addRow(tr("&Model:"), model_);
     lform->addRow(tr("&Context length:"), context_);
@@ -191,9 +192,9 @@ void AiSettingsPage::save(const qt::ProviderSettings& now) {
         st->sync();
     }
     if (pin_->text().trimmed() == settings_.claudePinnedModel) pin_->setText(now.claudePinnedModel);
-    if (endpoint_->text().trimmed() == settings_.localEndpoint) endpoint_->setText(now.localEndpoint);
-    if (model_->text().trimmed() == settings_.localModel) model_->setText(now.localModel);
-    if (context_->value() == settings_.local.contextTokens) context_->setValue(now.local.contextTokens);
+    if (!endpoint_->isModified() && endpoint_->text().trimmed() == settings_.localEndpoint) endpoint_->setText(now.localEndpoint);
+    if (!model_->isModified() && model_->text().trimmed() == settings_.localModel) model_->setText(now.localModel);
+    if (!contextTyped_ && context_->value() == settings_.local.contextTokens) context_->setValue(now.local.contextTokens);
     settings_ = now;
     refreshPrivacy();
     emit settingsChanged();
@@ -203,6 +204,7 @@ void AiSettingsPage::showLocalConnection() {
     endpoint_->setText(settings_.localEndpoint);
     model_->setText(settings_.localModel);
     context_->setValue(settings_.local.contextTokens);
+    contextTyped_ = false;
 }
 
 void AiSettingsPage::refreshKeyState() {
@@ -296,10 +298,11 @@ QString AiSettingsPage::removeKey() {
 }
 
 QString AiSettingsPage::saveLocalConnection() {
-    // MG-4318: a field the person did not change keeps the stored value.
+    // MG-4318: a field the person neither changed nor typed again keeps the stored value.
     const auto now = stored();
-    const bool address = endpoint_->text().trimmed() != settings_.localEndpoint, model = model_->text().trimmed() != settings_.localModel,
-               context = context_->value() != settings_.local.contextTokens;
+    const bool address = endpoint_->isModified() || endpoint_->text().trimmed() != settings_.localEndpoint,
+               model = model_->isModified() || model_->text().trimmed() != settings_.localModel,
+               context = contextTyped_ || context_->value() != settings_.local.contextTokens;
     const auto r = account_->updateLocalConnection(now, address ? endpoint_->text() : now.localEndpoint, model ? model_->text() : now.localModel,
                                                    context ? context_->value() : now.local.contextTokens);
     QString text;
@@ -334,7 +337,7 @@ bool AiSettingsPage::detectLocalModel() {
     const QString typed = endpoint_->text().trimmed();
     qt::LocalDetectOptions o;
     o.trigger = qt::ProbeTrigger::AiSettingsOpened;
-    o.configuredEndpoint = typed.isEmpty() || typed == settings_.localEndpoint ? now.localEndpoint : typed;
+    o.configuredEndpoint = typed.isEmpty() || (typed == settings_.localEndpoint && !endpoint_->isModified()) ? now.localEndpoint : typed;
     o.consentPolicy.loopback = now.loopbackConsent;
     auto store = store_;
     o.tokenFor = [store](const QString& base) { return qt::makeCompatibleTokenSource(store, qt::compatibleTokenTarget(base)); };

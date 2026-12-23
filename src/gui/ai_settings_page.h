@@ -86,6 +86,7 @@ private:
     std::shared_ptr<qt::CredentialStore> store_;
     std::unique_ptr<qt::AiAccountService> account_;
     qt::ProviderSettings settings_;  // what the page shows as stored
+    bool contextTyped_ = false;      // MG-4318: the person typed in the context length since it was last shown as stored
     int outputLimitRead_ = 0;        // MG-4318: when the page was opened, or as this page last set it
     qt::LocalDetectService* detector_ = nullptr;
     std::optional<qt::LocalModelOffer> offer_;

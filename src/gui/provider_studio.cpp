@@ -39,6 +39,7 @@
 #include "midigenesis/ai/batch_send.h"
 #include "keys_panel.h"
 #include "panels.h"
+#include "typed_again.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/qt/claude.h"
 #include "midigenesis/qt/claude_batch.h"
@@ -312,6 +313,8 @@ void ProviderStudio::build() {
     root->addStretch(1);
 
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int) { setMode(static_cast<Mode>(mode_->currentData().toInt())); });
+    // MG-4318: choosing the entry that is already shown stores it too; another program may have chosen a different provider.
+    connect(mode_, &QComboBox::activated, this, [this](int i) { setMode(static_cast<Mode>(mode_->itemData(i).toInt())); });
     connect(check_, &QPushButton::clicked, this, [this] { checkStatus(); });
     connect(revoke_, &QPushButton::clicked, this, &ProviderStudio::revokeConsent);
     connect(revokeAll_, &QPushButton::clicked, this, &ProviderStudio::revokeAllConsent);
@@ -341,6 +344,15 @@ void ProviderStudio::build() {
         connect(stopKey, &QShortcut::activated, batchStop_, [this] { if (batchStop_->isEnabled()) batchStop_->click(); });
         setTabOrder(batchCollect_, batchStop_);
     }
+    // MG-4318: a limit or the retention that is shown already and typed once more is stored too.
+    const auto storeAgain = [this](const std::function<void(qt::StudioProviderPrefs&)>& change) {
+        edit(change);
+        refresh();
+    };
+    onTypedAgain(maxRequests_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxRequests = v; }); });
+    onTypedAgain(maxTokens_, [storeAgain](int v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxTotalTokens = v; }); });
+    onTypedAgain(maxCost_, [storeAgain](double v) { storeAgain([v](qt::StudioProviderPrefs& p) { p.budgetMaxCost = v; }); });
+    onTypedAgain(retention_, [this](int d) { setTranscriptRetention(d); });
     connect(maxRequests_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(v, prefs_.budgetMaxTotalTokens, prefs_.budgetMaxCost); });
     connect(maxTokens_, &QSpinBox::valueChanged, this, [this](int v) { setBudget(prefs_.budgetMaxRequests, v, prefs_.budgetMaxCost); });
     connect(maxCost_, &QDoubleSpinBox::valueChanged, this, [this](double v) { setBudget(prefs_.budgetMaxRequests, prefs_.budgetMaxTotalTokens, v); });
