@@ -1,0 +1,37 @@
+# Specification Quality Checklist: A damaged kept candidate is named and the rest stay usable
+
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-12-22
+**Feature**: [spec.md](../spec.md)
+
+Each item was judged on its own; the note names the section that meets it.
+
+
+## Content Quality
+
+- [x] No implementation details (languages, frameworks, APIs) (met: Met: the product-facing command name and diagnostic codes are named as the repo rules allow; the Background's file:line cites the fault, not a design; Assumptions name the owned areas only to bound scope.)
+- [x] Focused on user value and business needs (met: Met: User Story 1 says why (one bad record hides all kept work).)
+- [x] Written for non-technical stakeholders (met: Met: stories are in plain words (tab, apply, command line).)
+- [x] All mandatory sections completed (met: Met: background, stories, edge cases, requirements, entities, success criteria and assumptions are all filled.)
+
+## Requirement Completeness
+
+- [x] No [NEEDS CLARIFICATION] markers remain (met: Met: no marker in spec.md.)
+- [x] Requirements are testable and unambiguous (met: Met: each FR names an observable result (listed, named with number/code/words, not deleted, refused, exit 0).)
+- [x] Success criteria are measurable (met: Met: SC-001..005 are counts (2 of 2, 1 of 1, 0, 0, each scenario).)
+- [x] Success criteria are technology-agnostic (no implementation details) (met: Met: SC talks of candidates listed, named and applied, not of internals.)
+- [x] All acceptance scenarios are defined (met: Met: US1 has 4 Given/When/Then scenarios, US2 has 3.)
+- [x] Edge cases are identified (met: Met: six edge cases (all damaged, damaged parent, discarded, re-kept, store failure, old records).)
+- [x] Scope is clearly bounded (met: Met: Assumptions exclude MCP and the child edit flow (MG-4145 AC-1/AC-2).)
+- [x] Dependencies and assumptions identified (met: Met: Assumptions name the other agents' areas and slot 6's agreement.)
+
+## Feature Readiness
+
+- [x] All functional requirements have clear acceptance criteria (met: Met: FR-001..004 map to US1 scenarios 1-4, FR-005 to US1.3, FR-006 to US1.1, FR-007 to US2.1-3, FR-008/009 to edge cases and SC.)
+- [x] User scenarios cover primary flows (met: Met: the tab and the command line, the two places the lead named.)
+- [x] Feature meets measurable outcomes defined in Success Criteria (met: Met: SC-001..005 follow from FR-001..007.)
+- [x] No implementation details leak into specification (met: Met: the only code names are product-facing (command, codes); internal names appear in Assumptions for scope only.)
+
+## Notes
+
+- Product-facing names (commands, test names, diagnostic codes) are not implementation details.
