@@ -61,3 +61,7 @@ replay can do at each of the two candidate steps. The recorded agreement of the 
 
 **Counts.** Per cause and limit, with exact 95% intervals by cell. Cells share briefs, so the intervals are too narrow
 for new briefs; the number of different briefs is given. Everything is run twice and compared.
+
+**Script.** `C:/GIT/MidiGenesis-tmp/research-r/runs-34/replay.py`, sha256 `707dbf0d08a751da710d65e61666a9c33efd620518474aa52a82e04412c4299d`. The planted cases came out as planned (6 of 6,
+and the wrong hash stopped the run). `mg_real_run.exe` needs `Qt6Multimedia.dll`, which the drop does not hold; it was
+started with the installed Qt 6.11.1 on the path.
