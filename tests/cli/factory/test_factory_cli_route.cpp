@@ -576,6 +576,13 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
         check(earlyEvents.contains("\tstart\t1\t1\t") && !earlyEvents.contains("no_output") && !earlyEvents.contains("first_output") &&
                   !early.out.contains("written nothing"),
               "a send that wrote before the limit is never named: " + (early.out + early.err).left(900).toStdString());
+        // The message changes nothing that is sent: the same song with it (runLate) and without it (runEarly).
+        const auto argvSha = [&](const char* name) {
+            return record(d + "/" + name, 1, 1).value("send_identity").toObject().value("cell").toObject().value("argv_sha256").toString();
+        };
+        const QByteArray request = read(d + "/runEarly/cells/001/request.txt");
+        check(!request.isEmpty() && read(d + "/runLate/cells/001/request.txt") == request && argvSha("runEarly").size() == 64 && argvSha("runLate") == argvSha("runEarly"),
+              "the request and the arguments are the same with and without the message: " + (argvSha("runLate") + " " + argvSha("runEarly")).toStdString());
     }
 
     // MG-3689: the fake claude's attempt record imports into a version 2 song record with the model the stream reported;
