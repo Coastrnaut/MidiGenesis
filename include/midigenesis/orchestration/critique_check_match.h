@@ -45,8 +45,8 @@ struct CritiqueFactSet {
 struct CritiqueMatch {
     std::size_t statement = 0;
     std::string label;   // supported | contradicted | unsupported | not_checkable
-    std::string reason;  // number | locator | direction | no_fact | unknown_metric | no_claim |
-                         // prediction_without_post_facts | the splitter's not-checkable reason; empty when supported
+    std::string reason;  // number | locator | direction | no_fact | no_finding_at_place | unknown_metric |
+                         // no_claim | prediction_without_post_facts | the splitter's not-checkable reason; empty when supported
     std::string factId;
     std::optional<double> stated;
     std::optional<double> measured;
@@ -55,7 +55,9 @@ struct CritiqueMatch {
 
 // A sentence with a place is compared with the located facts of its metric at that place: the same first and last bar; for a
 // section name, all bars inside a section of that name; the same track, when the sentence names a track that a fact has. It
-// is supported when its number fits one of them. A fact without bars is judged by its section (MG-4291).
+// is supported when its number fits one of them. A fact without bars is judged by its section. With no fact at the place, a
+// number that a fact elsewhere has is contradicted (locator) and any other number is unsupported (no_finding_at_place), as is
+// a number in a section the song does not have (MG-4291).
 std::vector<CritiqueMatch> matchCritique(const std::vector<CritiqueStatement>& statements, const CritiqueFactSet& facts);
 
 // Canonical JSON (mg.critique.match/1 per statement, sorted keys): byte-stable for the same input.

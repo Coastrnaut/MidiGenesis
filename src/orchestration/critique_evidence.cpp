@@ -77,6 +77,7 @@ const CritiqueFact* factById(const CritiqueFactSet& set, const std::string& id) 
 // beyondSection: the fact was measured over more bars than the section it starts in.
 std::string sourceText(const CritiqueSource& s, bool beyondSection) {
     if (s.note == kOutsideTheScore) return "No fact: this is about audio production, which a score does not hold.";
+    if (s.reason == "no_finding_at_place") return "The critic has no finding at this place, so the value could not be compared.";
     if (s.factId.empty())
         return s.label == "not_checkable" ? "No fact is needed: the statement cannot be measured."
                                           : "No measured fact was found for this statement.";

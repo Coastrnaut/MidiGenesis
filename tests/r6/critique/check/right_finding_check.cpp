@@ -190,10 +190,9 @@ void songCases() {
     // A right value for a bar without a finding: the check cannot know it, so it is not called wrong. A value moved there is.
     check(isNotFound(all), "bar 2 has no finding of the stepwise ratio, and no finding has its value");
     expect(kRightButNotFound, facts, "unsupported:no_finding_at_place");
-    expect(sentence("melody.stepwise_ratio", all[static_cast<std::size_t>(std::find_if(all.begin(), all.end(), [](const auto& f) {
-                                                 return f.metric == "melody.stepwise_ratio";
-                                             }) - all.begin())].value, "bar 2"),
-           facts, "contradicted:locator");
+    const auto stepwise = std::find_if(all.begin(), all.end(), [](const auto& f) { return f.metric == "melody.stepwise_ratio"; });
+    check(stepwise != all.end(), "the song has a finding of the stepwise ratio");
+    if (stepwise != all.end()) expect(sentence(stepwise->metric, stepwise->value, "bar 2"), facts, "contradicted:locator");
     // The value of one track said for the other.
     const std::string bars = place(twoTracks.a->bar, lastBar(*twoTracks.a));
     expect(sentence(twoTracks.b->metric, twoTracks.b->value, bars + " on track LEAD"), facts, "contradicted:number");
@@ -298,8 +297,8 @@ void sourceCases() {
     const auto across = source("song.section_contrast is 0.40 in bars 7-10.", facts);
     check(across.firstBar == 7 && across.lastBar == 10 && across.text == "Fact F3: song.section_contrast measured 0.4, bars 7-10 (from VERSE).",
           "source across two sections: " + across.text);
-    const auto elsewhere = source("song.hook_recurrence is 0.50 in bar 2.", facts);
-    check(elsewhere.factId == "F1", "a fact at the place is the source, also when its value differs");
+    const auto differs = source("song.hook_recurrence is 0.50 in bar 2.", facts);
+    check(differs.factId == "F1", "a fact at the place is the source, also when its value differs");
     const auto wrongBar = source("song.hook_recurrence is 0.50 in bar 7.", facts);
     check(wrongBar.factId == "F2" && wrongBar.firstBar == 3, "the source of a wrong bar is the finding with that value: " + wrongBar.text);
     const auto unknown = source("song.hook_recurrence is 0.90 in bar 5.", facts);

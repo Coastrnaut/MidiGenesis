@@ -75,6 +75,20 @@ const CritiqueFact* factAtPlace(const CritiqueStatement& st, const std::vector<C
     return first;
 }
 
+// Does the song have a section of the name the statement uses? True when it names none.
+bool knowsSection(const CritiqueStatement& st, const CritiqueFactSet& set) {
+    const std::string& name = st.locator.section;
+    return name.empty() || std::any_of(set.sections.begin(), set.sections.end(), [&](const CritiqueSection& s) { return sameSectionName(s.name, name); }) ||
+           std::any_of(set.facts.begin(), set.facts.end(), [&](const CritiqueFact& f) { return sameSectionName(f.section, name); });
+}
+
+// The first located fact of the statement's metric, anywhere in the song, with the statement's number.
+const CritiqueFact* factWithNumber(const CritiqueStatement& st, const std::vector<CritiqueFact>& facts) {
+    for (const auto& f : facts)
+        if (f.kind == "located" && f.metric == st.metric && numberFits(st, f)) return &f;
+    return nullptr;
+}
+
 std::string locatorText(const CritiqueStatement& st) {
     if (!st.locator.section.empty()) return st.locator.section;
     if (st.locator.bars)
@@ -119,12 +133,18 @@ CritiqueMatch matchOne(const CritiqueStatement& st, const CritiqueFactSet& set) 
     else
         fact = findFact(pool, "metric", st.metric);
     if (!fact) return label("unsupported", "no_fact");
-    // 4. locator: the fact at the named place, else the first of the metric is shown as what was measured
-    const CritiqueFact* there = located && !prediction ? factAtPlace(st, pool, set) : fact;
-    if (there) fact = there;
+    // 4. locator: the fact at the named place. Without one, a number that was found elsewhere is at the wrong place; about any
+    // other number, and about a section the song does not have, nothing is known.
+    bool wrongPlace = false;
+    if (located && !prediction) {
+        fact = factAtPlace(st, pool, set);
+        wrongPlace = !fact;
+        if (wrongPlace && (!st.number || knowsSection(st, set))) fact = factWithNumber(st, pool);
+        if (!fact) return label("unsupported", "no_finding_at_place");
+    }
     m.factId = fact->id;
     m.measured = fact->value;
-    if (!there) return label("contradicted", "locator");
+    if (wrongPlace) return label("contradicted", "locator");
     // 5. direction
     if (aboveBelow && !prediction && fact->kind == "direction" && st.direction != fact->direction)
         return label("contradicted", "direction");

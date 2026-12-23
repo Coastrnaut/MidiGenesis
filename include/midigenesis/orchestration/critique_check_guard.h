@@ -22,7 +22,8 @@ struct CriticReport;
 
 inline constexpr const char* kCritiqueCheckSchema = "mg.critique.check/1";
 // The rules that choose the fact and the label, named in new critic reports that hold marks or checked claims. Raise it when
-// a rule changes. 2 (MG-4291): the finding at the sentence's own bars. A report without a version was made by version 1.
+// a rule changes. 2 (MG-4291): the finding at the sentence's own bars; no finding there is not a contradiction by itself.
+// A report without a version was made by version 1.
 inline constexpr int kCritiqueCheckerVersion = 2;
 
 struct CritiqueCounts {
