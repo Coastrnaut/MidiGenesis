@@ -5,7 +5,8 @@ The field is in an answer or record only when at least one part was written by a
 ```json
 "engine_swaps": [
   {"track": "BASS", "section": "A", "from_bar": 1, "to_bar": 4,
-   "asked": "bass_walking", "played": "tresillo_bass", "silent": false, "code": "gen.bad_range",
+   "asked": "bass_walking", "played": "tresillo_bass", "silent": false,
+   "code": "gen.bad_range", "reason": "bass range must span at least an octave",
    "message": "BASS in section A (bars 1-4): bass_walking could not write it ([gen.bad_range] bass range must span at least an octave), so tresillo_bass played"}
 ]
 ```

@@ -6,7 +6,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register the check `core.engine_that_played` (one test for each case) in tests/core/CMakeLists.txt and the script `cli.auto_engine_swaps` in tests/cli/CMakeLists.txt
+- [ ] T001 Register the check `core.engine_that_played.*` (one test for each case) in tests/workspace_bridges.cmake and the script `cli.auto_engine_swaps` in tests/cli/CMakeLists.txt
 
 ## Phase 2: Foundational
 
@@ -25,10 +25,10 @@
 
 ## Phase 4: User Story 2 - The best of several versions wins under its true name (P1)
 
-**Goal**: each version of a comparison names the engine that played. **Independent test**: cases `search_tool`, `evolution`, `benchmark`, `lab_arm` and the script of best of n.
+**Goal**: each version of a comparison names the engine that played. **Independent test**: cases `search_tool`, `evolution`, `benchmark` (cell and lab arm) and the script of best of n.
 
 - [ ] T009 [US2] Tests of the search tool, of batch, crossing, change and campaign, of the benchmark cell and of the lab arm in tests/core_standalone/engine_that_played_check.cpp
-- [ ] T010 [P] [US2] Test of `studio auto run --arm best-of-n` with and without a swap in tests/cli/studio/auto_engine_swaps.cmake
+- [ ] T010 [P] [US2] Test of `studio auto run --arm best-of-n` with and without a swap in tests/cli/auto_engine_swaps.cmake
 - [ ] T011 [US2] Swaps in each gene and each kept version in src/mcp/tools/evolution_tools.cpp
 - [ ] T012 [P] [US2] Swaps of each version and of the winner in src/cli/studio/studio_auto.cpp
 - [ ] T013 [US2] Swaps through batch, crossing and change in include/midigenesis/evolution/evolution.h and src/evolution/evolution.cpp, and in the records of src/evolution/campaign.cpp and src/evolution/staged_campaign.cpp

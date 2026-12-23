@@ -67,7 +67,7 @@ src/mcp/tools/tool_support.h, workspace_tools, edit_tools, generator_tools, rhyt
 src/cli/studio/studio_auto.cpp                                                 best of n
 include/midigenesis/evolution/evolution.h, src/evolution/evolution.cpp, campaign.cpp, staged_campaign.cpp
 include/midigenesis/evolution/comparative_benchmark.h, src/evolution/comparative_benchmark.cpp, lab_commands.cpp
-tests/core_standalone/engine_that_played_check.cpp, tests/cli/studio/auto_engine_swaps.cmake
+tests/core_standalone/engine_that_played_check.cpp, tests/cli/auto_engine_swaps.cmake
 tests/fixtures/mcp/interop/tools.catalog.txt                                   renewed by its own command after a build
 ```
 
