@@ -938,8 +938,19 @@ no guess (`continuation.rule`):
   the lines that were taken out. A whole `M`, `G`, `S` or `A` line that comes again can be a second bar, so it holds the cell; so do
   a bar with another line in it and more than one bar again.
 
-Every other case is held with `factory.seam_unresolved` (rule `undecided`), always when a line was cut in two. A person can accept
-such a join. `factory accept-join --run DIR --cell N` shows each seam's line with the mark `<<SEAM>>` and the sha256 of the
+- `one_reading` (MG-4182): the replies meet inside a line, and only one way of joining them reads as a song. The factory builds
+  both readings, as sent and with a line break, and turns each whole song into MIDI as `midi-export` does for the run's dialect
+  (funk, industrial or mixed; a run with no dialect is not read). A reading counts only when it exports and passes the BAR rule
+  above and the repeat and drum-line rules. The only reading that counts is taken; when both give the same MIDI bytes, the text
+  as sent is taken; when both count and the MIDI differs, or neither counts, the cell is held as below. A digit on both sides of
+  the seam is marked `number at the seam`. With more than two replies each seam is decided with the earlier seams as decided and
+  the later replies as sent, and the whole song must export at the end. The record names the seam as `inside_line` with its
+  `reading` (`as_sent` or `with_break`), the `reason` and 60 characters on each side (`before`, `after`); `factory status`
+  counts these songs as `joined_inside_line`, so a person can listen to them first. The rule chooses between two readings; it
+  does not show that nothing is missing. In a drum pattern the bars that its grid lines cover count as present for the BAR rule.
+
+Every other case is held with `factory.seam_unresolved` (rule `undecided`), with both readings named when the seam is inside a
+line. A person can accept such a join. `factory accept-join --run DIR --cell N` shows each seam's line with the mark `<<SEAM>>` and the sha256 of the
 whole text. With `--author NAME --joined-sha256 SHA` it writes `joined.txt` and `acceptance.json` beside the attempt. The
 attempt's own record never changes, and the run's counts keep the cell as held; import, post and the studio then use
 `joined.txt`. The texts are put together exactly as they came: a line or bar that both replies hold stands there twice, and when the
