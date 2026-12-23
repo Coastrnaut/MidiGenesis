@@ -200,6 +200,10 @@ public:
     mg::roll::PasteMode pasteMode() const { return pasteMode_; }
     // MG-1565: voice-leading findings listed below the roll (hidden while empty). Enter on a row (or selectFinding)
     // resolves the finding against the current song and selects its two notes, the note cursor on the first voice's.
+    // MG-1564: the first note's track becomes the active one and the view goes to its bar; a second note that cannot be
+    // edited there is not selected and named in the status text. listVoiceFindings(true) checks the tracks shown and lists
+    // what it finds, false hides the list.
+    void listVoiceFindings(bool on);
     void setVoiceFindings(const std::vector<mg::theory::Finding>& findings);
     QListWidget* voiceFindingsList() const { return findingsList_; }
     bool selectFinding(int row);
@@ -270,6 +274,7 @@ public:
     // MG-530: Alt+Down / Alt+Up make the next / previous visible, editable track active (song order, wrapping). In
     // focus mode the edit scope follows; the draw track follows. View state only; emits activeTrackChanged.
     void switchActiveTrack(int step);
+    void activateTrack(StableId next);  // MG-1564: also for a finding's track
     // MG-2161: the active track is about to become `next`. A gesture that still holds the button is given up (no edit,
     // the selection from before the press returns) and refused with a message naming both tracks, read from `song`.
     // Returns true when a gesture was refused; does nothing when `next` is already active or no gesture is held.
@@ -298,6 +303,8 @@ public:
     void setAuditionOutput(mg::roll::AuditionOutput* out) { audition_.setOutput(out); }
     void setHearMoves(bool on);
     bool hearMoves() const { return hearMoves_; }
+    void setKeepDragDirection(bool on);  // MG-1564: RollGesture::setFirstAxisLock, off at first and never stored
+    QString lockedStopText() const;      // MG-1564: "<note> (locked, read only)" while the note cursor is on a locked note
     // MG-1566: every selected note gets this velocity (1..127), one undo step.
     void setSelectionVelocity(int velocity);
     // MG-1574: the editor says whether the wider edit scope is on at the moment.
@@ -343,6 +350,7 @@ signals:
     void wideScopeEndRequested();              // MG-1574: Escape
     void wideScopeChanged();                   // MG-1574
     void drumFoldChanged();                    // MG-1503
+    void voiceFindingsShown(bool on);          // MG-1564: the findings list came or went
     void scopeConfirmationRequested();                       // Enter pressed (MG-414)
     void scopeConfirmationRequired(const QString& message);  // a bulk edit was refused as unconfirmed
 
@@ -401,6 +409,7 @@ private:
     QMenu* noteMenu_ = nullptr;                    // MG-1565
     StableId menuCursor_ = 0;                      // MG-1565: the cursor note when the menu opened
     void placeFindings();
+    void showFindingPlace(StableId noteId);
     mg::roll::TrackMapping mapping_;
     mg::roll::PasteMode pasteMode_ = mg::roll::PasteMode::Merge;  // MG-3777
     int nextPasteBar_ = -1;

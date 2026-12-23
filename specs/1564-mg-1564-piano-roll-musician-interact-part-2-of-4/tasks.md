@@ -18,20 +18,21 @@
 ## Phase 3: User Story 3 - Open a finding in the roll (P1)
 
 - [ ] T006 [P] [US3] Write tests/gui/test_mg1564_open_finding.cpp through the main window: a finding whose first note is on a non-active track in a bar outside the view; Enter on its row: that track is active, the view's time range contains the finding's bar, both notes selected when in scope; second note on a track outside the new scope: only the first selected and the contract status line names the other track; planted fault "open-without-scroll" (patch file) fails the "bar in view" check
-- [ ] T007 [US3] In src/gui/pianoroll_raster.cpp `selectFinding` (1822-1857): activate the first note's track through the `switchActiveTrack` path, resolve in the new scope, leave out and name an out-of-scope second note, then `fitSelection` (1512) when the pair fits or scroll to the bar start
+- [ ] T007 [US3] In src/gui/pianoroll_raster.cpp `selectFinding` (1822-1857): activate the first note's track through the `switchActiveTrack` path, resolve in the new scope, leave out and name an out-of-scope second note, then scroll to the finding's bar without a zoom change
+- [ ] T014 [US3] FR-006: in src/gui/pianoroll_raster.cpp `listVoiceFindings` and in src/gui/roll_resize_bar.cpp the More-menu entry "List voice-leading findings"; tests/gui/test_mg1564_open_finding.cpp opens the list through it and checks the texts for nothing found and for a song that cannot be checked; docs/guides/professional.md names it
 
 ## Phase 4: User Story 1 - Drag along one axis (P2)
 
 - [ ] T008 [P] [US1] In tests/core_standalone/pianoroll_mg1564_check.cpp: with `setFirstAxisLock(true)` a move drag of (+40, +5) px then (+40, +60) keeps every pitch (axis time fixed at 6 px); a drag first (+1, +8) keeps every start; with the lock off the second path changes pitch (today); planted fault "axis-from-whole-path" (patch file: the axis is picked again on every move) changes pitch on the (+40, +60) path
-- [ ] T009 [P] [US1] Write tests/gui/test_mg1564_axis_drag.cpp through the main window's roll: turn on "Keep the first drag direction" from the context menu, drag three selected notes 40 px right then down: pitches unchanged after release, one Move edit; option off: pitch changes
+- [ ] T009 [P] [US1] Write tests/gui/test_mg1564_axis_drag.cpp through the main window's roll: turn on "Keep the first drag direction" from the More menu, drag three selected notes 40 px right then down: pitches unchanged after release, one Move edit; option off: pitch changes
 - [ ] T010 [US1] In include/midigenesis/pianoroll/gesture.h and src/pianoroll/gesture.cpp (230-246) add `setFirstAxisLock(bool)` and the fixed axis set at 6 px of travel (ties: time), ignoring `constrain_` for moves while on; resizes unchanged
-- [ ] T011 [US1] In src/gui/pianoroll_raster.cpp add the checkable context-menu option "Keep the first drag direction" (default off), saved with the roll's view options; name it in docs/guides/professional.md
+- [ ] T011 [US1] In src/gui/roll_resize_bar.cpp add the checkable More-menu option "Keep the first drag direction" (off at each start), set by `setKeepDragDirection` in src/gui/pianoroll_raster.cpp; name it in docs/guides/professional.md
 
 ## Phase 5: Polish
 
 - [ ] T012 After the shared build: run the regex and tests/core_standalone/pianoroll_selection_check.cpp, pianoroll_tools_check.cpp and the MG-1565 findings tests; apply each planted-fault patch once and see its test fail; cite backlog.cap_0192.ac03 for AC-1/AC-2
-- [ ] T013 Converge: table of FR-001..FR-005, SC-001, SC-002 and AC-1..AC-6 to code line and assertion, by hand
+- [ ] T013 Converge: table of FR-001..FR-006, SC-001, SC-002 and AC-1..AC-6 to code line and assertion, by hand
 
 ## Dependencies
 
-T001 first. US2 (T002-T005), US3 (T006-T007) and US1 (T008-T011) touch shared files (gesture.cpp, pianoroll_raster.cpp) but different functions; run them in this order in one branch, or split US1 into its own id as the spec proposes. Tests before code in each story. T012-T013 last.
+T001 first. US2 (T002-T005), US3 (T006-T007, T014) and US1 (T008-T011) touch shared files (gesture.cpp, pianoroll_raster.cpp) but different functions; run them in this order in one branch, or split US1 into its own id as the spec proposes. Tests before code in each story. T012-T013 last.

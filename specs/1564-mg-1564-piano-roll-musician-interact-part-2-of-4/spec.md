@@ -16,10 +16,14 @@
 
 ### Session 2026-12-23
 
-- Q: How does the initial-axis option decide the axis? → A: A roll option "Keep the first drag direction" (off by default, saved with the view settings like the other roll options). With it on, a move-drag locks to the axis of the first 6 pixels of travel: mostly horizontal keeps every note's pitch, mostly vertical keeps every start. A tie (equal) locks to time. With it off, today's behaviour is unchanged: a free drag, and Shift held limits the move to the axis with the larger displacement so far, re-evaluated on every move (MG-421, include/midigenesis/pianoroll/gesture.h:89-91), which is how pitch can drift today.
+- Q: How does the initial-axis option decide the axis? → A: A roll option "Keep the first drag direction" (in the roll's More menu, off at each start; like snap and "Hear notes while dragging them" it is not saved). With it on, a move-drag locks to the axis of the first 6 pixels of travel: mostly horizontal keeps every note's pitch, mostly vertical keeps every start. A tie (equal) locks to time. With it off, today's behaviour is unchanged: a free drag, and Shift held limits the move to the axis with the larger displacement so far, re-evaluated on every move (MG-421, include/midigenesis/pianoroll/gesture.h:89-91), which is how pitch can drift today.
 - Q: How do the option and Shift combine? → A: With the option on, every move drag is locked to its first-6-px axis for the whole drag, with or without Shift; the axis is never re-evaluated. Resizes are not affected (as for Shift today).
 - Q: What does "reach" mean for a locked note? → A: The note cursor stops on locked notes in the same order as other notes (start, pitch, id), the status line and accessible text say "locked", and the selection stays empty on that stop, so every edit key is refused with the existing refusals (`pianoroll.empty_selection` for selection edits; `pianoroll.note_locked` or `pianoroll.track_locked`, src/pianoroll/edit.cpp:169-170, for keys aimed at the cursor note); the song is unchanged. The scope's other rules (hidden tracks, other tracks outside a multi-track edit) are unchanged.
 - Q: Which track becomes active when a finding spans two tracks? → A: The track of the finding's first note (the one the cursor lands on today). The other note is selected too when it is in the new edit scope; otherwise only the first track's note is selected and the status line names the other track (replacing today's refusal of the whole finding).
+
+- Q: How does a musician get the findings list of the roll? → A: Today not at all: nothing in the studio fills it (MG-1565
+  built the list, its tests fill it). FR-006 adds the entry "List voice-leading findings" to the roll's More menu. The other
+  way to a finding, the Finding audition panel (MG-3113, MG-4127), stays as it is.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -46,14 +50,20 @@
 **Independent Test**: cap_0197.ac05 through the main window: a finding on another track, in a bar outside the view.
 
 1. **When** the musician opens the finding (Enter on its row), **Then** the finding's track is active, the view shows the finding's bar, and its notes are selected.
-2. **Given** the second note on another track outside the edit scope, **Then** the first track's note is selected and the status line names the other track.
-3. **Given** a planted open that leaves the view at the song start, **Then** scenario 1 fails.
+2. **Given** the first note's track hidden, not editable or outside a multi-track edit, **Then** the finding is refused with that
+   track's name and the selection stays.
+3. **Given** the second note on another track outside the edit scope, **Then** the first track's note is selected and the status line names the other track.
+4. **Given** a planted open that leaves the view at the song start, **Then** scenario 1 fails.
 
 ### Edge Cases
 
 - A finding whose notes no longer exist: the existing refusal stays.
 - Drag shorter than 6 px when released: the axis rule does not apply; nothing moves beyond today's behaviour.
-- A passage where every note is locked: the cursor still walks; every edit is refused.
+- A passage where every note is locked: the cursor still walks; every edit is refused. A track locked as a whole is outside
+  the edit scope and is not walked, as before.
+- A finding whose first note is locked: its bar is shown and the cursor stops on the note; it is not selected. When the
+  whole track is locked, its bar is shown and the status line says that the track is locked.
+- Nothing found, or a song the rules do not read (another metre, notes off the grid): said in the status line, no list.
 
 ## Requirements *(mandatory)*
 
@@ -64,6 +74,9 @@
   outside the repository, never a switch in the code or a copy in the test.
 - **FR-005**: The guide (docs/guides/professional.md, the piano roll and its cursor keys) MUST name the option, say that
   locked notes are stops and say what opening a finding does.
+
+- **FR-006**: The roll MUST offer a way to list the voice-leading findings between the tracks shown, and say when there is
+  nothing to list or the song cannot be checked.
 
 ## Success Criteria *(mandatory)*
 

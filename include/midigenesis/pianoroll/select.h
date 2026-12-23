@@ -29,13 +29,16 @@ std::vector<NoteTarget> notesStartingIn(const Scene& scene, const EditScope& sco
 std::vector<NoteTarget> combineSelection(const std::vector<NoteTarget>& current, const std::vector<NoteTarget>& picked,
                                          SelectMode mode);
 
-// Keyboard note cursor. Order: (start, pitch, ID) over the scope's editable notes.
+// The scope's editable notes in the order (start, pitch, ID).
 std::vector<NoteTarget> scopeOrder(const Scene& scene, const EditScope& scope, const std::vector<int>& rows = {});
+// Keyboard note cursor: the same order with the locked notes of the scope's tracks (MG-1564). They can be read there, not
+// changed: a stop on one selects nothing.
+std::vector<NoteTarget> cursorOrder(const Scene& scene, const EditScope& scope, const std::vector<int>& rows = {});
 enum class CursorStep : std::uint8_t { Next, Prev, Up, Down };
-// Next/Prev: neighbour in scope order (none at the ends: the cursor stays). Up/Down: among notes sounding at the
+// Next/Prev: neighbour in cursor order (none at the ends: the cursor stays). Up/Down: among notes sounding at the
 // cursor note's start tick, the next higher/lower pitch; otherwise the note with the nearest start among higher/lower
 // pitches (ties: earlier start, then lower ID). Without a valid cursor: the first (Next/Up/Down) or last (Prev) note.
-// Returns 0 when the scope has no editable notes.
+// Returns 0 when the scope has no notes.
 StableId stepCursor(const Scene& scene, const EditScope& scope, StableId cursor, CursorStep step, const std::vector<int>& rows = {});
 
 struct IdRejection {

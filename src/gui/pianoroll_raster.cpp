@@ -939,10 +939,19 @@ void LayeredRollWidget::stepListening(int direction) {
 void LayeredRollWidget::moveNoteCursor(CursorStep step, bool extend) {
     handle(gesture_.stepCursor(*scene_, step, extend));
     const NoteItem* n = song_ && gesture_.cursor() ? scene_->findNote(gesture_.cursor()) : nullptr;
-    if (!n || n->trackId != gesture_.activeTrack()) return;
-    reachPlace(n->start);
-    listenCursor_ = n->noteId;
-    updateAccessibleText();  // the status line keeps the selection count
+    if (n && n->trackId == gesture_.activeTrack()) {
+        reachPlace(n->start);
+        listenCursor_ = n->noteId;
+    }
+    if (const QString stop = lockedStopText(); !stop.isEmpty()) statusText_ = stop;  // MG-1564
+    updateAccessibleText();  // otherwise the status line keeps the selection count
+}
+
+QString LayeredRollWidget::lockedStopText() const {
+    const NoteItem* n = scene_ && gesture_.cursor() ? scene_->findNote(gesture_.cursor()) : nullptr;
+    if (!n || !n->locked) return {};
+    const NoteWording w = noteWording(*scene_, song_, n->trackId, timeMap_, pitchView_);
+    return tr("%1 (locked, read only)").arg(QString::fromStdString(describeNote(*n, w, NoteStates{})));
 }
 
 void LayeredRollWidget::setWideScope(bool on) {
@@ -955,6 +964,7 @@ void LayeredRollWidget::setWideScope(bool on) {
 void LayeredRollWidget::forgetSong() {
     stopHearing();
     pasteMode_ = PasteMode::Merge;  // MG-3777 FR-011
+    if (!findings_.empty()) setVoiceFindings({});  // MG-1564: they name places of the last song
     const bool dropped = gesture_.forgetSong();
     zoomHistory_.clear();
     selectionHistory_.clear();
@@ -989,6 +999,7 @@ void LayeredRollWidget::updateAccessibleText() {
     d += QLatin1Char(' ') + gridText() + QLatin1Char('.');
     d += QLatin1Char(' ') + zoomText() + QLatin1Char('.');
     d += QLatin1Char(' ') + selectionText() + QLatin1Char('.');
+    if (const QString stop = lockedStopText(); !stop.isEmpty()) d += QLatin1Char(' ') + tr("Note cursor: %1.").arg(stop);  // MG-1564
     if (!gesture_.timeRange().empty()) d += QLatin1Char(' ') + timeRangeText() + QLatin1Char('.');  // MG-1560
     if (!quantizeText_.isEmpty()) d += QLatin1Char(' ') + quantizeText_;
     if (authorshipSet_) d += QLatin1Char(' ') + authorshipText() + QLatin1Char('.');  // MG-1567
@@ -1052,6 +1063,10 @@ void LayeredRollWidget::switchActiveTrack(int step) {
         updateAccessibleText();
         return;
     }
+    activateTrack(next);
+}
+
+void LayeredRollWidget::activateTrack(StableId next) {
     const QString refused = refuseGestureForTrackChange(song_, next) ? statusText_ + QLatin1Char(' ') : QString();  // MG-2161
     order_.active = next;
     setDrawTrack(next);
@@ -1239,6 +1254,12 @@ void LayeredRollWidget::setHearMoves(bool on) {
     hearMoves_ = on;
     stopHearing();
     showStatus(on ? tr("Notes sound while they are dragged to another key.") : tr("Dragged notes are silent."));
+}
+
+void LayeredRollWidget::setKeepDragDirection(bool on) {
+    gesture_.setFirstAxisLock(on);
+    showStatus(on ? tr("A dragged note keeps the direction in which the drag began: only its time or only its pitch changes.")
+                  : tr("Dragged notes move freely; Shift limits a drag to time or pitch."));
 }
 
 QString LayeredRollWidget::timeRangeText() const {
@@ -1822,6 +1843,70 @@ void LayeredRollWidget::setVoiceFindings(const std::vector<mg::theory::Finding>&
         findingsList_->raise();
         setTabOrder(this, findingsList_);  // FR-003: the list follows the roll
     }
+    emit voiceFindingsShown(!findings_.empty());
+}
+
+void LayeredRollWidget::listVoiceFindings(bool on) {
+    if (!on) {
+        setVoiceFindings({});
+        return showStatus(tr("The voice-leading findings are hidden."));
+    }
+    std::vector<mg::theory::Finding> found;
+    std::size_t chords = 0;
+    bool unread = false;
+    if (song_) {
+        auto passage = mg::theory::voicedPassageFromComposition(*song_);
+        if (!passage.ok()) {
+            setVoiceFindings({});
+            return showRefusal(passage.error());
+        }
+        std::erase_if(passage.value().voices, [&](const mg::theory::PassageVoice& v) {
+            const LayerView* l = order_.find(song_->tracks[static_cast<std::size_t>(v.track)].id);
+            return !l || !l->visible;
+        });
+        // The rules compare single lines: a track with chords is no voice.
+        chords = std::erase_if(passage.value().voices, [](const mg::theory::PassageVoice& v) {
+            for (std::size_t i = 1; i < v.notes.size(); ++i)
+                if (v.notes[i].onset < v.notes[i - 1].end()) return true;
+            return false;
+        });
+        if (passage.value().voices.size() >= 2) {
+            auto report = mg::theory::checkVoiceLeading(passage.value());
+            if (!report.ok()) {
+                setVoiceFindings({});
+                return showRefusal(report.error());
+            }
+            found = std::move(report.value().findings);
+            // Never "no findings" for a song the rules do not read.
+            const auto& skipped = report.value().notApplicable;
+            unread = std::any_of(skipped.begin(), skipped.end(), [](const mg::theory::NotApplicable& n) { return n.reason == "input_out_of_scope"; });
+        }
+        std::erase_if(found, [&](const mg::theory::Finding& f) { return !findingNotePair(*song_, f).ok(); });  // two notes to show
+    }
+    setVoiceFindings(found);
+    const QString left = chords == 0 ? QString() : QLatin1Char(' ') + tr("Tracks with chords left out: %1.").arg(chords);
+    if (unread) return showStatus(tr("Not checked: the voice-leading rules read songs in 4/4 whose notes start and end on sixteenths or eighth triplets.") + left);
+    showStatus((found.empty() ? tr("No voice-leading findings between the tracks shown.")
+             : found.size() == 1 ? tr("1 voice-leading finding, listed below the roll. Enter shows its notes.")
+                                 : tr("%1 voice-leading findings, listed below the roll. Enter shows the notes of one.").arg(found.size())) + left);
+}
+
+// MG-1564: the finding's bar at the left edge and its note between the top and the findings list; the zoom stays.
+void LayeredRollWidget::showFindingPlace(StableId noteId) {
+    const NoteItem* n = scene_->findNote(noteId);
+    if (!n) return;
+    Viewport v = vp_;
+    const mg::TimeMap& tm = song_->timeMap;
+    const int bar = tm.tickToBar(n->start).bar;
+    if (v.xOfTick(tm.barToTick(bar)) < 0 || v.xOfTick(tm.barToTick(bar + 1)) > v.width) v.scrollX = v.absX(tm.barToTick(bar));
+    v.clampScroll();
+    if (v.xOfTick(n->start) >= v.width) v.scrollX = v.absX(n->start) - v.width / 4;  // a bar wider than the view
+    const int free = findingsList_->isHidden() ? height() : height() - findingsList_->height();
+    if (const std::int64_t y = v.yOfPitch(n->pitch); y < 0 || y + v.rowHeight > free) v.scrollY += y - free / 2;
+    v.scrollX = std::max<std::int64_t>(0, v.scrollX);
+    v.scrollY = std::max<std::int64_t>(0, v.scrollY);
+    manualHorizontalNavigation();  // while playing, the view stays where the person went
+    setViewport(v);
 }
 
 bool LayeredRollWidget::selectFinding(int row) {
@@ -1836,27 +1921,36 @@ bool LayeredRollWidget::selectFinding(int row) {
         showRefusal(pair.error());
         return false;
     }
-    std::vector<StableId> ids;
-    QStringList outside;
-    for (const auto& t : pair.value()) {
-        ids.push_back(t.noteId);
-        IdSelection probe = resolveIds(*scene_, gesture_.scope(), {t.noteId}, {});
-        if (probe.selected.empty()) {
-            QString name = QString::number(t.trackId);
-            for (const auto& tr : song_->tracks)
-                if (tr.id == t.trackId) name = QString::fromStdString(tr.name);
-            outside << name;
-        }
-    }
-    // FR-011: the roll selects only notes it can edit; never one note of the pair.
-    if (!outside.isEmpty()) {
+    const NoteTarget first = pair.value()[0], second = pair.value()[1];
+    const auto trackName = [&](StableId id) {
+        for (const auto& t : song_->tracks)
+            if (t.id == id && !t.name.empty()) return QString::fromStdString(t.name);
+        return tr("track %1").arg(id);
+    };
+    // MG-1564: the first note's track becomes the active one, unless it cannot be edited here at all.
+    const LayerView* layer = order_.find(first.trackId);
+    const bool multi = gesture_.scope().mode == EditMode::MultiTrack;
+    if (!layer || !layer->visible || !layer->editable || (multi && !gesture_.scope().contains(first.trackId))) {
         showRefusal({"pianoroll.finding_out_of_scope",
-                     tr("The notes of this finding cannot all be selected here; include %1 in a multi-track edit.").arg(outside.join(tr(" and "))).toStdString()});
+                     (multi ? tr("The notes of this finding cannot be selected here; include %1 in the multi-track edit.")
+                            : tr("The notes of this finding cannot be selected here; show %1 and let it be edited first."))
+                         .arg(trackName(first.trackId)).toStdString()});
         return false;
     }
-    handle(gesture_.selectIds(*scene_, ids, SelectMode::Replace));
-    handle(gesture_.focusNote(*scene_, pair.value().front().noteId));
-    statusText_ = selectionText();
+    if (order_.active != first.trackId) activateTrack(first.trackId);
+    handle(gesture_.selectIds(*scene_, {first.noteId, second.noteId}, SelectMode::Replace));
+    handle(gesture_.focusNote(*scene_, first.noteId));
+    showFindingPlace(first.noteId);
+    const std::vector<StableId> chosen = gesture_.selectedIds();
+    const auto isChosen = [&](StableId id) { return std::find(chosen.begin(), chosen.end(), id) != chosen.end(); };
+    QStringList words;
+    if (isChosen(first.noteId)) words << selectionText();
+    else if (gesture_.cursor() == first.noteId) words << lockedStopText();
+    else words << tr("%1 is locked, so its note is shown but not selected").arg(trackName(first.trackId));
+    if (!gesture_.scope().contains(second.trackId))
+        words << tr("The finding's other note is on %1; include it in a multi-track edit to select it").arg(trackName(second.trackId));
+    else if (!isChosen(second.noteId)) words << tr("The finding's other note, on %1, is locked").arg(trackName(second.trackId));
+    statusText_ = words.join(QStringLiteral(". "));
     updateAccessibleText();
     update();
     return true;
@@ -1867,6 +1961,10 @@ bool LayeredRollWidget::openNoteMenu() {
     if (!n) {
         statusText_ = tr("No note under the cursor");
         updateAccessibleText();
+        return false;
+    }
+    if (n->locked) {  // MG-1564: every action of the menu but Copy would change it
+        showRefusal({"pianoroll.note_locked", lockedStopText().toStdString()});
         return false;
     }
     // The menu acts on the note under the cursor: it becomes the selection unless it is already part of it.
