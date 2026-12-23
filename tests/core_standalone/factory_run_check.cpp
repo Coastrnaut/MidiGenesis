@@ -549,10 +549,18 @@ MG_TEST_MAIN(factory_run_check) {
               "before the reset nothing is sent");
         h.clock += 1;
         check(h.go(arm, pool(3), o).ok() && h.planted.sends == 3, "after the reset the cells that were not sent go on");
-        Runner odd;
-        odd.run = root / "limit-odd";
-        odd.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800000000 + 7 * 86400) : ok("x"); };
-        check(odd.go(arm, pool(2), o).ok() && sessionLimitUntil(odd.run, odd.clock) == 0, "a session limit never holds for days");
+        for (const std::int64_t after : {std::int64_t{6 * 3600 - 1}, std::int64_t{6 * 3600 + 1}}) {  // MG-4047 T009: at most six hours after the attempt
+            const bool holds = after < 6 * 3600;
+            Runner odd;
+            odd.run = root / ("limit-odd-" + std::to_string(after));
+            odd.planted.answer = [&](int n) { return n == 1 ? limited("session", 1800000000 + after) : ok("x"); };
+            const auto first = odd.go(arm, pool(2), o);
+            check(first.ok() && sessionLimitUntil(odd.run, odd.clock) == (holds ? 1800000000 + after : 0),
+                  std::to_string(after) + " s after the attempt: " + (holds ? "the reset time holds" : "no session ends so late, nothing holds"));
+            const auto next = odd.go(arm, pool(2), o);
+            check(next.ok() && odd.planted.sends == (holds ? 1 : 2) && (next.value().code == "factory.session_limit") == holds,
+                  std::to_string(after) + " s after the attempt: " + (holds ? "the next start sends nothing" : "the next start sends the open song"));
+        }
     }
 
     // --- MG-4047: an ended login stops, an overload pauses; the same unknown error twice in a row stops, another one does not
