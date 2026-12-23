@@ -23,13 +23,26 @@ studio transcript expires.
 | failed | file names that could not be read, deleted or rewritten (their entries stay) |
 | undated | file names kept (whole or partly) because an entry date cannot be read |
 | foreign | `.json` file names that are not studio transcripts, left in place |
+| oldestRemoved, newestRemoved | the earliest and latest date among the removed entries that have one (invalid when none) |
 
 `changedNothing()` is true when all counts are 0 and the three lists are empty. `text()` is the person-facing summary;
 empty when there is nothing to say.
 
+## Stored retention (MG-4173, reader a44)
+State `Stored` (with `days`) or one of `NotStored`, `UnknownVersion`, `Damaged`, `OutOfRange`, `Unreadable` (each
+with a person-facing reason). Answers per setting: `confirmedDays`, `declinedDays` (a damaged answer is no answer).
+
 ## State: retention change in the studio
 `old` → `new`:
-- `new >= old`: applied at once, no question.
-- `new < old` and the preview is empty: applied, no question.
-- `new < old` and the preview is not empty: question with the preview's file and entry counts; Yes → applied and
-  expired, note shows the result; No → `old` kept, box shows `old`, nothing deleted.
+- the preview for `new` is empty: applied, no question; `new` becomes confirmed.
+- the preview for `new` is not empty (a shorter time, 0, or older files kept under an unconfirmed setting): question with
+  the preview's file and entry counts and the oldest and newest date; Yes → applied, confirmed and expired, note shows
+  the result; No → `old` kept, box shows `old`, nothing deleted.
+
+## State: each expiry run
+- stored retention not `Stored`: nothing deleted, no question; note names the reason while transcript files exist.
+- `Stored`, confirmed (`confirmedDays == days`): expire, no question.
+- `Stored`, not confirmed, preview empty: nothing to ask; nothing deleted.
+- `Stored`, not confirmed, `declinedDays == days`: nothing deleted, no question; note says kept and not asked again.
+- `Stored`, not confirmed, otherwise: question (at creation: once the event loop runs); answer saved; yes → expire with
+  the same `now`, no → nothing deleted. While the question is open, no other run deletes or asks.

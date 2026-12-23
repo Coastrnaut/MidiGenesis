@@ -62,3 +62,14 @@ MVP: Phase 2 plus US1 (the planted fault). Then US2 (confirmation), then the US3
 
 - [X] T015 Make `ProviderStudio::deleteAllTranscripts` in src/gui/provider_studio.cpp name, in the transcript note, every studio transcript that could not be deleted and every `.json` file left in place as not a studio transcript, per US3/AC3 and ledger AC-3 (partial)
 - [X] T016 Assert in tests/gui/test_provider_studio.cpp (expiredTranscriptsGoAtStartAfterWriteAndOnFolderChange) that "Delete all transcripts" deletes the studio's session, leaves `notes.json` byte-identical and names it in the note, per US3/AC3 (missing)
+
+## Phase 8: Reader a44 faults and the lead's ruling 3 (2026-12-22)
+
+Test regex: `^(test_studio_prefs|test_privacy_payload|test_provider_studio)$`. Tests first, each against a named fault.
+
+- [X] T017 [P] Unit tests in tests/qt/test_studio_prefs.cpp: `storedRetentionIsTrustedOnlyWhenReallyStored` (every unreadable case, the folder in place of the file, what the studio writes) and `retentionAnswerIsKeptPerSetting` (FR-011, FR-012, FR-013)
+- [X] T018 [P] Studio tests in tests/gui/test_provider_studio.cpp: `unreadableRetentionDeletesNothing` (6 cases, SC-005), `secondWindowReadsTheStoredSetting` (both directions and the save of another preference, SC-006), `firstStartWithOldFilesAsksFirst` (yes, no, box closed, through the real Yes/No box, SC-007); `plantRetention` plants a confirmed setting by default; the US2 test checks the dates in the question
+- [X] T019 `readStoredRetention`, `saveRetentionAnswer` and `saveStudioProviderPrefs(..., writeRetention)` in include/midigenesis/qt/studioprefs.h and src/qt/studioprefs.cpp (FR-011, FR-012, FR-013)
+- [X] T020 `TranscriptExpiry::oldestRemoved/newestRemoved` in include/midigenesis/qt/transcripts.h and src/qt/transcripts.cpp; the store test checks them (FR-004, FR-012)
+- [X] T021 ProviderStudio in src/gui/provider_studio.h/.cpp: `readRetention()` before each expiry and write; the unconfirmed-setting question (deferred at creation, guarded while open, answer saved); `setTranscriptRetention` asks whenever the preview is not empty, names the dates and confirms the set value; `persist(writeRetention)` (FR-002, FR-003, FR-004, FR-011, FR-012, FR-013)
+- [ ] T022 One build of `mg_qt_tests mg_studio_tests` and the run of `ctest -R "^(test_studio_prefs|test_privacy_payload|test_provider_studio)$"`; this also pays T013
