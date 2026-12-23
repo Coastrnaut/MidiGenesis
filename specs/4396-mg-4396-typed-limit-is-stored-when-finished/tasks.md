@@ -42,7 +42,7 @@ a saved log for a run, an independent reader for a text.
 - [ ] T010 One sentence in docs/guides/ai-composer.md
 - [ ] T011 Red run on the code before the repair; log
 - [ ] T012 Green run and the neighbours of quickstart.md; logs
-- [ ] T013 Planted faults (patches `planted-4396-*.patch` in the scratch folder `spec-handover`); log
+- [ ] T013 Planted faults (patch `planted-4396-switches.patch` in the scratch folder `spec-handover`; `tracking-on` is the variable `MG_PLANT_4396_TRACKING_ON`); log
 
   | Plant | What it does | Case that must fail |
   |---|---|---|
