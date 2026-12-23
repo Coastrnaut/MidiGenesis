@@ -996,7 +996,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::optional<UsageReading> sharedUse;  // MG-3929
     bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
     // MG-3908 FR-003: with no program a set API-key variable is still named, so the line says api_key_set, not subscription.
-    if (!program_) names = apiKeyVariables(processEnvironmentMap(), EnvMap{});
+    if (!program_) names = apiKeyVariables(noProgramEnv_ ? noProgramEnv_() : processEnvironmentMap(), EnvMap{});
     if (auto off = offlineRefusal(offline_)) {
         r = *off;  // MG-4104: reading the usage starts Claude Code (`-p /usage`); while Offline nothing is started
     } else if (program_) {
