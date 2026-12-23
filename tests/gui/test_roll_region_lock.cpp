@@ -235,7 +235,7 @@ Outcome probe(Way way, const QString& aspect, Edit e) {
 // The matrix of one storage mode; returns the cases that differ from MG-443 / MG-1559.
 QStringList matrix(Way way) {
     QStringList wrong;
-    for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
+    for (const QString& aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
         for (Edit e : kEdits) {
             const Outcome o = probe(way, aspect, e);
             const bool refuse = expectRefused(aspect, e);
@@ -272,7 +272,7 @@ private slots:
     void rollEditsHonourRegionLocksPlanted() {  // AC-3: on the core function, then with its check removed
         QStringList coreWrong, plantedWrong;
         int replayed = 0;
-        for (const QString aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
+        for (const QString& aspect : {QStringLiteral("all"), QStringLiteral("time"), QStringLiteral("edit")})
             for (Edit e : kEdits) {
                 if (!expectRefused(aspect, e)) continue;
                 Rig r(false);
