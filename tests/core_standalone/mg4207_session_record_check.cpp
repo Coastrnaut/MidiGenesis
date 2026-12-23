@@ -221,7 +221,7 @@ int openOnUsePortsOpenPerCall() {
     CHECK(readOnly.removeAll().error().code == "ws.transcript.read_only");
     CHECK(readOnly.configure(false, 7).error().code == "ws.transcript.read_only");
     CHECK(TranscriptVault(store).list()->size() == 1);
-    OpenOnUseTranscriptPort closed({});
+    OpenOnUseTranscriptPort closed(OpenOnUseTranscriptPort::StoreOpener{});
     CHECK(closed.list().error().code == "ws.store.closed");
     return 0;
 }
