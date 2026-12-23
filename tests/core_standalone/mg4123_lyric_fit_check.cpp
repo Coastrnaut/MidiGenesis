@@ -6,7 +6,10 @@
 // (SC-003); a song without an entry, or with one that does not parse, writes no lyric event and the same bytes (FR-005); an
 // entry tick that no longer starts a note is left out, never moved. Planted faults (quickstart.md): skipping the lyric
 // events fails the export counts; treating every eighth as strong fails the 3/4 share; dropping the left-out names fails
-// the report. Qt-free, offline. Prints "mg4123_lyric_fit_check: OK".
+// the report. FR-008: the export names each syllable it leaves out (how many, which, on which part), numbers the parts as
+// the written file does, and says nothing when every syllable is in the file. FR-007: fittedWordsText names the words a
+// compile would drop. Planted: an export that leaves a syllable out without a line fails exportNamesMovedSyllables.
+// Qt-free, offline. Prints "mg4123_lyric_fit_check: OK".
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -16,6 +19,9 @@
 
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/core/text.h"
+#include "midigenesis/export/package.h"
+#include "midigenesis/export/production_midi.h"
 #include "midigenesis/generators/lyric_fit.h"
 #include "midigenesis/midi/lyric_marks.h"
 #include "midigenesis/midi/smf.h"
@@ -198,6 +204,81 @@ void refusals() {
     EXPECT(c.metadata == before.metadata, "planLyricFit stores nothing");
 }
 
+// FR-008: ev-ery-night-I-call on five notes; the notes of "ery" and "call" move, so their syllables have no note start.
+void exportNamesMovedSyllables() {
+    mg::Composition c = melody(4, 4, 5, 480);
+    const mg::StableId lead = c.tracks[0].id;
+    EXPECT(mg::gen::fitLyricToTrack(c, lead, "'ev-ery 'night I 'call").ok(), "FR-008: the fit");
+    mg::midi::SmfExportReport whole;
+    const auto all = mg::midi::compositionToSmf(c, mg::midi::SmfExportVersion::V3, &whole);
+    EXPECT(lyricEvents(all.tracks[1]).size() == 5 && whole.lyricsLeftOut.empty() && whole.lyricLines().empty() &&
+               mg::exporter::midiExportReportText("song.mid", whole).empty(),
+           "FR-008: every syllable is in the file, so the export says nothing");
+
+    c.tracks[0].notes[1].start += 60;
+    c.tracks[0].notes[4].start += 60;
+    mg::midi::SmfExportReport rep;
+    const auto smf = mg::midi::compositionToSmf(c, mg::midi::SmfExportVersion::V3, &rep);
+    EXPECT(lyricEvents(smf.tracks[1]).size() == 3, "FR-008: three of five syllables are written");
+    EXPECT(mg::midi::writeSmf(smf) == mg::midi::writeSmf(mg::midi::compositionToSmf(c)), "FR-008: the file is the same with and without a report");
+    const std::string line = "track 1 'Lead': 2 fitted syllables left out, no note starts at their place any more: ery (bar 1), call (bar 2)";
+    EXPECT(rep.lyricLines() == std::vector<std::string>{line}, "FR-008: how many and which: " + (rep.lyricLines().empty() ? std::string("no line") : rep.lyricLines()[0]));
+    const std::vector<std::string> want{"export_report: song.mid items=2", "midi_lyric_left_out: " + line, "export_drop: lyric_left_out=2"};
+    EXPECT(mg::exporter::midiExportReportText("song.mid", rep) == want, "FR-008: the lines a person reads after an export");
+    EXPECT(mg::exporter::midiExportReportJson(rep)["lines"].size() == 2, "FR-008: the same lines for the MCP export tools");
+
+    // The report file of an export folder: one item per syllable, at its place, dropped; words make no sound.
+    const auto drops = mg::exporter::makeExportDropReport(nullptr, {{"song.mid", rep}}, nullptr);
+    EXPECT(drops.items.size() == 2 && drops.items[0].kind == "lyric_left_out" && drops.items[0].disposition == "dropped" && drops.items[0].tick == 480 &&
+               drops.items[0].detail.find("'ery'") != std::string::npos && drops.items[1].tick == 1920 && drops.items[1].detail.find("'call'") != std::string::npos,
+           "FR-008: the report file lists both syllables");
+    EXPECT(mg::exporter::dropAudibility("lyric_left_out") == "cosmetic", "FR-008: a left-out word is not heard");
+
+    // One syllable: singular. A song file without its muted parts counts the parts as written.
+    mg::Composition one = melody(4, 4, 4, 480);
+    EXPECT(mg::gen::fitLyricToTrack(one, one.tracks[1].id, "'la").ok(), "FR-008: words on the bass");
+    one.tracks[1].notes[0].start = 240;
+    one.tracks[0].muted = true;
+    mg::exporter::ProductionOptions opt;
+    opt.excludeMuted = true;
+    const auto p = mg::exporter::buildProductionSmf(one, opt);
+    EXPECT(p.ok(), "FR-008: the production file");
+    if (p.ok())
+        EXPECT(mg::exporter::songFileReport(p.value(), opt).lyricLines() ==
+                   std::vector<std::string>{"track 1 'Bass': 1 fitted syllable left out, no note starts at its place any more: la (bar 1)"},
+               "FR-008: the part number of the written file");
+}
+
+// FR-007: the words a compile would drop, by part, short enough for one sentence.
+void wordsOfTheSong() {
+    mg::Composition c = melody(4, 4, 5, 480);
+    EXPECT(mg::midi::fittedWordsText(c).empty(), "FR-007: a song without fitted words has none to name");
+    EXPECT(mg::gen::fitLyricToTrack(c, c.tracks[0].id, "'ev-ery 'night I 'call").ok(), "FR-007: the fit");
+    EXPECT(mg::midi::fittedWordsText(c) == "Lead: \"'ev-ery 'night I 'call\"", "FR-007: part and words: " + mg::midi::fittedWordsText(c));
+    c.tracks[1].name.clear();
+    EXPECT(mg::gen::fitLyricToTrack(c, c.tracks[1].id, "'la").ok(), "FR-007: words on the bass");
+    EXPECT(mg::midi::fittedWordsText(c) == "Lead: \"'ev-ery 'night I 'call\"; bass: \"'la\"", "FR-007: a part without a name has its role: " + mg::midi::fittedWordsText(c));
+    // Long words are cut at a character, never inside one; a line break becomes a space.
+    std::string longWords = "one\ntwo ";
+    for (int i = 0; i < 60; ++i) longWords += "\xC3\xA9";
+    c.metadata.erase(mg::midi::lyricEntryKey(c.tracks[1].id));
+    c.metadata[mg::midi::lyricEntryKey(c.tracks[0].id)] = *mg::midi::encodeLyricEntry({longWords, {{0, "one"}}});
+    const std::string cut = mg::midi::fittedWordsText(c);
+    EXPECT(cut.rfind("Lead: \"one two \xC3\xA9", 0) == 0 && cut.size() < 90 && cut.substr(cut.size() - 4) == "...\"" && mg::isValidUtf8(cut), "FR-007: long words: " + cut);
+    // An entry that cannot be read holds no words to name; an entry of a part that is gone is still named.
+    c.metadata[mg::midi::lyricEntryKey(c.tracks[0].id)] = "{not json";
+    EXPECT(mg::midi::fittedWordsText(c).empty(), "FR-007: an entry that cannot be read");
+    c.metadata.clear();
+    c.metadata[mg::midi::lyricEntryKey(9999)] = *mg::midi::encodeLyricEntry({"la", {{0, "la"}}});
+    EXPECT(mg::midi::fittedWordsText(c) == "a removed part: \"la\"", "FR-007: the words of a removed part: " + mg::midi::fittedWordsText(c));
+    for (mg::StableId id = 10000; id < 10005; ++id) c.metadata[mg::midi::lyricEntryKey(id)] = *mg::midi::encodeLyricEntry({"la", {{0, "la"}}});
+    const std::string six = mg::midi::fittedWordsText(c);
+    EXPECT(six.size() > 14 && six.substr(six.size() - 14) == "; 2 more parts", "FR-007: at most four parts are quoted: " + six);
+    EXPECT(mg::midi::droppedWordsText("").empty() &&
+               mg::midi::droppedWordsText("Lead: \"la\"") == "The words fitted to the melody were dropped (Lead: \"la\"); the version before this one keeps them.",
+           "FR-007: the sentence after a compile");
+}
+
 }  // namespace
 
 MG_TEST_MAIN(mg4123_lyric_fit_check) {
@@ -205,6 +286,8 @@ MG_TEST_MAIN(mg4123_lyric_fit_check) {
     fourFour();
     metresOfThree();
     refusals();
+    exportNamesMovedSyllables();
+    wordsOfTheSong();
     if (g_failures) {
         std::printf("mg4123_lyric_fit_check: FAIL %d check(s)\n", g_failures);
         return 1;
