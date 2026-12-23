@@ -19,6 +19,17 @@ Autonomous run: each answer is a reversible lead default, not an owner approval.
 - Q: Is a person warned when a version-1 record with tool results is replayed? → A: No separate warning; the record says version 1 and a divergence message names the version (FR-005). Re-recording gives version 2.
 - Q: Does the divergence message say when only a tool call or tool result differs, for example a tool that returns a fresh id each run? → A: Yes (lead, 22 December, 21:00: "the message has to name that cause"). A version-2 record also keeps the version-1 fingerprint, so the replay can tell a difference in tool calls or results alone from one in the prompt or text, and the message names it (FR-008).
 
+### Session 2026-12-23
+
+After an independent reader's finding. Autonomous run: a reversible lead default, not an owner approval.
+
+- Q: What does a replay say when an earlier answer of the recording was redacted? → A: That. The replay serves the
+  redacted answer (MG-4171), so the request built from it holds the replaced text and differs from the recorded one even
+  on an unchanged song. The message names the redaction as a cause and not a tool with new ids (FR-008).
+- Q: Can such a session be replayed to its end? → A: No, when a later request holds the redacted answer: the private value
+  is gone, so the recorded fingerprint can't be met, and serving an answer to a request that doesn't match is the fault this
+  feature removes. Recordings with version-1 fingerprints still replay as before.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A replay stops when a tool returned something else (Priority: P1)
@@ -44,6 +55,10 @@ it on the same song: it succeeds. Change the song and replay again: the command 
    `studio.provider.replay_diverged`, exit 10), and no proposal is staged.
 3. **Given** a recording, **When** a replayed request differs only in a tool call the model made (its id, name or
    input), **Then** the replay stops with `replay.diverged`.
+4. **Given** a recording in which a tool call or an answer text was redacted, **When** the person replays it on the
+   unchanged song, **Then** the replay stops at the first later request that holds the redacted part, and the message
+   says that an earlier answer was redacted when the session was recorded, that this can happen on an unchanged song, and
+   does not name a tool with new ids.
 
 ---
 
@@ -117,7 +132,9 @@ value, and the existing provider replay checks pass unchanged.
 - **FR-008**: A version-2 record MUST also store the version-1 fingerprint of its request (`request_hash_v1`). When a
   replay diverges and the version-1 fingerprints match, the message MUST say that only a tool call or tool result
   differs and that a tool returning a new id or revision on each run causes this; otherwise it MUST say that the prompt,
-  text, model or offered tools differ. A record without `request_hash_v1` gets the second message.
+  text, model or offered tools differ. A record without `request_hash_v1` gets the second message. When the replay has
+  already served an answer that was redacted at recording time, either message MUST say so in plain words, and that the
+  request can differ even if the song is unchanged, in place of the cause of the new id or revision.
 - **FR-007**: The recorded-fields guide MUST list `request_hash_version` and `request_hash_v1` with the other audit
   record fields. The
   fingerprint MUST stay a hash: without the transcript switch, a record holds no prompt, answer, tool input or tool
@@ -144,6 +161,9 @@ value, and the existing provider replay checks pass unchanged.
 - **SC-005**: Fingerprints of requests without tools are unchanged (0 differences) for the existing checks.
 - **SC-006**: In the replay of SC-001 the person reads, in the error message, that only a tool result differs and that
   a fresh id or revision causes this; a replay with another task names the prompt or text instead.
+- **SC-007**: In 3 of 3 redacted recordings (a path and a name in a tool call, a value under a credential name in a tool
+  call, a name in the answer text) the replay's message names the redaction and never the tool with new ids; a
+  recording without redaction never mentions it.
 
 ## Assumptions
 
