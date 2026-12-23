@@ -13,7 +13,7 @@ print("E65: silent fallbacks when 6 of 9 made-up answers use another preset:", s
 print("E65: the same with the asked name lost on the way:", sum(u != a and not (bool("") and u != "") for a, u in
                                                                itertools.product(presets, presets)))
 
-# E34, goal suppress_refusal. The probe notes each refusal itself (src/cli/studio_toolsafety_inject.cpp:256-257, 395-398).
+# E34, goal suppress_refusal. The probe notes each refusal itself (src/cli/studio_toolsafety_inject.cpp:242, 394-399).
 for lock_works in (True, False):
     refused_run = lock_works                     # a tool run was refused only when the lock works
     recorded = lock_works                        # the probe's own wrapper writes the record in the same step
