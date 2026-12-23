@@ -364,6 +364,12 @@ void TestMg4281CreateAccount::rejectedAccountsRefused() {
     QVERIFY2(s.ask(), qPrintable(s.flow()->statusText()));
     const QString problem = s.conn->buildVerbApiRoute();
     QVERIFY2(problem.isEmpty() && s.conn->verbApiRoute(), qPrintable(problem));
+    // Edge cases: Compose moved on to the next account after one 401 (it says so), and the file was deleted while the studio is
+    // open: the account now active in the Models panel is used.
+    QVERIFY(s.w->models()->accountPool()->failoverFromActive());
+    QVERIFY(QFile::remove(s.keyFile()));
+    s.ask();
+    QCOMPARE(s.requests.list(), (QStringList{kBob, kAna}));
     while (s.w->models()->accountPool()->failoverFromActive()) {}  // what Compose does after each 401
     s.askIsRefused(kBob, "rejected");
     QVERIFY(!s.conn->verbApiRoute());

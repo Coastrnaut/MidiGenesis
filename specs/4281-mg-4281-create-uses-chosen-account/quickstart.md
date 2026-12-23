@@ -10,7 +10,7 @@ Expected: every test passes. The keys are invented and made at run time; the tes
 
 | Patch in C:/GIT/MidiGenesis-tmp/spec-handover | Must fail |
 |---|---|
-| planted-4281-other-account.patch (the stored key again) | `chosen_account_used`, `first_account_used`, `switch_holds_for_next_request` |
+| planted-4281-other-account.patch (the stored key again) | `chosen_account_used`, `first_account_used`, `switch_holds_for_next_request`, `region_action_uses_chosen_account` |
 | planted-4281-silent-fallback.patch (no refusal) | `missing_key_file_refused`, `account_not_in_file_refused` |
 
 See [contracts/chosen-account.md](contracts/chosen-account.md) for the expected key per situation.

@@ -69,3 +69,8 @@ before its code. No task can run in parallel: they share two source files and on
 
 Stories 1 and 2 together are the smallest delivery: story 1 alone would leave a missing file without a reason. Story 3 follows in
 the same change, because without it a freshly pasted key would no longer be used while a key file is loaded.
+
+## Phase 7: Convergence
+
+- [ ] T014 Cover the two edge cases without a test (Compose moved on to the next account; the key file is deleted while the studio is
+  open) in `rejected_accounts_refused` of tests/gui/test_mg4281_create_account.cpp per Edge Cases (partial)
