@@ -17,7 +17,21 @@ whose number wasn't raised. No consent wording changes; those are the owner's te
    number is raised by hand when the text changes. Nothing notices when somebody forgets it. And for the Claude API and approved remote servers raising
    the number would not help: a yes without a number is read as a yes to the newest text.
 
-No person has been harmed by this so far: neither text has changed since a yes without a number could be given.
+Up to today the text for the AI verbs has never changed. One provider text has, on 2026-12-03: the statement in the window that connects the Claude API
+got the words "or the model pinned in the settings". Nobody was asked again; numbers came later (MG-1196).
+
+## Clarifications
+
+### Session 2026-12-23
+
+No person was asked by this session. Each answer is the careful and reversible default.
+
+- Q: Must the change of 2026-12-03 be asked again now? → A: Not with this feature. It would ask every person who uses the Claude API again, for words
+  that name no further data; it is reported to the lead (Assumptions).
+- Q: Does a provider yes get a fingerprint too? → A: No, the number stays and a test watches it (FR-006, Assumptions).
+- Q: Which parts of the AI verbs question are left out of the fingerprint? → A: The amount of the single request and the song's name (FR-003).
+- Q: Which texts are watched? → A: Every text whose yes is stored for a provider: the question in its three forms and the statement in the window that
+  connects the Claude API (FR-006, SC-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -98,5 +112,6 @@ Whoever changes the text of a provider consent learns at once that its number mu
 - Everybody who allowed the Claude API for AI verbs is asked once more per song after this change, because their yes has no fingerprint. The same
   happened with MG-4374 for Claude Code. It costs one click.
 - The text number stays the way for provider consents. A fingerprint there would ask everybody once more without a changed text.
+- The change of 2026-12-03 stays without a new question. Raising the number later is one step after this feature, and then it works (FR-007).
 - A test cannot stop somebody who changes the text and the test together on purpose. It makes forgetting impossible, and its message says what to do.
 - Which public page names this behaviour: `docs/guides/privacy-security.md`. It changes (FR-010).
