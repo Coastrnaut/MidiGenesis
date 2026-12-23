@@ -98,9 +98,11 @@ VerbSendResult CliRouteVerbTransport::runPreview(const ai::verbs::VerbRequest& r
     if (r.response.failure.kind == ai::FailureKind::Cancelled || r.response.failure.code == "cancelled" ||
         r.response.failure.code == "cli.cancelled") {
         out.cancelled = true;
-        if (route_->offlineChosen()) {  // MG-4260 (reader AA 8): Offline ended it (MG-4104), not the person's Cancel
+        // MG-4260 (reader AA 8): Offline or "Local only" ended it (MG-4104, MG-4279), not the person's Cancel
+        if (const auto hold = route_->networkHold(); hold) {
             out.failureCode = "route.cli.stopped_by_settings";
-            out.failureText = "the AI connection was set to Offline";
+            out.failureText = hold.reason == qt::NetworkHold::LocalOnly ? "the AI connection was set to Local only"
+                                                                         : "the AI connection was set to Offline";
         }
         out.reply = r.response.text.empty() ? r.keptReply : r.response.text;  // MG-4260: shown, never used
         out.unusedReply = r.stoppedWithReply;
