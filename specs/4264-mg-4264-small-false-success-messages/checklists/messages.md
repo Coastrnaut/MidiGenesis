@@ -38,7 +38,7 @@
 
 ## Dependencies & Assumptions
 
-- [ ] CHK016 Is it stated that no message holds anything but names and words from the person's own file or request? [Privacy, Plan §Constitution Check]
+- [ ] CHK016 Is it stated that no message holds anything but names and words from the person's own file or request? [Privacy, Spec §FR-010]
 
 ## Notes
 

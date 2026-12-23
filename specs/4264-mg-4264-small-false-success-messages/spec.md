@@ -24,6 +24,7 @@ No person was asked. Each answer is the careful and reversible default.
   one sentence says it (FR-005).
 - Q: Are unused words listed when a model made the plan? → A: No. The rule only knows what the built-in planner reads (FR-004).
 - Q: May a message hold something about the person or the computer? → A: No, only names and words from the person's own file or request (FR-010).
+- Q: Is a part of a score that is in the file but has no bar named too? → A: Yes, like a part that is not there: nothing of it could be read (FR-006).
 - Q: Can a fill change no note, and can an engine write none without a fault? → A: Both. A bass whose range holds no note of the key stays silent, and
   an engine that only plays before every fourth bar line has nothing in a section of three bars (edge cases).
 
@@ -128,6 +129,7 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - A request file made from targets has no words of the person: no list is given.
 - A fill that changes no note: no sentence, because the plan file misses nothing.
 - A score lists a part twice: it is named once. The listed part has no name: it is named by its identifier.
+- A part of a score is there but has no bar at all: it is named.
 - A part of a score is there and holds only rests: it is not named, because its music, silence, was read.
 
 ## Requirements *(mandatory)*
@@ -143,7 +145,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - **FR-004**: `studio song create` MUST list the words of the request that had no effect, when the built-in planner made the plan. It uses the same
   rule as the two commands that already do this.
 - **FR-005**: `mgl fill` MUST say, when it wrote a plan file that does not hold the fill, that this is so and where the fill is. Its help says it too.
-- **FR-006**: Reading a score MUST list every part that the score names and that has no music, as something that was not read.
+- **FR-006**: Reading a score MUST list every part that the score names and that has no music (it is not in the file, or it has no bar), as something
+  that was not read.
 - **FR-007**: Without such a case, every reply MUST be byte for byte the one of before: new fields and lines are absent.
 - **FR-008**: What the commands make (songs, charts, plans, projects) and their exit codes MUST NOT change.
 - **FR-009**: The command pages MUST name each of the five messages: `docs/cli/README.md`, and `docs/mgl/README.md` for `mgl fill`.
