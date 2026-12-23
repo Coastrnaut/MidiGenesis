@@ -58,6 +58,10 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME qt.fluidsynth.non_ascii_soundfont_path COMMAND mg_qt_tests test_fluidsynth_loader nonAsciiSoundFontPath)
         set_tests_properties(qt.fluidsynth.non_ascii_soundfont_path PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        # MG-4125: channel and key pressure are heard through the Studio's loader (substitute library, planted skip PF-1).
+        add_test(NAME qt.fluidsynth.pressure_is_heard COMMAND mg_qt_tests test_fluidsynth_loader pressureIsHeard)
+        set_tests_properties(qt.fluidsynth.pressure_is_heard PROPERTIES RUN_SERIAL TRUE TIMEOUT 600
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
     # Evidence tool (developer tool, not shipped): selftest with the substitute library in the default suite.
