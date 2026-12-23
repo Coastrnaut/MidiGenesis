@@ -158,10 +158,11 @@ Claude API or the local server that you set up.
 
 **What is sent.** The instructions and the song text of the action you chose. Before every send a window shows exactly this
 text, after file paths, e-mail addresses, keys and your Windows user and computer names were replaced. It also shows the
-calls left. Nothing goes out until you press **Send**; **Cancel** is the default. When you press **Send**, the program first
-reads your five-hour and weekly usage. If the limits allow it, it sends at once; you are not asked again. To see your usage
-before you decide, type it in from Claude Code. Claude Code sends the text to
-Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
+calls left and your five-hour and weekly usage. Nothing goes out until you press **Send**; **Cancel** is the default. The
+window asks Claude Code for your usage when it opens. This can take a few minutes, and **Send** waits for it. Before you gave
+your consent for a song nothing is asked: press **Send**, answer the question, look at your usage and press **Send** again. If
+your usage can't be read, the window says why and nothing is sent. You can also type both figures in from Claude Code.
+Claude Code sends the text to Anthropic over its own connection. MidiGenesis never reads the sign-in of Claude Code. Its own tools are switched off for
 these calls, and it is told not to save the session. What Anthropic keeps follows from your agreement with Anthropic.
 
 **Your consent.** Before the first send for a song you are asked once. The question also says where the answers are stored
@@ -178,7 +179,7 @@ again. **Withdraw consent** in AI settings withdraws it for all songs.
 - **Your call cap** limits the number of calls (0 means no cap). It counts all calls since you first used Claude Code here and
   never starts again at 0. When it is reached, raise the number to go on. **Largest request** limits the size of one request.
 - Sending needs a usage reading that is less than 10 minutes old and was taken after the last send. The studio reads it
-  from Claude Code's own report, or you type it in.
+  from Claude Code's own report, or you type it in. If the one in the window is too old, **Send** shows you a new one first.
 - If an API key for Claude is set in the environment of the computer, nothing is sent (`cli.api_key_source`).
 
 **How to stop.** **Stop** ends a running send. It still counts as a call and is not sent again. No other AI is used in its

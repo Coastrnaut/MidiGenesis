@@ -1304,7 +1304,18 @@ std::optional<UsageReading> CliStudioRoute::shareReplyReading(const std::string&
     return r;
 }
 
-Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered) {
+Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> delivered, const std::atomic<bool>* stop) {
+    const auto stopped = [stop] { return stop && stop->load(); };  // MG-4439: a person ended this reading
+    const Error stoppedWaiting{"cli.usage.read_stopped", "you stopped the usage reading before Claude Code was started for it"};
+    // MG-4439: the send window and a song batch can ask the same route; what a reading keeps in it is not shared between threads.
+    std::unique_lock oneRead(usageReads_, std::defer_lock);
+    while (!oneRead.try_lock_for(std::chrono::milliseconds(kOfflineWatchMs))) {
+        std::optional<Error> end = offlineRefusal(offline_);
+        if (!end && stopped()) end = stoppedWaiting;
+        if (!end) continue;
+        (void)appendLine(usageLogFile(), usageLogEntry(Result<UsageReading>(*end), now(), delivered, {}, std::string(), std::nullopt).dump());
+        return *end;
+    }
     std::int64_t at = now();
     std::vector<std::string> names;
     std::string rawFile;
@@ -1315,6 +1326,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     std::optional<UsageReading> sharedUse;  // MG-3929
     bool folderStopSeen = false;            // MG-4108: paused by the folder stop, not by a read of this lane
     NetworkHold offlineStop;                // MG-4227: the mode that ended a reading that had started
+    bool personStop = false;                // MG-4439: a person ended a reading that had started
     // MG-3908 FR-003: with no program a set API-key variable is still named, so the line says api_key_set, not subscription.
     if (!program_) names = apiKeyVariables(noProgramEnv_ ? noProgramEnv_() : processEnvironmentMap(), EnvMap{});
     if (auto off = offlineRefusal(offline_)) {
@@ -1471,6 +1483,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     next = Next::Pause;
                     break;
                 }
+                if (stopped()) {
+                    stopNow = stoppedWaiting;
+                    next = Next::Pause;
+                    break;
+                }
                 next = look();
                 if (next == Next::Read) {
                     if (turn.tryLock(250)) {
@@ -1554,7 +1571,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
             // MG-3774 AC-1: with MG_NO_LIVE_CALLS=1 only a planted stand-in may start.
             const std::optional<Error> live = badArg ? std::nullopt : cliLiveCallRefusal(program_->program);
             // MG-4227: the last look before the program starts (the start record was waited for).
-            const std::optional<Error> offlineNow = offlineRefusal(offline_);
+            std::optional<Error> offlineNow = offlineRefusal(offline_);
+            if (!offlineNow && stopped()) offlineNow = stoppedWaiting;
             QProcess p;
             bool started = false;
             // MG-4227: waits for the report; Offline (also stored by another window) ends the wait. True: the program ended.
@@ -1567,8 +1585,9 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                     if (p.waitForFinished(static_cast<int>(std::min<qint64>(left, kOfflineWatchMs)))) break;
                     // waitForFinished(0): a report that came while the check was read is kept.
                     const NetworkHold by = p.state() != QProcess::NotRunning ? networkHold() : NetworkHold();
-                    if (by && !p.waitForFinished(0)) {
+                    if ((by || stopped()) && !p.waitForFinished(0)) {
                         offlineStop = by;
+                        personStop = !by;
                         return false;
                     }
                 }
@@ -1601,6 +1620,8 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 if (offlineStop) r = Error{holdCode(offlineStop), holdChosen(offlineStop) + " while Claude Code read the usage, so the program was "
                                                                   "stopped; that reading may be charged, although a usage report normally is "
                                                                   "not; nothing is read again"};
+                else if (personStop) r = Error{"cli.usage.read_stopped", "you stopped the usage reading; it may be charged, although a usage "
+                                                                        "report normally is not"};
                 else r = Error{"cli.usage.reader_failed",
                           "Claude Code's usage report gave no answer within " + std::to_string(usageTimeoutMs_ / 1000) + " seconds"};
             } else if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0) {
@@ -1675,11 +1696,11 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
                 // Every failed read that started (no answer in time, an exit code, no figures, a suspected model
                 // reply) holds the login; it is this run's own try, so it is not returned to this run a second time.
                 // MG-4108: from the eighth in a row no read starts for 30 minutes; a suspected model reply stops the
-                // whole folder until a person clears it. A read that never started, or that Offline stopped (MG-4227: no
-                // failure of the login), only closes its record.
+                // whole folder until a person clears it. A read that never started, or that Offline (MG-4227) or a person (MG-4439)
+                // stopped (no failure of the login), only closes its record.
                 ai::SharedUsage m = end.state.value_or(ai::SharedUsage{});
                 m.openStart.reset();
-                const bool failedRead = started && !offlineStop;
+                const bool failedRead = started && !offlineStop && !personStop;
                 if (failedRead) {
                     ai::recordFailedUsageRead(m, now(), r.error().message);
                     chargedFailures_ = m.failedReads;  // this run's own try
@@ -1706,7 +1727,7 @@ Result<UsageReading> CliStudioRoute::readUsage(std::optional<std::int64_t> deliv
     }
     lastUsageRawFile_ = rawFile;
     Json entry = usageLogEntry(r, at, delivered, names, rawFile, exitCode);
-    if (offlineStop) entry["possible_send"] = Json(true);  // MG-4227: it had started, so the person counts it
+    if (offlineStop || personStop) entry["possible_send"] = Json(true);  // MG-4227: it had started, so the person counts it
     if (folderStopSeen) {  // MG-4108: no read started, so no possible send of this lane (the stop's own read counted it)
         entry["possible_send"] = Json(false);
         entry["folder_stop"] = Json(true);
