@@ -139,15 +139,16 @@ private slots:
         QVERIFY(panel.setTaskOf(QString::fromStdString(c1.recordHash)));  // re-reads the task
         QCOMPARE(panel.choiceLines().size(), 1);
         QVERIFY(panel.choiceLines().front().contains(onlyId));
+        const std::size_t beforeSecond = eventCount(store);  // the damaged entry just appended is an event of its own
         asked.clear();
         QVERIFY2(panel.reset(), qPrintable(panel.statusText()));
         QVERIFY2(asked.contains("Reset your 0 recorded choice(s) and 1 stored choice(s) that could not be read"), qPrintable(asked));
         QCOMPARE(panel.choiceLines().size(), 0);
-        QCOMPARE(eventCount(store), eventsBefore + 2);
+        QCOMPARE(eventCount(store), beforeSecond + 1);
         QVERIFY(stillStored(store, onlyId.toStdString()));
         // ... and with nothing after the latest reset there is nothing to reset.
         QVERIFY(!panel.reset());
-        QCOMPARE(eventCount(store), eventsBefore + 2);
+        QCOMPARE(eventCount(store), beforeSecond + 1);
 
         // SC-005: a reset without damaged entries is written as before.
         QVERIFY(panel.choose(PreferenceChoice::First));
