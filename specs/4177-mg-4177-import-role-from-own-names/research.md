@@ -45,3 +45,13 @@
 ## R6. Name and mark disagree
 
 - Decision: the mark wins and nothing is said (lead, 2026-12-22); the track is not in `namedRoles`.
+
+## R7. A name for drums off channel 10 (2026-12-23, independent reader)
+
+- Finding: `validateComposition` gives score.drum_channel for a drum role off channel 10 (src/core/validate.cpp:95), the
+  workspace stores no song with errors (src/workspace/envelope.cpp:101-103), and the store then gives the last song back
+  (src/gui/document.cpp:425). The first form of `names_v2` gave such tracks a drum role.
+- Decision: keep the role of `program_v1`, name the track in the message, leave notes and channel.
+- Alternatives: move the track to channel 10 (changes the song and how it sounds, joins two parts on one channel);
+  loosen the validation (every reader and export relies on it); say nothing (the person would not know why "Drums" is a
+  piano part).

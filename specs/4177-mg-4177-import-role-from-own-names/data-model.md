@@ -5,7 +5,7 @@
 | Value | Name | Meaning |
 |-------|------|---------|
 | `ProgramV1` | `program_v1` | today: song mark, else channel and program (`inferRole`). Default. |
-| `NamesV2` | `names_v2` | song mark, else the role the file track name says (channel 10: drums or percussion only), else `inferRole` |
+| `NamesV2` | `names_v2` | song mark, else the role the file track name says (drums or percussion on channel 10 and only there), else `inferRole` |
 
 ## ImportOptions / OpenOptions
 
@@ -15,6 +15,9 @@
 
 - `namedRoles`: list of song track ids (in the order the tracks are created) whose role came from the name. Always empty
   under `ProgramV1`. Not written anywhere; read by the studio window and, later, MG-3974.
+- `drumNamesOffChannel10`: list of song track ids (same order) whose name says drums or percussion while they play on
+  another channel than 10. Always empty under `ProgramV1`. Not written anywhere; read by the studio window and by the
+  bass-by-register step.
 
 ## Name rule
 
@@ -24,4 +27,5 @@ nothing else, that role; else none.
 
 ## Channel 10 rule
 
-On channel 10 (index 9) a named role is used only when it is drums or percussion.
+On channel 10 (index 9) a named role is used only when it is drums or percussion; drums and percussion are used only on
+channel 10.

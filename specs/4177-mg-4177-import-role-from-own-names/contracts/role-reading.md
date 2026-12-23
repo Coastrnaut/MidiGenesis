@@ -7,17 +7,22 @@ Version names: `program_v1` (today, the default), `names_v2` (track names). See 
 1. A song mark for its channel (MG-1532) gives the role; the name is not read, nothing is said.
 2. Else, if the file track name says a role (data-model.md) and, on channel 10, that role is drums or percussion: that
    role; the track joins `ImportReport.namedRoles`.
-3. Else `inferRole(channel, program)` as today.
+3. Else `inferRole(channel, program)` as today. If the name says drums or percussion (so the channel is not 10), the track
+   joins `ImportReport.drumNamesOffChannel10`; its notes and channel stay. A drum role is valid on channel 10 only
+   (`validateComposition`, score.drum_channel) and a workspace stores no song with errors, so the name may not give it.
 
 Empty lanes (MG-3581) keep their own reading in both versions. With `program_v1`, or with `names_v2` and no name that
-says a role, the song and the report are byte for byte today's (`namedRoles` empty).
+says a role, the song and the report are byte for byte today's (both lists empty).
 
-`openSong` under `names_v2`: the bass-by-register step (MG-2234) does not pick a track in `namedRoles`.
+`openSong` under `names_v2`: the bass-by-register step (MG-2234) does not pick a track in `namedRoles` or in
+`drumNamesOffChannel10`.
 
 ## Studio window
 
 `importMidiFileCommand` sets `OpenOptions.roleReading = names_v2`. When `namedRoles` is not empty the import message
 ends with ` Roles from track names: <track> (<role>), <track> (<role>).` (song track names, role names as `roleName`).
+When `drumNamesOffChannel10` is not empty it then says ` Named for drums but not on channel 10, so kept as melodic parts:
+<track> (<role>, channel <n>), <track> (<role>, channel <n>). Notes and channels are unchanged.` (n from 1 to 16).
 Otherwise the message is today's. The preview shows the same song. Nothing is stored about the reading.
 
 ## Readers and their reading (versioned list, AC-4)

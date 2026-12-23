@@ -38,6 +38,19 @@ names_v2 only for the person's own import in the studio").
   read the file once with the same options, so the preview shows the roles the import will give; the preview's text
   gains nothing (its line comes with MG-3974).
 
+### Session 2026-12-23
+
+From an independent reader's finding (round 2, reader D): under the first form of `names_v2` a track named "Drums" on
+channel 1 got a drum role there, which no song workspace stores, so the imported song disappeared again.
+
+- Q: What happens to a track whose name says drums or percussion but which plays on another channel than 10? → A: The name
+  gives no role there: the track keeps the melodic role that channel and instrument give, its notes and its channel stay
+  as in the file, and the import message names it. It is not moved to channel 10 (that would change the song without the
+  person asking, and the same notes sound different there), and the rule that a drum role needs channel 10 is not loosened.
+- Q: Do the command line and MCP imports (`midigenesis_ws import`, the MCP import) read roles from names? → A: No, they
+  keep `program_v1` (lead's standing decision: `program_v1` stays the default everywhere, `names_v2` only for a person's
+  own import in the studio). AC-1 of the ledger therefore holds for File > Import MIDI only.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - My own song comes back with its roles (Priority: P1)
@@ -50,15 +63,16 @@ arpeggio, the pad stays a pad. The import message names those tracks.
 studio offers for that track; the person cannot see why.
 
 **Independent Test**: in the studio window, offscreen, File > Import MIDI of a file with tracks named "arpeggio",
-"Lead", "PAD 2", "bass" and "percussion" whose instruments would give other roles; every track has the role its name
+"Lead", "PAD 2", "bass" and, on channel 10, "percussion" whose instruments would give other roles; every track has the role its name
 says, and the message names them.
 
 **Acceptance Scenarios**:
 
 1. **Given** a MIDI file whose track "arpeggio" plays program 81 (which alone reads as a lead), **When** the person
    imports it in the studio window, **Then** the track's role is arpeggio.
-2. **Given** a file with one track per role, each named after its role and each with an instrument that alone reads as
-   another role, **When** the person imports it, **Then** every track has the role its name says, for all 13 roles.
+2. **Given** a file with one track per role, each named after its role, the drums and percussion tracks on channel 10 as
+   in every song MidiGenesis exports, and each except the drums track with an instrument that alone reads as another role,
+   **When** the person imports it, **Then** every track has the role its name says, for all 13 roles.
 3. **Given** that import, **When** it finishes, **Then** the message names each track whose role came from its name.
 4. **Given** a file with song marks whose mark gives a track another role than its name, **When** the person imports it,
    **Then** the track has the marked role and the message names nothing for it.
@@ -102,6 +116,30 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
 
 ---
 
+### User Story 4 - An imported song stays (Priority: P1)
+
+A person imports a file from another program whose drum track is called "Drums" but plays on channel 1. The song is stored
+in the open song workspace, and after closing and opening again it is there with the same notes on the same channels. The
+import message says that this track was kept as a melodic part because it is not on channel 10.
+
+**Why this priority**: a song that is shown and then refused by the store is lost work.
+
+**Independent Test**: in the studio window, import a file with tracks named "Drums", "percussion" and "kit" off channel
+10, on channel 10, and both; let the workspace store it, close the window, open the workspace again and compare notes,
+channels and roles.
+
+**Acceptance Scenarios**:
+
+1. **Given** a file with a track named "Drums" on channel 1 and one named "percussion" on channel 13, **When** the person
+   imports it, **Then** both have the role that channel and instrument give, and the message names both with role and
+   channel and says that notes and channels are unchanged.
+2. **Given** that import with a song workspace open, **When** the song is stored, the window closed and the workspace opened
+   again, **Then** the song has the same tracks, roles, channels and notes as shown after the import.
+3. **Given** a file with tracks named "Drums" on channel 1 and on channel 10, **When** it is imported and opened again,
+   **Then** the one on channel 10 is the drum track and the other is a melodic part, each with its own notes.
+
+---
+
 ### Edge Cases
 
 - A name with a role word inside other words ("Lead Guitar", "bassline") says nothing.
@@ -109,7 +147,10 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
 - One file track that plays on several channels becomes several song tracks named "<name> chN"; each takes the role the
   file track's name says (subject to the channel 10 rule).
 - Assigning a bass by register (MG-2234: no bass program, one low line) does not move a track whose role came from its
-  name; it may still pick another track.
+  name, and does not make a track named for drums the bass; it may still pick another track.
+- "Kit" is not a role name and says nothing: such a track is read as today on every channel.
+- One file track named "Drums" that plays on channels 1 and 10 becomes two tracks: the one on channel 10 is the drum
+  track, the other a melodic part named in the message.
 - An empty lane (MG-3581) keeps its own reading.
 - A name that says "other" gives the role other.
 - An empty name, or a name with letters outside A to Z (for example "Bäss"), says nothing.
@@ -128,14 +169,14 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
   alone or followed by one space, `_` or `-` and 1 to 3 digits 0 to 9, and nothing else.
 - **FR-004**: A song mark MUST win over the name, without a remark; such a track is not in the list of FR-006.
 - **FR-005**: On channel 10, only a name that says drums or percussion MUST be used; any other name MUST leave the track
-  as today's reading gives it.
+  as today's reading gives it. On every other channel a name that says drums or percussion MUST NOT be used (FR-014).
 - **FR-006**: The import MUST keep the list of song tracks whose role came from their name, in the order the tracks are
   created (empty under `program_v1`), for the import message and for MG-3974.
 - **FR-007**: The studio window's import message MUST add, only when that list is not empty, the sentence
   " Roles from track names: <track> (<role>), ...." naming those tracks in track order with their roles, each track by the name the
   song shows for it; otherwise the message is today's.
 - **FR-008**: Under `names_v2`, the assignment of a bass by register MUST NOT change a track whose role came from its
-  name.
+  name, nor a track of FR-014's list.
 - **FR-009**: With `program_v1`, or with `names_v2` when no name says a role, the song and the report MUST be byte for
   byte what the import gives today.
 - **FR-010**: The readers of recorded results MUST be listed with the reading each uses (contract), and all of them keep
@@ -144,18 +185,28 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
   every recorded result.
 - **FR-012**: The song, its saved file and its history MUST hold no record of the reading.
 - **FR-013**: The studio window's import preview MUST show the roles of the same reading the import uses.
+- **FR-014**: Under `names_v2`, a track without a song mark whose name says drums or percussion and which plays on another
+  channel than 10 MUST get the role that channel and instrument give, MUST keep its notes and its channel, and MUST be
+  kept in a list of its own (track order, empty under `program_v1`). When that list is not empty, the import message MUST
+  end with " Named for drums but not on channel 10, so kept as melodic parts: <track> (<role>, channel <n>), .... Notes and
+  channels are unchanged." (after the sentence of FR-007).
+- **FR-015**: Every file whose song could be stored in a song workspace under `program_v1` MUST give a song that can be
+  stored under `names_v2`, with the same notes on the same channels. The rules by which a song is accepted are unchanged.
 
 ### Key Entities
 
 - **Role reading**: the version of the rule that gives an imported track its role: `program_v1` or `names_v2`.
 - **Named role**: a track whose role came from its name under `names_v2`; the import keeps the list.
+- **Drum name off channel 10**: a track named for drums or percussion on another channel; it stays a melodic part, and the
+  import keeps the list.
 
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
-- **SC-001**: A studio window import of a file with one track per role, each named after its role and each with an
-  instrument that alone reads as another role, gives 13 of 13 roles as named; the planted reading "instrument alone"
+- **SC-001**: A studio window import of a file with one track per role, each named after its role (drums and percussion on
+  channel 10) and each except the drums track with an instrument that alone reads as another role, gives 13 of 13 roles as
+  named; the planted reading "instrument alone"
   gives fewer and fails the test.
 - **SC-002**: For a file without role names, the song read with `names_v2` is byte for byte the song read with
   `program_v1`.
@@ -163,6 +214,9 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
 - **SC-004**: Every reader of recorded results named in the contract reads with `program_v1`; a reader that read with
   `names_v2` by default (planted) fails the test.
 - **SC-005**: The import message names each named-role track, and names nothing when there is none.
+- **SC-006**: For files with tracks named Drums, percussion and kit off channel 10, on channel 10, and both, 3 of 3
+  imported songs are stored and come back after closing and opening with the same notes, channels and roles; with a drum
+  role off channel 10 (planted, the first form of `names_v2`) the store refuses the song and the test fails.
 
 ## Assumptions
 
@@ -170,4 +224,5 @@ drum track. A track named "percussion" on channel 10 comes back as percussion.
   (the export then writes the role name). Tracks named otherwise (for example "MEL") keep today's reading; song marks
   remain the exact way to keep every role.
 - Turning song marks on by default is an owner decision outside this id.
-- The command line, MCP and the import preview get the named-role list through MG-3974.
+- The command line and MCP imports keep `program_v1` (Clarifications, 2026-12-23), so the same file can give other roles
+  there than in the studio window. The import preview gets its line about guessed roles through MG-3974.
