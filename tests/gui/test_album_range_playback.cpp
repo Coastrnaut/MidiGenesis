@@ -86,12 +86,13 @@ private slots:
         Album a;
         QVERIFY(a.ready);
         AlbumPanel panel(&a.doc, a.project());
+        // Before the window has the focus: a list that gets it makes its first row the current one, which chooses the track.
+        QCOMPARE(panel.boundaryRows(), QStringList({"Select an album track to list its boundaries."}));
         panel.show();
         QVERIFY(QTest::qWaitForWindowExposed(&panel));
         const auto defects = namingDefects(&panel);
         for (const auto& d : defects) qWarning() << d.rule << d.path << d.name << d.detail;
         QVERIFY(defects.isEmpty());
-        QCOMPARE(panel.boundaryRows(), QStringList({"Select an album track to list its boundaries."}));
         QVERIFY(!panel.selectTrack("missing"));
 
         // Choosing the track in the track list lists its boundaries.
