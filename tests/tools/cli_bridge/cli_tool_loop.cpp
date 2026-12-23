@@ -218,6 +218,17 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
             p.waitForFinished(5000);
             break;
         }
+        // MG-4116: with the runner's own turn limit, every line that has arrived is read before the bridge is served, so a
+        // tool call sent after the budget's last result is never executed (the process is ended first).
+        if (inv.endAfterLine) {
+            p.waitForReadyRead(0);
+            drain();
+            if (out.endedByCaller) {
+                p.kill();  // our own child only
+                p.waitForFinished(5000);
+                break;
+            }
+        }
         if (pump) pump();
         if (t.elapsed() > inv.wallClockMs) {
             out.timedOut = true;
@@ -228,7 +239,8 @@ CliRun ProcessCliInvoker::run(const CliInvocation& inv, const std::function<void
     }
     drain();
     if (!out.endedByCaller && !buf.trimmed().isEmpty()) out.lines.push_back(buf.trimmed().toStdString());
-    for (int i = 0; i < 5 && pump; ++i) pump();
+    // A process ended by the caller gets no more answers: a call it sent after the limit stays unexecuted (MG-4116).
+    for (int i = 0; i < 5 && pump && !out.endedByCaller; ++i) pump();
     out.exitCode = p.exitStatus() == QProcess::NormalExit ? p.exitCode() : -1;
     return out;
 }
