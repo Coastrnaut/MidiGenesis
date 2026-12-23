@@ -157,14 +157,35 @@ void TestMg4112PartAcceptedWithPlan::acceptInStudio() {
     Song s;
     QString why;
     QVERIFY2(makeSong(u8(tmp.filePath("song")), s, &why), qPrintable(why));
-    MainWindow w(opts(tmp, tmp.filePath("song")));
-    auto* doc = w.document();
-    QVERIFY(doc->attached());
-    QCOMPARE(doc->planStatus().state, QStringLiteral("attached"));
-    QVERIFY(w.promoteCandidateInteractive(QString::fromStdString(s.proposal), "stage"));
-    QVERIFY2(w.statusBar()->currentMessage().contains("Candidate accepted"), qPrintable(w.statusBar()->currentMessage()));
-    QVERIFY(QString::fromStdString(doc->bridge()->head().revision.id.str()) != QString::fromStdString(s.head));
-    QCOMPARE(doc->planStatus().state, QStringLiteral("detached"));
+    auto record = [&](const char* state) {
+        Json found;
+        const Json list = runWs({"studio", "proposals", "list", "--project", s.dir, "--json"}).json()["result"]["proposals"];
+        for (const auto& p : list.asArray())
+            if (p["id"].asString() == s.proposal && p["state"].asString() == state) found = p;
+        return found;
+    };
+    const Json before = record("staged");
+    QVERIFY(before.isObject());
+    std::string newHead;
+    {
+        MainWindow w(opts(tmp, tmp.filePath("song")));
+        auto* doc = w.document();
+        QVERIFY(doc->attached());
+        QCOMPARE(doc->planStatus().state, QStringLiteral("attached"));
+        QVERIFY(w.promoteCandidateInteractive(QString::fromStdString(s.proposal), "stage"));
+        QVERIFY2(w.statusBar()->currentMessage().contains("Candidate accepted"), qPrintable(w.statusBar()->currentMessage()));
+        newHead = doc->bridge()->head().revision.id.str();
+        QVERIFY(QString::fromStdString(newHead) != QString::fromStdString(s.head));
+        QCOMPARE(doc->planStatus().state, QStringLiteral("detached"));
+    }
+    // Reader recheck: the window writes the accepted record the command line writes; listed accepted, none staged.
+    QVERIFY(record("staged").isNull());
+    const Json after = record("accepted");
+    QVERIFY(after.isObject());
+    QCOMPARE(QString::fromStdString(after["accepted_revision"].asString()), QString::fromStdString(newHead));
+    for (const char* k : {"role", "task", "base_revision", "candidate_branch", "candidate_hash", "tool"})
+        QCOMPARE(QString::fromStdString(after[k].dump()), QString::fromStdString(before[k].dump()));
+    qInfo("mg4112 ac03 studio: proposal %s listed accepted at %s", s.proposal.c_str(), newHead.c_str());
 }
 
 MG_QTEST_MAIN(test_mg4112_part_accepted_with_plan, TestMg4112PartAcceptedWithPlan)
