@@ -4,7 +4,7 @@ Each row was judged by reading the code and the assertion. Whether the tests pas
 
 | Requirement | Code | Assertion read | Verdict |
 |---|---|---|---|
-| FR-001 | `src/gui/document.cpp:411` (bool StudioDocument::locksAllow) with the setting of the studio's bridge; `src/workspace/service.cpp:593` (const bool ownStep) | `tests/gui/test_classic_lock_rule.cpp:407` (listeningAidsOfALockedTrack): three edits, three versions, stored by the delay | met |
+| FR-001 | `src/gui/document.cpp:413` (bool StudioDocument::locksAllow) with the setting of the studio's bridge; `src/workspace/service.cpp:593` (const bool ownStep) | `tests/gui/test_classic_lock_rule.cpp:407` (listeningAidsOfALockedTrack): three edits, three versions, stored by the delay | met |
 | FR-002 | the bridge passes the setting to undo, redo and restore | `listeningAidsOfALockedTrack`: back, forward and a restored version; after opening the folder again: `tests/gui/test_classic_lock_rule.cpp:466` (listeningAidsAfterReopening) | met |
 | FR-003 | `src/workspace/lock_rule.cpp:121` (withListeningAidsOf(changed) takes only these three out of the comparison | `tests/gui/test_classic_lock_rule.cpp:489` (restOfALockedTrack): seven properties, alone and with a mute, both forms | met |
 | FR-004 | `ownStep`: only the person, interactive, and five kinds of step | `tests/core_standalone/lock_rule_check.cpp:188` (int whoMayMute): person without the setting, approval, compiled plan, merge, command line, agent, bridge without the setting, and going back from the command line, each refused although most declare it | met |
