@@ -1,6 +1,6 @@
 # MG-3329 (DRAFT-02a): `midigenesis generate --prompt TEXT --read-back [--json]` shows the six fields of the brief with
 # their sources and writes no file; the edit flags change one field and generation uses the same edit.
-#   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -DCASE=text|json|nofile|needs_prompt|edit -P brief_read_back.cmake
+#   cmake -DEXE=<midigenesis> -DWORK=<scratch dir> -DCASE=text|json|nofile|needs_prompt|edit|tempo -P brief_read_back.cmake
 cmake_minimum_required(VERSION 3.25)
 if(NOT EXE OR NOT WORK OR NOT CASE)
     message(FATAL_ERROR "brief_read_back: pass -DEXE=... -DWORK=... -DCASE=...")
@@ -69,6 +69,41 @@ elseif(CASE STREQUAL "edit")
     if(NOT _grc EQUAL 0 OR _at2 EQUAL -1 OR NOT EXISTS "${WORK}/${CASE}/edited.mid")
         fail("generate with the edit: exit ${_grc}: ${_gen}${_gerr}")
     endif()
+elseif(CASE STREQUAL "tempo")
+    # MG-4284: the preview's tempo is the tempo in the written file, for a slow, a fast, an "upbeat" and a moderate word.
+    # Each entry: the brief, then what the preview must say about the word. The tempo is read from the file's own bytes.
+    set(_n 0)
+    foreach(_entry "slow trance|inferred from \"slow\", the 60-80 BPM range, preset " "fast lofi hip hop|inferred from \"fast\", the 130-160 BPM range, preset "
+                   "upbeat pop song|inferred from \"upbeat\", the 110-130 BPM range, preset " "upbeat techno|inferred from \"upbeat\", the 110-130 BPM range, preset "
+                   "mid-tempo house|inferred from \"mid-tempo\", default of preset ")
+        string(REPLACE "|" ";" _entry "${_entry}")
+        list(GET _entry 0 _words)
+        list(GET _entry 1 _why)
+        math(EXPR _n "${_n} + 1")
+        set(_mid "${WORK}/${CASE}/song${_n}.mid")
+        execute_process(COMMAND "${EXE}" generate --prompt "${_words}" --seed 1 --read-back OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+        execute_process(COMMAND "${EXE}" generate --prompt "${_words}" --seed 1 --out "${_mid}" OUTPUT_VARIABLE _gen ERROR_VARIABLE _gerr RESULT_VARIABLE _grc)
+        if(NOT _rc EQUAL 0 OR NOT _grc EQUAL 0 OR NOT EXISTS "${_mid}")
+            fail("'${_words}': exit ${_rc} and ${_grc}: ${_err}${_gerr}")
+            continue()
+        endif()
+        # The first Set Tempo event (FF 51 03 and three bytes: microseconds for each quarter note).
+        file(READ "${_mid}" _hex LIMIT 1000 HEX)
+        string(REGEX REPLACE "(..)" "\\1 " _bytes "${_hex}")
+        if(NOT _bytes MATCHES "ff 51 03 (..) (..) (..) ")
+            fail("'${_words}': no tempo in the written file")
+            continue()
+        endif()
+        math(EXPR _written "(60000000000 / 0x${CMAKE_MATCH_1}${CMAKE_MATCH_2}${CMAKE_MATCH_3} + 500) / 1000")
+        string(REGEX MATCH "read-back tempo: ([0-9.]+) BPM[^\n]*" _line "${_out}")
+        if(NOT CMAKE_MATCH_1 STREQUAL "${_written}")
+            fail("'${_words}': the preview says ${CMAKE_MATCH_1} BPM, the written file has ${_written} BPM")
+        endif()
+        string(FIND "${_line}" "${_why}" _at)
+        if(_at EQUAL -1)
+            fail("'${_words}': the preview lacks '${_why}': ${_line}")
+        endif()
+    endforeach()
 else()
     message(FATAL_ERROR "brief_read_back: unknown CASE ${CASE}")
 endif()

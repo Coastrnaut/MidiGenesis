@@ -7,10 +7,10 @@
 //                        model that served it;
 //   chainRefusedReplyKept the reply holds a hidden control character: the chain refuses it (response.encoding), the panel
 //                        names that code, and the call record keeps it with the usage and the served model.
-// In both, exactly one request reaches the adapter and the song is unchanged. One rule with MG-4260 (its spec, FR-023 to
-// FR-025): the person sees the whole paid reply in the panel, and no file under the studio's folder holds its words, the
-// song's database included (transcripts are off). Planted faults: the box stays empty (the checks drop the words); the words
-// are written to a record. Not a real model.
+// In both, exactly one request reaches the adapter, the song is unchanged and the budget journal books the cost as charged
+// (MG-4131). One rule with MG-4260 (its spec, FR-023 to FR-025): the person sees the whole paid reply in the panel, and no
+// call record and no budget journal holds its words (transcripts are off). Planted faults: the box stays empty (the checks
+// drop the words); the words are written to a record. Not a real model.
 #include "mg_test_main.h"
 #include <QDirIterator>
 #include <QFile>
@@ -151,9 +151,26 @@ Json lastClose(const QString& root) {
     }
     return last;
 }
+// The last settle line of the verb route's budget journal (src/ai/api_verb_route.cpp: budget-journal.jsonl).
+Json lastSettle(const QString& root) {
+    Json last;
+    QDirIterator it(root + "/claude-api", {QStringLiteral("budget-journal.jsonl")}, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        QFile f(it.next());
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        for (const QByteArray& line : f.readAll().split('\n')) {
+            auto j = Json::parse(line.toStdString());
+            if (j.ok() && j.value()["event"].asString() == "settle") last = j.value();
+        }
+    }
+    return last;
+}
+
+// The records that could hold a reply's words: every call record (calls.jsonl) and the budget journal of the studio's folder.
 QStringList filesHolding(const QString& root, const char* words) {
     QStringList found;
-    QDirIterator it(root, QDir::Files | QDir::Hidden, QDirIterator::Subdirectories);
+    QDirIterator it(root, {QStringLiteral("calls.jsonl"), QStringLiteral("budget-journal.jsonl")}, QDir::Files | QDir::Hidden,
+                    QDirIterator::Subdirectories);
     while (it.hasNext()) {
         const QString path = it.next();
         QFile f(path);
@@ -256,6 +273,11 @@ void TestMg4048VerbReplyRefused::sendOnce(Reply kind, const char* code) {
     QVERIFY(!filesHolding(s.d.path(), kServed).isEmpty());  // control: the search finds what a record holds
     const QStringList leaked = filesHolding(s.d.path(), kWords);
     QVERIFY2(leaked.isEmpty(), qPrintable(leaked.join(QStringLiteral(", "))));
+    // MG-4131: the reply arrived and was paid for, so its cost is booked as charged, not held as uncertain.
+    const Json settle = lastSettle(s.d.path());
+    QVERIFY2(settle.isObject(), "the budget journal has a settle line");
+    QVERIFY2(settle["outcome"].asString() == "charged", settle.dump().c_str());
+    QVERIFY(settle["cost_micros"].asInt() > 0);
     qInfo("mg4048 verb route: %s kept as %s, 1 request, usage 100/1000, served %s; status: %s", kind == Reply::CutOff ? "cut-off reply" : "hidden character",
           code, kServed, qPrintable(status));
 }

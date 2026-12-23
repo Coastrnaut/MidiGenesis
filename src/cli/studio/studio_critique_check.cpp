@@ -171,7 +171,7 @@ CatalogInfo checkCatalog() {
         "branch": {"type": "string", "minLength": 1, "maxLength": 256, "description": "song mode: the branch whose head is measured, default main"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
     c.output = schemaOf(R"J({"type": "object", "required": ["schema", "outcome", "counts", "statements", "matches", "marked", "facts_source", "basis"],
-        "properties": {"schema": {"type": "string", "enum": ["mg.critique.check/1"]},
+        "properties": {"schema": {"type": "string", "enum": ["mg.critique.check/1"]}, "checker_version": {"type": "integer", "minimum": 1},
         "outcome": {"type": "string", "enum": ["all_supported", "unsupported_present"]},
         "counts": {"type": "object", "required": ["supported", "contradicted", "unsupported", "not_checkable", "total"], "properties": {
             "supported": {"type": "integer", "minimum": 0}, "contradicted": {"type": "integer", "minimum": 0}, "unsupported": {"type": "integer", "minimum": 0},
@@ -197,7 +197,7 @@ CatalogInfo ratesCatalog() {
         "facts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the facts file with a songs list"},
         "args": {"type": "array", "maxItems": 0, "items": {"type": "string"}, "description": "no positional words"}}})J");
     c.output = schemaOf(R"J({"type": "object", "required": ["schema", "statements", "false_accept", "false_reject", "abstain", "labels", "basis"],
-        "properties": {"schema": {"type": "string", "enum": ["mg.critique.rates/1"]}, "statements": {"type": "integer", "minimum": 0},
+        "properties": {"schema": {"type": "string", "enum": ["mg.critique.rates/1"]}, "checker_version": {"type": "integer", "minimum": 1}, "statements": {"type": "integer", "minimum": 0},
         "false_accept": {"type": "object"}, "false_reject": {"type": "object"}, "abstain": {"type": "object"}, "labels": {"type": "object"},
         "basis": {"type": "string"}}})J");
     c.sideEffect = "read";

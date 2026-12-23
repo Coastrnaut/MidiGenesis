@@ -26,3 +26,16 @@ backlog.mg4048.ac01_vary_keeps_paid_studio pass; MG_PLANT_MG4048 and MG_PLANT_MG
 | US3 AC1 | as FR-005 | core :166 | none |
 | Contextual binding (found by FR-008) | ai_connection.cpp:251 (`profileId` from `profileFromSettings`), :492 | `everyActionClaude`: each stored action's `providerProfile` passes `isValidProviderProfileId` | none; the local-model route is MG-4165 (`everyActionLocal` asserts today's offline-only offer and 0 sends) |
 | Constitution II (offline default, no silent fallback, no resend) | no new connection; MOCK providers only; no retry | as FR-006 | none |
+
+## Round 2 evidence (slot 7, 2026-12-23, at fix/mg-4048-4131-refused-records)
+
+Logs: C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/4048/ (build-*.log, targeted-clean.log, plant-<switch>.log, plants.txt).
+
+| Point | Met by (code / test) | Evidence | Result |
+|---|---|---|---|
+| T014, FR-002, US1/AC2 (second answer malformed or cut off) | test_mg4048_vary_keeps_paid.cpp slots malformedSecondReply, cutOffSecondReply (and refusedLocally, encoding, fenced) | backlog.mg4048.ac01_vary_keeps_paid_studio in targeted-clean.log | pass, 35 of 35 |
+| Verb route: a cut-off reply is not used (MG-4048 x MG-4205) | src/ai/api_verb_route.cpp MaxTokens branch: outcome failed, route.api.reply_cut_off, booked charged when the cost is known | ac02_verb_cut_off_not_used | pass; MG_PLANT_MG4048_CUTOFF (the branch skipped) fails ac02 at the status check ("The AI declined") |
+| MG-4131: a reply the chain refused after it arrived is booked charged | api_verb_route.cpp: response.* and provider.malformed with a known cost settle as charged | ac03_verb_chain_refused_kept now also reads the budget journal's settle line: outcome charged, cost_micros > 0 (added after a check found no test of the booking) | pass; MG_PLANT_MG4131_CHARGED fails ac03 with outcome "uncertain", cost 0 |
+| Neighbours | backlog.mg_4131.*, backlog.mg4051.*, backlog.mg4067.*, test_ai_connection*, test_ai_verbs_gui, test_context_ai_actions, test_api_verb*, core.api_verb*, test_claude_cli_mg4067* | targeted-clean.log | 35 of 35 pass |
+| Restore | the plant patch slot7-plant-4048-4131-route.patch reverted, rebuilt | build-restored.log rc=0; git grep MG_PLANT_ in src and include finds nothing | clean |
+| MG-3939 merge rule | left to ab0e (the merged rule; the paid text stays visible) | | not in this slot |

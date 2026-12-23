@@ -38,5 +38,6 @@
 ## Non-Functional, Dependencies and Assumptions
 
 - [x] CHK015 Is "no song, undo or redo change" a requirement with a measure? [Completeness, Spec §FR-005, SC-004] (met: FR-005 with SC-004 (0 song changes, 0 undo steps))
-- [x] CHK016 Is the MG-4126 dependency (AC-4) stated with how this branch stands toward it? [Dependency, Spec §Assumptions] (met: Assumptions: different lines of studio_shell.cpp, no code dependency, test avoids the active-track path)
+- [x] CHK016 Is the MG-4126 dependency (AC-4) stated with how this branch stands toward it? [Dependency, Spec §Assumptions] (met: Assumptions: MG-4126 is recorded as passed and its code 228ab609f4 is in this branch)
 - [x] CHK017 Is the out-of-scope part named (other track switches in focus mode still drop notes, only now visibly)? [Scope, Clarifications] (met: Clarifications Q1: other focus-mode switches still drop notes, now announced)
+- [ ] CHK018 - Which public page names this behaviour, and does it change with this feature? [Docs, Gap] (none: no page under docs/guides or docs/cli names Alt+Left)

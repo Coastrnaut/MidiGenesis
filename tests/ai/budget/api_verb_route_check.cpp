@@ -2,9 +2,10 @@
 // Cases: send (one call, one user turn, no tools, reservation and open record before the call, closed after); consent
 // (missing, other model, other cap); budget over cap; unpriced; key ring refused; no cap; spend refusal stops the route;
 // a 429 does not stop it; cancel; a failed close stays open and is reported; a planted open record is reported and never
-// resent; a re-entrant send is refused busy; the reply is saved, redacted, before it is returned, and a folder that cannot be
-// written changes nothing else (MG-3939); CLI and API records never pool; MG-4105: a retired route refuses every later
-// send route.api.retired and a retire during a send cancels it. Every refusal reaches the provider 0 times.
+// resent; a re-entrant send is refused busy; the reply is stored nowhere by the route, only returned (MG-3939); CLI and API
+// records never pool; MG-4105: a retired route refuses every later send route.api.retired and a retire during a send cancels
+// it (MG-4227: a complete answer is kept, and a stop by the network mode keeps its own words). Every refusal reaches the
+// provider 0 times.
 #include "mg_test_main.h"
 
 #include <cstdio>
@@ -310,7 +311,7 @@ void replyIsNotStoredCase() {
     EXPECT(a.ok && a.reply == "CHART v1\nEND");
 
     SendOutcome b = r->send(kProject, kText);  // whole in the answer
-    EXPECT(b.ok && b.reply == privateText && !onDisk(d, "someone") && !onDisk(d, "sk-ant"));
+    EXPECT(b.ok && b.reply == privateText && !onDisk(d, "someone") && !onDisk(d, "sk-ant") && !onDisk(d, "[email]"));
 
     SendOutcome c = r->send(kProject, kText);  // a failed call that brought text
     EXPECT(!c.ok && c.failureCode == "http.500" && c.reply == "half a chart");
@@ -351,33 +352,49 @@ void retireCase() {
     p2->script = {okReply("a"), okReply("b")};
     auto r2 = make(p2, options(d2));
     EXPECT(r2->grantConsent(kProject).ok());
-    bool fired = false;
-    p2->during = [&] {
-        if (fired) return;
-        fired = true;
-        r2->retire();
-    };
-    const SendOutcome during = r2->send(kProject, kText);
-    EXPECT(during.cancelled && during.failureCode == "route.api.cancelled" && p2->seen.size() == 1);
+    p2->during = [&] { r2->retire(); };
+    const SendOutcome during = r2->send(kProject, kText);  // the answer was complete all the same: paid for, so kept
+    EXPECT(during.ok && !during.cancelled && during.reply == "a" && during.outcome == "ok" && p2->seen.size() == 1);
     const SendOutcome after = r2->send(kProject, kText);
     EXPECT(after.failureCode == "route.api.retired" && !after.providerCalled && p2->seen.size() == 1);
 
-    // MG-4260 (reader AA 8): retired by a setting, with its reason: cancelled, never resent, and named as that setting.
-    const fs::path d3 = freshDir("retire_why");
-    auto p3 = std::make_shared<ScriptProvider>();
-    p3->script = {okReply("a")};
-    auto r3 = make(p3, options(d3));
-    EXPECT(r3->grantConsent(kProject).ok());
-    bool fired3 = false;
-    p3->during = [&] {
-        if (fired3) return;
-        fired3 = true;
-        r3->retire("the AI connection was set to Offline");
-    };
-    const SendOutcome stopped = r3->send(kProject, kText);
+    // MG-4227 FR-008: Offline ended the call after it had left: its own words reach the person. Any other end stays a cancel.
+    for (const bool byNetworkMode : {true, false}) {
+        auto p3 = std::make_shared<ScriptProvider>();
+        p3->script = {byNetworkMode ? failReply(FailureKind::Network, "net.uncertain_delivery", 0)
+                                    : failReply(FailureKind::Cancelled, "provider.cancelled", 0)};
+        auto r3 = make(p3, options(freshDir(byNetworkMode ? "retire_offline" : "retire_cancelled")));
+        EXPECT(r3->grantConsent(kProject).ok());
+        p3->during = [&] { r3->retire(); };
+        const SendOutcome o = r3->send(kProject, kText);
+        EXPECT(!o.ok && p3->seen.size() == 1);
+        if (byNetworkMode) EXPECT(!o.cancelled && o.failureCode == "net.uncertain_delivery" && !o.failureText.empty());
+        else EXPECT(o.cancelled && o.failureCode == "route.api.cancelled");
+    }
+
+    // MG-4260 (reader AA 8): retired by a setting, with its reason: the cancelled call is named as that setting, never resent.
+    auto p4 = std::make_shared<ScriptProvider>();
+    p4->script = {failReply(FailureKind::Cancelled, "provider.cancelled", 0)};
+    auto r4 = make(p4, options(freshDir("retire_why")));
+    EXPECT(r4->grantConsent(kProject).ok());
+    p4->during = [&] { r4->retire("the AI connection was set to Offline"); };
+    const SendOutcome stopped = r4->send(kProject, kText);
     EXPECT(stopped.cancelled && stopped.outcome == "cancelled" && stopped.failureCode == "route.api.stopped_by_settings" &&
-           stopped.failureText == "the AI connection was set to Offline" && p3->seen.size() == 1);
-    EXPECT(r3->send(kProject, kText).failureCode == "route.api.retired" && p3->seen.size() == 1);
+           stopped.failureText == "the AI connection was set to Offline" && p4->seen.size() == 1);
+    EXPECT(r4->send(kProject, kText).failureCode == "route.api.retired" && p4->seen.size() == 1);
+
+    // Merge of MG-4227 and MG-4260 ("Meaning" 1): a changed cap only refuses new sends; the person's Cancel after it, with an
+    // answer that came whole, is still a Cancel.
+    auto p5 = std::make_shared<ScriptProvider>();
+    p5->script = {okReply("whole")};
+    auto r5 = make(p5, options(freshDir("cap_then_cancel")));
+    EXPECT(r5->grantConsent(kProject).ok());
+    p5->during = [&] {
+        r5->refuseNewSends();
+        r5->cancel();
+    };
+    const SendOutcome capThenCancel = r5->send(kProject, kText);
+    EXPECT(capThenCancel.cancelled && capThenCancel.failureCode == "route.api.cancelled" && p5->seen.size() == 1);
 }
 
 void poolCase() {

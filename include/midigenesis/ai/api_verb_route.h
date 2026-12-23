@@ -133,6 +133,7 @@ private:
     bool stopped_ = false;
     bool retired_ = false;  // MG-4105
     std::string retiredWhy_;  // MG-4260: guarded by m_
+    bool retiredStop_ = false;  // retire() was called (not only refuseNewSends()); guarded by m_
     std::string stopReason_;
     std::atomic<bool> cancelled_{false};
     bool failNextClose_ = false;

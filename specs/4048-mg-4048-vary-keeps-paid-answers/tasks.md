@@ -50,4 +50,4 @@ MVP is US1 (the ordering and the record); US2 and US3 are proofs of the same cha
 
 ## Phase 7: Convergence
 
-- [ ] T014 Add a studio or core case where the second answer is not one result object (and one cut off at the output limit): the first is stored, no third request is sent, the record says requests 2 and names `ctx.reply_malformed` (`ctx.reply_cut_off`) per FR-002 and US1/AC2 (partial)
+- [X] T014 Add a studio or core case where the second answer is not one result object (and one cut off at the output limit): the first is stored, no third request is sent, the record says requests 2 and names `ctx.reply_malformed` (`ctx.reply_cut_off`) per FR-002 and US1/AC2 (partial)

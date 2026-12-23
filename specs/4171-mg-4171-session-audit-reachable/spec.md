@@ -16,14 +16,17 @@ No later feature makes the session audit reachable for the person:
   audit port (src/qt/provider_factory.cpp:422-432); no product code sets one.
 - The opt-in audit transcript (MG-180 FR-003) is switched on only by the `auditTranscript` option
   (src/qt/provider_factory.cpp:440-441); no product code sets it.
-- MG-491 (encrypted workspace transcripts) has no writer in the product, so MG-492's Tools > Transcripts lists an empty
+- MG-491 (encrypted workspace transcripts) has no writer in the product (no call of TranscriptVault::save,
+  src/workspace/transcripts.cpp:54, in src/), so MG-492's Tools > Transcripts lists an empty
   vault.
-- MG-180's audit file store (save, purge, delete) and the accepted score hash have no caller in the product.
+- MG-180's audit file store (save, purge, delete) and the accepted score hash (AuditStore, src/qt/auditstore.cpp:105, 127,
+  137 and 142; markAccepted, src/ai/consent/audit.cpp:116,
+  line 137 since this feature) have no caller in src/.
 
 **Split (proposed, reversible lead decision under the standing rule)**: this part A carries AC-1 (this section), AC-3 and
 AC-4. Part B carries AC-2 and the accepted score hash, because it needs a ruling on which store the person's audit lives
 in, given by the lead: the MG-490 workspace rows (one durable store for the song, Round 3 rule) or the MG-180 audit files. Part B is not
-built here.
+built here. The lead has ruled since: the store is MG-490's workspace rows, and part B is MG-4207.
 
 ## Clarifications
 
@@ -37,6 +40,19 @@ Autonomous run: documented, reversible defaults (lead decision under the standin
 - Q: Are the answer's thinking blocks kept? → A: No. They are never logged, hashed or written (MG-1214); unchanged.
 - Q: What does a replay serve for a redacted tool call? → A: The redacted input, as it already serves the redacted
   text; the flag (FR-003) makes the replay say its answers may differ.
+
+### Session 2026-12-23
+
+After an independent reader's finding. Autonomous run: reversible defaults, not owner approvals.
+
+- Q: Which redaction does a kept tool call input get? → A: The one the send path already applies to a tool call input
+  (MG-660), shared, with no copy of its own: string values are redacted as text, and a value under a credential name is
+  taken out whole. The kept input therefore equals what the send path would send of it (track names aside: the send path
+  withholds them in a step of its own).
+- Q: What is a credential name? → A: The send path's list, compared without case, `_` and `-`: x-api-key, api_key,
+  access_token, refresh_token, auth_token, api_token, id_token, bearer_token, session_token, password, passwd, secret,
+  client_secret, authorization. A plain `token` is a revision token of the product and stays.
+- Q: What is kept for a number, list or object under a credential name? → A: `[secret]`, as for text. Only null stays.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -58,6 +74,9 @@ string and in an array). The kept transcript holds neither; the tool name and th
    **Then** the kept request text shows that tool call and result, redacted.
 3. **Given** the transcript is on, **When** nothing in the exchange needed redaction, **Then** the kept tool calls equal
    the answer's tool calls exactly.
+4. **Given** the transcript is on, **When** a tool call input holds `{"password": "..."}` or another credential name, at
+   any depth, **Then** the kept tool call and the kept request line hold `[secret]` for it, and the flag is true when
+   the answer held it.
 
 ---
 
@@ -101,8 +120,10 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 ### Edge Cases
 
 - A tool call input that is not an object (an array, a string, a number or null) is redacted value by value in the same
-  way; numbers, booleans and null stay unchanged.
-- Object keys are kept as sent; only string values are redacted. Residual risk: a model could put private text in an
+  way; null stays unchanged, and so do numbers and booleans except under a credential name (FR-001).
+- A value already replaced by `[secret]` is not changed again and does not set the flag.
+- A tool call kept in clear by a build from before this rule is never rewritten; the file stays readable.
+- Object keys are kept as sent; only values are redacted. Residual risk: a model could put private text in an
   invented key. Keys normally come from the tool's declared input fields, so this is accepted and named here.
 - A tool result marked as an error is kept with its error mark, redacted.
 - The request and response hashes are computed from what was sent and received, not from the redacted copy, so they do
@@ -113,9 +134,11 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 
 ### Functional Requirements
 
-- **FR-001**: When the audit transcript is on, every string value inside each kept tool call input, at any depth, MUST be redacted
-  with the same text redaction as the answer's text; tool names, tool call ids, object keys and non-string values MUST
-  stay unchanged.
+- **FR-001**: When the audit transcript is on, each kept tool call input MUST be redacted by the same rule that the send
+  path applies to a tool call input (one shared rule, no second one): every string value, at any depth, gets the same
+  text redaction as the answer's text, and every value under a credential name (Clarifications, 2026-12-23), of any
+  type except null, becomes `[secret]`. Tool names, tool call ids, object keys and all other non-string values MUST stay
+  unchanged.
 - **FR-002**: When the audit transcript is on, the kept request text MUST also list each tool call and each tool result
   sent in the request turns, redacted the same way, in the line form of the Clarifications (a tool result keeps
   its error mark).
@@ -138,8 +161,8 @@ values leaves no planted value anywhere in the serialised audit; no audit file a
 
 ### Measurable Outcomes
 
-- **SC-001**: 0 planted values (path, e-mail, key, personal name) appear in kept tool calls or the kept request text of
-  the test exchanges.
+- **SC-001**: 0 planted values (path, e-mail, key, personal name, a value under each credential name) appear in kept tool
+  calls, the kept request text or the saved audit file of the test exchanges.
 - **SC-002**: The flag is correct in 4 of 4 planted cases (answer only: true, tool call only: true, request only:
   false, none: false).
 - **SC-003**: With the transcript off, 0 planted values appear in the serialised audit.

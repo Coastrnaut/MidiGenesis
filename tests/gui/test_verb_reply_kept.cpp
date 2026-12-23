@@ -50,6 +50,7 @@
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "midigenesis/workspace/store.h"
+#include "midigenesis/workspace/transcripts.h"
 #include "simple_compose_page.h"
 #include "studio_shell.h"
 
@@ -371,6 +372,7 @@ private slots:
     void mainWindowAsksBeforeClosing();
     void deleteTheReply();
     void archiveHoldsNoReply();
+    void apiReplyIsStoredNowhere();
     void briefReplyIsNamed_data();
     void briefReplyIsNamed();
     void unsavedBriefReply();
@@ -383,6 +385,8 @@ private slots:
     void newSongWindowClosesAfterTheStop();
     void mainWindowClosesAfterTheStop();
     void briefPartSaysWhereTheSongIs();
+    void twoAnswersOfOneWrite();
+    void unusedBriefAnswerOutlivesOtherWrites();
     void briefAnswerWhoseSongIsGone_data();
     void briefAnswerWhoseSongIsGone();
     void briefPartStoresTheNewSong();
@@ -720,6 +724,16 @@ void TestVerbReplyKept::deleteTheReply() {
     const QString record = QFileInfo(QFileInfo(file).absolutePath()).absolutePath() + "/calls.jsonl";
     const QByteArray calls = cli::readAll(record);
     QVERIFY2(!calls.isEmpty(), qPrintable(record));
+    // Every other file (the records of the call among them) is unchanged by the delete (from MG-3939's deleteTheSavedReply).
+    const auto others = [&] {
+        QMap<QString, QByteArray> m;
+        for (QDirIterator it(tmp.path(), QDir::Files | QDir::Hidden, QDirIterator::Subdirectories); it.hasNext();) {
+            const QString f = it.next();
+            if (QFileInfo(f) != QFileInfo(file) && !f.startsWith(file)) m[f] = cli::readAll(f);
+        }
+        return m;
+    };
+    const auto kept = others();
     const std::string before = dumpOf(*s.svc);
     auto* remove = child<QPushButton>(panel, "aiVerbReplyDelete");
     remove->click();  // No
@@ -735,6 +749,7 @@ void TestVerbReplyKept::deleteTheReply() {
     remove->click();
     QVERIFY(!panel.hasKeptReply() && !QFileInfo::exists(file) && remove->isHidden());
     QCOMPARE(cli::readAll(record), calls);
+    QCOMPARE(others(), kept);
     QCOMPARE(dumpOf(*s.svc), before);
 
     // MG-4260, Claude API: there is no file to remove, so the question says that the reply is lost.
@@ -802,6 +817,41 @@ void TestVerbReplyKept::archiveHoldsNoReply() {
         const QString f = it.next();
         QVERIFY2(!cli::readAll(f).contains(marker.c_str()), qPrintable(f));
     }
+}
+
+// MG-3939, with MG-4260's question: transcripts are off (the default); a Claude API reply arrives, is refused, and one more comes
+// with a failed call. No file under the data folder or the song holds their text; the window holds the refused one until the
+// person lets it go.
+void TestVerbReplyKept::apiReplyIsStoredNowhere() {
+    QTemporaryDir tmp;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(tmp.filePath("song")).ok());
+    QVERIFY(importSong(*doc.workspaceService()));
+    auto& svc = *doc.workspaceService();
+    const auto transcripts = ws::TranscriptVault(svc.store()).settings();
+    QVERIFY(transcripts.ok() && !transcripts.value().enabled);
+    const std::string refused = "REFUSED REPLY TEXT 3939", failed = "FAILED CALL TEXT 3939";
+    ai::StructuredResponse broken = answer(failed);
+    broken.ok = false;
+    broken.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "mock failure", 500);
+    Api api(tmp.filePath("data"), {answer(sectionReply(svc, "section_unknown_target.txt") + "\n" + refused + "\n"), broken});
+    api.provider->arrived = failed;
+    Person person;
+    person.yes = true;
+    AiVerbPanel panel(svc, "main");
+    person.answers(panel);
+    panel.setTransport(api.transport);
+    QVERIFY(prepareSection(panel, svc) && sendAndWait(panel));
+    QVERIFY(panel.keptReplyText().contains(QString::fromStdString(refused)));
+    QVERIFY(prepareSection(panel, svc) && sendAndWait(panel));
+    QCOMPARE(person.asked, QStringList{kLost});  // the refused one was only in the window
+    QCOMPARE(panel.keptReplyText(), QString::fromStdString(failed));
+    QCOMPARE(api.provider->calls(), 2);
+    const QString project = api.project(svc);
+    QVERIFY(doc.shutdown().ok());
+    QVERIFY(!inAnyFile(tmp.path(), refused));
+    QVERIFY(!inAnyFile(tmp.path(), failed));
+    QVERIFY(!QFileInfo::exists(project + "/replies"));
 }
 
 // ---- MG-4046: the brief part names the saved reply ----
@@ -1250,10 +1300,84 @@ void TestVerbReplyKept::briefPartSaysWhereTheSongIs() {
     // The rest of the answer is only here, so closing asks and names the draft line.
     QVERIFY(!panel.mayLoseReply());
     QCOMPARE(person.asked, QStringList{QStringLiteral("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draft)});
+    // Discard asks the same (carried over from MG-3939's briefReplyAskedBeforeWriteOrDiscard); No discards nothing.
+    brief->cancelResult();
+    QCOMPARE(person.asked.size(), 2);
+    QCOMPARE(person.asked.last(), person.asked.first());
+    QCOMPARE(brief->statusText(), QStringLiteral("Nothing was discarded: the answer is still here."));
+    QVERIFY(brief->findChild<AiAnswerBox*>("proofEAnswerBox1"));
     person.yes = true;
     brief->cancelResult();
     QCOMPARE(brief->statusText(), QStringLiteral("Discarded. The main line is unchanged. ") + stored);
     QVERIFY(svc.snapshot(draft.toStdString()).ok());
+}
+
+// Carried over from MG-3939's draftLineKeepsTheFirstSong: two answers of one Write, the song (its chart has errors) and a repair
+// that brought no chart. The first names the draft line that holds its song; the second is only in this window. Both are asked
+// about at closing, and no file holds the repair's words.
+void TestVerbReplyKept::twoAnswersOfOneWrite() {
+    QTemporaryDir tmp;
+    StudioDocument doc;
+    QVERIFY(doc.attachWorkspace(tmp.filePath("song")).ok());
+    const std::string bad = proofFile("write_industrial_error.txt"), noRepair = "no repair here";
+    AiVerbPanel panel(*doc.workspaceService(), "main");
+    Person person;
+    person.answers(panel);
+    ProofEPanel* brief = panel.proofE();
+    int repairs = 0;
+    brief->setRepairConfirm([&](const QString&) { return repairs++ == 0; });
+    auto stub = std::make_shared<PaidStub>(std::vector<std::string>{bad, noRepair});
+    panel.setTransport(stub);
+    brief->setSentence(kMetal);
+    QVERIFY(brief->localBrief() && brief->write());
+    QVERIFY(!brief->confirmSend());
+    QCOMPARE(stub->sends, 2);
+    auto* first = brief->findChild<AiAnswerBox*>("proofEAnswerBox1");
+    auto* second = brief->findChild<AiAnswerBox*>("proofEAnswerBox2");
+    QVERIFY(first && second);
+    QCOMPARE(first->shownText().toStdString(), bad);
+    QCOMPARE(second->shownText().toStdString(), noRepair);
+    const QString draft = QString::fromStdString(brief->run()->branch);
+    const QString onDraft = QStringLiteral("The full text of this answer was paid for and is only in this window. If you go on, it is lost. Its song stays on the draft line %1.").arg(draft);
+    QVERIFY(!panel.mayLoseReply());  // No to the first: the window stays
+    QCOMPARE(person.asked.size(), 1);
+    person.yes = true;
+    QVERIFY(panel.mayLoseReply());
+    QCOMPARE(person.asked.size(), 3);  // both answers asked about
+    QVERIFY2(person.asked.count(onDraft) == 2 && person.asked.contains(kLost), qPrintable(person.asked.join(" | ")));
+    QVERIFY(!inAnyFile(tmp.path(), noRepair));
+}
+
+// Carried over from MG-3939's briefReplyAskedBeforeWriteOrDiscard: an AI brief that could not be used stays in the window through
+// a refused Write (brief.unresolved), an offline Write and the Discard of that offline song, none of which drops it, so none asks.
+void TestVerbReplyKept::unusedBriefAnswerOutlivesOtherWrites() {
+    Song s;
+    auto stub = std::make_shared<PaidStub>(kProse);
+    AiVerbPanel panel(*s.svc, "main");
+    Person person;
+    person.answers(panel);
+    panel.setTransport(stub);
+    ProofEPanel* brief = panel.proofE();
+    brief->setSentence(kBand);
+    QVERIFY(brief->prepareAiBrief());
+    QVERIFY(!brief->confirmSend());
+    auto* box = brief->findChild<AiAnswerBox*>("proofEAnswerBox1");
+    QVERIFY2(box, qPrintable(brief->statusText()));
+    QCOMPARE(box->shownText().toStdString(), kProse);
+    brief->editor()->setBrief(ai::brief::Brief{});
+    QVERIFY(!brief->write());
+    QVERIFY2(brief->statusText().startsWith("Write refused (brief.unresolved)"), qPrintable(brief->statusText()));
+    QVERIFY2(brief->localBrief(), qPrintable(brief->statusText()));
+    panel.setTransport(nullptr);  // no AI: Write is the announced offline one
+    QVERIFY(brief->write() && brief->offlineResult());
+    brief->cancelResult();
+    QVERIFY(!brief->offlineResult());
+    QVERIFY(person.asked.isEmpty());
+    QCOMPARE(brief->findChild<AiAnswerBox*>("proofEAnswerBox1"), box);
+    QCOMPARE(box->shownText().toStdString(), kProse);
+    QVERIFY(!panel.mayLoseReply());  // it still asks at closing
+    QCOMPARE(person.asked, QStringList{kLost});
+    QCOMPARE(stub->sends, 1);
 }
 
 // MG-4260 FR-031: the brief part's song could be applied, and then it can't: the rest of its answer is only in this window, so the

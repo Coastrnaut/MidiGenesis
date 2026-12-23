@@ -41,6 +41,7 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/midi/song_marks.h"
 #include "midigenesis/workspace/ai_provenance.h"
+#include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/workspace/album_store.h"
 #include "midigenesis/workspace/archive.h"
 #include "midigenesis/workspace/commands.h"
@@ -277,7 +278,7 @@ Result<Json> cmdExport(Invocation& inv) {
     versionOf["id"] = snap->revision.id.str();
     versionOf["token"] = snap->token.str();
     // PG-01: a song with no model-written version is never marked (the result says why).
-    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value()) : std::nullopt;
+    std::optional<exporter::AiProvenanceMark> aiMark = aiRequested ? ws::aiProvenanceMark(inv.service, snap.value(), orch::approvalAuthorLookup(inv.service)) : std::nullopt;
     if (aiMark) aiMark->licence = licence;  // MG-2120: the mark names the licence when both are written
     const std::string manifestName = std::string(kSongStem) + "." + format + ".manifest.json";
     const ManifestPlace place = manifestPlace(inv, dir.value(), manifestName);
@@ -422,6 +423,8 @@ Result<Json> cmdExport(Invocation& inv) {
             auto p = exporter::exportProductionMidi(score, pathToUtf8(dir.value()), opt);
             if (!p.ok()) return Result<Json>::fail("studio.export.production", "[" + p.error().code + "] " + p.error().message);
             for (const auto& n : p->midiReport.describe()) bundleNotes.push(n);
+            for (const auto& n : p->midiReport.limitLines()) bundleNotes.push(n);  // MG-4193
+            for (const auto& n : p->midiReport.lyricLines()) bundleNotes.push(n);  // MG-4123
             if (excludeMuted) {
                 exporter::ExportDropReport muted;
                 exporter::reportMutedTracks(muted, whole, folder);
@@ -539,6 +542,7 @@ struct Analysed {
     ws::Snapshot snap;
     Json source;
     std::optional<analysis::SeedVariance> seeds;
+    Json engineSwaps = Json::array();  // MG-4278: with --seeds, for each listed seed
 };
 
 // The addressed revision, its source identity and (with --seeds) the seed variance of its attached plan.
@@ -546,7 +550,7 @@ Result<Analysed> analysed(Invocation& inv) {
     using R = Result<Analysed>;
     auto snap = addressed(inv);
     if (!snap.ok()) return R(snap.error());
-    Analysed a{std::move(snap).take(), Json::object(), std::nullopt};
+    Analysed a{std::move(snap).take(), Json::object(), std::nullopt, Json::array()};
     a.source["revision"] = revisionJson(a.snap);
     const std::string mglPath = str(inv.params, "mgl");
     if (!mglPath.empty()) {
@@ -582,6 +586,10 @@ Result<Analysed> analysed(Invocation& inv) {
                     if (d.severity == mgl::Severity::Error && m.empty()) m = d.code + ": " + d.message;
                 return Result<analysis::SeedRealisation>::fail("studio.validation.compile", "seed " + std::to_string(o.seed) + ": " + m);
             }
+            Json swaps = Json::object();
+            swaps["seed"] = Json(o.seed);
+            gen::addEngineSwaps(swaps, mgl::engineSwaps(compiled));
+            a.engineSwaps.push(swaps);
             const Composition& c = *compiled.composition;
             return analysis::SeedRealisation{c, ws::contentHash(ws::BlobKind::Score, toJson(c).dump())};
         };
@@ -649,6 +657,7 @@ Result<Json> cmdAnalyze(Invocation& inv) {
     j["report"] = analysis::registryReportToJson(report);
     j["unknown_count"] = Json(static_cast<std::uint64_t>(unknown));
     if (a->seeds) j["seeds"] = analysis::seedVarianceToJson(*a->seeds);
+    if (a->seeds) j["engine_swaps_by_seed"] = a->engineSwaps;
     if (all) j["seams"] = analyzeSeamsBlock(score);  // MG-891: the legacy seam report of the analysed song
     if (all) {
         j["lead_repetition"] = analysis::leadRepetitionJson(analysis::leadRepetition(score));  // MG-1264
@@ -755,6 +764,7 @@ Result<Json> cmdMetrics(Invocation& inv) {
         Json s = analysis::seedVarianceToJson(*a->seeds);
         j["seeds"] = s["seeds"];
         j["realisations"] = s["realisations"];
+        j["engine_swaps_by_seed"] = a->engineSwaps;
     }
     if (roundtrip) {
         auto block = smfRoundtripBlock(a->snap.envelope.score);
@@ -976,8 +986,10 @@ Result<Json> cmdAlbumAddTrack(Invocation& inv) {
     }
     auto added = albums.addTrack(baseToken(inv, head.value()), t, env, reasonOr(inv, "add track " + t.id + " from " + read->fileName), person());
     if (!added.ok()) return Result<Json>(added.error());
+    for (std::string& w : ws::songWarnings(read.value())) inv.warnings.push_back(std::move(w));  // MG-4262
     Json j = Json::object();
     j["outcome"] = "added";
+    gen::addEngineSwapList(j, read->engineSwaps);  // without the number: E31 and E32 record this answer
     j["album"] = albumRevisionJson(added->album);
     j["branch"] = added->branch.name;
     j["branch_id"] = added->branch.id.str();
@@ -1428,6 +1440,7 @@ CatalogInfo analyzeCatalog() {
             "description": "mg.registry_report.v1; value and raw are null for unknown metrics (never 0)"},
         "unknown_count": {"type": "integer", "minimum": 0},
         "seeds": {"type": "object", "description": "mg.analyze_seeds.v1 over the listed seeds"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)"},
         "seams": {"type": "object", "description": "--all only: the per-boundary seam report (mg.seam_report/2) of the analysed song, as midigenesis analyze --all prints it"},
         "lead_repetition": {"type": "object", "description": "--all only: mg.lead_repetition/1, exact bar repetition per lead with the advisory finding melody.looping"},
         "theme_check": {"type": "object", "description": "--all only: mg.theme_check/1, whether the notes tagged with a theme play its intervals, per section"},
@@ -1469,6 +1482,7 @@ CatalogInfo metricsCatalog() {
         "source": {"type": "object"}, "registry_size": {"type": "integer", "minimum": 0}, "known": {"type": "integer", "minimum": 0},
         "values": {"type": "object", "description": "metric id -> number, or null when unknown (never 0)"},
         "unknown": {"type": "array", "items": {"type": "string"}}, "statistic": {"type": "string"},
+        "engine_swaps_by_seed": {"type": "array", "items": {"type": "object"}, "description": "--seeds only, one entry for each listed seed: the number of parts of a section that another engine than the asked one played, or none (engine_swap_count, also 0), and the list when there are any (engine_swaps)"},
         "smf_roundtrip": {"type": "object", "required": ["schema", "interpretation", "smf_bytes", "smf_sha256", "changed_count", "rows", "table"],
             "description": "with --smf-roundtrip (MG-1871): every registered metric of the song and of its re-read MIDI file",
             "properties": {"schema": {"type": "string", "enum": ["mg.studio.smf_roundtrip_metrics/1"]},
@@ -1559,7 +1573,9 @@ void addAlbumExportCommands(Registry& r) {
                   "album_base": {"type": "string", "minLength": 1, "maxLength": 128, "description": "album token the change is prepared against, default the head"},
                   "reason": {"type": "string", "minLength": 1, "maxLength": 2000}}})js",
                            R"js({"type": "object", "required": ["outcome", "album", "branch", "branch_id", "song_revision"], "properties": {
-                  "outcome": {"type": "string", "enum": ["added"]}, "album": @ALBUM@, "branch": {"type": "string"},
+                  "outcome": {"type": "string", "enum": ["added"]},
+                  "engine_swaps": {"type": "array", "items": {"type": "object"}, "description": "when another engine wrote a part of the song, or a part is silent: track, section, asked, played, silent, code, reason, message"},
+                  "album": @ALBUM@, "branch": {"type": "string"},
                   "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
                            "write",
                            {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,

@@ -1,0 +1,88 @@
+# Tasks: A new part can be accepted while the song still has its plan (MG-4112)
+
+**Input**: specs/4112-mg-4112-part-accepted-while-plan-exists/ (spec.md, plan.md, research.md, data-model.md,
+contracts/plan-comparison.md, quickstart.md)
+**Tests**: requested (spec FR-007: person's-way tests with a planted fault). Tests are written before the code.
+**Branch**: fix/recheck-studio-2 (slot 7), built with MG-4053. Build and run wait for the lead's combined build.
+
+## Phase 1: Setup
+
+- [X] T001 Confirm the comparison and its callers in src/workspace/selective_merge.cpp (step 4, planOf) and the
+  reproduction of research R1; note any drift in research.md
+
+## Phase 2: Foundational
+
+- [X] T002 Write the planted-fault patch `slot7-plant-4112.patch` in the scratch folder: under `MG_PLANT_MG4112` the
+  conflict test uses today's "<state>:<hash>" values; never committed
+
+## Phase 3: User Story 1 - A new part is accepted on a song that still has its plan (P1)
+
+**Goal**: proposal acceptance, branch merge and the studio's promotion accept a part alternative with no plan question; the
+plan is shown as detached.
+**Independent test**: `backlog.mg4112.ac01_accept_on_command_line`, `backlog.mg4112.ac01_branch_merge`,
+`backlog.mg4112.ac01_accept_in_studio`.
+
+- [X] T003 [US1] Write tests/gui/test_mg4112_part_accepted_with_plan.cpp with a helper that runs `midigenesis_ws` in
+  process (mg::wscli::run) and parses the JSON, and a helper that imports examples/morning_canon.mgl into a song folder in
+  a QTemporaryDir and makes one part alternative (`studio part alternatives --track 4 --start-bar 0 --end-bar 2 --n 1
+  --base-revision <head>`), returning the proposal id, its branch and main's head
+- [X] T004 [US1] Slot `acceptOnCommandLine`: main's plan state is attached (command `snapshot.read`); `studio proposals
+  accept <id> --base <head> --dry-run` exits 0 with no conflict; the written `studio proposals accept` exits 0; main's
+  plan state is detached; (AC-3) `studio proposals list` lists the proposal with state "accepted" and none "staged"
+- [X] T005 [US1] Slot `branchMerge`: on a second folder, `studio branch merge --branch main --from <branch>
+  --base-revision <head>` exits 0 with no "plan" conflict, one new version, main's plan state detached
+- [X] T006 [US1] Slot `acceptInStudio`: on a third folder, MainWindow (offscreen, Options as test_mg4051, workspaceDir set
+  to the folder) `promoteCandidateInteractive(<id>, "stage")` returns true; the status line says the candidate was
+  accepted; the document's planStatus().state is "detached"
+- [X] T007 [US1] Register the three slots in tests/qt/CMakeLists.txt (`backlog.mg4112.ac01_accept_on_command_line`,
+  `backlog.mg4112.ac01_branch_merge`, `backlog.mg4112.ac01_accept_in_studio`; RESOURCE_LOCK qt-offscreen, TIMEOUT 300,
+  offscreen environment) and link the program with mg_ws_cli, mg_workspace_qt and Qt6::Sql; pass the stock song path as
+  a compile definition MG_4112_SONG
+- [X] T008 [US1] Change step 4 in src/workspace/selective_merge.cpp: the conflict test compares a key per side ("none"
+  without a plan, else the plan component's content hash); the MergeValue values in the conflict stay "<state>:<hash>"
+
+## Phase 4: User Story 2 - A plan that really changed still asks its question (P2)
+
+**Goal**: real plan changes stay conflicts with the one answer keep_current.
+**Independent test**: `backlog.mg4112.ac02_plan_conflict_core`.
+
+- [X] T009 [P] [US2] Write tests/core_standalone/mg4112_plan_conflict_check.cpp (Qt-free, MemoryWorkspaceStore,
+  DocumentBridge, compilePlan, stageMerge, conflictRows): (a) main plan A, branch detaches A by an edit: no plan conflict;
+  (b) branch compiles plan B: one plan conflict, reason plan_not_merged, row options exactly {keep_current}, the sentence
+  "Plans are never merged; the target keeps its plan."; committing without answers refused ws.merge.conflicts; (c) main
+  compiles plan C after branching and the branch compiles B: the same conflict; (d) main compiles C after branching and
+  the branch only detaches A: no plan conflict and the merged version keeps plan C (detached when the music changed);
+  prints "mg4112_plan_conflict ac02: OK"
+- [X] T010 [US2] Register it in tests/workspace/CMakeLists.txt (`backlog.mg4112.ac02_plan_conflict_core`,
+  PASS_REGULAR_EXPRESSION "mg4112_plan_conflict ac02: OK") and add its sorted row to
+  tests/governance/gate_core_step/core-step-dropped-tests.tsv
+
+## Phase 5: User Story 3 - The proposal is listed as accepted (P3)
+
+- [X] T011 [US3] Covered by T004's list assertions; read src/cli/studio/studio_proposals.cpp (accept success path) and
+  record in research.md which event marks the proposal accepted
+
+## Phase 6: Polish
+
+- [X] T012 Build (with MG-4053 and the lead's other targets: mg_studio_tests, mg_core_tests) and run `^backlog\.mg4112\.`
+  plus the neighbours of quickstart.md; apply `slot7-plant-4112.patch`, rebuild, confirm the ac01 slots fail, revert it
+- [X] T013 Commit tests and code in scoped commits; no ledger write
+
+## Dependencies
+
+- T001 -> T002 -> US1 (T003-T008); US2 (T009-T010) is independent of US1's tests; US3 (T011) after T004.
+- Tests (T003-T006, T009) are written before the code change (T008).
+
+## Parallel opportunities
+
+- T009 (core check) beside T003-T006 (different files); T007 and T010 touch different CMake files.
+
+## Implementation strategy
+
+MVP is US1. US2 guards the rule that plans are never merged. US3 needs no code.
+
+## Phase 7: Convergence
+
+- [X] T014 When the window promotes a candidate and its accepted proposal record cannot be written, tell the person: the document keeps a note (StudioDocument::acceptPromotion) and the window's status after the promotion says the music was accepted but the proposal is still listed as staged and why (src/gui/document.cpp, src/gui/mainwindow.cpp) per FR-005 (partial)
+- [X] T015 A studio test on the person's way: a test seam makes the record write fail; the promotion stores the version and the status names the unwritten record (tests/gui/test_mg4112_part_accepted_with_plan.cpp), with a planted fault that drops the note and turns it red per FR-005, FR-007 (missing)
+- [X] T016 Build, run `^backlog\.mg4112\.` and core.mg4112_* with full logs in C:/GIT/MidiGenesis-tmp/spec6-logs/slot7/; plant, run, revert per SC-004 (partial)

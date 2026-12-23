@@ -149,6 +149,7 @@ struct ChangePreview {
     std::vector<std::string> locksChanged;        // "track:X", "note:N", "chord:I", "section:L"
     std::string resultRevision;
     std::string summary;  // one-line difference summary
+    std::vector<gen::EngineSwap> engineSwaps;  // MG-4278: new notes that another engine wrote, or that are missing; not in `summary`
 };
 
 enum class PendingStatus { Pending, Applied, Rejected, Stale };

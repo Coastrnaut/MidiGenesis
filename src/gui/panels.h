@@ -89,7 +89,7 @@ public:
     std::vector<std::pair<std::string, double>> compare(std::size_t a, std::size_t b) const;
     // MG-3576: adopts only the notes of the parts the variant changed, as one approved step; the candidate is untouched.
     // variant.unknown, variant.stale (the song changed after the variations were made), variant.other_song,
-    // variant.unchanged, and the scope check's lock refusals. The reason is shown under the table.
+    // variant.unchanged, variant.unsaved_edits (MG-4132), and the scope check's lock refusals. The reason is shown under the table.
     Status useCandidate(std::size_t i);
     QString statusText() const;
 
@@ -194,6 +194,10 @@ public:
     // MG-482: the shared provider factory (the main window passes its own; a standalone panel owns a default one).
     void setProviderFactory(std::shared_ptr<qt::ProviderFactory> f) { if (f) factory_ = std::move(f); }
 
+    // MG-4287: adds the open song's cost record to a request (the main window's; a standalone panel has none).
+    using SongRecord = std::function<void(qt::ProviderChainOptions&, const std::string& role)>;
+    void setSongRecord(SongRecord r) { songRecord_ = std::move(r); }
+
     // MG-172 provider settings (persisted in providers/*, offline by default, no built-in model id).
     const qt::ProviderSettings& providerSettings() const { return prov_; }
     // Round 4 integration: re-reads the provider and network settings another writer stored (one-step Claude connect,
@@ -238,7 +242,13 @@ public:
     mg::ai::KeySource keySource() const { return keySource_; }
     QString activeAccountEmail() const;
     QString keyFileIssues() const { return keyFileIssues_; }
-    bool hasUsableKey() const;                       // an active key-file account, or the Credential Manager key
+    bool hasUsableKey() const;                       // the chosen account can be used (MG-4286: never another one)
+    // MG-4281: the chosen Claude account for requests that never use another one. The problem names the account, the key file
+    // and the reason ("" = usable, or the Credential Manager key is the choice). The source follows the choice at every send:
+    // the active key-file account, `credentialManager` where that key is the choice, else no key.
+    bool credentialManagerChosen() const { return *claudeKeyChoice_ == ClaudeKeyChoice::CredentialManager; }
+    QString chosenAccountProblem() const;
+    qt::CredentialSource chosenAccountKey(qt::CredentialSource credentialManager) const;
     // Shows a failover or usage-limit notice (GUI thread); also kept in accountNotices().
     void showAccountNotice(const mg::ai::AccountNotice& n);
     const QStringList& accountNotices() const { return notices_; }
@@ -257,6 +267,12 @@ private:
     void refreshModeNote();
     void persistNetwork();
     void refreshAllowlist();
+    // MG-4318: another page or another program may have stored newer settings. Every change here reads them, changes only what
+    // the person changed, stores and shows the result.
+    qt::ProviderSettings readStored();  // returns the provider settings shown until now
+    void showStored(const qt::ProviderSettings& before);
+    void editProvider(const std::function<void(qt::ProviderSettings&)>& change);
+    void editNetwork(const std::function<void(qt::NetworkSettings&)>& change);
     QLineEdit* endpoint_;
     QLineEdit* model_;
     QPushButton* test_;
@@ -290,7 +306,12 @@ private:
     // Key-file amendment
     std::shared_ptr<mg::ai::AccountPool> pool_ = std::make_shared<mg::ai::AccountPool>();
     std::shared_ptr<qt::ProviderFactory> factory_ = std::make_shared<qt::ProviderFactory>();  // MG-482
+    SongRecord songRecord_;
+    std::shared_ptr<mg::ai::BudgetSession> testSpend_ = std::make_shared<mg::ai::BudgetSession>();  // MG-4287: all connection tests
     mg::ai::KeySource keySource_ = mg::ai::KeySource::None;
+    enum class ClaudeKeyChoice { CredentialManager, KeyFile, Unusable };
+    // MG-4281: shared with the key sources, which read it on the requests' threads.
+    std::shared_ptr<std::atomic<ClaudeKeyChoice>> claudeKeyChoice_ = std::make_shared<std::atomic<ClaudeKeyChoice>>(ClaudeKeyChoice::CredentialManager);
     int resolvedIndex_ = -1;
     QString keyFileIssues_;
     QString keySelectionNote_;

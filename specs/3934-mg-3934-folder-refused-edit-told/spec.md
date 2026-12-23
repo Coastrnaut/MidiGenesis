@@ -29,8 +29,8 @@ Answered with documented defaults in an autonomous run; each answer is reversibl
 
 - Q: Does Undo go on after the waiting edits were taken back? → A: No. The song on screen just became another one, so undoing a
   further step would hit something the person was not looking at. They can press Undo again.
-- Q: Is an edit in a folder that can only be read refused at once, or after the delay? → A: After the delay, as today, now with
-  the notice. Refusing at once would be a second rule beside the lock rule.
+- Q: Is an edit in a folder that can only be read refused at once, or after the delay? → A: At once, because such a
+  folder has no delay, and with the notice.
 - Q: What does the notice say for a refusal that is neither another writer nor a read-only folder? → A: The names of the edits
   and the words of the folder.
 - Q: How long may the list of names be? → A: 300 characters; then the number of names left out.
@@ -128,7 +128,7 @@ edit. That edit is stored.
 
 - **FR-001**: In a song folder with the studio's normal delay, an edit that the lock rule refuses MUST be refused at once, in the
   place where it was made, with the lock named. It MUST NOT wait, and later edits MUST NOT build on it.
-- **FR-002**: Edits made before or after a refused edit MUST be stored as if the refused one had never been tried.
+- **FR-002**: Edits made before or after an edit that FR-001 refuses MUST be stored as if the refused one had never been tried.
 - **FR-003**: When the folder refuses edits that waited, the studio MUST show exactly one notice that names every edit taken back
   (oldest first, by the name it has in the undo list) and the reason in words. For a song changed by another writer the reason
   says that the song was changed elsewhere; for a folder open for reading only it says so; for any other refusal it gives the words of
@@ -169,7 +169,9 @@ edit. That edit is stored.
   person is told there is MG-3935.
 - The later edits are taken back together with the refused one, because each was made on top of the one before (MG-342).
 - The names of the edits are those of the undo list. They are the person's own actions and contain no private data that the
-  studio does not show already.
+  studio does not show already. The same holds for the reason. It names the lock (with the reason that the person gave it), says
+  that the song was changed elsewhere, or says that the folder is open for reading only. In the rare other refusals it says what
+  is wrong with the song or its branch, for example that the song does not validate, with names, numbers and places from the song.
 - The matrix of story 1, scenario 3 is the one of MG-3928, which decides which edit each kind of region lock refuses.
 
 ## Out of Scope

@@ -36,6 +36,7 @@ namespace mg::gui {
 
 class AiAnswerBox;
 class AiVerbPreview;
+class NetworkModeButton;
 class ProofEPanel;
 
 class AiVerbPanel : public QWidget {
@@ -104,6 +105,9 @@ public:
     // song, or null when none is open. The preview then names that song if it keeps an encrypted copy.
     void setRecordSong(CopyNotice::RecordSong song);
     bool applyResult();               // the person's Apply
+    // MG-4132 FR-007: stores the person's pending edits before Apply writes the song; returns why they could not be
+    // stored, and then Apply does not run (the result stays, nothing is sent again). Unset: nothing is pending.
+    void setBeforeWrite(std::function<QString()> store);  // also the brief editor's Apply in this tab
     void cancelResult();              // the person's Cancel of a shown result
     const std::vector<ai::verbs::VerbOutcome>& outcomes() const { return outcomes_; }
     std::optional<std::string> keptCandidate() const { return candidate_; }
@@ -141,6 +145,7 @@ private:
     ws::WorkspaceService* song_;
     std::string branch_;
     std::shared_ptr<VerbTransport> transport_;
+    std::function<QString()> beforeWrite_;
     ai::verbs::VerbInput input_;
     ai::verbs::VerbScope selection_;
     chart::Dialect createDialect_ = chart::Dialect::Industrial;
@@ -181,6 +186,7 @@ private:
     QPushButton* cancel_ = nullptr;
     QLabel* answerLabel_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QLabel* difference_ = nullptr;
     AiVerbPreview* preview_ = nullptr;
     AiAnswerBox* answerBox_ = nullptr;

@@ -252,6 +252,9 @@ public:
     virtual bool isMock() const = 0;
     virtual bool usesSubscriptionGuard() const = 0;  // cli: the usage reading and consent apply
     virtual Json identity() const = 0;            // recorded in the pin and every record
+    // MG-4227: why this route may send nothing now (the studio's stored network mode), asked before every send and before
+    // the usage reading of that send: the batch then pauses with this error and touches no further song. Default: never.
+    virtual std::optional<Error> sendHold() const { return std::nullopt; }
     // One sender per worker thread (providers are not shared between threads).
     virtual std::unique_ptr<RouteSender> makeSender() = 0;
 };
@@ -412,13 +415,17 @@ Status setFlag(const std::filesystem::path& runDir, const std::string& name, boo
 
 // MG-3668: the class of an attempt's outcome and its next action (contracts/classes.md of spec 3668).
 struct Outcome {
-    std::string cls;         // ok | refused_by_model | truncated | continued | limit_reached (MG-3912) | spend | rate_limit | malformed | timeout | other
+    std::string cls;         // ok | refused_by_model | truncated | continued | limit_reached (MG-3912) | spend | rate_limit | malformed | timeout |
+                             // offline | offline_stopped (MG-4227) | other
     std::string state;       // replied | held | refused | failed | uncertain
     std::string runEffect;   // "" | stop | pause
     std::string nextAction;  // one line for the person
 };
-// heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912).
-Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false);
+// MG-4227, MG-4279: true for the refusals of the stored network mode, net.offline and net.local_only. They pause a batch.
+bool networkHolds(const std::string& code);
+// heldContinuation: Claude Code continued the answer and the arm does not allow it (MG-3912). reachedModel: the request had
+// been given to the model's program, so a call that the network mode ended may be charged (MG-4227).
+Outcome classify(const StructuredResponse& r, int cell, bool heldContinuation = false, bool reachedModel = false);
 // MG-4047: the reset time of a session limit that an attempt of this run met, while it is still ahead of `now`; else 0.
 // Only a time that Claude Code gave in seconds counts, and only within kSessionLimitMaxSeconds of the attempt's end.
 // An attempt on another login than this process's (MG-3911) does not count.

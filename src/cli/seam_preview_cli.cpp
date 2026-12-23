@@ -11,6 +11,7 @@
 
 #include "midigenesis/arrange/seam_preview.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/export/package.h"
 #include "midigenesis/midi/smf.h"
 
 using namespace mg;
@@ -43,9 +44,15 @@ bool writeBytes(const fs::path& p, const std::string& bytes) {
     return static_cast<bool>(out);
 }
 
-std::string midiBytes(const Composition& c) {
-    const std::vector<std::uint8_t> b = midi::writeSmf(midi::compositionToSmf(c));
-    return std::string(b.begin(), b.end());
+// Writes the song as MIDI and, on standard error, what the file could not keep (MG-4193).
+bool writeMidi(const fs::path& p, const Composition& c, std::string& sha256) {
+    midi::SmfExportReport midiReport;
+    const std::vector<std::uint8_t> b = midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport));
+    const std::string bytes(b.begin(), b.end());
+    if (!writeBytes(p, bytes)) return false;
+    sha256 = sha256Hex(bytes);
+    exporter::printMidiExportReport(std::cerr, p.filename().string(), midiReport);
+    return true;
 }
 
 }  // namespace
@@ -109,16 +116,16 @@ int runSeamPreviewCommand(int argc, char** argv) {
     for (std::size_t i = 0; i < p.value().takes.size(); ++i) {
         const arrange::Take& t = p.value().takes[i];
         const std::string name = arrange::takeKindName(t.kind);
-        const std::string whole = midiBytes(t.song);
-        const std::string cut = midiBytes(arrange::auditionCopy(t.song, t.auditionStart, t.auditionEnd));
-        if (!writeBytes(dir / (name + ".mid"), whole) || !writeBytes(dir / ("audition-" + name + ".mid"), cut)) {
+        std::string whole, cut;
+        if (!writeMidi(dir / (name + ".mid"), t.song, whole) ||
+            !writeMidi(dir / ("audition-" + name + ".mid"), arrange::auditionCopy(t.song, t.auditionStart, t.auditionEnd), cut)) {
             std::cerr << "error: cannot write the " << name << " take into " << out << "\n";
             return 3;
         }
         takes[i]["file"] = name + ".mid";
         takes[i]["audition_file"] = "audition-" + name + ".mid";
-        takes[i]["sha256"] = sha256Hex(whole);
-        takes[i]["audition_sha256"] = sha256Hex(cut);
+        takes[i]["sha256"] = whole;
+        takes[i]["audition_sha256"] = cut;
     }
     report["takes"] = Json(takes);
     const std::string text = report.dump(1) + "\n";

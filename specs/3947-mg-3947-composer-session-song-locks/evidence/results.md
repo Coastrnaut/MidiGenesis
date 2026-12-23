@@ -47,3 +47,18 @@ test function that failed; the first failing assertion is quoted.
 | 3947e | the song takes an approval over locked music | AC-2, AC-3 | `refusedChangeStaysWaiting` | '!p.approveRow(static_cast<int>(rows[0]))' was false |
 | 3947e | the same | AC-2, AC-3 | `lockSetDuringTheSession` | '!p.approveRow(refused.front())' was false |
 | 3947e | the same | AC-2, AC-3 | `offerEndsWithTheSong` | '!doc.apply("refused", [](Composition& c) { c.tracks[0].notes[0].velocity = 5; return okStatus(); })' was false |
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-3947a.log` | planted fault 3947a | 22 Dec 23:46 | `deab0bb371` |
+| `plant-3947b.log` | planted fault 3947b | 22 Dec 23:47 | `deab0bb371` |
+| `plant-3947c.log` | planted fault 3947c | 22 Dec 23:47 | `deab0bb371` |
+| `plant-3947d.log` | planted fault 3947d | 22 Dec 23:48 | `deab0bb371` |
+| `plant-3947e.log` | planted fault 3947e | 22 Dec 23:48 | `deab0bb371` |

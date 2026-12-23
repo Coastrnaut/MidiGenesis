@@ -73,6 +73,25 @@ Result<DocumentBridge> DocumentBridge::attach(WorkspaceService& service, std::st
     return DocumentBridge(service, std::move(branch), std::move(snap).take(), std::move(undo).take());
 }
 
+Result<DocumentBridge> DocumentBridge::attachNewestIntact(WorkspaceService& service, std::string branch, std::string* shownRevision) {
+    if (!service.readOnly())
+        return Result<DocumentBridge>::fail("ws.bridge.read_only_only", "an earlier version is shown in place of the newest only in a read-only open");
+    auto head = attach(service, branch);
+    if (head.ok()) return head;
+    const Error headError = head.error();
+    if (headError.code.rfind("ws.blob.", 0) != 0 && headError.code.rfind("ws.envelope.", 0) != 0) return headError;
+    auto versions = service.history(branch, 1000);  // newest first along first parents
+    if (!versions.ok()) return versions.error();
+    auto undo = readUndo(service, branch);
+    for (const auto& v : versions.value()) {
+        auto snap = service.snapshotAt(v.record.id.str());
+        if (!snap.ok()) continue;  // this version's content is damaged too
+        if (shownRevision) *shownRevision = v.record.id.str();
+        return DocumentBridge(service, std::move(branch), std::move(snap).take(), undo.ok() ? std::move(undo).take() : UndoState{});
+    }
+    return Result<DocumentBridge>::fail(headError.code, "no version among the newest 1000 reads intact: " + headError.message);
+}
+
 Status DocumentBridge::reload() {
     auto snap = service_->snapshot(branch_);
     if (!snap.ok()) return snap.error();  // committed, but the head could not be re-read
@@ -91,7 +110,8 @@ Result<CommitResult> DocumentBridge::finish(Result<CommitResult> r) {
 }
 
 Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction) {
+                                            const std::optional<ProviderRef>& provider, const TransactionHook& alsoInTransaction,
+                                            const std::optional<RevisionId>& draftSource) {
     ChangeRequest req;
     req.baseToken = std::move(baseToken);
     req.proposed = std::move(proposed);
@@ -99,6 +119,7 @@ Result<CommitResult> DocumentBridge::submit(RevisionEnvelope proposed, ChangeKin
     req.reason = std::move(label);
     req.provider = provider;
     req.alsoInTransaction = alsoInTransaction;  // MG-561 (empty unless the caller stores more with the version)
+    req.draftSource = draftSource;              // MG-4147: the draft an approval accepts
     return submitRequest(std::move(req));
 }
 
@@ -151,22 +172,23 @@ Result<std::vector<CommitResult>> DocumentBridge::editSequence(const std::vector
 }
 
 Result<CommitResult> DocumentBridge::approve(Composition proposed, std::string_view baseToken, std::string label,
-                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider) {
+                                             const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
+                                             const std::optional<RevisionId>& draftSource) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the proposal has no valid base revision token"});
     auto env = envelopeWithScore(head_.envelope, std::move(proposed), "approved: " + label);
     if (!env.ok()) return refuse<CommitResult>(env.error());
-    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider);
+    return submit(std::move(env).take(), ChangeKind::Approval, std::string(baseToken), std::move(label), provider, {}, draftSource);
 }
 
 Result<CommitResult> DocumentBridge::commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
                                                     const std::optional<BranchId>& origin, const std::optional<ProviderRef>& provider,
-                                                    const TransactionHook& alsoInTransaction) {
+                                                    const TransactionHook& alsoInTransaction, const std::optional<RevisionId>& draftSource) {
     if (auto g = requireOrigin(head_.branch, origin); !g.ok()) return refuse<CommitResult>(g.error());  // MG-382
     if (baseToken.empty() || !RevisionToken::parse(baseToken).ok())
         return refuse<CommitResult>(Error{"ws.bridge.token", "the change has no valid base revision token"});
-    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction);
+    return submit(std::move(proposed), kind, std::string(baseToken), std::move(label), provider, alsoInTransaction, draftSource);
 }
 
 Result<CommitResult> DocumentBridge::commitCompiled(RevisionEnvelope proposed, std::string_view baseToken, std::string label,
@@ -230,6 +252,7 @@ Result<CommitResult> DocumentBridge::acceptPartial(RevisionEnvelope proposed, st
     req.reason = label;
     req.scope = bounded("partial " + candidate.str() + " " + selection, kMaxScopeBytes);
     req.provider = provider;
+    req.draftSource = candidate;  // MG-4147: the draft this part was taken from (MG-2887)
     req.decision = DecisionInput{DecisionKind::Approve, std::nullopt,
                                  bounded("partial candidate " + candidate.str() + " " + candidateHash + " (" + selection + "): " + label,
                                          kMaxReasonBytes)};

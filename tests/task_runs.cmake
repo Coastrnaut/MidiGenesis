@@ -55,6 +55,13 @@ foreach(entry ac01_proposal_windows:windows ac02_invalid_proposals:invalid ac03_
     set_tests_properties(backlog.mg_2975.${name} PROPERTIES PASS_REGULAR_EXPRESSION "coordinator_limits_check: ${mode} OK" TIMEOUT 300)
 endforeach()
 
+# MG-4103: the coordinator hands each tools-off answer's proposals to the caller before the next request.
+mg_test_program(mg_core_tests mg4103_answer_hook_check core_standalone/mg4103_answer_hook_check.cpp)
+target_link_libraries(mg4103_answer_hook_check PRIVATE mg_core)
+mg_apply_flags(mg4103_answer_hook_check)
+add_test(NAME backlog.mg4103.ac03_hook_core COMMAND mg_core_tests mg4103_answer_hook_check)
+set_tests_properties(backlog.mg4103.ac03_hook_core PROPERTIES PASS_REGULAR_EXPRESSION "mg4103_answer_hook_check: OK" TIMEOUT 300)
+
 # MG-3110: a song from a brief names the words of the brief that had no effect.
 mg_test_program(mg_core_tests unused_brief_words_check core_standalone/unused_brief_words_check.cpp)
 target_link_libraries(unused_brief_words_check PRIVATE mg_core)
@@ -66,5 +73,23 @@ if(TARGET midigenesis_ws)
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/compose_unused_words"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/compose_unused_words.cmake")
     set_tests_properties(cli.compose_unused_words PROPERTIES PASS_REGULAR_EXPRESSION "compose_unused_words: OK" TIMEOUT 600
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+
+# MG-4237: a flipped key estimate alone does not reject an edit (brief re-check rule scale_share_v2; estimate_v1 kept by name).
+mg_test_program(mg_core_tests mg4237_key_flip_recheck_check orchestration/recheck/key_flip_recheck_check.cpp)
+target_link_libraries(mg4237_key_flip_recheck_check PRIVATE mg_core)
+mg_apply_flags(mg4237_key_flip_recheck_check)
+add_test(NAME core.mg4237_key_flip_recheck COMMAND mg_core_tests mg4237_key_flip_recheck_check)
+set_tests_properties(core.mg4237_key_flip_recheck PROPERTIES PASS_REGULAR_EXPRESSION "mg4237_key_flip_recheck_check: OK" TIMEOUT 300)
+if(TARGET midigenesis_ws)  # MG-4237: the same rule through `studio auto run|revise|album` and `studio auto log`
+    # Optional: a midigenesis_ws built before MG-4237; the test then also compares the old rule's answers with it.
+    set(MG4237_OLD_WS "" CACHE FILEPATH "MG-4237: a studio binary built before MG-4237 (optional)")
+    add_test(NAME cli.mg4237_key_flip_auto_run
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DROOT=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/mg4237_key_flip_auto_run" "-DOLD_WS=${MG4237_OLD_WS}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/orchestration/recheck/key_flip_auto_run.cmake")
+    set_tests_properties(cli.mg4237_key_flip_auto_run PROPERTIES
+        PASS_REGULAR_EXPRESSION "mg4237_key_flip_auto_run: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

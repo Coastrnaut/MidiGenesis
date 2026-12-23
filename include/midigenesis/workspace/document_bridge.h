@@ -31,6 +31,10 @@ class DocumentBridge {
 public:
     // Reads the head of `branch` (name or id). Errors: snapshot errors (ws.service.branch, ws.blob.*, ws.envelope.*).
     static Result<DocumentBridge> attach(WorkspaceService& service, std::string branch = "main");
+    // MG-4049: for a read-only service only (else ws.bridge.read_only_only). Like attach; when the head's content does not
+    // read (ws.blob.*, ws.envelope.*), the newest version among the branch's 1000 newest that reads intact is shown instead
+    // and its id goes to `shownRevision` (left empty when the head itself is shown). Nothing is written.
+    static Result<DocumentBridge> attachNewestIntact(WorkspaceService& service, std::string branch, std::string* shownRevision);
 
     const Snapshot& head() const { return head_; }
     const Composition& score() const { return head_.envelope.score; }
@@ -61,16 +65,20 @@ public:
     // refused as stale. Errors: ws.bridge.token (empty or malformed), ws.bridge.noop, ws.service.*, ws.envelope.*.
     // MG-382: `origin` names the branch the result was prepared for; another branch is refused (ws.bridge.branch) before
     // anything is written, even when both heads are the same version. Empty = branch unknown (stale rule only).
+    // MG-4147: `draftSource` names the stored draft version the approved music came from (MG-2887).
     Result<CommitResult> approve(Composition proposed, std::string_view baseToken, std::string label,
                                  const std::optional<BranchId>& origin = std::nullopt,
-                                 const std::optional<ProviderRef>& provider = std::nullopt);
+                                 const std::optional<ProviderRef>& provider = std::nullopt,
+                                 const std::optional<RevisionId>& draftSource = std::nullopt);
     // Any prepared envelope (MGL compile, workbench) with an explicit kind and base token, as the person.
     // MG-378: `provider` (agent_patch and approval only) is recorded with the version.
     // MG-561: `alsoInTransaction` (optional) is stored in the same transaction as the version (ChangeRequest).
+    // MG-4147: `draftSource` (approval only) names the stored draft version the approval accepts (MG-2887).
     Result<CommitResult> commitEnvelope(RevisionEnvelope proposed, ChangeKind kind, std::string_view baseToken, std::string label,
                                         const std::optional<BranchId>& origin = std::nullopt,
                                         const std::optional<ProviderRef>& provider = std::nullopt,
-                                        const TransactionHook& alsoInTransaction = {});
+                                        const TransactionHook& alsoInTransaction = {},
+                                        const std::optional<RevisionId>& draftSource = std::nullopt);
     // MG-1236: an MGL compile (kind mgl_compile) prepared against `baseToken`, as the person, recording `planOrigin` (the
     // model label and audit id of the exchange that wrote the plan) with the version when set.
     // MG-3053: `recall` (optional) records the exact compiled input and its source identity with the version.
@@ -92,7 +100,8 @@ public:
     // MG-508: the person's acceptance of PART of a candidate (a previewed selection): kind approval, ONE parent (the candidate
     // is not a merge parent, so its other changes stay mergeable), an approve decision whose rationale names the candidate
     // version, its content hash and `selection` (bars, tracks, preview hash), the candidate's provider label; prepared
-    // against `baseToken`; `origin` is the branch the preview was made for (MG-382). Errors: ws.bridge.branch,
+    // against `baseToken`; `origin` is the branch the preview was made for (MG-382); MG-4147: the approval names the
+    // candidate as its draft (MG-2887), so it reads "edited" when the part differs from the whole. Errors: ws.bridge.branch,
     // ws.bridge.token, ws.bridge.noop, ws.service.*.
     Result<CommitResult> acceptPartial(RevisionEnvelope proposed, std::string_view baseToken, const RevisionId& candidate,
                                        const std::string& candidateHash, const std::string& selection, std::string label,
@@ -127,7 +136,8 @@ private:
     DocumentBridge(WorkspaceService& service, std::string branch, Snapshot head, UndoState undo)
         : service_(&service), branch_(std::move(branch)), head_(std::move(head)), undoState_(std::move(undo)) {}
     Result<CommitResult> submit(RevisionEnvelope proposed, ChangeKind kind, std::string baseToken, std::string label,
-                                const std::optional<ProviderRef>& provider = std::nullopt, const TransactionHook& alsoInTransaction = {});
+                                const std::optional<ProviderRef>& provider = std::nullopt, const TransactionHook& alsoInTransaction = {},
+                                const std::optional<RevisionId>& draftSource = std::nullopt);
     Result<CommitResult> submitRequest(ChangeRequest req);  // as the person on this branch; maps noop to ws.bridge.noop
     Result<CommitResult> finish(Result<CommitResult> r);
     Status reload();  // re-reads the head and undo state after a commit of this bridge

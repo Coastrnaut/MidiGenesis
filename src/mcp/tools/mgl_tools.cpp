@@ -1157,7 +1157,8 @@ void registerMglTools(ToolRegistry& r) {
                      "expansion's note ids, with each touched note's trace (source event, placement, repeat, derived parent) "
                      "and fan-out; the delta is proved to reproduce the score. Other edits (tempo, metre, sections, lanes, key, "
                      "chords) are refused with the first mismatch named; nothing is flattened. The same result as `studio chart "
-                     "from-score`; reads no files and changes nothing.";
+                     "from-score`; reads no files and changes nothing. Returns the person's stored chart text with its title and "
+                     "comments.";
     fs.inputSchema = chartFromScoreInputSchema();
     fs.outputSchema = chartFromScoreOutputSchema();
     fs.capabilities = {"mgl.read"};

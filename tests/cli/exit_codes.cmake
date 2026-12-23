@@ -52,4 +52,27 @@ execute_process(COMMAND "${EXE}" OUTPUT_VARIABLE usage ERROR_QUIET)
 if(NOT usage MATCHES "exit codes: 0 ok, 2 bad argument[^\n]*5 refused by a rule")
     message(FATAL_ERROR "the usage does not name the exit codes")
 endif()
+
+# MG-4283: the names that the usage lists for exit 5 do end with 5, and it lists the commands that end with 1 (or 7).
+foreach(cmd "--preset;nosuch" "--preset;lofi_hiphop;--strategy;bass=nosuch" "--preset;lofi_hiphop;--strategy;norole=bass_octave"
+            "--preset;lofi_hiphop;--key;H:major" "--preset;lofi_hiphop;--instruments;kazoo")
+    run(5 generate ${cmd} --out "${DIR}/never.mid")
+endforeach()
+string(REGEX MATCH "exit codes: 0 ok[^\n]*" line "${usage}")
+foreach(part "2 bad argument (unknown option or value, unknown lane or weights profile)"
+             "5 refused by a rule (also an unknown preset, strategy, role, key or instrument)" "1 nothing written (export-guided)")
+    string(FIND "${line}" "${part}" at)
+    if(at EQUAL -1)
+        message(FATAL_ERROR "the usage lacks '${part}': ${line}")
+    endif()
+endforeach()
+# MG-4283: `mgl compile` takes these three options, and the usage of `midigenesis mgl` names them.
+execute_process(COMMAND "${EXE}" mgl OUTPUT_QUIET ERROR_VARIABLE mgl)
+string(REGEX MATCH "midigenesis mgl compile PLAN.*midigenesis mgl inspect" compile "${mgl}")
+foreach(option --guard-pad-bass --no-guard-pad-bass --one-note-riff)
+    string(FIND "${compile}" "${option}" at)
+    if(at EQUAL -1)
+        message(FATAL_ERROR "the usage of mgl compile lacks ${option}")
+    endif()
+endforeach()
 message(STATUS "exit_codes: OK")

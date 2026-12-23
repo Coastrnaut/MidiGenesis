@@ -145,6 +145,15 @@ std::string importScope(const LegacyRead& r) {
     return s;
 }
 
+std::vector<std::string> songWarnings(const LegacyRead& r) {
+    std::vector<std::string> out;
+    const auto about = [](const std::string& warning, const std::string& code) { return warning.rfind(code + ":", 0) == 0; };
+    for (const std::string& w : r.warnings)
+        if (r.format == LegacyFormat::Mgl ? !about(w, mgl::kVoicingHeardCode) : r.format == LegacyFormat::Midi && about(w, midi::kTracksLeftOut))
+            out.push_back(w);
+    return out;
+}
+
 // MG-1871: the MIDI branch of readLegacy over bytes already in memory (`path` names the source: file name and title).
 Result<LegacyRead> readLegacyMidiBytes(const std::vector<std::uint8_t>& bytes, const std::string& path, const midi::OpenOptions& open) {
     LegacyRead r;
@@ -232,6 +241,7 @@ Result<LegacyRead> readLegacy(const std::string& path, LegacyFormat format, std:
             auto compiled = mgl::compile(*parsed.document, o);
             if (!compiled.ok()) return planError(compiled.diagnostics);
             r.familyCounts = compiled.familyCounts;
+            r.engineSwaps = mgl::engineSwaps(compiled);
             for (const auto& d : compiled.diagnostics)
                 if (d.severity == mgl::Severity::Warning || d.code == mgl::kVoicingHeardCode) r.warnings.push_back(d.code + ": " + d.message);
             mgl::Project project{*parsed.document, *compiled.composition};

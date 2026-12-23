@@ -196,6 +196,7 @@ void ApiVerbRoute::retire(std::string why) {
     {
         std::lock_guard<std::mutex> l(m_);
         if (retiredWhy_.empty()) retiredWhy_ = std::move(why);
+        retiredStop_ = true;  // merge note "Meaning" 1: only retire() stops the running call; refuseNewSends() doesn't
     }
     refuseNewSends();
     cancel();
@@ -300,7 +301,18 @@ SendOutcome ApiVerbRoute::send(const std::string& projectId, const std::string& 
         const CostEstimate c = estimateCost(r.usage, o_.prices, o_.model);
         if (c.known && ceilMicros(c.amount) >= 0) out.costMicros = ceilMicros(c.amount);
     }
-    if (cancelled_) {
+    // MG-4227: the studio retires this route when the settings change (Offline, for example), and that cancels the call too. An
+    // answer that was complete all the same is paid for and kept, and a stop by the network mode keeps its own words. The person's
+    // own Cancel, and any other cancelled call, ends as cancelled.
+    // Merge with MG-4260: refuseNewSends() (a changed cap, say) marks the route retired too, but lets the call go on; the
+    // person's Cancel after it is still a Cancel, so only a stop by retire() is asked here.
+    bool stoppedBySettings = false;
+    {
+        std::lock_guard<std::mutex> l(m_);
+        stoppedBySettings = retiredStop_;
+    }
+    const bool endsCancelled = cancelled_ && (!stoppedBySettings || (!r.ok && r.failure.kind == FailureKind::Cancelled));
+    if (endsCancelled) {
         out.cancelled = true;
         out.outcome = "cancelled";
         out.failureCode = "route.api.cancelled";

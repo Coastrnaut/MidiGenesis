@@ -350,7 +350,7 @@ Result<SongPlan> requestPlan(PlanProvider& provider, const std::string& prompt, 
 Result<SongPlan> planWithFallback(PlanProvider* provider, const std::string& prompt, int maxAttempts, std::uint64_t seed, FallbackReport* report) {
     FallbackReport local;
     FallbackReport& rep = report ? *report : local;
-    ConstraintSet c = compilePrompt(prompt);
+    ConstraintSet c = compileNewPrompt(prompt);  // MG-3948: a new request, the newest reading
     if (provider) {
         auto p = requestPlan(*provider, prompt, maxAttempts, &rep.retries);
         if (p) { rep.usedProvider = true; rep.note = "plan from " + p.value().provenance; return p; }
@@ -536,12 +536,121 @@ std::size_t tempoUnitAt(const std::string& s, std::size_t i) {
     }
     return std::string::npos;
 }
-std::vector<StatedTempo> currentTempi(const std::string& s) {
+// MG-4134 (reading 3, contracts/reading3.md §2 of specs/4134-mg-4134-brief-text-read-right): after the tempo that ends at
+// `end`, words of correction and a number may replace it; returns the index after the last correction. The words: "no" and
+// the stronger "make that", "make it", "or rather", "rather", "i mean", "actually", "sorry", "wait", in any sequence ("no,
+// make that", "no wait"), across commas, dashes and a sentence end ("120 bpm. No, 126."). The number, 20 to 300 BPM, replaces
+// the tempo when nothing but punctuation or the end of the text follows it (with or without a unit), or, after a stronger
+// word, when a tempo unit follows it ("actually 85 bpm with vinyl crackle"). "no" alone before a tempo with more words after
+// it refuses that tempo ("no 140 bpm stuff"). Whenever such a number is not taken (and is not a count of something, such as
+// "no 808 drums"), the first tempo stays and t.unread names the phrase.
+constexpr double kCorrectionTempoLow = 20.0, kCorrectionTempoHigh = 300.0;
+std::size_t tempoCorrection(const std::string& s, std::size_t end, StatedTempo& t) {
+    // spaces, punctuation, a bracket, a new line and an en or em dash ("120 bpm (no, 126)", "120 bpm \u2014 no, 126")
+    const auto skip = [&](std::size_t k) {
+        for (;;) {
+            if (k < s.size() && (s[k] == ' ' || s[k] == '\t' || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '-' ||
+                                 s[k] == '(' || s[k] == '\n' || s[k] == '\r'))
+                ++k;
+            else if (s.compare(k, 3, "\xE2\x80\x94") == 0 || s.compare(k, 3, "\xE2\x80\x93") == 0)
+                k += 3;
+            else
+                return k;
+        }
+    };
+    // words that may follow a corrected tempo: "instead" after any word of correction ("no, 126 instead"), the others after a
+    // stronger one ("make that 126 please"); any other word keeps the first tempo, with a line ("actually 126 is better")
+    static const std::set<std::string, std::less<>> kAfter = {"please", "then", "ok", "okay", "thanks", "thank", "now", "here", "really"};
+    // words after a number that make it a count of something, not a tempo ("no 808 drums", "no 2 guitars", "make that 32 bars")
+    static const std::set<std::string, std::less<>> kCounted = {
+        "bar", "bars", "measure", "measures", "drum", "drums", "cowbell", "cowbells", "guitar", "guitars", "percent", "beat", "beats",
+        "note", "notes", "hat", "hats", "hihat", "hihats", "kick", "kicks", "snare", "snares", "clap", "claps", "tom", "toms", "step",
+        "steps", "voice", "voices", "track", "tracks", "part", "parts", "chord", "chords", "synth", "synths", "sample", "samples", "loop",
+        "loops", "layer", "layers", "bass", "basses", "string", "strings", "horn", "horns", "key", "keys", "times", "x", "seconds",
+        "second", "minutes", "minute", "min", "sec", "ms", "hz", "khz", "db", "cents", "semitones", "octave", "octaves", "of", "piano",
+        "pianos", "pad", "pads", "lead", "leads", "vocal", "vocals", "sound", "sounds", "instruments", "instrument", "people", "players"};
+    const auto wordAfter = [&](std::size_t k) {
+        std::size_t e = k;
+        while (e < s.size() && keyWordChar(s[e])) ++e;
+        std::string w = s.substr(k, e - k);
+        for (auto& ch : w) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        return w;
+    };
+    for (;;) {
+        const std::size_t j = skip(end);
+        std::size_t w = j;
+        bool any = false, strong = false;
+        for (bool found = true; found;) {
+            found = false;
+            for (const char* word : {"or rather", "make that", "make it", "i meant", "i mean", "actually", "sorry", "rather", "wait", "no"})
+                if (keyStartsWith(s, w, word) && keyWordEnd(s, w + std::char_traits<char>::length(word))) {
+                    strong = strong || std::string_view(word) != "no";
+                    any = found = true;
+                    w = skip(w + std::char_traits<char>::length(word));
+                    break;
+                }
+        }
+        if (!any) return end;
+        const auto n = tempoNumberAt(s, w);
+        if (!n) return end;
+        const std::size_t unit = tempoUnitAt(s, n->end);
+        const bool hasUnit = unit != std::string::npos;
+        const std::size_t e = hasUnit ? unit : n->end;
+        const std::size_t k = tempoSpaces(s, e);
+        const bool joined = k == e && k < s.size() && (keyWordChar(s[k]) || s[k] == '/' || s[k] == '%' || s[k] == ':');  // "808s", "12/8"
+        const std::string next = !joined && k < s.size() && keyWordChar(s[k]) ? wordAfter(k) : std::string();
+        const bool endsPhrase = k >= s.size() || s[k] == ',' || s[k] == '.' || s[k] == ';' || s[k] == '!' || s[k] == '?' || s[k] == ')' ||
+                                s[k] == '\n' || s[k] == '\r' || (!hasUnit && (next == "instead" || (strong && kAfter.count(next))));
+        const bool inRange = n->value >= kCorrectionTempoLow && n->value <= kCorrectionTempoHigh;
+        if (!(inRange && (endsPhrase || (strong && hasUnit)))) {  // in doubt the first tempo stays, and is said
+            const bool countOfSomething = !hasUnit && (joined || (!next.empty() && kCounted.count(next)));  // "no 808 drums", "12/8"
+            if (!countOfSomething) t.unread.push_back(s.substr(j, e - j));
+            return hasUnit ? e : end;  // a refused tempo is no second tempo
+        }
+        if (t.correctedFrom == 0) t.correctedFrom = t.bpm;
+        t.bpm = n->value;
+        t.range = false;
+        t.low = t.high = 0;
+        t.quartersPerBeat = 1;
+        t.text = s.substr(t.offset, e - t.offset);
+        end = e;
+    }
+}
+
+// MG-4134 (reading 3): the start of "no " or "not " just before i, else npos ("not 140 bpm, 90 bpm": 140 is refused).
+std::size_t refusalStartBefore(const std::string& s, std::size_t i) {
+    std::size_t e = i;
+    while (e > 0 && (s[e - 1] == ' ' || s[e - 1] == '\t')) --e;
+    if (e == i) return std::string::npos;
+    for (const char* w : {"not", "no"}) {
+        const std::size_t n = std::char_traits<char>::length(w);
+        if (e >= n && keyStartsWith(s, e - n, w) && (e == n || !keyWordChar(s[e - n - 1]))) {
+            std::size_t b = e - n;  // "why not 120 bpm" is a suggestion, no refusal
+            while (b > 0 && s[b - 1] == ' ') --b;
+            if (std::string_view(w) == "not" && b >= 3 && keyStartsWith(s, b - 3, "why") && (b == 3 || !keyWordChar(s[b - 4]))) return std::string::npos;
+            return e - n;
+        }
+    }
+    return std::string::npos;
+}
+
+std::vector<StatedTempo> currentTempi(const std::string& s, RequestReading reading = RequestReading::Earlier,
+                                      std::vector<std::string>* refused = nullptr) {
     std::vector<StatedTempo> out;
+    const bool newest = reading >= RequestReading::NoteValues;
+    // a tempo with "no" or "not" just before it is refused: never the tempo, and named (MG-4134, reading 3)
+    const auto refusedAt = [&](std::size_t at, std::size_t end) {
+        if (!newest) return false;
+        const std::size_t r = refusalStartBefore(s, at);
+        if (r == std::string::npos) return false;
+        if (refused) refused->push_back(s.substr(r, end - r));
+        return true;
+    };
+    const auto after = [&](std::size_t end) { return newest ? tempoCorrection(s, end, out.back()) : end; };
     for (std::size_t i = 0; i < s.size(); ++i) {
         if (const auto beat = beatUnitTempoAt(s, i)) {  // MG-1408: "dotted quarter = 60"
             out.push_back({beat->bpm, i, s.substr(i, beat->end - i), beat->range, beat->quartersPerBeat});
-            i = beat->end - 1;
+            i = after(beat->end) - 1;
             continue;
         }
         const bool wordStart = i == 0 || !keyWordChar(s[i - 1]);
@@ -564,24 +673,34 @@ std::vector<StatedTempo> currentTempi(const std::string& s) {
                 if (const auto u = tempoUnitAt(s, end); u != std::string::npos) end = u;
                 else if (end < s.size() && (keyWordChar(s[end]) || s[end] == '/' || s[end] == '%')) continue;  // "tempo 12/8"
                 out.push_back({v->bpm, i, s.substr(i, end - i), v->range, 1, v->low, v->high});
-                i = end - 1;
+                i = after(end) - 1;
                 continue;
             }
         }
         // unit after: "120 bpm", "120BPM", "120-bpm", "92 beats per minute", "90-100 bpm"
         if (const auto v = tempoValueAt(s, i)) {
             if (const auto u = tempoUnitAt(s, v->end); u != std::string::npos) {
+                if (refusedAt(i, u)) {
+                    i = u - 1;
+                    continue;
+                }
                 out.push_back({v->bpm, i, s.substr(i, u - i), v->range, 1, v->low, v->high});
-                i = u - 1;
+                i = after(u) - 1;
             } else if (const auto n = tempoNumberAt(s, i)) {
                 i = n->end - 1;  // a number without a unit is not a tempo ("808", "track 12")
             }
         } else if (wordStart && (i == 0 || s[i - 1] != '-') && std::isalpha(static_cast<unsigned char>(s[i]))) {  // not "one-twenty"
             // MG-3329: number words before a tempo unit ("ninety beats a minute", "one hundred twenty bpm"), 10..999
-            if (const auto w = readNumberWords(s, i); w && w->first >= 10 && w->first <= 999) {
+            // MG-4134: reading 3 also reads the spoken form "one forty bpm" = 140
+            const auto w = newest ? readSpokenTempoWords(s, i) : readNumberWords(s, i);
+            if (w && w->first >= 10 && w->first <= 999) {
                 if (const auto u = tempoUnitAt(s, w->second); u != std::string::npos) {
+                    if (refusedAt(i, u)) {
+                        i = u - 1;
+                        continue;
+                    }
                     out.push_back({w->first, i, s.substr(i, u - i), false, 1, 0, 0});
-                    i = u - 1;
+                    i = after(u) - 1;
                 }
             }
         }
@@ -592,6 +711,9 @@ std::vector<StatedTempo> currentTempi(const std::string& s) {
 
 std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar) {
     return grammar == PromptTempoGrammar::Round1 ? round1Tempi(prompt) : currentTempi(prompt);
+}
+std::vector<StatedTempo> statedTemposInPrompt(const std::string& prompt, PromptTempoGrammar grammar, RequestReading reading) {
+    return grammar == PromptTempoGrammar::Round1 ? round1Tempi(prompt) : currentTempi(prompt, reading);
 }
 
 std::string formatBpm(double bpm) {
@@ -708,9 +830,179 @@ bool hasAccelerandoWord(const std::string& s) {
     }
     return false;
 }
+
+// MG-3948: the words of a lower-cased request (a letter, a digit or a byte above 0x7F belongs to a word), each with
+// whether only spaces separate it from the word before (for the phrase "very complex").
+struct RequestWord { std::string text; bool spaceBefore = false; };
+std::vector<RequestWord> requestWordsOf(const std::string& s) {
+    const auto inWord = [&](std::size_t i) { return std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80; };
+    std::vector<RequestWord> out;
+    std::size_t gapFrom = 0;
+    for (std::size_t i = 0; i < s.size();) {
+        if (!inWord(i)) { ++i; continue; }
+        const std::size_t from = i;
+        while (i < s.size() && inWord(i)) ++i;
+        bool spaces = !out.empty() && from > gapFrom;
+        for (std::size_t k = gapFrom; spaces && k < from; ++k) spaces = s[k] == ' ' || s[k] == '\t';
+        out.push_back({s.substr(from, i - from), spaces});
+        gapFrom = i;
+    }
+    return out;
+}
+// MG-3948 FR-001/FR-002: a whole word names this instrument word: the word, its plural "s", or a joined form of its part.
+bool namesInstrument(const std::string& w, const std::string& kw, TrackRole role) {
+    if (w == kw || w == kw + "s") return true;
+    for (const auto& [form, r] : joinedInstrumentWords())
+        if (r == role && (w == form || w == form + "s")) return true;
+    return false;
+}
+// The one matcher of instrument words: Earlier finds the word inside the lower-cased text, WholeWords as a whole word.
+bool instrumentNamed(const std::string& s, const std::vector<RequestWord>& words, bool whole, const std::string& kw, TrackRole role) {
+    if (!whole) return s.find(kw) != std::string::npos;
+    return std::any_of(words.begin(), words.end(), [&](const RequestWord& w) { return namesInstrument(w.text, kw, role); });
+}
+// MG-4134 (reading 3, contracts/reading3.md §3): the refusal before words[k] ("without", "no", "minus", "except", one of
+// "a", "an", "the", "any" allowed between) as written, or "".
+std::string refusalBefore(const std::vector<RequestWord>& words, std::size_t k) {
+    static const std::set<std::string> refusals = {"without", "no", "minus", "except"};
+    static const std::set<std::string> articles = {"a", "an", "the", "any"};
+    if (k >= 1 && refusals.count(words[k - 1].text)) return words[k - 1].text;
+    if (k >= 2 && articles.count(words[k - 1].text) && refusals.count(words[k - 2].text)) return words[k - 2].text + " " + words[k - 1].text;
+    return "";
+}
+// MG-4134: an instrument keyword is asked for when one of its whole-word occurrences has no refusal before it; with
+// `refusing`, a keyword named only after refusals is not asked for, and its refusal phrases go to `refused`.
+bool instrumentAsked(const std::vector<RequestWord>& words, const std::string& kw, TrackRole role, bool refusing, std::vector<std::string>* refused) {
+    bool asked = false;
+    for (std::size_t k = 0; k < words.size(); ++k) {
+        if (!namesInstrument(words[k].text, kw, role)) continue;
+        const std::string r = refusing ? refusalBefore(words, k) : std::string();
+        if (r.empty()) asked = true;
+        else if (refused) refused->push_back(r + " " + words[k].text);
+    }
+    return asked;
+}
+std::string refusalLine(const std::string& phrase) {
+    const std::string part = phrase.substr(phrase.rfind(' ') + 1);
+    return "\"" + phrase + "\" is not understood: the text cannot leave a part out, so " + part + " may still play";
+}
+bool hasRequestWord(const std::vector<RequestWord>& words, std::string_view w) {
+    return std::any_of(words.begin(), words.end(), [&](const RequestWord& x) { return x.text == w; });
+}
+// The mood words, in the order the first match wins.
+const std::vector<const char*>& moodWords() {
+    static const std::vector<const char*> words = {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting",
+                                                   "tense", "dreamy", "nostalgic", "epic"};
+    return words;
+}
 }  // namespace
 
-ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar, PromptTempoGrammar tempoGrammar) {
+const std::vector<std::string>& noteValueWords() {
+    static const std::vector<std::string> words = {"note", "hat", "hihat", "hi-hat", "bass line", "bassline", "arp", "arpeggio", "roll", "triplet"};
+    return words;
+}
+const std::vector<std::string>& describingWords() {
+    static const std::vector<std::string> words = {"straight", "swung", "dotted", "closed", "open", "steady", "running", "fast", "soft", "synth", "bass"};
+    return words;
+}
+
+namespace {
+bool meterDigit(const std::string& s, std::size_t i) { return i < s.size() && s[i] >= '0' && s[i] <= '9'; }
+bool meterLetter(const std::string& s, std::size_t i) {
+    return i < s.size() && (std::isalnum(static_cast<unsigned char>(s[i])) || static_cast<unsigned char>(s[i]) >= 0x80);
+}
+// A word of `list` (with an optional plural "s") at i of the lower-cased text, ending a word; the index after it.
+std::optional<std::pair<std::string, std::size_t>> listWordAt(const std::string& s, std::size_t i, const std::vector<std::string>& list) {
+    for (const auto& w : list) {
+        if (s.compare(i, w.size(), w) != 0) continue;
+        std::size_t e = i + w.size();
+        if (e < s.size() && s[e] == 's' && !meterLetter(s, e + 1)) ++e;
+        if (!meterLetter(s, e)) return std::make_pair(w, e);
+    }
+    return std::nullopt;
+}
+std::size_t meterGap(const std::string& s, std::size_t i, bool hyphen) {
+    const std::size_t from = i;
+    while (i < s.size() && (s[i] == ' ' || s[i] == '\t')) ++i;
+    if (hyphen && i == from && i < s.size() && s[i] == '-') ++i;
+    return i;
+}
+// MG-3952 FR-001/FR-002: after a fraction ending at `end`, a note word follows (directly or after one describing word).
+std::optional<std::string> noteWordAfter(const std::string& s, std::size_t end) {
+    const std::size_t i = meterGap(s, end, true);
+    if (i == end) return std::nullopt;
+    if (auto n = listWordAt(s, i, noteValueWords())) return n->first;
+    if (auto d = listWordAt(s, i, describingWords())) {
+        const std::size_t j = meterGap(s, d->second, true);
+        if (j > d->second)
+            if (auto n = listWordAt(s, j, noteValueWords())) return n->first;
+    }
+    return std::nullopt;
+}
+}  // namespace
+
+StatedMeter statedMeterInPrompt(const std::string& prompt) {
+    const std::string s = lower(prompt);
+    StatedMeter out;
+    std::size_t i = 0;
+    while (i < s.size()) {
+        const std::size_t from = i;
+        if (!meterDigit(s, from) || (from > 0 && (meterLetter(s, from - 1) || s[from - 1] == '/' || s[from - 1] == '.' || s[from - 1] == ','))) {
+            ++i;
+            continue;
+        }
+        std::size_t numEnd = from;
+        while (meterDigit(s, numEnd)) ++numEnd;
+        std::size_t slash = numEnd;
+        while (slash < s.size() && s[slash] == ' ') ++slash;
+        std::size_t denFrom = slash + 1;
+        while (denFrom < s.size() && s[denFrom] == ' ') ++denFrom;
+        std::size_t end = denFrom;
+        while (meterDigit(s, end)) ++end;
+        if (numEnd - from > 2 || slash >= s.size() || s[slash] != '/' || end == denFrom) {
+            i = numEnd;
+            continue;
+        }
+        i = end;
+        const std::string den = s.substr(denFrom, end - denFrom);
+        // no part of a longer word, number, date or fraction ("1/16th", "12/25/2026", "1/2.5")
+        const bool joined = meterLetter(s, end) || (end < s.size() && s[end] == '/') || (end + 1 < s.size() && s[end] == '.' && meterDigit(s, end + 1));
+        if (joined || !(den == "2" || den == "4" || den == "8" || den == "16")) continue;
+        const int n = std::stoi(s.substr(from, numEnd - from));
+        const int d = std::stoi(den);
+        if (const auto word = noteWordAfter(s, end); word && (n == 1 || *word == "note")) continue;  // a note value
+        const std::string text = prompt.substr(from, end - from);
+        if (n < 1 || n > 32) {
+            out.conflicts.push_back("metre " + text + " in the text is not used: a metre has 1 to 32 beats");
+            continue;
+        }
+        if (!out.meter) {
+            out.meter = std::make_pair(n, d);
+            out.text = text;
+            out.source = "explicit";
+        }
+    }
+    if (!out.meter && s.find("waltz") != std::string::npos) {
+        out.meter = std::make_pair(3, 4);
+        out.text = "waltz";
+        out.source = "inherited";
+    }
+    return out;
+}
+
+const std::vector<std::pair<std::string, TrackRole>>& joinedInstrumentWords() {
+    static const std::vector<std::pair<std::string, TrackRole>> words = {
+        {"arpeggiated", TrackRole::Arpeggio}, {"arpeggiator", TrackRole::Arpeggio}, {"bassline", TrackRole::Bass}, {"subbass", TrackRole::Bass},
+        {"synthbass", TrackRole::Bass}, {"basses", TrackRole::Bass}, {"drumbeat", TrackRole::Drums}, {"drumkit", TrackRole::Drums},
+        {"drummer", TrackRole::Drums}, {"drumming", TrackRole::Drums}, {"guitarist", TrackRole::Guitar}};
+    return words;
+}
+
+ConstraintSet compileNewPrompt(const std::string& prompt) {
+    return compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, kNewestRequestReading);
+}
+
+ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar, PromptTempoGrammar tempoGrammar, RequestReading reading) {
     ConstraintSet c;
     std::string s = lower(prompt);
     c.keyResolution = {false, "", "key not stated in the prompt"};
@@ -722,7 +1014,14 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (c.genre) c.explicitChoices.push_back("genre=" + *c.genre);
     std::smatch m;
     // tempo (MG-064 tempo fix: grammar documented in ai.h; Round1 = the historical regex)
-    const auto tempi = statedTemposInPrompt(prompt, tempoGrammar);
+    std::vector<std::string> refusedTempi;  // MG-4134: "not 140 bpm" (reading 3)
+    const auto tempi = tempoGrammar == PromptTempoGrammar::Round1 ? round1Tempi(prompt) : currentTempi(prompt, reading, &refusedTempi);
+    for (const auto& r : refusedTempi) c.conflicts.push_back("\"" + r + "\" is refused, so it is not the tempo");
+    for (const auto& t : tempi) {  // MG-4134: a correction is named, never silent; so is one not taken
+        if (t.correctedFrom != 0) c.conflicts.push_back("tempo " + formatBpm(t.correctedFrom) + " corrected to " + formatBpm(t.bpm));
+        for (const auto& u : t.unread)
+            c.conflicts.push_back("\"" + u + "\" is not read as a new tempo, so the tempo stays " + formatBpm(t.bpm));
+    }
     if (!tempi.empty()) {
         c.tempo = tempi.front().bpm;
         c.explicitChoices.push_back("tempo");
@@ -760,7 +1059,14 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
     if (keys.size() > 1) c.conflicts.push_back("several keys requested; using the first (" + theory::spellPitchClass(keys[0].tonic, false) + " " + keys[0].scale + ")");
     if (std::regex_search(s, m, std::regex(R"((\d+(?:\.\d+)?)\s*(?:minutes|minute|mins|min)\b)"))) { c.durationSeconds = std::stod(m[1]) * 60.0; c.durationText = m[0]; }
     else if (std::regex_search(s, m, std::regex(R"((\d+)\s*(?:seconds|second|secs|sec)\b)"))) { c.durationSeconds = std::stod(m[1]); c.durationText = m[0]; }
-    if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; c.meterSource = "explicit"; }
+    if (reading >= RequestReading::NoteValues) {  // MG-3952: note values are no metre; an impossible metre is named
+        StatedMeter sm = statedMeterInPrompt(s);
+        c.meter = sm.meter;
+        c.meterText = sm.text;
+        c.meterSource = sm.source;
+        for (auto& x : sm.conflicts) c.conflicts.push_back(std::move(x));
+    }
+    else if (std::regex_search(s, m, std::regex(R"(\b(\d{1,2})\s*/\s*(2|4|8|16)\b)"))) { c.meter = std::make_pair(std::stoi(m[1]), std::stoi(m[2])); c.meterText = m[0]; c.meterSource = "explicit"; }
     else if (s.find("waltz") != std::string::npos) { c.meter = std::make_pair(3, 4); c.meterText = "waltz"; c.meterSource = "inherited"; }
     if (grammar == PromptKeyGrammar::Current) {  // MG-3385: a length in number words, kept apart (readAsNewBrief takes it)
         static const std::vector<std::pair<const char*, int>> numbers = {
@@ -778,15 +1084,40 @@ ConstraintSet compilePrompt(const std::string& prompt, PromptKeyGrammar grammar,
             c.proseDurationText = prompt.substr(static_cast<std::size_t>(m.position(0)), static_cast<std::size_t>(m.length(0)));
         }
     }
-    for (const auto& [kw, role] : instrumentWords())
-        if (s.find(kw) != std::string::npos && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
-    for (const char* mood : {"dark", "bright", "happy", "sad", "calm", "energetic", "melancholic", "uplifting", "tense", "dreamy", "nostalgic", "epic"})
-        if (s.find(mood) != std::string::npos) { c.mood = mood; break; }
-    if (s.find("experimental") != std::string::npos || s.find("adventurous") != std::string::npos || s.find("wild") != std::string::npos) c.creativity = 0.85;
-    if (s.find("conservative") != std::string::npos || s.find("traditional") != std::string::npos) c.creativity = 0.2;
-    if (s.find("very complex") != std::string::npos) c.complexity = 0.9;
-    else if (s.find("complex") != std::string::npos) c.complexity = 0.8;
-    else if (s.find("simple") != std::string::npos) c.complexity = 0.2;
+    // MG-3948: Earlier finds these words also inside other words (stored work); WholeWords reads whole words only.
+    const bool whole = reading >= RequestReading::WholeWords;
+    const std::vector<RequestWord> words = whole ? requestWordsOf(s) : std::vector<RequestWord>{};
+    const auto said = [&](const char* w) { return whole ? hasRequestWord(words, w) : s.find(w) != std::string::npos; };
+    if (reading >= RequestReading::NoteValues) {  // MG-4134: a refused part is not asked for, and the refusal is named
+        std::vector<std::pair<TrackRole, std::vector<std::string>>> refusedParts;
+        for (const auto& [kw, role] : instrumentWords()) {
+            std::vector<std::string> refused;
+            if (instrumentAsked(words, kw, role, true, &refused)) {
+                if (std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end()) c.instruments.push_back(role);
+            } else if (!refused.empty()) {
+                refusedParts.emplace_back(role, std::move(refused));
+            }
+        }
+        for (const auto& [role, phrases] : refusedParts) {
+            if (std::find(c.instruments.begin(), c.instruments.end(), role) != c.instruments.end()) continue;  // asked for elsewhere
+            for (const auto& phrase : phrases)
+                if (std::find(c.conflicts.begin(), c.conflicts.end(), refusalLine(phrase)) == c.conflicts.end()) c.conflicts.push_back(refusalLine(phrase));
+        }
+    } else {
+        for (const auto& [kw, role] : instrumentWords())
+            if (instrumentNamed(s, words, whole, kw, role) && std::find(c.instruments.begin(), c.instruments.end(), role) == c.instruments.end())
+                c.instruments.push_back(role);
+    }
+    for (const char* mood : moodWords())
+        if (said(mood)) { c.mood = mood; break; }
+    if (said("experimental") || said("adventurous") || said("wild")) c.creativity = 0.85;
+    if (said("conservative") || said("traditional")) c.creativity = 0.2;
+    bool veryComplex = !whole && s.find("very complex") != std::string::npos;
+    for (std::size_t i = 1; whole && i < words.size(); ++i)
+        if (words[i - 1].text == "very" && words[i].text == "complex" && words[i].spaceBefore) veryComplex = true;
+    if (veryComplex) c.complexity = 0.9;
+    else if (said("complex")) c.complexity = 0.8;
+    else if (said("simple")) c.complexity = 0.2;
     if (c.genre && c.tempo) {
         auto p = gen::findPreset(*c.genre);
         if (p && gen::tempoRangeDeviation(p.value(), *c.tempo) > gen::kSoftRangeWarnDeviation)  // soft range: note only beyond 10%
@@ -860,12 +1191,13 @@ std::string promptReading(const ConstraintSet& c) {
 }
 }  // namespace
 
-std::vector<std::string> unsupportedPromptWords(const std::string& prompt) {
+std::vector<std::string> unsupportedPromptWords(const std::string& prompt, RequestReading reading) {
     const std::vector<PromptWord> words = promptWords(prompt);
     if (words.empty() || words.size() > kUnsupportedWordLimit) return {};
-    const ConstraintSet whole = compilePrompt(prompt);
+    const auto compile = [&](const std::string& t) { return compilePrompt(t, PromptKeyGrammar::Current, PromptTempoGrammar::Current, reading); };
+    const ConstraintSet whole = compile(prompt);
     const std::string asWritten = promptReading(whole);
-    const std::string nothing = promptReading(compilePrompt(""));
+    const std::string nothing = promptReading(compile(""));
     std::set<std::string> done;  // common, genre-phrase or already listed words (lower case)
     for (const auto& w : promptWords(whole.presetResolution.matchedPhrase)) done.insert(lower(whole.presetResolution.matchedPhrase.substr(w.at, w.size)));
     std::vector<std::string> out;
@@ -875,21 +1207,94 @@ std::vector<std::string> unsupportedPromptWords(const std::string& prompt) {
         if (commonPromptWord(key) || done.count(key)) continue;
         std::string blanked = prompt;
         blanked.replace(w.at, w.size, w.size, 'x');
-        if (promptReading(compilePrompt(blanked)) != asWritten) continue;  // the word has an effect here
-        if (promptReading(compilePrompt(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
+        if (promptReading(compile(blanked)) != asWritten) continue;  // the word has an effect here
+        if (promptReading(compile(word)) != nothing) continue;        // the word is read on its own (also elsewhere)
         done.insert(key);
         out.push_back(word);
     }
     return out;
 }
 
-std::string unsupportedWordsNotice(const std::string& prompt) {
+std::string unsupportedWordsNotice(const std::string& prompt, RequestReading reading) {
     if (promptWords(prompt).size() > kUnsupportedWordLimit) return "notice: prompt too long to check for unsupported words";
-    const auto words = unsupportedPromptWords(prompt);
+    const auto words = unsupportedPromptWords(prompt, reading);
     if (words.empty()) return "";
     std::string line = "notice: unsupported words ignored: ";
     for (std::size_t i = 0; i < words.size(); ++i) line += (i ? ", \"" : "\"") + words[i] + "\"";
     return line;
+}
+
+bool requestReadingsDiffer(const std::string& prompt, RequestReading a, RequestReading b) {
+    const auto read = [&](RequestReading r) { return promptReading(compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, r)); };
+    return a != b && read(a) != read(b);
+}
+
+std::vector<std::string> statedInstrumentWords(const std::string& prompt, RequestReading reading) {
+    const std::string s = lower(prompt);
+    const bool whole = reading >= RequestReading::WholeWords;
+    const std::vector<RequestWord> words = whole ? requestWordsOf(s) : std::vector<RequestWord>{};
+    std::vector<std::string> out;
+    const bool refusing = reading >= RequestReading::NoteValues;  // MG-4134: a refused part is not stated
+    std::set<TrackRole> asked;
+    if (refusing)
+        for (const auto& [kw, role] : instrumentWords())
+            if (instrumentAsked(words, kw, role, true, nullptr)) asked.insert(role);
+    for (const auto& [kw, role] : instrumentWords())
+        if (instrumentNamed(s, words, whole, kw, role) && (!refusing || asked.count(role))) out.push_back(kw);
+    return out;
+}
+
+std::vector<std::string> requestNoteLines(const ConstraintSet& c) {
+    std::vector<std::string> out;
+    for (const auto& line : c.conflicts)
+        if (line.find("\" is not understood: the text cannot leave a part out") != std::string::npos ||
+            (line.rfind("tempo ", 0) == 0 && line.find(" corrected to ") != std::string::npos) ||
+            line.find("\" is not read as a new tempo, so the tempo stays ") != std::string::npos ||
+            line.find("\" is refused, so it is not the tempo") != std::string::npos ||
+            line.rfind("several tempi stated; using the first", 0) == 0)  // "120 bpm, no, let's do 126 bpm" (the reader's finding)
+            out.push_back(line);
+    return out;
+}
+
+std::vector<std::string> earlierReadingDifferences(const std::string& prompt) {
+    std::vector<std::string> out;
+    if (!requestReadingsDiffer(prompt, RequestReading::Earlier, kNewestRequestReading)) return out;
+    const auto compile = [&](RequestReading r) { return compilePrompt(prompt, PromptKeyGrammar::Current, PromptTempoGrammar::Current, r); };
+    const ConstraintSet earlier = compile(RequestReading::Earlier), newest = compile(kNewestRequestReading);
+    if (promptReading(compile(RequestReading::WholeWords)) != promptReading(earlier))
+        for (const auto& w : wordsReadInside(prompt)) out.push_back("\"" + w.word + "\" counts inside \"" + w.inside + "\"");
+    if (earlier.meter && earlier.meterSource == "explicit" && earlier.meterText != newest.meterText)
+        out.push_back("\"" + earlier.meterText + "\" is the metre");
+    // MG-4134: the tempo (spoken form, correction) and the refusals
+    if (earlier.tempo != newest.tempo && earlier.tempoResolution.stated)
+        out.push_back("\"" + earlier.tempoResolution.matched + "\" is " + formatBpm(*earlier.tempo) + " BPM");
+    else if (earlier.tempo != newest.tempo)
+        out.push_back("the tempo is not read from the text");
+    const std::string refusal = "\" is not understood: the text cannot leave a part out";
+    for (const auto& line : newest.conflicts)
+        if (const auto at = line.find(refusal); at != std::string::npos && line.size() > 1) {
+            const std::string phrase = line.substr(1, at - 1);
+            out.push_back("\"" + phrase + "\" asks for " + phrase.substr(phrase.rfind(' ') + 1));
+        }
+    if (out.empty()) out.push_back("its words are read the earlier way");  // never a difference without a note
+    return out;
+}
+
+std::vector<WordInside> wordsReadInside(const std::string& prompt) {
+    const std::string s = lower(prompt);
+    std::vector<std::pair<std::string, std::optional<TrackRole>>> keys;  // every word the earlier reading looks for
+    for (const auto& [kw, role] : instrumentWords()) keys.push_back({kw, role});
+    for (const char* w : moodWords()) keys.push_back({w, std::nullopt});
+    for (const char* w : {"experimental", "adventurous", "wild", "conservative", "traditional", "complex", "simple"}) keys.push_back({w, std::nullopt});
+    std::vector<WordInside> out;
+    for (const RequestWord& w : requestWordsOf(s))
+        for (const auto& [kw, role] : keys) {
+            if (w.text.find(kw) == std::string::npos || w.text == kw) continue;
+            if (role && namesInstrument(w.text, kw, *role)) continue;  // a plural or a joined form is read by both
+            const bool seen = std::any_of(out.begin(), out.end(), [&](const WordInside& x) { return x.word == kw && x.inside == w.text; });
+            if (!seen) out.push_back({kw, w.text});
+        }
+    return out;
 }
 
 // ---------------- MG-065 ----------------
@@ -1205,7 +1610,7 @@ Result<std::vector<RouteDecision>> routeEngines(const std::vector<EngineChoice>&
 }
 
 Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::vector<EngineChoice>& choices, const EngineAvailability& avail,
-                                  std::vector<RouteDecision>* decisions) {
+                                  std::vector<RouteDecision>* decisions, std::vector<gen::EngineSwap>* engineSwaps) {
     auto routes = routeEngines(choices, avail);
     if (!routes) return routes.error();
     gen::ComposeRequest r = base;
@@ -1214,8 +1619,10 @@ Result<Composition> composeRouted(const gen::ComposeRequest& base, const std::ve
             return Result<Composition>::fail("router.unsupported", "neural/LLM engines run through the optional worker host, not the core composer");
         r.strategyOverride[d.role] = d.actual;
     }
-    auto c = gen::composeSong(r);
+    gen::ComposeReport report;
+    auto c = gen::composeSong(r, &report);
     if (!c) return c;
+    if (engineSwaps) *engineSwaps = gen::engineSwaps(report);
     for (const auto& d : routes.value())
         c.value().metadata["route." + roleName(d.role)] = d.requested + " -> " + d.actual + (d.fellBack ? " (fallback: " + d.reason + ")" : "");
     if (decisions) *decisions = routes.value();

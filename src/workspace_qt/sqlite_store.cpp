@@ -55,6 +55,7 @@ struct SqliteWorkspaceStore::Impl {
     bool readOnlyFallback = false;  // MG-2784: opened read-only without journal helper files
     QString openKey;                // MG-4167: key in the open-songs list (empty: not counted)
     std::function<void()> closeCompactionRemovalHook;  // MG-4167 test only (SqliteOptions)
+    bool schemaPending = false;     // MG-4049: an integrity-check-only open of a file not at the current schema
     QSqlDatabase db() const { return QSqlDatabase::database(conn, false); }
 };
 
@@ -2091,7 +2092,10 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (!userVersion.ok()) return userVersion.error();
     if (tables.value() > 0 && appId.value() != kApplicationId)
         return R::fail("ws.store.not_workspace", "the file is a database of another application");
-    if (tables.value() == 0 && options.readOnly) return R::fail("ws.store.not_workspace", "the file holds no workspace");
+    if (options.integrityCheckOnly && !options.readOnly)
+        return R::fail("ws.store.invalid", "an integrity-check-only open must be read-only");
+    if (tables.value() == 0 && options.integrityCheckOnly) im.schemaPending = true;  // MG-4049: nothing to check yet
+    else if (tables.value() == 0 && options.readOnly) return R::fail("ws.store.not_workspace", "the file holds no workspace");
     if (userVersion.value() > kSchemaVersion)
         return R::fail("ws.schema.newer", "workspace schema " + std::to_string(userVersion.value()) + " was written by a newer MidiGenesis");
     // MG-352: an existing workspace at an older schema gets a verified safety copy of its unchanged state before this
@@ -2099,7 +2103,9 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     {
         auto state = classifySchema(tables.value(), userVersion.value());
         if (!state.ok()) return state.error();
-        if (state.value() == SchemaState::Upgrade) {
+        if (state.value() == SchemaState::Upgrade && options.integrityCheckOnly) {
+            im.schemaPending = true;  // MG-4049: checked as it is; the real open upgrades it after its safety copy
+        } else if (state.value() == SchemaState::Upgrade) {
             if (options.readOnly)
                 return R::fail("ws.store.read_only", "the workspace needs a schema upgrade, which a read-only open cannot apply");
             if (auto plan = planMigrations(userVersion.value()); !plan.ok()) return plan.error();
@@ -2150,7 +2156,8 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::openImpl(con
     if (report.refusal) return *report.refusal;
     im.durability = report;
 
-    if (auto s = migrate(im, userVersion.value(), options.migrationHookForTest); !s.ok()) return s.error();
+    if (!im.schemaPending)
+        if (auto s = migrate(im, userVersion.value(), options.migrationHookForTest); !s.ok()) return s.error();
     if (!options.readOnly)
         if (auto s = recordDurability(im); !s.ok()) return s.error();
     return store;
@@ -2402,6 +2409,31 @@ Result<std::vector<std::string>> SqliteWorkspaceStore::integrityProblems() {
         }
         if (q.value().next() && q.value().value(0).toLongLong() > 0)
             out.push_back(std::string("record_check: malformed ") + c.what + " in " + str(q.value().value(0)) + " row(s)");
+    }
+    return out;
+}
+
+bool SqliteWorkspaceStore::schemaPending() const { return impl_->schemaPending; }
+
+Result<std::vector<std::string>> SqliteWorkspaceStore::fileProblems() {
+    if (auto t = threadCheck(*impl_); !t.ok()) return t.error();
+    std::vector<std::string> out;
+    auto ic = runSql(*impl_, "PRAGMA integrity_check");
+    if (!ic.ok()) return ic.error();
+    while (ic.value().next()) {
+        const std::string line = str(ic.value().value(0));
+        if (line != "ok") out.push_back("integrity_check: " + line);
+    }
+    auto fk = runSql(*impl_, "PRAGMA foreign_key_check");
+    if (!fk.ok()) return fk.error();
+    while (fk.value().next())
+        out.push_back("foreign_key_check: table " + str(fk.value().value(0)) + " row " + str(fk.value().value(1)) + " references " +
+                      str(fk.value().value(2)));
+    auto cols = runSql(*impl_, "SELECT count(*) FROM pragma_table_info('blobs') WHERE name IN ('hash', 'kind', 'data')");
+    if (!cols.ok()) return cols.error();
+    if (cols.value().next() && cols.value().value(0).toLongLong() == 3) {
+        SqlBlobStore blobs(*impl_, false);
+        for (const auto& p : blobs.verifyAll()) out.push_back(p.code + " " + p.hash);
     }
     return out;
 }

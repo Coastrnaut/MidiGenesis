@@ -139,6 +139,9 @@ void TestResilience::adviceForEveryKind() {
     QVERIFY(adviseFailure(makeFailure(FailureKind::Authentication, "c", "m")).userAction);
     QVERIFY(QString::fromStdString(adviseFailure(makeFailure(FailureKind::ContextExhausted, "c", "m")).remediation).contains("shorten"));
     QVERIFY(!adviseFailure(makeFailure(FailureKind::Overloaded, "c", "m")).userAction);
+    // MG-4283: the studio and the commands send with no retry (maxRateLimitRetries 0), so the advice claims none.
+    const auto limited = QString::fromStdString(adviseFailure(makeFailure(FailureKind::RateLimited, "c", "m")).remediation);
+    QVERIFY2(!limited.contains("waits") && !limited.contains("retries") && limited.contains("Try again later"), qPrintable(limited));
 }
 
 void TestResilience::contextExhaustionHeuristic() {

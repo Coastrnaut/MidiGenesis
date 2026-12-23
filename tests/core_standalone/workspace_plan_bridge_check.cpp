@@ -10,6 +10,8 @@
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/orchestration/workbench.h"
 #include "midigenesis/workspace/plan_bridge.h"
+#include "midigenesis/generators/lyric_fit.h"
+#include "midigenesis/midi/lyric_marks.h"
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "CHECK failed: %s (%s:%d)\n", #x, __FILE__, __LINE__); return 1; } } while (0)
 #define CODE(r, c) ([&](const auto& res_) { return !res_.ok() && res_.error().code == (c); }(r))
@@ -273,6 +275,32 @@ int checkDrafts() {
     return 0;
 }
 
+// MG-4123: words fitted to a part change no note, so the plan stays attached and the workbench keeps its proposals; a
+// note edit afterwards still detaches it, and any other stored setting still counts as a change (the hook mark is a
+// known limit). [planted: the lyric entries kept in the comparison -> detached after the fit]
+int checkFittedWordsKeepAttached() {
+    Fixture f;
+    auto& b = *f.bridge;
+    CHECK(compilePlan(b, {kPlan, 3, b.token(), "compile"}).ok());
+    mg::Composition fitted = b.score();
+    const mg::StableId lead = fitted.tracks.front().id;
+    CHECK(mg::gen::fitLyricToTrack(fitted, lead, "'la-la 'la").ok());
+    CHECK(fitted.metadata.count(mg::midi::lyricEntryKey(lead)) == 1);
+    CHECK(sameMusic(fitted, b.score()));
+    CHECK(b.edit(fitted, "Fit words to melody").ok());
+    CHECK(b.head().envelope.planState == PlanState::Attached);
+    CHECK(b.score().metadata.count(kPlanMirrorKey) == 1);
+    CHECK(b.score().metadata.count(mg::midi::lyricEntryKey(lead)) == 1);
+    CHECK(!mg::orch::wb::offlineProposals(b.score(), 1).proposals.empty());
+    // A stored setting that is not a lyric entry still counts.
+    mg::Composition other = b.score();
+    other.metadata["lyric.trackless"] = "x";
+    CHECK(!sameMusic(other, b.score()));
+    CHECK(b.edit(handEdit(b.score()), "nudge").ok());
+    CHECK(b.head().envelope.planState == PlanState::Detached);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN(workspace_plan_bridge_core_check) {
@@ -283,6 +311,7 @@ MG_TEST_MAIN(workspace_plan_bridge_core_check) {
     fails += checkCompileRefusalsAndUndo();
     fails += checkCompileWithPlanLock();
     fails += checkDrafts();
+    fails += checkFittedWordsKeepAttached();
     if (fails) {
         std::fprintf(stderr, "workspace_plan_bridge_check: %d group(s) failed\n", fails);
         return 1;

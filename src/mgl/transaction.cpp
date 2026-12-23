@@ -75,9 +75,9 @@ std::variant<MusicalTimeline, TxError> timelineFor(const Project& p) {
     return *tl.timeline;
 }
 
-// `repairs` (MG-1544): what the pad and bass guard of `guard` repaired.
+// `repairs` (MG-1544): what the pad and bass guard of `guard` repaired. `swaps` (MG-4274): the parts another engine wrote.
 std::variant<Composition, TxError> freshCompile(const Document& plan, std::uint64_t seed, const gen::PadBassGuard& guard = {},
-                                                std::vector<gen::PadBassRepair>* repairs = nullptr) {
+                                                std::vector<gen::PadBassRepair>* repairs = nullptr, std::vector<gen::EngineSwap>* swaps = nullptr) {
     CompileOptions o;
     o.seed = seed;
     o.guardPadBass = guard.on;
@@ -90,6 +90,7 @@ std::variant<Composition, TxError> freshCompile(const Document& plan, std::uint6
         return err("mgl.tx.compile_failed", "the edited plan does not compile: " + why);
     }
     if (repairs) *repairs = std::move(r.padBassRepairs);
+    if (swaps) *swaps = engineSwaps(r);
     return std::move(*r.composition);
 }
 
@@ -313,7 +314,8 @@ void guardWrittenNotes(Project& p, const TrackStmt& t, StableId firstNew, int fr
     }
 }
 
-OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs) {
+OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs,
+                          std::vector<gen::EngineSwap>* swaps) {
     auto ti = planTrack(p.plan, op.track);
     if (!ti || !scoreTrack(p.score, op.track)) return err("mgl.tx.unknown_track", "the project has no track '" + op.track + "'");
     if (!op.seed) return err("mgl.tx.argument", "regenerate_phrase needs an explicit seed");
@@ -352,12 +354,14 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
     }
     const gen::PadBassGuard guard = gen::padBassGuardOf(p.score);  // MG-1544
     std::vector<gen::PadBassRepair> made1;
-    auto fresh = freshCompile(p.plan, *op.seed, guard, &made1);
+    std::vector<gen::EngineSwap> swapped;
+    auto fresh = freshCompile(p.plan, *op.seed, guard, &made1, &swapped);
     if (auto* e = std::get_if<TxError>(&fresh)) return *e;
     const Composition& made = std::get<Composition>(fresh);
     if (voicing && made.metadata.count(kVoicingMetadataKey)) notes.push_back(voicingRegionNote(t.name));
     const StableId firstNew = p.score.nextId;
     if (auto e = replaceRegion(p.score, t.name, s0, s1, notesOf(made, t.name))) return e;
+    if (swaps) gen::writeOverEngineSwaps(*swaps, t.name, fromBar, toBar, swapped);  // MG-4274: only the bars written here
     if (guard.on) {
         std::erase_if(made1, [&](const gen::PadBassRepair& r) {  // only the repairs of the bars that were written
             const Tick a = p.score.timeMap.barToTick(r.startBar), b = p.score.timeMap.barToTick(r.startBar + r.bars);
@@ -366,7 +370,7 @@ OpResult regeneratePhrase(Project& p, const TxOp& op, const DryRun* dry, std::ve
         guardWrittenNotes(p, t, firstNew, fromBar, toBar, guard, made1);
         if (repairs) repairs->insert(repairs->end(), made1.begin(), made1.end());
     }
-    // MG-2232: these bars now come from the engines of the plan.
+    // MG-2232: these bars were now asked from the engines of the plan (the receipt names another one that played).
     const Track& written = *scoreTrack(p.score, op.track);
     std::vector<EngineBars> now;
     for (const EngineBars& b : plannedEngineBars(p.plan, t.name))
@@ -410,7 +414,7 @@ OpResult adjustTrack(Project& p, const TxOp& op) {
         st->channel = *op.channel - 1;
     }
     if (op.engine) {
-        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that wrote them
+        const auto bars = engineBars(p.plan, p.score, *st);  // MG-2232: the notes stay, so the bars keep the engine that was asked for them
         if (op.engine->empty()) t.engine.reset();
         else t.engine = *op.engine;
         st->engine = *op.engine;
@@ -549,7 +553,8 @@ namespace {
 // Revision and size checks, then every operation in order on `work` (a copy). Returns the first error, if any.
 // With `changes` set, runs as a dry run (MG-160): no generation, regions recorded instead. What the person should know besides goes to `notes`.
 std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& work, const Transaction& tx, std::vector<PlannedChange>* changes,
-                                 std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs = nullptr) {
+                                 std::vector<Diagnostic>& notes, std::vector<gen::PadBassRepair>* repairs = nullptr,
+                                 std::vector<gen::EngineSwap>* swaps = nullptr) {
     if (tx.baseRevision != currentRevision)
         return diagOf(err("mgl.tx.stale_revision", "the patch was prepared against " + tx.baseRevision + " but the project is at " + currentRevision,
                           "reload the project and prepare the patch again"),
@@ -564,7 +569,7 @@ std::optional<Diagnostic> runOps(const std::string& currentRevision, Project& wo
         switch (op.kind) {
         case TxOpKind::ReplaceMotif: res = replaceMotif(work, op, d); break;
         case TxOpKind::ReviseChord: res = reviseChord(work, op); break;
-        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes, repairs); break;
+        case TxOpKind::RegeneratePhrase: res = regeneratePhrase(work, op, d, notes, repairs, swaps); break;
         case TxOpKind::AdjustTrack: res = adjustTrack(work, op); break;
         }
         if (res) {
@@ -582,9 +587,10 @@ static TxReceipt applyTransactionImpl(Project& p, const Transaction& tx) {
     TxReceipt r;
     r.beforeRevision = revisionOf(p);
     Project work = p;
-    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics, &r.padBassRepairs)) {
+    if (auto e = runOps(r.beforeRevision, work, tx, nullptr, r.diagnostics, &r.padBassRepairs, &r.engineSwaps)) {
         r.diagnostics = {*e};
         r.padBassRepairs.clear();
+        r.engineSwaps.clear();
         return r;
     }
     r.diff = diffProjects(p, work);

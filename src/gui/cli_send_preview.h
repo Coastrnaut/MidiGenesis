@@ -21,6 +21,8 @@ class QTimer;
 
 namespace mg::gui {
 
+class NetworkModeButton;
+
 class CliSendPreviewDialog : public QDialog {
     Q_OBJECT
 public:
@@ -55,6 +57,7 @@ signals:
 private:
     void refreshReading();
     void finish(qt::CliSendOutcome out);
+    void setStatus(const QString& text);
 
     qt::CliStudioRoute& route_;
     qt::CliSendPreview preview_;
@@ -70,6 +73,7 @@ private:
     QLabel* reading_label_ = nullptr;
     QLabel* calls_ = nullptr;
     QLabel* status_ = nullptr;
+    NetworkModeButton* openNetworkMode_ = nullptr;  // MG-4279: under a "Local only" refusal
     QPushButton* send_ = nullptr;
     QPushButton* stop_ = nullptr;
     QPushButton* cancel_ = nullptr;

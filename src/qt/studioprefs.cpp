@@ -1,6 +1,8 @@
 // MG-292 provider studio preferences (settings group studio/, version 1, no secrets).
 #include "midigenesis/qt/studioprefs.h"
 
+#include <QFile>
+#include <QFileInfo>
 #include <QRegularExpression>
 #include <cmath>
 
@@ -80,7 +82,7 @@ StudioProviderPrefs loadStudioProviderPrefs(QSettings& s) {
     return p;
 }
 
-void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p) {
+void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p, bool writeRetention) {
     s.beginGroup(kGroup);
     s.setValue("version", kStudioPrefsVersion);
     s.setValue("mockMode", p.mockMode);
@@ -97,11 +99,110 @@ void saveStudioProviderPrefs(QSettings& s, const StudioProviderPrefs& p) {
     s.setValue("budgetMaxRequests", p.budgetMaxRequests);
     s.setValue("budgetMaxTotalTokens", p.budgetMaxTotalTokens);
     s.setValue("budgetMaxCost", p.budgetMaxCost);
-    s.setValue("transcriptRetentionDays", p.transcriptRetentionDays);
+    if (writeRetention) s.setValue("transcriptRetentionDays", p.transcriptRetentionDays);
     s.setValue("shareTitle", p.shareTitle);
     s.setValue("shareTrackNames", p.shareTrackNames);
     s.setValue("inspectPayload", p.inspectPayload);
     s.setValue("allowUnpricedBillable", p.allowUnpricedBillable);
+    s.endGroup();
+    s.sync();
+}
+
+namespace {
+// A whole number written as text (an INI file) or as a number (the registry); nothing else.
+std::optional<int> wholeNumber(const QVariant& v) {
+    bool ok = false;
+    const QString t = v.toString().trimmed();
+    const int n = t.toInt(&ok, 10);
+    if (!ok || t.isEmpty()) return std::nullopt;
+    return n;
+}
+std::optional<int> storedAnswer(QSettings& s, const char* key) {
+    if (!s.contains(key)) return std::nullopt;
+    const auto n = wholeNumber(s.value(key));
+    return n && *n >= 0 && *n <= 365 ? n : std::nullopt;  // a damaged answer confirms or declines nothing
+}
+// Are the settings a text file (an INI file; on Linux also the per-user settings)? Not the registry and not a property list.
+bool keptAsText(const QSettings& s) {
+#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN)
+    return s.format() == QSettings::IniFormat || s.format() == QSettings::NativeFormat;
+#else
+    return s.format() == QSettings::IniFormat;
+#endif
+}
+// Qt tells only the first QSettings that reads a damaged file. Every later one in the program gets the entries Qt kept from
+// it and the status NoError. So the lines are looked at here, by Qt's rule: a section has its "]", an entry has its "=".
+bool everyLineReads(const QString& fileName) {
+    QFile f(fileName);
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    QByteArray text = f.readAll();
+    if (text.startsWith("\xEF\xBB\xBF")) text.remove(0, 3);
+    const auto lines = text.split('\n');
+    for (const QByteArray& raw : lines) {
+        const QByteArray line = raw.trimmed();
+        if (line.isEmpty() || line.startsWith(';')) continue;
+        if (!line.contains(line.startsWith('[') ? ']' : '=')) return false;
+    }
+    return true;
+}
+}  // namespace
+
+QString StoredRetention::reason() const {
+    switch (state) {
+        case RetentionState::Stored: return {};
+        case RetentionState::NotStored: return QStringLiteral("no retention is stored");
+        case RetentionState::UnknownVersion: return QStringLiteral("the settings carry no known version");
+        case RetentionState::Damaged: return QStringLiteral("the stored value is not a whole number of days");
+        case RetentionState::OutOfRange: return QStringLiteral("the stored value is outside 0 to 365 days");
+        case RetentionState::Unreadable: return QStringLiteral("the settings file cannot be read");
+    }
+    return {};
+}
+
+StoredRetention readStoredRetention(QSettings& s) {
+    StoredRetention r;
+    if (s.status() != QSettings::NoError) {
+        r.state = RetentionState::Unreadable;
+        return r;
+    }
+    const QFileInfo file(s.fileName());
+    if (keptAsText(s) && file.exists() && (!file.isFile() || !everyLineReads(s.fileName()))) {
+        r.state = RetentionState::Unreadable;  // a folder, a file that cannot be opened, or a damaged file in place of the settings
+        return r;
+    }
+    s.beginGroup(kGroup);
+    auto finish = [&](RetentionState st) {
+        r.state = st;
+        s.endGroup();
+        return r;
+    };
+    if (!s.contains("transcriptRetentionDays") && !s.contains("version")) return finish(RetentionState::NotStored);
+    const auto version = s.contains("version") ? wholeNumber(s.value("version")) : std::nullopt;
+    if (!version || *version != kStudioPrefsVersion) return finish(RetentionState::UnknownVersion);
+    if (!s.contains("transcriptRetentionDays")) return finish(RetentionState::NotStored);
+    const auto days = wholeNumber(s.value("transcriptRetentionDays"));
+    if (!days) return finish(RetentionState::Damaged);
+    if (*days < 0 || *days > 365) return finish(RetentionState::OutOfRange);
+    r.days = *days;
+    r.confirmedDays = storedAnswer(s, "transcriptRetentionConfirmedDays");
+    r.declinedDays = storedAnswer(s, "transcriptRetentionDeclinedDays");
+    if (r.declinedDays) {
+        const QDateTime at = QDateTime::fromString(s.value("transcriptRetentionDeclinedAt").toString().trimmed(), Qt::ISODateWithMs);
+        if (at.isValid()) r.declinedAt = at.toUTC();
+    }
+    return finish(RetentionState::Stored);
+}
+
+void saveRetentionAnswer(QSettings& s, int days, bool agreed, const QDateTime& at) {
+    s.beginGroup(kGroup);
+    if (agreed) {
+        s.setValue("transcriptRetentionConfirmedDays", days);
+        s.remove("transcriptRetentionDeclinedDays");
+        s.remove("transcriptRetentionDeclinedAt");
+    } else {
+        s.setValue("transcriptRetentionDeclinedDays", days);
+        s.setValue("transcriptRetentionDeclinedAt", at.toUTC().toString(Qt::ISODateWithMs));
+    }
     s.endGroup();
     s.sync();
 }

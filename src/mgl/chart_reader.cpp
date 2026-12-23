@@ -849,7 +849,10 @@ void Reader::doSound(int n, const std::string& r) {  // preview sounds only: che
         if (v < 0 || v > 127) bad("values go from 0 to 127");
     if (program) d_.soundPrograms[w[0]] = {static_cast<int>(values.front()), n};  // MG-3747
     // MG-3695: a clean SOUND line writes nothing into the MIDI; CHART 3 says so (earlier versions unchanged).
-    if (v3()) say(n, "warning: SOUND writes nothing into the MIDI (a preview setting only)");
+    // MG-4283: a program number is written by an export with --sound-programs; volume, pan and the sends never are.
+    if (v3())
+        say(n, program ? "warning: SOUND writes nothing into the MIDI unless you export with --sound-programs (a LANE program still comes first)"
+                       : "warning: SOUND writes nothing into the MIDI (a preview setting only)");
 }
 
 void Reader::doPart(int n, const std::string& r) {

@@ -1379,6 +1379,8 @@ Status WorkspaceService::removeVersionName(std::string_view name, const Actor& c
     return w.commit();
 }
 
+Result<std::vector<NamedVersion>> versionNamesOf(StoreReader& rd, const WorkspaceId& workspace) { return activeNames(rd, workspace); }
+
 Result<std::vector<NamedVersion>> WorkspaceService::namedVersions() {
     auto rd = store_->read();
     if (!rd.ok()) return rd.error();

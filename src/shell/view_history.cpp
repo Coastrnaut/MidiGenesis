@@ -3,9 +3,9 @@
 
 namespace mg::shell {
 
-void ViewHistory::visit(const ViewPlace& p) {
+void ViewHistory::visit(const ViewPlace& p, bool notesChosen) {
     if (!places_.empty() && places_[at_] == p) {
-        if (!p.keptNotes.empty()) places_[at_].keptNotes = p.keptNotes;  // MG-4127
+        if (notesChosen || !p.keptNotes.empty()) places_[at_].keptNotes = p.keptNotes;  // MG-4127
         return;
     }
     if (!places_.empty()) places_.erase(places_.begin() + static_cast<std::ptrdiff_t>(at_) + 1, places_.end());

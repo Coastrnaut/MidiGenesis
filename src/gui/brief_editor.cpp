@@ -974,6 +974,11 @@ void ProofEPanel::openReplyFolder() {
 
 bool ProofEPanel::apply() {
     if (sending_) return false;
+    if (!offline_ && !run_) return false;
+    if (const QString why = beforeWrite_ ? beforeWrite_() : QString(); !why.isEmpty()) {
+        setStatus(tr("%1 Nothing was changed; the song made stays for Apply.").arg(why));
+        return false;
+    }
     if (offline_) {
         const br::Brief now = editor_->brief();
         auto head = song_->snapshot("main");

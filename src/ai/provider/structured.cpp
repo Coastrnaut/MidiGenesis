@@ -503,7 +503,7 @@ Result<SongPlan> planWithStructuredFallback(ModelProvider* provider, const std::
     } else {
         rep.note = "no provider configured; algorithmic planner";
     }
-    return planFromConstraints(compilePrompt(prompt), seed);  // offline only: never another remote provider
+    return planFromConstraints(compileNewPrompt(prompt), seed);  // offline only: never another remote provider; MG-3948: a new request
 }
 
 }  // namespace mg::ai

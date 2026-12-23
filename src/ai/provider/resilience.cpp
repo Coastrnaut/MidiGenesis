@@ -120,7 +120,7 @@ FailureAdvice adviseFailure(const ProviderFailure& f) {
         case FailureKind::Authentication: set("API key rejected", "The provider did not accept the API key. Re-enter a valid key in the provider settings.", true); break;
         case FailureKind::Permission: set("Not permitted", "The key has no access to this model or resource. Check the account or workspace permissions or choose another model.", true); break;
         case FailureKind::NotFound: set("Not found", "The model or endpoint was not found. Check the model id and the provider address.", true); break;
-        case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. MidiGenesis waits and retries a bounded number of times; try again later or lower the pace.", false); break;
+        case FailureKind::RateLimited: set("Rate limited", "The provider is limiting requests. Try again later or lower the pace.", false); break;
         case FailureKind::SpendLimit: set("Spend limit reached", "A spend limit at the provider was reached; retrying does not help until it is raised or resets. Check the provider console.", true); break;
         case FailureKind::Overloaded: set("Provider overloaded", "The provider is temporarily overloaded. MidiGenesis does not resend the request by itself; try again later or use the offline engines.", false); break;
         case FailureKind::ServerError: set("Provider error", "The provider had an internal error and may already have processed the request, so MidiGenesis does not resend it by itself. Retry it yourself if you accept a possible second charge.", false); break;

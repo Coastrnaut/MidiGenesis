@@ -10,6 +10,8 @@
 #include "accessible_naming.h"
 #include "focus_traversal.h"
 #include "off_ui_thread.h"
+#include "typed_again.h"
+#include <algorithm>
 #include <memory>
 #include <QSignalBlocker>
 #include <QSettings>
@@ -166,7 +168,7 @@ QStringList CompositionWizard::validate() const {
 }
 
 void CompositionWizard::applyPrompt() {
-    auto c = ai::compilePrompt(prompt_->toPlainText().toStdString());
+    auto c = ai::compileNewPrompt(prompt_->toPlainText().toStdString());  // MG-3948: the wizard reads a new request
     conflicts_.clear();
     for (auto& s : c.conflicts) conflicts_ << QString::fromStdString(s);
     if (c.genre) { int i = genre_->findData(QString::fromStdString(*c.genre)); if (i >= 0) genre_->setCurrentIndex(i); }
@@ -258,6 +260,9 @@ Status VariationBrowser::useCandidate(std::size_t i) {
     const auto stale = [] {
         return Status::fail("variant.stale", "the song changed after these variations were made; nothing was changed. Make variations again.");
     };
+    // MG-4132: an edit that can't be saved is never written along with the variant.
+    if (const QString why = doc_->storePendingEdits(); !why.isEmpty())
+        return refuse(Status::fail("variant.unsaved_edits", why.toStdString() + " Nothing was changed."));
     if (doc_->revisionToken() != baseToken_) return refuse(stale());
     auto p = edit::adoptVariant(doc_->comp(), baseToken_.toStdString(), cands_[i].comp);
     if (!p) return refuse(p.error());
@@ -552,7 +557,13 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     mode_->setObjectName("networkMode");
     mode_->setAccessibleName(tr("Network mode"));
     mode_->addItem(tr("Offline (no network)"), int(qt::NetworkMode::Offline));
+    // MG-4227: what Offline means, also for work that is already running.
+    mode_->setItemData(0, tr("Nothing leaves this computer, and work that is already running is stopped. A model on this "
+                             "computer can still be found when you look for it."), Qt::ToolTipRole);
     mode_->addItem(tr("Local only (this machine)"), int(qt::NetworkMode::LocalOnly));
+    // MG-4279: Claude Code runs on this computer but sends to Anthropic, so it is stopped too.
+    mode_->setItemData(1, tr("Only a model on this computer or on an approved local server is used. Claude Code is refused, and stopped "
+                             "when it is running, because it sends to Anthropic."), Qt::ToolTipRole);
     mode_->addItem(tr("Approved remote providers (HTTPS allowlist)"), int(qt::NetworkMode::ApprovedRemote));
     mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
     connect(mode_, &QComboBox::currentIndexChanged, this, [this](int i) { setNetworkMode(qt::NetworkMode(mode_->itemData(i).toInt())); });
@@ -630,15 +641,35 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     providerKind_->addItem(tr("Claude (official Anthropic API)"), int(qt::ProviderChoice::Claude));
     connect(providerKind_, &QComboBox::currentIndexChanged, this,
             [this](int i) { setProvider(qt::ProviderChoice(providerKind_->itemData(i).toInt())); });
+    // MG-4318: choosing the entry that is already shown stores it too; another program may have chosen a different provider.
+    connect(providerKind_, &QComboBox::activated, this,
+            [this](int i) { setProvider(qt::ProviderChoice(providerKind_->itemData(i).toInt())); });
     providerModel_ = new QLineEdit(this);
     providerModel_->setObjectName("providerModel");
     providerModel_->setAccessibleName(tr("Provider model id"));
     providerModel_->setPlaceholderText(tr("model id exactly as the provider names it (no default)"));
-    connect(providerModel_, &QLineEdit::editingFinished, this, [this] { setProviderModel(providerModel_->text()); });
+    // MG-4318: leaving a field that still holds the text shown stores nothing, unless the person typed it again (isModified).
+    connect(providerModel_, &QLineEdit::editingFinished, this, [this] {
+        const bool claude = prov_.provider == qt::ProviderChoice::Claude;
+        if (providerModel_->isModified() || providerModel_->text().trimmed() != (claude ? prov_.claudeModel : prov_.localModel))
+            setProviderModel(providerModel_->text());
+        else {
+            if (prov_.provider == qt::ProviderChoice::LocalCompatible) model_->setText(prov_.localModel);
+            refreshProvider();
+        }
+    });
     providerEndpoint_ = new QLineEdit(this);
     providerEndpoint_->setObjectName("providerEndpoint");
     providerEndpoint_->setAccessibleName(tr("Provider endpoint"));
-    connect(providerEndpoint_, &QLineEdit::editingFinished, this, [this] { setProviderEndpoint(providerEndpoint_->text()); });
+    connect(providerEndpoint_, &QLineEdit::editingFinished, this, [this] {
+        const bool claude = prov_.provider == qt::ProviderChoice::Claude;
+        if (providerEndpoint_->isModified() || providerEndpoint_->text().trimmed() != (claude ? prov_.claudeEndpoint : prov_.localEndpoint))
+            setProviderEndpoint(providerEndpoint_->text());
+        else {
+            if (prov_.provider == qt::ProviderChoice::LocalCompatible) setEndpoint(prov_.localEndpoint);
+            refreshProvider();
+        }
+    });
     auto* limitRow = new QHBoxLayout();
     auto spin = [this, limitRow](const char* name, const QString& acc, const QString& label, int lo, int hi) {
         auto* sb = new QSpinBox(this);
@@ -652,6 +683,12 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     maxTokens_ = spin("providerMaxTokens", tr("Maximum output tokens per request"), tr("Max tokens"), 1, 64000);
     timeout_ = spin("providerTimeout", tr("Request timeout in seconds"), tr("Timeout (s)"), 1, 600);
     maxRequests_ = spin("providerMaxRequests", tr("Maximum requests per session (0 = no limit)"), tr("Requests/session"), 0, 10000);
+    const auto storeAgain = [this](QSpinBox* box, int qt::ProviderLimits::*limit) {  // MG-4318: the limit shown, typed once more
+        onTypedAgain(box, [this, limit](int typed) { editProvider([limit, typed](qt::ProviderSettings& p) { p.limits.*limit = typed; }); });
+    };
+    storeAgain(maxTokens_, &qt::ProviderLimits::maxOutputTokens);
+    storeAgain(timeout_, &qt::ProviderLimits::timeoutSeconds);
+    storeAgain(maxRequests_, &qt::ProviderLimits::maxRequestsPerSession);
     for (auto* sb : {maxTokens_, timeout_, maxRequests_})
         connect(sb, &QSpinBox::valueChanged, this, [this] { setLimits({maxTokens_->value(), timeout_->value(), maxRequests_->value()}); });
     capabilities_ = new QLabel(this);
@@ -666,7 +703,10 @@ ModelManager::ModelManager(const QString& settingsFile, QWidget* parent,
     workspace_->setObjectName("claudeWorkspaceId");
     workspace_->setAccessibleName(tr("Claude workspace id (optional)"));
     workspace_->setPlaceholderText(tr("optional: wrkspc_... (only for API keys not scoped to a workspace)"));
-    connect(workspace_, &QLineEdit::editingFinished, this, [this] { setWorkspaceId(workspace_->text()); });
+    connect(workspace_, &QLineEdit::editingFinished, this, [this] {
+        if (workspace_->isModified() || workspace_->text().trimmed() != prov_.workspaceId) setWorkspaceId(workspace_->text());
+        else refreshProvider();
+    });
     streaming_ = new QCheckBox(tr("Stream Claude answers (cancellable; partial answers are never applied)"), this);
     streaming_->setObjectName("providerStreaming");
     streaming_->setAccessibleName(tr("Stream Claude answers"));
@@ -850,32 +890,44 @@ void ModelManager::persistNetwork() {
     if (modeStored_) qt::saveNetworkSettings(*st, net_);
     else qt::saveNetworkLists(*st, net_);
     st->sync();
-    refreshProvider();  // MG-172: the provider gate depends on the network mode, allowlist and local profiles
+}
+void ModelManager::editNetwork(const std::function<void(qt::NetworkSettings&)>& change) {
+    const auto before = readStored();
+    change(net_);
+    persistNetwork();
+    showStored(before);  // MG-172: the provider gate depends on the network mode, allowlist and local profiles
+}
+// Shows the rows; the row that was selected stays selected.
+static void showRows(QListWidget* list, const QStringList& rows) {
+    const QString selected = list->currentItem() ? list->currentItem()->text() : QString();
+    list->clear();
+    list->addItems(rows);
+    if (const auto at = rows.indexOf(selected); at >= 0) list->setCurrentRow(int(at));
 }
 void ModelManager::refreshAllowlist() {
-    allowlist_->clear();
-    for (const auto& e : net_.allowlist) allowlist_->addItem(QString("%1:%2  %3").arg(e.host).arg(e.port).arg(e.label));
+    QStringList rows;
+    for (const auto& e : net_.allowlist) rows << QString("%1:%2  %3").arg(e.host).arg(e.port).arg(e.label);
+    showRows(allowlist_, rows);
 }
 void ModelManager::setNetworkMode(qt::NetworkMode m) {
-    net_.mode = m;
-    modeStored_ = true;  // MG-4110: any pick is a choice
-    refreshModeNote();
-    const int idx = mode_->findData(int(m));
-    if (mode_->currentIndex() != idx) {
-        QSignalBlocker b(mode_);
-        mode_->setCurrentIndex(idx);
-    }
-    persistNetwork();
+    editNetwork([this, m](qt::NetworkSettings& n) {
+        n.mode = m;
+        modeStored_ = true;  // MG-4110: any pick is a choice
+    });
     if (!endpoint_->text().isEmpty()) setEndpoint(endpoint_->text());
-    refreshLlmGate();
+}
+template <class Entry>
+static void addOnce(std::vector<Entry>& list, const Entry& e) {
+    if (std::none_of(list.begin(), list.end(), [&](const Entry& x) { return x.host == e.host && x.port == e.port; })) list.push_back(e);
+}
+template <class Entry>
+static void removeEntry(std::vector<Entry>& list, const Entry& e) {
+    std::erase_if(list, [&](const Entry& x) { return x.host == e.host && x.port == e.port; });
 }
 void ModelManager::addKnownProvider(const QString& host) {
     for (const auto& k : qt::knownProviderEntries()) {
         if (k.host != host) continue;
-        for (const auto& e : net_.allowlist) if (e.host == k.host && e.port == k.port) return;
-        net_.allowlist.push_back(k);
-        persistNetwork();
-        refreshAllowlist();
+        editNetwork([&k](qt::NetworkSettings& n) { addOnce(n.allowlist, k); });
         return;
     }
 }
@@ -888,17 +940,13 @@ bool ModelManager::addCustomHost(const QString& host, int port) {
     probe.mode = qt::NetworkMode::ApprovedRemote;
     probe.allowlist.push_back({h, port, tr("user-approved host"), false});
     if (!qt::evaluateEndpoint(QString("https://%1:%2/").arg(h).arg(port), probe).allowed) return false;
-    for (const auto& e : net_.allowlist) if (e.host == h && e.port == port) return true;
-    net_.allowlist.push_back(probe.allowlist.front());
-    persistNetwork();
-    refreshAllowlist();
+    editNetwork([&probe](qt::NetworkSettings& n) { addOnce(n.allowlist, probe.allowlist.front()); });
     return true;
 }
 void ModelManager::removeAllowlistEntry(int index) {
     if (index < 0 || index >= int(net_.allowlist.size())) return;
-    net_.allowlist.erase(net_.allowlist.begin() + index);
-    persistNetwork();
-    refreshAllowlist();
+    const qt::AllowlistEntry shown = net_.allowlist[std::size_t(index)];  // the list may have changed since
+    editNetwork([&shown](qt::NetworkSettings& n) { removeEntry(n.allowlist, shown); });
 }
 QString ModelManager::endpointStatus() const { return status_->text(); }
 void ModelManager::setEndpoint(const QString& url) {
@@ -944,6 +992,7 @@ QString ModelManager::testConnection() {
     cfg->timeoutMs = 10000;
     cfg->maxTokens = 8;
     qt::ProviderChainOptions o;  // MG-482: shared pipeline (MG-486: a status check; refused without a consent source when required)
+    o.liveNetwork = qt::perUserNetworkSettingsSource(settingsFile_);  // MG-4227: each request is judged against the person's current network settings (MG-2335)
     o.entry = qt::ProviderEntryPoint::ModelsConnectionTest;
     o.local = *cfg;
     {  // RP-179 C12-R1: a non-loopback endpoint is billable; the studio prices and recorded unpriced approval apply
@@ -951,8 +1000,14 @@ QString ModelManager::testConnection() {
         const qt::StudioProviderPrefs sp = qt::loadStudioProviderPrefs(*st);
         o.prices = qt::priceTableFor(sp);
         o.unpricedApproved = sp.allowUnpricedBillable;
+        o.budget = qt::studioChainLimits(sp, std::nullopt);  // MG-4287: the person's limits, counted over all tests
     }
+    o.budgetSession = testSpend_;
+    if (songRecord_) songRecord_(o, "connection_test");
+    std::unique_lock<std::timed_mutex> turn(testSpend_->turn);
     auto built = factory_->build(std::move(o));
+    const std::size_t before = testSpend_->used.attempts().size();
+    turn.unlock();
     if (!built) {
         testResult_->setText(tr("Not contacted: %1.").arg(QString::fromStdString(built.error().message)));
         return testResult_->text();
@@ -964,26 +1019,60 @@ QString ModelManager::testConnection() {
         [&p] { return p.complete("You are a connectivity check for a local music tool.", "Reply with the single word OK."); });
     if (r.ok) testResult_->setText(tr("Connected to %1 (model '%2', %3 ms). Reply is shown only as a connectivity check.")
                                        .arg(QString::fromStdString(p.name()), QString::fromStdString(r.model)).arg(p.adapterElapsedMs()));
-    else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
+    else {
+        const auto& all = p.budgetLedger().attempts();
+        const std::string code = all.size() > before ? all.back().failureCode : std::string();
+        if (code.rfind("budget.persistent", 0) == 0)
+            testResult_->setText(tr("Not contacted: the request could not be entered in the song's cost record; nothing was sent."));
+        else if (code.rfind("budget.", 0) == 0) testResult_->setText(tr("Not contacted: %1").arg(QString::fromStdString(r.error)));
+        else testResult_->setText(tr("Connection failed: %1").arg(QString::fromStdString(r.error)));
+    }
+    turn.lock();
+    testSpend_->used = p.budgetLedger();
     return testResult_->text();
 }
 
 // ---------------- MG-172 provider settings ----------------
-void ModelManager::reloadProviderSettings() {
-    {
-        std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
-        net_ = qt::loadNetworkSettings(*st);
-        prov_ = qt::loadProviderSettings(*st);
-        modeStored_ = qt::networkModeStored(*st);  // MG-4110
-    }
+qt::ProviderSettings ModelManager::readStored() {
+    const qt::ProviderSettings before = prov_;
+    std::unique_ptr<QSettings> st(settingsFile_.isEmpty() ? new QSettings() : new QSettings(settingsFile_, QSettings::IniFormat));
+    net_ = qt::loadNetworkSettings(*st);
+    prov_ = qt::loadProviderSettings(*st);
+    modeStored_ = qt::networkModeStored(*st);  // MG-4110
+    // The local model's values are not stored while they do not fit the output limit (a limit that is being typed): keep them.
+    const auto& l = prov_.local;
+    if (l.contextTokens == 0 && l.timeoutSeconds == 0 && l.supportsTools && l.supportsStructuredOutput && prov_.localModel == before.localModel &&
+        prov_.localEndpoint == before.localEndpoint && !qt::validateLocalModelSettings(before.local, prov_.limits.maxOutputTokens).ok())
+        prov_.local = before.local;
+    return before;
+}
+void ModelManager::showStored(const qt::ProviderSettings& before) {
+    // MG-4281: another writer changed the key file or the chosen account (Connect AI with a pasted key).
+    if (prov_.keyFilePath != before.keyFilePath) reloadKeyFile();
+    else if (prov_.selectedAccount != before.selectedAccount) applyKeySelection();
+    // MG-4318: "Test connection" and local planning use the stored address and model, also after a removal in AI settings.
+    const bool local = prov_.provider == qt::ProviderChoice::LocalCompatible;
+    const bool nowLocal = local && before.provider != qt::ProviderChoice::LocalCompatible;
+    if (prov_.localEndpoint != before.localEndpoint || nowLocal || (local && endpoint_->text().isEmpty())) setEndpoint(prov_.localEndpoint);
+    if (prov_.localModel != before.localModel || nowLocal || (local && model_->text().isEmpty())) model_->setText(prov_.localModel);
     refreshModeNote();
     if (mode_) {
         QSignalBlocker b(mode_);
         mode_->setCurrentIndex(mode_->findData(int(net_.mode)));
     }
     refreshAllowlist();
+    refreshLocalProfiles();
     refreshProvider();
     refreshLlmGate();
+}
+void ModelManager::editProvider(const std::function<void(qt::ProviderSettings&)>& change) {
+    const auto before = readStored();
+    change(prov_);
+    persistProvider();
+    showStored(before);
+}
+void ModelManager::reloadProviderSettings() {
+    showStored(readStored());
     emit providerChanged();
 }
 void ModelManager::persistProvider() {
@@ -1043,13 +1132,12 @@ void ModelManager::refreshProvider() {
     emit providerChanged();
 }
 void ModelManager::setProvider(qt::ProviderChoice c) {
-    prov_.provider = c;
-    persistProvider();
-    if (c == qt::ProviderChoice::LocalCompatible) {  // keep the MG-117 loopback gate in sync
-        setEndpoint(prov_.localEndpoint);
-        model_->setText(prov_.localModel);
-    }
-    refreshProvider();
+    editProvider([this, c](qt::ProviderSettings& p) {
+        p.provider = c;
+        if (c != qt::ProviderChoice::LocalCompatible) return;  // keep the MG-117 loopback gate in sync
+        setEndpoint(p.localEndpoint);
+        model_->setText(p.localModel);
+    });
 }
 bool ModelManager::setProviderModel(const QString& model) {
     auto v = qt::validateModelId(model);
@@ -1057,24 +1145,22 @@ bool ModelManager::setProviderModel(const QString& model) {
         providerStatus_->setText(tr("Rejected model id: %1").arg(QString::fromStdString(v.error().message)));
         return false;
     }
-    if (prov_.provider == qt::ProviderChoice::Claude) prov_.claudeModel = v.value();
-    else if (prov_.provider == qt::ProviderChoice::LocalCompatible) {
-        prov_.localModel = v.value();
-        model_->setText(v.value());
-    } else return false;
-    persistProvider();
-    refreshProvider();
+    const auto shown = prov_.provider;  // MG-4318: the text is for the provider shown, also if another one is stored by now
+    if (shown == qt::ProviderChoice::Offline) return false;
+    editProvider([&](qt::ProviderSettings& p) {
+        (shown == qt::ProviderChoice::Claude ? p.claudeModel : p.localModel) = v.value();
+        if (shown == qt::ProviderChoice::LocalCompatible) model_->setText(v.value());
+    });
     return true;
 }
 void ModelManager::setProviderEndpoint(const QString& url) {
     const QString u = url.trimmed().left(qt::kMaxEndpointUrlLength);
-    if (prov_.provider == qt::ProviderChoice::Claude) prov_.claudeEndpoint = u;
-    else if (prov_.provider == qt::ProviderChoice::LocalCompatible) {
-        prov_.localEndpoint = u;
-        setEndpoint(u);
-    } else return;
-    persistProvider();
-    refreshProvider();
+    const auto shown = prov_.provider;
+    if (shown == qt::ProviderChoice::Offline) return;
+    editProvider([&](qt::ProviderSettings& p) {
+        (shown == qt::ProviderChoice::Claude ? p.claudeEndpoint : p.localEndpoint) = u;
+        if (shown == qt::ProviderChoice::LocalCompatible) setEndpoint(u);
+    });
 }
 bool ModelManager::setLimits(const qt::ProviderLimits& l) {
     auto v = qt::validateLimits(l);
@@ -1083,46 +1169,39 @@ bool ModelManager::setLimits(const qt::ProviderLimits& l) {
         providerStatus_->setText(tr("Rejected limits: %1").arg(QString::fromStdString(v.error().message)));
         return false;
     }
-    prov_.limits = v.value();
-    persistProvider();
-    refreshProvider();
+    const qt::ProviderLimits shown = prov_.limits, now = v.value();
+    editProvider([&](qt::ProviderSettings& p) {  // MG-4318: a limit still as shown was not changed here
+        if (now.maxOutputTokens != shown.maxOutputTokens) p.limits.maxOutputTokens = now.maxOutputTokens;
+        if (now.timeoutSeconds != shown.timeoutSeconds) p.limits.timeoutSeconds = now.timeoutSeconds;
+        if (now.maxRequestsPerSession != shown.maxRequestsPerSession) p.limits.maxRequestsPerSession = now.maxRequestsPerSession;
+    });
     return true;
 }
 bool ModelManager::setWorkspaceId(const QString& id) {
-    if (id.trimmed().isEmpty()) prov_.workspaceId.clear();
-    else {
+    QString now;
+    if (!id.trimmed().isEmpty()) {
         auto v = qt::validateWorkspaceId(id);
         if (!v) {
             workspace_->setText(prov_.workspaceId);
             providerStatus_->setText(tr("Rejected workspace id: %1").arg(QString::fromStdString(v.error().message)));
             return false;
         }
-        prov_.workspaceId = v.value();
+        now = v.value();
     }
-    persistProvider();
-    refreshProvider();
+    editProvider([&now](qt::ProviderSettings& p) { p.workspaceId = now; });
     return true;
 }
 void ModelManager::setLoopbackConsentRequired(bool on) {
-    prov_.loopbackConsent = on ? mg::ai::LoopbackConsent::Require : mg::ai::LoopbackConsent::Exempt;
-    persistProvider();
-    refreshProvider();
-    emit llmAvailabilityChanged();
+    editProvider([on](qt::ProviderSettings& p) { p.loopbackConsent = on ? mg::ai::LoopbackConsent::Require : mg::ai::LoopbackConsent::Exempt; });
 }
 void ModelManager::setStreaming(bool on) {
-    prov_.streaming = on;
-    persistProvider();
-    refreshProvider();
+    editProvider([on](qt::ProviderSettings& p) { p.streaming = on; });
 }
 void ModelManager::setCachePrompts(bool on) {
-    prov_.cachePrompts = on;
-    persistProvider();
-    refreshProvider();
+    editProvider([on](qt::ProviderSettings& p) { p.cachePrompts = on; });
 }
 void ModelManager::setBatchOptIn(bool on) {
-    prov_.batchOptIn = on;
-    persistProvider();
-    refreshProvider();
+    editProvider([on](qt::ProviderSettings& p) { p.batchOptIn = on; });
 }
 void ModelManager::setCredentialStore(std::shared_ptr<qt::CredentialStore> store, const QString& target) {
     if (store) store_ = std::move(store);
@@ -1161,26 +1240,19 @@ bool ModelManager::addLocalProfile(const QString& host, int port, const QString&
     probe.localProfiles.push_back({h, port, label});
     const QString url = (h.contains(':') ? QString("http://[%1]:%2/") : QString("http://%1:%2/")).arg(h).arg(port);
     if (qt::evaluateEndpoint(url, probe).code != "net.ok_local_profile") return false;  // canonical private IP literal only
-    for (const auto& p : net_.localProfiles) if (p.host == h && p.port == port) return true;
-    net_.localProfiles.push_back(probe.localProfiles.front());
-    persistNetwork();
-    refreshLocalProfiles();
-    refreshLlmGate();
-    refreshProvider();
+    editNetwork([&probe](qt::NetworkSettings& n) { addOnce(n.localProfiles, probe.localProfiles.front()); });
     return true;
 }
 void ModelManager::removeLocalProfile(int index) {
     if (index < 0 || index >= int(net_.localProfiles.size())) return;
-    net_.localProfiles.erase(net_.localProfiles.begin() + index);
-    persistNetwork();
-    refreshLocalProfiles();
-    refreshLlmGate();
-    refreshProvider();
+    const qt::LocalProfile shown = net_.localProfiles[std::size_t(index)];
+    editNetwork([&shown](qt::NetworkSettings& n) { removeEntry(n.localProfiles, shown); });
 }
 void ModelManager::refreshLocalProfiles() {
     if (!localProfiles_) return;
-    localProfiles_->clear();
-    for (const auto& p : net_.localProfiles) localProfiles_->addItem(QString("%1:%2  %3").arg(p.host).arg(p.port).arg(p.label));
+    QStringList rows;
+    for (const auto& p : net_.localProfiles) rows << QString("%1:%2  %3").arg(p.host).arg(p.port).arg(p.label);
+    showRows(localProfiles_, rows);
 }
 QString ModelManager::providerGateReason() const {
     switch (prov_.provider) {
@@ -1197,35 +1269,68 @@ QString ModelManager::providerGateReason() const {
     if (!d.allowed) return tr("the endpoint is refused by the network policy: %1").arg(d.reason);
     if (pool_->exhausted())
         return tr("every key-file account was rejected (401/403); fix the keys, reload the key file or use Switch account");
+    if (const QString why = chosenAccountProblem(); !why.isEmpty()) return why;  // MG-4286: never another account's key
     if (const QString bad = hasUsableKey() ? QString() : storedKeyProblem(); !bad.isEmpty())
         return tr("the stored value is not a usable Claude key (%1); replace or remove it").arg(bad);
+    if (!hasUsableKey() && pool_->size() > 0)
+        return tr("the Credential Manager key is chosen in the Models panel, but there is no API key stored; nothing was sent and no other key "
+                  "was used. Store the key again or choose an account of the key file there");
     if (!hasUsableKey()) return tr("no API key stored; paste your key and choose Save key, or load a key file");
     return QString();
 }
 std::optional<qt::ClaudeConfig> ModelManager::claudeConfig(qt::ConsentCheck consent) const {
     if (prov_.provider != qt::ProviderChoice::Claude || !providerGateReason().isEmpty()) return std::nullopt;
-    // Key-file amendment: the active key-file account (read on every send, so failover and switching apply), else
-    // the MG-169 store.
-    auto cfg = qt::claudeConfigFrom(prov_, net_, qt::makeAccountCredentialSource(pool_, store_, {credentialTarget_, false}), std::move(consent));
+    // MG-4286: the key of the chosen account, read on every send, so an announced failover and a switch apply.
+    auto cfg = qt::claudeConfigFrom(prov_, net_, chosenAccountKey(qt::makeCredentialSource(store_, {credentialTarget_, false})), std::move(consent));
     cfg.streamIdleTimeoutMs = streamIdleMs_;
     return cfg;
 }
 
 // ---------------- MG-169/MG-172 amendment: key file and accounts ----------------
-bool ModelManager::hasUsableKey() const {
-    if (pool_->activeIndex() >= 0) return true;
-    return !pool_->exhausted() && hasApiKey();
-}
+bool ModelManager::hasUsableKey() const { return credentialManagerChosen() ? hasApiKey() : chosenAccountProblem().isEmpty(); }
 QString ModelManager::activeAccountEmail() const { return QString::fromStdString(pool_->activeEmail()); }
 
 void ModelManager::applyKeySelection() {
     std::vector<mg::ai::KeyAccount> byEmail;  // e-mails only: the resolver needs no key text
     for (const auto& e : pool_->emails()) byEmail.push_back({e, {}, 0, 0});
     const auto sel = mg::ai::resolveKeySelection(byEmail, prov_.selectedAccount.toStdString(), hasApiKey());
-    pool_->selectIndex(sel.index);
-    resolvedIndex_ = sel.index;
-    keySource_ = sel.source;
     keySelectionNote_ = QString::fromStdString(sel.note);
+    // MG-4281: what the person chose, without the fall-through of the rule above.
+    const QString& chosen = prov_.selectedAccount;
+    if (chosen == QLatin1String(mg::ai::kCredentialManagerAccount) || (chosen.isEmpty() && prov_.keyFilePath.isEmpty()))
+        *claudeKeyChoice_ = ClaudeKeyChoice::CredentialManager;
+    else if (sel.source == mg::ai::KeySource::ExplicitSelection || (chosen.isEmpty() && sel.source == mg::ai::KeySource::KeyFileFirst))
+        *claudeKeyChoice_ = ClaudeKeyChoice::KeyFile;
+    else *claudeKeyChoice_ = ClaudeKeyChoice::Unusable;
+    // MG-4286: an account that was not chosen is never the active one.
+    const bool fromFile = *claudeKeyChoice_ == ClaudeKeyChoice::KeyFile;
+    pool_->selectIndex(fromFile ? sel.index : -1);
+    resolvedIndex_ = fromFile ? sel.index : -1;
+    keySource_ = fromFile || (credentialManagerChosen() && hasApiKey()) ? sel.source : mg::ai::KeySource::None;
+}
+
+QString ModelManager::chosenAccountProblem() const {
+    const ClaudeKeyChoice choice = *claudeKeyChoice_;
+    if (choice == ClaudeKeyChoice::CredentialManager || (choice == ClaudeKeyChoice::KeyFile && pool_->activeIndex() >= 0)) return QString();
+    QString why;
+    if (choice == ClaudeKeyChoice::KeyFile) why = tr("the provider rejected every account of the key file");
+    else if (prov_.keyFilePath.isEmpty()) why = tr("no key file is loaded");
+    else if (pool_->size() > 0) why = tr("the account is not in the key file");
+    else why = keyFileIssues_.isEmpty() ? tr("the key file holds no account") : QString(keyFileIssues_).replace(QLatin1Char('\n'), QStringLiteral("; "));
+    const QString who = prov_.selectedAccount.isEmpty() ? tr("the first account") : prov_.selectedAccount;
+    const QString file = prov_.keyFilePath.isEmpty() ? tr("none") : QFileInfo(prov_.keyFilePath).fileName();  // never the full path
+    return tr("the Claude account chosen in the Models panel cannot be used: %1, key file %2 (%3); nothing was sent and no other key was "
+              "used. Load the key file again or choose another account there")
+        .arg(who, file, why);
+}
+
+qt::CredentialSource ModelManager::chosenAccountKey(qt::CredentialSource credentialManager) const {
+    return [choice = claudeKeyChoice_, pool = pool_, credentialManager = std::move(credentialManager)]() -> std::optional<QString> {
+        if (*choice == ClaudeKeyChoice::CredentialManager) return credentialManager ? credentialManager() : std::nullopt;
+        if (*choice == ClaudeKeyChoice::KeyFile)
+            if (auto k = pool->activeKey()) return QString::fromStdString(*k);
+        return std::nullopt;  // never another key
+    };
 }
 
 bool ModelManager::reloadKeyFile() {
@@ -1256,21 +1361,31 @@ bool ModelManager::loadKeyFile(const QString& path) {
         if (keyFileStatus_) keyFileStatus_->setText(tr("Rejected key file path."));
         return false;
     }
+    auto before = readStored();
     prov_.keyFilePath = p;
     persistProvider();
-    return reloadKeyFile();
+    const bool loaded = reloadKeyFile();  // also when the same file is chosen again
+    before.keyFilePath = prov_.keyFilePath;  // read just now, with the account
+    before.selectedAccount = prov_.selectedAccount;
+    showStored(before);
+    return loaded;
 }
 
 void ModelManager::stopUsingKeyFile() {
+    auto before = readStored();
     prov_.keyFilePath.clear();
     if (prov_.selectedAccount != QLatin1String(mg::ai::kCredentialManagerAccount)) prov_.selectedAccount.clear();
     persistProvider();
     reloadKeyFile();
+    before.keyFilePath = prov_.keyFilePath;  // read just now, with the account
+    before.selectedAccount = prov_.selectedAccount;
+    showStored(before);
 }
 
 bool ModelManager::switchAccount(const QString& selection) {
     const QString sel = qt::sanitizeAccountSelection(selection);
     if (sel.isEmpty()) return false;
+    showStored(readStored());  // MG-4318: the accounts of the key file stored by now
     const bool cm = sel == QLatin1String(mg::ai::kCredentialManagerAccount);
     if (cm) {
         if (!hasApiKey()) return false;
@@ -1334,7 +1449,7 @@ void ModelManager::refreshAccounts() {
         if (hasApiKey()) accounts_->addItem(tr("Credential Manager key"), QString(mg::ai::kCredentialManagerAccount));
         const int active = pool_->activeIndex();
         if (active >= 0) accounts_->setCurrentIndex(active);
-        else if (hasApiKey()) accounts_->setCurrentIndex(accounts_->count() - 1);
+        else accounts_->setCurrentIndex(credentialManagerChosen() && hasApiKey() ? accounts_->count() - 1 : -1);
     }
     {
         QSignalBlocker b(keyFilePath_);
@@ -1353,6 +1468,8 @@ void ModelManager::refreshAccounts() {
         active = tr("Active key: %1 (%2), %3.").arg(activeAccountEmail(), QString::fromStdString(masks[static_cast<std::size_t>(idx)]), src);
     } else if (pool_->exhausted()) {
         active = tr("Active key: none - every key-file account was rejected.");
+    } else if (!hasUsableKey() && !(prov_.keyFilePath.isEmpty() && prov_.selectedAccount.isEmpty())) {
+        active = tr("Active key: none - the chosen account cannot be used, and no other key is used instead.");  // MG-4286
     } else if (hasApiKey()) {
         active = tr("Active key: the %1 key.").arg(store_->backendName());
     } else {

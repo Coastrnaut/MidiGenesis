@@ -42,7 +42,7 @@
 
 - [X] T012 FR-009 of `specs/3947-mg-3947-composer-session-song-locks/spec.md` and its contract say what MG-4044 replaces; so does amendment 003 of MG-3932 for its AC-3
 - [x] T013 Run the tests of quickstart.md; all pass
-- [x] T014 Plant the three faults of quickstart.md one by one, note which test fails, take each back; write `specs/4044-mg-4044-session-follows-lock-changes/evidence/results.md`
+- [x] T014 Plant the five faults of quickstart.md one by one, note which test fails, take each back; write `specs/4044-mg-4044-session-follows-lock-changes/evidence/results.md`
 
 ## Dependencies
 

@@ -30,11 +30,19 @@
 ## Phase 6: Polish
 
 - [X] T008 Re-read the existing cases of tests/unit/test_audit.cpp, tests/qt/test_audit_replay.cpp and the replay case of tests/cli/studio/provider/studio_provider_check.cpp against the change; note each that could change value (SC-004, FR-005, FR-006)
-- [ ] T009 Owed to the combined build: build and run `^(test_audit|test_audit_replay|test_mg3474_redaction_parity|r6_studio_provider_check)$` (quickstart.md); record the result
+- [ ] T009 Owed to the combined build: build and run `^(test_audit|test_audit_replay|test_privacy|test_mg3474_redaction_parity|core\.r6_tool_result_redaction|core\.r6_studio_(provider_select|consent_flag|no_fallback)|core\.mg4170_replay_tool_results)$` (quickstart.md); record the result
+
+## Phase 7: User Story 1 - a value under a credential name (reader's finding, 2026-12-23)
+
+- [ ] T010 [P] [US1] Add `credentialNamesAreRedactedInToolCalls` to tests/unit/test_audit.cpp: an invented value under each name of the Clarifications (also `apiKey`, `API-KEY`, `accessToken`), and nested a string, a number, a list and null; "every value under a credential name, of any type except null, becomes `[secret]`" in the kept tool call and the kept request line, equal to what `sanitizeRequest` makes of it; the flag is true, and false for a value that already is `[secret]` (FR-001, FR-003, SC-001)
+- [ ] T011 [P] [US1] Add `savedFileHoldsNoCredentialOfAToolCall` to tests/qt/test_audit_replay.cpp: save the audit as a plain file, read its bytes, find no invented value; the loaded record holds `[secret]` and the flag (SC-001)
+- [ ] T012 [US1] Make the send path's walk public as `redactJson(value, policy, report = nullptr)` in include/midigenesis/ai/privacy.h and src/ai/consent/privacy.cpp, use it in `sanitizeRequest` and in src/ai/consent/audit.cpp, and delete the recorder's own walk there (FR-001)
+- [ ] T013 Plant C:/GIT/MidiGenesis-tmp/spec-handover/planted-4171-names-not-checked.patch in a build of its own: test_audit, test_audit_replay and core.mg4170_replay_tool_results are red; save the log
 
 ## Dependencies
 
 T001 -> T002 -> T003 -> T005. T004 after T003, T006 after T005, T007 any time. T008 after T005, T009 last.
+T010 and T011 were written before T012; T009 runs after T012 and covers them; T013 after T009.
 
 ## Strategy
 

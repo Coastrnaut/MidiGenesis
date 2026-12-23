@@ -29,3 +29,15 @@ test function that failed; the first failing assertion is quoted.
 |---|---|---|---|---|
 | 4043a | the locks are not looked at before the planning request | AC-1 | `lockedSongIsNotAsked` | '!p.ask()' was false (track) |
 | 4043b | the locks are not looked at again when the plan has come back | AC-2 | `lockSetDuringTheRequest` | 'text.startsWith("Not approved: the plan cannot keep") && text.contains(c.named)' was false (track: The plan is approved (session ses_01a2a126-33b3-739f-b9d6-44c641947630) but the generation did not star) |
+
+## Logs
+
+The programs came from the local branch `wip/locks-all` (never pushed). The logs do not hold its commit; it was worked out on 23 December from the
+branch's reflog and the times of the builds and logs. Every row of the tables above was compared with these logs and stands in them. They were
+copied to `C:/GIT/MidiGenesis-tmp/spec-texts-logs/locks-20261222/` with a SHA256SUMS file.
+
+| Log | What | Written | Commit of `wip/locks-all` |
+|---|---|---|---|
+| `normal.log` | the tests | 22 Dec 23:43 | `deab0bb371` |
+| `plant-4043a.log` | planted fault 4043a | 22 Dec 23:25 | `7c8c13566d` or `69ff8ee24c` (a build was running at that time) |
+| `plant-4043b.log` | planted fault 4043b | 22 Dec 23:26 | `7c8c13566d` or `69ff8ee24c` (a build was running at that time) |

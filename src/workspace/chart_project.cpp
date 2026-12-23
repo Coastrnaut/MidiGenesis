@@ -130,7 +130,8 @@ Result<RevisionEnvelope> chartEnvelope(std::string_view text, Dialect dialect, c
 }
 
 Result<CommitResult> importChart(WorkspaceService& service, std::string_view branch, std::string_view text, Dialect dialect,
-                                 const std::string& writer, const Actor& caller, const chart::ExpandOptions& options) {
+                                 const std::string& writer, const Actor& caller, const chart::ExpandOptions& options,
+                                 const std::optional<ProviderRef>& provider) {
     auto env = chartEnvelope(text, dialect, writer, options);
     if (!env.ok()) return env.error();
     auto head = service.snapshot(branch);
@@ -142,6 +143,11 @@ Result<CommitResult> importChart(WorkspaceService& service, std::string_view bra
     req.kind = ChangeKind::ManualEdit;
     req.reason = "MG Chart import";
     req.scope = "song";
+    if (provider) {  // MG-4146: the person approves the model's chart; the model is named as its author
+        req.kind = ChangeKind::Approval;
+        req.provider = provider;
+        req.decision = DecisionInput{DecisionKind::Approve, std::nullopt, "the person applied the model's new song"};
+    }
     return service.commit(req, caller);
 }
 

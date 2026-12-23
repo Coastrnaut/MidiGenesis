@@ -196,6 +196,7 @@ struct MemoryWorkspaceStore::State {
     std::map<std::pair<std::string, std::string>, std::string> viewPrefs;  // MG-404 (scope, key) -> value
     std::vector<PromptRecord> prompts;            // MG-450, seq order
     std::int64_t lastPromptSeq = 0;
+    bool subjectReadsFailForTest = false;  // MG-4169 test hook: eventsFor() refuses with ws.store.io
 };
 
 namespace {
@@ -469,7 +470,9 @@ std::vector<TaskDependencyRow> sessionDependencies(const State& s, const Session
     }
     return out;
 }
-std::vector<EventRecord> subjectEvents(const State& s, std::string_view subject) {
+Result<std::vector<EventRecord>> subjectEvents(const State& s, std::string_view subject) {
+    if (s.subjectReadsFailForTest)
+        return Result<std::vector<EventRecord>>::fail("ws.store.io", "simulated subject read failure (test hook)");
     std::vector<EventRecord> out;
     for (const auto& e : s.events)
         if (e.subject && *e.subject == subject) out.push_back(e);
@@ -1126,6 +1129,13 @@ void MemoryWorkspaceStore::failNextCommitForTest() { failNextCommit_ = true; }
 void MemoryWorkspaceStore::failCommitAfterForTest(int letThrough) { failCommitAfter_ = letThrough; }
 std::size_t MemoryWorkspaceStore::publishedCommitsForTest() const { return publishedCommits_.load(); }
 void MemoryWorkspaceStore::reportNextCommitFailedForTest() { reportNextCommitFailed_ = true; }
+void MemoryWorkspaceStore::failSubjectReadsForTest() {
+    std::lock_guard w(writer_);
+    std::lock_guard g(stateMutex_);
+    auto next = std::make_shared<State>(*state_);
+    next->subjectReadsFailForTest = true;
+    state_ = std::move(next);
+}
 
 bool MemoryWorkspaceStore::corruptBlobForTest(std::string_view hash, std::string bytes) {
     std::lock_guard w(writer_);
