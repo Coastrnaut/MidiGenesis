@@ -100,6 +100,26 @@ bool damageCommitRecord(const std::string& dir) {
     return ok;
 }
 
+// Reader W (2026-12-23): the song's own record holds a creation time of the right length that is no time, so the history
+// cannot be opened at all (WorkspaceService::open refuses), while the database itself is sound.
+bool damageWorkspaceRecord(const std::string& dir) {
+    static std::atomic<int> n{0};
+    const QString name = QStringLiteral("mg4050_ws_%1").arg(n++);
+    bool ok = false;
+    {
+        QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), name);
+        db.setDatabaseName(dbPath(dir));
+        if (db.open()) {
+            QSqlQuery q(db);
+            ok = q.exec(QStringLiteral("UPDATE workspace SET created_at = 'xxxxxxxxxxxxxxxxxxxxxxxx' WHERE singleton = 1")) && q.numRowsAffected() == 1;
+            if (!ok) qWarning() << q.lastError().text();
+            db.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(name);
+    return ok;
+}
+
 const char* kWrite = R"({"schema":"mg.workspace.command/1","command":"branch.create","params":{"name":"idea","kind":"draft","from":"main"}})";
 
 bool mentionsHistory(const std::string& text) { return text.find("history: ws.graph.commit_record rev_") != std::string::npos; }
@@ -127,6 +147,21 @@ private slots:
         const Out h = runWs({"health", dir});
         QVERIFY2(h.code == 5 && mentionsHistory(h.out), (h.out + h.err).c_str());
         QVERIFY(h.out.find("integrity  problems") != std::string::npos && h.out.find("can save   no") != std::string::npos);
+    }
+
+    // Reader W: `health` never says ok when the history cannot be opened; it names the problem and saving stops.
+    void healthHistoryUnreadable() {
+        QTemporaryDir d;
+        const std::string dir = d.filePath("song").toStdString();
+        QVERIFY(makeSong(dir));
+        QVERIFY(damageWorkspaceRecord(dir));
+        const QByteArray before = dbHash(dir);
+        const Out h = runWs({"health", dir});
+        QVERIFY2(h.code == 5 && h.out.find("history: ws.store.corrupt: the history cannot be read") != std::string::npos, (h.out + h.err).c_str());
+        QVERIFY2(h.out.find("integrity  problems") != std::string::npos && h.out.find("can save   no") != std::string::npos, h.out.c_str());
+        const Out hj = runWs({"health", dir, "--json"});
+        QVERIFY2(hj.code == 5 && hj.out.find("the history cannot be read") != std::string::npos, hj.out.c_str());
+        QCOMPARE(dbHash(dir), before);
     }
 
     void guardRefusesHistoryDamage() {

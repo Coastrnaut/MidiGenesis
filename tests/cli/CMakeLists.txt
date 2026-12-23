@@ -1868,7 +1868,7 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_ws_cli)
     set_target_properties(mg4050_history_damage PROPERTIES AUTOMOC ON)
     mg_apply_flags(mg4050_history_damage)
     foreach(_hd "ac01_validate_and_health_name_history;validateAndHealthNameHistory" "ac02_guard_refuses_history_damage;guardRefusesHistoryDamage"
-                "fr003_studio_command;studioWriteRefused")
+                "fr003_studio_command;studioWriteRefused" "fr002_health_history_unreadable;healthHistoryUnreadable")
         list(GET _hd 0 _hd_name)
         list(GET _hd 1 _hd_slot)
         add_test(NAME backlog.mg_4050.${_hd_name} COMMAND mg_qt_tests mg4050_history_damage ${_hd_slot})

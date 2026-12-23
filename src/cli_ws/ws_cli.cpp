@@ -1068,7 +1068,12 @@ int cmdHealth(Ctx& c, const Args& a) {
             facts.problems = p.value();
         }
         auto s = WorkspaceService::open(*store.value());
-        if (s.ok()) svc.emplace(std::move(s).take());
+        if (s.ok()) {
+            svc.emplace(std::move(s).take());
+        } else {  // MG-4050 (reader W): a history that cannot be read at all is a problem, never "ok"
+            facts.integrity = IntegrityState::Problems;
+            facts.problems.push_back("history: " + s.error().code + ": the history cannot be read (" + s.error().message + ")");
+        }
     }
     if (svc) {  // MG-4050: damage in the history stops saving like any other integrity problem
         auto history = historyProblems(*svc);
