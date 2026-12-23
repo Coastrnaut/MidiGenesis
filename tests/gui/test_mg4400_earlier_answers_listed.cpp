@@ -4,6 +4,8 @@
 //     says that one more arrived, and the person approves one of them.
 //   - handOverFails: another program locks the song file when the third answer arrives and keeps it. The window says that two answers
 //     are stored but not listed; "Open approvals" says so again while the file is locked and lists them when it is free.
+//   - endNotRecorded: the song file refuses only the record of the action's end. The three answers are in Approvals; the window says so
+//     and that the end isn't recorded yet, and "Open approvals" opens. Once the file takes it, the end is recorded.
 // Every provider here is a MOCK; no network, no spend.
 #include "mg_test_main.h"
 #include <QComboBox>
@@ -193,6 +195,7 @@ private slots:
     void cleanup();
     void laterStoreFails();
     void handOverFails();
+    void endNotRecorded();
 
 private:
     void openVary();  // the window with a song, connected, and "Vary with AI" open for three alternatives
@@ -347,6 +350,40 @@ void TestMg4400EarlierAnswersListed::handOverFails() {
     QTRY_VERIFY(approvals());
     QCOMPARE(approvals()->itemCount(), 2);
     QVERIFY2(dlg_->statusText().contains("2 of 3 alternatives stored"), qPrintable(dlg_->statusText()));
+    QCOMPARE(model_->calls.load(), 3);
+}
+
+void TestMg4400EarlierAnswersListed::endNotRecorded() {
+    openVary();
+    if (QTest::currentTestFailed()) return;
+    QVERIFY(other_->run(QStringLiteral("CREATE TRIGGER no_end BEFORE INSERT ON events WHEN NEW.kind = '%1' "
+                                       "BEGIN SELECT RAISE(ABORT, 'no space left'); END").arg(QString::fromUtf8(kContextResultEvent))));
+    emit w_->findChild<ContextAiActions*>("contextAiActions")->approvalsRequested();  // the tab is already open
+    QTRY_VERIFY(approvals());
+    dlg_->createButton()->click();
+    QCOMPARE(model_->calls.load(), 3);
+    const auto saysListed = [this] {
+        const QString said = dlg_->statusText();
+        return said.contains("3 of 3 answers are stored in the song and listed in Approvals, but the end of the action isn't recorded yet: ") &&
+               !said.contains("not listed") && !said.contains("Not created") && !said.contains("could not be stored");
+    };
+    QVERIFY2(saysListed(), qPrintable(dlg_->statusText()));
+    QCOMPARE(approvals()->itemCount(), 3);
+
+    // The file still refuses the end: the answers are listed, so "Open approvals" opens them all the same.
+    int opened = 0;
+    connect(dlg_, &ContextActionDialog::approvalsRequested, this, [&opened] { ++opened; });
+    auto* open = button("contextActionOpenApprovals");
+    QVERIFY(open->isEnabled());
+    open->click();
+    QCOMPARE(opened, 1);
+    QVERIFY2(saysListed(), qPrintable(dlg_->statusText()));
+
+    QVERIFY(other_->run(QStringLiteral("DROP TRIGGER no_end")));
+    open->click();
+    QCOMPARE(opened, 2);
+    QVERIFY2(dlg_->statusText().startsWith("3 candidate"), qPrintable(dlg_->statusText()));
+    QCOMPARE(approvals()->itemCount(), 3);
     QCOMPARE(model_->calls.load(), 3);
 }
 

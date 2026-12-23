@@ -1769,7 +1769,8 @@ if(MIDIGENESIS_BUILD_QT)
                   "backlog.mg4350.ac10_outside_version_same_branch;outsideVersionSameBranch"
                   "backlog.mg4350.ac11_export_not_written;exportNotWritten"
                   "backlog.mg4350.ac12_updated_song_draft_close;updatedSongDraftClose"
-                  "backlog.mg4350.ac13_updated_song_real_stop;updatedSongRealStop")
+                  "backlog.mg4350.ac13_updated_song_real_stop;updatedSongRealStop"
+                  "backlog.mg4350.ac14_unsaved_song_first;unsavedSongFirst")
         list(GET _door 0 _door_name)
         list(GET _door 1 _door_slot)
         add_test(NAME ${_door_name} COMMAND mg_studio_tests test_mg4350_recovery_every_door ${_door_slot})
@@ -1860,7 +1861,8 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-4400: a later answer that can't be stored doesn't hide the earlier ones (tests/gui/test_mg4400_earlier_answers_listed.cpp,
     # offscreen, MOCK models list and MOCK adapter behind the real chain; no network).
     target_link_libraries(test_mg4400_earlier_answers_listed PRIVATE Qt6::Sql)  # the test is the other program that locks the song
-    foreach(_el "backlog.mg4400.ac01_later_store_fails;laterStoreFails" "backlog.mg4400.ac02_hand_over_fails;handOverFails")
+    foreach(_el "backlog.mg4400.ac01_later_store_fails;laterStoreFails" "backlog.mg4400.ac02_hand_over_fails;handOverFails"
+                "backlog.mg4400.ac03_end_not_recorded;endNotRecorded")
         list(GET _el 0 _el_name)
         list(GET _el 1 _el_slot)
         add_test(NAME ${_el_name} COMMAND mg_studio_tests test_mg4400_earlier_answers_listed ${_el_slot})

@@ -89,7 +89,7 @@ says that two answers are safe in the song and not listed yet. "Open approvals" 
 
 - **FR-001**: When storing a later answer fails, every answer stored before in the same action MUST be listed in Approvals when the
   action ends, without opening the song again.
-- **FR-002**: The window MUST say how many answers are stored out of how many asked for, where they wait, and why the rest stopped. It
+- **FR-002**: When storing an answer failed, the window MUST say how many answers are stored out of how many asked for, where they wait, and why the rest stopped. It
   MUST say that the answer which couldn't be stored had arrived. This holds in the cases of FR-004 too.
 - **FR-003**: The action's record MUST count every request sent, name the stored answers and name the failure. It is written with the
   hand-over; until then the action shows as "outcome unknown".

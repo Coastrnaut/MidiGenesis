@@ -268,6 +268,7 @@ bool ContextActionDialog::createCandidates() {
     if (!v.ok() && unfinished_) {  // MG-4400: stored, so never "Not created", and not to be asked and paid for again
         create_->setEnabled(false);
         showUnfinished();
+        if (unfinished_->listed) emit created(QString::fromStdString(unfinished_->id));  // an open Approvals tab shows them now
         return true;
     }
     if (!v.ok()) {

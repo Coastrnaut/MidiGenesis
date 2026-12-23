@@ -38,6 +38,8 @@
 
 - [ ] T011 [P] Say it in docs/guides/ai-composer.md
 - [ ] T012 Run all `backlog.mg4400` cases green on a build with nothing left to do
+- [ ] T015 [US2] Write endNotRecorded (the answers are listed, only the end is refused) in tests/gui/test_mg4400_earlier_answers_listed.cpp and show listed
+  answers in an open Approvals tab at once in src/gui/context_action_dialog.cpp
 - [ ] T013 Make each planted fault of quickstart.md fail its case, and put the code back
 - [ ] T014 Run the neighbours (mg4048, mg4131, context action, approval and AI activity tests) and the list, guide and rule tests
 

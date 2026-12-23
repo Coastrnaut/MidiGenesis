@@ -29,6 +29,8 @@
 //                           says so, nothing is lost
 //   exportNotWritten        Export into a file that exists, or that can't be written: the song still opens, read-only, and says why
 //   updatedSongDraftClose   a song last closed on a draft by a studio that did not remember the branch yet: no false question
+//   unsavedSongFirst        a stopped song from the start screen while an unsaved song is in the window: first the question about the
+//                           unsaved song (MG-4349), and the recovery question only after it was given up
 //   updatedSongRealStop     the same song after a real stop, with an outside close record on another branch: still asked
 // Not doors today (by reading): File > Open takes .mgproj and song texts only (mainwindow.cpp:772-776), the window takes
 // no drops, main.cpp reads only --workspace (a folder given by a double click is ignored), there is no second window in
@@ -185,6 +187,29 @@ struct Presser {
     }
 };
 
+// Answers the question about the unsaved song with `other` and the recovery question with Escape, and notes their order.
+struct BothQuestions {
+    QStringList order;
+    QMessageBox::StandardButton other;
+    QPointer<QMessageBox> last;
+    QTimer timer;
+    explicit BothQuestions(QMessageBox::StandardButton answer) : other(answer) {
+        QObject::connect(&timer, &QTimer::timeout, [this] {
+            auto* box = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+            if (!box || box == last) return;
+            last = box;
+            if (box->windowTitle() == QStringLiteral("Recover song")) {
+                order << QStringLiteral("recovery");
+                QTest::keyClick(box, Qt::Key_Escape);
+            } else if (QAbstractButton* b = box->button(other)) {
+                order << QStringLiteral("unsaved song");
+                b->click();
+            }
+        });
+        timer.start(20);
+    }
+};
+
 MainWindow::Options shellOpts(QTemporaryDir& d) {
     MainWindow::Options o = opts(d, QString());
     o.extensionDir = d.filePath("extensions");
@@ -334,7 +359,33 @@ private slots:
     void exportNotWritten();
     void updatedSongDraftClose();
     void updatedSongRealStop();
+    void unsavedSongFirst();
 };
+
+// FR-007: the question about the unsaved song comes before the stopped song is looked at; Cancel leaves that song untouched.
+void TestMg4350RecoveryEveryDoor::unsavedSongFirst() {
+    QTemporaryDir d;
+    const QString song = d.filePath("crashed.mgworkspace");
+    crashedSong(song);
+    if (QTest::currentTestFailed()) return;
+    const QByteArray before = songBytes(song);
+    MainWindow w(shellOpts(d));
+    QVERIFY(w.document()->setComposition(seed(72), "not saved anywhere"));
+    {
+        BothQuestions asked(QMessageBox::Cancel);
+        (void)openFromStartScreen(w, d, song);
+        QCOMPARE(asked.order, QStringList(QStringLiteral("unsaved song")));
+    }
+    QVERIFY(!w.document()->attached());
+    QCOMPARE(firstPitch(w), 72);
+    QCOMPARE(songBytes(song), before);
+    BothQuestions asked(QMessageBox::Discard);
+    QCOMPARE(openFromStartScreen(w, d, song), QString());
+    QCOMPARE(asked.order, QStringList({QStringLiteral("unsaved song"), QStringLiteral("recovery")}));
+    QCOMPARE(firstPitch(w), 64);
+    QVERIFY(w.document()->workspaceReadOnly());  // Escape at the recovery question
+    QCOMPARE(songBytes(song), before);
+}
 
 void TestMg4350RecoveryEveryDoor::startupWorkspace() {
     QTemporaryDir d;
