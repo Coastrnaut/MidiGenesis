@@ -201,6 +201,21 @@ if(MIDIGENESIS_BUILD_QT)
         set_tests_properties(backlog.r8_511.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg2784_close_compaction ${_mg_case}: OK"
             TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
+    # MG-4167 (extends MG-2784): a read-only open never drops this program's record locks on a song it has open (POSIX:
+    # closing any handle of a file drops them all). The other program is song_lock_probe in the same runner.
+    mg_test_program(mg_qt_tests song_lock_probe tools/song_lock_probe.cpp)
+    target_link_libraries(song_lock_probe PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(song_lock_probe)
+    mg_test_program(mg_qt_tests mg4167_song_locks workspace_qt/mg4167_song_locks.cpp)
+    target_link_libraries(mg4167_song_locks PRIVATE mg_core mg_workspace_qt Qt6::Core)
+    mg_apply_flags(mg4167_song_locks)
+    target_compile_definitions(mg4167_song_locks PRIVATE MG_SONG_LOCK_PROBE="$<TARGET_FILE:mg_qt_tests>"
+        MG_SONG_LOCK_PROBE_PROGRAM="song_lock_probe" MG_SOURCE_ROOT="${PROJECT_SOURCE_DIR}")
+    foreach(_mg_case ac01 ac01_save ac02 ac03)
+        add_test(NAME backlog.mg4167.${_mg_case} COMMAND mg_qt_tests mg4167_song_locks ${_mg_case})
+        set_tests_properties(backlog.mg4167.${_mg_case} PROPERTIES PASS_REGULAR_EXPRESSION "mg4167_song_locks ${_mg_case}: OK"
+            TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
     # MG-2482 (extends MG-391): a rejected alternate stays available through reopen, edits, export and import until a
     # confirmed cleanup; the history shows the same after a refresh and a new change at once.
     mg_test_program(mg_qt_tests mg2482_history_alternate workspace_qt/mg2482_history_alternate.cpp)
