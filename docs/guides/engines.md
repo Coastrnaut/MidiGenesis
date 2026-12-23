@@ -111,8 +111,9 @@ a model, and its output always reports `engine=algorithmic`.
   matched". With no genre word the default `progressive_trance` is used and a notice says so.
 - **Key.** A note letter with an optional accidental and a mode ("E minor", "B-flat", "C-sharp dorian"), or a bare
   capital tonic after "in", "key" or "key of" ("in E" is E major).
-- **Tempo.** A number with a unit or tempo word ("120 bpm", "tempo 140"); a range is read as its midpoint. Words such
-  as "slow" or "fast" are not read. Tempi outside 40-200 BPM are clamped, and the line says so.
+- **Tempo.** A number with a unit or tempo word ("120 bpm", "tempo 140"); a range is read as its midpoint. Without a
+  number, words such as "slow" or "fast" choose the tempo ("slow trance" plays at 80 BPM). Tempi outside 40-200 BPM are
+  clamped, and the line says so.
 
 The command always prints the key and tempo it used and why. `midigenesis aliases` lists the alias table and
 `midigenesis aliases --resolve "TEXT"` shows how a prompt is read without generating. More detail:
@@ -126,7 +127,8 @@ chord tones, or take the rhythm of a drum pattern with the pitches of a melody. 
 and the result is deterministic for a given document and seed. A pitch outside 0..127 is an error, never clamped
 silently. Run one with `midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid]
 [--json]`; with `--project` the outputs go to that project's tracks (the project file is not modified), and a
-change of locked material is refused: a locked track, section or region lock. Locked notes are kept. More detail: [generator pipelines](#generator-pipelines-mg-254).
+change of locked material is refused: a locked track, section or region lock. Locked notes are kept. In a new song a pad or
+bass line that stays on one pitch is repaired; `--no-guard-pad-bass` keeps it. More detail: [generator pipelines](#generator-pipelines-mg-254).
 
 ## Metrics
 
@@ -424,6 +426,8 @@ MG-129 campaign (`campaign.h`) and its checkpoint format are unchanged; staged c
   (0..100 000), maximum notes of the evolved piece (1..50 000 000; exceeding it fails the job with
   `job_over_budget`, the campaign continues) and an optional wall-clock limit for the evolve stage (default 0;
   any value > 0 makes results depend on machine speed).
+- **Guard**: a job whose finished piece repeats too much or breaks a melody rule ends as failed with `guard_rejected`. No other
+  piece takes its place, and the campaign continues. `"guard": false` in the configuration switches this off.
 - **Checkpoint lineage**: after every stage, `checkpoint.json` is rewritten atomically with an integrity hash and
   one new lineage entry (seq, job, stage, artifact, artifact hash, parent entry hash, entry hash). Loading
   verifies integrity (`campaign.checkpoint_corrupt`) and the chain (`campaign.lineage_broken`); resume also
@@ -637,7 +641,7 @@ default.
 | Alt+P | Preview |
 | Alt+K / Alt+B | Keep as A / B |
 | Alt+A | Apply |
-| Alt+E | Export MIDI |
+| Alt+X | Export MIDI |
 | Alt+R | Reset parameters |
 | Tab / Shift+Tab | Every control, in visual order |
 
@@ -749,6 +753,12 @@ track) and works on a copy that is committed only when every output succeeded. L
 notes outside the region are dropped and durations clipped at the region end; chords, sections, tempo and other
 tracks are never touched. Two outputs may not target the same track.
 
+**The pad and bass guard.** In a new song (no `--project`) a pad or bass output that stays on one pitch or one held note is
+repaired, and one line is printed for each repair. The notes in the file then differ from the layer whose fingerprint is
+printed. `--no-guard-pad-bass` or `"guardPadBass": false` in the document switches the guard off. With `--project` the setting of
+that project counts; `--guard-pad-bass` switches it on. `--one-note-riff ROLE,ROLE` leaves the named parts alone; in the
+document this is `"oneNoteRiff"`, a list of roles, together with `"guardPadBass": true`.
+
 #### Bounds and errors
 
 At most 32 stages, 16 outputs, 64 bars (start bar 0..1023), 4096 notes per layer (checked after every operation),
@@ -761,7 +771,7 @@ At most 32 stages, 16 outputs, 64 bars (start bar 0..1023), 4096 notes per layer
 #### CLI
 
 ```text mg-usage
-midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--guard-pad-bass | --no-guard-pad-bass] [--one-note-riff ROLE,ROLE] [--json]
 ```
 
 Without `--project` the catalog fixture context is used (D minor, 128 BPM, 4/4, i-VI-III-VII) and outputs become new
@@ -787,8 +797,8 @@ are textbook technique (see MG-223). Original implementation; no copied code or 
 The song engine offers 59 genre profiles: the 10 historical MG-060 presets (unchanged), 42 profiles added in
 MG-250, 5 popular-song profiles added in MG-635 and 2 heavy profiles (`industrial_metal`, `metal`) added in MG-3743. Each profile is selected by id (`midigenesis generate --preset <id>`, AI plans, campaigns) and composes a
 complete multitrack song with existing engines only. API: `include/midigenesis/generators/genre_profiles.h`
-(`genreProfiles()`, `findGenreProfile()`, `profileRequest()`, which also applies the profile's metre; the CLI
-composes in 4/4: it has no metre option).
+(`genreProfiles()`, `findGenreProfile()`, `profileRequest()`, which also applies the profile's metre). `generate --preset`
+uses that metre too, so `folk_waltz` is in 3/4; `--meter N/D` sets another one.
 
 **What a profile is and is not.** Parameters are widely taught, generic stylistic conventions chosen as starting
 points. They are not definitions of a genre, not modelled on any artist, composer, work or recording, and no claim
@@ -800,7 +810,7 @@ parameter is unsourced common practice.
 groove@amount rounded to 0.25, grammar, key mode, bars per chord, form signature "sections x bars", role set, drum,
 bass and melodic engine). Every pair involving a new profile differs in at least 4 fields (`test_genre_profiles`).
 One pair of frozen historical presets, `classical` and `piano_solo`, differs in 3 fields (role set, bass and
-melodic engine); historical presets are not altered, so this is a documented exception, and the other 51 profiles
+melodic engine); historical presets are not altered, so this is a documented exception, and the other profiles
 are pairwise distinct under the rule.
 
 Section energies come from the section label (e.g. `intro` 0.3, `verse` 0.5, `chorus` 0.8, `drop` 0.95, unknown
@@ -872,7 +882,8 @@ Parameters: `src/generators/song.cpp` (`genrePresets()`); family and documentati
 
 #### Popular-song profiles (MG-635)
 
-Five profiles appended after the MG-250 profiles (none of the earlier 52 changed). Each convention is mapped to its
+Profiles appended after the MG-250 profiles (none of the earlier 52 changed): five from MG-635 and two heavy ones,
+`industrial_metal` and `metal`, from MG-3743. Each convention is mapped to its
 register source and locator in [docs/lab/engineering/research/studio-research-notes.md](../lab/engineering/research/studio-research-notes.md#mg-635-genre-presets-conventions-and-sources). Each
 profile also carries calibrated metric bands (`GenreProfile::bands`: the range its own songs for seeds 1..8 fall in,
 widened by 0.05) and a weight profile of the same name, and has an original MGL fixture under
@@ -1092,10 +1103,14 @@ The prompt compiler also reads a stated tempo (MG-064, widened 2026-12-03 after 
   midpoint (MG-2550).
 - A number without a unit or tempo word is never a tempo ("808", "1990s", "track 12", "Opus 120"), nor is a number that
   continues a longer one ("1200 bpm") or a metre after "tempo" ("tempo 12/8").
-- Tempo words (MG-2603) are read by `generate --prompt` when no tempo is stated: a slow word (slow, slowly, laid-back,
-  largo, adagio) takes the low end of the chosen preset's tempo band, a fast word (fast, quick, uptempo, upbeat,
-  allegro, presto) the high end and a moderate word (moderate, mid-tempo, moderato, andante) the default; a stated tempo
-  wins and the unused word is announced. Other readers of the prompt do not read tempo words. Genre words such as
+- Tempo words (MG-2603, MG-1405) are read by `generate --prompt` when no tempo is stated. A slow word (slow, slowly, laid-back,
+  largo, adagio) takes the low end of the chosen preset's tempo band, but at least 60 and at most 80 BPM. A fast word (fast,
+  quick, uptempo, allegro, presto) takes the high end, but at least 130 and at most 160 BPM. "Upbeat" takes the preset's
+  default tempo, but at least 110 and at most 130 BPM. A moderate word (moderate, mid-tempo, moderato, andante) takes the
+  default. So "slow trance" plays at 80 BPM, although the band of the preset starts at 128. A stated tempo wins and the
+  unused word is announced. `generate --prompt TEXT --read-back` does not know these limits yet: it shows the end of the band
+  (128 BPM for "slow trance"). The tempo that counts is in the line `prompt tempo:` of `generate`. The
+  studio's offline plan does not read tempo words. Genre words such as
   "downtempo" choose a preset, and that preset's default tempo is announced.
 - When different tempi are stated the first is used and the conflict is reported. A tempo outside 40-200 BPM is
   clamped and the line says so.
@@ -1513,7 +1528,7 @@ Consequences, stated plainly:
   Bands are fitted on calibration values only; changing a held-out piece cannot move a band (test
   `heldOutDoesNotMoveBands`).
 - **Metrics**: all symbolic registered metrics (the registry minus the 7 audio preview descriptors: 103 of 110 when
-  the summary below was measured, 111 of 118 now). Audio descriptors are render-level and listed as `not_calibrated`.
+  the summary below was measured; new metrics are added to them). Audio descriptors are render-level and listed as `not_calibrated`.
 - **Distribution** per (style, metric) over known calibration values: counts, min, max, mean, q10, q25, q50, q75,
   q90 (Hyndman and Fan 1996 definition 7, register S110). Unknown values are excluded and counted, never zero.
 - **Band** = [q10 - 0.02, q90 + 0.02] clamped to 0..1; fewer than 5 known values -> `insufficient` (no band;
