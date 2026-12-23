@@ -952,6 +952,17 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r6_agent_slot_builds",
+      "invariant": "governance.r6_agent_slot_builds (MG-4425): ACTION=builds of cmake/agent_slot.cmake lists and removes only build trees nobody needs. cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_builds_test.cmake",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "planted cases in tests/r6/agent_slot/slot_builds_test.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (refactor group F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r6_agent_slot_cmake",
       "invariant": "governance.r6_agent_slot_cmake (MG-842, R6-266): prepare, list, check and release with cmake/agent_slot.cmake. cmake -DROOT=<repo> -DWORK=<scratch dir> -P slot_cmake_test.cmake",
       "consumers": [

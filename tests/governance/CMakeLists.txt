@@ -432,7 +432,8 @@ set_tests_properties(governance.r6_gate_known_flaky PROPERTIES TIMEOUT 120
 # MG-842: warm build slots with cmake/agent_slot.cmake on private scratch repositories (never the real slots).
 # The refusals test runs the default pre-merge command (`mg_ledger premerge`, MG-869) through MG_LEDGER; no Python.
 set(_mg842_env "MG_LEDGER=$<TARGET_FILE:mg_ledger>")
-foreach(_mg842_t cmake refusals)
+# builds (MG-4425): the build trees of finished or idle work folders; about 40 planted folders, so more time under load.
+foreach(_mg842_t cmake refusals builds)
     add_test(NAME governance.r6_agent_slot_${_mg842_t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_agent_slot_${_mg842_t}"
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/agent_slot/slot_${_mg842_t}_test.cmake")
@@ -441,6 +442,7 @@ foreach(_mg842_t cmake refusals)
                          PASS_REGULAR_EXPRESSION "r6_agent_slot_${_mg842_t}: OK"
                          FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL ")
 endforeach()
+set_tests_properties(governance.r6_agent_slot_builds PROPERTIES TIMEOUT 900)
 
 # Empty default MSVC flags guard (lead chore 2026-12-06): agent_slot and gate configure steps refuse such a cache.
 add_test(NAME governance.msvc_flags_guard
@@ -467,11 +469,11 @@ set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 12
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
-# 49 cases, each starting nested cmake processes in a private token folder and scratch tree (no file shared with other
+# 51 cases, each starting nested cmake processes in a private token folder and scratch tree (no file shared with other
 # tests, so not RUN_SERIAL). About 5 s alone, 77-104 s in a loaded gate, and over 180 s in two batch J gates: process starts
 # slow down under load, so the limit is 600 s, as for the other heavy tests.
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 600
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]49 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]51 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988: the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).

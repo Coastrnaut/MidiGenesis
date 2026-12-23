@@ -410,6 +410,22 @@ fails to start under load (0xc0000142) ends with its status instead of an "Appli
 test steps through the runner too, without a token. While a gate runs, agents get only 3 of the 5 tokens
 (`MG_BUILD_TOKEN_GATE_SLOTS` changes the 3).
 
+Build trees of finished or idle work folders take most of the disk space. One command lists them, each with its size and
+the reason, and changes nothing:
+
+```powershell
+cmake -DACTION=builds -P cmake/agent_slot.cmake                # what would go and what stays
+cmake -DACTION=builds -DDELETE=ON -P cmake/agent_slot.cmake    # remove the trees marked "would go"
+```
+
+A build tree goes when the branch of its work folder is merged into main and nobody used it for 2 hours, or when nobody
+used it for 3 days (`-DMERGED_HOURS=2`, `-DIDLE_HOURS=72`, `-DBASE=main`). These stay: a tree whose work folder has
+changed or unknown files or an unfinished merge, holds a build token, or has a program of the tree running; the main
+checkout, the folder the command runs in, folders locked in Git, and folders with a protected name (listed at the top of
+`cmake/idle_builds.cmake`; `-DPROTECT=name1,name2` adds more). An entry inside a tree with a protected name is neither
+opened nor removed; the line then says how many such entries keep the folder. Only build trees are removed, never a work
+folder or a branch. During a gate nothing is removed. Nothing starts this command by itself.
+
 ### 7. Research binary drop
 
 The lead runs this after each merge to main, once the Release build of that commit is done, so research sessions

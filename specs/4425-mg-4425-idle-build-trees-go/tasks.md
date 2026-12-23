@@ -9,12 +9,12 @@ path is ever committed. A box is ticked only with the test run named beside it.
 
 ## Phase 1: Setup
 
-- [ ] T001 Planted repository in tests/r6/agent_slot/slot_builds_test.cmake: main plus work folders of each kind, build trees made by hand (cache, a few files), a token folder of its own; helpers for one run of the command, for reading one tree's line and for a fingerprint of all files
+- [X] T001 Planted repository in tests/r6/agent_slot/slot_builds_test.cmake: main plus work folders of each kind, build trees made by hand (cache, a few files), a token folder of its own; helpers for one run of the command, for reading one tree's line and for a fingerprint of all files — slot_builds_test.cmake run directly on 2026-12-23: 104 PASS, OK
 
 ## Phase 2: Foundational
 
-- [ ] T002 [P] New cases in tests/governance/build_token_test.cmake: while the wrapped command runs, `<token>.owner` holds "line 1: the folder the command was started in, line 2: the command"; afterwards the file is gone, also after a failing command
-- [ ] T003 cmake/build_token.cmake: write the record after the token is taken, remove it before the wrapper ends; describe it in the header
+- [X] T002 [P] New cases in tests/governance/build_token_test.cmake: while the wrapped command runs, `<token>.owner` holds "line 1: the folder the command was started in, line 2: the command"; afterwards the file is gone, also after a failing command — build_token_test.cmake run directly: OK (51 cases)
+- [X] T003 cmake/build_token.cmake: write the record after the token is taken, remove it before the wrapper ends; describe it in the header — the same run
 
 ## Phase 3: User Story 1 - See what could go (Priority: P1)
 
@@ -22,9 +22,9 @@ path is ever committed. A box is ticked only with the test run named beside it.
 
 **Independent Test**: slot_builds_test.cmake, dry run part.
 
-- [ ] T004 [US1] Cases: merged and unused gives "would go" with GB and reason; not merged and idle gives "would go"; recently used is kept; a branch without a commit of its own is not merged; a folder on no branch is idle only; the fingerprint is the same before and after
-- [ ] T005 [US1] cmake/idle_builds.cmake: folders from Git, trees below `build/`, the checks in the order of plan.md, the walk with sizes, the lines and the sum of contracts/builds-command.md
-- [ ] T006 [US1] cmake/agent_slot.cmake: ACTION=builds, header text, list of actions in the refusal
+- [X] T004 [US1] Cases: merged and unused gives "would go" with GB and reason; not merged and idle gives "would go"; recently used is kept; a branch without a commit of its own is not merged; a folder on no branch is idle only; the fingerprint is the same before and after — the run of T001
+- [X] T005 [US1] cmake/idle_builds.cmake: folders from Git, trees below `build/`, the checks in the order of plan.md, the walk with sizes, the lines and the sum of contracts/builds-command.md — the run of T001
+- [X] T006 [US1] cmake/agent_slot.cmake: ACTION=builds, header text, list of actions in the refusal — the run of T001
 
 ## Phase 4: User Story 3 - Work and protected things are never lost (Priority: P1)
 
@@ -32,9 +32,9 @@ path is ever committed. A box is ticked only with the test run named beside it.
 
 **Independent Test**: slot_builds_test.cmake, one case per rule.
 
-- [ ] T007 [US3] Cases: changed file; unknown file; unfinished merge; running program from the tree; token held by this folder; token held without a record; main checkout; own folder; locked folder; protected folder name; folder below a protected name; extra name from PROTECT; folder beside the trees; cache of another folder; semicolon in a name; Git failing for one folder while the others are handled
-- [ ] T008 [US3] Cases: an entry with a protected name (folder with a file, and a single file, in mixed case) is there unchanged after the removal, the rest is gone, the line gives the number and says that the folder stays; a link to a folder outside leaves that folder unchanged
-- [ ] T009 [US3] cmake/idle_builds.cmake: the checks for these cases
+- [X] T007 [US3] Cases: changed file; unknown file; unfinished merge; running program from the tree; token held by this folder; token held without a record; main checkout; own folder; locked folder; protected folder name; folder below a protected name; extra name from PROTECT; folder beside the trees; cache of another folder; semicolon in a name; Git failing for one folder while the others are handled — the run of T001
+- [X] T008 [US3] Cases: an entry with a protected name (folder with a file, and a single file, in mixed case) is there unchanged after the removal, the rest is gone, the line gives the number and says that the folder stays; a link to a folder outside leaves that folder unchanged — the run of T001
+- [X] T009 [US3] cmake/idle_builds.cmake: the checks for these cases — the run of T001
 
 ## Phase 5: User Story 2 - Remove exactly the listed ones (Priority: P1)
 
@@ -42,14 +42,14 @@ path is ever committed. A box is ticked only with the test run named beside it.
 
 **Independent Test**: slot_builds_test.cmake, delete part.
 
-- [ ] T010 [US2] Cases: the set removed equals the set listed; everything else has the same fingerprint; read-only files go too; a removal broken off halfway is finished by the next run; refusal while gate.lock is held; refusal while QUIET exists; nothing to do gives one line
-- [ ] T011 [US2] cmake/idle_builds.cmake: removal with marker, entry by entry around protected names, refusals, exit codes
+- [X] T010 [US2] Cases: the set removed equals the set listed; everything else has the same fingerprint; read-only files go too; a removal broken off halfway is finished by the next run; refusal while gate.lock is held; refusal while QUIET exists; nothing to do gives one line — the run of T001
+- [X] T011 [US2] cmake/idle_builds.cmake: removal with marker, entry by entry around protected names, refusals, exit codes — the run of T001
 - [ ] T012 Plants: each rule taken out of a copy of cmake/idle_builds.cmake in turn; for each one the test must fail in exactly the case of that rule; list of rule and case in converge.md
 
 ## Phase 6: Polish
 
-- [ ] T013 Register governance.r6_agent_slot_builds in tests/governance/CMakeLists.txt and add it to tests/gate_scope.cmake beside r6_agent_slot_refusals; run it with governance.build_token and the two older slot tests
-- [ ] T014 [P] docs/guides/build.md: the command, both times, the delete option, what is never removed (FR-015)
+- [ ] T013 Register governance.r6_agent_slot_builds in tests/governance/CMakeLists.txt, add it to tests/gate_scope.cmake beside r6_agent_slot_refusals and to tests/governance/dispositions.json; tests/test-audit.tsv is regenerated from a configured tree (integration builder); run it with governance.build_token and the two older slot tests
+- [X] T014 [P] docs/guides/build.md: the command, both times, the delete option, what is never removed (FR-015) — docs/guides/build.md, section 6
 
 ## Dependencies
 

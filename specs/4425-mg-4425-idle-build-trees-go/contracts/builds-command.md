@@ -33,6 +33,8 @@ With `-DDELETE=ON` the words are `removed` in place of `would go`, and the sum i
 | `a file name in <folder> can't be read safely` | semicolon in a name |
 | `a program in it is running: <file>` | write probe or `/proc` |
 | `Git can't read this folder` | any Git failure |
+| `a link, not a build tree of this folder` | `build/<name>` is a link |
+| `a gate has started` | with DELETE, a gate began after the command |
 
 The main checkout is not listed. Exit codes: 0 done; 1 usage error, refusal (gate running with DELETE, quiet stretch, host
 without a way to see running programs with DELETE) or an incomplete removal.
