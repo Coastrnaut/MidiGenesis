@@ -284,6 +284,10 @@ R cmdAutoRun(Invocation& inv) {
     const bool noveltyFlag = p.contains("novelty_guard");
     const std::string noveltyGuard = noveltyFlag ? strParam(p, "novelty_guard") : "off";
     if (noveltyGuard != "on" && noveltyGuard != "off") return R::fail("studio.usage.novelty_guard", "--novelty-guard must be on or off");
+    // MG-4237: the key rule of the brief re-check (absent: scale-share-v2; estimate-v1 keeps the old rule by name).
+    const std::string keyRecheck = p.contains("key_recheck") ? strParam(p, "key_recheck") : "scale-share-v2";
+    if (keyRecheck != "estimate-v1" && keyRecheck != "scale-share-v2")
+        return R::fail("studio.usage.key_recheck", "--key-recheck must be estimate-v1 or scale-share-v2; nothing was written");
     const std::string provider = strParam(p, "provider");
     auto budgetJson = jsonText(p, "budget", "budget");
     if (!budgetJson.ok()) return R(budgetJson.error());
@@ -382,6 +386,7 @@ R cmdAutoRun(Invocation& inv) {
     if (brief) o.brief = brief;
     o.briefId = briefId;
     o.seed = seed;
+    o.keyRecheck = keyRecheck == "estimate-v1" ? orch::KeyRecheckRule::EstimateV1 : orch::KeyRecheckRule::ScaleShareV2;  // MG-4237
     // MG-1544: a new run makes a new song with the pad and bass guard; a continued run keeps the setting of its song.
     if (p["guard_pad_bass"].isBool()) o.guardPadBass = p["guard_pad_bass"].asBool();
     else if (!continueRun) o.guardPadBass = true;
@@ -942,7 +947,8 @@ const char* kRunParams = R"js({"type": "object", "additionalProperties": false, 
     "n": {"type": "integer", "description": "best-of-n size 1..64 (default 8)"},
     "guard_pad_bass": {"type": "boolean", "description": "MG-1544: repair a stuck pad or bass line of the song; stored with it (default true for a new run, --guard-pad-bass false turns it off; a continued run keeps the setting of its song)"},
     "continue_run": {"type": "integer", "description": "run again on the session of run N (refused after the person's stop)"},
-    "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"}}})js";
+    "novelty_guard": {"type": "string", "description": "MG-1256: on or off (else exit 2 studio.usage.novelty_guard); on breaks ties between equally satisfying candidates by development.novelty_ratio; when given the result adds novelty_guard, archive and selection_decided_by_novelty"},
+    "key_recheck": {"type": "string", "description": "MG-4237: estimate-v1 or scale-share-v2 (default; else exit 2 studio.usage.key_recheck). scale-share-v2 keeps a repair, with a warning and a key_check in its re-check step, when only the key estimate left the asked key: the declared key is unchanged (or the asked key) and the share of note time inside the asked scale did not fall. estimate-v1 is the old rule (any flipped estimate breaks brief.key)"}}})js";
 
 const char* kRunOutput = R"js({"type": "object", "description": "final_revision (string, null when nothing was realised) and state_check (object, null when the run did not complete) are always present besides the typed fields", "required": ["run", "arm", "provider", "outcome", "branch", "iterations",
     "evaluations", "provider_requests", "cost_micros", "log_run"], "properties": {

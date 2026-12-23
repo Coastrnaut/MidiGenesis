@@ -369,6 +369,8 @@ Json LoopStep::toJson() const {
     o["seed"] = Json(static_cast<std::int64_t>(seed));
     if (!reason.empty()) o["reason"] = Json(reason);
     if (!code.empty()) o["code"] = Json(code);
+    if (!warning.empty()) o["warning"] = Json(warning);  // MG-4237
+    if (!keyCheck.isNull()) o["key_check"] = keyCheck;   // MG-4237
     return Json(std::move(o));
 }
 
@@ -870,8 +872,10 @@ Result<LoopRun> AutonomyLoop::run(const ws::SessionId& session, const LoopOption
             s.revisionIn = current.evaluation.revision;
             s.revisionOut = candidate.evaluation.revision;
             std::vector<std::string> broken;
-            auto rc = recheckBriefConstraints(brief, current.project.score, candidate.project.score);
+            auto rc = recheckBriefConstraints(brief, current.project.score, candidate.project.score, o.keyRecheck);  // MG-4237
             if (!rc.ok()) return rc.error();
+            s.keyCheck = rc.value().keyCheck;
+            for (const auto& w : rc.value().warnings) s.warning += (s.warning.empty() ? "" : "; ") + w;
             for (const auto& b : rc.value().broken) broken.push_back("brief." + b);
             for (const auto& c : current.evaluation.checks) {
                 if (!c.satisfied || c.family == "brief") continue;
