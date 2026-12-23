@@ -684,8 +684,8 @@ SmfFile compositionToSmf(const Composition& c, SmfExportVersion version, SmfExpo
             if (initialProgram && programAfter == ci + 1) addInitialProgram();
         }
         std::vector<Note> notes = t.notes;
-        // MG-4193: a key outside 0..127 (a transposition or mutation in memory) is limited before the same-key check, so
-        // the note keeps its own key or the nearest one and is named, never another note by a seven-bit cut.
+        // MG-4193: the last guard for a key outside 0..127 in a song built in memory (the known ways in check the range):
+        // limited before the same-key check and named, never another note by a seven-bit cut.
         for (auto& n : notes) n.pitch = fit(n.pitch, 0, 127, "key", -1, n.id, n.start);
         std::stable_sort(notes.begin(), notes.end(), [](const Note& a, const Note& b) {
             return a.start != b.start ? a.start < b.start : (a.pitch != b.pitch ? a.pitch < b.pitch : a.id < b.id);

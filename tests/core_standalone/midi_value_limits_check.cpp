@@ -192,7 +192,7 @@ int caseValid() {
     std::printf("midi_value_limits_check valid: OK\n");
     return 0;
 }
-// A key and a track program outside 0..127 (a transposition or mutation in memory; a loaded song is checked): the key is
+// A key and a track program outside 0..127 in a song built in memory (the known ways in check the range first): the key is
 // limited on the note-on and the note-off alike and named; PF-1 (the seven-bit cut) would give key 2 and program 2.
 int caseKeys() {
     Composition c = song();
