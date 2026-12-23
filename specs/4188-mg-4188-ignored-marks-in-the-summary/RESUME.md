@@ -15,7 +15,7 @@ Build after MG-4187 (its RESUME.md) and only once the lead says go.
 3. Build through the token:
    `... cmake --build --preset agent-ninja-release -j 5 --target mg_core_tests midigenesis midigenesis_ws mg_studio_tests`
 4. Test through the test token, with QT_QPA_PLATFORM=offscreen:
-   `-R "^(core\.factory_marks_|cli\.factory_marks|cli\.factory_deliver|cli\.factory_|core\.factory_|test_factory_panel$|governance\.(interface_index|gate_core_step_dropped_list))"`
+   `-R "^(core\.chart_lossless$|core\.unspecified_order$|core\.factory_marks_|cli\.factory_marks|cli\.factory_deliver|cli\.factory_|core\.factory_|test_factory_panel$|governance\.(interface_index|gate_core_step_dropped_list))"`
 5. Plant for T011:
    - `git apply C:/GIT/MidiGenesis-tmp/agent-alias-scratch/factory_panel_mg4188_planted.patch`. It removes the two MG-4188
      blocks of src/gui/factory_panel.cpp.
