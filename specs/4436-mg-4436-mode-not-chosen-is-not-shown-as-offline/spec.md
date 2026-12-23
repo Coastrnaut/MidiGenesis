@@ -23,6 +23,7 @@ What the studio says before a choice, after this feature:
 | Why a local model or the Claude API can't be used | "networking is off (offline mode); ..." | "no network mode was chosen yet; ..." |
 | Status of the local address | "Not contacted: networking is off until you choose a network mode." | "Not contacted: no network mode was chosen yet." |
 | Refusal of an address | "networking is off (offline mode); choose a network mode in the Models panel" | "the network mode is Offline or was not chosen yet; choose a network mode in the Models panel" |
+| A local model is used although no mode was agreed to | "the network mode is Offline and no other mode was agreed to; nothing was changed" | "the network mode is Offline or was not chosen yet, and no other mode was agreed to; nothing was changed" |
 
 The note below the list and the line in the send window of Claude Code already say it and stay word for word.
 
