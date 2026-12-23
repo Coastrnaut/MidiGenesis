@@ -21,6 +21,7 @@
 #include "composer_tabs.h"
 #include "document.h"
 #include "mainwindow.h"
+#include "pianoroll_raster.h"
 #include "midigenesis/generators/edit.h"
 #include "midigenesis/orchestration/candidate_flow.h"
 #include "midigenesis/orchestration/candidate_store.h"
