@@ -1636,7 +1636,7 @@ failing until fixed (Section 6.2, Slots D and E; exploratory).
 recorded on the earlier build, 2 via version-1 re-encoding (Section 5.8). *Literature:* missing dependencies and
 environment drift are measured leading causes of failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al.
 2021). *Post-hoc explanation:* the small code distance between the two builds (10 changed core files) may explain the
-cross-build identity (Section 5.8). *Untested hypothesis:* byte identity on another machine is untested, and with another runtime library it was tested only on the same PC (Linux build, 1,670 songs identical; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
+cross-build identity (Section 5.8). *Untested hypothesis:* byte identity on another machine is untested, and with another runtime library it was tested only on the same PC (Linux build, 1,670 songs identical, whose 328 plans name 7 of the 292 engines; reproducibility statement); the engines call math-library functions whose results can differ between versions (Section 8.2,
 item 10); the LLM step is recorded, not shown to be repeatable.
 
 **Slot I. What RC1 adds, by pipeline step.**
@@ -2270,7 +2270,7 @@ independent reproduction. The programs were built for Linux from the frozen comm
 - *Own tests on Linux:* 200 of 202 passed at the first attempt and the other 2 in a labelled rerun; 5 were not run (E15, Windows only) (rulings §212, §213).
 - *Paid runs, recomputed from saved plans and outputs:* the 1,670 songs, the difference files, the paired tests and the Holm adjustment are
   byte-identical. The model's answers were not asked for again, so the model step is not reproduced.
-- *Offline entries, recomputed from stored outputs:* 35 of 35 results are byte-identical, 34 at the first attempt and E41 in a labelled rerun, because earlier attempts read copies of three
+- *Offline entries, recomputed from stored outputs:* 35 of 35 results are byte-identical once the runner's own fields (times, paths, host) are taken off, 34 at the first attempt and E41 in a labelled rerun, because earlier attempts read copies of three
   input files with other line endings (rulings §217, §220). Ten of the 35 have no estimate in the record and have none here.
 - *Offline entries, run again, main group (30):* all ended with the recorded outcome. In 27 every result value is equal, two of them
   (E05, E10) in a labelled second attempt after our own check had stopped the first. E02 is equal within tolerance (five values differ by at most 1.1e-17).

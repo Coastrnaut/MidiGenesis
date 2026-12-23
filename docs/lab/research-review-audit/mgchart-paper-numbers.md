@@ -96,7 +96,7 @@ contradict the reference (`pattern.grid`, `pattern.melody`, `over`, `min=`). The
   its floor to 155 on 2026-12-18; L1008, L1041-1043 and L1278 still say 1,550 and 120.
 - The model name on all 400 replies, and the run times, because the reply records are closed to this task.
 - Whether a count that matches its file was produced correctly in the first place. Files that a program wrote were read, not made again.
-- 0 of 97 kept hook occurrences was compared with the hook map's own result, not derived again from the MIDI.
+- 0 of 97 kept hook occurrences was compared with the hook map's own result; derived again from the MIDI later (`checks-that-cannot-fail-2.md`, G3).
 
 ## Second reading and corrections (research lead, 2026-12-23, 02:10 EST)
 

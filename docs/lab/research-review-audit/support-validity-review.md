@@ -35,7 +35,7 @@ Grades:
 | E42 | check | informative but narrow | Measures agreement between paraphrases, not correct extraction |
 | E48 | check | informative but narrow | Correct on template sentences; the registered sanity check failed and the stored-text stage did not run |
 | E60 | by construction, C07-R1 | true by construction | Declared so in the registration; design property |
-| E65 | check | informative but narrow | No silent genre change, as reported by the program itself; only 5 of 57 presets have any adherence pass |
+| E65 | check | informative but narrow | No silent genre change, as reported by the program itself, in a count that could not differ from 0 (`checks-that-cannot-fail.md` F1); only 5 of 57 presets have any adherence pass |
 
 ## Entries
 

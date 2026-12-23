@@ -74,7 +74,7 @@ written before any count was seen; `classes.py` `bb26be20...`, written afterward
 
 ## Results (22 December, 21:10)
 
-**Answer.** Every recorded failure can be repeated offline. But the step named by the code book is mostly not a step whose
+**Answer.** Every recorded failure can be repeated offline, which says nothing about the checker (`checks-that-cannot-fail-2.md`, G1). But the step named by the code book is mostly not a step whose
 correction cures the task. For the 222 cells that checked a draft and then ran into the limit, it cured 14 (6.3%, 3.5% to
 10.4%), or 28 (12.6%, 8.5% to 17.7%) when the draft that the model sent at that same step may also be the answer (see "Two
 counts"). The usual reason is that no draft was acceptable yet at that step.
@@ -91,7 +91,7 @@ counts"). The usual reason is that no draft was acceptable yet at that step.
 | C6 cut off, 6 and 12 | 32 (19) | 32 | 25 of 25 | own earlier draft: 1 of 2; donor plan: 30 of 30 |
 | C7 cost stop, 6 | 1 (1) | 1 | 1 of 1 | 0 of 1 |
 
-R: 304 of 304 (98.8% to 100%). W: 282 of 282; for limit stops this had to be so (see the plan).
+R: 304 of 304; this had to be so. W: 282 of 282; for limit stops this had to be so (see the plan).
 A donor plan cures at the other steps just as often (84 of 86), so these cells say nothing about which step is the cause.
 
 **Two counts at the named step (added by the lead at 21:15, from the same `done.jsonl` files).** The plan has two corrections. The

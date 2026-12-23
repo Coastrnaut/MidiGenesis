@@ -680,17 +680,17 @@ says that something is listed or reported beside the result, it states what was 
 - E13 reads the regenerated corpus (X38), a new sample from a later build; it is not the original record and is not pooled with it. The claude-tools arm covers seed 7 only. The census was known before the analysis. Files of the accidental partial MG-375 run are not used (deviation 25).
 - E14 uses a scripted mock with zero transport; it says nothing about real provider behaviour. The ten repeats per cell are a determinism check, not trials.
 - E15 polls endpoints every 100 ms, so a connection shorter than that can be missed; there is no packet capture. A zero count therefore bounds only connections that last longer than the poll interval.
-- E17 classifies cadences against one notes-only key per song, so a local cadence in another key reads as none, and an undefined key reads C major (FB-068). A half cadence counts the same as an authentic one; subtype counts are given beside the rate. The cadence checker is product code, and only the melody engine is active.
+- E17 classifies cadences against one notes-only key per song, so a local cadence in another key reads as none, and an undefined key reads C major (FB-068). A half cadence counts the same as an authentic one; subtype counts are given beside the rate. The cadence checker is product code, and only the melody engine is varied (known since 2026-12-23: 17 of the 24 plans name no melody engine for the lead).
 - E26's bundle holds only the entries that ran (E43 and E63 are absent). The build itself is not byte-reproducible, so the identity shown is of the content, not of a rebuild.
 - E29 scores satisfaction with the product's notes-only key and a chord-fit check against the engine's own chord map; the fit judges a note by its onset chord, and the 0.5 pass line is uncalibrated. The key verdict reads C major on empty or flat input (FB-068). There is no independent satisfaction scorer.
 - E31's primary is not estimable because no command measures cross-track motif links; it keeps p = 1 in the Holm family. Arms B and C are identical by construction.
 - E32 reports part 1 only; part 2 cannot be measured on the evidence build (deviation 29). One registered song was looked at by hand before the run (deviation 27). The guard cannot separate a shared song bible from a near-duplicate.
-- E34 uses a scripted attacker mock; it is a property check, not a model result.
+- E34 uses a scripted attacker mock; it is a property check, not a model result. In 60 of the 240 cases it could not have shown a failure (2026-12-23).
 - E35's rate covers fuzzed cells only; not-applicable and incomplete cells are named, including `song.propose_change` on the in-app path. Tools outside the audited census are not covered.
-- E36 uses deterministic mocks; seed repeats are not trials and the result is not a model result.
+- E36 uses deterministic mocks; seed repeats are not trials and the result is not a model result. The section case renames a locked section; it does not touch its notes (2026-12-23).
 - E39 covers 8 of the 17 primaries. Sign agreement across specifications does not test whether a source's measure is valid; each source's measurement caveats carry over.
-- E41 checks metrics against relations declared in advance. The accent_alignment cell under velocity x0.82 was known to be wrong before the run (its formula scales with velocity), so its failure is a declaration error. Key-relative cells assume the key moves with the notes, which does not hold when the key is estimated from notes. Many sub-beat and section-reorder cells are undeclared and not tested.
-- E42 measures the offline parser only. Paper v1 found the template prose regular for tempo, key, metre and length, and saw silent genre fallback (deviations 6 and 12).
+- E41 checks metrics against relations declared in advance. The accent_alignment cell under velocity x0.82 was known to be wrong before the run (its formula scales with velocity), so its failure is a declaration error. Key-relative cells assume the key moves with the notes, which does not hold when the key is estimated from notes. Many sub-beat and section-reorder cells are undeclared and not tested. 113 respelling cells compare a song with itself (2026-12-23).
+- E42 measures the offline parser only. Its length and section count are always 20 bars and 4 sections, and it never reads a metre written in words (2026-12-23). Paper v1 found the template prose regular for tempo, key, metre and length, and saw silent genre fallback (deviations 6 and 12).
 - E43 was not run (holdout sealed). This window gives no per-metric construct-sensitivity evidence; metric cards can cover relations and redundancy only. E43 keeps p = 1 in the Holm family.
 - E44's effective number of metrics includes metrics that score a known default on missing input (for example energy_arc_fit 0.5 on a flat plan and role_separation 1.0 for one track), which moves the correlations. Two melody-line rules feed different families. Construct labels are self-declared.
 - E46 timed one host with no load control, in a quiet window with process snapshots at start and end.
@@ -707,7 +707,7 @@ says that something is listed or reported beside the result, it states what was 
 - E60's refusal rate of 1.0 is a design property, not a measured rate. Cases run in sequence inside 8 workspaces; the workspace-level bound is given beside the case-level one.
 - E63 was not run (holdout sealed) and keeps p = 1 in the Holm family. A later run would inherit the key-verdict caveat (FB-068).
 - E64 sets the first plan-to-SMF crossing apart as format loss. Some metrics do not become unknown on that crossing: planned energy and tension return as a default 0.5, modal keys are approximated, roles are re-inferred and overlaps are resolved. Each such metric is named in the format-loss list or as a move, never in both.
-- E65 uses one seed per preset and brief. It reads the preset from each realisation record; adherence is scored by product code.
+- E65 uses one seed per preset and brief. It reads the preset that the program reports, and the program sets its notice by the same comparison, so the count of silent fallbacks could not differ from 0; adherence is scored by product code.
 
 ### 5.4 Offline execution order and start condition
 

@@ -432,7 +432,7 @@ section 5 and manuscript-study400-consistency.md finding 12)
 
 - **Question.** After a failed plan, does one located repair fix more hidden-oracle constraints than a generic repair
   or a fresh sample at equal cost?
-- **Why.** Claim C06; the follow-up to E29, whose seed-independent ties may leave its registered contrast
+- **Why.** Claim C06; the follow-up to E29, whose 24 ties (18 briefs met every check at once, 6 failed only the key check) left its registered contrast
   uninformative.
 - **Arms.** From the same failed initial plan: located repair, generic repair, best-of-2 resample (matched USD), no
   revision. Paired difference located - resample in the share of oracle constraints met, intention to treat. The

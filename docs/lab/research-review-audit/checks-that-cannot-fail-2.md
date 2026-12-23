@@ -253,3 +253,9 @@ faulty path. `counterarguments.md`:255 speaks of the rule, not of what every pat
 - Side pages were searched by words for the known faults, not read from first to last. A sentence in other words can be missed.
 - **My faults, corrected:** the first parity run compared the rebuilt funk songs with a version installed after the run, and all 200 came out different;
   the scripts now match by the hash of the chart. My first copy of the RP-342 loop gave 272 of 304, because answers that were cut off are stored in another way.
+
+## Second reading by the research lead (2026-12-23, 05:14 EST)
+
+- `hooks.py`, `replay_model.py` and `parity.py` were run again: the output is the same, line for line. G1, G3 and G4 are confirmed.
+- All 29 sentences are applied, the one of the generated outline also in its source (`C12.json`). No number changed.
+- G2, G5, G6 and G7 were read on this page, not counted again.

@@ -189,14 +189,14 @@ port (MG-3571) was checked against the delivered songs later (MG-3572). Second, 
 delivered 400 as a whole, on a prototype build. The parity run over the 400 (MG-3666 amendment 002, prototype d94d66ce6; the report itself names the earlier commit 79f420d9c,
 report parity400b/parity-400.json, sha256 7853e87f…) was rerun after a counting fix; its log names both
 commits. Every figure from it is [pending the gated run]:
-- Funk: 199 agree and 1 differs (073, which today's judge holds). MIDI is equal on 200 of 200, apart from the credit text.
+- Funk: 199 agree and 1 differs (073, which today's judge holds); all 400 songs were delivered ones, so "agree" means only that today's judge does not hold them. MIDI is equal on 200 of 200, apart from the credit text.
 - Industrial: 193 agree and 7 are held by today's judge. MIDI is equal on 17, and 182 have equal notes with a different
   conductor track. Industrial 067 was not built: today's chart check refuses its chart, so the port made no MIDI. It is
   a refusal, not a MIDI difference.
 - No note-level difference remains.
 
-Two steps are still owed: the same run on a gated build, and research's own event-level check of the 182
-conductor-only rows and the 067 refusal. An earlier report listed 067 as "different"; engineering traced that to a
+One step is still owed: the same run on a gated build. Research's own event-level check (2026-12-23) found only another key signature and text in the 182
+conductor-only rows, with every note at the same time in seconds, and confirms the 067 refusal. An earlier report listed 067 as "different"; engineering traced that to a
 counting bug, which the rerun fixes.
 <!-- CT-A9 (provenance disclosure); src: reframe-mgchart-study2.md "parity400 rerun after the 067 fix" (proto
 d94d66ce6, binary ab39eba3…, file 7853e87f…, body 0b5a3d58…); research-handoff-check.md §2 item 2 and action 15
@@ -639,7 +639,7 @@ reported per version. A record with mixed or unlisted hashes is reported as "unk
 | before MG-3678 | 851e406c | - |
 | MG-3678 | 47f9e17c; c06bf6c9 | not counted in our sources |
 | MG-3676 (named note matchers) | 6e6dd77c; 638b6147 | 0 of 1,032 steps |
-| MG-3628 (audibility receipts; side-by-side before merge) | ddf3b79d; 8ab51a76 | 0 of 1,032 steps; 0 newly strict; 0 cells cleared |
+| MG-3628 (audibility receipts; side-by-side before merge) | ddf3b79d; 8ab51a76 | 0 of 1,032 steps; 0 newly strict; 0 cells cleared (none was possible: the rule never changes a verdict, and no receipt exists for the 8 pending titles) |
 
 MG-3676 only adds report fields that name the note matcher. Its hashes moved because the shared verdict function is
 hashed into both rules; every verdict still uses the same matcher. A separate what-if, which paired final notes with O
@@ -675,7 +675,7 @@ recorded rule hashes plus the flag "fails E1, grandfathered".
 with decision 184"; research-r8-assessment.md Part B R8-4 -->
 
 The 8 lost their leads. Music's hook-occurrence maps show 0 of 97 mapped hook occurrences surviving in the 8 strict
-steps; Codex reproduced this with a separate MIDI readback, and research has not recomputed it. Their lead entropy fell
+steps; Codex reproduced this with a separate MIDI readback, and research counted it again from the MIDI files on 2026-12-23 (0 of 97; the melody stands nowhere else in the lead). Their lead entropy fell
 by [after parity] against O. Their margins above 90 are all within [after parity] points, so every crossing is
 threshold-adjacent [after parity].
 <!-- CT-A8 (0/97, Music's figure checked by Codex); CT-B7 (margins, at_bound); E1 drop sizes 0.32-0.53 held as [after
@@ -736,8 +736,8 @@ candidates" for 017 counts a58's candidates across 8 titles; the per-title table
 
 Later log entries, after the handoff check, add a third prospective crossing (025-s009, CHART 90.096, reached by octave
 moves of backing notes) and two "split" steps that the two prototype tools judge differently (163-s008, 166-s006). Splits
-are never counted. Every step at or above 90 so far loses every hook occurrence, as Music reports; research has not yet
-re-derived that from the hook maps. All counted crossings also depend on the velocity-range term: with that term held at
+are never counted. Of the 113 steps registered at or above 90 (read 2026-12-23), 102 keep no mapped hook occurrence, 6 keep 2 of 12 (five of 060, one of 161) and 5 have no mapped hook; research
+counted this from the MIDI files with Music's hook maps. All counted crossings also depend on the velocity-range term: with that term held at
 O's value, 0 of the 13 steps reach 90. By decision 242 this is the official count of crossings (MG-3702).
 <!-- src: reframe-mgchart-study2.md "Third prospective crossing", split rulings, "CHART v1 velocity-range gaming" (velterm.tsv
 7ab5ea4a) and decision 242 entry. These facts postdate the handoff check's 8 + 2 rule; the 8 + 2 wording above follows
@@ -1252,7 +1252,7 @@ revisers (owner decision 228e).
 | 1,766/3,376 in 235/386; funk 150/402 in 58/200; industrial 1,616/2,974 in 177/186; 46 lines | a-strata.tsv b7a6f025 via research-r/r5codex/answers.md | defensible (simulation) |
 | 0 of 2,184 scripted lines; 719/7/60 writers | a-strata.tsv b7a6f025; steps.tsv snapshot f1ecb3c2 (786 steps) | defensible |
 | Joined 164/259 in 17; repaired 15/23 in 2 | a-strata.tsv b7a6f025 | defensible |
-| parity400b: funk 199 agree, MIDI equal 200/200; industrial 193 agree, 7 held, MIDI equal 17, conductor-only 182, 067 refused; no note-level difference | f-programme/parity400b/parity-400.json 7853e87f… (MG-3666 amendment 002, prototype d94d66ce6) via reframe-mgchart-study2.md | [pending the gated run]; research's event-level check owed |
+| parity400b: funk 199 agree, MIDI equal 200/200; industrial 193 agree, 7 held, MIDI equal 17, conductor-only 182, 067 refused; no note-level difference | f-programme/parity400b/parity-400.json 7853e87f… (MG-3666 amendment 002, prototype d94d66ce6) via reframe-mgchart-study2.md | [pending the gated run]; research's event-level check done 2026-12-23 (the 182 differ in key signature and text only) |
 | Sent provenance: guide, template, system, example per song; 397/400 residual; 14 early songs with no pinned guide | eng-sent-provenance.tsv 966b9928… and .md | engineering derivation, read by research |
 | 70 industrial twist songs, 24/23/23 | eng-twist-flags.tsv 9b1ff2c5… | engineering derivation, read by research |
 | Rule versions; MG-3676 and MG-3628 0 verdict changes over 1,032 steps; what-if 10 + 68 refused under every version | f-programme/mg3676-rule-version.md; mg3628-t014-side-by-side.md, via reframe-mgchart-study2.md | settled as engineering's side-by-side, read by research |
@@ -1268,7 +1268,7 @@ revisers (owner decision 228e).
 | Revocations 180/178/104 | revoked.tsv a69dfd52 via reframe §49 | settled |
 | S84/S85, 77/78, 70 across 45 titles, 19 revoked | steps.tsv 554d438a via reframe §49 | settled |
 | 8 grandfathered by id | 6794edcd6 (prototype 5) via reframe §49 | settled |
-| 0/97 hook occurrences | hookmaps/index.tsv 72313570; Codex R8-13 | Music's figure, checked by Codex |
+| 0/97 hook occurrences | hookmaps/index.tsv 72313570; Codex R8-13 | Music's figure, checked by Codex and by research (2026-12-23) |
 | 17 of 50 ids undefined | research-r/nollm-oracle via reframe §49 | settled |
 | 23 steps / 21 titles ablations; 141/141 v1 and v2 velocity; E1 drops; margins; v2 bound values; the 8 under v2 | controls-8-14; v2run numbers.txt; reachability.tsv; threshold-margins.tsv | [after parity] |
 | RG7 33 to 5 | decision 147, reframe s41 | dated history; reconciliation with Music's timeline open |

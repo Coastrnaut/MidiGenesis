@@ -185,7 +185,7 @@ for it is partial. People traced errors to a step in chained or part-by-part too
 al. 2020). But in one study automated attribution found the decisive step in only 14.2% of failure logs (Zhang et al. 2025a). So we
 conceded this reason. Our own records show failures by cause, not by role: 334 failed tool-loop cells were coded, and a
 second coder agreed on the cause in 22 of 22 codable sample cells and on the causing step in 16 of 22
-(`rules/RP-723-rules.md#rp-242`, rule 16). All 304 cells with saved answers failed again when repeated offline. Of the 222 that
+(`rules/RP-723-rules.md#rp-242`, rule 16). All 304 cells with saved answers failed again when repeated offline, as they had to, because the saved answers fill the limit or hold the error; the test of the repeat is that 606 of 609 other endings came out as recorded. Of the 222 that
 checked a draft and then hit the request limit, answering at the coded step with an earlier or the current draft cured
 28 (14 under the narrower planned correction); in 148 the checker accepted no draft (exploratory;
 `research-review-audit/rp342-replay-from-cause.md`). So a coded step says where to start a replay, not what caused the failure. MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
