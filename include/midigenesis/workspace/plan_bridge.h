@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "midigenesis/core/result.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/workspace/document_bridge.h"
 
@@ -70,6 +71,7 @@ struct CompileRequest {
     std::optional<std::string> sourceId;
     std::optional<bool> guardPadBass;  // MG-1544: orch::wb::loadPlan (unset = the setting stored with the song)
     std::vector<gen::PadBassRepair>* padBassRepairs = nullptr;  // MG-1544: receives what the guard repaired
+    std::vector<gen::EngineSwap>* engineSwaps = nullptr;  // MG-4278: receives where another engine played; empty after any refusal
 };
 // Parses, checks and compiles `source` with the existing compiler over the bridge head (locks kept or refused by the
 // compiler), then commits kind mgl_compile prepared against `baseToken`. Errors: ws.plan.too_large, ws.plan.invalid

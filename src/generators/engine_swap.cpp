@@ -16,6 +16,30 @@ std::string engineSwapText(const EngineSwap& s) {
     return text + (s.played.empty() ? "it is silent" : s.played + " played");
 }
 
+std::string engineSwapNotice(const std::vector<EngineSwap>& swaps, std::size_t most) {
+    const std::size_t given = most > 0 ? std::min(most, swaps.size()) : swaps.size();
+    std::string text;
+    for (std::size_t i = 0; i < given; ++i) text += (i > 0 ? " " : "") + engineSwapText(swaps[i]) + ".";
+    if (given < swaps.size()) text += " And " + std::to_string(swaps.size() - given) + " more.";
+    return text;
+}
+
+std::string enginesPlayed(const ComposeReport& report, const std::string& track) {
+    bool swapped = false, silent = false;
+    for (const auto& f : report.fallbacks)
+        if (f.track == track) {
+            swapped = true;
+            silent = silent || f.detail.used.empty();
+        }
+    if (!swapped) return {};
+    std::string text;
+    if (const auto it = report.engines.find(track); it != report.engines.end())
+        for (const char ch : it->second)
+            if (ch != ' ') text += ch;  // "a, b" is one word in the line of a track: "a,b"
+    if (silent) text += text.empty() ? "silent" : ",silent";
+    return text;
+}
+
 void addEngineSwaps(Json& answer, const std::vector<EngineSwap>& swaps, std::size_t most) {
     answer["engine_swap_count"] = static_cast<std::int64_t>(swaps.size());
     addEngineSwapList(answer, swaps, most);
@@ -43,6 +67,19 @@ void addEngineSwapList(Json& record, const std::vector<EngineSwap>& swaps, std::
         list.push(e);
     }
     record["engine_swaps"] = list;
+}
+
+void addEngineSwapNames(Json& answer, const std::vector<EngineSwap>& swaps) {
+    addEngineSwaps(answer, swaps);
+    if (swaps.empty()) return;
+    Json names = Json::array();
+    for (const Json& e : answer["engine_swaps"].asArray()) {
+        Json name = Json::object();
+        for (const auto& [key, value] : e.asObject())
+            if (key != "code" && key != "reason" && key != "message") name[key] = value;
+        names.push(name);
+    }
+    answer["engine_swaps"] = names;
 }
 
 std::vector<EngineSwap> engineSwapsFromJson(const Json& list) {

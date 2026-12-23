@@ -24,11 +24,21 @@ struct EngineSwap {
 
 // "BASS in section A (bars 1-4): bass_walking could not write it ([code] reason), so tresillo_bass played" or "..., so it is silent".
 std::string engineSwapText(const EngineSwap& s);
+// MG-4278, for a message of the window: that sentence and a full stop for each of the first `most` swaps (0 = all), then "And 2 more.";
+// empty without a swap.
+inline constexpr std::size_t kNoticeSwaps = 3;
+std::string engineSwapNotice(const std::vector<EngineSwap>& swaps, std::size_t most = kNoticeSwaps);
+// MG-4278, for one line about a track: every engine that wrote it, once each in the order of the sections, then "silent" when nobody could
+// write one of them ("af_ground_bass,bass_root_fifth"); empty when the asked engine wrote all of it.
+std::string enginesPlayed(const ComposeReport& report, const std::string& track);
 // Says in `answer` how many swaps there are ("engine_swap_count", also 0) and lists them ("engine_swaps", absent when there is none; with
 // `most` > 0 only the first `most`). 0 is a statement: call it only where the swaps were looked for.
 void addEngineSwaps(Json& answer, const std::vector<EngineSwap>& swaps, std::size_t most = 0);
 // For results whose bytes are pinned, frozen or read by a registered experiment: the list alone, and nothing without a swap.
 void addEngineSwapList(Json& record, const std::vector<EngineSwap>& swaps, std::size_t most = 0);
+// MG-4278, for a receiver that may see statistics of the song only: the number, and entries without code, reason and message, because a
+// reason can hold a pitch.
+void addEngineSwapNames(Json& answer, const std::vector<EngineSwap>& swaps);
 std::vector<EngineSwap> engineSwapsFromJson(const Json& list);  // reads an "engine_swaps" value again
 std::vector<EngineSwap> engineSwaps(const ComposeReport& report);
 // The bars from..to of `track` (empty = every track) were written again: what `list` said about them goes, and what `fresh` says about

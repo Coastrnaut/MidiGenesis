@@ -21,6 +21,7 @@
 
 #include "midigenesis/core/memory_budget.h"
 #include "midigenesis/core/project.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/workspace/autosave.h"
 #include "midigenesis/workspace/open_progress.h"
@@ -313,6 +314,8 @@ public:
     std::optional<bool> stepGuard() const;
     // One line for every repair of the last plan this document compiled (empty without the guard).
     const std::vector<gen::PadBassRepair>& padBassRepairs() const { return padBassRepairs_; }
+    // MG-4278: the parts of the last plan this document compiled that another engine wrote, or that are silent.
+    const std::vector<gen::EngineSwap>& engineSwaps() const { return engineSwaps_; }
     bool retrySave(QString* error = nullptr);
     // Save status badge: attached = the MG-337 tracker view (saved names the stored head); legacy = unsaved/no unsaved
     // changes, never a version.
@@ -363,6 +366,7 @@ private:
     std::optional<bool> padBassGuard_;  // MG-1544
     bool guardNewSongs_ = true;
     std::vector<gen::PadBassRepair> padBassRepairs_;
+    std::vector<gen::EngineSwap> engineSwaps_;
     struct WorkspaceLink;
     bool fail(const QString& code, const QString& message, QString* error);
     void ok();

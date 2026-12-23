@@ -384,6 +384,7 @@ Preview preview(const Composition& current, const Proposal& p, bool withCritic) 
     }
     pv.diff = rec.diff;
     pv.diagnostics = rec.diagnostics;  // notes only, such as mgl.tx.voicing_region
+    pv.engineSwaps = rec.engineSwaps;
     pv.afterRevision = fingerprint(cand);
     if (withCritic) {
         pv.currentCritic = criticSummary(current);

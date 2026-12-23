@@ -22,6 +22,7 @@
 
 #include "editors.h"
 #include "midigenesis/export/fluidsynth.h"
+#include "midigenesis/generators/engine_swap.h"
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/harmony.h"
 #include "midigenesis/qt/transport.h"
@@ -267,6 +268,7 @@ bool ComposerWorkbench::loadPlanText(const QString& text, std::uint64_t seed) {
     lastError_.clear();
     QString loaded = tr("Plan loaded (one undo step).");
     if (const std::string shared = exporter::channelConflictText(doc_->comp()); !shared.empty()) loaded += QLatin1Char(' ') + qs(shared);  // MG-3546 amendment 001
+    if (!r.engineSwaps.empty()) loaded += QLatin1Char(' ') + qs(gen::engineSwapNotice(r.engineSwaps));  // MG-4278: which engine played
     setStatus(loaded);
     refreshButtons();
     return true;
@@ -448,6 +450,7 @@ void ComposerWorkbench::showPreview() {
     const auto& d = pv.diff;
     s << tr("candidate revision: %1").arg(qs(pv.afterRevision));
     for (const auto& n : pv.diagnostics) s << tr("note: %1").arg(qs(n.message));
+    for (const auto& swap : pv.engineSwaps) s << tr("engine: %1").arg(qs(gen::engineSwapText(swap)));  // MG-4278
     s << tr("notes: %1 added, %2 removed, %3 modified")
              .arg(static_cast<qulonglong>(d.notesAdded.size()))
              .arg(static_cast<qulonglong>(d.notesRemoved.size()))

@@ -123,6 +123,7 @@ struct Preview {
     std::optional<Composition> candidate;       // set iff ok
     CriticSummary currentCritic, candidateCritic;
     std::vector<mgl::Diagnostic> diagnostics;   // refusals (mgl.tx.*, workbench.no_plan, workbench.empty_proposal)
+    std::vector<gen::EngineSwap> engineSwaps;   // MG-4278: parts of the candidate that another engine wrote, or that are silent
 };
 // Applies the proposal to a copy; never modifies `current`. Critic summaries only when `withCritic`.
 Preview preview(const Composition& current, const Proposal& p, bool withCritic = true);
