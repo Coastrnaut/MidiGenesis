@@ -20,7 +20,7 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
   No new event kind and no schema version change.
 - Q: What is "the run's summary"? → A: The places that already list a run's songs and their remarks: the song list
   read from a run folder (the studio's Song factory panel reads it), and the factory command's standard error, which
-  prints each remark as a "warning ..." line. A per-code run total is added to that listing; no new file.
+  prints each remark as a "note <code>: ..." line. A per-code run total is added to that listing; no new file.
 - Q: What does the count mean for each code? → A: The number of written notes the remark concerns: notes carrying the
   ignored mark (short_ignored, exact_ignored), notes on the listed lines that play at 100 (not_carried), the pattern's
   notes (len_unused, copy_unused, compound_metre), controls for the control codes (outside, ramp_past_end, and each
@@ -28,6 +28,12 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
   as notes or controls and labelled with the unit.
 - Q: How do the new entries relate to the post step's state and reasons? → A: They never add a reason, so a post step
   that was "ready" stays "ready" and a held one stays held for its own reasons; the song's later states are unchanged.
+- Q: Which lines does the factory command print for the entries, "warning ..." or "note ..."? → A: "note <code>: ..."
+  lines (since a14dffa501, the lead's decision 4 of 2026-12-23): the entries are notes, not warnings, so FR-003, FR-009
+  and "the run's summary" name note lines; MG-4253's filled-row lines stay as they are.
+- Q: What does SC-004 prove for a song without remarks: byte identity with the base revision, or the absence of the new
+  field? → A: The absence (independent reader, 2026-12-23): core.factory_marks_record shows no "remarks" field for the
+  plain charts and the twin check shows equal state, reasons and counts; no base-revision byte comparison is run.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -82,14 +88,13 @@ are read as before.
 
 **Why this priority**: ledger AC-3; approved and filed songs, their hashes and checkRecord must not change.
 
-**Independent Test**: file a mock song without remarks with the current build and with the feature; the record and
-event files are byte-identical (apart from fields that already differ between any two runs, such as times, which the
-test fixes).
+**Independent Test**: file mock songs without remarks with the feature; post.json and the events carry no "remarks"
+field and no new event, and each song's state, reasons and counts equal those of its twin with a remark.
 
 **Acceptance Scenarios**:
 
-1. **Given** a mock song with no remark, **When** it is filed, **Then** its record and events are byte-identical to
-   today's, and the run's summary has no remark lines for it.
+1. **Given** a mock song with no remark, **When** it is filed, **Then** its record and events carry no "remarks" field
+   and no new event, and the run's summary has no remark lines for it.
 2. **Given** a song folder filed before this feature, **When** the record is checked or the summary rebuilt, **Then**
    it checks clean and shows no remarks (none were recorded).
 
@@ -119,7 +124,7 @@ test fixes).
   `unplayed_controls` counts).
 - **FR-002**: For each such code the song's record MUST hold one entry with the code, the chart lines it was found on,
   the count and its unit (`notes`, or `controls` for the control codes), as defined in Clarifications.
-- **FR-003**: The run's summary (the run folder's song list and the factory command's "warning ..." lines) MUST list,
+- **FR-003**: The run's summary (the run folder's song list and the factory command's `note <code>: ...` lines) MUST list,
   for every song with at least one entry, the song's name, each code and its count, and MUST give a run total per code.
 - **FR-004**: Entries MUST be written into the "remarks" list of the post step's post.json, after the remarks already
   there, and into a rebuild event's "remarks"; the list is written only when it is not empty. record.json, once
@@ -131,7 +136,7 @@ test fixes).
 - **FR-007**: Records and run folders written before this feature MUST check clean and read as having no remarks.
 - **FR-008**: The entries MUST hold no chart text beyond the code, line numbers and counts (no lyrics, prompt or
   model reply), so a record stays free of outbound content and secrets.
-- **FR-009**: The factory command's `warning ...` lines and the run's song list (the studio's Song factory panel)
+- **FR-009**: The factory command's `note <code>: ...` lines and the run's song list (the studio's Song factory panel)
   MUST show the entries, with the
   codes spelled exactly as the chart check spells them.
 
@@ -140,7 +145,7 @@ test fixes).
 - **Ignored-mark entry**: code, lines (sorted, unique), count, count unit (`notes` or `controls`); one per code per song.
 - **Song record**: the existing record.json, events.jsonl and post.json; post.json's "remarks" list (and a rebuild
   event's "remarks") gains the entries.
-- **Run summary**: the run folder's song list and the factory command's warning lines; gains per-song remark lines and
+- **Run summary**: the run folder's song list and the factory command's `note <code>: ...` lines; gains per-song remark lines and
   a per-code total.
 
 ## Success Criteria *(mandatory)*
@@ -153,8 +158,9 @@ test fixes).
   fail (2 of 2).
 - **SC-003**: For a mock song with a remark and its twin without, the song's state and the run's counts are equal
   (0 differences), and no send happens in either (mock only).
-- **SC-004**: For at least 3 mock songs without remarks, record.json and events.jsonl are byte-identical to the ones
-  the base revision writes with the same fixed times (3 of 3).
+- **SC-004**: For at least 3 mock songs without remarks, post.json and the events carry no "remarks" field and no new
+  event, and the song's state, reasons and the run's counts equal those of its twin with a remark (3 of 3); no byte
+  comparison with the base revision is made.
 - **SC-005**: Every song folder in the repository's factory test fixtures checks clean after the change (0 new flags).
 
 ## Assumptions
