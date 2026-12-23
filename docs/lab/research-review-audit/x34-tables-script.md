@@ -1,54 +1,46 @@
-# The script that turns the X3 and X4 records into result tables
+# The two scripts that turn the X3 and X4 records into result tables
 
-Written 2026-12-23 (EST), group R117, before any song of X3 or X4 was sent. Nothing was sent, built or judged.
+Written 2026-12-23 (EST), group R117; brought up to date at 13:15 after ruling 264. No song of X3 or X4 had been sent.
 
-**Answer: the script exists and does what part 3 of `x3-x4-start-sheet.md` says, on made-up records. Before the first song research should still decide points 1 to 4 below; the script stops at those cases instead of guessing.**
+**Answer: both scripts exist and did what they should on made-up records. The four points that were open are settled by ruling 264 and built in. From the run folders to the tables of the analysis, no step is missing.**
 
-- Script: `C:/GIT/MidiGenesis-tmp/research-r/xplans/x34_tables.py`, sha256 `2196e97493b42a6834febddca554129461f11b194ae7ce5e307df0dbb0672638`. This hash belongs in the addendum (ruling 263, point 6). Any change to the script changes it.
-- Trial, expected results and logs: `C:/GIT/MidiGenesis-tmp/research-r/runs117/`.
+| Script in `C:/GIT/MidiGenesis-tmp/research-r/xplans/` | sha256 (for the addendum) |
+|---|---|
+| `x34_checks.py`: starts the check and the export, writes `CHECKS.tsv` and `EXPORTS.tsv` | `d3c288b7ef0139880156428f276ebb549f5f5c260032aa992369f7bcdfde053f` |
+| `x34_tables.py`: applies part 3 of the start sheet, writes the tables | `bb411b6978e8bc8d8d3aa3346ff61cca6aa20f2ae0a5a34697d339833808d424` |
+| `x34_analysis.py`: unchanged | `8117388b8dbf82fcd0a7dbb80ed9f9c3ded31ecf1caea29f986397af25a087fe` |
 
-## How it is used
+The first version of `x34_tables.py` (2196e974…) is replaced. Trials, expected results and logs: `C:/GIT/MidiGenesis-tmp/research-r/runs117/`.
+
+## How they are used
 ```bash
-python -I x34_tables.py x3 OUT CHECKS.tsv X3-plan-5a4c65af3e/x3-cells.tsv $R3/runs/legacy-exact-funk $R3/runs/legacy-exact-industrial
-python -I x34_tables.py x4 OUT CHECKS.tsv EXPORTS.tsv $R4/runs/sheet-chart2 $R4/runs/sheet-chart3
-python -I x34_analysis.py x3 OUT/main.tsv        # then the same for each OUT/reading-*.tsv
+P=C:/GIT/MidiGenesis-tmp/f-programme; CELLS=$P/X3-plan-5a4c65af3e/x3-cells.tsv; OLD=$P/parity400b/parity-400.songs
+X3="$R3/runs/legacy-exact-funk $R3/runs/legacy-exact-industrial"; X4="$R4/runs/sheet-chart2 $R4/runs/sheet-chart3"
+python -I x34_checks.py x3 CHECK3 $CELLS $OLD $X3;  python -I x34_tables.py x3 OUT3 CHECK3/CHECKS.tsv $CELLS $X3
+python -I x34_checks.py x4 CHECK4 $X4;              python -I x34_tables.py x4 OUT4 CHECK4/CHECKS.tsv CHECK4/EXPORTS.tsv $X4
+python -I x34_analysis.py x3 OUT3/main.tsv          # then the same for each reading-*.tsv, and x4 with OUT4
 ```
-- It writes `main.tsv`, one table per second reading and `songs.tsv` (every song with status and reason). The readings are: without cut-off songs, repeats judged, late replies judged, one-piece replies only, and for X3 only the songs sent.
-- `CHECKS.tsv` and `EXPORTS.tsv` have one row per song; the columns are at the top of the script. Each row names the hash of the text that was checked, so a check of the wrong text is noticed. **No script makes these two files yet.**
-- Songs count as "not sent" only when the run says so: `waiting` in `status.tsv` and a `STOP` file. So type `factory stop` for every part that ends early.
-- The plan must be the one in `consent.json`. The songs of the archive are found by the hash of the request, not by position.
+- CHECK3, OUT3 and so on are new folders. A part that ended early is closed with `factory stop` first; otherwise its songs don't count as "not sent".
+- **The check script** starts only `midigenesis_ws.exe studio chart check` (5564728a…) and `midigenesis.exe midi-export` (210ecea6…) from the read-only drop, at most three at a time. With another hash it starts nothing. It checks every whole reply, late and repeated ones too, and for X3 the 36 archived replies. Only accepted X4 replies are exported. If an answer is not one it knows, it names the song and writes nothing. It never prints how many were accepted.
+- **The table script** writes `main.tsv`, one table per second reading and `songs.tsv` (every song with status and reason). At the end it names every song that ran with another model, version, effort, login or a loaded thing, whatever its status. Each of these stops the batch.
+- Every row carries the hash of the text that was checked, so a check of the wrong text is noticed. The plan must be the one in `consent.json`.
 
 ## What was tried
-- **76 made-up songs** (36 for X3, 40 for X4) with 38 kinds of ending, at least one for every line of part 3. The expected statuses and the expected numbers of all 11 tables were written down first (12:27, `r117-expected.when`). All statuses were right in the first run, and `x34_analysis.py` gave the expected numbers for all 11 tables. One comparison in the trial itself was too strict (it wanted a check result for a song that no reading judges) and was corrected; the script was not.
-- **28 cases that must stop the script**, such as a missing song, a second attempt, a changed file or a check of the wrong text. All stopped, 27 of them with the song's name; the last one, a changed plan, concerns the whole run.
-- **17 planted faults** in copies of the script (`r117-faults.log`): all 17 are caught. The first attempt missed one: the partner of a cut-off X4 song stayed in the table. The figures were the same, because the analysis leaves out half pairs anyway, but the list of incomplete pairs was wrong. The trial now compares that list too. Another planted fault was itself written wrongly and was replaced.
-- **Older real records:** 10 songs of six older lanes were read. The field names fit. Nine could be placed; one was refused rightly, because its lane allowed a continued reply. The counter finds the three known repeats of the 200-song run (songs 38, 60, 76) and none in three songs beside them. No result of these songs is reported.
+- **Table script:** 112 made-up songs in three sets, the third one for ruling 264. The expected statuses, the numbers of all 17 tables and the songs to be named at the end were written down before each run (12:27 and 13:00). All came out as expected.
+- **21 cases that must stop it**, such as a missing song, a second attempt, a changed file or an ending nobody has named. All do. Eight earlier cases of this kind now have a status by ruling 264.
+- **34 planted faults** in copies of the table script, 17 of them for ruling 264: all caught. In the first part of the work the trial missed one, a cut pair of X4 that stayed in the list; it was sharpened then.
+- **Check script:** each of the 36 archived replies got one row, and a second run gave the same bytes. **How many were accepted was not looked at**, and the files were deleted. Of the made-up replies the good charts were accepted and all planted broken ones refused. A chart without notes was not built. Wrong or missing answers, a changed archived reply and another program all stopped it. The drop was unchanged.
+- **Older real records:** 10 songs of six older lanes. The field names fit; one song was refused rightly, because its lane allowed a continued reply. The counter finds the three known repeats of the 200-song run (songs 38, 60, 76).
 
-## What part 3 needs and the record does not hold
-| Line of part 3 | What is missing in `record.json` | Where the script looks |
-|---|---|---|
-| never sent | there is no record at all | `status.tsv` and `STOP` |
-| repeats by Claude Code | no field | `stream.jsonl`, events `api_retry` |
-| server or network error | only the code `cli.error_result`; which error it was is not kept | that code counts as "uncertain" (ruling 262) |
-| accepted | no field | `CHECKS.tsv` |
-| export error (X4) | `post.json` keeps the two build codes, but no export message with the severity "error" | `EXPORTS.tsv`; the messages appear only on the error output of `midigenesis midi-export FILE.mgchart` |
+## What is settled now
+- **Ruling 264:** another version is judged and named; another effort, a hook, an API key, a skill, a command or no start event is `invalid`; an unsaved file, a turn or dollar limit, a broken line, a cancelled reply and an overloaded server are `uncertain`; an ended login and a busy server stay `refusal`.
+- **The check command in the first start sheet did not run:** `midigenesis.exe` has no `studio` command. The sheet now names `midigenesis_ws.exe`. No reply had been checked with the wrong command.
 
-If a record names another model or a loaded plugin, it no longer shows whether a server error or a limit came with it. The main result is "no" either way.
-
-## Where sheet, ruling and program do not fit
-**To decide before the first song (the script stops at each):**
-1. **Another version or another effort.** The sheet stops the batch for them, but part 3 has no line for the song itself.
-2. **The setting was not the planned one in another way:** a hook ran, an API key was used, no start event came, a skill or command was loaded. Ruling 263 names only model, plugin and tool. Proposal: `invalid`, like a plugin.
-3. **The reply came, but a file could not be saved** (`factory.reply_unsaved`). Proposal: `uncertain`.
-4. **A result line, but no line of part 3:** a turn or dollar limit, a line of the stream that is not JSON, or a send cancelled after the whole reply had come. Proposal: `uncertain`.
-
-**Settled in the script by the words of the sheet; research should know:**
-5. **"Usage limit" is wider in the program.** The classes `spend` and `rate_limit` also hold an ended login (`cli.login`), an overloaded server (`cli.overload`) and a busy one (`cli.rate_limited`). By the first line that fits they are `refusal`, not `uncertain`. The figures are the same. Whether such a case ends the batch is open.
-6. **`safety_stop` can be there with the value null**: in 30 of 865 older records, none of them a stop. "Any value" in the addendum must mean "any value except null". The script reads it so.
-7. **"No result line" and "empty reply" have the same class** (`malformed`, state `failed`). Only the code tells them apart: `cli.uncertain` is uncertain, `factory.empty_reply` is invalid.
-8. **A reply that starts again from the beginning.** The program takes the last piece alone and writes no `joined` field. It is neither "joined" nor "one piece". The main result judges it; in the reading "one-piece replies only" it does not count.
-9. **The first line hides a stop.** A song with a repeat and another model is `uncertain`, though the model must stop the batch. The check after each portion sees this; the table does not.
-10. **Two checks of one reply.** `factory post` runs its own check beside `studio chart check`. If they disagree, the script stops.
+## Good to know when reading the results
+- **`record.json` alone is not enough.** "Not sent" is read from `status.tsv` and `STOP`, repeats from `stream.jsonl`, and `accepted` from the check. For a server error only the code `cli.error_result` is kept, not which error it was.
+- **The export error comes from `midi-export`, not from `factory post`** (ruling 263 names both). `factory post` keeps no export message with the severity "error". A refusal by `midi-export` (exit code 4) is written as `factory.build.failed`, a chart without notes (exit code 5) as `factory.build.nothing_written`. Both count as an export error.
+- **"Accepted" is checked against the count of errors.** If the program's field and its own count disagree, the script stops.
+- **A song whose stream could not be saved** is named at the end, because nobody can tell whether a skill or command was loaded.
 
 ## Not checked
-The made-up records follow the code of 5a4c65af3e and one real record; no real record with effort "high" from this build exists. Late replies, unsaved files and most safety endings were never seen in the older records read here. The archived replies have no recorded hash in the plan that the script could compare.
+No real record with effort "high" from this build exists. The made-up ones follow the code of 5a4c65af3e and one real record. Late replies, unsaved files and most safety endings did not occur in the older records read here. The rest of the drop is not hashed by the check script; step 1 of the start sheet does that.
