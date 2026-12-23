@@ -25,7 +25,7 @@ open by the author.
 
 ## Requirement Consistency
 
-- [ ] CHK011 - Do the status table in data-model.md and FR-002/FR-004/FR-011 give the same outcome for every combination of conditions? [Consistency] (wrong in rechecks/round3-boxes-m.md: no pitched note was given as `broken` in data-model.md; wrong again in its second reading: the sentence on a song without a declared key was too wide; corrected again 2026-12-23, another reader judges it)
+- [x] CHK011 - Do the status table in data-model.md and FR-002/FR-004/FR-011 give the same outcome for every combination of conditions? [Consistency] (reader L, right at 02ef6b9b71, 2026-12-23: the table, FR-002, FR-004, FR-011 and the code agree for every combination; wrong twice before in rechecks/round3-boxes-m.md: no pitched note was given as `broken`, then the sentence on a song without a declared key was too wide)
 - [x] CHK012 - Is the byte-identity promise (FR-009) consistent with the optional record keys of data-model.md (written only on a flip under the new rule)? [Consistency, Spec §FR-009, research.md R5] (right, rechecks/round3-boxes-m.md: FR-009 only when the estimate leaves the key under the new rule; data-model.md "written only when set")
 - [x] CHK013 - Is the statement that the new rule never adds a rejection consistent with AC-2's "still rejected" wording? [Consistency, Spec §Assumptions, User Story 2] (right, rechecks/round3-boxes-m.md: Assumptions "stays kept", US2 always "and the estimate leaves")
 
