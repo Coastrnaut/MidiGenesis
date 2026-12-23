@@ -123,7 +123,8 @@ A score file lists three parts and holds the music of two. The person reads, exp
 - A role sounds in a section only through the fill before the next one: it counts as sounding.
 - A request file made from targets has no words of the person: no list is given.
 - A fill that changes no note: no sentence, because the plan file misses nothing.
-- A score lists a part twice, or the listed part has no name: it is named by its identifier.
+- A score lists a part twice: it is named once. The listed part has no name: it is named by its identifier.
+- A part of a score is there and holds only rests: it is not named, because its music, silence, was read.
 
 ## Requirements *(mandatory)*
 
