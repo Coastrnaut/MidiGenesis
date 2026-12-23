@@ -511,7 +511,8 @@ void TestComposerSession::lockedSongRefusesTheStart() {
             });
             p.providerCheck()->setChecked(true);
             p.durationBox()->setValue(30);
-            p.setPlanSupplier([&] { return otherPlan; });
+            // The brief is refused without a plan in the panel: with the plan of this song the message offers it (MG-4045).
+            p.setPlanSupplier([&] { return c.brief ? QString() : otherPlan; });
             QVERIFY2(!(c.brief ? p.startFromBrief() : p.startFromPlan()), c.what);
             WAIT_IDLE(p);
             const QString text = p.statusText();
@@ -848,7 +849,8 @@ void TestComposerSession::noOfferWithoutThePlanOfTheSong() {
         {"plan that the lock refuses", QString(own).replace("contour_arch", "contour_wave"), [](Composition& c) { setLock(c, Lock::Region); }},
         {"track added by hand", own, [&](Composition& c) {
              Track more = c.tracks[0];
-             more.id = 90;
+             more.id = c.allocateId();
+             for (Note& n : more.notes) n.id = c.allocateId();
              more.name = "EXTRA";
              c.tracks.push_back(more);
              lockLead(c);
