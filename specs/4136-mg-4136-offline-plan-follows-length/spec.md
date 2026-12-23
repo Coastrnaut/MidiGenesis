@@ -17,38 +17,47 @@ today's fixed 20 bars]; AC-2 without a length the plan is as today and says that
 
 Nobody was asked (autonomous run); each answer is the recommended default and can be changed later.
 
-- Q: Which lengths in the text are the song's length? → A: What a length belongs to decides, not its form of words (rule of
-  2026-12-22, replacing two earlier word lists after two readers' findings: the first took the first "N bars", the second missed
-  "a 32-bar funk song" and took "an intro lasting 8 bars"). Every length and time is read first: N bars or measures (1 to 2048),
-  N seconds or minutes (1 second to 60 minutes), also "2 minutes 30 seconds", "two and a half minutes", "a 3-minute", number words.
-  Each is then given to what the words around it in the same clause name (a clause ends at punctuation and at "then", "and",
-  "with", "but", "plus", "followed"):
-  1. the noun a "N-bar", "N bar" or "N-minute" describes, within three words: a song word (song, track, tune, piece, jam,
-     composition, arrangement, jingle, instrumental, ballad, ...) gives the whole song ("a 32-bar funk song", "a 3-minute song",
-     "a 90-second jingle"); a part (intro, verse, chorus, bridge, outro, solo, fill, break, breakdown, drop, section, part, ...)
-     gives that part ("a 30 second intro"); a form or pattern (blues, progression, phrase, riff, groove, loop, pattern, ...) gives a
-     repeat or form ("a 12-bar blues", "built on a 2-bar groove"), except that "a N-bar loop" or "groove" at the start of a request
-     is the song ("a 16-bar house loop");
-  2. a repeat word just before or after it: every, each, after, before, per, within, first, over, until, "the last" ("every 4
-     bars", "after 8 bars", "16 bars each") gives a repeat;
-  3. "in total", "total", "overall", "altogether" after it give the whole song; "of" and a part ("8 bars of intro") gives the part;
-  4. a part or a pattern named anywhere in the clause gives that part or repeat ("the intro is 8 bars long", "Intro: 8 bars",
-     "intro (8 bars)", "an intro lasting 8 bars", "an outro that runs 4 bars", "a drum groove for 8 bars");
-  5. a song word or a word that sets a length (length, lasting, runs, running, duration, make, give, want, need, like, keep,
-     write, compose, create, generate, produce), or "long" after it, gives the whole song ("the song is 40 bars", "give me 32 bars",
-     "I want 64 bars", "running 52 bars", "32 bars long");
-  6. a length that is the whole of its clause gives the whole song ("funk in E minor, 32 bars"), unless the clause before holds no
-     length and names a part ("the second verse, 8 bars");
-  7. anything else is unclear.
+- Q: Which lengths in the text are the song's length? → A: What a length belongs to decides, not its form of words, and a length
+  counts for the song only with a positive sign (the lead's rules of 23 December, after two readers' findings: the first rule took
+  the first "N bars", the second missed "a 32-bar funk song" and took "a song using a 4-bar bassline" and "a second guitar").
+  Every length and time is read first: N bars or measures (1 to 2048), N seconds or minutes (1 second to 60 minutes), also "2
+  minutes 30 seconds", "1 minute 30 seconds", "3 min 30 sec", "two and a half minutes", "a 3-minute", "a hundred and twenty",
+  number words; never an article or an ordinal ("a second guitar", "a minute change"). Each is then given an owner from the words
+  of its clause (a clause ends at punctuation, at a ":" after a length, and at "then", "and", "with", "but", "plus", "followed";
+  "drum and bass" stays one word):
+  1. A "N-bar", "N bar", "N-minute", "a N min" describes the noun after it, adjectives and styles between (up to four words,
+     ending at for, of, in, with, using, built, ...): a song word (song, track, tune, piece, music, ballad, jingle, ...) gives
+     the song ("a 32-bar funk song", "a 3 minute solo piano piece"), and so do a loop, groove or beat at the start of the request
+     ("a 16-bar house loop", "a 3 minute lofi beat") and a style alone ("a 2-minute waltz"); a part or an instrument gives a part
+     ("a 30 second intro", "a song using a 4-bar bassline"); a form or pattern gives a repeat ("a 12-bar blues"); anything else
+     is unclear.
+  2. Next to the length, fillers skipped: a repeat word (every, after, over, the first, the last, ...) gives a repeat; a request
+     about the whole (make, give, want, write, compose, keep, length, total, ...) or a song word gives the song ("make it 32 bars",
+     "the song is 40 bars"); "lasting" or "runs" give the length to their subject ("a song lasting 3 minutes" the song, "an intro
+     lasting 8 bars" the intro), or to the song when the phrase has none ("running 52 bars"); a part or an instrument gives a part
+     ("give the drums 4 bars alone").
+  3. Just after: "overall", "in total", "of" and a song word give the song; "of" and a part a part ("8 bars of drums"); each,
+     before, after, into give a repeat ("the song modulates 8 bars before the end").
+  4. A part, an instrument or a pattern named in the clause gives a part or repeat ("the intro is 8 bars long", "a funk track
+     where the bass plays alone for 4 bars").
+  5. A length that stands alone in its phrase, beside only fillers, styles, a key or a tempo ("funk in E minor, 32 bars", "3
+     minutes at 120 bpm", "32 bars long"), is the song's, unless the phrase before is only a part's name ("the bridge, 8 bars");
+     a list of parts before it does not take it away ("a pop song with intro, verse and chorus, 3 minutes").
+  6. Anything else is unclear.
   Exactly one length for the whole song counts (the same length twice counts once). With none, or with several that differ, the
-  plan keeps the default length and the note names what was seen.
+  plan keeps the default length and the note names what was seen. A song under 10 seconds is always said.
 - Q: What does the plan do in doubt? → A: It keeps the default length and says so: a brief without a length field and without one
   length for the whole song, whose text has lengths, gets the line `note: the plan keeps the default length, as the text gives no
   length for the whole song: "8 bars" (a part of the song), "4 bars" (a repeat or a form); write one length for the whole song, such
   as "32 bars long" or "3 minutes", to set it` ("several lengths for the whole song that differ" when there are several; the owners
-  "the whole song", "a part of the song", "a repeat or a form", "unclear", "outside 1 to 2048 bars or 1 second to 60 minutes"). It
-  is a warning of `studio song create --brief` (with the stored brief's note, which that route now shows too), `length_note` of
-  `midigenesis_ws compose`, and a "Note:" line under the brief in the studio window.
+  "the whole song", "a part of the song", "a repeat or a form", "unclear", "outside 1 to 2048 bars or 1 second to 60 minutes"). A
+  song length under 10 seconds gets `note: the plan follows "5 seconds", a song of only 5 second(s); write a longer length, such as
+  "3 minutes", if that is not meant`. The note is a warning of `studio song create --brief` (with the stored brief's note, which
+  that route now shows too), `length_note` of `midigenesis_ws compose`, and a "Note:" line under the brief in the studio window
+  (with a stored brief's reading note).
+- Q: Does `midigenesis_ws compose --brief` follow the same length? → A: Yes (the lead's rule 4, one reader for all ways, so a note
+  never contradicts what is made): with the newest reading, compose takes the length of these rules, a time as it is and bars at
+  the plan's tempo and metre, and the default when the text gives none; the prompt compiler's own time is not used there.
 - Q: What is "one section's rounding"? → A: at most one bar per section of the plan, counted in bars (a length in seconds is turned into
   bars at the plan's tempo and metre first).
 - Q: Where does a stored brief's note name the unused length? → A: In the note stored briefs without a reading field already get
@@ -117,6 +126,10 @@ command, and compare the plan's length with the stated one.
   its section rows say "default", and the note names it as outside the range.
 - Sections given for the song (the studio's sections option) win over a stated number of bars; no length row in bars is shown then.
 - Two different lengths for the whole song ("32 bars, about 2 minutes"): neither; the default, and the note names both.
+- An article or an ordinal is no number: "I want a second guitar on top", "a minute change in the bridge" have no length.
+- A length beside an instrument or a part ("a song using a 4-bar bassline", "keep the bass out for 8 bars", "the melody runs 8
+  bars") is a part's; with no positive sign ("a song in 8 bar blocks") it is unclear: the default and the note.
+- "5 seconds": the plan follows it, and the note says that the song is under 10 seconds.
 - The length field of the brief, when set, wins over the text. Such a brief is still marked with the newest reading when its text
   states a length, so once the field is cleared the text's length is read, not ignored without a word (added on 2026-12-22 after a
   reader's finding).
@@ -132,9 +145,11 @@ command, and compare the plan's length with the stated one.
   part, a repeat or a form, an unclear one, or several lengths for the whole song that differ MUST NOT change the plan's length. A
   wrong length without a word is the fault to avoid: in doubt the default stays and FR-008's note is given.
 - **FR-008**: When the plan keeps the default length although the text has lengths (no length field, no single length for the whole
-  song), the person MUST be told in the note of the Clarifications, naming each length with what it belongs to, on `studio song
-  create --brief`, on `midigenesis_ws compose` and in the studio window's brief; the stored brief's note (FR-006) MUST also appear on
-  `studio song create --brief`.
+  song), or follows a length under 10 seconds, the person MUST be told in the note of the Clarifications, naming each length with
+  what it belongs to, on `studio song create --brief`, on `midigenesis_ws compose` and in the studio window's brief; the stored
+  brief's note (FR-006) MUST also appear on `studio song create --brief` and in the studio window.
+- **FR-009**: With the newest reading, `midigenesis_ws compose --brief` MUST make the length the plan takes (Clarifications), so
+  that no note contradicts what is made.
 - **FR-003**: The plan made from such a brief MUST last the stated length within one section's rounding (at most one bar per section
   of the plan, counted in bars at the plan's tempo and metre).
 - **FR-004**: The plan's report MUST name the length and that it came from the brief ("length 90 s ... kept", "length 32 bars ... kept").
@@ -157,9 +172,11 @@ command, and compare the plan's length with the stated one.
 - **SC-003**: A brief without a length gives the same plan as today, with every section row "default".
 - **SC-004**: 0 stored briefs change their plan draft; the note names the unused length.
 - **SC-005**: The check runs on the person's way (the studio's song command with a brief file), with the planted fault.
-- **SC-006**: Of the 56 rows of the length table (the earlier tables, both readers' texts and 18 made up, most of them with
-  parts), each gives the length of its row (a time, a number of bars, or none); the planted reader that takes the first "N bars"
-  fails rows, and the planted route that says nothing about the default length fails on the person's way.
+- **SC-006**: Of the 151 rows of the length table (every text of the readings of 22 and 23 December, the earlier tables and the
+  made-up ones, 40 of them new on 23 December), each gives the length of its row (a time, a number of bars, or none); against
+  today's main no row is worse and no wrong length comes without a note; the planted reader that takes the first "N bars" fails
+  rows, the planted route that says nothing about the default length fails on the person's way, and the planted compose route
+  that follows the prompt compiler's time fails the compose rows.
 
 ## Assumptions
 
