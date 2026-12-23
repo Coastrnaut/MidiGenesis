@@ -152,7 +152,7 @@ private slots:
         d.setRenderer(stubPreview);
         d.setExcludedBarsSource(source(c, allTracks(c, 0, 0)));
         QVERIFY(d.excludedBarRows().isEmpty());
-        QCOMPARE(d.excludedBarsText(), QString("No bars are left out of this request. Every bar of the selected tracks in bars 1-12 is sent."));
+        QCOMPARE(d.excludedBarsText(), QString("No bars are left out of this request. The notes of every bar of the selected tracks in bars 1-12 are sent."));
         QVERIFY(sendButton(d)->isEnabled());
     }
 
