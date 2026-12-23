@@ -4394,8 +4394,8 @@
    "kind": "research",
    "priority": "P2",
    "acceptance": "Each target doc passes a written checklist (terms defined at first use, no regex, no unexplained abbreviation); a non-writer reader review PASS per doc; numbers and claims unchanged (diff review)",
-   "status": "pending",
-   "evidence": [],
+   "status": "pending","outcome":"Ten living documents are in plain English with term lists, and a second reader corrected 30 places against the sources. Open: the claim table of the argument map, sections 4 to 9 of experiments.md, candidate-studies, findings-backlog and reviews. Two old statements in production-strategy.md (lines 137 and 145) may be out of date.",
+   "evidence": ["docs/lab/research-review-audit/rp224-plain-english.md"],
    "blockers": [
     "predecessors: RP-223 (per doc); eng: MG-1169 (shared glossary with a named owner)"
    ],
