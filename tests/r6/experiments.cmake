@@ -36,7 +36,7 @@ endif()
 # MG-3811: a full run-all leaves out sealed and paid entries and every report says so (planted entries only).
 if(TARGET mg_evidence)
     mg_test_program(mg_core_tests run_all_skips "${PROJECT_SOURCE_DIR}/tests/evidence/run_all_skips/run_all_skips.cpp")
-    target_link_libraries(run_all_skips PRIVATE mg_test_harness hb_test_support)
+    target_link_libraries(run_all_skips PRIVATE mg_core mg_test_harness hb_test_support)  # mg_core: reproduce_track.h includes its JSON
     mg_apply_flags(run_all_skips)
     foreach(_mg_r6x IN ITEMS "skips_sealed sealed" "skips_paid paid" "named_sealed_refused named"
                              "dependent_of_skipped_not_run dependent" "skipped_counts_reported counts"
