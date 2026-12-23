@@ -1,5 +1,4 @@
 # Branch fix/cli-chart-faults (MG-4141, MG-4142, MG-4143, MG-4144, MG-4115): every chart export and every written chart
-
 # of a fixed corpus keeps its bytes. The expected file was recorded once with -DRECORD=ON, on 2026-12-22, by the gated
 # midigenesis executable of fb5dd0b012 (the base of the branch, read from MidiGenesis-tmp/studio-fb5dd0b012/bin); it is
 # never re-recorded to make this test pass (on a mismatch, stop and report).
