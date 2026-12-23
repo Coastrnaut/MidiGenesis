@@ -31,6 +31,6 @@
 
 ## Notes
 
-- Product-facing names (MCP `song.propose`, `song.write_mgl`, `studio part`, the "branch created" record) are contracts, not
+- Product-facing names (MCP `song.propose`, `mgl.compile_candidate`, `studio part`, the "branch created" record) are contracts, not
   implementation details. The re-check's code references are kept in Input only, as the fault's evidence.
 - FR-001/FR-002 map to Stories 1-2 (AC-1, AC-2), FR-004 to Story 3 (AC-3), FR-005 to Story 4 (AC-4), FR-003 to every door.

@@ -98,7 +98,7 @@ new suggestion on the same version is stored on it; a refused one leaves it as i
 - **FR-002**: When the version is refused (lock change, locked music, no change, stale base) or the storage fails, the
   number of branches and of history records MUST be unchanged and the caller MUST get the error, never a saved candidate.
 - **FR-003**: Every door that stores a suggestion MUST get this behaviour through the one shared saving step: MCP
-  `song.propose` and `song.write_mgl`, `studio part`, the studio's composer session, the candidate store, the full-song
+  `song.propose` and `mgl.compile_candidate`, `studio part`, the studio's composer session, the candidate store, the full-song
   workflow, parallel roles, critique revisions and partial acceptance.
 - **FR-004**: A reader in another program MUST never see the new draft branch without its first version.
 - **FR-005**: Empty drafts left by older versions MUST stay listed and readable, MUST still be reused as MG-560 decided, and
