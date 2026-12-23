@@ -47,9 +47,9 @@ Independent test: T006, T007, T009, T010 (own) green.
 
 - [ ] T019 [US2] G1: in include/midigenesis/ai/claude_cli.h and src/ai/provider/claude_cli_args.cpp add cliRepeatVariables() = {CLAUDE_CODE_MAX_RETRIES: "0"}; buildCliEnvironment (~230) puts the name on its reserved list (as CLAUDE_CODE_EFFORT_LEVEL) and sets it after `extra`, so no caller or parent changes it; not in cliIsolationVariables()
 - [ ] T020 [US2] G3: in include/midigenesis/qt/claude_cli.h CliRunResult gains notPassed (names); src/qt/claude_cli.cpp runClaudeCli (~197) names CLAUDE_CODE_MAX_RETRIES there when the parent environment held it (any value, 0 included); the records write the names only
-- [ ] T021 [US2] G3: src/qt/cli_studio_route.cpp (~1083, ~1573: version, help, `/usage`) builds its environment through buildCliEnvironment or adds cliRepeatVariables()
+- [ ] T021 [US2] G3: src/qt/cli_studio_route.cpp: the version, help and `/usage` starts (~1083, ~1573) already build their environment through buildCliEnvironment, so T019 covers them with no change there; read once more that no start in that file builds its own environment
 - [ ] T022 [US2] G4: tests/tools/cli_bridge/cli_tool_loop.cpp allowListedEnvironment (162-170) adds cliRepeatVariables() after `extra`, not by a copy of the isolation list
-- [ ] T023 [US2] G4: tests/tools/real_validation.cpp writes plan "repeats" {limit_requested 0, limit_confirmed false} beside plan "isolation" (~2858) and "repeats" in the cell records (~2448, ~2461); a lane resumed on a newer build says so in its record
+- [ ] T023 [US2] G4: tests/tools/real_validation.cpp writes plan "repeats" {limit_requested 0, limit_confirmed false} beside plan "isolation" (~2858) and "repeats" in the cell records (~2448, ~2461); a lane resumed on a newer build says so in its record; the lane's text report prints cliRepeatsSentence for a cell whose count is above 0
 - [ ] T024 [US2] G3: src/gui/factory_ask_view.cpp approve() passes the program's sum to fac::writeConsent and runStep() sets ro.programSha256 (as src/gui/factory_run_page.cpp:305 and :364)
 - [ ] T025 [US2] G2: src/ai/factory/factory_run.cpp consentStale (~463): an empty or unreadable sum on either side is no match ("binary"); every test route with the subscription guard that runs without a sum (factory_config_dir_check, factory_reset_wait_check, test_factory_panel, and the guarded rows of factory_run_check, factory_cells_check, factory_drills_check, factory_interleave_check) names one; none is loosened
 
@@ -59,7 +59,7 @@ Goal: structure A or B gives cli.network with came_back; anything else keeps tod
 (net faults, words) green.
 
 - [ ] T026 [US3] G1: in src/ai/provider/claude_cli_stream.cpp classify shape A (the `<synthetic>` error mark or terminal_reason "api_error" without api_error_status) and shape B (init seen, no result line, the program ended non-zero by itself) as cli.network, kind network, not retryable, with network {came_back, shape, processed "unknown"}; 429 and 529 stay cli.rate_limited and cli.overload; the words alone change nothing
-- [ ] T027 [US3] G2: in src/ai/factory/factory_run.cpp (~235-266) cli.network gives class network, state uncertain, and pauses like a rate limit, then goes on with cells not yet sent; the attempt record writes "network"; the cell is sent again only by the person's "again", whose wording says that a repeat can cost again
+- [ ] T027 [US3] G2: in src/ai/factory/factory_run.cpp (~235-266) cli.network gives class network, state uncertain, and pauses like a rate limit, then goes on with cells not yet sent; the attempt record writes "network"; the class's next action says that the request may have been processed and that sending it again can cost again; the cell is sent again only by the person's "again" (the Run page's question at src/gui/factory_run_page.cpp:402 already says the first try may have used allowance; it stays)
 - [ ] T028 [US3] G3: the studio's failure text for cli.network says what had come back and that nothing is resent (src/qt/claude_cli_provider.cpp failure message)
 
 ## Phase 6: Guide, build and proof

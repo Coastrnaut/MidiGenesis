@@ -194,8 +194,8 @@ of the model's text and after usage figures only; one with the same words but wi
   statuses; for a stream without one, 0.
 - **SC-002**: On every place that starts Claude Code, the started program's environment holds CLAUDE_CODE_MAX_RETRIES=0 in
   100% of the test starts, also with a planted 7 (parent) or 5 (caller).
-- **SC-003**: Planted faults are caught: the variable not passed (a test turns red), and a repeat line not counted (a test
-  turns red).
+- **SC-003**: Planted faults are caught: the variable not passed, a repeat line not counted, and the Ask view's approval
+  without the program's sum (in each case a test turns red).
 - **SC-004**: For the three network-fault streams, the class is network with the right `came_back`; for the words-only stream
   and every existing stream fixture, the outcome is unchanged.
 - **SC-005**: Old records (written before this feature) read and display byte-for-byte as before.
