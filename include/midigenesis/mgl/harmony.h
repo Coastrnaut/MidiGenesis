@@ -31,6 +31,8 @@ struct CadenceReading {
     std::string reason;  // when not checked
 };
 CadenceReading readCadence(const std::string& prev, const std::string& last, const std::optional<KeySpec>& key);
+// "<prev> -> <last> is not a cadence" or "... is a <type> cadence": the reading as the plan check and mgl effects word it.
+std::string cadencePairText(const std::string& prev, const std::string& last, const std::string& type);
 
 struct ChordSpan {
     Tick start = 0;

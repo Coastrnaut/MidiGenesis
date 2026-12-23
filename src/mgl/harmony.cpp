@@ -185,6 +185,10 @@ std::vector<std::vector<std::string>> expandHarmonyBars(const HarmonyStmt& h) {
     return out;
 }
 
+std::string cadencePairText(const std::string& prev, const std::string& last, const std::string& type) {
+    return prev + " -> " + last + " is " + (type == "none" ? std::string("not a cadence") : "a " + type + " cadence");
+}
+
 CadenceReading readCadence(const std::string& prev, const std::string& last, const std::optional<KeySpec>& key) {
     CadenceReading out;
     std::string keyText;
@@ -292,10 +296,16 @@ std::vector<Diagnostic> checkHarmony(const Document& doc) {
             const CadenceReading reading = readCadence(prev, last, keyAt(doc, h, bar));
             if (!reading.checked) continue;  // unknown chords are reported above
             const std::string& got = reading.type;
-            if (got != g.type)
-                sink.error("mgl.harm.cadence_mismatch", "cadence goal '" + g.type + "' (CADENCE " + upperWord(g.type) + ") at harmony bar " + std::to_string(bar) + " but " + prev + " -> " + last + " is " +
-                                                            (got == "none" ? "not a cadence" : "a " + got + " cadence"),
-                           cp, h.loc, "change the chords or the CADENCE goal (authentic: V-I, half: x-V, plagal: IV-I, deceptive: V-vi)");
+            if (got != g.type) {
+                // MG-4137 (lead ruling 2026-12-22): with numerals the plan is refused as before; when a chord is a name the same
+                // finding is a warning, so a plan that opened before still opens.
+                const bool named = !isRomanNumeral(prev) || !isRomanNumeral(last);
+                const std::string message = "cadence goal '" + g.type + "' (CADENCE " + upperWord(g.type) + ") at harmony bar " + std::to_string(bar) + " but " +
+                                            cadencePairText(prev, last, got);
+                const std::string hint = "change the chords or the CADENCE goal (authentic: V-I, half: x-V, plagal: IV-I, deceptive: V-vi)";
+                if (named) sink.warning("mgl.harm.cadence_mismatch", message, cp, h.loc, hint);
+                else sink.error("mgl.harm.cadence_mismatch", message, cp, h.loc, hint);
+            }
         }
     }
     return sink.take();
