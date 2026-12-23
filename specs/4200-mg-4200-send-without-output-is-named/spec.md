@@ -43,6 +43,8 @@ written, and the lane is lost until the time limit. The person wants to see it e
    that nothing has come for that many minutes since the start.
 2. **Given** the same send, **When** 5 minutes have passed, **Then** the run prints one line that says the same.
 3. **Given** the same send at 4 minutes and 59 seconds, **When** the status is read, **Then** it says nothing about it.
+4. **Given** the send of scenario 1, **When** a program reads `factory status --json`, **Then** the cell has a field with the seconds since the
+   start, and a cell without the message has no such field.
 
 ---
 
@@ -75,6 +77,10 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
    again and the cell stays `sending`.
 2. **Given** a send with the message, **When** its first output comes, **Then** the status no longer shows the message, and the run prints
    one line that output has come, with the time since the start.
+3. **Given** a send with the message whose note about the first output cannot be written, **When** the stored answer holds anything, **Then**
+   the status no longer shows the message, and the note is written as soon as the notes can be written again.
+4. **Given** the same song with and without the message, **When** the two requests and the arguments of the program are compared, **Then** they
+   are the same, and the message holds no text of the prompt or of the song and no path of a login folder.
 
 ### Edge Cases
 
@@ -111,9 +117,9 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 - **FR-009**: The message MUST hold no text of the prompt or of the song, and no path of a login folder.
 - **FR-010**: The request and the arguments of Claude Code MUST NOT change.
 - **FR-011**: The command reference MUST describe the message and what a person can do.
+- **FR-012**: The tests MUST use a stand-in program and a clock the test sets; no real program, no provider and no wait of minutes.
 - **FR-013**: The status MUST NOT say that no output has come about a song that is being written. It MUST show the message only when both the run's
   notes and the stored answer say that nothing has come. A note about the first output that cannot be written MUST be tried again.
-- **FR-012**: The tests MUST use a stand-in program and a clock the test sets; no real program, no provider and no wait of minutes.
 
 ### Key Entities
 
@@ -127,6 +133,7 @@ Nobody knows whether the request of a silent send went out. Stopping and sending
 - **SC-002**: 0 messages for sends whose first output comes within 5 minutes.
 - **SC-003**: 0 programs are stopped and 0 requests are sent because of the message.
 - **SC-004**: After the first output, 100% of the following status readings are without the message.
+- **SC-005**: A person who meets the message finds in the command reference what it means and what they can do, without reading the code.
 
 ## Assumptions
 
