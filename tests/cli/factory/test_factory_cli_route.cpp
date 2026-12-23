@@ -834,6 +834,50 @@ MG_TEST_MAIN_ARGS(factory_cli_route, int argc, char** argv) {
               "factory run without --dialect joins the cut song in the planned dialect: " + (joinedRun.out + joinedRun.err).left(600).toStdString() +
                   QJsonDocument(listRec.value("joined").toObject()).toJson().left(600).toStdString());
 
+        // MG-4251: the plan names the checks that hold a joined song; the held text is shown with the reason and a person accepts it
+        {
+            const QString folder = p + "/signs", dir = folder + "/cells/001/attempt-1", first = "SONG \"Signs\"\nTEMPO 100\nMETRE 4/4\n\nPAT bassA BASS\nBAR 1\nM @90 A1 16\n",
+                          second = "BAR 2\nM @88 C2 16\nBAR 3\nM @92 D2 16\n\nSECTION \"A\" bars=4\n1-4 bassA\n\nEND OF SONG\n";
+            QByteArray lines;
+            int replies = 0;
+            for (const QByteArray& line : read(fixtures + "/factory_continued_in_line.jsonl").split('\n')) {
+                QJsonObject o = QJsonDocument::fromJson(line).object();
+                if (o.isEmpty()) continue;
+                QJsonObject message = o.value("message").toObject();
+                QJsonArray content = message.value("content").toArray();
+                if (o.value("type").toString() == "assistant" && content.at(0).toObject().value("type").toString() == "text") {
+                    content[0] = QJsonObject{{"type", "text"}, {"text", replies++ == 0 ? first : second}};
+                    message["content"] = content;
+                    o["message"] = message;
+                }
+                if (o.value("type").toString() == "result") o["result"] = second;
+                lines += QJsonDocument(o).toJson(QJsonDocument::Compact) + "\n";
+            }
+            write(p + "/signs.jsonl", lines);
+            write(p + "/signs-arm.json", read(p + "/list-arm.json").replace("\"allow_continuation\":true", "\"allow_continuation\":true,\"join_checks\":[\"part_length\",\"drum_rows\"]"));
+            const QStringList planned = {"--arm", p + "/signs-arm.json", "--pool", p + "/list.json", "--run", folder};
+            const QString shown = "join checks that hold a song: part_length, drum_rows\n";
+            const Out planOut = run(ws, QStringList{"factory", "plan"} + planned + QStringList{"--dialect", "funk"});
+            const Out consent = run(ws, {"factory", "consent", "--run", folder, "--plan-sha256", planSha(planOut.out)});
+            check(planOut.code == 0 && consent.code == 0 && planOut.out.contains(shown) && consent.out.contains(shown) && !planFunk.out.contains("join checks"),
+                  "plan and consent name the checks that hold a song: " + (planOut.out + planOut.err + consent.out).toStdString());
+            (void)run(ws, {"factory", "usage", "--run", folder, "--five-hour", "10", "--weekly", "20"});
+            const Out sent = run(ws, QStringList{"factory", "run"} + planned + QStringList{"--fake-claude", fake}, "factory_one_reply.jsonl", {}, {},
+                                 {"FAKE_CLAUDE_FIXTURE=" + p + "/signs.jsonl"});
+            const QJsonObject rec = record(folder, 1, 1), joined = rec.value("joined").toObject();
+            const QByteArray whole = (first + second).toUtf8();
+            check(rec.value("state").toString() == "held" && rec.value("code").toString() == "factory.seam_unresolved" && read(dir + "/joined-held.txt") == whole &&
+                      joined.value("note").toString().contains("join check part_length, line 5"),
+                  "a part of 3 bars on 4 holds the song: " + (sent.out + sent.err).left(600).toStdString() + QJsonDocument(joined).toJson().left(900).toStdString());
+            const QStringList accept = {"factory", "accept-join", "--run", folder, "--cell", "1"};
+            const Out seen = run(cli, accept);
+            const QString sha = QString::fromLatin1(QCryptographicHash::hash(whole, QCryptographicHash::Sha256).toHex());
+            check(seen.code == 0 && seen.out.startsWith("held: a line may be missing or doubled at the cut (join check part_length") && seen.out.contains(sha),
+                  "accept-join says why it is held: " + (seen.out + seen.err).toStdString());
+            const Out yes = run(cli, accept + QStringList{"--author", "Person", "--joined-sha256", sha});
+            check(yes.code == 0 && read(dir + "/joined.txt") == whole && !QDir(folder + "/cells/001/attempt-2").exists(), "accepted as shown, nothing is sent again: " + yes.err.toStdString());
+        }
+
         // MG-4119 FR-016: an answer of Claude Code's own second try becomes a song only after a person accepts it, and keeps its mark.
         {
             const QString folder = p + "/retried", dir = folder + "/cells/001/attempt-1", song = folder + "/songs/001";
