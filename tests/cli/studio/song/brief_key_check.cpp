@@ -79,8 +79,9 @@ struct RunOut {
     std::string describe() const { return "exit " + std::to_string(code) + " " + errCode() + " " + errMessage(); }
 };
 
-// `studio song create` up to the generated song, for a made-up brief with this key; the generation plan goes to `planFile`.
-RunOut create(const std::string& name, const std::string& key, const std::string& planFile) {
+// `studio song create` up to the generated song, for a made-up brief with this key (and these sections of 8 bars); the generation plan goes
+// to `planFile`.
+RunOut create(const std::string& name, const std::string& key, const std::string& planFile, const std::vector<std::string>& sections = {}) {
     Json value = Json::object();
     value["value"] = Json(key);
     value["stated_in_text"] = Json(true);
@@ -92,6 +93,19 @@ RunOut create(const std::string& name, const std::string& key, const std::string
     b["brief_id"] = Json("made-up-1");
     b["tempo_bpm"] = tempo;
     b["key"] = value;
+    if (!sections.empty()) {
+        Json rows = Json::array();
+        for (const auto& label : sections) {
+            Json s = Json::object();
+            s["name"] = Json(label);
+            s["bars"] = Json(8);
+            rows.push(s);
+        }
+        Json wanted = Json::object();
+        wanted["value"] = rows;
+        wanted["stated_in_text"] = Json(true);
+        b["sections"] = wanted;
+    }
     const fs::path file = g_work / (name + ".json");
     std::ofstream(file, std::ios::binary) << b.dump();
 
@@ -153,6 +167,12 @@ MG_TEST_MAIN_ARGS(studio_song_brief_key_check, int argc, char** argv) {
                    std::string::npos,
                "the message has the field, the text and examples: " + r.describe());
         EXPECT(songBranches(name) == 0, "nothing was saved");
+    }
+    {  // two sections of one name: the plan's own sections stay, and the warning says why
+        const auto r = create("same_names", "D minor", mg::pathToUtf8(plan), {"Verse", "Chorus", "Verse"});
+        const std::string warnings = r.env["warnings"].dump();
+        EXPECT(r.code == 0 && warnings.find("sections 1 and 3 have the same name") != std::string::npos && warnings.find("tracks name") == std::string::npos,
+               "the warning gives the true reason: " + r.describe() + " " + warnings);
     }
     if (g_failures == 0) std::printf("studio_song_brief_key_check: OK\n");
     return g_failures == 0 ? 0 : 1;

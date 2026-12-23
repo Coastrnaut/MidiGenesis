@@ -54,7 +54,7 @@ A box is ticked only after the build and the named test passed.
 - [ ] T018 [P] Describe the key texts and the table of FR-008 in `docs/guides/ai-composer.md`, and the key of a brief file in `docs/cli/README.md`
 - [ ] T019 Configure, build and run the tests of `quickstart.md`; add the rows of the new tests to `tests/test-audit.tsv`; update the interface index if its test asks for it
 - [ ] T021 [US4] Compare the key of the brief with the plan's as it is read (`src/orchestration/plan_report.cpp`; `planKeyFromText` moved to `src/orchestration/plan_editing.cpp`), and give the true reason when a brief's sections aren't used (`src/cli/studio/studio_song.cpp`); tests in `plan_edit_check.cpp` (case `key`) and `brief_key_check.cpp`, red before the change
-- [ ] T022 Converge table in `analysis.md`: each FR, SC and AC with file and line or test, or the gap
+- [x] T022 Converge table in `analysis.md`: each FR, SC and AC with file and line or test, or the gap
 - [ ] T020 Run the planted faults of `quickstart.md` and note the failing tests in this folder
 
 ## Dependencies
@@ -69,3 +69,7 @@ A box is ticked only after the build and the named test passed.
 ## Strategy
 
 US1 is a useful first step alone. Then US2 with US3, because a rename without the rules for several edits could give wrong details. US4 last.
+
+## Phase 8: Convergence
+
+- [ ] T023 Test that a brief file with two sections of one name keeps the plan's sections and that the warning gives this reason, in `tests/cli/studio/song/brief_key_check.cpp`, per Edge Cases (partial)
