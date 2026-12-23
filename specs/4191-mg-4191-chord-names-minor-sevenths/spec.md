@@ -47,6 +47,10 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
   input (FR-005).
 - Q: Which names are used for the major sevenths, "I7" and "IV7" or "Imaj7" and "IVmaj7"? -> A: "I7" and "IV7", the
   names in the ledger and in research's report, following the diatonic-seventh convention of "ii7" (Background).
+- Q: Which cadence readings carry the name in the not-applicable detail, the chord map, the played notes, or both? ->
+  A: Both: the chord-map reading and the played-notes reading (FR-003).
+- Q: What exactly is written in the detail? -> A: The name alone ("vi7", "I7", "IV7" or "i7"), also when a chord-map
+  span carries that name as a written Roman numeral; any other unknown chord keeps an empty detail (FR-003).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -117,7 +121,9 @@ new details.
   "i7", in all 12 keys of each mode, with the status "labelled".
 - **FR-002**: A chord-map span written with a chord symbol only MUST be named by the same table as FR-001.
 - **FR-003**: When a phrase end is not judged because it touches one of the four chords, its "not applicable, unknown
-  chord" entry MUST carry the chord's name as its detail; for any other unknown chord the detail MUST stay empty.
+  chord" entry MUST carry the chord's name alone as its detail, in the chord-map reading and in the played-notes reading
+  alike (when both the penultimate and the final chord are among the four, the first one met, the penultimate); for any
+  other unknown chord the detail MUST stay empty.
 - **FR-004**: The cadence vocabulary MUST stay as frozen: a phrase end that touches one of the four is not judged, and
   every judged cadence keeps its type and evidence.
 - **FR-005**: The labeller's tie-break MUST use only the names given today, so the chord chosen (root, quality and
