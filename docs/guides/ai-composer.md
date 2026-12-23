@@ -170,7 +170,7 @@ In a song session of a workspace project:
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. (Encrypted
 transcripts, *Tools > Transcripts*, are planned but not connected yet.) Some text is kept: in the song the words of your briefs
-and the text of a refused plan, and in your application data folder every answer of Claude Code and of the tab **AI verbs**. The
+and the text of a refused plan, and in your application data folder every answer of Claude Code. The
 [privacy guide](privacy-security.md#text-that-is-kept-without-transcripts) lists where it is and how to remove it.
 Deleting transcripts never deletes musical work, versions, candidates or the audit record.
 
@@ -440,8 +440,7 @@ This is the actual behaviour of a song session in a workspace project.
 
 The full text of the prompts and answers of the Claude API and of a local server is not stored in the project. Encrypted
 transcripts are not connected yet: *Tools > Transcripts* answers that no workspace project is open. The words of your
-briefs and the text of a refused plan are kept in the song, and every answer of Claude Code and of the tab **AI verbs** in your
-application data folder; see
+briefs and the text of a refused plan are kept in the song, and every answer of Claude Code in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 Deleting transcripts never deletes musical work, versions, candidates or the audit record of each request.
 
@@ -1185,9 +1184,8 @@ up to 2 years; structured-output schemas (not prompts) are cached up to 24 hours
 depend on your own agreement: check the source. A local server keeps data on this computer under its
 own settings; for another approved server MidiGenesis cannot know its retention.
 
-**What MidiGenesis keeps.** By default no full transcript of the Claude API or of a local server. The words of your briefs
-and refused plans are kept in the song all the same, and the answers of Claude Code and of the tab **AI verbs** in your
-application data folder; see
+**What MidiGenesis keeps.** By default no transcript of the Claude API or of a local server. The words of your briefs
+and refused plans are kept in the song all the same, and Claude Code's answers in your application data folder; see
 [text that is kept without transcripts](privacy-security.md#text-that-is-kept-without-transcripts).
 If you enable transcripts (1 to 365 days), each
 session of the provider studio is stored as redacted JSON in your application data folder (`transcripts/`). Today only

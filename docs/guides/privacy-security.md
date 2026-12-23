@@ -120,7 +120,7 @@ and is empty after a restart. It covers requests of the studio, not of the comma
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions and budget rows; the words of your briefs and refused plans | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: every answer as plain text, and one record per call | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server | Whatever the server's settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say | Anthropic and your agreement with it |
@@ -140,8 +140,7 @@ Transcripts are off by default, but some text is kept all the same. It is plain 
   **Show refused plan**.
 - **Refused answers.** For Vary, Regenerate and Revise with AI, the notes of a refused answer and the reason are kept.
 - **Claude Code.** Every answer is kept as a file in your application data folder, not in the song; see the next section.
-- **The tab AI verbs with the Claude API.** Every answer is kept as a file there too; see
-  [below](#the-tab-ai-verbs-with-the-claude-api).
+
 
 ### Claude Code (subscription)
 
@@ -215,9 +214,10 @@ This tab has its own consent and its own cost limit.
 - **Cost limit.** It is **Max cost** in the provider studio. The label there says "Session cost limit (0 = unlimited)", but for
   this tab that is not right: everything the tab ever sent through the Claude API counts, for all songs and all sessions, and
   with 0 it sends nothing. Raise the number to go on.
-- **What is kept.** The folder `claude-api` in your application data folder holds your consent, one record per call and booking,
-  and every answer as plain text (`replies`). In the answers, file paths, e-mail addresses and keys are replaced. The text of
-  your requests is not kept. For an answer that was not used, the tab has **Delete the reply...**; delete the other files yourself.
+- **What is kept.** The folder `claude-api` in your application data folder holds your consent and one record per call and
+  booking, without the text of requests or answers.
+- **An answer that was not used** is only in the window. You can show and copy it. When the window closes or the program stops,
+  it is lost. The studio asks before the next send or closing the window would lose it.
 
 ## What providers say they keep
 
@@ -426,7 +426,7 @@ API keys go only in the request header, never in the body. Audio, MIDI and proje
 |---|---|---|
 | Your workspace project | Musical work, candidates, decisions, budget rows; the words of your briefs and refused plans | You |
 | The folder `claude-cli` in your application data folder | Only with Claude Code: every answer as plain text, and one record line per call. It is not in the song and stays when you delete the song | You |
-| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: every answer as plain text, and one record per call | You |
+| The folder `claude-api` in your application data folder | Only with the tab **AI verbs** and the Claude API: your consent and one record per call, without the text of requests or answers | You |
 | Your application data folder | Per-session transcript files of the provider studio (not saved by default) | You |
 | A local model server on this computer | Whatever that server's own settings keep | You, through the server's settings |
 | Anthropic (Claude) | Whatever Anthropic's terms say; quoted in the privacy notice | Anthropic and your agreement with it |
