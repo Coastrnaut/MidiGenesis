@@ -290,6 +290,7 @@ Result<SongInput> loadChartInput(const std::string& bytes, chart::Dialect dialec
         }
     for (const auto& d : chart::checkChart(bytes, dialect).findings)
         if (d.severity == chart::Severity::Error) in.parseErrors.push_back(d.code + "@" + std::to_string(d.span.line));
+    in.warnings = chart::filledRowWarnings(out.doc);
     if (auto pos = chart::positionNotes(out.smf)) in.positions = pos.value().first, in.ppq = pos.value().second;
     in.chartText = bytes;
     in.dialect = dialect;

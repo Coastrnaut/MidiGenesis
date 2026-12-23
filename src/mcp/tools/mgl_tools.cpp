@@ -522,7 +522,7 @@ ToolOutcome runChartIdentity(const Json& args, ToolContext&) {
     const char* keys[2] = {"parent", "candidate"};
     for (int i = 0; i < 2; ++i) {
         const std::string text = args[keys[i]].asString();
-        auto smf = chart::identityMidiOfChart(text, *dialect);
+        auto smf = chart::identityMidiOfChart(text, *dialect, &in[i].warnings);
         if (!smf.ok()) return errorOutcome(smf.error().code + ": " + smf.error().message, std::string("/") + keys[i]);
         in[i].kind = "chart";
         in[i].sourceSha256 = sha256Hex(text);
