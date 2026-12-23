@@ -4,7 +4,8 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/
 
-**Tests**: written first. Two real processes; "sleeping" is a stop at a named step that the test ends, never a wait for time. A consent place of their own in a temporary folder.
+**Tests**: written first. Two real processes; "sleeping" is a stop at a named step that the test ends, never a wait for time. A consent place of their
+own in a temporary folder.
 
 **A box is ticked only from a log; the log's name stands beside it.**
 

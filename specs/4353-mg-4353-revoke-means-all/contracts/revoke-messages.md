@@ -15,7 +15,8 @@ The words are the program's, not a consent question. The lead may change them; t
 | an open paid batch (added) | A batch is still with the provider. You can still ask for its answers; the window asks for your consent first. |
 
 - `%1` of "not stored" is the system's reason with the file's name, never a full path, a key or an account name.
-- Place: a line of its own below the consent buttons of the Provider studio, and the status line of the Claude Code panel. Both have an accessible name and are announced.
+- Place: a line of its own below the consent buttons of the Provider studio, and the status line of the Claude Code panel. Both have an accessible
+  name and are announced.
 - **Revoke all** is always enabled. **Revoke consent** needs a chosen provider, as today.
 
 ## What a send does afterwards

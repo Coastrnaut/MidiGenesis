@@ -6,8 +6,8 @@
 
 ## Summary
 
-The three buttons write one withdrawal (MG-4365), say what happened, and stop what runs. After a withdrawal the studio's connection drops its kept chains, so a new yes
-builds a new one that goes on with the old counts. The two buttons for an open paid batch ask before they contact the provider.
+The three buttons write one withdrawal (MG-4365), say what happened, and stop what runs. After a withdrawal the studio's connection drops its kept
+chains, so a new yes builds a new one that goes on with the old counts. The two buttons for an open paid batch ask before they contact the provider.
 
 ## Technical Context
 
@@ -63,8 +63,8 @@ docs/guides/privacy-security.md, docs/guides/ai-composer.md
 tests/gui/test_mg4353_revoke.cpp, tests/qt/test_consent.cpp, tests/qt/test_consent_gate.cpp, tests/qt/test_claude_cli_studio_route.cpp
 ```
 
-**Structure Decision**: the Provider studio asks the window's AI wiring for the Claude Code route; it does not learn the files of the other ways. New texts and the new
-line need the window's lists (names, translations, inventory) renewed in the same change.
+**Structure Decision**: the Provider studio asks the window's AI wiring for the Claude Code route; it does not learn the files of the other ways. New
+texts and the new line need the window's lists (names, translations, inventory) renewed in the same change.
 
 **Order**: after MG-4365, before MG-4337.
 

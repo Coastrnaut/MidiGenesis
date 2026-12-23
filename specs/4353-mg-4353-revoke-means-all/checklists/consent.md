@@ -4,8 +4,8 @@
 **Created**: 2026-12-23
 **Feature**: [spec.md](../spec.md)
 
-**Note**: `[x]` means that a reader approved how the requirement is written, not that it is built. The boxes are open; a reader who did not write
-the specification judges them.
+**Note**: `[x]` means that a reader approved how the requirement is written, not that it is built. The boxes are open; a reader who did not write the
+specification judges them.
 
 ## Requirement Completeness
 

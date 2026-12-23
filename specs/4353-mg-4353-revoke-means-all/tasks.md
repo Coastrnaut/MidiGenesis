@@ -4,7 +4,8 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/revoke-messages.md; MG-4365 built (the stored withdrawal)
 
-**Tests**: written first. The window tests press the buttons and answer the real questions as a person does, with scripted providers and the planted Claude Code stand-in.
+**Tests**: written first. The window tests press the buttons and answer the real questions as a person does, with scripted providers and the planted
+Claude Code stand-in.
 
 **A box is ticked only from a log; the log's name stands beside it.**
 
@@ -62,8 +63,8 @@
 
 ## Dependencies & Execution Order
 
-MG-4365 first. T001 to T004; then the stories in order, tests before code: T005 to T007 before T008 to T010; T011 and T012 before T013; T014 to T016 before T017 and T018;
-then T019 to T022.
+MG-4365 first. T001 to T004; then the stories in order, tests before code: T005 to T007 before T008 to T010; T011 and T012 before T013; T014 to T016
+before T017 and T018; then T019 to T022.
 
 ## Parallel Example
 

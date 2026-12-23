@@ -6,8 +6,8 @@
 
 ## Summary
 
-Withdrawals become numbered entries that are only ever added. A consent notes the last number when it is given and counts only while no later entry covers it. All readers of
-consents ask the record before each send. The lock of the shared file gets an owner.
+Withdrawals become numbered entries that are only ever added. A consent notes the last number when it is given and counts only while no later entry
+covers it. All readers of consents ask the record before each send. The lock of the shared file gets an owner.
 
 ## Technical Context
 
@@ -17,7 +17,8 @@ consents ask the record before each send. The lock of the shared file gets an ow
 
 **Storage**: folder `consent-withdrawals` beside `consent-store.json`; the optional field `after` in the four kinds of consent files
 
-**Testing**: a test program without Qt with two processes, `tests/core_standalone/mg4365_withdrawal_check.cpp`; window tests in `tests/qt`; named tests `backlog.mg_4365.*`
+**Testing**: a test program without Qt with two processes, `tests/core_standalone/mg4365_withdrawal_check.cpp`; window tests in `tests/qt`; named
+tests `backlog.mg_4365.*`
 
 **Target Platform**: Windows x64 is of record; Linux and macOS share the code and have their own naming step
 
@@ -64,8 +65,8 @@ docs/cli/README.md, docs/guides/privacy-security.md
 tests/core_standalone/mg4365_withdrawal_check.cpp, tests/qt/test_consent.cpp, tests/qt/test_consent_gate.cpp, tests/qt/test_claude_cli_studio_route.cpp
 ```
 
-**Structure Decision**: one object per consent place, safe to use from several threads. The AI verbs, Claude Code and the batches get the place from their caller; the command line
-uses the same place as its other consent commands.
+**Structure Decision**: one object per consent place, safe to use from several threads. The AI verbs, Claude Code and the batches get the place from
+their caller; the command line uses the same place as its other consent commands.
 
 ## Complexity Tracking
 

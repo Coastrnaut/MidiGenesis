@@ -14,7 +14,8 @@ See [contracts/withdrawal-record.md](contracts/withdrawal-record.md).
 | Claude Code, per song | `claude-cli/cli-route.json`, in the song's entry | the entry as today; the withdrawals before each send |
 | song batch | `consent.json` of the batch | before each song |
 
-Older programs ignore the field and drop it when they write the file. The consent then counts as given before every withdrawal: the person is asked once more.
+Older programs ignore the field and drop it when they write the file. The consent then counts as given before every withdrawal: the person is asked
+once more.
 
 ## In memory
 

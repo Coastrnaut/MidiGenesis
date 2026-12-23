@@ -12,5 +12,5 @@ This feature adds no file and no field. The stored withdrawal is that of MG-4365
 
 ## States of one way
 
-`allowed` -> (Revoke) -> `withdrawn, stored` or `withdrawn here only` -> (new yes) -> `allowed`. In both withdrawn states nothing is sent. After a restart
-`withdrawn here only` can be `allowed` again; that is what the message says.
+`allowed` -> (Revoke) -> `withdrawn, stored` or `withdrawn here only` -> (new yes) -> `allowed`. In both withdrawn states nothing is sent. After a
+restart `withdrawn here only` can be `allowed` again; that is what the message says.
