@@ -597,6 +597,12 @@ int modeMergeStale(const fs::path& dir) {
     const std::string beforeClash = song.head().revision.id.str();
     edit([](mg::Composition& c) { c.timeMap.setTempo(0, 110); });
     refused(seventh, beforeClash, "ws.merge.conflicts", "both changed the tempo (the song 110 bpm, the proposal 90 bpm)");
+    // The first way the message names: accepted on the newest version, the proposal's note comes and the song keeps its tempo.
+    const int beforeSeventh = pitch(0);
+    r = accept(seventh, song.head().revision.id.str(), {});
+    EXPECT(r.code == 0 && r.result()["applied"].asBool() && pitch(0) == beforeSeventh + 1 &&
+               std::lround(song.head().envelope.score.timeMap.bpmAt(0)) == 110,
+           "accepted on the newest version: the note comes and the song keeps 110 bpm " + describe(r));
     // MG-4156 SC-005: an accept against a head that has not moved since the proposal was made reports no check.
     const std::string eighth = song.stage(dir, 0, "eighth");
     r = accept(eighth, song.head().revision.id.str(), {});

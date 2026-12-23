@@ -149,6 +149,10 @@ int checkTempoClash() {
     const Outcome clash = check(base, cand, head);
     CHECK(refused(clash, "ws.merge.conflicts", "both changed the tempo"));
     CHECK(refused(clash, "ws.merge.conflicts", "the song 100 bpm, the proposal 90 bpm"));
+    // The reader's point (2026-12-22): the message names what a person can do; the merge window has no tempo choice.
+    CHECK(refused(clash, "ws.merge.conflicts", "to keep the song's tempo, accept the proposal on the newest version of the song"));
+    CHECK(refused(clash, "ws.merge.conflicts", "to take the proposal's, set the song to that tempo first and accept again"));
+    CHECK(clash.status.error().message.find("choose in the studio") == std::string::npos);
     Composition later = head;
     later.timeMap.setTempo(later.timeMap.barToTick(2), 92.5);
     CHECK(refused(check(base, cand, later), "ws.merge.conflicts", "the song 100 bpm with 1 later change, the proposal 90 bpm"));

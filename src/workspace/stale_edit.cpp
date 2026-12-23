@@ -252,10 +252,13 @@ Status checkStaleCandidate(const Composition& base, const Composition& candidate
             if (t.role == added.role && !trackOf(base, t.id))
                 return Error{"ws.proposal.context_stale", "the song now has another new track for the part of " + added.name + ": " + t.name};
     }
-    // MG-4156: both changed the tempo, differently: the person chooses which one counts.
+    // MG-4156: both changed the tempo, differently: the person chooses which one counts. The merge window has no tempo choice, so
+    // the message names the two ways that exist: accepting on the newest version keeps the song's tempo (a tempo both changed is
+    // left out there), and setting the song to the proposal's tempo first takes that one.
     if (!sameTempo(candidate, base) && !sameTempo(head, base) && !sameTempo(candidate, head))
         return Error{"ws.merge.conflicts", "the song and the proposal both changed the tempo (the song " + tempoText(head) + ", the proposal " +
-                                               tempoText(candidate) + "); choose in the studio"};
+                                               tempoText(candidate) + "); to keep the song's tempo, accept the proposal on the newest version of "
+                                               "the song; to take the proposal's, set the song to that tempo first and accept again"};
     if (const auto f = newClash(base, candidate, head, merged)) {
         std::string names;
         for (const auto& n : f->trackNames) names += (names.empty() ? "" : ", ") + n;

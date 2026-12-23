@@ -67,3 +67,8 @@ US1 first (the fault), then US2 and US3 in the same new test, then US4. One buil
   unmoved head without `--merge-stale` and check exit 0, applied, and no `stale_check` object in the answer (the second
   half of SC-005, "an accept against an unmoved head reports no check"; today only the moved-head case is asserted), per
   SC-005 (partial)
+
+- [X] T019 Reader's finding (2026-12-22): the tempo-clash refusal said "choose in the studio", but the merge window has no tempo
+  choice (merge_dialog.cpp:141-143). The message in `checkStaleCandidate` (stale_edit.cpp) now names the two ways that exist;
+  mg4156_stale_tempo_check asserts both and the absence of "choose in the studio"; roles_check merge_stale accepts the refused
+  proposal on the newest version (exit 0, the note comes, the song keeps 110 bpm). FR-003, US2 AC1, plan and contract reworded per FR-003

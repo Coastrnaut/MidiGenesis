@@ -56,7 +56,7 @@ refused with a conflict that names both tempos, nothing is stored, and the propo
 
 1. **Given** the proposal and main both changed the tempo to different values, **When** the person accepts with
    `--merge-stale`, **Then** the accept is refused as a conflict (exit 7), the message names the tempo of the song and
-   the tempo of the proposal and says to choose in the studio, nothing is stored, and the refusal is recorded once.
+   the tempo of the proposal and says what the person can do (accept on the newest version to keep the song's tempo, or set the song to the proposal's tempo first and accept again; the merge window has no tempo choice), nothing is stored, and the refusal is recorded once.
 2. **Given** the proposal and main changed the tempo to the same value, **When** the person accepts, **Then** there is
    nothing to choose and the proposal is merged.
 3. **Given** only the proposal changed the tempo, **When** the person accepts, **Then** the merge takes the proposal's
@@ -124,7 +124,7 @@ the head, and a note naming `--merge-stale --base A --dry-run`.
 - **FR-003**: When the proposal and the song both changed the tempo, to different values, the accept with
   `--merge-stale` MUST be refused as a conflict (`ws.merge.conflicts`, exit 7) whose message names both tempos in beats
   per minute (at the start of the song, a whole number or one decimal, plus "with N later changes" when there are more)
-  and says to choose in the studio; nothing is stored and the refusal is recorded as other refusals are.
+  and says what the person can do (accept on the newest version to keep the song's tempo, or set the song to the proposal's tempo first and accept again; the merge window has no tempo choice); nothing is stored and the refusal is recorded as other refusals are.
 - **FR-004**: A change of metre MUST still refuse the proposal with `ws.proposal.context_stale`, naming the metre and its
   bars; a tempo change alongside it MUST NOT be named as the reason.
 - **FR-005**: `studio proposals check` MUST give the same verdict as the accept with `--merge-stale` for each proposal
