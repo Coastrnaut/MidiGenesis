@@ -27,7 +27,7 @@
 - [ ] T005 [US1] Test `revoke_all_means_all`: provider, AI verbs with the Claude API, Claude Code and an approved song batch, each allowed; after **Revoke all** each asks or refuses, also after a restart, and nothing was sent; the button works while Offline; the message names the kinds (FR-001, FR-003, SC-001), tests/gui/test_mg4353_revoke.cpp
 - [ ] T006 [US1] Test `revoke_one_takes_what_builds_on_it`: **Revoke consent** also ends the AI verbs' consents with that model and leaves another model's; **Withdraw consent** ends Claude Code for songs and batches and leaves the Claude API (FR-002), tests/gui/test_mg4353_revoke.cpp
 - [ ] T007 [US1] Test `running_requests_stop`: a running API request and a running stand-in of Claude Code are stopped and not started again; a whole answer that had arrived is shown and kept; a batch ends before its next song; the message says "may be charged" (FR-007), tests/gui/test_mg4353_revoke.cpp, tests/qt/test_claude_cli_studio_route.cpp
-- [ ] T008 [US1] The buttons write the withdrawal for what they cover and clear the old entries, src/gui/provider_studio.cpp, src/gui/provider_studio.h, src/gui/cli_route_settings_panel.cpp
+- [ ] T008 [US1] The buttons use the withdrawal of MG-4365 for exactly what FR-001 and FR-002 name, and clear the old entries of every kind, src/gui/provider_studio.cpp, src/gui/provider_studio.h, src/gui/cli_route_settings_panel.cpp
 - [ ] T009 [US1] A withdrawal stops the running Claude Code program with its own reason, by the way Offline uses, include/midigenesis/qt/cli_studio_route.h, src/qt/cli_studio_route.cpp
 - [ ] T010 [US1] The message line with accessible name and announcement, texts from contracts/revoke-messages.md, src/gui/provider_studio.cpp, src/gui/cli_route_settings_panel.cpp
 
