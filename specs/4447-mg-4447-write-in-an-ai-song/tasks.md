@@ -14,12 +14,12 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
 
 ## Phase 1: Setup
 
-- [ ] T001 Write a red run log outside the repository: build `mg_core_tests` and `test_verb_reply_kept` on the branch tip
+- [X] T001 Write a red run log outside the repository: build `mg_core_tests` and `test_verb_reply_kept` on the branch tip
   before any code change, so the new tests below fail for the stated reason (log in `C:/GIT/MidiGenesis-tmp/mg-4447/red.log`)
 
 ## Phase 2: Foundational (red tests of the rule)
 
-- [ ] T002 [US3] Add the MG-4447 core cases to `tests/mgl/chart_project_check.cpp` (`core.chart_project`), on the
+- [X] T002 [US3] Add the MG-4447 core cases to `tests/mgl/chart_project_check.cpp` (`core.chart_project`), on the
   imported AI chart song:
   - (a) `createRunBranch` by the person, then an agent_patch with `ownRun` = the run, replacing every AI note: stored, and
     the main line hashes the same before and after;
@@ -31,19 +31,19 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
   - (f) `ownRun` with kind manual_edit: `ws.service.own_run`;
   - (g) a script's manual_edit over AI notes on main: still `ws.service.ai_notes_protected`;
   - (h) the mark survives closing and reopening (memory store reopened through the service).
-- [ ] T003 [US1] Add `writeInAnAiSong_data` / `writeInAnAiSong` to `tests/gui/test_verb_reply_kept.cpp`, rows "Claude API"
+- [X] T003 [US1] Add `writeInAnAiSong_data` / `writeInAnAiSong` to `tests/gui/test_verb_reply_kept.cpp`, rows "Claude API"
   (helper `Api`) and "Claude Code" (helper `Cli`), on `Song s(true)` (the AI chart):
   - local brief, Write, Send;
   - outcome kept; exactly 1 request (provider calls or `programStarts()`);
   - the draft holds the reply's chart; main byte for byte unchanged (`dumpOf`);
   - then Discard: main unchanged;
   - a second run plus Apply: main is the reply's chart, one new main version.
-- [ ] T004 [US1] Add `writeAndRepairInAnAiSong_data` / `writeAndRepairInAnAiSong` to `tests/gui/test_verb_reply_kept.cpp`,
+- [X] T004 [US1] Add `writeAndRepairInAnAiSong_data` / `writeAndRepairInAnAiSong` to `tests/gui/test_verb_reply_kept.cpp`,
   both rows:
   - on the AI chart song, the industrial write with an error and then its repair (fixtures `proof_e/write_industrial_error.txt`,
     `proof_e/repair_industrial.txt`), the repair confirmed;
   - outcome kept; 2 requests; "Repair: repaired" in the result; main unchanged until Apply.
-- [ ] T005 [US2] Add `writeThatCannotBeStoredSendsNothing_data` / `writeThatCannotBeStoredSendsNothing` to
+- [X] T005 [US2] Add `writeThatCannotBeStoredSendsNothing_data` / `writeThatCannotBeStoredSendsNothing` to
   `tests/gui/test_verb_reply_kept.cpp`, both rows:
   - (a) the snare locked on the AI chart song (`Song::lockSnare`): Write refused with the reason in the status, Send off,
     0 requests and 0 starts;
@@ -51,49 +51,49 @@ through the test token. Logs go to `C:/GIT/MidiGenesis-tmp/mg-4447/`, never into
     the run started doesn't reach the run's line, see spec US2 3).
   - (c) the AI chart song made read-only (`MemoryWorkspaceStore::setReadOnly(true)`) before Write: Write refused with the
     reason, Send off, 0 requests and 0 starts.
-- [ ] T006 [US1] Change `draftOfWriteHoldsTheChartText` in `tests/gui/test_verb_reply_kept.cpp` back to the AI chart song
+- [X] T006 [US1] Change `draftOfWriteHoldsTheChartText` in `tests/gui/test_verb_reply_kept.cpp` back to the AI chart song
   (`Song s;`), as before gate 1, and keep one empty-song case (`emptySongWritesAsToday`: `Song s(false)`, 1 send, song on the
   draft).
-- [ ] T007 Commit the red tests. Build `mg_core_tests test_verb_reply_kept`, run `core.chart_project` and
+- [X] T007 Commit the red tests. Build `mg_core_tests test_verb_reply_kept`, run `core.chart_project` and
   `test_verb_reply_kept`, and record outside the repository that the new cases fail: AI-notes refusal after the send, and the
   missing `createRunBranch` / `ownRun` (compile errors are the red state of the core cases).
 
 ## Phase 3: User Story 3 — the owner's rule holds everywhere else (the mark and the check)
 
-- [ ] T008 [US3] In `include/midigenesis/workspace/service.h`, add `std::optional<std::string> ownRun` to `ChangeRequest`
+- [X] T008 [US3] In `include/midigenesis/workspace/service.h`, add `std::optional<std::string> ownRun` to `ChangeRequest`
   ("kind agent_patch only; never stored") and `Result<BranchRecord> createRunBranch(std::string name, std::string_view from,
   std::string runId, const Actor& caller)`.
-- [ ] T009 [US3] In `src/workspace/service.cpp`:
+- [X] T009 [US3] In `src/workspace/service.cpp`:
   - `writeBranch` takes an optional run id and writes `"run"` in the `branch.created` payload;
   - `createRunBranch` refuses unless the caller is kind user, interactive and not a file import (`ws.service.not_permitted`),
     and unless the run id is "1..64 bytes without control characters" (`ws.service.own_run`);
   - `prepare` refuses `ownRun` with any kind but agent_patch (`ws.service.own_run`), and computes `ownRunsFirstSong` =
     the line is a draft, its `branch.created` payload `run` equals `ownRun`, and `head->id == *branch->forkedFrom`;
   - pass `ownRunsFirstSong` to the rule.
-- [ ] T010 [US3] In `src/workspace/chart_project.cpp` and `include/midigenesis/workspace/chart_project.h`, add the parameter
+- [X] T010 [US3] In `src/workspace/chart_project.cpp` and `include/midigenesis/workspace/chart_project.h`, add the parameter
   `bool ownRunsFirstSong = false` to `checkAiChartNotes`. It gives way only for kind agent_patch with that flag true; the
   comment names MG-4447 and the owner's rule.
-- [ ] T011 [US3] Build `mg_core_tests`; run `core.chart_project` green; commit.
+- [X] T011 [US3] Build `mg_core_tests`; run `core.chart_project` green; commit.
 
 ## Phase 4: User Story 1 — Write makes a song in a song made from an AI chart
 
-- [ ] T012 [US1] In `src/orchestration/sentence_song.cpp`:
+- [X] T012 [US1] In `src/orchestration/sentence_song.cpp`:
   - `startRun` makes the line with `createRunBranch(run.branch, "main", run.id, person)`;
   - Write's store (the `imp` lambda in `sendWrite`) sets `req.ownRun = run.id`.
-- [ ] T013 [US1] Build `test_verb_reply_kept`; run `writeInAnAiSong`, `writeAndRepairInAnAiSong`,
+- [X] T013 [US1] Build `test_verb_reply_kept`; run `writeInAnAiSong`, `writeAndRepairInAnAiSong`,
   `draftOfWriteHoldsTheChartText` and `emptySongWritesAsToday` green; commit.
 
 ## Phase 5: User Story 2 — a Write that can't be stored sends nothing
 
-- [ ] T014 [US2] In `src/orchestration/sentence_song.cpp`, add `canStoreSong(service, run)`: it stages an empty score with
+- [X] T014 [US2] In `src/orchestration/sentence_song.cpp`, add `canStoreSong(service, run)`: it stages an empty score with
   `mgchart.writer` = the run's backend, as agent_patch by `agent:writer` with `ownRun` = the run, on `run.branch`, with
   `WorkspaceService::stage`, which writes nothing. Call it in `prepareWrite` after `refuseBefore`, and in `sendWrite` before
   `sendOnce`; a refusal returns the service's error unchanged.
-- [ ] T015 [US2] Build `test_verb_reply_kept`; run `writeThatCannotBeStoredSendsNothing` green; commit.
+- [X] T015 [US2] Build `test_verb_reply_kept`; run `writeThatCannotBeStoredSendsNothing` green; commit.
 
 ## Phase 6: Polish and cross-cutting
 
-- [ ] T016 Run the neighbours through the test token: `core.chart_project`, `test_verb_reply_kept`, `test_proof_e_gui`,
+- [X] T016 Run the neighbours through the test token: `core.chart_project`, `test_verb_reply_kept`, `test_proof_e_gui`,
   `test_verb_api_route_follows_limits`, and the workspace core suite (`-R "^core\.(workspace|chart)"`). Logs in
   `C:/GIT/MidiGenesis-tmp/mg-4447/`.
 - [ ] T017 [P] Write the planted faults as patches in `C:/GIT/MidiGenesis-tmp/plants-4447/`:
