@@ -17,3 +17,10 @@
 
 - **Decision**: open the list, send the event that a resting pointer causes, read the tooltip that is shown.
 - **Alternatives considered**: reading the stored text only. It would pass although the list shows nothing.
+
+## 4. The page "What is sent and to whom" without an AI provider
+
+- The page is made from the provider's settings only (`src/qt/ai_account.cpp`, privacyInputFor). It does not know whether Claude Code is turned on,
+  and Claude Code has its own part on the same settings page. So its three sentences about "this computer" can be untrue.
+- **Decision**: the sentences speak of the provider only, and one sentence names the two senders that the page does not cover.
+- **Alternatives considered**: a page that describes Claude Code too. That is a new feature, not a correction.

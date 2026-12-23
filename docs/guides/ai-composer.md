@@ -1367,6 +1367,8 @@ The status is not saved: a reopened studio starts offline and contacts nobody un
   check date. **This text on the page is not right for every action:** the tab **AI verbs** sends the whole song with title, track
   names, notes and the comments in its chart text. **AI Regenerate**, **AI Vary** and **AI Revise** send real track names and
   notes. Roles with tools can read notes and the title. No action sends the musical summary that the page describes.
+  The page describes the chosen AI provider only, not Claude Code and not a song batch that was started from the command line; both
+  send to Anthropic.
   The [privacy guide](privacy-security.md#what-is-sent-and-what-is-not) has the correct table.
 
 **Two windows or programs.** A change here, in the Models panel, in the provider parameters or in the Provider studio stores only the

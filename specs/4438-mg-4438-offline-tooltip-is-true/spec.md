@@ -13,6 +13,17 @@ not.
 already running is stopped." A song batch that was started from the command line goes on sending all the same. The tooltip of **Local only** says
 that Claude Code is refused and stopped, and leaves out the same exception.
 
+The page **What is sent and to whom** in the AI settings goes too far in the same way. When no AI provider is chosen it says "Nothing is sent: AI
+requests are off, all composing runs offline on this computer.", "Offline: nothing leaves this computer." and "nobody; nothing leaves this computer.",
+also while Claude Code is turned on (a reader's finding, 2026-12-23; the lead added it to this feature).
+
+The page after this feature, when no AI provider is chosen:
+
+- "Nothing is sent to an AI provider: none is chosen."
+- "This page does not cover Claude Code or a song batch that was started from the command line; both send to Anthropic."
+- "Offline: no AI provider is chosen, so none keeps anything."
+- "Who controls what it keeps: nobody; nothing is sent to a provider."
+
 The tooltips after this feature:
 
 | Entry | Text |
@@ -28,8 +39,9 @@ No person was asked by this session. Each answer is the careful and reversible d
 
 - Q: Only the tooltip of **Offline**, or **Local only** too? → A: Both; the second leaves out the same exception (FR-001).
 - Q: Does the tooltip name the way to stop such a batch? → A: Yes, `factory stop`, as in the guides (FR-004, SC-001).
-- Q: Is a text of consent touched? → A: No. "Offline: nothing leaves this computer." on the page about what is sent speaks of the choice of no
-  provider for a request, not of the network mode (FR-003, Assumptions).
+- Q: Is a text of consent touched? → A: No. The page about what is sent informs; nobody agrees to it (FR-003).
+- Q: Does the page about what is sent change for a chosen provider too? → A: No. There it names the receiver and makes no promise about the whole
+  computer; the guide says for every case that the page describes the chosen provider only (FR-006, Assumptions).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -48,6 +60,20 @@ A person opens the list of network modes, rests the pointer on **Offline** or **
 2. **Given** the same list, **When** the person rests the pointer on **Offline** or on **Local only**, **Then** the tooltip names the song batch from
    the command line that goes on, and how to stop it.
 
+### User Story 2 - A person who chose no AI provider reads what the page covers (Priority: P1)
+
+A person opens the AI settings and reads **What is sent and to whom**. No AI provider is chosen. Claude Code may be turned on.
+
+**Why this priority**: the page is where a person looks before they trust the program with their music.
+
+**Independent Test**: choose **Offline** as AI provider in the Models panel and read the page in the AI settings.
+
+**Acceptance Scenarios**:
+
+1. **Given** no AI provider is chosen, **When** the person reads the page, **Then** it says that nothing is sent to an AI provider and that it does
+   not cover Claude Code or a song batch from the command line, and nowhere that nothing leaves this computer.
+2. **Given** a chosen AI provider, **When** the person reads the page, **Then** its text is the same as before.
+
 ### Edge Cases
 
 - A song batch that was started in the studio is stopped by both modes. The tooltips say "started from the command line", so it is not meant.
@@ -62,6 +88,8 @@ A person opens the list of network modes, rests the pointer on **Offline** or **
 - **FR-002**: No text in the list of network modes may say that nothing leaves this computer.
 - **FR-003**: What each mode sends, stops or refuses MUST NOT change, in the studio and on the command line.
 - **FR-004**: The tooltips MUST say the same as the guides about the song batch from the command line (MG-4331).
+- **FR-006**: Without a chosen AI provider the page **What is sent and to whom** MUST have the four texts above and MUST NOT say that nothing leaves
+  this computer. With a chosen provider its text MUST stay.
 - **FR-005**: The tests MUST contact no provider and start no real program.
 
 ## Success Criteria *(mandatory)*
@@ -70,12 +98,14 @@ A person opens the list of network modes, rests the pointer on **Offline** or **
 
 - **SC-001**: 2 of 2 tooltips name the exception and the way to stop such a batch.
 - **SC-002**: 0 tooltips of the list say "nothing leaves this computer".
+- **SC-004**: 0 sentences on the page without a provider say "nothing leaves this computer"; 1 sentence names what the page does not cover.
 - **SC-003**: Only texts change: 0 changed conditions or calls in the program.
 
 ## Assumptions
 
 - The lead named the tooltip of **Offline**. **Local only** leaves out the same exception, so it gets the same sentence; it is easy to take back.
-- Other places that say "nothing leaves this computer" speak of one part that has no provider (built-in methods, a provider that needs no consent).
-  They are true and stay.
-- Which public page names this behaviour: `docs/guides/ai-composer.md` and `docs/guides/privacy-security.md`. Both say it already since MG-4331, so
-  neither changes.
+- Other places that say "nothing leaves this computer" speak of one part that has no provider (built-in methods, the test provider, a provider that
+  needs no consent). They are true and stay.
+- With a chosen provider the page does not name Claude Code either. The guide says so; a page that also describes Claude Code would be a new feature.
+- Which public page names this behaviour: the modes in `docs/guides/ai-composer.md` and `docs/guides/privacy-security.md` say it already since MG-4331.
+  The part **What is sent and to whom** of `docs/guides/ai-composer.md` gets one sentence: the page describes the chosen AI provider only.

@@ -417,6 +417,7 @@ constexpr const char* kControlClaude =
 constexpr const char* kControlLocal =
     "Who controls what it keeps: you, through the local server's own settings; MidiGenesis does not operate it.";
 constexpr const char* kControlRemote = "Who controls what it keeps: that server's operator, not MidiGenesis.";
+constexpr const char* kControlNoProvider = "Who controls what it keeps: nobody; nothing is sent to a provider.";  // MG-4438
 constexpr const char* kControlNobody = "Who controls what it keeps: nobody; nothing leaves this computer.";
 }  // namespace
 
@@ -467,8 +468,8 @@ RetentionDisclosure retentionDisclosure(ProviderKind kind, bool remote) {
             d.controlledBy = kControlNobody;
             break;
         default:
-            d.summary = "Offline: nothing leaves this computer.";
-            d.controlledBy = kControlNobody;
+            d.summary = "Offline: no AI provider is chosen, so none keeps anything.";
+            d.controlledBy = kControlNoProvider;
             break;
     }
     return d;

@@ -1,6 +1,6 @@
 # Tooltips Checklist: The tooltip of Offline says what is true (MG-4438)
 
-**Purpose**: is it specified so that both tooltips are true, and so that nothing else changes?
+**Purpose**: is it specified so that both tooltips and the page about what is sent are true, and so that nothing else changes?
 **Created**: 2026-12-23
 **Feature**: [spec.md](../spec.md)
 
@@ -12,6 +12,8 @@ the specification judges them.
 - [ ] CHK001 Are both new texts given word for word? [Completeness, Spec §FR-001]
 - [ ] CHK002 Which public page names this behaviour, and does it change with this feature? [Completeness, Spec §Assumptions]
 - [ ] CHK003 Is it stated why **Local only** changes too, although only **Offline** was named? [Completeness, Spec §Clarifications]
+
+- [ ] CHK009 Are all sentences of the page without a provider given word for word, and is it said what stays with a provider? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
