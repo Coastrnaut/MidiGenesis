@@ -7,7 +7,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Register backlog.r8_159.ac01 (`mg_qt_tests test_track_solo_compact`) and backlog.r8_159.ac02 (`mg_qt_tests test_layered_roll_drag_kept`) in tests/qt/CMakeLists.txt next to backlog.r8_048.ac01, with TIMEOUT 300 and ENVIRONMENT QT_QPA_PLATFORM=offscreen, and add both sources to the mg_qt_tests source list
+- [ ] T001 Register backlog.r8_159.ac01 (`mg_studio_tests test_track_solo_compact`) and backlog.r8_159.ac02 (`mg_studio_tests test_layered_roll_drag_kept`) in tests/qt/CMakeLists.txt next to backlog.cap_0173.ac01_export_dialog_keyboard_only (lines 609-611: TIMEOUT 300 and the same PATH, QT_QPA_PLATFORM=offscreen and QT_PLUGIN_PATH environment); the two sources under tests/gui are picked up by the glob at line 565, which also registers them under their file names
 
 ## Phase 2: Foundational
 
@@ -27,10 +27,10 @@ None (the two stories touch disjoint files).
 **Goal**: a held drag survives a change outside its scope and ends on any other change.
 **Independent test**: backlog.r8_159.ac02.
 
-- [ ] T005 [US2] Write tests/gui/test_layered_roll_drag_kept.cpp: studio window offscreen; press and move a note of track A in focus mode, change a note of track B through StudioDocument::apply, check the drag is still pressed with its preview, release, check A's note moved and one undo restores it; from fresh presses, five ending cases (a note of A changed, A locked, another active track, multi-track mode, tempo map changed) each end the drag with the pre-press selection and an unchanged song; plus mute and rename of A keep the drag
-- [ ] T006 [US2] In the same file, the planted copy under `MG_TEST_PLANT=drag-always-ends`: the editor is told to never keep (test seam), and the kept case must fail (the test passes only if the plant is caught)
+- [ ] T005 [US2] Write tests/gui/test_layered_roll_drag_kept.cpp: studio window offscreen; press and move a note of track A in focus mode, change a note of track B through StudioDocument::apply, check the drag is still pressed with its preview, release, check A's note moved and one undo restores it; from fresh presses, five ending cases (a note of A changed, A locked, another active track, multi-track mode, tempo map changed) each end the drag with the pre-press selection and an unchanged song; plus mute and rename of A keep the drag, a multi-track drag over A and C kept through a change of B and ended by a change of C, and an undo of B's change during the drag keeps it
+- [ ] T006 [US2] In the same file, the planted copy under `MG_TEST_PLANT=drag-always-ends`: the test calls the editor's test-only setter `setKeepDragForTest(false)`, so every change ends the drag, and the kept case must fail (the test passes only if the plant is caught)
 - [ ] T007 [US2] In src/gui/pianoroll_raster.h/.cpp give `setScene` and `setEditScope` a `keepGesture` flag (default false); with it, `setScene` skips `cancelGesture`, keeps snap, shown rows and the preview, and `setEditScope` with an equal `token()` leaves the gesture alone; every existing caller is unchanged
-- [ ] T008 [US2] In src/gui/pianoroll_edit.h/.cpp `LayeredRollEditor::refresh`: keep the in-scope tracks (id, notes, locked), the scope token and the time map of the song last shown; after `refuseGestureForTrackChange` (MG-2161, unchanged), compute keepDrag = view pressed && same token && same time map && every in-scope track's notes and locked equal; pass it to `setScene` and `setEditScope`; add the test seam of T006 (off by default)
+- [ ] T008 [US2] In src/gui/pianoroll_edit.h/.cpp `LayeredRollEditor::refresh`: keep the in-scope tracks (id, notes, locked), the scope token and the time map of the song last shown; after `refuseGestureForTrackChange` (MG-2161, unchanged), compute keepDrag = view pressed && same token && same time map && every in-scope track's notes and locked equal; pass it to `setScene` and `setEditScope`; add the test-only setter `setKeepDragForTest(bool)` of T006 (true by default; false restores the MG-421 behaviour as passed)
 
 ## Phase 5: Polish
 
