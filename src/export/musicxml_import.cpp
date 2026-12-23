@@ -373,10 +373,11 @@ private:
         }
     }
 
-    // MG-4264: the parts that the list names and the file has no music for.
+    // MG-4264: the parts that the list names and the file has no music for: no such part, or a part without a bar.
     void findPartsWithoutMusic(const Element& list, const std::vector<const Element*>& parts) {
         std::set<std::string> seen;
-        for (const Element* part : parts) seen.insert(part->attribute("id"));
+        for (const Element* part : parts)
+            if (part->child("measure")) seen.insert(part->attribute("id"));
         for (const auto& p : list.children) {
             if (p.name != "score-part" || !seen.insert(p.attribute("id")).second) continue;
             const std::string written = p.childText("part-name");
