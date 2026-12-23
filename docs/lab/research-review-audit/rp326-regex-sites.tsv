@@ -249,25 +249,25 @@ docs/lab/paper/tools/citation_health.py	68	re.sub	replaced	plain string code; sa
 docs/lab/paper/tools/citation_health.py	73	re.sub	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/downloads.py	130	re.sub	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/downloads.py	164	re.sub	replaced	plain string code; same output shown (RP-326)
-docs/lab/paper/tools/integrate.py	27	re.sub	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	53	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	54	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	55	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	56	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	57	re.compile	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	77	re.findall	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	87	saved pattern .search	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	92	re.findall	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	102	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	103	re.findall	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	112	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	121	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	128	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	174	saved pattern .search	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	185	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	190	saved pattern .match	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	293	re.sub	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
-docs/lab/paper/tools/integrate.py	294	re.sub	replace	live tool; scripts/experiments/citations.py loads its counting rule, so agree the edit with engineering
+docs/lab/paper/tools/integrate.py	27	re.sub	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	53	re.compile	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	54	re.compile	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	55	re.compile	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	56	re.compile	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	57	re.compile	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	77	re.findall	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	87	saved pattern .search	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	92	re.findall	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	102	saved pattern .match	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	103	re.findall	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	112	saved pattern .match	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	121	saved pattern .match	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	128	saved pattern .match	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	174	saved pattern .search	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	185	saved pattern .match	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	190	saved pattern .match	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	293	re.sub	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
+docs/lab/paper/tools/integrate.py	294	re.sub	replaced	rewritten 2026-12-23 (line numbers are those of 2026-12-22)
 docs/lab/paper/tools/reread_audit.py	40	re.compile	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/reread_audit.py	41	re.compile	replaced	plain string code; same output shown (RP-326)
 docs/lab/paper/tools/reread_audit.py	42	re.compile	replaced	plain string code; same output shown (RP-326)
@@ -1080,3 +1080,9 @@ docs/lab/round6/prompts.md	17567	command with a pattern	keep	generated prompts o
 docs/lab/round6/prompts.md	17642	command with a pattern	keep	generated prompts of a finished plan, cited by hash
 docs/lab/round6/prompts.md	17716	command with a pattern	keep	generated prompts of a finished plan, cited by hash
 docs/lab/round6/prompts.md	17791	command with a pattern	keep	generated prompts of a finished plan, cited by hash
+docs/lab/paper/tools/number_lineage.py	25	typed pattern	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
+docs/lab/paper/tools/number_lineage.py	26	typed pattern	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
+docs/lab/paper/tools/number_lineage.py	64	re.search	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
+docs/lab/paper/tools/number_lineage.py	82	re.fullmatch	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
+docs/lab/paper/tools/number_lineage.py	83	re.sub (two)	replace	live tool, newer than the first count; 84 rows of its table also hold patterns
+docs/lab/paper/tools/number_lineage.py	86	re.finditer	replace	live tool, newer than the first count; 84 rows of its table also hold patterns

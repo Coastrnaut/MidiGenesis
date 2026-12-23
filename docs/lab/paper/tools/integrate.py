@@ -25,7 +25,6 @@ import glob
 import itertools
 import json
 import os
-import re
 import string
 import sys
 from collections import Counter, defaultdict
@@ -36,23 +35,112 @@ DIRECTNESS = ("direct", "indirect")
 PAPERS = ("manuscript.md", "technical-report.md", "mgchart-manuscript.md")
 LITERATURE = "evidence/literature/"
 ENGINEERING_LEDGER = "../../../.autonomy/ledger.json"
-
-# Text patterns. The words beside each say what it finds; the rest of the script uses only their names. To change one: \d is
-# one digit, + "one or more of the thing before", ? "the thing before may be missing", | "or", ^ and $ the start and end of the
-# text, and \b the edge of a word.
-CLAIM_NAME = re.compile(r"C\d\d")  # a claim: C03
-REASON_NAME = re.compile(r"C\d\d-R\d+")  # a reason with its claim: C03-R2
-SCREENED_REASON = re.compile(r"(?:C\d\d-)?R\d")  # a reason with or without its claim: C03-R2 or R2
-ONLY_A_REASON = re.compile(r"^(C\d\d-)?R\d+$")  # the same, when nothing else is in the text
-RESPONSE_FIELD = re.compile(r"^(redteam_response|review_response|round\d+_review_response)$")  # a field that holds answers
-BIB_ENTRY = re.compile(r"(?m)^@\w+\{([^,\s]+),")  # a line that starts a bibliography entry, "@misc{Lee2024a,"; gives Lee2024a
-SENTENCE_END = re.compile(r"(?<=[.;])\s")  # the blank after a full stop or semicolon
-ITEM_NAME = re.compile(r"\b(?:MG|RP)-\d+\b")  # a ledger item: MG-12 or RP-12
-SAYS_OPEN = re.compile(r"\bpending\b|not yet (?:gated|merged|built)|\bin progress\b|\bblocked\b")  # but not "spending"
-SAYS_DONE = re.compile(r"recorded (?:as )?pass|passed (?:its|the) gate")  # "recorded pass", "passed the gate" and so on
+SAYS_OPEN_WORDS = ("pending", "in progress", "blocked")  # whole words only, so not "spending"
+SAYS_OPEN = ("not yet gated", "not yet merged", "not yet built")
+SAYS_DONE = ("recorded pass", "recorded as pass", "passed its gate", "passed the gate")
 
 
 # --- Small helpers ----------------------------------------------------------------------------------------------------
+
+def digits_end(text, start):
+    """Where the run of digits that begins at `start` ends; `start` itself if there is no digit."""
+    while start < len(text) and text[start].isdecimal():
+        start += 1
+    return start
+
+
+def is_word_edge(text, place):
+    """True if no word goes across this place, so that "pending" is not found inside "spending"."""
+    def in_word(i):
+        return 0 <= i < len(text) and (text[i].isalnum() or text[i] == "_")
+    return not (in_word(place - 1) and in_word(place))
+
+
+def claim_at(text, i):
+    """True if a claim name stands at place i: C and two digits, as C03."""
+    return text[i:i + 1] == "C" and len(text) >= i + 3 and digits_end(text[:i + 3], i + 1) == i + 3
+
+
+def claims_in(text):
+    """All claim names in a text, in order: C03."""
+    return [text[i:i + 3] for i in range(len(text)) if claim_at(text, i)]
+
+
+def reasons_in(text):
+    """All reasons with their claim in a text, in order: C03-R2."""
+    found = []
+    for i in range(len(text)):
+        if claim_at(text, i) and text.startswith("-R", i + 3) and digits_end(text, i + 5) > i + 5:
+            found.append(text[i:digits_end(text, i + 5)])
+    return found
+
+
+def screened_reasons_in(text):
+    """All reasons in a screening cell, with the claim where it is written: C03-R2 or R2. A reason has one digit there."""
+    found = []
+    for i in range(len(text)):
+        if text[i] == "R" and text[i + 1:i + 2].isdecimal():
+            has_claim = i >= 4 and text[i - 1] == "-" and claim_at(text, i - 4)
+            found.append(text[i - 4 if has_claim else i:i + 2])
+    return found
+
+
+def is_only_a_reason(text):
+    """True if the whole text is one reason, with or without its claim: C03-R2 or R2."""
+    if claim_at(text, 0) and text[3:4] == "-":
+        text = text[4:]
+    return text.startswith("R") and text[1:].isdecimal()
+
+
+def holds_answers(field):
+    """True for a field that holds answers: redteam_response, review_response, round2_review_response."""
+    if field.startswith("round") and field.endswith("_review_response"):
+        return field[len("round"):-len("_review_response")].isdecimal()
+    return field in ("redteam_response", "review_response")
+
+
+def bibliography_keys(text):
+    """The keys of all entries; an entry starts with a line like "@misc{Lee2024a,"."""
+    keys = []
+    for line in text.split("\n"):
+        kind, _, rest = line.partition("{")
+        key, comma, _ = rest.partition(",")
+        kind_is_word = kind[:1] == "@" and kind[1:].replace("_", "a").isalnum()
+        if kind_is_word and comma and key and not any(c.isspace() for c in key):
+            keys.append(key)
+    return keys
+
+
+def sentences_of(line):
+    """The sentences of a line. One ends at the blank after a full stop or semicolon."""
+    parts, start = [], 0
+    for i in range(1, len(line)):
+        if line[i].isspace() and line[i - 1] in ".;":
+            parts.append(line[start:i])
+            start = i + 1
+    return parts + [line[start:]]
+
+
+def ledger_items_in(text):
+    """All ledger items in a text, in order: MG-12 or RP-12."""
+    found = []
+    for i in range(len(text)):
+        if text.startswith(("MG-", "RP-"), i) and is_word_edge(text, i):
+            end = digits_end(text, i + 3)
+            if end > i + 3 and is_word_edge(text, end):
+                found.append(text[i:end])
+    return found
+
+
+def first_phrase(text, phrases, whole_words=()):
+    """The phrase that comes first in the text, or "" if there is none. Those in `whole_words` count only as whole words."""
+    for i in range(len(text)):
+        for phrase in phrases + tuple(whole_words):
+            if text.startswith(phrase, i):
+                if phrase in phrases or is_word_edge(text, i) and is_word_edge(text, i + len(phrase)):
+                    return phrase
+    return ""
+
 
 def read_text(path):
     with open(path, encoding="utf-8") as f:
@@ -145,10 +233,10 @@ def countable(r):
 def reviewed_places(entry, file_claims):
     """The places a review of a contrary work speaks about: one reason ("C03-R2") or whole claims ("C03:claim"). When the entry
     names no place, it is the claim in the file's name, if there is only one."""
-    reason = REASON_NAME.search(str(entry.get("reason") or ""))
-    if reason:
-        return [reason.group()]
-    claims = CLAIM_NAME.findall(str(entry.get("claim") or ""))
+    reasons = reasons_in(str(entry.get("reason") or ""))
+    if reasons:
+        return reasons[:1]
+    claims = claims_in(str(entry.get("claim") or ""))
     if not claims and len(file_claims) == 1:
         claims = file_claims
     return [f"{claim}:claim" for claim in claims]
@@ -167,7 +255,7 @@ def load_contrary_reviews():
             entries = page.get(field)
             for entry in entries if isinstance(entries, list) else []:
                 if isinstance(entry, dict):
-                    for place in reviewed_places(entry, CLAIM_NAME.findall(name)):
+                    for place in reviewed_places(entry, claims_in(name)):
                         found[(place, norm_key(entry.get("work_key")))].add(name)
     return {place_and_work: sorted(names) for place_and_work, names in found.items()}
 
@@ -226,7 +314,7 @@ def collect_from_record(record, place, answers, unknown, path):
         answers.append(read_answer(record, place, path, unknown))
     for field, value in record.items():
         inner = f"{path}.{field}"
-        if field in FIELDS_WITHOUT_ANSWERS or ONLY_A_REASON.match(field):
+        if field in FIELDS_WITHOUT_ANSWERS or is_only_a_reason(field):
             continue
         if isinstance(value, (list, dict)):
             collect_answers(value, place, answers, unknown, inner)
@@ -287,7 +375,7 @@ def redteam_side(cid, d, crev):
 
     def add_answers(level, scope, record):
         for field, value in record.items():
-            if RESPONSE_FIELD.match(field):
+            if holds_answers(field):
                 kind = "redteam" if field == "redteam_response" else "review"
                 place = {"level": level, "scope": scope, "kind": kind, "source": field}
                 collect_answers(value, place, answers, unknown, f"{scope}.{field}")
@@ -303,9 +391,9 @@ def redteam_side(cid, d, crev):
                 unknown.append(f"{group}[{i}]: {type_name(reason)}")
                 continue
             name = str(reason.get("id") or f"{cid}-{group}[{i}]")
-            full_name = REASON_NAME.search(name)
+            full_names = reasons_in(name)
             entries = list_or_note(reason.get("contrary") or [], f"{name} contrary", unknown)
-            add_contrary(level, name, entries, full_name.group() if full_name else name)
+            add_contrary(level, name, entries, full_names[0] if full_names else name)
             removed += len(list_or_note(reason.get("removed_contrary"), "", []))
             if group == "reasons":
                 wording += len(list_or_note(reason.get("wording_log"), "", []))
@@ -473,7 +561,7 @@ def screening_contradictions(tables, links):
     problems = []
     for claim, rows in tables:
         for number, row in enumerate(rows, 2):  # row 1 of the file is its heading
-            for reason in SCREENED_REASON.findall(row["reason"]):
+            for reason in screened_reasons_in(row["reason"]):
                 full = reason if reason.startswith("C") else f"{claim}-{reason}"
                 if row["stance"] == "irrelevant" and (full, same_work(row["work_key"])) in evidence:
                     problems.append(f"screening-redteam-{claim}.csv row {number}: {row['work_key']} is evidence for {full}")
@@ -489,7 +577,7 @@ def no_longer_counted(old_links, links):
 
 def lost_references(old, new):
     """Keys of the bibliography entries that are in the text `old` and not in `new` (RP-780: 11 were typed into the page)."""
-    return sorted(set(BIB_ENTRY.findall(old)) - set(BIB_ENTRY.findall(new)))
+    return sorted(set(bibliography_keys(old)) - set(bibliography_keys(new)))
 
 
 def author_names(text):
@@ -533,12 +621,12 @@ def status_problems(text, states):
     lines and everything after a "Merged from" heading are dated records and are left out."""
     text = without_quoted_lines(text.split("\n## Merged from ")[0])
     problems = []
-    for sentence in [part for line in joined_lines(text) for part in SENTENCE_END.split(line)]:
-        says_open, says_done = SAYS_OPEN.search(sentence), SAYS_DONE.search(sentence)
-        for item in sorted(set(ITEM_NAME.findall(sentence))):
+    for sentence in [part for line in joined_lines(text) for part in sentences_of(line)]:
+        says_open, says_done = first_phrase(sentence, SAYS_OPEN, SAYS_OPEN_WORDS), first_phrase(sentence, SAYS_DONE)
+        for item in sorted(set(ledger_items_in(sentence))):
             state = states.get(item)
             if (says_open and state in ("pass", "done")) or (says_done and state in ("pending", "blocked", "in_progress")):
-                problems.append(f'{item} is {state} in its ledger, the text says "{(says_open or says_done).group()}": '
+                problems.append(f'{item} is {state} in its ledger, the text says "{says_open or says_done}": '
                                 f"{sentence.strip()[:160]}")
     return problems
 

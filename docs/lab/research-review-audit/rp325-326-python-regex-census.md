@@ -12,7 +12,7 @@ dated records: scripts that produced a finished study or plan and are not run ag
 record cites their exact bytes or a rule protects them. 7 are unused: nothing outside the inventories names them.
 
 Six of the 8 live tools used regex. Five were rewritten with plain text handling and give the same output. One
-still used it, `integrate.py`; it was rewritten on 23 December and keeps ten named patterns, each explained in words (last section).
+still used it, `integrate.py`; it was rewritten on 23 December and holds no pattern any more (last section).
 The other two, `oa.py` and `test_integrate_redteam.py`, never did.
 
 No live research page asks its reader to type or read a regex. The pages that contain one are dated records, audit packets,
@@ -298,3 +298,22 @@ The scripts, the list of runs with their hashes (`result-integrate_final.tsv`) a
   5. A quoted last line is left out like any other quoted line.
 - **Three works were in no list of their claim until today**, not five: two of the five stood there under their DOI (`five-lost-works-1223.md`). All five are read or tried under RP-792; one is now cited.
 - **RP-325 is met.** The 129 newer one-off scripts are kept as records of finished checks; the census stays dated 22 December.
+
+## The last ten patterns of integrate.py, 23 December 2026, afternoon
+
+The ten named patterns are now ten small functions with a sentence each, such as `ledger_items_in` and `sentences_of`. Knowledge of patterns
+is no longer needed to read the script (811 lines, sha256 0928900c9bdecf71…).
+
+| Check | Result |
+|---|---|
+| Old pattern against new function, 60,000 made-up texts for each of the ten (accents, other scripts' digits, odd blanks, near misses) | 0 differences |
+| Three planted faults in the new functions | each found |
+| Full build of the paper pages | no page changed |
+| Status check of the three papers, with every item called done and then every item called open | same sentences as before |
+| `test_integrate_redteam.py`; groups `keys` and `recount` of `test_citations.py` | pass |
+
+One case differs on purpose and was left out of the comparison: a field name that ends in a line end. The old patterns accepted it, the new
+functions do not. No record has such a name.
+
+**Still open:** `number_lineage.py`, which is newer than the first count. It has a few patterns of its own, and 84 of the 591 rows of its table
+read their number with a pattern.
