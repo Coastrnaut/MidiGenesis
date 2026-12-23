@@ -17,6 +17,15 @@ a scale as minor only when its name is minor, aeolian, harmonic_minor or melodic
 rule (F3-03). Every other scale gets the major signature of its root, so A minor_pentatonic and A blues are written as
 A major (three sharps) and the export remark says "written as a major key signature (A major, 3 sharps)".
 
+**AC-1 amendment pending (lead, 2026-12-23)**: AC-1 as allocated says "each scale the grammar allows". The lead amends
+it in the ledger once batch Q is through, to "scales without an exact signature ...; church modes keep the signature of
+their parent scale". Until that amendment is recorded, this spec reads AC-1 that way and waits for it. The amendment
+covers the five church modes: dorian, phrygian, lydian, mixolydian and locrian.
+
+**What changes for a person**: songs exported in one of five scales (minor_pentatonic, blues, hungarian_minor, hirajoshi,
+octatonic_wh), as the song's key, a key change or an MG Chart's declared key, get a different key signature in the MIDI
+file; their notes do not change. Every other song exports the same bytes as before.
+
 ## Clarifications
 
 ### Session 2026-12-23
@@ -119,6 +128,6 @@ gets the root's major signature.
 
 - "The grammar allows" means the scale list the song language accepts after KEY (src/theory/scales_chords.cpp, 23
   scales); MGL, its grammar and its schema stay as they are.
-- The church modes stay as F3-03 decided, because AC-1's rule would remove notes of the mode from the signature; this is a
-  reversible reading of AC-1, reported to the lead.
+- The church modes stay as F3-03 decided, because AC-1's rule would remove notes of the mode from the signature; the lead
+  agreed (2026-12-23) and amends AC-1 in the ledger after batch Q (see the note above).
 - Recorded runs reproduce with their own frozen binaries and versions; this changes the current writer (version 3) only.

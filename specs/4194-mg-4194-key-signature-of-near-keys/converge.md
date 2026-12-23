@@ -4,6 +4,10 @@ Outcome: converged on the written code; no task appended. Open: T001-T008 stay u
 built and passed them; T009 (the run from the drop and the list of changed files) and T010. Checklists midi-key.md (16)
 and requirements.md (16) are open for the reviewer.
 
+What changes for a person: songs exported in minor_pentatonic, blues, hungarian_minor, hirajoshi or octatonic_wh (song
+key, key change or MG Chart declared key) get a different key signature; their notes do not change. AC-1 waits for the
+lead's ledger amendment (church modes keep their parent signature), see spec.md.
+
 | Item | Where it is met | Test (planted fault) |
 |---|---|---|
 | FR-001 minor third only: root's minor signature; major third: root's major | src/midi/smf.cpp:391 minorThirdOnly, :417 | core.mg4194.key_signature rule() (PF-1: the rule before fails on exactly the five scales, :133) |
