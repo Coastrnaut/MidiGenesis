@@ -57,7 +57,7 @@ Later exploratory studies and production lanes on the same machine are reported 
 entries, 39 were attempted; 35 attempts completed with a valid outcome and 4 failed, so 7 entries are not run (E15,
 E26, E32, E44 and E52; E43 and E63, holdout sealed). Of the 35, 25 gave a result and 10 were not estimable. Of the
 25, 18 are recorded as support; 15 of them met a registered criterion and three had none (E11, E39, E60). Another 3
-gave a null result (E03, E10, E17) and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 carry
+did not meet their criterion (registered outcome `null`: E03 because of dead zones in swing, E10 and E17 because almost no song differed, so these two say little either way) and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 carry
 less than their names suggest (Section 6.2); one, E50, also meets the rule registered to count against it. The paid
 lines mostly failed: of 1,064 counted model cells, 736 gave no accepted plan or song (Slot C; the arms differ, so
 this is a count, not a product failure rate). None of these results confirms a claim (Section 6).
@@ -1120,7 +1120,7 @@ interval that a count has no use for; research ruled that their results stand (r
 
 **Slot E. Registered contrasts.** The 17 entries registered as primaries, each with one raw p. Results against or
 without support for the registered direction stand beside the others: E59 went against its criterion; E10 and E17
-found no distinguishable difference; E03 missed its dead-zone part; E29 and E31 were not estimable; E32, E43, E52
+could not show a difference, because only 3 and 0 of 24 songs differed; E03 missed its dead-zone part; E29 and E31 were not estimable; E32, E43, E52
 and E63 were not run. Seven met their criterion: E02, E04, E05, E06, E08, E47 and E50. Most of these are narrow: the caveat
 column says what each one reaches (validity review made after the results were known,
 `research-review-audit/support-validity-review.md`).
@@ -1195,7 +1195,7 @@ C05-R2, C07-R3, C09-R1 and C15-R2. That meets the threshold exactly. The results
 margin, and most of the six are narrow (rulings §184). The frozen claim table gives the same count. Seven reasons
 hold in their own family. Six of them also hold across all 17 tests, which is the preregistered count. The seventh,
 C05-R3 (E50), does not (0.0416 against 0.416), and its registered falsifier was met as well; it is not counted. For
-C05-R3 only the narrow statement under E50 above is made. E03 (C16-R1) is a measured null result and is not newly
+C05-R3 only the narrow statement under E50 above is made. E03 (C16-R1) has the registered outcome `null`, because of its dead zones, and is not newly
 backed (rulings §178). The count is used here only, never in a single entry's row.
 
 *E32 in three lines; none replaces another* (item 46; rulings §25, §29). (1) The run of record on the frozen build,
@@ -1267,7 +1267,7 @@ Post hoc and descriptive: arm C scored higher in 16 briefs, lower in 2 and the s
 
 **C against D (the highest ranked of ten plans, designed to match arm C's median cost).** *Exploratory association.* Counting every brief, the test did not show higher adherence for arm C's plans than for the plan ranked first of
 ten in arm D (Hodges-Lehmann shift 0.000, 95% bootstrap interval 0.000 to 0.500; one-sided exact Wilcoxon W+ = 40.5, raw p = 0.1172, Holm-adjusted p = 0.1172, m = 3; 30 briefs, of which 20 had no difference; the test drops them, the shift keeps them). This does not show that the arms are equal. For 30 briefs the detectable standardised shift was about 0.48 (80% power, one-sided alpha 0.05 before the Holm step).
-That figure depends only on the number of briefs. Only 10 briefs had a difference, so the test was less sensitive than it suggests.
+That figure depends only on the number of briefs. Only 10 briefs had a difference, so the test was less sensitive than it suggests: with 10 differing briefs the detectable shift is about 0.90, and at 0.48 the power is 0.36.
 The measured median cost per brief was 0.579 USD for arm C and 0.682 USD for arm D, so the match is approximate. Arm C's
 cost includes role comments that are not part of its plan. The six cells of arms C and C2 that stopped at the plan step cost 0.131 to 0.192 USD,
 so for the plan alone arm D probably spent several times more than arm C. This is an inference from six failed cells, not a measurement. Arm D's plans had no repair call; arms A and C could use one.
@@ -1473,7 +1473,7 @@ How to read the table:
 | T1, 6 tool iterations against direct | 120 cells, 60 pairs | 120 | 120 | none | 27.88 (0) | Accepted plans, tools minus direct: +0.317 over 60 pairs (54 against 35 accepted). 90% interval 0.207 to 0.420 by method 8, and 0.203 to 0.423 by method 10. Verdict by its fixed rules: "limit 6 still binding" (5 cells at the limit, at most 3 allowed). The cost rule also failed: 2.07 times the cost per accepted plan, at most 2 allowed |
 | T1b, 6 against 12 tool iterations, lines L1-L6 | 180 cells: 60 medium-effort pairs, 30 high-effort pairs | 180 | 180 | none | 74.56 (0) | Accepted plans, limit 12 minus limit 6: +0.133 over 60 medium pairs (60 against 52 accepted), 90% interval 0.062 to 0.222 by methods 8 and 10. Verdict by its fixed rules: "12 supports a default change" (no cell at the limit; 0.93 times the cost per accepted plan, at most 1.25 allowed). High effort, beside it, 30 pairs: +0.267 (29 against 21), 0.118 to 0.416 by method 10 and 0.135 to 0.411 by method 8 |
 | T1b add-on, seeds 41-46 | 6 seeds at both limits | 82 cells (seeds 41 and 42) | 81 cells; only seed 41 has both limits (60 cells) | Seed 42: 1 cell cut off and 8 not sent at limit 6, stopped by its spending cap; limit 12 never started. Seeds 43-46 not run: the line had ended at that cap (one lane log writes "not run (funds)") | 27.88 (0) | None of its own; not part of T1b's primary |
-| T2, role answer length and tool turns | 96 songs in 24 blocks | 24 songs in 6 blocks | 24: 23 songs, 1 plan cut off at the output limit | 72 songs (blocks 7-24). The launch covered blocks 1-6 only. Two reasons are on record: research closed the study at 6 blocks after reading its result (rulings §56), and the closing record gives the owner's early end (item 66; Section 8.3, item 26) | 19.33 (4.20) | Role-loop failure rate, 400 minus 1,500 tokens: 0.451, 90% interval 0.320 to 0.582 (5 blocks). Limit hits per song, 4 minus 8 turns: 1.083, 0.500 to 1.833 (6 blocks). Approved proposals per song, 8 minus 4 turns: -0.083, -1.000 to 0.833 (6 blocks). By its fixed rules neither the tokens nor the turns setting was shown positive |
+| T2, role answer length and tool turns | 96 songs in 24 blocks | 24 songs in 6 blocks | 24: 23 songs, 1 plan cut off at the output limit | 72 songs (blocks 7-24). The launch covered blocks 1-6 only. Two reasons are on record: research closed the study at 6 blocks after reading its result (rulings §56), and the closing record gives the owner's early end (item 66; Section 8.3, item 26) | 19.33 (4.20) | Role-loop failure rate, 400 minus 1,500 tokens: 0.451, 90% interval 0.320 to 0.582 (5 blocks). Limit hits per song, 4 minus 8 turns: 1.083, 0.500 to 1.833 (6 blocks). Approved proposals per song, 8 minus 4 turns: -0.083, -1.000 to 0.833 (6 blocks). For both settings the first measure differed (both intervals leave out zero), but neither met its full rule. Tokens: at 1,500 tokens the mean failure rate was still 0.484 (limit 0.30), and 11 songs were completed against 12 at 400. Turns: the interval for approved proposals includes zero. Only 5 or 6 of 24 blocks were used, so this is not evidence that the settings do not help |
 | RR, lines RR-1 to RR-5 | 540: 120, 60, 30, 300 and 30 | 540 | 540; in RR-3 and RR-5, 55 songs and 5 refused plans | none | 87.18 (0): 27.21, 5.52, 17.06, 20.71 and 16.69 | RR-1, accepted plans, tools minus direct: +0.300 over 60 pairs (49 against 31 accepted), 90% interval 0.158 to 0.426 by methods 8 and 10. By the fixed criterion of its protocol (lower limit above 0) the label is "T1 replicated". It means the same team, model and 30 prompts, not an independent replication. RR-2 to RR-5 are extra samples with no primary; they are not scored yet |
 | RR add-on lines, RR-6B to RR-9C | RR-6B 60 cells; three more lines | 42 | 42 | RR-6B: 18 cells not run, stopped by its spending cap. RR-7C, RR-8D and RR-9C not run (funds) | 4.04 (0) | None; descriptive only |
 | P3, more RR seeds | Seeds 33-38; 240 cells for seeds 33-36 | 240 | 240 | Seeds 37 and 38 not run (funds) | 57.30 (0.44) | Same estimate as RR-1, apart from it, with no verdict set: +0.333 over 120 pairs (100 against 60 accepted), 90% interval 0.239 to 0.419 by method 10 and 0.240 to 0.418 by method 8 |
@@ -1910,7 +1910,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 4. **Order and load confounds.** In RP-031 arm C ran after arms A, B and D in every block, and the repeat samples C2
    and var-A ran last. In R-2 and R-4 the low and high effort cells ran after the medium cells. A change at the
    provider over those hours cannot be told apart from a difference between arms. This was found from the request
-   times before any adherence value was seen, and it applies to every arm comparison in Slot G (rulings §190). A later look at three lines that sent the same single-plan requests over about a day found no steady change (59, 43 and 60 of 300 plans accepted), but one line was lower than the others by about 0.05. It was done after the results were known and does not test the hours inside one block. R-3
+   times before any adherence value was seen, and it applies to every arm comparison in Slot G (rulings §190). A later look at three lines that sent the same single-plan requests over about a day gives no clear answer about a change over time (59, 43 and 60 of 300 plans accepted; middle minus last line -5.7 points, 95% interval -11.7 to +0.4, plans treated as independent). It was done after the results were known and does not test the hours inside one block. R-3
    ran in three segments, and two MIDI-lane songs ran inside its pause. Offline entries ran beside paid lines and
    development agents working on other branches, and from 2026-12-10 beside main-branch builds and gates outside the
    quiet windows (CLAUDE.md owner amendment, ~13:20 EST; item 41); timing entries were moved to a quiet window after

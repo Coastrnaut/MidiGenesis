@@ -420,16 +420,16 @@ binary (lock r2) under the same rules, in report mode only: funk through the R&B
 the metal profile. Nothing was targeted or shown to the factory. Every cell stays in the denominator. For each measure
 we report medians and Cliff's delta (above 0: the new songs are higher) with a 95% bootstrap interval (2,000
 resamples). A measure is "different" when the interval excludes 0, "similar" when it lies inside ±0.147, and
-"inconclusive" otherwise.
+"inconclusive" otherwise. When the interval excludes 0 and also lies inside ±0.147, we say that the difference is smaller than the margin.
 <!-- src: factory200-protocol.md (a)-(c), rulings 1-2; f200-compare/REPORT.md "Inputs" (compare.py 4ade87ce,
 compare.json ecae344d) -->
 
 **Results.** For funk, the new songs score a little higher on CHART (median 0.898 against 0.868; delta +0.23 [0.11,
-0.36]) [after parity], and chart-text errors are as rare (2 of 100 against 4 of 200). Bars are inconclusive (+0.06);
+0.36]) [after parity], and chart-text errors are inconclusive (2 of 100 against 4 of 200; difference 0.0 points, 95% interval -3.4 to +5.1). Bars are inconclusive (+0.06 [-0.10, 0.21]);
 the new songs have more notes (+0.19 [0.05, 0.33]) and lanes (+0.34 [0.20, 0.47]) and fewer sections (-0.32 [-0.45,
 -0.20]). For industrial, CHART is inconclusive (0.804 against 0.787; +0.12 [-0.02, 0.25]), while CHART before gates is
 higher (+0.20 [0.07, 0.33]) [after parity]. The new industrial songs are longer and denser: bars +0.42 [0.29, 0.54],
-sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are similar. They are also less reliable. Chart-text
+sections +0.35 [0.22, 0.47], notes +0.45 [0.33, 0.57]; lanes are slightly higher, by less than the margin (+0.08 [0.045, 0.12]). They are also less reliable. Chart-text
 errors rise from 12 of 200 to 21 of 100 (+15 points [7, 24]), range-gate failures from 4 of 200 to 9 of 95 built (+7.5
 points [2, 15]), and today's judge holds 16 of 100 (11 for unwritten silence, 5 not built), against 1 of 100 funk. The
 error counts of the originals agree with section 3.2: 4 + 12 = 16, the songs delivered with checker errors. All new
@@ -448,7 +448,7 @@ skipped or resent on its outcome. Each genre is compared with its own originals,
 inconclusive. (5) Many measures were tested without multiplicity correction. (6) The funk CHART summary was seen before
 the analysis was run. (7) CHART on a MIDI file cannot see chart-text errors: funk 91 and 96 score 0.898 and 0.962 as
 MIDI and 0 as chart text. Leaving out the pilot changes no verdict; leaving out the held songs moves industrial
-energy_arc from inconclusive to similar. Nobody listened to these songs for research, and nothing here describes how
+energy_arc from inconclusive (-0.04 [-0.17, 0.08]) to similar (+0.01 [-0.12, 0.14]). Nobody listened to these songs for research, and nothing here describes how
 they sound.
 <!-- CT-N; src: REPORT.md "Limits"; effort-correction-2026-12-22.md; factory200-protocol.md DEVIATION 2026-12-20 ~21:00 EST -->
 
@@ -506,7 +506,7 @@ from the velocity-range term. C3 changes only velocities, so it passes the two p
 pcset30) by construction; those passes say nothing about C3 except that the guards do not look at it. C1 rises on
 31.5-37.5% of titles on every seed; its gain comes from the role-separation term, and every C1 row fails RG7 by
 construction because the lane's median moves 12 semitones. The scorer's range gate refused 190 of the 1,000 C1 rows,
-which count as failures and lower its share. C2, C4 and C6 are not gameable on any seed.
+which count as failures and lower its share. C2, C4 and C6 stay below the 25% bar on every seed (highest upper limit of the exact 95% intervals: 8.4%, 19.0% and 7.7%), but they can still raise the score of some titles.
 <!-- CT-B6; src: research-r/r7/report.md §3 and Clarification (679 vs 782); research-r9-assessment.md (R9-40) -->
 
 A second count is easy to confuse with the first. On 782 of the scored C3 rows the velocity-range term rose at all; 103
@@ -840,7 +840,7 @@ The owner then chose one more round (decision 309), again written after a result
 
 The acceptance rule said that any failure meant no re-lock.
 
-The second rerun kept the 165 originals equal to the lock and passed every bar except one cell: Jazz C6 on the smaller eligible set, where 2 of 31 titles rose (by 0.003 and 0.005, in groove lock), so 93.5% showed no gain against the 95% bar. After seeing this, the owner re-locked every genre except Jazz, which is reported but not locked. We record that lock as a post hoc exception to the pre-declared rule.
+The second rerun kept the 165 originals equal to the lock and passed every bar except one cell: Jazz C6 on the smaller eligible set, where 2 of 31 titles rose (by 0.003 and 0.005, in groove lock), so 93.5% showed no gain against the 95% bar. With 31 titles this is a weak test: the rate of rises is 6.5%, with an exact 95% interval of 0.8 to 21.4%. After seeing this, the owner re-locked every genre except Jazz, which is reported but not locked. We record that lock as a post hoc exception to the pre-declared rule.
 
 Two limits remain:
 - one-tick jitter can still raise groove lock slightly in every genre;

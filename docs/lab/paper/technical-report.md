@@ -1351,7 +1351,7 @@ tested (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).
 replays).** Arm A1 (MGL with algorithmic critique) was compared with arm A0 (the earlier procedural generator) on the
 primary objective O3 (`longform.energy_arc_fit`). The mean difference was -0.152 with r = -0.920 (record of 2026-11-30; the record made again on 2026-12-06 gives -0.151 and -0.923), and the
 Holm-corrected test rejected the null. The direction was **opposite to the preregistered hypothesis H2**. Removing
-critique (A2 vs A1) gave an O3 difference not distinguishable from zero. Objectives O1 and O2 were unknown for the MGL
+critique (A2 vs A1) gave an O3 difference not distinguishable from zero (+0.012 over 87 pairs from 29 prompts, 95% interval over prompts -0.009 to +0.042, record of 2026-12-06). Objectives O1 and O2 were unknown for the MGL
 arms because they had no chord map. The sealed holdout evaluation of that protocol was never run. The critique fitness
 of arm A1 includes two metrics that MG-287 later found gameable (leap recovery and accent alignment). So this result
 is also partly circular. None of the experiments X1-X8 tests revision; a later post hoc comparison of plan repair with fresh plans is in manuscript Section 7.2. The literature supports bounded revision only
@@ -1492,7 +1492,7 @@ The Holm-adjusted values come from the frozen claim table (Section 7.2). The Lin
 Planned 42 entries: 39 attempted, 3 never started (E26, E43, E63). Of the 39, 35 completed with a valid outcome and
 4 failed (E15, E32, E44, E52). So 25 entries have a result, 10 are not estimable and 7 are not run. Of the 25, 18
 are recorded as support; 15 of them met a registered criterion and three had none (E11, E39, E60). Of the others, 3
-gave a null result (E03, E10, E17) and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 are
+did not meet their criterion (registered outcome `null`: E03 because of dead zones in swing, E10 and E17 because almost no song differed, so these two say little either way) and 4 went against their criterion (E41, E49, E59, E64). Most of the 15 are
 narrow; the result column gives the limit (validity review, `research-review-audit/support-validity-review.md`;
 rulings §184). "Weight" is the registered kind of entry. A raw p is one-sided, exploratory and unadjusted. A dash
 under "MDE" means that the entry has no test. A dash under "Items" means that no deviation item names the entry. The
