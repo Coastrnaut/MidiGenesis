@@ -73,6 +73,26 @@ are byte-identical to the stored ones.
 1. **Given** a record saved before this change, **When** the project is opened, **Then** the record is listed, can be
    applied and undone, and its stored id and hashes are unchanged.
 
+### User Story 4 - An edit that could not be saved stays until the person decides (Priority: P1)
+
+A person's latest edit can't be saved, because the song was changed elsewhere or the disk is full, and they press a button
+that writes the song. The button does nothing, the edit stays in the window, and the words name the edit and the ways out.
+
+**Why this priority**: without it the click, or the next one, throws the edit away or writes over somebody else's version.
+
+**Independent Test**: another writer stores a version under an unsaved edit; then each way of FR-007 is used once, and at the
+end Undo.
+
+**Acceptance Scenarios**:
+
+1. **Given** an unsaved edit and a version that another writer stored after it, **When** the person presses Apply, Approve or
+   any other button of FR-007, **Then** the button changes nothing, the edit is still shown, the other version is still the
+   stored one, and the words name the edit, the reason and the ways out.
+2. **Given** scenario 1, **When** the person presses Undo, **Then** the edit is taken out, the other version is shown, and the
+   next edit is saved as usual.
+3. **Given** a save that failed because the disk is full, **When** the person makes another edit and its save is then refused,
+   **Then** both edits are still in the window, in order.
+
 ### Edge Cases
 
 - Several kinds changed at once: the reason names each, in a fixed order.
@@ -84,9 +104,16 @@ are byte-identical to the stored ones.
 - A save refused for another reason (another writer changed the song first, a lock, a read-only song) or failed (a full
   disk), when it runs because of something the person clicked: the edits stay pending and shown in the window, still on
   the version they were made on, and the words name them ("Your latest edits (<labels>) were not saved: <reason>. They are
-  still in the window.", for a refusal followed by "Undo takes them out; Edit > Save Recovery Copy keeps them in a file.
-  Closing the window drops them.", then the tab's "Nothing was ..."). FR-007 says until when (reader round 2-d and 2-e,
-  lead 2026-12-23).
+  still in the window.", then for a refusal "Undo takes them out; Edit > Save Recovery Copy keeps them in a file.", for a
+  failure "Edit > Retry save tries again; Edit > Save Recovery Copy keeps them in a file.", then the tab's "Nothing was
+  ..."). FR-007 says until when (reader round 2-d, 2-e and q, lead 2026-12-23).
+- A save fails, the person goes on, and the next save is refused, also one that the timer started: the edits of the failed
+  save and the later ones all stay, exactly as after a refusal. Until now all of them were dropped without a word.
+- An edit made while a save runs that then finds nothing to save: it stays and is saved next (MG-4265, in the same change).
+- Undo after a failed save: the edits are saved first, and then one step is undone; when the save fails again, they stay
+  and nothing is undone. Undo takes out only edits whose save was refused.
+- A selection proposal or a Develop idea proposal that such an edit stops: the words name the edit, and the proposal can still
+  be accepted once the edit is saved or taken out.
 - The same edits tried again (Retry save, Save, a second click on the action, the ordinary save after a further edit on
   top of them): refused again for as long as the reason lasts, and kept again, all of them in order. A mere read of the
   song's version doesn't try them again.
@@ -96,10 +123,12 @@ are byte-identical to the stored ones.
 - Undo in the window while such edits are kept: they are tried once more; refused again, all of them are taken out, the
   newest stored version is shown and no stored version is undone. "Save failed" goes away, unless something else (a
   checkpoint) failed as well. Putting the song back by hand isn't enough: the refused step is still among the edits.
-- Another song opened or imported into this one counts as an edit too: refused when the person saves, it stays shown, and
-  Undo brings the song before it back. Until now Save brought it back (MG-1562); the timer's save still does.
-- A refusal of the ordinary save with no click and no kept edits still discards the edit as before, and closing the window
-  still drops a refused edit; keeping it durably is MG-4259.
+- Another song imported, composed or opened while such an edit is kept: the song is not replaced, and the words name the
+  edit. The other song itself never waits as an edit: the folder answers before it is shown (MG-3935).
+- Closing the window while such edits are kept: the window asks first (retry, save a recovery copy, close anyway). Only
+  "close anyway" drops them. Keeping them beyond that is MG-4259.
+- A refusal of the ordinary save with no click and no kept edits still takes the edit back, as before, and a notice names it
+  (MG-3934).
 - Undo of a candidate that was never applied: refused with `candidate.stale` as today ("the song is not at this
   candidate's result").
 - A change only to the song's id counter (no content change) is not a change (Clarifications).
@@ -127,16 +156,19 @@ are byte-identical to the stored ones.
   Undo of kept candidates; where it keeps candidates (`studio chart patch`) it uses the same whole-song rule.
 - **FR-007**: Before any of the person's actions outside the editor writes the song (Apply and Undo in the Kept
   candidates tab, both Applies in the AI verbs tab (the verbs and the brief editor), Approve in the Approvals tab, the
-  compare dock, Promote in Run controls and Accept part in Candidate decisions; research.md R8 lists every writer and
+  compare dock, Promote in Run controls, Accept part in Candidate decisions, a selection proposal, Develop idea, Approve in
+  the composer session, and importing, composing or opening another song; research.md R8 lists every writer and
   why the others need nothing), the person's pending
   edits MUST be stored first, through one shared step of the studio, so they are judged with the song and never
   written over or thrown away; when they cannot be stored (refused or failed), the action MUST NOT run, the edits MUST
   stay pending in the window, and the tab says what was not saved and why ("... Nothing
-  was changed.", or "... Nothing was decided." in the Approvals tab; the AI result stays for a later Apply). Edits whose
-  save was refused MUST stay in the window whatever the person clicks next (Save, Retry save, Discard, Reject, Restore,
-  Keep as alternative, Redo, another branch, an earlier version, a copy or an archive of the song, another edit), until
-  they are stored, the person takes them out with Undo, or the window is closed; they are never written over another
-  writer's version. Every such refusal MUST name the edits and these ways out, and "Save failed" MUST go away when the
+  was changed.", or "... Nothing was decided." in the Approvals tab; the AI result and a proposal stay for a later Apply). Edits
+  whose save was refused or failed MUST stay in the window whatever the person clicks next (Save, Retry save, Discard,
+  Reject, Restore, Keep as alternative, Redo, another branch, an earlier version, a copy or an archive of the song, another
+  edit) and whatever a later save answers, until they are stored, or the person takes refused edits out with Undo, or the
+  person closes the window and answers its question with "close anyway"; they are never written over another
+  writer's version. Every such message MUST name the edits and the ways out that apply (Undo for a refusal, Retry save for a
+  failure, a recovery copy for both), and "Save failed" MUST go away when the
   edits are stored or gone. Discard and Reject write no song and keep pending edits as they are.
 
 ### Key Entities
@@ -156,8 +188,9 @@ are byte-identical to the stored ones.
 - **SC-005**: In the studio window, an edit made just before Undo or Apply (still waiting to be saved) is in the stored
   song afterwards, and the click is refused with its reason (1 of 1 for each button).
 - **SC-006**: With an edit whose save is really refused, each way of FR-007 leaves the edit in the window and the other
-  writer's version as the stored one (1 of 1 for each way), and one Undo leads back to a song that saves again (1 of 1 for
-  a song changed elsewhere, 1 of 1 for a lock).
+  writer's version as the stored one (1 of 1 for each way), and one Undo leads back to a song that saves again (1 of 1).
+- **SC-007**: After a failed save, one more edit and then a refused save, 0 edits are lost: on this thread and on the
+  writer thread, for a save that a click started and one that the timer started (4 of 4), and once in the studio window.
 
 ## Assumptions
 

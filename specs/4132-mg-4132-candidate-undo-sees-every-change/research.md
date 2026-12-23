@@ -166,3 +166,36 @@ The wider run on 49957e6eb6 (C:/GIT/MidiGenesis-tmp/slot6-ctest-4132.log): 326 o
 refusedSongIsNotAnnounced expected MG-1562's old way (Save brings the last song back); it is changed to the new rule and now
 covers Save, Undo and the timer. workspace.switch_journey and backlog.cap_0290.ac01 ran programs that this build hadn't built
 (mg_qt_tests, mg_evidence_g005).
+
+## R10. Failed saves, proposals and other songs (reader round q, lead 2026-12-23)
+
+- Found by the reader: after a failed save the window says "They are still in the window", but the edits were not marked as
+  kept. One more edit started the timer, the timer's save was refused, and all of them were dropped without a word.
+- Decision: a failed save keeps edits exactly as a refused one does (EditAutosave::report). There is one difference: Undo takes
+  out only edits whose save was refused. An edit whose save failed can still be saved, so Undo tries that first.
+- Alternative considered: keep failed edits only when a click started the save. Rejected: the promise is the same on screen
+  when the timer's save failed.
+- A selection proposal and Develop idea looked only at the code ws.service.stale, which a refused save has too. They then said
+  that the song had changed, and the selection proposal was used up. Now they ask first whether an edit is still unsaved.
+- Another song (import, compose, open): in the batch it is stored before it is shown (MG-3935), by a step that threw a refused
+  waiting edit away with a notice. By the lead's ruling it stops instead and names the edit; the person saves it or takes
+  it out, and tries again. The question before another song replaces an unsaved one is MG-4349.
+- MG-3934 takes refused edits back on Redo, on an action and on Retry save. By the lead's ruling this feature wins there:
+  specs/3934-mg-3934-folder-refused-edit-told/amendments/001.md.
+- After MG-3931 the studio refuses an edit of locked music where it is made, so it never waits. In the merge the tests here that
+  used a lock as the reason use another writer's version instead; the core check keeps the lock cases.
+- On this branch alone, Approve in the composer uses up the proposal when a save stops it; with MG-3932 in the batch it goes on
+  waiting. The composer test asserts that in the merge.
+
+Planted faults, in the one patch C:/GIT/MidiGenesis-tmp/spec-handover/planted-4132-4265.patch (made for the merged commit; one is
+chosen by the environment variable MG_PLANT, which exists only in the patch). P13 to P18 as in R9, and:
+
+| Plant | Fault | Must be caught by |
+|-------|-------|-------------------|
+| P19 | a failed save doesn't mark the edits as kept (the lines before today's repair) | core.workspace_autosave_standalone (checkFailedThenRefused), failedSaveThenRefusedByTheTimer |
+| P20 | Undo takes out edits whose save failed, too | failedSaveThenRefusedByTheTimer |
+| P21 | selection proposal and Develop idea look only at the code | their two rows in whateverThePersonClicks, proposalIsAcceptedAfterwards |
+| P22 | Approve runs the ordinary save | approveStopsWhenAnEditIsRefused(first refused at Approve), approveTriesTheSaveItself |
+| P23 | storeSong runs the ordinary save | row "Import another song" |
+
+Results: filled in from the log of the joint run (T034, T035).

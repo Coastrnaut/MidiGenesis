@@ -60,4 +60,4 @@ MVP: US1 (the paid answer is kept and usable); US2 and US3 in the same build.
 
 ## Phase 8: Reader's findings (2026-12-22, by reading)
 
-- [ ] T020 When the kept candidates cannot be opened, the reply takes the not-kept path: shown with "Not kept (<code>): <reason>", Apply off, the reason in the status, nothing resent (src/gui/ai_verb_panel.cpp); panel case storeThatCannotBeOpened in tests/gui/test_ai_verbs_gui.cpp; planted fault P8 (Apply left on) caught, per FR-005
+- [ ] T020 When the kept candidates cannot be opened, the reply takes the not-kept path: shown with "Not kept (<code>): <reason>", Apply off, the reason in the status, nothing resent (src/gui/ai_verb_panel.cpp); panel case storeThatCannotBeOpened in tests/gui/test_ai_verbs_gui.cpp; planted fault P8 (Apply left on) caught, per FR-005 (its test must be written anew at the merge: MG-4186 sets a damaged record aside, so the store of the old test opens; slot6-ctest-4265.log)
