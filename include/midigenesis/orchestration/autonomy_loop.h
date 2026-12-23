@@ -187,6 +187,8 @@ public:
     virtual int select(const LoopCandidate& current, const std::vector<LoopCandidate>& pool, std::string& reason) = 0;
     // MG-764: a reason when the selector's settings are invalid; the loop then refuses with orch.auto.loop.options.
     virtual std::optional<std::string> invalid() const { return std::nullopt; }
+    // MG-4124: called once when a run ends with a staged song, with the song the run kept; the default ignores it.
+    virtual void finished(const LoopCandidate& kept) { (void)kept; }
 };
 class StopPolicy {
 public:
