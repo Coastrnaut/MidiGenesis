@@ -293,85 +293,53 @@ std::optional<std::pair<ws::SessionId, ws::TaskId>> durableTask(ws::WorkspaceSer
 
 class Mg4147ApprovalDraft : public QObject {
     Q_OBJECT
-private slots:
-    void approveNamesDraft() {
-        Song s;
-        QVERIFY(s.ok);
-        const auto d = s.draft({orch::NoteAdd{"Bass", 43, 2 * kBar + 960, 240, 90}});
-        QString error;
-        QVERIFY2(s.approve(d, &error), qPrintable(error));
-        const auto m = s.meta(s.head().revision.id.str());
-        QCOMPARE(m.operation, std::string("approval"));
-        QVERIFY2(m.draftSource.has_value(), "the approval names no draft");
-        QCOMPARE(m.draftSource->revision.str(), d.record.candidateRevision.str());
-        QCOMPARE(m.draftSource->hash, s.draftHash(d));
-        QVERIFY(!m.editedBeforeApproval);
-    }
-
-    void partialNamesDraftEdited() {
-        Song s;
-        QVERIFY(s.ok);
-        const auto d = s.draft({orch::NoteAdd{"Bass", 45, 2 * kBar + 1440, 240, 90}, orch::NoteAdd{"Bass", 47, 4 * kBar + 960, 240, 90}});
-        QString status;
-        QVERIFY2(s.acceptPart(d, 3, 3, &status), qPrintable(status));
-        const auto m = s.meta(s.head().revision.id.str());
-        QCOMPARE(m.operation, std::string("approval"));
-        QVERIFY2(m.draftSource.has_value(), "the partial acceptance names no draft");
-        QCOMPARE(m.draftSource->revision.str(), d.record.candidateRevision.str());
-        QCOMPARE(m.draftSource->hash, s.draftHash(d));
-        QVERIFY(m.editedBeforeApproval);
-    }
-
-    void composerApproveNamesDraft() {
-        Song s;
-        QVERIFY(s.ok);
-        ComposerSessionService svc(s.doc.get());
-        svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
-        ComposerSessionPanel view(&svc);
-        QVERIFY(view.startFromPlan());
-        waitIdle(svc);
-        int row = firstApprovable(svc), exactly = 0;
-        QVERIFY2(row >= 0, "the session staged no change");
-        for (int round = 0; round < 6 && row >= 0; ++round) {
-            const auto r = svc.proposalRows()[static_cast<std::size_t>(row)];
-            const auto stored = storedDraft(*s.doc, r.id);
-            QVERIFY2(stored.has_value(), qPrintable("no stored draft for " + r.id));
-            const std::string before = s.head().revision.id.str();
-            const bool onThisVersion = stored->baseToken == s.head().token.str();
-            QVERIFY2(view.approveRow(row), qPrintable(view.statusText()));
-            QVERIFY(s.head().revision.id.str() != before);
-            const auto m = s.meta(s.head().revision.id.str());
-            QCOMPARE(m.operation, std::string("approval"));
-            // A draft made on the version it is approved on, with the music shown, is taken exactly and named; a draft
-            // made before an earlier approval is not the music shown, so the shown music is committed and no draft named.
-            if (!onThisVersion) {
-                QVERIFY2(!m.draftSource.has_value(), qPrintable("Approve of " + r.id + " names a draft that is not the music shown"));
-                waitIdle(svc);
-                row = firstApprovable(svc);
-                continue;
-            }
-            ++exactly;
-            QVERIFY2(m.draftSource.has_value(), qPrintable("Approve of " + r.id + " names no draft"));
-            QCOMPARE(m.draftSource->revision.str(), stored->candidateRevision->str());
-            QVERIFY(!m.editedBeforeApproval);
-            const auto dm = s.meta(stored->candidateRevision->str());
-            if (!r.role.isEmpty() && r.role != QStringLiteral("composer"))
-                QVERIFY2(dm.role == r.role.toStdString(), qPrintable("the draft of " + r.id + " is stored with role " + QString::fromStdString(dm.role) +
-                                                                     ", not " + r.role));
-            waitIdle(svc);
-            row = firstApprovable(svc);
-        }
-        QVERIFY(exactly >= 1);
-    }
-
-    // "Resume interrupted run": the draft kept from before the resume holds other notes than the resumed run shows, under
-    // the same proposal id, role and summary. An interrupted run is copied while closed: copy A is resumed to learn the
-    // row and its draft; in copy B that draft, one note moved, is kept in the session record (planted), then B is resumed.
-    // Approve in the window commits the music shown, never the old notes, and the version names no draft.
-    void resumedOtherNotesNamesNoDraft() {
+    // An interrupted durable run in copy A and copy B (see resumedOtherNotesStoredAgain); B's kept record points at A's
+    // resumed draft with one note moved.
+    struct Resumed {
         QTemporaryDir dirA, dirB;
-        QVERIFY(dirA.isValid() && dirB.isValid());
         std::pair<ws::SessionId, ws::TaskId> dt;
+        ws::SessionProposalRecord shown;
+        std::string planted;
+        StableId movedId{};
+        int movedPitch = -1, shownPitch = -1;
+        bool resume(StudioDocument& doc, ComposerSessionService& svc) {
+            const ws::TaskId task = dt.second;
+            svc.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
+            svc.restoreFromWorkspace();
+            if (!svc.resumeInfo().available) return false;
+            if (!svc.resumeRun(std::make_shared<ResumeResponder>(-1))) return false;
+            QElapsedTimer t;
+            t.start();
+            while (svc.isRunning() && t.elapsed() < 120000) QTest::qWait(20);
+            QCoreApplication::processEvents();
+            (void)doc;
+            return !svc.isRunning();
+        }
+        int rowOf(const ComposerSessionService& svc) const {
+            const auto rows = svc.proposalRows();
+            for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+                if (rows[static_cast<std::size_t>(i)].id.toStdString() == shown.id && rows[static_cast<std::size_t>(i)].approvable) return i;
+            return -1;
+        }
+        // The approved song holds the notes the resumed run showed, not the moved one.
+        void checkShownNotes(const Composition& song) const {
+            bool found = false;
+            for (const auto& t : song.tracks)
+                for (const auto& n : t.notes)
+                    if (n.id == movedId) {
+                        found = true;
+                        QVERIFY2(n.pitch != movedPitch, "the old draft's notes were committed, not the music shown");
+                        QCOMPARE(int(n.pitch), shownPitch);
+                    }
+            QVERIFY2(found, "the moved note is not in the approved song");
+        }
+    };
+    void plantResumed(Resumed& out) {
+        QVERIFY(out.dirA.isValid() && out.dirB.isValid());
+        auto& dirA = out.dirA;
+        auto& dirB = out.dirB;
+        auto& dt = out.dt;
+        auto& shown = out.shown;
         {
             StudioDocument doc;
             QVERIFY(doc.attachWorkspace(dirA.path()).ok());
@@ -413,7 +381,6 @@ private slots:
             return !svc.isRunning();
         };
         // Copy A: the row the resumed run shows and the draft it stores for it.
-        ws::SessionProposalRecord shown;
         ws::RevisionEnvelope otherNotes;
         {
             StudioDocument docA;
@@ -434,6 +401,7 @@ private slots:
         for (auto& t : otherNotes.score.tracks)
             if (!moved && !t.notes.empty()) moved = &t.notes.front();
         QVERIFY(moved);
+        out.shownPitch = moved->pitch;
         moved->pitch = static_cast<std::uint8_t>(moved->pitch < 100 ? moved->pitch + 7 : moved->pitch - 7);
         const StableId movedId = moved->id;
         const int movedPitch = moved->pitch;
@@ -453,29 +421,203 @@ private slots:
         kept.candidateBranch = planted->branch;
         rec.value().proposals.push_back(kept);
         QVERIFY(doc2.saveDraft(QString::fromUtf8(ws::kSessionDraftKey), QString::fromStdString(ws::sessionRecordToJson(rec.value()).dump()), true).ok());
+        out.movedId = movedId;
+        out.movedPitch = movedPitch;
+        out.planted = planted->revision.str();
+    }
+
+private slots:
+    void approveNamesDraft() {
+        Song s;
+        QVERIFY(s.ok);
+        const auto d = s.draft({orch::NoteAdd{"Bass", 43, 2 * kBar + 960, 240, 90}});
+        QString error;
+        QVERIFY2(s.approve(d, &error), qPrintable(error));
+        const auto m = s.meta(s.head().revision.id.str());
+        QCOMPARE(m.operation, std::string("approval"));
+        QVERIFY2(m.draftSource.has_value(), "the approval names no draft");
+        QCOMPARE(m.draftSource->revision.str(), d.record.candidateRevision.str());
+        QCOMPARE(m.draftSource->hash, s.draftHash(d));
+        QVERIFY(!m.editedBeforeApproval);
+    }
+
+    void partialNamesDraftEdited() {
+        Song s;
+        QVERIFY(s.ok);
+        const auto d = s.draft({orch::NoteAdd{"Bass", 45, 2 * kBar + 1440, 240, 90}, orch::NoteAdd{"Bass", 47, 4 * kBar + 960, 240, 90}});
+        QString status;
+        QVERIFY2(s.acceptPart(d, 3, 3, &status), qPrintable(status));
+        const auto m = s.meta(s.head().revision.id.str());
+        QCOMPARE(m.operation, std::string("approval"));
+        QVERIFY2(m.draftSource.has_value(), "the partial acceptance names no draft");
+        QCOMPARE(m.draftSource->revision.str(), d.record.candidateRevision.str());
+        QCOMPARE(m.draftSource->hash, s.draftHash(d));
+        QVERIFY(m.editedBeforeApproval);
+    }
+
+    // (a) A session with several open changes: every Approve in the window names its own draft, stored again on the
+    // version it is approved on, taken exactly (edited no), with the role of the proposal that wrote it.
+    void composerApproveNamesDraft() {
+        Song s;
+        QVERIFY(s.ok);
+        ComposerSessionService svc(s.doc.get());
+        svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+        ComposerSessionPanel view(&svc);
+        QVERIFY(view.startFromPlan());
+        waitIdle(svc);
+        int row = firstApprovable(svc), approved = 0;
+        QVERIFY2(row >= 0, "the session staged no change");
+        for (int round = 0; round < 6 && row >= 0; ++round) {
+            const auto r = svc.proposalRows()[static_cast<std::size_t>(row)];
+            const auto stored = storedDraft(*s.doc, r.id);
+            QVERIFY2(stored.has_value(), qPrintable("no stored draft for " + r.id));
+            QVERIFY2(stored->baseToken == s.head().token.str(), qPrintable("the draft of " + r.id + " was not stored again on this version"));
+            const std::string before = s.head().revision.id.str();
+            QVERIFY2(view.approveRow(row), qPrintable(view.statusText()));
+            QVERIFY(s.head().revision.id.str() != before);
+            const auto m = s.meta(s.head().revision.id.str());
+            QCOMPARE(m.operation, std::string("approval"));
+            QVERIFY2(m.draftSource.has_value(), qPrintable(QStringLiteral("Approve %1 (%2) names no draft").arg(approved + 1).arg(r.id)));
+            QCOMPARE(m.draftSource->revision.str(), stored->candidateRevision->str());
+            QVERIFY(!m.editedBeforeApproval);
+            const auto dm = s.meta(stored->candidateRevision->str());
+            if (!r.role.isEmpty() && r.role != QStringLiteral("composer"))
+                QVERIFY2(dm.role == r.role.toStdString(), qPrintable("the draft of " + r.id + " is stored with role " + QString::fromStdString(dm.role) +
+                                                                     ", not " + r.role));
+            ++approved;
+            waitIdle(svc);
+            row = firstApprovable(svc);
+        }
+        qInfo("composerApproveNamesDraft: %d approval(s), each naming its own draft", approved);
+        QVERIFY2(approved >= 2, qPrintable(QStringLiteral("only %1 approval(s); a later Approve is the case").arg(approved)));
+    }
+
+    // (c) After an approval in the window the studio closes; reopened, the other open changes are approved from the saved
+    // session without being refused as stale, naming their draft. On a copy of the same folder, a change of the song after
+    // reopening (a hand edit) makes the saved change really out of date: it is still refused (ws.service.stale).
+    void reopenAfterApprovalNotStale() {
+        QTemporaryDir dir, copy;
+        QVERIFY(dir.isValid() && copy.isValid());
+        QString open;
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4147")).ok());
+            QVERIFY(doc.bridge() && doc.bridge()->edit(song(), "seed").ok() && doc.followCommittedHead());
+            ComposerSessionService svc(&doc);
+            svc.setPlanSupplier([] { return QString::fromUtf8(kSessionPlan); });
+            ComposerSessionPanel view(&svc);
+            QVERIFY(view.startFromPlan());
+            waitIdle(svc);
+            const int first = firstApprovable(svc);
+            QVERIFY2(first >= 0, "the session staged no change");
+            QVERIFY2(view.approveRow(first), qPrintable(view.statusText()));
+            waitIdle(svc);
+            const int next = firstApprovable(svc);
+            QVERIFY2(next >= 0, "no second open change after the first approval");
+            open = svc.proposalRows()[static_cast<std::size_t>(next)].id;
+        }  // the studio closes
+        std::error_code ec;
+        std::filesystem::copy(pathFromUtf8(dir.path().toStdString()), pathFromUtf8(copy.path().toStdString()),
+                              std::filesystem::copy_options::recursive | std::filesystem::copy_options::overwrite_existing, ec);
+        QVERIFY2(!ec, ec.message().c_str());
+        auto rowOf = [&](ComposerSessionService& svc) {
+            const auto rows = svc.proposalRows();
+            for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+                if (rows[static_cast<std::size_t>(i)].id == open) return i;
+            return -1;
+        };
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(dir.path(), QStringLiteral("MG-4147")).ok());
+            ComposerSessionService svc(&doc);
+            svc.restoreFromWorkspace();
+            ComposerSessionPanel view(&svc);
+            const int row = rowOf(svc);
+            QVERIFY2(row >= 0 && svc.proposalRows()[static_cast<std::size_t>(row)].approvable, qPrintable(open + " is not open after reopening"));
+            QVERIFY2(view.approveRow(row), qPrintable("refused after reopening: " + svc.statusText()));
+            auto& ws = *doc.workspaceService();
+            const auto m = ws.revisionMetadata(ws.snapshot("main").value().revision.id.str()).value();
+            QVERIFY2(m.draftSource.has_value(), "the approval from the saved session names no draft");
+        }
+        {
+            StudioDocument doc;
+            QVERIFY(doc.attachWorkspace(copy.path(), QStringLiteral("MG-4147")).ok());
+            ComposerSessionService svc(&doc);
+            svc.restoreFromWorkspace();
+            ComposerSessionPanel view(&svc);
+            QVERIFY(doc.apply(QStringLiteral("hand edit"), [](Composition& c) {
+                for (auto& t : c.tracks)
+                    if (!t.notes.empty()) {
+                        t.notes.front().velocity = static_cast<std::uint8_t>(t.notes.front().velocity > 60 ? 40 : 90);
+                        break;
+                    }
+                return okStatus();
+            }));
+            const int row = rowOf(svc);
+            QVERIFY(row >= 0);
+            QVERIFY2(!view.approveRow(row), "a change prepared before the hand edit was approved");
+            QCOMPARE(doc.lastErrorCode(), QStringLiteral("ws.service.stale"));
+            auto& ws = *doc.workspaceService();
+            QVERIFY(ws.revisionMetadata(ws.snapshot("main").value().revision.id.str()).value().operation != "approval");
+        }
+    }
+
+    // "Resume interrupted run": the draft kept from before the resume holds other notes than the resumed run shows, under
+    // the same proposal id, role and summary. An interrupted run is copied while closed: copy A is resumed to learn the
+    // row and its draft; in copy B that draft, one note moved, is kept in the session record (planted), then B is resumed.
+    // The draft is stored again with the music shown; Approve in the window commits that music and names the new draft.
+    void resumedOtherNotesStoredAgain() {
+        Resumed r;
+        plantResumed(r);
+        if (QTest::currentTestFailed()) return;
+        StudioDocument doc2;
+        QVERIFY(doc2.attachWorkspace(r.dirB.path()).ok());
         ComposerSessionService svc2(&doc2);
-        QVERIFY2(resume(doc2, svc2), qPrintable(svc2.statusText()));
+        QVERIFY2(r.resume(doc2, svc2), qPrintable(svc2.statusText()));
         ComposerSessionPanel view(&svc2);
-        int row = -1;
-        const auto rows = svc2.proposalRows();
-        for (int i = 0; i < static_cast<int>(rows.size()); ++i)
-            if (rows[static_cast<std::size_t>(i)].id.toStdString() == shown.id && rows[static_cast<std::size_t>(i)].approvable) row = i;
-        QVERIFY2(row >= 0, ("the resumed run does not show " + shown.id).c_str());
-        const auto still = storedDraft(doc2, QString::fromStdString(shown.id));
-        QVERIFY2(still && still->candidateRevision->str() == planted->revision.str(), "the resumed run did not reuse the kept draft");
+        const int row = r.rowOf(svc2);
+        QVERIFY2(row >= 0, ("the resumed run does not show " + r.shown.id).c_str());
+        const auto again = storedDraft(doc2, QString::fromStdString(r.shown.id));
+        QVERIFY2(again && again->candidateRevision->str() != r.planted, "the kept draft with the old notes was not stored again");
         QVERIFY2(view.approveRow(row), qPrintable(view.statusText()));
+        auto& ws2 = *doc2.workspaceService();
         auto head = ws2.snapshot("main").value();
         const auto m = ws2.revisionMetadata(head.revision.id.str()).value();
         QCOMPARE(m.operation, std::string("approval"));
-        QVERIFY2(!m.draftSource.has_value(), "the version names the old draft");
-        bool found = false;
-        for (const auto& t : head.envelope.score.tracks)
-            for (const auto& n : t.notes)
-                if (n.id == movedId) {
-                    found = true;
-                    QVERIFY2(n.pitch != movedPitch, "the old draft's notes were committed, not the music shown");
-                }
-        QVERIFY2(found, "the moved note is not in the approved song");
+        QVERIFY2(m.draftSource.has_value(), "the version names no draft");
+        QVERIFY2(m.draftSource->revision.str() != r.planted, "the version names the old draft");
+        QCOMPARE(m.draftSource->revision.str(), again->candidateRevision->str());
+        r.checkShownNotes(head.envelope.score);
+    }
+
+    // (b) The same, but the studio is closed after the resume and before Approve: reopened, Approve commits the notes the
+    // resumed run showed, not the old ones.
+    void resumedClosedReopenedCommitsShown() {
+        Resumed r;
+        plantResumed(r);
+        if (QTest::currentTestFailed()) return;
+        {
+            StudioDocument doc2;
+            QVERIFY(doc2.attachWorkspace(r.dirB.path()).ok());
+            ComposerSessionService svc2(&doc2);
+            QVERIFY2(r.resume(doc2, svc2), qPrintable(svc2.statusText()));
+            QVERIFY2(r.rowOf(svc2) >= 0, ("the resumed run does not show " + r.shown.id).c_str());
+        }  // closed before Approve
+        StudioDocument doc3;
+        QVERIFY(doc3.attachWorkspace(r.dirB.path()).ok());
+        ComposerSessionService svc3(&doc3);
+        const ws::TaskId task = r.dt.second;
+        svc3.setDurableLoopTaskResolver([task](ws::WorkspaceStore&, std::string_view) -> std::optional<ws::TaskId> { return task; });
+        svc3.restoreFromWorkspace();
+        ComposerSessionPanel view(&svc3);
+        const int row = r.rowOf(svc3);
+        QVERIFY2(row >= 0, ("the reopened session does not show " + r.shown.id).c_str());
+        QVERIFY2(view.approveRow(row), qPrintable(svc3.statusText()));
+        auto& ws3 = *doc3.workspaceService();
+        auto head = ws3.snapshot("main").value();
+        const auto m = ws3.revisionMetadata(head.revision.id.str()).value();
+        QVERIFY2(!m.draftSource || m.draftSource->revision.str() != r.planted, "the reopened session approved the old draft");
+        r.checkShownNotes(head.envelope.score);
     }
 
     void commandsShowDraft() {
