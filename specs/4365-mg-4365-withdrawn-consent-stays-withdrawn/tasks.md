@@ -52,16 +52,27 @@ own in a temporary folder.
 - [ ] T015 [US3] Test `lock_has_an_owner`: the first writer stands still, its lock is taken over, the second writes, a third waits; the first wakes: `ws.consent.store_busy`, the file has the second's bytes, the lock of the second is there, the third did not get in beside it (FR-008, SC-005), tests/core_standalone/mg4365_withdrawal_check.cpp
 - [ ] T016 [US3] The owner's word in the lock, read before the replacement and before the removal, src/workspace/consent_store.cpp
 
+## Phase 5b: User Story 4 - Withdraw on the command line (P2)
+
+**Goal**: one command takes everything back and says what it did.
+
+**Independent Test**: the built command line program, run as a person does.
+
+- [ ] T021 [US4] Test `command_withdraws_all`: each kind of consent given; the command runs without input and asks nothing; its answer names each kind with its number; then none of the five ways sends, in an open window neither; without a consent: exit 0 and the words for it; `--dry-run` writes nothing; no key, account, song name or path in the answer (FR-015, FR-016, SC-007), tests/cli/studio/consent/consent.cmake, tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T022 [US4] Test `command_names_what_was_not_stored`: a place that can't be written: exit 8, `studio.consent.withdrawal_not_stored`, the consents still count; a write-protected consent file: exit 0, the old entries are named, and nothing sends (FR-016, SC-007), tests/core_standalone/mg4365_withdrawal_check.cpp
+- [ ] T023 [US4] The command as in contracts/withdraw-command.md, with its row in the list of commands, src/cli/studio/studio_provider.cpp
+
 ## Phase 6: Polish
 
-- [ ] T017 [P] The documents: the record, what is done in doubt, the limits that stay (FR-013), docs/cli/README.md, docs/guides/privacy-security.md
+- [ ] T017 [P] The documents: the record, what is done in doubt, the limits that stay, the command to withdraw (FR-013), docs/cli/README.md, docs/guides/privacy-security.md
 - [ ] T018 A test names the readers of consents (research.md, section 5) and fails when a new one does not use the rule, tests/core_standalone/mg4365_withdrawal_check.cpp
-- [ ] T019 The six planted faults of quickstart.md: each turns exactly its test red, quickstart.md
+- [ ] T019 The eight planted faults of quickstart.md: each turns exactly its test red, quickstart.md
 - [ ] T020 The tests of the changed areas pass with current programs; no test contacts a provider or starts Claude Code (FR-014), tests/core_standalone/mg4365_withdrawal_check.cpp
 
 ## Dependencies & Execution Order
 
-T001 to T004; T005 to T007 before T008 to T012; T013 before T014; T015 before T016; then T017 to T020. MG-4353 and MG-4337 build on this.
+T001 to T004; T005 to T007 before T008 to T012; T013 before T014; T015 before T016; T021 and T022 before T023, after T004 and T008; then T017 to T020.
+MG-4353 and MG-4337 build on this.
 
 ## Parallel Example
 

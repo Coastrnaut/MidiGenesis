@@ -16,3 +16,5 @@ Expected: all pass. Planted faults:
 | `planted-4365-lock-removed-by-name.patch` (today's removal) | `backlog.mg_4365.lock_has_an_owner` |
 | `planted-4365-number-taken-twice.patch` | `backlog.mg_4365.no_withdrawal_is_lost` |
 | `planted-4365-note-always-written.patch` | `backlog.mg_4365.bytes_as_before` |
+| `planted-4365-command-only-clears-the-file.patch` (the command writes no entry) | `backlog.mg_4365.command_withdraws_all` |
+| `planted-4365-command-hides-a-failed-write.patch` | `backlog.mg_4365.command_names_what_was_not_stored` |
