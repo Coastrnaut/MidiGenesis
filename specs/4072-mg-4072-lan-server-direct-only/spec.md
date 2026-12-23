@@ -11,6 +11,16 @@ acceptance: AC-1 with a system proxy set, a chat request to an approved LAN serv
 [planted: loopback only]; AC-2 one case per reserved range and embedded IPv4 form gives `net.resolved_private`; AC-3 the
 table asserts the exact reason for each refused spelling.
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Do the newly refused ranges also apply when the person writes the address itself as the remote host (a literal), not
+  only when a name resolves there? → A: Yes, both: the same non-public rule judges literals (refused `net.private_address`,
+  as today for other private literals) and resolved addresses (`net.resolved_private`) (FR-003).
+- Q: Must the direct path for a LAN server also cover streamed chat requests and the model list? → A: Yes, every request
+  the policy admitted as a LAN server goes direct, whatever its method or streaming; the model list already does (FR-001).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A song request to my LAN model server goes straight to it (Priority: P1)
@@ -103,7 +113,8 @@ nothing gives `net.dns_failed` and the network-object count does not move.
   computer's proxy settings (no change; MG-1365 ruling, MG-1196 default).
 - **FR-003**: The resolved-address check MUST treat as non-public: 0.0.0.0/8, 192.0.0.0/24, 198.18.0.0/15, 240.0.0.0/4
   (including 255.255.255.255), fec0::/10, and 64:ff9b::/96 or 2002::/16 addresses whose embedded IPv4 address is
-  non-public; those are refused with `net.resolved_private` before any connection.
+  non-public; a name resolving there is refused with `net.resolved_private`, and a remote host written as such a literal
+  with `net.private_address`, both before any connection.
 - **FR-004**: NAT64 (64:ff9b::/96) and 6to4 (2002::/16) addresses whose embedded IPv4 address is public MUST be judged as
   that public address (not refused by this change).
 - **FR-005**: The endpoint-policy table MUST check one exact reason code per refused spelling (no "any code" rows).
