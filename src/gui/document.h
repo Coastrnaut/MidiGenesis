@@ -128,6 +128,9 @@ public:
         bool checkedOffWindowThread = false;  // it ran on a thread other than the window's
         bool damagedNewest = false;         // the newest version did not read; `shownRevision` is shown instead
         QString shownRevision;
+        // The file still needed its schema upgrade (or had no tables yet): only the checks that need no schema ran, and
+        // the whole report runs again after the upgrade, before anything else is stored.
+        bool beforeUpgrade = false;
     };
     const SongDamage& songDamage() const { return damage_; }
     // Exact revision token of what comp() shows: "w1-<sequence>-<hash>" attached, "legacy-<n>" otherwise.
@@ -378,6 +381,8 @@ private:
     void ok();
     bool commitEdit(const Composition& next, const QString& label, QString* error);
     SongDamage checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const;  // MG-4049
+    Status recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer);  // MG-4049
+    static Status oldDamagedRefusal(const SongDamage& damage);                                    // MG-4049
     std::optional<Error> damageRefusal() const;                                                   // MG-4049
     Status attachImpl(const QString& dir, const QString& title, bool forceReadOnly, const ws::OpenObserver& observer);  // MG-346, MG-550
     bool flushPending(QString* error);  // MG-342: stores pending edits before an action that needs the head

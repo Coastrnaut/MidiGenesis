@@ -295,7 +295,7 @@ bool StartScreenDialog::openSelectedRecent() {
     const QString loc = it->data(kLocationRole).toString();
     Status st = okStatus();
     if (QFileInfo(loc).isDir())
-        st = w_->document()->attachWorkspace(loc, QString::fromStdString(shell::recentName(loc.toStdString())));
+        st = w_->openSongWorkspace(loc, QString::fromStdString(shell::recentName(loc.toStdString())));  // MG-4049: the shared way
     else
         st = w_->openProject(loc);
     if (!st.ok()) {

@@ -1400,7 +1400,10 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_mg4049_damaged_song_guard PRIVATE mg_workspace_qt Qt6::Sql)
     foreach(_dmg "backlog.mg4049.ac01_damaged_older_version;damagedOlderVersion"
                  "backlog.mg4049.ac02_damaged_newest_read_only;damagedNewestReadOnly"
-                 "backlog.mg4049.ac03_intact_song_saves;intactSongSaves")
+                 "backlog.mg4049.ac03_intact_song_saves;intactSongSaves"
+                 "backlog.mg4049.ac04_older_song_upgraded;olderSongUpgraded" "backlog.mg4049.ac05_empty_file_opens;emptyFileOpens"
+                 "backlog.mg4049.ac06_old_and_damaged_refused;oldAndDamagedRefused"
+                 "backlog.mg4049.ac07_recent_song_shows_notice;recentSongShowsNotice")
         list(GET _dmg 0 _dmg_name)
         list(GET _dmg 1 _dmg_slot)
         add_test(NAME ${_dmg_name} COMMAND mg_studio_tests test_mg4049_damaged_song_guard ${_dmg_slot})

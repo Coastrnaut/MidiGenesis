@@ -3,10 +3,15 @@
 // own database connection (as tests/workspace_qt/test_fault_corruption.cpp does), and a new window opens the folder. The
 // notice center and the status bar are read, an edit is tried, and the database bytes are compared before the open and
 // after the window is closed. Nothing is contacted.
+// Lead recheck (reader of ae3ccc4efe): a song file of an older schema (the committed version-10 archive) and an empty
+// file are not damage: they open writable, upgraded after their safety copy, checked after the upgrade (ac04, ac05); an
+// old file that is also damaged is refused, neither upgraded nor changed (ac06). A recent song opened from the start
+// screen takes the same way and shows the same notice, and a second open while one runs is refused (ac07).
 #include "mg_test_main.h"
 #include <QDir>
 #include <QFile>
 #include <QSqlDatabase>
+#include <QSettings>
 #include <QSqlQuery>
 #include <QStatusBar>
 #include <QTemporaryDir>
@@ -16,11 +21,16 @@
 #include "document.h"
 #include "mainwindow.h"
 #include "midigenesis/core/score.h"
+#include "midigenesis/shell/start_screen.h"
+#include "midigenesis/workspace/archive.h"
+#include "midigenesis/workspace/migration_safety.h"
 #include "midigenesis/shell/notifications.h"
 #include "midigenesis/workspace/service.h"
 #include "midigenesis/workspace_qt/project_lock.h"
 #include "midigenesis/workspace_qt/sqlite_store.h"
 #include "notification_area.h"
+#include "start_screen.h"
+#include "studio_shell.h"
 
 using namespace mg;
 using namespace mg::gui;
@@ -138,6 +148,57 @@ std::vector<std::string> damageNotices(MainWindow& w) {
     return out;
 }
 bool has(const std::string& s, const char* part) { return s.find(part) != std::string::npos; }
+
+// The song file of an older MidiGenesis (the committed cross-version archive, file version 10), as `song`'s song file.
+bool plantOldSong(const QString& song) {
+    QTemporaryDir unpack;
+    auto a = ws::inspectArchive(MG_FIXTURE_DIR "/r6/archive/v1-main-01.mgarchive", unpack.filePath("a").toStdString(), ws::sqliteStoreOpener());
+    if (!a.ok()) return false;
+    return QDir().mkpath(song) && QFile::copy(QString::fromStdString(a->backupDirectory) + "/backup.sqlite", dbOf(song)) &&
+           QFile::setPermissions(dbOf(song), QFile::ReadOwner | QFile::WriteOwner);
+}
+int userVersion(const QString& song) {
+    int v = -1;
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4049_version"));
+        c.setDatabaseName(dbOf(song));
+        c.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+        if (c.open()) {
+            QSqlQuery q(c);
+            if (q.exec(QStringLiteral("PRAGMA user_version")) && q.next()) v = q.value(0).toInt();
+            q.finish();
+            c.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg4049_version"));
+    return v;
+}
+std::string firstScoreHash(const QString& song) {
+    std::string h;
+    {
+        QSqlDatabase c = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("mg4049_hash"));
+        c.setDatabaseName(dbOf(song));
+        c.setConnectOptions(QStringLiteral("QSQLITE_OPEN_READONLY"));
+        if (c.open()) {
+            QSqlQuery q(c);
+            if (q.exec(QStringLiteral("SELECT hash FROM blobs WHERE kind = 'score' ORDER BY hash LIMIT 1")) && q.next())
+                h = q.value(0).toString().toStdString();
+            q.finish();
+            c.close();
+        }
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("mg4049_hash"));
+    return h;
+}
+QStringList safetyCopies(const QString& song) {
+    return QDir(QDir(song).filePath(QString::fromLatin1(ws::kMigrationBackupDirectoryName))).entryList(QDir::AllEntries | QDir::NoDotAndDotDot);
+}
+bool editStored(MainWindow& w, int pitch) {
+    return w.document()->apply(QStringLiteral("edit %1").arg(pitch), [pitch](Composition& c) {
+        c = seed(pitch);
+        return okStatus();
+    }) && w.document()->flushAutosave();
+}
 void settle() {
     for (int i = 0; i < 10; ++i) QCoreApplication::processEvents();
 }
@@ -230,6 +291,110 @@ private slots:
             QVERIFY(w.document()->flushAutosave());
         }
         QCOMPARE(versions(song).size(), count + 1);
+    }
+
+    // ac04: a song of an older schema is not damage: it opens writable, upgraded after its safety copy, and the whole
+    // report runs after the upgrade (clean here).
+    void olderSongUpgraded() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        QCOMPARE(userVersion(song), 10);
+        {
+            MainWindow w(opts(d, song));
+            settle();
+            QVERIFY(w.document()->attached());
+            QVERIFY(!w.document()->workspaceReadOnly());
+            QVERIFY2(w.document()->songDamage().problems.isEmpty(), qPrintable(w.document()->songDamage().problems.join("; ")));
+            QVERIFY(w.document()->songDamage().checkRan);
+            QCOMPARE(damageNotices(w).size(), std::size_t(0));
+            QVERIFY(editStored(w, 66));
+        }
+        QVERIFY(userVersion(song) > 10);
+        QCOMPARE(safetyCopies(song).size(), 1);
+        qInfo("mg4049 ac04: schema 10 opened writable, upgraded to %d, safety copy %s", userVersion(song), qPrintable(safetyCopies(song).front()));
+    }
+
+    // ac05: a song file without tables yet opens writable as a new song.
+    void emptyFileOpens() {
+        QTemporaryDir d;
+        const QString song = d.filePath("empty.mgworkspace");
+        QVERIFY(QDir().mkpath(song));
+        {
+            QFile f(dbOf(song));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+        }
+        {
+            MainWindow w(opts(d, song));
+            settle();
+            QVERIFY(w.document()->attached());
+            QVERIFY(!w.document()->workspaceReadOnly());
+            QVERIFY(w.document()->songDamage().problems.isEmpty());
+            QVERIFY(editStored(w, 61));
+        }
+        QVERIFY(!versions(song).empty());
+    }
+
+    // ac06: an old song file that is also damaged is refused: neither upgraded nor changed, no safety copy, and the
+    // reason is said.
+    void oldAndDamagedRefused() {
+        QTemporaryDir d;
+        const QString song = d.filePath("old-damaged.mgworkspace");
+        QVERIFY(plantOldSong(song));
+        const std::string hash = firstScoreHash(song);
+        QVERIFY(!hash.empty());
+        QVERIFY(damage(song, hash));
+        const QByteArray before = songBytes(song);
+        {
+            MainWindow w(opts(d, song));
+            settle();
+            QVERIFY(!w.document()->attached());
+            const QString status = w.statusBar()->currentMessage();
+            QVERIFY2(status.contains(QStringLiteral("ws.health.corrupt")) && status.contains(QStringLiteral("neither upgraded nor changed")),
+                     qPrintable(status));
+            qInfo("mg4049 ac06: %s", qPrintable(status));
+        }
+        QCOMPARE(songBytes(song), before);
+        QCOMPARE(userVersion(song), 10);
+        QVERIFY(safetyCopies(song).isEmpty());
+    }
+
+    // ac07: a recent song from the start screen opens the same way as one given at program start: the damage notice
+    // with its ways, read-only; a second open started while it runs is refused and touches nothing.
+    void recentSongShowsNotice() {
+        QTemporaryDir d;
+        const QString song = d.filePath("song.mgworkspace");
+        makeSong(d, song);
+        const auto vs = versions(song);
+        QVERIFY(vs.size() >= 3);
+        QVERIFY(damage(song, vs[vs.size() - 2].record.scoreHash));
+        const QByteArray before = songBytes(song);
+        {
+            QSettings s(d.filePath("settings.ini"), QSettings::IniFormat);
+            s.setValue(QString::fromUtf8(shell::kStartRecentKey.data(), int(shell::kStartRecentKey.size())), song);
+        }
+        const QString other = d.filePath("second-open");
+        {
+            MainWindow w(opts(d, QString()));
+            QVERIFY(w.studioShell());
+            Status second = okStatus();
+            QObject::connect(w.document(), &StudioDocument::projectOpened, &w, [&] { second = w.openSongWorkspace(other, QStringLiteral("x")); });
+            StartScreenDialog start(&w, w.studioShell());
+            QVERIFY(start.recentList()->count() >= 1);
+            start.recentList()->setCurrentRow(0);
+            QVERIFY(start.openSelectedRecent());
+            settle();
+            QVERIFY(w.document()->attached());
+            QVERIFY(w.document()->workspaceReadOnly());
+            const auto notes = damageNotices(w);
+            QCOMPARE(notes.size(), std::size_t(1));
+            QVERIFY2(has(notes[0], "Restore Backup as New Workspace"), notes[0].c_str());
+            QVERIFY(!second.ok());
+            QCOMPARE(QString::fromStdString(second.error().code), QStringLiteral("doc.open.busy"));
+            QVERIFY(!QFileInfo::exists(other));
+            qInfo("mg4049 ac07: start screen open: %s; second open: %s", notes[0].c_str(), second.error().message.c_str());
+        }
+        QCOMPARE(songBytes(song), before);
     }
 };
 

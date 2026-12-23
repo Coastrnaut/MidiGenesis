@@ -1047,8 +1047,10 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
         link->lock->release();
         link->lock.reset();
     }
-    // MG-4049: the song file's integrity report, before anything is stored; damage opens the song read-only.
+    // MG-4049: the song file's integrity report, before anything is stored; damage opens the song read-only. An old
+    // file that is damaged cannot be shown read-only (that needs the upgrade): it is refused, neither upgraded nor changed.
     damage_ = checkSongFile((QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString(), observer);
+    if (!damage_.problems.isEmpty() && damage_.beforeUpgrade) return oldDamagedRefusal(damage_);
     if (!damage_.problems.isEmpty() && link->lock) {
         link->lock->release();
         link->lock.reset();
@@ -1060,6 +1062,10 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
     if (!store.ok()) return store.error();
     link->store = std::move(store).take();
     link->dbPath = (QDir(dir).absolutePath() + "/" + ws::kDatabaseFileName).toStdString();
+    if (damage_.beforeUpgrade && !opt.readOnly) {  // MG-4049: the whole report after the upgrade, before anything is stored
+        if (auto st = recheckAfterUpgrade(*link, observer); !st.ok()) return st;
+        opt.readOnly = link->lock == nullptr;  // damage found then: read-only from here on
+    }
     auto svc = ws::WorkspaceService::open(*link->store);
     if (!svc.ok() && svc.error().code == "ws.service.no_workspace" && !opt.readOnly)
         svc = ws::WorkspaceService::create(*link->store, title.toStdString());
@@ -1183,6 +1189,32 @@ Status StudioDocument::attachImpl(const QString& dir, const QString& title, bool
 
 // The whole-history integrity report (MG-4113 AC-2: checked on opening) on its own read-only connection, made, used and
 // closed on a worker thread; the window keeps processing events meanwhile. A new song folder has nothing to check.
+// MG-4049: a file that needed its schema upgrade was checked without it; after the upgraded open the whole report runs
+// again. Damage found then closes the writable open and opens the song read-only, before anything else is stored.
+Status StudioDocument::recheckAfterUpgrade(WorkspaceLink& link, const ws::OpenObserver& observer) {
+    damage_ = checkSongFile(link.dbPath, observer);
+    if (damage_.problems.isEmpty()) return okStatus();
+    link.store.reset();
+    if (link.lock) {
+        link.lock->release();
+        link.lock.reset();
+    }
+    ws::SqliteOptions ro;
+    ro.readOnly = true;
+    auto store = ws::SqliteWorkspaceStore::open(link.dbPath, ro);
+    if (!store.ok()) return store.error();
+    link.store = std::move(store).take();
+    return okStatus();
+}
+
+Status StudioDocument::oldDamagedRefusal(const SongDamage& damage) {
+    return Status::fail("ws.health.corrupt", tr("The song file is damaged (%1) and was written by an older version, so it "
+                                                "cannot be shown read-only. It was neither upgraded nor changed; restore a "
+                                                "backup as a new workspace instead.")
+                                                 .arg(damage.problems.front())
+                                                 .toStdString());
+}
+
 StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPath, const ws::OpenObserver& observer) const {
     SongDamage out;
     if (!QFileInfo::exists(QString::fromStdString(dbPath))) {
@@ -1194,6 +1226,7 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         std::string error;
         bool ran = false;
         bool offThread = false;
+        bool beforeUpgrade = false;
     };
     const auto windowThread = std::this_thread::get_id();
     auto task = std::async(std::launch::async, [dbPath, windowThread]() {
@@ -1201,12 +1234,14 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
         r.offThread = std::this_thread::get_id() != windowThread;
         ws::SqliteOptions ro;
         ro.readOnly = true;
+        ro.integrityCheckOnly = true;  // an old or empty file is checked as it is; the real open upgrades it
         auto store = ws::SqliteWorkspaceStore::open(dbPath, ro);
         if (!store.ok()) {
             r.error = store.error().code + ": " + store.error().message;
             return r;
         }
-        auto found = store.value()->integrityProblems();
+        r.beforeUpgrade = store.value()->schemaPending();
+        auto found = r.beforeUpgrade ? store.value()->fileProblems() : store.value()->integrityProblems();
         if (!found.ok()) {
             r.error = found.error().code + ": " + found.error().message;
             return r;
@@ -1217,10 +1252,11 @@ StudioDocument::SongDamage StudioDocument::checkSongFile(const std::string& dbPa
     });
     while (task.wait_for(std::chrono::milliseconds(20)) != std::future_status::ready) {
         if (observer) (void)observer(ws::OpenPhase::Database);  // the open's progress dialog processes events
-        else QCoreApplication::processEvents();
+        else QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);  // no second click starts a second open
     }
     Report r = task.get();
     out.checkRan = r.ran;
+    out.beforeUpgrade = r.beforeUpgrade;
     out.checkedOffWindowThread = r.offThread;
     if (!r.ran) out.problems << tr("the integrity check could not run (%1)").arg(qs(r.error));
     for (const auto& p : r.problems) out.problems << qs(p);

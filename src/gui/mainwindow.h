@@ -281,6 +281,9 @@ public:
     QString importArchive(const QString& archive, const QString& target);
     bool checkRecovery();
     Status openProject(const QString& path);
+    // MG-4049: opens the song folder `dir` the one way (progress, damage notice, restored drafts, autosave, backups);
+    // doc.open.busy while another open runs.
+    Status openSongWorkspace(const QString& dir, const QString& title);
     QString statusText() const;
 
     // File actions without dialogs (the menu actions call these after asking for a location).
@@ -392,6 +395,7 @@ private:
     QString announcePlanFallback(const Composition& song);
     // MG-4049: a song opened read-only because its file is damaged: the status bar and one notice name it and the ways on.
     void announceSongDamage();
+    bool openingSong_ = false;  // MG-4049: an openSongWorkspace() runs
     QString lastGenerationFailure_;
     QString lastHistoryNotice_;
     std::size_t renderRefused_ = 0;
