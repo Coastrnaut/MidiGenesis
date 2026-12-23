@@ -39,6 +39,7 @@ Ownership: `[x]` means the reviewer judged the requirement text satisfactory, no
 - [x] CHK014 Is "nothing is sent again by itself" stated with a count (one start per send)? [Spec §FR-005, §SC-004]
 - [x] CHK015 Is the stand-in program (never the real program) required for the test? [Spec §FR-006]
 - [x] CHK016 Is it stated that the saved files are local and never in the portable archive? [Spec §FR-004, §Assumptions]
+- [ ] CHK017 Which public page names this behaviour, and does it change with this feature? (open: added by the record builder, PM rule of 2026-12-23; a reader answers it)
 
 ## Notes
 
