@@ -260,6 +260,13 @@ MG_TEST_MAIN(factory_cells_check) {
         auto c = checkBenchCellsJsonl(text, true);
         check(c.ok() && keysOf(c.value()) == "lines,old,states," && c.value()["states"]["done"].asInt() == 3,
               "a run without a stop: today's summary, also with the cell lists asked for");
+        std::string before;  // SC-002: each line as it was before MG-4164: these five fields, the bench part as recorded
+        for (int n = 1; n <= 4; ++n)
+            before += "{\"attempt\":1,\"bench\":" + Json::parse(readFile(recOf(n))).value()["bench"].dump() + ",\"cell\":" +
+                      std::to_string(n) + ",\"old\":false,\"title\":\"Song " + std::to_string(n) + "\"}\n";
+        check(text == before, "a run without a stop: the export has the bytes from before MG-4164");
+        check(c.ok() && c.value().dump() == R"({"lines":4,"old":0,"states":{"done":3,"not_run":0,"refused":1,"stopped":0}})",
+              "a run without a stop: the check gives the bytes from before MG-4164");
     }
     const std::string rec3 = readFile(recOf(3)), rec4 = readFile(recOf(4));
     Json marked = Json::parse(rec3).value();
