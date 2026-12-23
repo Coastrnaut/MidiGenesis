@@ -38,7 +38,7 @@ A box is ticked only when the code was compiled and the named test ran. Until th
 - [ ] T009 [P] [US2] Case `verbs` in `tests/ai/privacy/never_cut_check.cpp`: `ApiVerbRoute` refuses before consent, writes no journal and no call record
 - [ ] T010 [P] [US2] Case `budgets` in `tests/ai/privacy/never_cut_check.cpp`: shared budget, role output budget, campaign, repeat policy, role calls and router count and reserve nothing; the role's report names the code (FR-011)
 - [ ] T011 [P] [US2] In `tests/qt/test_mg4314_never_cut.cpp`: 0 connections, budget ledger and persistent budget empty, on Claude and local chains; the batch sender refuses before saving; the note of a plan for Generate > Compose names the reason (FR-011)
-- [ ] T012 [P] [US2] Write `tests/gui/test_mg4314_never_cut_studio.cpp`, the person's way: tab AI verbs with the Claude API, Compose with AI, and AI Vary, each with a text over the limit; no request, the message on the screen
+- [ ] T012 [P] [US2] Write `tests/gui/test_mg4314_never_cut_studio.cpp`, the person's way: tab AI verbs with the Claude API, Compose with AI, and AI Regenerate, Vary and Revise, each with a text over the limit; no request, the message on the screen
 - [ ] T013 [US2] Refuse in `PrivacyFilteredProvider::send` before anything behind it (`src/ai/consent/privacy.cpp`) (FR-002, FR-003)
 - [ ] T014 [US2] Ask in `ApiVerbRoute::preview` and before the consent check of `send` (`src/ai/api_verb_route.cpp`) (FR-008)
 - [ ] T015 [US2] Ask before reserving in `src/orchestration/parallel_roles.cpp`, `src/orchestration/role_output_budget.cpp`, `src/orchestration/batch_campaign.cpp`, `src/workspace/retry_policy.cpp`; pass the question on in `src/gui/composer_session.cpp` and `src/orchestration/roles/role.cpp` (FR-009)

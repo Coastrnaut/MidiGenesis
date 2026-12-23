@@ -2,8 +2,9 @@
 //   - AI verbs over the Claude API: a request over the limit is refused after the person's Send, before the consent
 //     question; no request, no consent file, no call record; the panel shows the reason;
 //   - Compose with AI: a plan request over the limit is not sent and the step panel shows the reason;
-//   - Vary: a region of 480 notes gives a text of more than 20000 bytes that reaches the adapter whole, and a refusal
-//     for the length is shown in the dialog.
+//   - AI Regenerate, AI Vary and AI Revise: two bars with 480 notes give a text of more than 20000 bytes that reaches the
+//     adapter whole; two bars with 4200 notes give more than 400000 bytes, which the studio's own chain refuses: the
+//     adapter is not asked, no request is counted, and the dialog says why.
 // Every provider here is a scripted MOCK; no network, no spend.
 #include "mg_test_main.h"
 #include <QComboBox>
@@ -40,6 +41,7 @@
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/composer/brief.h"
 #include "midigenesis/orchestration/contextual_actions.h"
+#include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/task_assignment.h"
 #include "midigenesis/qt/providersettings.h"
 #include "midigenesis/workspace/service.h"
@@ -111,10 +113,9 @@ struct SmallLimit {
     ai::PrivacyFilteredProvider filter;
 };
 
-// A MOCK adapter that keeps the longest text it was given; it answers with one note, or refuses for the length.
+// A MOCK adapter that keeps the longest text it was given; it answers with one note.
 struct Adapter {
     std::atomic<int> calls{0};
-    std::atomic<bool> refuse{false};
     std::string longest;  // read only after the request has ended
 };
 class AdapterProvider : public ai::ModelProvider {
@@ -132,14 +133,6 @@ public:
         out.providerKind = ai::ProviderKind::Claude;
         out.isMock = true;
         out.model = r.model;
-        if (a_->refuse) {
-            ai::RedactionReport rep;
-            rep.textLimit = 400000;
-            rep.longestText = 412345;
-            rep.longestPlace = "a message";
-            out.failure = ai::textTooLongFailure(rep);
-            return out;
-        }
         NotePatch p;
         p.add = {NoteAdd{"Bass", 70, 4 * mgtest::kModeBar + mgtest::kModeBar / 2, mgtest::kModeBar / 4, 90}};
         out.ok = true;
@@ -180,7 +173,12 @@ class TestMg4314NeverCutStudio : public QObject {
 private slots:
     void aiVerbSaysWhy();
     void composeWithAiSaysWhy();
-    void varySendsWholeAndSaysWhy();
+    void regenerateSendsWholeAndSaysWhy() { regionAction(ContextActionKind::Regenerate); }
+    void varySendsWholeAndSaysWhy() { regionAction(ContextActionKind::Vary); }
+    void reviseSendsWholeAndSaysWhy() { regionAction(ContextActionKind::Revise); }
+
+private:
+    void regionAction(ContextActionKind kind);
 };
 
 void TestMg4314NeverCutStudio::aiVerbSaysWhy() {
@@ -251,7 +249,7 @@ void TestMg4314NeverCutStudio::composeWithAiSaysWhy() {
     QVERIFY(!flow->proposal().has_value());
 }
 
-void TestMg4314NeverCutStudio::varySendsWholeAndSaysWhy() {
+void TestMg4314NeverCutStudio::regionAction(ContextActionKind kind) {
     QTemporaryDir d;
     MockHttpServer noLocalModel;
     noLocalModel.status = 404;
@@ -271,15 +269,23 @@ void TestMg4314NeverCutStudio::varySendsWholeAndSaysWhy() {
     w.show();
     QVERIFY(QTest::qWaitForWindowExposed(&w));
     Composition song = mgtest::modeSong();
-    std::vector<StableId> dense;
-    for (int i = 0; i < 480; ++i) {  // bars 5-6 full of short notes: the region's text passes 20000 bytes
+    std::vector<StableId> dense, tooDense;  // a few notes of each region: every note in their bars is part of the text
+    const auto add = [&song](Tick start, int pitch) {
         Note n;
         n.id = song.allocateId();
-        n.start = 4 * mgtest::kModeBar + i * 8;
+        n.start = start;
         n.duration = 4;
-        n.pitch = 48 + i % 12;
-        dense.push_back(n.id);
+        n.pitch = pitch;
         song.tracks[0].notes.push_back(n);
+        return n.id;
+    };
+    for (int i = 0; i < 480; ++i) {  // bars 5-6: more than 20000 bytes
+        const StableId id = add(4 * mgtest::kModeBar + i * 8, 48 + i % 12);
+        if (i == 0 || i == 479) dense.push_back(id);
+    }
+    for (int i = 0; i < 4200; ++i) {  // bars 9-10: more than 400000 bytes
+        const StableId id = add(8 * mgtest::kModeBar + i % (2 * mgtest::kModeBar), (i < 2 * mgtest::kModeBar ? 48 : 88) + i % 40);
+        if (i == 0 || i == 2 * mgtest::kModeBar - 1) tooDense.push_back(id);
     }
     w.document()->setComposition(song, QStringLiteral("seed"));
     QString why;
@@ -295,30 +301,41 @@ void TestMg4314NeverCutStudio::varySendsWholeAndSaysWhy() {
     QTRY_VERIFY_WITH_TIMEOUT(!s->isVisible(), 10000);
     auto* acts = w.findChild<ContextAiActions*>("contextAiActions");
     QVERIFY(acts && acts->providerAvailable());
-    QVERIFY(w.studioShell()->selection().setNotes(dense));
 
-    for (const bool refuse : {false, true}) {
-        adapter->refuse = refuse;
-        ContextActionDialog* dlg = acts->openAction(w.studioShell()->layeredRoll(), ContextActionKind::Vary, ContextTargetKind::Selection);
+    for (const bool over : {false, true}) {
+        QVERIFY(w.studioShell()->selection().setNotes(over ? tooDense : dense));
+        ContextActionDialog* dlg = acts->openAction(w.studioShell()->layeredRoll(), kind, ContextTargetKind::Selection);
         QVERIFY(dlg);
         dlg->routeBox()->setCurrentIndex(1);
-        dlg->countBox()->setValue(1);
+        if (dlg->countBox()->isEnabled()) dlg->countBox()->setValue(1);
         dlg->wordsBox()->setPlainText(QStringLiteral("a busier bass"));
-        QVERIFY2(dlg->createButton()->isEnabled(), qPrintable(dlg->statusText()));
+        QVERIFY2(dlg->createButton()->isEnabled() && dlg->preview(), qPrintable(dlg->statusText()));
+        const std::string shown = dlg->preview()->payload;
         const bool made = dlg->createCandidates();
-        if (refuse) {
-            QVERIFY2(dlg->statusText().contains(kWhy) && dlg->statusText().contains("412345"), qPrintable(dlg->statusText()));
+        const QString status = dlg->statusText();
+        SessionService sessions(w.document()->workspaceService()->store());
+        const auto listed = ContextActionService(*w.document()->workspaceService(), sessions).list();
+        QVERIFY(listed.ok() && !listed.value().empty());
+        if (over) {
+            QVERIFY2(shown.size() > 400000, qPrintable(QString::number(shown.size())));
+            QVERIFY(!made);
+            QVERIFY2(status.contains(kWhy) && status.contains("the limit is 400000") && status.contains("nothing was sent"), qPrintable(status));
+            QCOMPARE(listed.value().back().code, std::string("privacy.text_too_long"));
+            QCOMPARE(listed.value().back().requests, std::int64_t(0));
+            QCOMPARE(adapter->calls.load(), 1);  // only the request before this one
         } else {
-            QVERIFY2(made, qPrintable(dlg->statusText()));
+            QVERIFY2(made, qPrintable(status));
             QVERIFY2(adapter->longest.size() > 20001, qPrintable(QString::number(adapter->longest.size())));
-            QVERIFY(adapter->longest.find("[truncated]") == std::string::npos);
-            // Whole: the last characters close the JSON document that the action builds.
-            const auto json = adapter->longest.substr(adapter->longest.find('{'));
-            QVERIFY2(Json::parse(json).ok(), "the region's text is complete JSON");
+            const auto sent = Json::parse(adapter->longest), before = Json::parse(shown);
+            QVERIFY2(sent.ok() && before.ok(), "the text that arrived is complete JSON");
+            const Json& notes = sent.value()["region"]["context"]["notes"];
+            QVERIFY(notes.isArray() && notes.asArray().size() >= 480);
+            QVERIFY(notes.dump() == before.value()["region"]["context"]["notes"].dump());  // every note, to the last one
+            QCOMPARE(sent.value()["action"].asString(), std::string(contextActionName(kind)));
+            QCOMPARE(adapter->calls.load(), 1);
         }
         dlg->close();
     }
-    QCOMPARE(adapter->calls.load(), 2);
 }
 
 MG_QTEST_MAIN(test_mg4314_never_cut_studio, TestMg4314NeverCutStudio)

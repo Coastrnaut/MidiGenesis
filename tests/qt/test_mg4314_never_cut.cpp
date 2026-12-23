@@ -7,10 +7,14 @@
 #include <QJsonObject>
 #include <QtTest>
 #include <memory>
+#include <set>
+#include <vector>
 
 #include "../support/mock_http_server.h"
+#include "midigenesis/ai/cli_send_guard.h"
 #include "midigenesis/ai/privacy.h"
 #include "midigenesis/ai/structured.h"
+#include "midigenesis/orchestration/prompt_kit.h"
 #include "midigenesis/qt/payload.h"
 #include "midigenesis/qt/provider_factory.h"
 #include "midigenesis/workspace/provider_audit.h"
@@ -170,6 +174,98 @@ private slots:
         QVERIFY(!r.ok);
         QCOMPARE(r.failure.code, std::string("privacy.text_too_long"));
         QCOMPARE(reached, 0);
+    }
+
+    // Every entry of the provider factory, with the routes of specs/4314.../research.md section 2 that use it (R14, the batch,
+    // has no chain: core.never_cut.records). Whole at 20001 bytes and at the limit; one byte more never reaches the adapter.
+    void everyRouteEntry() {
+        using E = ProviderEntryPoint;
+        enum class To { Claude, Local, ClaudeCode };
+        struct Row {
+            const char* routes;
+            E entry;
+            To to;
+            std::size_t ownLimit;  // 0: the default of the chain
+        };
+        const std::vector<Row> rows = {
+            {"R1 AI verbs, R2 New song with AI (Claude API)", E::StudioVerbApi, To::Claude, 0},
+            {"R3 AI verbs and New song with AI (Claude Code)", E::StudioClaudeCli, To::ClaudeCode, static_cast<std::size_t>(ai::kCliMaxRequestBytes)},
+            {"R4 song batches (Claude Code)", E::ExperimentCli, To::ClaudeCode, std::size_t(1) << 20},
+            {"R5 Compose with AI, R6 Generate > Compose, R8 Regenerate, Vary, Revise (Claude API)", E::StudioComposeClaude, To::Claude, 0},
+            {"R5 Compose with AI, R7 Generate > Compose, R8 Regenerate, Vary, Revise (local model)", E::StudioComposeLocal, To::Local, 0},
+            {"R9, R10 Composer roles (Claude API)", E::ComposerSession, To::Claude, 0},
+            {"R9, R10 Composer roles (local model)", E::ComposerSession, To::Local, 0},
+            {"R11 studio critique run, R12 studio critique s5a", E::StudioCliCritic, To::Local, orch::kS5aUserTextBound},
+            {"R13 Check status (Claude API)", E::ProviderStudioCheck, To::Claude, 0},
+            {"R13 Check status (local model)", E::ProviderStudioCheck, To::Local, 0},
+            {"R13 test of a local server", E::ModelsConnectionTest, To::Local, 0},
+            {"developer tool", E::SmokeTool, To::Claude, 0},
+            {"developer tool", E::HybridRunTool, To::Local, 0},
+            {"research tool", E::PairwiseJudge, To::Claude, 0},
+            {"tests", E::Test, To::Claude, 0},
+        };
+        std::set<std::string> named;
+        for (const auto& row : rows) named.insert(entryPointName(row.entry));
+        for (int i = 0; entryPointName(static_cast<E>(i)) != "unknown"; ++i)
+            QVERIFY2(named.count(entryPointName(static_cast<E>(i))) == 1, entryPointName(static_cast<E>(i)).c_str());  // a new entry needs a row
+
+        struct Keeper : ai::ScriptedModelProvider {
+            Keeper(std::vector<std::string>& seen, const ai::ProviderCapabilities& c) : ai::ScriptedModelProvider("inside", c, {}), seen_(seen) {}
+            ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+                seen_.push_back(r.turns.back().text);
+                ai::StructuredResponse a;
+                a.ok = true;
+                a.text = "OK";
+                a.model = r.model;
+                a.stopReason = ai::StopReason::EndTurn;
+                a.isMock = true;
+                return a;
+            }
+            std::vector<std::string>& seen_;
+        };
+        for (const auto& row : rows) {
+            const QByteArray what = QByteArray(row.routes) + " / " + QByteArray::fromStdString(entryPointName(row.entry));
+            const MockHttpServer nobody;  // only an address; the adapter below is a scripted MOCK
+            std::vector<std::string> seen;
+            ProviderFactory f;
+            f.setAdapterBuilder([&](const AdapterSpec&) -> std::unique_ptr<ai::ModelProvider> {
+                return std::make_unique<Keeper>(seen, row.to == To::Local ? ai::localCompatibleCapabilities(false) : ai::claudeCapabilities());
+            });
+            ProviderChainOptions o;
+            std::string model = "test-model";
+            if (row.to == To::ClaudeCode) {
+                ClaudeCodeCliConfig cli;
+                cli.model = "claude-test-model";
+                cli.fake = true;
+                cli.support.helpNotAsked = true;  // MG-4116: no help is asked in this test
+                cli.consent = [] { return true; };
+                o.claudeCli = cli;
+                model = "claude-test-model";
+            } else {
+                o = options(row.to == To::Claude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible, nobody);
+            }
+            o.entry = row.entry;
+            if (row.ownLimit > 0) {
+                o.privacy = defaultPrivacyPolicy();
+                o.privacy->maxTurnChars = row.ownLimit;
+            }
+            auto chain = f.build(std::move(o));
+            QVERIFY2(chain.ok(), (what + ": " + (chain ? "" : chain.error().message.c_str())).constData());
+            const std::size_t limit = row.ownLimit > 0 ? row.ownLimit : kLimit;
+            for (const std::size_t bytes : {std::size_t(20001), limit}) {
+                auto r = request(textOf(bytes));
+                r.model = model;
+                const auto a = chain.value()->send(r);
+                QVERIFY2(a.ok, (what + ": " + a.failure.message.c_str()).constData());
+                QVERIFY2(!seen.empty() && seen.back() == r.turns[0].text, (what + ": a byte is missing").constData());
+            }
+            const std::size_t reached = seen.size();
+            auto r = request(textOf(limit + 1));
+            r.model = model;
+            const auto a = chain.value()->send(r);
+            QVERIFY2(!a.ok && a.failure.code == "privacy.text_too_long", (what + ": " + a.failure.code.c_str()).constData());
+            QVERIFY2(seen.size() == reached && reached == 2, (what + ": the adapter was asked").constData());
+        }
     }
 
     void previewSaysThatItWouldBeRefused() {
