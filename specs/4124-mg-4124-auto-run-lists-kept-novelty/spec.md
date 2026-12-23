@@ -3,7 +3,8 @@
 **Feature Branch**: `fix/midi-faults`
 **Created**: 2026-12-22
 **Status**: Draft
-**Input**: User description: "MG-4124: a run that ends before its first selection returns an empty archive though a song was kept (autonomy_loop.cpp:701, 703, 818-820; studio_auto.cpp:484). AC-1 an offline run that is satisfied at once gives one row with its value [planted: today's empty list]; AC-2 a case where the option changes the decision, so that removing its wiring fails a test; AC-3 compared with MG-2718 and MG-3885 before work starts; no second novelty measure."
+**Input**: User description: "MG-4124: a run that ends before its first selection returns an empty archive though a song was kept (autonomy_loop.cpp:701, 703, 818-820; studio_auto.cpp:484). AC-1 an offline run that is satisfied at once gives one row with its value [planted: today's empty list]; AC-2 a case where the option changes the decision, so that removing its wiring fails a test; AC-3 compared with MG-2718 and MG-3885 before work starts; no second novelty measure." (The ledger's line numbers are those of an older revision; the Background gives the
+branch tip's.)
 
 ## Background (shown by a run, AC-1)
 
@@ -89,7 +90,8 @@ With the option on, the run keeps the repair; with it off, it keeps the first so
 - A kept song that the archive's recurrence guard rejects (a ceiling is set and the song is over it): no row, as in a
   built archive, where such a song is listed among the rejected, not the kept.
 - A run that made selections: rows as today (the last archive).
-- Arms other than `loop`: as today (MG-1256 lists rows only for the archive selector).
+- Arms: `loop`, `resample`, `single` and `best-of-n` use the archive selector (studio_auto.cpp:401-405), so they list
+  the kept song the same way; `greedy` uses another selector and lists no rows, as today.
 - The same run twice gives the same rows.
 
 ## Requirements *(mandatory)*
