@@ -24,6 +24,24 @@ right answers lead the second key by a margin under 0.05, so a small edit can mo
 whether the song or the estimate was wrong. So today a small edit that keeps the song in its key can be rejected because the
 estimate's answer moved, and the person loses an edit that a provider may have been paid to write.
 
+## Clarifications
+
+### Session 2026-12-22
+
+Autonomous run: each question was answered with the recommended option and recorded here as a reversible lead decision.
+
+- Q: When the estimate leaves the asked key but the edit is kept, where does the person see the warning? → A: In the edit's
+  record: the critique round's re-check record and the loop's re-check step, which `studio auto log` shows (`warning` and
+  `key_check`). The `studio auto run` result itself does not change.
+- Q: Is the key detail written for every edit, or only when the estimate left the asked key? → A: Only when it left the asked
+  key under `scale_share_v2` (kept with a warning or rejected), so every other record stays byte-identical (FR-005, FR-009).
+- Q: Does an edit that lowers the scale share while the estimate still names the asked key become a rejection? → A: No. The
+  new rule only narrows rejections that `estimate_v1` makes; it never adds one (Assumptions).
+- Q: How is "not lower" compared for the scale share? → A: Both shares are rounded to 6 decimals, as recorded, and the after
+  value must be greater than or equal to the before value (FR-002).
+- Q: Does `studio auto album` get the `--key-recheck` option in this id? → A: No. Its loop takes the default rule; the option
+  for the album command is reported to the lead as a follow-up for research's E31/E32 reruns.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A small edit that keeps the key is kept, with a warning (Priority: P1)
@@ -135,8 +153,9 @@ record text.
   a key detail with: the rule, the estimate before and after, the margin of each (empty when the estimate gives none), the
   share of note time inside the asked scale before and after, the declared key before and after, and the outcome (`warning` or
   `rejected`) with its reason.
-- **FR-006**: The autonomous loop's re-check step MUST use the configured rule, record the key detail of FR-005 and the
-  warning in the step, keep the step's reason `kept` when nothing broke, and continue to selection.
+- **FR-006**: The autonomous loop's re-check step MUST use the configured rule, record the key detail of FR-005 as
+  `key_check` and the warning as `warning` in the step, keep the step's reason `kept` when nothing broke, and continue to
+  selection.
 - **FR-007**: `studio auto run` MUST accept `--key-recheck estimate-v1|scale-share-v2` (absent: `scale-share-v2`); any other
   value MUST be refused with exit 2 and the code `studio.usage.key_recheck` before anything is written.
 - **FR-008**: The critique iteration MUST use the configured rule (default `scale_share_v2`) and record the key detail and the
