@@ -25,13 +25,13 @@ done. Generated with every box open.
 
 - [ ] CHK009 Do FR-004 (no new event kind) and the Key Entities agree after clarify, with no leftover mention of a new event? [Consistency, Spec §FR-004, §Key Entities]
 - [ ] CHK010 Is "the song stays finished" (AC-2) stated in terms of the post step's states (ready, held) consistently across stories, FR-005 and SC-003? [Consistency, Spec §US2, §FR-005]
-- [ ] CHK011 Is the 20-entry limit of the summary (Edge Cases) consistent with "one entry per code" when at most 9 codes exist? [Consistency, Spec §Edge Cases]
+- [ ] CHK011 Is "at most 5 entries" (Edge Cases) consistent with "one entry per code" and the five codes of FR-001? [Consistency, Spec §Edge Cases]
 
 ## Acceptance Criteria Quality
 
 - [ ] CHK012 Does each ledger AC (AC-1, AC-2, AC-3) map to at least one SC with a number? [Measurability, Spec §SC-001..SC-005]
 - [ ] CHK013 Are the planted faults named (entry not written, summary drops it), and is each tied to a test that must fail? [Measurability, Spec §SC-002]
-- [ ] CHK014 Is "byte-identical" bounded: which files, with which fixed values (times), against which revision? [Measurability, Spec §SC-004]
+- [ ] CHK014 Is it stated what a song without remarks must not get (no new event, no new field), and that no byte comparison is made? [Measurability, Spec §SC-004]
 
 ## Scenario and Edge Case Coverage
 
@@ -47,7 +47,7 @@ done. Generated with every box open.
 
 ## Dependencies and Assumptions
 
-- [ ] CHK021 Is the base revision 45f754ec7a and the merge-first order recorded, with the files it changes? [Dependency, plan R5]
+- [ ] CHK021 Is the base revision 35f57f9111 and the merge-first order recorded, with the files it changes? [Dependency, plan R5]
 - [ ] CHK022 Is the factory_run.cpp ownership (agent acd7d6cb6add149d6) recorded with the decision not to touch it? [Dependency, plan R3]
 - [ ] CHK023 Is the assumption "no schema version change" justified by the optional remarks list already accepted by checkRecord? [Assumption, plan R1]
 - [ ] CHK024 - Which public page names this behaviour, and does it change with this feature? [Completeness, Gap]

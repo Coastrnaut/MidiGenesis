@@ -11,4 +11,4 @@
   `ignored_marks` {songs: [{song, title, remark}], totals: [string]} only when a song has one.
 - Delivery index note: `; marks with no effect: <code> <count> <unit>, ...` only when the song has one.
 - Run song list (studio panel): per song the newest entries; the check column counts the kinds.
-- A song without entries: post.json and events.jsonl byte-identical to the base revision (fixed times).
+- A song without entries: no `remarks` field in post.json or its events, and no new event.

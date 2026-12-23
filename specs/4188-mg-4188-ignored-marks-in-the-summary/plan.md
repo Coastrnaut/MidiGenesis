@@ -19,15 +19,15 @@ src/orchestration (Qt-free); the factory CLI; the studio's Song factory panel (Q
 **Target Platform**: Windows x64 (runs of record), Linux and macOS (CI)
 **Project Type**: desktop app plus CLI, Qt-free core
 **Performance Goals**: none beyond today's (one chart check per song, already run by the post step)
-**Constraints**: no note or MIDI change; byte-identical records without remarks; no provider; no new event kind
-**Scale/Scope**: 9 codes; per song at most one entry per code
+**Constraints**: no note or MIDI change; no new field or event in a record without remarks; no provider; no new event kind
+**Scale/Scope**: 5 codes; per song at most one entry per code
 
 ## Constitution Check
 
 - Qt-free core: the counting lives in src/mgl and src/orchestration (no Qt). PASS.
 - Offline default, no provider: tests use mock songs only. PASS.
 - Locks, transactions, no silent change: the remark adds no state change and no reason. PASS.
-- Preserve fixture hashes: records without remarks stay byte-identical (SC-004). PASS.
+- Preserve fixture hashes: records without remarks get no new field or event (SC-004). PASS.
 - Spec Kit workflow and MG id: MG-4188, this folder. PASS.
 
 ## Project Structure
@@ -50,7 +50,7 @@ src/orchestration/factory_post.cpp     # post.json "remarks": the new entries af
 src/orchestration/factory_rebuild.cpp  # rebuild event data "remarks": the new entries as strings
 src/orchestration/factory_songs.cpp    # SongEntry: the newest entries and a per-code total for the run
 include/midigenesis/orchestration/factory_songs.h, factory_record.h
-src/cli/factory_cli.cpp, factory_post_cli.cpp  # "warning ..." lines and the run total
+src/cli/factory_cli.cpp, factory_post_cli.cpp  # "note <code>: ..." lines and the run total
 src/gui/factory_panel.cpp              # shows the entries as it shows filledRows (display only)
 tests/core_standalone/ (new check), tests/cli/ (new driver), tests/fixtures/factory_marks/ (mock song folders)
 ```

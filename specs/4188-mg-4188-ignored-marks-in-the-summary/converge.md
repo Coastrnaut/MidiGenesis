@@ -40,5 +40,5 @@ Gaps:
 - Both branches edit src/mgl/chart_check.cpp and src/orchestration/factory_post.cpp. The exact resolution is in
   C:/GIT/MidiGenesis-tmp/rechecks/merge-4187-4188.md.
 - Still open: T011 (built, run and planted), T018 (governance.r6_test_honesty in the integration build), T021 and T022.
-  The reader's boxes CHK006 and CHK011 (design.md) and the requirements.md item also stay open. CHK011 still asks about
-  the 20-entry limit the spec dropped.
+  The reader's boxes CHK006 and CHK011 (design.md) and the requirements.md item also stay open. CHK011 now asks
+  about the limit of 5 entries.

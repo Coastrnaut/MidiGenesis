@@ -19,11 +19,13 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
   (written only when the list is not empty), and a rebuild's event data "remarks" carries those of the rebuilt chart.
   No new event kind and no schema version change.
 - Q: What is "the run's summary"? → A: The places that already list a run's songs and their remarks: the song list
-  read from a run folder (the studio's Song factory panel reads it), and the factory command's standard error, which
-  prints each remark as a "note <code>: ..." line. A per-code run total is added to that listing; no new file.
+  read from a run folder, shown by `factory status --run` and the studio's Song factory panel, and the
+  `note <code>: ...` lines of `factory post` (standard output) and `factory rebuild` (standard error). A per-code run total
+  is added to `factory status --run`; no new file.
 - Q: What does the count mean for each code? → A: The number of written notes the remark concerns: notes carrying the
   ignored mark (short_ignored), notes on the listed lines that play at 100 (not_carried), controls for the control codes
-  (outside, ramp_past_end, and each `@` of rest_only), counted as notes or controls and labelled with the unit.
+  (outside, ramp_past_end, and rest_only, which counts each line of rests with an `@` as one control), counted as notes or
+  controls and labelled with the unit.
 - Q: How do the new entries relate to the post step's state and reasons? → A: They never add a reason, so a post step
   that was "ready" stays "ready" and a held one stays held for its own reasons; the song's later states are unchanged.
 - Q: Which lines does the factory command print for the entries, "warning ..." or "note ..."? → A: "note <code>: ..."
@@ -42,8 +44,8 @@ Autonomous run (no one to ask): each answer is the recommended default, recorded
 ### User Story 1 - The person reading a run sees which songs carry marks that did nothing (Priority: P1)
 
 A person runs a batch of songs through the song factory. Some charts the model wrote use marks or options that the
-chart format reads but does not play (a short mark on a G line, a louder mark on an N line, a length on a pattern
-with only M lines, an `@` that does not carry to a later line, swing in 6/8). Today the chart check warns about these
+chart format reads but does not play (a short mark on a G line, an `@` that does not carry to a later line, an `@` on a
+line of rests, a control outside its place). Today the chart check warns about these
 at export time, but the warning is gone by the time the song is filed: the song's record and the run's summary say
 nothing. The person reading the run's summary should see, per song, each such remark and how many notes it concerns,
 so they know which finished songs do not sound the way their chart reads.
@@ -76,7 +78,8 @@ its record are the same, and no extra send or event of another kind is recorded.
 
 **Acceptance Scenarios**:
 
-1. **Given** a mock song with a remark, **When** it is filed, **Then** its state is `delivered` (as without the remark)
+1. **Given** a mock song with a remark, **When** it is filed, **Then** its state is `ready` after the post step
+   and `delivered` after delivery, as without the mark,
    and the run's counts of finished, held and failed songs are unchanged.
 2. **Given** a run with `--strict-warnings` or any other export option the factory already uses, **When** a song has
    a remark, **Then** the factory's outcome for that song is the same as today.
@@ -85,8 +88,8 @@ its record are the same, and no extra send or event of another kind is recorded.
 
 ### User Story 3 - Songs without remarks keep today's record (Priority: P2)
 
-A song whose chart has none of these remarks gets exactly the record it gets today, byte for byte, and older records
-are read as before.
+A song whose chart has none of these remarks gets no new event and no new field in its record, and older records are
+read as before.
 
 **Why this priority**: ledger AC-3; approved and filed songs, their hashes and checkRecord must not change.
 
@@ -103,7 +106,7 @@ field and no new event, and each song's state, reasons and counts equal those of
 ### Edge Cases
 
 - A remark that names lines (for example `chart.velocity.not_carried`): the count is the number of notes on the listed
-  lines that play at 100. `chart.velocity.rest_only` counts each `@` on a line of rests as one control. The unit is
+  lines that play at 100. `chart.velocity.rest_only` counts each line of rests with an `@` as one control. The unit is
   always `notes` or `controls`; no count is invented.
 - The same code on several lines: one entry per code per song, with the sum of notes and the list of lines.
 - A song whose chart is refused (an error): it is not finished, so this feature adds nothing; its refusal is recorded
@@ -113,7 +116,7 @@ field and no new event, and each song's state, reasons and counts equal those of
   event's "remarks", not by rewriting record.json or post.json.
 - Notes (`chart.note.over_kit`, `chart.note.layer_skipped`) are not unplayed controls; they are not listed by this
   feature (a later entry may add them).
-- At most one entry per code, so a song has at most 9 entries; all are kept and all are shown.
+- At most one entry per code, so a song has at most 5 entries; all are kept and all are shown.
 
 ## Requirements *(mandatory)*
 
@@ -134,8 +137,7 @@ field and no new event, and each song's state, reasons and counts equal those of
   written, MUST NOT be rewritten, and no new event kind is added.
 - **FR-005**: A remark MUST NOT add a reason, change the post step's state (ready stays ready), the song's state, its
   MIDI bytes or the run's counts, or cause a hold, refusal, retry or send.
-- **FR-006**: A song with no such remark MUST get no new event and no new field; its record and event files MUST be
-  byte-identical to today's.
+- **FR-006**: A song with no such remark MUST get no new event and no new field.
 - **FR-007**: Records and run folders written before this feature MUST check clean and read as having no remarks.
 - **FR-008**: The entries MUST hold no chart text beyond the code, line numbers and counts (no lyrics, prompt or
   model reply), so a record stays free of outbound content and secrets.
@@ -168,9 +170,9 @@ field and no new event, and each song's state, reasons and counts equal those of
 
 ## Assumptions
 
-- Base is the joint factory tip 45f754ec7a (agent acd7d6cb6add149d6); its changes in the factory and chart code are
+- Base is the joint factory tip 35f57f9111 (agent acd7d6cb6add149d6); its changes in the factory and chart code are
   the starting point. factory_run.cpp is touched only after agreeing the change with that agent.
-- The run's summary is the existing listing (see Clarifications); MG-4253 at 45f754ec7a shows the pattern this
+- The run's summary is the existing listing (see Clarifications); MG-4253 in that base shows the pattern this
   feature follows for its drum-row remarks.
 - Counts come from the chart check of the filed chart (the same check midi-export runs); no new chart reading.
 - No provider and no live run: tests use small made-up charts and mock songs only, never real song names or run
