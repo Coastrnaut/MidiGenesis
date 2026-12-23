@@ -3,7 +3,8 @@ cmake_minimum_required(VERSION 3.25)
 # never calls a record clean when it could not read all of it, and finds leaks in the forms the first version missed.
 # Planted files only; every key-like value is assembled at run time. No provider, CLI or network.
 #   cmake -DEXE=<mg_evidence> -DHEX2BIN=<mg_kit_hex2bin> -DSRC=<this folder> -DWORK=<dir> -DMODE=<mode> -P not_clean.cmake
-#   unreadable     a folder and a file the system does not open: named, the rest still scanned, exit 7
+#   unreadable     a folder and a file the system does not open: named, the rest still scanned, exit 7. Root can read a
+#                  locked file, so the test then reports SKIPPED with the reason (CTest: SKIP_REGULAR_EXPRESSION)
 #   personal_list  a list with a byte order mark or in UTF-16 is used in full; a list that is no text is refused
 #   utf16          leaks in UTF-16 files (both byte orders, with and without mark, ASCII appended) are found
 #   compressed     compressed, damaged and unknown files, also inside a stored zip, are named as not checked, exit 7
@@ -12,6 +13,7 @@ cmake_minimum_required(VERSION 3.25)
 #   names          a leak in a file or folder name is a hit on line 0 and the name is not printed
 #   links          a linked folder is named as not checked, not followed
 set(failures "")
+set(skipped "")
 set(NAMES --account plantedacct --computer plantedhost)
 string(CONCAT PASS "hunter" "2hunter" "2planted")
 set(REQ "req_ABCDEFGHIJKLMNOPQRSTUVWX")
@@ -125,17 +127,41 @@ if(MODE STREQUAL "unreadable")
     lock("${R}/locked")
     lock("${WORK}/quiet/locked")
     lock("${WORK}/onefile/shut.txt")
+    # Root (and, with some rights, an administrator) still reads them: those parts are skipped with the reason at the end.
     file(GLOB seen "${R}/locked/*" "${WORK}/quiet/locked/*")
     execute_process(COMMAND "${CMAKE_COMMAND}" -E cat "${WORK}/onefile/shut.txt" OUTPUT_VARIABLE shut ERROR_QUIET)
-    if(seen OR shut MATCHES "opened")
-        fail("the planted folder or file could not be made unreadable, so nothing is shown (run as administrator or root?)")
+    if(seen)
+        list(APPEND skipped "the locked folders")
+    else()
+        scan("${R}" ${NAMES})
+        expect("a locked folder beside a leak" 7 "locked: not checked (unreadable)" "z/leak.txt:1: absolute_path")
+        scan("${WORK}/quiet" ${NAMES})
+        expect("a locked folder and no leak" 7 "locked: not checked (unreadable)")
     endif()
-    scan("${R}" ${NAMES})
-    expect("a locked folder beside a leak" 7 "locked: not checked (unreadable)" "z/leak.txt:1: absolute_path")
-    scan("${WORK}/quiet" ${NAMES})
-    expect("a locked folder and no leak" 7 "locked: not checked (unreadable)")
-    scan("${WORK}/onefile" ${NAMES})
-    expect("a locked file" 7 "shut.txt: not checked (unreadable)")
+    if(shut MATCHES "opened")
+        list(APPEND skipped "the locked file")
+    else()
+        scan("${WORK}/onefile" ${NAMES})
+        expect("a locked file" 7 "shut.txt: not checked (unreadable)")
+    endif()
+    if(CMAKE_HOST_WIN32)  # a file another program holds open without sharing: nobody reads it, an administrator neither
+        file(WRITE "${WORK}/held/a.txt" "a clean line\n")
+        file(WRITE "${WORK}/held/busy.txt" "opened /home/someone/inner\n")
+        file(WRITE "${WORK}/held.ps1" [==[
+param($exe, $dir)
+$ErrorActionPreference = 'Stop'
+$held = [IO.File]::Open("$dir\busy.txt", 'Open', 'Read', 'None')
+& $exe record-scan $dir --account plantedacct --computer plantedhost
+$code = $LASTEXITCODE
+$held.Close()
+exit $code
+]==])
+        find_program(POWERSHELL NAMES powershell HINTS "$ENV{SystemRoot}/System32/WindowsPowerShell/v1.0" REQUIRED)
+        execute_process(COMMAND "${POWERSHELL}" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${WORK}/held.ps1" "${EXE}" "${WORK}/held"
+                        RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 120)
+        string(REPLACE "\r" "" text "${o}${e}")
+        expect("a file held open by another program" 7 "busy.txt: not checked (unreadable)")
+    endif()
     unlock("${R}/locked")
     unlock("${WORK}/quiet/locked")
     unlock("${WORK}/onefile/shut.txt")
@@ -331,5 +357,9 @@ endif()
 if(failures)
     list(JOIN failures "\n  " msg)
     message(FATAL_ERROR "record scan ${MODE}: FAILED\n  ${msg}")
+endif()
+if(skipped)  # printed only when every check that did run has passed
+    list(JOIN skipped " and " msg)
+    message("SKIPPED: ${msg} could still be read after the right to read was taken away (this user is root or an administrator)")
 endif()
 message(STATUS "record scan ${MODE}: OK")

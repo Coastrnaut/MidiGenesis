@@ -828,3 +828,4 @@ foreach(mode IN ITEMS unreadable personal_list utf16 compressed paths secrets na
                      -DMODE=${mode} -P "${CMAKE_CURRENT_LIST_DIR}/record_scan/not_clean.cmake")
     set_tests_properties(evidence.record_scan_${mode} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
+set_tests_properties(evidence.record_scan_unreadable PROPERTIES SKIP_REGULAR_EXPRESSION "SKIPPED:")
