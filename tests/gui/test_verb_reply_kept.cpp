@@ -7,6 +7,7 @@
 #include "mg_test_main.h"
 #include <QApplication>
 #include <QClipboard>
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -490,6 +491,9 @@ void TestVerbReplyKept::savedReplyAsksNothing() {
     const std::string reply = sectionReply(*s.svc, "section_unknown_target.txt");
     Cli code(tmp, *s.svc, reply);
     QVERIFY(code.ok);
+    // The first send started two seconds ago: Send needs a usage reading that is newer than the last start, in whole seconds.
+    std::int64_t secondsAgo = 2;
+    code.route->setClock([&secondsAgo] { return QDateTime::currentSecsSinceEpoch() - secondsAgo; });
     Person person;
     AiVerbPanel panel(*s.svc, "main");
     person.answers(panel);
@@ -497,12 +501,13 @@ void TestVerbReplyKept::savedReplyAsksNothing() {
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
     const QString firstFile = panel.keptReplyFile();
     QVERIFY2(QFileInfo::exists(firstFile), qPrintable(firstFile));
+    secondsAgo = 0;
     QVERIFY(prepareSection(panel, *s.svc) && sendAndWait(panel));
+    QVERIFY2(code.route->programStarts() == 2, qPrintable(panel.statusText()));  // a refused send would leave the first answer shown
     QVERIFY(person.asked.isEmpty());
     QCOMPARE(panel.keptReplyText().toStdString(), reply);
     QVERIFY(panel.keptReplyFile() != firstFile);
     QCOMPARE(cli::readAll(firstFile).toStdString(), reply);
-    QCOMPARE(code.route->programStarts(), 2);
     // The file was removed by someone else: the window holds the only copy again.
     QVERIFY(QFile::remove(panel.keptReplyFile()));
     QVERIFY(!panel.mayLoseReply());
