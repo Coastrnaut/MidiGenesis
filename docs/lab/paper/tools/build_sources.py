@@ -778,6 +778,10 @@ CITED_ONLY = [
      "sha256": "f1ec555e21c7388303032d60b2cd2923d17e73db02038a59b7b9c96b0e87f7a7",
      "paper": "manuscript.md", "cited_as": "Kanishka and Mandora 2026",
      "licence": "CC BY 4.0", "license_from": "page", "read_on": "2026-12-23"},
+    {"key": "Wu2025debate", "id": "arxiv:2511.07784", "file": "arxiv-2511.07784.pdf",
+     "sha256": "9a272b7c25e0cedfddbfa790babc4180fac20cece8c1ad9698c29aa2c93d0385",
+     "paper": "technical-report.md", "cited_as": "Wu, Li and Li 2025",
+     "licence": "arXiv non-exclusive distribution 1.0", "license_from": "arXiv", "read_on": "2026-12-23"},
 ]
 
 

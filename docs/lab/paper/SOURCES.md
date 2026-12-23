@@ -1000,6 +1000,7 @@ These are not in the counts above. The list is `CITED_ONLY` in `tools/build_sour
 | Fagerland2013mcnemar | doi:10.1186/1471-2288-13-91 | manuscript.md (Fagerland et al. 2013) | `bmc-1471-2288-13-91.pdf` | 0e57fe03c66c990290d9631da0de0202b8d0090418cb1317368142edf60e3867 |
 | Yuan2025structured | arxiv:2509.21791 | manuscript.md (Yuan et al. 2025) | `arxiv-2509.21791.pdf` | 4d60ab4ed1bcd4f8cd10a508f46cdaa10ea3d079129dd997296247f5d9417ed1 |
 | Kanishka2026structure | doi:10.18653/2026.aacl-long.209 | manuscript.md (Kanishka and Mandora 2026) | `acl-2026.aacl-long.209.pdf` | f1ec555e21c7388303032d60b2cd2923d17e73db02038a59b7b9c96b0e87f7a7 |
+| Wu2025debate | arxiv:2511.07784 | technical-report.md (Wu, Li and Li 2025) | `arxiv-2511.07784.pdf` | 9a272b7c25e0cedfddbfa790babc4180fac20cece8c1ad9698c29aa2c93d0385 |
 
 ## Works without a resolvable open-access PDF
 

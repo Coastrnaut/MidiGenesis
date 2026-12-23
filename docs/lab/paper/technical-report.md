@@ -179,7 +179,7 @@ A separate critic exposes errors mainly when it brings information or capability
 al. 2024; Stechly et al. 2025). In Stechly et al. a sound verifier plus resampling, not critique content, carried the
 gain. Du et al. (2024) report that multi-agent debate raised accuracy above single-agent reflection, rising with up to
 four rounds, at several times the calls. But see Huang et al. (2024). There, multi-agent debate did worse than
-self-consistency with an equal number of responses. So reported multi-agent gains may come from larger inference
+self-consistency with an equal number of responses. One preprint points the other way: on logic puzzles, debate raised the share whose majority vote was fully right from 17 to 69% with four players and from 3 to 36% with eight, but it was not compared with more votes at equal cost, and a stronger model could break ties (Wu, Li and Li 2025). So reported multi-agent gains may come from larger inference
 budgets. One reason for roles is that explicit staged workflows make failures attributable to a stage or role. Support
 for it is partial. People traced errors to a step in chained or part-by-part tools (Wu, Terry and Cai 2022; Louie et
 al. 2020). But in one study automated attribution found the decisive step in only 14.2% of failure logs (Zhang et al. 2025a). So we
