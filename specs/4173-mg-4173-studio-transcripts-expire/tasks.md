@@ -7,15 +7,15 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm both test files are picked up by the existing globs in tests/qt/CMakeLists.txt (qt/test_*.cpp, gui/test_*.cpp); no CMake change
+- [X] T001 Confirm both test files are picked up by the existing globs in tests/qt/CMakeLists.txt (qt/test_*.cpp, gui/test_*.cpp); no CMake change
 
 ## Phase 2: Foundational (store; blocks all stories)
 
-- [ ] T002 Add `TranscriptExpiry` (entriesRemoved, filesDeleted, filesShortened, failed, undated, foreign; changedNothing(), text()) and declare `planExpiry(now) const`, `expire(now)` in include/midigenesis/qt/transcripts.h; keep `purgeExpired(now)` returning `expire(now).entriesRemoved`
-- [ ] T003 In src/qt/transcripts.cpp classify each listed file: list only `QDir::Files | QDir::NoSymLinks` `*.json` directly in the folder; studio transcript = JSON object with `"version": 1`, `"session"` equal to the file stem (a safe id `[A-Za-z0-9_-]{1,64}`) and an `"entries"` array; otherwise "not a studio transcript"; a file that cannot be opened is "could not be read"
-- [ ] T004 Implement one expiry routine in src/qt/transcripts.cpp used by `planExpiry` (no writes) and `expire`: entry expires when `at < now - days` (retention 0: every entry); undated entries stay while days > 0 and their file goes to `undated`; empty result file deleted (failure -> `failed`, entries not counted); shortened file rewritten with QSaveFile (failure -> `failed`, entries not counted); foreign -> `foreign`, untouched
-- [ ] T005 In src/qt/transcripts.cpp make `deleteSession` and `deleteAll` delete only studio transcript files, and make `append` refuse (`transcript.io`, "a file with this name is not a studio transcript; it was left in place") when `<id>.json` exists and is not a studio transcript (FR-010)
-- [ ] T006 `TranscriptExpiry::text()` in src/qt/transcripts.cpp: counts sentence plus named lists ("could not be read, deleted or shortened", "kept, date not readable", "not studio transcripts, left in place"); file names and counts only (FR-005)
+- [X] T002 Add `TranscriptExpiry` (entriesRemoved, filesDeleted, filesShortened, failed, undated, foreign; changedNothing(), text()) and declare `planExpiry(now) const`, `expire(now)` in include/midigenesis/qt/transcripts.h; keep `purgeExpired(now)` returning `expire(now).entriesRemoved`
+- [X] T003 In src/qt/transcripts.cpp classify each listed file: list only `QDir::Files | QDir::NoSymLinks` `*.json` directly in the folder; studio transcript = JSON object with `"version": 1`, `"session"` equal to the file stem (a safe id `[A-Za-z0-9_-]{1,64}`) and an `"entries"` array; otherwise "not a studio transcript"; a file that cannot be opened is "could not be read"
+- [X] T004 Implement one expiry routine in src/qt/transcripts.cpp used by `planExpiry` (no writes) and `expire`: entry expires when `at < now - days` (retention 0: every entry); undated entries stay while days > 0 and their file goes to `undated`; empty result file deleted (failure -> `failed`, entries not counted); shortened file rewritten with QSaveFile (failure -> `failed`, entries not counted); foreign -> `foreign`, untouched
+- [X] T005 In src/qt/transcripts.cpp make `deleteSession` and `deleteAll` delete only studio transcript files, and make `append` refuse (`transcript.io`, "a file with this name is not a studio transcript; it was left in place") when `<id>.json` exists and is not a studio transcript (FR-010)
+- [X] T006 `TranscriptExpiry::text()` in src/qt/transcripts.cpp: counts sentence plus named lists ("could not be read, deleted or shortened", "kept, date not readable", "not studio transcripts, left in place"); file names and counts only (FR-005)
 
 ## Phase 3: User Story 1 - old transcripts go without the person asking (P1) MVP
 
@@ -41,7 +41,7 @@ build. Test regex: `^(test_privacy_payload|test_provider_studio)$`.
 ## Phase 6: Polish
 
 - [ ] T013 Owed to the combined build: build `test_privacy_payload test_provider_studio` and run `ctest -R "^(test_privacy_payload|test_provider_studio)$"` (quickstart.md); report results to the lead
-- [ ] T014 Update the comment in include/midigenesis/qt/transcripts.h (MG-179 header) to say who calls the expiry and what it never touches
+- [X] T014 Update the comment in include/midigenesis/qt/transcripts.h (MG-179 header) to say who calls the expiry and what it never touches
 
 ## Dependencies
 
