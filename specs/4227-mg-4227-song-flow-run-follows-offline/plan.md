@@ -21,7 +21,7 @@
 
 **Language/Version**: C++20; Qt 6 Widgets (mg_gui), Qt Core/Network (mg_qt); mg_core untouched
 **Testing**: tests/gui/test_running_work_follows_offline.cpp (handed-in holding mock), tests/gui/test_offline_stops_claude_code.cpp
-(studio factory route, stand-in program with FAKE_CLAUDE_COUNT), layer 2 in tests/gui/test_verb_api_route_follows_limits.cpp
+(studio factory route, stand-in program with FAKE_CLAUDE_COUNT), layer 2 in tests/gui/test_studio_chain_live_network.cpp
 **Primary Dependencies**: MG-4105 (network key, cancel), MG-4104 (offlineRefusal, offlineCheck), MG-2335 (liveNetwork, layer 2)
 **Storage**: none new
 **Target Platform**: Windows x64 (runs of record), Linux and macOS development builds
