@@ -49,3 +49,8 @@ itself), and with exit 0 it stays `cli.uncertain`.
 
 `net_fault_other_class.jsonl` (MG-4369, made up): `net_fault_nothing.jsonl` with an error class not known here; it stays
 `cli.uncertain` (research ruling 262).
+
+`FAKE_CLAUDE_QUESTION_ENV=<file>` (MG-4369): the stand-in adds one line to the file for each `--version` or `--help` start,
+the question, the value of `CLAUDE_CODE_MAX_RETRIES` ("unset" when absent) and how many credential-named variables were
+set, for example `--help 0 credentials=0`. These two questions write no record, so this is how a test reads their
+environment.

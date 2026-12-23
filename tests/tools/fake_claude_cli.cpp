@@ -244,6 +244,21 @@ MG_TEST_MAIN_ARGS(fake_claude_cli, int argc, char** argv) {
     binaryStdio();
     std::vector<std::string> args;
     for (int i = 1; i < argc; ++i) args.emplace_back(argv[i]);
+    // MG-4369: FAKE_CLAUDE_QUESTION_ENV names a file that gets one line per --version or --help start: the question, the
+    // value of CLAUDE_CODE_MAX_RETRIES ("unset" when absent) and how many credential-named variables were set. These two
+    // questions write no record (fakeHelpAndVersionWriteNoRecord), so this is how a test reads their environment.
+    if (const std::string notes = envOr("FAKE_CLAUDE_QUESTION_ENV");
+        !notes.empty() && args.size() == 1 && (args[0] == "--help" || args[0] == "--version")) {
+        int credentials = 0;
+        for (char** e = MG_FAKE_ENVIRON; e && *e; ++e) {
+            const std::string kv(*e);
+            const auto eq = kv.find('=');
+            if (eq != std::string::npos && eq > 0 && credentialNamed(kv.substr(0, eq))) ++credentials;
+        }
+        const char* repeats = std::getenv("CLAUDE_CODE_MAX_RETRIES");
+        std::ofstream(notes, std::ios::binary | std::ios::app)
+            << args[0] << " " << (repeats ? std::string(repeats) : std::string("unset")) << " credentials=" << credentials << "\n";
+    }
     if (args.size() == 1 && (args[0] == "--help" || args[0] == "-h")) {
         if (envOr("FAKE_CLAUDE_HELP") == "hang") sleepForever();  // MG-4116
         std::cout << helpText() << std::flush;
