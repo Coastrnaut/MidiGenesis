@@ -842,7 +842,7 @@ private slots:
         QTimer look;
         connect(&look, &QTimer::timeout, &panel, [&] {
             auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-            if (!m) return;
+            if (!m || !question.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
             question = m->objectName() + "|" + m->text();
             if (m->defaultButton()) byDefault = m->defaultButton()->text();
             QTest::keyClick(m, Qt::Key_Escape);

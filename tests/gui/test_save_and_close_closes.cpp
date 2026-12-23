@@ -67,6 +67,16 @@ private:
     bool open_ = false;
 };
 
+// A message box shows no title on macOS (Qt leaves it empty there).
+QString shownTitle(const QString& title) {
+#ifdef Q_OS_MACOS
+    Q_UNUSED(title);
+    return {};
+#else
+    return title;
+#endif
+}
+
 // Presses the button that starts with `press` in every question of the studio and remembers the titles.
 struct Presser {
     QStringList titles;
@@ -201,7 +211,7 @@ void TestSaveAndCloseCloses::closesTheStudio_data() {
 void TestSaveAndCloseCloses::cancelRun(SessionControlsBar* bar) {
     Presser yes(QStringLiteral("Yes"));
     bar->findChild<QPushButton*>(QStringLiteral("sessionCancel"))->click();
-    QCOMPARE(yes.titles, QStringList(QStringLiteral("Cancel run")));
+    QCOMPARE(yes.titles, QStringList(shownTitle(QStringLiteral("Cancel run"))));
     QVERIFY(bar->lastState()->status == ws::SessionStatus::Cancelled);
 }
 
@@ -270,7 +280,7 @@ void TestSaveAndCloseCloses::staysOpen() {
         Presser goBack(QStringLiteral("Cancel"));
         press(bar);
         QTRY_VERIFY_WITH_TIMEOUT(!goBack.titles.isEmpty(), 10000);
-        QCOMPARE(goBack.titles, QStringList(QStringLiteral("Changes not saved")));
+        QCOMPARE(goBack.titles, QStringList(shownTitle(QStringLiteral("Changes not saved"))));
         QTRY_VERIFY2(bar->statusText().contains(QStringLiteral("the studio stayed open.")), qPrintable(bar->statusText()));
         QVERIFY(w_->isVisible());
         QVERIFY(bar->lastState()->status == (cancelled ? ws::SessionStatus::Cancelled : ws::SessionStatus::Paused));
@@ -283,7 +293,7 @@ void TestSaveAndCloseCloses::staysOpen() {
     Presser recover(QStringLiteral("Recover"));
     openSong();
     if (QTest::currentTestFailed()) return;
-    QCOMPARE(recover.titles, QStringList(QStringLiteral("Recover song")));
+    QCOMPARE(recover.titles, QStringList(shownTitle(QStringLiteral("Recover song"))));
     QVERIFY2(w_->mglEditor()->planText().contains(QStringLiteral("typed before the press")), qPrintable(w_->mglEditor()->planText()));
 }
 

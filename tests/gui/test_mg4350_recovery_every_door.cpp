@@ -133,18 +133,19 @@ bool isRecovery(const QMessageBox& box) { return box.text() == QStringLiteral("T
 struct Answerer {
     int asked = 0;
     bool escape = false;
+    QMessageBox* pressed = nullptr;  // one Escape per box: on macOS it takes effect 100 ms later, and a new press starts that again
     QTimer timer;
     explicit Answerer(bool withEscape = false) : escape(withEscape) {
         timer.setInterval(30);
         QObject::connect(&timer, &QTimer::timeout, [this] {
             for (QWidget* top : QApplication::topLevelWidgets()) {
                 auto* box = qobject_cast<QMessageBox*>(top);
-                if (!box || !box->isVisible() || !isRecovery(*box)) continue;
+                if (!box || !box->isVisible() || !isRecovery(*box) || box == pressed) continue;
                 ++asked;
                 if (escape) {
-                    timer.stop();  // the key press handles events, so the timer would find the same box again
+                    pressed = box;  // set first: the key press handles events, so the timer would find the same box again
+                    QObject::connect(box, &QDialog::finished, &timer, [this] { pressed = nullptr; });  // the next one may get the same address
                     QTest::keyClick(box, Qt::Key_Escape);
-                    timer.start();
                     return;
                 }
                 for (QAbstractButton* b : box->buttons())

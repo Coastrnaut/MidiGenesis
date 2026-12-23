@@ -1507,7 +1507,7 @@ void TestVerbReplyKept::runningPaidRequestIsAskedAbout() {
             QTimer look;
             connect(&look, &QTimer::timeout, &panel, [&] {
                 auto* m = qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-                if (!m || m->objectName() != "aiRequestRunsBox") return;
+                if (!m || m->objectName() != "aiRequestRunsBox" || !byDefault.isEmpty()) return;  // one press: on macOS a new Escape starts the 100 ms of the last one again
                 byDefault = m->defaultButton() ? m->defaultButton()->text().remove('&') : QString();
                 QTest::keyClick(m, Qt::Key_Escape);
             });

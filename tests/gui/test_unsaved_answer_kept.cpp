@@ -113,6 +113,16 @@ private:
     bool held_ = false;
 };
 
+// A message box shows no title on macOS (Qt leaves it empty there).
+QString shownTitle(const QString& title) {
+#ifdef Q_OS_MACOS
+    Q_UNUSED(title);
+    return {};
+#else
+    return title;
+#endif
+}
+
 // Presses buttons of the closing question, one per question: "" is Escape.
 struct Answers {
     QStringList next;
@@ -366,7 +376,7 @@ void TestUnsavedAnswerKept::closingAsks() {
         Answers answers({stay});
         QVERIFY2(!st.window->close(), "the window closed although the answer is not saved");
         QCOMPARE(answers.texts.size(), 1);
-        QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+        QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
         QVERIFY(st.window->isVisible());
         QCOMPARE(waiting(st.session()), open);
         QCOMPARE(st.shown(), said);  // tried again and still not saved: the message doesn't grow
@@ -504,7 +514,7 @@ void TestUnsavedAnswerKept::closingDuringARun() {
         if (!folder) {
             QVERIFY2(!st.window->close(), "the window closed although an answer that arrived is nowhere but here");
             QCOMPARE(answers.texts.size(), 1);
-            QVERIFY2(answers.texts.first().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(answers.texts.first()));
+            QVERIFY2(answers.texts.first().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(answers.texts.first()));
             QCOMPARE(answers.defaults, QStringList(QStringLiteral("Go back")));
             QVERIFY(st.session().isRunning());  // Go back leaves the run going
         }
@@ -534,7 +544,7 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
         Answers escape({QString()});
         QVERIFY2(!st.window->close(), "the window closed although a paid request is under way");
         QCOMPARE(escape.texts.size(), 1);
-        QVERIFY2(escape.texts.first().startsWith(QStringLiteral("The AI is still working\n")), qPrintable(escape.texts.first()));
+        QVERIFY2(escape.texts.first().startsWith(shownTitle(QStringLiteral("The AI is still working")) + QLatin1Char('\n')), qPrintable(escape.texts.first()));
         QCOMPARE(escape.defaults, QStringList(QStringLiteral("Keep the window open")));
         QVERIFY(st.session().isRunning() && !model->stopped);
         QVERIFY(st.window->isVisible());
@@ -543,7 +553,7 @@ void TestUnsavedAnswerKept::closingDuringAPaidRequest() {
     (void)st.window->close();
     if (arrived) {  // the promise of the question: "You will be asked about every answer that has arrived."
         QTRY_COMPARE_WITH_TIMEOUT(stop.texts.size(), 2, 60000);
-        QVERIFY2(stop.texts.last().startsWith(QStringLiteral("The AI's answer isn't saved\n")), qPrintable(stop.texts.last()));
+        QVERIFY2(stop.texts.last().startsWith(shownTitle(QStringLiteral("The AI's answer isn't saved")) + QLatin1Char('\n')), qPrintable(stop.texts.last()));
         waitIdle(st.session());
         QVERIFY(st.window->isVisible());
         QVERIFY2(waiting(st.session()) >= 1, qPrintable(st.shown()));  // Go back: it is listed for approval
