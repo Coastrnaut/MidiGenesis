@@ -91,6 +91,12 @@ song page.
 4. **Given** that song, **When** its stored reply is compared with the reply that came in, **Then** they are equal byte for byte.
 5. **Given** a person who exports with `--strict-warnings`, **When** the song has such a row, **Then** the export is refused and nothing is
    written.
+6. **Given** a chart with a 20-step kick row, **When** `kick-lock` locks its bass to the kick, **Then** the written song has the same bytes
+   as that of the chart with the row filled with dots, and the output has the same warning as the export's.
+7. **Given** a chart with a 36-step row, **When** it is read or changed by one of the other commands of FR-006, **Then** each of them names
+   the row once, and names nothing for the chart with the row filled with dots.
+8. **Given** a song that an AI writes from one sentence, with a 20-step row, **When** the answer arrives, **Then** the song is kept
+   without a repair request, and the window lists the warning beside the brief comparison, before the person decides.
 
 ---
 
@@ -150,9 +156,16 @@ a build from before the change.
   steps of a bar, the number of rests added and the bars reached.
 - **FR-004**: When the row has exactly one step more than whole bars, the text MUST also say "1 step over" and that this may be a miscount.
 - **FR-005**: The rule MUST be the same in the funk and the industrial dialect and in every chart version.
-- **FR-006**: Every place that refuses a chart only for its errors MUST accept such a row: `midi-export`, the chart check, the export tool
-  for AI clients, and the song factory (for a song from one reply; FR-012 has the rule for several). A check MUST name its rules by a new version when, and only when, the chart has a row that was
-  refused before and is accepted now.
+- **FR-006**: Every place that refuses a chart only for its errors MUST accept such a row, and MUST name it (FR-017). These are all of them:
+  - `midi-export`, `kick-lock`, `chart lint`, `chart check --identity`, `chart-extract`, `chart-write`, `chart-morph`, `chart-replace`,
+    `target`, `suggest` (also its batches);
+  - `studio chart check`, `studio chart patch`;
+  - the tools for AI clients that check, export, extract, write, morph, patch or compare a chart;
+  - the song factory, for a song from one reply (FR-012 has the rule for several, FR-016 the rule for rebuilds);
+  - the song that an AI writes from one sentence (FR-018).
+
+  A check MUST name its rules by a new version when, and only when, the chart has a row that was refused before and is accepted
+  now.
 - **FR-007**: `midi-export --strict-warnings` MUST refuse such a song and write nothing, as for every other warning.
 - **FR-008**: `factory post` MUST NOT hold a song for such a row. It MUST list each warning in the attempt's record and in the song's event
   log and print it. A record of a song without such a row MUST keep its bytes.
@@ -173,6 +186,18 @@ a build from before the change.
   MUST be kept in the rebuild's event. For a song from several replies, and when the record doesn't say how many replies there were, the
   rebuild MUST be refused as before and the message MUST give that reason. A record says "one reply" when its first attempt was posted
   with a filled row; older records didn't mark songs from several replies, so they don't say it.
+- **FR-017**: A command MUST print the warning of FR-003 on the error output, as `midi-export` does; a command that reads two charts MUST also
+  say which one it means. The JSON results of the AI clients' tools and of `chart-extract`, `chart-write`, `chart-morph`,
+  `chart-replace`, `chart check --identity` and `studio chart patch` MUST list the warnings. The exit code, the score and the verdict MUST NOT depend on the
+  warning. Without such a row, output and result MUST keep their bytes.
+- **FR-018**: A repair by an AI is asked for only when a chart has errors. Such a row is no longer an error, so it MUST NOT cause a repair
+  request, and a chart that has only such rows has nothing to repair. The sentence window MUST list the warning of each filled row of the
+  song that would be kept.
+- **FR-019**: These places refuse a chart for any remark, or compare the remarks before and after a change, and MUST go on refusing such a
+  row: an AI's edit of a section, an AI's global change, an AI's new song in the AI panel, and a change of a chart song in the studio that
+  brings a new such row. Commands that never refused a chart for its errors (`chart analyze`, the format preview, the refresh of a chart
+  from its score) list or count the row among their findings, as before. A parent chart that only gives a new part its key, chords and length
+  (`--fit-parent`) is neither written nor shown, so nothing is said about its rows.
 
 ### Key Entities
 
@@ -190,16 +215,19 @@ a build from before the change.
 - **SC-003**: Songs without such a row give the same MIDI, messages and records as before, with no difference. The one exception is a row
   that was refused only because its step size was rounded (see Edge Cases): it is now read as whole bars.
 - **SC-004**: All join cases and all proofs of archived songs give the results they gave before.
+- **SC-005**: Each command and tool of FR-006 names the row of a made-up chart, and none of them names a row that was filled with dots.
 
 ### Coverage of the ledger acceptance
 
 AC-1 by US1 (FR-001 to FR-003), AC-2 by US2 (FR-004), AC-3 by US3 and FR-007 to FR-010, AC-4 by US1 scenarios 3 and 4 and FR-005, AC-5 by
 US3 scenario 4 and FR-011. The lead's added point, that joins stay as strict as before and archived songs keep their verdict, is US4 (FR-012, FR-013). The later ruling on rebuilds is US4
-scenarios 5 and 6 (FR-016).
+scenarios 5 and 6 (FR-016). The other commands that accept such a chart are US3 scenarios 6 to 8 (FR-006, FR-017, FR-018).
 
 ## Assumptions
 
 - Research's 14 songs are not used here. The tests use made-up songs.
 - The code of the warning is the code of today's error, because both name the same finding. Only its severity changes.
 - The other text format of the studio, the song sheet read by the import, already accepts such a row with a remark and isn't changed.
+- `target` counted such a row as a reading error, which failed the song. It is scored now, with the warning. Verdicts that were written
+  down before stay as they are.
 - An archived delivery whose record names no rule version is proved with the rule from before this feature.
