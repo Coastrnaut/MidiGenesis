@@ -144,17 +144,20 @@ the test fails.
 
 ### Functional Requirements
 
-- **FR-001**: The chart check MUST name every KIT use with `over` that removes notes of a pattern on a lane of its own (CONGA, PERC
-  or another single drum lane) placed above it in the section, in one note per KIT use: the use's line, each removed pattern with
-  its lane, and the number of its notes removed.
+- **FR-001**: The chart check MUST name every KIT use with `over` that removes notes of a pattern on a lane of its own (a pattern
+  whose lane is one of the drum lanes KIT covers but is not KIT itself; in funk: KICK, SNARE, HATS, CYM, TOMS, CONGA, PERC) placed
+  above it in the section, in one note per KIT use: the use's line, each removed pattern with its lane, and the number of its notes
+  removed. A use that removes none of them gets no note.
 - **FR-002**: The chart check MUST warn on each N line that carries `!` or `'` on a note: both do nothing there.
-- **FR-003**: The chart check MUST warn on a PAT with `len=` whose lines are only M lines, only drum rows, or both: `len=` reaches
-  only G hits and S lines.
-- **FR-004**: The chart check MUST warn on a pattern copy with `vel=` or `len=` that adds no lines of its own: the copied notes keep
-  their loudness and length.
-- **FR-005**: The chart check MUST warn when SWING is written for a song or section whose metre is 6/8, 9/8 or 12/8.
-- **FR-006**: `chart.velocity.not_carried` MUST also list an M line whose own `@` comes after its first note, when an earlier `@`
-  of the pattern differs from 100 by 10 or more (as for lines without `@`).
+- **FR-003**: The chart check MUST warn on a PAT with `len=` that has at least one note line and whose note lines are only M lines,
+  only drum rows, or both (no G, S or N line): `len=` reaches only G hits and S lines.
+- **FR-004**: The chart check MUST warn on a pattern copy with `vel=` or `len=` that adds no note line (M, G, S, N or drum row) of
+  its own; CLEAR and comment lines do not count as its own lines. The copied notes keep their loudness and length.
+- **FR-005**: The chart check MUST warn when swing is asked for where the metre is 6/8, 9/8 or 12/8: a header SWING line when the
+  song's metre is one of them, a section's SWING when that section's metre is, and `swing=` on a PAT whose metre is. No warning
+  for a swing of 50 (no swing).
+- **FR-006**: `chart.velocity.not_carried` MUST also list an M line whose own `@` comes after its first note (a rest before the `@`
+  is not a note), when an earlier `@` of the pattern differs from 100 by 10 or more (as for lines without `@`).
 - **FR-007**: The chart check MUST note each section where a LAYER is left out because a pattern plays on its target lane,
   naming the LAYER line, the section and that pattern.
 - **FR-012**: The warnings of FR-002 to FR-006 MUST count as unplayed authored controls (export summary, `chart lint`); the notes
@@ -183,9 +186,12 @@ the test fails.
 - **SC-001**: Each of R30's seven silent cases, written as a small made-up chart, gives its remark, and the same chart without the
   mark gives none (14 checks).
 - **SC-002**: For every chart of the tests, the exported MIDI bytes are identical before and after this feature (byte comparison
-  with the build before it), and every chart accepted before is accepted after.
+  with the base revision origin/integ/w1-batch-q 4d1ab6e34c, through its read-only drop build-proto-1996e5c352, whose chart code
+  is the same), and every chart accepted before is accepted after.
 - **SC-003**: The taught-mark comparison covers every mark and option of R30's table of the format part; 0 rows have neither an
   effect nor a remark; the planted check without the short-mark remark fails at least 1 row.
+- **SC-005**: Each remark's test has a planted fault it must catch: the KIT-over count that also counts KIT notes, a LAYER note
+  for a played LAYER, each warning made also without its mark, and the late-`@` line not listed; every planted fault fails its test.
 - **SC-004**: The research run folder and the song sheet stay unchanged; no stored record changes.
 
 ## Assumptions
