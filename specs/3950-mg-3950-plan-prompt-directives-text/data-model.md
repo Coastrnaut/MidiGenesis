@@ -6,8 +6,8 @@
 | `plan.system` | 5 (kit and guide) | 7 | plan prompt 9 |
 | `songwriter.guide` | 2 | 3 | plan prompt 9 |
 | `mgl.reference.songwriting` | 2 | 3 | plan prompt 9 |
-| `songwriter.role.form_specialist` | 2 | 3 | nothing yet: role comments send version 2 (lead decision 2026-12-23, pending research) |
-| `songwriter.role.melody_specialist` | 1 | 2 | nothing yet: role comments send version 1 (lead decision 2026-12-23, pending research; FR-003 only) |
+| `songwriter.role.form_specialist` | 2 | 3 | nothing yet: role comments send version 2 (lead decision 2026-12-23, confirmed by research; the new one needs the owner's yes after MG-4444) |
+| `songwriter.role.melody_specialist` | 1 | 2 | nothing yet: role comments send version 1 (lead decision 2026-12-23, confirmed by research; the new one needs the owner's yes after MG-4444; FR-003 only) |
 | `plan.from_spec.system` | 1 | 2 | `mgl spec --prompt-version 2` |
 
 | Plan prompt version | Is | Reference |

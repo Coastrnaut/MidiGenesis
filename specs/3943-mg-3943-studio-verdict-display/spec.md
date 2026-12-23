@@ -108,8 +108,8 @@ shown verdict word equals the core verdict.
   0 reasoning tokens, which does not show whether the setting was followed."
 - **FR-005**: Before any call the line MUST read "Reasoning setting: not audited. No call has been made from this window
   yet."
-- **FR-006**: The line MUST be text (never colour alone), readable by assistive technology (named "Reasoning setting
-  verdict") and updated after every call, successful or failed.
+- **FR-006**: The line MUST be text (never colour alone), readable by assistive technology (its text is what is spoken, "Reasoning setting
+  verdict" is its description, MG-529 FR-004) and updated after every call, successful or failed.
 - **FR-007**: The line MUST show no reasoning text, prompt or answer text, key or credential; only the setting, the
   verdict word and a token count.
 - **FR-008**: Showing the line MUST make no request; it reads the record the call already wrote.

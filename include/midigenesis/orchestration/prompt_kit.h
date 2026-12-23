@@ -57,7 +57,7 @@ inline constexpr int kRolePromptVersionGuide = 2;       // v1 plus the part exce
 // rhythm_specialist, orchestrator.
 const std::vector<std::string>& songwriterGuideRoles();
 // The version of songwriter.role.<role> that role comments send. A newly registered version is sent only after its number is written
-// here, and that needs an approval (MG-3950: form version 3 and melody version 2 are registered and wait for one).
+// here, and that needs an approval (MG-3950: form version 3 and melody version 2 are registered and wait for the owner's yes).
 struct SentRoleText {
     const char* role;
     int version;
