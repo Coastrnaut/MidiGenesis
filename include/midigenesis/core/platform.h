@@ -96,6 +96,15 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 // possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
 
+// MG-4218: the identity of an existing file, stable while the file is written in place and new for a copy, a restore
+// or a file made again under the same name: Windows "<volume serial>:<file id>" (the 128-bit id where the file system
+// gives one, else the 64-bit index), opened for no access with every sharing mode so no reader or writer is blocked;
+// POSIX "<device>:<inode>". Nothing when the file cannot be opened or is not a regular file.
+std::optional<std::string> fileIdentity(const std::filesystem::path& path);
+// MG-4218: a path's comparable text: absolute and lexically normal, '/' separators; on Windows (case-insensitive names)
+// in lower case. Never resolves links; empty for an empty path.
+std::string comparablePath(const std::filesystem::path& path);
+
 // ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
 // One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in
 // the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally

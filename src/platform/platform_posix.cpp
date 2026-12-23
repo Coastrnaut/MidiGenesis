@@ -168,6 +168,22 @@ std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::fi
     return changed;
 }
 
+std::optional<std::string> fileIdentity(const std::filesystem::path& path) {
+    struct stat st {};
+    if (::stat(path.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) return std::nullopt;
+    return std::to_string(static_cast<unsigned long long>(st.st_dev)) + ":" + std::to_string(static_cast<unsigned long long>(st.st_ino));
+}
+
+std::string comparablePath(const std::filesystem::path& path) {
+    if (path.empty()) return {};
+    std::error_code ec;
+    std::filesystem::path abs = std::filesystem::absolute(path, ec);
+    if (ec) abs = path;
+    std::string s = abs.lexically_normal().generic_string();
+    while (s.size() > 1 && s.back() == '/') s.pop_back();
+    return s;
+}
+
 namespace {
 struct StackCall {
     void (*fn)(void*);
