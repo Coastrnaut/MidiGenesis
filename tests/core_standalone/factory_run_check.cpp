@@ -1583,6 +1583,12 @@ END OF SONG
             check(first.resolved && first.text == implicit, "note lines before the first BAR line are bar 1: no gap before BAR 2: " + first.unresolvedNote);
             const Join atSeam = joinContinued(pieces(again, "BAR 1\nM @84", 3, false), "funk");
             check(!atSeam.resolved, "a BAR that goes back at the seam still holds the song");
+            const std::string stutter = swap(base, "BAR 2\nM @84", "BAR 2\nBAR 2\nM @84");  // the BAR line written twice at the seam
+            check(!joinContinued(pieces(stutter, "BAR 2\nBAR 2", 3, false), "funk").resolved, "a BAR line on the seam and the same BAR right after it hold the song");
+            std::vector<StreamReply> plan(2);
+            plan[0].text = "# the plan, written first\n# then the chart";
+            plan[1].text = base;
+            check(joinContinued(plan, "funk").rule == "last_alone", "a first reply with no CHART and no SONG line, then the whole song: the song alone");
             // a cut between the CHART line and SONG is a seam, not a restart (the damage check found it)
             const std::string chart = "CHART 2\n" + base;
             const Join between = joinContinued(pieces(chart, "SONG ", 0, false), "funk");
