@@ -143,8 +143,10 @@ TranscriptExpiry TranscriptStore::run(const QDateTime& now, const QDateTime& kee
         };
         std::erase_if(entries, [&](const TranscriptEntry& t) {
             if (!goes(t)) return false;
-            if (keepUpTo.isValid() && (!t.at.isValid() || t.at <= keepUpTo)) {
-                held += 1;  // the person said no to deleting it
+            // The person said no to deleting it. Under "off" the question named every entry (also an undated or a
+            // future-dated one), so every entry is held; otherwise only those before the cut-off it named.
+            if (keepUpTo.isValid() && (days_ <= 0 || t.at < keepUpTo)) {
+                held += 1;
                 return false;
             }
             if (t.at.isValid()) {

@@ -52,8 +52,9 @@ public:
     // MG-4173: also transcript.io when "<id>.json" exists and is not a studio transcript (it is left in place).
     Result<bool> append(const TranscriptEntry& e);
     // MG-4173: entries older than now - retention days go (retention 0: every entry); a file left empty is deleted.
-    // keepUpTo (MG-4173): an expired entry dated at or before it stays and is counted in entriesHeld (with retention 0,
-    // so does an undated one); invalid = none held. Newer entries expire as the retention says.
+    // keepUpTo (MG-4173): after the person's no, an expired entry dated before it stays and is counted in entriesHeld;
+    // with retention 0 every entry stays (undated and future-dated ones too). Invalid = none held; newer entries
+    // expire as the retention says.
     TranscriptExpiry expire(const QDateTime& now, const QDateTime& keepUpTo = {});
     TranscriptExpiry planExpiry(const QDateTime& now, const QDateTime& keepUpTo = {}) const;  // the same counts; deletes and writes nothing
     int purgeExpired(const QDateTime& now) { return expire(now).entriesRemoved; }  // MG-179 callers

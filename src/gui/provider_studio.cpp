@@ -925,14 +925,15 @@ qt::TranscriptExpiry ProviderStudio::expireTranscripts() {
             return plan;
         }
         if (stored.declinedDays == stored.days) {
-            // Lead ruling (a44 gap): a no holds back only the entries the question named, those dated at or before the
-            // time of the no minus the retention; every newer entry expires as the setting says.
+            // Lead ruling (a44 gap): a no holds back only the entries the question named, those dated before the time of
+            // the no minus the retention (under "off": all); every newer entry expires as the setting says.
             if (!stored.declinedAt) {
                 expiryNote_ = tr("Transcripts not expired: the time of your earlier no cannot be read; nothing was deleted.");
                 if (transcriptNote_) refresh();
                 return {};
             }
-            const QDateTime keepUpTo = stored.days > 0 ? stored.declinedAt->addDays(-stored.days) : *stored.declinedAt;
+            // The cut-off the question used (under "off" the store holds every entry).
+            const QDateTime keepUpTo = stored.declinedAt->addDays(-stored.days);
             auto result = store.expire(now, keepUpTo);
             heldEntries_ = result.entriesHeld;
             heldSince_ = *stored.declinedAt;
